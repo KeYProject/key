@@ -104,6 +104,12 @@ primitive_term
    | abbreviation
    | accessterm
    | literals
+   | mixfix
+   ;
+
+mixfix
+   : TILDE (literals | simple_ident | OPERATOR | PLUS | MINUS |
+            LESS | LPAREN | RPAREN /* | ... */ )+ TILDE
    ;
 
 termEOF
