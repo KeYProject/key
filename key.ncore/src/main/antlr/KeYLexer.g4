@@ -423,6 +423,10 @@ FREE
    : '\\free'
    ;
 
+SYNTAX
+   : '\\syntax'
+   ;
+
 RULES
    : '\\rules'
    ;
@@ -757,6 +761,14 @@ MATCH_IDENT: '?' IDENT?;
 
 IDENT
    : ((LETTER | '_' | '#' | '$') (IDCHAR)*)
+   ;
+
+OPERATOR
+   : [#_$%&!~?<+>-]+
+   ;
+
+MIXFIX_HOLE
+   : '_' '/' DIGIT+
    ;
 
 INT_LITERAL

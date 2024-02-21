@@ -14,6 +14,7 @@ import de.uka.ilkd.key.java.transformations.ConstantExpressionEvaluator;
 import de.uka.ilkd.key.ldt.JavaDLTheory;
 import de.uka.ilkd.key.logic.*;
 import de.uka.ilkd.key.logic.label.OriginTermLabelFactory;
+import de.uka.ilkd.key.nparser.builder.MixFixResolver;
 import de.uka.ilkd.key.proof.*;
 import de.uka.ilkd.key.proof.init.InitConfig;
 import de.uka.ilkd.key.proof.init.Profile;
@@ -117,6 +118,7 @@ public class Services implements TermServices, LogicServices, ProofServices {
     @Nullable
     private JavaService javaService;
 
+    public final MixFixResolver mixFixResolver = new MixFixResolver(this);
     /**
      * creates a new Services object with a new TypeConverter and a new JavaInfo object with no
      * information stored at none of these.

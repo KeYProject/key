@@ -22,6 +22,7 @@ import org.key_project.logic.op.SortedOperator;
 import org.key_project.logic.sort.Sort;
 import org.key_project.util.collection.ImmutableList;
 
+import org.antlr.v4.runtime.Token;
 import org.jspecify.annotations.NonNull;
 
 
@@ -241,6 +242,13 @@ public class FunctionPredicateBuilder extends DefaultBuilder {
             // weigl: agreement on KaKeY meeting: this should be an error.
             semanticError(ctx, "Function '" + funcName + "' is already defined!");
         }
+
+        if(ctx.func_decl_syntax() != null) {
+            List<Token> tokens = MixFixResolver.extractTokens(ctx.func_decl_syntax());
+            tokens.remove(0);
+            services.mixFixResolver.addMixFixRule(f, tokens);
+        }
+
         return f;
     }
 
