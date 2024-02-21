@@ -31,12 +31,14 @@ import de.uka.ilkd.key.nparser.JavaKeYParser.RealLiteralContext;
 import de.uka.ilkd.key.parser.NotDeclException;
 import de.uka.ilkd.key.pp.AbbrevMap;
 import de.uka.ilkd.key.proof.calculus.JavaDLSequentKit;
+import de.uka.ilkd.key.speclang.translation.SLTranslationException;
 import de.uka.ilkd.key.util.Debug;
 import de.uka.ilkd.key.util.ExceptionTools;
 import de.uka.ilkd.key.util.parsing.BuildingException;
 import de.uka.ilkd.key.util.parsing.BuildingExceptions;
 import de.uka.ilkd.key.util.parsing.BuildingIssue;
 
+import edu.kit.kastel.formal.mixfix.MixFixException;
 import org.key_project.logic.Name;
 import org.key_project.logic.Namespace;
 import org.key_project.logic.TermCreationException;
@@ -48,6 +50,7 @@ import org.key_project.logic.op.sv.SchemaVariable;
 import org.key_project.logic.sort.Sort;
 import org.key_project.prover.sequent.Sequent;
 import org.key_project.prover.sequent.SequentFormula;
+import org.key_project.util.collection.ImmutableArray;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableSet;
 import org.key_project.util.java.StringUtil;
@@ -198,6 +201,20 @@ public class ExpressionBuilder extends DefaultBuilder {
     @Override
     public JTerm visitTermEOF(JavaKeYParser.TermEOFContext ctx) {
         return accept(ctx.term());
+    }
+
+    @Override
+    public JTerm visitMixfix(JavaKeYParser.MixfixContext ctx) {
+        try {
+            return services.mixFixResolver.resolve(ctx);
+        } catch (MixFixException e) {
+            Object val = e.getToken();
+            if (val instanceof Token token) {
+                throw new BuildingException(token, "Mixfix parser error", e);
+            } else {
+                throw new BuildingException(e);
+            }
+        }
     }
 
     @Override

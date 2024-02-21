@@ -62,7 +62,11 @@ pred_decls
    ;
 
 func_decl
-   : doc = DOC_COMMENT? (UNIQUE)? retSort = sortId func_name = funcpred_name formal_sort_param_decls? whereToBind = where_to_bind? argSorts = arg_sorts SEMI
+   : doc = DOC_COMMENT? (UNIQUE)? retSort = sortId func_name = funcpred_name formal_sort_param_decls? whereToBind = where_to_bind? argSorts = arg_sorts func_decl_syntax? SEMI
+   ;
+
+func_decl_syntax
+   : SYNTAX (MIXFIX_HOLE | OPERATOR | simple_ident | LPAREN | RPAREN)+
    ;
 
 /**
