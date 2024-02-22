@@ -35,7 +35,7 @@ public class MixFixResolver {
         // ... others as well
     }
 
-    public JTerm resolve(JavaKeYParser.MixfixContext ctx) throws MixFixException {
+    public JTerm resolve(JavaKeYParser.TermContext ctx) throws MixFixException {
         List<Token> tokens = extractTokens(ctx);
         // Currently there is ~ at the beginning and end of mixfix parts
         tokens.remove(0);
