@@ -50,7 +50,6 @@ import org.key_project.logic.op.sv.SchemaVariable;
 import org.key_project.logic.sort.Sort;
 import org.key_project.prover.sequent.Sequent;
 import org.key_project.prover.sequent.SequentFormula;
-import org.key_project.util.collection.ImmutableArray;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableSet;
 import org.key_project.util.java.StringUtil;
@@ -204,7 +203,7 @@ public class ExpressionBuilder extends DefaultBuilder {
     }
 
     @Override
-    public JTerm visitMixfix(JavaKeYParser.MixfixContext ctx) {
+    public JTerm visitTerm(JavaKeYParser.TermContext ctx) {
         try {
             return services.mixFixResolver.resolve(ctx);
         } catch (MixFixException e) {

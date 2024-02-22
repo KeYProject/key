@@ -3,8 +3,26 @@ parser grammar KeYTermParser;
 
 import KeYCommonParser;
 term
-   : parallel_term
-   ; // weigl: should normally be equivalence_term
+   : ( literals
+     | simple_ident
+     | OPERATOR
+     | EQUALS | NOT_EQUALS | TILDE | EXP
+     | PLUS | MINUS | STAR | SLASH | PERCENT
+     | LESS | LESSEQUAL | GREATER | GREATEREQUAL | GREATER_CONTD
+     | LGUILLEMETS | RGUILLEMETS | EQV | PRIMES
+     | UTF_UNION | UTF_INTERSECT | UTF_SETMINUS | UTF_PRECEDES | UTF_SUBSET_EQ | UTF_SUBSEQ | UTF_IN
+     | ASSIGN | PARALLEL
+     | FORALL | EXISTS | SUBST | IF | IFEX | THEN | ELSE
+     | COLON | DOUBLECOLON | AND | OR | NOT | IMP | DOT | DOTRANGE | AT
+     | SEMI | COMMA
+     | MODALITY
+     // special case need to handled recursively because RBRACE, RBRACKET and RPAREN are
+     // part of the FOLLOW set of term.
+     | LPAREN term RPAREN
+     | LBRACE term RBRACE
+     | LBRACKET term RBRACKET
+     )+
+   ;
    
 parallel_term
    : a = elementary_update_term (PARALLEL b = elementary_update_term)*
