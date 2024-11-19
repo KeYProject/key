@@ -10,7 +10,9 @@ import de.uka.ilkd.key.java.ast.ccatch.*;
 import de.uka.ilkd.key.java.ast.declaration.*;
 import de.uka.ilkd.key.java.ast.expression.*;
 import de.uka.ilkd.key.java.ast.expression.literal.*;
+import de.uka.ilkd.key.java.ast.expression.literal.EmptyMSetLiteral;
 import de.uka.ilkd.key.java.ast.expression.operator.*;
+import de.uka.ilkd.key.java.ast.expression.operator.mst.*;
 import de.uka.ilkd.key.java.ast.reference.*;
 import de.uka.ilkd.key.java.ast.statement.*;
 import de.uka.ilkd.key.logic.ProgramElementName;
@@ -56,6 +58,22 @@ public interface Visitor {
     void performActionOnEmptySetLiteral(EmptySetLiteral x);
 
     void performActionOnEmptySeqLiteral(EmptySeqLiteral x);
+
+    void performActionOnMSetUnion(MSetUnion x);
+
+    void performActionOnMSetIntersect(MSetIntersect x);
+
+    void performActionOnMSetSum(MSetSum x);
+
+    void performActionOnMSetDiff(MSetDiff x);
+
+    void performActionOnEmptyMSetLiteral(EmptyMSetLiteral x);
+
+    void performActionOnMSetSingle(MSetSingle x);
+
+    void performActionOnMSetMul(MSetMul x);
+
+    void performActionOnMSetCard(MSetCard x);
 
     void performActionOnDLEmbeddedExpression(DLEmbeddedExpression x);
 
