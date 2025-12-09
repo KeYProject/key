@@ -9,7 +9,6 @@ import de.uka.ilkd.key.java.ast.expression.Expression;
 import de.uka.ilkd.key.java.ast.expression.Operator;
 import de.uka.ilkd.key.java.ast.expression.literal.*;
 import de.uka.ilkd.key.java.ast.expression.operator.*;
-import de.uka.ilkd.key.java.ast.expression.operator.adt.*;
 import de.uka.ilkd.key.java.ast.expression.operator.mst.*;
 import de.uka.ilkd.key.java.ast.reference.ExecutionContext;
 import de.uka.ilkd.key.logic.JTerm;
@@ -81,7 +80,8 @@ public class MSetLDT extends LDT {
     @Override
     public boolean isResponsible(Operator op, JTerm[] subs, Services services,
             ExecutionContext ec) {
-        return op instanceof MSetCard || op instanceof MSetMul || op instanceof MSetSingle
+        return op instanceof MSetCard || op instanceof MSetMul
+                || op instanceof de.uka.ilkd.key.java.ast.expression.operator.mst.MSetSingle
                 || op instanceof MSetIntersect ||
                 op instanceof MSetDiff || op instanceof MSetUnion || op instanceof MSetSum;
     }
@@ -89,7 +89,8 @@ public class MSetLDT extends LDT {
     @Override
     public boolean isResponsible(Operator op, JTerm left, JTerm right, Services services,
             ExecutionContext ec) {
-        return op instanceof MSetUnion || op instanceof MSetIntersect || op instanceof MSetSum
+        return op instanceof MSetUnion || op instanceof MSetIntersect
+                || op instanceof de.uka.ilkd.key.java.ast.expression.operator.mst.MSetSum
                 || op instanceof MSetDiff;
     }
 
