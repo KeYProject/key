@@ -43,8 +43,11 @@ import com.github.javaparser.resolution.model.SymbolReference;
 import com.github.javaparser.resolution.types.ResolvedReferenceType;
 import com.github.javaparser.resolution.types.ResolvedType;
 import org.jspecify.annotations.NonNull;
+import de.uka.ilkd.key.speclang.PositionedString;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
+import org.key_project.util.collection.ImmutableList;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -681,6 +684,7 @@ public class TransformationPipelineServices {
         }
     }
 
+
     /**
      * Returns whether a field is static. A field of an interface is static without the modifier
      * (JLS 9.3), except for a JML instance field. {@link ResolvedFieldDeclaration#isStatic()}
@@ -748,5 +752,33 @@ public class TransformationPipelineServices {
                                     .anyMatch(a -> isMember(a, access, owner));
             default -> true;
         };
+    }
+
+    /**
+     * Generates unique names for generated inner classes.
+     */
+    class NameGenerator {
+
+        private final Set<String> generatedNames = new HashSet<>();
+
+        public String generate(String prefix, Position pos) {
+            return generate(prefix, pos, null);
+        }
+
+        private String generate(String prefix, Position pos, Integer counter) {
+            Integer line = pos != null ? pos.line : null;
+
+            String newName = prefix + "L" + line;
+            if (counter != null) {
+                newName += "_" + counter;
+            }
+
+            if (generatedNames.contains(newName)) {
+                return generate(prefix, pos, counter == null ? 0 : counter + 1);
+            }
+
+            generatedNames.add(newName);
+            return newName;
+        }
     }
 }
