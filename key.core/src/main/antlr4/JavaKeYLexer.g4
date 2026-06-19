@@ -41,6 +41,7 @@ ISARRAYLENGTH:'\\isArrayLength';
 ISCONSTANT: '\\isConstant';
 ISNUMBERLITERAL: '\\isNumberLiteral';
 ISENUMTYPE:'\\isEnumType';
+ISENUMCONST:'\\isEnumConst';
 ISINDUCTVAR:'\\isInductVar';
 ISLOCALVARIABLE : '\\isLocalVariable';
 ISOBSERVER : '\\isObserver';
