@@ -18,6 +18,7 @@ import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
 /**
  * Binary feature that returns zero iff a certain Taclet app has not already been performed
  */
+@NullMarked
 public class NonDuplicateAppFeature extends AbstractNonDuplicateAppFeature {
 
     public static final Feature INSTANCE = new NonDuplicateAppFeature();

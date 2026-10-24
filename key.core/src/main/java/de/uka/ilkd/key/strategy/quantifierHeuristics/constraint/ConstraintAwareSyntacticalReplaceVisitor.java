@@ -14,6 +14,8 @@ import org.key_project.prover.rules.Rule;
 import org.key_project.prover.rules.RuleApp;
 import org.key_project.prover.sequent.PosInOccurrence;
 
+import org.jspecify.annotations.NullMarked;
+
 
 /**
  * In KeY 1.x we supported a free variable calculus based on meta variables. This feature has been

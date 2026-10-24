@@ -81,7 +81,7 @@ public class FIFOStrategy implements JavaStrategy {
         }
 
         @Override
-        public StrategySettingsDefinition getSettingsDefinition() {
+        public @Nullable StrategySettingsDefinition getSettingsDefinition() {
             return null;
         }
     }

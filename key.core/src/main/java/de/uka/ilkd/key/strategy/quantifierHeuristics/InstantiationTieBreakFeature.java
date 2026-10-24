@@ -32,6 +32,7 @@ import org.key_project.prover.strategy.costbased.termProjection.ProjectionToTerm
  * bands, so the prediction
  * itself is never overridden.
  */
+@NullMarked
 public class InstantiationTieBreakFeature implements Feature {
 
     private final ProjectionToTerm varInst;

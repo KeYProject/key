@@ -21,6 +21,7 @@ import org.key_project.util.collection.ImmutableList;
 
 
 
+@NullMarked
 public final class DependencyContractFeature extends BinaryFeature {
 
     @Override

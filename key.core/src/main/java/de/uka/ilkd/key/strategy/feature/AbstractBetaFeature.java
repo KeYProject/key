@@ -24,6 +24,7 @@ import org.key_project.prover.strategy.costbased.feature.Feature;
  * This abstract class contains some auxiliary methods for the selection of beta rules that are
  * supposed to be applied. Used terminology is defined in Diss. by Martin Giese.
  */
+@NullMarked
 public abstract class AbstractBetaFeature implements Feature {
     /** helper for computing maxPosPath_* in TermInfo */
     private static final MaxPosPathHelper maxPosPathHelper = new MaxPosPathHelper();

@@ -13,6 +13,7 @@ import org.key_project.prover.strategy.costbased.MutableState;
 import org.key_project.prover.strategy.costbased.RuleAppCost;
 import org.key_project.prover.strategy.costbased.feature.Feature;
 
+@NullMarked
 public class OneOfCP implements Feature {
     private final Feature[] features;
 

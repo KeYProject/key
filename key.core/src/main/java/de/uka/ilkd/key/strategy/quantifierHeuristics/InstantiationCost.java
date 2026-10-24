@@ -19,6 +19,7 @@ import org.key_project.prover.strategy.costbased.termProjection.ProjectionToTerm
 /**
  * Feature that returns the number of branches after instantiated the quantifier formula.
  */
+@NullMarked
 public class InstantiationCost implements Feature {
 
     final private ProjectionToTerm varInst;

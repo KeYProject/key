@@ -17,6 +17,7 @@ import org.slf4j.LoggerFactory;
 /**
  * For debugging purposes. Wraps a feature and prints the computed value
  */
+@NullMarked
 public class PrintFeature implements Feature {
     private static final Logger LOGGER = LoggerFactory.getLogger(PrintFeature.class);
 

@@ -22,6 +22,7 @@ import org.key_project.prover.strategy.IntegerStrategy;
 
 /// Factory for [JavaIntegerStrategy]. Additionally, handles all strategy settings
 /// relevant to integers.
+@NullMarked
 public class IntegerStrategyFactory implements StrategyFactory {
     public static final String TOOL_TIP_ARITHMETIC_BASE = """
             <html>Basic arithmetic support:\

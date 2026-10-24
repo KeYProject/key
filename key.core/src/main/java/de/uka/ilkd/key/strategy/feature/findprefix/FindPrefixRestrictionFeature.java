@@ -19,6 +19,7 @@ import org.key_project.prover.strategy.costbased.feature.findprefix.TopLevelChec
  *
  * @author christoph
  */
+@NullMarked
 public class FindPrefixRestrictionFeature extends BinaryTacletAppFeature {
 
     public enum PrefixChecker {
