@@ -14,6 +14,9 @@ import org.key_project.logic.sort.Sort;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 
 /**
  * Objects of this class represent "observer" function or predicate symbols. An observer symbol is a
@@ -24,6 +27,7 @@ import org.key_project.util.collection.ImmutableListArray;
  * Observer symbols serve as the targets of contracts (i.e., as the subjects that the contracts are
  * about).
  */
+@NullMarked
 public class ObserverFunction extends JFunction implements IObserverFunction {
 
     private final KeYJavaType container;
@@ -97,7 +101,7 @@ public class ObserverFunction extends JFunction implements IObserverFunction {
      * @see de.uka.ilkd.key.logic.op.IObserverFunction#getType()
      */
     @Override
-    public final KeYJavaType getType() {
+    public final @Nullable KeYJavaType getType() {
         return type;
     }
 
