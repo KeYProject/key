@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.java.ast.reference;
 
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.*;
 import de.uka.ilkd.key.java.ast.*;
@@ -18,6 +19,7 @@ import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Array reference.
@@ -33,7 +35,7 @@ public class ArrayReference extends JavaNonTerminalProgramElement implements Ref
     /**
      * Access path.
      */
-    protected final ReferencePrefix prefix;
+    protected final @Nullable ReferencePrefix prefix;
 
 
     /**
@@ -74,8 +76,8 @@ public class ArrayReference extends JavaNonTerminalProgramElement implements Ref
      * @param accessPath
      *        a ReferencePrefix of the array reference.
      */
-    public ArrayReference(ExtList children, ReferencePrefix accessPath, PositionInfo pi) {
-        super(children, pi);
+    public ArrayReference(ExtList children, ReferencePrefix accessPath, @Nullable PositionInfo pi) {
+        super(children, pi == null ? PositionInfo.UNDEFINED : pi);
         Expression[] e = children.collect(Expression.class);
         if (e.length > 1) {
             Expression[] e1 = new Expression[e.length - 1];
@@ -198,7 +200,7 @@ public class ArrayReference extends JavaNonTerminalProgramElement implements Ref
      */
 
     public ReferencePrefix getReferencePrefix() {
-        return prefix;
+        return Objects.requireNonNull(prefix, "array reference has no prefix");
     }
 
     /**
@@ -275,6 +277,10 @@ public class ArrayReference extends JavaNonTerminalProgramElement implements Ref
     public KeYJavaType getKeYJavaType(Services services, ExecutionContext ec) {
         final KeYJavaType arrayType =
             services.getTypeConverter().getKeYJavaType((Expression) getChildAt(0), ec);
-        return ((ArrayDeclaration) arrayType.getJavaType()).getBaseType().getKeYJavaType();
+        final ArrayDeclaration arrayDeclaration =
+            (ArrayDeclaration) Objects.requireNonNull(arrayType.getJavaType(),
+                "array type has no Java type");
+        return Objects.requireNonNull(arrayDeclaration.getBaseType().getKeYJavaType(),
+            "array base type has no KeYJavaType");
     }
 }

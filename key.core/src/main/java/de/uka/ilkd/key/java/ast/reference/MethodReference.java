@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.java.ast.reference;
 
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.*;
 import de.uka.ilkd.key.java.ast.*;
@@ -314,14 +315,15 @@ public class MethodReference extends JavaNonTerminalProgramElement
      * @return the static type of the prefix
      */
     public KeYJavaType determineStaticPrefixType(Services services, ExecutionContext ec) {
-        KeYJavaType prefixType;
+        final KeYJavaType prefixType;
         if (prefix == null) {
             prefixType = classToSearch(services, ec);
         } else {
             if (prefix instanceof Expression) {
                 prefixType = ((Expression) prefix).getKeYJavaType(services, ec);
             } else {
-                prefixType = ((TypeReference) prefix).getKeYJavaType();
+                prefixType = Objects.requireNonNull(((TypeReference) prefix).getKeYJavaType(),
+                    "no KeYJavaType for the prefix");
             }
         }
         return prefixType;
@@ -409,15 +411,16 @@ public class MethodReference extends JavaNonTerminalProgramElement
      *        the IList<KeYJavaType> of the arguments types
      * @return the found program method
      */
-    public IProgramMethod method(Services services, KeYJavaType classType,
+    public @Nullable IProgramMethod method(Services services, KeYJavaType classType,
             ImmutableList<KeYJavaType> signature, KeYJavaType context) {
         final String methodName = name.toString();
         return services.getJavaInfo().getProgramMethod(classType, methodName, signature, context);
     }
 
     public boolean implicit() {
-        return getProgramElementName().toString()
-                .charAt(0) == JavaDLFieldNames.IMPLICIT_NAME_PREFIX;
+        final ProgramElementName peName = Objects.requireNonNull(getProgramElementName(),
+            "method has no program element name");
+        return peName.toString().charAt(0) == JavaDLFieldNames.IMPLICIT_NAME_PREFIX;
     }
 
     public MethodName getMethodName() {
@@ -441,11 +444,11 @@ public class MethodReference extends JavaNonTerminalProgramElement
             throw new IllegalStateException(
                 "Could not determine type for method " + name.toString());
         }
-        return meth.getReturnType();
+        return Objects.requireNonNull(meth.getReturnType(), "method has no return type");
 
     }
 
-    public KeYJavaType getKeYJavaType(Services javaServ) {
+    public @Nullable KeYJavaType getKeYJavaType(Services javaServ) {
         return getKeYJavaType();
     }
 
