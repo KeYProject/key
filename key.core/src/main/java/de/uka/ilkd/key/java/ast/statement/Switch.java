@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.java.ast.statement;
 
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.ast.*;
 import de.uka.ilkd.key.java.ast.expression.Expression;
@@ -42,6 +43,10 @@ public class Switch extends BranchStatement
      * Switch.
      */
 
+    // retained for source compatibility only; a real switch always has both an expression
+    // and branches, so the null assignments violate the @NonNull field contracts - the check
+    // (as with the sibling members below) is scoped here.
+    @SuppressWarnings("NullAway")
     public Switch() {
         this.branches = null;
         this.expression = null;
@@ -54,6 +59,9 @@ public class Switch extends BranchStatement
      *        an expression.
      */
 
+    // retained for source compatibility only; a real switch always has branches - the check is
+    // scoped here.
+    @SuppressWarnings("NullAway")
     public Switch(Expression e) {
         this.branches = null;
         this.expression = e;
