@@ -88,7 +88,7 @@ public class JFunction extends Function implements Sorted, Operator {
         this(name, sort, argSorts, whereToBind, unique, true, kind, introductionTime);
     }
 
-    public JFunction(Name name, Sort sort, Sort[] argSorts, @Nullable Boolean[] whereToBind,
+    public JFunction(Name name, Sort sort, Sort[] argSorts, Boolean @Nullable [] whereToBind,
             boolean unique) {
         this(name, sort, ImmutableList.of(argSorts),
             whereToBind == null ? null : ImmutableList.of(whereToBind), unique);
@@ -103,7 +103,7 @@ public class JFunction extends Function implements Sorted, Operator {
     }
 
     public JFunction(Name name, Sort sort, Sort... argSorts) {
-        this(name, sort, argSorts, null, false);
+        this(name, sort, new ImmutableArray<>(argSorts), null, false);
     }
 
     public JFunction(Name name, Sort sort) {
