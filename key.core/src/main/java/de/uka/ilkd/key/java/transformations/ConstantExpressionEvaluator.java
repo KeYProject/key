@@ -29,6 +29,7 @@ import com.github.javaparser.resolution.declarations.ResolvedValueDeclaration;
  * @author Alexander Weigl
  * @version 1 (11/2/21)
  */
+@NullMarked
 public class ConstantExpressionEvaluator {
 
     /**

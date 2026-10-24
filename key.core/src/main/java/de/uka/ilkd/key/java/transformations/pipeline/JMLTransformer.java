@@ -83,6 +83,7 @@ import static de.uka.ilkd.key.java.transformations.MarkerStatementHelper.*;
 /// @author bubel
 /// @author pfeifer
 /// @author ulbrich
+@NullMarked
 @SuppressWarnings("OptionalGetWithoutIsPresent")
 public final class JMLTransformer extends JavaTransformerAbstract {
     public static final EnumSet<JMLModifier> JAVA_MODS =
@@ -125,7 +126,7 @@ public final class JMLTransformer extends JavaTransformerAbstract {
      * @return the newly created FieldDeclaration
      * @throws SLTranslationException
      */
-    private @NonNull FieldDeclaration transformClassFieldDecl(TextualJMLFieldDecl decl)
+    private FieldDeclaration transformClassFieldDecl(TextualJMLFieldDecl decl)
             throws SLTranslationException {
         NodeList<Modifier> modifiers = new NodeList<>();
         for (JMLModifier m : decl.getModifiers()) {
@@ -161,7 +162,7 @@ public final class JMLTransformer extends JavaTransformerAbstract {
      *        local variable declarations!)
      * @return the newly created statement
      */
-    private @NonNull Statement transformVariableDecl(TextualJMLFieldDecl decl) {
+    private Statement transformVariableDecl(TextualJMLFieldDecl decl) {
         NodeList<Modifier> modifiers = new NodeList<>();
         for (JMLModifier m : decl.getModifiers()) {
             if (m.equals(JMLModifier.MODEL)) {
@@ -200,7 +201,7 @@ public final class JMLTransformer extends JavaTransformerAbstract {
      * @return the new method declaration
      * @throws SLTranslationException
      */
-    private @NonNull MethodDeclaration transformMethodDecl(TextualJMLMethodDecl decl,
+    private MethodDeclaration transformMethodDecl(TextualJMLMethodDecl decl,
             @Nullable TextualJMLModifierList jmlModifiers)
             throws SLTranslationException {
         // prepend Java modifiers
@@ -555,7 +556,7 @@ public final class JMLTransformer extends JavaTransformerAbstract {
     }
 
     @Override
-    public void apply(@NonNull CompilationUnit cu) {
+    public void apply(CompilationUnit cu) {
         // abort if JML is disabled
         if (!ProofIndependentSettings.DEFAULT_INSTANCE.getGeneralSettings().isUseJML()) {
             return;
