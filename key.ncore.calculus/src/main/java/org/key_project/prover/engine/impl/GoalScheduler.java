@@ -13,6 +13,7 @@ import java.util.Set;
 
 import org.key_project.prover.proof.ProofGoal;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /// Thread-safe work queue that hands out open goals to worker threads — the scheduling core

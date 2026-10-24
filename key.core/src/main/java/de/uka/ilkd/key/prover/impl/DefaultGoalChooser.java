@@ -17,6 +17,7 @@ import org.key_project.prover.proof.ProofObject;
 import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 
@@ -45,7 +46,7 @@ public class DefaultGoalChooser implements GoalChooser<@Nullable Goal> {
      */
     protected ImmutableList<Goal> selectedList;
 
-    protected Node currentSubtreeRoot = null;
+    protected @Nullable Node currentSubtreeRoot = null;
 
     public DefaultGoalChooser() {
     }
