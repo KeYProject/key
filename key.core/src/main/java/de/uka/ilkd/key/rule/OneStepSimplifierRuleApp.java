@@ -14,16 +14,16 @@ public class OneStepSimplifierRuleApp extends DefaultBuiltInRuleApp<BuiltInRule>
      * @see #shouldRestrictAssumeInsts()
      */
     private boolean restrictedIfInsts = false;
-    private OneStepSimplifier.Protocol protocol;
+    private OneStepSimplifier.@Nullable Protocol protocol;
 
-    protected OneStepSimplifierRuleApp(BuiltInRule builtInRule, PosInOccurrence pio) {
+    protected OneStepSimplifierRuleApp(BuiltInRule builtInRule, @Nullable PosInOccurrence pio) {
         super(builtInRule, pio);
     }
 
     /**
      * @return the protocol, may be <code>null</code>
      */
-    public OneStepSimplifier.Protocol getProtocol() {
+    public OneStepSimplifier.@Nullable Protocol getProtocol() {
         return protocol;
     }
 
