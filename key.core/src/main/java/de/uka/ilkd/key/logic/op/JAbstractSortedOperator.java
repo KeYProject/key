@@ -38,7 +38,7 @@ public abstract class JAbstractSortedOperator extends AbstractSortedOperator
     }
 
     protected JAbstractSortedOperator(Name name, Sort[] argSorts, Sort sort,
-            Boolean @Nullable [] whereToBind,
+            @Nullable Boolean[] whereToBind,
             boolean isRigid) {
         this(name, ImmutableList.ofFixedSize(argSorts), sort,
             ImmutableList.ofFixedSize(whereToBind), isRigid);

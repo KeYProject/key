@@ -366,7 +366,9 @@ public final class TypeConverter {
     }
 
     private JTerm convertToInstanceofTerm(Instanceof io, @Nullable ExecutionContext ec) {
-        final KeYJavaType type = ((TypeReference) io.getChildAt(1)).getKeYJavaType();
+        final KeYJavaType type = Objects.requireNonNull(
+            ((TypeReference) io.getChildAt(1)).getKeYJavaType(),
+            "instanceof target type has no KeYJavaType");
         final JTerm obj = convertToLogicElement(io.getChildAt(0), ec);
         final Function instanceOfSymbol =
             getJavaDLTheory().getInstanceofSymbol(Objects.requireNonNull(type.getSort(),
@@ -810,11 +812,13 @@ public final class TypeConverter {
 
 
     public boolean isWidening(ArrayType from, ArrayType to) {
-        KeYJavaType toBase = to.getBaseType().getKeYJavaType();
+        final KeYJavaType toBase = Objects.requireNonNull(to.getBaseType().getKeYJavaType(),
+            "no KeYJavaType for array base type " + to);
         if (toBase == services.getJavaInfo().getJavaLangObject()) { // seems incorrect
             return true;
         }
-        KeYJavaType fromBase = from.getBaseType().getKeYJavaType();
+        final KeYJavaType fromBase = Objects.requireNonNull(from.getBaseType().getKeYJavaType(),
+            "no KeYJavaType for array base type " + from);
         if (toBase.getJavaType() instanceof PrimitiveType) {
             return toBase == fromBase;
         }
@@ -913,8 +917,10 @@ public final class TypeConverter {
 
     public boolean isAssignableTo(Expression expr, Type to, ExecutionContext ec) {
         return (to instanceof PrimitiveType && isImplicitNarrowing(expr, (PrimitiveType) to))
-                || isIdentical(expr.getKeYJavaType(services, ec), to)
-                || isWidening(expr.getKeYJavaType(services, ec), to);
+                || isIdentical(Objects.requireNonNull(expr.getKeYJavaType(services, ec),
+                    "no KeYJavaType for " + expr), to)
+                || isWidening(Objects.requireNonNull(expr.getKeYJavaType(services, ec),
+                    "no KeYJavaType for " + expr), to);
     }
 
 
@@ -987,8 +993,10 @@ public final class TypeConverter {
 
 
     public boolean isNarrowing(ArrayType from, ArrayType to) {
-        KeYJavaType toBase = to.getBaseType().getKeYJavaType();
-        KeYJavaType fromBase = from.getBaseType().getKeYJavaType();
+        final KeYJavaType toBase = Objects.requireNonNull(to.getBaseType().getKeYJavaType(),
+            "no KeYJavaType for array base type " + to);
+        final KeYJavaType fromBase = Objects.requireNonNull(from.getBaseType().getKeYJavaType(),
+            "no KeYJavaType for array base type " + from);
         return isReferenceType(toBase) && isReferenceType(fromBase)
                 && isNarrowing(fromBase, toBase);
     }

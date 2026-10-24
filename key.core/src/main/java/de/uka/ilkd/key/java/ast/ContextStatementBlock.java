@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.java.ast;
 
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.declaration.TypeDeclaration;
@@ -133,8 +134,9 @@ public class ContextStatementBlock extends StatementBlock {
         return true;
     }
 
-    public @Nullable MatchConditions match(SourceData source, MatchConditions matchCond) {
-        return match(source, matchCond, null);
+    public @Nullable MatchConditions match(SourceData source,
+            @Nullable MatchConditions matchCond) {
+        return match(source, Objects.requireNonNull(matchCond, "missing match conditions"), null);
     }
 
     /**
@@ -153,7 +155,7 @@ public class ContextStatementBlock extends StatementBlock {
      *        built-in {@link #matchChildren}
      * @return the resulting match conditions, or {@code null} if matching fails
      */
-    public MatchConditions match(SourceData source, MatchConditions matchCond,
+    public @Nullable MatchConditions match(SourceData source, MatchConditions matchCond,
             @Nullable ProgramChildrenMatcher activeStatements) {
         assert getPrefixLength() > 0;
         SourceData newSource = source;
@@ -164,7 +166,8 @@ public class ContextStatementBlock extends StatementBlock {
             return null;
         }
 
-        final ProgramElement src = newSource.getSource();
+        final ProgramElement src =
+            Objects.requireNonNull(newSource.getSource(), "context block has no source element");
         final Services services = source.getServices();
 
         ExecutionContext lastExecutionContext = null;
@@ -270,7 +273,7 @@ public class ContextStatementBlock extends StatementBlock {
      * position
      */
     private MatchConditions makeContextInfoComplete(MatchConditions matchCond, SourceData newSource,
-            ProgramPrefix prefix, int pos, PosInProgram relPos, ProgramElement src,
+            final @Nullable ProgramPrefix prefix, int pos, PosInProgram relPos, ProgramElement src,
             Services services) {
 
         final SVInstantiations instantiations = matchCond.getInstantiations();
@@ -306,9 +309,15 @@ public class ContextStatementBlock extends StatementBlock {
      *        the original source
      * @return the inner most execution context
      */
-    private MatchConditions matchInnerExecutionContext(MatchConditions matchCond,
-            final Services services, ExecutionContext lastExecutionContext,
-            final ProgramPrefix prefix, int pos, final ProgramElement src) {
+    // The two null arguments to {@code add(...)} deliberately violate the callee's @NonNull
+    // positions: they denote "no prefix/suffix set" for this bookkeeping entry, which
+    // {@link #makeContextInfoComplete} unconditionally replaces via
+    // {@code instantiations.replace(...)} before the instantiations are ever read, so no null
+    // position leaks to a consumer.
+    @SuppressWarnings("NullAway")
+    private @Nullable MatchConditions matchInnerExecutionContext(MatchConditions matchCond,
+            final Services services, @Nullable ExecutionContext lastExecutionContext,
+            final @Nullable ProgramPrefix prefix, int pos, final ProgramElement src) {
 
         // partial context instantiation
 
@@ -331,6 +340,11 @@ public class ContextStatementBlock extends StatementBlock {
             }
         }
 
+        // The two null arguments deliberately violate the callee's @NonNull positions: they denote
+        // "no prefix/suffix set" for this bookkeeping entry, which {@link #makeContextInfoComplete}
+        // unconditionally replaces via {@code instantiations.replace(...)} before the
+        // instantiations
+        // are ever read, so no null position leaks to a consumer.
         matchCond = matchCond.setInstantiations(
             matchCond.getInstantiations().add(null, null, innerContext, src, services));
 
