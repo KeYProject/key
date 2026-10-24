@@ -449,7 +449,7 @@ public class ConstantExpressionEvaluator {
         }
 
         @Override
-        public Object visit(BooleanLiteralExpr n, Void arg) {
+        public @Nullable Object visit(BooleanLiteralExpr n, Void arg) {
             return n.getValue();
         }
 
@@ -479,7 +479,7 @@ public class ConstantExpressionEvaluator {
         }
 
         @Override
-        public Object visit(StringLiteralExpr n, Void arg) {
+        public @Nullable Object visit(StringLiteralExpr n, Void arg) {
             return n.asString();
         }
 
