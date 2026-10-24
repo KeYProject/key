@@ -15,6 +15,7 @@ import org.key_project.util.collection.ImmutableList;
 
 import org.antlr.v4.runtime.ParserRuleContext;
 import org.antlr.v4.runtime.Token;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 import static de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLLoopSpec.ClauseHd.INVARIANT;
@@ -34,6 +35,7 @@ import static de.uka.ilkd.key.speclang.njml.Translator.raiseError;
  * into a {@link TextualJMLModifierList} construct,
  * which is then attached to the appropriate element by the {@link JMLTransformer}.
  */
+@NullMarked
 class TextualTranslator extends JmlParserBaseVisitor<Object> {
 
     private final boolean attachOriginLabel;
@@ -50,7 +52,7 @@ class TextualTranslator extends JmlParserBaseVisitor<Object> {
      *        the token
      * @return the modifier
      */
-    public static JMLModifier modifierFromToken(Token token) {
+    public static @Nullable JMLModifier modifierFromToken(@Nullable Token token) {
         if (token == null) {
             return null;
         }
@@ -108,18 +110,18 @@ class TextualTranslator extends JmlParserBaseVisitor<Object> {
     }
 
     @Override
-    public Object visitModifier(JmlParser.ModifierContext ctx) {
+    public @Nullable Object visitModifier(JmlParser.ModifierContext ctx) {
         mods = mods.append(modifierFromToken(ctx.mod));
         return null;
     }
 
     @Override
-    public Object visitMethodlevel_comment(JmlParser.Methodlevel_commentContext ctx) {
+    public @Nullable Object visitMethodlevel_comment(JmlParser.Methodlevel_commentContext ctx) {
         return super.visitMethodlevel_comment(ctx);
     }
 
     @Override
-    public Object visitSpec_case(JmlParser.Spec_caseContext ctx) {
+    public @Nullable Object visitSpec_case(JmlParser.Spec_caseContext ctx) {
         // read contract modifier and behavior ID
         if (ctx.modifiers() != null) {
             for (JmlParser.ModifierContext mod : ctx.modifiers().modifier()) {
@@ -137,7 +139,7 @@ class TextualTranslator extends JmlParserBaseVisitor<Object> {
         return null;
     }
 
-    private Behavior getBehavior(Token behavior) {
+    private Behavior getBehavior(@Nullable Token behavior) {
         if (behavior == null) {
             return Behavior.NONE; // lightweight specification
         }
@@ -162,7 +164,7 @@ class TextualTranslator extends JmlParserBaseVisitor<Object> {
      * dropped again (see issue #220).
      */
     @Override
-    public Object visitSpec_body(JmlParser.Spec_bodyContext ctx) {
+    public @Nullable Object visitSpec_body(JmlParser.Spec_bodyContext ctx) {
         acceptAll(ctx.a);
         if (ctx.NEST_START() != null) {
             final TextualJMLSpecCase base = methodContract;
@@ -189,7 +191,7 @@ class TextualTranslator extends JmlParserBaseVisitor<Object> {
     }
 
     @Override
-    public Name[] visitTargetHeap(JmlParser.TargetHeapContext ctx) {
+    public Name[] visitTargetHeap(JmlParser.@Nullable TargetHeapContext ctx) {
         if (ctx == null || ctx.SPECIAL_IDENT().isEmpty()) {
             return new Name[] { HeapLDT.BASE_HEAP_NAME };
         }
@@ -202,7 +204,7 @@ class TextualTranslator extends JmlParserBaseVisitor<Object> {
     }
 
     @Override
-    public Object visitEnsures_clause(JmlParser.Ensures_clauseContext ctx) {
+    public @Nullable Object visitEnsures_clause(JmlParser.Ensures_clauseContext ctx) {
         assert methodContract != null;
         Name[] heaps = visitTargetHeap(ctx.targetHeap());
         final boolean isFree = ctx.ENSURES().getText().endsWith("_free");
@@ -217,7 +219,7 @@ class TextualTranslator extends JmlParserBaseVisitor<Object> {
     }
 
     @Override
-    public Object visitRequires_clause(JmlParser.Requires_clauseContext ctx) {
+    public @Nullable Object visitRequires_clause(JmlParser.Requires_clauseContext ctx) {
         assert methodContract != null;
         Name[] heaps = visitTargetHeap(ctx.targetHeap());
         for (Name heap : heaps) {
@@ -235,7 +237,7 @@ class TextualTranslator extends JmlParserBaseVisitor<Object> {
     }
 
     @Override
-    public Object visitMeasured_by_clause(JmlParser.Measured_by_clauseContext ctx) {
+    public @Nullable Object visitMeasured_by_clause(JmlParser.Measured_by_clauseContext ctx) {
         assert methodContract != null;
         methodContract.addClause(MEASURED_BY,
             LabeledParserRuleContext.createLabeledParserRuleContext(ctx,
@@ -244,32 +246,32 @@ class TextualTranslator extends JmlParserBaseVisitor<Object> {
     }
 
     @Override
-    public Object visitCaptures_clause(JmlParser.Captures_clauseContext ctx) {
+    public @Nullable Object visitCaptures_clause(JmlParser.Captures_clauseContext ctx) {
         raiseError("Captures clauses are not supported by KeY.", ctx);
         return null;
     }
 
     @Override
-    public Object visitDiverges_clause(JmlParser.Diverges_clauseContext ctx) {
+    public @Nullable Object visitDiverges_clause(JmlParser.Diverges_clauseContext ctx) {
         assert methodContract != null;
         methodContract.addClause(DIVERGES, ctx);
         return null;
     }
 
     @Override
-    public Object visitWorking_space_clause(JmlParser.Working_space_clauseContext ctx) {
+    public @Nullable Object visitWorking_space_clause(JmlParser.Working_space_clauseContext ctx) {
         raiseError("working space clauses are not supported by KeY.", ctx);
         return null;
     }
 
     @Override
-    public Object visitDuration_clause(JmlParser.Duration_clauseContext ctx) {
+    public @Nullable Object visitDuration_clause(JmlParser.Duration_clauseContext ctx) {
         raiseError("Duration clauses are not supported by KeY.", ctx);
         return null;
     }
 
     @Override
-    public Object visitWhen_clause(JmlParser.When_clauseContext ctx) {
+    public @Nullable Object visitWhen_clause(JmlParser.When_clauseContext ctx) {
         raiseError("When clauses are not supported by KeY.", ctx);
         return null;
     }
@@ -301,7 +303,7 @@ class TextualTranslator extends JmlParserBaseVisitor<Object> {
     }
 
     @Override
-    public Object visitAssignable_clause(JmlParser.Assignable_clauseContext ctx) {
+    public @Nullable Object visitAssignable_clause(JmlParser.Assignable_clauseContext ctx) {
         Name[] heaps = visitTargetHeap(ctx.targetHeap());
         final boolean isFree =
             ctx.ASSIGNABLE() != null && ctx.ASSIGNABLE().getText().endsWith("_free");
@@ -325,7 +327,8 @@ class TextualTranslator extends JmlParserBaseVisitor<Object> {
     }
 
     @Override
-    public Object visitLoop_assignable_clause(JmlParser.Loop_assignable_clauseContext ctx) {
+    public @Nullable Object visitLoop_assignable_clause(
+            JmlParser.Loop_assignable_clauseContext ctx) {
         Name[] heaps = visitTargetHeap(ctx.targetHeap());
         final boolean isFree =
             (ctx.LOOP_ASSIGNABLE() != null && ctx.LOOP_ASSIGNABLE().getText().endsWith("_free"))
@@ -347,7 +350,7 @@ class TextualTranslator extends JmlParserBaseVisitor<Object> {
     }
 
     @Override
-    public Object visitVariant_function(JmlParser.Variant_functionContext ctx) {
+    public @Nullable Object visitVariant_function(JmlParser.Variant_functionContext ctx) {
         final LabeledParserRuleContext ctx2 =
             LabeledParserRuleContext.createLabeledParserRuleContext(ctx,
                 OriginTermLabel.SpecType.DECREASES, attachOriginLabel);
@@ -361,7 +364,7 @@ class TextualTranslator extends JmlParserBaseVisitor<Object> {
     }
 
     @Override
-    public Object visitInitially_clause(JmlParser.Initially_clauseContext ctx) {
+    public @Nullable Object visitInitially_clause(JmlParser.Initially_clauseContext ctx) {
         TextualJMLInitially initially =
             new TextualJMLInitially(mods, new LabeledParserRuleContext(ctx));
         finishConstruct(initially);
@@ -369,7 +372,7 @@ class TextualTranslator extends JmlParserBaseVisitor<Object> {
     }
 
     @Override
-    public Object visitRepresents_clause(JmlParser.Represents_clauseContext ctx) {
+    public @Nullable Object visitRepresents_clause(JmlParser.Represents_clauseContext ctx) {
         TextualJMLRepresents represents =
             new TextualJMLRepresents(mods, new LabeledParserRuleContext(ctx));
         finishConstruct(represents);
@@ -377,14 +380,14 @@ class TextualTranslator extends JmlParserBaseVisitor<Object> {
     }
 
     @Override
-    public Object visitSeparates_clause(JmlParser.Separates_clauseContext ctx) {
+    public @Nullable Object visitSeparates_clause(JmlParser.Separates_clauseContext ctx) {
         assert methodContract != null;
         methodContract.addClause(INFORMATION_FLOW, ctx);
         return null;
     }
 
     @Override
-    public Object visitLoop_separates_clause(JmlParser.Loop_separates_clauseContext ctx) {
+    public @Nullable Object visitLoop_separates_clause(JmlParser.Loop_separates_clauseContext ctx) {
         assert loopContract != null;
         loopContract.addClause(TextualJMLLoopSpec.ClauseHd.INFORMATION_FLOW,
             new LabeledParserRuleContext(ctx));
@@ -392,7 +395,7 @@ class TextualTranslator extends JmlParserBaseVisitor<Object> {
     }
 
     @Override
-    public Object visitDetermines_clause(JmlParser.Determines_clauseContext ctx) {
+    public @Nullable Object visitDetermines_clause(JmlParser.Determines_clauseContext ctx) {
         if (methodContract != null) {
             methodContract.addClause(INFORMATION_FLOW, ctx);
         } else if (loopContract != null) {
@@ -403,13 +406,14 @@ class TextualTranslator extends JmlParserBaseVisitor<Object> {
     }
 
     @Override
-    public Object visitLoop_determines_clause(JmlParser.Loop_determines_clauseContext ctx) {
+    public @Nullable Object visitLoop_determines_clause(
+            JmlParser.Loop_determines_clauseContext ctx) {
         raiseError("Loop determines clauses are not supported by KeY.", ctx);
         return null;
     }
 
     @Override
-    public Object visitSignals_clause(JmlParser.Signals_clauseContext ctx) {
+    public @Nullable Object visitSignals_clause(JmlParser.Signals_clauseContext ctx) {
         assert methodContract != null;
         methodContract.addClause(SIGNALS,
             LabeledParserRuleContext.createLabeledParserRuleContext(ctx,
@@ -418,7 +422,7 @@ class TextualTranslator extends JmlParserBaseVisitor<Object> {
     }
 
     @Override
-    public Object visitSignals_only_clause(JmlParser.Signals_only_clauseContext ctx) {
+    public @Nullable Object visitSignals_only_clause(JmlParser.Signals_only_clauseContext ctx) {
         assert methodContract != null;
         methodContract.addClause(SIGNALS_ONLY,
             LabeledParserRuleContext.createLabeledParserRuleContext(ctx,
@@ -427,7 +431,7 @@ class TextualTranslator extends JmlParserBaseVisitor<Object> {
     }
 
     @Override
-    public Object visitBreaks_clause(JmlParser.Breaks_clauseContext ctx) {
+    public @Nullable Object visitBreaks_clause(JmlParser.Breaks_clauseContext ctx) {
         assert methodContract != null;
         methodContract.addClause(BREAKS,
             LabeledParserRuleContext.createLabeledParserRuleContext(ctx,
@@ -436,7 +440,7 @@ class TextualTranslator extends JmlParserBaseVisitor<Object> {
     }
 
     @Override
-    public Object visitContinues_clause(JmlParser.Continues_clauseContext ctx) {
+    public @Nullable Object visitContinues_clause(JmlParser.Continues_clauseContext ctx) {
         assert methodContract != null;
         methodContract.addClause(CONTINUES,
             LabeledParserRuleContext.createLabeledParserRuleContext(ctx,
@@ -445,7 +449,7 @@ class TextualTranslator extends JmlParserBaseVisitor<Object> {
     }
 
     @Override
-    public Object visitReturns_clause(JmlParser.Returns_clauseContext ctx) {
+    public @Nullable Object visitReturns_clause(JmlParser.Returns_clauseContext ctx) {
         assert methodContract != null;
         methodContract.addClause(RETURNS,
             LabeledParserRuleContext.createLabeledParserRuleContext(ctx,
@@ -454,7 +458,7 @@ class TextualTranslator extends JmlParserBaseVisitor<Object> {
     }
 
     @Override
-    public Object visitName_clause(JmlParser.Name_clauseContext ctx) {
+    public @Nullable Object visitName_clause(JmlParser.Name_clauseContext ctx) {
         raiseError("Name clauses are not supported by KeY.", ctx);
         return null;
     }
@@ -466,7 +470,7 @@ class TextualTranslator extends JmlParserBaseVisitor<Object> {
     }
 
     @SuppressWarnings("unchecked")
-    private <T> T accept(ParserRuleContext ctx) {
+    private <T> T accept(@Nullable ParserRuleContext ctx) {
         if (ctx == null) {
             return null;
         }
@@ -474,17 +478,17 @@ class TextualTranslator extends JmlParserBaseVisitor<Object> {
     }
 
     @Override
-    public Object visitMethodlevel_element(JmlParser.Methodlevel_elementContext ctx) {
+    public @Nullable Object visitMethodlevel_element(JmlParser.Methodlevel_elementContext ctx) {
         return super.visitMethodlevel_element(ctx);
     }
 
     @Override
-    public Object visitModifiers(JmlParser.ModifiersContext ctx) {
+    public @Nullable Object visitModifiers(JmlParser.ModifiersContext ctx) {
         return super.visitModifiers(ctx);
     }
 
     @Override
-    public Object visitClass_invariant(JmlParser.Class_invariantContext ctx) {
+    public @Nullable Object visitClass_invariant(JmlParser.Class_invariantContext ctx) {
         final boolean isFree = ctx.INVARIANT().getText().endsWith("_free");
         TextualJMLClassInv inv = new TextualJMLClassInv(mods, ctx, isFree);
         finishConstruct(inv);
@@ -492,7 +496,7 @@ class TextualTranslator extends JmlParserBaseVisitor<Object> {
     }
 
     @Override
-    public Object visitClass_axiom(JmlParser.Class_axiomContext ctx) {
+    public @Nullable Object visitClass_axiom(JmlParser.Class_axiomContext ctx) {
         TextualJMLClassAxiom inv =
             new TextualJMLClassAxiom(mods, new LabeledParserRuleContext(ctx));
         finishConstruct(inv);
@@ -501,7 +505,7 @@ class TextualTranslator extends JmlParserBaseVisitor<Object> {
 
 
     @Override
-    public Object visitField_declaration(JmlParser.Field_declarationContext ctx) {
+    public @Nullable Object visitField_declaration(JmlParser.Field_declarationContext ctx) {
         assert !mods.isEmpty();
         // one declaration may declare several fields: `model int a, b;`
         for (JmlParser.DeclaratorContext declarator : ctx.declarator()) {
@@ -515,21 +519,21 @@ class TextualTranslator extends JmlParserBaseVisitor<Object> {
 
 
     @Override
-    public Object visitMethod_declaration(JmlParser.Method_declarationContext ctx) {
+    public @Nullable Object visitMethod_declaration(JmlParser.Method_declarationContext ctx) {
         TextualJMLMethodDecl decl = new TextualJMLMethodDecl(mods, ctx);
         finishConstruct(decl);
         return null;
     }
 
     @Override
-    public Object visitSet_statement(JmlParser.Set_statementContext ctx) {
+    public @Nullable Object visitSet_statement(JmlParser.Set_statementContext ctx) {
         TextualJMLSetStatement inv = new TextualJMLSetStatement(mods, ctx);
         finishConstruct(inv);
         return null;
     }
 
     @Override
-    public Object visitLoop_specification(JmlParser.Loop_specificationContext ctx) {
+    public @Nullable Object visitLoop_specification(JmlParser.Loop_specificationContext ctx) {
         loopContract = new TextualJMLLoopSpec(mods);
         methodContract = null;
         super.visitLoop_specification(ctx);
@@ -538,14 +542,14 @@ class TextualTranslator extends JmlParserBaseVisitor<Object> {
     }
 
     @Override
-    public Object visitMerge_point_statement(JmlParser.Merge_point_statementContext ctx) {
+    public @Nullable Object visitMerge_point_statement(JmlParser.Merge_point_statementContext ctx) {
         TextualJMLMergePointDecl mergePointDecl = new TextualJMLMergePointDecl(mods, ctx);
         finishConstruct(mergePointDecl);
         return null;
     }
 
     @Override
-    public Object visitLoop_invariant(JmlParser.Loop_invariantContext ctx) {
+    public @Nullable Object visitLoop_invariant(JmlParser.Loop_invariantContext ctx) {
         assert loopContract != null;
         final boolean isFree = ctx.LOOP_INVARIANT().getText().endsWith("_free");
         TextualJMLLoopSpec.ClauseHd type = isFree ? INVARIANT_FREE : INVARIANT;
@@ -562,7 +566,7 @@ class TextualTranslator extends JmlParserBaseVisitor<Object> {
 
 
     @Override
-    public Object visitAssume_statement(JmlParser.Assume_statementContext ctx) {
+    public @Nullable Object visitAssume_statement(JmlParser.Assume_statementContext ctx) {
         TextualJMLAssertStatement b =
             new TextualJMLAssertStatement(TextualJMLAssertStatement.Kind.ASSUME,
                 new KeyAst.Expression(ctx.expression()));
@@ -572,7 +576,7 @@ class TextualTranslator extends JmlParserBaseVisitor<Object> {
 
 
     @Override
-    public Object visitAssert_statement(JmlParser.Assert_statementContext ctx) {
+    public @Nullable Object visitAssert_statement(JmlParser.Assert_statementContext ctx) {
         TextualJMLAssertStatement b =
             new TextualJMLAssertStatement(TextualJMLAssertStatement.Kind.ASSERT,
                 new KeyAst.Expression(ctx.expression()),
@@ -583,13 +587,14 @@ class TextualTranslator extends JmlParserBaseVisitor<Object> {
     }
 
     @Override
-    public Object visitBlock_specification(JmlParser.Block_specificationContext ctx) {
+    public @Nullable Object visitBlock_specification(JmlParser.Block_specificationContext ctx) {
         accept(ctx.method_specification());
         return null;
     }
 
     @Override
-    public Object visitBlock_loop_specification(JmlParser.Block_loop_specificationContext ctx) {
+    public @Nullable Object visitBlock_loop_specification(
+            JmlParser.Block_loop_specificationContext ctx) {
         acceptAll(ctx.spec_case());
         for (TextualJMLConstruct construct : constructs) {
             construct.setLoopContract(true);
