@@ -17,6 +17,11 @@ plugins {
     // EISOP Checker Framework
     alias(libs.plugins.checkerframework)
 
+    // NullAway (fast JSpecify-aware nullness trials) and its Error Prone host.
+    // Both are opt-in via -DENABLE_NULLAWAY and off by default.
+    alias(libs.plugins.errorprone) apply false
+    alias(libs.plugins.nullaway) apply false
+
     // Plugin for publishing via the new Nexus API
     alias(libs.plugins.maven.publish) apply false
 
@@ -62,6 +67,8 @@ subprojects {
 
     apply plugin: "com.diffplug.spotless"
     apply plugin: "org.checkerframework"
+    apply plugin: "net.ltgt.errorprone"
+    apply plugin: "net.ltgt.nullaway"
     apply plugin: "com.vanniktech.maven.publish"
     //apply plugin: "maven-publish"
 
@@ -90,6 +97,11 @@ subprojects {
         testCompileOnly(libs.checkerframework.qual)
         checkerFramework(libs.checkerframework.qual)
         checkerFramework(libs.checkerframework)
+
+        // NullAway runs as an Error Prone checker; both jars go on the
+        // `errorprone` configuration so the compiler plugin can load them.
+        errorprone(libs.errorprone.core)
+        errorprone(libs.nullaway)
 
         testImplementation(platform(libs.junit.bom))
         testImplementation(libs.junit.jupiter.api)
