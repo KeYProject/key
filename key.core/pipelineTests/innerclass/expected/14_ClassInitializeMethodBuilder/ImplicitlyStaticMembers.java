@@ -1,31 +1,31 @@
-public class ImplicitlyStaticMembers {
+class LambdaGeneric {
 
-    static final class Kind extends java.lang.Enum {
+    private final int test;
 
-        public static final Kind A = new Kind();
+    public LambdaGeneric() {
+        this.test = 1;
+    }
 
-        int a = 1;
+    void m(int i) {
+        int outer = 10;
+        make(new MyFunctionalInterface__2(this));
+    }
 
+<<<<<<<< HEAD:key.core/pipelineTests/innerclass/expected/14_ClassInitializeMethodBuilder/ImplicitlyStaticMembers.java
         private Kind() {
         }
 
         private static String[] $enumConstantNames = { "A" };
+========
+    void make(MyFunctionalInterface<Integer> f) {
+        f.apply(10);
+    }
+>>>>>>>> 45fe6da35e (Run lambda desugaring before JML processing; regenerate snapshots):key.core/pipelineTests/lambda/expected/17_CreateObjectBuilder/LambdaGeneric.java
 
-        public static Kind[] values() {
-            return new Kind[] { A };
-        }
+    @java.lang.FunctionalInterface
+    interface MyFunctionalInterface<T> {
 
-        public static Kind valueOf(String string) {
-            for (Kind e : values()) {
-                if (e.name().equals(string))
-                    return e;
-            }
-            throw new IllegalArgumentException();
-        }
-
-        public String name() {
-            return $enumConstantNames[ordinal()];
-        }
+        public boolean apply(T i);
 
         @javax.annotation.processing.Generated()
         static private boolean $classInitializationInProgress;
@@ -45,12 +45,16 @@ public class ImplicitlyStaticMembers {
         @javax.annotation.processing.Generated()
         static public /*@ model */ boolean $staticInv_free;
 
+<<<<<<<< HEAD:key.core/pipelineTests/innerclass/expected/14_ClassInitializeMethodBuilder/ImplicitlyStaticMembers.java
         public static Kind $allocate();
 
         private void $init() {
             super.$init();
             this.a = 1;
         }
+========
+        public static MyFunctionalInterface $allocate();
+>>>>>>>> 45fe6da35e (Run lambda desugaring before JML processing; regenerate snapshots):key.core/pipelineTests/lambda/expected/17_CreateObjectBuilder/LambdaGeneric.java
 
         static private void $clprepare() {
         }
@@ -59,12 +63,17 @@ public class ImplicitlyStaticMembers {
             if (!@($classInitialized)) {
                 if (!@($classInitializationInProgress)) {
                     if (!@($classPrepared)) {
+<<<<<<<< HEAD:key.core/pipelineTests/innerclass/expected/14_ClassInitializeMethodBuilder/ImplicitlyStaticMembers.java
                         //Created by ClassInitializeMethodBuilder.java:203
+========
+                        //Created by ClassInitializeMethodBuilder.java:220
+>>>>>>>> 45fe6da35e (Run lambda desugaring before JML processing; regenerate snapshots):key.core/pipelineTests/lambda/expected/17_CreateObjectBuilder/LambdaGeneric.java
                         @($clprepare());
                     }
                     if (@($classErroneous)) {
                         throw new java.lang.NoClassDefFoundError();
                     }
+<<<<<<<< HEAD:key.core/pipelineTests/innerclass/expected/14_ClassInitializeMethodBuilder/ImplicitlyStaticMembers.java
                     //Created by ClassInitializeMethodBuilder.java:227
                     @($classInitializationInProgress) = true;
                     try {
@@ -96,27 +105,52 @@ public class ImplicitlyStaticMembers {
                     //Created by ClassInitializeMethodBuilder.java:235
                     @($classErroneous) = false;
                     //Created by ClassInitializeMethodBuilder.java:237
+========
+                    //Created by ClassInitializeMethodBuilder.java:244
+                    @($classInitializationInProgress) = true;
+                    try {
+                    }//Created by ClassInitializeMethodBuilder.java:195
+                     catch (java.lang.Error err) {
+                        //Created by ClassInitializeMethodBuilder.java:155
+                        @($classInitializationInProgress) = false;
+                        //Created by ClassInitializeMethodBuilder.java:156
+                        @($classErroneous) = true;
+                        throw err;
+                    } catch (java.lang.Throwable twa) {
+                        //Created by ClassInitializeMethodBuilder.java:155
+                        @($classInitializationInProgress) = false;
+                        //Created by ClassInitializeMethodBuilder.java:156
+                        @($classErroneous) = true;
+                        throw new java.lang.ExceptionInInitializerError(twa);
+                    }
+                    //Created by ClassInitializeMethodBuilder.java:250
+                    @($classInitializationInProgress) = false;
+                    //Created by ClassInitializeMethodBuilder.java:252
+                    @($classErroneous) = false;
+                    //Created by ClassInitializeMethodBuilder.java:254
+>>>>>>>> 45fe6da35e (Run lambda desugaring before JML processing; regenerate snapshots):key.core/pipelineTests/lambda/expected/17_CreateObjectBuilder/LambdaGeneric.java
                     @($classInitialized) = true;
                 }
             }
         }
     }
 
-    @javax.annotation.processing.Generated()
-    static private boolean $classInitializationInProgress;
+    private static final class MyFunctionalInterface__2 implements LambdaGeneric.MyFunctionalInterface<java.lang.Integer> {
 
-    @javax.annotation.processing.Generated()
-    static private boolean $classErroneous;
+        public boolean apply(java.lang.Integer a) {
+            MyFunctionalInterface<Integer> g = new MyFunctionalInterface__1(outer_this_2);
+            return g.apply(a) && a > 2;
+        }
 
-    @javax.annotation.processing.Generated()
-    static private boolean $classInitialized;
+        private static final class MyFunctionalInterface__1 implements LambdaGeneric.MyFunctionalInterface<java.lang.Integer> {
 
-    @javax.annotation.processing.Generated()
-    static private boolean $classPrepared;
+            public boolean apply(java.lang.Integer x) {
+                return (outer_this.test * 2 + x) > 0;
+            }
 
-    @javax.annotation.processing.Generated()
-    static public /*@ model */ boolean $staticInv;
+            private final LambdaGeneric outer_this;
 
+<<<<<<<< HEAD:key.core/pipelineTests/innerclass/expected/14_ClassInitializeMethodBuilder/ImplicitlyStaticMembers.java
     @javax.annotation.processing.Generated()
     static public /*@ model */ boolean $staticInv_free;
 
@@ -166,19 +200,26 @@ public class ImplicitlyStaticMembers {
                 @($classErroneous) = false;
                 //Created by ClassInitializeMethodBuilder.java:237
                 @($classInitialized) = true;
+========
+            public MyFunctionalInterface__1(LambdaGeneric outer_this) {
+                this.outer_this = outer_this;
+>>>>>>>> 45fe6da35e (Run lambda desugaring before JML processing; regenerate snapshots):key.core/pipelineTests/lambda/expected/17_CreateObjectBuilder/LambdaGeneric.java
             }
         }
-    }
-}
 
-interface Holder {
+        private final LambdaGeneric outer_this_2;
 
+<<<<<<<< HEAD:key.core/pipelineTests/innerclass/expected/14_ClassInitializeMethodBuilder/ImplicitlyStaticMembers.java
     public static class Member {
 
         int a = 1;
 
         public Member() {
             a = 2;
+========
+        public MyFunctionalInterface__2(LambdaGeneric outer_this_2) {
+            this.outer_this_2 = outer_this_2;
+>>>>>>>> 45fe6da35e (Run lambda desugaring before JML processing; regenerate snapshots):key.core/pipelineTests/lambda/expected/17_CreateObjectBuilder/LambdaGeneric.java
         }
 
         @javax.annotation.processing.Generated()
@@ -199,12 +240,11 @@ interface Holder {
         @javax.annotation.processing.Generated()
         static public /*@ model */ boolean $staticInv_free;
 
-        public static Member $allocate();
+        public static MyFunctionalInterface__2 $allocate();
 
-        public void $init() {
+        public void $init(LambdaGeneric outer_this_2) {
             super.$init();
-            this.a = 1;
-            a = 2;
+            this.outer_this_2 = outer_this_2;
         }
 
         static private void $clprepare() {
@@ -214,12 +254,17 @@ interface Holder {
             if (!@($classInitialized)) {
                 if (!@($classInitializationInProgress)) {
                     if (!@($classPrepared)) {
+<<<<<<<< HEAD:key.core/pipelineTests/innerclass/expected/14_ClassInitializeMethodBuilder/ImplicitlyStaticMembers.java
                         //Created by ClassInitializeMethodBuilder.java:203
+========
+                        //Created by ClassInitializeMethodBuilder.java:220
+>>>>>>>> 45fe6da35e (Run lambda desugaring before JML processing; regenerate snapshots):key.core/pipelineTests/lambda/expected/17_CreateObjectBuilder/LambdaGeneric.java
                         @($clprepare());
                     }
                     if (@($classErroneous)) {
                         throw new java.lang.NoClassDefFoundError();
                     }
+<<<<<<<< HEAD:key.core/pipelineTests/innerclass/expected/14_ClassInitializeMethodBuilder/ImplicitlyStaticMembers.java
                     //Created by ClassInitializeMethodBuilder.java:227
                     @($classInitializationInProgress) = true;
                     try {
@@ -243,9 +288,61 @@ interface Holder {
                     //Created by ClassInitializeMethodBuilder.java:235
                     @($classErroneous) = false;
                     //Created by ClassInitializeMethodBuilder.java:237
+========
+                    //Created by ClassInitializeMethodBuilder.java:244
+                    @($classInitializationInProgress) = true;
+                    try {
+                        @(java.lang.Object.$clinit());
+                    }//Created by ClassInitializeMethodBuilder.java:195
+                     catch (java.lang.Error err) {
+                        //Created by ClassInitializeMethodBuilder.java:155
+                        @($classInitializationInProgress) = false;
+                        //Created by ClassInitializeMethodBuilder.java:156
+                        @($classErroneous) = true;
+                        throw err;
+                    } catch (java.lang.Throwable twa) {
+                        //Created by ClassInitializeMethodBuilder.java:155
+                        @($classInitializationInProgress) = false;
+                        //Created by ClassInitializeMethodBuilder.java:156
+                        @($classErroneous) = true;
+                        throw new java.lang.ExceptionInInitializerError(twa);
+                    }
+                    //Created by ClassInitializeMethodBuilder.java:250
+                    @($classInitializationInProgress) = false;
+                    //Created by ClassInitializeMethodBuilder.java:252
+                    @($classErroneous) = false;
+                    //Created by ClassInitializeMethodBuilder.java:254
+>>>>>>>> 45fe6da35e (Run lambda desugaring before JML processing; regenerate snapshots):key.core/pipelineTests/lambda/expected/17_CreateObjectBuilder/LambdaGeneric.java
                     @($classInitialized) = true;
                 }
             }
+        }
+
+        protected void $prepare() {
+            super.$prepare();
+            //Created by PrepareObjectBuilder.java:95
+            this.outer_this_2 = null;
+        }
+
+        private void $prepareEnter() {
+            super.$prepare();
+            //Created by PrepareObjectBuilder.java:95
+            this.outer_this_2 = null;
+        }
+
+        public MyFunctionalInterface__2 $create() {
+            //Created by CreateBuilder.java:58
+            this.$initialized = false;
+            $prepareEnter();
+            return this;
+        }
+
+        public static MyFunctionalInterface__2 $createObject() {
+            MyFunctionalInterface__2 __NEW__;
+            //Created by CreateObjectBuilder.java:71
+            __NEW__ = MyFunctionalInterface__2.$allocate();
+            __NEW__.$create()@MyFunctionalInterface__2
+            return __NEW__;
         }
     }
 
@@ -267,7 +364,12 @@ interface Holder {
     @javax.annotation.processing.Generated()
     static public /*@ model */ boolean $staticInv_free;
 
-    public static Holder $allocate();
+    public static LambdaGeneric $allocate();
+
+    public void $init() {
+        super.$init();
+        this.test = 1;
+    }
 
     static private void $clprepare() {
     }
@@ -276,12 +378,17 @@ interface Holder {
         if (!@($classInitialized)) {
             if (!@($classInitializationInProgress)) {
                 if (!@($classPrepared)) {
+<<<<<<<< HEAD:key.core/pipelineTests/innerclass/expected/14_ClassInitializeMethodBuilder/ImplicitlyStaticMembers.java
                     //Created by ClassInitializeMethodBuilder.java:203
+========
+                    //Created by ClassInitializeMethodBuilder.java:220
+>>>>>>>> 45fe6da35e (Run lambda desugaring before JML processing; regenerate snapshots):key.core/pipelineTests/lambda/expected/17_CreateObjectBuilder/LambdaGeneric.java
                     @($clprepare());
                 }
                 if (@($classErroneous)) {
                     throw new java.lang.NoClassDefFoundError();
                 }
+<<<<<<<< HEAD:key.core/pipelineTests/innerclass/expected/14_ClassInitializeMethodBuilder/ImplicitlyStaticMembers.java
                 //Created by ClassInitializeMethodBuilder.java:227
                 @($classInitializationInProgress) = true;
                 try {
@@ -304,8 +411,60 @@ interface Holder {
                 //Created by ClassInitializeMethodBuilder.java:235
                 @($classErroneous) = false;
                 //Created by ClassInitializeMethodBuilder.java:237
+========
+                //Created by ClassInitializeMethodBuilder.java:244
+                @($classInitializationInProgress) = true;
+                try {
+                    @(java.lang.Object.$clinit());
+                }//Created by ClassInitializeMethodBuilder.java:195
+                 catch (java.lang.Error err) {
+                    //Created by ClassInitializeMethodBuilder.java:155
+                    @($classInitializationInProgress) = false;
+                    //Created by ClassInitializeMethodBuilder.java:156
+                    @($classErroneous) = true;
+                    throw err;
+                } catch (java.lang.Throwable twa) {
+                    //Created by ClassInitializeMethodBuilder.java:155
+                    @($classInitializationInProgress) = false;
+                    //Created by ClassInitializeMethodBuilder.java:156
+                    @($classErroneous) = true;
+                    throw new java.lang.ExceptionInInitializerError(twa);
+                }
+                //Created by ClassInitializeMethodBuilder.java:250
+                @($classInitializationInProgress) = false;
+                //Created by ClassInitializeMethodBuilder.java:252
+                @($classErroneous) = false;
+                //Created by ClassInitializeMethodBuilder.java:254
+>>>>>>>> 45fe6da35e (Run lambda desugaring before JML processing; regenerate snapshots):key.core/pipelineTests/lambda/expected/17_CreateObjectBuilder/LambdaGeneric.java
                 @($classInitialized) = true;
             }
         }
+    }
+
+    protected void $prepare() {
+        super.$prepare();
+        //Created by PrepareObjectBuilder.java:95
+        this.test = 0;
+    }
+
+    private void $prepareEnter() {
+        super.$prepare();
+        //Created by PrepareObjectBuilder.java:95
+        this.test = 0;
+    }
+
+    public LambdaGeneric $create() {
+        //Created by CreateBuilder.java:58
+        this.$initialized = false;
+        $prepareEnter();
+        return this;
+    }
+
+    public static LambdaGeneric $createObject() {
+        LambdaGeneric __NEW__;
+        //Created by CreateObjectBuilder.java:71
+        __NEW__ = LambdaGeneric.$allocate();
+        __NEW__.$create()@LambdaGeneric
+        return __NEW__;
     }
 }

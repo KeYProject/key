@@ -11,8 +11,13 @@ final /*@ nullable */ class MyRecord extends Record {
 
       @*/
     @javax.annotation.processing.Generated("RecordClassBuilder")
+<<<<<<<< HEAD:key.core/pipelineTests/records/expected/18_LocalClassTransformation/RecordOverwriting.java
     MyRecord(String test) {
         //Created by RecordClassBuilder.java:242
+========
+    public MyRecord(String test) {
+        //Created by RecordClassBuilder.java:132
+>>>>>>>> 45fe6da35e (Run lambda desugaring before JML processing; regenerate snapshots):key.core/pipelineTests/records/expected/17_CreateObjectBuilder/RecordOverwriting.java
         this.test = test;
     }
 
@@ -56,7 +61,11 @@ final /*@ nullable */ class MyRecord extends Record {
 
     void $init(String test) {
         super.$init();
+<<<<<<<< HEAD:key.core/pipelineTests/records/expected/18_LocalClassTransformation/RecordOverwriting.java
         //Created by RecordClassBuilder.java:242
+========
+        //Created by RecordClassBuilder.java:132
+>>>>>>>> 45fe6da35e (Run lambda desugaring before JML processing; regenerate snapshots):key.core/pipelineTests/records/expected/17_CreateObjectBuilder/RecordOverwriting.java
         this.test = test;
     }
 
@@ -67,12 +76,17 @@ final /*@ nullable */ class MyRecord extends Record {
         if (!@($classInitialized)) {
             if (!@($classInitializationInProgress)) {
                 if (!@($classPrepared)) {
+<<<<<<<< HEAD:key.core/pipelineTests/records/expected/18_LocalClassTransformation/RecordOverwriting.java
                     //Created by ClassInitializeMethodBuilder.java:203
+========
+                    //Created by ClassInitializeMethodBuilder.java:220
+>>>>>>>> 45fe6da35e (Run lambda desugaring before JML processing; regenerate snapshots):key.core/pipelineTests/records/expected/17_CreateObjectBuilder/RecordOverwriting.java
                     @($clprepare());
                 }
                 if (@($classErroneous)) {
                     throw new java.lang.NoClassDefFoundError();
                 }
+<<<<<<<< HEAD:key.core/pipelineTests/records/expected/18_LocalClassTransformation/RecordOverwriting.java
                 //Created by ClassInitializeMethodBuilder.java:227
                 @($classInitializationInProgress) = true;
                 try {
@@ -96,6 +110,31 @@ final /*@ nullable */ class MyRecord extends Record {
                 //Created by ClassInitializeMethodBuilder.java:235
                 @($classErroneous) = false;
                 //Created by ClassInitializeMethodBuilder.java:237
+========
+                //Created by ClassInitializeMethodBuilder.java:244
+                @($classInitializationInProgress) = true;
+                try {
+                    @(java.lang.Record.$clinit());
+                }//Created by ClassInitializeMethodBuilder.java:195
+                 catch (java.lang.Error err) {
+                    //Created by ClassInitializeMethodBuilder.java:155
+                    @($classInitializationInProgress) = false;
+                    //Created by ClassInitializeMethodBuilder.java:156
+                    @($classErroneous) = true;
+                    throw err;
+                } catch (java.lang.Throwable twa) {
+                    //Created by ClassInitializeMethodBuilder.java:155
+                    @($classInitializationInProgress) = false;
+                    //Created by ClassInitializeMethodBuilder.java:156
+                    @($classErroneous) = true;
+                    throw new java.lang.ExceptionInInitializerError(twa);
+                }
+                //Created by ClassInitializeMethodBuilder.java:250
+                @($classInitializationInProgress) = false;
+                //Created by ClassInitializeMethodBuilder.java:252
+                @($classErroneous) = false;
+                //Created by ClassInitializeMethodBuilder.java:254
+>>>>>>>> 45fe6da35e (Run lambda desugaring before JML processing; regenerate snapshots):key.core/pipelineTests/records/expected/17_CreateObjectBuilder/RecordOverwriting.java
                 @($classInitialized) = true;
             }
         }

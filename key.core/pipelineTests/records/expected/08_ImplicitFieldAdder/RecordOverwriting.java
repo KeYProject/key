@@ -13,8 +13,13 @@ final class MyRecord extends Record {
 
       @*/
     @javax.annotation.processing.Generated("RecordClassBuilder")
+<<<<<<<< HEAD:key.core/pipelineTests/records/expected/08_ImplicitFieldAdder/RecordOverwriting.java
     MyRecord(String test) {
         //Created by RecordClassBuilder.java:242
+========
+    public MyRecord(String test) {
+        //Created by RecordClassBuilder.java:132
+>>>>>>>> 45fe6da35e (Run lambda desugaring before JML processing; regenerate snapshots):key.core/pipelineTests/records/expected/10_ImplicitFieldAdder/RecordOverwriting.java
         this.test = test;
     }
 

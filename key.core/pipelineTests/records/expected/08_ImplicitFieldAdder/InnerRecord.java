@@ -3,7 +3,7 @@ import java.lang.Object;
 public class OuterClass {
 
     @javax.annotation.processing.Generated("RecordClassBuilder")
-    final static class MyRecord extends Record {
+    final class MyRecord extends Record {
 
         @javax.annotation.processing.Generated("RecordClassBuilder")
         private final String test;
@@ -20,8 +20,13 @@ public class OuterClass {
 
           @*/
         @javax.annotation.processing.Generated("RecordClassBuilder")
+<<<<<<<< HEAD:key.core/pipelineTests/records/expected/08_ImplicitFieldAdder/InnerRecord.java
         MyRecord(String test) {
             //Created by RecordClassBuilder.java:242
+========
+        public MyRecord(String test) {
+            //Created by RecordClassBuilder.java:132
+>>>>>>>> 45fe6da35e (Run lambda desugaring before JML processing; regenerate snapshots):key.core/pipelineTests/records/expected/10_ImplicitFieldAdder/InnerRecord.java
             this.test = test;
         }
 
@@ -64,6 +69,8 @@ public class OuterClass {
 
         @javax.annotation.processing.Generated()
         static private boolean $classPrepared;
+
+        private OuterClass $enclosingThis;
 
         @javax.annotation.processing.Generated()
         static public /*@ model */ boolean $staticInv;

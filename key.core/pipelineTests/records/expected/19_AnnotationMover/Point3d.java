@@ -32,12 +32,21 @@ final class Point3d extends Record {
 
       @*/
     @javax.annotation.processing.Generated("RecordClassBuilder")
+<<<<<<<< HEAD:key.core/pipelineTests/records/expected/19_AnnotationMover/Point3d.java
     Point3d(int x, int y, int z) {
         //Created by RecordClassBuilder.java:242
         this.x = x;
         //Created by RecordClassBuilder.java:242
         this.y = y;
         //Created by RecordClassBuilder.java:242
+========
+    public Point3d(int x, int y, int z) {
+        //Created by RecordClassBuilder.java:132
+        this.x = x;
+        //Created by RecordClassBuilder.java:132
+        this.y = y;
+        //Created by RecordClassBuilder.java:132
+>>>>>>>> 45fe6da35e (Run lambda desugaring before JML processing; regenerate snapshots):key.core/pipelineTests/records/expected/18_ConstantStringExpressionEvaluator/Point3d.java
         this.z = z;
     }
 
@@ -91,11 +100,19 @@ final class Point3d extends Record {
 
     void $init(int x, int y, int z) {
         super.$init();
+<<<<<<<< HEAD:key.core/pipelineTests/records/expected/19_AnnotationMover/Point3d.java
         //Created by RecordClassBuilder.java:242
         this.x = x;
         //Created by RecordClassBuilder.java:242
         this.y = y;
         //Created by RecordClassBuilder.java:242
+========
+        //Created by RecordClassBuilder.java:132
+        this.x = x;
+        //Created by RecordClassBuilder.java:132
+        this.y = y;
+        //Created by RecordClassBuilder.java:132
+>>>>>>>> 45fe6da35e (Run lambda desugaring before JML processing; regenerate snapshots):key.core/pipelineTests/records/expected/18_ConstantStringExpressionEvaluator/Point3d.java
         this.z = z;
     }
 
@@ -106,12 +123,17 @@ final class Point3d extends Record {
         if (!@($classInitialized)) {
             if (!@($classInitializationInProgress)) {
                 if (!@($classPrepared)) {
+<<<<<<<< HEAD:key.core/pipelineTests/records/expected/19_AnnotationMover/Point3d.java
                     //Created by ClassInitializeMethodBuilder.java:203
+========
+                    //Created by ClassInitializeMethodBuilder.java:220
+>>>>>>>> 45fe6da35e (Run lambda desugaring before JML processing; regenerate snapshots):key.core/pipelineTests/records/expected/18_ConstantStringExpressionEvaluator/Point3d.java
                     @($clprepare());
                 }
                 if (@($classErroneous)) {
                     throw new java.lang.NoClassDefFoundError();
                 }
+<<<<<<<< HEAD:key.core/pipelineTests/records/expected/19_AnnotationMover/Point3d.java
                 //Created by ClassInitializeMethodBuilder.java:227
                 @($classInitializationInProgress) = true;
                 try {
@@ -135,6 +157,31 @@ final class Point3d extends Record {
                 //Created by ClassInitializeMethodBuilder.java:235
                 @($classErroneous) = false;
                 //Created by ClassInitializeMethodBuilder.java:237
+========
+                //Created by ClassInitializeMethodBuilder.java:244
+                @($classInitializationInProgress) = true;
+                try {
+                    @(java.lang.Record.$clinit());
+                }//Created by ClassInitializeMethodBuilder.java:195
+                 catch (java.lang.Error err) {
+                    //Created by ClassInitializeMethodBuilder.java:155
+                    @($classInitializationInProgress) = false;
+                    //Created by ClassInitializeMethodBuilder.java:156
+                    @($classErroneous) = true;
+                    throw err;
+                } catch (java.lang.Throwable twa) {
+                    //Created by ClassInitializeMethodBuilder.java:155
+                    @($classInitializationInProgress) = false;
+                    //Created by ClassInitializeMethodBuilder.java:156
+                    @($classErroneous) = true;
+                    throw new java.lang.ExceptionInInitializerError(twa);
+                }
+                //Created by ClassInitializeMethodBuilder.java:250
+                @($classInitializationInProgress) = false;
+                //Created by ClassInitializeMethodBuilder.java:252
+                @($classErroneous) = false;
+                //Created by ClassInitializeMethodBuilder.java:254
+>>>>>>>> 45fe6da35e (Run lambda desugaring before JML processing; regenerate snapshots):key.core/pipelineTests/records/expected/18_ConstantStringExpressionEvaluator/Point3d.java
                 @($classInitialized) = true;
             }
         }

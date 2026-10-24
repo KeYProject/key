@@ -11,8 +11,13 @@ final /*@ nullable */ class MyRecord extends Record {
 
       @*/
     @javax.annotation.processing.Generated("RecordClassBuilder")
+<<<<<<<< HEAD:key.core/pipelineTests/records/expected/12_JmlDocRemoval/RecordOverwriting.java
     MyRecord(String test) {
         //Created by RecordClassBuilder.java:242
+========
+    public MyRecord(String test) {
+        //Created by RecordClassBuilder.java:132
+>>>>>>>> 45fe6da35e (Run lambda desugaring before JML processing; regenerate snapshots):key.core/pipelineTests/records/expected/12_ConstructorNormalformBuilder/RecordOverwriting.java
         this.test = test;
     }
 
@@ -56,7 +61,11 @@ final /*@ nullable */ class MyRecord extends Record {
 
     void $init(String test) {
         super.$init();
+<<<<<<<< HEAD:key.core/pipelineTests/records/expected/12_JmlDocRemoval/RecordOverwriting.java
         //Created by RecordClassBuilder.java:242
+========
+        //Created by RecordClassBuilder.java:132
+>>>>>>>> 45fe6da35e (Run lambda desugaring before JML processing; regenerate snapshots):key.core/pipelineTests/records/expected/12_ConstructorNormalformBuilder/RecordOverwriting.java
         this.test = test;
     }
 }
