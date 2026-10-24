@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.java.ast.statement;
 
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.*;
 import de.uka.ilkd.key.java.ast.*;
@@ -17,6 +18,7 @@ import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 @NullMarked
 public class Exec extends BranchStatement implements StatementContainer, ProgramPrefix {
@@ -44,7 +46,8 @@ public class Exec extends BranchStatement implements StatementContainer, Program
     public Exec(StatementBlock body) {
         super(null, null);
         this.body = body;
-        this.branches = null;
+        // empty default: an exec may legitimately have no branches
+        this.branches = new ImmutableArray<>(new Branch[0]);
         ProgramPrefixUtil.ProgramPrefixInfo info = ProgramPrefixUtil.computeEssentials(this);
         prefixLength = info.getLength();
         innerMostMethodFrame = info.getInnerMostMethodFrame();
@@ -128,7 +131,7 @@ public class Exec extends BranchStatement implements StatementContainer, Program
     }
 
     @Override
-    public MethodFrame getInnerMostMethodFrame() {
+    public @Nullable MethodFrame getInnerMostMethodFrame() {
         return innerMostMethodFrame;
     }
 
