@@ -24,13 +24,14 @@ import org.key_project.util.collection.ImmutableList;
  *
  * @author Michael Kirsten
  */
+@NullMarked
 public class ProofMacroFinishedInfo extends DefaultTaskFinishedInfo {
 
     private final Map<String, Object> proofMacroSpecificData = new HashMap<>();
 
 
-    ProofMacroFinishedInfo(ProofMacro macro, ImmutableList<Goal> goals, Proof proof, long time,
-            int appliedRules, int closedGoals) {
+    ProofMacroFinishedInfo(ProofMacro macro, ImmutableList<Goal> goals, @Nullable Proof proof,
+            long time, int appliedRules, int closedGoals) {
         super(macro, goals, proof, time, appliedRules, closedGoals);
     }
 
@@ -40,24 +41,25 @@ public class ProofMacroFinishedInfo extends DefaultTaskFinishedInfo {
             closedGoals);
     }
 
-    ProofMacroFinishedInfo(ProofMacro macro, ImmutableList<Goal> goals, Proof proof,
-            Statistics statistics) {
+    ProofMacroFinishedInfo(ProofMacro macro, ImmutableList<Goal> goals, @Nullable Proof proof,
+            @Nullable Statistics statistics) {
         this(macro, goals, proof, statistics == null ? 0 : statistics.timeInMillis,
             statistics == null ? 0 : statistics.nodes - statistics.branches,
             proof == null ? 0 : (proof.countBranches() - proof.openGoals().size()));
     }
 
-    ProofMacroFinishedInfo(ProofMacro macro, Goal goal, Proof proof, Statistics statistics) {
+    ProofMacroFinishedInfo(ProofMacro macro, Goal goal, @Nullable Proof proof,
+            @Nullable Statistics statistics) {
         this(macro, goal, proof, statistics == null ? 0 : statistics.timeInMillis,
             statistics == null ? 0 : statistics.nodes - statistics.branches,
             proof == null ? 0 : (proof.countBranches() - proof.openGoals().size()));
     }
 
-    ProofMacroFinishedInfo(ProofMacro macro, ImmutableList<Goal> goals, Proof proof) {
+    ProofMacroFinishedInfo(ProofMacro macro, ImmutableList<Goal> goals, @Nullable Proof proof) {
         this(macro, goals, proof, proof == null ? null : proof.getStatistics());
     }
 
-    ProofMacroFinishedInfo(ProofMacro macro, Goal goal, Proof proof) {
+    ProofMacroFinishedInfo(ProofMacro macro, Goal goal, @Nullable Proof proof) {
         this(macro, goal, proof, proof == null ? null : proof.getStatistics());
     }
 
@@ -103,7 +105,7 @@ public class ProofMacroFinishedInfo extends DefaultTaskFinishedInfo {
         proofMacroSpecificData.put(key, value);
     }
 
-    public Object getValueFor(String key) {
+    public @Nullable Object getValueFor(String key) {
         return proofMacroSpecificData.get(key);
     }
 
