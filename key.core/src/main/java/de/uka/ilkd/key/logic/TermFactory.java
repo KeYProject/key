@@ -16,7 +16,8 @@ import org.key_project.util.GenerationalCache;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
-import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The TermFactory is the <em>only</em> way to create terms using constructors of class Term or any
@@ -27,6 +28,7 @@ import org.jspecify.annotations.NonNull;
  * This class is used to encapsulate knowledge about the internal term structures. See
  * {@link TermBuilder} for more convenient methods to create terms.
  */
+@NullMarked
 public final class TermFactory {
 
 
@@ -78,7 +80,7 @@ public final class TermFactory {
         return createTerm(op, subs, boundVars, null);
     }
 
-    public JTerm createTerm(@NonNull Operator op, JTerm... subs) {
+    public JTerm createTerm(@Nullable Operator op, JTerm... subs) {
         return createTerm(op, createSubtermArray(subs), null, null);
     }
 
@@ -149,7 +151,7 @@ public final class TermFactory {
      * @param junctor the left-associative operator to combine the terms together
      * @param terms a list of non-null temrs
      */
-    public @NonNull JTerm createTerm(@NonNull Operator junctor, @NonNull List<JTerm> terms) {
+    public JTerm createTerm(Operator junctor, List<JTerm> terms) {
         if (terms.size() == 1) {
             return terms.get(0);
         } else if (terms.size() == 2) {

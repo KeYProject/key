@@ -19,6 +19,8 @@ import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 import org.key_project.util.java.CollectionUtil;
 
+import org.jspecify.annotations.NullMarked;
+
 /**
  * <p>
  * The labeled term class is used for terms that have a label attached.
@@ -35,6 +37,7 @@ import org.key_project.util.java.CollectionUtil;
  * @see JTerm
  * @see TermImpl
  */
+@NullMarked
 public class LabeledTermImpl extends TermImpl {
 
     /**
