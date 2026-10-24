@@ -17,6 +17,7 @@ import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Super constructor reference.
@@ -31,7 +32,7 @@ public class SuperConstructorReference extends SpecialConstructorReference
      * qualifier. Its value is the enclosing instance of the created object with respect to the
      * superclass (JLS 8.8.7.1).
      */
-    protected final ReferencePrefix prefix;
+    protected final @Nullable ReferencePrefix prefix;
 
 
 
@@ -131,7 +132,7 @@ public class SuperConstructorReference extends SpecialConstructorReference
 
 
     @Override
-    public ReferencePrefix getReferencePrefix() {
+    public @Nullable ReferencePrefix getReferencePrefix() {
         return prefix;
     }
 
