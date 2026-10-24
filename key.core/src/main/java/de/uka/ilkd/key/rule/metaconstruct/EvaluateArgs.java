@@ -35,6 +35,8 @@ import de.uka.ilkd.key.rule.inst.SVInstantiations;
 
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
+
 /**
  * The program transformer {@code #evaluateArguments}. It replaces a call by a block. The block
  * evaluates the prefix and the arguments of the call into new local variables. Its last
@@ -48,6 +50,7 @@ import org.key_project.util.collection.ImmutableList;
  * assigns the call to {@code lhs}.
  */
 @TransformerMeta(name = "#evaluateArguments")
+@NullMarked
 public class EvaluateArgs extends ProgramTransformer {
 
     /**
