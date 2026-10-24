@@ -15,12 +15,15 @@ import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
+import org.jspecify.annotations.NullMarked;
+
 /**
  * Throws.
  *
  * @author <TT>AutoDoc</TT>
  */
 
+@NullMarked
 public class Throws extends JavaNonTerminalProgramElement implements TypeReferenceContainer {
 
 

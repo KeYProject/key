@@ -16,12 +16,13 @@ import de.uka.ilkd.key.java.visitor.Visitor;
 import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
-import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 
 /**
  * Variable declaration. taken from COMPOST and changed to achieve an immutable structure
  */
 
+@NullMarked
 public abstract class VariableDeclaration extends JavaDeclaration
         implements TypeReferenceContainer {
 

@@ -16,10 +16,13 @@ import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
+import org.jspecify.annotations.NullMarked;
+
 /**
  * Default.
  *
  */
+@NullMarked
 public class Default extends BranchImp {
 
     /**

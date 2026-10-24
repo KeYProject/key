@@ -16,13 +16,14 @@ import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
-import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 
 /**
  * Try.
  *
  * @author <TT>AutoDoc</TT>
  */
+@NullMarked
 public class Try extends BranchStatement implements StatementContainer, ProgramPrefix {
 
     private final StatementBlock body;
@@ -146,13 +147,11 @@ public class Try extends BranchStatement implements StatementContainer, ProgramP
     }
 
 
-    @NonNull
     public SourceElement getFirstElement() {
         return body.getFirstElement();
     }
 
 
-    @NonNull
     public SourceElement getLastElement() {
         return getChildAt(this.getChildCount() - 1).getLastElement();
     }

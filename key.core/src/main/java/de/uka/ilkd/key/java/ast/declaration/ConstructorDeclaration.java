@@ -18,6 +18,7 @@ import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLConstruct;
 import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
 
 /**
  * The getTypeReference method returns null - constructors do not have explicite return types. A
@@ -25,6 +26,7 @@ import org.key_project.util.collection.ImmutableList;
  * occurs as syntactical element and hence must be represented. taken from COMPOST and changed to
  * achieve an immutable structure
  */
+@NullMarked
 public class ConstructorDeclaration extends MethodDeclaration implements Constructor {
 
     /**

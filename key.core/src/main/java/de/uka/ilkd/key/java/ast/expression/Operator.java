@@ -15,12 +15,15 @@ import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
+import org.jspecify.annotations.NullMarked;
+
 /**
  * Operator base class.
  *
  * @author AL
  */
 
+@NullMarked
 public abstract class Operator extends JavaNonTerminalProgramElement
         implements Expression, ExpressionContainer {
     protected final ImmutableListArray<Expression> children;

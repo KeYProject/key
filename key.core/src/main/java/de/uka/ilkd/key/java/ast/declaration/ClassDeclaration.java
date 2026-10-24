@@ -18,6 +18,8 @@ import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLConstruct;
 import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
+
 /**
  * There are several types of class declarations:
  * <ul>
@@ -57,6 +59,7 @@ import org.key_project.util.collection.ImmutableList;
  * immutable structure
  */
 
+@NullMarked
 public class ClassDeclaration extends TypeDeclaration implements Statement {
 
     protected final Extends extending;
