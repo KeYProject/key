@@ -460,9 +460,13 @@ public interface ImmutableList<T extends @Nullable Object>
     /// @param array the array into which to store the elements, or used for type hint
     /// @return an array containing all elements in this list
     /// @see #iterator()
-    @SuppressWarnings("unchecked")
+    // NullAway does not honor component-nullability of type-variable arrays
+    // (S @Nullable []), misreading the local as S[] with non-null components;
+    // the write below is safe because S extends @Nullable Object. EISOP's
+    // NullnessChecker (the module's conformance gate) accepts these methods.
+    @SuppressWarnings({ "unchecked", "NullAway" })
     default <S extends @Nullable Object> S[] toArray(S[] array) {
-        S[] result;
+        S @Nullable [] result;
         if (array.length < size()) {
             Class<? extends Object[]> arrayClass = array.getClass();
             assert arrayClass.isArray()
@@ -490,14 +494,13 @@ public interface ImmutableList<T extends @Nullable Object>
     // (`@Nullable` from Class.cast vs `@NonNull` of the array).
     @SuppressWarnings("nullness")
     default <S extends @Nullable Object> S[] toArray(Class<S> type) {
-        S[] result = (S[]) Array.newInstance(type, size());
+        S @Nullable [] result = (S[]) Array.newInstance(type, size());
         int pos = 0;
         for (var head : this) {
             result[pos++] = type.cast(head);
         }
         return result;
     }
-
 
     /// A stream object for this collection containing all elements of this collection.
     ///
