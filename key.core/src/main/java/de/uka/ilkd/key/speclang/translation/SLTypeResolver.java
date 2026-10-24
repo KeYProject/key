@@ -7,10 +7,14 @@ package de.uka.ilkd.key.speclang.translation;
 import de.uka.ilkd.key.java.JavaInfo;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Resolves types occurring explicitly in specification expressions (e.g. as part of a static method
  * call MyClass.m()).
  */
+@NullMarked
 public final class SLTypeResolver extends SLExpressionResolver {
 
     public SLTypeResolver(JavaInfo javaInfo, SLResolverManager manager, KeYJavaType specInClass) {
@@ -19,7 +23,7 @@ public final class SLTypeResolver extends SLExpressionResolver {
 
 
     @Override
-    protected boolean canHandleReceiver(SLExpression receiver) {
+    protected boolean canHandleReceiver(@Nullable SLExpression receiver) {
         return true;
     }
 
