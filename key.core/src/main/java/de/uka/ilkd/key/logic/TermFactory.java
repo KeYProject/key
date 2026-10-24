@@ -124,10 +124,12 @@ public final class TermFactory {
             ImmutableList<QuantifiableVariable> boundVars,
             ImmutableList<TermLabel> labels, String origin) {
 
+        final ImmutableArray<QuantifiableVariable> boundVarsNonNull =
+            boundVars != null ? boundVars : NO_BOUND_VARS;
         final TermImpl newTerm =
             (labels == null || labels.isEmpty()
-                    ? new TermImpl(op, subs, boundVars)
-                    : new LabeledTermImpl(op, subs, boundVars, labels, origin));
+                    ? new TermImpl(op, subs, boundVarsNonNull)
+                    : new LabeledTermImpl(op, subs, boundVarsNonNull, labels, origin));
         // Check if caching is possible. It is not possible if a non-empty JavaBlock is available
         // in the term or in one of its children because the meta information like PositionInfos
         // may be different.
