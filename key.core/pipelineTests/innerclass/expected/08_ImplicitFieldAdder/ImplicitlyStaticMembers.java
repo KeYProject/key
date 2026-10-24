@@ -1,28 +1,72 @@
-public class ImplicitlyStaticMembers {
+class LambdaNested {
 
-    static final class Kind extends java.lang.Enum {
+    private final int test;
 
-        public static final Kind A = new Kind();
+    public LambdaNested() {
+        this.test = 1;
+    }
 
-        int a = 1;
+    void m(int i) {
+        int outer = 10;
+        make(new MyFunctionalInterface__2(this));
+    }
 
+<<<<<<<< HEAD:key.core/pipelineTests/innerclass/expected/08_ImplicitFieldAdder/ImplicitlyStaticMembers.java
         private Kind() {
         }
 
         private static String[] $enumConstantNames = { "A" };
+========
+    void make(MyFunctionalInterface f) {
+        f.apply(10);
+    }
+>>>>>>>> 45fe6da35e (Run lambda desugaring before JML processing; regenerate snapshots):key.core/pipelineTests/lambda/expected/10_ImplicitFieldAdder/LambdaNested.java
 
-        public static Kind[] values() {
-            return new Kind[] { A };
+    @java.lang.FunctionalInterface
+    interface MyFunctionalInterface {
+
+        public int apply(int i);
+
+        @javax.annotation.processing.Generated()
+        static private boolean $classInitializationInProgress;
+
+        @javax.annotation.processing.Generated()
+        static private boolean $classErroneous;
+
+        @javax.annotation.processing.Generated()
+        static private boolean $classInitialized;
+
+        @javax.annotation.processing.Generated()
+        static private boolean $classPrepared;
+
+        @javax.annotation.processing.Generated()
+        static public /*@ model */ boolean $staticInv;
+
+        @javax.annotation.processing.Generated()
+        static public /*@ model */ boolean $staticInv_free;
+    }
+
+    private static final class MyFunctionalInterface__2 implements LambdaNested.MyFunctionalInterface {
+
+        public int apply(int a) {
+            MyFunctionalInterface g = new MyFunctionalInterface__1(outer_this_2);
+            return outer_this_2.test + g.apply(a) * 2;
         }
 
-        public static Kind valueOf(String string) {
-            for (Kind e : values()) {
-                if (e.name().equals(string))
-                    return e;
+        private static final class MyFunctionalInterface__1 implements LambdaNested.MyFunctionalInterface {
+
+            public int apply(int x) {
+                return outer_this.test * 2 + x;
             }
-            throw new IllegalArgumentException();
+
+            private final LambdaNested outer_this;
+
+            public MyFunctionalInterface__1(LambdaNested outer_this) {
+                this.outer_this = outer_this;
+            }
         }
 
+<<<<<<<< HEAD:key.core/pipelineTests/innerclass/expected/08_ImplicitFieldAdder/ImplicitlyStaticMembers.java
         public String name() {
             return $enumConstantNames[ordinal()];
         }
@@ -73,6 +117,12 @@ interface Holder {
 
         public Member() {
             a = 2;
+========
+        private final LambdaNested outer_this_2;
+
+        public MyFunctionalInterface__2(LambdaNested outer_this_2) {
+            this.outer_this_2 = outer_this_2;
+>>>>>>>> 45fe6da35e (Run lambda desugaring before JML processing; regenerate snapshots):key.core/pipelineTests/lambda/expected/10_ImplicitFieldAdder/LambdaNested.java
         }
 
         @javax.annotation.processing.Generated()

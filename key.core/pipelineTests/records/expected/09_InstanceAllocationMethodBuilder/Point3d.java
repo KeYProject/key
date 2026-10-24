@@ -32,12 +32,21 @@ final class Point3d extends Record {
 
       @*/
     @javax.annotation.processing.Generated("RecordClassBuilder")
+<<<<<<<< HEAD:key.core/pipelineTests/records/expected/09_InstanceAllocationMethodBuilder/Point3d.java
     Point3d(int x, int y, int z) {
         //Created by RecordClassBuilder.java:242
         this.x = x;
         //Created by RecordClassBuilder.java:242
         this.y = y;
         //Created by RecordClassBuilder.java:242
+========
+    public Point3d(int x, int y, int z) {
+        //Created by RecordClassBuilder.java:132
+        this.x = x;
+        //Created by RecordClassBuilder.java:132
+        this.y = y;
+        //Created by RecordClassBuilder.java:132
+>>>>>>>> 45fe6da35e (Run lambda desugaring before JML processing; regenerate snapshots):key.core/pipelineTests/records/expected/11_InstanceAllocationMethodBuilder/Point3d.java
         this.z = z;
     }
 

@@ -1,81 +1,70 @@
-public class InnerClassesWithInitializers {
+class LambdaNested {
 
-    public class Nested {
+    private final int test;
 
-        int a = 1;
-
-        public Nested() {
-            a = 2;
-        }
-
-        public Nested(int i) {
-            super();
-            a = i;
-        }
-
-        @javax.annotation.processing.Generated()
-        static private boolean $classInitializationInProgress;
-
-        @javax.annotation.processing.Generated()
-        static private boolean $classErroneous;
-
-        @javax.annotation.processing.Generated()
-        static private boolean $classInitialized;
-
-        @javax.annotation.processing.Generated()
-        static private boolean $classPrepared;
-
-        private InnerClassesWithInitializers $enclosingThis;
-
-        @javax.annotation.processing.Generated()
-        static public /*@ model */ boolean $staticInv;
-
-        @javax.annotation.processing.Generated()
-        static public /*@ model */ boolean $staticInv_free;
+    public LambdaNested() {
+        this.test = 1;
     }
 
-    public static class StaticNested {
-
-        int a = 1;
-
-        public StaticNested() {
-            a = 2;
-        }
-
-        public StaticNested(int i) {
-            super();
-            a = i;
-        }
-
-        @javax.annotation.processing.Generated()
-        static private boolean $classInitializationInProgress;
-
-        @javax.annotation.processing.Generated()
-        static private boolean $classErroneous;
-
-        @javax.annotation.processing.Generated()
-        static private boolean $classInitialized;
-
-        @javax.annotation.processing.Generated()
-        static private boolean $classPrepared;
-
-        @javax.annotation.processing.Generated()
-        static public /*@ model */ boolean $staticInv;
-
-        @javax.annotation.processing.Generated()
-        static public /*@ model */ boolean $staticInv_free;
+    void m(int i) {
+        int outer = 10;
+        make(new MyFunctionalInterface__2(this));
     }
 
-    public class InnerWithThisConstructorInvocation {
+    void make(MyFunctionalInterface f) {
+        f.apply(10);
+    }
 
-        int a = 1;
+    @java.lang.FunctionalInterface
+    interface MyFunctionalInterface {
 
-        public InnerWithThisConstructorInvocation(int i) {
-            a = i;
+        public int apply(int i);
+
+        @javax.annotation.processing.Generated()
+        static private boolean $classInitializationInProgress;
+
+        @javax.annotation.processing.Generated()
+        static private boolean $classErroneous;
+
+        @javax.annotation.processing.Generated()
+        static private boolean $classInitialized;
+
+        @javax.annotation.processing.Generated()
+        static private boolean $classPrepared;
+
+        @javax.annotation.processing.Generated()
+        static public /*@ model */ boolean $staticInv;
+
+        @javax.annotation.processing.Generated()
+        static public /*@ model */ boolean $staticInv_free;
+
+        public static MyFunctionalInterface $allocate();
+    }
+
+    private static final class MyFunctionalInterface__2 implements LambdaNested.MyFunctionalInterface {
+
+        public int apply(int a) {
+            MyFunctionalInterface g = new MyFunctionalInterface__1(outer_this_2);
+            return outer_this_2.test + g.apply(a) * 2;
         }
 
-        public InnerWithThisConstructorInvocation() {
-            this(5);
+        private static final class MyFunctionalInterface__1 implements LambdaNested.MyFunctionalInterface {
+
+            public int apply(int x) {
+                return outer_this.test * 2 + x;
+            }
+
+            private final LambdaNested outer_this;
+
+            public MyFunctionalInterface__1(LambdaNested outer_this) {
+                this.outer_this = outer_this;
+            }
+        }
+
+        private final LambdaNested outer_this_2;
+
+        public MyFunctionalInterface__2(LambdaNested outer_this_2) {
+            this.outer_this_2 = outer_this_2;
         }
 
         @javax.annotation.processing.Generated()
@@ -90,13 +79,13 @@ public class InnerClassesWithInitializers {
         @javax.annotation.processing.Generated()
         static private boolean $classPrepared;
 
-        private InnerClassesWithInitializers $enclosingThis;
-
         @javax.annotation.processing.Generated()
         static public /*@ model */ boolean $staticInv;
 
         @javax.annotation.processing.Generated()
         static public /*@ model */ boolean $staticInv_free;
+
+        public static MyFunctionalInterface__2 $allocate();
     }
 
     @javax.annotation.processing.Generated()
@@ -116,4 +105,6 @@ public class InnerClassesWithInitializers {
 
     @javax.annotation.processing.Generated()
     static public /*@ model */ boolean $staticInv_free;
+
+    public static LambdaNested $allocate();
 }
