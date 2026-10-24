@@ -6,11 +6,13 @@ package de.uka.ilkd.key.proof;
 
 import org.key_project.util.Properties;
 
+import org.jspecify.annotations.NullMarked;
 
 /**
  *
  * @author christoph
  */
+@NullMarked
 public interface StrategyInfoUndoMethod {
 
     void undo(Properties strategyInfos);
