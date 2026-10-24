@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.java.ast.statement;
 
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.*;
 import de.uka.ilkd.key.java.ast.*;
@@ -17,6 +18,7 @@ import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Try.
@@ -51,7 +53,8 @@ public class Try extends BranchStatement implements StatementContainer, ProgramP
     public Try(StatementBlock body) {
         super(null, null);
         this.body = body;
-        this.branches = null;
+        // empty default: a try may legitimately have no catch/finally branches
+        this.branches = new ImmutableArray<>(new Branch[0]);
         ProgramPrefixUtil.ProgramPrefixInfo info = ProgramPrefixUtil.computeEssentials(this);
         prefixLength = info.getLength();
         innerMostMethodFrame = info.getInnerMostMethodFrame();
@@ -137,7 +140,7 @@ public class Try extends BranchStatement implements StatementContainer, ProgramP
     }
 
     @Override
-    public MethodFrame getInnerMostMethodFrame() {
+    public @Nullable MethodFrame getInnerMostMethodFrame() {
         return innerMostMethodFrame;
     }
 

@@ -17,6 +17,7 @@ import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Variable declaration. taken from COMPOST and changed to achieve an immutable structure
@@ -30,7 +31,7 @@ public abstract class VariableDeclaration extends JavaDeclaration
      * Type reference.
      */
 
-    protected final TypeReference typeReference;
+    protected final @Nullable TypeReference typeReference;
 
     /**
      * this field stores if parent is an InterfaceDeclaration because we will be unable to walk the
@@ -155,7 +156,7 @@ public abstract class VariableDeclaration extends JavaDeclaration
      * @return the type reference.
      */
 
-    public TypeReference getTypeReference() {
+    public @Nullable TypeReference getTypeReference() {
         return typeReference;
     }
 
