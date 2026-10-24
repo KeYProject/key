@@ -48,6 +48,9 @@ checkerframework-qual = { module = "io.github.eisop:checker-qual", version.ref =
 checkerframework-util = { module = "io.github.eisop:checker-util", version.ref = "eisop" }
 checkerframework = { module = "io.github.eisop:checker", version.ref = "eisop" }
 
+# NullAway (fast JSpecify-aware nullness checker for trials)
+nullaway = { module = "com.uber.nullaway:nullaway", version.ref = "nullaway" }
+
 # Testing
 assertj-core = { module = "org.assertj:assertj-core", version.ref = "assertj" }
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
