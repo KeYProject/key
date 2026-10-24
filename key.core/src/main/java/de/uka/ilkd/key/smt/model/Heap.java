@@ -8,12 +8,15 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Objects;
 
+import org.jspecify.annotations.NullMarked;
+
 /**
  * Represents a heap in the SMT model.
  *
  * @author mihai
  *
  */
+@NullMarked
 public class Heap {
     /**
      * The name of the heap.

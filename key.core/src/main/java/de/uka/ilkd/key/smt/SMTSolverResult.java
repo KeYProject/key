@@ -9,6 +9,7 @@ import java.util.Objects;
 /**
  * Encapsulates the result of a single solver.
  */
+@NullMarked
 public class SMTSolverResult {
 
     /**
