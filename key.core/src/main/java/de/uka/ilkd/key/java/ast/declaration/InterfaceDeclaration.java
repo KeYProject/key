@@ -30,11 +30,12 @@ import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLConstruct;
 import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
-import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 
 /**
  * Interface declaration.
  */
+@NullMarked
 public class InterfaceDeclaration extends TypeDeclaration {
     protected final Extends extending;
 

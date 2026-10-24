@@ -14,10 +14,13 @@ import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
+import org.jspecify.annotations.NullMarked;
+
 /**
  * Switch.
  */
 
+@NullMarked
 public class Switch extends BranchStatement
         implements ExpressionContainer, VariableScope, TypeScope {
 

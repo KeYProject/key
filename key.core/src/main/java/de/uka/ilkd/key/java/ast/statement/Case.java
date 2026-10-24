@@ -14,10 +14,13 @@ import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
+import org.jspecify.annotations.NullMarked;
+
 /**
  * Case.
  *
  */
+@NullMarked
 public class Case extends BranchImp implements ExpressionContainer {
 
     /**

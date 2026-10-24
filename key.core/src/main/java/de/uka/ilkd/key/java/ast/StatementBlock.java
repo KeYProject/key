@@ -24,12 +24,13 @@ import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 import org.key_project.util.parsing.Position;
 
-import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
  * Statement block. taken from COMPOST and changed to achieve an immutable structure
  */
+@NullMarked
 public class StatementBlock extends JavaStatement implements StatementContainer,
         TypeDeclarationContainer, VariableScope, TypeScope, ProgramPrefix {
 
@@ -41,8 +42,7 @@ public class StatementBlock extends JavaStatement implements StatementContainer,
 
     private final int prefixLength;
 
-    @Nullable
-    private final MethodFrame innerMostMethodFrame;
+    private @Nullable MethodFrame innerMostMethodFrame;
     private final ImmutableList<TextualJMLConstruct> attachedJML;
 
     public StatementBlock(
@@ -272,7 +272,6 @@ public class StatementBlock extends JavaStatement implements StatementContainer,
     }
 
 
-    @NonNull
     public SourceElement getFirstElement() {
         if (isEmpty()) {
             return this;
@@ -314,9 +313,8 @@ public class StatementBlock extends JavaStatement implements StatementContainer,
         return prefixLength;
     }
 
-    @Nullable
     @Override
-    public MethodFrame getInnerMostMethodFrame() {
+    public @Nullable MethodFrame getInnerMostMethodFrame() {
         return innerMostMethodFrame;
     }
 
