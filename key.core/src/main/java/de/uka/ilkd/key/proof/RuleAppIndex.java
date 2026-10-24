@@ -19,6 +19,7 @@ import org.key_project.prover.sequent.SequentChangeInfo;
 import org.key_project.prover.strategy.NewRuleListener;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 import static org.key_project.prover.indexing.RuleAppIndexMode.INTERACTIVE;
@@ -26,6 +27,7 @@ import static org.key_project.prover.indexing.RuleAppIndexMode.INTERACTIVE;
 /**
  * manages the possible application of rules (RuleApps)
  */
+@NullMarked
 public final class RuleAppIndex {
 
     private final Goal goal;
@@ -43,7 +45,7 @@ public final class RuleAppIndex {
 
     private final BuiltInRuleAppIndex builtInRuleAppIndex;
 
-    private NewRuleListener ruleListener = null;
+    private @Nullable NewRuleListener ruleListener = null;
 
     private final NewRuleListener newRuleListener = new NewRuleListener() {
         public void ruleAdded(RuleApp taclet, PosInOccurrence pos) {
