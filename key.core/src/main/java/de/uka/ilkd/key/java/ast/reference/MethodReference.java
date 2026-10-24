@@ -42,7 +42,7 @@ public class MethodReference extends JavaNonTerminalProgramElement
     /**
      * Access path.
      */
-    protected final ReferencePrefix prefix;
+    protected final @Nullable ReferencePrefix prefix;
 
     /**
      * Name.
@@ -54,7 +54,8 @@ public class MethodReference extends JavaNonTerminalProgramElement
      */
     protected final ImmutableListArray<? extends Expression> arguments;
 
-    public MethodReference(ExtList args, MethodName n, ReferencePrefix p, PositionInfo pos) {
+    public MethodReference(ExtList args, MethodName n, @Nullable ReferencePrefix p,
+            PositionInfo pos) {
         super(pos);
         this.prefix = p;
         name = n;
@@ -126,7 +127,7 @@ public class MethodReference extends JavaNonTerminalProgramElement
      * @return the reference prefix.
      */
     @Override
-    public ReferencePrefix getReferencePrefix() {
+    public @Nullable ReferencePrefix getReferencePrefix() {
         return prefix;
     }
 
