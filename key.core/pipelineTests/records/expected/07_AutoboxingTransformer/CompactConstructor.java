@@ -23,9 +23,15 @@ final class Mapping extends Record {
             from = "abc";
             to = "def";
         }
+<<<<<<<< HEAD:key.core/pipelineTests/records/expected/07_AutoboxingTransformer/CompactConstructor.java
         //Created by RecordClassBuilder.java:242
         this.from = from;
         //Created by RecordClassBuilder.java:242
+========
+        //Created by RecordClassBuilder.java:132
+        this.from = from;
+        //Created by RecordClassBuilder.java:132
+>>>>>>>> 45fe6da35e (Run lambda desugaring before JML processing; regenerate snapshots):key.core/pipelineTests/records/expected/08_JMLTransformer/CompactConstructor.java
         this.to = to;
     }
 

@@ -52,13 +52,21 @@ public class Test {
         if (!@($classInitialized)) {
             if (!@($classInitializationInProgress)) {
                 if (!@($classPrepared)) {
+<<<<<<<< HEAD:key.core/pipelineTests/simple/expected/18_LocalClassTransformation/Test.java
                     //Created by ClassInitializeMethodBuilder.java:203
+========
+                    //Created by ClassInitializeMethodBuilder.java:220
+>>>>>>>> 45fe6da35e (Run lambda desugaring before JML processing; regenerate snapshots):key.core/pipelineTests/simple/expected/18_ConstantStringExpressionEvaluator/Test.java
                     @($clprepare());
                 }
                 if (@($classErroneous)) {
                     throw new java.lang.NoClassDefFoundError();
                 }
+<<<<<<<< HEAD:key.core/pipelineTests/simple/expected/18_LocalClassTransformation/Test.java
                 //Created by ClassInitializeMethodBuilder.java:227
+========
+                //Created by ClassInitializeMethodBuilder.java:244
+>>>>>>>> 45fe6da35e (Run lambda desugaring before JML processing; regenerate snapshots):key.core/pipelineTests/simple/expected/18_ConstantStringExpressionEvaluator/Test.java
                 @($classInitializationInProgress) = true;
                 try {
                     @(java.lang.Object.$clinit());
@@ -66,6 +74,7 @@ public class Test {
                         // should be resolved to 2
                         abc = 1 + 1;
                     }
+<<<<<<<< HEAD:key.core/pipelineTests/simple/expected/18_LocalClassTransformation/Test.java
                 }//Created by ClassInitializeMethodBuilder.java:178
                  catch (java.lang.Error err) {
                     //Created by ClassInitializeMethodBuilder.java:138
@@ -85,6 +94,27 @@ public class Test {
                 //Created by ClassInitializeMethodBuilder.java:235
                 @($classErroneous) = false;
                 //Created by ClassInitializeMethodBuilder.java:237
+========
+                }//Created by ClassInitializeMethodBuilder.java:195
+                 catch (java.lang.Error err) {
+                    //Created by ClassInitializeMethodBuilder.java:155
+                    @($classInitializationInProgress) = false;
+                    //Created by ClassInitializeMethodBuilder.java:156
+                    @($classErroneous) = true;
+                    throw err;
+                } catch (java.lang.Throwable twa) {
+                    //Created by ClassInitializeMethodBuilder.java:155
+                    @($classInitializationInProgress) = false;
+                    //Created by ClassInitializeMethodBuilder.java:156
+                    @($classErroneous) = true;
+                    throw new java.lang.ExceptionInInitializerError(twa);
+                }
+                //Created by ClassInitializeMethodBuilder.java:250
+                @($classInitializationInProgress) = false;
+                //Created by ClassInitializeMethodBuilder.java:252
+                @($classErroneous) = false;
+                //Created by ClassInitializeMethodBuilder.java:254
+>>>>>>>> 45fe6da35e (Run lambda desugaring before JML processing; regenerate snapshots):key.core/pipelineTests/simple/expected/18_ConstantStringExpressionEvaluator/Test.java
                 @($classInitialized) = true;
             }
         }
@@ -165,12 +195,17 @@ public class SubClass extends Test {
         if (!@($classInitialized)) {
             if (!@($classInitializationInProgress)) {
                 if (!@($classPrepared)) {
+<<<<<<<< HEAD:key.core/pipelineTests/simple/expected/18_LocalClassTransformation/Test.java
                     //Created by ClassInitializeMethodBuilder.java:203
+========
+                    //Created by ClassInitializeMethodBuilder.java:220
+>>>>>>>> 45fe6da35e (Run lambda desugaring before JML processing; regenerate snapshots):key.core/pipelineTests/simple/expected/18_ConstantStringExpressionEvaluator/Test.java
                     @($clprepare());
                 }
                 if (@($classErroneous)) {
                     throw new java.lang.NoClassDefFoundError();
                 }
+<<<<<<<< HEAD:key.core/pipelineTests/simple/expected/18_LocalClassTransformation/Test.java
                 //Created by ClassInitializeMethodBuilder.java:227
                 @($classInitializationInProgress) = true;
                 try {
@@ -194,6 +229,31 @@ public class SubClass extends Test {
                 //Created by ClassInitializeMethodBuilder.java:235
                 @($classErroneous) = false;
                 //Created by ClassInitializeMethodBuilder.java:237
+========
+                //Created by ClassInitializeMethodBuilder.java:244
+                @($classInitializationInProgress) = true;
+                try {
+                    @(Test.$clinit());
+                }//Created by ClassInitializeMethodBuilder.java:195
+                 catch (java.lang.Error err) {
+                    //Created by ClassInitializeMethodBuilder.java:155
+                    @($classInitializationInProgress) = false;
+                    //Created by ClassInitializeMethodBuilder.java:156
+                    @($classErroneous) = true;
+                    throw err;
+                } catch (java.lang.Throwable twa) {
+                    //Created by ClassInitializeMethodBuilder.java:155
+                    @($classInitializationInProgress) = false;
+                    //Created by ClassInitializeMethodBuilder.java:156
+                    @($classErroneous) = true;
+                    throw new java.lang.ExceptionInInitializerError(twa);
+                }
+                //Created by ClassInitializeMethodBuilder.java:250
+                @($classInitializationInProgress) = false;
+                //Created by ClassInitializeMethodBuilder.java:252
+                @($classErroneous) = false;
+                //Created by ClassInitializeMethodBuilder.java:254
+>>>>>>>> 45fe6da35e (Run lambda desugaring before JML processing; regenerate snapshots):key.core/pipelineTests/simple/expected/18_ConstantStringExpressionEvaluator/Test.java
                 @($classInitialized) = true;
             }
         }

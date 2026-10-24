@@ -1,16 +1,12 @@
-public class InnerClassesWithInitializers {
+import java.util.Objects;
+import java.util.function.Function;
+import java.util.function.Predicate;
 
-    public class Nested {
+class LambdaMethodRef {
 
-        int a = 1;
+    static class Box {
 
-        public Nested() {
-            a = 2;
-        }
-
-        public Nested(int i) {
-            super();
-            a = i;
+        Box(int size) {
         }
 
         @javax.annotation.processing.Generated()
@@ -25,28 +21,16 @@ public class InnerClassesWithInitializers {
         @javax.annotation.processing.Generated()
         static private boolean $classPrepared;
 
-        private InnerClassesWithInitializers $enclosingThis;
-
         @javax.annotation.processing.Generated()
         static public /*@ model */ boolean $staticInv;
 
         @javax.annotation.processing.Generated()
         static public /*@ model */ boolean $staticInv_free;
 
-        public static Nested $allocate();
+        public static Box $allocate();
 
-        public void $init(InnerClassesWithInitializers $ENCLOSING_THIS) {
-            this.$enclosingThis = $ENCLOSING_THIS;
+        void $init(int size) {
             super.$init();
-            this.a = 1;
-            a = 2;
-        }
-
-        public void $init(InnerClassesWithInitializers $ENCLOSING_THIS, int i) {
-            this.$enclosingThis = $ENCLOSING_THIS;
-            super.$init();
-            this.a = 1;
-            a = i;
         }
 
         static private void $clprepare() {
@@ -56,12 +40,17 @@ public class InnerClassesWithInitializers {
             if (!@($classInitialized)) {
                 if (!@($classInitializationInProgress)) {
                     if (!@($classPrepared)) {
+<<<<<<<< HEAD:key.core/pipelineTests/innerclass/expected/17_CreateObjectBuilder/InnerClassesWithInitializers.java
                         //Created by ClassInitializeMethodBuilder.java:203
+========
+                        //Created by ClassInitializeMethodBuilder.java:220
+>>>>>>>> 45fe6da35e (Run lambda desugaring before JML processing; regenerate snapshots):key.core/pipelineTests/lambda/expected/15_PrepareObjectBuilder/LambdaMethodRef.java
                         @($clprepare());
                     }
                     if (@($classErroneous)) {
                         throw new java.lang.NoClassDefFoundError();
                     }
+<<<<<<<< HEAD:key.core/pipelineTests/innerclass/expected/17_CreateObjectBuilder/InnerClassesWithInitializers.java
                     //Created by ClassInitializeMethodBuilder.java:227
                     @($classInitializationInProgress) = true;
                     try {
@@ -85,6 +74,31 @@ public class InnerClassesWithInitializers {
                     //Created by ClassInitializeMethodBuilder.java:235
                     @($classErroneous) = false;
                     //Created by ClassInitializeMethodBuilder.java:237
+========
+                    //Created by ClassInitializeMethodBuilder.java:244
+                    @($classInitializationInProgress) = true;
+                    try {
+                        @(java.lang.Object.$clinit());
+                    }//Created by ClassInitializeMethodBuilder.java:195
+                     catch (java.lang.Error err) {
+                        //Created by ClassInitializeMethodBuilder.java:155
+                        @($classInitializationInProgress) = false;
+                        //Created by ClassInitializeMethodBuilder.java:156
+                        @($classErroneous) = true;
+                        throw err;
+                    } catch (java.lang.Throwable twa) {
+                        //Created by ClassInitializeMethodBuilder.java:155
+                        @($classInitializationInProgress) = false;
+                        //Created by ClassInitializeMethodBuilder.java:156
+                        @($classErroneous) = true;
+                        throw new java.lang.ExceptionInInitializerError(twa);
+                    }
+                    //Created by ClassInitializeMethodBuilder.java:250
+                    @($classInitializationInProgress) = false;
+                    //Created by ClassInitializeMethodBuilder.java:252
+                    @($classErroneous) = false;
+                    //Created by ClassInitializeMethodBuilder.java:254
+>>>>>>>> 45fe6da35e (Run lambda desugaring before JML processing; regenerate snapshots):key.core/pipelineTests/lambda/expected/15_PrepareObjectBuilder/LambdaMethodRef.java
                     @($classInitialized) = true;
                 }
             }
@@ -92,47 +106,41 @@ public class InnerClassesWithInitializers {
 
         protected void $prepare() {
             super.$prepare();
-            //Created by PrepareObjectBuilder.java:95
-            this.a = 0;
-            //Created by PrepareObjectBuilder.java:95
-            this.$enclosingThis = null;
         }
 
         private void $prepareEnter() {
             super.$prepare();
-            //Created by PrepareObjectBuilder.java:95
-            this.a = 0;
-            //Created by PrepareObjectBuilder.java:95
-            this.$enclosingThis = null;
-        }
-
-        public Nested $create() {
-            //Created by CreateBuilder.java:58
-            this.$initialized = false;
-            $prepareEnter();
-            return this;
-        }
-
-        public static Nested $createObject() {
-            Nested __NEW__;
-            //Created by CreateObjectBuilder.java:71
-            __NEW__ = Nested.$allocate();
-            __NEW__.$create()@Nested
-            return __NEW__;
         }
     }
 
-    public static class StaticNested {
+    Predicate<Object> nullTest() {
+        Predicate<Object> p = new Predicate__1();
+        return p;
+    }
 
-        int a = 1;
+    Function<String, Integer> length() {
+        Function<String, Integer> f = new Function__1();
+        return f;
+    }
 
-        public StaticNested() {
-            a = 2;
+    Predicate<String> bounded() {
+        String s = "abc";
+        Predicate<String> p = new Predicate__2(s);
+        return p;
+    }
+
+    Function<Integer, Box> factory() {
+        Function<Integer, Box> f = new Function__2();
+        return f;
+    }
+
+    private static final class Predicate__1 implements java.util.function.Predicate<java.lang.Object> {
+
+        public boolean test(java.lang.Object p0) {
+            return Objects.isNull(p0);
         }
 
-        public StaticNested(int i) {
-            super();
-            a = i;
+        public Predicate__1() {
         }
 
         @javax.annotation.processing.Generated()
@@ -153,18 +161,10 @@ public class InnerClassesWithInitializers {
         @javax.annotation.processing.Generated()
         static public /*@ model */ boolean $staticInv_free;
 
-        public static StaticNested $allocate();
+        public static Predicate__1 $allocate();
 
         public void $init() {
             super.$init();
-            this.a = 1;
-            a = 2;
-        }
-
-        public void $init(int i) {
-            super.$init();
-            this.a = 1;
-            a = i;
         }
 
         static private void $clprepare() {
@@ -174,12 +174,17 @@ public class InnerClassesWithInitializers {
             if (!@($classInitialized)) {
                 if (!@($classInitializationInProgress)) {
                     if (!@($classPrepared)) {
+<<<<<<<< HEAD:key.core/pipelineTests/innerclass/expected/17_CreateObjectBuilder/InnerClassesWithInitializers.java
                         //Created by ClassInitializeMethodBuilder.java:203
+========
+                        //Created by ClassInitializeMethodBuilder.java:220
+>>>>>>>> 45fe6da35e (Run lambda desugaring before JML processing; regenerate snapshots):key.core/pipelineTests/lambda/expected/15_PrepareObjectBuilder/LambdaMethodRef.java
                         @($clprepare());
                     }
                     if (@($classErroneous)) {
                         throw new java.lang.NoClassDefFoundError();
                     }
+<<<<<<<< HEAD:key.core/pipelineTests/innerclass/expected/17_CreateObjectBuilder/InnerClassesWithInitializers.java
                     //Created by ClassInitializeMethodBuilder.java:227
                     @($classInitializationInProgress) = true;
                     try {
@@ -203,6 +208,31 @@ public class InnerClassesWithInitializers {
                     //Created by ClassInitializeMethodBuilder.java:235
                     @($classErroneous) = false;
                     //Created by ClassInitializeMethodBuilder.java:237
+========
+                    //Created by ClassInitializeMethodBuilder.java:244
+                    @($classInitializationInProgress) = true;
+                    try {
+                        @(java.lang.Object.$clinit());
+                    }//Created by ClassInitializeMethodBuilder.java:195
+                     catch (java.lang.Error err) {
+                        //Created by ClassInitializeMethodBuilder.java:155
+                        @($classInitializationInProgress) = false;
+                        //Created by ClassInitializeMethodBuilder.java:156
+                        @($classErroneous) = true;
+                        throw err;
+                    } catch (java.lang.Throwable twa) {
+                        //Created by ClassInitializeMethodBuilder.java:155
+                        @($classInitializationInProgress) = false;
+                        //Created by ClassInitializeMethodBuilder.java:156
+                        @($classErroneous) = true;
+                        throw new java.lang.ExceptionInInitializerError(twa);
+                    }
+                    //Created by ClassInitializeMethodBuilder.java:250
+                    @($classInitializationInProgress) = false;
+                    //Created by ClassInitializeMethodBuilder.java:252
+                    @($classErroneous) = false;
+                    //Created by ClassInitializeMethodBuilder.java:254
+>>>>>>>> 45fe6da35e (Run lambda desugaring before JML processing; regenerate snapshots):key.core/pipelineTests/lambda/expected/15_PrepareObjectBuilder/LambdaMethodRef.java
                     @($classInitialized) = true;
                 }
             }
@@ -210,42 +240,20 @@ public class InnerClassesWithInitializers {
 
         protected void $prepare() {
             super.$prepare();
-            //Created by PrepareObjectBuilder.java:95
-            this.a = 0;
         }
 
         private void $prepareEnter() {
             super.$prepare();
-            //Created by PrepareObjectBuilder.java:95
-            this.a = 0;
-        }
-
-        public StaticNested $create() {
-            //Created by CreateBuilder.java:58
-            this.$initialized = false;
-            $prepareEnter();
-            return this;
-        }
-
-        public static StaticNested $createObject() {
-            StaticNested __NEW__;
-            //Created by CreateObjectBuilder.java:71
-            __NEW__ = StaticNested.$allocate();
-            __NEW__.$create()@StaticNested
-            return __NEW__;
         }
     }
 
-    public class InnerWithThisConstructorInvocation {
+    private static final class Function__1 implements java.util.function.Function<java.lang.String, java.lang.Integer> {
 
-        int a = 1;
-
-        public InnerWithThisConstructorInvocation(int i) {
-            a = i;
+        public java.lang.Integer apply(java.lang.String p0) {
+            return p0.length();
         }
 
-        public InnerWithThisConstructorInvocation() {
-            this(5);
+        public Function__1() {
         }
 
         @javax.annotation.processing.Generated()
@@ -260,26 +268,16 @@ public class InnerClassesWithInitializers {
         @javax.annotation.processing.Generated()
         static private boolean $classPrepared;
 
-        private InnerClassesWithInitializers $enclosingThis;
-
         @javax.annotation.processing.Generated()
         static public /*@ model */ boolean $staticInv;
 
         @javax.annotation.processing.Generated()
         static public /*@ model */ boolean $staticInv_free;
 
-        public static InnerWithThisConstructorInvocation $allocate();
+        public static Function__1 $allocate();
 
-        public void $init(InnerClassesWithInitializers $ENCLOSING_THIS, int i) {
-            this.$enclosingThis = $ENCLOSING_THIS;
+        public void $init() {
             super.$init();
-            this.a = 1;
-            a = i;
-        }
-
-        public void $init(InnerClassesWithInitializers $ENCLOSING_THIS) {
-            this.$enclosingThis = $ENCLOSING_THIS;
-            this.$init($ENCLOSING_THIS, 5);
         }
 
         static private void $clprepare() {
@@ -289,12 +287,17 @@ public class InnerClassesWithInitializers {
             if (!@($classInitialized)) {
                 if (!@($classInitializationInProgress)) {
                     if (!@($classPrepared)) {
+<<<<<<<< HEAD:key.core/pipelineTests/innerclass/expected/17_CreateObjectBuilder/InnerClassesWithInitializers.java
                         //Created by ClassInitializeMethodBuilder.java:203
+========
+                        //Created by ClassInitializeMethodBuilder.java:220
+>>>>>>>> 45fe6da35e (Run lambda desugaring before JML processing; regenerate snapshots):key.core/pipelineTests/lambda/expected/15_PrepareObjectBuilder/LambdaMethodRef.java
                         @($clprepare());
                     }
                     if (@($classErroneous)) {
                         throw new java.lang.NoClassDefFoundError();
                     }
+<<<<<<<< HEAD:key.core/pipelineTests/innerclass/expected/17_CreateObjectBuilder/InnerClassesWithInitializers.java
                     //Created by ClassInitializeMethodBuilder.java:227
                     @($classInitializationInProgress) = true;
                     try {
@@ -318,6 +321,118 @@ public class InnerClassesWithInitializers {
                     //Created by ClassInitializeMethodBuilder.java:235
                     @($classErroneous) = false;
                     //Created by ClassInitializeMethodBuilder.java:237
+========
+                    //Created by ClassInitializeMethodBuilder.java:244
+                    @($classInitializationInProgress) = true;
+                    try {
+                        @(java.lang.Object.$clinit());
+                    }//Created by ClassInitializeMethodBuilder.java:195
+                     catch (java.lang.Error err) {
+                        //Created by ClassInitializeMethodBuilder.java:155
+                        @($classInitializationInProgress) = false;
+                        //Created by ClassInitializeMethodBuilder.java:156
+                        @($classErroneous) = true;
+                        throw err;
+                    } catch (java.lang.Throwable twa) {
+                        //Created by ClassInitializeMethodBuilder.java:155
+                        @($classInitializationInProgress) = false;
+                        //Created by ClassInitializeMethodBuilder.java:156
+                        @($classErroneous) = true;
+                        throw new java.lang.ExceptionInInitializerError(twa);
+                    }
+                    //Created by ClassInitializeMethodBuilder.java:250
+                    @($classInitializationInProgress) = false;
+                    //Created by ClassInitializeMethodBuilder.java:252
+                    @($classErroneous) = false;
+                    //Created by ClassInitializeMethodBuilder.java:254
+                    @($classInitialized) = true;
+                }
+            }
+        }
+
+        protected void $prepare() {
+            super.$prepare();
+        }
+
+        private void $prepareEnter() {
+            super.$prepare();
+        }
+    }
+
+    private static final class Predicate__2 implements java.util.function.Predicate<java.lang.String> {
+
+        public boolean test(java.lang.String arg0) {
+            return this._outer_final_s.isEmpty();
+        }
+
+        private final String _outer_final_s;
+
+        public Predicate__2(String s) {
+            this._outer_final_s = s;
+        }
+
+        @javax.annotation.processing.Generated()
+        static private boolean $classInitializationInProgress;
+
+        @javax.annotation.processing.Generated()
+        static private boolean $classErroneous;
+
+        @javax.annotation.processing.Generated()
+        static private boolean $classInitialized;
+
+        @javax.annotation.processing.Generated()
+        static private boolean $classPrepared;
+
+        @javax.annotation.processing.Generated()
+        static public /*@ model */ boolean $staticInv;
+
+        @javax.annotation.processing.Generated()
+        static public /*@ model */ boolean $staticInv_free;
+
+        public static Predicate__2 $allocate();
+
+        public void $init(String s) {
+            super.$init();
+            this._outer_final_s = s;
+        }
+
+        static private void $clprepare() {
+        }
+
+        static public void $clinit() {
+            if (!@($classInitialized)) {
+                if (!@($classInitializationInProgress)) {
+                    if (!@($classPrepared)) {
+                        //Created by ClassInitializeMethodBuilder.java:220
+                        @($clprepare());
+                    }
+                    if (@($classErroneous)) {
+                        throw new java.lang.NoClassDefFoundError();
+                    }
+                    //Created by ClassInitializeMethodBuilder.java:244
+                    @($classInitializationInProgress) = true;
+                    try {
+                        @(java.lang.Object.$clinit());
+                    }//Created by ClassInitializeMethodBuilder.java:195
+                     catch (java.lang.Error err) {
+                        //Created by ClassInitializeMethodBuilder.java:155
+                        @($classInitializationInProgress) = false;
+                        //Created by ClassInitializeMethodBuilder.java:156
+                        @($classErroneous) = true;
+                        throw err;
+                    } catch (java.lang.Throwable twa) {
+                        //Created by ClassInitializeMethodBuilder.java:155
+                        @($classInitializationInProgress) = false;
+                        //Created by ClassInitializeMethodBuilder.java:156
+                        @($classErroneous) = true;
+                        throw new java.lang.ExceptionInInitializerError(twa);
+                    }
+                    //Created by ClassInitializeMethodBuilder.java:250
+                    @($classInitializationInProgress) = false;
+                    //Created by ClassInitializeMethodBuilder.java:252
+                    @($classErroneous) = false;
+                    //Created by ClassInitializeMethodBuilder.java:254
+>>>>>>>> 45fe6da35e (Run lambda desugaring before JML processing; regenerate snapshots):key.core/pipelineTests/lambda/expected/15_PrepareObjectBuilder/LambdaMethodRef.java
                     @($classInitialized) = true;
                 }
             }
@@ -326,32 +441,96 @@ public class InnerClassesWithInitializers {
         protected void $prepare() {
             super.$prepare();
             //Created by PrepareObjectBuilder.java:95
-            this.a = 0;
-            //Created by PrepareObjectBuilder.java:95
-            this.$enclosingThis = null;
+            this._outer_final_s = null;
         }
 
         private void $prepareEnter() {
             super.$prepare();
             //Created by PrepareObjectBuilder.java:95
-            this.a = 0;
-            //Created by PrepareObjectBuilder.java:95
-            this.$enclosingThis = null;
+            this._outer_final_s = null;
+        }
+    }
+
+    private static final class Function__2 implements java.util.function.Function<java.lang.Integer, LambdaMethodRef.Box> {
+
+        public LambdaMethodRef.Box apply(java.lang.Integer p0) {
+            return new Box(p0);
         }
 
-        public InnerWithThisConstructorInvocation $create() {
-            //Created by CreateBuilder.java:58
-            this.$initialized = false;
-            $prepareEnter();
-            return this;
+        public Function__2() {
         }
 
-        public static InnerWithThisConstructorInvocation $createObject() {
-            InnerWithThisConstructorInvocation __NEW__;
-            //Created by CreateObjectBuilder.java:71
-            __NEW__ = InnerWithThisConstructorInvocation.$allocate();
-            __NEW__.$create()@InnerWithThisConstructorInvocation
-            return __NEW__;
+        @javax.annotation.processing.Generated()
+        static private boolean $classInitializationInProgress;
+
+        @javax.annotation.processing.Generated()
+        static private boolean $classErroneous;
+
+        @javax.annotation.processing.Generated()
+        static private boolean $classInitialized;
+
+        @javax.annotation.processing.Generated()
+        static private boolean $classPrepared;
+
+        @javax.annotation.processing.Generated()
+        static public /*@ model */ boolean $staticInv;
+
+        @javax.annotation.processing.Generated()
+        static public /*@ model */ boolean $staticInv_free;
+
+        public static Function__2 $allocate();
+
+        public void $init() {
+            super.$init();
+        }
+
+        static private void $clprepare() {
+        }
+
+        static public void $clinit() {
+            if (!@($classInitialized)) {
+                if (!@($classInitializationInProgress)) {
+                    if (!@($classPrepared)) {
+                        //Created by ClassInitializeMethodBuilder.java:220
+                        @($clprepare());
+                    }
+                    if (@($classErroneous)) {
+                        throw new java.lang.NoClassDefFoundError();
+                    }
+                    //Created by ClassInitializeMethodBuilder.java:244
+                    @($classInitializationInProgress) = true;
+                    try {
+                        @(java.lang.Object.$clinit());
+                    }//Created by ClassInitializeMethodBuilder.java:195
+                     catch (java.lang.Error err) {
+                        //Created by ClassInitializeMethodBuilder.java:155
+                        @($classInitializationInProgress) = false;
+                        //Created by ClassInitializeMethodBuilder.java:156
+                        @($classErroneous) = true;
+                        throw err;
+                    } catch (java.lang.Throwable twa) {
+                        //Created by ClassInitializeMethodBuilder.java:155
+                        @($classInitializationInProgress) = false;
+                        //Created by ClassInitializeMethodBuilder.java:156
+                        @($classErroneous) = true;
+                        throw new java.lang.ExceptionInInitializerError(twa);
+                    }
+                    //Created by ClassInitializeMethodBuilder.java:250
+                    @($classInitializationInProgress) = false;
+                    //Created by ClassInitializeMethodBuilder.java:252
+                    @($classErroneous) = false;
+                    //Created by ClassInitializeMethodBuilder.java:254
+                    @($classInitialized) = true;
+                }
+            }
+        }
+
+        protected void $prepare() {
+            super.$prepare();
+        }
+
+        private void $prepareEnter() {
+            super.$prepare();
         }
     }
 
@@ -373,12 +552,13 @@ public class InnerClassesWithInitializers {
     @javax.annotation.processing.Generated()
     static public /*@ model */ boolean $staticInv_free;
 
-    public static InnerClassesWithInitializers $allocate();
+    public static LambdaMethodRef $allocate();
 
-    public InnerClassesWithInitializers() {
+    public LambdaMethodRef() {
     }
 
     public void $init() {
+        super.$init();
         super.$init();
     }
 
@@ -389,12 +569,17 @@ public class InnerClassesWithInitializers {
         if (!@($classInitialized)) {
             if (!@($classInitializationInProgress)) {
                 if (!@($classPrepared)) {
+<<<<<<<< HEAD:key.core/pipelineTests/innerclass/expected/17_CreateObjectBuilder/InnerClassesWithInitializers.java
                     //Created by ClassInitializeMethodBuilder.java:203
+========
+                    //Created by ClassInitializeMethodBuilder.java:220
+>>>>>>>> 45fe6da35e (Run lambda desugaring before JML processing; regenerate snapshots):key.core/pipelineTests/lambda/expected/15_PrepareObjectBuilder/LambdaMethodRef.java
                     @($clprepare());
                 }
                 if (@($classErroneous)) {
                     throw new java.lang.NoClassDefFoundError();
                 }
+<<<<<<<< HEAD:key.core/pipelineTests/innerclass/expected/17_CreateObjectBuilder/InnerClassesWithInitializers.java
                 //Created by ClassInitializeMethodBuilder.java:227
                 @($classInitializationInProgress) = true;
                 try {
@@ -418,6 +603,31 @@ public class InnerClassesWithInitializers {
                 //Created by ClassInitializeMethodBuilder.java:235
                 @($classErroneous) = false;
                 //Created by ClassInitializeMethodBuilder.java:237
+========
+                //Created by ClassInitializeMethodBuilder.java:244
+                @($classInitializationInProgress) = true;
+                try {
+                    @(java.lang.Object.$clinit());
+                }//Created by ClassInitializeMethodBuilder.java:195
+                 catch (java.lang.Error err) {
+                    //Created by ClassInitializeMethodBuilder.java:155
+                    @($classInitializationInProgress) = false;
+                    //Created by ClassInitializeMethodBuilder.java:156
+                    @($classErroneous) = true;
+                    throw err;
+                } catch (java.lang.Throwable twa) {
+                    //Created by ClassInitializeMethodBuilder.java:155
+                    @($classInitializationInProgress) = false;
+                    //Created by ClassInitializeMethodBuilder.java:156
+                    @($classErroneous) = true;
+                    throw new java.lang.ExceptionInInitializerError(twa);
+                }
+                //Created by ClassInitializeMethodBuilder.java:250
+                @($classInitializationInProgress) = false;
+                //Created by ClassInitializeMethodBuilder.java:252
+                @($classErroneous) = false;
+                //Created by ClassInitializeMethodBuilder.java:254
+>>>>>>>> 45fe6da35e (Run lambda desugaring before JML processing; regenerate snapshots):key.core/pipelineTests/lambda/expected/15_PrepareObjectBuilder/LambdaMethodRef.java
                 @($classInitialized) = true;
             }
         }
@@ -429,20 +639,5 @@ public class InnerClassesWithInitializers {
 
     private void $prepareEnter() {
         super.$prepare();
-    }
-
-    public InnerClassesWithInitializers $create() {
-        //Created by CreateBuilder.java:58
-        this.$initialized = false;
-        $prepareEnter();
-        return this;
-    }
-
-    public static InnerClassesWithInitializers $createObject() {
-        InnerClassesWithInitializers __NEW__;
-        //Created by CreateObjectBuilder.java:71
-        __NEW__ = InnerClassesWithInitializers.$allocate();
-        __NEW__.$create()@InnerClassesWithInitializers
-        return __NEW__;
     }
 }
