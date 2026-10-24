@@ -25,6 +25,7 @@ import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
  * rule application must not be one side of an equation that is the instantiation of the first
  * if-formula. If the rule application is admissible, zero is returned.
  */
+@NullMarked
 @StableCost
 public class CheckApplyEqFeature extends BinaryTacletAppFeature {
 

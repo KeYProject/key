@@ -41,6 +41,7 @@ import org.key_project.prover.strategy.costbased.termfeature.TermPredicateTermFe
 import org.key_project.prover.strategy.costbased.termgenerator.SequentFormulasGenerator;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 
 import static de.uka.ilkd.key.logic.equality.RenamingTermProperty.RENAMING_TERM_PROPERTY;
 import static de.uka.ilkd.key.strategy.JavaStaticFeatureCollection.*;
@@ -592,7 +593,7 @@ public class JavaCardDLStrategy extends JavaAbstractFeatureStrategy
 
 
     @Override
-    public @NonNull Name name() {
+    public Name name() {
         return new Name(JAVA_CARD_DL_STRATEGY);
     }
 

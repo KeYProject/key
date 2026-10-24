@@ -24,6 +24,8 @@ import org.key_project.prover.strategy.costbased.MutableState;
 import org.key_project.prover.strategy.costbased.quantifierHeuristics.TriggerTreatment;
 import org.key_project.prover.strategy.costbased.termgenerator.TermGenerator;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 public class HeuristicInstantiation implements TermGenerator {
 
@@ -78,7 +80,7 @@ public class HeuristicInstantiation implements TermGenerator {
         private final Sort quantifiedVarSort;
         private final Function quantifiedVarSortCast;
 
-        private Term nextInst = null;
+        private @Nullable Term nextInst = null;
         private final TermServices services;
 
         private HIIterator(Iterator<Term> it, QuantifiableVariable var, Services services) {

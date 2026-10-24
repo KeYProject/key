@@ -18,6 +18,7 @@ import org.key_project.prover.strategy.costbased.termProjection.TermBuffer;
 import org.key_project.prover.strategy.costbased.termgenerator.TermGenerator;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 
 /// Feature representing a `ChoicePoint` that iterates over the terms returned by a
 /// `TermGenerator`. The terms are stored in a `TermBuffer` one after the other

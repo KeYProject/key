@@ -27,6 +27,7 @@ import static de.uka.ilkd.key.logic.equality.IrrelevantTermLabelsProperty.IRRELE
  */
 // Stable: compares the find term against the taclet's replacewith template, both fixed for a given
 // rule application.
+@NullMarked
 @StableCost
 public class DiffFindAndReplacewithFeature extends BinaryTacletAppFeature {
 

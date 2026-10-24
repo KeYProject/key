@@ -15,6 +15,7 @@ import org.key_project.prover.sequent.PosInOccurrence;
  *
  * @author christoph
  */
+@NullMarked
 public class RemoveParentUpdateModifier implements Modifier {
     @Override
     public PosInOccurrence modifyPosition(PosInOccurrence pos) {

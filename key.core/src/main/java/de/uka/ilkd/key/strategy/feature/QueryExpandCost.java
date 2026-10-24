@@ -34,6 +34,7 @@ import static de.uka.ilkd.key.logic.equality.IrrelevantTermLabelsProperty.IRRELE
  *
  * @author gladisch
  */
+@NullMarked
 public class QueryExpandCost implements Feature {
     private static final Logger LOGGER = LoggerFactory.getLogger(QueryExpandCost.class);
 

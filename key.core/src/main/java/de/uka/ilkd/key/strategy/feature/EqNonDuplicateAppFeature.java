@@ -20,6 +20,7 @@ import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
  * meta-constructs correctly (these constructs return equal, but not identical formulas in case of a
  * failure), but is less efficient.
  */
+@NullMarked
 public class EqNonDuplicateAppFeature extends AbstractNonDuplicateAppFeature {
 
     public static final Feature INSTANCE = new EqNonDuplicateAppFeature();

@@ -20,6 +20,7 @@ import org.key_project.prover.strategy.costbased.termfeature.BinaryTermFeature;
 import org.key_project.prover.strategy.costbased.termfeature.TermFeature;
 
 
+@NullMarked
 public class SeqContainsExecutableCodeFeature extends BinaryFeature {
 
     private final TermFeature tf;

@@ -11,6 +11,7 @@ import org.key_project.prover.strategy.costbased.termfeature.TermFeature;
 
 import static de.uka.ilkd.key.strategy.JavaStaticFeatureCollection.op;
 
+@NullMarked
 class ValueTermFeature {
 
     public ValueTermFeature(TermFeature nullTerm) {

@@ -20,6 +20,7 @@ import org.key_project.util.collection.ImmutableList;
 // application's \assumes instantiations. The find can be a proper sub-formula (replace_known's
 // \find(b)), so the formula sits above the find term; a sibling rewrite then changes the formula
 // while the find subterm survives. Reusable only while the find formula is unchanged.
+@NullMarked
 @WeakStableCost
 public class DiffFindAndAssumesFeature extends BinaryTacletAppFeature {
     public static DiffFindAndAssumesFeature create() {

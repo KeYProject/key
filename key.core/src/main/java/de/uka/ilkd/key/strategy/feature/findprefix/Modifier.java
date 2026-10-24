@@ -12,6 +12,7 @@ import org.key_project.prover.sequent.PosInOccurrence;
  *
  * @author christoph
  */
+@NullMarked
 interface Modifier {
     /**
      * Function which delivers a new position based on pos.

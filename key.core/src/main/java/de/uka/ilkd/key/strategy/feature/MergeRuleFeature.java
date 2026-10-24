@@ -25,6 +25,7 @@ import org.key_project.prover.strategy.costbased.feature.Feature;
  *
  * @author Dominic Scheurer
  */
+@NullMarked
 public class MergeRuleFeature implements Feature {
     public static final Feature INSTANCE = new MergeRuleFeature();
 

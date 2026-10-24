@@ -17,6 +17,7 @@ import org.key_project.prover.strategy.costbased.feature.WeakStableCost;
 // WeakStable, not Stable: with stepsUpwards > 0 (e.g. FocusProjection.create(1)) this walks up
 // from the find subterm, so it reads the surrounding find formula -- valid only while that
 // formula is unchanged.
+@NullMarked
 @WeakStableCost
 public class FocusProjection implements ProjectionToTerm {
     private final int stepsUpwards;
