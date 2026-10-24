@@ -82,3 +82,6 @@ key.core.testgen/testcases/arrayutil/actual/src/test/java/TestGeneric0.java
 
 # Java Flight Recorder output (e.g. runJfrProbe default mt-jfr-probe.jfr)
 *.jfr
+
+# SDD scratch (ledger, reports)
+.superpowers/
