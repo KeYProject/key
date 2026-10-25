@@ -39,6 +39,7 @@ import org.key_project.util.collection.ImmutableSet;
  *
  * @author christoph
  */
+@NullMarked
 public class UseInformationFlowContractMacro extends StrategyProofMacro {
 
     @Override
@@ -89,7 +90,7 @@ public class UseInformationFlowContractMacro extends StrategyProofMacro {
 
     @Override
     protected UseInformationFlowContractMacro.PropExpansionStrategy createStrategy(Proof proof,
-            PosInOccurrence posInOcc) {
+            @Nullable PosInOccurrence posInOcc) {
         return new UseInformationFlowContractMacro.PropExpansionStrategy(getAdmittedRuleNames());
     }
 
