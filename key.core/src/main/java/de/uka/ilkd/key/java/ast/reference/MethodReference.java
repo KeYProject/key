@@ -315,7 +315,7 @@ public class MethodReference extends JavaNonTerminalProgramElement
      * @param ec the execution context of this reference
      * @return the static type of the prefix
      */
-    public KeYJavaType determineStaticPrefixType(Services services, ExecutionContext ec) {
+    public KeYJavaType determineStaticPrefixType(Services services, @Nullable ExecutionContext ec) {
         final KeYJavaType prefixType;
         if (prefix == null) {
             prefixType = classToSearch(services, ec);
@@ -441,8 +441,11 @@ public class MethodReference extends JavaNonTerminalProgramElement
         v.performActionOnMethodReference(this);
     }
 
-    public KeYJavaType getKeYJavaType(Services services, ExecutionContext ec) {
-        IProgramMethod meth = method(services, determineStaticPrefixType(services, ec), ec);
+    public KeYJavaType getKeYJavaType(Services services, @Nullable ExecutionContext ec) {
+        final ExecutionContext context = Objects.requireNonNull(ec,
+            "execution context required for method reference");
+        IProgramMethod meth = method(services, determineStaticPrefixType(services, context),
+            context);
         if (meth == null) {
             throw new IllegalStateException(
                 "Could not determine type for method " + name.toString());

@@ -630,7 +630,9 @@ public final class TypeConverter {
      * evaluated
      *
      * @param e the Expression whose type has to be retrieved
-     * @param ec the ExecutionContext of expression <tt>e</tt>
+     * @param ec the ExecutionContext of expression <tt>e</tt>, if any; expressions that do not
+     *        depend on a context (e.g. variables with declared types) resolve their own type when
+     *        no context is available
      * @return the KeYJavaType of expression <tt>e</tt>
      */
     public KeYJavaType getKeYJavaType(Expression e, ExecutionContext ec) {
