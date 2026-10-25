@@ -396,7 +396,8 @@ public class KeYProgModelInfo {
         for (int i = 0; i < members.size(); i++) {
             final MemberDeclaration member = members.get(i);
             if (member instanceof IProgramMethod pm
-                    && pm.getMethodDeclaration().getName().equals(name)) {
+                    && Objects.requireNonNull(pm.getMethodDeclaration(),
+                        "no method declaration for the implicit method").getName().equals(name)) {
                 return pm;
             }
         }
@@ -426,7 +427,7 @@ public class KeYProgModelInfo {
 
     // TODO: copied from TransformationPipeLineServices we should have some utility class to avoid
     // copy-and-past
-    public ClassOrInterfaceType getType(String... names) {
+    public @Nullable ClassOrInterfaceType getType(String... names) {
         ClassOrInterfaceType type = null;
         for (String name : names) {
             type = new ClassOrInterfaceType(type, name);

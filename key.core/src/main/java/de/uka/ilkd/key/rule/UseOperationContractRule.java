@@ -171,7 +171,7 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
                 && !(rp instanceof TypeReference)) {
             return null;
         } else {
-            return new Pair<Expression, MethodOrConstructorReference>(actualResult, mr);
+            return new MethodCall(actualResult, mr);
         }
     }
 
@@ -472,13 +472,12 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
         }
 
         // active statement must be method call or new
-        final @Nullable Pair<Expression, MethodOrConstructorReference> methodCall =
-            getMethodCall(progPost.javaBlock(), services);
+        final MethodCall methodCall = getMethodCall(progPost.javaBlock(), services);
         if (methodCall == null) {
             return null;
         }
-        final Expression actualResult = methodCall.first;
-        final MethodOrConstructorReference mr = methodCall.second;
+        final Expression actualResult = methodCall.actualResult();
+        final MethodOrConstructorReference mr = methodCall.mr();
         assert mr != null;
         // arguments of method call must be simple expressions
         final ExecutionContext ec =
