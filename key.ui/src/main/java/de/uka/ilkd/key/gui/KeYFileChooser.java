@@ -30,6 +30,7 @@ import org.key_project.util.java.IOUtil;
  * @author Wolfram Pfeifer: refactoring: extend JFileChooser instead of wrapping it (avoids the need
  *         for delegating many methods)
  */
+@NullMarked
 public final class KeYFileChooser extends JFileChooser {
 
     /** default file filter for loading files */
@@ -100,7 +101,7 @@ public final class KeYFileChooser extends JFileChooser {
     private boolean saveDialog;
 
     /** this is used to reset the path if the user presses the cancel button */
-    private File resetFile = null;
+    private @Nullable File resetFile = null;
 
     public KeYFileChooser(File initDir) {
         super(initDir);
@@ -178,7 +179,7 @@ public final class KeYFileChooser extends JFileChooser {
     }
 
     @Override
-    public void setDialogTitle(String title) {
+    public void setDialogTitle(@Nullable String title) {
         super.setDialogTitle(Objects.requireNonNullElse(title, "Select file to load"));
     }
 
@@ -201,7 +202,8 @@ public final class KeYFileChooser extends JFileChooser {
      * @param extension the desired file name extension (usually ".proof")
      * @return either of {@link #APPROVE_OPTION}, {@link #CANCEL_OPTION}, or {@link #ERROR_OPTION}
      */
-    public int showSaveDialog(Component parent, File originalFile, String extension) {
+    public int showSaveDialog(Component parent, @Nullable File originalFile,
+            @Nullable String extension) {
         File selectedFile;
         if (originalFile == null) {
             selectedFile = getCurrentDirectory();
@@ -236,7 +238,6 @@ public final class KeYFileChooser extends JFileChooser {
             resetFile = selectedFile;
         }
 
-
         setSelectedFile(resetFile);
         setSaveDialog(true);
 
@@ -250,7 +251,7 @@ public final class KeYFileChooser extends JFileChooser {
      * @param selectedFile the file or directory that shall be currently selected
      * @return either of {@link #APPROVE_OPTION}, {@link #CANCEL_OPTION}, or {@link #ERROR_OPTION}
      */
-    public int showSaveDialog(Component parent, File selectedFile) {
+    public int showSaveDialog(Component parent, @Nullable File selectedFile) {
         if (selectedFile != null) {
             if (selectedFile.isDirectory()) {
                 setSelectedFile(null);

@@ -53,6 +53,7 @@ import org.key_project.util.collection.ImmutableSet;
 import org.key_project.util.collection.Pair;
 
 import org.antlr.v4.runtime.misc.ParseCancellationException;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -63,6 +64,7 @@ import org.slf4j.LoggerFactory;
  *
  * @author Mattias Ulbrich
  */
+@NullMarked
 public class WindowUserInterfaceControl extends AbstractMediatorUserInterfaceControl {
     private static final Logger LOGGER = LoggerFactory.getLogger(WindowUserInterfaceControl.class);
 
@@ -94,7 +96,6 @@ public class WindowUserInterfaceControl extends AbstractMediatorUserInterfaceCon
             }
         };
     }
-
 
     public void loadProblem(Path file, Consumer<ProblemLoader> configure) {
         ProblemLoader problemLoader = getProblemLoader(file, null, null, null, getMediator());
@@ -352,7 +353,8 @@ public class WindowUserInterfaceControl extends AbstractMediatorUserInterfaceCon
     }
 
     @Override
-    public IBuiltInRuleApp completeBuiltInRuleApp(IBuiltInRuleApp app, Goal goal, boolean forced) {
+    public @Nullable IBuiltInRuleApp completeBuiltInRuleApp(IBuiltInRuleApp app, Goal goal,
+            boolean forced) {
         if (mainWindow.getMediator().isInAutoMode()) {
             return AbstractProofControl.completeBuiltInRuleAppByDefault(app, goal, forced);
         }
@@ -374,14 +376,15 @@ public class WindowUserInterfaceControl extends AbstractMediatorUserInterfaceCon
         return mainWindow.getMediator();
     }
 
-
     /**
      * {@inheritDoc}
      */
     @Override
-    public AbstractProblemLoader load(Profile profile, Path file, List<Path> classPath,
-            Path bootClassPath, List<Path> includes, Properties poPropertiesToForce,
-            boolean forceNewProfileOfNewProofs, Consumer<Proof> callback)
+    public AbstractProblemLoader load(@Nullable Profile profile, Path file,
+            @Nullable List<Path> classPath,
+            @Nullable Path bootClassPath, @Nullable List<Path> includes,
+            @Nullable Properties poPropertiesToForce,
+            boolean forceNewProfileOfNewProofs, @Nullable Consumer<Proof> callback)
             throws ProblemLoaderException {
         if (file != null) {
             mainWindow.getRecentFiles().addRecentFile(file.toAbsolutePath().toString(), profile,
@@ -476,7 +479,7 @@ public class WindowUserInterfaceControl extends AbstractMediatorUserInterfaceCon
         }
     }
 
-    protected static Pair<Path, String> fileName(Proof proof, String fileExtension) {
+    protected static Pair<Path, String> fileName(@Nullable Proof proof, String fileExtension) {
         // TODO: why do we use GUI components here?
         final KeYFileChooser jFC = KeYFileChooser.getFileChooser("Choose filename to save proof");
 

@@ -28,6 +28,7 @@ import static de.uka.ilkd.key.nparser.JavaKeYLexer.*;
  *
  * @author Mattias Ulbrich
  */
+@NullMarked
 public class KeYEditorLexer implements SourceHighlightDocument.EditorLexer {
 
     /** highight color for KeY keywords (dark red/violet) */
