@@ -29,6 +29,7 @@ import org.key_project.util.collection.ImmutableList;
  *
  * @author christoph
  */
+@NullMarked
 public class FocusIsSubFormulaOfInfFlowContractAppFeature implements Feature {
 
     public static final Feature INSTANCE = new FocusIsSubFormulaOfInfFlowContractAppFeature();
