@@ -36,6 +36,7 @@ import org.jspecify.annotations.Nullable;
  * @author weigl
  * @see ViewSettings#getFolderBookmarks()
  */
+@NullMarked
 public class KeYFileChooserBookmarkPanel extends JPanel {
     private final @NonNull JFileChooser chooser;
 
@@ -46,7 +47,6 @@ public class KeYFileChooserBookmarkPanel extends JPanel {
         new SortedDefaultListModel<>(Comparator.comparing(BookmarkEntry::temporary)
                 .thenComparing(entry -> entry.folder().getAbsolutePath()));
     private final JList<BookmarkEntry> listBookmarks = new JList<>(bookmarks);
-
 
     private final KeyAction actionAddBookmark = new AddBookmarkAction();
     private final KeyAction actionRemoveBookmark = new RemoveBookmarkAction();

@@ -4,7 +4,6 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.gui.settings;
 
-
 import java.awt.*;
 import java.io.File;
 import java.util.Arrays;
@@ -19,6 +18,7 @@ import net.miginfocom.layout.AC;
 import net.miginfocom.layout.CC;
 import net.miginfocom.layout.LC;
 import net.miginfocom.swing.MigLayout;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -32,6 +32,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @author weigl
  */
+@NullMarked
 public abstract class SettingsPanel extends SimpleSettingsPanel {
     private static final long serialVersionUID = 3465371513326517504L;
 
@@ -72,7 +73,7 @@ public abstract class SettingsPanel extends SimpleSettingsPanel {
      * @param info
      * @param components
      */
-    protected void addRowWithHelp(String info, JComponent... components) {
+    protected void addRowWithHelp(@Nullable String info, JComponent... components) {
         boolean hasInfo = info != null && !info.isEmpty();
         for (JComponent component : components) {
             component.setAlignmentX(LEFT_ALIGNMENT);
@@ -113,7 +114,6 @@ public abstract class SettingsPanel extends SimpleSettingsPanel {
 
     }
 
-
     /**
      * @param title
      * @param info
@@ -122,12 +122,11 @@ public abstract class SettingsPanel extends SimpleSettingsPanel {
      * @return
      */
     protected JCheckBox addCheckBox(String title, String info, boolean value,
-            final Validator<Boolean> validator) {
+            final @Nullable Validator<Boolean> validator) {
         JCheckBox checkBox = createCheckBox(title, value, validator);
         addRowWithHelp(info, new JLabel(), checkBox);
         return checkBox;
     }
-
 
     /**
      * @param title
@@ -243,21 +242,19 @@ public abstract class SettingsPanel extends SimpleSettingsPanel {
         addRowWithHelp(helpText, label, component);
     }
 
-
     protected JTextArea addTextArea(String title, String text, String info,
-            final Validator<String> validator) {
+            final @Nullable Validator<String> validator) {
         JScrollPane field = createTextArea(text, validator);
         addTitledComponent(title, field, info);
         return (JTextArea) field.getViewport().getView();
     }
 
     protected JTextArea addTextAreaWithoutScroll(String title, String text, String info,
-            final Validator<String> validator) {
+            final @Nullable Validator<String> validator) {
         JTextArea field = createTextAreaWithoutScroll(text, validator);
         addTitledComponent(title, field, info);
         return field;
     }
-
 
     /**
      * @param title
@@ -272,7 +269,6 @@ public abstract class SettingsPanel extends SimpleSettingsPanel {
         addTitledComponent(title, field, info);
         return field;
     }
-
 
     protected JTextField addTextField(String title, String text, String info,
             final Validator<String> validator, JComponent additionalActions) {
