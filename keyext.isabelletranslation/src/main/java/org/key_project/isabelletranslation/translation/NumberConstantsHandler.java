@@ -22,8 +22,8 @@ import org.jspecify.annotations.Nullable;
 @NullMarked
 public class NumberConstantsHandler implements IsabelleHandler {
 
-    private Function numberSymbol;
-    private Services services;
+    private @Nullable Function numberSymbol;
+    private @Nullable Services services;
 
     @Override
     public void init(IsabelleMasterHandler masterHandler, Services services,
