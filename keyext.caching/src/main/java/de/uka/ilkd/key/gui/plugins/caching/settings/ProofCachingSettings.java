@@ -53,8 +53,17 @@ public class ProofCachingSettings extends AbstractPropertiesSettings {
     private final AbstractPropertiesSettings.PropertyEntry<String> prune =
         createStringProperty(PRUNE_KEY, PRUNE_COPY);
 
+    /**
+     * The {@code createXProperty} calls below are made on {@code this} while the receiver is
+     * still under initialization (EISOP initialization check); safe here since no subclass state
+     * is involved in these superclass factory methods, suppressed with a scoped key.
+     */
+    @SuppressWarnings("nullness:method.invocation.invalid")
     public ProofCachingSettings() {
         super("ProofCaching");
+        this.enabled = createBooleanProperty(ENABLED_KEY, true);
+        this.dispose = createStringProperty(DISPOSE_KEY, DISPOSE_COPY);
+        this.prune = createStringProperty(PRUNE_KEY, PRUNE_COPY);
     }
 
     public boolean getEnabled() {
