@@ -20,6 +20,14 @@ import org.jspecify.annotations.NullMarked;
 @NullMarked
 public class OpenFileAction extends MainWindowAction {
 
+    /**
+     * The action-configuration setters are called on {@code this} while the receiver is still
+     * under initialization (EISOP initialization check); safe here, suppressed with a scoped key.
+     * The working directory lookup below must succeed: the action is only constructed from the
+     * standalone GUI entry point after {@code PathConfig} setup, and the previous code crashed
+     * with a NPE for a missing directory anyway (explicit crash-equivalent guard).
+     */
+    @SuppressWarnings("nullness:method.invocation.invalid")
     public OpenFileAction(MainWindow mainWindow) {
         super(mainWindow);
         setName("Load...");
