@@ -962,7 +962,6 @@ class LambdaMethodRef {
 
     public void $init() {
         super.$init();
-        super.$init();
     }
 
     static private void $clprepare() {
