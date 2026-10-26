@@ -54,7 +54,6 @@ public class JavaParserFactory {
     private final List<CompilationUnit> bootClasses;
     private final List<CompilationUnit> libraryClasses;
     private final List<CompilationUnit> userClasses;
-    private final List<TypeSolver> additionalSolvers = new ArrayList<>();
 
 
     public JavaParserFactory(Services services) {
@@ -129,17 +128,6 @@ public class JavaParserFactory {
     public List<CompilationUnit> getLibraryClasses() {
         return Collections.unmodifiableList(libraryClasses);
     }
-
-    /**
-     * Registers an additional {@link TypeSolver} that is consulted after the boot,
-     * library and user classes. Used e.g. to make the JDK classes available for symbol
-     * resolution ({@code ReflectionTypeSolver}) when no boot classpath is configured.
-     */
-    public void addTypeSolver(TypeSolver solver) {
-        additionalSolvers.add(solver);
-        typeSolver.lazyRebuild();
-    }
-
 
     private ParserConfiguration getConfiguration() {
         if (config == null) {
@@ -247,9 +235,6 @@ public class JavaParserFactory {
             ct.add(new ListTypeSolver(bootClasses));
             ct.add(new ListTypeSolver(libraryClasses));
             ct.add(new ListTypeSolver(userClasses));
-            for (TypeSolver s : additionalSolvers) {
-                ct.add(s);
-            }
             delegate = ct;
         }
 
