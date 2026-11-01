@@ -11,6 +11,7 @@ import org.key_project.prover.sequent.PosInOccurrence;
 import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Interface for the rules of external solvers
@@ -35,7 +36,7 @@ public interface ExternalSolverRule extends BuiltInRule {
 
 
     @Override
-    default boolean isApplicable(Goal goal, PosInOccurrence pio) {
+    default boolean isApplicable(Goal goal, @Nullable PosInOccurrence pio) {
         return false;
     }
 

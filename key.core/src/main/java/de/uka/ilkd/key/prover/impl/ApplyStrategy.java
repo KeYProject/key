@@ -104,9 +104,9 @@ public class ApplyStrategy extends DefaultProver<Goal> {
         int maxSteps = strategySettings.getMaxSteps();
         long timeout = strategySettings.getTimeout();
 
-        boolean stopAtFirstNonCloseableGoal = proof.getSettings().getStrategySettings()
-                .getActiveStrategyProperties().getProperty(StrategyProperties.STOPMODE_OPTIONS_KEY)
-                .equals(StrategyProperties.STOPMODE_NONCLOSE);
+        boolean stopAtFirstNonCloseableGoal = StrategyProperties.STOPMODE_NONCLOSE.equals(
+            proof.getSettings().getStrategySettings().getActiveStrategyProperties()
+                    .getProperty(StrategyProperties.STOPMODE_OPTIONS_KEY));
         return start(proof, goals, maxSteps, timeout, stopAtFirstNonCloseableGoal);
     }
 
@@ -168,7 +168,8 @@ public class ApplyStrategy extends DefaultProver<Goal> {
 
         ApplyStrategyInfo<Goal> result;
         try {
-            result = doWork(goalChooser, stopCondition);
+            result = doWork(Objects.requireNonNull(goalChooser),
+                Objects.requireNonNull(stopCondition));
         } finally {
             proof().removeProofTreeListener(treeListener);
         }
@@ -187,8 +188,10 @@ public class ApplyStrategy extends DefaultProver<Goal> {
      * defined in the proof's {@link StrategySettings} or the default one of this
      * {@link ApplyStrategy#defaultGoalChooser} otherwise.
      *
-     * @param proof The {@link Proof} for which an {@link GoalChooser} is required.
-     * @return The {@link GoalChooser} to use.
+     * @param proof The {@link Proof} for which an {@link GoalChooser} is required. May be
+     *        {@code null} (a fresh prover that has not run yet, e.g. when {@link #clear()} resets
+     *        it); the default goal chooser is returned in that case.
+     * @return The {@link GoalChooser} to use. Never {@code null}.
      */
     private GoalChooser<Goal> getGoalChooserForProof(Proof proof) {
         GoalChooser<Goal> chooser = null;
@@ -219,6 +222,7 @@ public class ApplyStrategy extends DefaultProver<Goal> {
      * @see de.uka.ilkd.key.prover.ProverCore#clear()
      */
     @Override
+    @SuppressWarnings("nullness:assignment.type.incompatible")
     public void clear() {
         final GoalChooser<Goal> goalChooser = getGoalChooserForProof(proof());
         proof = null;

@@ -96,7 +96,7 @@ public class SMTSolverResult {
     }
 
 
-    public boolean equals(Object o) {
+    public boolean equals(@Nullable Object o) {
         if (!(o instanceof SMTSolverResult ssr)) {
             return false;
         }

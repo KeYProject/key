@@ -65,6 +65,7 @@ public class NewSMTTranslationSettings extends AbstractSettings {
 
     // Legacy Properties-based Settings API: kept for loading .key/.props settings sections.
     @Override
+    @SuppressWarnings("nullness:argument.type.incompatible")
     public void readSettings(Properties props) {
         for (Object k : props.keySet()) {
             String key = k.toString();
@@ -118,8 +119,7 @@ public class NewSMTTranslationSettings extends AbstractSettings {
      * @param key the key to look up
      * @return the value for the key, null if not present
      */
-    @Nullable
-    public String get(String key) {
+    public @Nullable String get(String key) {
         return map.get(key);
     }
 
@@ -130,8 +130,7 @@ public class NewSMTTranslationSettings extends AbstractSettings {
      * @param value the non-null value to set
      * @return the value that was in the map prior to the call (see {@link Map#put(Object, Object)}.
      */
-    @Nullable
-    public String put(String key, String value) {
+    public @Nullable String put(String key, String value) {
         var old = map.get(key);
         String result = map.put(Objects.requireNonNull(key), Objects.requireNonNull(value));
         firePropertyChange(key, old, value);
