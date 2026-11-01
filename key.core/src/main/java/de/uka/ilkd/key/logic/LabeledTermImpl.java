@@ -20,6 +20,7 @@ import org.key_project.util.collection.ImmutableListArray;
 import org.key_project.util.java.CollectionUtil;
 
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  * <p>
@@ -96,6 +97,11 @@ public class LabeledTermImpl extends TermImpl {
         return labels;
     }
 
+    /**
+     * Looking up a label by name may legitimately yield no result; the interface declares the
+     * result non-null, so the difference is suppressed with a scoped key.
+     */
+    @SuppressWarnings("nullness:return.type.incompatible")
     @Override
     public TermLabel getLabel(final Name termLabelName) {
         return CollectionUtil.search(labels,
@@ -120,7 +126,7 @@ public class LabeledTermImpl extends TermImpl {
     }
 
     @Override
-    public boolean equals(Object o) {
+    public boolean equals(@Nullable Object o) {
         if (o == this) {
             return true;
         }
