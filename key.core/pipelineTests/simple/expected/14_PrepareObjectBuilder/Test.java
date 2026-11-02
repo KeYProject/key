@@ -92,13 +92,13 @@ public class Test {
 
     protected void $prepare() {
         super.$prepare();
-        //Created by PrepareObjectBuilder.java:95
+        //Created by PrepareObjectBuilder.java:97
         this.memberVar = 0;
     }
 
     private void $prepareEnter() {
         super.$prepare();
-        //Created by PrepareObjectBuilder.java:95
+        //Created by PrepareObjectBuilder.java:97
         this.memberVar = 0;
     }
 }
@@ -186,13 +186,13 @@ public class SubClass extends Test {
 
     protected void $prepare() {
         super.$prepare();
-        //Created by PrepareObjectBuilder.java:95
+        //Created by PrepareObjectBuilder.java:97
         this.memberVar = 0;
     }
 
     private void $prepareEnter() {
         super.$prepare();
-        //Created by PrepareObjectBuilder.java:95
+        //Created by PrepareObjectBuilder.java:97
         this.memberVar = 0;
     }
 }

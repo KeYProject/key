@@ -122,18 +122,18 @@ public class OuterClass {
 
         protected void $prepare() {
             super.$prepare();
-            //Created by PrepareObjectBuilder.java:95
+            //Created by PrepareObjectBuilder.java:97
             this.test = null;
         }
 
         private void $prepareEnter() {
             super.$prepare();
-            //Created by PrepareObjectBuilder.java:95
+            //Created by PrepareObjectBuilder.java:97
             this.test = null;
         }
 
         public MyRecord $create() {
-            //Created by CreateBuilder.java:58
+            //Created by CreateBuilder.java:60
             this.$initialized = false;
             $prepareEnter();
             return this;
@@ -217,7 +217,7 @@ public class OuterClass {
     }
 
     public OuterClass $create() {
-        //Created by CreateBuilder.java:58
+        //Created by CreateBuilder.java:60
         this.$initialized = false;
         $prepareEnter();
         return this;

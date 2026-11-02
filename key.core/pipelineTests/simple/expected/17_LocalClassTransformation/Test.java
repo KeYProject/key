@@ -92,18 +92,18 @@ public class Test {
 
     protected void $prepare() {
         super.$prepare();
-        //Created by PrepareObjectBuilder.java:95
+        //Created by PrepareObjectBuilder.java:97
         this.memberVar = 0;
     }
 
     private void $prepareEnter() {
         super.$prepare();
-        //Created by PrepareObjectBuilder.java:95
+        //Created by PrepareObjectBuilder.java:97
         this.memberVar = 0;
     }
 
     public Test $create() {
-        //Created by CreateBuilder.java:58
+        //Created by CreateBuilder.java:60
         this.$initialized = false;
         $prepareEnter();
         return this;
@@ -111,7 +111,7 @@ public class Test {
 
     public static Test $createObject() {
         Test __NEW__;
-        //Created by CreateObjectBuilder.java:71
+        //Created by CreateObjectBuilder.java:78
         __NEW__ = Test.$allocate();
         __NEW__.$create()@Test
         return __NEW__;
@@ -201,18 +201,18 @@ public class SubClass extends Test {
 
     protected void $prepare() {
         super.$prepare();
-        //Created by PrepareObjectBuilder.java:95
+        //Created by PrepareObjectBuilder.java:97
         this.memberVar = 0;
     }
 
     private void $prepareEnter() {
         super.$prepare();
-        //Created by PrepareObjectBuilder.java:95
+        //Created by PrepareObjectBuilder.java:97
         this.memberVar = 0;
     }
 
     public SubClass $create() {
-        //Created by CreateBuilder.java:58
+        //Created by CreateBuilder.java:60
         this.$initialized = false;
         $prepareEnter();
         return this;
@@ -220,7 +220,7 @@ public class SubClass extends Test {
 
     public static SubClass $createObject() {
         SubClass __NEW__;
-        //Created by CreateObjectBuilder.java:71
+        //Created by CreateObjectBuilder.java:78
         __NEW__ = SubClass.$allocate();
         __NEW__.$create()@SubClass
         return __NEW__;
