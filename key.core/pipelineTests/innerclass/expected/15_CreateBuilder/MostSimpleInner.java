@@ -79,7 +79,7 @@ public class MostSimpleInner {
         }
 
         public MyInnerClass $create() {
-            //Created by CreateBuilder.java:58
+            //Created by CreateBuilder.java:60
             this.$initialized = false;
             $prepareEnter();
             return this;
@@ -163,7 +163,7 @@ public class MostSimpleInner {
     }
 
     public MostSimpleInner $create() {
-        //Created by CreateBuilder.java:58
+        //Created by CreateBuilder.java:60
         this.$initialized = false;
         $prepareEnter();
         return this;

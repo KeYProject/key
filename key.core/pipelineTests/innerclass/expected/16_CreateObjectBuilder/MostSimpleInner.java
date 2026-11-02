@@ -79,7 +79,7 @@ public class MostSimpleInner {
         }
 
         public MyInnerClass $create() {
-            //Created by CreateBuilder.java:58
+            //Created by CreateBuilder.java:60
             this.$initialized = false;
             $prepareEnter();
             return this;
@@ -87,7 +87,7 @@ public class MostSimpleInner {
 
         public static MyInnerClass $createObject() {
             MyInnerClass __NEW__;
-            //Created by CreateObjectBuilder.java:71
+            //Created by CreateObjectBuilder.java:78
             __NEW__ = MyInnerClass.$allocate();
             __NEW__.$create()@MyInnerClass
             return __NEW__;
@@ -171,7 +171,7 @@ public class MostSimpleInner {
     }
 
     public MostSimpleInner $create() {
-        //Created by CreateBuilder.java:58
+        //Created by CreateBuilder.java:60
         this.$initialized = false;
         $prepareEnter();
         return this;
@@ -179,7 +179,7 @@ public class MostSimpleInner {
 
     public static MostSimpleInner $createObject() {
         MostSimpleInner __NEW__;
-        //Created by CreateObjectBuilder.java:71
+        //Created by CreateObjectBuilder.java:78
         __NEW__ = MostSimpleInner.$allocate();
         __NEW__.$create()@MostSimpleInner
         return __NEW__;

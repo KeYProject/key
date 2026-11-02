@@ -103,18 +103,18 @@ final /*@ nullable */ class MyRecord extends Record {
 
     protected void $prepare() {
         super.$prepare();
-        //Created by PrepareObjectBuilder.java:95
+        //Created by PrepareObjectBuilder.java:97
         this.test = null;
     }
 
     private void $prepareEnter() {
         super.$prepare();
-        //Created by PrepareObjectBuilder.java:95
+        //Created by PrepareObjectBuilder.java:97
         this.test = null;
     }
 
     public MyRecord $create() {
-        //Created by CreateBuilder.java:58
+        //Created by CreateBuilder.java:60
         this.$initialized = false;
         $prepareEnter();
         return this;
@@ -122,7 +122,7 @@ final /*@ nullable */ class MyRecord extends Record {
 
     public static MyRecord $createObject() {
         MyRecord __NEW__;
-        //Created by CreateObjectBuilder.java:71
+        //Created by CreateObjectBuilder.java:78
         __NEW__ = MyRecord.$allocate();
         __NEW__.$create()@MyRecord
         return __NEW__;
