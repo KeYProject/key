@@ -8,6 +8,7 @@ import de.uka.ilkd.key.proof.Goal;
 
 import org.key_project.util.lint.SharedStateLint;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 /**
