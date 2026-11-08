@@ -5,6 +5,7 @@
 package org.key_project.prover.strategy.costbased.feature.instantiator;
 
 import java.util.Iterator;
+import java.util.Objects;
 
 import org.key_project.logic.Name;
 import org.key_project.logic.Term;
@@ -99,7 +100,7 @@ public class SVInstantiationCP implements Feature {
                     "Rule application must be a taclet application, but is " + oldApp);
             }
 
-            final SchemaVariable sv = findSVWithName(tapp);
+            final SchemaVariable sv = Objects.requireNonNull(findSVWithName(tapp));
             final Term instTerm = value.toTerm(app, pos, goal, mState);
             assert instTerm != null : "@AssumeAssertion(nullness): Term should not be null";
 

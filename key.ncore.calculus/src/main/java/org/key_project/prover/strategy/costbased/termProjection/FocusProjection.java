@@ -42,7 +42,7 @@ public class FocusProjection implements ProjectionToTerm {
 
         int n = stepsUpwards;
         while (n-- > 0 && !pos.isTopLevel()) {
-            pos = pos.up();
+            pos = Objects.requireNonNull(pos.up());
         }
 
         return pos.subTerm();

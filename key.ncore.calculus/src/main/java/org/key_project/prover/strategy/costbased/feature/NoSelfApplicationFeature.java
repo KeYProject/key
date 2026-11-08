@@ -38,7 +38,7 @@ public class NoSelfApplicationFeature extends BinaryTacletAppFeature {
                 : "NoSelfApplicationFeature: Need to know the equation the taclet is used with";
 
         boolean noSelfApplication = true;
-        for (var assumesInstantiation : assumesInstantiations) {
+        for (var assumesInstantiation : Objects.requireNonNull(assumesInstantiations)) {
             noSelfApplication =
                 noSelfApplication
                         && assumesInstantiation.getSequentFormula() != pos.sequentFormula();

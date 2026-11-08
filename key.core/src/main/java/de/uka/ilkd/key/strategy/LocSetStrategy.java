@@ -49,9 +49,9 @@ public class LocSetStrategy extends AbstractFeatureStrategy<Goal>
             typeConverter.getHeapLDT());
         setupCostComputationF(costComputationDispatcher);
 
-        stopAtFirstNonCloseableGoal =
-            strategyProperties.getProperty(StrategyProperties.STOPMODE_OPTIONS_KEY)
-                    .equals(StrategyProperties.STOPMODE_NONCLOSE);
+        stopAtFirstNonCloseableGoal = Objects.requireNonNull(
+            strategyProperties.getProperty(StrategyProperties.STOPMODE_OPTIONS_KEY))
+                .equals(StrategyProperties.STOPMODE_NONCLOSE);
     }
 
     private void setupCostComputationF(RuleSetDispatchFeature d) {

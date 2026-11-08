@@ -38,9 +38,7 @@ public class DiffFindAndAssumesFeature extends BinaryTacletAppFeature {
         final var findFormula = pos.sequentFormula();
         final boolean findIsInAntec = pos.isInAntec();
 
-        assert list != null;
-
-        for (final AssumesFormulaInstantiation aList : list) {
+        for (final AssumesFormulaInstantiation aList : Objects.requireNonNull(list)) {
             final AssumesFormulaInstSeq instantiationOfAssumesFormula =
                 (AssumesFormulaInstSeq) aList;
             assert instantiationOfAssumesFormula != null;

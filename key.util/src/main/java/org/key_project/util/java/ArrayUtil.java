@@ -210,7 +210,7 @@ public final class ArrayUtil {
     @SuppressWarnings({ "unchecked", "cast" })
     // the explicit (T[]) cast on the toArray result is required by the nullness checker
     public static <T extends @Nullable Object> T @NonNull [] remove(@Nullable T @NonNull [] array,
-            T toRemove) {
+            @Nullable T toRemove) {
         List<@Nullable T> result = new LinkedList<>();
         for (T element : array) {
             if (!Objects.equals(element, toRemove)) {

@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.strategy.feature;
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.logic.op.Equality;
 import de.uka.ilkd.key.logic.op.UpdateApplication;
 
@@ -39,7 +41,8 @@ public class CheckApplyEqFeature extends BinaryTacletAppFeature {
             MutableState mState) {
         assert pos != null : "Need to know the position of " + "the application of the taclet";
 
-        AssumesFormulaInstantiation ifInst = p_app.assumesFormulaInstantiations().head();
+        AssumesFormulaInstantiation ifInst =
+            Objects.requireNonNull(p_app.assumesFormulaInstantiations()).head();
 
         assert ifInst != null : "Need to know the equation the taclet is used with";
 
@@ -64,14 +67,14 @@ public class CheckApplyEqFeature extends BinaryTacletAppFeature {
         it.next();
 
         // leading updates are not interesting
-        while (it.getSubTerm().op() instanceof UpdateApplication) {
+        while (Objects.requireNonNull(it.getSubTerm()).op() instanceof UpdateApplication) {
             if (!it.hasNext()) {
                 return true;
             }
             it.next();
         }
 
-        if (!(it.getSubTerm().op() instanceof Equality) || !it.hasNext()) {
+        if (!(Objects.requireNonNull(it.getSubTerm()).op() instanceof Equality) || !it.hasNext()) {
             return true;
         }
 
