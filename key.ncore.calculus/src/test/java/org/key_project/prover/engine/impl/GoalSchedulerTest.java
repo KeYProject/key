@@ -6,6 +6,7 @@ package org.key_project.prover.engine.impl;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -48,6 +49,7 @@ public class GoalSchedulerTest {
             return name;
         }
 
+        // the scheduler never calls proof()/sequent(), so the double may return null
         @Override
         public ProofObject<TestGoal> proof() {
             throw new UnsupportedOperationException();

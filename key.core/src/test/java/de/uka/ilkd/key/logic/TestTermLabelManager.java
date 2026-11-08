@@ -38,6 +38,7 @@ import org.key_project.prover.sequent.SequentFormula;
 import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -49,7 +50,8 @@ import static org.junit.jupiter.api.Assertions.*;
  * @author Martin Hentschel
  */
 public class TestTermLabelManager {
-    private static InitConfig CONFIG = null;
+    // lazily loaded by createTestServices(); null until then
+    private static @Nullable InitConfig CONFIG = null;
 
     @Test
     public void testrefactorGoal_childrenAndGrandchildren_allRules() throws ProblemLoaderException {
@@ -229,8 +231,7 @@ public class TestTermLabelManager {
         assertEquals("UPDATED", labels.get(0).name().toString());
         // Test other not supported rule
         Rule otherRule = new DummyRule("notSupportedRule");
-        labels = TermLabelManager.instantiateLabels(new TermLabelState(), services, pos, otherRule,
-            null, null, null, taclet, null);
+        labels = instantiateLabelsNoContext(services, pos, otherRule, taclet);
         assertNotNull(labels);
         assertEquals(1, labels.size());
         assertEquals("UPDATED", labels.get(0).name().toString());
@@ -256,8 +257,7 @@ public class TestTermLabelManager {
         assertEquals("UPDATED", labels.get(0).name().toString());
         // Test other not supported rule
         Rule otherRule = new DummyRule("notSupportedRule");
-        labels = TermLabelManager.instantiateLabels(new TermLabelState(), services, pos, otherRule,
-            null, null, null, taclet, null);
+        labels = instantiateLabelsNoContext(services, pos, otherRule, taclet);
         assertNotNull(labels);
         assertEquals(0, labels.size());
     }
@@ -290,8 +290,7 @@ public class TestTermLabelManager {
         assertEquals("THREE", policy.getLog().get(3).name().toString());
         // Test other not supported rule
         Rule otherRule = new DummyRule("notSupportedRule");
-        labels = TermLabelManager.instantiateLabels(new TermLabelState(), services, pos, otherRule,
-            null, null, null, taclet, null);
+        labels = instantiateLabelsNoContext(services, pos, otherRule, taclet);
         assertNotNull(labels);
         assertEquals(4, labels.size());
         assertEquals("ONE", labels.get(0).name().toString());
@@ -338,8 +337,7 @@ public class TestTermLabelManager {
         assertEquals("THREE", policy.getLog().get(3).name().toString());
         // Test other not supported rule
         Rule otherRule = new DummyRule("notSupportedRule");
-        labels = TermLabelManager.instantiateLabels(new TermLabelState(), services, pos, otherRule,
-            null, null, null, taclet, null);
+        labels = instantiateLabelsNoContext(services, pos, otherRule, taclet);
         assertNotNull(labels);
         assertEquals(0, labels.size());
         // Test log
@@ -371,8 +369,7 @@ public class TestTermLabelManager {
         assertEquals("ADD", policy.getLog().get(1).name().toString());
         // Test other not supported rule
         Rule otherRule = new DummyRule("notSupportedRule");
-        labels = TermLabelManager.instantiateLabels(new TermLabelState(), services, pos, otherRule,
-            null, null, null, taclet, null);
+        labels = instantiateLabelsNoContext(services, pos, otherRule, taclet);
         assertNotNull(labels);
         assertEquals(2, labels.size());
         assertEquals("ONE", labels.get(0).name().toString());
@@ -409,8 +406,7 @@ public class TestTermLabelManager {
         assertEquals("ADD", policy.getLog().get(1).name().toString());
         // Test other not supported rule
         Rule otherRule = new DummyRule("notSupportedRule");
-        labels = TermLabelManager.instantiateLabels(new TermLabelState(), services, pos, otherRule,
-            null, null, null, taclet, null);
+        labels = instantiateLabelsNoContext(services, pos, otherRule, taclet);
         assertNotNull(labels);
         assertEquals(0, labels.size());
         // Test log
@@ -430,7 +426,10 @@ public class TestTermLabelManager {
             TB.box(JavaBlock.EMPTY_JAVABLOCK,
                 TB.label(TB.tt(), new ParameterlessTermLabel(new Name("POST")))),
             new ParameterlessTermLabel(new Name("ONE")));
-        LocationVariable heap = services.getTypeConverter().getHeapLDT().getSavedHeap();
+        LocationVariable heap = Objects
+                .requireNonNull(services.getTypeConverter().getHeapLDT(),
+                    "the heap LDT must be available")
+                .getSavedHeap();
         JTerm update = TB.label(TB.elementary(TB.var(heap), TB.var(heap)),
             new ParameterlessTermLabel(new Name("UPDATE")));
         JTerm updateApp = TB.apply(update, modality,
@@ -501,6 +500,18 @@ public class TestTermLabelManager {
         assertTrue(labels.isEmpty());
     }
 
+    /**
+     * Instantiates the labels without a rule application context: ruleApp, goal, hint and newTerm
+     * are optional for the label policies under test, which never use them, so null is passed
+     * deliberately.
+     */
+    @SuppressWarnings("NullAway")
+    private static ImmutableArray<TermLabel> instantiateLabelsNoContext(Services services,
+            PosInOccurrence pos, Rule rule, JTerm taclet) {
+        return TermLabelManager.instantiateLabels(new TermLabelState(), services, pos, rule, null,
+            null, null, taclet, null);
+    }
+
     protected PosInOccurrence createTestPosInOccurrence(
             Services services) {
         JTerm testTerm = createTestTerm(services);
@@ -523,18 +534,27 @@ public class TestTermLabelManager {
     }
 
 
+    // null arguments are passed deliberately: the logging factory must survive them
+    @SuppressWarnings("NullAway")
+    private static TermLabel parseLabelNullArgs(TermLabelManager manager, String name,
+            Services services) throws TermLabelException {
+        return manager.parseLabel(name, null, services);
+    }
+
     @Test
     public void testParseLabel() throws TermLabelException {
         Services services = Assertions.assertDoesNotThrow(
             () -> createTestServices(null, null, null, null, null, null).getServices());
-        TermLabelManager manager = TermLabelManager.getTermLabelManager(services);
+        TermLabelManager manager = Objects
+                .requireNonNull(TermLabelManager.getTermLabelManager(services),
+                    "the services install a term label manager");
         // Test null parameter
-        TermLabel label = manager.parseLabel("ONE", null, services);
+        TermLabel label = parseLabelNullArgs(manager, "ONE", services);
         assertTrue(label instanceof LoggingTermLabel);
         assertEquals("ONE", label.name().toString());
         assertEquals(0, label.getTLChildCount());
         // Test empty parameter
-        label = manager.parseLabel("TWO", null, services);
+        label = parseLabelNullArgs(manager, "TWO", services);
         assertTrue(label instanceof LoggingTermLabel);
         assertEquals("TWO", label.name().toString());
         assertEquals(0, label.getTLChildCount());
@@ -546,7 +566,7 @@ public class TestTermLabelManager {
         assertEquals("Param", label.getTLChild(0));
         // Test unsupported
         try {
-            manager.parseLabel("UNKNOWN", null, services);
+            parseLabelNullArgs(manager, "UNKNOWN", services);
         } catch (TermLabelException e) {
             assertEquals("No TermLabelFactory available for term label name \"UNKNOWN\".",
                 e.getMessage());
@@ -673,7 +693,8 @@ public class TestTermLabelManager {
                 return result;
             }
         };
-        return CONFIG.copyWithServices(CONFIG.getServices().copy(profile, false));
+        InitConfig config = Objects.requireNonNull(CONFIG, "the test config must be loaded");
+        return config.copyWithServices(config.getServices().copy(profile, false));
     }
 
     private static class LoggingTermLabelRefactoring implements TermLabelRefactoring {
@@ -695,17 +716,18 @@ public class TestTermLabelManager {
 
         @Override
         public RefactoringScope defineRefactoringScope(TermLabelState state, Services services,
-                PosInOccurrence applicationPosInOccurrence,
-                JTerm applicationTerm, Rule rule,
-                Goal goal, Object hint, JTerm tacletTerm) {
+                @Nullable PosInOccurrence applicationPosInOccurrence,
+                @Nullable JTerm applicationTerm, Rule rule,
+                Goal goal, @Nullable Object hint, @Nullable JTerm tacletTerm) {
             return scope;
         }
 
         @Override
         public void refactorLabels(TermLabelState state, Services services,
-                PosInOccurrence applicationPosInOccurrence,
-                JTerm applicationTerm, Rule rule,
-                Goal goal, Object hint, JTerm tacletTerm, JTerm term, LabelCollection labels) {
+                @Nullable PosInOccurrence applicationPosInOccurrence,
+                @Nullable JTerm applicationTerm, Rule rule,
+                Goal goal, @Nullable Object hint, @Nullable JTerm tacletTerm, JTerm term,
+                LabelCollection labels) {
             List<TermLabel> changedLabels = new LinkedList<>();
             boolean changed = labels.isModified();
             for (TermLabel label : labels.getLabels()) {
@@ -741,9 +763,9 @@ public class TestTermLabelManager {
         @Override
         public void updateLabels(TermLabelState state, Services services,
                 PosInOccurrence applicationPosInOccurrence,
-                JTerm applicationTerm, JTerm modalityTerm,
+                @Nullable JTerm applicationTerm, @Nullable JTerm modalityTerm,
                 org.key_project.prover.rules.Rule rule,
-                RuleApp ruleApp, Object hint, JTerm tacletTerm, JTerm newTerm,
+                RuleApp ruleApp, Object hint, @Nullable JTerm tacletTerm, JTerm newTerm,
                 Set<TermLabel> labels) {
             labels.add(toAdd);
         }
@@ -769,14 +791,15 @@ public class TestTermLabelManager {
         public boolean isRuleApplicationSupported(TermServices services,
                 PosInOccurrence applicationPosInOccurrence,
                 JTerm applicationTerm, Rule rule,
-                Goal goal, Object hint, JTerm tacletTerm, JTerm newTerm) {
+                Goal goal, Object hint, @Nullable JTerm tacletTerm, JTerm newTerm) {
             return true;
         }
 
         @Override
         public boolean addLabel(TermServices services,
                 PosInOccurrence applicationPosInOccurrence,
-                JTerm applicationTerm, Rule rule, Goal goal, Object hint, JTerm tacletTerm,
+                JTerm applicationTerm, Rule rule, Goal goal, Object hint,
+                @Nullable JTerm tacletTerm,
                 JTerm newTerm, JTerm childTerm, TermLabel label) {
             log.add(label);
             return true;
@@ -793,8 +816,8 @@ public class TestTermLabelManager {
         @Override
         public TermLabel keepLabel(TermLabelState state, Services services,
                 PosInOccurrence applicationPosInOccurrence,
-                JTerm applicationTerm, Rule rule,
-                Goal goal, Object hint, JTerm tacletTerm,
+                @Nullable JTerm applicationTerm, Rule rule,
+                @Nullable Goal goal, @Nullable Object hint, @Nullable JTerm tacletTerm,
                 JTerm newTerm, TermLabel label) {
             log.add(label);
             return label;
