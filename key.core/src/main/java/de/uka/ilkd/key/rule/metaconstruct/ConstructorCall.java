@@ -6,6 +6,7 @@ package de.uka.ilkd.key.rule.metaconstruct;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.KeYJavaASTFactory;
 import de.uka.ilkd.key.java.Services;
@@ -31,6 +32,7 @@ import org.key_project.logic.op.sv.SchemaVariable;
 import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The constructor call meta construct is used to handle a allocation expression like
@@ -45,8 +47,8 @@ public class ConstructorCall extends ProgramTransformer {
     private static final String CONSTRUCTOR_CALL = "#constructorCall";
 
     // @ invariant (newObjectSV == null) != (newObjectVar == null);
-    private final SchemaVariable newObjectSV;
-    private final ProgramVariable newObjectVar;
+    private final @Nullable SchemaVariable newObjectSV;
+    private final @Nullable ProgramVariable newObjectVar;
 
     /**
      * @param name
@@ -102,7 +104,9 @@ public class ConstructorCall extends ProgramTransformer {
             SVInstantiations svInst) {
 
         final New constructorReference = (New) pe;
-        final KeYJavaType classType = constructorReference.getTypeReference().getKeYJavaType();
+        final KeYJavaType classType = Objects.requireNonNull(
+            constructorReference.getTypeReference().getKeYJavaType(),
+            "no KeYJavaType for type reference " + constructorReference.getTypeReference());
 
         if (!(classType.getJavaType() instanceof ClassDeclaration)) {
             // no implementation available
@@ -122,9 +126,10 @@ public class ConstructorCall extends ProgramTransformer {
             final KeYJavaType classType, SVInstantiations svInst, Services services) {
         assert (newObjectVar == null) != (newObjectSV == null);
 
-        final ProgramVariable newObject = newObjectSV == null
+        final ProgramVariable newObject = Objects.requireNonNull(newObjectSV == null
                 ? newObjectVar
-                : (ProgramVariable) svInst.getInstantiation(newObjectSV);
+                : (ProgramVariable) svInst.getInstantiation(newObjectSV),
+            "no new object variable for " + constructorReference);
         final ExecutionContext ec = svInst.getExecutionContext();
         final ImmutableList<Expression> arguments = constructorReference.getArguments();
         final ArrayList<Statement> evaluatedArgs = new ArrayList<>();

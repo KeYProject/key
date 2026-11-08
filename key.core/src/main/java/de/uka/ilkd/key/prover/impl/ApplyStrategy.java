@@ -222,7 +222,7 @@ public class ApplyStrategy extends DefaultProver<Goal> {
      * @see de.uka.ilkd.key.prover.ProverCore#clear()
      */
     @Override
-    @SuppressWarnings("nullness:assignment.type.incompatible")
+    @SuppressWarnings({ "nullness:assignment.type.incompatible", "NullAway" })
     public void clear() {
         final GoalChooser<Goal> goalChooser = getGoalChooserForProof(proof());
         proof = null;

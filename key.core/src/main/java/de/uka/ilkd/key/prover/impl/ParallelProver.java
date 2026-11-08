@@ -201,7 +201,7 @@ public final class ParallelProver extends ParallelProverCore<Goal> {
         RuleApp app = super.nextRuleApp(goal);
         if (app == null) {
             goal.ruleAppIndex().scanBuiltInRules(goal);
-            app = goal.getRuleAppManager().next();
+            app = Objects.requireNonNull(goal.getRuleAppManager(), "rule app manager").next();
         }
         return app;
     }
@@ -316,7 +316,7 @@ public final class ParallelProver extends ParallelProverCore<Goal> {
         final RunScope marker = getWorkerCount() >= 2 ? enterMultiThreadedRun(proof) : () -> {
         };
         try {
-            final JavaInfo javaInfo = proof.getServices().getJavaInfo();
+            final JavaInfo javaInfo = proofNonNull.getServices().getJavaInfo();
             // Materialise the default execution context on this proof's (fresh) JavaInfo before
             // sealing, so the matcher reads it instead of registering it during the run.
             javaInfo.getDefaultExecutionContext();

@@ -79,7 +79,9 @@ public class ModularJavaDLStrategy extends JavaAbstractFeatureStrategy {
             (rule) -> responsibleStrategyCache.getResponsibleStrategies(rule, strategies,
                 StrategyAspect.Cost));
 
-        reduceInstTillMaxF = new ReduceTillMaxFeature(ComponentStrategy::instantiateApp,
+        reduceInstTillMaxF = new ReduceTillMaxFeature(
+            (s, app, pos, goal, mState) -> Objects.requireNonNull(
+                s.instantiateApp(app, pos, goal, mState), "no instantiation cost for " + s.name()),
             (rule) -> responsibleStrategyCache.getResponsibleStrategies(rule, strategies,
                 StrategyAspect.Instantiation));
 
@@ -134,7 +136,9 @@ public class ModularJavaDLStrategy extends JavaAbstractFeatureStrategy {
         var dis = new RuleSetDispatchFeature();
         var dispatchers =
             strategies.stream()
-                    .map(s -> new StratAndDispatcher(s, s.getDispatcher(StrategyAspect.Cost)))
+                    .map(s -> new StratAndDispatcher(s,
+                        Objects.requireNonNull(s.getDispatcher(StrategyAspect.Cost),
+                            "no cost dispatcher for " + s.name())))
                     .toList();
         var map = new HashMap<RuleSet, List<Name>>();
         for (var d : dispatchers) {
@@ -167,8 +171,10 @@ public class ModularJavaDLStrategy extends JavaAbstractFeatureStrategy {
             case "order_terms" -> {
                 bindRuleSet(d, "order_terms",
                     ifZero(applyTF("commEqLeft", tf.intF),
-                        intStrat.getDispatcher(StrategyAspect.Cost).remove(rs),
-                        folStrat.getDispatcher(StrategyAspect.Cost).remove(rs)));
+                        Objects.requireNonNull(intCost.remove(rs),
+                            "no integer cost for " + rs),
+                        Objects.requireNonNull(folCost.remove(rs),
+                            "no FOL cost for " + rs)));
             }
             case "apply_equations" -> {
                 bindRuleSet(d, "apply_equations",
@@ -198,8 +204,9 @@ public class ModularJavaDLStrategy extends JavaAbstractFeatureStrategy {
 
     @Override
     public boolean isStopAtFirstNonCloseableGoal() {
-        return strategyProperties.getProperty(StrategyProperties.STOPMODE_OPTIONS_KEY)
-                .equals(StrategyProperties.STOPMODE_NONCLOSE);
+        return Objects.requireNonNull(
+            strategyProperties.getProperty(StrategyProperties.STOPMODE_OPTIONS_KEY),
+            "no stop mode strategy property").equals(StrategyProperties.STOPMODE_NONCLOSE);
     }
 
     @Override

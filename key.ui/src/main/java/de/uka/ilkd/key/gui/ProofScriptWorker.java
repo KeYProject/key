@@ -8,6 +8,7 @@ import java.awt.*;
 import java.awt.Dialog.ModalityType;
 import java.net.URI;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.CancellationException;
 import java.util.function.Consumer;
 import javax.swing.*;
@@ -151,7 +152,7 @@ public class ProofScriptWorker extends SwingWorker<@Nullable Object, ProofScript
                 if (fileUri != null) {
                     message.append(fileUri).append(":");
                 }
-                message.append(exec.location().getPosition().line())
+                message.append(location.getPosition().line())
                         .append(": Executing on goal ").append(exec.nodeSerial()).append('\n')
                         .append(exec.command());
             }

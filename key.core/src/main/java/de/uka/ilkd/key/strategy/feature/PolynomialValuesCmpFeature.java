@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.strategy.feature;
 
 import java.math.BigInteger;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.proof.Goal;

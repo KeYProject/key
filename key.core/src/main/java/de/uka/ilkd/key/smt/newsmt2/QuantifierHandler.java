@@ -52,6 +52,8 @@ public class QuantifierHandler implements SMTHandler {
     public SExpr handle(MasterHandler trans, Term term) throws SMTTranslationException {
         term = collectQuantifications(term);
 
+        Services services = Objects.requireNonNull(this.services, "services");
+
         Set<Term> triggerTerms = new HashSet<>();
         collectTriggers(term, triggerTerms);
 

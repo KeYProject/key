@@ -181,7 +181,7 @@ class FinalFieldCodeValidator {
      * The type reference of a {@code new} expression always carries a KeY Java type; the
      * dereference of the (nullable) KeY Java type is suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:dereference.of.nullable")
+    @SuppressWarnings({ "NullAway", "nullness:dereference.of.nullable" })
     private void validateNew(New _new) {
 
         if (passesThisAsEnclosingInstance(_new)) {
@@ -210,7 +210,7 @@ class FinalFieldCodeValidator {
      * The enclosing class of an effectively-final 'this' receiver always carries a Java type; the
      * dereference of the (nullable) Java type is suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:dereference.of.nullable")
+    @SuppressWarnings({ "NullAway", "nullness:dereference.of.nullable" })
     private void validateMethodReference(MethodReference methodReference) {
         var calledOnThis = isCalledOnObjectUnderConstruction(methodReference);
         var hasThisArgument =
@@ -376,7 +376,7 @@ class FinalFieldCodeValidator {
          * source" state for synthetic program elements without file attribution; {@link Location}
          * documents and supports a null fileUri (see also {@link Location#UNDEFINED}).
          */
-        @SuppressWarnings("nullness:argument.type.incompatible")
+        @SuppressWarnings({ "NullAway", "nullness:argument.type.incompatible" })
         private static Location computeLocation(@Nullable SyntaxElement syntaxElement) {
             if (syntaxElement instanceof SourceElement sourceElement) {
                 PositionInfo posInfo = sourceElement.getPositionInfo();

@@ -25,9 +25,9 @@ import org.jspecify.annotations.Nullable;
  * Helper class for managing a list of goals on which rules are applied. The class provides methods
  * for removing a goal, and for updating the internal data structures after a rule has been applied.
  * <p>
- * The {@code GoalChooser} interface binds its proof and goal type parameters to non-null
- * {@code ProofObject}/{@code ProofGoal} bounds, but this chooser may be initialised without a
- * proof or goals (see {@link #init}); the generic-bound artifact is suppressed with a scoped key.
+ * The chooser may be initialised without a proof or goals (see {@link #init}); the {@code proof}
+ * field is therefore {@code @Nullable} and its dereferences are guarded wherever the prover run is
+ * active.
  */
 public class DefaultGoalChooser implements GoalChooser<@Nullable Goal> {
 
@@ -57,11 +57,6 @@ public class DefaultGoalChooser implements GoalChooser<@Nullable Goal> {
 
     /**
      * {@inheritDoc}
-     *
-     * The {@code GoalChooser} interface binds its goal type parameter to
-     * {@code @Nullable ProofGoal} (generic-bound artifact), so it requires a
-     * {@code @Nullable Goal} list element here; the implementation only ever
-     * handles non-null goals, suppressed with a scoped key.
      */
     @Override
     public void init(@Nullable ProofObject<Goal> p_proof, @Nullable ImmutableList<Goal> p_goals) {
@@ -95,7 +90,7 @@ public class DefaultGoalChooser implements GoalChooser<@Nullable Goal> {
      *        proof.root()} to {@link #findMinimalSubtreeBelow(Node)} is suppressed with a scoped
      *        key.
      */
-    @SuppressWarnings({ "nullness:dereference.of.nullable",
+    @SuppressWarnings({ "nullness:dereference.of.nullable", "NullAway",
         "nullness:argument.type.incompatible" })
     protected void setupGoals(ImmutableList<Goal> p_goals) {
         goalList = ImmutableList.nil();
@@ -136,7 +131,7 @@ public class DefaultGoalChooser implements GoalChooser<@Nullable Goal> {
          * {@code getSubtreeGoals} is suppressed with a scoped key.
          */
         @Override
-        @SuppressWarnings({ "nullness:dereference.of.nullable",
+        @SuppressWarnings({ "nullness:dereference.of.nullable", "NullAway",
             "nullness:argument.type.incompatible" })
         public void proofPruned(ProofTreeEvent e) {
             currentSubtreeRoot = e.getNode();
@@ -182,11 +177,6 @@ public class DefaultGoalChooser implements GoalChooser<@Nullable Goal> {
      * (non-Javadoc)
      *
      * @see de.uka.ilkd.key.proof.IGoalChooser#removeGoal(de.uka.ilkd.key.proof.Goal)
-     *
-     * The {@code GoalChooser} interface binds its goal type parameter to
-     * {@code @Nullable ProofGoal} (generic-bound artifact), so it requires a
-     * {@code @Nullable Goal} parameter here; the implementation only ever
-     * receives non-null goals, suppressed with a scoped key.
      */
     public void removeGoal(@NonNull Goal goal) {
         selectedList = selectedList.removeAll(goal);
@@ -204,11 +194,8 @@ public class DefaultGoalChooser implements GoalChooser<@Nullable Goal> {
      * @see de.uka.ilkd.key.proof.IGoalChooser#updateGoalList(de.uka.ilkd.key.proof.Node,
      * de.uka.ilkd.key.proof.IList<Goal>)
      *
-     * The {@code GoalChooser} interface binds its goal type parameter to
-     * {@code @Nullable ProofGoal} (generic-bound artifact), so it requires a
-     * {@code @Nullable Goal} element here; the implementation only ever handles
-     * non-null goals, suppressed with a scoped key. The proof is initialized while the goal
-     * chooser is active; its dereference is suppressed with a scoped key.
+     * The proof is initialized while the goal chooser is active; its dereference is suppressed
+     * with a scoped key.
      */
     public void updateGoalList(@Nullable Goal goal, @NonNull ImmutableList<Goal> newGoals) {
         if (newGoals.isEmpty()) {
@@ -270,7 +257,7 @@ public class DefaultGoalChooser implements GoalChooser<@Nullable Goal> {
      *         The proof is initialized while the goal chooser is active; the dereference of the
      *         (nullable) proof field is suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:dereference.of.nullable")
+    @SuppressWarnings({ "nullness:dereference.of.nullable", "NullAway" })
     protected ImmutableList<Goal> insertNewGoals(ImmutableList<Goal> newGoals,
             ImmutableList<Goal> prevGoalList) {
 
@@ -301,7 +288,7 @@ public class DefaultGoalChooser implements GoalChooser<@Nullable Goal> {
      * The proof is initialized while the goal chooser is active; the dereferences of the
      * (nullable) proof field are suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:dereference.of.nullable")
+    @SuppressWarnings({ "nullness:dereference.of.nullable", "NullAway" })
     protected void removeClosedGoals() {
         boolean changed = false;
         Iterator<Goal> it = goalList.iterator();
@@ -358,7 +345,7 @@ public class DefaultGoalChooser implements GoalChooser<@Nullable Goal> {
      *         The proof is initialized while the goal chooser is active; the dereference of the
      *         (nullable) proof field is suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:dereference.of.nullable")
+    @SuppressWarnings({ "nullness:dereference.of.nullable", "NullAway" })
     protected boolean findMinimalSubtreeBelow(@NonNull Node p_startNode) {
         Node node = p_startNode;
 
@@ -411,7 +398,7 @@ public class DefaultGoalChooser implements GoalChooser<@Nullable Goal> {
      *        the root of the active proof always exists; both differences are suppressed with
      *        scoped keys.
      */
-    @SuppressWarnings({ "nullness:dereference.of.nullable",
+    @SuppressWarnings({ "nullness:dereference.of.nullable", "NullAway",
         "nullness:assignment.type.incompatible", "nullness:argument.type.incompatible" })
     protected void findMinimalSubtree(@NonNull Node p_startNode) {
         while (!isSatisfiableSubtree(p_startNode)) {
