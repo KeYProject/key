@@ -52,7 +52,8 @@ public class SeqStrategy extends JavaAbstractFeatureStrategy implements Componen
         setupCostDispatcher(costComputationDispatcher);
         setupApprovalDispatcher(approvalDispatcher);
         stopAtFirstNonCloseableGoal =
-            strategyProperties.getProperty(StrategyProperties.STOPMODE_OPTIONS_KEY)
+            Objects.requireNonNull(strategyProperties.getProperty(
+                StrategyProperties.STOPMODE_OPTIONS_KEY), "no stop mode strategy property")
                     .equals(StrategyProperties.STOPMODE_NONCLOSE);
     }
 
