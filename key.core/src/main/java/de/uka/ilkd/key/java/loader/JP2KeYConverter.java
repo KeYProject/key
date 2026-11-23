@@ -725,11 +725,15 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
     public Object visit(DoubleLiteralExpr n, Void arg) {
         PositionInfo pi = createPositionInfo(n);
         List<Comment> c = createComments(n);
-        final String value = n.getValue();
-        if (value.endsWith("f") || value.endsWith("F")) {
-            return new FloatLiteral(value);
+        if (isFloatLiteral(n)) {
+            return new FloatLiteral(pi, c, n.getValue());
         }
-        return new DoubleLiteral(pi, c, value);
+        return new DoubleLiteral(pi, c, n.getValue());
+    }
+
+    private static boolean isFloatLiteral(DoubleLiteralExpr n) {
+        String value = n.getValue();
+        return value.endsWith("f") || value.endsWith("F");
     }
 
     @Override
