@@ -30,9 +30,9 @@ final class Mapping extends Record {
             from = "abc";
             to = "def";
         }
-        //Created by RecordClassBuilder.java:129
+        //Created by RecordClassBuilder.java:132
         this.from = from;
-        //Created by RecordClassBuilder.java:129
+        //Created by RecordClassBuilder.java:132
         this.to = to;
     }
 
@@ -61,7 +61,7 @@ final class Mapping extends Record {
     @Override()
     @javax.annotation.processing.Generated("RecordClassBuilder")
     public final /*@ non_null */ String toString() {
-        return "Mapping[from=" + from + "," + "to=" + to + "]";
+        return "Mapping[" + "from=" + from + "," + "to=" + to + "]";
     }
 
     @javax.annotation.processing.Generated()
@@ -91,9 +91,9 @@ final class Mapping extends Record {
             from = "abc";
             to = "def";
         }
-        //Created by RecordClassBuilder.java:129
+        //Created by RecordClassBuilder.java:132
         this.from = from;
-        //Created by RecordClassBuilder.java:129
+        //Created by RecordClassBuilder.java:132
         this.to = to;
     }
 
@@ -104,35 +104,35 @@ final class Mapping extends Record {
         if (!@($classInitialized)) {
             if (!@($classInitializationInProgress)) {
                 if (!@($classPrepared)) {
-                    //Created by ClassInitializeMethodBuilder.java:196
+                    //Created by ClassInitializeMethodBuilder.java:220
                     @($clprepare());
                 }
                 if (@($classErroneous)) {
                     throw new java.lang.NoClassDefFoundError();
                 }
-                //Created by ClassInitializeMethodBuilder.java:220
+                //Created by ClassInitializeMethodBuilder.java:244
                 @($classInitializationInProgress) = true;
                 try {
                     @(java.lang.Record.$clinit());
-                }//Created by ClassInitializeMethodBuilder.java:171
+                }//Created by ClassInitializeMethodBuilder.java:195
                  catch (java.lang.Error err) {
-                    //Created by ClassInitializeMethodBuilder.java:131
+                    //Created by ClassInitializeMethodBuilder.java:155
                     @($classInitializationInProgress) = false;
-                    //Created by ClassInitializeMethodBuilder.java:132
+                    //Created by ClassInitializeMethodBuilder.java:156
                     @($classErroneous) = true;
                     throw err;
                 } catch (java.lang.Throwable twa) {
-                    //Created by ClassInitializeMethodBuilder.java:131
+                    //Created by ClassInitializeMethodBuilder.java:155
                     @($classInitializationInProgress) = false;
-                    //Created by ClassInitializeMethodBuilder.java:132
+                    //Created by ClassInitializeMethodBuilder.java:156
                     @($classErroneous) = true;
                     throw new java.lang.ExceptionInInitializerError(twa);
                 }
-                //Created by ClassInitializeMethodBuilder.java:226
+                //Created by ClassInitializeMethodBuilder.java:250
                 @($classInitializationInProgress) = false;
-                //Created by ClassInitializeMethodBuilder.java:228
+                //Created by ClassInitializeMethodBuilder.java:252
                 @($classErroneous) = false;
-                //Created by ClassInitializeMethodBuilder.java:230
+                //Created by ClassInitializeMethodBuilder.java:254
                 @($classInitialized) = true;
             }
         }

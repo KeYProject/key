@@ -3,7 +3,7 @@ import java.lang.Object;
 public class OuterClass {
 
     @javax.annotation.processing.Generated("RecordClassBuilder")
-    final static class MyRecord extends Record {
+    final class MyRecord extends Record {
 
         @javax.annotation.processing.Generated("RecordClassBuilder")
         private final String test;
@@ -21,7 +21,7 @@ public class OuterClass {
           @*/
         @javax.annotation.processing.Generated("RecordClassBuilder")
         public MyRecord(String test) {
-            //Created by RecordClassBuilder.java:129
+            //Created by RecordClassBuilder.java:132
             this.test = test;
         }
 

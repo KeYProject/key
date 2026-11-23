@@ -42,7 +42,7 @@ public class InnerClassesWithInitializers {
             a = 2;
         }
 
-        public void $init(InnerClassesWithInitializers $ENCLOSING_THIS, int i) {
+        public void $init(int i, InnerClassesWithInitializers $ENCLOSING_THIS) {
             this.$enclosingThis = $ENCLOSING_THIS;
             super.$init();
             this.a = 1;
@@ -56,35 +56,35 @@ public class InnerClassesWithInitializers {
             if (!@($classInitialized)) {
                 if (!@($classInitializationInProgress)) {
                     if (!@($classPrepared)) {
-                        //Created by ClassInitializeMethodBuilder.java:196
+                        //Created by ClassInitializeMethodBuilder.java:220
                         @($clprepare());
                     }
                     if (@($classErroneous)) {
                         throw new java.lang.NoClassDefFoundError();
                     }
-                    //Created by ClassInitializeMethodBuilder.java:220
+                    //Created by ClassInitializeMethodBuilder.java:244
                     @($classInitializationInProgress) = true;
                     try {
                         @(java.lang.Object.$clinit());
-                    }//Created by ClassInitializeMethodBuilder.java:171
+                    }//Created by ClassInitializeMethodBuilder.java:195
                      catch (java.lang.Error err) {
-                        //Created by ClassInitializeMethodBuilder.java:131
+                        //Created by ClassInitializeMethodBuilder.java:155
                         @($classInitializationInProgress) = false;
-                        //Created by ClassInitializeMethodBuilder.java:132
+                        //Created by ClassInitializeMethodBuilder.java:156
                         @($classErroneous) = true;
                         throw err;
                     } catch (java.lang.Throwable twa) {
-                        //Created by ClassInitializeMethodBuilder.java:131
+                        //Created by ClassInitializeMethodBuilder.java:155
                         @($classInitializationInProgress) = false;
-                        //Created by ClassInitializeMethodBuilder.java:132
+                        //Created by ClassInitializeMethodBuilder.java:156
                         @($classErroneous) = true;
                         throw new java.lang.ExceptionInInitializerError(twa);
                     }
-                    //Created by ClassInitializeMethodBuilder.java:226
+                    //Created by ClassInitializeMethodBuilder.java:250
                     @($classInitializationInProgress) = false;
-                    //Created by ClassInitializeMethodBuilder.java:228
+                    //Created by ClassInitializeMethodBuilder.java:252
                     @($classErroneous) = false;
-                    //Created by ClassInitializeMethodBuilder.java:230
+                    //Created by ClassInitializeMethodBuilder.java:254
                     @($classInitialized) = true;
                 }
             }
@@ -174,35 +174,35 @@ public class InnerClassesWithInitializers {
             if (!@($classInitialized)) {
                 if (!@($classInitializationInProgress)) {
                     if (!@($classPrepared)) {
-                        //Created by ClassInitializeMethodBuilder.java:196
+                        //Created by ClassInitializeMethodBuilder.java:220
                         @($clprepare());
                     }
                     if (@($classErroneous)) {
                         throw new java.lang.NoClassDefFoundError();
                     }
-                    //Created by ClassInitializeMethodBuilder.java:220
+                    //Created by ClassInitializeMethodBuilder.java:244
                     @($classInitializationInProgress) = true;
                     try {
                         @(java.lang.Object.$clinit());
-                    }//Created by ClassInitializeMethodBuilder.java:171
+                    }//Created by ClassInitializeMethodBuilder.java:195
                      catch (java.lang.Error err) {
-                        //Created by ClassInitializeMethodBuilder.java:131
+                        //Created by ClassInitializeMethodBuilder.java:155
                         @($classInitializationInProgress) = false;
-                        //Created by ClassInitializeMethodBuilder.java:132
+                        //Created by ClassInitializeMethodBuilder.java:156
                         @($classErroneous) = true;
                         throw err;
                     } catch (java.lang.Throwable twa) {
-                        //Created by ClassInitializeMethodBuilder.java:131
+                        //Created by ClassInitializeMethodBuilder.java:155
                         @($classInitializationInProgress) = false;
-                        //Created by ClassInitializeMethodBuilder.java:132
+                        //Created by ClassInitializeMethodBuilder.java:156
                         @($classErroneous) = true;
                         throw new java.lang.ExceptionInInitializerError(twa);
                     }
-                    //Created by ClassInitializeMethodBuilder.java:226
+                    //Created by ClassInitializeMethodBuilder.java:250
                     @($classInitializationInProgress) = false;
-                    //Created by ClassInitializeMethodBuilder.java:228
+                    //Created by ClassInitializeMethodBuilder.java:252
                     @($classErroneous) = false;
-                    //Created by ClassInitializeMethodBuilder.java:230
+                    //Created by ClassInitializeMethodBuilder.java:254
                     @($classInitialized) = true;
                 }
             }
@@ -270,7 +270,7 @@ public class InnerClassesWithInitializers {
 
         public static InnerWithThisConstructorInvocation $allocate();
 
-        public void $init(InnerClassesWithInitializers $ENCLOSING_THIS, int i) {
+        public void $init(int i, InnerClassesWithInitializers $ENCLOSING_THIS) {
             this.$enclosingThis = $ENCLOSING_THIS;
             super.$init();
             this.a = 1;
@@ -279,7 +279,7 @@ public class InnerClassesWithInitializers {
 
         public void $init(InnerClassesWithInitializers $ENCLOSING_THIS) {
             this.$enclosingThis = $ENCLOSING_THIS;
-            this.$init($ENCLOSING_THIS, 5);
+            this.$init(5, $ENCLOSING_THIS);
         }
 
         static private void $clprepare() {
@@ -289,35 +289,35 @@ public class InnerClassesWithInitializers {
             if (!@($classInitialized)) {
                 if (!@($classInitializationInProgress)) {
                     if (!@($classPrepared)) {
-                        //Created by ClassInitializeMethodBuilder.java:196
+                        //Created by ClassInitializeMethodBuilder.java:220
                         @($clprepare());
                     }
                     if (@($classErroneous)) {
                         throw new java.lang.NoClassDefFoundError();
                     }
-                    //Created by ClassInitializeMethodBuilder.java:220
+                    //Created by ClassInitializeMethodBuilder.java:244
                     @($classInitializationInProgress) = true;
                     try {
                         @(java.lang.Object.$clinit());
-                    }//Created by ClassInitializeMethodBuilder.java:171
+                    }//Created by ClassInitializeMethodBuilder.java:195
                      catch (java.lang.Error err) {
-                        //Created by ClassInitializeMethodBuilder.java:131
+                        //Created by ClassInitializeMethodBuilder.java:155
                         @($classInitializationInProgress) = false;
-                        //Created by ClassInitializeMethodBuilder.java:132
+                        //Created by ClassInitializeMethodBuilder.java:156
                         @($classErroneous) = true;
                         throw err;
                     } catch (java.lang.Throwable twa) {
-                        //Created by ClassInitializeMethodBuilder.java:131
+                        //Created by ClassInitializeMethodBuilder.java:155
                         @($classInitializationInProgress) = false;
-                        //Created by ClassInitializeMethodBuilder.java:132
+                        //Created by ClassInitializeMethodBuilder.java:156
                         @($classErroneous) = true;
                         throw new java.lang.ExceptionInInitializerError(twa);
                     }
-                    //Created by ClassInitializeMethodBuilder.java:226
+                    //Created by ClassInitializeMethodBuilder.java:250
                     @($classInitializationInProgress) = false;
-                    //Created by ClassInitializeMethodBuilder.java:228
+                    //Created by ClassInitializeMethodBuilder.java:252
                     @($classErroneous) = false;
-                    //Created by ClassInitializeMethodBuilder.java:230
+                    //Created by ClassInitializeMethodBuilder.java:254
                     @($classInitialized) = true;
                 }
             }
@@ -389,35 +389,35 @@ public class InnerClassesWithInitializers {
         if (!@($classInitialized)) {
             if (!@($classInitializationInProgress)) {
                 if (!@($classPrepared)) {
-                    //Created by ClassInitializeMethodBuilder.java:196
+                    //Created by ClassInitializeMethodBuilder.java:220
                     @($clprepare());
                 }
                 if (@($classErroneous)) {
                     throw new java.lang.NoClassDefFoundError();
                 }
-                //Created by ClassInitializeMethodBuilder.java:220
+                //Created by ClassInitializeMethodBuilder.java:244
                 @($classInitializationInProgress) = true;
                 try {
                     @(java.lang.Object.$clinit());
-                }//Created by ClassInitializeMethodBuilder.java:171
+                }//Created by ClassInitializeMethodBuilder.java:195
                  catch (java.lang.Error err) {
-                    //Created by ClassInitializeMethodBuilder.java:131
+                    //Created by ClassInitializeMethodBuilder.java:155
                     @($classInitializationInProgress) = false;
-                    //Created by ClassInitializeMethodBuilder.java:132
+                    //Created by ClassInitializeMethodBuilder.java:156
                     @($classErroneous) = true;
                     throw err;
                 } catch (java.lang.Throwable twa) {
-                    //Created by ClassInitializeMethodBuilder.java:131
+                    //Created by ClassInitializeMethodBuilder.java:155
                     @($classInitializationInProgress) = false;
-                    //Created by ClassInitializeMethodBuilder.java:132
+                    //Created by ClassInitializeMethodBuilder.java:156
                     @($classErroneous) = true;
                     throw new java.lang.ExceptionInInitializerError(twa);
                 }
-                //Created by ClassInitializeMethodBuilder.java:226
+                //Created by ClassInitializeMethodBuilder.java:250
                 @($classInitializationInProgress) = false;
-                //Created by ClassInitializeMethodBuilder.java:228
+                //Created by ClassInitializeMethodBuilder.java:252
                 @($classErroneous) = false;
-                //Created by ClassInitializeMethodBuilder.java:230
+                //Created by ClassInitializeMethodBuilder.java:254
                 @($classInitialized) = true;
             }
         }
