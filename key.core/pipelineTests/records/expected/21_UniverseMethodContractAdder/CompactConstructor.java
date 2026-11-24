@@ -17,36 +17,37 @@ final class Mapping extends Record {
         return to;
     }
 
-    Mapping(String from, String to) {
+    @javax.annotation.processing.Generated("RecordClassBuilder")
+    public Mapping(String from, String to) {
         {
             // compact constructor!
             from = "abc";
             to = "def";
         }
-        //Created by RecordClassBuilder.java:242
+        //Created by RecordClassBuilder.java:110
         this.from = from;
-        //Created by RecordClassBuilder.java:242
+        //Created by RecordClassBuilder.java:110
         this.to = to;
     }
 
-    /*@ public  normal_behavior 
-      @ requires true;
-      @ ensures ((this == o) || (o instanceof Mapping && o == null && this.from == ((Mapping) o).from && this.to == ((Mapping) o).to) || (o instanceof Mapping && o == null && (this.from == null? (this.from.equals(((Mapping) o).from)) : (((Mapping) o).from == null)) && (this.to == null? (this.to.equals(((Mapping) o).to)) : (((Mapping) o).to == null))))<==>\result;
-      @ ensures hashCode() == o.hashCode() ==> !\result;
-      @ ensures o == null ==> !\result;
-      @ assignable \strictly_nothing;
-
-      @*/
+    /*@ public normal_behavior
+        requires true;
+        ensures ((this == o) || (o instanceof Mapping && o != null && this.from == ((Mapping) o).from && this.to == ((Mapping) o).to) || (o instanceof Mapping && o != null && (this.from != null ? (this.from.equals(((Mapping) o).from)) : (o.from == null)) && (this.to != null ? (this.to.equals(((Mapping) o).to)) : (o.to == null)))) <==> \result;
+        ensures hashCode() != o.hashCode() ==> !\result;
+        ensures o == null ==> !\result;
+        assignable \strictly_nothing;
+        
+    */
     @Override()
     @javax.annotation.processing.Generated("RecordClassBuilder")
     public final boolean equals(java.lang.Object o);
 
-    /*@ public  normal_behavior 
-      @ ensures true;
-      @ requires true;
-      @ assignable \strictly_nothing;
-
-      @*/
+    /*@ public normal_behavior
+        ensures true;
+        requires true;
+        assignable \strictly_nothing;
+        
+    */
     @Override()
     @javax.annotation.processing.Generated("RecordClassBuilder")
     public final int hashCode();
@@ -54,7 +55,7 @@ final class Mapping extends Record {
     @Override()
     @javax.annotation.processing.Generated("RecordClassBuilder")
     public final /*@ non_null */ String toString() {
-        return "Mapping[from=" + from + "," + "to=" + to + "]";
+        return "Mapping[" + "from=" + from + "," + "to=" + to + "]";
     }
 
     @javax.annotation.processing.Generated()
@@ -77,16 +78,16 @@ final class Mapping extends Record {
 
     public static Mapping $allocate();
 
-    void $init(String from, String to) {
+    public void $init(String from, String to) {
         super.$init();
         {
             // compact constructor!
             from = "abc";
             to = "def";
         }
-        //Created by RecordClassBuilder.java:242
+        //Created by RecordClassBuilder.java:110
         this.from = from;
-        //Created by RecordClassBuilder.java:242
+        //Created by RecordClassBuilder.java:110
         this.to = to;
     }
 
@@ -97,35 +98,35 @@ final class Mapping extends Record {
         if (!@($classInitialized)) {
             if (!@($classInitializationInProgress)) {
                 if (!@($classPrepared)) {
-                    //Created by ClassInitializeMethodBuilder.java:203
+                    //Created by ClassInitializeMethodBuilder.java:220
                     @($clprepare());
                 }
                 if (@($classErroneous)) {
                     throw new java.lang.NoClassDefFoundError();
                 }
-                //Created by ClassInitializeMethodBuilder.java:227
+                //Created by ClassInitializeMethodBuilder.java:244
                 @($classInitializationInProgress) = true;
                 try {
                     @(java.lang.Record.$clinit());
-                }//Created by ClassInitializeMethodBuilder.java:178
+                }//Created by ClassInitializeMethodBuilder.java:195
                  catch (java.lang.Error err) {
-                    //Created by ClassInitializeMethodBuilder.java:138
+                    //Created by ClassInitializeMethodBuilder.java:155
                     @($classInitializationInProgress) = false;
-                    //Created by ClassInitializeMethodBuilder.java:139
+                    //Created by ClassInitializeMethodBuilder.java:156
                     @($classErroneous) = true;
                     throw err;
                 } catch (java.lang.Throwable twa) {
-                    //Created by ClassInitializeMethodBuilder.java:138
+                    //Created by ClassInitializeMethodBuilder.java:155
                     @($classInitializationInProgress) = false;
-                    //Created by ClassInitializeMethodBuilder.java:139
+                    //Created by ClassInitializeMethodBuilder.java:156
                     @($classErroneous) = true;
                     throw new java.lang.ExceptionInInitializerError(twa);
                 }
-                //Created by ClassInitializeMethodBuilder.java:233
+                //Created by ClassInitializeMethodBuilder.java:250
                 @($classInitializationInProgress) = false;
-                //Created by ClassInitializeMethodBuilder.java:235
+                //Created by ClassInitializeMethodBuilder.java:252
                 @($classErroneous) = false;
-                //Created by ClassInitializeMethodBuilder.java:237
+                //Created by ClassInitializeMethodBuilder.java:254
                 @($classInitialized) = true;
             }
         }
