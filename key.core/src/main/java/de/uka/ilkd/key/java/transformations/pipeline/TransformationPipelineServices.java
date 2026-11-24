@@ -4,45 +4,36 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.java.transformations.pipeline;
 
-import java.lang.annotation.ElementType;
 import java.util.*;
 import java.util.stream.Collectors;
 
 import de.uka.ilkd.key.java.loader.JavaParserFactory;
 import de.uka.ilkd.key.java.transformations.ConstantExpressionEvaluator;
 import de.uka.ilkd.key.speclang.PositionedString;
-import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLAssertStatement;
-import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLConstruct;
-import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLLoopSpec;
-import de.uka.ilkd.key.speclang.njml.PreParser;
 
 import org.key_project.util.collection.ImmutableList;
-import org.key_project.util.parsing.Position;
 
 import com.github.javaparser.JavaParser;
 import com.github.javaparser.ast.AccessSpecifier;
 import com.github.javaparser.ast.CompilationUnit;
-import com.github.javaparser.ast.DataKey;
 import com.github.javaparser.ast.Modifier;
 import com.github.javaparser.ast.Node;
 import com.github.javaparser.ast.NodeList;
 import com.github.javaparser.ast.body.*;
 import com.github.javaparser.ast.expr.*;
-import com.github.javaparser.ast.nodeTypes.NodeWithModifiers;
-import com.github.javaparser.ast.stmt.BlockStmt;
+import com.github.javaparser.ast.jml.NodeWithContracts;
+import com.github.javaparser.ast.jml.clauses.JmlContract;
+import com.github.javaparser.ast.jml.stmt.JmlExpressionStmt;
 import com.github.javaparser.ast.stmt.ExpressionStmt;
 import com.github.javaparser.ast.stmt.Statement;
 import com.github.javaparser.ast.type.*;
 import com.github.javaparser.ast.visitor.VoidVisitorAdapter;
-import com.github.javaparser.resolution.UnsolvedSymbolException;
-import com.github.javaparser.resolution.declarations.ResolvedAnnotationDeclaration;
 import com.github.javaparser.resolution.declarations.ResolvedFieldDeclaration;
 import com.github.javaparser.resolution.declarations.ResolvedReferenceTypeDeclaration;
 import com.github.javaparser.resolution.declarations.ResolvedValueDeclaration;
 import com.github.javaparser.resolution.model.SymbolReference;
 import com.github.javaparser.resolution.types.ResolvedReferenceType;
 import com.github.javaparser.resolution.types.ResolvedType;
-import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -70,57 +61,6 @@ public class TransformationPipelineServices {
             TransformerCache cache) {
         this.cache = cache;
         this.javaParserFactory = javaParserFactory;
-    }
-
-    static void addSpec(Node nextMember, TextualJMLConstruct specCase) {
-        if (!nextMember.containsData(JMLTransformer.KEY_SPEC_CASE)) {
-            nextMember.setData(JMLTransformer.KEY_SPEC_CASE, new ArrayList<>(4));
-        }
-        List<TextualJMLConstruct> specList = nextMember.getData(JMLTransformer.KEY_SPEC_CASE);
-        specList.add(specCase);
-    }
-
-    static @NonNull PreParser getPreParser() {
-        return new PreParser();
-    }
-
-    static void addClassSpec(TypeDeclaration<?> td, TextualJMLConstruct c) {
-        if (!td.containsData(JMLTransformer.KEY_CLASS_SPEC)) {
-            td.setData(JMLTransformer.KEY_CLASS_SPEC, new ArrayList<>(4));
-        }
-        List<TextualJMLConstruct> specList = td.getData(JMLTransformer.KEY_CLASS_SPEC);
-        specList.add(c);
-    }
-
-    static void addLoopSpec(Node nextMember, TextualJMLLoopSpec spec) {
-        if (!nextMember.containsData(JMLTransformer.KEY_LOOP_SPEC)) {
-            nextMember.setData(JMLTransformer.KEY_LOOP_SPEC, new ArrayList<>(4));
-        }
-        List<TextualJMLLoopSpec> specList = nextMember.getData(JMLTransformer.KEY_LOOP_SPEC);
-        specList.add(spec);
-    }
-
-
-    public static List<TextualJMLLoopSpec> getLoopSpec(Node n) {
-        if (!n.containsData(JMLTransformer.KEY_LOOP_SPEC)) {
-            return Collections.emptyList();
-        }
-        return n.getData(JMLTransformer.KEY_LOOP_SPEC);
-    }
-
-    public static List<TextualJMLConstruct> getClassSpec(Node td) {
-        if (!td.containsData(JMLTransformer.KEY_CLASS_SPEC)) {
-            return Collections.emptyList();
-
-        }
-        return td.getData(JMLTransformer.KEY_CLASS_SPEC);
-    }
-
-    public static List<TextualJMLConstruct> getSpec(Node n) {
-        if (!n.containsData(JMLTransformer.KEY_SPEC_CASE)) {
-            return Collections.emptyList();
-        }
-        return n.getData(JMLTransformer.KEY_SPEC_CASE);
     }
 
     public void addWarning(PositionedString warning) {
@@ -172,9 +112,7 @@ public class TransformationPipelineServices {
                 case CHAR:
                     return new CharLiteralExpr((char) 0);
                 case FLOAT:
-                    return new DoubleLiteralExpr("0.0f");
                 case DOUBLE:
-                    return new DoubleLiteralExpr("0.0");
             }
         }
         LOGGER.error("makeImplicitMembersExplicit: unknown primitive type: {}", type);
@@ -238,76 +176,6 @@ public class TransformationPipelineServices {
         return Collections.emptyList();
     }
 
-    /**
-     * KEY for a statement of a normal form {@code $init} that executes an instance initializer or
-     * the initializer of an instance variable: the member that it executes (JLS 12.5).
-     */
-    public static final DataKey<BodyDeclaration<?>> KEY_INITIALIZER_OF = new DataKey<>() {
-    };
-
-    /**
-     * KEY for the body of a normal form {@code $init} that executes the instance initializers and
-     * the initializers of the instance variables: the index of the first of these statements.
-     */
-    public static final DataKey<Integer> KEY_INITIALIZERS_AT = new DataKey<>() {
-    };
-
-    /**
-     * KEY for a static ghost field: the statement that executes its initializer, which is a JML
-     * expression. The class initialization executes the statement at the place of the field (JLS
-     * 12.4.2).
-     */
-    public static final DataKey<Statement> KEY_GHOST_INITIALIZER = new DataKey<>() {
-    };
-
-    /**
-     * Returns the statement of a normal form {@code $init} that assigns the initializer of an
-     * instance variable to it, marked with {@link #KEY_INITIALIZER_OF}.
-     *
-     * @param field the field declaration
-     * @param variable the variable of the field declaration, with an initializer
-     * @return the statement
-     */
-    private static Statement fieldInitializer(FieldDeclaration field,
-            VariableDeclarator variable) {
-        final var access =
-            new FieldAccessExpr(new ThisExpr(), new NodeList<>(), variable.getName().clone());
-        final Statement statement = new ExpressionStmt(new AssignExpr(access,
-            variable.getInitializer().orElseThrow().clone(), AssignExpr.Operator.ASSIGN));
-        statement.setData(KEY_INITIALIZER_OF, field);
-        return statement;
-    }
-
-    /**
-     * Adds a method {@code $objectInitializer<i>} that executes a member of a class when an object
-     * is created: an instance initializer or the initializer of an instance ghost field. The
-     * method has no parameters. A name in its body therefore never denotes a parameter of the
-     * constructor that calls the method (JLS 6.3).
-     *
-     * @param type the class
-     * @param member the member that the method executes
-     * @param body the body of the method
-     * @return the call of the method in a normal form {@code $init}, marked with
-     *         {@link #KEY_INITIALIZER_OF}
-     */
-    public static Statement objectInitializer(TypeDeclaration<?> type, BodyDeclaration<?> member,
-            BlockStmt body) {
-        final long number = type.getMethods().stream().filter(it -> it.getNameAsString()
-                .startsWith(PipelineConstants.OBJECT_INITIALIZER_IDENTIFIER)).count();
-        return objectInitializer(type, member, body, (int) number);
-    }
-
-    private static Statement objectInitializer(TypeDeclaration<?> type, BodyDeclaration<?> member,
-            BlockStmt body, int number) {
-        final String name = PipelineConstants.OBJECT_INITIALIZER_IDENTIFIER + number;
-        final var method = type.addMethod(name, Modifier.DefaultKeyword.PRIVATE);
-        method.setBody(body);
-        method.setParentNode(type);
-        final Statement call = new ExpressionStmt(new MethodCallExpr(name));
-        call.setData(KEY_INITIALIZER_OF, member);
-        return call;
-    }
-
     /// The list of statements is the smallest list that contains a copy
     /// assignment for each instance field initializer of class cd,
     /// e.g. ` i = 0; ` for ` public int i = 0; ` or
@@ -345,113 +213,29 @@ public class TransformationPipelineServices {
         for (BodyDeclaration<?> member : cd.getMembers().toArray(new BodyDeclaration<?>[0])) {
             if (member instanceof InitializerDeclaration init &&
                     !init.isStatic()) {
-                result.add(objectInitializer(cd, init, init.getBody().clone(),
-                    objectInitializerCount));
+                String name =
+                    PipelineConstants.OBJECT_INITIALIZER_IDENTIFIER + objectInitializerCount;
+                var initializerMethod = cd.addMethod(name, Modifier.DefaultKeyword.PRIVATE);
+                initializerMethod.setBody(init.getBody().clone());
+                initializerMethod.setParentNode(cd);
+                result.add(new ExpressionStmt(new MethodCallExpr(name)));
                 objectInitializerCount += 1;
             } else if (member instanceof FieldDeclaration field &&
                     !field.isStatic()) {
                 for (VariableDeclarator variable : field.getVariables()) {
                     if (variable.getInitializer().isPresent()) {
-                        result.add(fieldInitializer(field, variable));
+                        Expression fieldInit = variable.getInitializer().get();
+                        final var access = new FieldAccessExpr(
+                            new ThisExpr(), new NodeList<>(), variable.getName());
+                        var fieldCopy =
+                            new AssignExpr(access, fieldInit.clone(), AssignExpr.Operator.ASSIGN);
+                        result.add(new ExpressionStmt(fieldCopy));
                     }
                 }
             }
         }
 
         return result;
-    }
-
-    /**
-     * Returns copies of the access modifiers of a declaration: {@code public}, {@code protected}
-     * or {@code private}. The list is empty for a declaration with package access (JLS 6.6.1).
-     *
-     * @param declaration a declaration
-     * @return the access modifiers
-     */
-    public static NodeList<Modifier> accessModifiers(NodeWithModifiers<?> declaration) {
-        final NodeList<Modifier> result = new NodeList<>();
-        for (Modifier modifier : declaration.getModifiers()) {
-            if (modifier.getKeyword() == Modifier.DefaultKeyword.PUBLIC
-                    || modifier.getKeyword() == Modifier.DefaultKeyword.PROTECTED
-                    || modifier.getKeyword() == Modifier.DefaultKeyword.PRIVATE) {
-                result.add(modifier.clone());
-            }
-        }
-        return result;
-    }
-
-    /**
-     * Returns the contexts in which the annotation interface of an annotation is applicable: the
-     * element values of the {@code @Target} annotation of its declaration. An annotation interface
-     * without {@code @Target} annotation is applicable in all declaration contexts and in no type
-     * context (JLS 9.6.4.1). An annotation interface whose declaration cannot be resolved or has
-     * no source counts as one without {@code @Target} annotation.
-     */
-    public static Set<ElementType> applicableContexts(AnnotationExpr annotation) {
-        Optional<AnnotationExpr> target = annotationInterface(annotation)
-                .flatMap(it -> it.toAst(AnnotationDeclaration.class))
-                .flatMap(it -> it.getAnnotations().stream()
-                        .filter(TransformationPipelineServices::isTarget).findFirst());
-        if (target.isEmpty()) {
-            return EnumSet.complementOf(EnumSet.of(ElementType.TYPE_USE));
-        }
-        Expression value = target.get() instanceof SingleMemberAnnotationExpr single
-                ? single.getMemberValue()
-                : target.get() instanceof NormalAnnotationExpr normal
-                        ? normal.getPairs().stream()
-                                .filter(it -> it.getNameAsString().equals("value"))
-                                .map(MemberValuePair::getValue).findFirst().orElse(null)
-                        : null;
-        List<Expression> values = value instanceof ArrayInitializerExpr array ? array.getValues()
-                : value == null ? List.of() : List.of(value);
-        Set<ElementType> result = EnumSet.noneOf(ElementType.class);
-        for (Expression element : values) {
-            // ElementType.FIELD, java.lang.annotation.ElementType.FIELD or a statically imported
-            // FIELD
-            String name = element instanceof FieldAccessExpr access ? access.getNameAsString()
-                    : element instanceof NameExpr simple ? simple.getNameAsString() : "";
-            Arrays.stream(ElementType.values()).filter(it -> it.name().equals(name))
-                    .forEach(result::add);
-        }
-        return result;
-    }
-
-    private static boolean isTarget(AnnotationExpr annotation) {
-        return annotationInterface(annotation).map(ResolvedAnnotationDeclaration::getQualifiedName)
-                .filter(java.lang.annotation.Target.class.getName()::equals).isPresent();
-    }
-
-    /** Returns the annotation interface of an annotation, or empty if it cannot be resolved. */
-    private static Optional<ResolvedAnnotationDeclaration> annotationInterface(
-            AnnotationExpr annotation) {
-        try {
-            return Optional.of(annotation.resolve());
-        } catch (UnsolvedSymbolException | ClassCastException e) {
-            // JavaParser casts the type that the name denotes, which may be no annotation interface
-            return Optional.empty();
-        }
-    }
-
-    /**
-     * Returns a node that replaces another node, with the node data and the source position of the
-     * replaced node: for example, the scope of the {@code .jml} file of a record or an enum, or the
-     * parameter names of the specification of a compact constructor. JML comments apply to a
-     * declaration with a source position.
-     *
-     * @param replaced the node that is replaced
-     * @param replacement the node that replaces it
-     * @return the replacement
-     */
-    public static <N extends Node> N withData(Node replaced, N replacement) {
-        for (DataKey<?> key : replaced.getDataKeys()) {
-            copyData(key, replaced, replacement);
-        }
-        replaced.getTokenRange().ifPresent(replacement::setTokenRange);
-        return replacement;
-    }
-
-    private static <T> void copyData(DataKey<T> key, Node from, Node to) {
-        to.setData(key, from.getData(key));
     }
 
     @SuppressWarnings("unchecked") // Node.clone() erases the element type; N is the caller-chosen
@@ -505,31 +289,53 @@ public class TransformationPipelineServices {
         return getParser().parseStatement(code).getResult().orElseThrow();
     }
 
-    public void attachTypeSpec(TypeDeclaration<?> clazz, @Nullable String spec) {
-        if (spec == null)
+    /**
+     * Attaches a specification by parsing the given JML text with JMLtk and attaching the
+     * resulting contracts to the given node (which must be able to carry contracts).
+     */
+    public void attachSpec(NodeWithContracts<?> node, @Nullable String spec) {
+        if (spec == null) {
             return;
-        PreParser pp = getPreParser();
-        ImmutableList<TextualJMLConstruct> specification = pp.parseClassLevel(spec);
-        specification.forEach(it -> addClassSpec(clazz, it));
-    }
-
-    public void attachSpec(Node node, @Nullable String spec) {
-        if (spec == null)
-            return;
-        PreParser pp = getPreParser();
-        ImmutableList<TextualJMLConstruct> specification = pp.parseClassLevel(spec);
-        specification.forEach(it -> addSpec(node, it));
+        }
+        var parser = getParser();
+        var result = parser.parseJmlMethodLevel(spec);
+        result.getProblems().forEach(p -> LOGGER.warn("Could not parse JML '{}': {}", spec,
+            p.getMessage()));
+        result.getResult().ifPresent(root -> root.getChildren().forEach(child -> {
+            if (child instanceof JmlContract contract) {
+                node.addContract(contract);
+            } else {
+                LOGGER.warn("Ignoring non-contract construct {} in generated JML '{}'",
+                    child.getClass().getSimpleName(), spec);
+            }
+        }));
         LOGGER.info("Generated specification {} for {}", spec, node);
     }
 
+    /**
+     * Attaches an assertion (an {@code assert}/{@code assume} statement) by parsing the given JML
+     * text with JMLtk and self-marking the resulting statement.
+     */
     public void attachAssertion(Node node, @Nullable String spec) {
-        if (spec == null)
+        if (spec == null) {
             return;
-        PreParser pp = getPreParser();
-        ImmutableList<TextualJMLConstruct> specification =
-            pp.parseMethodLevel(spec, null, Position.UNDEFINED);
-        TextualJMLAssertStatement expr = (TextualJMLAssertStatement) specification.get(0);
-        node.setData(KEY_ASSERT, expr);
+        }
+        var parser = getParser();
+        var result = parser.parseJmlMethodLevel(spec);
+        result.getProblems().forEach(p -> LOGGER.warn("Could not parse assertion '{}': {}", spec,
+            p.getMessage()));
+        result.getResult().ifPresent(root -> {
+            var stmt = root.getChildren().stream()
+                    .filter(JmlExpressionStmt.class::isInstance)
+                    .map(JmlExpressionStmt.class::cast)
+                    .findFirst()
+                    .orElse(null);
+            if (stmt != null) {
+                node.setData(KEY_ASSERT, stmt);
+            } else {
+                LOGGER.warn("Could not find an assertion statement in '{}'", spec);
+            }
+        });
         LOGGER.info("Generated specification {} for {}", spec, node);
     }
 
