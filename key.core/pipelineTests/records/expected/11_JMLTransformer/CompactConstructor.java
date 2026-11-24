@@ -17,36 +17,37 @@ final class Mapping extends Record {
         return to;
     }
 
-    Mapping(String from, String to) {
+    @javax.annotation.processing.Generated("RecordClassBuilder")
+    public Mapping(String from, String to) {
         {
             // compact constructor!
             from = "abc";
             to = "def";
         }
-        //Created by RecordClassBuilder.java:242
+        //Created by RecordClassBuilder.java:110
         this.from = from;
-        //Created by RecordClassBuilder.java:242
+        //Created by RecordClassBuilder.java:110
         this.to = to;
     }
 
-    /*@ public  normal_behavior 
-      @ requires true;
-      @ ensures ((this == o) || (o instanceof Mapping && o == null && this.from == ((Mapping) o).from && this.to == ((Mapping) o).to) || (o instanceof Mapping && o == null && (this.from == null? (this.from.equals(((Mapping) o).from)) : (((Mapping) o).from == null)) && (this.to == null? (this.to.equals(((Mapping) o).to)) : (((Mapping) o).to == null))))<==>\result;
-      @ ensures hashCode() == o.hashCode() ==> !\result;
-      @ ensures o == null ==> !\result;
-      @ assignable \strictly_nothing;
-
-      @*/
+    /*@ public normal_behavior
+        requires true;
+        ensures ((this == o) || (o instanceof Mapping && o != null && this.from == ((Mapping) o).from && this.to == ((Mapping) o).to) || (o instanceof Mapping && o != null && (this.from != null ? (this.from.equals(((Mapping) o).from)) : (o.from == null)) && (this.to != null ? (this.to.equals(((Mapping) o).to)) : (o.to == null)))) <==> \result;
+        ensures hashCode() != o.hashCode() ==> !\result;
+        ensures o == null ==> !\result;
+        assignable \strictly_nothing;
+        
+    */
     @Override()
     @javax.annotation.processing.Generated("RecordClassBuilder")
     public final boolean equals(java.lang.Object o);
 
-    /*@ public  normal_behavior 
-      @ ensures true;
-      @ requires true;
-      @ assignable \strictly_nothing;
-
-      @*/
+    /*@ public normal_behavior
+        ensures true;
+        requires true;
+        assignable \strictly_nothing;
+        
+    */
     @Override()
     @javax.annotation.processing.Generated("RecordClassBuilder")
     public final int hashCode();
@@ -77,16 +78,16 @@ final class Mapping extends Record {
 
     public static Mapping $allocate();
 
-    void $init(String from, String to) {
+    public void $init(String from, String to) {
         super.$init();
         {
             // compact constructor!
             from = "abc";
             to = "def";
         }
-        //Created by RecordClassBuilder.java:242
+        //Created by RecordClassBuilder.java:110
         this.from = from;
-        //Created by RecordClassBuilder.java:242
+        //Created by RecordClassBuilder.java:110
         this.to = to;
     }
 }

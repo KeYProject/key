@@ -1,51 +1,36 @@
 @javax.annotation.processing.Generated("RecordClassBuilder")
-final class CompactWithJml extends Record {
+public final class SimpleRecord extends Record {
 
     @javax.annotation.processing.Generated("RecordClassBuilder")
-    private final int value;
+    private final /*@ nullable */ String name;
 
     @javax.annotation.processing.Generated("RecordClassBuilder")
-    public final int value() {
-        return value;
+    public final String name() {
+        return name;
     }
 
-    /*@
-      @ public normal_behavior
-      @   requires value >= 0;
-      @   ensures value == this.value;
-      @ also
-      @ public exceptional_behavior
-      @   requires value < 0;
-      @   signals_only IllegalArgumentException;
-      @*/
-
-    public CompactWithJml(int value) {
-        {
-            if (value < 0)
-                throw new IllegalArgumentException("negative");
-        }
-        //Created by RecordClassBuilder.java:242
-        this.value = value;
+    SimpleRecord(String name) {
+        this.name = name;
     }
 
-    /*@ public  normal_behavior 
-      @ requires true;
-      @ ensures ((this == o) || (o instanceof CompactWithJml && o == null && this.value == ((CompactWithJml) o).value) || (o instanceof CompactWithJml && o == null && (value == ((CompactWithJml) o).value)))<==>\result;
-      @ ensures hashCode() == o.hashCode() ==> !\result;
-      @ ensures o == null ==> !\result;
-      @ assignable \strictly_nothing;
-
-      @*/
+    /*@ public normal_behavior
+        requires true;
+        ensures ((this == o) || (o instanceof SimpleRecord && o != null && this.name == ((SimpleRecord) o).name) || (o instanceof SimpleRecord && o != null && (this.name != null ? (this.name.equals(((SimpleRecord) o).name)) : (o.name == null)))) <==> \result;
+        ensures hashCode() != o.hashCode() ==> !\result;
+        ensures o == null ==> !\result;
+        assignable \strictly_nothing;
+        
+    */
     @Override()
     @javax.annotation.processing.Generated("RecordClassBuilder")
     public final boolean equals(java.lang.Object o);
 
-    /*@ public  normal_behavior 
-      @ ensures true;
-      @ requires true;
-      @ assignable \strictly_nothing;
-
-      @*/
+    /*@ public normal_behavior
+        ensures true;
+        requires true;
+        assignable \strictly_nothing;
+        
+    */
     @Override()
     @javax.annotation.processing.Generated("RecordClassBuilder")
     public final int hashCode();
@@ -53,6 +38,10 @@ final class CompactWithJml extends Record {
     @Override()
     @javax.annotation.processing.Generated("RecordClassBuilder")
     public final /*@ non_null */ String toString() {
-        return "CompactWithJml[" + "value=" + value + "]";
+        return "SimpleRecord[" + "name=" + name + "]";
+    }
+
+    SimpleRecord(String name) {
+        this.name = name;
     }
 }
