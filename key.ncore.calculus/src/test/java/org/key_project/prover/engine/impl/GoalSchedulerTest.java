@@ -2,7 +2,7 @@
  * KeY is licensed under the GNU General Public License Version 2, 
  * or (at your option) any later version.
  * SPDX-License-Identifier: GPL-2.0-or-later */
-package de.uka.ilkd.key.prover.mt;
+package org.key_project.prover.engine.impl;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -12,8 +12,6 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
-
-import de.uka.ilkd.key.prover.impl.GoalScheduler;
 
 import org.key_project.prover.proof.ProofGoal;
 import org.key_project.prover.proof.ProofObject;

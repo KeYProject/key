@@ -53,8 +53,7 @@ public interface ProverCore<G extends ProofGoal<G>> {
     /// work,
     /// such as the number of rules applied.
     ProofSearchInformation<G> start(ProofObject<G> proof, ImmutableList<G> goals, int maxSteps,
-            long timeout,
-            boolean stopAtFirstNonCloseableGoal);
+            long timeout, boolean stopAtFirstNonCloseableGoal);
 
     /// Starts a proof search for a list of goals, each goal is treated as its own task with its own
     /// step count, timeout is global for all tasks
@@ -68,8 +67,7 @@ public interface ProverCore<G extends ProofGoal<G>> {
     /// @return An [ProofSearchInformation] object containing information about the performed
     /// work, such as the number of rules applied.
     default ProofSearchInformation<G> startEach(ProofObject<G> proof, ImmutableList<G> goals,
-            int maxSteps,
-            long timeout) {
+            int maxSteps, long timeout) {
 
         ProofSearchInformation<G> aggregatedResult = null;
         long deadline = timeout >= 0 ? System.currentTimeMillis() + timeout : -1;
