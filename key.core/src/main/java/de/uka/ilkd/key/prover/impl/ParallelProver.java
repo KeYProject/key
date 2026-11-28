@@ -6,6 +6,7 @@ package de.uka.ilkd.key.prover.impl;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
@@ -92,28 +93,24 @@ public final class ParallelProver extends DefaultProver<Goal> {
     private static final AtomicInteger POOL_COUNTER = new AtomicInteger();
 
     /**
-     * The proofs on which a multi-worker parallel run is currently in progress, each with its
-     * nesting depth (defensive: production has at most one automode per proof at a time). Keyed by
-     * proof identity, so concurrent runs on different proofs in one JVM do not see each other:
-     * a proof that is being proved single-core keeps its full rule set even while another proof
-     * runs multi-core, and a single-core side proof spawned by a worker (its own proof object) is
-     * unaffected by the enclosing run.
+     * set containing the proofs on which currently a run with more than one thread is active.
+     * It is at the moment a bit of a hack to deactivate the merge rule. Merging cannot be safely
+     * used in a multithreaded environment at the moment, as it works on more than one goal
+     * and would possibly cross worker boundaries.
      */
-    private static final ConcurrentHashMap<ProofObject<?>, Integer> ACTIVE_MULTI_WORKER_PROOFS =
-        new ConcurrentHashMap<>();
+    private static final Set<ProofObject<?>> ACTIVE_MULTI_WORKER_PROOFS =
+        ConcurrentHashMap.newKeySet();
 
     /**
      * Whether a goal-level parallel run with more than one worker is currently in progress on the
-     * given proof. Rules that are not yet safe under concurrent goal processing consult this to
-     * disable themselves for the duration; single-threaded proving of this proof (and the old
-     * main-thread prover) is unaffected, as are other proofs in the same JVM.
+     * given proof.
      *
      * @param proof the proof to ask about
      * @return {@code true} iff a multi-worker parallel run is active on {@code proof}
      * @see de.uka.ilkd.key.rule.merge.MergeRule
      */
     public static boolean isMultiThreadedRunActive(ProofObject<?> proof) {
-        return ACTIVE_MULTI_WORKER_PROOFS.containsKey(proof);
+        return ACTIVE_MULTI_WORKER_PROOFS.contains(proof);
     }
 
     /**
@@ -143,9 +140,8 @@ public final class ParallelProver extends DefaultProver<Goal> {
      * @return a {@link RunScope} that clears the marker on close
      */
     public static RunScope enterMultiThreadedRun(ProofObject<?> proof) {
-        ACTIVE_MULTI_WORKER_PROOFS.merge(proof, 1, Integer::sum);
-        return () -> ACTIVE_MULTI_WORKER_PROOFS.compute(proof,
-            (p, depth) -> depth == null || depth <= 1 ? null : depth - 1);
+        ACTIVE_MULTI_WORKER_PROOFS.add(proof);
+        return () -> ACTIVE_MULTI_WORKER_PROOFS.remove(proof);
     }
 
     private final int workerCount;

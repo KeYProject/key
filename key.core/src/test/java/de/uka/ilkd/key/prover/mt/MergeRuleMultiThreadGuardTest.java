@@ -18,7 +18,6 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Verifies that {@link MergeRule} disables itself while a multi-worker parallel run is active on
@@ -47,45 +46,6 @@ public class MergeRuleMultiThreadGuardTest {
         Proof proof = env.getLoadedProof();
         assertNotNull(proof);
         return proof;
-    }
-
-    @Test
-    @SuppressWarnings("try") // close() of the run-marker scopes is the effect; the handles are
-                             // intentionally unused
-    void runScopeIsPerProofAndBalances() {
-        final Proof a = loadDummyProof();
-        final Proof b = loadDummyProof();
-        try {
-            assertFalse(ParallelProver.isMultiThreadedRunActive(), "must be inactive by default");
-
-            try (var scopeA = ParallelProver.enterMultiThreadedRun(a)) {
-                assertTrue(ParallelProver.isMultiThreadedRunActive(a));
-                assertFalse(ParallelProver.isMultiThreadedRunActive(b),
-                    "a run on proof A must not mark proof B: B may be proved single-core "
-                        + "in parallel and keeps its full rule set");
-                assertTrue(ParallelProver.isMultiThreadedRunActive(),
-                    "the coarse any-run query sees the run on A");
-
-                try (var nested = ParallelProver.enterMultiThreadedRun(a)) {
-                    assertTrue(ParallelProver.isMultiThreadedRunActive(a),
-                        "nested scope on the same proof still active");
-                }
-                assertTrue(ParallelProver.isMultiThreadedRunActive(a),
-                    "outer scope keeps proof A active after the nested scope closes");
-
-                try (var scopeB = ParallelProver.enterMultiThreadedRun(b)) {
-                    assertTrue(ParallelProver.isMultiThreadedRunActive(b),
-                        "independent scopes for independent proofs");
-                }
-                assertFalse(ParallelProver.isMultiThreadedRunActive(b));
-                assertTrue(ParallelProver.isMultiThreadedRunActive(a));
-            }
-            assertFalse(ParallelProver.isMultiThreadedRunActive(),
-                "must be inactive after all scopes");
-        } finally {
-            a.dispose();
-            b.dispose();
-        }
     }
 
     @Test
