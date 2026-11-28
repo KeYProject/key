@@ -13,6 +13,8 @@ Base URL: `https://docs.oracle.com/javase/specs/jls/se25/html/`
 | postfix increment / decrement | 15.14.2 Postfix Increment Operator `++`, 15.14.3 Postfix Decrement Operator `--` | `jls-15.html#jls-15.14.2`, `jls-15.html#jls-15.14.3` |
 | prefix increment / decrement | 15.15.1 Prefix Increment Operator `++`, 15.15.2 Prefix Decrement Operator `--` | `jls-15.html#jls-15.15.1`, `jls-15.html#jls-15.15.2` |
 | array creation and access | 15.10.1-15.10.4, 10.5 | `jls-15.html#jls-15.10.3`, `jls-10.html#jls-10.5` |
+| class instance creation, `instanceCreation*` | 15.9 Class Instance Creation Expressions, 15.9.4, 12.5 | `jls-15.html#jls-15.9`, `jls-15.html#jls-15.9.4`, `jls-12.html#jls-12.5` |
+| array creation with initializers | 10.6 Array Initializers, 15.10.1-15.10.2 | `jls-10.html#jls-10.6`, `jls-15.html#jls-15.10.1` |
 | field access | 15.11 Field Access Expressions | `jls-15.html#jls-15.11` |
 | method invocation, `methodCall*`, `staticMethodCall*`, `passiveMethodCall*`, `methodBodyExpand` | 15.12 Method Invocation Expressions | `jls-15.html#jls-15.12` |
 | casts, `reference_type_cast`, `compound_*_cast_expression` | 15.16 Cast Expressions | `jls-15.html#jls-15.16` |
@@ -24,8 +26,12 @@ Base URL: `https://docs.oracle.com/javase/specs/jls/se25/html/`
 | bitwise/logical operators, `compound_binary_*`, `compound_invert_bits` | 15.22 Bitwise and Logical Operators | `jls-15.html#jls-15.22` |
 | evaluation order, `eval_order_*`, `iterated_assignments_*` | 15.7 Evaluation Order | `jls-15.html#jls-15.7` |
 | `if` statement | 14.9 The if Statement | `jls-14.html#jls-14.9` |
+| `assert` statement | 14.10 The assert Statement | `jls-14.html#jls-14.10` |
 | `switch` statement | 14.11 The switch Statement | `jls-14.html#jls-14.11` |
-| `while`, `do`, `for`, enhanced `for` | 14.12-14.14 | `jls-14.html#jls-14.14.2` |
+| `while` statement | 14.12 The while Statement | `jls-14.html#jls-14.12` |
+| `do` statement | 14.13 The do Statement | `jls-14.html#jls-14.13` |
+| basic `for` statement | 14.14.1 The basic for Statement | `jls-14.html#jls-14.14.1` |
+| enhanced `for` statement | 14.14.2 The enhanced for statement | `jls-14.html#jls-14.14.2` |
 | `break` statement | 14.15 The break Statement | `jls-14.html#jls-14.15` |
 | `continue` statement | 14.16 The continue Statement | `jls-14.html#jls-14.16` |
 | `return` statement | 14.17 The return Statement | `jls-14.html#jls-14.17` |
@@ -36,5 +42,6 @@ Base URL: `https://docs.oracle.com/javase/specs/jls/se25/html/`
 | local variable declarations | 14.4 Local Variable Declaration Statements, 4.12 | `jls-14.html#jls-14.4` |
 | empty statement | 14.6 The Empty Statement | `jls-14.html#jls-14.6` |
 | class initialization predicates, `class_*`, `initialized_*`, `superclasses_*`, `erroneous_*` | 12.4 Initialization of Classes and Interfaces | `jls-12.html#jls-12.4` |
+| active use / static initialization, `activeUse*` | 12.4.1 When Initialization Occurs | `jls-12.html#jls-12.4.1` |
 | runtime exceptions and abrupt completion | 11.1.1, 11.3 | `jls-11.html#jls-11.1.1`, `jls-11.html#jls-11.3` |
 | array store checks, `array_self_reference*`, `array_store_*`, `null_can_always_be_stored_*` | 10.5 Array Store Exception, 15.26.1 | `jls-10.html#jls-10.5` |
