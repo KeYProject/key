@@ -130,6 +130,7 @@ public final class GoalScheduler<T extends ProofGoal<T>> {
     public synchronized void offerAllAsTasks(Iterable<? extends T> goals, int maxSteps) {
         taskBudget = new IdentityHashMap<>();
         for (T goal : goals) {
+            assert taskBudget != null : "@AssumeAssertion(nullness)";
             taskBudget.put(goal, new Budget(maxSteps));
             offer(goal);
         }
@@ -316,6 +317,7 @@ public final class GoalScheduler<T extends ProofGoal<T>> {
         if (successors != null) {
             for (T s : successors) {
                 if (budget != null) {
+                    assert taskBudget != null : "@AssumeAssertion(nullness)";
                     taskBudget.put(s, budget);
                 }
                 makeAvailable(s);

@@ -48,4 +48,28 @@ public interface ProofGoal<G extends ProofGoal<G>> {
     /// a larger number
     /// @return long with current time of goal
     long getTime();
+
+    /// computes all effects of the rule application but does not yet apply (commit) those on the
+    /// goal
+    /// @return a [PendingRuleApp] describing the changes (new goals etc.)
+    PendingRuleApp computeRuleApp(RuleApp p_ruleApp);
+
+    /**
+     * Commit phase of a rule application: the shared-state modification (proof update etc.)
+     * name-recorder
+     * stashing and the {@code ruleApplied} event). The parallel prover runs this under its commit
+     * lock; the order of operations is identical to the original monolithic {@code apply}.
+     *
+     * @param pending the result of {@link #computeRuleApp(RuleApp)}
+     * @return the new goals
+     */
+    ImmutableList<G> commitRuleApp(PendingRuleApp pending);
+
+    /**
+     * The result of {@link #computeRuleApp(RuleApp)}: everything a rule application produced that
+     * has not yet been committed to the (shared) proof.
+     * Modification of the proof object/goals see {@link #commitRuleApp(PendingRuleApp)}.
+     */
+    interface PendingRuleApp {
+    }
 }

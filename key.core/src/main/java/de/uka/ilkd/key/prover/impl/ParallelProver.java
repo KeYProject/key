@@ -643,7 +643,7 @@ public final class ParallelProver extends DefaultProver<Goal> {
             // shared structures it reaches through the Services were made thread-safe by the
             // shared-state audit. Only commitRuleApp, the proof-tree mutation, needs the commit
             // lock; the scheduler hand-off, the atomic counters and the stop check stay outside it.
-            final Goal.PendingRuleApp pending = goal.computeRuleApp(app);
+            final Goal.PendingRuleAppImpl pending = goal.computeRuleApp(app);
             final ImmutableList<Goal> goalList;
             synchronized (commitLock) {
                 goalList = goal.commitRuleApp(pending);

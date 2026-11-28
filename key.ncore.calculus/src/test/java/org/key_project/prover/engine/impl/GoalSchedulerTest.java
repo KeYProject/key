@@ -20,13 +20,9 @@ import org.key_project.prover.sequent.Sequent;
 import org.key_project.prover.strategy.RuleApplicationManager;
 import org.key_project.util.collection.ImmutableList;
 
-import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Concurrency tests for {@link GoalScheduler}: each offered goal is claimed exactly once, the queue
@@ -53,28 +49,39 @@ public class GoalSchedulerTest {
         }
 
         @Override
-        public @Nullable ProofObject<TestGoal> proof() {
-            return null;
+        public ProofObject<TestGoal> proof() {
+            throw new UnsupportedOperationException();
         }
 
         @Override
-        public @Nullable Sequent sequent() {
-            return null;
+        public Sequent sequent() {
+            throw new UnsupportedOperationException();
         }
 
         @Override
-        public @Nullable ImmutableList<TestGoal> apply(RuleApp ruleApp) {
-            return null;
+        public ImmutableList<TestGoal> apply(RuleApp ruleApp) {
+            throw new UnsupportedOperationException();
         }
 
         @Override
-        public @Nullable RuleApplicationManager<TestGoal> getRuleAppManager() {
-            return null;
+        public RuleApplicationManager<TestGoal> getRuleAppManager() {
+            throw new UnsupportedOperationException();
         }
 
         @Override
         public long getTime() {
             return 0;
+        }
+
+        @Override
+        public PendingRuleApp computeRuleApp(RuleApp p_ruleApp) {
+            return new PendingRuleApp() {
+            };
+        }
+
+        @Override
+        public ImmutableList<TestGoal> commitRuleApp(PendingRuleApp pending) {
+            return ImmutableList.nil();
         }
     }
 
@@ -99,10 +106,12 @@ public class GoalSchedulerTest {
         assertFalse(scheduler.isQuiescent());
 
         TestGoal first = scheduler.claimNext();
+        assertNotNull(first);
         assertEquals(1, scheduler.inFlightCount());
         assertFalse(scheduler.isQuiescent(), "in-flight work means not quiescent");
 
         TestGoal second = scheduler.claimNext(); // claim the other (order is an impl detail)
+        assertNotNull(second);
         assertNull(scheduler.claimNext(), "nothing left to claim");
 
         scheduler.complete(first);
@@ -120,6 +129,7 @@ public class GoalSchedulerTest {
         assertEquals(1, scheduler.availableCount());
 
         TestGoal claimed = scheduler.claimNext();
+        assertNotNull(claimed);
         scheduler.offer(claimed); // in flight, must not be re-queued
         assertEquals(0, scheduler.availableCount());
     }
@@ -284,7 +294,7 @@ public class GoalSchedulerTest {
         scheduler.offer(driver);
 
         // Stall g1, g2, g3 in that order (each is the LIFO top when claimed).
-        for (TestGoal g : new TestGoal[] { g1, g2, g3 }) {
+        for (TestGoal g : List.of(g1, g2, g3)) {
             scheduler.offer(g);
             assertEquals(g, scheduler.claimNext());
             scheduler.stall(g);
@@ -342,6 +352,7 @@ public class GoalSchedulerTest {
         assertEquals(2, scheduler.availableCount());
 
         TestGoal claimed = scheduler.claimNext();
+        assertNotNull(claimed);
         scheduler.offerAll(List.of(claimed, goal("c"))); // in-flight claimed ignored, c added
         assertEquals(2, scheduler.availableCount(), "in-flight goal not re-queued; new goal added");
     }
