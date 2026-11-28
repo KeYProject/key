@@ -24580,7 +24580,7 @@ firstOfPair {
           #forToWhile(#innerLabel, #outerLabel, #forloop)
         ... }\endmodality post
     )
-    \heuristics(for_to_while)
+    \heuristics(simplify_prog)
   };
 }
 -----------------------------------------------------
