@@ -97,6 +97,7 @@ JMLtk front-end shipped in PR #3997.
 | 21 | committed `.proof` replay drift | `heap/permutedSum/perm.proof` | the tracked proof (155 tracked `.proof` files total) | ✔ RESOLVED (2026-11-15: re-recorded under the JMLtk front-end, `bfa9004580`; replay 0 errors — see §21) |
 | 22 | enhanced-for loop invariant lost across program copies | `for (int i : a)` with a `\index` invariant | `standard_key/java_dl/java5/{for_Array,for_Iterable,for_ReferenceArray}.key` | ✔ RESOLVED (`ddc3920e35`: recover the source spec and remap it to the current program variables through `for_to_while`; 331/164/301 nodes — see §22) |
 | 23 | multiple heap qualifiers per clause | `assignable<heap><savedHeap> …`, `requires<savedHeap> …` | `heap/javacard/{updateBalance0,updateBalance1,setArray1,setArray2,arrayFillNonAtomic}.key` | ✔ RESOLVED (2026-11-15, republished `1.2.1-SNAPSHOT`; all five proofs close with main's node counts — see §23) |
+| 24 | default/exceptional contract for the no-arg constructor | `LinkedList()` with an explicit `normal_behavior` contract | `key.ui/examples/heap/vstte10_05_Queue/src/LinkedList.java` | ⚠ **OPEN / NOT SCHEDULED** — `main` also generates `LinkedList[LinkedList::LinkedList()].JML operation contract.0` (`pre = true`, `post = exc == null ==> \inv(self)`, signals `Error`/`RuntimeException`); the JMLtk extractor only produces the explicit contract. Not selected by `LinkedList_LinkedList1/2`; tracked as a parity follow-up — see §24 |
 
 ---
 
@@ -805,6 +806,32 @@ Both forms are parsed:
   dependency snapshot: all five proofs close with the same node counts as
   `origin/main` (`updateBalance0` 344, `updateBalance1` 314, `setArray1`
   516, `setArray2` 567, `arrayFillNonAtomic` 2626).
+
+## 24. default/exceptional contract for the no-arg constructor — ⚠ OPEN / NOT SCHEDULED
+
+- Fixture: `key.ui/examples/heap/vstte10_05_Queue/src/LinkedList.java`,
+  constructor `LinkedList()`.
+- **Old (`main`):** in addition to
+  `LinkedList[LinkedList::LinkedList()].JML normal_behavior operation contract.0`,
+  the specification repository also contains a default/exceptional contract
+
+  ```text
+  LinkedList[LinkedList::LinkedList()].JML operation contract.0
+  pre:  {heap=true}
+  post: {heap=and(
+           imp(exc == null, \inv(self)),
+           imp(exc != null, ... signals Error / RuntimeException ...))}
+  ```
+
+- **New (JMLtk branch):** only the explicit `normal_behavior` contract is
+  extracted. The default/exceptional counterpart is missing.
+- **Impact:** low. `LinkedList_LinkedList1.key` and `LinkedList_LinkedList2.key`
+  select the `(int, LinkedList)` constructor and do not use this contract.
+  The current VSTTE10 open goals are a class-invariant-cut/proof-strategy
+  issue, not caused by this missing contract.
+- **Status:** bucket-list parity follow-up; not scheduled. Re-check when the
+  VSTTE10 proof-strategy work is finished, in case the no-arg constructor's
+  default contract participates in an invariant cut.
 
 ## Appendix A — how to re-measure
 
