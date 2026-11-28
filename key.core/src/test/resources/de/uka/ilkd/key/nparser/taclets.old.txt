@@ -10004,7 +10004,7 @@ for_to_while {
 \replacewith(#allmodal ((modal operator))|{{ ..
   #forToWhile(#innerLabel, #outerLabel, #forloop)
 ... }}| (post)) 
-\heuristics(for_to_while)
+\heuristics(simplify_prog)
 Choices: programRules:Java}
 -----------------------------------------------------
 == geq_add (geq_add) =========================================
