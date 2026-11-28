@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.java.transformations.pipeline;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
@@ -166,6 +167,7 @@ public final class JMLTransformer extends JavaTransformerAbstract {
      * @param td the given type declaration (typically a class declaration)
      */
     private void transformType(TypeDeclaration<?> td) {
+        restoreSourceOrderOfJmlFields(td);
         for (BodyDeclaration<?> member : new ArrayList<>(td.getMembers())) {
             switch (member) {
                 // The JMLtk wrapper for a (model) method declaration: contains the "real"
@@ -229,6 +231,37 @@ public final class JMLTransformer extends JavaTransformerAbstract {
                     // Fields, enums, records: JML is handled by JmlProcessor already
                 }
             }
+        }
+    }
+
+    /**
+     * JMLtk appends the class-level JML field declarations in reverse source order. The field order
+     * determines the heap-store order in constructor proofs, so restore the source order before
+     * the members are unwrapped and converted. Only JML field declarations are reordered; their
+     * positions relative to ordinary members are preserved.
+     *
+     * @see <a href="https://github.com/jmltoolkit/jmltk/issues/116">jmltk#116</a>
+     */
+    private static void restoreSourceOrderOfJmlFields(TypeDeclaration<?> td) {
+        var members = td.getMembers();
+        var indices = new ArrayList<Integer>();
+        var fields = new ArrayList<JmlFieldDeclaration>();
+        for (int i = 0; i < members.size(); i++) {
+            if (members.get(i) instanceof JmlFieldDeclaration field) {
+                indices.add(i);
+                fields.add(field);
+            }
+        }
+        if (fields.size() < 2) {
+            return;
+        }
+        fields.sort(Comparator
+                .comparingInt((JmlFieldDeclaration field) -> field.getRange()
+                        .map(range -> range.begin.line).orElse(Integer.MAX_VALUE))
+                .thenComparingInt(field -> field.getRange()
+                        .map(range -> range.begin.column).orElse(Integer.MAX_VALUE)));
+        for (int i = 0; i < indices.size(); i++) {
+            members.set(indices.get(i), fields.get(i));
         }
     }
 
