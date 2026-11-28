@@ -34,8 +34,10 @@ modality distribution (`box_*`, `diamond_*`, `same_boxes_*`, `same_diamonds_*`,
 anchor, skip it rather than inventing one.
 
 Rules that are commented out cannot carry a `DOC_COMMENT`. Document them with an
-ordinary block comment above the disabled code, using the same prose, JLS link
-and fenced examples, and state why the rule is disabled.
+ordinary block comment above the commented-out code, using the same prose, JLS
+link and fenced examples, and state why the rule is currently commented out (for
+example, a referenced issue or an active replacement). Do not describe them as
+disabled unless an actual taclet option or rule setting disables them.
 
 ## Required shape
 
