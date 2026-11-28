@@ -5,7 +5,6 @@
 package de.uka.ilkd.key.prover.impl;
 
 
-import java.util.concurrent.atomic.AtomicLong;
 
 import de.uka.ilkd.key.proof.*;
 import de.uka.ilkd.key.settings.ProofSettings;
@@ -37,8 +36,6 @@ import org.slf4j.LoggerFactory;
 public class ApplyStrategy extends DefaultProver<Goal> {
     public static final Logger LOGGER = LoggerFactory.getLogger(ApplyStrategy.class);
 
-    public static final AtomicLong PERF_GOAL_APPLY = new AtomicLong();
-
     /**
      * The default {@link GoalChooser} to choose goals to which rules are applied if the
      * {@link StrategySettings} of the proof provides no customized one.
@@ -52,22 +49,23 @@ public class ApplyStrategy extends DefaultProver<Goal> {
         this.defaultGoalChooser = defaultGoalChooser;
     }
 
-    private void init(Proof newProof, ImmutableList<Goal> goals, int maxSteps, long timeout) {
+    private void init(Proof newProof, ImmutableList<Goal> goals, int maxSteps, long timeout,
+            StopCondition<Goal> p_stopCondition, GoalChooser<Goal> chooser) {
         this.proof = newProof;
         maxApplications = maxSteps;
         this.timeout = timeout;
         countApplied = 0;
         closedGoals = 0;
         cancelled = false;
-        stopCondition =
-            newProof.getSettings().getStrategySettings().getApplyStrategyStopCondition();
-        assert stopCondition != null;
-        goalChooser = getGoalChooserForProof(newProof);
+        stopCondition = p_stopCondition;
+
+        assert p_stopCondition != null;
+        goalChooser = chooser;
         assert goalChooser != null;
         goalChooser.init(newProof, goals);
         fireTaskStarted(
             new DefaultTaskStartedInfo(TaskStartedInfo.TaskKind.Strategy, PROCESSING_STRATEGY,
-                stopCondition.getMaximalWork(maxSteps, timeout)));
+                p_stopCondition.getMaximalWork(maxSteps, timeout)));
     }
 
     /*
@@ -158,7 +156,9 @@ public class ApplyStrategy extends DefaultProver<Goal> {
             }
         };
         proof.addProofTreeListener(treeListener);
-        init(proof, goals, maxSteps, timeout);
+        final StrategySettings strategySettings = proof.getSettings().getStrategySettings();
+        init(proof, goals, maxSteps, timeout, strategySettings.getApplyStrategyStopCondition(),
+            getGoalChooserForProof(proof));
 
         return treeListener;
     }

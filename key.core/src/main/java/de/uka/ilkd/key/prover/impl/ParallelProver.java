@@ -26,6 +26,7 @@ import de.uka.ilkd.key.settings.StrategySettings;
 import de.uka.ilkd.key.strategy.StrategyProperties;
 
 import org.key_project.prover.engine.GoalChooser;
+import org.key_project.prover.engine.StopCondition;
 import org.key_project.prover.engine.TaskStartedInfo;
 import org.key_project.prover.engine.impl.ApplyStrategyInfo;
 import org.key_project.prover.engine.impl.DefaultProver;
@@ -274,10 +275,9 @@ public final class ParallelProver extends DefaultProver<Goal> {
     }
 
     private ApplyStrategyInfo<Goal> start(Proof proof, ImmutableList<Goal> goals,
-            Object strategySettings) {
-        final StrategySettings stratSet = (StrategySettings) strategySettings;
-        int maxSteps = stratSet.getMaxSteps();
-        long timeout = stratSet.getTimeout();
+            StrategySettings strategySettings) {
+        int maxSteps = strategySettings.getMaxSteps();
+        long timeout = strategySettings.getTimeout();
         boolean stopAtFirstNonCloseableGoal = proof.getSettings().getStrategySettings()
                 .getActiveStrategyProperties().getProperty(StrategyProperties.STOPMODE_OPTIONS_KEY)
                 .equals(StrategyProperties.STOPMODE_NONCLOSE);
@@ -313,7 +313,9 @@ public final class ParallelProver extends DefaultProver<Goal> {
             long timeout, boolean stopAtFirstNonCloseableGoal, int perTaskSteps) {
         final Proof proof = (Proof) p_proof;
         assert proof != null;
-        initializeProverRun(proof, maxSteps, timeout, stopAtFirstNonCloseableGoal);
+        final StopCondition<Goal> stopCond =
+            proof.getSettings().getStrategySettings().getApplyStrategyStopCondition();
+        initializeProverRun(proof, maxSteps, timeout, stopAtFirstNonCloseableGoal, stopCond);
 
         fireTaskStarted(new DefaultTaskStartedInfo(TaskStartedInfo.TaskKind.Strategy,
             PROCESSING_STRATEGY, -1));
@@ -321,7 +323,10 @@ public final class ParallelProver extends DefaultProver<Goal> {
         final ApplyStrategyInfo<Goal> result;
         try (var ignored =
             proof.setRuleAppIndexMode(proof.getActiveStrategy().getRuleAppIndexMode())) {
-            result = runParallel(goals, perTaskSteps);
+            // pass only enabled goals to scheduler (works only as long as goals cannot be disabled
+            // during an automatic prover run, otherwise claimNext needs to be changed)
+            final ImmutableList<Goal> enabledGoals = goals.filter(Goal::isAutomatic);
+            result = runParallel(enabledGoals, perTaskSteps);
         } catch (Exception e) { // should never be reached
             throw new RuntimeException(e);
         }
@@ -334,11 +339,10 @@ public final class ParallelProver extends DefaultProver<Goal> {
     }
 
     private void initializeProverRun(ProofObject<Goal> proof, int maxSteps, long timeout,
-            boolean stopAtFirstNonCloseableGoal) {
+            boolean stopAtFirstNonCloseableGoal, StopCondition<Goal> p_stopCondition) {
         this.proof = proof;
         this.stopAtFirstNonClosableGoal = stopAtFirstNonCloseableGoal;
-        this.stopCondition =
-            ((Proof) proof).getSettings().getStrategySettings().getApplyStrategyStopCondition();
+        this.stopCondition = p_stopCondition;
         this.maxApplications = stopCondition.getMaximalWork(maxSteps, timeout);
         this.timeout = timeout;
         this.countApplied = 0;
@@ -379,17 +383,13 @@ public final class ParallelProver extends DefaultProver<Goal> {
      */
     @SuppressWarnings("try") // the binding is deliberately unused: suspending the listeners is the
     // whole point and close() restores them, so the resource is a pure scoping handle
-    private ApplyStrategyInfo<Goal> runParallel(ImmutableList<Goal> goals,
-            int perTaskSteps) {
+    private ApplyStrategyInfo<Goal> runParallel(ImmutableList<Goal> goals, int perTaskSteps) {
         final long startTime = System.currentTimeMillis();
         final GoalScheduler<Goal> scheduler = new GoalScheduler<>();
-        // pass only enabled goals to scheduler (works only as long as goals cannot be disabled
-        // during an automatic prover run, otherwise claimNext needs to be changed)
-        final ImmutableList<Goal> enabledGoals = goals.filter(Goal::isAutomatic);
         if (perTaskSteps > 0) {
-            scheduler.offerAllAsTasks(enabledGoals, perTaskSteps);
+            scheduler.offerAllAsTasks(goals, perTaskSteps);
         } else {
-            scheduler.offerAll(enabledGoals);
+            scheduler.offerAll(goals);
         }
         final Object commitLock = new Object();
 
