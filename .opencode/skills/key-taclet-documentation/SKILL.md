@@ -75,7 +75,10 @@ The prose paragraph is **one to three sentences**. The JLS line and the two
 example blocks are not prose sentences. Use a Markdown JLS SE 25 link of the form
 `[JLS §<section> (<section title>)](https://docs.oracle.com/javase/specs/jls/se25/html/jls-<chapter>.html#jls-<section>)`.
 Typical section anchors for KeY rules are collected in
-[`references/jls-map.md`](references/jls-map.md).
+[`references/jls-map.md`](references/jls-map.md). For rules that model a
+`java.lang` library method rather than a language construct, link the Java SE 25
+Javadoc (`https://docs.oracle.com/en/java/javase/25/docs/api/...`) instead of
+inventing a JLS section.
 
 The documentation is Markdown. Put each fragment in its own fenced code block
 tagged `java`; a bare label or an inline fragment after `Matches:` is not
