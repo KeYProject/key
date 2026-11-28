@@ -12,7 +12,9 @@ import org.key_project.prover.engine.SingleRuleApplicationInfo;
 import org.key_project.prover.engine.StopCondition;
 import org.key_project.prover.proof.ProofGoal;
 import org.key_project.prover.proof.ProofObject;
+import org.key_project.prover.rules.RuleAbortException;
 import org.key_project.prover.rules.RuleApp;
+import org.key_project.util.collection.ImmutableList;
 
 import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
 import org.jspecify.annotations.Nullable;
@@ -71,6 +73,9 @@ public abstract class DefaultProver<Goal extends ProofGoal<Goal>>
     /// A strategy component that selects the next goal to be processed.
     protected @Nullable GoalChooser<Goal> goalChooser;
 
+    /// offers the next applicable rule app for this goal or `null` if there is none
+    /// @return the applicable rule app or `null`
+    @SuppressWarnings("nullness")
     protected @Nullable RuleApp nextRuleApp(Goal goal) {
         return goal.getRuleAppManager().next();
     }
@@ -131,7 +136,7 @@ public abstract class DefaultProver<Goal extends ProofGoal<Goal>>
                 closedGoals);
         } catch (InterruptedException e) {
             cancelled = true;
-            return new ApplyStrategyInfo<Goal>("Interrupted.", proof, null,
+            return new ApplyStrategyInfo<>("Interrupted.", proof, null,
                 goalChooser.getNextGoal(),
                 System.currentTimeMillis() - time, countApplied, closedGoals);
         } catch (Throwable t) { // treated later in finished()
@@ -185,8 +190,17 @@ public abstract class DefaultProver<Goal extends ProofGoal<Goal>>
                 "No more rules automatically applicable to any goal.", null, app);
         } else {
             try {
-                @SuppressWarnings({ "nullness", "unused" })
-                final var result = g.apply(app);
+                @SuppressWarnings("nullness") // g is not null here as app != null
+                final ImmutableList<Goal> premisses = g.apply(app);
+                synchronized (goalChooser) {
+                    goalChooser.updateGoalList(g, premisses.reverse());
+                }
+            } catch (RuleAbortException e) {
+                LOGGER.error("Rule application failed unexpectedly.", e);
+                return new SingleRuleApplicationInfo(
+                    "Application of rule " + app.rule().name() + " failed, despite " +
+                        "being applicable.",
+                    g, app);
             } finally {
                 PERF_GOAL_APPLY.getAndAdd(System.nanoTime() - time);
             }
