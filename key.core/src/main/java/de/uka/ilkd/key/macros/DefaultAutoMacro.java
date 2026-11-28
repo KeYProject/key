@@ -68,7 +68,7 @@ public class DefaultAutoMacro extends AbstractProofMacro {
         List<Node> nodes = goals.stream().map(Goal::node).collect(Collectors.toList());
 
         final GoalChooser<Goal> goalChooser = proof.getInitConfig().getProfile()
-                .<Proof, Goal>getSelectedGoalChooserBuilder().create();
+                .<Goal>getSelectedGoalChooserBuilder().create();
         // Route through AutoProvers: this macro is the toolbar/context-menu equivalent of plain
         // automode, so it has to honour the selected prover mode (single- or multi-core).
         final ProverCore<Goal> applyStrategy =

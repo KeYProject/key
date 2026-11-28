@@ -49,7 +49,7 @@ class ProofCachingSingleRunTest {
         int maxSteps = p.getSettings().getStrategySettings().getMaxSteps();
         long timeout = p.getSettings().getStrategySettings().getTimeout();
         ApplyStrategy s = new ApplyStrategy(
-            p.getInitConfig().getProfile().<Proof, Goal>getSelectedGoalChooserBuilder().create());
+            p.getInitConfig().getProfile().<Goal>getSelectedGoalChooserBuilder().create());
         return s.start(p, goals, maxSteps, timeout, false);
     }
 

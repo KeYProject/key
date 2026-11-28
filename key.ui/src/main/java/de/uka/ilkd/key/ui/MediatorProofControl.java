@@ -20,6 +20,7 @@ import de.uka.ilkd.key.gui.notification.events.GeneralFailureEvent;
 import de.uka.ilkd.key.gui.notification.events.GeneralInformationEvent;
 import de.uka.ilkd.key.macros.ProofMacro;
 import de.uka.ilkd.key.proof.*;
+import de.uka.ilkd.key.proof.init.Profile;
 import de.uka.ilkd.key.prover.impl.AutoProvers;
 import de.uka.ilkd.key.rule.Taclet;
 import de.uka.ilkd.key.strategy.StrategyProperties;
@@ -202,10 +203,9 @@ public class MediatorProofControl extends AbstractProofControl {
             // selected -- single-core or multi-core. Historically this was hardcoded to
             // ApplyStrategy
             // only because no alternative engine existed.
+            final Profile profile = proof.getInitConfig().getProfile();
             this.applyStrategy = AutoProvers.create(
-                proof.getInitConfig().getProfile().<Proof, Goal>getSelectedGoalChooserBuilder()
-                        .create(),
-                proof.getInitConfig().getProfile());
+                profile.<Goal>getSelectedGoalChooserBuilder().create(), profile);
             if (ptl != null) {
                 applyStrategy.addProverTaskObserver(ptl);
             }

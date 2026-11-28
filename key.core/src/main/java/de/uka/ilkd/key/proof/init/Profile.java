@@ -24,7 +24,6 @@ import de.uka.ilkd.key.strategy.quantifierHeuristics.theory.QuantifierTheorySupp
 import org.key_project.logic.Name;
 import org.key_project.prover.engine.GoalChooserFactory;
 import org.key_project.prover.proof.ProofGoal;
-import org.key_project.prover.proof.ProofObject;
 import org.key_project.prover.rules.RuleApp;
 import org.key_project.util.collection.ImmutableSet;
 
@@ -140,7 +139,7 @@ public interface Profile {
     /**
      * returns the default builder for a goal chooser
      */
-    <P extends ProofObject<G>, G extends ProofGoal<@NonNull G>> GoalChooserFactory<G> getDefaultGoalChooserBuilder();
+    <G extends ProofGoal<@NonNull G>> GoalChooserFactory<G> getDefaultGoalChooserBuilder();
 
     /**
      * sets the user selected goal chooser builder to be used as prototype
@@ -153,7 +152,7 @@ public interface Profile {
     /**
      * returns a new builder instance for the selected goal choooser
      */
-    <P extends ProofObject<G>, G extends ProofGoal<@NonNull G>> GoalChooserFactory<G> getSelectedGoalChooserBuilder();
+    <G extends ProofGoal<@NonNull G>> GoalChooserFactory<G> getSelectedGoalChooserBuilder();
 
     /**
      * returns the (default) justification for the given rule

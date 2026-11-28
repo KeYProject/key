@@ -268,7 +268,7 @@ public class ProofStarter {
         // set!
         OneStepSimplifier.refreshOSS(proof);
 
-        var goalChooser = profile.<Proof, Goal>getSelectedGoalChooserBuilder().create();
+        var goalChooser = profile.<Goal>getSelectedGoalChooserBuilder().create();
         ProverCore<Goal> prover =
             AutoProvers.create(goalChooser, profile, allowParallel);
         if (ptl != null) {

@@ -58,7 +58,7 @@ public class AutoCommand extends AbstractCommand {
         // Create the rule application engine via AutoProvers: the script `auto` command is plain
         // automode, so it honours the selected prover mode (single- or multi-core).
         final ProverCore<Goal> applyStrategy =
-            AutoProvers.create(profile.<Proof, Goal>getSelectedGoalChooserBuilder().create(),
+            AutoProvers.create(profile.<Goal>getSelectedGoalChooserBuilder().create(),
                 profile);
 
         // find the targets

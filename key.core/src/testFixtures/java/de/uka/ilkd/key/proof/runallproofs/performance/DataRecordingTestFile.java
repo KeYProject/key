@@ -55,7 +55,7 @@ class DataRecordingTestFile extends TestFile {
             Strategy<@NonNull Goal> strategy) {
         proof.setActiveStrategy(strategy);
         return new ApplyStrategy(
-            proof.getInitConfig().getProfile().<Proof, Goal>getSelectedGoalChooserBuilder()
+            proof.getInitConfig().getProfile().<Goal>getSelectedGoalChooserBuilder()
                     .create())
                 .start(proof, proof.openGoals().head());
     }

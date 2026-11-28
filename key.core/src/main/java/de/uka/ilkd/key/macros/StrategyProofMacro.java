@@ -101,7 +101,7 @@ public abstract class StrategyProofMacro extends AbstractProofMacro {
         List<Node> nodes = goals.stream().map(Goal::node).collect(Collectors.toList());
 
         final GoalChooser<Goal> goalChooser = proof.getInitConfig().getProfile()
-                .<Proof, Goal>getSelectedGoalChooserBuilder().create();
+                .<Goal>getSelectedGoalChooserBuilder().create();
         // Route through the central prover selection so the macro runs on the multi-core prover
         // when it is
         // enabled, the proof's profile supports it, and the macro's strategy tolerates concurrent

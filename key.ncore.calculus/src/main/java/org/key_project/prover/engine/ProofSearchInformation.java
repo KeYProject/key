@@ -58,7 +58,6 @@ public interface ProofSearchInformation<G extends ProofGoal<G>> {
     ///
     ///
     /// @return the proof object
-    /// @return the proof object
     ProofObject<G> getProof();
 
     /// Retrieves one of non-closeable proof goals, if one exists.

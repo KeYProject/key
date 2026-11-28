@@ -276,7 +276,7 @@ public final class GoalScheduler<T extends ProofGoal<T>> {
      * Returns an in-flight goal to the available queue for immediate re-processing.
      * Re-offering makes it available again right away.
      *
-     * @param goal the in-flight goal whose rule application aborted
+     * @param goal the in-flight goal
      */
     public synchronized void reoffer(T goal) {
         inFlight.remove(goal);

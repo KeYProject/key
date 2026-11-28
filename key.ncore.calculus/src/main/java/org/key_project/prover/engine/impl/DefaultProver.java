@@ -4,7 +4,6 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package org.key_project.prover.engine.impl;
 
-import java.util.concurrent.atomic.AtomicLong;
 
 import org.key_project.prover.engine.AbstractProverCore;
 import org.key_project.prover.engine.GoalChooser;
@@ -35,17 +34,11 @@ public abstract class DefaultProver<Goal extends ProofGoal<Goal>>
     /// Logger for tracing and debugging the prover's execution.
     private final static Logger LOGGER = LoggerFactory.getLogger(DefaultProver.class);
 
-    /// Counter for tracking performance metrics related to goal application.
-    public static final AtomicLong PERF_GOAL_APPLY = new AtomicLong();
-
     /// The proof currently being constructed or manipulated by this prover.
     protected @MonotonicNonNull ProofObject<Goal> proof;
 
     /// The maximum number of rule applications allowed during the proof process.
     protected int maxApplications;
-
-    /// The start time of the most recent prover invocation, measured in milliseconds.
-    protected long time;
 
     /// The timeout duration, in milliseconds, after which rule application will be aborted.
     /// A value of `-1` disables the timeout.
@@ -188,14 +181,10 @@ public abstract class DefaultProver<Goal extends ProofGoal<Goal>>
             return new SingleRuleApplicationInfo(
                 "No more rules automatically applicable to any goal.", null, app);
         } else {
-            try {
-                @SuppressWarnings("nullness") // g is not null here as app != null
-                final ImmutableList<Goal> premisses = g.apply(app);
-                synchronized (goalChooser) {
-                    goalChooser.updateGoalList(g, premisses.reverse());
-                }
-            } finally {
-                PERF_GOAL_APPLY.getAndAdd(System.nanoTime() - time);
+            @SuppressWarnings("nullness") // g is not null here as app != null
+            final ImmutableList<Goal> premisses = g.apply(app);
+            synchronized (goalChooser) {
+                goalChooser.updateGoalList(g, premisses.reverse());
             }
             return new SingleRuleApplicationInfo(g, app);
         }

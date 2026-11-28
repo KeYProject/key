@@ -596,7 +596,6 @@ public class Proof implements ProofObject<Goal>, Named {
         }
     }
 
-
     /**
      * Close the given goals and all goals in the subtree below it.
      *
@@ -604,7 +603,6 @@ public class Proof implements ProofObject<Goal>, Named {
      */
     @Override
     public void closeGoal(Goal goalToClose) {
-
         Node closedSubtree = goalToClose.node().close();
 
         boolean b = false;
