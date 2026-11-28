@@ -33,6 +33,10 @@ modality distribution (`box_*`, `diamond_*`, `same_boxes_*`, `same_diamonds_*`,
 `*JavaCardTransaction*` or `getJavaCardTransient`. If a rule has no honest JLS
 anchor, skip it rather than inventing one.
 
+Rules that are commented out cannot carry a `DOC_COMMENT`. Document them with an
+ordinary block comment above the disabled code, using the same prose, JLS link
+and fenced examples, and state why the rule is disabled.
+
 ## Required shape
 
 Place the `DOC_COMMENT` immediately above the taclet name, at the same
