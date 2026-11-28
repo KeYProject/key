@@ -23,6 +23,11 @@ Base URL: `https://docs.oracle.com/javase/specs/jls/se25/html/`
 | numerical comparison, `*_than_comparison_*` | 15.20.1 Numerical Comparison Operators | `jls-15.html#jls-15.20.1` |
 | arithmetic, `compound_multiplication_*`, `compound_division_*`, `compound_modulo_*`, `compound_addition_*`, `compound_subtraction_*` | 15.17, 15.18 | `jls-15.html#jls-15.17`, `jls-15.html#jls-15.18` |
 | shifts, `compound_shift*`, `compound_unsigned_shift*` | 15.19 Shift Operators | `jls-15.html#jls-15.19` |
+| Java integer overflow, `expand_*Jint`, `translateJava*Int/Long` | 4.2.2 Integer Operations, 15.17-15.19 | `jls-4.html#jls-4.2.2`, `jls-15.html#jls-15.17` |
+| numeric promotion | 5.6 Numeric Promotions | `jls-5.html#jls-5.6` |
+| widening / narrowing conversion | 5.1.2, 5.1.3 | `jls-5.html#jls-5.1.2`, `jls-5.html#jls-5.1.3` |
+| Java floating-point arithmetic, `*Float`, `*Double` | 4.2.3, 15.4, 15.17-15.18 | `jls-4.html#jls-4.2.3`, `jls-15.html#jls-15.4` |
+| String concatenation / String library operations | 15.18.1 for concatenation; use the Java SE 25 `java.lang.String` API for methods | `jls-15.html#jls-15.18.1`, `https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html` |
 | bitwise/logical operators, `compound_binary_*`, `compound_invert_bits` | 15.22 Bitwise and Logical Operators | `jls-15.html#jls-15.22` |
 | evaluation order, `eval_order_*`, `iterated_assignments_*` | 15.7 Evaluation Order | `jls-15.html#jls-15.7` |
 | `if` statement | 14.9 The if Statement | `jls-14.html#jls-14.9` |

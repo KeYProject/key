@@ -19,16 +19,20 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-DOC_URL = re.compile(
+JLS_URL = re.compile(
     r"https://docs\.oracle\.com/javase/specs/jls/se25/html/"
     r"jls-\d+\.html#jls-\d+(?:\.\d+)*"
 )
-MARKDOWN_JLS = re.compile(
-    r"\[[^\]]+\]\(https://docs\.oracle\.com/javase/specs/jls/se25/html/"
-    r"jls-\d+\.html#jls-\d+(?:\.\d+)*\)"
+API_URL = re.compile(
+    r"https://docs\.oracle\.com/en/java/javase/25/docs/api/java\.base/"
+    r"java/lang/[A-Za-z0-9_.]+\.html(?:#[A-Za-z0-9_().-]+)?"
+)
+DOC_URL = re.compile(f"(?:{JLS_URL.pattern})|(?:{API_URL.pattern})")
+MARKDOWN_SPEC = re.compile(
+    rf"\[[^\]]+\]\((?:{JLS_URL.pattern})|(?:{API_URL.pattern})\)"
 )
 TACLET_RE = re.compile(
-    r"^[ \t]*([A-Za-z_][A-Za-z0-9_]*)[ \t]*(\([^)]*\))?[ \t]*\{[ \t]*$"
+    r"^[ \t]*([A-Za-z_][A-Za-z0-9_#]*)[ \t]*(\([^)]*\))?[ \t]*\{[ \t]*$"
 )
 SENTENCE_END = re.compile(r"[.!?](?=\s|$)")
 
@@ -111,7 +115,7 @@ def find_taclets(path: Path) -> list[Taclet]:
         return doc
 
     for index, line in enumerate(lines):
-        if re.search(r"\\rules\s*\(", line):
+        if re.search(r"\\rules\s*[({]", line):
             in_rules = True
         elif in_rules and depth == 1:
             match = TACLET_RE.match(line)
@@ -191,8 +195,8 @@ def validate(taclet: Taclet, require_doc: bool) -> list[str]:
     prose, examples = prose_and_examples(body)
     sentences = count_sentences(prose)
 
-    if not MARKDOWN_JLS.search(body):
-        problems.append("missing Markdown JLS SE 25 link")
+    if not MARKDOWN_SPEC.search(body):
+        problems.append("missing Markdown JLS or Java SE 25 Javadoc link")
 
     for label in ("Matches:", "Replaces:"):
         status, language = fenced_example(examples, label)
