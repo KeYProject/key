@@ -885,6 +885,7 @@ public final class Goal implements ProofGoal<Goal> {
     /**
      * {@inheritDoc}
      */
+    @Override
     public boolean isClosed() {
         return node.isClosed();
     }

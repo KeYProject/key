@@ -10,6 +10,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import de.uka.ilkd.key.java.JavaInfo;
 import de.uka.ilkd.key.proof.Goal;
 import de.uka.ilkd.key.proof.Proof;
+import de.uka.ilkd.key.proof.Proof.ListenerSuspension;
 import de.uka.ilkd.key.settings.GeneralSettings;
 import de.uka.ilkd.key.settings.ProofIndependentSettings;
 import de.uka.ilkd.key.settings.ProofSettings;
@@ -123,10 +124,8 @@ public final class ParallelProver extends ParallelProverCore<Goal> {
      */
     public static RunScope enterMultiThreadedRun(ProofObject<?> proof) {
         ACTIVE_MULTI_WORKER_PROOFS.add(proof);
-        final AutoCloseable suspension = ((Proof) proof).suspendNonEssentialListeners();
         return () -> {
             ACTIVE_MULTI_WORKER_PROOFS.remove(proof);
-            suspension.close();
         };
     }
 
@@ -307,11 +306,9 @@ public final class ParallelProver extends ParallelProverCore<Goal> {
      * @return a scope reversing the markers on close; a no-op scope for a single-worker run
      */
     protected RunScope enterWorkerScope() {
-        if (getWorkerCount() <= 1) {
-            return () -> {
-            };
-        }
-        final RunScope marker = enterMultiThreadedRun(proof);
+        final ListenerSuspension suspension = ((Proof) proof).suspendNonEssentialListeners();
+        final RunScope marker = getWorkerCount() >= 2 ? enterMultiThreadedRun(proof) : () -> {
+        };
         try {
             final JavaInfo javaInfo = proof().getServices().getJavaInfo();
             // Materialise the default execution context on this proof's (fresh) JavaInfo before
@@ -321,20 +318,20 @@ public final class ParallelProver extends ParallelProverCore<Goal> {
             return () -> {
                 javaInfo.unsealTypeRegistration();
                 marker.close();
+                suspension.close();
             };
         } catch (Throwable t) {
-            try {
-                marker.close();
-            } catch (Throwable e) {
-                t.addSuppressed(e);
-            }
+            marker.close();
             throw t;
         }
     }
 
     @Override
     public synchronized void clear() {
-        super.clear();
+        proof = null;
+        if (goalChooser != null) {
+            goalChooser.init(null, ImmutableList.nil());
+        }
     }
 
     @Override

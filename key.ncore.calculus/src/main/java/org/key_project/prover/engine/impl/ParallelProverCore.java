@@ -67,7 +67,7 @@ public abstract class ParallelProverCore<Goal extends ProofGoal<Goal>> extends D
     /** A closeable scope whose {@link #close()} does not throw a checked exception. */
     public interface RunScope extends AutoCloseable {
         @Override
-        void close() throws Exception;
+        void close();
     }
 
     /**
@@ -151,6 +151,7 @@ public abstract class ParallelProverCore<Goal extends ProofGoal<Goal>> extends D
     @SuppressWarnings("try") // the binding is deliberately unused: suspending the listeners is the
     // whole point and close() restores them, so the resource is a pure scoping handle
     protected ApplyStrategyInfo<Goal> runParallel(ImmutableList<Goal> goals, int perTaskSteps) {
+        assert proof != null : "@AssumeAssertion(nullness): set by initializeProverRun";
         final long startTime = System.currentTimeMillis();
         final GoalScheduler<Goal> scheduler = new GoalScheduler<>();
         if (perTaskSteps > 0) {
@@ -183,7 +184,9 @@ public abstract class ParallelProverCore<Goal extends ProofGoal<Goal>> extends D
                 // A worker terminated exceptionally. workerLoop recorded the first such error
                 // in firstError (and asked the others to stop) before rethrowing, so the reported
                 // error below is deterministic regardless of which future we observe here.
-                LOGGER.warn("parallel prover: a worker terminated exceptionally", e.getCause());
+                final Throwable cause = e.getCause();
+                LOGGER.warn("parallel prover: a worker terminated exceptionally",
+                    cause != null ? cause : e);
             } catch (InterruptedException e) {
                 cancelled = true;
             } finally {
@@ -277,6 +280,7 @@ public abstract class ParallelProverCore<Goal extends ProofGoal<Goal>> extends D
     /** A single worker: claim goals and process them until the queue is quiescent or stopped. */
     private void workerLoop(GoalScheduler<Goal> scheduler, Object commitLock,
             long startTime) {
+        assert proof != null : "@AssumeAssertion(nullness): set by initializeProverRun";
         // The rule executor's fresh-name proposals (made in the lock-free compute phase) go through
         // Services' per-thread name recorder, so this worker records into its own recorder with no
         // race on a shared one -- see Services#getNameRecorder. No explicit binding is needed: the
@@ -342,6 +346,8 @@ public abstract class ParallelProverCore<Goal extends ProofGoal<Goal>> extends D
         // its successors offered). If it leaves the step any other way -- stop requested, or the
         // rule aborted -- the finally below drops it from the in-flight set. Exactly one of these
         // happens per goal, which is what keeps the scheduler's accounting (and termination) sound.
+        final StopCondition<Goal> stopCond = stopCondition;
+        assert stopCond != null : "@AssumeAssertion(nullness): set by initializeProverRun";
         boolean handled = false;
         try {
             if (stopRequested.get()) {
@@ -350,9 +356,9 @@ public abstract class ParallelProverCore<Goal extends ProofGoal<Goal>> extends D
             // --- selection: concurrent across workers, no commit lock held ---
             // countApplied is read without the lock; a slightly stale value only affects the
             // step-limit heuristic (at worst a tiny overshoot), never soundness.
-            if (!stopCondition.isGoalAllowed(goal, maxApplications, timeout, startTime,
+            if (!stopCond.isGoalAllowed(goal, maxApplications, timeout, startTime,
                 appliedSteps.get())) {
-                requestStop(stopCondition.getGoalNotAllowedMessage(goal, maxApplications,
+                requestStop(stopCond.getGoalNotAllowedMessage(goal, maxApplications,
                     timeout, startTime, appliedSteps.get()), null);
                 return;
             }
@@ -420,8 +426,8 @@ public abstract class ParallelProverCore<Goal extends ProofGoal<Goal>> extends D
                 closedCount.addAndGet(closedNow);
             }
 
-            if (stopCondition.shouldStop(maxApplications, timeout, startTime, applied, null)) {
-                requestStop(stopCondition.getStopMessage(maxApplications, timeout, startTime,
+            if (stopCond.shouldStop(maxApplications, timeout, startTime, applied, null)) {
+                requestStop(stopCond.getStopMessage(maxApplications, timeout, startTime,
                     applied, null), null);
             }
         } finally {
@@ -447,14 +453,6 @@ public abstract class ParallelProverCore<Goal extends ProofGoal<Goal>> extends D
         if (stopRequested.compareAndSet(false, true)) {
             stopMessage = message;
             nonCloseableGoal = goal;
-        }
-    }
-
-    @Override
-    public synchronized void clear() {
-        proof = null;
-        if (goalChooser != null) {
-            goalChooser.init(null, ImmutableList.nil());
         }
     }
 

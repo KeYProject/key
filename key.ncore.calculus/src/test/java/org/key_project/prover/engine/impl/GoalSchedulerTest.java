@@ -83,6 +83,11 @@ public class GoalSchedulerTest {
         public ImmutableList<TestGoal> commitRuleApp(PendingRuleApp pending) {
             return ImmutableList.nil();
         }
+
+        @Override
+        public boolean isClosed() {
+            throw new UnsupportedOperationException();
+        }
     }
 
     /** An automatic goal that never splits. */
