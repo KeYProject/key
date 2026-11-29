@@ -882,4 +882,11 @@ public final class Goal implements ProofGoal<Goal> {
         return allApps;
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    public boolean isClosed() {
+        return node.isClosed();
+    }
+
 }

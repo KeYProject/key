@@ -65,6 +65,9 @@ public interface ProofGoal<G extends ProofGoal<G>> {
      */
     ImmutableList<G> commitRuleApp(PendingRuleApp pending);
 
+    /// returns true if the goal is closed
+    boolean isClosed();
+
     /**
      * The result of {@link #computeRuleApp(RuleApp)}: everything a rule application produced that
      * has not yet been committed to the (shared) proof.

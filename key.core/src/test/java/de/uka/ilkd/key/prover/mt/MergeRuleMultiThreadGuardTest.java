@@ -16,8 +16,7 @@ import de.uka.ilkd.key.util.HelperClassForTests;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Verifies that {@link MergeRule} disables itself while a multi-worker parallel run is active on
@@ -69,6 +68,8 @@ public class MergeRuleMultiThreadGuardTest {
                     "the guard on proof B must not fire: its marker is inactive, so "
                         + "MergeRule.isApplicable(goalB, pio) proceeds to the normal "
                         + "admissibility check");
+            } catch (Exception e) {
+                fail("Unexpected error " + e);
             }
             assertFalse(ParallelProver.isMultiThreadedRunActive());
         } finally {

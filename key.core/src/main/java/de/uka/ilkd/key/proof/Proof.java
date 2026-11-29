@@ -1392,8 +1392,8 @@ public class Proof implements ProofObject<Goal>, Named {
                 ruleAppListenerList.removeAll(suspendedRuleAppListeners);
             }
             // Detach non-essential goal listeners from every open goal. (Construction runs before
-            // any
-            // worker starts, so the open-goal set and the goals' listener lists are stable here.)
+            // any worker starts, so the open-goal set and the goals' listener lists are stable
+            // here.)
             for (Goal g : openGoals()) {
                 for (GoalListener l : g.getGoalListeners()) {
                     if (!(l instanceof EssentialProofListener)) {
