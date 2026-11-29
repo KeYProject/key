@@ -324,7 +324,7 @@ public class LogicPrinter {
         }
         if (declareSchemaVars) {
             Set<SchemaVariable> schemaVars =
-                ((de.uka.ilkd.key.rule.Taclet) taclet).collectSchemaVars();
+                TacletDeclarationCollector.collectSchemaVars((de.uka.ilkd.key.rule.Taclet) taclet);
             for (SchemaVariable schemaVar : schemaVars.stream()
                     .sorted(Comparator.comparing(it -> it.name().toString())).toList()) {
                 layouter.nl();

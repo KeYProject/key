@@ -14,24 +14,17 @@ import java.util.stream.Stream;
 
 import de.uka.ilkd.key.control.DefaultUserInterfaceControl;
 import de.uka.ilkd.key.logic.sort.GenericSort;
-import de.uka.ilkd.key.logic.sort.ParametricSortInstance;
 import de.uka.ilkd.key.pp.LogicPrinter;
 import de.uka.ilkd.key.pp.NotationInfo;
+import de.uka.ilkd.key.pp.TacletDeclarationCollector;
 import de.uka.ilkd.key.proof.init.InitConfig;
 import de.uka.ilkd.key.proof.init.JavaProfile;
 import de.uka.ilkd.key.proof.io.ProblemLoaderControl;
 import de.uka.ilkd.key.proof.io.SingleThreadProblemLoader;
 import de.uka.ilkd.key.rule.Taclet;
-import de.uka.ilkd.key.rule.UninstantiatedGenericSortCollector;
-import de.uka.ilkd.key.rule.inst.SVInstantiations;
 import de.uka.ilkd.key.util.HelperClassForTests;
 
 import org.key_project.logic.ChoiceExpr;
-import org.key_project.logic.op.sv.SchemaVariable;
-import org.key_project.logic.sort.Sort;
-import org.key_project.prover.rules.conditions.NewDependingOn;
-import org.key_project.prover.rules.conditions.NewVarcond;
-import org.key_project.prover.rules.conditions.NotFreeIn;
 
 import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.Assertions;
@@ -137,105 +130,7 @@ public class TestTacletEquality {
     }
 
     private static Set<GenericSort> genericSorts(Taclet taclet) {
-        Set<GenericSort> result = new LinkedHashSet<>();
-        var collector = new UninstantiatedGenericSortCollector(
-            SVInstantiations.EMPTY_SVINSTANTIATIONS);
-        collector.visit(taclet, true);
-        result.addAll(collector.getSortList());
-
-        for (SchemaVariable sv : taclet.collectSchemaVars()) {
-            if (!(sv instanceof de.uka.ilkd.key.logic.op.ModalOperatorSV)) {
-                collectGenericSorts(sv.sort(), result);
-            }
-        }
-        for (NewVarcond nvc : taclet.varsNew()) {
-            collectGenericSorts(nvc.getSchemaVariable().sort(), result);
-            if (nvc instanceof de.uka.ilkd.key.rule.NewVarcond keyVarcond
-                    && keyVarcond.getType() != null) {
-                collectGenericSorts(keyVarcond.getType().getSort(), result);
-            }
-        }
-        for (NotFreeIn pair : taclet.varsNotFreeIn()) {
-            collectGenericSorts(pair.first().sort(), result);
-            collectGenericSorts(pair.second().sort(), result);
-        }
-        for (NewDependingOn pair : taclet.varsNewDependingOn()) {
-            collectGenericSorts(pair.first().sort(), result);
-            collectGenericSorts(pair.second().sort(), result);
-        }
-        for (var condition : taclet.getVariableConditions()) {
-            collectGenericSortsFromObject(condition, result);
-        }
-        if (taclet.hasTrigger()) {
-            collectGenericSortsFromObject(taclet.getTrigger(), result);
-        }
-        return result;
-    }
-
-    private static void collectGenericSorts(Sort sort, Set<GenericSort> result) {
-        if (sort instanceof GenericSort genericSort) {
-            result.add(genericSort);
-        } else if (sort instanceof ParametricSortInstance parametricSort) {
-            for (var argument : parametricSort.getArgs()) {
-                collectGenericSorts(argument.sort(), result);
-            }
-        }
-    }
-
-    private static void collectGenericSortsFromObject(Object object, Set<GenericSort> result) {
-        collectGenericSortsFromObject(object, result,
-            Collections.newSetFromMap(new IdentityHashMap<>()));
-    }
-
-    private static void collectGenericSortsFromObject(Object object, Set<GenericSort> result,
-            Set<Object> visited) {
-        if (object == null || visited.contains(object)) {
-            return;
-        }
-        if (object instanceof Sort sort) {
-            collectGenericSorts(sort, result);
-            return;
-        }
-        if (object instanceof String || object instanceof Number || object instanceof Boolean
-                || object instanceof Enum<?>) {
-            return;
-        }
-        if (object instanceof Map<?, ?> map) {
-            for (Object value : map.values()) {
-                collectGenericSortsFromObject(value, result, visited);
-            }
-            return;
-        }
-        if (object instanceof Iterable<?> iterable) {
-            for (Object element : iterable) {
-                collectGenericSortsFromObject(element, result, visited);
-            }
-            return;
-        }
-        Class<?> clazz = object.getClass();
-        if (clazz.isArray()) {
-            for (int i = 0; i < java.lang.reflect.Array.getLength(object); i++) {
-                collectGenericSortsFromObject(java.lang.reflect.Array.get(object, i), result,
-                    visited);
-            }
-            return;
-        }
-        if (!clazz.getName().startsWith("de.uka.ilkd.key.rule")) {
-            return;
-        }
-        visited.add(object);
-        for (var field : clazz.getDeclaredFields()) {
-            if (java.lang.reflect.Modifier.isStatic(field.getModifiers())
-                    || field.getType().isPrimitive()) {
-                continue;
-            }
-            try {
-                field.setAccessible(true);
-                collectGenericSortsFromObject(field.get(object), result, visited);
-            } catch (ReflectiveOperationException | RuntimeException e) {
-                // best effort: inaccessible fields cannot contribute sorts
-            }
-        }
+        return TacletDeclarationCollector.collectGenericSorts(taclet);
     }
 
     /**
