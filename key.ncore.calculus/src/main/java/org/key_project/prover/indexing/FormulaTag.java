@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package org.key_project.prover.indexing;
 
+import java.util.concurrent.atomic.AtomicInteger;
+
 /**
  * Class whose instances represent tags to identify the formulas of sequents persistently, i.e. a
  * tag does not become invalid when a formula is modified by a rule application. Tags are managed by
@@ -11,11 +13,11 @@ package org.key_project.prover.indexing;
  */
 final public class FormulaTag {
 
-    static int counter = 0;
+    static final AtomicInteger counter = new AtomicInteger(0);
     final int i;
 
     public FormulaTag() {
-        i = counter++;
+        i = counter.getAndIncrement();
     }
 
     public String toString() {
