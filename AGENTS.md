@@ -14,6 +14,7 @@ Use the Gradle wrapper.
 | Format file(s) | `./gradlew spotlessApply` |
 | Format check | `./gradlew spotlessCheck` |
 | Nullness check | `./gradlew -DENABLE_NULLNESS=true compileTestJava` |
+| Proof-statistics gate | `./gradlew :key.core:testProofStatisticsFunctional` (also `:key.core.infflow:testProofStatisticsInfFlow`, `:key.core.wd:testProofStatisticsWd`) |
 
 
 ## Project Layout
