@@ -34,29 +34,38 @@ import org.jspecify.annotations.Nullable;
 /**
  * Goal-level parallel prover: Proof-search is done in parallel where each worker is assigned
  * its own goal (exclusively).
- * <p>
- * Enabled via the general settings (the prover-mode preference, also
- * toggled from the status-line indicator); the {@code -Dkey.prover.parallel} system property,
- * when set, transiently overrides that preference in either direction (see {@link #isEnabled()}).
  *
  * <p>
- * A fixed pool of worker threads (count from the settings, clamped to the available processors;
- * see {@link #effectiveWorkerCount()}): a {@link GoalScheduler} hands out open goals to the
- * workers; each worker applies rules to its goal and offers the resulting subgoals back to the
- * scheduler. The run finishes when the scheduler becomes quiescent (no goal available and none in
- * flight) or a stop condition fires. Non-proving listeners are suspended for the whole run.
- * Fresh names need no per-worker treatment, to find an unused name the goal-local
- * namespaces are searched, so a name is a pure function of the branch state, identical no matter
- * which worker processes the goal.
+ * For details on its architecture please see {@link ParallelProverCore}. The documentation
+ * below only fills in Java KeY specific details.
+ * </p>
  *
  * <p>
- * <b>Concurrency model.</b> The per-goal rule step splits into a concurrent part and a serialized
- * part. Rule selection (matching + cost) and the rule executor ({@link Goal#computeRuleApp}) run in
- * parallel across workers; only the proof-tree commit ({@link Goal#commitRuleApp}) runs under a
- * single {@code commitLock}, so tree mutation stays mutually exclusive. The scheduler hand-off and
- * the run counters (which are atomic) stay outside the lock. Running the executor outside the lock
- * is what makes this faster than single-threaded; it is sound because the shared structures the
- * executor reaches through the {@link de.uka.ilkd.key.java.Services} (lazy type caches,
+ * The parallel prover can be enabled via two paths:
+ * <ul>
+ * <li>Enabled via the general settings (the prover-mode preference, also toggled from the
+ * status-line indicator)</li>
+ * <li>the {@code -Dkey.prover.parallel} system property, when set, overrides the general setting
+ * preference (see {@link #isEnabled()})</li>
+ * </ul>
+ *
+ * <p>
+ * The parallel prover finishes when the goal scheduler becomes quiescent (no goal available and
+ * none in
+ * flight) or a stop condition fires. During a parallel prover run listeners are suspended for the
+ * whole run.
+ * <p>
+ * As fresh names are determined on the goal-local status alone, fresh names need no per worker
+ * prefix and
+ * are deterministic such that repeated runs produce the same names.
+ *
+ * <p>
+ * <b>Concurrency model.</b>
+ * Again see {@link ParallelProverCore} for the design details.
+ * Main performance win comes from running the taclet executor outside the lock and in parallel with
+ * other workers.
+ * This is sound because the shared structures the executor reaches through the
+ * {@link de.uka.ilkd.key.java.Services} (lazy type caches,
  * the specification repository, operator/parametric-function interning, built-in-rule instantiation
  * caches, NodeInfo/RuleJustificationInfo, the OneStepSimplifier, the shared taclet-index cache)
  * are thread-safe, and the above-mentioned fresh-name generation searches only the
