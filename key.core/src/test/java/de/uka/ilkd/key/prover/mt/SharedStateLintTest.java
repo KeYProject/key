@@ -39,8 +39,9 @@ import static org.junit.jupiter.api.Assertions.fail;
  * proof code is therefore a data race waiting to happen: two workers writing at the same moment
  * can lose entries, compute wrong costs, or crash.
  * <p>
- * This test scans the compiled classes of the proving-path packages, in {@code key.core} and in
- * the {@code key.ncore.matcher} match framework alike, and fails when it finds
+ * This test scans the compiled classes of the proving path, in {@code key.core} and in the
+ * modules {@code key.ncore}, {@code key.ncore.calculus} and {@code key.ncore.matcher}, and fails
+ * when it finds
  * <ul>
  * <li>a non-{@code final} static field, or</li>
  * <li>a {@code final} static field whose value is a plain mutable collection
@@ -57,24 +58,39 @@ import static org.junit.jupiter.api.Assertions.fail;
  */
 public final class SharedStateLintTest {
 
-    /** Packages of {@code key.core} that run during proof search (the "proving path"). */
-    private static final String[] SCANNED_CORE_PACKAGES = {
-        "de.uka.ilkd.key.rule",
-        "de.uka.ilkd.key.strategy",
-        "de.uka.ilkd.key.proof",
-        "de.uka.ilkd.key.logic",
-        "de.uka.ilkd.key.prover",
-        "org.key_project.prover.engine"
-    };
+    /**
+     * A module with code that runs during proof search (the "proving path").
+     *
+     * @param anchor a class of the module, which locates the compiled classes of the module on
+     *        the test classpath
+     * @param packages the scanned packages of the module, each with its subpackages
+     */
+    private record ScannedModule(Class<?> anchor, String... packages) {
+    }
 
     /**
-     * Packages of {@code key.ncore.matcher} that run during proof search: every taclet match goes
-     * through the match framework, so it is as much on the proving path as the {@code key.core}
-     * packages above. It lives in its own module, hence its own classes directory to walk.
+     * The modules and packages that this test scans. Of {@code key.core} the packages that run
+     * during proof search are scanned. Of the ncore modules all prover and logic code is scanned.
+     * Code that moves into one of these packages is therefore scanned without a change of this
+     * list.
      */
-    private static final String[] SCANNED_MATCHER_PACKAGES = {
-        "org.key_project.prover.rules.matcher",
-    };
+    private static final List<ScannedModule> SCANNED_MODULES = List.of(
+        // key.core
+        new ScannedModule(de.uka.ilkd.key.proof.Goal.class,
+            "de.uka.ilkd.key.rule",
+            "de.uka.ilkd.key.strategy",
+            "de.uka.ilkd.key.proof",
+            "de.uka.ilkd.key.logic",
+            "de.uka.ilkd.key.prover"),
+        // key.ncore.calculus
+        new ScannedModule(org.key_project.prover.engine.impl.GoalScheduler.class,
+            "org.key_project.prover"),
+        // key.ncore.matcher
+        new ScannedModule(org.key_project.prover.rules.matcher.vm.VMProgramInterpreter.class,
+            "org.key_project.prover"),
+        // key.ncore
+        new ScannedModule(org.key_project.logic.Term.class,
+            "org.key_project.logic"));
 
     /**
      * Runtime classes that are safe to share between threads. A field whose value is an instance
@@ -217,13 +233,12 @@ public final class SharedStateLintTest {
         }
     }
 
-    /** Enumerates the class names of the scanned packages, per module. */
+    /** Enumerates the class names of the scanned packages of all scanned modules. */
     private static Set<String> scannedClassNames() throws Exception {
         final Set<String> result = new TreeSet<>();
-        // each module contributes its own classes directory; an anchor class locates it
-        collectClassNames(de.uka.ilkd.key.proof.Goal.class, SCANNED_CORE_PACKAGES, result);
-        collectClassNames(org.key_project.prover.rules.matcher.vm.VMProgramInterpreter.class,
-            SCANNED_MATCHER_PACKAGES, result);
+        for (ScannedModule module : SCANNED_MODULES) {
+            collectClassNames(module.anchor(), module.packages(), result);
+        }
         return result;
     }
 
@@ -248,7 +263,8 @@ public final class SharedStateLintTest {
             // stopped covering it -- the same rot the stale-allowlist check above prevents
             if (found.isEmpty()) {
                 throw new IllegalStateException("scanned package " + pkg + " has no classes in "
-                    + root + ": update the scanned packages of this test to follow the code");
+                    + root + ", the module of " + moduleAnchor.getName()
+                    + ": list the package in SCANNED_MODULES under the module that contains it");
             }
             out.addAll(found);
         }
