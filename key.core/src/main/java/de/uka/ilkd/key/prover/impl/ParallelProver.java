@@ -30,12 +30,10 @@ import org.key_project.prover.rules.RuleApp;
 import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.Nullable;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * Goal-level parallel prover: Proof-search is done in parallel where each worker is assigned
- * it own goal (exclusively) owned.
+ * its own goal (exclusively).
  * <p>
  * Enabled via the general settings (the prover-mode preference, also
  * toggled from the status-line indicator); the {@code -Dkey.prover.parallel} system property,
@@ -73,8 +71,6 @@ import org.slf4j.LoggerFactory;
  * parameter for API symmetry with {@code ApplyStrategy}).
  */
 public final class ParallelProver extends ParallelProverCore<Goal> {
-
-    private static final Logger LOGGER = LoggerFactory.getLogger(ParallelProver.class);
 
     /** When {@code true}, the auto-prover selection point builds a {@link ParallelProver}. */
     public static final String PARALLEL_PROPERTY = "key.prover.parallel";
@@ -141,9 +137,8 @@ public final class ParallelProver extends ParallelProverCore<Goal> {
     /**
      * Whether the parallel prover is selected. The system property {@link #PARALLEL_PROPERTY}, when
      * set, overrides the user setting (so tests, benchmarks and the CLI can pin a mode regardless
-     * of
-     * the persisted preference); otherwise the {@link GeneralSettings#isParallelProverEnabled()
-     * setting} decides.
+     * of the persisted preference); otherwise the {@link GeneralSettings#isParallelProverEnabled()}
+     * setting decides.
      */
     public static boolean isEnabled() {
         String property = System.getProperty(PARALLEL_PROPERTY);
@@ -232,9 +227,8 @@ public final class ParallelProver extends ParallelProverCore<Goal> {
     // them.
     @Override
     public synchronized ApplyStrategyInfo<Goal> start(ProofObject<Goal> proof,
-            ImmutableList<Goal> goals,
-            int maxSteps,
-            long timeout, boolean stopAtFirstNonCloseableGoal) {
+            ImmutableList<Goal> goals, int maxSteps, long timeout,
+            boolean stopAtFirstNonCloseableGoal) {
         return run(proof, goals, maxSteps, timeout, stopAtFirstNonCloseableGoal, 0);
     }
 
@@ -296,21 +290,23 @@ public final class ParallelProver extends ParallelProverCore<Goal> {
 
     /**
      * Enters the multi-worker run scope: while more than one worker runs, register this proof as
-     * having an active multi-threaded run (so rules not yet safe under concurrency, e.g.
+     * having an active multithreaded run (so rules not yet safe under concurrency, e.g.
      * MergeRule, disable themselves on this proof -- other proofs in the JVM are unaffected) and
      * seal the Java type model (no new type may be registered while workers prove
      * concurrently; types are pre-registered at load time, so a stray lazy registration now fails
      * fast instead of racing the shared model). The returned scope reverses both on close. If
      * sealing throws, the active-run marker is released before propagating, so it never leaks.
      *
-     * @return a scope reversing the markers on close; a no-op scope for a single-worker run
+     * @return a scope reversing the markers on close
      */
+    @Override
     protected RunScope enterWorkerScope() {
-        final ListenerSuspension suspension = ((Proof) proof).suspendNonEssentialListeners();
+        final Proof proof = (Proof) this.proof;
+        final ListenerSuspension suspension = proof.suspendNonEssentialListeners();
         final RunScope marker = getWorkerCount() >= 2 ? enterMultiThreadedRun(proof) : () -> {
         };
         try {
-            final JavaInfo javaInfo = proof().getServices().getJavaInfo();
+            final JavaInfo javaInfo = proof.getServices().getJavaInfo();
             // Materialise the default execution context on this proof's (fresh) JavaInfo before
             // sealing, so the matcher reads it instead of registering it during the run.
             javaInfo.getDefaultExecutionContext();
@@ -322,24 +318,9 @@ public final class ParallelProver extends ParallelProverCore<Goal> {
             };
         } catch (Throwable t) {
             marker.close();
+            suspension.close();
             throw t;
         }
     }
 
-    @Override
-    public synchronized void clear() {
-        proof = null;
-        if (goalChooser != null) {
-            goalChooser.init(null, ImmutableList.nil());
-        }
-    }
-
-    @Override
-    public boolean hasBeenInterrupted() {
-        return cancelled;
-    }
-
-    private Proof proof() {
-        return (Proof) proof;
-    }
 }

@@ -68,8 +68,6 @@ public class MergeRuleMultiThreadGuardTest {
                     "the guard on proof B must not fire: its marker is inactive, so "
                         + "MergeRule.isApplicable(goalB, pio) proceeds to the normal "
                         + "admissibility check");
-            } catch (Exception e) {
-                fail("Unexpected error " + e);
             }
             assertFalse(ParallelProver.isMultiThreadedRunActive());
         } finally {

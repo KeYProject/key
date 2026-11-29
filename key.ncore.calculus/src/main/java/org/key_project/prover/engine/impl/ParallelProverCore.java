@@ -28,34 +28,29 @@ import org.slf4j.LoggerFactory;
 
 /**
  * Goal-level parallel prover: Proof-search is done in parallel where each worker is assigned
- * it own goal (exclusively).
+ * its own goal (exclusively).
  *
  * <p>
  * The number of workers is fixed. A {@link GoalScheduler} hands out open goals to the
  * workers. Each worker applies rules to its goal and hands the resulting subgoals back to the
  * scheduler. The run finishes when the scheduler becomes quiescent (no goals available and no
- * currently processed)
- * or a stop condition fires.
- *
- * Non-proving listeners are suspended for the whole run.
- * Fresh names need no per-worker treatment, to find an unused name the goal-local
- * namespaces are searched, so a name is a pure function of the branch state, identical no matter
- * which worker processes the goal.
+ * currently processed) or a stop condition fires.
  *
  * <p>
  * <b>Concurrency model.</b> The per-goal rule step splits into a concurrent part and a serialized
- * part. Rule selection (matching + cost) and the rule executor ({@link Goal#computeRuleApp}) run in
- * parallel across workers; only the proof-tree commit ({@link Goal#commitRuleApp}) runs under a
+ * part. Rule selection (matching + cost) and the rule executor ({@link ProofGoal#computeRuleApp})
+ * run in
+ * parallel across workers; only the proof-tree commit ({@link ProofGoal#commitRuleApp}) runs under
+ * a
  * single {@code commitLock}, so tree mutation stays mutually exclusive. The scheduler hand-off and
  * the run counters (which are atomic) stay outside the lock. Running the executor outside the lock
- * is what makes this faster than single-threaded. Soundmess requires that shared structures like
+ * is what makes this faster than single-threaded. Soundness requires that shared structures like
  * (lazy caches, operator/parametric-function interning, etc.) are thread-safe.
  *
  * <p>
  * <b>Limitation.</b> A custom goal chooser configured for a proof or profile applies only to the
  * single-threaded prover: the parallel engine schedules goals through its {@link GoalScheduler}
- * and does not consult the {@link GoalChooser} it is constructed with (the constructor keeps the
- * parameter for API symmetry with {@code ApplyStrategy}).
+ * and does not use a {@link GoalChooser}.
  */
 public abstract class ParallelProverCore<Goal extends ProofGoal<Goal>> extends DefaultProver<Goal> {
 
@@ -129,14 +124,14 @@ public abstract class ParallelProverCore<Goal extends ProofGoal<Goal>> extends D
 
     /**
      * Enters the multi-worker run scope: while more than one worker runs, register this proof as
-     * having an active multi-threaded run (so rules not yet safe under concurrency, e.g.
-     * MergeRule, disable themselves on this proof -- other proofs in the JVM are unaffected) and
+     * having an active multithreaded run (so rules not yet safe under concurrency, e.g.
+     * MergeRule, disable themselves on this proof) and
      * seal the Java type model (no new type may be registered while workers prove
      * concurrently; types are pre-registered at load time, so a stray lazy registration now fails
      * fast instead of racing the shared model). The returned scope reverses both on close. If
      * sealing throws, the active-run marker is released before propagating, so it never leaks.
      *
-     * @return a scope reversing the markers on close; a no-op scope for a single-worker run
+     * @return a scope reversing the markers on clos
      */
     protected abstract RunScope enterWorkerScope();
 
@@ -191,8 +186,9 @@ public abstract class ParallelProverCore<Goal extends ProofGoal<Goal>> extends D
                 cancelled = true;
             } finally {
                 // Stop the workers and WAIT for them to actually finish while the non-essential
-                // (GUI) proof-tree listeners are STILL suspended by the enclosing
-                // try-with-resources -- the inner finally runs before the resource is closed.
+                // proof-tree listeners are STILL suspended by the enclosing
+                // try-with-resources. The inner finally runs before the resource is closed.
+                // Below specific reason of this order for Java KeY:
                 // If we returned (and let the listeners be re-attached) while a worker was still
                 // mid-step, that worker would deliver a proofExpanded event into the live Swing
                 // proof-tree model off the EDT and deadlock against it: the EDT holds the AWT
@@ -203,12 +199,6 @@ public abstract class ParallelProverCore<Goal extends ProofGoal<Goal>> extends D
                 pool.shutdownNow();
                 awaitWorkerTermination(pool);
             }
-        } catch (Exception e) {
-            final Throwable t = firstError.get();
-            if (t != null) {
-                e.addSuppressed(t);
-            }
-            firstError.set(e);
         }
 
         // Publish the lock-free counters into the inherited fields for the result.
@@ -289,7 +279,7 @@ public abstract class ParallelProverCore<Goal extends ProofGoal<Goal>> extends D
             Goal goal;
             while (!stopRequested.get() && (goal = scheduler.claimOrAwait()) != null) {
                 if (proof.isErroneous()) {
-                    // An internal error occured (e.g., an essential proof listener failed) on some
+                    // An internal error occurred (e.g., an essential proof listener failed) on some
                     // worker:
                     // wind all workers down through the regular stop path (the claimed goal is
                     // returned below by the loop exit; parked workers wake through the scheduler
@@ -369,7 +359,8 @@ public abstract class ParallelProverCore<Goal extends ProofGoal<Goal>> extends D
                 // The strategy currently offers no rule for this goal. With STOPMODE_NONCLOSE that
                 // is a hard stop; otherwise the goal is *stalled*, not dropped: KeY's cost is
                 // age-dependent, so the goal may gain an applicable rule once other goals advance
-                // the proof (only true for mergerule). The scheduler retries stalled goals
+                // the proof (currently only true for mergerule in Java KeY). The scheduler retries
+                // stalled goals
                 // after progress and only abandons them once a whole cycle does not progress.
                 // This mirrors the single-threaded chooser, which retries goals across passes
                 // instead of discarding them on the first empty pass.
@@ -398,8 +389,8 @@ public abstract class ParallelProverCore<Goal extends ProofGoal<Goal>> extends D
             // parallel run (see start()), and firing taskProgress concurrently from every worker
             // would drive listeners written for the single-threaded prover (e.g. AutoSaver, which
             // serialises the proof) off the worker threads. The final counts reach listeners
-            // through
-            // taskFinished. Autosave-during-run is therefore inactive under the parallel prover.
+            // through taskFinished. Autosave-during-run is therefore inactive under the parallel
+            // prover.
 
             // Partition the successors into closed (just counted) and open (to be rescheduled).
             int closedNow = 0;
@@ -459,6 +450,15 @@ public abstract class ParallelProverCore<Goal extends ProofGoal<Goal>> extends D
     @Override
     public boolean hasBeenInterrupted() {
         return cancelled;
+    }
+
+    @SuppressWarnings("nullness:assignment.type.incompatible")
+    @Override
+    public synchronized void clear() {
+        proof = null;
+        if (goalChooser != null) {
+            goalChooser.init(null, ImmutableList.nil());
+        }
     }
 
     public int getWorkerCount() {

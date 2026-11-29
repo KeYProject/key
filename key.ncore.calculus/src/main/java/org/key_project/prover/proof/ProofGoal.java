@@ -50,15 +50,13 @@ public interface ProofGoal<G extends ProofGoal<G>> {
     long getTime();
 
     /// computes all effects of the rule application but does not yet apply (commit) those on the
-    /// goal
+    /// goal. This method is called for different goals at the same time by a parallel prover.
     /// @return a [PendingRuleApp] describing the changes (new goals etc.)
-    PendingRuleApp computeRuleApp(RuleApp p_ruleApp);
+    PendingRuleApp computeRuleApp(RuleApp ruleApp);
 
     /**
-     * Commit phase of a rule application: the shared-state modification (proof update etc.)
-     * name-recorder
-     * stashing and the {@code ruleApplied} event). The parallel prover runs this under its commit
-     * lock; the order of operations is identical to the original monolithic {@code apply}.
+     * Commit phase of a rule application: the shared-state modification (proof update etc.).
+     * The parallel prover runs this under its commit lock.
      *
      * @param pending the result of {@link #computeRuleApp(RuleApp)}
      * @return the new goals

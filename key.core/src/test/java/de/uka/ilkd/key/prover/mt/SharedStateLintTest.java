@@ -64,6 +64,7 @@ public final class SharedStateLintTest {
         "de.uka.ilkd.key.proof",
         "de.uka.ilkd.key.logic",
         "de.uka.ilkd.key.prover",
+        "org.key_project.prover.engine"
     };
 
     /**

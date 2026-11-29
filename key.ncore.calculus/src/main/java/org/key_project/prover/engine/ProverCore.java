@@ -26,8 +26,7 @@ public interface ProverCore<G extends ProofGoal<G>> {
     /// @param proof The [ProofObject] representing the proof instance.
     /// @param goal The [ProofGoal] to prove.
     /// @return An [ProofSearchInformation] object containing information about the performed
-    /// work,
-    /// such as the number of rules applied.
+    /// work, such as the number of rules applied.
     ProofSearchInformation<G> start(ProofObject<G> proof, G goal);
 
     /// Starts a proof search for a list of goals using the specified proof instance and
@@ -36,8 +35,7 @@ public interface ProverCore<G extends ProofGoal<G>> {
     /// @param proof The [ProofObject] representing the proof instance.
     /// @param goals An [ImmutableList] of [ProofGoal] objects to prove.
     /// @return An [ProofSearchInformation] object containing information about the performed
-    /// work,
-    /// such as the number of rules applied.
+    /// work, such as the number of rules applied.
     ProofSearchInformation<G> start(ProofObject<G> proof, ImmutableList<G> goals);
 
     /// Starts a proof search for a list of goals using the specified proof instance,
@@ -50,8 +48,7 @@ public interface ProverCore<G extends ProofGoal<G>> {
     /// @param stopAtFirstNonCloseableGoal If `true`, the proof search stops at the
     /// first encountered non-closeable goal.
     /// @return An [ProofSearchInformation] object containing information about the performed
-    /// work,
-    /// such as the number of rules applied.
+    /// work, such as the number of rules applied.
     ProofSearchInformation<G> start(ProofObject<G> proof, ImmutableList<G> goals, int maxSteps,
             long timeout, boolean stopAtFirstNonCloseableGoal);
 
