@@ -177,7 +177,7 @@ public class ConstructorNormalformBuilder extends JavaTransformerAbstract {
                     final NodeList<Expression> params =
                         TransformationPipelineServices.cloneList(constructorCall.getArguments());
                     if (implictParameter != null)
-                        params.addFirst(implictParameter.getNameAsExpression());
+                        params.add(implictParameter.getNameAsExpression());
 
                     var methodCall = new MethodCallExpr(new ThisExpr(),
                         types,

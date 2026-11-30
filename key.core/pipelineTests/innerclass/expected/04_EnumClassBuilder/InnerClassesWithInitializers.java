@@ -27,4 +27,17 @@ public class InnerClassesWithInitializers {
             a = i;
         }
     }
+
+    public class InnerWithThisConstructorInvocation {
+
+        int a = 1;
+
+        public InnerWithThisConstructorInvocation(int i) {
+            a = i;
+        }
+
+        public InnerWithThisConstructorInvocation() {
+            this(5);
+        }
+    }
 }

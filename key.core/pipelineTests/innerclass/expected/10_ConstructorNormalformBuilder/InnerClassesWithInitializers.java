@@ -96,6 +96,53 @@ public class InnerClassesWithInitializers {
         }
     }
 
+    public class InnerWithThisConstructorInvocation {
+
+        int a = 1;
+
+        public InnerWithThisConstructorInvocation(int i) {
+            a = i;
+        }
+
+        public InnerWithThisConstructorInvocation() {
+            this(5);
+        }
+
+        @javax.annotation.processing.Generated()
+        static private boolean $classInitializationInProgress;
+
+        @javax.annotation.processing.Generated()
+        static private boolean $classErroneous;
+
+        @javax.annotation.processing.Generated()
+        static private boolean $classInitialized;
+
+        @javax.annotation.processing.Generated()
+        static private boolean $classPrepared;
+
+        private InnerClassesWithInitializers $enclosingThis;
+
+        @javax.annotation.processing.Generated()
+        static public /*@ model */ boolean $staticInv;
+
+        @javax.annotation.processing.Generated()
+        static public /*@ model */ boolean $staticInv_free;
+
+        public static InnerWithThisConstructorInvocation $allocate();
+
+        public void $init(int i, InnerClassesWithInitializers $ENCLOSING_THIS) {
+            this.$enclosingThis = $ENCLOSING_THIS;
+            super.$init();
+            this.a = 1;
+            a = i;
+        }
+
+        public void $init(InnerClassesWithInitializers $ENCLOSING_THIS) {
+            this.$enclosingThis = $ENCLOSING_THIS;
+            this.$init(5, $ENCLOSING_THIS);
+        }
+    }
+
     @javax.annotation.processing.Generated()
     static private boolean $classInitializationInProgress;
 

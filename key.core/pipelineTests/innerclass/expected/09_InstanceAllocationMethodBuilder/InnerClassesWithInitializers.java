@@ -70,6 +70,41 @@ public class InnerClassesWithInitializers {
         public static StaticNested $allocate();
     }
 
+    public class InnerWithThisConstructorInvocation {
+
+        int a = 1;
+
+        public InnerWithThisConstructorInvocation(int i) {
+            a = i;
+        }
+
+        public InnerWithThisConstructorInvocation() {
+            this(5);
+        }
+
+        @javax.annotation.processing.Generated()
+        static private boolean $classInitializationInProgress;
+
+        @javax.annotation.processing.Generated()
+        static private boolean $classErroneous;
+
+        @javax.annotation.processing.Generated()
+        static private boolean $classInitialized;
+
+        @javax.annotation.processing.Generated()
+        static private boolean $classPrepared;
+
+        private InnerClassesWithInitializers $enclosingThis;
+
+        @javax.annotation.processing.Generated()
+        static public /*@ model */ boolean $staticInv;
+
+        @javax.annotation.processing.Generated()
+        static public /*@ model */ boolean $staticInv_free;
+
+        public static InnerWithThisConstructorInvocation $allocate();
+    }
+
     @javax.annotation.processing.Generated()
     static private boolean $classInitializationInProgress;
 
