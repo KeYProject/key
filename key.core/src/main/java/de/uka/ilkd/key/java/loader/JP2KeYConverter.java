@@ -1142,6 +1142,38 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         return addToMapping(n, method);
     }
 
+    /**
+     * Returns the prefix of an unqualified access to a field. The prefix is null for a static
+     * field and for a field that the class containing the access declares or inherits. Otherwise
+     * the field belongs to an enclosing class (JLS 15.11.1). The prefix is then the qualified
+     * this of the innermost enclosing class that declares or inherits the field.
+     *
+     * @param access the unqualified field access
+     * @param field the accessed field
+     * @return the prefix, or null for an access through this
+     */
+    private @Nullable ReferencePrefix implicitFieldPrefix(NameExpr access,
+            JavaParserFieldDeclaration field) {
+        if (field.isStatic()) {
+            return null;
+        }
+        ResolvedReferenceTypeDeclaration fieldOwner = field.declaringType().asReferenceType();
+        var enclosing = access.findAncestor(com.github.javaparser.ast.body.TypeDeclaration.class);
+        boolean innermost = true;
+        while (enclosing.isPresent()) {
+            ResolvedReferenceTypeDeclaration type = enclosing.get().resolve();
+            if (type.canBeAssignedTo(fieldOwner)) {
+                return innermost ? null
+                        : new ThisReference(
+                            new TypeRef(getKeYJavaType(new ReferenceTypeImpl(type))));
+            }
+            innermost = false;
+            enclosing = enclosing.get()
+                    .findAncestor(com.github.javaparser.ast.body.TypeDeclaration.class);
+        }
+        return null;
+    }
+
     @Override
     public Object visit(NameExpr n, Void arg) {
         String name = n.getNameAsString();
@@ -1199,8 +1231,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
                     .requireNonNull(mapping.nodeToKeY(f.getVariableDeclarator()));
             ProgramVariable pv = (ProgramVariable) keyDecl.getProgramVariable();
             if (pv.isMember()) {
-                // TODO javaparser prefix null? should we add default this?
-                return new FieldReference(pi, c, pv, null);
+                return new FieldReference(pi, c, pv, implicitFieldPrefix(n, f));
             }
             // This seems to happen when we create a fake field in JavaService::createContext
             return pv;
