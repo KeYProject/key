@@ -404,6 +404,8 @@ public abstract class AbstractOperationPO extends AbstractPO {
         final ImmutableList<LocationVariable> paramVars = tb.paramVars(pm, makeNamesUnique);
         final LocationVariable selfVar =
             tb.selfVar(pm, new TypeRef(getCalleeKeYJavaType()), makeNamesUnique);
+        final LocationVariable enclosingThisVar =
+            tb.enclosingThisVar(pm, getCalleeKeYJavaType(), makeNamesUnique);
         final LocationVariable resultVar = tb.resultVar(pm, makeNamesUnique);
         final LocationVariable exceptionVar = tb.excVar(pm, makeNamesUnique);
 
@@ -439,12 +441,13 @@ public abstract class AbstractOperationPO extends AbstractPO {
                  * .put(tb.getBaseHeap(), tb.var(atPreVars.get(getSavedHeap()))); }
                  */
 
-                register(paramVars, new LocationVariable[] { selfVar, resultVar, exceptionVar },
+                register(paramVars,
+                    new LocationVariable[] { selfVar, enclosingThisVar, resultVar, exceptionVar },
                     atPreVars.values(), proofServices);
 
-                final JTerm applyGlobalUpdate = createNonModelPOTerm(pm, selfVar, paramVars,
-                    resultVar, exceptionVar, transactionFlag, modifiableHeaps, atPreVars,
-                    proofServices);
+                final JTerm applyGlobalUpdate = createNonModelPOTerm(pm, selfVar,
+                    enclosingThisVar, paramVars, resultVar, exceptionVar, transactionFlag,
+                    modifiableHeaps, atPreVars, proofServices);
                 termPOs.add(applyGlobalUpdate);
                 if (poNames != null) {
                     poNames[nameIndex] = buildPOName(transactionFlag);
@@ -597,33 +600,39 @@ public abstract class AbstractOperationPO extends AbstractPO {
      *
      * @param formalParVars Arguments from formal parameters for method call.
      * @param selfVar The self variable.
+     * @param enclosingThisVar The enclosing instance passed to a constructor, or null.
      * @param resultVar The result variable.
      * @param services services instance
      * @return operation blocks as statement blocks
      */
     protected abstract ImmutableList<StatementBlock> buildOperationBlocks(
             ImmutableList<LocationVariable> formalParVars, ProgramVariable selfVar,
-            ProgramVariable resultVar, Services services);
+            ProgramVariable enclosingThisVar, ProgramVariable resultVar, Services services);
 
 
     /**
      * Builds the "general assumption".
      *
      * @param selfVar The self variable.
+     * @param enclosingThisVar The enclosing instance passed to a constructor, or null.
      * @param selfKJT The {@link KeYJavaType} of the self variable.
      * @param paramVars The parameters {@link ProgramVariable}s.
      * @param heaps The heaps.
      * @param services The services instance.
      * @return The {@link JTerm} containing the general assumptions.
      */
-    protected JTerm buildFreePre(LocationVariable selfVar, KeYJavaType selfKJT,
-            ImmutableList<LocationVariable> paramVars, List<LocationVariable> heaps,
-            Services services) {
+    protected JTerm buildFreePre(LocationVariable selfVar, LocationVariable enclosingThisVar,
+            KeYJavaType selfKJT, ImmutableList<LocationVariable> paramVars,
+            List<LocationVariable> heaps, Services services) {
         // "self != null"
         final JTerm selfNotNull = generateSelfNotNull(getProgramMethod(), selfVar);
 
         // "self.<created> = TRUE"
         final JTerm selfCreated = generateSelfCreated(heaps, getProgramMethod(), selfVar, services);
+
+        // "enclosingThis != null & enclosingThis.<created> = TRUE"
+        final JTerm enclosingThisOK =
+            generateEnclosingThisCreated(heaps, enclosingThisVar, services);
 
         // "MyClass::exactInstance(self) = TRUE"
         final JTerm selfExactType = generateSelfExactType(getProgramMethod(), selfVar, selfKJT);
@@ -646,7 +655,7 @@ public abstract class AbstractOperationPO extends AbstractPO {
         }
 
         JTerm result = tb.and(wellFormed != null ? wellFormed : tb.tt(), selfNotNull, selfCreated,
-            selfExactType, paramsOK, mbyAtPreDef);
+            enclosingThisOK, selfExactType, paramsOK, mbyAtPreDef);
 
         return tb.addLabelToAllSubs(result, new Origin(SpecType.REQUIRES));
     }
@@ -1118,6 +1127,7 @@ public abstract class AbstractOperationPO extends AbstractPO {
     }
 
     private JTerm createNonModelPOTerm(final IProgramMethod pm, final LocationVariable selfVar,
+            final LocationVariable enclosingThisVar,
             final ImmutableList<LocationVariable> paramVars, final LocationVariable resultVar,
             final LocationVariable exceptionVar, final boolean transactionFlag,
             final List<LocationVariable> modifiableHeaps,
@@ -1127,8 +1137,8 @@ public abstract class AbstractOperationPO extends AbstractPO {
 
         // build program block to execute in try clause
         // (must be done before pre-condition is created).
-        final ImmutableList<StatementBlock> sb =
-            buildOperationBlocks(formalParamVars, selfVar, resultVar, proofServices);
+        final ImmutableList<StatementBlock> sb = buildOperationBlocks(formalParamVars, selfVar,
+            enclosingThisVar, resultVar, proofServices);
 
         JTerm permsFor = createPermsFor(pm, modifiableHeaps, proofServices, tb);
         // final Map<LocationVariable, Map<Term, Term>> heapToAtPre =
@@ -1137,8 +1147,8 @@ public abstract class AbstractOperationPO extends AbstractPO {
 
         // build precondition
         JTerm pre = tb.and(
-            buildFreePre(selfVar, getCalleeKeYJavaType(), paramVars, modifiableHeaps,
-                proofServices),
+            buildFreePre(selfVar, enclosingThisVar, getCalleeKeYJavaType(), paramVars,
+                modifiableHeaps, proofServices),
             permsFor, getPre(modifiableHeaps, selfVar, paramVars, atPreVars, proofServices));
         pre = addTransactionPrecondition(pre, transactionFlag, isTransactionApplicable(),
             proofServices, tb);
@@ -1175,7 +1185,9 @@ public abstract class AbstractOperationPO extends AbstractPO {
         final Map<JTerm, JTerm> heapToBefore = createHeapToAtPres(heaps, atBeforeVars, tb);
 
         JTerm pre =
-            tb.and(buildFreePre(selfVar, getCalleeKeYJavaType(), paramVars, heaps, proofServices),
+            tb.and(
+                buildFreePre(selfVar, null, getCalleeKeYJavaType(), paramVars, heaps,
+                    proofServices),
                 permsFor, getPre(modifiableHeaps, selfVar, paramVars, atPreVars, proofServices));
         // build program term
         final JTerm post =

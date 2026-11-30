@@ -16,6 +16,7 @@ import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.abstraction.PrimitiveType;
 import de.uka.ilkd.key.java.ast.reference.TypeRef;
 import de.uka.ilkd.key.java.ast.reference.TypeReference;
+import de.uka.ilkd.key.java.transformations.pipeline.PipelineConstants;
 import de.uka.ilkd.key.ldt.*;
 import de.uka.ilkd.key.logic.label.OriginTermLabel;
 import de.uka.ilkd.key.logic.label.OriginTermLabelFactory;
@@ -322,6 +323,25 @@ public class TermBuilder {
     public LocationVariable excVar(String name, IProgramMethod pm, boolean makeNameUnique) {
         return locationVariable(name,
             new TypeRef(services.getJavaInfo().getTypeByClassName(JAVA_LANG_THROWABLE)),
+            makeNameUnique);
+    }
+
+    /**
+     * Creates a program variable for the enclosing instance passed to a constructor. Returns null
+     * if the method is no constructor or its class has no enclosing instance. Take care to
+     * register it in the namespaces!
+     */
+    public LocationVariable enclosingThisVar(IProgramMethod pm, KeYJavaType classType,
+            boolean makeNameUnique) {
+        if (!pm.isConstructor()) {
+            return null;
+        }
+        final ProgramVariable enclosingThisField = services.getJavaInfo()
+                .getAttribute(PipelineConstants.IMPLICIT_ENCLOSING_THIS, classType);
+        if (enclosingThisField == null) {
+            return null;
+        }
+        return locationVariable("enclosingThis", new TypeRef(enclosingThisField.getKeYJavaType()),
             makeNameUnique);
     }
 
