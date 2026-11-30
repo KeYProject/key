@@ -3,7 +3,14 @@ example.name = Nested Types
 example.file = project.key
 example.additionalFile.1 = src/Account.java
 example.additionalFile.2 = src/Fees.java
+example.additionalFile.3 = src/Shop.java
+example.additionalFile.4 = src/Scopes.java
+example.additionalFile.5 = src/Creation.java
+example.additionalFile.6 = src/Construction.java
+example.additionalFile.7 = src/Nesting.java
 
 Constructors of nested types in KeY
 
 The contracts cover constructors of a static nested class, of an inner class, and of an inner class of an inner class, a member class of an interface, and a nested record. The constructor of an inner class receives the enclosing instance. JML refers to it as Outer.this. Field initializers run before the constructor body, and this(...) delegates to another constructor without running the initializers twice. A delegating constructor whose arguments throw an exception does not store the enclosing instance. Methods of nested classes call methods of enclosing classes without a qualifier.
+
+Scopes.java covers the resolution of simple names in nested classes, in Java and in JML. Creation.java covers the choice of the enclosing instance of new C() and the forms of o.new C(). Construction.java covers the order of the store of the enclosing instance, the superclass constructor and the initializers. Nesting.java covers nested types inside records, enums and interfaces, inner classes of a record and of an enum, and a static class inside an inner class.
