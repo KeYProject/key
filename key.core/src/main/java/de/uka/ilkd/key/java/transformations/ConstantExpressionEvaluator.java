@@ -21,6 +21,7 @@ import com.github.javaparser.ast.key.KeyPassiveExpression;
 import com.github.javaparser.ast.key.sv.KeyExpressionSV;
 import com.github.javaparser.ast.stmt.ExplicitConstructorInvocationStmt;
 import com.github.javaparser.ast.visitor.GenericVisitorAdapter;
+import com.github.javaparser.resolution.types.ResolvedType;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -51,6 +52,9 @@ public class ConstantExpressionEvaluator {
     }
 
     private Expression toLiteral(Object value) throws EvaluationException {
+        if (value instanceof Boolean) {
+            return new BooleanLiteralExpr((Boolean) value);
+        }
         if (value instanceof String) {
             return new StringLiteralExpr(value.toString());
         }
@@ -64,7 +68,7 @@ public class ConstantExpressionEvaluator {
             return new DoubleLiteralExpr(value + "D");
         }
         if (value instanceof Short) {
-            return new IntegerLiteralExpr(value + "D");
+            return new IntegerLiteralExpr(value.toString());
         }
         if (value instanceof Long) {
             return new IntegerLiteralExpr(value + "L");
@@ -115,6 +119,14 @@ public class ConstantExpressionEvaluator {
         public Object visit(BinaryExpr n, Void arg) {
             Object left = n.getLeft().accept(this, arg);
             Object right = n.getRight().accept(this, arg);
+            // A char operand promotes to int (JLS 5.6.2); a constant variable of char type now
+            // yields a Character, so fold it like the int it becomes.
+            if (left instanceof Character || right instanceof Character) {
+                left = toIntOperand(left);
+                right = toIntOperand(right);
+            }
+            int[] operands = intOperands(left, right);
+            boolean hasInts = operands != null;
             return switch (n.getOperator()) {
                 case IMPLICATION, ANTIVALENCE, EQUIVALENCE, RIMPLICATION, SUB_LOCKE, SUB_LOCK,
                         RANGE, SUBTYPE ->
@@ -130,83 +142,134 @@ public class ConstantExpressionEvaluator {
                     throw new RuntimeException();
                 }
                 case BINARY_OR -> {
-                    if (left instanceof Integer && right instanceof Integer)
-                        yield ((Integer) left) | (Integer) right;
+                    if (hasInts)
+                        yield operands[0] | operands[1];
                     throw new RuntimeException();
                 }
                 case BINARY_AND -> {
-                    if (left instanceof Integer && right instanceof Integer)
-                        yield ((Integer) left) & (Integer) right;
+                    if (hasInts)
+                        yield operands[0] & operands[1];
                     throw new RuntimeException();
                 }
                 case XOR -> {
-                    if (left instanceof Integer && right instanceof Integer)
-                        yield ((Integer) left) ^ (Integer) right;
+                    if (hasInts)
+                        yield operands[0] ^ operands[1];
                     throw new RuntimeException();
                 }
-                case EQUALS -> left.equals(right);
-                case NOT_EQUALS -> !left.equals(right);
+                case EQUALS -> equalValues(left, right);
+                case NOT_EQUALS -> !equalValues(left, right);
                 case LESS -> {
-                    if (left instanceof Integer && right instanceof Integer)
-                        yield ((Integer) left) < (Integer) right;
+                    if (hasInts)
+                        yield operands[0] < operands[1];
                     throw new RuntimeException();
                 }
                 case GREATER -> {
-                    if (left instanceof Integer && right instanceof Integer)
-                        yield ((Integer) left) > (Integer) right;
+                    if (hasInts)
+                        yield operands[0] > operands[1];
                     throw new RuntimeException();
                 }
                 case LESS_EQUALS -> {
-                    if (left instanceof Integer && right instanceof Integer)
-                        yield ((Integer) left) <= (Integer) right;
+                    if (hasInts)
+                        yield operands[0] <= operands[1];
                     throw new RuntimeException();
                 }
                 case GREATER_EQUALS -> {
-                    if (left instanceof Integer && right instanceof Integer)
-                        yield ((Integer) left) >= (Integer) right;
+                    if (hasInts)
+                        yield operands[0] >= operands[1];
                     throw new RuntimeException();
                 }
                 case LEFT_SHIFT -> {
-                    if (left instanceof Integer && right instanceof Integer)
-                        yield ((Integer) left) << (Integer) right;
+                    if (hasInts)
+                        yield operands[0] << operands[1];
                     throw new RuntimeException();
                 }
                 case SIGNED_RIGHT_SHIFT -> {
-                    if (left instanceof Integer && right instanceof Integer)
-                        yield ((Integer) left) >> (Integer) right;
+                    if (hasInts)
+                        yield operands[0] >> operands[1];
                     throw new RuntimeException();
                 }
                 case UNSIGNED_RIGHT_SHIFT -> {
-                    if (left instanceof Integer && right instanceof Integer)
-                        yield ((Integer) left) >>> (Integer) right;
+                    if (hasInts)
+                        yield operands[0] >>> operands[1];
                     throw new RuntimeException();
                 }
                 case PLUS -> {
-                    if (left instanceof Integer && right instanceof Integer)
-                        yield ((Integer) left) + (Integer) right;
+                    if (hasInts)
+                        yield operands[0] + operands[1];
                     throw new RuntimeException();
                 }
                 case MINUS -> {
-                    if (left instanceof Integer && right instanceof Integer)
-                        yield ((Integer) left) - (Integer) right;
+                    if (hasInts)
+                        yield operands[0] - operands[1];
                     throw new RuntimeException();
                 }
                 case MULTIPLY -> {
-                    if (left instanceof Integer && right instanceof Integer)
-                        yield ((Integer) left) * (Integer) right;
+                    if (hasInts)
+                        yield operands[0] * operands[1];
                     throw new RuntimeException();
                 }
                 case DIVIDE -> {
-                    if (left instanceof Integer && right instanceof Integer)
-                        yield ((Integer) left) / (Integer) right;
+                    if (hasInts)
+                        yield operands[0] / operands[1];
                     throw new RuntimeException();
                 }
                 case REMAINDER -> {
-                    if (left instanceof Integer && right instanceof Integer)
-                        yield ((Integer) left) % (Integer) right;
+                    if (hasInts)
+                        yield operands[0] % operands[1];
                     throw new RuntimeException();
                 }
             };
+        }
+
+        /** Folds two operands that are both integral ({@code int}-like) to a pair of ints. */
+        private static @Nullable int[] intOperands(Object left, Object right) {
+            if (isIntOperand(left) && isIntOperand(right)) {
+                return new int[] { toIntOperand(left), toIntOperand(right) };
+            }
+            return null;
+        }
+
+        private static boolean isIntOperand(Object value) {
+            return value instanceof Character || value instanceof Integer
+                    || value instanceof Short || value instanceof Byte;
+        }
+
+        private static int toIntOperand(Object value) {
+            if (value instanceof Character character) {
+                return character;
+            }
+            if (value instanceof Number number) {
+                return number.intValue();
+            }
+            return notRepresentable(value);
+        }
+
+        /** Compares two constant values under binary numeric promotion (JLS 5.6.2). */
+        private static boolean equalValues(Object left, Object right) {
+            if (isNumeric(left) != isNumeric(right)) {
+                throw new RuntimeException();
+            }
+            if (isNumeric(left)) {
+                if (isIntOperand(left) && isIntOperand(right)) {
+                    return toIntOperand(left) == toIntOperand(right);
+                }
+                return toDoubleOperand(left) == toDoubleOperand(right);
+            }
+            return left.equals(right);
+        }
+
+        private static boolean isNumeric(Object value) {
+            return value instanceof Number || value instanceof Character;
+        }
+
+        private static double toDoubleOperand(Object value) {
+            if (value instanceof Character character) {
+                return character;
+            }
+            if (value instanceof Number number) {
+                return number.doubleValue();
+            }
+            return notRepresentable(value);
         }
 
         @Override
@@ -257,7 +320,9 @@ public class ConstantExpressionEvaluator {
                 path.add(fd);
                 var result = super.visit(fd, arg);
                 path.remove(fd);
-                return result;
+                Object converted = convertToDeclaredType(result,
+                    fd.getVariables().getFirst().getType().resolve());
+                return converted;
             } else {
                 return null;
             }
@@ -309,7 +374,9 @@ public class ConstantExpressionEvaluator {
                     }
                     try {
                         return declarator.getInitializer()
-                                .map(initializer -> initializer.accept(this, arg))
+                                .map(initializer -> convertToDeclaredType(
+                                    initializer.accept(this, arg),
+                                    declarator.getType().resolve()))
                                 .orElse(null);
                     } finally {
                         constantPath.remove(declarator);
@@ -369,6 +436,69 @@ public class ConstantExpressionEvaluator {
             }
         }
 
+        /**
+         * The value of a constant variable is its constant initializer converted to the declared
+         * type of the variable (JLS 4.12.4). Folding {@code final char C = 97} must yield a char
+         * {@code 'a'} and {@code final int K = 'a'} an int {@code 97}, because the declared type
+         * decides how the constant is used (string concatenation, method dispatch, narrowing).
+         */
+        private static Object convertToDeclaredType(Object value, ResolvedType declared) {
+            if (value == null || !declared.isPrimitive()) {
+                return value;
+            }
+            return switch (declared.asPrimitive().describe()) {
+                case "boolean" -> value instanceof Boolean aBoolean ? aBoolean
+                        : notRepresentable(value);
+                case "byte" -> Byte.valueOf((byte) asInt(value));
+                case "char" -> Character.valueOf((char) asInt(value));
+                case "short" -> Short.valueOf((short) asInt(value));
+                case "int" -> Integer.valueOf(asInt(value));
+                case "long" -> Long.valueOf(asLong(value));
+                case "float" -> Float.valueOf(asFloat(value));
+                case "double" -> Double.valueOf(asDouble(value));
+                default -> value;
+            };
+        }
+
+        private static int asInt(Object value) {
+            if (value instanceof Number number) {
+                return number.intValue();
+            }
+            if (value instanceof Character character) {
+                return character;
+            }
+            return notRepresentable(value);
+        }
+
+        private static long asLong(Object value) {
+            if (value instanceof Number number) {
+                return number.longValue();
+            }
+            if (value instanceof Character character) {
+                return character;
+            }
+            return notRepresentable(value);
+        }
+
+        private static float asFloat(Object value) {
+            if (value instanceof Number number) {
+                return number.floatValue();
+            }
+            return notRepresentable(value);
+        }
+
+        private static double asDouble(Object value) {
+            if (value instanceof Number number) {
+                return number.doubleValue();
+            }
+            return notRepresentable(value);
+        }
+
+        private static <T> T notRepresentable(Object value) {
+            throw new RuntimeException(
+                "value " + value + " is not representable as the declared constant type");
+        }
+
         @Override
         public Object visit(NormalAnnotationExpr n, Void arg) {
             return super.visit(n, arg);
@@ -412,6 +542,11 @@ public class ConstantExpressionEvaluator {
         @Override
         public Object visit(UnaryExpr n, Void arg) {
             Object value = n.getExpression().accept(this, arg);
+            // A char operand promotes to int (JLS 5.6.1); a constant variable of char type now
+            // yields a Character, so fold it like the int it becomes.
+            if (value instanceof Character character) {
+                value = (int) character;
+            }
             switch (n.getOperator()) {
                 case PLUS:
                     return value;
