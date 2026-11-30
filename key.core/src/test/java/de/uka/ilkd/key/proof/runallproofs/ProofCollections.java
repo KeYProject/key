@@ -1230,6 +1230,30 @@ public class ProofCollections {
         g.loadable("Java/Records/Constructor.key");
         g.provable("Java/Annotations/test_annotation.key");
 
+        g = c.group("nestedTypes");
+        g.provable("heap/nestedTypes/Account_constructor.key");
+        g.provable("heap/nestedTypes/Limit_initializerFirst.key");
+        g.provable("heap/nestedTypes/Limit_explicitSuper.key");
+        g.provable("heap/nestedTypes/Entry_enclosingInstance.key");
+        g.provable("heap/nestedTypes/Entry_thisDelegation.key");
+        g.provable("heap/nestedTypes/Entry_reset.key");
+        g.provable("heap/nestedTypes/Note_deeplyNested.key");
+        g.provable("heap/nestedTypes/Account_noteLength.key");
+        g.provable("heap/nestedTypes/Account_target.key");
+        g.provable("heap/nestedTypes/Account_snapshotOf.key");
+        g.provable("heap/nestedTypes/Account_snapshotOfNull.key");
+        g.provable("heap/nestedTypes/Flat_interfaceMember.key");
+        g.provable("heap/nestedTypes/FeeUse_flatFee.key");
+        g.provable("heap/nestedTypes/Shop_price.key");
+        g.notprovable("heap/nestedTypes/Limit_initializerLastWrong.key");
+        g.notprovable("heap/nestedTypes/Entry_initializerLastWrong.key");
+        g.notprovable("heap/nestedTypes/Entry_resetWrong.key");
+        g.notprovable("heap/nestedTypes/Account_targetWrong.key");
+        g.notprovable("heap/nestedTypes/Account_snapshotOfWrong.key");
+        g.notprovable("heap/nestedTypes/Account_snapshotOfNullWrong.key");
+        g.notprovable("heap/nestedTypes/FeeUse_flatFeeWrong.key");
+        g.notprovable("heap/nestedTypes/Shop_priceWrong.key");
+
         g = c.group("StipuLa");
         g.provable("case-studies/stipula/behavior_run_bet.key");
         g.provable("case-studies/stipula/behavior_run_bike.key");
