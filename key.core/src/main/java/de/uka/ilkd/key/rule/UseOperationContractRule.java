@@ -16,6 +16,7 @@ import de.uka.ilkd.key.java.ast.expression.*;
 import de.uka.ilkd.key.java.ast.expression.operator.New;
 import de.uka.ilkd.key.java.ast.reference.*;
 import de.uka.ilkd.key.java.ast.statement.Throw;
+import de.uka.ilkd.key.java.transformations.pipeline.PipelineConstants;
 import de.uka.ilkd.key.java.visitor.ProgramContextAdder;
 import de.uka.ilkd.key.ldt.HeapLDT;
 import de.uka.ilkd.key.ldt.JavaDLTheory;
@@ -828,9 +829,12 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
             freePost = getFreePost(heapContext, inst.pm, inst.staticType.getKeYJavaType(),
                 contractResult, contractSelf, atPres, freeSpecPost, services);
             freeExcPost = inst.pm.isConstructor() ? freePost : tb.tt();
+            final JTerm enclosingInstanceStored = computeEnclosingInstanceStored(baseHeapTerm);
+            final JTerm normalFreePost = enclosingInstanceStored == null ? freePost
+                    : tb.and(freePost, enclosingInstanceStored);
             postAssumption = tb.applySequential(new JTerm[] { inst.u, atPreUpdates },
                 tb.and(anonAssumption,
-                    tb.apply(anonUpdate, tb.and(excNull, freePost, post), null)));
+                    tb.apply(anonUpdate, tb.and(excNull, normalFreePost, post), null)));
             excPostAssumption = tb.applySequential(new JTerm[] { inst.u, atPreUpdates },
                 tb.and(anonAssumption, tb.apply(anonUpdate,
                     tb.and(tb.not(excNull), excCreated, freeExcPost, post), null)));
@@ -929,6 +933,40 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
                 JavaTools.getInnermostExecutionContext(inst.progPost.javaBlock(), services);
             return services.getTypeConverter()
                     .convertToLogicElement(inst.mr.getReferencePrefix(), ec);
+        }
+
+        /**
+         * In case that the contract belongs to a constructor of an inner non-static nested type
+         * like {@code v = o.new C(); }
+         * there is an additional implicit postcondition namely that the enclosingThis field of
+         * the created object equals the instance of the qualified reference {@code o} (evaluated
+         * in the pre-state)
+         *
+         * @param baseHeapTerm the base heap
+         * @return the additional postcondition or null if no constructor of a class with an
+         *         enclosing instance is called
+         */
+        private @Nullable JTerm computeEnclosingInstanceStored(JTerm baseHeapTerm) {
+            if (!inst.pm.isConstructor()) {
+                return null;
+            }
+            final ProgramVariable enclosingThisField = services.getJavaInfo()
+                    .getAttribute(PipelineConstants.IMPLICIT_ENCLOSING_THIS,
+                        inst.pm.getContainerType());
+            if (enclosingThisField == null) {
+                return null;
+            }
+            final ExecutionContext ec =
+                JavaTools.getInnermostExecutionContext(inst.progPost.javaBlock(), services);
+            final TypeConverter tc = services.getTypeConverter();
+            final ReferencePrefix rp = inst.mr.getReferencePrefix();
+            final JTerm enclosingInstance = rp instanceof Expression
+                    ? tc.convertToLogicElement(rp, ec)
+                    : tc.findThisForSort(enclosingThisField.sort(), ec);
+            final JTerm enclosingInstanceBefore = OpReplacer.replace(baseHeapTerm,
+                atPres.get(baseHeap), enclosingInstance, services.getTermFactory());
+            return tb.equals(tb.dot(enclosingThisField.sort(), contractSelf,
+                (LocationVariable) enclosingThisField), enclosingInstanceBefore);
         }
 
         protected void createNullGoal(Goal nullGoal) {

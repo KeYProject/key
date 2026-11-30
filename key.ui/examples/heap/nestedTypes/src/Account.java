@@ -175,4 +175,36 @@ public class Account {
     public static void snapshotOfNullWrong(/*@ nullable @*/ Account a) {
         Snapshot s = a.new Snapshot();
     }
+
+    /*@ public normal_behavior
+      @ ensures \result == balance;
+      @*/
+    public int recordedBalance() {
+        Entry e = new Entry();
+        return e.balanceBefore;
+    }
+
+    /*@ public normal_behavior
+      @ ensures \result == balance + 1;
+      @*/
+    public int recordedBalanceWrong() {
+        Entry e = new Entry();
+        return e.balanceBefore;
+    }
+
+    /*@ public normal_behavior
+      @ ensures \result == other.balance;
+      @*/
+    public int recordedBalanceOf(Account other) {
+        Entry e = other.new Entry();
+        return e.balanceBefore;
+    }
+
+    /*@ public normal_behavior
+      @ ensures \result == balance;
+      @*/
+    public int recordedBalanceOfWrong(Account other) {
+        Entry e = other.new Entry();
+        return e.balanceBefore;
+    }
 }

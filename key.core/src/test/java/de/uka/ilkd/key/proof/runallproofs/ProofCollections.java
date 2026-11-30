@@ -1245,6 +1245,8 @@ public class ProofCollections {
         g.provable("heap/nestedTypes/Flat_interfaceMember.key");
         g.provable("heap/nestedTypes/FeeUse_flatFee.key");
         g.provable("heap/nestedTypes/Shop_price.key");
+        g.provable("heap/nestedTypes/Account_recordedBalance.key");
+        g.provable("heap/nestedTypes/Account_recordedBalanceOf.key");
         g.notprovable("heap/nestedTypes/Limit_initializerLastWrong.key");
         g.notprovable("heap/nestedTypes/Entry_initializerLastWrong.key");
         g.notprovable("heap/nestedTypes/Entry_resetWrong.key");
@@ -1253,6 +1255,8 @@ public class ProofCollections {
         g.notprovable("heap/nestedTypes/Account_snapshotOfNullWrong.key");
         g.notprovable("heap/nestedTypes/FeeUse_flatFeeWrong.key");
         g.notprovable("heap/nestedTypes/Shop_priceWrong.key");
+        g.notprovable("heap/nestedTypes/Account_recordedBalanceWrong.key");
+        g.notprovable("heap/nestedTypes/Account_recordedBalanceOfWrong.key");
 
         g = c.group("StipuLa");
         g.provable("case-studies/stipula/behavior_run_bet.key");
