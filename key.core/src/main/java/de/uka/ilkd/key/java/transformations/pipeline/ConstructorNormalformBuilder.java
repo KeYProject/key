@@ -184,6 +184,11 @@ public class ConstructorNormalformBuilder extends JavaTransformerAbstract {
                         PipelineConstants.CONSTRUCTOR_NORMALFORM_IDENTIFIER,
                         params);
                     body.replace(constructorCall, new ExpressionStmt(methodCall));
+                    if (implictParameter != null) {
+                        // javac stores the enclosing instance only in the constructor that
+                        // calls super(...)
+                        body.getStatement(0).remove();
+                    }
                 } else {
                     NodeList<Expression> args = constructorCall.getArguments();
                     /*
