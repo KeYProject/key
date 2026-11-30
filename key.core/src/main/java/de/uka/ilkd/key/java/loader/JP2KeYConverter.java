@@ -1279,7 +1279,9 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
                 bodies, true, false, null, null,
                 true, false, true, ImmutableList.of());
         }
-        return new New(pi, c, args, type, decl);
+        ReferencePrefix enclosingInstance =
+            n.getScope().<ReferencePrefix>map(this::accept).orElse(null);
+        return new New(pi, c, args, type, decl, enclosingInstance);
     }
 
     @Override
