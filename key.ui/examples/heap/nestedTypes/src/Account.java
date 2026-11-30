@@ -130,6 +130,21 @@ public class Account {
             amount = 2;
         }
 
+        /*@ public exceptional_behavior
+          @ signals_only IllegalArgumentException;
+          @*/
+        public Entry(String reason) {
+            this(fail(reason));
+        }
+
+        /*@ public exceptional_behavior
+          @ signals_only IllegalArgumentException;
+          @ signals (IllegalArgumentException) Account.this != null;
+          @*/
+        public Entry(String reason, boolean enclosingStored) {
+            this(fail(reason));
+        }
+
         /*@ public normal_behavior
           @ ensures Account.this.balance == 5;
           @*/
@@ -202,6 +217,13 @@ public class Account {
       @*/
     public static int fee() {
         return 2;
+    }
+
+    /*@ public exceptional_behavior
+      @ signals_only IllegalArgumentException;
+      @*/
+    static int fail(String reason) {
+        throw new IllegalArgumentException(reason);
     }
 
     /**

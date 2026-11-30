@@ -1239,6 +1239,7 @@ public class ProofCollections {
         g.provable("heap/nestedTypes/Rule_outerFee.key");
         g.provable("heap/nestedTypes/Entry_enclosingInstance.key");
         g.provable("heap/nestedTypes/Entry_thisDelegation.key");
+        g.provable("heap/nestedTypes/Entry_failingDelegation.key");
         g.provable("heap/nestedTypes/Entry_reset.key");
         g.provable("heap/nestedTypes/Entry_outerBalance.key");
         g.provable("heap/nestedTypes/Entry_outerFee.key");
@@ -1257,6 +1258,7 @@ public class ProofCollections {
         g.notprovable("heap/nestedTypes/Rule_ownerMaxWrong.key");
         g.notprovable("heap/nestedTypes/Rule_outerFeeWrong.key");
         g.notprovable("heap/nestedTypes/Entry_initializerLastWrong.key");
+        g.notprovable("heap/nestedTypes/Entry_failingDelegationWrong.key");
         g.notprovable("heap/nestedTypes/Entry_resetWrong.key");
         g.notprovable("heap/nestedTypes/Entry_outerBalanceWrong.key");
         g.notprovable("heap/nestedTypes/Entry_outerFeeWrong.key");
