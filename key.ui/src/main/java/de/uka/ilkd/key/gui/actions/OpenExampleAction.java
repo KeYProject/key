@@ -9,7 +9,6 @@ import java.nio.file.Path;
 
 import de.uka.ilkd.key.core.Main;
 import de.uka.ilkd.key.gui.ExampleChooser;
-import de.uka.ilkd.key.gui.KeYFileChooser;
 import de.uka.ilkd.key.gui.MainWindow;
 import de.uka.ilkd.key.gui.fonticons.IconFactory;
 
@@ -33,7 +32,6 @@ public final class OpenExampleAction extends MainWindowAction {
     public void actionPerformed(ActionEvent e) {
         Path file = ExampleChooser.showInstance(Main.getExamplesDir());
         if (file != null) {
-            KeYFileChooser.getFileChooser("Select file to load").setSelectedFile(file.toFile());
             mainWindow.loadProblem(file);
         }
     }

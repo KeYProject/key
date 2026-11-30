@@ -1513,6 +1513,10 @@ public final class MainWindow extends JFrame {
             boolean singleJava,
             @Nullable Configuration additionalOption) {
         recentFileMenu.addRecentFile(absolutePath, profile, singleJava, additionalOption);
+        // Files may be loaded without going through a file chooser (examples, recent files,
+        // command line). Keep the next load/save chooser in the directory of the loaded file.
+        ProofIndependentSettings.DEFAULT_INSTANCE.getGeneralSettings()
+                .setLastUsedPath(absolutePath);
     }
 
     public void openExamples() {

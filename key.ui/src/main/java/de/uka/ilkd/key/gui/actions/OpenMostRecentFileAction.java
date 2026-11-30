@@ -10,7 +10,6 @@ import java.nio.file.Path;
 
 import de.uka.ilkd.key.core.KeYSelectionEvent;
 import de.uka.ilkd.key.core.KeYSelectionListener;
-import de.uka.ilkd.key.gui.KeYFileChooser;
 import de.uka.ilkd.key.gui.MainWindow;
 import de.uka.ilkd.key.gui.ProofSelectionDialog;
 import de.uka.ilkd.key.gui.fonticons.IconFactory;
@@ -43,7 +42,6 @@ public final class OpenMostRecentFileAction extends MainWindowAction
             final String recentFile = mainWindow.getRecentFiles().getMostRecent();
             if (recentFile != null) {
                 Path file = new File(recentFile).toPath();
-                KeYFileChooser.getFileChooser("Select file to load").setSelectedFile(file.toFile());
 
                 if (ProofSelectionDialog.isProofBundle(file)) {
                     Path proofPath = ProofSelectionDialog.chooseProofToLoad(file);
