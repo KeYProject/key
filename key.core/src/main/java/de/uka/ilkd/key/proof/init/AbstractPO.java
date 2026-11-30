@@ -167,12 +167,43 @@ public abstract class AbstractPO implements IPersistablePO {
         if (selfVar == null || pm.isConstructor()) {
             return tb.tt();
         }
+        return generateCreated(heaps, selfVar, services);
+    }
+
+    /**
+     * Generates the general assumption that the enclosing instance passed to a constructor is not
+     * null and created.
+     *
+     * @param heaps The heap context
+     * @param enclosingThisVar The variable for the enclosing instance, or null if there is none.
+     * @param services The services instance.
+     * @return The term representing the general assumption.
+     */
+    protected JTerm generateEnclosingThisCreated(List<LocationVariable> heaps,
+            ProgramVariable enclosingThisVar, Services services) {
+        if (enclosingThisVar == null) {
+            return tb.tt();
+        }
+        return tb.and(tb.not(tb.equals(tb.var(enclosingThisVar), tb.NULL())),
+            generateCreated(heaps, enclosingThisVar, services));
+    }
+
+    /**
+     * Generates the assumption that an object is created in every heap except the saved heap.
+     *
+     * @param heaps The heap context
+     * @param var The variable holding the object.
+     * @param services The services instance.
+     * @return The term representing the assumption.
+     */
+    private JTerm generateCreated(List<LocationVariable> heaps, ProgramVariable var,
+            Services services) {
         JTerm created = null;
         for (LocationVariable heap : heaps) {
             if (heap == services.getTypeConverter().getHeapLDT().getSavedHeap()) {
                 continue;
             }
-            final JTerm cr = tb.created(tb.var(heap), tb.var(selfVar));
+            final JTerm cr = tb.created(tb.var(heap), tb.var(var));
             if (created == null) {
                 created = cr;
             } else {
