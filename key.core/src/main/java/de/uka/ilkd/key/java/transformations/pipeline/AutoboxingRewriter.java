@@ -618,7 +618,9 @@ final class AutoboxingRewriter {
         }
         Node target = current;
         return parent instanceof ForStmt forStmt
-                && forStmt.getUpdate().stream().anyMatch(update -> update == target);
+                && (forStmt.getUpdate().stream().anyMatch(update -> update == target)
+                        || forStmt.getInitialization().stream()
+                                .anyMatch(init -> init == target));
     }
 
     private static BinaryExpr.@Nullable Operator binaryOperator(AssignExpr.Operator operator) {
