@@ -21,9 +21,4 @@ public final class UpdateSV extends JOperatorSV implements TerminalSyntaxElement
     }
 
 
-    @Override
-    public String toString() {
-        return toString("update");
-    }
-
 }

@@ -13,7 +13,10 @@ import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
 
+import de.uka.ilkd.key.java.ast.ProgramElement;
+import de.uka.ilkd.key.java.visitor.JavaASTWalker;
 import de.uka.ilkd.key.logic.JTerm;
+import de.uka.ilkd.key.logic.JavaBlock;
 import de.uka.ilkd.key.logic.op.ModalOperatorSV;
 import de.uka.ilkd.key.logic.op.ParametricFunctionInstance;
 import de.uka.ilkd.key.logic.sort.GenericSort;
@@ -22,6 +25,7 @@ import de.uka.ilkd.key.rule.Taclet;
 import de.uka.ilkd.key.rule.TacletSchemaVariableCollector;
 import de.uka.ilkd.key.rule.UninstantiatedGenericSortCollector;
 import de.uka.ilkd.key.rule.inst.SVInstantiations;
+import de.uka.ilkd.key.rule.metaconstruct.ProgramTransformer;
 
 import org.key_project.logic.Term;
 import org.key_project.logic.op.sv.SchemaVariable;
@@ -29,6 +33,7 @@ import org.key_project.logic.sort.Sort;
 import org.key_project.prover.rules.VariableCondition;
 import org.key_project.prover.rules.conditions.NewDependingOn;
 import org.key_project.prover.rules.conditions.NotFreeIn;
+import org.key_project.util.collection.ImmutableList;
 
 /**
  * Collects the declarations needed to print a taclet in parseable KeY rule syntax.
@@ -56,7 +61,7 @@ public final class TacletDeclarationCollector {
     public static Set<SchemaVariable> collectSchemaVars(Taclet taclet) {
         Set<SchemaVariable> result = new LinkedHashSet<>();
 
-        TacletSchemaVariableCollector collector = new TacletSchemaVariableCollector();
+        TacletSchemaVariableCollector collector = new PrintingSchemaVariableCollector();
         collector.visit(taclet, true);
         for (SchemaVariable sv : collector.vars()) {
             result.add(sv);
@@ -89,6 +94,58 @@ public final class TacletDeclarationCollector {
             collectSchemaVarsFromObject(condition, result);
         }
         return result;
+    }
+
+    /**
+     * Schema-variable collector for printing. The production collector deliberately does not
+     * descend into meta-construct arguments that are not part of the AST child list, because
+     * ignoring them is required for matching. The pretty printer, however, emits these arguments,
+     * so they have to be declared as well.
+     */
+    private static final class PrintingSchemaVariableCollector
+            extends TacletSchemaVariableCollector {
+
+        @Override
+        protected ImmutableList<SchemaVariable> collectSVInProgram(JavaBlock jb,
+                ImmutableList<SchemaVariable> vars) {
+            ImmutableList<SchemaVariable> result = super.collectSVInProgram(jb, vars);
+            MetaConstructArgumentCollector collector =
+                new MetaConstructArgumentCollector(jb.program(), result);
+            collector.start();
+            return collector.getSchemaVariables();
+        }
+    }
+
+    /**
+     * Collects the schema-variable arguments of meta constructs. The meta-construct body is
+     * already visited as an ordinary AST child, and loop labels are already reported by
+     * {@link ProgramTransformer#neededInstantiations}, so both are skipped here.
+     */
+    private static final class MetaConstructArgumentCollector extends JavaASTWalker {
+
+        private ImmutableList<SchemaVariable> result;
+
+        private MetaConstructArgumentCollector(ProgramElement root,
+                ImmutableList<SchemaVariable> vars) {
+            super(root);
+            result = vars;
+        }
+
+        private ImmutableList<SchemaVariable> getSchemaVariables() {
+            return result;
+        }
+
+        @Override
+        protected void doAction(ProgramElement node) {
+            if (node instanceof ProgramTransformer transformer) {
+                for (ProgramElement argument : transformer.getArguments()) {
+                    if (argument instanceof SchemaVariable sv && argument != transformer.body()
+                            && !result.contains(sv)) {
+                        result = result.prepend(sv);
+                    }
+                }
+            }
+        }
     }
 
     /**

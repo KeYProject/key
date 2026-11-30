@@ -41,14 +41,13 @@ public abstract class JOperatorSV extends JAbstractSortedOperator
 
 
     /**
-     * Returns the name of this schema variable. Sort annotations are deliberately not included:
-     * string representations are also used to print variable conditions back to KeY rule syntax,
-     * where {@code name (sort)} is not valid.
+     * Schema variables print as their bare name. The string form is also used to write variable
+     * conditions in KeY rule syntax, where a sort annotation is not part of the grammar.
      */
-    protected final String toString(String sortSpec) {
+    @Override
+    public String toString() {
         return name().toString();
     }
-
 
     @Override
     public final boolean isStrict() {
