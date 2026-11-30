@@ -55,10 +55,20 @@ public final class Math {
     }
 
     public static double min(double a, double b) {
+        if (a != a)
+            return a;
+        // For zero operands, prefer negative zero (whose reciprocal is negative infinity).
+        if (a == 0.0d && b == 0.0d && 1.0d / b < 0.0d)
+            return b;
         return (a <= b) ? a : b;
     }
 
     public static float min(float a, float b) {
+        if (a != a)
+            return a;
+        // For zero operands, prefer negative zero (whose reciprocal is negative infinity).
+        if (a == 0.0f && b == 0.0f && 1.0f / b < 0.0f)
+            return b;
         return (a <= b) ? a : b;
     }
 
@@ -73,12 +83,18 @@ public final class Math {
     public static double max(double a, double b) {
         if (a != a)
             return a;
+        // For zero operands, prefer positive zero if a is negative zero.
+        if (a == 0.0d && b == 0.0d && 1.0d / a < 0.0d)
+            return b;
         return (a >= b) ? a : b;
     }
 
     public static float max(float a, float b) {
         if (a != a)
             return a;
+        // For zero operands, prefer positive zero if a is negative zero.
+        if (a == 0.0f && b == 0.0f && 1.0f / a < 0.0f)
+            return b;
         return (a >= b) ? a : b;
     }
 
