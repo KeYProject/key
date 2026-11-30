@@ -777,6 +777,24 @@ class AutoboxingSemanticsTest {
                         System.out.println("foreachblock=" + m());
                     }
                 }
+                """),
+        new SemanticCase("for-init-increment", "ForInitIncrement", PROVABLE, "s=2", """
+                public class ForInitIncrement {
+                    /*@ public normal_behavior
+                      @ requires true;
+                      @ ensures \\result == 2;
+                      @*/
+                    public static int m() {
+                        int s = 0;
+                        Integer i = 0;
+                        for (i++; i < 3; i++) { s++; }
+                        return s;
+                    }
+
+                    public static void main(String[] args) {
+                        System.out.println("s=" + m());
+                    }
+                }
                 """));
 
     @TestFactory
