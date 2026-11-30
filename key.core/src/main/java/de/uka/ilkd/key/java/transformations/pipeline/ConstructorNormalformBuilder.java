@@ -143,15 +143,17 @@ public class ConstructorNormalformBuilder extends JavaTransformerAbstract {
 
         if (!cd.resolve().isJavaLangObject()) {
             // remember the original first statement
-            Statement first = !body.getStatements().isEmpty() ? body.getStatement(0) : null;
+            Statement originalFirst =
+                origBody != null && !origBody.getStatements().isEmpty() ? origBody.getStatement(0)
+                        : null;
 
 
             // call default constructor (super.$init())
-            if (first == null || !first.isExplicitConstructorInvocationStmt()) {
-                body.addStatement(0,
+            if (originalFirst == null || !originalFirst.isExplicitConstructorInvocationStmt()) {
+                body.addStatement(implictParameter != null ? 1 : 0,
                     new MethodCallExpr(new SuperExpr(),
                         PipelineConstants.CONSTRUCTOR_NORMALFORM_IDENTIFIER));
-                addInitializers(cd, body, enclosingClass.isPresent() ? 1 : 0);
+                addInitializers(cd, body, implictParameter != null ? 1 : 0);
             } else {
                 // the first statement has to be a this or super constructor call
                 // this(...) => this.$init(...)
@@ -160,7 +162,8 @@ public class ConstructorNormalformBuilder extends JavaTransformerAbstract {
                 // The problem, is that we have to known if there is an implicit
                 // outer variable.
 
-                var constructorCall = (ExplicitConstructorInvocationStmt) first;
+                var constructorCall = (ExplicitConstructorInvocationStmt) body
+                        .getStatement(implictParameter != null ? 1 : 0);
 
                 if (constructorCall.isThis()) {
                     // On this we now, that we have to sent the implicit outer this.
@@ -174,13 +177,13 @@ public class ConstructorNormalformBuilder extends JavaTransformerAbstract {
                     final NodeList<Expression> params =
                         TransformationPipelineServices.cloneList(constructorCall.getArguments());
                     if (implictParameter != null)
-                        params.addFirst(implictParameter.getNameAsExpression());
+                        params.add(implictParameter.getNameAsExpression());
 
                     var methodCall = new MethodCallExpr(new ThisExpr(),
                         types,
                         PipelineConstants.CONSTRUCTOR_NORMALFORM_IDENTIFIER,
                         params);
-                    body.replace(first, new ExpressionStmt(methodCall));
+                    body.replace(constructorCall, new ExpressionStmt(methodCall));
                 } else {
                     NodeList<Expression> args = constructorCall.getArguments();
                     /*
@@ -202,8 +205,8 @@ public class ConstructorNormalformBuilder extends JavaTransformerAbstract {
                         null,
                         PipelineConstants.CONSTRUCTOR_NORMALFORM_IDENTIFIER,
                         args);
-                    body.replace(first, new ExpressionStmt(expr));
-                    addInitializers(cd, body, enclosingClass.isPresent() ? 1 : 0);
+                    body.replace(constructorCall, new ExpressionStmt(expr));
+                    addInitializers(cd, body, implictParameter != null ? 1 : 0);
                 }
             }
 
