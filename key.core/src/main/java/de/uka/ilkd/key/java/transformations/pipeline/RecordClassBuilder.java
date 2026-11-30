@@ -48,9 +48,6 @@ public class RecordClassBuilder extends JavaTransformerAbstract {
         ClassOrInterfaceDeclaration clazz = new ClassOrInterfaceDeclaration();
         clazz.setModifiers(recordDeclaration.getModifiers());
         clazz.addModifier(FINAL);
-        if (recordDeclaration.isNestedType() || recordDeclaration.isLocalRecordDeclaration()) {
-            clazz.addModifier(STATIC); // do not have a pointer to the outer this.
-        }
         clazz.setName(recordDeclaration.getName());
         clazz.addExtendedType(java.lang.Record.class);
         addGenerated(clazz);
