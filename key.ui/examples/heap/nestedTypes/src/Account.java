@@ -40,6 +40,63 @@ public class Account {
         public Limit(boolean initializerLast) {
             max = 500;
         }
+
+        /*@ public normal_behavior
+          @ ensures \result == max;
+          @ assignable \nothing;
+          @*/
+        public int currentMax() {
+            return max;
+        }
+
+        /*@ public normal_behavior
+          @ ensures \result == 2;
+          @*/
+        public int outerFee() {
+            return fee();
+        }
+
+        /*@ public normal_behavior
+          @ ensures \result == 1;
+          @*/
+        public int outerFeeWrong() {
+            return fee();
+        }
+
+        /**
+         * An inner class of a static nested class. Its enclosing instance is a limit.
+         */
+        public class Rule {
+            /*@ public normal_behavior
+              @ requires \invariant_for(Limit.this);
+              @ ensures \result == Limit.this.max;
+              @*/
+            public int ownerMax() {
+                return currentMax();
+            }
+
+            /*@ public normal_behavior
+              @ requires \invariant_for(Limit.this);
+              @ ensures \result == 0;
+              @*/
+            public int ownerMaxWrong() {
+                return currentMax();
+            }
+
+            /*@ public normal_behavior
+              @ ensures \result == 2;
+              @*/
+            public int outerFee() {
+                return fee();
+            }
+
+            /*@ public normal_behavior
+              @ ensures \result == 1;
+              @*/
+            public int outerFeeWrong() {
+                return fee();
+            }
+        }
     }
 
     /**
@@ -87,6 +144,36 @@ public class Account {
             balance = 5;
         }
 
+        /*@ public normal_behavior
+          @ requires \invariant_for(Account.this);
+          @ ensures \result == Account.this.balance;
+          @*/
+        public int outerBalance() {
+            return current();
+        }
+
+        /*@ public normal_behavior
+          @ requires \invariant_for(Account.this);
+          @ ensures \result == 0;
+          @*/
+        public int outerBalanceWrong() {
+            return current();
+        }
+
+        /*@ public normal_behavior
+          @ ensures \result == 2;
+          @*/
+        public int outerFee() {
+            return fee();
+        }
+
+        /*@ public normal_behavior
+          @ ensures \result == 1;
+          @*/
+        public int outerFeeWrong() {
+            return fee();
+        }
+
         /**
          * An inner class of an inner class. Its enclosing instance is an entry.
          */
@@ -100,6 +187,21 @@ public class Account {
                 length = 3;
             }
         }
+    }
+
+    /*@ public normal_behavior
+      @ ensures \result == balance;
+      @ assignable \nothing;
+      @*/
+    public int current() {
+        return balance;
+    }
+
+    /*@ public normal_behavior
+      @ ensures \result == 2;
+      @*/
+    public static int fee() {
+        return 2;
     }
 
     /**
