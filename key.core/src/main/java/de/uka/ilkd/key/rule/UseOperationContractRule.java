@@ -858,7 +858,7 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
             }
 
             if (nullGoal != null) {
-                final var self = inst.actualSelf;
+                final var self = getQualifiedReceiver();
                 nullGoal.setBranchLabel(() -> "Null reference (%s = null)".formatted(self));
             }
 
@@ -872,7 +872,8 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
             // create "Pre" branch
             if (nullGoal != null) {
                 // see #1555
-                reachableState = tb.and(reachableState, tb.created(contractSelf));
+                reachableState = tb.and(reachableState,
+                    tb.created(inst.pm.isConstructor() ? getQualifiedReceiver() : contractSelf));
             }
             int i = 0;
             for (JTerm arg : contractParams) {
@@ -914,8 +915,24 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
             cjust.add(ruleApp, just);
         }
 
+        /**
+         * returns the receiver of the invocation in case of a qualified
+         * instance creation expressions the qualified receiver
+         *
+         * @return the receiver
+         */
+        protected JTerm getQualifiedReceiver() {
+            if (!inst.pm.isConstructor()) {
+                return inst.actualSelf;
+            }
+            final ExecutionContext ec =
+                JavaTools.getInnermostExecutionContext(inst.progPost.javaBlock(), services);
+            return services.getTypeConverter()
+                    .convertToLogicElement(inst.mr.getReferencePrefix(), ec);
+        }
+
         protected void createNullGoal(Goal nullGoal) {
-            final JTerm actualSelfNotNull = tb.not(tb.equals(inst.actualSelf, tb.NULL()));
+            final JTerm actualSelfNotNull = tb.not(tb.equals(getQualifiedReceiver(), tb.NULL()));
             nullGoal.changeFormula(new SequentFormula(tb.apply(inst.u, actualSelfNotNull, null)),
                 ruleApp.posInOccurrence());
             TermLabelManager.refactorGoal(termLabelState, services, ruleApp.posInOccurrence(),
