@@ -1,0 +1,211 @@
+import java.lang.Object;
+
+public class OuterClass {
+
+    @javax.annotation.processing.Generated("RecordClassBuilder")
+    final static class MyRecord extends Record {
+
+        @javax.annotation.processing.Generated("RecordClassBuilder")
+        private final String test;
+
+        @javax.annotation.processing.Generated("RecordClassBuilder")
+        public final String test() {
+            return test;
+        }
+
+        /*@ public  normal_behavior 
+          @ requires true;
+          @ ensures test == this.test;
+          @ assignable this.*;
+
+          @*/
+        @javax.annotation.processing.Generated("RecordClassBuilder")
+        public MyRecord(String test) {
+            //Created by RecordClassBuilder.java:129
+            this.test = test;
+        }
+
+        /*@ public  normal_behavior 
+          @ requires true;
+          @ ensures ((this == o) || (o instanceof MyRecord && o == null && this.test == ((MyRecord) o).test) || (o instanceof MyRecord && o == null && (this.test == null? (this.test.equals(((MyRecord) o).test)) : (o.test == null))))<==>\result;
+          @ ensures hashCode() == o.hashCode() ==> !\result;
+          @ ensures o == null ==> !\result;
+          @ assignable \strictly_nothing;
+
+          @*/
+        @Override()
+        @javax.annotation.processing.Generated("RecordClassBuilder")
+        public final boolean equals(java.lang.Object o);
+
+        /*@ public  normal_behavior 
+          @ ensures true;
+          @ requires true;
+          @ assignable \strictly_nothing;
+
+          @*/
+        @Override()
+        @javax.annotation.processing.Generated("RecordClassBuilder")
+        public final int hashCode();
+
+        @Override()
+        @javax.annotation.processing.Generated("RecordClassBuilder")
+        public final /*@ non_null */ String toString() {
+            return "MyRecord[" + "test=" + test + "]";
+        }
+
+        @javax.annotation.processing.Generated()
+        static private boolean $classInitializationInProgress;
+
+        @javax.annotation.processing.Generated()
+        static private boolean $classErroneous;
+
+        @javax.annotation.processing.Generated()
+        static private boolean $classInitialized;
+
+        @javax.annotation.processing.Generated()
+        static private boolean $classPrepared;
+
+        @javax.annotation.processing.Generated()
+        static public /*@ model */ boolean $staticInv;
+
+        @javax.annotation.processing.Generated()
+        static public /*@ model */ boolean $staticInv_free;
+
+        public static MyRecord $allocate();
+
+        public void $init(String test) {
+            super.$init();
+            //Created by RecordClassBuilder.java:129
+            this.test = test;
+        }
+
+        static private void $clprepare() {
+        }
+
+        static public void $clinit() {
+            if (!@($classInitialized)) {
+                if (!@($classInitializationInProgress)) {
+                    if (!@($classPrepared)) {
+                        //Created by ClassInitializeMethodBuilder.java:220
+                        @($clprepare());
+                    }
+                    if (@($classErroneous)) {
+                        throw new java.lang.NoClassDefFoundError();
+                    }
+                    //Created by ClassInitializeMethodBuilder.java:244
+                    @($classInitializationInProgress) = true;
+                    try {
+                        @(java.lang.Record.$clinit());
+                    }//Created by ClassInitializeMethodBuilder.java:195
+                     catch (java.lang.Error err) {
+                        //Created by ClassInitializeMethodBuilder.java:155
+                        @($classInitializationInProgress) = false;
+                        //Created by ClassInitializeMethodBuilder.java:156
+                        @($classErroneous) = true;
+                        throw err;
+                    } catch (java.lang.Throwable twa) {
+                        //Created by ClassInitializeMethodBuilder.java:155
+                        @($classInitializationInProgress) = false;
+                        //Created by ClassInitializeMethodBuilder.java:156
+                        @($classErroneous) = true;
+                        throw new java.lang.ExceptionInInitializerError(twa);
+                    }
+                    //Created by ClassInitializeMethodBuilder.java:250
+                    @($classInitializationInProgress) = false;
+                    //Created by ClassInitializeMethodBuilder.java:252
+                    @($classErroneous) = false;
+                    //Created by ClassInitializeMethodBuilder.java:254
+                    @($classInitialized) = true;
+                }
+            }
+        }
+
+        protected void $prepare() {
+            super.$prepare();
+            //Created by PrepareObjectBuilder.java:95
+            this.test = null;
+        }
+
+        private void $prepareEnter() {
+            super.$prepare();
+            //Created by PrepareObjectBuilder.java:95
+            this.test = null;
+        }
+    }
+
+    @javax.annotation.processing.Generated()
+    static private boolean $classInitializationInProgress;
+
+    @javax.annotation.processing.Generated()
+    static private boolean $classErroneous;
+
+    @javax.annotation.processing.Generated()
+    static private boolean $classInitialized;
+
+    @javax.annotation.processing.Generated()
+    static private boolean $classPrepared;
+
+    @javax.annotation.processing.Generated()
+    static public /*@ model */ boolean $staticInv;
+
+    @javax.annotation.processing.Generated()
+    static public /*@ model */ boolean $staticInv_free;
+
+    public static OuterClass $allocate();
+
+    public OuterClass() {
+    }
+
+    public void $init() {
+        super.$init();
+    }
+
+    static private void $clprepare() {
+    }
+
+    static public void $clinit() {
+        if (!@($classInitialized)) {
+            if (!@($classInitializationInProgress)) {
+                if (!@($classPrepared)) {
+                    //Created by ClassInitializeMethodBuilder.java:220
+                    @($clprepare());
+                }
+                if (@($classErroneous)) {
+                    throw new java.lang.NoClassDefFoundError();
+                }
+                //Created by ClassInitializeMethodBuilder.java:244
+                @($classInitializationInProgress) = true;
+                try {
+                    @(java.lang.Object.$clinit());
+                }//Created by ClassInitializeMethodBuilder.java:195
+                 catch (java.lang.Error err) {
+                    //Created by ClassInitializeMethodBuilder.java:155
+                    @($classInitializationInProgress) = false;
+                    //Created by ClassInitializeMethodBuilder.java:156
+                    @($classErroneous) = true;
+                    throw err;
+                } catch (java.lang.Throwable twa) {
+                    //Created by ClassInitializeMethodBuilder.java:155
+                    @($classInitializationInProgress) = false;
+                    //Created by ClassInitializeMethodBuilder.java:156
+                    @($classErroneous) = true;
+                    throw new java.lang.ExceptionInInitializerError(twa);
+                }
+                //Created by ClassInitializeMethodBuilder.java:250
+                @($classInitializationInProgress) = false;
+                //Created by ClassInitializeMethodBuilder.java:252
+                @($classErroneous) = false;
+                //Created by ClassInitializeMethodBuilder.java:254
+                @($classInitialized) = true;
+            }
+        }
+    }
+
+    protected void $prepare() {
+        super.$prepare();
+    }
+
+    private void $prepareEnter() {
+        super.$prepare();
+    }
+}
