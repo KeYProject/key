@@ -10,7 +10,6 @@ import java.nio.file.Paths;
 import de.uka.ilkd.key.control.DefaultUserInterfaceControl;
 import de.uka.ilkd.key.control.KeYEnvironment;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -45,7 +44,6 @@ class ParameterNameResolutionTest {
      * {@code VariableNamer.parseName}/{@code getBasenameAndIndex}), so the literal identifier is
      * never matched. Fixing this touches the variable-naming subsystem, hence disabled until then.
      */
-    @Disabled("#329: identifier ending in _<digits> mis-parsed as an index by VariableNamer")
     @Test
     void parameterEndingInUnderscoreDigitResolves() {
         assertDoesNotThrow(() -> load("issue329"));
