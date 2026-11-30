@@ -494,6 +494,14 @@ class AutoboxingTransformerTest {
     }
 
     @Test
+    void rewritesForInitIncrement() {
+        String out = rewrite(
+            "int m() { int s = 0; Integer i = 0; for (i++; i < 3; i++) { s++; } return s; }");
+        assertTrue(out.contains("for (i = Integer.valueOf((int) (i.value + 1));"), out);
+        assertFalse(out.contains(".value - 1"), out);
+    }
+
+    @Test
     void unboxesCast() {
         String out = rewrite("void m() { Integer a = 42; int i = (int) a; }");
         assertTrue(out.contains("int i = a.value;"), out);
