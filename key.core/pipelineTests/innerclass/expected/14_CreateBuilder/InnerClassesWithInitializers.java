@@ -1,0 +1,305 @@
+public class InnerClassesWithInitializers {
+
+    public class Nested {
+
+        int a = 1;
+
+        public Nested() {
+            a = 2;
+        }
+
+        public Nested(int i) {
+            super();
+            a = i;
+        }
+
+        @javax.annotation.processing.Generated()
+        static private boolean $classInitializationInProgress;
+
+        @javax.annotation.processing.Generated()
+        static private boolean $classErroneous;
+
+        @javax.annotation.processing.Generated()
+        static private boolean $classInitialized;
+
+        @javax.annotation.processing.Generated()
+        static private boolean $classPrepared;
+
+        private InnerClassesWithInitializers $enclosingThis;
+
+        @javax.annotation.processing.Generated()
+        static public /*@ model */ boolean $staticInv;
+
+        @javax.annotation.processing.Generated()
+        static public /*@ model */ boolean $staticInv_free;
+
+        public static Nested $allocate();
+
+        public void $init(InnerClassesWithInitializers $ENCLOSING_THIS) {
+            this.$enclosingThis = $ENCLOSING_THIS;
+            super.$init();
+            this.a = 1;
+            a = 2;
+        }
+
+        public void $init(int i, InnerClassesWithInitializers $ENCLOSING_THIS) {
+            this.$enclosingThis = $ENCLOSING_THIS;
+            super.$init();
+            this.a = 1;
+            a = i;
+        }
+
+        static private void $clprepare() {
+        }
+
+        static public void $clinit() {
+            if (!@($classInitialized)) {
+                if (!@($classInitializationInProgress)) {
+                    if (!@($classPrepared)) {
+                        //Created by ClassInitializeMethodBuilder.java:220
+                        @($clprepare());
+                    }
+                    if (@($classErroneous)) {
+                        throw new java.lang.NoClassDefFoundError();
+                    }
+                    //Created by ClassInitializeMethodBuilder.java:244
+                    @($classInitializationInProgress) = true;
+                    try {
+                        @(java.lang.Object.$clinit());
+                    }//Created by ClassInitializeMethodBuilder.java:195
+                     catch (java.lang.Error err) {
+                        //Created by ClassInitializeMethodBuilder.java:155
+                        @($classInitializationInProgress) = false;
+                        //Created by ClassInitializeMethodBuilder.java:156
+                        @($classErroneous) = true;
+                        throw err;
+                    } catch (java.lang.Throwable twa) {
+                        //Created by ClassInitializeMethodBuilder.java:155
+                        @($classInitializationInProgress) = false;
+                        //Created by ClassInitializeMethodBuilder.java:156
+                        @($classErroneous) = true;
+                        throw new java.lang.ExceptionInInitializerError(twa);
+                    }
+                    //Created by ClassInitializeMethodBuilder.java:250
+                    @($classInitializationInProgress) = false;
+                    //Created by ClassInitializeMethodBuilder.java:252
+                    @($classErroneous) = false;
+                    //Created by ClassInitializeMethodBuilder.java:254
+                    @($classInitialized) = true;
+                }
+            }
+        }
+
+        protected void $prepare() {
+            super.$prepare();
+            //Created by PrepareObjectBuilder.java:95
+            this.a = 0;
+            //Created by PrepareObjectBuilder.java:95
+            this.$enclosingThis = null;
+        }
+
+        private void $prepareEnter() {
+            super.$prepare();
+            //Created by PrepareObjectBuilder.java:95
+            this.a = 0;
+            //Created by PrepareObjectBuilder.java:95
+            this.$enclosingThis = null;
+        }
+
+        public Nested $create() {
+            //Created by CreateBuilder.java:58
+            this.$initialized = false;
+            $prepareEnter();
+            return this;
+        }
+    }
+
+    public static class StaticNested {
+
+        int a = 1;
+
+        public StaticNested() {
+            a = 2;
+        }
+
+        public StaticNested(int i) {
+            super();
+            a = i;
+        }
+
+        @javax.annotation.processing.Generated()
+        static private boolean $classInitializationInProgress;
+
+        @javax.annotation.processing.Generated()
+        static private boolean $classErroneous;
+
+        @javax.annotation.processing.Generated()
+        static private boolean $classInitialized;
+
+        @javax.annotation.processing.Generated()
+        static private boolean $classPrepared;
+
+        @javax.annotation.processing.Generated()
+        static public /*@ model */ boolean $staticInv;
+
+        @javax.annotation.processing.Generated()
+        static public /*@ model */ boolean $staticInv_free;
+
+        public static StaticNested $allocate();
+
+        public void $init() {
+            super.$init();
+            this.a = 1;
+            a = 2;
+        }
+
+        public void $init(int i) {
+            super.$init();
+            this.a = 1;
+            a = i;
+        }
+
+        static private void $clprepare() {
+        }
+
+        static public void $clinit() {
+            if (!@($classInitialized)) {
+                if (!@($classInitializationInProgress)) {
+                    if (!@($classPrepared)) {
+                        //Created by ClassInitializeMethodBuilder.java:220
+                        @($clprepare());
+                    }
+                    if (@($classErroneous)) {
+                        throw new java.lang.NoClassDefFoundError();
+                    }
+                    //Created by ClassInitializeMethodBuilder.java:244
+                    @($classInitializationInProgress) = true;
+                    try {
+                        @(java.lang.Object.$clinit());
+                    }//Created by ClassInitializeMethodBuilder.java:195
+                     catch (java.lang.Error err) {
+                        //Created by ClassInitializeMethodBuilder.java:155
+                        @($classInitializationInProgress) = false;
+                        //Created by ClassInitializeMethodBuilder.java:156
+                        @($classErroneous) = true;
+                        throw err;
+                    } catch (java.lang.Throwable twa) {
+                        //Created by ClassInitializeMethodBuilder.java:155
+                        @($classInitializationInProgress) = false;
+                        //Created by ClassInitializeMethodBuilder.java:156
+                        @($classErroneous) = true;
+                        throw new java.lang.ExceptionInInitializerError(twa);
+                    }
+                    //Created by ClassInitializeMethodBuilder.java:250
+                    @($classInitializationInProgress) = false;
+                    //Created by ClassInitializeMethodBuilder.java:252
+                    @($classErroneous) = false;
+                    //Created by ClassInitializeMethodBuilder.java:254
+                    @($classInitialized) = true;
+                }
+            }
+        }
+
+        protected void $prepare() {
+            super.$prepare();
+            //Created by PrepareObjectBuilder.java:95
+            this.a = 0;
+        }
+
+        private void $prepareEnter() {
+            super.$prepare();
+            //Created by PrepareObjectBuilder.java:95
+            this.a = 0;
+        }
+
+        public StaticNested $create() {
+            //Created by CreateBuilder.java:58
+            this.$initialized = false;
+            $prepareEnter();
+            return this;
+        }
+    }
+
+    @javax.annotation.processing.Generated()
+    static private boolean $classInitializationInProgress;
+
+    @javax.annotation.processing.Generated()
+    static private boolean $classErroneous;
+
+    @javax.annotation.processing.Generated()
+    static private boolean $classInitialized;
+
+    @javax.annotation.processing.Generated()
+    static private boolean $classPrepared;
+
+    @javax.annotation.processing.Generated()
+    static public /*@ model */ boolean $staticInv;
+
+    @javax.annotation.processing.Generated()
+    static public /*@ model */ boolean $staticInv_free;
+
+    public static InnerClassesWithInitializers $allocate();
+
+    public InnerClassesWithInitializers() {
+    }
+
+    public void $init() {
+        super.$init();
+    }
+
+    static private void $clprepare() {
+    }
+
+    static public void $clinit() {
+        if (!@($classInitialized)) {
+            if (!@($classInitializationInProgress)) {
+                if (!@($classPrepared)) {
+                    //Created by ClassInitializeMethodBuilder.java:220
+                    @($clprepare());
+                }
+                if (@($classErroneous)) {
+                    throw new java.lang.NoClassDefFoundError();
+                }
+                //Created by ClassInitializeMethodBuilder.java:244
+                @($classInitializationInProgress) = true;
+                try {
+                    @(java.lang.Object.$clinit());
+                }//Created by ClassInitializeMethodBuilder.java:195
+                 catch (java.lang.Error err) {
+                    //Created by ClassInitializeMethodBuilder.java:155
+                    @($classInitializationInProgress) = false;
+                    //Created by ClassInitializeMethodBuilder.java:156
+                    @($classErroneous) = true;
+                    throw err;
+                } catch (java.lang.Throwable twa) {
+                    //Created by ClassInitializeMethodBuilder.java:155
+                    @($classInitializationInProgress) = false;
+                    //Created by ClassInitializeMethodBuilder.java:156
+                    @($classErroneous) = true;
+                    throw new java.lang.ExceptionInInitializerError(twa);
+                }
+                //Created by ClassInitializeMethodBuilder.java:250
+                @($classInitializationInProgress) = false;
+                //Created by ClassInitializeMethodBuilder.java:252
+                @($classErroneous) = false;
+                //Created by ClassInitializeMethodBuilder.java:254
+                @($classInitialized) = true;
+            }
+        }
+    }
+
+    protected void $prepare() {
+        super.$prepare();
+    }
+
+    private void $prepareEnter() {
+        super.$prepare();
+    }
+
+    public InnerClassesWithInitializers $create() {
+        //Created by CreateBuilder.java:58
+        this.$initialized = false;
+        $prepareEnter();
+        return this;
+    }
+}
