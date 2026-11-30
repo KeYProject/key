@@ -112,8 +112,8 @@ public class EvaluateArgs extends ProgramTransformer {
             resMR = KeYJavaASTFactory.methodCall(newCalled, ((MethodReference) mr).getMethodName(),
                 newArgs);
         } else if (mr instanceof New) {
-            resMR = KeYJavaASTFactory.newOperator(mr.getReferencePrefix(),
-                ((New) mr).getTypeReference(), newArgs);
+            resMR = KeYJavaASTFactory.newOperator(newCalled, ((New) mr).getTypeReference(),
+                newArgs);
         } else if (mr instanceof SuperConstructorReference) {
             resMR = KeYJavaASTFactory.superConstructor(mr.getReferencePrefix(), newArgs);
         } else if (mr instanceof ThisConstructorReference) {
