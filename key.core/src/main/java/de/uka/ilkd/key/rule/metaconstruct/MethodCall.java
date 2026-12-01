@@ -158,7 +158,10 @@ public final class MethodCall extends ProgramTransformer {
     }
 
     private KeYJavaType getStaticPrefixType(ReferencePrefix refPrefix, Services services) {
-        if (refPrefix == null
+        if (refPrefix == null && execContext != null) {
+            // the innermost enclosing class that has the method as a member (JLS 15.12.1)
+            return methRef.determineStaticPrefixType(services, execContext);
+        } else if (refPrefix == null
                 || refPrefix instanceof ThisReference && refPrefix.getReferencePrefix() == null) {
             return execContext.getTypeReference().getKeYJavaType();
         } else if (refPrefix instanceof ThisReference) {
