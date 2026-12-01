@@ -1310,6 +1310,8 @@ public class ProofCollections {
         g.provable("heap/nestedTypes/ConstructorLookup_notInherited.key");
         g.provable("heap/nestedTypes/ConstructorLookup_privateConstructor.key");
         g.provable("heap/nestedTypes/ConstructorLookup_superclassOfInner.key");
+        g.provable("heap/nestedTypes/VariableArity_topLevel.key");
+        g.provable("heap/nestedTypes/VariableArity_inner.key");
         g.notprovable("heap/nestedTypes/Limit_initializerLastWrong.key");
         g.notprovable("heap/nestedTypes/Limit_outerFeeWrong.key");
         g.notprovable("heap/nestedTypes/Rule_ownerMaxWrong.key");
@@ -1356,6 +1358,8 @@ public class ProofCollections {
         g.notprovable("heap/nestedTypes/ConstructorLookup_notInheritedWrong.key");
         g.notprovable("heap/nestedTypes/ConstructorLookup_privateConstructorWrong.key");
         g.notprovable("heap/nestedTypes/ConstructorLookup_superclassOfInnerWrong.key");
+        g.notprovable("heap/nestedTypes/VariableArity_topLevelWrong.key");
+        g.notprovable("heap/nestedTypes/VariableArity_innerWrong.key");
 
         g = c.group("StipuLa");
         g.provable("case-studies/stipula/behavior_run_bet.key");
