@@ -20,6 +20,7 @@ import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.parsing.Position;
 
 import com.github.javaparser.JavaParser;
+import com.github.javaparser.ast.AccessSpecifier;
 import com.github.javaparser.ast.CompilationUnit;
 import com.github.javaparser.ast.Modifier;
 import com.github.javaparser.ast.Node;
@@ -30,6 +31,7 @@ import com.github.javaparser.ast.stmt.ExpressionStmt;
 import com.github.javaparser.ast.stmt.Statement;
 import com.github.javaparser.ast.type.*;
 import com.github.javaparser.ast.visitor.VoidVisitorAdapter;
+import com.github.javaparser.resolution.declarations.ResolvedReferenceTypeDeclaration;
 import com.github.javaparser.resolution.declarations.ResolvedValueDeclaration;
 import com.github.javaparser.resolution.model.SymbolReference;
 import com.github.javaparser.resolution.types.ResolvedReferenceType;
@@ -525,5 +527,32 @@ public class TransformationPipelineServices {
                     container.getRange().isPresent() &&
                     container.containsWithinRange(declaration);
         }
+    }
+
+    /**
+     * Returns whether a field or method declared in {@code owner} with the given access is a
+     * member of {@code type} (JLS 8.2). A private member is not inherited. A member without access
+     * modifier is inherited only by classes in the same package, unless it is declared in an
+     * interface, where it is public.
+     *
+     * @param type a class
+     * @param access the access of the member
+     * @param owner the class that declares the member
+     * @return true if the member is a member of {@code type}
+     */
+    public static boolean isMember(ResolvedReferenceTypeDeclaration type, AccessSpecifier access,
+            ResolvedReferenceTypeDeclaration owner) {
+        if (type.getQualifiedName().equals(owner.getQualifiedName())) {
+            return true;
+        }
+        if (!type.canBeAssignedTo(owner)) {
+            return false;
+        }
+        return switch (access) {
+            case PRIVATE -> false;
+            case NONE -> owner.isInterface() || owner.isAnnotation()
+                    || type.getPackageName().equals(owner.getPackageName());
+            default -> true;
+        };
     }
 }
