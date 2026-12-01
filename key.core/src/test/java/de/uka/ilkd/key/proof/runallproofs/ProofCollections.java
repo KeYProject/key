@@ -1312,6 +1312,11 @@ public class ProofCollections {
         g.provable("heap/nestedTypes/ConstructorLookup_superclassOfInner.key");
         g.provable("heap/nestedTypes/VariableArity_topLevel.key");
         g.provable("heap/nestedTypes/VariableArity_inner.key");
+        g.provable("heap/nestedTypes/InnerSuperclass_construct.key");
+        g.provable("heap/nestedTypes/InnerSuperclass_delegateAndNest.key");
+        g.provable("heap/nestedTypes/InnerSuperclass_initializeAndChain.key");
+        g.provable("heap/nestedTypes/InnerSuperclass_qualified.key");
+        g.provable("heap/nestedTypes/InnerSuperclass_qualifiedNull.key");
         g.notprovable("heap/nestedTypes/Limit_initializerLastWrong.key");
         g.notprovable("heap/nestedTypes/Limit_outerFeeWrong.key");
         g.notprovable("heap/nestedTypes/Rule_ownerMaxWrong.key");
@@ -1360,6 +1365,11 @@ public class ProofCollections {
         g.notprovable("heap/nestedTypes/ConstructorLookup_superclassOfInnerWrong.key");
         g.notprovable("heap/nestedTypes/VariableArity_topLevelWrong.key");
         g.notprovable("heap/nestedTypes/VariableArity_innerWrong.key");
+        g.notprovable("heap/nestedTypes/InnerSuperclass_constructWrong.key");
+        g.notprovable("heap/nestedTypes/InnerSuperclass_delegateAndNestWrong.key");
+        g.notprovable("heap/nestedTypes/InnerSuperclass_initializeAndChainWrong.key");
+        g.notprovable("heap/nestedTypes/InnerSuperclass_qualifiedWrong.key");
+        g.notprovable("heap/nestedTypes/InnerSuperclass_qualifiedNullWrong.key");
 
         g = c.group("StipuLa");
         g.provable("case-studies/stipula/behavior_run_bet.key");
