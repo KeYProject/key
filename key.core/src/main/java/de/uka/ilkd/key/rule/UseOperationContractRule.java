@@ -30,6 +30,7 @@ import de.uka.ilkd.key.logic.sort.ProgramSVSort;
 import de.uka.ilkd.key.proof.Goal;
 import de.uka.ilkd.key.proof.OpReplacer;
 import de.uka.ilkd.key.proof.init.ContractPO;
+import de.uka.ilkd.key.proof.init.StoredEnclosingInstances;
 import de.uka.ilkd.key.proof.mgt.ComplexRuleJustificationBySpec;
 import de.uka.ilkd.key.proof.mgt.RuleJustificationBySpec;
 import de.uka.ilkd.key.proof.rules.ComplexJustificationable;
@@ -953,15 +954,15 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
         }
 
         /**
-         * In case that the contract belongs to a constructor of an inner non-static nested type
-         * like {@code v = o.new C(); }
-         * there is an additional implicit postcondition namely that the enclosingThis field of
-         * the created object equals the instance of the qualified reference {@code o} (evaluated
-         * in the pre-state)
+         * Returns the implicit postcondition of a constructor about enclosing instances: the
+         * enclosing instance fields of the created object hold the values that the constructor
+         * stores ({@link StoredEnclosingInstances}). The enclosing instance of the created class is
+         * the qualifier {@code o} of {@code o.new C()}, or the innermost suitable instance of the
+         * caller, evaluated in the pre-state.
          *
          * @param baseHeapTerm the base heap
-         * @return the additional postcondition or null if no constructor of a class with an
-         *         enclosing instance is called
+         * @return the postcondition, or null if the operation is no constructor or no stored
+         *         value is known
          */
         private @Nullable JTerm computeEnclosingInstanceStored(JTerm baseHeapTerm) {
             if (!inst.pm.isConstructor()) {
@@ -970,20 +971,20 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
             final ProgramVariable enclosingThisField = services.getJavaInfo()
                     .getAttribute(PipelineConstants.IMPLICIT_ENCLOSING_THIS,
                         inst.pm.getContainerType());
-            if (enclosingThisField == null) {
-                return null;
+            JTerm enclosingInstanceBefore = null;
+            if (enclosingThisField != null) {
+                final ExecutionContext ec =
+                    JavaTools.getInnermostExecutionContext(inst.progPost.javaBlock(), services);
+                final TypeConverter tc = services.getTypeConverter();
+                final ReferencePrefix rp = inst.mr.getReferencePrefix();
+                final JTerm enclosingInstance = rp instanceof Expression
+                        ? tc.convertToLogicElement(rp, ec)
+                        : tc.findThisForSort(enclosingThisField.sort(), ec);
+                enclosingInstanceBefore = OpReplacer.replace(baseHeapTerm,
+                    atPres.get(baseHeap), enclosingInstance, services.getTermFactory());
             }
-            final ExecutionContext ec =
-                JavaTools.getInnermostExecutionContext(inst.progPost.javaBlock(), services);
-            final TypeConverter tc = services.getTypeConverter();
-            final ReferencePrefix rp = inst.mr.getReferencePrefix();
-            final JTerm enclosingInstance = rp instanceof Expression
-                    ? tc.convertToLogicElement(rp, ec)
-                    : tc.findThisForSort(enclosingThisField.sort(), ec);
-            final JTerm enclosingInstanceBefore = OpReplacer.replace(baseHeapTerm,
-                atPres.get(baseHeap), enclosingInstance, services.getTermFactory());
-            return tb.equals(tb.dot(enclosingThisField.sort(), contractSelf,
-                (LocationVariable) enclosingThisField), enclosingInstanceBefore);
+            return StoredEnclosingInstances.of(inst.pm, contractSelf, enclosingInstanceBefore,
+                contractParams, services);
         }
 
         protected void createNullGoal(Goal nullGoal) {

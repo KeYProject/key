@@ -22,7 +22,6 @@ import de.uka.ilkd.key.java.ast.reference.TypeRef;
 import de.uka.ilkd.key.java.ast.reference.TypeReference;
 import de.uka.ilkd.key.java.ast.statement.*;
 import de.uka.ilkd.key.java.ast.statement.Try;
-import de.uka.ilkd.key.java.transformations.pipeline.PipelineConstants;
 import de.uka.ilkd.key.ldt.JavaDLTheory;
 import de.uka.ilkd.key.logic.*;
 import de.uka.ilkd.key.logic.label.OriginTermLabel;
@@ -1127,28 +1126,6 @@ public abstract class AbstractOperationPO extends AbstractPO {
         return tb.and(postTerm, frameTerm);
     }
 
-    /**
-     * Called only when the operation is a constructor. It generates the postcondition that the
-     * enclosing instance field of the created object holds the enclosing instance passed
-     * to the constructor, if the constructor terminates normally.
-     * The contract rule can and does then assume this postcondition for the enclosing instance
-     * of the call.
-     *
-     * @param selfVar the created object
-     * @param enclosingThisVar the enclosing instance passed to the constructor
-     * @param exceptionVar the exception variable
-     * @param services the services instance
-     * @return the postcondition
-     */
-    private JTerm generateEnclosingThisStored(LocationVariable selfVar,
-            LocationVariable enclosingThisVar, LocationVariable exceptionVar, Services services) {
-        final LocationVariable enclosingThisField = (LocationVariable) services.getJavaInfo()
-                .getAttribute(PipelineConstants.IMPLICIT_ENCLOSING_THIS, getCalleeKeYJavaType());
-        return tb.imp(tb.equals(tb.var(exceptionVar), tb.NULL()),
-            tb.equals(tb.dot(enclosingThisField.sort(), tb.var(selfVar), enclosingThisField),
-                tb.var(enclosingThisVar)));
-    }
-
     private JTerm createNonModelPOTerm(final IProgramMethod pm, final LocationVariable selfVar,
             final LocationVariable enclosingThisVar,
             final ImmutableList<LocationVariable> paramVars, final LocationVariable resultVar,
@@ -1178,9 +1155,15 @@ public abstract class AbstractOperationPO extends AbstractPO {
         // build program term
         JTerm post = createPost(selfVar, paramVars, formalParamVars, resultVar, exceptionVar,
             modifiableHeaps, atPreVars, modifiableHeaps, heapToAtPre, proofServices);
-        if (enclosingThisVar != null) {
-            post = tb.and(post, generateEnclosingThisStored(selfVar, enclosingThisVar, exceptionVar,
-                proofServices));
+        if (pm.isConstructor()) {
+            // UseOperationContractRule assumes the same postcondition when it applies a contract
+            final JTerm stored = StoredEnclosingInstances.of(pm, tb.var(selfVar),
+                enclosingThisVar == null ? null : tb.var(enclosingThisVar), tb.var(paramVars),
+                proofServices);
+            if (stored != null) {
+                post = tb.and(post,
+                    tb.imp(tb.equals(tb.var(exceptionVar), tb.NULL()), stored));
+            }
         }
         post = modifyPostTerm(proofServices, selfVar, post);
 
