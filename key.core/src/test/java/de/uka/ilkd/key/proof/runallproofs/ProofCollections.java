@@ -847,6 +847,9 @@ public class ProofCollections {
         g.provable("standard_key/staticInitialisation/localDeclaredMethod.key");
         g.provable("standard_key/staticInitialisation/objectOfErroneousClass.key");
         g.provable("standard_key/staticInitialisation/staticInitialisersAreNonSimple.key");
+        g.provable("standard_key/staticInitialisation/classInitialisedBeforeArguments.key");
+        g.notprovable(
+            "standard_key/staticInitialisation/classInitialisedBeforeArguments_unprovable.key");
         g.provable("standard_key/types/disjoint.key");
         g.provable("standard_key/types/finalTypes.key");
         g.notprovable("standard_key/types/finalTypes_unprovable.key");
@@ -1279,6 +1282,14 @@ public class ProofCollections {
         g.provable("heap/nestedTypes/Creation_onThis_ban.key");
         g.provable("heap/nestedTypes/Creation_discardUnknown_ignore.key");
         g.provable("heap/nestedTypes/Creation_keepUnknown_ignore.key");
+        g.provable("heap/nestedTypes/Creation_argumentAfterNullCheck.key");
+        g.provable("heap/nestedTypes/Creation_argumentAfterNullCheckStatement.key");
+        g.provable("heap/nestedTypes/Creation_argumentOnNonNull.key");
+        g.provable("heap/nestedTypes/Creation_argumentOnNonNull_ban.key");
+        g.provable("heap/nestedTypes/Creation_argumentOnNonNull_ignore.key");
+        g.provable("heap/nestedTypes/CreationOrder_create.key");
+        g.provable("heap/nestedTypes/CreationOrder_createOnNull.key");
+        g.provable("heap/nestedTypes/CreationOrder_createOnVariable.key");
         g.provable("heap/nestedTypes/CreationSub_boxInSubclass.key");
         g.provable("heap/nestedTypes/CreationSub_boxOnOther.key");
         g.provable("heap/nestedTypes/CreationSub_boxFromInnerOfSubclass.key");
@@ -1325,6 +1336,12 @@ public class ProofCollections {
         g.notprovable("heap/nestedTypes/Creation_keepUnknown_allowWrong.key");
         g.notprovable("heap/nestedTypes/Creation_discardOnNull_banWrong.key");
         g.notprovable("heap/nestedTypes/Creation_keepUnknown_banWrong.key");
+        g.notprovable("heap/nestedTypes/Creation_argumentAfterNullCheckWrong.key");
+        g.notprovable("heap/nestedTypes/Creation_failingArgument_allowWrong.key");
+        g.notprovable("heap/nestedTypes/Creation_failingArgument_banWrong.key");
+        g.notprovable("heap/nestedTypes/CreationOrder_createWrong.key");
+        g.notprovable("heap/nestedTypes/CreationOrder_createOnNullWrong.key");
+        g.notprovable("heap/nestedTypes/CreationOrder_createOnVariableWrong.key");
         g.notprovable("heap/nestedTypes/CreationSub_boxInSubclassWrong.key");
         g.notprovable("heap/nestedTypes/CreationSub_boxFromInnerOfSubclassWrong.key");
         g.notprovable("heap/nestedTypes/Construction_hookBeforeInitializersWrong.key");

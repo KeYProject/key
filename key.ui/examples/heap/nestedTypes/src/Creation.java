@@ -2,10 +2,11 @@
  * Instance creation of inner classes. The enclosing instance of an unqualified creation is the
  * innermost enclosing instance whose class declares or inherits the created class
  * (JLS 15.9.2). A qualified creation o.new C() evaluates o first and throws a
- * NullPointerException if o is null (JLS 15.9.4).
+ * NullPointerException if o is null (JLS 15.9.4). The arguments are evaluated after this check.
  */
 public class Creation {
     int v;
+    int count;
     /*@ nullable @*/ Creation next;
     /*@ nullable @*/ Creation[] all;
 
@@ -152,6 +153,81 @@ public class Creation {
       @*/
     public static void keepUnknown(/*@ nullable @*/ Creation o) {
         Box b = o.new Box();
+    }
+
+    /**
+     * An inner class whose constructor takes an argument.
+     */
+    public final class Counted {
+        int number;
+
+        /*@ public normal_behavior
+          @ ensures this.number == number;
+          @ assignable \nothing;
+          @*/
+        public Counted(int number) {
+            this.number = number;
+        }
+    }
+
+    /*@ public normal_behavior
+      @ ensures \result == 1 && count == \old(count) + 1;
+      @ assignable count;
+      @*/
+    public int increment() {
+        count++;
+        return 1;
+    }
+
+    /*@ public exceptional_behavior
+      @ signals_only IllegalArgumentException;
+      @ assignable \nothing;
+      @*/
+    public static int fail() {
+        throw new IllegalArgumentException();
+    }
+
+    /*@ public exceptional_behavior
+      @ requires o == null;
+      @ signals_only NullPointerException;
+      @ signals (NullPointerException) count == \old(count);
+      @*/
+    public void argumentAfterNullCheck(/*@ nullable @*/ Creation o) {
+        Counted c = o.new Counted(increment());
+    }
+
+    /*@ public exceptional_behavior
+      @ requires o == null;
+      @ signals_only NullPointerException;
+      @ signals (NullPointerException) count == \old(count) + 1;
+      @*/
+    public void argumentAfterNullCheckWrong(/*@ nullable @*/ Creation o) {
+        Counted c = o.new Counted(increment());
+    }
+
+    /*@ public exceptional_behavior
+      @ requires o == null;
+      @ signals_only NullPointerException;
+      @ signals (NullPointerException) count == \old(count);
+      @*/
+    public void argumentAfterNullCheckStatement(/*@ nullable @*/ Creation o) {
+        o.new Counted(increment());
+    }
+
+    /*@ public normal_behavior
+      @ requires o != null;
+      @ ensures \result == 1 && count == \old(count) + 1;
+      @*/
+    public int argumentOnNonNull(Creation o) {
+        Counted c = o.new Counted(increment());
+        return c.number;
+    }
+
+    /*@ public exceptional_behavior
+      @ signals_only IllegalArgumentException;
+      @*/
+    public static void failingArgument(/*@ nullable @*/ Creation o) {
+        Counted c = o.new Counted(fail());
     }
 }
 

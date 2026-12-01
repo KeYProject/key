@@ -12188,7 +12188,7 @@ Choices: true}
 == instanceCreation (instanceCreation) =========================================
 instanceCreation {
 \find(#allmodal ((modal operator))|{{ ..
-  #n
+  @(#n);
 ... }}| (post))
 \varcond(\new(#v0 (program Variable), \typeof(#n (program SimpleInstanceCreation))))
 \replacewith(#allmodal ((modal operator))|{{ ..
@@ -12202,7 +12202,7 @@ Choices: programRules:Java}
 == instanceCreationAssignment (instanceCreationAssignment) =========================================
 instanceCreationAssignment {
 \find(#normal ((modal operator))|{{ ..
-  #lhs = #n;
+  #lhs = @(#n);
 ... }}| (post))
 \varcond(\new(#v0 (program Variable), \typeof(#lhs (program LeftHandSide))))
 \replacewith(#normal ((modal operator))|{{ ..
@@ -12217,10 +12217,10 @@ Choices: programRules:Java}
 == instanceCreationAssignmentUnfoldArguments (instanceCreationAssignmentUnfoldArguments) =========================================
 instanceCreationAssignmentUnfoldArguments {
 \find(#allmodal ((modal operator))|{{ ..
-  #lhs = #nsn;
+  #lhs = @(#nsn);
 ... }}| (post))
 \replacewith(#allmodal ((modal operator))|{{ ..
-  #evaluateArguments(#lhs = #nsn)
+  #evaluateArguments(#lhs = @(#nsn))
 ... }}| (post)) 
 \heuristics(simplify_autoname)
 Choices: programRules:Java}
@@ -12228,10 +12228,10 @@ Choices: programRules:Java}
 == instanceCreationUnfoldArguments (instanceCreationUnfoldArguments) =========================================
 instanceCreationUnfoldArguments {
 \find(#allmodal ((modal operator))|{{ ..
-  #nsn
+  @(#nsn);
 ... }}| (post))
 \replacewith(#allmodal ((modal operator))|{{ ..
-  #evaluateArguments(#nsn)
+  #evaluateArguments(@(#nsn))
 ... }}| (post)) 
 \heuristics(simplify_autoname)
 Choices: programRules:Java}
