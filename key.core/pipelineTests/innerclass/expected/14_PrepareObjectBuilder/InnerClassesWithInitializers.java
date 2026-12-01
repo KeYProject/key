@@ -42,7 +42,7 @@ public class InnerClassesWithInitializers {
             a = 2;
         }
 
-        public void $init(int i, InnerClassesWithInitializers $ENCLOSING_THIS) {
+        public void $init(InnerClassesWithInitializers $ENCLOSING_THIS, int i) {
             this.$enclosingThis = $ENCLOSING_THIS;
             super.$init();
             this.a = 1;
@@ -240,7 +240,7 @@ public class InnerClassesWithInitializers {
 
         public static InnerWithThisConstructorInvocation $allocate();
 
-        public void $init(int i, InnerClassesWithInitializers $ENCLOSING_THIS) {
+        public void $init(InnerClassesWithInitializers $ENCLOSING_THIS, int i) {
             this.$enclosingThis = $ENCLOSING_THIS;
             super.$init();
             this.a = 1;
@@ -248,7 +248,7 @@ public class InnerClassesWithInitializers {
         }
 
         public void $init(InnerClassesWithInitializers $ENCLOSING_THIS) {
-            this.$init(5, $ENCLOSING_THIS);
+            this.$init($ENCLOSING_THIS, 5);
         }
 
         static private void $clprepare() {
