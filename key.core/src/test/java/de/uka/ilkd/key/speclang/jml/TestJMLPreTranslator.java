@@ -233,6 +233,42 @@ public class TestJMLPreTranslator {
     }
 
     @Test
+    public void testNestedSpecCases() {
+        ImmutableList<TextualJMLConstruct> constructs = parseMethodSpec(
+            """
+                    /*@ requires a;
+                      @ ensures b;
+                      @ {| requires c;
+                      @    ensures d;
+                      @ also
+                      @    requires e;
+                      @    ensures f;
+                      @ |}
+                      @*/
+                    """);
+
+        // the clauses before the nesting are inherited by every nested case; the bare outer
+        // case is not a specification case of its own (issue #220)
+        assertEquals(2, constructs.size());
+        TextualJMLSpecCase first = (TextualJMLSpecCase) constructs.head();
+        TextualJMLSpecCase second = (TextualJMLSpecCase) constructs.tail().head();
+
+        assertEquals(2, first.getRequires().size());
+        assertEquals("requiresa;", first.getRequires().head().first.getText().trim());
+        assertEquals("requiresc;", first.getRequires().tail().head().first.getText().trim());
+        assertEquals(2, first.getEnsures().size());
+        assertEquals("ensuresb;", first.getEnsures().head().first.getText().trim());
+        assertEquals("ensuresd;", first.getEnsures().tail().head().first.getText().trim());
+
+        assertEquals(2, second.getRequires().size());
+        assertEquals("requiresa;", second.getRequires().head().first.getText().trim());
+        assertEquals("requirese;", second.getRequires().tail().head().first.getText().trim());
+        assertEquals(2, second.getEnsures().size());
+        assertEquals("ensuresb;", second.getEnsures().head().first.getText().trim());
+        assertEquals("ensuresf;", second.getEnsures().tail().head().first.getText().trim());
+    }
+
+    @Test
     public void testAtInModelmethod() {
         parseMethodSpec("""
                 /*@ model_behaviour
