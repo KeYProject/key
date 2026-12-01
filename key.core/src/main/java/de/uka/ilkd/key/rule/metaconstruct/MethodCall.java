@@ -4,6 +4,10 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.rule.metaconstruct;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import de.uka.ilkd.key.java.JavaInfo;
 import de.uka.ilkd.key.java.KeYJavaASTFactory;
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.ProgramElement;
@@ -12,6 +16,7 @@ import de.uka.ilkd.key.java.ast.abstraction.ArrayType;
 import de.uka.ilkd.key.java.ast.abstraction.ClassType;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.abstraction.Type;
+import de.uka.ilkd.key.java.ast.declaration.ClassDeclaration;
 import de.uka.ilkd.key.java.ast.declaration.LocalVariableDeclaration;
 import de.uka.ilkd.key.java.ast.declaration.MethodDeclaration;
 import de.uka.ilkd.key.java.ast.declaration.ParameterDeclaration;
@@ -368,7 +373,7 @@ public final class MethodCall extends ProgramTransformer {
 
     private Statement makeMbs(KeYJavaType t, Services services) {
         Statement result;
-        IProgramMethod meth = getMethod(t, methRef, services);
+        IProgramMethod meth = implementation(t, services);
 
         // Add a down cast if the programvariable is of a supertype
         // bugfix for #1226 (first bugfix was in expand, but moved here and
@@ -399,6 +404,55 @@ public final class MethodCall extends ProgramTransformer {
         }
         return result;
 
+    }
+
+    /**
+     * Returns the method that an object of class {@code t} executes for the called method
+     * {@code pm} (JLS 15.12.4.4). The classes from the declaring class of {@code pm} down to
+     * {@code t} are visited in order. A method with the signature of {@code pm} declared in one of
+     * them is selected if it overrides {@code pm} or a method selected before (JLS 8.4.8.1). It
+     * overrides a method m if it is neither private nor static, and m is public or protected or
+     * declared in the same package.
+     *
+     * @param t the class of the receiver
+     * @param services the services
+     * @return the method that is executed
+     */
+    private IProgramMethod implementation(KeYJavaType t, Services services) {
+        final JavaInfo javaInfo = services.getJavaInfo();
+        final KeYJavaType declaring = pm.getContainerType();
+        if (!(declaring.getJavaType() instanceof ClassDeclaration)
+                || !javaInfo.isSubtype(t, declaring)) {
+            return getMethod(t, methRef, services);
+        }
+        final List<KeYJavaType> chain = new ArrayList<>();
+        for (KeYJavaType c = t; !c.equals(declaring); c = javaInfo.getSuperclass(c)) {
+            if (c == null) {
+                return getMethod(t, methRef, services);
+            }
+            chain.add(0, c);
+        }
+        final List<IProgramMethod> overridden = new ArrayList<>();
+        overridden.add(pm);
+        IProgramMethod result = pm;
+        for (KeYJavaType c : chain) {
+            final IProgramMethod m =
+                javaInfo.getProgramMethod(c, pm.getName(), pm.getParamTypes(), c);
+            if (m == null || !m.getContainerType().equals(c) || m.isPrivate() || m.isStatic()) {
+                continue;
+            }
+            for (IProgramMethod o : overridden) {
+                if (o.isPublic() || o.isProtected()
+                        || javaInfo.samePackage(c, o.getContainerType())) {
+                    result = m;
+                    break;
+                }
+            }
+            if (result == m) {
+                overridden.add(m);
+            }
+        }
+        return result;
     }
 
     private Expression makeIOf(Type t) {
