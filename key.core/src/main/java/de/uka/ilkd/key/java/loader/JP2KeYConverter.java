@@ -31,6 +31,7 @@ import de.uka.ilkd.key.java.transformations.ConstantExpressionEvaluator;
 import de.uka.ilkd.key.java.transformations.EvaluationException;
 import de.uka.ilkd.key.java.transformations.MarkerStatementHelper;
 import de.uka.ilkd.key.java.transformations.pipeline.JMLTransformer;
+import de.uka.ilkd.key.java.transformations.pipeline.TransformationPipelineServices;
 import de.uka.ilkd.key.ldt.HeapLDT;
 import de.uka.ilkd.key.ldt.JavaDLTheory;
 import de.uka.ilkd.key.logic.ProgramElementName;
@@ -1163,7 +1164,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         boolean innermost = true;
         while (enclosing.isPresent()) {
             ResolvedReferenceTypeDeclaration type = enclosing.get().resolve();
-            if (isMember(type, field, owner)) {
+            if (TransformationPipelineServices.isMember(type, field.accessSpecifier(), owner)) {
                 return innermost ? null
                         : new ThisReference(
                             new TypeRef(getKeYJavaType(new ReferenceTypeImpl(type))));
@@ -1173,27 +1174,6 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
                     .findAncestor(com.github.javaparser.ast.body.TypeDeclaration.class);
         }
         return null;
-    }
-
-    /**
-     * Returns whether a field declared in {@code owner} is a member of {@code type} (JLS 8.2). A
-     * private field is not inherited. A field without access modifier is inherited only by
-     * classes in the same package, unless it is declared in an interface, where it is public.
-     */
-    private static boolean isMember(ResolvedReferenceTypeDeclaration type,
-            ResolvedFieldDeclaration field, ResolvedReferenceTypeDeclaration owner) {
-        if (type.getQualifiedName().equals(owner.getQualifiedName())) {
-            return true;
-        }
-        if (!type.canBeAssignedTo(owner)) {
-            return false;
-        }
-        return switch (field.accessSpecifier()) {
-            case PRIVATE -> false;
-            case NONE -> owner.isInterface() || owner.isAnnotation()
-                    || type.getPackageName().equals(owner.getPackageName());
-            default -> true;
-        };
     }
 
     @Override
