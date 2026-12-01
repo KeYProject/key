@@ -72,6 +72,7 @@ import com.github.javaparser.ast.type.*;
 import com.github.javaparser.ast.visitor.GenericVisitorAdapter;
 import com.github.javaparser.ast.visitor.Visitable;
 import com.github.javaparser.resolution.UnsolvedSymbolException;
+import com.github.javaparser.resolution.declarations.ResolvedFieldDeclaration;
 import com.github.javaparser.resolution.declarations.ResolvedReferenceTypeDeclaration;
 import com.github.javaparser.resolution.declarations.ResolvedValueDeclaration;
 import com.github.javaparser.resolution.model.typesystem.ReferenceTypeImpl;
@@ -1144,25 +1145,25 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
 
     /**
      * Returns the prefix of an unqualified access to a field. The prefix is null for a static
-     * field and for a field that the class containing the access declares or inherits. Otherwise
-     * the field belongs to an enclosing class (JLS 15.11.1). The prefix is then the qualified
-     * this of the innermost enclosing class that declares or inherits the field.
+     * field and for a field that is a member of the class containing the access. Otherwise the
+     * field belongs to an enclosing class (JLS 15.11.1). The prefix is then the qualified this of
+     * the innermost enclosing class that has the field as a member.
      *
      * @param access the unqualified field access
      * @param field the accessed field
      * @return the prefix, or null for an access through this
      */
     private @Nullable ReferencePrefix implicitFieldPrefix(NameExpr access,
-            JavaParserFieldDeclaration field) {
+            ResolvedFieldDeclaration field) {
         if (field.isStatic()) {
             return null;
         }
-        ResolvedReferenceTypeDeclaration fieldOwner = field.declaringType().asReferenceType();
+        final ResolvedReferenceTypeDeclaration owner = field.declaringType().asReferenceType();
         var enclosing = access.findAncestor(com.github.javaparser.ast.body.TypeDeclaration.class);
         boolean innermost = true;
         while (enclosing.isPresent()) {
             ResolvedReferenceTypeDeclaration type = enclosing.get().resolve();
-            if (type.canBeAssignedTo(fieldOwner)) {
+            if (isMember(type, field, owner)) {
                 return innermost ? null
                         : new ThisReference(
                             new TypeRef(getKeYJavaType(new ReferenceTypeImpl(type))));
@@ -1172,6 +1173,27 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
                     .findAncestor(com.github.javaparser.ast.body.TypeDeclaration.class);
         }
         return null;
+    }
+
+    /**
+     * Returns whether a field declared in {@code owner} is a member of {@code type} (JLS 8.2). A
+     * private field is not inherited. A field without access modifier is inherited only by
+     * classes in the same package, unless it is declared in an interface, where it is public.
+     */
+    private static boolean isMember(ResolvedReferenceTypeDeclaration type,
+            ResolvedFieldDeclaration field, ResolvedReferenceTypeDeclaration owner) {
+        if (type.getQualifiedName().equals(owner.getQualifiedName())) {
+            return true;
+        }
+        if (!type.canBeAssignedTo(owner)) {
+            return false;
+        }
+        return switch (field.accessSpecifier()) {
+            case PRIVATE -> false;
+            case NONE -> owner.isInterface() || owner.isAnnotation()
+                    || type.getPackageName().equals(owner.getPackageName());
+            default -> true;
+        };
     }
 
     @Override
@@ -1246,7 +1268,10 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
             IProgramVariable var = other.getVariables().get(0).getProgramVariable();
             if (other instanceof de.uka.ilkd.key.java.ast.declaration.FieldDeclaration) {
                 if (var instanceof ProgramVariable pv) {
-                    return new FieldReference(pv, new ThisReference());
+                    final ReferencePrefix prefix =
+                        target.isField() ? implicitFieldPrefix(n, target.asField()) : null;
+                    return new FieldReference(pv, prefix != null || pv.isStatic() ? prefix
+                            : new ThisReference());
                 } else if (var instanceof SchemaVariable sv) {
                     return new SchematicFieldReference(sv, new ThisReference());
                 }
