@@ -467,7 +467,14 @@ public final class JavaInfo {
                 || samePackage(type, declaring);
     }
 
-    private boolean samePackage(KeYJavaType a, KeYJavaType b) {
+    /**
+     * Returns whether two types belong to the same package.
+     *
+     * @param a a type
+     * @param b a type
+     * @return true if {@code a} and {@code b} are in the same package
+     */
+    public boolean samePackage(KeYJavaType a, KeYJavaType b) {
         return packageOf(a).equals(packageOf(b));
     }
 
