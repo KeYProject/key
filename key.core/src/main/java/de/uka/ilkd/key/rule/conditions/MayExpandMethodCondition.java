@@ -146,8 +146,8 @@ public final class MayExpandMethodCondition extends VariableConditionAdapter {
         IProgramMethod method;
         KeYJavaType prefixType;
         if (rp == null && ec != null) {
-            // This there is no receiver, so take the context of method frame
-            prefixType = ec.getTypeReference().getKeYJavaType();
+            // no receiver: the innermost enclosing class that has the method as a member
+            prefixType = mr.determineStaticPrefixType(services, ec);
         } else {
             prefixType = services.getTypeConverter().getKeYJavaType((Expression) rp, ec);
         }
