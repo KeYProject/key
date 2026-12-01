@@ -538,9 +538,6 @@ public final class TypeConverter {
      * @return the KeYJavaType of expression <tt>e</tt>
      */
     public KeYJavaType getKeYJavaType(Expression e, ExecutionContext ec) {
-        if (e instanceof ThisReference) {
-            return ec.getTypeReference().getKeYJavaType();
-        }
         return e.getKeYJavaType(services, ec);
     }
 
