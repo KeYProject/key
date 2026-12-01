@@ -346,6 +346,17 @@ public class MethodReference extends JavaNonTerminalProgramElement
         return type;
     }
 
+    /**
+     * Returns the method that this reference calls. The lookup starts in {@code refPrefixType}.
+     * If the method is not found there, it continues in the classes that enclose the class of
+     * {@code ec}. The normal form {@code $init} of a constructor is looked up in
+     * {@code refPrefixType} only, because a constructor belongs to its class.
+     *
+     * @param services the services
+     * @param refPrefixType the static type of the prefix
+     * @param ec the execution context of this reference
+     * @return the called method, or null if none is found
+     */
     public IProgramMethod method(Services services, KeYJavaType refPrefixType,
             ExecutionContext ec) {
         final String methodName = name.toString();
@@ -355,6 +366,9 @@ public class MethodReference extends JavaNonTerminalProgramElement
         IProgramMethod pm =
             services.getJavaInfo().getProgramMethod(refPrefixType, methodName, sig,
                 ec.getTypeReference().getKeYJavaType());
+        if (implicit() && methodName.equals(PipelineConstants.CONSTRUCTOR_NORMALFORM_IDENTIFIER)) {
+            return pm;
+        }
         while (inst != null && pm == null) {
             KeYJavaType classType = inst.getKeYJavaType();
             pm = services.getJavaInfo().getProgramMethod(classType, methodName, sig,
