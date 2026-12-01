@@ -518,6 +518,11 @@ public abstract class VariableNamer implements InstantiationProposer {
      * parses the passed string and creates a suitable program element name (this does *not* make
      * the name unique - if that is necessary, use either getTemporaryNameProposal() or
      * getProposal())
+     * <p>
+     * The parsed name always reproduces the passed string, i.e.
+     * {@code parseName(name).toString().equals(name)}. A trailing index suffix is only decoded
+     * when it belongs to a name this class could have generated; an ordinary identifier such as
+     * {@code para_0} therefore keeps its spelling.
      *
      * @param name the name as a string
      * @param creationInfo optional name creation info the name should carry
@@ -526,29 +531,43 @@ public abstract class VariableNamer implements InstantiationProposer {
      */
     public static ProgramElementName parseName(String name, NameCreationInfo creationInfo,
             Comment[] comments) {
-        ProgramElementName result;
-
         int sepPos = name.lastIndexOf(TEMP_INDEX_SEPARATOR);
         if (sepPos > 0) {
             String basename = name.substring(0, sepPos);
             int index = Integer.parseInt(name.substring(sepPos + 1));
-            result = new TempIndProgramElementName(basename, index, creationInfo, comments);
-        } else {
-            sepPos = name.lastIndexOf(PermIndProgramElementName.SEPARATOR);
-            if (sepPos > 0) {
-                try {
-                    String basename = name.substring(0, sepPos);
-                    int index = Integer.parseInt(name.substring(sepPos + 1));
-                    result = new PermIndProgramElementName(basename, index, creationInfo, comments);
-                } catch (NumberFormatException e) {
-                    result = new ProgramElementName(name, creationInfo, comments);
+            return new TempIndProgramElementName(basename, index, creationInfo, comments);
+        }
+        return parsePermanentName(name, creationInfo, comments);
+    }
+
+    /**
+     * decodes the optional {@code _<index>} suffix of a permanent name, falling back to a plain
+     * identifier when the suffix is not an encoding of an index.
+     *
+     * @param name the name as a string
+     * @param creationInfo optional name creation info the name should carry
+     * @param comments any comments the name should carry
+     * @return the name as a ProgramElementName
+     */
+    private static ProgramElementName parsePermanentName(String name,
+            NameCreationInfo creationInfo, Comment[] comments) {
+        int sepPos = name.lastIndexOf(PermIndProgramElementName.SEPARATOR);
+        if (sepPos > 0) {
+            try {
+                String basename = name.substring(0, sepPos);
+                int index = Integer.parseInt(name.substring(sepPos + 1));
+                ProgramElementName indexed =
+                    new PermIndProgramElementName(basename, index, creationInfo, comments);
+                // Index 0 is written without a suffix, so "para_0" would decode to "para". Only
+                // accept the split when it reproduces the identifier exactly (see #329).
+                if (indexed.toString().equals(name)) {
+                    return indexed;
                 }
-            } else {
-                result = new ProgramElementName(name, creationInfo, comments);
+            } catch (NumberFormatException e) {
+                // no index suffix; the whole string is the identifier
             }
         }
-
-        return result;
+        return new ProgramElementName(name, creationInfo, comments);
     }
 
 
