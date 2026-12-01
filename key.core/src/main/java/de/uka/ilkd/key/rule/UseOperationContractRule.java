@@ -13,6 +13,7 @@ import de.uka.ilkd.key.java.ast.*;
 import de.uka.ilkd.key.java.ast.abstraction.*;
 import de.uka.ilkd.key.java.ast.declaration.*;
 import de.uka.ilkd.key.java.ast.expression.*;
+import de.uka.ilkd.key.java.ast.expression.PassiveExpression;
 import de.uka.ilkd.key.java.ast.expression.operator.New;
 import de.uka.ilkd.key.java.ast.reference.*;
 import de.uka.ilkd.key.java.ast.statement.Throw;
@@ -98,12 +99,27 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
     // internal methods
     // -------------------------------------------------------------------------
 
+    /**
+     * Returns the instance creation inside a passive expression {@code @(new C(...))}.
+     *
+     * @param element a program element
+     * @return the instance creation, or null if {@code element} is no passive instance creation
+     */
+    private static @Nullable New passiveCreation(SourceElement element) {
+        return element instanceof PassiveExpression p && p.getChildAt(0) instanceof New n ? n
+                : null;
+    }
+
     private static Pair<Expression, MethodOrConstructorReference> getMethodCall(JavaBlock jb,
             Services services) {
         final Expression actualResult;
         final MethodOrConstructorReference mr;
 
-        final SourceElement activeStatement = JavaTools.getActiveStatement(jb);
+        SourceElement activeStatement = JavaTools.getActiveStatement(jb);
+        final New activeCreation = passiveCreation(activeStatement);
+        if (activeCreation != null) {
+            activeStatement = activeCreation;
+        }
         // active statement must be method reference or assignment with
         // method reference
         if (activeStatement instanceof MethodReference) {
@@ -116,7 +132,8 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
         } else if (activeStatement instanceof Assignment<?> ca
                 && JavaAstUtils.isCopyAssignment(ca)) {
             final Expression lhs = ca.getExpressionAt(0);
-            final Expression rhs = ca.getExpressionAt(1);
+            final New rhsCreation = passiveCreation(ca.getExpressionAt(1));
+            final Expression rhs = rhsCreation != null ? rhsCreation : ca.getExpressionAt(1);
             if ((rhs instanceof MethodReference
                     || rhs instanceof New && ((New) rhs).getTypeDeclarationCount() == 0)
                     && (lhs instanceof LocationVariable || lhs instanceof FieldReference)) {
@@ -355,7 +372,7 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
             pe = curPrefix.getFirstActiveChildPos().getProgram(curPrefix);
 
             assert JavaAstUtils.isCopyAssignment(pe) || pe instanceof MethodReference
-                    || pe instanceof New;
+                    || pe instanceof New || passiveCreation(pe) != null;
 
             int i = length - 1;
             do {
@@ -368,7 +385,7 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
 
         } else {
             assert JavaAstUtils.isCopyAssignment(pe) || pe instanceof MethodReference
-                    || pe instanceof New;
+                    || pe instanceof New || passiveCreation(pe) != null;
         }
         return result;
     }
