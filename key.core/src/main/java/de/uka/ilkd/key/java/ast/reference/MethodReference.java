@@ -335,7 +335,7 @@ public class MethodReference extends JavaNonTerminalProgramElement
             return context;
         }
         KeYJavaType type = context;
-        while (!services.getJavaInfo().isSubtype(type, pm.getContainerType())) {
+        while (!services.getJavaInfo().isMember(type, pm, pm.getContainerType())) {
             final ProgramVariable enclosing = services.getJavaInfo()
                     .getAttribute(PipelineConstants.IMPLICIT_ENCLOSING_THIS, type);
             if (enclosing == null) {

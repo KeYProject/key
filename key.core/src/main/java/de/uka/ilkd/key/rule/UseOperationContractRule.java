@@ -220,7 +220,11 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
         final ReferencePrefix rp = mr.getReferencePrefix();
         if (pm.isStatic() || pm.isConstructor()) {
             return null;
-        } else if (rp == null || rp instanceof ThisReference || rp instanceof SuperReference) {
+        } else if (rp == null) {
+            // the instance of the innermost enclosing class that has the method as a member
+            return tc.findThisForSortExact(
+                ((MethodReference) mr).determineStaticPrefixType(services, ec).getSort(), ec);
+        } else if (rp instanceof ThisReference || rp instanceof SuperReference) {
             return tc.findThisForSort(pm.getContainerType().getSort(), ec);
         } else if (rp instanceof FieldReference
                 && ((FieldReference) rp).referencesOwnInstanceField()) {
