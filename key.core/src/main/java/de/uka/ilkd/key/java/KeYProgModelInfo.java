@@ -775,7 +775,31 @@ public class KeYProgModelInfo {
             } // no implementation is needed if classes above are abstract
         }
 
-        return classList;
+        return mostSpecificFirst(classList);
+    }
+
+    /**
+     * Orders the classes of a dispatch cascade such that no class precedes one of its subclasses.
+     * The cascade tests the classes in this order, so the most specific implementation is
+     * selected. The relative order of unrelated classes is kept.
+     *
+     * @param classes the classes that implement a method
+     * @return the classes, each subclass before its superclasses
+     */
+    private ImmutableList<KeYJavaType> mostSpecificFirst(ImmutableList<KeYJavaType> classes) {
+        final List<KeYJavaType> rest = new ArrayList<>(classes.toList());
+        ImmutableList<KeYJavaType> result = ImmutableList.nil();
+        while (!rest.isEmpty()) {
+            KeYJavaType next = rest.get(0);
+            for (KeYJavaType candidate : rest) {
+                if (!candidate.equals(next) && isSubtype(candidate, next)) {
+                    next = candidate;
+                }
+            }
+            rest.remove(next);
+            result = result.append(next);
+        }
+        return result;
     }
 
 
