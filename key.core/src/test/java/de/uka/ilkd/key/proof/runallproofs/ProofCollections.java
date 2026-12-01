@@ -1317,6 +1317,16 @@ public class ProofCollections {
         g.provable("heap/nestedTypes/InnerSuperclass_initializeAndChain.key");
         g.provable("heap/nestedTypes/InnerSuperclass_qualified.key");
         g.provable("heap/nestedTypes/InnerSuperclass_qualifiedNull.key");
+        g.provable("heap/nestedTypes/SuperclassEnclosingInstance_viaImplicit.key");
+        g.provable("heap/nestedTypes/SuperclassEnclosingInstance_viaDelegation.key");
+        g.provable("heap/nestedTypes/SuperclassEnclosingInstance_viaChain.key");
+        g.provable("heap/nestedTypes/SuperclassEnclosingInstance_viaNesting.key");
+        g.provable("heap/nestedTypes/SuperclassEnclosingInstance_viaQualified.key");
+        g.provable("heap/nestedTypes/SuperclassEnclosingInstance_constructorImplicit.key");
+        g.provable("heap/nestedTypes/SuperclassEnclosingInstance_constructorDelegating.key");
+        g.provable("heap/nestedTypes/SuperclassEnclosingInstance_constructorChained.key");
+        g.provable("heap/nestedTypes/SuperclassEnclosingInstance_constructorDeep.key");
+        g.provable("heap/nestedTypes/SuperclassEnclosingInstance_constructorTop.key");
         g.notprovable("heap/nestedTypes/Limit_initializerLastWrong.key");
         g.notprovable("heap/nestedTypes/Limit_outerFeeWrong.key");
         g.notprovable("heap/nestedTypes/Rule_ownerMaxWrong.key");
@@ -1370,6 +1380,9 @@ public class ProofCollections {
         g.notprovable("heap/nestedTypes/InnerSuperclass_initializeAndChainWrong.key");
         g.notprovable("heap/nestedTypes/InnerSuperclass_qualifiedWrong.key");
         g.notprovable("heap/nestedTypes/InnerSuperclass_qualifiedNullWrong.key");
+        g.notprovable("heap/nestedTypes/SuperclassEnclosingInstance_viaImplicitWrong.key");
+        g.notprovable("heap/nestedTypes/SuperclassEnclosingInstance_viaNestingWrong.key");
+        g.notprovable("heap/nestedTypes/SuperclassEnclosingInstance_viaQualifiedWrong.key");
 
         g = c.group("StipuLa");
         g.provable("case-studies/stipula/behavior_run_bet.key");
