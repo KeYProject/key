@@ -440,15 +440,12 @@ public final class JavaInfo {
 
 
     /**
-     * returns true iff the given subType KeYJavaType is a sub type of the given KeYJavaType
-     * superType.
-     */
-    /**
      * Returns whether a field or method declared in {@code declaring} is a member of {@code type}
      * (JLS 8.2). It is a member if {@code type} is {@code declaring}, or if {@code type} is a
      * subtype of {@code declaring} and inherits it. A private member is not inherited. A member
-     * without access modifier is inherited only by classes in the same package, unless it is
-     * declared in an interface, where it is public (JLS 9.3, 9.4).
+     * without access modifier is inherited only if {@code type} and all classes between it and
+     * {@code declaring} are in the package of {@code declaring}. A member of an interface is public
+     * (JLS 9.3, 9.4).
      *
      * @param type a class
      * @param member a field or method
@@ -462,9 +459,17 @@ public final class JavaInfo {
         if (!isSubtype(type, declaring) || member.isPrivate()) {
             return false;
         }
-        return member.isPublic() || member.isProtected()
-                || declaring.getJavaType() instanceof ClassType c && c.isInterface()
-                || samePackage(type, declaring);
+        if (member.isPublic() || member.isProtected() || isInterface(declaring)) {
+            return true;
+        }
+        KeYJavaType current = type;
+        while (current != null && !current.equals(declaring)) {
+            if (!samePackage(current, declaring)) {
+                return false;
+            }
+            current = getSuperclass(current);
+        }
+        return true;
     }
 
     /**
@@ -491,6 +496,10 @@ public final class JavaInfo {
         return prefix == null ? "" : prefix.toString();
     }
 
+    /**
+     * returns true iff the given subType KeYJavaType is a sub type of the given KeYJavaType
+     * superType.
+     */
     public boolean isSubtype(KeYJavaType subType, KeYJavaType superType) {
         return kpmi.isSubtype(subType, superType);
     }

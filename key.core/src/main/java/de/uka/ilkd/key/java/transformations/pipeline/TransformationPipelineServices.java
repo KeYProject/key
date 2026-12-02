@@ -532,8 +532,8 @@ public class TransformationPipelineServices {
     /**
      * Returns whether a field or method declared in {@code owner} with the given access is a
      * member of {@code type} (JLS 8.2). A private member is not inherited. A member without access
-     * modifier is inherited only by classes in the same package, unless it is declared in an
-     * interface, where it is public.
+     * modifier is inherited only if {@code type} and all classes between it and {@code owner} are
+     * in the package of {@code owner}. A member of an interface is public.
      *
      * @param type a class
      * @param access the access of the member
@@ -551,7 +551,10 @@ public class TransformationPipelineServices {
         return switch (access) {
             case PRIVATE -> false;
             case NONE -> owner.isInterface() || owner.isAnnotation()
-                    || type.getPackageName().equals(owner.getPackageName());
+                    || type.getPackageName().equals(owner.getPackageName())
+                            && type.getAncestors(true).stream()
+                                    .flatMap(a -> a.getTypeDeclaration().stream())
+                                    .anyMatch(a -> isMember(a, access, owner));
             default -> true;
         };
     }
