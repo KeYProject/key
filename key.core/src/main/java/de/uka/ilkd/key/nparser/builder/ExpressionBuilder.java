@@ -428,6 +428,23 @@ public class ExpressionBuilder extends DefaultBuilder {
         return updateOrigin(getTermFactory().createTerm(op), ctx, services);
     }
 
+    /**
+     * Builds the sequence terms of the pretty-printed syntax: {@code ⟨t⟩} becomes
+     * {@code seqSingleton(t)} and the empty {@code ⟨⟩} becomes {@code seqEmpty}. Sequence
+     * concatenation is printed as the ordinary infix {@code +}, which is resolved by
+     * {@link #visitWeak_arith_term}.
+     */
+    @Override
+    public Object visitSeq_term(JavaKeYParser.Seq_termContext ctx) {
+        SeqLDT seqLDT = services.getTypeConverter().getSeqLDT();
+        if (ctx.t == null) {
+            return updateOrigin(getTermFactory().createTerm(seqLDT.getSeqEmpty()), ctx, services);
+        }
+        JTerm element = accept(ctx.t);
+        return capsulateTf(ctx, ctx.t,
+            () -> getTermFactory().createTerm(seqLDT.getSeqSingleton(), element));
+    }
+
     @Override
     public Object visitStrong_arith_term_2(JavaKeYParser.Strong_arith_term_2Context ctx) {
         if (ctx.b.isEmpty()) { // fast path

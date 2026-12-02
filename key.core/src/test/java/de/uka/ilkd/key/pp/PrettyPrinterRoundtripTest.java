@@ -21,10 +21,12 @@ import org.key_project.logic.Choice;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -64,6 +66,8 @@ public class PrettyPrinterRoundtripTest {
         "(1 + 2) + 3", "1 + (2 + 3)", // for associativity checks
         "(true -> true) -> true", "true -> (true -> true)", // for associativity checks
         "(true & true) & true", "true & (true & true)", // for associativity checks
+        "seqConcat(s1, s2)", "seqConcat(seqConcat(s1, s2), s3)",
+        "seqConcat(s1, seqConcat(s2, s3))", // sequence concatenation, associativity
     };
 
     private static final String[] HEAP_CASES = {
@@ -113,6 +117,51 @@ public class PrettyPrinterRoundtripTest {
         JTerm term2 = io.parseExpression(string);
         System.out.println("Reparsed: " + term2);
         assertEqualModAlpha(term, term2);
+    }
+
+    /**
+     * Sequence concatenation is printed with the standard infix operator {@code +} in the Unicode
+     * notation used by the sequent view (issue #1329). For operands of sort {@code Seq} the parser
+     * resolves {@code +} to {@code seqConcat}, so the printed form can be read back.
+     */
+    private static final String[][] UNICODE_SEQ_CASES = {
+        { "seqEmpty", "\u2329\u232A" },
+        { "seqSingleton(1)", "\u23291\u232A" },
+        { "seqSingleton(seqSingleton(1))", "\u2329\u23291\u232A\u232A" },
+        { "seqConcat(s1, s2)", "s1 + s2" },
+        { "seqConcat(seqConcat(s1, s2), s3)", "s1 + s2 + s3" },
+        { "seqConcat(s1, seqConcat(s2, s3))", "s1 + (s2 + s3)" },
+    };
+
+    public static Stream<Arguments> getUnicodeSeqCases() {
+        return Stream.of(UNICODE_SEQ_CASES).map(Arguments::of);
+    }
+
+    private static String printWithUnicodeNotation(JTerm term) {
+        LogicPrinter lp = LogicPrinter.purePrinter(new NotationInfo(), services);
+        // the printer constructor has just refreshed the notation with the non-unicode default
+        lp.getNotationInfo().refresh(services, true, true, false);
+        lp.layouter().beginC();
+        lp.printTerm(term);
+        lp.layouter().end();
+        return lp.result();
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("getUnicodeSeqCases")
+    void unicodeSequenceRoundtrip(String termString, String expectedPrinted) {
+        JTerm term = io.parseExpression(termString);
+        var printed = printWithUnicodeNotation(term);
+        assertEquals(expectedPrinted, printed);
+        assertEqualModAlpha(term, io.parseExpression(printed));
+    }
+
+    @Test
+    void unicodeSequenceConcatWithEmptyIsElided() {
+        JTerm concat = io.parseExpression("seqConcat(seqSingleton(1), seqEmpty)");
+        assertEquals("\u23291\u232A", printWithUnicodeNotation(concat));
+        assertEqualModAlpha(io.parseExpression("seqSingleton(1)"),
+            io.parseExpression(printWithUnicodeNotation(concat)));
     }
 
     private void assertEqualModAlpha(JTerm expected, JTerm actual) {
