@@ -21456,7 +21456,7 @@ wellFormedStorePrimitive {
 \succedentPolarity\varcond(\fieldType(f (Field term), alpha), \not\sub(beta, java.lang.Object), \not\sub(beta, Set<Pair<java.lang.Object,Field>>), \sub(beta, alpha))
 \replacewith(wellFormed(h)) 
 \heuristics(concrete)
-Choices: programRules:Java}
+Choices: (programRules:Java & intRules:arithmeticSemanticsIgnoringOF)}
 -----------------------------------------------------
 == wellFormedStorePrimitiveArray (wellFormedStorePrimitiveArray) =========================================
 wellFormedStorePrimitiveArray {
@@ -21482,7 +21482,7 @@ wellFormedStorePrimitiveEQ {
 \succedentPolarity\varcond(\fieldType(f (Field term), alpha), \not\sub(beta, java.lang.Object), \not\sub(beta, Set<Pair<java.lang.Object,Field>>), \sub(beta, alpha))
 \replacewith(wellFormed(h)) 
 \heuristics(concrete)
-Choices: programRules:Java}
+Choices: (programRules:Java & intRules:arithmeticSemanticsIgnoringOF)}
 -----------------------------------------------------
 == wideningCastIntToFloat (cast) =========================================
 wideningCastIntToFloat {
