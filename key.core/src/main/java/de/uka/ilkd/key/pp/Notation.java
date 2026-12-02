@@ -874,6 +874,39 @@ public abstract class Notation {
     /**
      * The standard concrete syntax for sequence singletons.
      */
+    /**
+     * Prints {@code seqConcat} with an infix operator and elides {@code seqEmpty} operands. In
+     * particular, {@code seqConcat(seqSingleton(1), seqEmpty)} prints as the sequence literal
+     * {@code ⟨1⟩} rather than as {@code ⟨1⟩ + ⟨⟩}. The elided form is semantically equal to the
+     * term because appending or prepending the empty sequence is the identity.
+     */
+    public static final class SeqConcatInfixNotation extends Notation {
+        private final String symbol;
+        private final int assLeft;
+        private final int assRight;
+        private final Function seqEmpty;
+
+        public SeqConcatInfixNotation(String symbol, int priority, int assLeft, int assRight,
+                Function seqEmpty) {
+            super(priority);
+            this.symbol = symbol;
+            this.assLeft = assLeft;
+            this.assRight = assRight;
+            this.seqEmpty = seqEmpty;
+        }
+
+        @Override
+        public void print(JTerm t, LogicPrinter sp) {
+            if (t.sub(1).op() == seqEmpty) {
+                sp.printElidedInfixTerm(t.sub(0), assLeft);
+            } else if (t.sub(0).op() == seqEmpty) {
+                sp.printElidedInfixTerm(t.sub(1), assRight);
+            } else {
+                sp.printInfixTerm(t.sub(0), assLeft, symbol, t, t.sub(1), assRight);
+            }
+        }
+    }
+
     public static final class SeqSingletonNotation extends Notation {
         final String lDelimiter;
         final String rDelimiter;

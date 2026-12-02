@@ -6,32 +6,66 @@ package de.uka.ilkd.key.nparser;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.JTerm;
+import de.uka.ilkd.key.pp.LogicPrinter;
+import de.uka.ilkd.key.pp.NotationInfo;
 import de.uka.ilkd.key.rule.TacletForTests;
 
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Reproducer for issue #1329: terms that KeY's sequent view pretty-prints must be accepted by the
- * parser again. Sequences are printed with the Unicode operators {@code ⟨...⟩} and {@code ∘},
- * which the KeY grammar does not accept.
+ * Issue #1329: terms that KeY's sequent view pretty-prints must be accepted by the parser again.
+ * <p>
+ * Sequences use the compact {@code ⟨…⟩} literal for {@code seqSingleton}/{@code seqEmpty} and the
+ * standard infix {@code +} for {@code seqConcat}; a trailing or leading {@code seqEmpty} is elided.
+ * For operands of sort {@code Seq} the parser resolves {@code +} to {@code seqConcat}, so the
+ * printed forms can be read back.
  */
 class Issue1329Test {
 
+    private static Services services;
+    private static KeyIO io;
+
+    @BeforeAll
+    static void setUp() {
+        services = TacletForTests.services().copy(false);
+        io = new KeyIO(services, services.getNamespaces());
+    }
+
+    private static String printWithUnicodeNotation(JTerm term) {
+        LogicPrinter printer = LogicPrinter.purePrinter(new NotationInfo(), services);
+        printer.getNotationInfo().refresh(services, true, true, false);
+        printer.layouter().beginC();
+        printer.printTerm(term);
+        printer.layouter().end();
+        return printer.result();
+    }
+
     @Test
-    void prettyPrintedSequenceTermsCanBeParsedAgain() {
-        Services services = TacletForTests.services().copy(false);
-        KeyIO io = new KeyIO(services, services.getNamespaces());
+    void sequenceConcatWithEmptyIsPrintedAsSequenceLiteral() {
+        JTerm concat = io.parseExpression("seqConcat(seqSingleton(1), seqEmpty)");
+        assertEquals("\u23291\u232A", printWithUnicodeNotation(concat));
+    }
 
-        JTerm singleton = assertDoesNotThrow(() -> io.parseExpression("\u23291\u232A"),
-            "the Unicode sequence singleton syntax from the sequent view is not accepted");
-        assertEquals(io.parseExpression("seqSingleton(1)"), singleton);
+    @Test
+    void sequenceConcatIsPrintedWithPlus() {
+        JTerm concat = io.parseExpression("seqConcat(seqSingleton(1), seqSingleton(2))");
+        assertEquals("\u23291\u232A + \u23292\u232A", printWithUnicodeNotation(concat));
+    }
 
-        JTerm concat = assertDoesNotThrow(
-            () -> io.parseExpression("\u23291\u232A \u2218 \u2329\u232A"),
-            "the Unicode sequence concatenation syntax from the sequent view is not accepted");
-        assertEquals(io.parseExpression("seqConcat(seqSingleton(1), seqEmpty)"), concat);
+    @Test
+    void sequenceLiteralsAreParseable() {
+        assertEquals(io.parseExpression("seqEmpty"), io.parseExpression("\u2329\u232A"));
+        assertEquals(io.parseExpression("seqSingleton(1)"), io.parseExpression("\u23291\u232A"));
+        assertEquals(io.parseExpression("seqSingleton(seqSingleton(1))"),
+            io.parseExpression("\u2329\u23291\u232A\u232A"));
+    }
+
+    @Test
+    void plusIsResolvedToSeqConcat() {
+        assertEquals(io.parseExpression("seqConcat(seqSingleton(1), seqSingleton(2))"),
+            io.parseExpression("seqSingleton(1) + seqSingleton(2)"));
     }
 }

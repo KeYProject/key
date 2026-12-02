@@ -1835,6 +1835,20 @@ public class LogicPrinter {
     }
 
     /**
+     * Prints a term in the position of an infix operator whose operator symbol was elided by the
+     * notation, for instance when {@code seqConcat(x, seqEmpty)} is printed as {@code x}. No
+     * operator symbol and no block indentation are emitted; {@code ass} is the associativity the
+     * term would have as an operand of the infix operator.
+     *
+     * @param t the term to print
+     * @param ass the associativity for this term
+     */
+    public void printElidedInfixTerm(JTerm t, int ass) {
+        layouter.startTerm(1);
+        maybeParens(t, ass);
+    }
+
+    /**
      * Prints a subterm, if needed with parentheses. Each subterm has a Priority. If the priority is
      * less than the associativity for that subterm fixed by the Notation/NotationInfo, parentheses
      * are needed.
