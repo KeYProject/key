@@ -1341,6 +1341,8 @@ public class ProofCollections {
         g.provable("heap/nestedTypes/dispatch_q_Overriding_select.key");
         g.provable("heap/nestedTypes/DelegationArguments_arguments.key");
         g.provable("heap/nestedTypes/DelegationArguments_twoLevels.key");
+        g.provable("heap/nestedTypes/QualifiedReceiver_In_onOuter.key");
+        g.provable("heap/nestedTypes/QualifiedReceiver_In_onThis.key");
         g.notprovable("heap/nestedTypes/Limit_initializerLastWrong.key");
         g.notprovable("heap/nestedTypes/Limit_outerFeeWrong.key");
         g.notprovable("heap/nestedTypes/Rule_ownerMaxWrong.key");
@@ -1409,6 +1411,7 @@ public class ProofCollections {
         g.notprovable("heap/nestedTypes/dispatch_q_Overriding_selectWrong.key");
         g.notprovable("heap/nestedTypes/DelegationArguments_argumentsWrong.key");
         g.notprovable("heap/nestedTypes/DelegationArguments_twoLevelsWrong.key");
+        g.notprovable("heap/nestedTypes/QualifiedReceiver_In_onOuterWrong.key");
 
         g = c.group("StipuLa");
         g.provable("case-studies/stipula/behavior_run_bet.key");
