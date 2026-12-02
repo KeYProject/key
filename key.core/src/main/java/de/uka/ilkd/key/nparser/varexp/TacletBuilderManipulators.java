@@ -269,6 +269,8 @@ public class TacletBuilderManipulators {
         new ConstructorBasedBuilder("containsAssignment", ContainsAssignmentCondition.class, SV);
     public static final AbstractConditionBuilder FIELD_TYPE =
         new ConstructorBasedBuilder("fieldType", FieldTypeToSortCondition.class, SV, SORT);
+    public static final AbstractConditionBuilder FIELD_JAVA_TYPE =
+        new ConstructorBasedBuilder("fieldJavaType", FieldJavaTypeCondition.class, SV, S);
     public static final AbstractConditionBuilder STATIC_REFERENCE =
         new ConstructorBasedBuilder("static", StaticReferenceCondition.class, SV);
     public static final TacletBuilderCommand DIFFERENT_FIELDS =
@@ -388,7 +390,8 @@ public class TacletBuilderManipulators {
             FREE_5, NEW_TYPE_OF, NEW_DEPENDING_ON, FREE_LABEL_IN_VARIABLE, DIFFERENT, FINAL,
             ENUM_CONST, LOCAL_VARIABLE, ARRAY_LENGTH, ARRAY, REFERENCE_ARRAY, MAY_EXPAND_METHOD_2,
             MAY_EXPAND_METHOD_3, STATIC_METHOD, THIS_REFERENCE, REFERENCE, ENUM_TYPE,
-            CONTAINS_ASSIGNMENT, FIELD_TYPE, STATIC_REFERENCE, DIFFERENT_FIELDS, SAME_OBSERVER,
+            CONTAINS_ASSIGNMENT, FIELD_TYPE, FIELD_JAVA_TYPE, STATIC_REFERENCE, DIFFERENT_FIELDS,
+            SAME_OBSERVER,
             applyUpdateOnRigid, DROP_EFFECTLESS_ELEMENTARIES, SIMPLIFY_ITE_UPDATE, SUBFORMULAS,
             STATIC_FIELD, MODEL_FIELD, SUBFORMULA, DROP_EFFECTLESS_STORES, EQUAL_UNIQUE,
             META_DISJOINT,
