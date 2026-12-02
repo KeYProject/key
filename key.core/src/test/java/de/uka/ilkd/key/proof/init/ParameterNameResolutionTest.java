@@ -48,4 +48,13 @@ class ParameterNameResolutionTest {
     void parameterEndingInUnderscoreDigitResolves() {
         assertDoesNotThrow(() -> load("issue329"));
     }
+
+    /**
+     * Review case for #329: the parameter is named like the method's base name plus {@code _0}.
+     * The identifier must not be rewritten to {@code para}.
+     */
+    @Test
+    void parameterEndingInUnderscoreDigitKeepsSpelling() {
+        assertDoesNotThrow(() -> load("issue329b"));
+    }
 }
