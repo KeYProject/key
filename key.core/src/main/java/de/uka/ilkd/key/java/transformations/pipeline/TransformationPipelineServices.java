@@ -9,7 +9,6 @@ import java.util.stream.Collectors;
 
 import de.uka.ilkd.key.java.loader.JavaParserFactory;
 import de.uka.ilkd.key.java.transformations.ConstantExpressionEvaluator;
-import de.uka.ilkd.key.java.transformations.EvaluationException;
 import de.uka.ilkd.key.speclang.PositionedString;
 import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLAssertStatement;
 import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLConstruct;
@@ -191,27 +190,17 @@ public class TransformationPipelineServices {
     }
 
     /**
-     * returns true if the given FieldDeclaration denotes a constant
-     * field. A constant field is declared as final and static and
-     * initialised with a time constant, which is not prepared or
-     * initialised here. ATTENTION: this is a derivation from the JLS
-     * but the obtained behaviour is equivalent as we only consider
-     * completely compiled programs and not partial compilations. The
-     * reason for preparation and initialisation of comnpile time
-     * constant fields is due to binary compatibility reasons.
+     * Returns whether a variable of a field declaration is static, final and a constant variable
+     * (JLS 4.12.4). Such a field is not prepared or initialized by the class initialization. This
+     * differs from the JLS, but the behavior is the same for completely compiled programs.
+     *
+     * @param field the field declaration
+     * @param variable a variable of {@code field}
+     * @return true if {@code variable} is a static constant variable
      */
-    private boolean isConstant(Expression expr) {
-        ConstantExpressionEvaluator ce = getConstantEvaluator();
-        try {
-            return ce.isCompileTimeConstant(expr);
-        } catch (EvaluationException e) {
-            LOGGER.error("Evaluation of {} resulted in exception", expr);
-            return false;
-        }
-    }
-
-    public boolean isConstant(Optional<Expression> initializer) {
-        return initializer.map(this::isConstant).orElse(false);
+    public boolean isConstantField(FieldDeclaration field, VariableDeclarator variable) {
+        return field.isStatic() && field.isFinal()
+                && getConstantEvaluator().valueOf(variable).isPresent();
     }
 
     public ClassOrInterfaceType getType(TypeDeclaration<?> decl) {

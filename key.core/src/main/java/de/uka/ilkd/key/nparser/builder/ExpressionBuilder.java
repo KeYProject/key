@@ -984,7 +984,9 @@ public class ExpressionBuilder extends DefaultBuilder {
     @Override
     public JTerm visitString_literal(JavaKeYParser.String_literalContext ctx) {
         String s = unescapeString(ctx.id.getText());
-        return getServices().getTypeConverter().convertToLogicElement(new StringLiteral(s));
+        final String content = s.substring(1, s.length() - 1);
+        return getServices().getTypeConverter()
+                .convertToLogicElement(new StringLiteral(StringLiteral.quote(content)));
     }
 
     @Override

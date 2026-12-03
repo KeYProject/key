@@ -211,7 +211,7 @@ public final class TypeConverter {
             LOGGER.warn("WARNING: metaclass references not supported yet");
             throw new IllegalArgumentException("TypeConverter could not handle" + " this");
         } else if (prefix instanceof ProgramConstant c) {
-            // the base case: the leftmost item is a local variable
+            // the base case: the leftmost item is a compile time constant static field
             return tb.var(c);
         } else if (prefix instanceof LocationVariable lv) {
             // the base case: the leftmost item is a local variable
@@ -795,7 +795,7 @@ public final class TypeConverter {
                 return false;
             }
         } catch (EvaluationException e) {
-            throw new RuntimeException(e);
+            return false;
         }
     }
 
