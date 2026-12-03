@@ -18,27 +18,39 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Reproducer for issue #3204: generating the dependency/accessibility proof obligation for a model
- * field with {@code \strictly_nothing} throws a {@code TermCreationException}.
+ * field with {@code \strictly_nothing} throws a {@code TermCreationException}. The control case
+ * with {@code \nothing} works and is kept to pin down the difference.
  */
 class Issue3204Test {
 
     @Test
     void accessibleStrictlyNothingCreatesProofObligation() throws Exception {
+        assertAccessibleProofObligation("Test");
+    }
+
+    @Test
+    void accessibleNothingCreatesProofObligation() throws Exception {
+        assertAccessibleProofObligation("TestNothing");
+    }
+
+    private static void assertAccessibleProofObligation(String className) throws Exception {
         Path problem = Path.of(
             Issue3204Test.class.getResource("/testcase/issues/3204/problem.key").toURI());
         try (KeYEnvironment<DefaultUserInterfaceControl> env =
             KeYEnvironment.load(problem, null, null, null)) {
             Contract contract = env.getSpecificationRepository().getAllContracts().stream()
-                    .filter(c -> c.getName().contains("mfield"))
+                    .filter(c -> c.getName().startsWith(className + "[")
+                            && c.getName().contains("mfield"))
                     .findFirst().orElseThrow(
-                        () -> new AssertionError("no accessibility contract for mfield"));
+                        () -> new AssertionError(
+                            "no accessibility contract for " + className + "::mfield"));
             assertTrue(contract.getName().contains("accessible")
                     || contract.getName().contains("Accessible"),
                 "expected an accessibility contract, got: " + contract.getName());
             assertDoesNotThrow(() -> {
                 ContractPO po = contract.createProofObl(env.getInitConfig());
                 env.createProof(po);
-            }, "creating the proof obligation with \\strictly_nothing must not throw");
+            }, "creating the proof obligation for " + className + " must not throw");
         }
     }
 }
