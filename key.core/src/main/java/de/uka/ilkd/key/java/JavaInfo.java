@@ -459,7 +459,8 @@ public final class JavaInfo {
         if (!isSubtype(type, declaring) || member.isPrivate()) {
             return false;
         }
-        if (member.isPublic() || member.isProtected() || isInterface(declaring)) {
+        if (member.isPublic() || member.isProtected()
+                || declaring.getJavaType() instanceof ClassType c && c.isInterface()) {
             return true;
         }
         KeYJavaType current = type;
