@@ -10,7 +10,6 @@ import java.nio.file.Paths;
 import de.uka.ilkd.key.control.DefaultUserInterfaceControl;
 import de.uka.ilkd.key.control.KeYEnvironment;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -40,14 +39,22 @@ class ParameterNameResolutionTest {
 
     /**
      * Issue #329: a JML reference to a parameter whose name ends in {@code _<digits>} (e.g.
-     * {@code para_0}) fails with "Cannot resolve 'para_0'". Root cause: {@code VariableNamer}
-     * treats the {@code _<digits>} suffix as a uniquification index (see
-     * {@code VariableNamer.parseName}/{@code getBasenameAndIndex}), so the literal identifier is
-     * never matched. Fixing this touches the variable-naming subsystem, hence disabled until then.
+     * {@code para_0}) failed with "Cannot resolve 'para_0'". Root cause: {@code
+     * VariableNamer.parseName} decoded the {@code _<digits>} suffix as a uniquification index, and
+     * since index 0 is written without a suffix, the parameter was silently created as {@code
+     * para}. The parser now keeps the identifier spelling whenever the split does not reproduce it.
      */
-    @Disabled("#329: identifier ending in _<digits> mis-parsed as an index by VariableNamer")
     @Test
     void parameterEndingInUnderscoreDigitResolves() {
         assertDoesNotThrow(() -> load("issue329"));
+    }
+
+    /**
+     * Review case for #329: the parameter is named like the method's base name plus {@code _0}.
+     * The identifier must not be rewritten to {@code para}.
+     */
+    @Test
+    void parameterEndingInUnderscoreDigitKeepsSpelling() {
+        assertDoesNotThrow(() -> load("issue329b"));
     }
 }

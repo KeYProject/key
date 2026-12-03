@@ -224,6 +224,19 @@ public class TestVariableNamer {
     }
 
 
+    /**
+     * Regression guard for #329: decoding an index must never rewrite the identifier. An index of 0
+     * is written without a suffix, so a name ending in {@code _0} is a plain identifier, not
+     * "basename + index".
+     */
+    @Test
+    public void testParseNameKeepsIdentifierSpelling() {
+        for (String name : new String[] { "para_0", "x_0", "x_1", "x_01", "x", "x_" }) {
+            assertEquals(name, VariableNamer.parseName(name).toString());
+        }
+    }
+
+
     @Test
     public void testInnerRenameUniqueness() {
         VariableNamer vn = services.getVariableNamer();
