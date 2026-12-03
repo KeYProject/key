@@ -54,6 +54,7 @@ import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.parsing.Position;
 
 import com.github.javaparser.Range;
+import com.github.javaparser.StaticJavaParser;
 import com.github.javaparser.ast.*;
 import com.github.javaparser.ast.Modifier;
 import com.github.javaparser.ast.body.*;
@@ -1446,8 +1447,18 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
     public Object visit(SuperExpr n, Void arg) {
         PositionInfo pi = createPositionInfo(n);
         List<Comment> c = createComments(n);
-        // TODO
         ReferencePrefix path = null;
+        if (n.getTypeName().isPresent()) {
+            final Name qualifier = n.getTypeName().get();
+            if (qualifier.asString().startsWith("#")) {
+                path = (ReferencePrefix) lookupSchemaVariable(qualifier.asString(), n);
+            } else {
+                final ClassOrInterfaceType type =
+                    StaticJavaParser.parseClassOrInterfaceType(qualifier.asString());
+                type.setParentNode(n);
+                path = new TypeRef(getKeYJavaType(type.resolve()));
+            }
+        }
         return new SuperReference(path, pi, c);
     }
 

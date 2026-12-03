@@ -184,9 +184,7 @@ public final class MethodCall extends ProgramTransformer {
         } else if (refPrefix instanceof FieldReference) {
             return ((FieldReference) refPrefix).getProgramVariable().getKeYJavaType();
         } else if (refPrefix instanceof SuperReference) {
-            KeYJavaType st = services.getJavaInfo()
-                    .getSuperclass(execContext.getTypeReference().getKeYJavaType());
-            return st;
+            return ((SuperReference) refPrefix).getKeYJavaType(services, execContext);
         } else {
             throw new IllegalArgumentException(
                 "Unsupported method invocation mode\n" + refPrefix.getClass());
@@ -218,15 +216,6 @@ public final class MethodCall extends ProgramTransformer {
                 prefixType);
         }
         return result;
-    }
-
-    private IProgramMethod getSuperMethod(ExecutionContext ex, MethodReference mr,
-            Services services) {
-        return mr.method(services, getSuperType(ex, services), ex);
-    }
-
-    private KeYJavaType getSuperType(ExecutionContext ex, Services services) {
-        return services.getJavaInfo().getSuperclass(ex.getTypeReference().getKeYJavaType());
     }
 
     /**
@@ -291,7 +280,7 @@ public final class MethodCall extends ProgramTransformer {
                 newContext =
                     (ReferencePrefix) services.getTypeConverter().convertToProgramElement(self);
             }
-        } else if (newContext instanceof ThisReference) {
+        } else if (newContext instanceof ThisReference || newContext instanceof SuperReference) {
             newContext = (ReferencePrefix) services.getTypeConverter().convertToProgramElement(
                 services.getTypeConverter().convertToLogicElement(newContext, execContext));
         } else if (newContext instanceof FieldReference fieldContext) {
@@ -308,7 +297,7 @@ public final class MethodCall extends ProgramTransformer {
         if (pm.isStatic()) { // Static invocation mode
             result = handleStatic(services);
         } else if (refPrefix instanceof SuperReference) {
-            result = handleSuperReference(services);
+            result = handleSuperReference();
         } else { // Instance invocation mode
             result = handleInstanceInvocation(services, result);
         }
@@ -325,13 +314,11 @@ public final class MethodCall extends ProgramTransformer {
         return result;
     }
 
-    private Statement handleSuperReference(Services services) {
+    private Statement handleSuperReference() {
         Statement result;
         LOGGER.trace(
             "#methodCall: super invocation of method detected." + "Requires static resolving.");
-        IProgramMethod superMethod = getSuperMethod(execContext, methRef, services);
-        result = KeYJavaASTFactory.methodBody(pvar, execContext.getRuntimeInstance(), superMethod,
-            arguments);
+        result = KeYJavaASTFactory.methodBody(pvar, newContext, pm, arguments);
         return result;
     }
 
