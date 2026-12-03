@@ -283,10 +283,6 @@ public final class MethodCall extends ProgramTransformer {
         } else if (newContext instanceof ThisReference || newContext instanceof SuperReference) {
             newContext = (ReferencePrefix) services.getTypeConverter().convertToProgramElement(
                 services.getTypeConverter().convertToLogicElement(newContext, execContext));
-        } else if (newContext instanceof FieldReference fieldContext) {
-            if (fieldContext.referencesOwnInstanceField()) {
-                newContext = fieldContext.setReferencePrefix(execContext.getRuntimeInstance());
-            }
         }
 
         VariableSpecification[] paramSpecs = createParamSpecs(services);

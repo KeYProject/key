@@ -385,14 +385,9 @@ public final class ObserverToUpdateRule implements BuiltInRule {
         final TypeConverter tc = services.getTypeConverter();
         final ReferencePrefix rp = result.fieldReference.getReferencePrefix();
         if (!result.modelField.isStatic()) {
-            if (rp == null || rp instanceof ThisReference || rp instanceof SuperReference) {
+            if (rp == null) {
                 result.receiver =
                     tc.findThisForSort(result.modelField.getContainerType().getSort(), ec);
-            } else if (rp instanceof FieldReference
-                    && ((FieldReference) rp).referencesOwnInstanceField()) {
-                final ReferencePrefix rp2 =
-                    ((FieldReference) rp).setReferencePrefix(ec.getRuntimeInstance());
-                result.receiver = tc.convertToLogicElement(rp2);
             } else {
                 result.receiver = tc.convertToLogicElement(rp, ec);
             }
