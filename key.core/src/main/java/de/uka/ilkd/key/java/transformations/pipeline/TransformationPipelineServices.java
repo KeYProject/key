@@ -31,6 +31,7 @@ import com.github.javaparser.ast.stmt.ExpressionStmt;
 import com.github.javaparser.ast.stmt.Statement;
 import com.github.javaparser.ast.type.*;
 import com.github.javaparser.ast.visitor.VoidVisitorAdapter;
+import com.github.javaparser.resolution.declarations.ResolvedFieldDeclaration;
 import com.github.javaparser.resolution.declarations.ResolvedReferenceTypeDeclaration;
 import com.github.javaparser.resolution.declarations.ResolvedValueDeclaration;
 import com.github.javaparser.resolution.model.SymbolReference;
@@ -527,6 +528,20 @@ public class TransformationPipelineServices {
                     container.getRange().isPresent() &&
                     container.containsWithinRange(declaration);
         }
+    }
+
+    /**
+     * Returns whether a field is static. A field of an interface is static without the modifier
+     * (JLS 9.3), except for a JML instance field. {@link ResolvedFieldDeclaration#isStatic()}
+     * considers only the modifier.
+     *
+     * @param field the field
+     * @return true if {@code field} is static
+     */
+    public static boolean isStatic(ResolvedFieldDeclaration field) {
+        return field.isStatic() || field.toAst(FieldDeclaration.class)
+                .filter(f -> f.isStatic() && !f.hasModifier(Modifier.DefaultKeyword.JML_INSTANCE))
+                .isPresent();
     }
 
     /**
