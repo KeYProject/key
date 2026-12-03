@@ -9,7 +9,7 @@ public class ImplicitlyStaticMembers {
         private static String[] $enumConstantNames = { "A" };
 
         public static Kind[] values() {
-            return { A };
+            return new Kind[] { A };
         }
 
         public static Kind valueOf(String string) {

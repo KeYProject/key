@@ -206,6 +206,21 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         return new NewArray(pi, c, children, type, getKeYJavaType(rtype), dimensions, ai);
     }
 
+    /**
+     * Converts an array initializer without {@code new} (JLS 10.6). It initializes a declared
+     * variable or, after the pipeline moved an instance field initializer into the constructor, the
+     * target of an assignment. Its type is the type of that variable.
+     */
+    @Override
+    public Object visit(ArrayInitializerExpr n, Void arg) {
+        final ResolvedType type = switch (n.getParentNode().orElseThrow()) {
+            case VariableDeclarator v -> v.getType().resolve();
+            case AssignExpr a -> a.getTarget().calculateResolvedType();
+            default -> reportUnsupportedElement(n);
+        };
+        return visitArrayInitializerExpr(n, getKeYJavaType(type));
+    }
+
     private ArrayInitializer visitArrayInitializerExpr(ArrayInitializerExpr n, KeYJavaType type) {
         PositionInfo pi = createPositionInfo(n);
         List<Comment> c = createComments(n);
