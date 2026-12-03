@@ -779,6 +779,13 @@ public class ProofCollections {
         g.provable("standard_key/java_dl/break.key");
         g.provable("standard_key/java_dl/char.key");
         g.provable("standard_key/java_dl/compileTimeConstants.key");
+        g.provable("standard_key/constants/Constants_values.key");
+        g.provable("standard_key/constants/Constants_escapes.key");
+        g.provable("standard_key/constants/Constants_references.key");
+        g.provable("standard_key/constants/Constants_interfaceField.key");
+        g.notprovable("standard_key/constants/Constants_escapesWrong.key");
+        g.notprovable("standard_key/constants/Constants_referencesWrong.key");
+        g.notprovable("standard_key/constants/Constants_callWrong.key");
         g.provable("standard_key/java_dl/constructorException/test.key");
         g.notprovable("standard_key/java_dl/constructorException/regressionTestBug1333.key");
         g.provable("standard_key/java_dl/continue1.key");
@@ -843,6 +850,8 @@ public class ProofCollections {
             "standard_key/staticInitialisation/erroneousClassImpliesErroneousSubclass.key");
         g.provable(
             "standard_key/staticInitialisation/initializedSubclassImpliesInitializedSuperclass.key");
+        g.provable("standard_key/staticInitialisation/fieldInitializers.key");
+        g.notprovable("standard_key/staticInitialisation/fieldInitializersWrong.key");
         g.provable("standard_key/staticInitialisation/localDeclared.key");
         g.provable("standard_key/staticInitialisation/localDeclaredMethod.key");
         g.provable("standard_key/staticInitialisation/objectOfErroneousClass.key");

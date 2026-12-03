@@ -196,7 +196,7 @@ public final class CharListLDT extends LDT {
         JTerm result = term_empty;
 
         if (lit instanceof StringLiteral) {
-            charArray = ((StringLiteral) lit).getValue().toCharArray();
+            charArray = ((StringLiteral) lit).getContent().toCharArray();
         } else {
             return null;
         }
@@ -207,7 +207,7 @@ public final class CharListLDT extends LDT {
                 "IntegerLDT is needed for StringLiteral translation");
         }
 
-        for (int i = charArray.length - 2; i >= 1; i--) {
+        for (int i = charArray.length - 1; i >= 0; i--) {
             JTerm singleton =
                 tb.seqSingleton(intLDT.translateLiteral(new CharLiteral(charArray[i]), services));
             result = tb.seqConcat(singleton, result);
@@ -239,7 +239,7 @@ public final class CharListLDT extends LDT {
             result.append(translateCharTerm(term.sub(0)));
             term = term.sub(1);
         }
-        return new StringLiteral("\"" + result + "\"");
+        return new StringLiteral(StringLiteral.quote(result.toString()));
     }
 
 
