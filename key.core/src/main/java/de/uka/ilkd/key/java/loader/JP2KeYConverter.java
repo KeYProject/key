@@ -68,6 +68,7 @@ import com.github.javaparser.ast.key.*;
 import com.github.javaparser.ast.key.sv.*;
 import com.github.javaparser.ast.modules.*;
 import com.github.javaparser.ast.nodeTypes.NodeWithModifiers;
+import com.github.javaparser.ast.nodeTypes.NodeWithVariables;
 import com.github.javaparser.ast.stmt.*;
 import com.github.javaparser.ast.type.*;
 import com.github.javaparser.ast.visitor.GenericVisitorAdapter;
@@ -80,8 +81,6 @@ import com.github.javaparser.resolution.model.typesystem.ReferenceTypeImpl;
 import com.github.javaparser.resolution.types.ResolvedType;
 import com.github.javaparser.resolution.types.ResolvedVoidType;
 import com.github.javaparser.symbolsolver.JavaSymbolSolver;
-import com.github.javaparser.symbolsolver.javaparsermodel.declarations.JavaParserFieldDeclaration;
-import com.github.javaparser.symbolsolver.javaparsermodel.declarations.JavaParserVariableDeclaration;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -1215,55 +1214,37 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         }
 
         Node ast = target.toAst().get();
-        VariableDeclarator decl = null;
-        if (target instanceof JavaParserFieldDeclaration field) {
-            decl = field.getVariableDeclarator();
-        } else if (target instanceof JavaParserVariableDeclaration localVar) {
-            decl = localVar.getVariableDeclarator();
-        } ;
-        VariableDeclaration other = null;
+        // A field or local variable declaration can declare several variables.
+        final VariableDeclarator decl = ast instanceof NodeWithVariables<?> declaration
+                ? declaration.getVariables().stream()
+                        .filter(v -> v.getNameAsString().equals(target.getName()))
+                        .findFirst().orElseThrow()
+                : null;
         // The declarator of an earlier declared variable is already present if
         // referencing a later initializer of the same declaration. In that case
         // we must not revisit the declaration itself.
-        if (decl == null || mapping.nodeToKeY(decl) == null) {
-            VariableDeclaration tmp = (VariableDeclaration) mapping.nodeToKeY(ast);
-            other = tmp == null ? accept(ast) : tmp;
+        if ((decl == null || mapping.nodeToKeY(decl) == null) && mapping.nodeToKeY(ast) == null) {
+            accept(ast);
         }
-        PositionInfo pi = createPositionInfo(n);
-        List<Comment> c = createComments(n);
-        if (target instanceof JavaParserFieldDeclaration f) {
-            // Field declarations can have multiple variables
-            VariableSpecification keyDecl = (VariableSpecification) Objects
-                    .requireNonNull(mapping.nodeToKeY(f.getVariableDeclarator()));
-            ProgramVariable pv = (ProgramVariable) keyDecl.getProgramVariable();
-            if (pv.isMember()) {
-                return new FieldReference(pi, c, pv, implicitFieldPrefix(n, f));
-            }
-            // This seems to happen when we create a fake field in JavaService::createContext
-            return pv;
+        final VariableSpecification spec;
+        if (decl != null) {
+            spec = (VariableSpecification) Objects.requireNonNull(mapping.nodeToKeY(decl));
+        } else if (mapping.nodeToKeY(ast) instanceof VariableDeclaration declaration
+                && declaration.getVariables().size() == 1) {
+            spec = declaration.getVariables().get(0);
+        } else {
+            return reportUnsupportedElement(ast);
         }
-        if (target instanceof JavaParserVariableDeclaration v) {
-            // Variable declarations can have multiple variables
-            VariableSpecification keyDecl = (VariableSpecification) Objects
-                    .requireNonNull(mapping.nodeToKeY(v.getVariableDeclarator()));
-            return keyDecl.getProgramVariable();
+        final IProgramVariable variable = spec.getProgramVariable();
+        if (target.isField() && variable instanceof ProgramVariable pv && pv.isMember()) {
+            return new FieldReference(createPositionInfo(n), createComments(n), pv,
+                implicitFieldPrefix(n, target.asField()));
         }
-        if (other != null && other.getVariables().size() == 1) {
-            IProgramVariable var = other.getVariables().get(0).getProgramVariable();
-            if (other instanceof de.uka.ilkd.key.java.ast.declaration.FieldDeclaration) {
-                if (var instanceof ProgramVariable pv) {
-                    final ReferencePrefix prefix =
-                        target.isField() ? implicitFieldPrefix(n, target.asField()) : null;
-                    return new FieldReference(pv, prefix != null || pv.isStatic() ? prefix
-                            : new ThisReference());
-                } else if (var instanceof SchemaVariable sv) {
-                    return new SchematicFieldReference(sv, new ThisReference());
-                }
-            } else {
-                return var;
-            }
+        if (target.isField() && variable instanceof SchemaVariable sv) {
+            return new SchematicFieldReference(sv, new ThisReference());
         }
-        return reportUnsupportedElement(target.toAst().get());
+        // a field that is not a member is created by JavaService::createContext
+        return variable;
     }
 
     @Override

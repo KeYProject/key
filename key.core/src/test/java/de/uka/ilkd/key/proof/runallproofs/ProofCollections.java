@@ -786,6 +786,11 @@ public class ProofCollections {
         g.notprovable("standard_key/constants/Constants_escapesWrong.key");
         g.notprovable("standard_key/constants/Constants_referencesWrong.key");
         g.notprovable("standard_key/constants/Constants_callWrong.key");
+        g.provable("standard_key/inheritedFields/Sub_read.key");
+        g.notprovable("standard_key/inheritedFields/Sub_readWrong.key");
+        g.provable("standard_key/inheritedFields/Sub_write.key");
+        g.provable("standard_key/inheritedFields/Sub_constants.key");
+        g.provable("standard_key/inheritedFields/Sub_readFromInner.key");
         g.provable("standard_key/java_dl/constructorException/test.key");
         g.notprovable("standard_key/java_dl/constructorException/regressionTestBug1333.key");
         g.provable("standard_key/java_dl/continue1.key");
