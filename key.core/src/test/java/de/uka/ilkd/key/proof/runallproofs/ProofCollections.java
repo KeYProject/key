@@ -775,6 +775,13 @@ public class ProofCollections {
         g.provable("standard_key/java_dl/SimpleAttributes.key");
         g.provable("standard_key/java_dl/arrayMax.key");
         g.provable("standard_key/java_dl/arrayUpdateSimp.key");
+        g.provable("standard_key/arrayInitializers/ArrayInitializers_local.key");
+        g.notprovable("standard_key/arrayInitializers/ArrayInitializers_localWrong.key");
+        g.provable("standard_key/arrayInitializers/ArrayInitializers_nested.key");
+        g.provable("standard_key/arrayInitializers/ArrayInitializers_empty.key");
+        g.provable("standard_key/arrayInitializers/ArrayInitializers_instanceField.key");
+        g.provable("standard_key/arrayInitializers/ArrayInitializers_enumValues.key");
+        g.notprovable("standard_key/arrayInitializers/ArrayInitializers_enumValuesWrong.key");
         g.provable("standard_key/java_dl/attributes.key");
         g.provable("standard_key/java_dl/break.key");
         g.provable("standard_key/java_dl/char.key");
