@@ -20,7 +20,7 @@ public class ImplicitlyStaticMembers {
             throw new IllegalArgumentException();
         }
 
-        public Kind name() {
+        public String name() {
             return $enumConstantNames[ordinal()];
         }
 
