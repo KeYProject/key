@@ -64,6 +64,14 @@ class Issue1329Test {
     }
 
     @Test
+    void commaSeparatedSequenceLiteralsAreParseable() {
+        assertEquals(
+            io.parseExpression(
+                "seqConcat(seqConcat(seqSingleton(1), seqSingleton(2)), seqSingleton(3))"),
+            io.parseExpression("\u23291, 2, 3\u232A"));
+    }
+
+    @Test
     void plusIsResolvedToSeqConcat() {
         assertEquals(io.parseExpression("seqConcat(seqSingleton(1), seqSingleton(2))"),
             io.parseExpression("seqSingleton(1) + seqSingleton(2)"));
