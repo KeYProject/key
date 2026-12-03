@@ -1157,7 +1157,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
      */
     private @Nullable ReferencePrefix implicitFieldPrefix(NameExpr access,
             ResolvedFieldDeclaration field) {
-        if (field.isStatic()) {
+        if (TransformationPipelineServices.isStatic(field)) {
             return null;
         }
         final ResolvedReferenceTypeDeclaration owner = field.declaringType().asReferenceType();

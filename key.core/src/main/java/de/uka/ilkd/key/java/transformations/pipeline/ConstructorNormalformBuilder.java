@@ -291,7 +291,8 @@ public class ConstructorNormalformBuilder extends JavaTransformerAbstract {
             }
             for (NameExpr e : argument.findAll(NameExpr.class)) {
                 final var declaration = e.resolve();
-                if (declaration.isField() && !declaration.asField().isStatic()) {
+                if (declaration.isField()
+                        && !TransformationPipelineServices.isStatic(declaration.asField())) {
                     final var field = declaration.asField();
                     final var target = memberOwner(cd, field.accessSpecifier(),
                         field.declaringType().asReferenceType());
