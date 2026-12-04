@@ -519,6 +519,14 @@ public class Proof implements ProofObject<Goal>, Named {
     }
 
     /**
+     * {@inheritDoc}
+     */
+    @Override
+    public int getOpenGoalCount() {
+        return openGoals.size();
+    }
+
+    /**
      * Returns the list of closed goals, needed to make pruning in closed branches possible. If the
      * list needs too much memory, pruning can be disabled via the command line option
      * "--no-pruning-closed". In this case the list will not be filled.
@@ -588,7 +596,6 @@ public class Proof implements ProofObject<Goal>, Named {
         }
     }
 
-
     /**
      * Close the given goals and all goals in the subtree below it.
      *
@@ -596,7 +603,6 @@ public class Proof implements ProofObject<Goal>, Named {
      */
     @Override
     public void closeGoal(Goal goalToClose) {
-
         Node closedSubtree = goalToClose.node().close();
 
         boolean b = false;
@@ -1260,7 +1266,7 @@ public class Proof implements ProofObject<Goal>, Named {
 
     /**
      * Flags this proof as {@linkplain #isErroneous() erroneous} after an essential-listener
-     * failure. Idempotent; only the first failure is logged.
+     * failure. Only the first failure is logged.
      *
      * @param listenerName the failing listener's class name (for the log)
      * @param cause the throwable it raised
@@ -1271,6 +1277,19 @@ public class Proof implements ProofObject<Goal>, Named {
             LOGGER.error("essential proof listener {} failed; the proof search is stopped and the "
                 + "proof is marked erroneous (no further search possible). The proof can still be "
                 + "saved for a later reload attempt.", listenerName, cause);
+        }
+    }
+
+    /**
+     * Flags this proof as {@linkplain #isErroneous() erroneous} after a failure.
+     *
+     * @param cause the throwable it raised
+     */
+    public void markErroneous(Throwable cause) {
+        if (!erroneous) {
+            erroneous = true;
+            LOGGER.error("Failure that might have left proof in an inconsistent state happened.",
+                cause);
         }
     }
 
@@ -1373,8 +1392,8 @@ public class Proof implements ProofObject<Goal>, Named {
                 ruleAppListenerList.removeAll(suspendedRuleAppListeners);
             }
             // Detach non-essential goal listeners from every open goal. (Construction runs before
-            // any
-            // worker starts, so the open-goal set and the goals' listener lists are stable here.)
+            // any worker starts, so the open-goal set and the goals' listener lists are stable
+            // here.)
             for (Goal g : openGoals()) {
                 for (GoalListener l : g.getGoalListeners()) {
                     if (!(l instanceof EssentialProofListener)) {

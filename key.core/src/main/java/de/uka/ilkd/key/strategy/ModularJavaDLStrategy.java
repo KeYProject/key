@@ -39,7 +39,7 @@ import org.key_project.prover.strategy.costbased.termProjection.ProjectionToTerm
 ///
 /// Conflicts (i.e., when more than one component strategy provides a cost
 /// computation for one rule set) have to be resolved explicitly by declaring
-/// a conflict resolution [#resolveConflict(RuleSetDispatchFeature, RuleSet, List)].
+/// a conflict resolution [#resolveConflict(RuleSetDispatchFeature, RuleSet)].
 ///
 /// Do not create directly. Use [ModularJavaDLStrategyFactory] instead.
 public class ModularJavaDLStrategy extends JavaAbstractFeatureStrategy {
@@ -111,7 +111,7 @@ public class ModularJavaDLStrategy extends JavaAbstractFeatureStrategy {
     public List<RuleSetDispatchFeature> costRuleSetDispatchers() {
         final List<RuleSetDispatchFeature> result = new ArrayList<>();
         result.add(conflictCostDispatcher);
-        for (ComponentStrategy s : strategies) {
+        for (ComponentStrategy<Goal> s : strategies) {
             final RuleSetDispatchFeature d = s.getDispatcher(StrategyAspect.Cost);
             if (d != null) {
                 result.add(d);
@@ -120,7 +120,7 @@ public class ModularJavaDLStrategy extends JavaAbstractFeatureStrategy {
         return result;
     }
 
-    private record StratAndDispatcher(ComponentStrategy strategy,
+    private record StratAndDispatcher(ComponentStrategy<Goal> strategy,
             RuleSetDispatchFeature dispatcher) {
     }
 
@@ -232,8 +232,9 @@ public class ModularJavaDLStrategy extends JavaAbstractFeatureStrategy {
     /// [ComponentStrategy#computeCost(RuleApp, PosInOccurrence, ProofGoal)]
     /// @param strats the relevant [ComponentStrategy]s for this computation
     private <R> R reduceTillMax(R init, R max, BiFunction<R, R, R> accumulator,
-            Function<ComponentStrategy, R> mapper, LinkedHashSet<ComponentStrategy<Goal>> strats) {
-        for (ComponentStrategy strategy : strats) {
+            Function<ComponentStrategy<Goal>, R> mapper,
+            LinkedHashSet<ComponentStrategy<Goal>> strats) {
+        for (ComponentStrategy<Goal> strategy : strats) {
             init = accumulator.apply(init, mapper.apply(strategy));
             if (init == max) {
                 break;
@@ -250,16 +251,16 @@ public class ModularJavaDLStrategy extends JavaAbstractFeatureStrategy {
 
     @FunctionalInterface
     private interface StrategyCostFunction {
-        RuleAppCost compute(ComponentStrategy strategy, RuleApp app,
+        RuleAppCost compute(ComponentStrategy<Goal> strategy, RuleApp app,
                 PosInOccurrence pos, Goal goal, MutableState mState);
     }
 
     /// A [Feature] that computes a [RuleAppCost] as defined in
     /// [ModularJavaDLStrategy#reduceInstTillMaxF].
     private class ReduceTillMaxFeature implements Feature {
-        /// A function to get the relevant [RuleAppCost] (i.e., [Feature#computeCost(RuleApp,
-        /// PosInOccurrence, ProofGoal, MutableState)] or
-        /// [ComponentStrategy#instantiateApp(RuleApp, PosInOccurrence, Goal, MutableState)]).
+        /// A function to get the relevant [RuleAppCost] (i.e.,
+        /// [Feature#computeCost(RuleApp,PosInOccurrence, ProofGoal, MutableState)] or
+        /// [ComponentStrategy#instantiateApp(RuleApp, PosInOccurrence, ProofGoal, MutableState)]).
         private final StrategyCostFunction mapper;
         /// A function to get the relevant strategies for a [Rule]
         private final Function<Rule, LinkedHashSet<ComponentStrategy<Goal>>> ruleToStrategy;

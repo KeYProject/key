@@ -157,8 +157,8 @@ public class TryCloseMacro extends AbstractProofMacro {
 
         // create the rule application engine
         final Profile profile = proof.getServices().getProfile();
-        final ProverCore<Proof, Goal> applyStrategy = AutoProvers.create(
-            profile.<Proof, Goal>getSelectedGoalChooserBuilder().create(), profile);
+        final ProverCore<Goal> applyStrategy = AutoProvers.create(
+            profile.<Goal>getSelectedGoalChooserBuilder().create(), profile);
         // assert: all goals have the same proof
 
         int maxSteps = numberSteps > 0 ? numberSteps
@@ -182,8 +182,8 @@ public class TryCloseMacro extends AbstractProofMacro {
                 final int size = Math.min(GOALS_PER_RUN, batch.size());
                 final ImmutableList<Goal> current = batch.take(size);
                 batch = batch.skip(size);
-                final List<Node> initialGoalNodes = current.map(g -> g.node()).toList();
-                final ProofSearchInformation<Proof, Goal> result =
+                final List<Node> initialGoalNodes = current.map(Goal::node).toList();
+                final ProofSearchInformation<Goal> result =
                     applyStrategy.startEach(proof, current, maxSteps, -1);
                 if (result.isError()) {
                     throw new RuntimeException("Proof search failed: " + result.getException(),

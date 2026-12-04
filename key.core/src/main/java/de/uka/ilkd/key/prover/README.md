@@ -122,14 +122,17 @@ run single-core by design.
 
 ## Adding an exception to `SharedStateLintTest`
 
-If the linter flags a field that is genuinely safe — for example a flag written only
-before proving starts — allowlist it instead of restructuring:
+If the linter flags a field that is genuinely safe, for example a flag written only
+before proving starts, put it in the allow list instead of restructuring:
 
-1. Run `./gradlew :key.core:test --tests '*SharedStateLintTest*'`. The failure message
+1. Run the `SharedStateLintTest` of the module that contains the field, for `key.core`
+   with `./gradlew :key.core:test --tests '*SharedStateLintTest*'`. The failure message
    names the field, e.g. `de.uka.ilkd.key.mypackage.MyClass#myTable`.
-2. Open `key.core/src/test/resources/de/uka/ilkd/key/prover/mt/shared-state-allowlist.txt`
-   and add one line: the field id, whitespace, and a justification that names *why no
-   worker thread ever writes it during proof search*:
+2. Open `shared-state-allowlist.txt` in the test resources of that module, in the package
+   of its `SharedStateLintTest`. For `key.core` this is
+   `key.core/src/test/resources/de/uka/ilkd/key/prover/mt/shared-state-allowlist.txt`.
+   Create the file if the module has none. Add one line: the field id, whitespace, and a
+   justification that names *why no worker thread ever writes it during proof search*:
 
    ```
    de.uka.ilkd.key.mypackage.MyClass#myTable   # filled once in the static initializer, read-only afterwards

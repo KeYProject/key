@@ -660,29 +660,27 @@ public final class Goal implements ProofGoal<Goal> {
      *
      * @param ruleApp the rule app
      * @return new goal(s)
+     * @throws RuleAbortException in case of an application failure
+     * @throws IndexOutOfBoundsException in case of an application failure
      */
     @Override
     public ImmutableList<Goal> apply(final RuleApp ruleApp) {
-        final PendingRuleApp pending = computeRuleApp(ruleApp);
-        if (pending == null) {
-            return null;
-        }
+        final PendingRuleAppImpl pending = computeRuleApp(ruleApp);
         return commitRuleApp(pending);
     }
 
     /**
      * The result of {@link #computeRuleApp(RuleApp)}: everything a rule application produced that
-     * has
-     * not yet been committed to the (shared) proof. Created on the worker thread, consumed by
+     * has not yet been committed to the (shared) proof. Created on the worker thread, consumed by
      * {@link #commitRuleApp(PendingRuleApp)}.
      */
-    public static final class PendingRuleApp {
+    public static final class PendingRuleAppImpl implements ProofGoal.PendingRuleApp {
         private final RuleApp ruleApp;
         private final NodeChangeJournal journal;
         private final Node originalNode;
         private final ImmutableList<Goal> goalList;
 
-        private PendingRuleApp(RuleApp ruleApp, NodeChangeJournal journal, Node originalNode,
+        private PendingRuleAppImpl(RuleApp ruleApp, NodeChangeJournal journal, Node originalNode,
                 ImmutableList<Goal> goalList) {
             this.ruleApp = ruleApp;
             this.journal = journal;
@@ -693,8 +691,8 @@ public final class Goal implements ProofGoal<Goal> {
 
     /**
      * Compute phase of a rule application: run the rule executor (term construction, node
-     * splitting)
-     * without touching shared proof state. Safe to run concurrently for distinct goals &mdash; it
+     * splitting) without touching shared proof state. Safe to run concurrently for distinct goals
+     * &mdash; it
      * mutates only this goal's own node subtree, the atomic node counter and the thread-safe
      * strategy caches. The
      * {@link #commitRuleApp(PendingRuleApp)} step then performs the shared mutation under the
@@ -702,22 +700,23 @@ public final class Goal implements ProofGoal<Goal> {
      * single-threaded behaviour is unchanged.
      *
      * @param p_ruleApp the rule application to perform
-     * @return the pending application to be committed, or {@code null} if the rule aborted
+     * @return the pending application to be committed
+     * @throws RuleAbortException in case of an application failure
+     * @throws IndexOutOfBoundsException in case of an application failure
      */
-    public @Nullable PendingRuleApp computeRuleApp(final RuleApp p_ruleApp) {
+    @Override
+    public PendingRuleAppImpl computeRuleApp(final RuleApp p_ruleApp) {
         final RuleApp ruleApp = p_ruleApp instanceof TacletApp tacletApp
                 ? tacletApp.createSkolemConstants(this)
                 : p_ruleApp;
         final Proof proof = proof();
-
-        final NodeChangeJournal journal = new NodeChangeJournal(proof, this);
-        addGoalListener(journal);
-
         final Node n = node;
+        final NodeChangeJournal journal = new NodeChangeJournal(proof, this);
 
         final ImmutableList<Goal> goalList;
         final long time = PerfScope.start();
         ruleApp.checkApplicability();
+        addGoalListener(journal);
         ruleApp.registerSkolemConstants(localNamespaces.functions());
         addAppliedRuleApp(ruleApp);
         try {
@@ -729,17 +728,19 @@ public final class Goal implements ProofGoal<Goal> {
             // aborted application would otherwise leak the listener (inherited by subgoals on
             // split)
             removeGoalListener(journal);
-            return null;
+            proof.markErroneous(rae);
+            throw rae;
         } catch (IndexOutOfBoundsException e) {
             removeLastAppliedRuleApp();
             node().setAppliedRuleApp(null);
             removeGoalListener(journal);
-            return null;
+            proof.markErroneous(e);
+            throw e;
         } finally {
             PerfScope.stop(PERF_APP_EXECUTE, time);
         }
 
-        return new PendingRuleApp(ruleApp, journal, n, goalList);
+        return new PendingRuleAppImpl(ruleApp, journal, n, goalList);
     }
 
     /**
@@ -748,11 +749,13 @@ public final class Goal implements ProofGoal<Goal> {
      * stashing and the {@code ruleApplied} event). The parallel prover runs this under its commit
      * lock; the order of operations is identical to the original monolithic {@code apply}.
      *
-     * @param pending the result of {@link #computeRuleApp(RuleApp)}
+     * @param pendingApp the result of {@link #computeRuleApp(RuleApp)}
      * @return the new goals
      */
-    public ImmutableList<Goal> commitRuleApp(final PendingRuleApp pending) {
+    @Override
+    public ImmutableList<Goal> commitRuleApp(final PendingRuleApp pendingApp) {
         final Proof proof = proof();
+        final PendingRuleAppImpl pending = (PendingRuleAppImpl) pendingApp;
         final ImmutableList<Goal> goalList = pending.goalList;
 
         proof.getServices().saveNameRecorder(pending.originalNode);
@@ -877,6 +880,14 @@ public final class Goal implements ProofGoal<Goal> {
             tacletAppAtAndBelow.forEach(allApps::add);
         }
         return allApps;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public boolean isClosed() {
+        return node.isClosed();
     }
 
 }

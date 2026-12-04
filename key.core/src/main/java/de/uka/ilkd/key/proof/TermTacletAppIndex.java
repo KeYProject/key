@@ -33,7 +33,6 @@ public class TermTacletAppIndex {
     private final ImmutableList<NoPosTacletApp> localTacletApps;
     /** indices for subterms */
     private final ImmutableListArray<TermTacletAppIndex> subtermIndices;
-    /** */
     private final RuleFilter ruleFilter;
 
     /**
