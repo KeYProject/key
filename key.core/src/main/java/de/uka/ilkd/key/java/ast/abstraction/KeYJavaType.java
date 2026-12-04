@@ -152,16 +152,23 @@ public class KeYJavaType implements Type {
     }
 
 
+    /**
+     * Returns the reference to the package of this type, or null for the default package. The
+     * package is the full name without the name. The name of a member type contains the names of
+     * its enclosing types.
+     *
+     * @return the package reference, or null
+     */
     public PackageReference createPackagePrefix() {
+        final String fullName = getFullName();
+        final String name = getName();
+        final int end = fullName.endsWith("." + name) ? fullName.length() - name.length() : 0;
         PackageReference ref = null;
-        String rest = getFullName();
-        if (rest.indexOf('.') > 0) {
-            rest = rest.substring(0, rest.lastIndexOf('.') + 1);
-            while (rest.indexOf('.') > 0) {
-                String name = rest.substring(0, rest.indexOf('.'));
-                rest = rest.substring(rest.indexOf('.') + 1);
-                ref = new PackageReference(new ProgramElementName(name), ref);
-            }
+        String rest = fullName.substring(0, end);
+        while (rest.indexOf('.') > 0) {
+            String part = rest.substring(0, rest.indexOf('.'));
+            rest = rest.substring(rest.indexOf('.') + 1);
+            ref = new PackageReference(new ProgramElementName(part), ref);
         }
         return ref;
     }
