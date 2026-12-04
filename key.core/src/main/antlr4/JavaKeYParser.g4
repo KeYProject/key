@@ -216,6 +216,7 @@ varexpId: // weigl, 2021-03-12: This will be later just an arbitrary identifier.
   | CONTAINS_ASSIGNMENT
   | ISENUMTYPE
   | ISTHISREFERENCE
+  | ISINTERFACE
   | STATICMETHODREFERENCE
   | ISREFERENCEARRAY
   | ISARRAY
