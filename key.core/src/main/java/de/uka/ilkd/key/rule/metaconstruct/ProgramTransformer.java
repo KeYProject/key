@@ -249,7 +249,7 @@ public abstract class ProgramTransformer extends JavaNonTerminalProgramElement
 
     /**
      * get a list of schema variables that are needed by this entity when working given a SV
-     * instantiation set.
+     * instantiation set
      *
      * @return a list of schema variables relevant for this entity;
      */

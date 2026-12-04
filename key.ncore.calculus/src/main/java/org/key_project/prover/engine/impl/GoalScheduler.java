@@ -2,7 +2,7 @@
  * KeY is licensed under the GNU General Public License Version 2, 
  * or (at your option) any later version.
  * SPDX-License-Identifier: GPL-2.0-or-later */
-package de.uka.ilkd.key.prover.impl;
+package org.key_project.prover.engine.impl;
 
 import java.util.ArrayDeque;
 import java.util.Collections;
@@ -15,37 +15,32 @@ import org.key_project.prover.proof.ProofGoal;
 
 import org.jspecify.annotations.Nullable;
 
-/**
- * Thread-safe work queue that hands out open goals to worker threads &mdash; the scheduling core
- * of the goal-level {@link ParallelProver}.
- *
- * <p>
- * The design deliberately uses a <strong>single monitor</strong> instead of nested locks, avoiding
- * the lock-ordering fragility. It is decoupled from the prover and parameterized over the goal type
- * so it can be exercised in isolation.
- *
- * <p>
- * Lifecycle of an item:
- * <ul>
- * <li>{@link #offer}/{@link #offerAll} make a goal <em>available</em> (deduplicated by identity
- * against goals already available or in flight);
- * <li>{@link #claimNext} atomically moves an available goal to <em>in flight</em> and returns it;
- * <li>{@link #complete} marks an in-flight goal done (e.g. closed, or it produced new goals which
- * were offered);
- * <li>the queue is <em>quiescent</em> when nothing is available, in flight, <em>or</em> stalled,
- * one terminal state of the search. It is <em>not</em> the only one: search also finishes
- * when goals remain stalled but no progress can reactivate them (see {@link #claimOrAwait}).
- * </ul>
- *
- * <p>
- * {@link #claimOrAwait} blocks while no goal is available but work is still in flight (more goals
- * may yet appear), and returns {@code null} only once the search is finished &mdash; either the
- * queue is quiescent, or the only remaining goals are stalled with no progress to reactivate them.
- * This is the natural termination condition for a worker loop, and is <em>weaker</em> than
- * {@link #isQuiescent()}: a worker may terminate with stalled goals still held.
- *
- * @param <T> the goal type
- */
+/// Thread-safe work queue that hands out open goals to worker threads — the scheduling core
+/// of the goal-level Parallel Prover.
+///
+/// The design deliberately uses a **single monitor** instead of nested locks, avoiding
+/// the lock-ordering fragility. It is decoupled from the prover and parameterized over the goal
+/// type
+/// so it can be exercised in isolation.
+///
+/// Lifecycle of an item:
+///
+/// - [#offer]/[#offerAll] make a goal _available_ (deduplicated by identity
+/// against goals already available or in flight);
+/// - [#claimNext] atomically moves an available goal to _in flight_ and returns it;
+/// - [#complete] marks an in-flight goal done (e.g. closed, or it produced new goals which
+/// were offered);
+/// - the queue is _quiescent_ when nothing is available, in flight, _or_ stalled,
+/// one terminal state of the search. It is _not_ the only one: search also finishes
+/// when goals remain stalled but no progress can reactivate them (see [#claimOrAwait]).
+///
+/// [#claimOrAwait] blocks while no goal is available but work is still in flight (more goals
+/// may yet appear), and returns `null` only once the search is finished — either the
+/// queue is quiescent, or the only remaining goals are stalled with no progress to reactivate them.
+/// This is the natural termination condition for a worker loop, and is _weaker_ than
+/// [#isQuiescent()]: a worker may terminate with stalled goals still held.
+///
+/// @param <T> the goal type
 public final class GoalScheduler<T extends ProofGoal<T>> {
 
     /** Remaining work for one task */
@@ -135,6 +130,7 @@ public final class GoalScheduler<T extends ProofGoal<T>> {
     public synchronized void offerAllAsTasks(Iterable<? extends T> goals, int maxSteps) {
         taskBudget = new IdentityHashMap<>();
         for (T goal : goals) {
+            assert taskBudget != null : "@AssumeAssertion(nullness)";
             taskBudget.put(goal, new Budget(maxSteps));
             offer(goal);
         }
@@ -273,15 +269,10 @@ public final class GoalScheduler<T extends ProofGoal<T>> {
     }
 
     /**
-     * Returns an in-flight goal to the available queue for immediate re-processing. Used when a
-     * rule application aborted but the goal still has further candidate rules to try: dropping it
-     * (via
-     * {@link #complete}) would lose the goal and leave the proof open, while {@link #stall}ing
-     * would defer it to a progress-gated retry. Re-offering makes it available again right away,
-     * mirroring the single-threaded prover, which simply retries the goal after an aborted
-     * application.
+     * Returns an in-flight goal to the available queue for immediate re-processing.
+     * Re-offering makes it available again right away.
      *
-     * @param goal the in-flight goal whose rule application aborted
+     * @param goal the in-flight goal
      */
     public synchronized void reoffer(T goal) {
         inFlight.remove(goal);
@@ -326,6 +317,7 @@ public final class GoalScheduler<T extends ProofGoal<T>> {
         if (successors != null) {
             for (T s : successors) {
                 if (budget != null) {
+                    assert taskBudget != null : "@AssumeAssertion(nullness)";
                     taskBudget.put(s, budget);
                 }
                 makeAvailable(s);
