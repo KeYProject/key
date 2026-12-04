@@ -31,7 +31,8 @@ public interface ProofGoal<G extends ProofGoal<G>> {
     ///
     /// @param ruleApp the [RuleApp] to be applied
     /// @return new goal(s)
-    @Nullable
+    /// @throws org.key_project.prover.rules.RuleAbortException in case of an unexpected application
+    /// failure
     ImmutableList<G> apply(final RuleApp ruleApp);
 
     /// returns the prover component responsible for providing the next
@@ -47,4 +48,29 @@ public interface ProofGoal<G extends ProofGoal<G>> {
     /// a larger number
     /// @return long with current time of goal
     long getTime();
+
+    /// computes all effects of the rule application but does not yet apply (commit) those on the
+    /// goal. This method is called for different goals at the same time by a parallel prover.
+    /// @return a [PendingRuleApp] describing the changes (new goals etc.)
+    PendingRuleApp computeRuleApp(RuleApp ruleApp);
+
+    /**
+     * Commit phase of a rule application: the shared-state modification (proof update etc.).
+     * The parallel prover runs this under its commit lock.
+     *
+     * @param pending the result of {@link #computeRuleApp(RuleApp)}
+     * @return the new goals
+     */
+    ImmutableList<G> commitRuleApp(PendingRuleApp pending);
+
+    /// returns true if the goal is closed
+    boolean isClosed();
+
+    /**
+     * The result of {@link #computeRuleApp(RuleApp)}: everything a rule application produced that
+     * has not yet been committed to the (shared) proof.
+     * Modification of the proof object/goals see {@link #commitRuleApp(PendingRuleApp)}.
+     */
+    interface PendingRuleApp {
+    }
 }
