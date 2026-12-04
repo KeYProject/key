@@ -127,6 +127,16 @@ public class FunctionalOperationContractPO extends AbstractOperationPO implement
     }
 
     /**
+     * Returns the class that specifies the contract. A contract inherited by a subclass keeps this
+     * class. The proof obligation of a model method makes no assumption because no call of a model
+     * method proves it.
+     */
+    @Override
+    protected @Nullable KeYJavaType getEnclosingInstancesType() {
+        return getProgramMethod().isModel() ? null : getContract().getSpecifiedIn();
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override

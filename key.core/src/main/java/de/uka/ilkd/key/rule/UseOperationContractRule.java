@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.rule;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,6 +36,7 @@ import de.uka.ilkd.key.proof.mgt.ComplexRuleJustificationBySpec;
 import de.uka.ilkd.key.proof.mgt.RuleJustificationBySpec;
 import de.uka.ilkd.key.proof.rules.ComplexJustificationable;
 import de.uka.ilkd.key.rule.inst.ContextStatementBlockInstantiation;
+import de.uka.ilkd.key.speclang.Contract;
 import de.uka.ilkd.key.speclang.FunctionalOperationContract;
 import de.uka.ilkd.key.speclang.HeapContext;
 
@@ -856,12 +858,27 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
 
         }
 
+        /**
+         * Returns the classes that specify the atomic contracts of the applied contract.
+         */
+        private List<KeYJavaType> specifyingClasses() {
+            final List<KeYJavaType> result = new ArrayList<>();
+            for (Contract atomic : services.getSpecificationRepository().splitContract(contract)) {
+                final KeYJavaType specifiedIn =
+                    ((FunctionalOperationContract) atomic).getSpecifiedIn();
+                if (!result.contains(specifiedIn)) {
+                    result.add(specifiedIn);
+                }
+            }
+            return result;
+        }
+
         public @NonNull ImmutableList<Goal> apply() {
             // split goal into three/four branches
             final ImmutableList<Goal> result;
             final Goal preGoal, postGoal, excPostGoal, nullGoal;
             final ReferencePrefix rp = inst.mr.getReferencePrefix();
-            if (rp != null && !(rp instanceof ThisReference) && !(rp instanceof SuperReference)
+            if (rp != null && !JavaAstUtils.isUnqualifiedThisOrSuper(rp)
                     && !(rp instanceof TypeReference) && !(inst.pm.isStatic())) {
                 result = goal.split(4);
                 postGoal = result.get(3);
@@ -893,6 +910,13 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
                 // see #1555
                 reachableState = tb.and(reachableState,
                     tb.created(inst.pm.isConstructor() ? getQualifiedReceiver() : contractSelf));
+            }
+            if (!inst.pm.isStatic() && !inst.pm.isConstructor()) {
+                // the proof obligation of each atomic contract assumes this formula for self
+                for (KeYJavaType specifiedIn : specifyingClasses()) {
+                    reachableState = tb.and(reachableState,
+                        tb.enclosingInstancesNotNull(tb.getBaseHeap(), contractSelf, specifiedIn));
+                }
             }
             int i = 0;
             for (JTerm arg : contractParams) {
