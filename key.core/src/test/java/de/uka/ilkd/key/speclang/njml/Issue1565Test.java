@@ -1,5 +1,5 @@
 /* This file is part of KeY - https://key-project.org
- * KeY is licensed under the GNU General Public License Version 2,
+ * KeY is licensed under the GNU General Public License Version 2, 
  * or (at your option) any later version.
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.speclang.njml;
@@ -37,10 +37,23 @@ class Issue1565Test {
         return p;
     }
 
+    private static String causeMessages(Throwable t) {
+        StringBuilder sb = new StringBuilder();
+        for (Throwable c = t; c != null; c = c.getCause()) {
+            if (c.getMessage() != null) {
+                sb.append(c.getMessage()).append(' ');
+            }
+        }
+        return sb.toString();
+    }
+
     @Test
     void accessibleInLoopSpecificationIsRejected() throws Exception {
         Path dir = testcase();
-        assertThrows(ProblemLoaderException.class,
+        ProblemLoaderException ex = assertThrows(ProblemLoaderException.class,
             () -> KeYEnvironment.load(dir, null, null, null));
+        String messages = causeMessages(ex);
+        assertTrue(messages.contains("accessible"),
+            "the diagnostic must name the misplaced keyword, but was: " + messages);
     }
 }
