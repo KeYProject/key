@@ -1854,7 +1854,7 @@ assignment_read_attribute {
 \find(==>#allmodal ((modal operator))|{{ ..
   #v0 = #v.#a;
 ... }}| (post))
-\varcond( \not \static(#a (program Variable)),  \not \isArrayLength(#a (program Variable)), \hasSort(#a (program Variable), G), \not\isThisReference (#v (program Variable)),  \not \final(#a (program Variable)))
+\varcond(\not\isModelField(#a (program Variable)),  \not \static(#a (program Variable)),  \not \isArrayLength(#a (program Variable)), \hasSort(#a (program Variable), G), \not\isThisReference (#v (program Variable)),  \not \final(#a (program Variable)))
 \add [equals(#v,null)]==>[] \replacewith([]==>[false]) ;
 \replacewith([]==>[update-application(elem-update(#v0 (program Variable))(select<G>(heap,#v,#memberPVToField(#a))),#allmodal(post))]) 
 \heuristics(simplify_prog_subset, simplify_prog)
@@ -1865,7 +1865,7 @@ assignment_read_attribute_final {
 \find(==>#allmodal ((modal operator))|{{ ..
   #v0 = #v.#a;
 ... }}| (post))
-\varcond( \not \static(#a (program Variable)),  \not \isArrayLength(#a (program Variable)), \hasSort(#a (program Variable), G), \not\isThisReference (#v (program Variable)), \final(#a (program Variable)))
+\varcond(\not\isModelField(#a (program Variable)),  \not \static(#a (program Variable)),  \not \isArrayLength(#a (program Variable)), \hasSort(#a (program Variable), G), \not\isThisReference (#v (program Variable)), \final(#a (program Variable)))
 \add [equals(#v,null)]==>[] \replacewith([]==>[false]) ;
 \replacewith([]==>[update-application(elem-update(#v0 (program Variable))(final<G>(#v,#memberPVToField(#a))),#allmodal(post))]) 
 \heuristics(simplify_prog_subset, simplify_prog)
@@ -1886,7 +1886,7 @@ assignment_read_attribute_this_final {
 \find(==>#allmodal ((modal operator))|{{ ..
   #v0 = #v.#a;
 ... }}| (post))
-\varcond( \not \static(#a (program Variable)),  \not \isArrayLength(#a (program Variable)), \hasSort(#a (program Variable), G), \isThisReference (#v (program Variable)), \final(#a (program Variable)))
+\varcond(\not\isModelField(#a (program Variable)),  \not \static(#a (program Variable)),  \not \isArrayLength(#a (program Variable)), \hasSort(#a (program Variable), G), \isThisReference (#v (program Variable)), \final(#a (program Variable)))
 \replacewith([]==>[update-application(elem-update(#v0 (program Variable))(final<G>(#v,#memberPVToField(#a))),#allmodal(post))]) 
 \heuristics(simplify_prog_subset, simplify_prog)
 Choices: ((programRules:Java & runtimeExceptions:ban) & finalFields:immutable)}
@@ -1917,7 +1917,7 @@ assignment_read_static_attribute {
 \find(#allmodal ((modal operator))|{{ ..
   #v0 = @(#sv);
 ... }}| (post))
-\sameUpdateLevel\varcond(\hasSort(#sv (program StaticVariable), G),  \not \final(#sv (program StaticVariable)))
+\sameUpdateLevel\varcond(\hasSort(#sv (program StaticVariable), G),  \not \final(#sv (program StaticVariable)), \not\isModelField(#sv (program StaticVariable)))
 \replacewith(update-application(elem-update(#v0 (program Variable))(select<G>(heap,null,#memberPVToField(#sv))),#allmodal(post))) 
 \heuristics(simplify_prog_subset, simplify_prog)
 Choices: (programRules:Java & finalFields:immutable)}
@@ -1927,7 +1927,7 @@ assignment_read_static_attribute_final {
 \find(#allmodal ((modal operator))|{{ ..
   #v0 = @(#sv);
 ... }}| (post))
-\sameUpdateLevel\varcond(\hasSort(#sv (program StaticVariable), G), \final(#sv (program StaticVariable)))
+\sameUpdateLevel\varcond(\hasSort(#sv (program StaticVariable), G), \final(#sv (program StaticVariable)), \not\isModelField(#sv (program StaticVariable)))
 \replacewith(update-application(elem-update(#v0 (program Variable))(final<G>(null,#memberPVToField(#sv))),#allmodal(post))) 
 \heuristics(simplify_prog_subset, simplify_prog)
 Choices: (programRules:Java & finalFields:immutable)}
@@ -1937,7 +1937,7 @@ assignment_read_static_attribute_with_variable_prefix {
 \find(#allmodal ((modal operator))|{{ ..
   #loc = @(#v.#sv);
 ... }}| (post))
-\sameUpdateLevel\varcond(\hasSort(#sv (program StaticVariable), G))
+\sameUpdateLevel\varcond(\hasSort(#sv (program StaticVariable), G), \not\isModelField(#sv (program StaticVariable)))
 \replacewith(update-application(elem-update(#loc (program Variable))(select<G>(heap,#v,#memberPVToField(#sv))),#allmodal(post))) 
 \heuristics(simplify_prog)
 Choices: programRules:Java}
