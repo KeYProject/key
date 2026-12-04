@@ -69,7 +69,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [ testProveRules, testRunAllFunProofs, testRunAllInfProofs, testRunAllWdProofs, testProveSMTLemmas ]
+        test: [ testProveRules, testRunAllFunProofs, testRunAllInfProofs, testRunAllWdProofs, testProveSMTLemmas, testNestedTypes ]
         os: [ macos-latest, ubuntu-latest, windows-latest ]
         java: [ 21, 25, 27 ]
         z3: [ '4.15.4' ]
