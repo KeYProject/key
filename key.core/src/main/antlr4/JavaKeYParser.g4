@@ -237,6 +237,7 @@ varexpId: // weigl, 2021-03-12: This will be later just an arbitrary identifier.
   | ISMODELFIELD
   | HASSUBFORMULAS
   | FIELDTYPE
+  | FIELDJAVATYPE
   | NEW
   | NEW_TYPE_OF
   | NEW_DEPENDING_ON
