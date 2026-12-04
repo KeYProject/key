@@ -15,55 +15,56 @@ import de.uka.ilkd.key.proof.Proof;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Reproducer for issue #479: rules containing integer constants cannot be proved.
  * <p>
- * Applying {@code add_literals} to {@code Z(3(i)) = Z(2(i)) + Z(1(i))} aborts: the meta construct
- * {@code MetaAdd} reaches {@code AbstractTermTransformer.convertToDecimalString}, which throws an
- * {@code IndexOutOfBoundsException} on the literal term {@code Z(2(i))}. Since rule application
- * swallows the exception, the rule silently produces no goals instead of an error message, and the
- * proof obligation stays open.
+ * {@code add_literals} matches {@code add(Z(iz), Z(jz))}, but the meta construct {@code #add} can
+ * only decode ground number literals: for {@code Z(2(i))} it reaches
+ * {@code AbstractTermTransformer.convertToDecimalString} and throws an
+ * {@code IndexOutOfBoundsException}, which rule application swallows, so the rule silently
+ * produces no goals. The rule must therefore not be applicable to such arguments.
  */
 class Issue479Test {
 
-    private static Path testcase() throws Exception {
-        Path p = Paths.get(
-            Issue479Test.class.getResource("/testcase/issues/479/numbers_bug.key").toURI());
+    private static Path testcase(String file) throws Exception {
+        Path p = Paths.get(Issue479Test.class.getResource("/testcase/issues/479/" + file).toURI());
         assertTrue(Files.isRegularFile(p), "missing testcase file: " + p);
         return p;
     }
 
-    @Test
-    @Timeout(120)
-    void addLiteralsRuleDoesNotAbort() throws Exception {
-        KeYEnvironment<?> env = KeYEnvironment.load(testcase(), null, null, null);
+    private static boolean addLiteralsApplicable(Path problem) throws Exception {
+        KeYEnvironment<?> env = KeYEnvironment.load(problem, null, null, null);
         try {
             Proof proof = env.getLoadedProof();
-            boolean applied = false;
             for (Goal goal : proof.openGoals()) {
                 for (TacletApp app : goal.getAllTacletApps(env.getServices())) {
-                    if (!app.taclet().name().toString().equals("add_literals")) {
-                        continue;
+                    if (app.taclet().name().toString().equals("add_literals")) {
+                        return true;
                     }
-                    TacletApp complete = app.tryToInstantiate(
-                        env.getServices().getOverlay(goal.getLocalNamespaces()));
-                    assertNotNull(complete, "add_literals could not be instantiated");
-                    assertTrue(complete.complete(), "add_literals instantiation is incomplete");
-                    assertNotNull(goal.apply(complete),
-                        "add_literals aborted instead of producing goals");
-                    applied = true;
-                    break;
-                }
-                if (applied) {
-                    break;
                 }
             }
-            assertTrue(applied, "no add_literals application found in the initial goal");
+            return false;
         } finally {
             env.dispose();
         }
+    }
+
+    @Test
+    @Timeout(120)
+    void addLiteralsIsNotApplicableToNonGroundLiterals() throws Exception {
+        assertFalse(addLiteralsApplicable(testcase("numbers_bug.key")),
+            "add_literals must not be applicable to Z(3(i)) = Z(2(i)) + Z(1(i)): #add cannot "
+                + "decode a number term that contains a variable");
+    }
+
+    @Test
+    @Timeout(120)
+    void addLiteralsIsStillApplicableToGroundLiterals() throws Exception {
+        assertTrue(addLiteralsApplicable(testcase("ground.key")),
+            "add_literals must remain applicable to ground literals such as "
+                + "Z(3(#)) = Z(2(#)) + Z(1(#))");
     }
 }

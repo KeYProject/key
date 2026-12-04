@@ -124,6 +124,56 @@ public abstract class AbstractTermTransformer extends JAbstractSortedOperator
     }
 
     /**
+     * Tells whether the passed term is a decimal number literal, i.e. whether
+     * {@link #convertToDecimalString} can decode it: a chain of digit operators terminated by the
+     * number terminator, optionally negated. This is the precondition of the arithmetic meta
+     * constructs (such as {@code #add} or {@code #sub}).
+     *
+     * @param term the term to inspect
+     * @param services the services object
+     * @return true if the term can be decoded by {@link #convertToDecimalString}
+     */
+    public static boolean isNumberLiteral(Term term, Services services) {
+        IntegerLDT intModel = services.getTypeConverter().getIntegerLDT();
+        final Operator base = intModel.getNumberTerminator();
+        final Operator minus = intModel.getNegativeNumberSign();
+
+        term = skipUpdates(term);
+        Operator top = term.op();
+        while (top == minus) {
+            term = skipUpdates(term.sub(0));
+            top = term.op();
+        }
+
+        int digits = 0;
+        while (top != base) {
+            if (term.arity() == 0 || !isDigit(top, intModel)) {
+                return false;
+            }
+            digits++;
+            term = skipUpdates(term.sub(0));
+            top = term.op();
+        }
+        return digits > 0;
+    }
+
+    private static Term skipUpdates(Term term) {
+        while (term.op() == UpdateApplication.UPDATE_APPLICATION) {
+            term = term.sub(1);
+        }
+        return term;
+    }
+
+    private static boolean isDigit(Operator op, IntegerLDT intModel) {
+        for (int i = 0; i <= 9; i++) {
+            if (op == intModel.getNumberLiteralFor(i)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * @return String representing a logical integer literal in decimal representation
      */
     public static String convertToDecimalString(Term term,
