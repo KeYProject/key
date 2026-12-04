@@ -7,6 +7,7 @@ package de.uka.ilkd.key.java;
 import java.io.IOException;
 import java.util.stream.Stream;
 
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
 
@@ -54,5 +55,26 @@ public class NestedTypesTest extends ProblemFolderTest {
     @TestFactory
     Stream<DynamicTest> kinds() throws Exception {
         return problems("kinds");
+    }
+
+    /**
+     * Names in nested classes that JMLtk 1.0.1 resolves to the wrong declaration: hidden and
+     * not inherited fields, private and not inherited overloads, static methods of the
+     * enclosing class.
+     */
+    @Disabled("needs the JMLtk fixes of jmltk#124 and jmltk#125")
+    @TestFactory
+    Stream<DynamicTest> jmltk() throws Exception {
+        return problems("jmltk");
+    }
+
+    /**
+     * Qualified {@code C.this} of a class that is not the immediately enclosing one, in code and
+     * in specifications, which JMLtk 1.0.1 does not resolve to {@code C}.
+     */
+    @Disabled("needs the JMLtk fixes of jmltk#124 and jmltk#125")
+    @TestFactory
+    Stream<DynamicTest> jmltkQualifiedThis() throws Exception {
+        return problems("jmltkQualifiedThis");
     }
 }

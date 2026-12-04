@@ -1505,7 +1505,8 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
             if (qualifier.startsWith("#")) {
                 prefix = (ReferencePrefix) lookupSchemaVariable(qualifier, n);
             } else {
-                prefix = new TypeRef(typeConverter.getKeYJavaType(qualifier));
+                prefix = new TypeRef(
+                    getKeYJavaType(new ReferenceTypeImpl(n.resolve().asReferenceType())));
             }
         }
         return new ThisReference(createPositionInfo(n), createComments(n), prefix);
