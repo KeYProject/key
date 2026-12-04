@@ -232,6 +232,7 @@ varexpId: // weigl, 2021-03-12: This will be later just an arbitrary identifier.
   | EQUAL_UNIQUE
   | FREELABELIN
   | ISCONSTANT
+  | ISNUMBERLITERAL
   | HASLABEL
   | ISSTATICFIELD
   | ISMODELFIELD
