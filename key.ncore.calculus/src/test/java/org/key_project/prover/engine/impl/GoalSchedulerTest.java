@@ -299,7 +299,7 @@ public class GoalSchedulerTest {
         scheduler.offer(driver);
 
         // Stall g1, g2, g3 in that order (each is the LIFO top when claimed).
-        for (TestGoal g : List.of(g1, g2, g3)) {
+        for (TestGoal g : List.<TestGoal>of(g1, g2, g3)) {
             scheduler.offer(g);
             assertEquals(g, scheduler.claimNext());
             scheduler.stall(g);

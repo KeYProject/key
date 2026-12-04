@@ -98,7 +98,7 @@ public abstract class DefaultProver<Goal extends ProofGoal<Goal>>
                         "Proof search stopped with an internal error: the proof is marked erroneous "
                             +
                             "but can still be saved for later recovery.",
-                        proof, null, srInfo == null ? null : srInfo.getGoal(),
+                        proof, null, srInfo == null ? null : srInfo.<Goal>getGoal(),
                         System.currentTimeMillis() - time, countApplied, closedGoals);
                 }
                 var applyAutomaticTime = System.nanoTime();
@@ -110,7 +110,7 @@ public abstract class DefaultProver<Goal extends ProofGoal<Goal>>
                 }
                 if (!srInfo.isSuccess()) {
                     return new ApplyStrategyInfo<>(srInfo.message(), proof,
-                        null, srInfo.getGoal(),
+                        null, srInfo.<Goal>getGoal(),
                         System.currentTimeMillis() - time, countApplied, closedGoals);
                 }
                 countApplied++;
