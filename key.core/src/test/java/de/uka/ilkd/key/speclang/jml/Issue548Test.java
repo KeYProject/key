@@ -10,10 +10,14 @@ import de.uka.ilkd.key.control.KeYEnvironment;
 
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
  * Reproducer for issue #548: more than one model field declared in one line cannot be parsed.
+ * <p>
+ * {@code //@ model int a, b;} and {@code //@ model int[] c, d;} each declare two model fields. The
+ * declaration used to be rejected by the JML parser (`no viable alternative at input 'int a,'`),
+ * and the fix splits such a declaration into one field per declarator.
  */
 class Issue548Test {
 
@@ -21,7 +25,14 @@ class Issue548Test {
     void multipleModelFieldsInOneDeclaration() throws Exception {
         Path problem = Path.of(
             Issue548Test.class.getResource("/testcase/issues/548/problem.key").toURI());
-        assertDoesNotThrow(() -> KeYEnvironment.load(problem, null, null, null),
-            "`//@ model int a, b;` must declare two model fields");
+        KeYEnvironment<?> env = KeYEnvironment.load(problem, null, null, null);
+        try {
+            for (String name : new String[] { "a", "b", "c", "d" }) {
+                assertNotNull(env.getJavaInfo().getAttribute(name, "Test"),
+                    "model field '" + name + "' from the multi-declarator declaration is missing");
+            }
+        } finally {
+            env.dispose();
+        }
     }
 }

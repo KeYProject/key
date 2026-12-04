@@ -484,8 +484,13 @@ class TextualTranslator extends JmlParserBaseVisitor<Object> {
     @Override
     public Object visitField_declaration(JmlParser.Field_declarationContext ctx) {
         assert !mods.isEmpty();
-        TextualJMLFieldDecl inv = new TextualJMLFieldDecl(mods, ctx);
-        finishConstruct(inv);
+        // one declaration may declare several fields: `model int a, b;`
+        for (JmlParser.DeclaratorContext declarator : ctx.declarator()) {
+            constructs = constructs.append(new TextualJMLFieldDecl(mods, ctx, declarator));
+        }
+        mods = ImmutableList.nil();
+        methodContract = null;
+        loopContract = null;
         return null;
     }
 

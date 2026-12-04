@@ -155,7 +155,8 @@ returns_clause: RETURNS predornot? SEMI_TOPLEVEL;
 name_clause: SPEC_NAME STRING_LITERAL SEMICOLON ;
 //old_clause: OLD modifiers type IDENT INITIALISER ;
 
-field_declaration: typespec IDENT (LBRACKET RBRACKET)* initialiser? SEMI_TOPLEVEL;
+field_declaration: typespec declarator (COMMA declarator)* SEMI_TOPLEVEL;
+declarator: IDENT (LBRACKET RBRACKET)* initialiser?;
 method_declaration: typespec IDENT param_list (method_body=mbody_block | SEMI_TOPLEVEL);
 mbody_block: LBRACE mbody_var* mbody_statement RBRACE;
 mbody_statement:
