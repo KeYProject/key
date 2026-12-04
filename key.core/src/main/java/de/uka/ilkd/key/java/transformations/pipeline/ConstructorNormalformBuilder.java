@@ -18,9 +18,11 @@
 package de.uka.ilkd.key.java.transformations.pipeline;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import com.github.javaparser.ast.AccessSpecifier;
 import com.github.javaparser.ast.Modifier;
 import com.github.javaparser.ast.NodeList;
 import com.github.javaparser.ast.body.*;
@@ -30,7 +32,9 @@ import com.github.javaparser.ast.stmt.ExplicitConstructorInvocationStmt;
 import com.github.javaparser.ast.stmt.ExpressionStmt;
 import com.github.javaparser.ast.stmt.Statement;
 import com.github.javaparser.ast.type.ClassOrInterfaceType;
+import com.github.javaparser.ast.type.PrimitiveType;
 import com.github.javaparser.ast.type.VoidType;
+import com.github.javaparser.resolution.declarations.ResolvedReferenceTypeDeclaration;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -138,7 +142,7 @@ public class ConstructorNormalformBuilder extends JavaTransformerAbstract {
             if (parameters.isEmpty()) {
                 attachEmptyDefaultConstructor(cd);
             }
-            parameters.add(implictParameter);
+            parameters.add(0, implictParameter);
         }
 
         if (!cd.resolve().isJavaLangObject()) {
@@ -148,11 +152,16 @@ public class ConstructorNormalformBuilder extends JavaTransformerAbstract {
                         : null;
 
 
+            final ClassOrInterfaceDeclaration innerSuperclass = innerSuperclass(cd);
             // call default constructor (super.$init())
             if (originalFirst == null || !originalFirst.isExplicitConstructorInvocationStmt()) {
+                final NodeList<Expression> superArgs = new NodeList<>();
+                if (innerSuperclass != null) {
+                    superArgs.add(superEnclosingInstance(cd, innerSuperclass, etId));
+                }
                 body.addStatement(implictParameter != null ? 1 : 0,
-                    new MethodCallExpr(new SuperExpr(),
-                        PipelineConstants.CONSTRUCTOR_NORMALFORM_IDENTIFIER));
+                    new MethodCallExpr(new SuperExpr(), null,
+                        PipelineConstants.CONSTRUCTOR_NORMALFORM_IDENTIFIER, superArgs));
                 addInitializers(cd, body, implictParameter != null ? 1 : 0);
             } else {
                 // the first statement has to be a this or super constructor call
@@ -174,39 +183,54 @@ public class ConstructorNormalformBuilder extends JavaTransformerAbstract {
                                 .map(TransformationPipelineServices::cloneList)
                                 .orElse(new NodeList<>());
 
+                    if (implictParameter != null) {
+                        useEnclosingParameter(cd, constructorCall, etId);
+                    }
                     final NodeList<Expression> params =
                         TransformationPipelineServices.cloneList(constructorCall.getArguments());
                     if (implictParameter != null)
-                        params.add(implictParameter.getNameAsExpression());
+                        params.add(0, implictParameter.getNameAsExpression());
 
                     var methodCall = new MethodCallExpr(new ThisExpr(),
                         types,
                         PipelineConstants.CONSTRUCTOR_NORMALFORM_IDENTIFIER,
                         params);
                     body.replace(constructorCall, new ExpressionStmt(methodCall));
+                    if (implictParameter != null) {
+                        // javac stores the enclosing instance only in the constructor that
+                        // calls super(...)
+                        body.getStatement(0).remove();
+                    }
                 } else {
-                    NodeList<Expression> args = constructorCall.getArguments();
-                    /*
-                     * if (constructorCall.getExpression().isPresent()) {
-                     * if (args == null) args = new NodeList<>();
-                     * args.add((constructorCall.getExpression().get()));
-                     * } else if (!cd.resolve().getAllAncestors().isEmpty()) {
-                     * if (args == null) args = new NodeList<>();
-                     * args.add(new NameExpr(etId));
-                     * }
-                     */
-                    // TODO weigl: detect whether super is also an inner class. This class has to be
-                    // an inner class
-                    // of the same outer class (JLS). If so, add $ENCLOSING_THIS to the parameters
-                    // else not!
-
-                    // var container = type.containerType();//?
+                    final NodeList<Expression> args =
+                        TransformationPipelineServices.cloneList(constructorCall.getArguments());
+                    int superIndex = implictParameter != null ? 1 : 0;
+                    if (innerSuperclass != null && constructorCall.getExpression().isPresent()) {
+                        // o.super(...): o is evaluated and checked for null before the arguments
+                        // (JLS 8.8.7.1). The read of $created performs the null check.
+                        final var superOwner = (TypeDeclaration<?>) innerSuperclass
+                                .getParentNode().orElseThrow();
+                        final var local = new NameExpr("$superEnclosing");
+                        body.addStatement(superIndex++, new ExpressionStmt(
+                            new VariableDeclarationExpr(new VariableDeclarator(
+                                services.getType(superOwner),
+                                local.getNameAsString(),
+                                constructorCall.getExpression().get().clone()))));
+                        body.addStatement(superIndex++, new ExpressionStmt(
+                            new VariableDeclarationExpr(new VariableDeclarator(
+                                PrimitiveType.booleanType(), "$superEnclosingChecked",
+                                new FieldAccessExpr(local.clone(),
+                                    PipelineConstants.IMPLICIT_CREATED)))));
+                        args.add(0, local.clone());
+                    } else if (innerSuperclass != null) {
+                        args.add(0, superEnclosingInstance(cd, innerSuperclass, etId));
+                    }
                     var expr = new MethodCallExpr(new SuperExpr(),
                         null,
                         PipelineConstants.CONSTRUCTOR_NORMALFORM_IDENTIFIER,
                         args);
                     body.replace(constructorCall, new ExpressionStmt(expr));
-                    addInitializers(cd, body, implictParameter != null ? 1 : 0);
+                    addInitializers(cd, body, superIndex);
                 }
             }
 
@@ -239,6 +263,159 @@ public class ConstructorNormalformBuilder extends JavaTransformerAbstract {
         }
     }
 
+
+    /**
+     * Replaces the references to enclosing instances in the arguments of a call this(...) by
+     * expressions on the parameter {@code $ENCLOSING_THIS}. The arguments are evaluated before the
+     * delegated constructor stores the field {@code $enclosingThis} (JLS 8.8.7.1). A qualified
+     * this {@code T.this}, and a field or method of an enclosing class {@code T} used without
+     * qualifier, refer to the instance of {@code T} reached from the parameter. javac compiles
+     * these references in the same way.
+     *
+     * @param cd the class whose constructor is transformed
+     * @param call the call this(...)
+     * @param etId the name of the parameter for the enclosing instance of {@code cd}
+     */
+    private void useEnclosingParameter(ClassOrInterfaceDeclaration cd,
+            ExplicitConstructorInvocationStmt call, String etId) {
+        final var self = cd.resolve();
+        final List<Runnable> replacements = new ArrayList<>();
+        for (Expression argument : call.getArguments()) {
+            for (ThisExpr e : argument.findAll(ThisExpr.class)) {
+                if (e.getTypeName().isPresent()) {
+                    final var target = e.resolve().asReferenceType();
+                    if (!target.getQualifiedName().equals(self.getQualifiedName())) {
+                        replacements.add(() -> e.replace(enclosingInstance(cd, target, etId)));
+                    }
+                }
+            }
+            for (NameExpr e : argument.findAll(NameExpr.class)) {
+                final var declaration = e.resolve();
+                if (declaration.isField()
+                        && !TransformationPipelineServices.isStatic(declaration.asField())) {
+                    final var field = declaration.asField();
+                    final var target = memberOwner(cd, field.accessSpecifier(),
+                        field.declaringType().asReferenceType());
+                    if (target != null) {
+                        replacements.add(() -> e.replace(new FieldAccessExpr(
+                            enclosingInstance(cd, target, etId), e.getNameAsString())));
+                    }
+                }
+            }
+            for (MethodCallExpr e : argument.findAll(MethodCallExpr.class)) {
+                if (e.getScope().isEmpty()) {
+                    final var method = e.resolve();
+                    if (!method.isStatic()) {
+                        final var target =
+                            memberOwner(cd, method.accessSpecifier(), method.declaringType());
+                        if (target != null) {
+                            replacements
+                                    .add(() -> e.setScope(enclosingInstance(cd, target, etId)));
+                        }
+                    }
+                }
+            }
+        }
+        replacements.forEach(Runnable::run);
+    }
+
+    /**
+     * Returns the innermost class enclosing {@code cd} that has a member declared in
+     * {@code owner} with the given access. Returns null if {@code cd} has the member itself.
+     */
+    private static @Nullable ResolvedReferenceTypeDeclaration memberOwner(
+            ClassOrInterfaceDeclaration cd, AccessSpecifier access,
+            ResolvedReferenceTypeDeclaration owner) {
+        TypeDeclaration<?> current = cd;
+        while (true) {
+            final var type = current.resolve();
+            if (TransformationPipelineServices.isMember(type, access, owner)) {
+                return current == cd ? null : type;
+            }
+            if (!current.isNestedType()) {
+                return null;
+            }
+            current = (TypeDeclaration<?>) current.getParentNode().orElseThrow();
+        }
+    }
+
+    /**
+     * Returns the expression for the instance of the enclosing class {@code target} reached from
+     * the parameter for the enclosing instance of {@code cd}: {@code $ENCLOSING_THIS} for the
+     * directly enclosing class, {@code $ENCLOSING_THIS.$enclosingThis} for the next one, and so
+     * on.
+     */
+    private static Expression enclosingInstance(ClassOrInterfaceDeclaration cd,
+            ResolvedReferenceTypeDeclaration target, String etId) {
+        Expression result = new NameExpr(etId);
+        var current = (TypeDeclaration<?>) cd.getParentNode().orElseThrow();
+        while (!current.resolve().getQualifiedName().equals(target.getQualifiedName())) {
+            result = new FieldAccessExpr(result, PipelineConstants.IMPLICIT_ENCLOSING_THIS);
+            current = (TypeDeclaration<?>) current.getParentNode().orElseThrow();
+        }
+        return result;
+    }
+
+    /**
+     * Returns the declaration of the superclass of a class if the superclass is an inner class.
+     * An inner class is a nested class that is neither declared static nor a member of an
+     * interface.
+     *
+     * @param cd a class
+     * @return the declaration of the superclass, or null if it is no inner class
+     */
+    private @Nullable ClassOrInterfaceDeclaration innerSuperclass(ClassOrInterfaceDeclaration cd) {
+        if (cd.getExtendedTypes().isEmpty()) {
+            return null;
+        }
+        final var superType = cd.getExtendedTypes(0).resolve();
+        if (!superType.isReferenceType()) {
+            return null;
+        }
+        final var declaration = superType.asReferenceType().getTypeDeclaration()
+                .flatMap(d -> d.toAst()).orElse(null);
+        if (!(declaration instanceof ClassOrInterfaceDeclaration s) || s.isInterface()
+                || !s.isNestedType() || s.isStatic()) {
+            return null;
+        }
+        final var parent = s.getParentNode().orElseThrow();
+        if (parent instanceof ClassOrInterfaceDeclaration p && p.isInterface()
+                || parent instanceof AnnotationDeclaration) {
+            return null;
+        }
+        return s;
+    }
+
+    /**
+     * Returns the enclosing instance that a call super(...) without qualifier passes to the
+     * constructor of an inner superclass (JLS 8.8.7.1). It is the n-th lexically enclosing
+     * instance of the created object. The n-th lexically enclosing class of {@code cd} is the
+     * innermost one that is a subclass of the class declaring the superclass. The expression is
+     * {@code $ENCLOSING_THIS} for n = 1, {@code $ENCLOSING_THIS.$enclosingThis} for n = 2, and so
+     * on.
+     *
+     * @param cd the class whose constructor is transformed
+     * @param superclass the declaration of the inner superclass
+     * @param etId the name of the parameter for the enclosing instance of {@code cd}
+     * @return the expression for the enclosing instance
+     */
+    private Expression superEnclosingInstance(ClassOrInterfaceDeclaration cd,
+            ClassOrInterfaceDeclaration superclass, String etId) {
+        final var owner =
+            ((TypeDeclaration<?>) superclass.getParentNode().orElseThrow()).resolve();
+        Expression result = new NameExpr(etId);
+        TypeDeclaration<?> current = cd;
+        while (current.isNestedType() && !current.isStatic()) {
+            final var enclosing = (TypeDeclaration<?>) current.getParentNode().orElseThrow();
+            if (enclosing.resolve().canBeAssignedTo(owner)) {
+                return result;
+            }
+            result = new FieldAccessExpr(result, PipelineConstants.IMPLICIT_ENCLOSING_THIS);
+            current = enclosing;
+        }
+        throw reportError(cd, "No enclosing instance of type %s is in scope for the superclass "
+            + "constructor call of %s", owner.getQualifiedName(), cd.getNameAsString());
+    }
 
     private Optional<ClassOrInterfaceDeclaration> getEnclosingClass(
             ClassOrInterfaceDeclaration cd) {

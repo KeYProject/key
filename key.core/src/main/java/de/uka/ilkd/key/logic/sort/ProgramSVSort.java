@@ -589,7 +589,8 @@ public abstract class ProgramSVSort extends SortImpl {
 
     /**
      * This sort represents a type of program schema variables that match only on Class Instance
-     * Creation Expressions, new C(), where all arguments are simple expressions.
+     * Creation Expressions, new C(), where all arguments are simple expressions. An instance
+     * creation o.new C() with an enclosing instance does not match.
      */
     private static class SimpleNewSVSort extends ProgramSVSort {
 
@@ -599,10 +600,10 @@ public abstract class ProgramSVSort extends SortImpl {
 
         @Override
         protected boolean canStandFor(ProgramElement check, Services services) {
-            if (!(check instanceof New)) {
+            if (!(check instanceof New n) || n.getReferencePrefix() != null) {
                 return false;
             }
-            for (Expression arg : ((New) check).getArguments()) {
+            for (Expression arg : n.getArguments()) {
                 if (NONSIMPLEEXPRESSION.canStandFor(arg, services)) {
                     return false;
                 }
@@ -614,7 +615,8 @@ public abstract class ProgramSVSort extends SortImpl {
 
     /**
      * This sort represents a type of program schema variables that match only on Class Instance
-     * Creation Expressions, new C(), where at least one argument is a non-simple expression
+     * Creation Expressions, new C(), where at least one argument is a non-simple expression. An
+     * instance creation o.new C() with an enclosing instance does not match.
      */
     private static class NonSimpleNewSVSort extends ProgramSVSort {
 
@@ -624,10 +626,10 @@ public abstract class ProgramSVSort extends SortImpl {
 
         @Override
         protected boolean canStandFor(ProgramElement check, Services services) {
-            if (!(check instanceof New)) {
+            if (!(check instanceof New n) || n.getReferencePrefix() != null) {
                 return false;
             }
-            for (Expression arg : ((New) check).getArguments()) {
+            for (Expression arg : n.getArguments()) {
                 if (NONSIMPLEEXPRESSION.canStandFor(arg, services)) {
                     return true;
                 }

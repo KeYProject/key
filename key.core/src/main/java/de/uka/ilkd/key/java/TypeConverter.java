@@ -211,16 +211,17 @@ public final class TypeConverter {
             LOGGER.warn("WARNING: metaclass references not supported yet");
             throw new IllegalArgumentException("TypeConverter could not handle" + " this");
         } else if (prefix instanceof ProgramConstant c) {
-            // the base case: the leftmost item is a local variable
+            // the base case: the leftmost item is a compile time constant static field
             return tb.var(c);
         } else if (prefix instanceof LocationVariable lv) {
             // the base case: the leftmost item is a local variable
             return tb.var(lv);
         } else if (prefix instanceof ArrayReference) {
             return convertArrayReference((ArrayReference) prefix, ec);
-        } else if (prefix instanceof ThisReference) {
-            if (prefix.getReferencePrefix() != null
-                    && (prefix.getReferencePrefix() instanceof TypeReference tr)) {
+        } else if (prefix instanceof ThisReference || prefix instanceof SuperReference) {
+            // T.super denotes the object T.this, or this if T is an interface (JLS 15.12.4.1)
+            if (prefix.getReferencePrefix() instanceof TypeReference tr
+                    && !services.getJavaInfo().isInterface(tr.getKeYJavaType())) {
                 KeYJavaType kjt = tr.getKeYJavaType();
                 return findThisForSortExact(kjt.getSort(), ec);
             }
@@ -364,8 +365,8 @@ public final class TypeConverter {
             return convertArrayReference((ArrayReference) pe, ec);
         } else if (pe instanceof Literal) {
             return convertLiteralExpression((Literal) pe);
-        } else if (pe instanceof ThisReference) {
-            return convertReferencePrefix((ThisReference) pe, ec);
+        } else if (pe instanceof ThisReference || pe instanceof SuperReference) {
+            return convertReferencePrefix((ReferencePrefix) pe, ec);
         } else if (pe instanceof ParenthesizedExpression) {
             return convertToLogicElement(((ParenthesizedExpression) pe).getChildAt(0), ec);
         } else if (pe instanceof Instanceof) {
@@ -538,9 +539,6 @@ public final class TypeConverter {
      * @return the KeYJavaType of expression <tt>e</tt>
      */
     public KeYJavaType getKeYJavaType(Expression e, ExecutionContext ec) {
-        if (e instanceof ThisReference) {
-            return ec.getTypeReference().getKeYJavaType();
-        }
         return e.getKeYJavaType(services, ec);
     }
 
@@ -797,7 +795,7 @@ public final class TypeConverter {
                 return false;
             }
         } catch (EvaluationException e) {
-            throw new RuntimeException(e);
+            return false;
         }
     }
 

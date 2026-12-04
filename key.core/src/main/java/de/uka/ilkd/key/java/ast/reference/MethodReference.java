@@ -299,12 +299,19 @@ public class MethodReference extends JavaNonTerminalProgramElement
     }
 
     /**
-     * returns the static KeYJavaType of the methods prefix
+     * Returns the static type of the prefix of this method reference. For a reference without a
+     * prefix, the static type is the innermost class that declares or inherits the referenced
+     * method. The search starts at the class of {@code ec} and continues with its enclosing
+     * classes (JLS 15.12.1).
+     *
+     * @param services the services
+     * @param ec the execution context of this reference
+     * @return the static type of the prefix
      */
     public KeYJavaType determineStaticPrefixType(Services services, ExecutionContext ec) {
         KeYJavaType prefixType;
         if (prefix == null) {
-            prefixType = ec.getTypeReference().getKeYJavaType();
+            prefixType = classToSearch(services, ec);
         } else {
             if (prefix instanceof Expression) {
                 prefixType = ((Expression) prefix).getKeYJavaType(services, ec);
@@ -315,6 +322,41 @@ public class MethodReference extends JavaNonTerminalProgramElement
         return prefixType;
     }
 
+    /**
+     * Returns the innermost class that declares or inherits this method. The search starts at
+     * the class of {@code ec} and follows {@code $enclosingThis}. If no class on this path has
+     * the method, the method is static and its declaring class is returned. Returns the class
+     * of {@code ec} if the method is not found.
+     */
+    private KeYJavaType classToSearch(Services services, ExecutionContext ec) {
+        final KeYJavaType context = ec.getTypeReference().getKeYJavaType();
+        final IProgramMethod pm = method(services, context, ec);
+        if (pm == null) {
+            return context;
+        }
+        KeYJavaType type = context;
+        while (!services.getJavaInfo().isMember(type, pm, pm.getContainerType())) {
+            final ProgramVariable enclosing = services.getJavaInfo()
+                    .getAttribute(PipelineConstants.IMPLICIT_ENCLOSING_THIS, type);
+            if (enclosing == null) {
+                return pm.getContainerType();
+            }
+            type = enclosing.getKeYJavaType();
+        }
+        return type;
+    }
+
+    /**
+     * Returns the method that this reference calls. The lookup starts in {@code refPrefixType}.
+     * If the method is not found there, it continues in the classes that enclose the class of
+     * {@code ec}. The normal form {@code $init} of a constructor is looked up in
+     * {@code refPrefixType} only, because a constructor belongs to its class.
+     *
+     * @param services the services
+     * @param refPrefixType the static type of the prefix
+     * @param ec the execution context of this reference
+     * @return the called method, or null if none is found
+     */
     public IProgramMethod method(Services services, KeYJavaType refPrefixType,
             ExecutionContext ec) {
         final String methodName = name.toString();
@@ -324,6 +366,9 @@ public class MethodReference extends JavaNonTerminalProgramElement
         IProgramMethod pm =
             services.getJavaInfo().getProgramMethod(refPrefixType, methodName, sig,
                 ec.getTypeReference().getKeYJavaType());
+        if (implicit() && methodName.equals(PipelineConstants.CONSTRUCTOR_NORMALFORM_IDENTIFIER)) {
+            return pm;
+        }
         while (inst != null && pm == null) {
             KeYJavaType classType = inst.getKeYJavaType();
             pm = services.getJavaInfo().getProgramMethod(classType, methodName, sig,

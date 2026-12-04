@@ -16,6 +16,7 @@ import de.uka.ilkd.key.java.ast.Statement;
 import de.uka.ilkd.key.java.ast.declaration.LocalVariableDeclaration;
 import de.uka.ilkd.key.java.ast.expression.Assignment;
 import de.uka.ilkd.key.java.ast.expression.Expression;
+import de.uka.ilkd.key.java.ast.expression.PassiveExpression;
 import de.uka.ilkd.key.java.ast.expression.operator.New;
 import de.uka.ilkd.key.java.ast.reference.ExecutionContext;
 import de.uka.ilkd.key.java.ast.reference.MethodOrConstructorReference;
@@ -80,8 +81,14 @@ public class EvaluateArgs extends ProgramTransformer {
 
         final ExecutionContext ec = svInst.getExecutionContext();
 
-        MethodOrConstructorReference mr = (MethodOrConstructorReference) //
-        (pe instanceof Assignment<?> a && JavaAstUtils.isCopyAssignment(a) ? a.getChildAt(1) : pe);
+        ProgramElement reference =
+            pe instanceof Assignment<?> a && JavaAstUtils.isCopyAssignment(a) ? a.getChildAt(1)
+                    : pe;
+        final boolean passive = reference instanceof PassiveExpression;
+        if (passive) {
+            reference = ((PassiveExpression) reference).getChildAt(0);
+        }
+        MethodOrConstructorReference mr = (MethodOrConstructorReference) reference;
 
         List<Statement> evalstat = new LinkedList<>();
 
@@ -112,8 +119,8 @@ public class EvaluateArgs extends ProgramTransformer {
             resMR = KeYJavaASTFactory.methodCall(newCalled, ((MethodReference) mr).getMethodName(),
                 newArgs);
         } else if (mr instanceof New) {
-            resMR = KeYJavaASTFactory.newOperator(mr.getReferencePrefix(),
-                ((New) mr).getTypeReference(), newArgs);
+            resMR = KeYJavaASTFactory.newOperator(newCalled, ((New) mr).getTypeReference(),
+                newArgs);
         } else if (mr instanceof SuperConstructorReference) {
             resMR = KeYJavaASTFactory.superConstructor(mr.getReferencePrefix(), newArgs);
         } else if (mr instanceof ThisConstructorReference) {
@@ -123,11 +130,13 @@ public class EvaluateArgs extends ProgramTransformer {
             resMR = null;
         }
 
+        final Expression result = passive
+                ? KeYJavaASTFactory.passiveExpression((Expression) resMR)
+                : (Expression) resMR;
         if (pe instanceof Assignment<?> a && JavaAstUtils.isCopyAssignment(a)) {
-            res[res.length - 1] = KeYJavaASTFactory.assign(a.getExpressionAt(0),
-                (Expression) resMR);
+            res[res.length - 1] = KeYJavaASTFactory.assign(a.getExpressionAt(0), result);
         } else {
-            res[res.length - 1] = resMR;
+            res[res.length - 1] = (Statement) result;
         }
 
         return new ProgramElement[] { KeYJavaASTFactory.block(res) };

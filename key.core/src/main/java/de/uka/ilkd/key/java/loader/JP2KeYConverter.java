@@ -28,9 +28,9 @@ import de.uka.ilkd.key.java.ast.expression.operator.*;
 import de.uka.ilkd.key.java.ast.reference.*;
 import de.uka.ilkd.key.java.ast.statement.*;
 import de.uka.ilkd.key.java.transformations.ConstantExpressionEvaluator;
-import de.uka.ilkd.key.java.transformations.EvaluationException;
 import de.uka.ilkd.key.java.transformations.MarkerStatementHelper;
 import de.uka.ilkd.key.java.transformations.pipeline.JMLTransformer;
+import de.uka.ilkd.key.java.transformations.pipeline.TransformationPipelineServices;
 import de.uka.ilkd.key.ldt.HeapLDT;
 import de.uka.ilkd.key.ldt.JavaDLTheory;
 import de.uka.ilkd.key.logic.ProgramElementName;
@@ -53,6 +53,7 @@ import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.parsing.Position;
 
 import com.github.javaparser.Range;
+import com.github.javaparser.StaticJavaParser;
 import com.github.javaparser.ast.*;
 import com.github.javaparser.ast.Modifier;
 import com.github.javaparser.ast.body.*;
@@ -67,19 +68,19 @@ import com.github.javaparser.ast.key.*;
 import com.github.javaparser.ast.key.sv.*;
 import com.github.javaparser.ast.modules.*;
 import com.github.javaparser.ast.nodeTypes.NodeWithModifiers;
+import com.github.javaparser.ast.nodeTypes.NodeWithVariables;
 import com.github.javaparser.ast.stmt.*;
 import com.github.javaparser.ast.type.*;
 import com.github.javaparser.ast.visitor.GenericVisitorAdapter;
 import com.github.javaparser.ast.visitor.Visitable;
 import com.github.javaparser.resolution.UnsolvedSymbolException;
+import com.github.javaparser.resolution.declarations.ResolvedFieldDeclaration;
 import com.github.javaparser.resolution.declarations.ResolvedReferenceTypeDeclaration;
 import com.github.javaparser.resolution.declarations.ResolvedValueDeclaration;
 import com.github.javaparser.resolution.model.typesystem.ReferenceTypeImpl;
 import com.github.javaparser.resolution.types.ResolvedType;
 import com.github.javaparser.resolution.types.ResolvedVoidType;
 import com.github.javaparser.symbolsolver.JavaSymbolSolver;
-import com.github.javaparser.symbolsolver.javaparsermodel.declarations.JavaParserFieldDeclaration;
-import com.github.javaparser.symbolsolver.javaparsermodel.declarations.JavaParserVariableDeclaration;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -203,6 +204,21 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         int dimensions = n.getLevels().size();
         ResolvedType rtype = n.calculateResolvedType();
         return new NewArray(pi, c, children, type, getKeYJavaType(rtype), dimensions, ai);
+    }
+
+    /**
+     * Converts an array initializer without {@code new} (JLS 10.6). It initializes a declared
+     * variable or, after the pipeline moved an instance field initializer into the constructor, the
+     * target of an assignment. Its type is the type of that variable.
+     */
+    @Override
+    public Object visit(ArrayInitializerExpr n, Void arg) {
+        final ResolvedType type = switch (n.getParentNode().orElseThrow()) {
+            case VariableDeclarator v -> v.getType().resolve();
+            case AssignExpr a -> a.getTarget().calculateResolvedType();
+            default -> reportUnsupportedElement(n);
+        };
+        return visitArrayInitializerExpr(n, getKeYJavaType(type));
     }
 
     private ArrayInitializer visitArrayInitializerExpr(ArrayInitializerExpr n, KeYJavaType type) {
@@ -338,7 +354,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
     public Object visit(CharLiteralExpr n, Void arg) {
         PositionInfo pi = createPositionInfo(n);
         List<Comment> c = createComments(n);
-        return new CharLiteral(pi, c, n.getValue().charAt(0));
+        return new CharLiteral(pi, c, n.asChar());
     }
 
     @Override
@@ -708,7 +724,11 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
     public Object visit(DoubleLiteralExpr n, Void arg) {
         PositionInfo pi = createPositionInfo(n);
         List<Comment> c = createComments(n);
-        return new DoubleLiteral(pi, c, n.getValue());
+        final String value = n.getValue();
+        if (value.endsWith("f") || value.endsWith("F")) {
+            return new FloatLiteral(value);
+        }
+        return new DoubleLiteral(pi, c, value);
     }
 
     @Override
@@ -1142,6 +1162,38 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         return addToMapping(n, method);
     }
 
+    /**
+     * Returns the prefix of an unqualified access to a field. The prefix is null for a static
+     * field and for a field that is a member of the class containing the access. Otherwise the
+     * field belongs to an enclosing class (JLS 15.11.1). The prefix is then the qualified this of
+     * the innermost enclosing class that has the field as a member.
+     *
+     * @param access the unqualified field access
+     * @param field the accessed field
+     * @return the prefix, or null for an access through this
+     */
+    private @Nullable ReferencePrefix implicitFieldPrefix(NameExpr access,
+            ResolvedFieldDeclaration field) {
+        if (TransformationPipelineServices.isStatic(field)) {
+            return null;
+        }
+        final ResolvedReferenceTypeDeclaration owner = field.declaringType().asReferenceType();
+        var enclosing = access.findAncestor(com.github.javaparser.ast.body.TypeDeclaration.class);
+        boolean innermost = true;
+        while (enclosing.isPresent()) {
+            ResolvedReferenceTypeDeclaration type = enclosing.get().resolve();
+            if (TransformationPipelineServices.isMember(type, field.accessSpecifier(), owner)) {
+                return innermost ? null
+                        : new ThisReference(
+                            new TypeRef(getKeYJavaType(new ReferenceTypeImpl(type))));
+            }
+            innermost = false;
+            enclosing = enclosing.get()
+                    .findAncestor(com.github.javaparser.ast.body.TypeDeclaration.class);
+        }
+        return null;
+    }
+
     @Override
     public Object visit(NameExpr n, Void arg) {
         String name = n.getNameAsString();
@@ -1177,53 +1229,37 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         }
 
         Node ast = target.toAst().get();
-        VariableDeclarator decl = null;
-        if (target instanceof JavaParserFieldDeclaration field) {
-            decl = field.getVariableDeclarator();
-        } else if (target instanceof JavaParserVariableDeclaration localVar) {
-            decl = localVar.getVariableDeclarator();
-        } ;
-        VariableDeclaration other = null;
+        // A field or local variable declaration can declare several variables.
+        final VariableDeclarator decl = ast instanceof NodeWithVariables<?> declaration
+                ? declaration.getVariables().stream()
+                        .filter(v -> v.getNameAsString().equals(target.getName()))
+                        .findFirst().orElseThrow()
+                : null;
         // The declarator of an earlier declared variable is already present if
         // referencing a later initializer of the same declaration. In that case
         // we must not revisit the declaration itself.
-        if (decl == null || mapping.nodeToKeY(decl) == null) {
-            VariableDeclaration tmp = (VariableDeclaration) mapping.nodeToKeY(ast);
-            other = tmp == null ? accept(ast) : tmp;
+        if ((decl == null || mapping.nodeToKeY(decl) == null) && mapping.nodeToKeY(ast) == null) {
+            accept(ast);
         }
-        PositionInfo pi = createPositionInfo(n);
-        List<Comment> c = createComments(n);
-        if (target instanceof JavaParserFieldDeclaration f) {
-            // Field declarations can have multiple variables
-            VariableSpecification keyDecl = (VariableSpecification) Objects
-                    .requireNonNull(mapping.nodeToKeY(f.getVariableDeclarator()));
-            ProgramVariable pv = (ProgramVariable) keyDecl.getProgramVariable();
-            if (pv.isMember()) {
-                // TODO javaparser prefix null? should we add default this?
-                return new FieldReference(pi, c, pv, null);
-            }
-            // This seems to happen when we create a fake field in JavaService::createContext
-            return pv;
+        final VariableSpecification spec;
+        if (decl != null) {
+            spec = (VariableSpecification) Objects.requireNonNull(mapping.nodeToKeY(decl));
+        } else if (mapping.nodeToKeY(ast) instanceof VariableDeclaration declaration
+                && declaration.getVariables().size() == 1) {
+            spec = declaration.getVariables().get(0);
+        } else {
+            return reportUnsupportedElement(ast);
         }
-        if (target instanceof JavaParserVariableDeclaration v) {
-            // Variable declarations can have multiple variables
-            VariableSpecification keyDecl = (VariableSpecification) Objects
-                    .requireNonNull(mapping.nodeToKeY(v.getVariableDeclarator()));
-            return keyDecl.getProgramVariable();
+        final IProgramVariable variable = spec.getProgramVariable();
+        if (target.isField() && variable instanceof ProgramVariable pv && pv.isMember()) {
+            return new FieldReference(createPositionInfo(n), createComments(n), pv,
+                implicitFieldPrefix(n, target.asField()));
         }
-        if (other != null && other.getVariables().size() == 1) {
-            IProgramVariable var = other.getVariables().get(0).getProgramVariable();
-            if (other instanceof de.uka.ilkd.key.java.ast.declaration.FieldDeclaration) {
-                if (var instanceof ProgramVariable pv) {
-                    return new FieldReference(pv, new ThisReference());
-                } else if (var instanceof SchemaVariable sv) {
-                    return new SchematicFieldReference(sv, new ThisReference());
-                }
-            } else {
-                return var;
-            }
+        if (target.isField() && variable instanceof SchemaVariable sv) {
+            return new SchematicFieldReference(sv, new ThisReference());
         }
-        return reportUnsupportedElement(target.toAst().get());
+        // a field that is not a member is created by JavaService::createContext
+        return variable;
     }
 
     @Override
@@ -1248,7 +1284,9 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
                 bodies, true, false, null, null,
                 true, false, true, ImmutableList.of());
         }
-        return new New(pi, c, args, type, decl);
+        ReferencePrefix enclosingInstance =
+            n.getScope().<ReferencePrefix>map(this::accept).orElse(null);
+        return new New(pi, c, args, type, decl, enclosingInstance);
     }
 
     @Override
@@ -1408,8 +1446,18 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
     public Object visit(SuperExpr n, Void arg) {
         PositionInfo pi = createPositionInfo(n);
         List<Comment> c = createComments(n);
-        // TODO
         ReferencePrefix path = null;
+        if (n.getTypeName().isPresent()) {
+            final Name qualifier = n.getTypeName().get();
+            if (qualifier.asString().startsWith("#")) {
+                path = (ReferencePrefix) lookupSchemaVariable(qualifier.asString(), n);
+            } else {
+                final ClassOrInterfaceType type =
+                    StaticJavaParser.parseClassOrInterfaceType(qualifier.asString());
+                type.setParentNode(n);
+                path = new TypeRef(getKeYJavaType(type.resolve()));
+            }
+        }
         return new SuperReference(path, pi, c);
     }
 
@@ -1453,8 +1501,12 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
     public Object visit(ThisExpr n, Void arg) {
         ReferencePrefix prefix = null;
         if (n.typeName() != null) {
-            KeYJavaType ty = typeConverter.getKeYJavaType(n.typeName().asString());
-            prefix = new TypeRef(ty);
+            final String qualifier = n.typeName().asString();
+            if (qualifier.startsWith("#")) {
+                prefix = (ReferencePrefix) lookupSchemaVariable(qualifier, n);
+            } else {
+                prefix = new TypeRef(typeConverter.getKeYJavaType(qualifier));
+            }
         }
         return new ThisReference(createPositionInfo(n), createComments(n), prefix);
     }
@@ -1499,6 +1551,9 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
                     return new IntLiteral(pi, c, Integer.MIN_VALUE);
                 }
                 return new IntLiteral(pi, c, -num.intValue());
+            }
+            if (expr instanceof LongLiteralExpr lit) {
+                return new LongLiteral(pi, c, -lit.asNumber().longValue());
             }
             return new UnaryOperator(pi, c, NEGATIVE, accept(expr));
         }
@@ -1567,63 +1622,26 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
     }
 
     /**
-     * @return a literal constant representing the value of <code>p_er</code>
+     * Returns the value of a static constant variable (JLS 4.12.4) as a literal of its type, or
+     * null for any other variable.
      */
-    private Literal getLiteralFor(LiteralExpr lit) {
-        if (lit.isBooleanLiteralExpr()) {
-            return BooleanLiteral.getBooleanLiteral(lit.asBooleanLiteralExpr().getValue());
-        } else if (lit.isCharLiteralExpr()) {
-            return new CharLiteral(lit.asCharLiteralExpr().getValue());
-        } else if (lit.isDoubleLiteralExpr()) {
-            // TODO javaparser there are only double or float literals in jp
-            return new DoubleLiteral(lit.asDoubleLiteralExpr().getValue());
-        } else if (lit.isIntegerLiteralExpr()) {
-            // TODO javaparser there are only int literals in jp, not byte short int
-            String value = lit.asIntegerLiteralExpr().getValue();
-            // TODO weigl 1L is a javaparser int literal?
-            if (value.endsWith("L") || value.endsWith("l")) {
-                return new LongLiteral(value);
-            } else {
-                return new IntLiteral(value);
-            }
-        } else if (lit.isLongLiteralExpr()) {
-            return new LongLiteral(lit.asLongLiteralExpr().getValue());
-        } else if (lit.isNullLiteralExpr()) {
-            return new NullLiteral();
-        } else if (lit.isStringLiteralExpr()) {
-            assert lit.asStringLiteralExpr().getValue() != null;
-            return new StringLiteral(lit.asStringLiteralExpr().getValue());
-        } else if (lit.isTextBlockLiteralExpr()) {
-            return new StringLiteral(lit.asTextBlockLiteralExpr().getValue());
-        } else {
-            return reportUnsupportedElement(lit);
-        }
-    }
-
-    /**
-     * @return a literal constant representing the value of the initializer of
-     *         <code>recoderVarSpec</code>, if the variable is a compile-time constant, and
-     *         <code>null</code> otherwise
-     */
-    private Literal getCompileTimeConstantInitializer(FullVariableDeclarator spec) {
-        // Necessary condition: the field is static and final
+    private @Nullable Literal getCompileTimeConstantInitializer(FullVariableDeclarator spec) {
         if (!spec.isFinal || !spec.isStatic) {
             return null;
         }
+        return evaluator.valueOf(spec.decl).map(JP2KeYVisitor::toLiteral).orElse(null);
+    }
 
-        Optional<com.github.javaparser.ast.expr.Expression> init = spec.decl.getInitializer();
-
-        if (init.isPresent()) {
-            try {
-                com.github.javaparser.ast.expr.Expression expr = evaluator.evaluate(init.get());
-                if (expr.isLiteralExpr()) {
-                    return getLiteralFor(expr.asLiteralExpr());
-                }
-            } catch (EvaluationException ignored) {
-            }
-        }
-
-        return null;
+    private static Literal toLiteral(Object value) {
+        return switch (value) {
+            case Boolean b -> BooleanLiteral.getBooleanLiteral(b);
+            case Character c -> new CharLiteral(c);
+            case Long l -> new LongLiteral(l);
+            case Float f -> new FloatLiteral(f);
+            case Double d -> new DoubleLiteral(d);
+            case String s -> new StringLiteral(StringLiteral.quote(s));
+            default -> new IntLiteral(((Number) value).intValue());
+        };
     }
 
     /**

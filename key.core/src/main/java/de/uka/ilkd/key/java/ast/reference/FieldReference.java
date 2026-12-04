@@ -98,16 +98,6 @@ public class FieldReference extends VariableReference
         return prefix;
     }
 
-    /*
-     * returns true if the reference prefix is an explicit or implicit this reference this field
-     * reference does not refer to a static field
-     */
-    public boolean referencesOwnInstanceField() {
-        return (prefix == null || prefix instanceof ThisReference)
-                && !getProgramVariable().isStatic();
-    }
-
-
     /**
      * Set reference prefix.
      *
