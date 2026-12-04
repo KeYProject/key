@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.rule;
 
+import de.uka.ilkd.key.java.JavaAstUtils;
 import de.uka.ilkd.key.java.JavaTools;
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.TypeConverter;
@@ -180,7 +181,7 @@ public final class ObserverToUpdateRule implements BuiltInRule {
         final ImmutableList<Goal> result;
         final Goal contGoal, nullGoal;
         final ReferencePrefix rp = inst.fieldReference.getReferencePrefix();
-        if (rp != null && !(rp instanceof ThisReference) && !(rp instanceof SuperReference)
+        if (rp != null && !JavaAstUtils.isUnqualifiedThisOrSuper(rp)
                 && !(rp instanceof TypeReference) && !(inst.modelField.isStatic())) {
             result = goal.split(2);
             contGoal = result.tail().head();
@@ -244,7 +245,7 @@ public final class ObserverToUpdateRule implements BuiltInRule {
         final ImmutableList<Goal> result;
         final Goal contGoal, nullGoal;
         final ReferencePrefix rp = inst.mr().getReferencePrefix();
-        if (rp != null && !(rp instanceof ThisReference) && !(rp instanceof SuperReference)
+        if (rp != null && !JavaAstUtils.isUnqualifiedThisOrSuper(rp)
                 && !(rp instanceof TypeReference) && !(inst.pm().isStatic())) {
             result = goal.split(2);
             contGoal = result.tail().head();

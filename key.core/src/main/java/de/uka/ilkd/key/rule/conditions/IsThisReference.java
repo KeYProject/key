@@ -17,7 +17,10 @@ import org.key_project.logic.op.sv.SchemaVariable;
 
 
 /**
- * This variable condition checks if a given type denotes an abstract class or interface type.
+ * The variable condition that holds if a schema variable is instantiated with an unqualified this
+ * reference. The proof obligation of an instance method assumes that {@code this} is not null. A
+ * qualified this reference {@code T.this} does not satisfy the condition. Its value is a stored
+ * enclosing instance. No assumption excludes null for a stored enclosing instance.
  */
 public final class IsThisReference extends VariableConditionAdapter {
 
@@ -42,8 +45,8 @@ public final class IsThisReference extends VariableConditionAdapter {
         if (var != this.var) {
             return true;
         }
-        // boolean isThisRef = instMap.getInstantiation(var) instanceof ThisReference;
-        boolean isThisRef = instCandidate instanceof ThisReference;
+        boolean isThisRef =
+            instCandidate instanceof ThisReference tr && tr.getReferencePrefix() == null;
         return negated != isThisRef;
     }
 

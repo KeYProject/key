@@ -594,6 +594,17 @@ public abstract class AbstractOperationPO extends AbstractPO {
     protected abstract KeYJavaType getCalleeKeYJavaType();
 
     /**
+     * Returns the class whose enclosing instance fields the proof obligation assumes not null for
+     * self. A caller of the contract proves the same formula for the receiver. The default is
+     * null, meaning that the proof obligation makes no such assumption.
+     *
+     * @return the class, or null
+     */
+    protected @Nullable KeYJavaType getEnclosingInstancesType() {
+        return null;
+    }
+
+    /**
      * Builds the code to execute in different statement blocks. 1. code to execute before the try
      * block 2. code to execute in the try block 3. code to execute in the catch block 4. code to
      * execute in the finally block
@@ -634,6 +645,10 @@ public abstract class AbstractOperationPO extends AbstractPO {
         final JTerm enclosingThisOK =
             generateEnclosingThisCreated(heaps, enclosingThisVar, services);
 
+        // "self.$enclosingThis != null" for the fields of the class that specifies the contract
+        final JTerm enclosingInstancesNotNull = generateEnclosingInstancesNotNull(
+            getProgramMethod(), selfVar, getEnclosingInstancesType());
+
         // "MyClass::exactInstance(self) = TRUE"
         final JTerm selfExactType = generateSelfExactType(getProgramMethod(), selfVar, selfKJT);
 
@@ -655,7 +670,7 @@ public abstract class AbstractOperationPO extends AbstractPO {
         }
 
         JTerm result = tb.and(wellFormed != null ? wellFormed : tb.tt(), selfNotNull, selfCreated,
-            enclosingThisOK, selfExactType, paramsOK, mbyAtPreDef);
+            enclosingThisOK, enclosingInstancesNotNull, selfExactType, paramsOK, mbyAtPreDef);
 
         return tb.addLabelToAllSubs(result, new Origin(SpecType.REQUIRES));
     }

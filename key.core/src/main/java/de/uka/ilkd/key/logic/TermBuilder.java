@@ -5,11 +5,13 @@
 package de.uka.ilkd.key.logic;
 
 import java.math.BigInteger;
+import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import de.uka.ilkd.key.java.JavaInfo;
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.TypeConverter;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
@@ -1971,6 +1973,42 @@ public class TermBuilder {
 
     public JTerm created(JTerm o) {
         return created(getBaseHeap(), o);
+    }
+
+    /**
+     * Returns the formula that the enclosing instances of an object are not null in a heap. The
+     * formula contains a conjunct for the field {@code $enclosingThis} of the given class. It
+     * contains a conjunct for this field of each superclass. Each enclosing instance contributes
+     * the formula for the type of its field.
+     *
+     * @param h the heap
+     * @param o the object
+     * @param type the class of the object whose fields the formula covers
+     * @return the conjunction, or true if neither the class nor a superclass is an inner class
+     */
+    public JTerm enclosingInstancesNotNull(JTerm h, JTerm o, KeYJavaType type) {
+        final List<JTerm> conjuncts = new ArrayList<>();
+        collectEnclosingInstancesNotNull(h, o, type, new ArrayList<>(), conjuncts);
+        return and(conjuncts);
+    }
+
+    private void collectEnclosingInstancesNotNull(JTerm h, JTerm o, KeYJavaType type,
+            List<KeYJavaType> path, List<JTerm> conjuncts) {
+        final JavaInfo javaInfo = services.getJavaInfo();
+        final KeYJavaType object = javaInfo.getJavaLangObject();
+        for (KeYJavaType c = type; c != null && !c.equals(object); c = javaInfo.getSuperclass(c)) {
+            final ProgramVariable field =
+                javaInfo.getAttribute(PipelineConstants.IMPLICIT_ENCLOSING_THIS, c);
+            if (field == null || path.contains(field.getKeYJavaType())) {
+                continue;
+            }
+            final JTerm enclosing = select(field.sort(), h, o, (LocationVariable) field);
+            conjuncts.add(not(equals(enclosing, NULL())));
+            path.add(field.getKeYJavaType());
+            collectEnclosingInstancesNotNull(h, enclosing, field.getKeYJavaType(), path,
+                conjuncts);
+            path.removeLast();
+        }
     }
 
     public JTerm initialized(JTerm o) {

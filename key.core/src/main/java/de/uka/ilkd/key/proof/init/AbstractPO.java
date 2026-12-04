@@ -32,6 +32,8 @@ import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableSet;
 import org.key_project.util.collection.Pair;
 
+import org.jspecify.annotations.Nullable;
+
 
 /**
  * An abstract proof obligation implementing common functionality.
@@ -168,6 +170,23 @@ public abstract class AbstractPO implements IPersistablePO {
             return tb.tt();
         }
         return generateCreated(heaps, selfVar, services);
+    }
+
+    /**
+     * Generates the general assumption that the enclosing instances of self are not null. The
+     * formula is {@link TermBuilder#enclosingInstancesNotNull} for the base heap.
+     *
+     * @param pm The {@link IProgramMethod} to execute.
+     * @param selfVar The self variable.
+     * @param type The class whose enclosing instance fields are covered, or null for none.
+     * @return The term representing the general assumption.
+     */
+    protected JTerm generateEnclosingInstancesNotNull(IProgramMethod pm, ProgramVariable selfVar,
+            @Nullable KeYJavaType type) {
+        if (selfVar == null || pm.isConstructor() || type == null) {
+            return tb.tt();
+        }
+        return tb.enclosingInstancesNotNull(tb.getBaseHeap(), tb.var(selfVar), type);
     }
 
     /**
