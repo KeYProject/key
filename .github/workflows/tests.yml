@@ -89,11 +89,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [ testProveRules, testRunAllFunProofs, testRunAllInfProofs, testRunAllWdProofs, testNestedTypes, mt-proofs ]
+        test: [ testProveRules, testRunAllFunProofs, testRunAllInfProofs, testRunAllWdProofs, testJavaSemantics, mt-proofs ]
         os: [ ubuntu-24.04 ]
         java: [ 21 ]
         include:
-          - test: testNestedTypes
+          - test: testJavaSemantics
             gating: true
           - test: mt-proofs
             tasks: "testMtStress testMt2w testMt4w"
