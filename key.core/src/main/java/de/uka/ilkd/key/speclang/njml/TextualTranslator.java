@@ -261,6 +261,22 @@ class TextualTranslator extends JmlParserBaseVisitor<Object> {
         return null;
     }
 
+    /**
+     * Ensures that a clause which is otherwise only valid in a method contract starts one when it
+     * is the first clause of a method-level JML comment. The grammar also accepts such a clause on
+     * the class level (where a model-field dependency would need the {@code field:} colon), so
+     * without this the first {@code accessible}/{@code assignable} clause of a contract is lost or
+     * hits an assertion.
+     */
+    private TextualJMLSpecCase ensureMethodContract() {
+        if (methodContract == null) {
+            methodContract = new TextualJMLSpecCase(mods, Behavior.NONE);
+            constructs = constructs.append(methodContract);
+            mods = ImmutableList.nil();
+        }
+        return methodContract;
+    }
+
     @Override
     public Object visitAccessible_clause(JmlParser.Accessible_clauseContext ctx) {
         boolean depends = ctx.MEASURED_BY() != null || ctx.COLON() != null;
@@ -272,10 +288,8 @@ class TextualTranslator extends JmlParserBaseVisitor<Object> {
             if (depends) {
                 TextualJMLDepends d = new TextualJMLDepends(mods, heaps, ctx2);
                 finishConstruct(d);
-            } else if (methodContract != null) {
-                methodContract.addClause(ACCESSIBLE, heap, ctx2);
             } else {
-                assert false;
+                ensureMethodContract().addClause(ACCESSIBLE, heap, ctx2);
             }
         }
         return null;
@@ -294,12 +308,14 @@ class TextualTranslator extends JmlParserBaseVisitor<Object> {
         for (Name heap : heaps) {
             if (methodContract != null) {
                 methodContract.addClause(isFree ? ASSIGNABLE_FREE : ASSIGNABLE, heap, ctx2);
-            }
-            if (loopContract != null) {
+            } else if (loopContract != null) {
                 loopContract.addClause(
                     isFree ? TextualJMLLoopSpec.ClauseHd.ASSIGNABLE_FREE
                             : TextualJMLLoopSpec.ClauseHd.ASSIGNABLE,
                     heap, ctx2);
+            } else {
+                ensureMethodContract().addClause(isFree ? ASSIGNABLE_FREE : ASSIGNABLE, heap,
+                    ctx2);
             }
         }
         return null;
