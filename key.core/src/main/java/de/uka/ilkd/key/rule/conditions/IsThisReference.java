@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.rule.conditions;
 
 import de.uka.ilkd.key.java.Services;
+import de.uka.ilkd.key.java.ast.reference.SuperReference;
 import de.uka.ilkd.key.java.ast.reference.ThisReference;
 import de.uka.ilkd.key.logic.op.ProgramSV;
 import de.uka.ilkd.key.logic.sort.ProgramSVSort;
@@ -17,7 +18,9 @@ import org.key_project.logic.op.sv.SchemaVariable;
 
 
 /**
- * This variable condition checks if a given type denotes an abstract class or interface type.
+ * This variable condition checks whether a program schema variable is instantiated with a
+ * reference to the current instance. Both {@code this} and {@code super} qualify, as a
+ * {@code super} reference denotes the same object.
  */
 public final class IsThisReference extends VariableConditionAdapter {
 
@@ -43,7 +46,8 @@ public final class IsThisReference extends VariableConditionAdapter {
             return true;
         }
         // boolean isThisRef = instMap.getInstantiation(var) instanceof ThisReference;
-        boolean isThisRef = instCandidate instanceof ThisReference;
+        boolean isThisRef =
+            instCandidate instanceof ThisReference || instCandidate instanceof SuperReference;
         return negated != isThisRef;
     }
 
