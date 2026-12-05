@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.rule.conditions;
 
 import de.uka.ilkd.key.java.Services;
+import de.uka.ilkd.key.java.ast.reference.SuperReference;
 import de.uka.ilkd.key.java.ast.reference.ThisReference;
 import de.uka.ilkd.key.logic.op.ProgramSV;
 import de.uka.ilkd.key.logic.sort.ProgramSVSort;
@@ -18,9 +19,10 @@ import org.key_project.logic.op.sv.SchemaVariable;
 
 /**
  * The variable condition that holds if a schema variable is instantiated with an unqualified this
- * reference. The proof obligation of an instance method assumes that {@code this} is not null. A
- * qualified this reference {@code T.this} does not satisfy the condition. Its value is a stored
- * enclosing instance. No assumption excludes null for a stored enclosing instance.
+ * or super reference. The proof obligation of an instance method assumes that {@code this} is not
+ * null, and an unqualified {@code super} reference denotes the same object. A qualified reference
+ * {@code T.this} or {@code T.super} does not satisfy the condition. Its value is a stored enclosing
+ * instance. No assumption excludes null for a stored enclosing instance.
  */
 public final class IsThisReference extends VariableConditionAdapter {
 
@@ -46,7 +48,9 @@ public final class IsThisReference extends VariableConditionAdapter {
             return true;
         }
         boolean isThisRef =
-            instCandidate instanceof ThisReference tr && tr.getReferencePrefix() == null;
+            instCandidate instanceof ThisReference tr && tr.getReferencePrefix() == null
+                    || instCandidate instanceof SuperReference sr
+                            && sr.getReferencePrefix() == null;
         return negated != isThisRef;
     }
 
