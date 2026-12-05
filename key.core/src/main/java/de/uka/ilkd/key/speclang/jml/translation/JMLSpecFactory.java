@@ -330,43 +330,48 @@ public class JMLSpecFactory {
         for (int i = 0, m = sc.getStatementCount(); i < m; i++) {
             Statement s = sc.getStatementAt(i);
 
-            if (s instanceof For) {
-                ImmutableList<VariableSpecification> avs = ((For) s).getVariablesInScope();
-                for (int j = 0, n = avs.size(); j < n; j++) {
-                    VariableSpecification vs = avs.get(j);
-                    LocationVariable pv = (LocationVariable) vs.getProgramVariable();
-                    result = result.prepend(pv);
-                }
-            }
-
             if (s == loop) {
-                return result;
-            } else if (s instanceof LocalVariableDeclaration) {
-                ImmutableList<VariableSpecification> vars =
-                    ((LocalVariableDeclaration) s).getVariables();
-                for (int j = 0, n = vars.size(); j < n; j++) {
-                    LocationVariable pv = (LocationVariable) vars.get(j).getProgramVariable();
-                    result = result.prepend(pv);
+                if (s instanceof For forStatement) {
+                    result = result.prepend(variablesInScope(forStatement));
                 }
-            } else if (s instanceof StatementContainer) {
-                ImmutableList<LocationVariable> lpv =
-                    collectLocalVariables((StatementContainer) s, loop);
-                if (lpv != null) {
-                    result = result.prepend(lpv);
+                return result;
+            } else if (s instanceof LocalVariableDeclaration declaration) {
+                for (VariableSpecification vs : declaration.getVariables()) {
+                    result = result.prepend((LocationVariable) vs.getProgramVariable());
+                }
+            } else if (s instanceof StatementContainer container) {
+                ImmutableList<LocationVariable> visible = collectLocalVariables(container, loop);
+                if (visible != null) {
+                    // The variables of an enclosing for loop are in scope for the nested loop.
+                    if (s instanceof For forStatement) {
+                        visible = visible.prepend(variablesInScope(forStatement));
+                    }
+                    result = result.prepend(visible);
                     return result;
                 }
-            } else if (s instanceof BranchStatement bs) {
-                for (int j = 0, n = bs.getBranchCount(); j < n; j++) {
-                    ImmutableList<LocationVariable> lpv =
-                        collectLocalVariables(bs.getBranchAt(j), loop);
-                    if (lpv != null) {
-                        result = result.prepend(lpv);
+            } else if (s instanceof BranchStatement branch) {
+                for (int j = 0, n = branch.getBranchCount(); j < n; j++) {
+                    ImmutableList<LocationVariable> visible =
+                        collectLocalVariables(branch.getBranchAt(j), loop);
+                    if (visible != null) {
+                        result = result.prepend(visible);
                         return result;
                     }
                 }
             }
         }
         return null;
+    }
+
+    /**
+     * Collects the local variables declared in the header of the given for loop.
+     */
+    private ImmutableList<LocationVariable> variablesInScope(For forStatement) {
+        ImmutableList<LocationVariable> result = ImmutableList.nil();
+        for (VariableSpecification vs : forStatement.getVariablesInScope()) {
+            result = result.prepend((LocationVariable) vs.getProgramVariable());
+        }
+        return result;
     }
 
     private ModifierKind getVisibility(TextualJMLConstruct textualConstruct) {
@@ -1677,27 +1682,24 @@ public class JMLSpecFactory {
         final int statementCount = container.getStatementCount();
         for (int i = 0; i < statementCount; i++) {
             final Statement s = container.getStatementAt(i);
-            if (s instanceof For) {
-                final ImmutableList<VariableSpecification> variables =
-                    ((For) s).getVariablesInScope();
-                for (int j = 0; j < variables.size(); j++) {
-                    result =
-                        result.prepend((LocationVariable) variables.get(j).getProgramVariable());
-                }
-            }
+
             if (s == statement) {
-                return result;
-            } else if (s instanceof LocalVariableDeclaration) {
-                final ImmutableList<VariableSpecification> variables =
-                    ((LocalVariableDeclaration) s).getVariables();
-                for (int j = 0; j < variables.size(); j++) {
-                    result =
-                        result.prepend((LocationVariable) variables.get(j).getProgramVariable());
+                if (s instanceof For forStatement) {
+                    result = result.prepend(variablesInScope(forStatement));
                 }
-            } else if (s instanceof StatementContainer) {
+                return result;
+            } else if (s instanceof LocalVariableDeclaration declaration) {
+                for (VariableSpecification vs : declaration.getVariables()) {
+                    result = result.prepend((LocationVariable) vs.getProgramVariable());
+                }
+            } else if (s instanceof StatementContainer nestedContainer) {
                 final ImmutableList<LocationVariable> visibleLocalVariables =
-                    collectLocalVariablesVisibleTo(statement, (StatementContainer) s);
+                    collectLocalVariablesVisibleTo(statement, nestedContainer);
                 if (visibleLocalVariables != null) {
+                    // The variables of an enclosing for loop are in scope for the statement.
+                    if (s instanceof For forStatement) {
+                        result = result.prepend(variablesInScope(forStatement));
+                    }
                     result = result.prepend(visibleLocalVariables);
                     return result;
                 }
