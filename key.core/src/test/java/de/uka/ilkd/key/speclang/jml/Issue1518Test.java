@@ -13,8 +13,8 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
 /**
- * Reproducer for issue #1518: passing {@code null} to a model method in a JML invariant causes an
- * assertion failure during method resolution.
+ * Regression test for issue #1518: a {@code null} argument to a model method in a JML invariant
+ * must resolve during specification translation.
  */
 class Issue1518Test {
 
