@@ -950,7 +950,7 @@ class Translator extends JmlParserBaseVisitor<Object> {
 
     @Override
     public Object visitNull_(JmlParser.Null_Context ctx) {
-        return new SLExpression(tb.NULL());
+        return new SLExpression(tb.NULL(), javaInfo.getNullType());
     }
 
     @Override
