@@ -5,7 +5,6 @@
 package de.uka.ilkd.key.rule.conditions;
 
 import de.uka.ilkd.key.java.Services;
-import de.uka.ilkd.key.logic.op.AbstractTermTransformer;
 import de.uka.ilkd.key.rule.VariableConditionAdapter;
 import de.uka.ilkd.key.rule.inst.SVInstantiations;
 
@@ -40,7 +39,7 @@ public final class NumberLiteralCondition extends VariableConditionAdapter {
         if (!(subst instanceof Term t)) {
             return false;
         }
-        return negation ^ AbstractTermTransformer.isNumberLiteral(t, services);
+        return negation ^ services.getTypeConverter().getIntegerLDT().isNumberLiteral(t);
     }
 
     @Override
