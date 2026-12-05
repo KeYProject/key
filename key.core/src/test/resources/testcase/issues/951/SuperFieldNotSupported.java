@@ -8,5 +8,6 @@ class SuperFieldNotSupported extends A {
     /*@ ensures true; */
     void m() {
         super.field = 20;
+        int read = super.field;
     }
 }
