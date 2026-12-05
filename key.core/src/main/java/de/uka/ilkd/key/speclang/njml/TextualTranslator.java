@@ -131,7 +131,7 @@ class TextualTranslator extends JmlParserBaseVisitor<Object> {
         methodContract = new TextualJMLSpecCase(mods, behaviour);
         loopContract = null;
         constructs = constructs.append(methodContract);
-        super.visitSpec_body(ctx.spec_body());
+        accept(ctx.spec_body());
         methodContract = null;
         mods = ImmutableList.nil();
         return null;
@@ -153,20 +153,33 @@ class TextualTranslator extends JmlParserBaseVisitor<Object> {
         };
     }
 
+    /**
+     * Translates a (possibly nested) specification body.
+     * <p>
+     * JML allows a specification case to be nested: the clauses before the nesting are shared by
+     * all nested cases, and the bare outer case is not a specification case of its own. Each
+     * nested body therefore gets a copy of the clauses collected so far and the outer construct is
+     * dropped again (see issue #220).
+     */
     @Override
     public Object visitSpec_body(JmlParser.Spec_bodyContext ctx) {
         acceptAll(ctx.a);
         if (ctx.NEST_START() != null) {
             final TextualJMLSpecCase base = methodContract;
-            if (ctx.inner != null) {
-                assert base != null;
+            assert base != null;
+
+            // the bare outer case is not a contract, its clauses go to the nested cases
+            if (!constructs.isEmpty() && constructs.skip(constructs.size() - 1).head() == base) {
+                constructs = constructs.take(constructs.size() - 1);
+            }
+
+            if (!ctx.inner.isEmpty()) {
                 methodContract = base.copy();
                 constructs = constructs.append(methodContract);
                 acceptAll(ctx.inner);
             }
 
             for (JmlParser.Spec_bodyContext it : ctx.spec_body()) {
-                assert base != null;
                 methodContract = base.copy();
                 constructs = constructs.append(methodContract);
                 accept(it);
