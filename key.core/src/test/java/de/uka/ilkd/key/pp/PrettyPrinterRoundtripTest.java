@@ -27,6 +27,7 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -122,7 +123,9 @@ public class PrettyPrinterRoundtripTest {
     /**
      * Sequence concatenation is printed with the standard infix operator {@code +} in the Unicode
      * notation used by the sequent view (issue #1329). For operands of sort {@code Seq} the parser
-     * resolves {@code +} to {@code seqConcat}, so the printed form can be read back.
+     * resolves {@code +} to {@code seqConcat}, so the printed form can be read back. A
+     * left-associative chain of singletons is printed as the compact literal {@code ⟨t1, ..., tn⟩};
+     * every other concatenation keeps the infix form, so distinct terms stay distinguishable.
      */
     private static final String[][] UNICODE_SEQ_CASES = {
         { "seqEmpty", "\u2329\u232A" },
@@ -131,6 +134,18 @@ public class PrettyPrinterRoundtripTest {
         { "seqConcat(s1, s2)", "s1 + s2" },
         { "seqConcat(seqConcat(s1, s2), s3)", "s1 + s2 + s3" },
         { "seqConcat(s1, seqConcat(s2, s3))", "s1 + (s2 + s3)" },
+        { "seqConcat(seqSingleton(1), seqSingleton(2))", "\u23291, 2\u232A" },
+        { "seqConcat(seqConcat(seqSingleton(1), seqSingleton(2)), seqSingleton(3))",
+            "\u23291, 2, 3\u232A" },
+        { "seqConcat(seqSingleton(1), seqConcat(seqSingleton(2), seqSingleton(3)))",
+            "\u23291\u232A + \u23292, 3\u232A" },
+        { "seqConcat(seqConcat(seqSingleton(1), seqSingleton(2)), "
+            + "seqConcat(seqSingleton(3), seqSingleton(4)))",
+            "\u23291, 2\u232A + \u23293, 4\u232A" },
+        { "seqConcat(seqSingleton(1), seqEmpty)", "\u23291\u232A + \u2329\u232A" },
+        { "seqConcat(seqEmpty, seqSingleton(1))", "\u2329\u232A + \u23291\u232A" },
+        { "seqConcat(seqConcat(seqSingleton(1), seqSingleton(2)), seqEmpty)",
+            "\u23291, 2\u232A + \u2329\u232A" },
     };
 
     public static Stream<Arguments> getUnicodeSeqCases() {
@@ -157,11 +172,30 @@ public class PrettyPrinterRoundtripTest {
     }
 
     @Test
-    void unicodeSequenceConcatWithEmptyIsElided() {
+    void unicodeSequenceConcatDoesNotElideEmpty() {
         JTerm concat = io.parseExpression("seqConcat(seqSingleton(1), seqEmpty)");
-        assertEquals("\u23291\u232A", printWithUnicodeNotation(concat));
-        assertEqualModAlpha(io.parseExpression("seqSingleton(1)"),
-            io.parseExpression(printWithUnicodeNotation(concat)));
+        assertEquals("\u23291\u232A + \u2329\u232A", printWithUnicodeNotation(concat));
+        assertEqualModAlpha(concat, io.parseExpression(printWithUnicodeNotation(concat)));
+    }
+
+    @Test
+    void unicodeSequenceDistinguishesTermsThatDifferByEmpty() {
+        JTerm withEmpty =
+            io.parseExpression("seqConcat(seqConcat(seqSingleton(1), seqSingleton(2)), seqEmpty)");
+        JTerm withoutEmpty =
+            io.parseExpression("seqConcat(seqSingleton(1), seqSingleton(2))");
+        assertNotEquals(printWithUnicodeNotation(withEmpty),
+            printWithUnicodeNotation(withoutEmpty));
+    }
+
+    @Test
+    void unicodeSequenceDistinguishesAssociativity() {
+        JTerm leftAssoc = io.parseExpression(
+            "seqConcat(seqConcat(seqSingleton(1), seqSingleton(2)), seqSingleton(3))");
+        JTerm rightAssoc = io.parseExpression(
+            "seqConcat(seqSingleton(1), seqConcat(seqSingleton(2), seqSingleton(3)))");
+        assertNotEquals(printWithUnicodeNotation(leftAssoc),
+            printWithUnicodeNotation(rightAssoc));
     }
 
     private void assertEqualModAlpha(JTerm expected, JTerm actual) {

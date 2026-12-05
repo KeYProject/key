@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.pp;
 
 import java.util.Iterator;
+import java.util.List;
 import java.util.Set;
 
 import de.uka.ilkd.key.control.TermLabelVisibilityManager;
@@ -1835,17 +1836,25 @@ public class LogicPrinter {
     }
 
     /**
-     * Prints a term in the position of an infix operator whose operator symbol was elided by the
-     * notation, for instance when {@code seqConcat(x, seqEmpty)} is printed as {@code x}. No
-     * operator symbol and no block indentation are emitted; {@code ass} is the associativity the
-     * term would have as an operand of the infix operator.
+     * Prints the elements of a left-associative sequence concatenation as the compact sequence
+     * literal {@code ⟨t1, ..., tn⟩}.
      *
-     * @param t the term to print
-     * @param ass the associativity for this term
+     * @param elements the arguments of the concatenated {@code seqSingleton} terms, in order
+     * @param lDelimiter the left delimiter of the literal
+     * @param rDelimiter the right delimiter of the literal
      */
-    public void printElidedInfixTerm(JTerm t, int ass) {
-        layouter.startTerm(1);
-        maybeParens(t, ass);
+    public void printSeqLiteral(List<JTerm> elements, String lDelimiter, String rDelimiter) {
+        layouter.startTerm(elements.size());
+        layouter.print(lDelimiter).beginC(0);
+        for (int i = 0; i < elements.size(); i++) {
+            if (i > 0) {
+                layouter.print(",").brk(1, 0);
+            }
+            layouter.markStartSub();
+            printTerm(elements.get(i));
+            layouter.markEndSub();
+        }
+        layouter.print(rDelimiter).end();
     }
 
     /**
