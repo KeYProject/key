@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.pp;
 
 import java.util.Iterator;
+import java.util.List;
 import java.util.Set;
 
 import de.uka.ilkd.key.control.TermLabelVisibilityManager;
@@ -1832,6 +1833,28 @@ public class LogicPrinter {
      */
     public String result() {
         return layouter.result();
+    }
+
+    /**
+     * Prints the elements of a left-associative sequence concatenation as the compact sequence
+     * literal {@code ⟨t1, ..., tn⟩}.
+     *
+     * @param elements the arguments of the concatenated {@code seqSingleton} terms, in order
+     * @param lDelimiter the left delimiter of the literal
+     * @param rDelimiter the right delimiter of the literal
+     */
+    public void printSeqLiteral(List<JTerm> elements, String lDelimiter, String rDelimiter) {
+        layouter.startTerm(elements.size());
+        layouter.print(lDelimiter).beginC(0);
+        for (int i = 0; i < elements.size(); i++) {
+            if (i > 0) {
+                layouter.print(",").brk(1, 0);
+            }
+            layouter.markStartSub();
+            printTerm(elements.get(i));
+            layouter.markEndSub();
+        }
+        layouter.print(rDelimiter).end();
     }
 
     /**

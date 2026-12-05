@@ -104,6 +104,11 @@ primitive_term
    | abbreviation
    | accessterm
    | literals
+   | seq_term
+   ;
+
+seq_term
+   : UTF_SEQ_SINGLETON_L (t += term (COMMA t += term)*)? UTF_SEQ_SINGLETON_R
    ;
 
 termEOF

@@ -5,7 +5,9 @@
 package de.uka.ilkd.key.pp;
 
 import java.math.BigInteger;
+import java.util.ArrayList;
 import java.util.Iterator;
+import java.util.List;
 
 import de.uka.ilkd.key.java.ast.ProgramElement;
 import de.uka.ilkd.key.ldt.DoubleLDT;
@@ -870,6 +872,71 @@ public abstract class Notation {
         }
     }
 
+
+    /**
+     * Prints {@code seqConcat} with the infix operator {@code +}. A left-associative chain of
+     * {@code seqSingleton} operands is printed as the compact sequence literal
+     * {@code ⟨t1, ..., tn⟩}; every other concatenation keeps the infix form and is parenthesized
+     * where its associativity requires it.
+     * <p>
+     * The compact literal is left-associative by definition, so it is only used for exactly that
+     * normal form. In particular, right-nested concatenations and concatenations with
+     * {@code seqEmpty} keep an explicit {@code +}, which ensures that distinct terms have distinct
+     * printed representations.
+     */
+    public static final class SeqConcatInfixNotation extends Notation {
+        private final Function seqConcat;
+        private final Function seqSingleton;
+        private final String symbol;
+        private final int assLeft;
+        private final int assRight;
+        private final String lDelimiter;
+        private final String rDelimiter;
+
+        public SeqConcatInfixNotation(Function seqConcat, Function seqSingleton, String symbol,
+                int priority, int assLeft, int assRight, String lDelimiter, String rDelimiter) {
+            super(priority);
+            this.seqConcat = seqConcat;
+            this.seqSingleton = seqSingleton;
+            this.symbol = symbol;
+            this.assLeft = assLeft;
+            this.assRight = assRight;
+            this.lDelimiter = lDelimiter;
+            this.rDelimiter = rDelimiter;
+        }
+
+        @Override
+        public void print(JTerm t, LogicPrinter sp) {
+            if (isSingletonChain(t)) {
+                final List<JTerm> elements = new ArrayList<>();
+                collectSingletonArguments(t, elements);
+                sp.printSeqLiteral(elements, lDelimiter, rDelimiter);
+            } else {
+                // A singleton chain prints as an atomic literal, so it needs no parentheses in
+                // the right operand either; using assLeft keeps the block layout and suppresses
+                // the parentheses that assRight would add for a concat term.
+                final int rightAss = isSingletonChain(t.sub(1)) ? assLeft : assRight;
+                sp.printInfixTerm(t.sub(0), assLeft, symbol, t, t.sub(1), rightAss);
+            }
+        }
+
+        private boolean isSingletonChain(JTerm t) {
+            if (t.op() == seqSingleton) {
+                return true;
+            }
+            return t.op() == seqConcat && isSingletonChain(t.sub(0))
+                    && t.sub(1).op() == seqSingleton;
+        }
+
+        private void collectSingletonArguments(JTerm t, List<JTerm> elements) {
+            if (t.op() == seqConcat) {
+                collectSingletonArguments(t.sub(0), elements);
+                elements.add(t.sub(1).sub(0));
+            } else {
+                elements.add(t.sub(0));
+            }
+        }
+    }
 
     /**
      * The standard concrete syntax for sequence singletons.
