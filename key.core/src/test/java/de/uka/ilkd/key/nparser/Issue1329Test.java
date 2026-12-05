@@ -19,9 +19,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * Issue #1329: terms that KeY's sequent view pretty-prints must be accepted by the parser again.
  * <p>
  * Sequences use the compact {@code ⟨…⟩} literal for {@code seqSingleton}/{@code seqEmpty} and the
- * standard infix {@code +} for {@code seqConcat}; a trailing or leading {@code seqEmpty} is elided.
- * For operands of sort {@code Seq} the parser resolves {@code +} to {@code seqConcat}, so the
- * printed forms can be read back.
+ * standard infix {@code +} for {@code seqConcat}. Only a left-associative chain of singletons is
+ * printed as the compact comma literal {@code ⟨t1, ..., tn⟩}; every other concatenation keeps the
+ * infix form, so distinct terms stay distinguishable. For operands of sort {@code Seq} the parser
+ * resolves {@code +} to {@code seqConcat}, so the printed forms can be read back.
  */
 class Issue1329Test {
 
@@ -44,15 +45,25 @@ class Issue1329Test {
     }
 
     @Test
-    void sequenceConcatWithEmptyIsPrintedAsSequenceLiteral() {
+    void sequenceConcatWithEmptyIsNotElided() {
         JTerm concat = io.parseExpression("seqConcat(seqSingleton(1), seqEmpty)");
-        assertEquals("\u23291\u232A", printWithUnicodeNotation(concat));
+        assertEquals("\u23291\u232A + \u2329\u232A", printWithUnicodeNotation(concat));
     }
 
     @Test
-    void sequenceConcatIsPrintedWithPlus() {
-        JTerm concat = io.parseExpression("seqConcat(seqSingleton(1), seqSingleton(2))");
-        assertEquals("\u23291\u232A + \u23292\u232A", printWithUnicodeNotation(concat));
+    void leftAssociativeSingletonChainIsPrintedAsCompactLiteral() {
+        assertEquals("\u23291, 2\u232A", printWithUnicodeNotation(
+            io.parseExpression("seqConcat(seqSingleton(1), seqSingleton(2))")));
+        assertEquals("\u23291, 2, 3\u232A", printWithUnicodeNotation(
+            io.parseExpression(
+                "seqConcat(seqConcat(seqSingleton(1), seqSingleton(2)), seqSingleton(3))")));
+    }
+
+    @Test
+    void rightAssociativeSingletonChainKeepsInfixForm() {
+        assertEquals("\u23291\u232A + \u23292, 3\u232A", printWithUnicodeNotation(
+            io.parseExpression(
+                "seqConcat(seqSingleton(1), seqConcat(seqSingleton(2), seqSingleton(3)))")));
     }
 
     @Test
