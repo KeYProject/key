@@ -53,6 +53,7 @@ import org.antlr.v4.runtime.tree.TerminalNode;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
+import static de.uka.ilkd.key.logic.equality.IrrelevantTermLabelsProperty.IRRELEVANT_TERM_LABELS_PROPERTY;
 import static de.uka.ilkd.key.speclang.njml.OverloadedOperatorHandler.JMLOperator.*;
 import static java.lang.String.format;
 import static java.util.Objects.requireNonNull;
@@ -1975,6 +1976,12 @@ class Translator extends JmlParserBaseVisitor<Object> {
             SLExpression mby = accept(ctx.mby);
             assert lhs != null;
             assert rhs != null;
+            // \strictly_nothing is represented by a formula marker; in a dependency set it
+            // denotes the empty set of locations.
+            if (tb.strictlyNothing().equalsModProperty(rhs,
+                IRRELEVANT_TERM_LABELS_PROPERTY)) {
+                rhs = tb.empty();
+            }
             try {
                 return termFactory.depends(lhs, rhs, mby);
             } catch (Exception e) {
