@@ -39,6 +39,7 @@ HASSUBFORMULAS : '\\hasSubFormulas';
 ISARRAY:'\\isArray';
 ISARRAYLENGTH:'\\isArrayLength';
 ISCONSTANT: '\\isConstant';
+ISNUMBERLITERAL: '\\isNumberLiteral';
 ISENUMTYPE:'\\isEnumType';
 ISINDUCTVAR:'\\isInductVar';
 ISLOCALVARIABLE : '\\isLocalVariable';

@@ -489,6 +489,7 @@ Choices: true}
 == add_literals (add_literals) =========================================
 add_literals {
 \find(add(Z(iz),Z(jz)))
+\varcond(\isNumberLiteral(iz (numbers term)), \isNumberLiteral(jz (numbers term)))
 \replacewith(#add(Z(iz),Z(jz))) 
 \heuristics(simplify_literals)
 Choices: true}
@@ -6171,6 +6172,7 @@ Choices: true}
 == div_literals (div_literals) =========================================
 div_literals {
 \find(div(Z(iz),Z(jz)))
+\varcond(\isNumberLiteral(iz (numbers term)), \isNumberLiteral(jz (numbers term)))
 \replacewith(#div(Z(iz),Z(jz))) 
 \heuristics(simplify_literals)
 Choices: true}
@@ -7715,6 +7717,7 @@ Choices: integerSimplificationRules:full}
 == equal_literals (equal_literals) =========================================
 equal_literals {
 \find(equals(Z(iz),Z(jz)))
+\varcond(\isNumberLiteral(iz (numbers term)), \isNumberLiteral(jz (numbers term)))
 \replacewith(#eq(Z(iz),Z(jz))) 
 \heuristics(simplify_literals)
 Choices: true}
@@ -10533,6 +10536,7 @@ Choices: programRules:Java}
 == greater_literals (greater_literals) =========================================
 greater_literals {
 \find(gt(Z(iz),Z(jz)))
+\varcond(\isNumberLiteral(iz (numbers term)), \isNumberLiteral(jz (numbers term)))
 \replacewith(#greater(Z(iz),Z(jz))) 
 \heuristics(simplify_literals)
 Choices: true}
@@ -13549,6 +13553,7 @@ Choices: true}
 == leq_literals (leq_literals) =========================================
 leq_literals {
 \find(leq(Z(iz),Z(jz)))
+\varcond(\isNumberLiteral(iz (numbers term)), \isNumberLiteral(jz (numbers term)))
 \replacewith(#leq(Z(iz),Z(jz))) 
 \heuristics(simplify_literals)
 Choices: true}
@@ -13704,6 +13709,7 @@ Choices: true}
 == less_literals (less_literals) =========================================
 less_literals {
 \find(lt(Z(iz),Z(jz)))
+\varcond(\isNumberLiteral(iz (numbers term)), \isNumberLiteral(jz (numbers term)))
 \replacewith(#less(Z(iz),Z(jz))) 
 \heuristics(simplify_literals)
 Choices: true}
@@ -14709,6 +14715,7 @@ Choices: true}
 == mul_literals (mul_literals) =========================================
 mul_literals {
 \find(mul(Z(iz),Z(jz)))
+\varcond(\isNumberLiteral(iz (numbers term)), \isNumberLiteral(jz (numbers term)))
 \replacewith(#mul(Z(iz),Z(jz))) 
 \heuristics(simplify_literals)
 Choices: true}
@@ -15486,6 +15493,7 @@ Choices: true}
 == polySimp_addLiterals (polySimp_addLiterals) =========================================
 polySimp_addLiterals {
 \find(add(add(i,Z(iz)),Z(jz)))
+\varcond(\isNumberLiteral(iz (numbers term)), \isNumberLiteral(jz (numbers term)))
 \replacewith(add(i,#add(Z(iz),Z(jz)))) 
 \heuristics(simplify_literals)
 Choices: true}
@@ -15571,6 +15579,7 @@ Choices: true}
 == polySimp_mulLiterals (polySimp_mulLiterals) =========================================
 polySimp_mulLiterals {
 \find(mul(mul(i,Z(iz)),Z(jz)))
+\varcond(\isNumberLiteral(iz (numbers term)), \isNumberLiteral(jz (numbers term)))
 \replacewith(mul(i,#mul(Z(iz),Z(jz)))) 
 \heuristics(simplify_literals)
 Choices: true}
@@ -16015,6 +16024,7 @@ Choices: true}
 == pow_literals (pow_literals) =========================================
 pow_literals {
 \find(pow(Z(iz),Z(jz)))
+\varcond(\isNumberLiteral(iz (numbers term)), \isNumberLiteral(jz (numbers term)))
 \replacewith(#pow(Z(iz),Z(jz))) 
 \heuristics(nonDuplicateAppCheckEq, simplify_literals)
 Choices: true}
@@ -16995,6 +17005,7 @@ Choices: true}
 == qeq_literals (qeq_literals) =========================================
 qeq_literals {
 \find(geq(Z(iz),Z(jz)))
+\varcond(\isNumberLiteral(iz (numbers term)), \isNumberLiteral(jz (numbers term)))
 \replacewith(#geq(Z(iz),Z(jz))) 
 \heuristics(simplify_literals)
 Choices: true}
@@ -19653,6 +19664,7 @@ Choices: true}
 == sub_literals (sub_literals) =========================================
 sub_literals {
 \find(sub(Z(iz),Z(jz)))
+\varcond(\isNumberLiteral(iz (numbers term)), \isNumberLiteral(jz (numbers term)))
 \replacewith(#sub(Z(iz),Z(jz))) 
 \heuristics(simplify_literals)
 Choices: true}
