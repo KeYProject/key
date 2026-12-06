@@ -44,7 +44,7 @@ public final class SimpleRecord extends Record {
     @Override()
     @javax.annotation.processing.Generated("RecordClassBuilder")
     public final /*@ non_null */ String toString() {
-        return "SimpleRecord[" + "name=" + name + "]";
+        return "SimpleRecord[name=" + name + "]";
     }
 
     /*@ public  normal_behavior 
