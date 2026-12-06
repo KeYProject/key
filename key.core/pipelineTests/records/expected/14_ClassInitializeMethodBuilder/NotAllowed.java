@@ -11,6 +11,11 @@ Name extends Record {
         return name;
     }
 
+    //              was package)'
+    private Name(String name) {
+        this.name = name;
+    }
+
     /*@ public  normal_behavior 
       @ requires true;
       @ ensures ((this == o) || (o instanceof Name && o == null && this.name == ((Name) o).name) || (o instanceof Name && o == null && (this.name == null? (this.name.equals(((Name) o).name)) : (o.name == null))))<==>\result;
@@ -37,17 +42,6 @@ Name extends Record {
     @javax.annotation.processing.Generated("RecordClassBuilder")
     public final /*@ non_null */ String toString() {
         return "Name[" + "name=" + name + "]";
-    }
-
-    /*@ public  normal_behavior 
-      @ requires true;
-      @ ensures name == this.name;
-      @ assignable this.*;
-
-      @*/
-    //              was package)'
-    private Name(String name) {
-        this.name = name;
     }
 
     static Name of(String name) {
@@ -87,35 +81,35 @@ Name extends Record {
         if (!@($classInitialized)) {
             if (!@($classInitializationInProgress)) {
                 if (!@($classPrepared)) {
-                    //Created by ClassInitializeMethodBuilder.java:203
+                    //Created by ClassInitializeMethodBuilder.java:196
                     @($clprepare());
                 }
                 if (@($classErroneous)) {
                     throw new java.lang.NoClassDefFoundError();
                 }
-                //Created by ClassInitializeMethodBuilder.java:227
+                //Created by ClassInitializeMethodBuilder.java:220
                 @($classInitializationInProgress) = true;
                 try {
                     @(java.lang.Record.$clinit());
-                }//Created by ClassInitializeMethodBuilder.java:178
+                }//Created by ClassInitializeMethodBuilder.java:171
                  catch (java.lang.Error err) {
-                    //Created by ClassInitializeMethodBuilder.java:138
+                    //Created by ClassInitializeMethodBuilder.java:131
                     @($classInitializationInProgress) = false;
-                    //Created by ClassInitializeMethodBuilder.java:139
+                    //Created by ClassInitializeMethodBuilder.java:132
                     @($classErroneous) = true;
                     throw err;
                 } catch (java.lang.Throwable twa) {
-                    //Created by ClassInitializeMethodBuilder.java:138
+                    //Created by ClassInitializeMethodBuilder.java:131
                     @($classInitializationInProgress) = false;
-                    //Created by ClassInitializeMethodBuilder.java:139
+                    //Created by ClassInitializeMethodBuilder.java:132
                     @($classErroneous) = true;
                     throw new java.lang.ExceptionInInitializerError(twa);
                 }
-                //Created by ClassInitializeMethodBuilder.java:233
+                //Created by ClassInitializeMethodBuilder.java:226
                 @($classInitializationInProgress) = false;
-                //Created by ClassInitializeMethodBuilder.java:235
+                //Created by ClassInitializeMethodBuilder.java:228
                 @($classErroneous) = false;
-                //Created by ClassInitializeMethodBuilder.java:237
+                //Created by ClassInitializeMethodBuilder.java:230
                 @($classInitialized) = true;
             }
         }
@@ -139,6 +133,12 @@ final class Point extends Record {
     @javax.annotation.processing.Generated("RecordClassBuilder")
     public final int y() {
         return y;
+    }
+
+    Point(int x, int y) {
+        // boring!
+        this.x = x;
+        this.y = y;
     }
 
     /*@ public  normal_behavior 
@@ -167,18 +167,6 @@ final class Point extends Record {
     @javax.annotation.processing.Generated("RecordClassBuilder")
     public final /*@ non_null */ String toString() {
         return "Point[" + "x=" + x + "," + "y=" + y + "]";
-    }
-
-    /*@ public  normal_behavior 
-      @ requires true;
-      @ ensures x == this.x && y == this.y;
-      @ assignable this.*;
-
-      @*/
-    Point(int x, int y) {
-        // boring!
-        this.x = x;
-        this.y = y;
     }
 
     Point(int x) {
@@ -234,35 +222,35 @@ final class Point extends Record {
         if (!@($classInitialized)) {
             if (!@($classInitializationInProgress)) {
                 if (!@($classPrepared)) {
-                    //Created by ClassInitializeMethodBuilder.java:203
+                    //Created by ClassInitializeMethodBuilder.java:196
                     @($clprepare());
                 }
                 if (@($classErroneous)) {
                     throw new java.lang.NoClassDefFoundError();
                 }
-                //Created by ClassInitializeMethodBuilder.java:227
+                //Created by ClassInitializeMethodBuilder.java:220
                 @($classInitializationInProgress) = true;
                 try {
                     @(java.lang.Record.$clinit());
-                }//Created by ClassInitializeMethodBuilder.java:178
+                }//Created by ClassInitializeMethodBuilder.java:171
                  catch (java.lang.Error err) {
-                    //Created by ClassInitializeMethodBuilder.java:138
+                    //Created by ClassInitializeMethodBuilder.java:131
                     @($classInitializationInProgress) = false;
-                    //Created by ClassInitializeMethodBuilder.java:139
+                    //Created by ClassInitializeMethodBuilder.java:132
                     @($classErroneous) = true;
                     throw err;
                 } catch (java.lang.Throwable twa) {
-                    //Created by ClassInitializeMethodBuilder.java:138
+                    //Created by ClassInitializeMethodBuilder.java:131
                     @($classInitializationInProgress) = false;
-                    //Created by ClassInitializeMethodBuilder.java:139
+                    //Created by ClassInitializeMethodBuilder.java:132
                     @($classErroneous) = true;
                     throw new java.lang.ExceptionInInitializerError(twa);
                 }
-                //Created by ClassInitializeMethodBuilder.java:233
+                //Created by ClassInitializeMethodBuilder.java:226
                 @($classInitializationInProgress) = false;
-                //Created by ClassInitializeMethodBuilder.java:235
+                //Created by ClassInitializeMethodBuilder.java:228
                 @($classErroneous) = false;
-                //Created by ClassInitializeMethodBuilder.java:237
+                //Created by ClassInitializeMethodBuilder.java:230
                 @($classInitialized) = true;
             }
         }

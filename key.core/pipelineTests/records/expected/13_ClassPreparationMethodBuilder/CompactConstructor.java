@@ -17,6 +17,25 @@ final class Mapping extends Record {
         return to;
     }
 
+    /*@ public  behavior 
+      @ requires true;
+      @ ensures from == this.from && to == this.to;
+      @ assignable this.*;
+
+      @*/
+    @javax.annotation.processing.Generated("RecordClassBuilder")
+    public Mapping(String from, String to) {
+        {
+            // compact constructor!
+            from = "abc";
+            to = "def";
+        }
+        //Created by RecordClassBuilder.java:143
+        this.from = from;
+        //Created by RecordClassBuilder.java:143
+        this.to = to;
+    }
+
     /*@ public  normal_behavior 
       @ requires true;
       @ ensures ((this == o) || (o instanceof Mapping && o == null && this.from == ((Mapping) o).from && this.to == ((Mapping) o).to) || (o instanceof Mapping && o == null && (this.from == null? (this.from.equals(((Mapping) o).from)) : (o.from == null)) && (this.to == null? (this.to.equals(((Mapping) o).to)) : (o.to == null))))<==>\result;
@@ -45,24 +64,6 @@ final class Mapping extends Record {
         return "Mapping[" + "from=" + from + "," + "to=" + to + "]";
     }
 
-    /*@ public  normal_behavior 
-      @ requires true;
-      @ ensures from == this.from && to == this.to;
-      @ assignable this.*;
-
-      @*/
-    Mapping(String from, String to) {
-        {
-            // compact constructor!
-            from = "abc";
-            to = "def";
-        }
-        //Created by RecordClassBuilder.java:221
-        this.from = from;
-        //Created by RecordClassBuilder.java:221
-        this.to = to;
-    }
-
     @javax.annotation.processing.Generated()
     static private boolean $classInitializationInProgress;
 
@@ -83,16 +84,16 @@ final class Mapping extends Record {
 
     public static Mapping $allocate();
 
-    void $init(String from, String to) {
+    public void $init(String from, String to) {
         super.$init();
         {
             // compact constructor!
             from = "abc";
             to = "def";
         }
-        //Created by RecordClassBuilder.java:221
+        //Created by RecordClassBuilder.java:143
         this.from = from;
-        //Created by RecordClassBuilder.java:221
+        //Created by RecordClassBuilder.java:143
         this.to = to;
     }
 

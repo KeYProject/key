@@ -20,8 +20,8 @@ public class OuterClass {
 
           @*/
         @javax.annotation.processing.Generated("RecordClassBuilder")
-        MyRecord(String test) {
-            //Created by RecordClassBuilder.java:221
+        public MyRecord(String test) {
+            //Created by RecordClassBuilder.java:143
             this.test = test;
         }
 
@@ -73,9 +73,9 @@ public class OuterClass {
 
         public static MyRecord $allocate();
 
-        void $init(String test) {
+        public void $init(String test) {
             super.$init();
-            //Created by RecordClassBuilder.java:221
+            //Created by RecordClassBuilder.java:143
             this.test = test;
         }
 

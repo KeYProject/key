@@ -9,6 +9,10 @@ public final class SimpleRecord extends Record {
         return name;
     }
 
+    SimpleRecord(String name) {
+        this.name = name;
+    }
+
     /*@ public  normal_behavior 
       @ requires true;
       @ ensures ((this == o) || (o instanceof SimpleRecord && o == null && this.name == ((SimpleRecord) o).name) || (o instanceof SimpleRecord && o == null && (this.name == null? (this.name.equals(((SimpleRecord) o).name)) : (o.name == null))))<==>\result;
@@ -35,15 +39,5 @@ public final class SimpleRecord extends Record {
     @javax.annotation.processing.Generated("RecordClassBuilder")
     public final /*@ non_null */ String toString() {
         return "SimpleRecord[" + "name=" + name + "]";
-    }
-
-    /*@ public  normal_behavior 
-      @ requires true;
-      @ ensures name == this.name;
-      @ assignable this.*;
-
-      @*/
-    SimpleRecord(String name) {
-        this.name = name;
     }
 }

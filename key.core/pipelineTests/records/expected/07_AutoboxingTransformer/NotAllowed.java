@@ -13,6 +13,17 @@ Name extends Record {
 
     /*@ public  normal_behavior 
       @ requires true;
+      @ ensures name == this.name;
+      @ assignable this.*;
+
+      @*/
+    //              was package)'
+    private Name(String name) {
+        this.name = name;
+    }
+
+    /*@ public  normal_behavior 
+      @ requires true;
       @ ensures ((this == o) || (o instanceof Name && o == null && this.name == ((Name) o).name) || (o instanceof Name && o == null && (this.name == null? (this.name.equals(((Name) o).name)) : (o.name == null))))<==>\result;
       @ ensures hashCode() == o.hashCode() ==> !\result;
       @ ensures o == null ==> !\result;
@@ -72,6 +83,18 @@ final class Point extends Record {
     @javax.annotation.processing.Generated("RecordClassBuilder")
     public final int y() {
         return y;
+    }
+
+    /*@ public  normal_behavior 
+      @ requires true;
+      @ ensures x == this.x && y == this.y;
+      @ assignable this.*;
+
+      @*/
+    Point(int x, int y) {
+        // boring!
+        this.x = x;
+        this.y = y;
     }
 
     /*@ public  normal_behavior 

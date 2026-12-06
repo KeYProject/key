@@ -11,6 +11,11 @@ Name extends Record {
         return name;
     }
 
+    //              was package)'
+    private Name(String name) {
+        this.name = name;
+    }
+
     /*@ public  normal_behavior 
       @ requires true;
       @ ensures ((this == o) || (o instanceof Name && o == null && this.name == ((Name) o).name) || (o instanceof Name && o == null && (this.name == null? (this.name.equals(((Name) o).name)) : (o.name == null))))<==>\result;
@@ -39,17 +44,6 @@ Name extends Record {
         return "Name[" + "name=" + name + "]";
     }
 
-    /*@ public  normal_behavior 
-      @ requires true;
-      @ ensures name == this.name;
-      @ assignable this.*;
-
-      @*/
-    //              was package)'
-    private Name(String name) {
-        this.name = name;
-    }
-
     static Name of(String name) {
         return new Name(name);
     }
@@ -72,6 +66,12 @@ final class Point extends Record {
     @javax.annotation.processing.Generated("RecordClassBuilder")
     public final int y() {
         return y;
+    }
+
+    Point(int x, int y) {
+        // boring!
+        this.x = x;
+        this.y = y;
     }
 
     /*@ public  normal_behavior 
@@ -100,18 +100,6 @@ final class Point extends Record {
     @javax.annotation.processing.Generated("RecordClassBuilder")
     public final /*@ non_null */ String toString() {
         return "Point[" + "x=" + x + "," + "y=" + y + "]";
-    }
-
-    /*@ public  normal_behavior 
-      @ requires true;
-      @ ensures x == this.x && y == this.y;
-      @ assignable this.*;
-
-      @*/
-    Point(int x, int y) {
-        // boring!
-        this.x = x;
-        this.y = y;
     }
 
     Point(int x) {
