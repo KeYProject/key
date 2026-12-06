@@ -1218,7 +1218,7 @@ class ToStringVisitor extends JmlParserBaseVisitor<String> {
     private String accept(List<? extends ParserRuleContext> expr, List<Token> op) {
         StringBuilder s = new StringBuilder(accept(expr.getFirst()));
         for (var i = 1; i < expr.size(); i++) {
-            s.append(" ").append(op.get(i - 1)).append(" ").append(accept(expr.get(i)));
+            s.append(" ").append(op.get(i - 1).getText()).append(" ").append(accept(expr.get(i)));
         }
         return s.toString();
     }
