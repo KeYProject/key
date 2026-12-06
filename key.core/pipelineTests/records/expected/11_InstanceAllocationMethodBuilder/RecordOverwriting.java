@@ -12,7 +12,7 @@ final /*@ nullable */ class MyRecord extends Record {
       @*/
     @javax.annotation.processing.Generated("RecordClassBuilder")
     public MyRecord(String test) {
-        //Created by RecordClassBuilder.java:143
+        //Created by RecordClassBuilder.java:140
         this.test = test;
     }
 

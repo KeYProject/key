@@ -10,12 +10,12 @@ final class CompactWithJml extends Record {
     }
 
     /*@ public  normal_behavior 
-      @ requires value [@9,65:66='>=',<235>,4:25] 0;
+      @ requires value >= 0;
       @ ensures value == this.value;
 
       @*/
     /*@ public  exceptional_behavior 
-      @ requires value [@35,184:184='<',<258>,8:25] 0;
+      @ requires value < 0;
       @ signals_only IllegalArgumentException;
 
       @*/
@@ -25,7 +25,7 @@ final class CompactWithJml extends Record {
             if (value < 0)
                 throw new IllegalArgumentException("negative");
         }
-        //Created by RecordClassBuilder.java:143
+        //Created by RecordClassBuilder.java:140
         this.value = value;
     }
 

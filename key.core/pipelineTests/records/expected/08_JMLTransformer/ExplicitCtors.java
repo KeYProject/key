@@ -19,6 +19,16 @@ final class ExplicitCtors extends Record {
       @   signals_only IllegalArgumentException;
       @*/
 
+    /*@ public  normal_behavior 
+      @ requires value >= 0;
+      @ ensures value == this.value;
+
+      @*/
+    /*@ public  exceptional_behavior 
+      @ requires value < 0;
+      @ signals_only IllegalArgumentException;
+
+      @*/
     public ExplicitCtors(int value) {
         if (value < 0)
             throw new IllegalArgumentException("negative");
