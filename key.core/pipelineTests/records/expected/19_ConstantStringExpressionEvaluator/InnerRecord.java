@@ -50,7 +50,7 @@ public class OuterClass {
         @Override()
         @javax.annotation.processing.Generated("RecordClassBuilder")
         public final /*@ non_null */ String toString() {
-            return "MyRecord[" + "test=" + test + "]";
+            return "MyRecord[test=" + test + "]";
         }
 
         @javax.annotation.processing.Generated()

@@ -1,60 +1,37 @@
 @javax.annotation.processing.Generated("RecordClassBuilder")
-public final class SimpleRecord extends Record {
+final /*@ nullable */ class MyRecord extends Record {
 
     @javax.annotation.processing.Generated("RecordClassBuilder")
-    private final /*@ nullable */ String name;
-
-    @javax.annotation.processing.Generated("RecordClassBuilder")
-    public final /*@ nullable */ String name() {
-        return name;
-    }
+    private final String test;
 
     /*@ public  normal_behavior 
       @ requires true;
-      @ ensures name == this.name;
+      @ ensures test == this.test;
       @ assignable this.*;
 
       @*/
-    SimpleRecord(String name) {
-        this.name = name;
+    @javax.annotation.processing.Generated("RecordClassBuilder")
+    public MyRecord(String test) {
+        //Created by RecordClassBuilder.java:132
+        this.test = test;
     }
-
-    /*@ public  normal_behavior 
-      @ requires true;
-      @ ensures ((this == o) || (o instanceof SimpleRecord && o == null && this.name == ((SimpleRecord) o).name) || (o instanceof SimpleRecord && o == null && (this.name == null? (this.name.equals(((SimpleRecord) o).name)) : (o.name == null))))<==>\result;
-      @ ensures hashCode() == o.hashCode() ==> !\result;
-      @ ensures o == null ==> !\result;
-      @ assignable \strictly_nothing;
-
-      @*/
-    @Override()
-    @javax.annotation.processing.Generated("RecordClassBuilder")
-    public final boolean equals(java.lang.Object o);
-
-    /*@ public  normal_behavior 
-      @ ensures true;
-      @ requires true;
-      @ assignable \strictly_nothing;
-
-      @*/
-    @Override()
-    @javax.annotation.processing.Generated("RecordClassBuilder")
-    public final int hashCode();
 
     @Override()
     @javax.annotation.processing.Generated("RecordClassBuilder")
     public final /*@ non_null */ String toString() {
-        return "SimpleRecord[" + "name=" + name + "]";
+        return "MyRecord[test=" + test + "]";
     }
 
-    /*@ public  normal_behavior 
-      @ requires true;
-      @ ensures name == this.name;
-      @ assignable this.*;
+    public int hashCode() {
+        return 0;
+    }
 
-      @*/
-    SimpleRecord(String name) {
-        this.name = name;
+    public boolean equals(Object obj) {
+        return obj instanceof MyRecord;
+    }
+
+    public String test() {
+        return "";
     }
 
     @javax.annotation.processing.Generated()
@@ -75,16 +52,12 @@ public final class SimpleRecord extends Record {
     @javax.annotation.processing.Generated()
     static public /*@ model */ boolean $staticInv_free;
 
-    public static SimpleRecord $allocate();
+    public static MyRecord $allocate();
 
-    void $init(String name) {
+    public void $init(String test) {
         super.$init();
-        this.name = name;
-    }
-
-    void $init(String name) {
-        super.$init();
-        this.name = name;
+        //Created by RecordClassBuilder.java:132
+        this.test = test;
     }
 
     static private void $clprepare() {
@@ -131,27 +104,27 @@ public final class SimpleRecord extends Record {
     protected void $prepare() {
         super.$prepare();
         //Created by PrepareObjectBuilder.java:95
-        this.name = null;
+        this.test = null;
     }
 
     private void $prepareEnter() {
         super.$prepare();
         //Created by PrepareObjectBuilder.java:95
-        this.name = null;
+        this.test = null;
     }
 
-    public SimpleRecord $create() {
+    public MyRecord $create() {
         //Created by CreateBuilder.java:58
         this.$initialized = false;
         $prepareEnter();
         return this;
     }
 
-    public static SimpleRecord $createObject() {
-        SimpleRecord __NEW__;
+    public static MyRecord $createObject() {
+        MyRecord __NEW__;
         //Created by CreateObjectBuilder.java:71
-        __NEW__ = SimpleRecord.$allocate();
-        __NEW__.$create()@SimpleRecord
+        __NEW__ = MyRecord.$allocate();
+        __NEW__.$create()@MyRecord
         return __NEW__;
     }
 }

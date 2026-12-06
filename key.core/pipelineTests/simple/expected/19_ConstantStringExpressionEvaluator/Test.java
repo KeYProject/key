@@ -1,68 +1,16 @@
-//https://mikemybytes.com/2022/02/16/java-records-and-compact-constructors/
-@javax.annotation.processing.Generated("RecordClassBuilder")
-final class // package-private
-Name extends Record {
+public class Test {
 
-    @javax.annotation.processing.Generated("RecordClassBuilder")
-    private final String name;
+    public static int abc;
 
-    @javax.annotation.processing.Generated("RecordClassBuilder")
-    public final String name() {
-        return name;
+    static {
+        // should be resolved to 2
+        abc = 1 + 1;
     }
 
-    /*@ public  normal_behavior 
-      @ requires true;
-      @ ensures name == this.name;
-      @ assignable this.*;
+    public int memberVar;
 
-      @*/
-    //              was package)'
-    private Name(String name) {
-        this.name = name;
-    }
-
-    /*@ public  normal_behavior 
-      @ requires true;
-      @ ensures ((this == o) || (o instanceof Name && o == null && this.name == ((Name) o).name) || (o instanceof Name && o == null && (this.name == null? (this.name.equals(((Name) o).name)) : (o.name == null))))<==>\result;
-      @ ensures hashCode() == o.hashCode() ==> !\result;
-      @ ensures o == null ==> !\result;
-      @ assignable \strictly_nothing;
-
-      @*/
-    @Override()
-    @javax.annotation.processing.Generated("RecordClassBuilder")
-    public final boolean equals(java.lang.Object o);
-
-    /*@ public  normal_behavior 
-      @ ensures true;
-      @ requires true;
-      @ assignable \strictly_nothing;
-
-      @*/
-    @Override()
-    @javax.annotation.processing.Generated("RecordClassBuilder")
-    public final int hashCode();
-
-    @Override()
-    @javax.annotation.processing.Generated("RecordClassBuilder")
-    public final /*@ non_null */ String toString() {
-        return "Name[" + "name=" + name + "]";
-    }
-
-    /*@ public  normal_behavior 
-      @ requires true;
-      @ ensures name == this.name;
-      @ assignable this.*;
-
-      @*/
-    //              was package)'
-    private Name(String name) {
-        this.name = name;
-    }
-
-    static Name of(String name) {
-        return new Name(name);
+    {
+        memberVar = 42;
     }
 
     @javax.annotation.processing.Generated()
@@ -83,17 +31,18 @@ Name extends Record {
     @javax.annotation.processing.Generated()
     static public /*@ model */ boolean $staticInv_free;
 
-    public static // package-private
-    Name $allocate();
+    public static Test $allocate();
 
-    private void $init(String name) {
-        super.$init();
-        this.name = name;
+    public Test() {
     }
 
-    private void $init(String name) {
+    public void $init() {
         super.$init();
-        this.name = name;
+        $objectInitializer0();
+    }
+
+    private void $objectInitializer0() {
+        memberVar = 42;
     }
 
     static private void $clprepare() {
@@ -112,7 +61,11 @@ Name extends Record {
                 //Created by ClassInitializeMethodBuilder.java:244
                 @($classInitializationInProgress) = true;
                 try {
-                    @(java.lang.Record.$clinit());
+                    @(java.lang.Object.$clinit());
+                    {
+                        // should be resolved to 2
+                        abc = 1 + 1;
+                    }
                 }//Created by ClassInitializeMethodBuilder.java:195
                  catch (java.lang.Error err) {
                     //Created by ClassInitializeMethodBuilder.java:155
@@ -140,115 +93,37 @@ Name extends Record {
     protected void $prepare() {
         super.$prepare();
         //Created by PrepareObjectBuilder.java:95
-        this.name = null;
+        this.memberVar = 0;
     }
 
     private void $prepareEnter() {
         super.$prepare();
         //Created by PrepareObjectBuilder.java:95
-        this.name = null;
+        this.memberVar = 0;
     }
 
-    public Name $create() {
+    public Test $create() {
         //Created by CreateBuilder.java:58
         this.$initialized = false;
         $prepareEnter();
         return this;
     }
 
-    public static // package-private
-    Name $createObject() {
-        // package-private
-        Name __NEW__;
+    public static Test $createObject() {
+        Test __NEW__;
         //Created by CreateObjectBuilder.java:71
-        __NEW__ = // package-private
-        Name.$allocate();
-        __NEW__.$create()@// package-private
-        Name
+        __NEW__ = Test.$allocate();
+        __NEW__.$create()@Test
         return __NEW__;
     }
 }
 
-@javax.annotation.processing.Generated("RecordClassBuilder")
-final class Point extends Record {
+public class SubClass extends Test {
 
-    @javax.annotation.processing.Generated("RecordClassBuilder")
-    private final int x;
+    public int memberVar;
 
-    @javax.annotation.processing.Generated("RecordClassBuilder")
-    public final int x() {
-        return x;
-    }
-
-    @javax.annotation.processing.Generated("RecordClassBuilder")
-    private final int y;
-
-    @javax.annotation.processing.Generated("RecordClassBuilder")
-    public final int y() {
-        return y;
-    }
-
-    /*@ public  normal_behavior 
-      @ requires true;
-      @ ensures x == this.x && y == this.y;
-      @ assignable this.*;
-
-      @*/
-    Point(int x, int y) {
-        // boring!
-        this.x = x;
-        this.y = y;
-    }
-
-    /*@ public  normal_behavior 
-      @ requires true;
-      @ ensures ((this == o) || (o instanceof Point && o == null && this.x == ((Point) o).x && this.y == ((Point) o).y) || (o instanceof Point && o == null && (x == ((Point) o).x) && (y == ((Point) o).y)))<==>\result;
-      @ ensures hashCode() == o.hashCode() ==> !\result;
-      @ ensures o == null ==> !\result;
-      @ assignable \strictly_nothing;
-
-      @*/
-    @Override()
-    @javax.annotation.processing.Generated("RecordClassBuilder")
-    public final boolean equals(java.lang.Object o);
-
-    /*@ public  normal_behavior 
-      @ ensures true;
-      @ requires true;
-      @ assignable \strictly_nothing;
-
-      @*/
-    @Override()
-    @javax.annotation.processing.Generated("RecordClassBuilder")
-    public final int hashCode();
-
-    @Override()
-    @javax.annotation.processing.Generated("RecordClassBuilder")
-    public final /*@ non_null */ String toString() {
-        return "Point[" + "x=" + x + "," + "y=" + y + "]";
-    }
-
-    /*@ public  normal_behavior 
-      @ requires true;
-      @ ensures x == this.x && y == this.y;
-      @ assignable this.*;
-
-      @*/
-    Point(int x, int y) {
-        // boring!
-        this.x = x;
-        this.y = y;
-    }
-
-    Point(int x) {
-        // a bit weird...
-        // ... but perfectly fine for the compiler
-        this(x, 0);
-    }
-
-    Point() {
-        // fails with: 'constructor is not canonical, so its first
-        //              statement must invoke another constructor'
+    {
+        memberVar = 41;
     }
 
     @javax.annotation.processing.Generated()
@@ -269,28 +144,18 @@ final class Point extends Record {
     @javax.annotation.processing.Generated()
     static public /*@ model */ boolean $staticInv_free;
 
-    public static Point $allocate();
+    public static SubClass $allocate();
 
-    void $init(int x, int y) {
-        super.$init();
-        // boring!
-        this.x = x;
-        this.y = y;
+    public SubClass() {
     }
 
-    void $init(int x, int y) {
+    public void $init() {
         super.$init();
-        // boring!
-        this.x = x;
-        this.y = y;
+        $objectInitializer0();
     }
 
-    void $init(int x) {
-        this.$init(x, 0);
-    }
-
-    void $init() {
-        super.$init();
+    private void $objectInitializer0() {
+        memberVar = 41;
     }
 
     static private void $clprepare() {
@@ -309,7 +174,7 @@ final class Point extends Record {
                 //Created by ClassInitializeMethodBuilder.java:244
                 @($classInitializationInProgress) = true;
                 try {
-                    @(java.lang.Record.$clinit());
+                    @(Test.$clinit());
                 }//Created by ClassInitializeMethodBuilder.java:195
                  catch (java.lang.Error err) {
                     //Created by ClassInitializeMethodBuilder.java:155
@@ -337,31 +202,27 @@ final class Point extends Record {
     protected void $prepare() {
         super.$prepare();
         //Created by PrepareObjectBuilder.java:95
-        this.x = 0;
-        //Created by PrepareObjectBuilder.java:95
-        this.y = 0;
+        this.memberVar = 0;
     }
 
     private void $prepareEnter() {
         super.$prepare();
         //Created by PrepareObjectBuilder.java:95
-        this.x = 0;
-        //Created by PrepareObjectBuilder.java:95
-        this.y = 0;
+        this.memberVar = 0;
     }
 
-    public Point $create() {
+    public SubClass $create() {
         //Created by CreateBuilder.java:58
         this.$initialized = false;
         $prepareEnter();
         return this;
     }
 
-    public static Point $createObject() {
-        Point __NEW__;
+    public static SubClass $createObject() {
+        SubClass __NEW__;
         //Created by CreateObjectBuilder.java:71
-        __NEW__ = Point.$allocate();
-        __NEW__.$create()@Point
+        __NEW__ = SubClass.$allocate();
+        __NEW__.$create()@SubClass
         return __NEW__;
     }
 }

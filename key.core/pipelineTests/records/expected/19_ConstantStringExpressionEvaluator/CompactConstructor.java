@@ -1,49 +1,44 @@
 @javax.annotation.processing.Generated("RecordClassBuilder")
-final class Point3d extends Record {
+final class Mapping extends Record {
 
     @javax.annotation.processing.Generated("RecordClassBuilder")
-    private final int x;
+    private final String from;
 
     @javax.annotation.processing.Generated("RecordClassBuilder")
-    public final int x() {
-        return x;
+    public final String from() {
+        return from;
     }
 
     @javax.annotation.processing.Generated("RecordClassBuilder")
-    private final int y;
+    private final String to;
 
     @javax.annotation.processing.Generated("RecordClassBuilder")
-    public final int y() {
-        return y;
-    }
-
-    @javax.annotation.processing.Generated("RecordClassBuilder")
-    private final int z;
-
-    @javax.annotation.processing.Generated("RecordClassBuilder")
-    public final int z() {
-        return z;
+    public final String to() {
+        return to;
     }
 
     /*@ public  normal_behavior 
       @ requires true;
-      @ ensures x == this.x && y == this.y && z == this.z;
+      @ ensures from == this.from && to == this.to;
       @ assignable this.*;
 
       @*/
     @javax.annotation.processing.Generated("RecordClassBuilder")
-    public Point3d(int x, int y, int z) {
+    public Mapping(String from, String to) {
+        {
+            // compact constructor!
+            from = "abc";
+            to = "def";
+        }
         //Created by RecordClassBuilder.java:132
-        this.x = x;
+        this.from = from;
         //Created by RecordClassBuilder.java:132
-        this.y = y;
-        //Created by RecordClassBuilder.java:132
-        this.z = z;
+        this.to = to;
     }
 
     /*@ public  normal_behavior 
       @ requires true;
-      @ ensures ((this == o) || (o instanceof Point3d && o == null && this.x == ((Point3d) o).x && this.y == ((Point3d) o).y && this.z == ((Point3d) o).z) || (o instanceof Point3d && o == null && (x == ((Point3d) o).x) && (y == ((Point3d) o).y) && (z == ((Point3d) o).z)))<==>\result;
+      @ ensures ((this == o) || (o instanceof Mapping && o == null && this.from == ((Mapping) o).from && this.to == ((Mapping) o).to) || (o instanceof Mapping && o == null && (this.from == null? (this.from.equals(((Mapping) o).from)) : (o.from == null)) && (this.to == null? (this.to.equals(((Mapping) o).to)) : (o.to == null))))<==>\result;
       @ ensures hashCode() == o.hashCode() ==> !\result;
       @ ensures o == null ==> !\result;
       @ assignable \strictly_nothing;
@@ -66,7 +61,7 @@ final class Point3d extends Record {
     @Override()
     @javax.annotation.processing.Generated("RecordClassBuilder")
     public final /*@ non_null */ String toString() {
-        return "Point3d[" + "x=" + x + "," + "y=" + y + "," + "z=" + z + "]";
+        return "Mapping[from=" + from + "," + "to=" + to + "]";
     }
 
     @javax.annotation.processing.Generated()
@@ -87,16 +82,19 @@ final class Point3d extends Record {
     @javax.annotation.processing.Generated()
     static public /*@ model */ boolean $staticInv_free;
 
-    public static Point3d $allocate();
+    public static Mapping $allocate();
 
-    public void $init(int x, int y, int z) {
+    public void $init(String from, String to) {
         super.$init();
+        {
+            // compact constructor!
+            from = "abc";
+            to = "def";
+        }
         //Created by RecordClassBuilder.java:132
-        this.x = x;
+        this.from = from;
         //Created by RecordClassBuilder.java:132
-        this.y = y;
-        //Created by RecordClassBuilder.java:132
-        this.z = z;
+        this.to = to;
     }
 
     static private void $clprepare() {
@@ -143,35 +141,31 @@ final class Point3d extends Record {
     protected void $prepare() {
         super.$prepare();
         //Created by PrepareObjectBuilder.java:95
-        this.x = 0;
+        this.from = null;
         //Created by PrepareObjectBuilder.java:95
-        this.y = 0;
-        //Created by PrepareObjectBuilder.java:95
-        this.z = 0;
+        this.to = null;
     }
 
     private void $prepareEnter() {
         super.$prepare();
         //Created by PrepareObjectBuilder.java:95
-        this.x = 0;
+        this.from = null;
         //Created by PrepareObjectBuilder.java:95
-        this.y = 0;
-        //Created by PrepareObjectBuilder.java:95
-        this.z = 0;
+        this.to = null;
     }
 
-    public Point3d $create() {
+    public Mapping $create() {
         //Created by CreateBuilder.java:58
         this.$initialized = false;
         $prepareEnter();
         return this;
     }
 
-    public static Point3d $createObject() {
-        Point3d __NEW__;
+    public static Mapping $createObject() {
+        Mapping __NEW__;
         //Created by CreateObjectBuilder.java:71
-        __NEW__ = Point3d.$allocate();
-        __NEW__.$create()@Point3d
+        __NEW__ = Mapping.$allocate();
+        __NEW__.$create()@Mapping
         return __NEW__;
     }
 }
