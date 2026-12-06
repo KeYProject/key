@@ -1,0 +1,10 @@
+package b;
+
+public class B {
+    /*@ model int jmlField; @*/
+
+    /*@ public normal_behavior
+        ensures \result == 42;
+      @*/
+    public int getX();
+}

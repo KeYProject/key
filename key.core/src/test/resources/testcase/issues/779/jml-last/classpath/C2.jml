@@ -1,0 +1,8 @@
+package c;
+
+public class C {
+    /*@ public normal_behavior
+        ensures \result == 22;
+      @*/
+    public int getC();
+}

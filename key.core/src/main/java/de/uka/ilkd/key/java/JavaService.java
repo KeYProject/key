@@ -326,18 +326,22 @@ public class JavaService {
             Collection<Path> files, FileRepo repo)
             throws IOException, BuildingExceptions {
         parseSpecialClasses(repo);
-        var cus = new ArrayList<CompilationUnit>(files.size());
-        for (Path file : files) {
+        var orderedFiles = files.stream()
+                .sorted(Comparator.comparing(it -> it.toAbsolutePath().normalize().toString()))
+                .toList();
+        var cus = new ArrayList<CompilationUnit>(orderedFiles.size());
+        for (Path file : orderedFiles) {
             var cu = unwrapParseResult(file.toString(), parseCompilationUnit(file, repo));
             if (cu.getPackageDeclaration().isEmpty()) {
                 fixupPackageDeclaration(cu, parent.relativize(file).toString());
             }
             cus.add(cu);
         }
-        programFactory.addUserClasses(cus);
-        transformModel(Collections.unmodifiableList(cus));
-        var result = new ArrayList<de.uka.ilkd.key.java.ast.CompilationUnit>(cus.size());
-        for (CompilationUnit cu : cus) {
+        var merged = CompilationUnitMerger.merge(cus);
+        programFactory.addUserClasses(merged);
+        transformModel(Collections.unmodifiableList(merged));
+        var result = new ArrayList<de.uka.ilkd.key.java.ast.CompilationUnit>(merged.size());
+        for (CompilationUnit cu : merged) {
             final var e = converter.processCompilationUnit(cu);
             result.add(e);
             JavaLogger.print(cu.getStorage().get().getPath().toUri(), e);
@@ -425,7 +429,7 @@ public class JavaService {
             paths = stream.filter(it -> {
                 var name = it.getFileName().toString();
                 return name.endsWith(".java") || name.endsWith(".jml");
-            }).collect(Collectors.toList());
+            }).sorted(Comparator.comparing(Path::toString)).collect(Collectors.toList());
         }
 
         List<Pair<Path, ParseResult<CompilationUnit>>> compilationUnits = paths.stream()
@@ -439,13 +443,14 @@ public class JavaService {
                 }).toList();
 
         if (compilationUnits.stream().allMatch(it -> it.second.isSuccessful())) {
-            return compilationUnits.stream()
+            var units = compilationUnits.stream()
                     .map(it -> {
                         var cu = it.second.getResult().get();
                         fixupPackageDeclaration(cu, bootClassPath.relativize(it.first).toString());
                         return cu;
                     })
                     .collect(Collectors.toList());
+            return CompilationUnitMerger.merge(units);
         }
 
         // Collect the problems from the compilation units that failed to parse.
@@ -500,22 +505,26 @@ public class JavaService {
 
         // read files
         for (FileCollection fc : sources) {
+            List<Pair<String, CompilationUnit>> unitsOfSource = new ArrayList<>();
             FileCollection.Walker walker = fc.createWalker(new String[] { ".jml", ".java" });
             while (walker.step()) {
                 var currentDataLocation = walker.getCurrentLocation();
                 var name = walker.getCurrentLocation().toString();
+                var relativeLocation = walker.getRelativeLocation();
                 try (InputStream is = walker.openCurrent(fileRepo);
                         Reader isr = new InputStreamReader(is);
                         Reader f = new BufferedReader(isr)) {
                     var cu = unwrapParseResult(name, programFactory.parseCompilationUnit(f));
-                    fixupPackageDeclaration(cu, walker.getRelativeLocation());
+                    fixupPackageDeclaration(cu, relativeLocation);
                     cu.setStorage(currentDataLocation);
                     removeCodeFromClasses(cu, false);
-                    rcuList.add(cu);
+                    unitsOfSource.add(new Pair<>(relativeLocation, cu));
                 }
             }
+            unitsOfSource.sort(Comparator.comparing(it -> it.first));
+            unitsOfSource.forEach(it -> rcuList.add(it.second));
         }
-        return rcuList;
+        return CompilationUnitMerger.merge(rcuList);
     }
 
     /*
