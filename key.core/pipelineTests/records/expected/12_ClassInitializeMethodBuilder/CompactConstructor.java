@@ -17,7 +17,7 @@ final class Mapping extends Record {
         return to;
     }
 
-    /*@ public  normal_behavior 
+    /*@ public  behavior 
       @ requires true;
       @ ensures from == this.from && to == this.to;
       @ assignable this.*;
@@ -30,9 +30,9 @@ final class Mapping extends Record {
             from = "abc";
             to = "def";
         }
-        //Created by RecordClassBuilder.java:132
+        //Created by RecordClassBuilder.java:143
         this.from = from;
-        //Created by RecordClassBuilder.java:132
+        //Created by RecordClassBuilder.java:143
         this.to = to;
     }
 
@@ -91,9 +91,9 @@ final class Mapping extends Record {
             from = "abc";
             to = "def";
         }
-        //Created by RecordClassBuilder.java:132
+        //Created by RecordClassBuilder.java:143
         this.from = from;
-        //Created by RecordClassBuilder.java:132
+        //Created by RecordClassBuilder.java:143
         this.to = to;
     }
 

@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.java.transformations.pipeline;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -14,6 +15,7 @@ import com.github.javaparser.ast.Modifier;
 import com.github.javaparser.ast.NodeList;
 import com.github.javaparser.ast.body.*;
 import com.github.javaparser.ast.expr.*;
+import com.github.javaparser.ast.jml.doc.JmlDocDeclaration;
 import com.github.javaparser.ast.jml.doc.JmlDocModifier;
 import com.github.javaparser.ast.nodeTypes.NodeWithSimpleName;
 import com.github.javaparser.ast.stmt.ReturnStmt;
@@ -116,9 +118,18 @@ public class RecordClassBuilder extends JavaTransformerAbstract {
                 .map(it -> it.getType().asString())
                 .toArray(String[]::new);
         var optConstructor = recordDeclaration.getConstructorByParameterTypes(paramTypes);
+        var compactConstructors = recordDeclaration.getCompactConstructors();
+        boolean hasCompactConstructor = !compactConstructors.isEmpty();
+
+        // JML comments written directly before the canonical or compact constructor.
+        List<BodyDeclaration<?>> userSpecs = new ArrayList<>();
         ConstructorDeclaration fullConstructor;
         if (optConstructor.isPresent()) {
             fullConstructor = optConstructor.get();
+            userSpecs.addAll(takePrecedingJmlDocs(recordDeclaration, fullConstructor));
+            // The explicit constructor is re-added below. Removing it here prevents it from
+            // being added a second time together with the remaining record members.
+            fullConstructor.remove();
         } else {
             fullConstructor = new ConstructorDeclaration();
             fullConstructor.setName(recordDeclaration.getNameAsString());
@@ -133,32 +144,62 @@ public class RecordClassBuilder extends JavaTransformerAbstract {
             }
         }
 
-        for (var compactConstructor : recordDeclaration.getCompactConstructors()) {
+        for (var compactConstructor : compactConstructors) {
+            userSpecs.addAll(takePrecedingJmlDocs(recordDeclaration, compactConstructor));
             fullConstructor.getBody().get().getStatements().add(0, compactConstructor.getBody());
-        }
-
-        for (var compactConstructor : recordDeclaration.getCompactConstructors()) {
             compactConstructor.remove();
         }
 
-        var type = recordDeclaration.getNameAsString();
-        // var marker = new KeYMarkerStatement(MarkerStatementHelper.KIND_ASSUME);
-        var fieldParamEqual = recordDeclaration.getParameters()
-                .stream()
-                .map(NodeWithSimpleName::getNameAsString)
-                // .map(it -> "(`int::select(heap, self, %s::#%s)` == this.%s)".formatted(type, it,
-                // it))
-                .map(it -> "%s == this.%s".formatted(it, it))
-                .collect(Collectors.joining(" && "));
-
-        services.attachSpec(fullConstructor, """
-                public normal_behavior
-                requires true;
-                ensures %s;
-                assignable this.*;
-                """.formatted(fieldParamEqual));
-
+        // A user specification has to stay directly in front of the constructor, otherwise the
+        // JML transformer attaches it to a different member or drops it entirely.
+        clazz.getMembers().addAll(userSpecs);
         clazz.addMember(fullConstructor);
+
+        // Synthesize a contract only when the fields are assigned by generated code and the user
+        // did not write a specification. An explicit constructor is left alone because we cannot
+        // know whether it assigns every field or terminates normally.
+        if (optConstructor.isEmpty() && userSpecs.isEmpty()) {
+            var fieldParamEqual = recordDeclaration.getParameters()
+                    .stream()
+                    .map(NodeWithSimpleName::getNameAsString)
+                    .map(it -> "%s == this.%s".formatted(it, it))
+                    .collect(Collectors.joining(" && "));
+
+            // A compact constructor may throw, e.g. when it validates its arguments. Hence it
+            // must not be specified as normal_behavior, which would require normal termination.
+            var behavior = hasCompactConstructor ? "behavior" : "normal_behavior";
+            services.attachSpec(fullConstructor, """
+                    public %s
+                    requires true;
+                    ensures %s;
+                    assignable this.*;
+                    """.formatted(behavior, fieldParamEqual));
+        }
+    }
+
+    /**
+     * Removes and returns the JML documentation comments that directly precede the given member.
+     *
+     * @param recordDeclaration the record whose members are searched
+     * @param member the member whose preceding JML documentation comments are removed
+     * @return the removed JML documentation comments in their original order
+     */
+    private static List<BodyDeclaration<?>> takePrecedingJmlDocs(
+            RecordDeclaration recordDeclaration, BodyDeclaration<?> member) {
+        var members = recordDeclaration.getMembers();
+        int index = -1;
+        for (int i = 0; i < members.size(); i++) {
+            if (members.get(i) == member) {
+                index = i;
+                break;
+            }
+        }
+        var specs = new ArrayList<BodyDeclaration<?>>();
+        while (index > 0 && members.get(index - 1) instanceof JmlDocDeclaration) {
+            specs.add(0, members.remove(index - 1));
+            index--;
+        }
+        return specs;
     }
 
     private void createToString(RecordDeclaration recordDeclaration,
