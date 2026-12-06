@@ -11,6 +11,7 @@ import com.github.javaparser.ast.expr.BooleanLiteralExpr;
 import com.github.javaparser.ast.expr.CharLiteralExpr;
 import com.github.javaparser.ast.expr.Expression;
 import com.github.javaparser.ast.expr.IntegerLiteralExpr;
+import com.github.javaparser.ast.expr.StringLiteralExpr;
 import com.github.javaparser.symbolsolver.JavaSymbolSolver;
 import com.github.javaparser.symbolsolver.resolution.typesolvers.CombinedTypeSolver;
 import com.github.javaparser.symbolsolver.resolution.typesolvers.ReflectionTypeSolver;
@@ -110,5 +111,47 @@ class ConstantExpressionEvaluatorTest {
             "K == 97");
         assertInstanceOf(BooleanLiteralExpr.class, out);
         assertTrue(out.asBooleanLiteralExpr().getValue());
+    }
+
+    @Test
+    void foldsStringConcatenationWithCharConstant() throws EvaluationException {
+        Expression out = evaluate("""
+                class T {
+                    static final char C = 97;
+                    String m() { return "" + C; }
+                }
+                """, "\"\" + C");
+        assertInstanceOf(StringLiteralExpr.class, out);
+        assertEquals("a", out.asStringLiteralExpr().asString());
+    }
+
+    @Test
+    void foldsStringConcatenationWithIntConstant() throws EvaluationException {
+        Expression out = evaluate("""
+                class T {
+                    static final int K = 'a';
+                    String m() { return "" + K; }
+                }
+                """, "\"\" + K");
+        assertInstanceOf(StringLiteralExpr.class, out);
+        assertEquals("97", out.asStringLiteralExpr().asString());
+    }
+
+    @Test
+    void foldsStringConcatenationWithNullAndBoolean() throws EvaluationException {
+        Expression out = evaluate(
+            "class T { String m() { return \"x\" + null + true; } }",
+            "\"x\" + null + true");
+        assertInstanceOf(StringLiteralExpr.class, out);
+        assertEquals("xnulltrue", out.asStringLiteralExpr().asString());
+    }
+
+    @Test
+    void foldsStringConcatenationWithDouble() throws EvaluationException {
+        Expression out = evaluate(
+            "class T { String m() { return \"\" + 1.5; } }",
+            "\"\" + 1.5");
+        assertInstanceOf(StringLiteralExpr.class, out);
+        assertEquals("1.5", out.asStringLiteralExpr().asString());
     }
 }
