@@ -22,7 +22,6 @@ import com.github.javaparser.ast.expr.AnnotationExpr;
 import com.github.javaparser.ast.type.Type;
 import org.jspecify.annotations.NonNull;
 
-import static de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLSpecCase.ClauseHd.ACCESSIBLE;
 import static de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLSpecCase.ClauseHd.ASSIGNABLE_FREE;
 
 /**
@@ -76,13 +75,12 @@ public class UniverseMethodContractAdder extends JavaTransformerAbstract {
                 var sc = (TextualJMLSpecCase) spec;
 
                 if (isRepOnly) {
-                    var context = new LabeledParserRuleContext(
-                        JmlFacade.parseExpr("\\dl_createdRepfp(this)"));
-                    sc.addClause(ASSIGNABLE_FREE, null, context);
-
-                    if (returnT != null) {
-                        sc.addClause(ACCESSIBLE, null, context);
-                    }
+                    // for RepOnly methods we know that they can only access the `repfp`
+                    // of the corresponding object. Therefore the complement of the `repfp`
+                    // can never be assigned. It is therefore added as `assignable_free`.
+                    var complementContext = new LabeledParserRuleContext(
+                        JmlFacade.parseExpr("\\set_minus(\\dl_allLocs(), \\dl_repfp(this))"));
+                    sc.addClause(ASSIGNABLE_FREE, null, complementContext);
                 }
 
                 if (returnAnnot != null) {

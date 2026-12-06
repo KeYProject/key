@@ -95,13 +95,9 @@ public class UniverseFeatures {
     }
 
     /*@ normal_behaviour
-      @ assignable \dl_createdRepfp(this); */
-    public void repOnly() {
-        repOnlyMethod();
-    }
-
-    /*@ normal_behaviour
-      @ ensures true; */
+      @ assignable \dl_repfp(this); */
     @RepOnly
-    public void repOnlyMethod() {}
+    public void repOnly(Object other) {
+        peerField = other;
+    }
 }

@@ -1251,6 +1251,7 @@ public class ProofCollections {
         g.provable("universe/repReturn.key");
         g.provable("universe/peerField.key");
         g.provable("universe/repField.key");
+        g.provable("universe/repOnly.key");
 
         g = c.group("regression"); // proof files that fixed regressions
         // must not be provable
