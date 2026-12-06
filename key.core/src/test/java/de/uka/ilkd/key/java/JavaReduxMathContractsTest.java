@@ -35,23 +35,30 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Long.signum}.
  *
  * <p>
- * Every contract of {@code MathExactClient} is proved. Its methods only call the corresponding
- * JavaRedux method, so a proof closes only if the method is declared and its contract is
- * applicable for the caller's preconditions.
+ * Every contract of {@code MathExactClient} is proved under the default integer semantics and
+ * under {@code intRules:javaSemantics}. Its methods only call the corresponding JavaRedux method,
+ * so a proof closes only if the method is declared and its contract is applicable for the
+ * caller's preconditions. Concrete witnesses pin the results at the overflow boundaries, for
+ * negative divisors, and across the sign boundary.
+ *
+ * <p>
+ * A caller proof assumes the callee's postcondition, so this test detects missing or mismatched
+ * contracts, but not a stub contract that is internally contradictory. Consistency of the stubs
+ * with the JDK remains a specification-review obligation.
  */
 class JavaReduxMathContractsTest {
+
+    private static final int EXPECTED_CONTRACTS = 71;
 
     private static final Path TEST_DIRECTORY =
         HelperClassForTests.TESTCASE_DIRECTORY.resolve("java4073");
 
     private static KeYEnvironment<DefaultUserInterfaceControl> environment;
-    private static InitConfig initConfig;
     private static JavaInfo javaInfo;
 
     @BeforeAll
     static void setUp() throws ProblemLoaderException {
         environment = KeYEnvironment.load(TEST_DIRECTORY.resolve("testFile.key"));
-        initConfig = environment.getInitConfig();
         javaInfo = environment.getJavaInfo();
     }
 
@@ -98,14 +105,32 @@ class JavaReduxMathContractsTest {
     @Test
     @Timeout(600)
     void provesAllClientContracts() throws Exception {
-        var contracts = initConfig.getServices().getSpecificationRepository().getAllContracts();
+        assertEquals(EXPECTED_CONTRACTS, proveClientContracts(environment));
+    }
+
+    @Test
+    @Timeout(600)
+    void provesClientContractsUnderJavaSemantics() throws Exception {
+        KeYEnvironment<DefaultUserInterfaceControl> javaSemantics =
+            KeYEnvironment.load(TEST_DIRECTORY.resolve("javaSemantics.key"));
+        try {
+            assertEquals(EXPECTED_CONTRACTS, proveClientContracts(javaSemantics));
+        } finally {
+            javaSemantics.dispose();
+        }
+    }
+
+    private static int proveClientContracts(
+            KeYEnvironment<DefaultUserInterfaceControl> env) throws Exception {
+        InitConfig config = env.getInitConfig();
+        var contracts = config.getServices().getSpecificationRepository().getAllContracts();
         int proved = 0;
         var failures = new ArrayList<String>();
         for (Contract contract : contracts) {
             if (contract.isAuxiliary() || !isClientContract(contract)) {
                 continue;
             }
-            Proof proof = environment.createProof(contract.createProofObl(initConfig));
+            Proof proof = env.createProof(contract.createProofObl(config));
             ProofStarter starter = new ProofStarter(false);
             starter.init(proof);
             starter.start();
@@ -117,7 +142,7 @@ class JavaReduxMathContractsTest {
             proved++;
         }
         assertTrue(failures.isEmpty(), () -> String.join("\n", failures));
-        assertTrue(proved > 0, "no MathExactClient contracts were found");
+        return proved;
     }
 
     private static boolean isClientContract(Contract contract) {
