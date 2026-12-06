@@ -340,15 +340,20 @@ public final class SLEnvInput extends AbstractEnvInput {
             final ImmutableSet<SpecificationElement> classSpecs =
                 specExtractor.extractClassSpecs(kjt);
             // initially clauses are handled by the JMLSpecFactory (constructor-postcondition
-            // derivation at the end of loading), everything else goes to the repo dispatcher
-            ImmutableSet<SpecificationElement> toRegister = DefaultImmutableSet.nil();
+            // derivation at the end of loading), everything else goes to the repo dispatcher.
+            // The partition must preserve the iteration order of `classSpecs`: the order in which
+            // the class invariants are registered determines the conjunct order of the generated
+            // class invariant axiom, which recorded proofs replay against.
+            var toRegisterList = new ArrayList<SpecificationElement>(classSpecs.size());
             for (SpecificationElement spec : classSpecs) {
                 if (spec instanceof InitiallyClause ic) {
                     jsf.addInitiallyClause(ic);
                 } else {
-                    toRegister = toRegister.add(spec);
+                    toRegisterList.add(spec);
                 }
             }
+            var toRegister =
+                DefaultImmutableSet.fromImmutableList(ImmutableList.fromList(toRegisterList));
             // Register the class-level specifications (invariants, represents clauses);
             // initially clauses were partitioned into the JMLSpecFactory above.
             registerSpecs(toRegister, initConfig.getServices());
