@@ -47,7 +47,7 @@ Name extends Record {
     @Override()
     @javax.annotation.processing.Generated("RecordClassBuilder")
     public final /*@ non_null */ String toString() {
-        return "Name[" + "name=" + name + "]";
+        return "Name[name=" + name + "]";
     }
 
     /*@ public  normal_behavior 
@@ -225,7 +225,7 @@ final class Point extends Record {
     @Override()
     @javax.annotation.processing.Generated("RecordClassBuilder")
     public final /*@ non_null */ String toString() {
-        return "Point[" + "x=" + x + "," + "y=" + y + "]";
+        return "Point[x=" + x + "," + "y=" + y + "]";
     }
 
     /*@ public  normal_behavior 

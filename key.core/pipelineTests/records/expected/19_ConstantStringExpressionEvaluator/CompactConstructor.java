@@ -61,7 +61,7 @@ final class Mapping extends Record {
     @Override()
     @javax.annotation.processing.Generated("RecordClassBuilder")
     public final /*@ non_null */ String toString() {
-        return "Mapping[" + "from=" + from + "," + "to=" + to + "]";
+        return "Mapping[from=" + from + "," + "to=" + to + "]";
     }
 
     @javax.annotation.processing.Generated()
