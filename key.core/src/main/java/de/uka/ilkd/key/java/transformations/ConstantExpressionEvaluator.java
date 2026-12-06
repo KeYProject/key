@@ -89,6 +89,13 @@ public class ConstantExpressionEvaluator {
     private static class ConstantExpressionEvaluatorVisitor
             extends GenericVisitorAdapter<Object, Void> {
 
+        /**
+         * Marker for the Java {@code null} literal. It is a constant that stringifies
+         * to {@code "null"}, unlike the evaluator's {@code null} return value, which
+         * signals that an expression is not a compile-time constant.
+         */
+        private static final Object NULL_VALUE = new Object();
+
         private final Queue<FieldDeclaration> path = new LinkedList<>();
 
         /** Guards against a constant-variable initializer that refers to itself. */
@@ -251,6 +258,10 @@ public class ConstantExpressionEvaluator {
 
         /** Compares two constant values under binary numeric promotion (JLS 5.6.2). */
         private static boolean equalValues(Object left, Object right) {
+            if (left == null || right == null) {
+                // an operand that is not a compile-time constant cannot be folded
+                throw new RuntimeException();
+            }
             if (isNumeric(left) != isNumeric(right)) {
                 throw new RuntimeException();
             }
@@ -279,12 +290,17 @@ public class ConstantExpressionEvaluator {
 
         /** String concatenation of two constant values (JLS 15.18.1). */
         private static String concatenate(Object left, Object right) {
+            if (left == null || right == null) {
+                // one side is not a compile-time constant: the concatenation is not either
+                // (JLS 15.29) and must not fold to a literal
+                throw new RuntimeException("operand is not a compile-time constant");
+            }
             return stringValue(left) + stringValue(right);
         }
 
         /** Converts a constant value to a String under string conversion (JLS 5.1.11). */
         private static String stringValue(Object value) {
-            if (value == null) {
+            if (value == NULL_VALUE) {
                 return "null";
             }
             if (value instanceof String string) {
@@ -537,7 +553,7 @@ public class ConstantExpressionEvaluator {
 
         @Override
         public Object visit(NullLiteralExpr n, Void arg) {
-            return null;
+            return NULL_VALUE;
         }
 
         @Override
