@@ -6,6 +6,22 @@ package java.lang;
 public final class Long implements java.lang.Comparable {
    public final static long MIN_VALUE = 0x8000000000000000L;
    public final static long MAX_VALUE = 0x7fffffffffffffffL;
-   public final static java.lang.Class TYPE;
+   public final static /*@nullable*/ java.lang.Class TYPE;
    public final static int SIZE = 64;
+
+   /*@ public normal_behavior
+     @ ensures x < y ==> \result == -1;
+     @ ensures x == y ==> \result == 0;
+     @ ensures x > y ==> \result == 1;
+     @ assignable \strictly_nothing;
+     @*/
+   public static int compare(long x, long y);
+
+   /*@ public normal_behavior
+     @ ensures x < 0 ==> \result == -1;
+     @ ensures x == 0 ==> \result == 0;
+     @ ensures x > 0 ==> \result == 1;
+     @ assignable \strictly_nothing;
+     @*/
+   public static int signum(long x);
 }
