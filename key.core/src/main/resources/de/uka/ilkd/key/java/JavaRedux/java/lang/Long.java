@@ -6,6 +6,11 @@ package java.lang;
 public final class Long implements java.lang.Comparable {
    public final static long MIN_VALUE = 0x8000000000000000L;
    public final static long MAX_VALUE = 0x7fffffffffffffffL;
+   /*
+    * Nullable: KeY derives a non-null static invariant for every non-nullable reference field,
+    * which cannot be established for this Class stub (a non-null TYPE would make every Long
+    * method contract unusable).
+    */
    public final static /*@nullable*/ java.lang.Class TYPE;
    public final static int SIZE = 64;
 
