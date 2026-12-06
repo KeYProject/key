@@ -38,6 +38,16 @@ public final class MathExactClient {
         return Math.subtractExact(x, y);
     }
 
+    /*@ public exceptional_behavior
+      @ requires !(Integer.MIN_VALUE <= (\bigint) x - (\bigint) y
+      @         && (\bigint) x - (\bigint) y <= Integer.MAX_VALUE);
+      @ signals_only ArithmeticException;
+      @ assignable \nothing;
+      @*/
+    public static void subtractExactIntOverflow(int x, int y) {
+        Math.subtractExact(x, y);
+    }
+
     /*@ public normal_behavior
       @ requires Integer.MIN_VALUE <= (\bigint) x * (\bigint) y
       @       && (\bigint) x * (\bigint) y <= Integer.MAX_VALUE;
@@ -83,6 +93,15 @@ public final class MathExactClient {
       @*/
     public static int incrementExactInt(int x) {
         return Math.incrementExact(x);
+    }
+
+    /*@ public exceptional_behavior
+      @ requires x == Integer.MAX_VALUE;
+      @ signals_only ArithmeticException;
+      @ assignable \nothing;
+      @*/
+    public static void incrementExactIntOverflow(int x) {
+        Math.incrementExact(x);
     }
 
     /*@ public normal_behavior
@@ -133,6 +152,16 @@ public final class MathExactClient {
         return Math.addExact(x, y);
     }
 
+    /*@ public exceptional_behavior
+      @ requires !(Long.MIN_VALUE <= (\bigint) x + (\bigint) y
+      @         && (\bigint) x + (\bigint) y <= Long.MAX_VALUE);
+      @ signals_only ArithmeticException;
+      @ assignable \nothing;
+      @*/
+    public static void addExactLongOverflow(long x, long y) {
+        Math.addExact(x, y);
+    }
+
     /*@ public normal_behavior
       @ requires Long.MIN_VALUE <= (\bigint) x - (\bigint) y
       @       && (\bigint) x - (\bigint) y <= Long.MAX_VALUE;
@@ -163,6 +192,16 @@ public final class MathExactClient {
         return Math.multiplyExact(x, y);
     }
 
+    /*@ public exceptional_behavior
+      @ requires !(Long.MIN_VALUE <= (\bigint) x * (\bigint) y
+      @         && (\bigint) x * (\bigint) y <= Long.MAX_VALUE);
+      @ signals_only ArithmeticException;
+      @ assignable \nothing;
+      @*/
+    public static void multiplyExactLongOverflow(long x, long y) {
+        Math.multiplyExact(x, y);
+    }
+
     /*@ public normal_behavior
       @ requires x != Long.MIN_VALUE;
       @ ensures \result == -(\bigint) x;
@@ -170,6 +209,15 @@ public final class MathExactClient {
       @*/
     public static long negateExactLong(long x) {
         return Math.negateExact(x);
+    }
+
+    /*@ public exceptional_behavior
+      @ requires x == Long.MIN_VALUE;
+      @ signals_only ArithmeticException;
+      @ assignable \nothing;
+      @*/
+    public static void negateExactLongOverflow(long x) {
+        Math.negateExact(x);
     }
 
     /*@ public normal_behavior
@@ -197,6 +245,15 @@ public final class MathExactClient {
       @*/
     public static long decrementExactLong(long x) {
         return Math.decrementExact(x);
+    }
+
+    /*@ public exceptional_behavior
+      @ requires x == Long.MIN_VALUE;
+      @ signals_only ArithmeticException;
+      @ assignable \nothing;
+      @*/
+    public static void decrementExactLongOverflow(long x) {
+        Math.decrementExact(x);
     }
 
     // ---------------------------------------------------------------- Math: floorDiv / floorMod
@@ -236,6 +293,15 @@ public final class MathExactClient {
         return Math.floorDiv(x, y);
     }
 
+    /*@ public exceptional_behavior
+      @ requires y == 0;
+      @ signals_only ArithmeticException;
+      @ assignable \nothing;
+      @*/
+    public static void floorDivLongByZero(long x, long y) {
+        Math.floorDiv(x, y);
+    }
+
     /*@ public normal_behavior
       @ requires y != 0;
       @ ensures (y > 0 ==> (0 <= \result && \result < y))
@@ -244,6 +310,15 @@ public final class MathExactClient {
       @*/
     public static int floorModInt(int x, int y) {
         return Math.floorMod(x, y);
+    }
+
+    /*@ public exceptional_behavior
+      @ requires y == 0;
+      @ signals_only ArithmeticException;
+      @ assignable \nothing;
+      @*/
+    public static void floorModIntByZero(int x, int y) {
+        Math.floorMod(x, y);
     }
 
     /*@ public normal_behavior
@@ -288,29 +363,179 @@ public final class MathExactClient {
     }
 
     // ---------------------------------------------------------------- concrete witnesses
+    // Concrete values are pinned in the specification and passed through parameters, so that the
+    // same client can be proved under both default and Java integer semantics. Program literals
+    // would leave range well-definedness goals open under Java semantics.
 
     /*@ public normal_behavior
+      @ requires (\bigint) x == 3 && (\bigint) y == 4;
       @ ensures \result == 12;
       @ assignable \nothing;
       @*/
-    public static long multiplyLongWitness() {
-        return Math.multiplyExact(3L, 4L);
+    public static long multiplyLongWitness(long x, long y) {
+        return Math.multiplyExact(x, y);
     }
 
     /*@ public normal_behavior
-      @ ensures \result == -4;
+      @ requires x == Integer.MAX_VALUE && y == 0;
+      @ ensures \result == Integer.MAX_VALUE;
       @ assignable \nothing;
       @*/
-    public static int floorDivWitness() {
-        return Math.floorDiv(-7, 2);
+    public static int addExactMaxWitness(int x, int y) {
+        return Math.addExact(x, y);
     }
 
     /*@ public normal_behavior
+      @ requires x == Integer.MIN_VALUE && y == 0;
+      @ ensures \result == Integer.MIN_VALUE;
+      @ assignable \nothing;
+      @*/
+    public static int addExactMinWitness(int x, int y) {
+        return Math.addExact(x, y);
+    }
+
+    /*@ public normal_behavior
+      @ requires x == Integer.MAX_VALUE && y == 0;
+      @ ensures \result == Integer.MAX_VALUE;
+      @ assignable \nothing;
+      @*/
+    public static int subtractExactMaxWitness(int x, int y) {
+        return Math.subtractExact(x, y);
+    }
+
+    /*@ public normal_behavior
+      @ requires x == Integer.MIN_VALUE && y == 0;
+      @ ensures \result == Integer.MIN_VALUE;
+      @ assignable \nothing;
+      @*/
+    public static int subtractExactMinWitness(int x, int y) {
+        return Math.subtractExact(x, y);
+    }
+
+    /*@ public normal_behavior
+      @ requires x == Integer.MAX_VALUE && y == 1;
+      @ ensures \result == Integer.MAX_VALUE;
+      @ assignable \nothing;
+      @*/
+    public static int multiplyExactMaxWitness(int x, int y) {
+        return Math.multiplyExact(x, y);
+    }
+
+    /*@ public normal_behavior
+      @ requires x == Integer.MIN_VALUE && y == 1;
+      @ ensures \result == Integer.MIN_VALUE;
+      @ assignable \nothing;
+      @*/
+    public static int multiplyExactMinWitness(int x, int y) {
+        return Math.multiplyExact(x, y);
+    }
+
+    /*@ public normal_behavior
+      @ requires x == -2147483647;
+      @ ensures \result == Integer.MAX_VALUE;
+      @ assignable \nothing;
+      @*/
+    public static int negateExactEdgeWitness(int x) {
+        return Math.negateExact(x);
+    }
+
+    /*@ public normal_behavior
+      @ requires x == -1;
       @ ensures \result == 1;
       @ assignable \nothing;
       @*/
-    public static int floorModWitness() {
-        return Math.floorMod(-7, 2);
+    public static int negateExactSimpleWitness(int x) {
+        return Math.negateExact(x);
+    }
+
+    /*@ public normal_behavior
+      @ requires x == 2147483646;
+      @ ensures \result == Integer.MAX_VALUE;
+      @ assignable \nothing;
+      @*/
+    public static int incrementExactEdgeWitness(int x) {
+        return Math.incrementExact(x);
+    }
+
+    /*@ public normal_behavior
+      @ requires x == -2147483647;
+      @ ensures \result == Integer.MIN_VALUE;
+      @ assignable \nothing;
+      @*/
+    public static int decrementExactEdgeWitness(int x) {
+        return Math.decrementExact(x);
+    }
+
+    /*@ public normal_behavior
+      @ requires x == Integer.MIN_VALUE;
+      @ ensures \result == Integer.MIN_VALUE;
+      @ assignable \nothing;
+      @*/
+    public static int toIntExactMinWitness(long x) {
+        return Math.toIntExact(x);
+    }
+
+    /*@ public normal_behavior
+      @ requires x == Integer.MAX_VALUE;
+      @ ensures \result == Integer.MAX_VALUE;
+      @ assignable \nothing;
+      @*/
+    public static int toIntExactMaxWitness(long x) {
+        return Math.toIntExact(x);
+    }
+
+    /*@ public exceptional_behavior
+      @ requires x == Integer.MAX_VALUE + 1;
+      @ signals_only ArithmeticException;
+      @ assignable \nothing;
+      @*/
+    public static void toIntExactAboveMaxWitness(long x) {
+        Math.toIntExact(x);
+    }
+
+    /*@ public exceptional_behavior
+      @ requires x == Integer.MIN_VALUE - 1;
+      @ signals_only ArithmeticException;
+      @ assignable \nothing;
+      @*/
+    public static void toIntExactBelowMinWitness(long x) {
+        Math.toIntExact(x);
+    }
+
+    /*@ public normal_behavior
+      @ requires x == -7 && y == 2;
+      @ ensures \result == -4;
+      @ assignable \nothing;
+      @*/
+    public static int floorDivWitness(int x, int y) {
+        return Math.floorDiv(x, y);
+    }
+
+    /*@ public normal_behavior
+      @ requires x == 7 && y == -2;
+      @ ensures \result == -4;
+      @ assignable \nothing;
+      @*/
+    public static int floorDivNegativeDivisorWitness(int x, int y) {
+        return Math.floorDiv(x, y);
+    }
+
+    /*@ public normal_behavior
+      @ requires x == -7 && y == 2;
+      @ ensures \result == 1;
+      @ assignable \nothing;
+      @*/
+    public static int floorModWitness(int x, int y) {
+        return Math.floorMod(x, y);
+    }
+
+    /*@ public normal_behavior
+      @ requires x == 7 && y == -2;
+      @ ensures \result == -1;
+      @ assignable \nothing;
+      @*/
+    public static int floorModNegativeDivisorWitness(int x, int y) {
+        return Math.floorMod(x, y);
     }
 
     /*@ public normal_behavior
@@ -319,6 +544,15 @@ public final class MathExactClient {
       @ assignable \nothing;
       @*/
     public static long floorDivLongWitness(long x, long y) {
+        return Math.floorDiv(x, y);
+    }
+
+    /*@ public normal_behavior
+      @ requires (\bigint) x == 7 && (\bigint) y == -2;
+      @ ensures \result == -4;
+      @ assignable \nothing;
+      @*/
+    public static long floorDivLongNegativeDivisorWitness(long x, long y) {
         return Math.floorDiv(x, y);
     }
 
@@ -332,19 +566,30 @@ public final class MathExactClient {
     }
 
     /*@ public normal_behavior
-      @ ensures \result == Integer.MIN_VALUE;
+      @ requires (\bigint) x == 7 && (\bigint) y == -2;
+      @ ensures \result == -1;
       @ assignable \nothing;
       @*/
-    public static int floorDivMinWitness() {
-        return Math.floorDiv(Integer.MIN_VALUE, -1);
+    public static long floorModLongNegativeDivisorWitness(long x, long y) {
+        return Math.floorMod(x, y);
     }
 
     /*@ public normal_behavior
+      @ requires x == Integer.MIN_VALUE && y == -1;
+      @ ensures \result == Integer.MIN_VALUE;
+      @ assignable \nothing;
+      @*/
+    public static int floorDivMinWitness(int x, int y) {
+        return Math.floorDiv(x, y);
+    }
+
+    /*@ public normal_behavior
+      @ requires x == Integer.MIN_VALUE && y == -1;
       @ ensures \result == 0;
       @ assignable \nothing;
       @*/
-    public static int floorModMinWitness() {
-        return Math.floorMod(Integer.MIN_VALUE, -1);
+    public static int floorModMinWitness(int x, int y) {
+        return Math.floorMod(x, y);
     }
 
     /*@ public normal_behavior
@@ -366,19 +611,39 @@ public final class MathExactClient {
     }
 
     /*@ public normal_behavior
+      @ requires x == 1 && y == 2;
       @ ensures \result == -1;
       @ assignable \nothing;
       @*/
-    public static int compareWitness() {
-        return Long.compare(1L, 2L);
+    public static int compareWitness(long x, long y) {
+        return Long.compare(x, y);
     }
 
     /*@ public normal_behavior
+      @ requires x == 2 && y == 1;
+      @ ensures \result == 1;
+      @ assignable \nothing;
+      @*/
+    public static int compareGreaterWitness(long x, long y) {
+        return Long.compare(x, y);
+    }
+
+    /*@ public normal_behavior
+      @ requires x == 7 && y == 7;
       @ ensures \result == 0;
       @ assignable \nothing;
       @*/
-    public static int compareEqualWitness() {
-        return Long.compare(7L, 7L);
+    public static int compareEqualWitness(long x, long y) {
+        return Long.compare(x, y);
+    }
+
+    /*@ public normal_behavior
+      @ requires x == -1 && y == 0;
+      @ ensures \result == -1;
+      @ assignable \nothing;
+      @*/
+    public static int compareCrossSignWitness(long x, long y) {
+        return Long.compare(x, y);
     }
 
     /*@ public normal_behavior
@@ -391,18 +656,30 @@ public final class MathExactClient {
     }
 
     /*@ public normal_behavior
-      @ ensures \result == -1;
+      @ requires x == 5;
+      @ ensures \result == 1;
       @ assignable \nothing;
       @*/
-    public static int signumMinWitness() {
-        return Long.signum(Long.MIN_VALUE);
+    public static int signumPositiveWitness(long x) {
+        return Long.signum(x);
     }
 
     /*@ public normal_behavior
+      @ requires x == Long.MIN_VALUE;
+      @ ensures \result == -1;
+      @ assignable \nothing;
+      @*/
+    public static int signumMinWitness(long x) {
+        return Long.signum(x);
+    }
+
+    /*@ public normal_behavior
+      @ requires x == 0;
       @ ensures \result == 0;
       @ assignable \nothing;
       @*/
-    public static int signumZeroWitness() {
-        return Long.signum(0L);
+    public static int signumZeroWitness(long x) {
+        return Long.signum(x);
     }
 }
+
