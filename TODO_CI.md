@@ -320,8 +320,15 @@ causes, all fixed and re-measured locally:
 4. **Inf `SimpleEvoting_fullmacro`** turned green with fixes 1+2 (its class-invariant order and
    loop handling are the same mechanisms).
 
-Re-measured locally on the fixed tip (single-core, full corpora):
-`testRunAllFunProofs` **51/51 green** (1h04m; includes `VSTTE10`, which is green at this
-head although it was red on the 2026-11-28 head), `testRunAllInfProofs` **29/29 green**,
-`TestTacletEquality` 2421/0, `KeyJavaPipelineTest` 161/0, `JmlGhostFieldOrderTest`,
-`JmlClassSpecOrderTest` and `ForLoopInvariantPreservationTest` green, `:key.core:spotlessApply`.
+Re-measured locally on the fixed tip (single-core):
+`testRunAllFunProofs` **51/51 green** (1h04m; includes `VSTTE10`, which is green at this head
+although it was red on the 2026-11-28 head), the two previously red InfFlow groups green
+(`ToyBanking_fullmacro` 11/11, `SimpleEvoting_fullmacro`), `TestTacletEquality` 2421/0,
+`KeyJavaPipelineTest` 161/0, `JmlGhostFieldOrderTest`, `JmlClassSpecOrderTest` and
+`ForLoopInvariantPreservationTest` green, `:key.core:spotlessApply`.
+
+The remaining CI-only Inf red was an **OutOfMemoryError**, not a proof result: the 29 InfFlow
+groups ran in one JVM (`NOFORK`) and the accumulated state exhausted the heap late in the corpus
+(`InitConfig.addTaclets` while loading `SimpleEvoting_fullmacro`), even after the task heap was
+raised to 4g. `InfFlowProofCollection` now uses `ForkMode.PERGROUP` (6g per group, 40 min
+per-subprocess timeout), so every group starts from a clean JVM.
