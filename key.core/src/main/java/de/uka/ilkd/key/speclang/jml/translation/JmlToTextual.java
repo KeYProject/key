@@ -30,6 +30,7 @@ import de.uka.ilkd.key.speclang.njml.LabeledParserRuleContext;
 import org.key_project.logic.Name;
 import org.key_project.util.collection.ImmutableList;
 
+import com.github.javaparser.JavaToken;
 import com.github.javaparser.ast.Modifier;
 import com.github.javaparser.ast.Node;
 import com.github.javaparser.ast.NodeList;
@@ -52,6 +53,7 @@ import com.github.javaparser.ast.jml.clauses.JmlSignalsClause;
 import com.github.javaparser.ast.jml.clauses.JmlSignalsOnlyClause;
 import com.github.javaparser.ast.jml.clauses.JmlSimpleExprClause;
 import org.antlr.v4.runtime.ParserRuleContext;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -480,18 +482,27 @@ public final class JmlToTextual {
     }
 
     /**
-     * Serializes a JMLtk information flow clause back to KeY's JML grammar, appending the
-     * terminating semicolon that every other clause handler also emits.
+     * Serializes a JMLtk information flow clause back to KeY's JML grammar.
      * <p>
-     * JMLtk's {@link JmlInfFlowClause} getters are shifted relative to their names (see the
+     * The clause text is taken verbatim from the JMLtk token stream whenever possible. The typed
+     * AST cannot represent every clause faithfully: {@link JmlInfFlowClause} stores a single
+     * expression list per section, so repeated {@code \declassifies}/{@code \erases}/
+     * {@code \new_objects} sections are lost in the AST (JMLtk assigns each section to the same
+     * field). KeY's grammar accepts repeated sections, and the token stream preserves them
+     * exactly, so the original text is used instead of re-printing the lossy AST.
+     * <p>
+     * The fallback below reproduces the clause from the AST for nodes without a token range (for
+     * example synthesized clauses). Its getters are shifted relative to their names (see the
      * generated parser production): {@code getBy()} holds the expressions after the clause
      * keyword, {@code getDeclassifies()} the expressions after {@code \by}, {@code getErases()}
      * those after an explicit {@code \declassifies}, {@code getExpressions()} those after an
      * explicit {@code \erases} and {@code getNewObjects()} those after {@code \new_objects}.
-     * KeY's determines/separates grammar lays the sections out in exactly that order, so the
-     * clause round-trips verbatim.
      */
     private static String infFlowText(JmlInfFlowClause clause) {
+        String tokenText = clauseTokenText(clause);
+        if (tokenText != null) {
+            return tokenText;
+        }
         StringBuilder text = new StringBuilder();
         switch (clause.getKind().getValue()) {
             case DETERMINES -> text.append("determines ").append(infFlowList(clause.getBy()))
@@ -511,6 +522,26 @@ public final class JmlToTextual {
         }
         text.append(infFlowTail(clause));
         return text.append(';').toString();
+    }
+
+    /**
+     * Reconstructs the source text of a JML clause from its JMLtk token range (including the
+     * terminating semicolon), or {@code null} if the node carries no token range.
+     */
+    private static @Nullable String clauseTokenText(JmlClause clause) {
+        var range = clause.getTokenRange();
+        if (range.isEmpty()) {
+            return null;
+        }
+        StringBuilder text = new StringBuilder();
+        for (JavaToken token : range.get()) {
+            text.append(token.getText());
+        }
+        String result = text.toString().strip();
+        if (result.isEmpty()) {
+            return null;
+        }
+        return result.endsWith(";") ? result : result + ";";
     }
 
     /**
