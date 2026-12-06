@@ -17,10 +17,12 @@ import de.uka.ilkd.key.java.ast.reference.ExecutionContext;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.TermBuilder;
 import de.uka.ilkd.key.logic.TermServices;
+import de.uka.ilkd.key.logic.op.UpdateApplication;
 import de.uka.ilkd.key.util.Debug;
 
 import org.key_project.ldt.IIntLdt;
 import org.key_project.logic.Name;
+import org.key_project.logic.Term;
 import org.key_project.logic.op.Function;
 import org.key_project.util.ExtList;
 
@@ -326,6 +328,45 @@ public final class IntegerLDT extends LDT implements IIntLdt {
 
     public Function getNumberSymbol() {
         return numbers;
+    }
+
+    /**
+     * Tells whether the passed term is a decimal number literal, i.e. a chain of digit operators
+     * terminated by the number terminator, optionally negated. This is the precondition of the
+     * arithmetic meta constructs (such as {@code #add} or {@code #sub}), which decode literals with
+     * {@link de.uka.ilkd.key.logic.op.AbstractTermTransformer#convertToDecimalString}.
+     *
+     * @param term the term to inspect
+     * @return true if the term can be decoded as a number literal
+     */
+    public boolean isNumberLiteral(Term term) {
+        final var base = getNumberTerminator();
+        final var minus = getNegativeNumberSign();
+
+        term = skipUpdates(term);
+        var top = term.op();
+        while (top == minus) {
+            term = skipUpdates(term.sub(0));
+            top = term.op();
+        }
+
+        int digits = 0;
+        while (top != base) {
+            if (term.arity() == 0 || !isNumberLiteral(top)) {
+                return false;
+            }
+            digits++;
+            term = skipUpdates(term.sub(0));
+            top = term.op();
+        }
+        return digits > 0;
+    }
+
+    private static Term skipUpdates(Term term) {
+        while (term.op() == UpdateApplication.UPDATE_APPLICATION) {
+            term = term.sub(1);
+        }
+        return term;
     }
 
 
