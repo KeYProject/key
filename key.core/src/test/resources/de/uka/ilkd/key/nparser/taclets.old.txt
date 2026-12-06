@@ -34548,6 +34548,24 @@ mapUpdateUnchanged2 {
   };
 }
 -----------------------------------------------------
+== max_develop_ge (max_develop_ge) =========================================
+max_develop_ge {
+\find(max{x (variable)}(if-then-else(and(geq(x,Z(iz)),leq(x,Z(jz))),TRUE,FALSE),t1))
+\varcond(\notFreeIn(x (variable), jz (numbers term)), \notFreeIn(x (variable), iz (numbers term)))
+\replacewith(if-then-else(lt(Z(iz),Z(jz)),if-then-else(geq(max{x (variable)}(if-then-else(and(geq(x,Z(iz)),leq(x,add(Z(iz),div(sub(Z(jz),Z(iz)),Z(2(#)))))),TRUE,FALSE),t1),max{x (variable)}(if-then-else(and(geq(x,add(add(Z(iz),div(sub(Z(jz),Z(iz)),Z(2(#)))),Z(1(#)))),leq(x,Z(jz))),TRUE,FALSE),t1)),max{x (variable)}(if-then-else(and(geq(x,Z(iz)),leq(x,add(Z(iz),div(sub(Z(jz),Z(iz)),Z(2(#)))))),TRUE,FALSE),t1),max{x (variable)}(if-then-else(and(geq(x,add(add(Z(iz),div(sub(Z(jz),Z(iz)),Z(2(#)))),Z(1(#)))),leq(x,Z(jz))),TRUE,FALSE),t1)),subst{x (variable)}(Z(iz),t1))) 
+\heuristics(simplify)
+Choices: integerSimplificationRules:full}
+-----------------------------------------------------
+
+== max_develop_le (max_develop_le) =========================================
+max_develop_le {
+\find(max{x (variable)}(if-then-else(and(leq(Z(iz),x),leq(x,Z(jz))),TRUE,FALSE),t1))
+\varcond(\notFreeIn(x (variable), jz (numbers term)), \notFreeIn(x (variable), iz (numbers term)))
+\replacewith(if-then-else(lt(Z(iz),Z(jz)),if-then-else(geq(max{x (variable)}(if-then-else(and(leq(Z(iz),x),leq(x,add(Z(iz),div(sub(Z(jz),Z(iz)),Z(2(#)))))),TRUE,FALSE),t1),max{x (variable)}(if-then-else(and(leq(add(add(Z(iz),div(sub(Z(jz),Z(iz)),Z(2(#)))),Z(1(#))),x),leq(x,Z(jz))),TRUE,FALSE),t1)),max{x (variable)}(if-then-else(and(leq(Z(iz),x),leq(x,add(Z(iz),div(sub(Z(jz),Z(iz)),Z(2(#)))))),TRUE,FALSE),t1),max{x (variable)}(if-then-else(and(leq(add(add(Z(iz),div(sub(Z(jz),Z(iz)),Z(2(#)))),Z(1(#))),x),leq(x,Z(jz))),TRUE,FALSE),t1)),subst{x (variable)}(Z(iz),t1))) 
+\heuristics(simplify)
+Choices: integerSimplificationRules:full}
+-----------------------------------------------------
+
 == measuredByCheck (measuredByCheck) =========================================
 measuredByCheck {
   \schemaVar \term any c;
@@ -35193,6 +35211,24 @@ measuredByCheckEmpty {
   };
 }
 -----------------------------------------------------
+== min_develop_ge (min_develop_ge) =========================================
+min_develop_ge {
+\find(min{x (variable)}(if-then-else(and(geq(x,Z(iz)),leq(x,Z(jz))),TRUE,FALSE),t1))
+\varcond(\notFreeIn(x (variable), jz (numbers term)), \notFreeIn(x (variable), iz (numbers term)))
+\replacewith(if-then-else(lt(Z(iz),Z(jz)),if-then-else(leq(min{x (variable)}(if-then-else(and(geq(x,Z(iz)),leq(x,add(Z(iz),div(sub(Z(jz),Z(iz)),Z(2(#)))))),TRUE,FALSE),t1),min{x (variable)}(if-then-else(and(geq(x,add(add(Z(iz),div(sub(Z(jz),Z(iz)),Z(2(#)))),Z(1(#)))),leq(x,Z(jz))),TRUE,FALSE),t1)),min{x (variable)}(if-then-else(and(geq(x,Z(iz)),leq(x,add(Z(iz),div(sub(Z(jz),Z(iz)),Z(2(#)))))),TRUE,FALSE),t1),min{x (variable)}(if-then-else(and(geq(x,add(add(Z(iz),div(sub(Z(jz),Z(iz)),Z(2(#)))),Z(1(#)))),leq(x,Z(jz))),TRUE,FALSE),t1)),subst{x (variable)}(Z(iz),t1))) 
+\heuristics(simplify)
+Choices: integerSimplificationRules:full}
+-----------------------------------------------------
+
+== min_develop_le (min_develop_le) =========================================
+min_develop_le {
+\find(min{x (variable)}(if-then-else(and(leq(Z(iz),x),leq(x,Z(jz))),TRUE,FALSE),t1))
+\varcond(\notFreeIn(x (variable), jz (numbers term)), \notFreeIn(x (variable), iz (numbers term)))
+\replacewith(if-then-else(lt(Z(iz),Z(jz)),if-then-else(leq(min{x (variable)}(if-then-else(and(leq(Z(iz),x),leq(x,add(Z(iz),div(sub(Z(jz),Z(iz)),Z(2(#)))))),TRUE,FALSE),t1),min{x (variable)}(if-then-else(and(leq(add(add(Z(iz),div(sub(Z(jz),Z(iz)),Z(2(#)))),Z(1(#))),x),leq(x,Z(jz))),TRUE,FALSE),t1)),min{x (variable)}(if-then-else(and(leq(Z(iz),x),leq(x,add(Z(iz),div(sub(Z(jz),Z(iz)),Z(2(#)))))),TRUE,FALSE),t1),min{x (variable)}(if-then-else(and(leq(add(add(Z(iz),div(sub(Z(jz),Z(iz)),Z(2(#)))),Z(1(#))),x),leq(x,Z(jz))),TRUE,FALSE),t1)),subst{x (variable)}(Z(iz),t1))) 
+\heuristics(simplify)
+Choices: integerSimplificationRules:full}
+-----------------------------------------------------
+
 == minus_distribute_1 (minus_distribute) =========================================
 minus_distribute_1 {
   \schemaVar \term int i;
@@ -48348,6 +48384,42 @@ subst_to_eq_for {
   };
 }
 -----------------------------------------------------
+== sumToBsum_ge_le (sumToBsum_ge_le) =========================================
+sumToBsum_ge_le {
+\find(sum{x (variable)}(if-then-else(and(geq(x,lo),leq(x,hi)),TRUE,FALSE),t1))
+\varcond(\notFreeIn(x (variable), hi (int term)), \notFreeIn(x (variable), lo (int term)))
+\replacewith(bsum{x (variable)}(lo,add(hi,Z(1(#))),t1)) 
+\heuristics(simplify)
+Choices: integerSimplificationRules:full}
+-----------------------------------------------------
+
+== sumToBsum_ge_lt (sumToBsum_ge_lt) =========================================
+sumToBsum_ge_lt {
+\find(sum{x (variable)}(if-then-else(and(geq(x,lo),lt(x,hi)),TRUE,FALSE),t1))
+\varcond(\notFreeIn(x (variable), hi (int term)), \notFreeIn(x (variable), lo (int term)))
+\replacewith(bsum{x (variable)}(lo,hi,t1)) 
+\heuristics(simplify)
+Choices: integerSimplificationRules:full}
+-----------------------------------------------------
+
+== sumToBsum_le (sumToBsum_le) =========================================
+sumToBsum_le {
+\find(sum{x (variable)}(if-then-else(and(leq(lo,x),leq(x,hi)),TRUE,FALSE),t1))
+\varcond(\notFreeIn(x (variable), hi (int term)), \notFreeIn(x (variable), lo (int term)))
+\replacewith(bsum{x (variable)}(lo,add(hi,Z(1(#))),t1)) 
+\heuristics(simplify)
+Choices: integerSimplificationRules:full}
+-----------------------------------------------------
+
+== sumToBsum_lt (sumToBsum_lt) =========================================
+sumToBsum_lt {
+\find(sum{x (variable)}(if-then-else(and(leq(lo,x),lt(x,hi)),TRUE,FALSE),t1))
+\varcond(\notFreeIn(x (variable), hi (int term)), \notFreeIn(x (variable), lo (int term)))
+\replacewith(bsum{x (variable)}(lo,hi,t1)) 
+\heuristics(simplify)
+Choices: integerSimplificationRules:full}
+-----------------------------------------------------
+
 == sum_empty (sum_empty) =========================================
 \rules (integerSimplificationRules:full) {
   sum_empty {
