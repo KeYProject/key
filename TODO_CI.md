@@ -289,3 +289,39 @@ invalidated the first flake-probe round (12/12 load failures in both states).
   state → closed as flake.
 - [ ] (optional, separate task) fix or remove the broken `key.testJmlScript.only`
   override in `JmlScriptTest`.
+
+## Fix round 2026-12-06 (CI red on `47e4b422cd`)
+
+The head was rewritten onto current `main` and, minutes later, CI resolved a just-published
+`jmltk` snapshot (`1.2.1-20261206.045008-7`); 5 RunAll groups were red. Four independent root
+causes, all fixed and re-measured locally:
+
+1. **Fun `WeideEtAl` (`AddAndMultiply_add`) — loop rule fires before the method-frame prefix is
+   applied.** The tip reverted the `for_to_while` scheduling fix (`0196141250`, "apply
+   for-to-while before loop prefix simplification"), so the loop invariant (over `_x`) could not be
+   related to the postcondition (over the logical parameter `x`) and `x == _x` stayed open.
+   **Fixed** by re-applying the scheduling fix (own `for_to_while` rule set at `PROGRAM_STEP - 1`,
+   equally cheap `loop_scope_inv_taclet`, admitted in `SymbolicExecutionOnlyMacro`) and the taclet
+   golden. Proof closes with main's size (545 vs 548 nodes on `main`).
+2. **Fun `FM2024Tutorial` (`LinkedList_get_acc.proof`) + `reload_examples` (`perm.proof`) —
+   recorded proofs no longer replayed.** Upstream fixed jmltk#116 ("class-level JML declarations
+   keep source order"), which silently changed KeY's class-invariant registration order:
+   `DefaultImmutableSet#add` prepends and the pre-takeover front-end delivered constructs reversed,
+   so the extra ordering step in `SLEnvInput`'s initially-clause partition now flipped the
+   conjunct order of the class invariant axiom. **Fixed** by making the partition preserve the
+   iteration order (`DefaultImmutableSet.fromImmutableList`), which restores main's order
+   (verified invariant-by-invariant for `Perm`). `perm.proof` is restored to `main`'s copy (the
+   branch re-recording from `bfa9004580` was only needed for the old order).
+3. **Inf `ToyBanking_fullmacro` (`tryLogin`) — repeated `\declassifies` sections dropped.** The
+   JMLtk AST stores one expression list per inf-flow section, so only the last of the two
+   `\declassifies` sections survived re-serialization and the contract was silently weakened.
+   **Fixed** in `JmlToTextual`: inf-flow clauses are reconstructed from the JMLtk token stream
+   (JMLTK_GAPS §25), so all sections survive; example sources unchanged.
+4. **Inf `SimpleEvoting_fullmacro`** turned green with fixes 1+2 (its class-invariant order and
+   loop handling are the same mechanisms).
+
+Re-measured locally on the fixed tip (single-core, full corpora):
+`testRunAllFunProofs` **51/51 green** (1h04m; includes `VSTTE10`, which is green at this
+head although it was red on the 2026-11-28 head), `testRunAllInfProofs` **29/29 green**,
+`TestTacletEquality` 2421/0, `KeyJavaPipelineTest` 161/0, `JmlGhostFieldOrderTest`,
+`JmlClassSpecOrderTest` and `ForLoopInvariantPreservationTest` green, `:key.core:spotlessApply`.
