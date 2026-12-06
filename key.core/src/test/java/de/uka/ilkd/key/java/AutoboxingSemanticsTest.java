@@ -795,6 +795,40 @@ class AutoboxingSemanticsTest {
                         System.out.println("s=" + m());
                     }
                 }
+                """),
+        new SemanticCase("constant-char-string", "ConstantCharString", PROVABLE, "char=a", """
+                public class ConstantCharString {
+                    static final char C = 97;
+
+                    /*@ public normal_behavior
+                      @ requires true;
+                      @ ensures \\result == "a";
+                      @*/
+                    public static String m() {
+                        return "" + C;
+                    }
+
+                    public static void main(String[] args) {
+                        System.out.println("char=" + m());
+                    }
+                }
+                """),
+        new SemanticCase("constant-int-string", "ConstantIntString", PROVABLE, "int=97", """
+                public class ConstantIntString {
+                    static final int K = 'a';
+
+                    /*@ public normal_behavior
+                      @ requires true;
+                      @ ensures \\result == "97";
+                      @*/
+                    public static String m() {
+                        return "" + K;
+                    }
+
+                    public static void main(String[] args) {
+                        System.out.println("int=" + m());
+                    }
+                }
                 """));
 
     @TestFactory

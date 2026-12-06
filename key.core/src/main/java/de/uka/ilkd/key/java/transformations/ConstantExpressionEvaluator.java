@@ -120,8 +120,10 @@ public class ConstantExpressionEvaluator {
             Object left = n.getLeft().accept(this, arg);
             Object right = n.getRight().accept(this, arg);
             // A char operand promotes to int (JLS 5.6.2); a constant variable of char type now
-            // yields a Character, so fold it like the int it becomes.
-            if (left instanceof Character || right instanceof Character) {
+            // yields a Character, so fold it like the int it becomes. String concatenation
+            // keeps the char operand, since it is rendered from its own type (JLS 15.18.1).
+            if ((left instanceof Character || right instanceof Character)
+                    && !(left instanceof String || right instanceof String)) {
                 left = toIntOperand(left);
                 right = toIntOperand(right);
             }
@@ -194,6 +196,9 @@ public class ConstantExpressionEvaluator {
                     throw new RuntimeException();
                 }
                 case PLUS -> {
+                    if (left instanceof String || right instanceof String) {
+                        yield concatenate(left, right);
+                    }
                     if (hasInts)
                         yield operands[0] + operands[1];
                     throw new RuntimeException();
@@ -270,6 +275,32 @@ public class ConstantExpressionEvaluator {
                 return number.doubleValue();
             }
             return notRepresentable(value);
+        }
+
+        /** String concatenation of two constant values (JLS 15.18.1). */
+        private static String concatenate(Object left, Object right) {
+            return stringValue(left) + stringValue(right);
+        }
+
+        /** Converts a constant value to a String under string conversion (JLS 5.1.11). */
+        private static String stringValue(Object value) {
+            if (value == null) {
+                return "null";
+            }
+            if (value instanceof String string) {
+                return string;
+            }
+            if (value instanceof Character character) {
+                return String.valueOf(character);
+            }
+            if (value instanceof Boolean aBoolean) {
+                return aBoolean.toString();
+            }
+            if (value instanceof Number number) {
+                return number.toString();
+            }
+            throw new RuntimeException(
+                "cannot concatenate the constant value " + value);
         }
 
         @Override
