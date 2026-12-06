@@ -6,12 +6,224 @@ public final class Math {
     
     /*@ public normal_behavior
       @ requires y != 0;
-      @ ensures (\exists int r; r * y + \result == x);
-      @ ensures y < 0 ==> (0 >= \result && \result > y);
-      @ ensures y > 0 ==> (0 <= \result && \result < y);
+      @ ensures (\exists \bigint q;
+      @      q * (\bigint) y + (\bigint) \result == (\bigint) x
+      @      && (y > 0 ==> (0 <= \result && \result < y))
+      @      && (y < 0 ==> (y < \result && \result <= 0)));
       @ assignable \strictly_nothing;
+      @ also public exceptional_behavior
+      @ requires y == 0;
+      @ signals_only ArithmeticException;
+      @ assignable \nothing;
       @*/
     public static int floorMod(int x, int y);
+
+    /*@ public normal_behavior
+      @ requires y != 0;
+      @ ensures (\exists \bigint q;
+      @      q * (\bigint) y + (\bigint) \result == (\bigint) x
+      @      && (y > 0 ==> (0 <= \result && \result < y))
+      @      && (y < 0 ==> (y < \result && \result <= 0)));
+      @ assignable \strictly_nothing;
+      @ also public exceptional_behavior
+      @ requires y == 0;
+      @ signals_only ArithmeticException;
+      @ assignable \nothing;
+      @*/
+    public static long floorMod(long x, long y);
+
+    /*@ public normal_behavior
+      @ requires y != 0;
+      @ requires !(x == Integer.MIN_VALUE && y == -1);
+      @ ensures (\exists \bigint r;
+      @      (\bigint) x == (\bigint) \result * (\bigint) y + r
+      @      && (y > 0 ==> (0 <= r && r < (\bigint) y))
+      @      && (y < 0 ==> ((\bigint) y < r && r <= 0)));
+      @ assignable \strictly_nothing;
+      @ also public normal_behavior
+      @ requires x == Integer.MIN_VALUE && y == -1;
+      @ ensures \result == Integer.MIN_VALUE;
+      @ assignable \strictly_nothing;
+      @ also public exceptional_behavior
+      @ requires y == 0;
+      @ signals_only ArithmeticException;
+      @ assignable \nothing;
+      @*/
+    public static int floorDiv(int x, int y);
+
+    /*@ public normal_behavior
+      @ requires y != 0;
+      @ requires !(x == Long.MIN_VALUE && y == -1);
+      @ ensures (\exists \bigint r;
+      @      (\bigint) x == (\bigint) \result * (\bigint) y + r
+      @      && (y > 0 ==> (0 <= r && r < (\bigint) y))
+      @      && (y < 0 ==> ((\bigint) y < r && r <= 0)));
+      @ assignable \strictly_nothing;
+      @ also public normal_behavior
+      @ requires x == Long.MIN_VALUE && y == -1;
+      @ ensures \result == Long.MIN_VALUE;
+      @ assignable \strictly_nothing;
+      @ also public exceptional_behavior
+      @ requires y == 0;
+      @ signals_only ArithmeticException;
+      @ assignable \nothing;
+      @*/
+    public static long floorDiv(long x, long y);
+
+    /*@ public normal_behavior
+      @ requires Integer.MIN_VALUE <= (\bigint) x + (\bigint) y
+      @       && (\bigint) x + (\bigint) y <= Integer.MAX_VALUE;
+      @ ensures \result == (\bigint) x + (\bigint) y;
+      @ assignable \strictly_nothing;
+      @ also public exceptional_behavior
+      @ requires !(Integer.MIN_VALUE <= (\bigint) x + (\bigint) y
+      @         && (\bigint) x + (\bigint) y <= Integer.MAX_VALUE);
+      @ signals_only ArithmeticException;
+      @ assignable \nothing;
+      @*/
+    public static int addExact(int x, int y);
+
+    /*@ public normal_behavior
+      @ requires Long.MIN_VALUE <= (\bigint) x + (\bigint) y
+      @       && (\bigint) x + (\bigint) y <= Long.MAX_VALUE;
+      @ ensures \result == (\bigint) x + (\bigint) y;
+      @ assignable \strictly_nothing;
+      @ also public exceptional_behavior
+      @ requires !(Long.MIN_VALUE <= (\bigint) x + (\bigint) y
+      @         && (\bigint) x + (\bigint) y <= Long.MAX_VALUE);
+      @ signals_only ArithmeticException;
+      @ assignable \nothing;
+      @*/
+    public static long addExact(long x, long y);
+
+    /*@ public normal_behavior
+      @ requires Integer.MIN_VALUE <= (\bigint) x - (\bigint) y
+      @       && (\bigint) x - (\bigint) y <= Integer.MAX_VALUE;
+      @ ensures \result == (\bigint) x - (\bigint) y;
+      @ assignable \strictly_nothing;
+      @ also public exceptional_behavior
+      @ requires !(Integer.MIN_VALUE <= (\bigint) x - (\bigint) y
+      @         && (\bigint) x - (\bigint) y <= Integer.MAX_VALUE);
+      @ signals_only ArithmeticException;
+      @ assignable \nothing;
+      @*/
+    public static int subtractExact(int x, int y);
+
+    /*@ public normal_behavior
+      @ requires Long.MIN_VALUE <= (\bigint) x - (\bigint) y
+      @       && (\bigint) x - (\bigint) y <= Long.MAX_VALUE;
+      @ ensures \result == (\bigint) x - (\bigint) y;
+      @ assignable \strictly_nothing;
+      @ also public exceptional_behavior
+      @ requires !(Long.MIN_VALUE <= (\bigint) x - (\bigint) y
+      @         && (\bigint) x - (\bigint) y <= Long.MAX_VALUE);
+      @ signals_only ArithmeticException;
+      @ assignable \nothing;
+      @*/
+    public static long subtractExact(long x, long y);
+
+    /*@ public normal_behavior
+      @ requires Integer.MIN_VALUE <= (\bigint) x * (\bigint) y
+      @       && (\bigint) x * (\bigint) y <= Integer.MAX_VALUE;
+      @ ensures \result == (\bigint) x * (\bigint) y;
+      @ assignable \strictly_nothing;
+      @ also public exceptional_behavior
+      @ requires !(Integer.MIN_VALUE <= (\bigint) x * (\bigint) y
+      @         && (\bigint) x * (\bigint) y <= Integer.MAX_VALUE);
+      @ signals_only ArithmeticException;
+      @ assignable \nothing;
+      @*/
+    public static int multiplyExact(int x, int y);
+
+    /*@ public normal_behavior
+      @ requires Long.MIN_VALUE <= (\bigint) x * (\bigint) y
+      @       && (\bigint) x * (\bigint) y <= Long.MAX_VALUE;
+      @ ensures \result == (\bigint) x * (\bigint) y;
+      @ assignable \strictly_nothing;
+      @ also public exceptional_behavior
+      @ requires !(Long.MIN_VALUE <= (\bigint) x * (\bigint) y
+      @         && (\bigint) x * (\bigint) y <= Long.MAX_VALUE);
+      @ signals_only ArithmeticException;
+      @ assignable \nothing;
+      @*/
+    public static long multiplyExact(long x, long y);
+
+    /*@ public normal_behavior
+      @ requires x != Integer.MIN_VALUE;
+      @ ensures \result == -(\bigint) x;
+      @ assignable \strictly_nothing;
+      @ also public exceptional_behavior
+      @ requires x == Integer.MIN_VALUE;
+      @ signals_only ArithmeticException;
+      @ assignable \nothing;
+      @*/
+    public static int negateExact(int x);
+
+    /*@ public normal_behavior
+      @ requires x != Long.MIN_VALUE;
+      @ ensures \result == -(\bigint) x;
+      @ assignable \strictly_nothing;
+      @ also public exceptional_behavior
+      @ requires x == Long.MIN_VALUE;
+      @ signals_only ArithmeticException;
+      @ assignable \nothing;
+      @*/
+    public static long negateExact(long x);
+
+    /*@ public normal_behavior
+      @ requires x != Integer.MAX_VALUE;
+      @ ensures \result == (\bigint) x + 1;
+      @ assignable \strictly_nothing;
+      @ also public exceptional_behavior
+      @ requires x == Integer.MAX_VALUE;
+      @ signals_only ArithmeticException;
+      @ assignable \nothing;
+      @*/
+    public static int incrementExact(int x);
+
+    /*@ public normal_behavior
+      @ requires x != Long.MAX_VALUE;
+      @ ensures \result == (\bigint) x + 1;
+      @ assignable \strictly_nothing;
+      @ also public exceptional_behavior
+      @ requires x == Long.MAX_VALUE;
+      @ signals_only ArithmeticException;
+      @ assignable \nothing;
+      @*/
+    public static long incrementExact(long x);
+
+    /*@ public normal_behavior
+      @ requires x != Integer.MIN_VALUE;
+      @ ensures \result == (\bigint) x - 1;
+      @ assignable \strictly_nothing;
+      @ also public exceptional_behavior
+      @ requires x == Integer.MIN_VALUE;
+      @ signals_only ArithmeticException;
+      @ assignable \nothing;
+      @*/
+    public static int decrementExact(int x);
+
+    /*@ public normal_behavior
+      @ requires x != Long.MIN_VALUE;
+      @ ensures \result == (\bigint) x - 1;
+      @ assignable \strictly_nothing;
+      @ also public exceptional_behavior
+      @ requires x == Long.MIN_VALUE;
+      @ signals_only ArithmeticException;
+      @ assignable \nothing;
+      @*/
+    public static long decrementExact(long x);
+
+    /*@ public normal_behavior
+      @ requires Integer.MIN_VALUE <= (\bigint) x && (\bigint) x <= Integer.MAX_VALUE;
+      @ ensures \result == (\bigint) x;
+      @ assignable \strictly_nothing;
+      @ also public exceptional_behavior
+      @ requires !(Integer.MIN_VALUE <= (\bigint) x && (\bigint) x <= Integer.MAX_VALUE);
+      @ signals_only ArithmeticException;
+      @ assignable \nothing;
+      @*/
+    public static int toIntExact(long x);
 
     public static final double PI = 3.14159265358979323846;
     public static final double E = 2.7182818284590452354;
