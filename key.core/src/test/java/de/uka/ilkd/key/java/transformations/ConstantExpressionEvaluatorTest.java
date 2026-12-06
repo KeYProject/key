@@ -19,6 +19,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -153,5 +154,23 @@ class ConstantExpressionEvaluatorTest {
             "\"\" + 1.5");
         assertInstanceOf(StringLiteralExpr.class, out);
         assertEquals("1.5", out.asStringLiteralExpr().asString());
+    }
+
+    @Test
+    void doesNotFoldStringConcatenationWithNonConstantOperand() {
+        // A non-final field is not a constant variable (JLS 4.12.4), so the record-like
+        // "Name[" + "name=" + name + "]" is not a compile-time constant (JLS 15.29) and
+        // must not fold to a literal, in particular not to one containing "null".
+        assertThrows(EvaluationException.class, () -> evaluate(
+            "class T { String name; String m() { return \"Name[\" + \"name=\" + name + \"]\"; } }",
+            "\"Name[\" + \"name=\" + name + \"]\""));
+    }
+
+    @Test
+    void doesNotFoldEqualityWithNonConstantOperand() {
+        // Equality with a non-constant operand must stay open, not fold to true/false.
+        assertThrows(EvaluationException.class, () -> evaluate(
+            "class T { String name; boolean m() { return name == null; } }",
+            "name == null"));
     }
 }
