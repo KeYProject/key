@@ -44,4 +44,20 @@ public final class Long extends java.lang.Number implements java.lang.Comparable
       @ assignable \strictly_nothing;
       @*/
     public byte byteValue();
+
+   /*@ public normal_behavior
+     @ ensures x < y ==> \result == -1;
+     @ ensures x == y ==> \result == 0;
+     @ ensures x > y ==> \result == 1;
+     @ assignable \strictly_nothing;
+     @*/
+   public static int compare(long x, long y);
+
+   /*@ public normal_behavior
+     @ ensures x < 0 ==> \result == -1;
+     @ ensures x == 0 ==> \result == 0;
+     @ ensures x > 0 ==> \result == 1;
+     @ assignable \strictly_nothing;
+     @*/
+   public static int signum(long x);
 }
