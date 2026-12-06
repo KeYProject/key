@@ -9,12 +9,6 @@ public final class SimpleRecord extends Record {
         return name;
     }
 
-    /*@ public  normal_behavior 
-      @ requires true;
-      @ ensures name == this.name;
-      @ assignable this.*;
-
-      @*/
     SimpleRecord(String name) {
         this.name = name;
     }
@@ -47,16 +41,6 @@ public final class SimpleRecord extends Record {
         return "SimpleRecord[" + "name=" + name + "]";
     }
 
-    /*@ public  normal_behavior 
-      @ requires true;
-      @ ensures name == this.name;
-      @ assignable this.*;
-
-      @*/
-    SimpleRecord(String name) {
-        this.name = name;
-    }
-
     @javax.annotation.processing.Generated()
     static private boolean $classInitializationInProgress;
 
@@ -76,11 +60,6 @@ public final class SimpleRecord extends Record {
     static public /*@ model */ boolean $staticInv_free;
 
     public static SimpleRecord $allocate();
-
-    void $init(String name) {
-        super.$init();
-        this.name = name;
-    }
 
     void $init(String name) {
         super.$init();
