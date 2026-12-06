@@ -99,6 +99,8 @@ JMLtk front-end shipped in PR #3997.
 | 23 | multiple heap qualifiers per clause | `assignable<heap><savedHeap> …`, `requires<savedHeap> …` | `heap/javacard/{updateBalance0,updateBalance1,setArray1,setArray2,arrayFillNonAtomic}.key` | ✔ RESOLVED (2026-11-15, republished `1.2.1-SNAPSHOT`; all five proofs close with main's node counts — see §23) |
 | 24 | default/exceptional contract for the no-arg constructor | `LinkedList()` with an explicit `normal_behavior` contract | `key.ui/examples/heap/vstte10_05_Queue/src/LinkedList.java` | ⚠ **OPEN / NOT SCHEDULED** — `main` also generates `LinkedList[LinkedList::LinkedList()].JML operation contract.0` (`pre = true`, `post = exc == null ==> \inv(self)`, signals `Error`/`RuntimeException`); the JMLtk extractor only produces the explicit contract. Not selected by `LinkedList_LinkedList1/2`; tracked as a parity follow-up — see §24 |
 
+| 25 | repeated `\declassifies` / `\erases` / `\new_objects` sections in an information flow clause | `determines X \by \itself \declassifies (…) \declassifies (…)` | `key.ui/examples/InformationFlow/ToyBanking/src/banking_example{2,}/UserAccount.java` (`tryLogin`) | ✔ RESOLVED (2026-12-06: the JMLtk AST keeps one list per section, so repeated sections are lost; inf-flow clauses are serialized from the JMLtk token stream instead — see §25) |
+
 ---
 
 ## 1. comment-form `merge_point`  — ✔ RESOLVED (fallback)
@@ -832,6 +834,25 @@ Both forms are parsed:
 - **Status:** bucket-list parity follow-up; not scheduled. Re-check when the
   VSTTE10 proof-strategy work is finished, in case the no-arg constructor's
   default contract participates in an invariant cut.
+
+## 25. repeated information flow sections — ✔ RESOLVED (token-text serialization)
+
+- Fixture: `UserAccount.tryLogin` (ToyBanking) attaches two `\declassifies` sections to one
+  `determines` clause; covered by the `ToyBanking_fullmacro` `RunAllProofsInfFlow` group
+  (`banking_example` and `banking_example2`).
+- **Old (`main`):** the clause text was parsed by KeY's own grammar, which accepts repeated
+  `\declassifies`/`\erases`/`\new_objects` sections (`decl+=infflowspeclist`) and accumulates
+  all of them (`Translator.visitDetermines_clause`).
+- **JMLtk:** `JmlInfFlowClause` holds a single `NodeList` per section and the hand-written
+  parser production (`GeneratedJavaParser`) assigns every `\declassifies` occurrence to the same
+  field, so only the last section survives. Re-printing the AST silently weakened the contract
+  and left the `tryLogin` non-interference proof open.
+- **Status:** RESOLVED on the KeY side. `JmlToTextual.infFlowText` reconstructs information flow
+  clauses from their JMLtk token range (`clauseTokenText`), so repeated sections survive
+  verbatim; the AST-based serialization remains as the fallback for nodes without a token range.
+  `ToyBanking_fullmacro` 11/11 green with unchanged example sources.
+- The upstream AST limitation remains for other AST consumers. Suggested upstream fix:
+  accumulate into the section lists instead of overwriting them.
 
 ## Appendix A — how to re-measure
 
