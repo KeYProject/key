@@ -1570,11 +1570,10 @@ public final class JavaInfo {
      * @return the KeYJavaType of the given type or <code>null</code> if type name is unknown
      */
     public KeYJavaType getTypeByClassName(String name, KeYJavaType containerType) {
-        KeYJavaType result = getTypeByName(name);
+        KeYJavaType result =
+            containerType == null ? null : kpmi.resolveType(name, containerType);
         if (result == null) {
-            if (containerType != null) {
-                result = kpmi.resolveType(name, containerType);
-            }
+            result = getTypeByName(name);
 
             if (result == null) {
                 final int lastSep =

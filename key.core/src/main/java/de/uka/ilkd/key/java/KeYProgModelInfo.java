@@ -34,6 +34,7 @@ import com.github.javaparser.ast.type.PrimitiveType;
 import com.github.javaparser.ast.type.Type;
 import com.github.javaparser.resolution.MethodUsage;
 import com.github.javaparser.resolution.TypeSolver;
+import com.github.javaparser.resolution.UnsolvedSymbolException;
 import com.github.javaparser.resolution.declarations.*;
 import com.github.javaparser.resolution.logic.ConstructorResolutionLogic;
 import com.github.javaparser.resolution.logic.MethodResolutionCapability;
@@ -143,7 +144,16 @@ public class KeYProgModelInfo {
         return result;
     }
 
-    public KeYJavaType resolveType(String shortName, KeYJavaType context) {
+    /**
+     * Returns the type that a name denotes in the body of a class. The name is resolved by the
+     * scoping rules of Java (JLS 6.5.5). A member class of the class or of an enclosing class
+     * shadows a top-level class with the same name.
+     *
+     * @param shortName the name
+     * @param context the class
+     * @return the type, or null if no type with this name is in scope
+     */
+    public @Nullable KeYJavaType resolveType(String shortName, KeYJavaType context) {
         final ClassOrInterfaceType type = new ClassOrInterfaceType(null, shortName);
         Node contextTypeDeclaration = getReferenceType(context)
                 .flatMap(ResolvedReferenceType::getTypeDeclaration).orElseThrow().toAst()
@@ -152,6 +162,8 @@ public class KeYProgModelInfo {
             type.setParentNode(contextTypeDeclaration);
             var rtype = type.resolve();
             return typeConverter.getKeYJavaType(rtype);
+        } catch (UnsolvedSymbolException e) {
+            return null;
         } finally {
             contextTypeDeclaration.remove(type);
         }

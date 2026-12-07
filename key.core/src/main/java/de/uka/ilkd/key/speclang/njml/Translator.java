@@ -1030,13 +1030,7 @@ class Translator extends JmlParserBaseVisitor<Object> {
         }
         if (ctx.THIS() != null) {
             assert !methodCall;
-            if (receiver == null) {
-                raiseError("Unknown reference to " + fullyQualifiedName, ctx);
-            }
-            return new SLExpression(
-                services.getTypeConverter().findThisForSort(receiver.getType().getSort(),
-                    tb.var(selfVar), javaInfo.getKeYJavaType(selfVar.sort()), true),
-                receiver.getType());
+            return qualifiedThis(ctx);
         }
         if (ctx.INV() != null) {
             assert !methodCall;
@@ -1062,6 +1056,53 @@ class Translator extends JmlParserBaseVisitor<Object> {
         }
         assert false;
         return null;
+    }
+
+    /**
+     * Returns the object that a qualified this {@code T.this} denotes (JLS 15.8.4). The name
+     * {@code T} is a type name. It is resolved as a type from the class of the specification. A
+     * variable or a field with the same name is not considered.
+     *
+     * @param ctx the suffix {@code .this}
+     * @return the enclosing instance of the class {@code T}
+     */
+    private SLExpression qualifiedThis(JmlParser.PrimarySuffixAccessContext ctx) {
+        final String name = textBefore(ctx);
+        if (selfVar == null) {
+            raiseError(ctx, "%s.this is used in a static context.", name);
+        }
+        final KeYJavaType self = javaInfo.getKeYJavaType(selfVar.sort());
+        final KeYJavaType type = javaInfo.getTypeByClassName(name, containerType);
+        if (type == null || !isClassOrEnclosingClass(type, self)) {
+            raiseError(ctx, "%s.this: %s is neither the class %s nor a class that encloses it.",
+                name, name, self.getFullName());
+        }
+        return new SLExpression(services.getTypeConverter().findThisForSort(type.getSort(),
+            tb.var(selfVar), self, true), type);
+    }
+
+    /** Returns the text of a postfix expression before one of its suffixes. */
+    private static String textBefore(JmlParser.PrimarysuffixContext suffix) {
+        final var expression = (JmlParser.PostfixexprContext) suffix.getParent();
+        final StringBuilder text = new StringBuilder(expression.primaryexpr().getText());
+        for (JmlParser.PrimarysuffixContext previous : expression.primarysuffix()) {
+            if (previous == suffix) {
+                break;
+            }
+            text.append(previous.getText());
+        }
+        return text.toString();
+    }
+
+    /** Returns whether {@code type} is {@code inner} or a class that lexically encloses it. */
+    private boolean isClassOrEnclosingClass(KeYJavaType type, KeYJavaType inner) {
+        KeYJavaType current = inner;
+        while (current != null && !current.equals(type)) {
+            final ProgramVariable enclosingThis =
+                javaInfo.getAttribute(PipelineConstants.IMPLICIT_ENCLOSING_THIS, current);
+            current = enclosingThis == null ? null : enclosingThis.getKeYJavaType();
+        }
+        return current != null;
     }
 
     @Override

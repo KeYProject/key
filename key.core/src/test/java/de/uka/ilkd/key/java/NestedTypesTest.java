@@ -33,7 +33,7 @@ public class NestedTypesTest extends ProblemFolderTest {
         return problems("superclass");
     }
 
-    /** The declaration that a simple name of a field or method denotes. */
+    /** The declaration that a simple name of a field, method or type denotes. */
     @TestFactory
     Stream<DynamicTest> nameResolution() throws Exception {
         return problems("nameResolution");

@@ -29,34 +29,35 @@ public final class SLTypeResolver extends SLExpressionResolver {
     @Override
     protected SLExpression doResolving(SLExpression receiver, String name, SLParameters parameters)
             throws SLTranslationException {
+        KeYJavaType type = null;
         try {
-            KeYJavaType type = javaInfo.getTypeByClassName(name, specInClass);
-            if (type == null) {
-                throw new SLTranslationException("Type " + name + " not found.");
-            }
-            return new SLExpression(type);
+            type = javaInfo.getTypeByClassName(name, specInClass);
         } catch (RuntimeException e) {
-            try {
-                if (receiver != null) {
-                    KeYJavaType containingType = receiver.getType();
-                    while (true) {
-                        String typeName = containingType.getSort().name().toString();
-                        if (typeName.substring(typeName.lastIndexOf('.') + 1).equals(name)) {
-                            return new SLExpression(containingType);
-                        }
-                        ProgramVariable et = javaInfo.getAttribute(
-                            PipelineConstants.IMPLICIT_ENCLOSING_THIS, containingType);
-                        if (et != null) {
-                            containingType = et.getKeYJavaType();
-                        } else {
-                            break;
-                        }
+            // the name denotes no type
+        }
+        if (type != null) {
+            return new SLExpression(type);
+        }
+        try {
+            if (receiver != null) {
+                KeYJavaType containingType = receiver.getType();
+                while (true) {
+                    String typeName = containingType.getSort().name().toString();
+                    if (typeName.substring(typeName.lastIndexOf('.') + 1).equals(name)) {
+                        return new SLExpression(containingType);
+                    }
+                    ProgramVariable et = javaInfo.getAttribute(
+                        PipelineConstants.IMPLICIT_ENCLOSING_THIS, containingType);
+                    if (et != null) {
+                        containingType = et.getKeYJavaType();
+                    } else {
+                        break;
                     }
                 }
-            } catch (RuntimeException ex) {
             }
-            // Type not found
-            return null;
+        } catch (RuntimeException ex) {
         }
+        // Type not found
+        return null;
     }
 }
