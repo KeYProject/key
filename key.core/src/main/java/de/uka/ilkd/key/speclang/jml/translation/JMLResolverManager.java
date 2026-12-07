@@ -30,6 +30,8 @@ public final class JMLResolverManager extends SLResolverManager {
         addResolver(new SLAttributeResolver(javaInfo, this, specInClass));
         addResolver(new SLMethodResolver(javaInfo, this, specInClass));
         addResolver(new SLTypeResolver(javaInfo, this, specInClass));
+        // last: logic functions (JML datatype constructors/selectors/functions, problem functions)
+        addResolver(new SLFunctionResolver(javaInfo, this, specInClass));
     }
 
 
