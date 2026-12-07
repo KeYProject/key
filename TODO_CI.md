@@ -332,3 +332,25 @@ groups ran in one JVM (`NOFORK`) and the accumulated state exhausted the heap la
 (`InitConfig.addTaclets` while loading `SimpleEvoting_fullmacro`), even after the task heap was
 raised to 4g. `InfFlowProofCollection` now uses `ForkMode.PERGROUP` (6g per group, 40 min
 per-subprocess timeout), so every group starts from a clean JVM.
+
+## Feature-gap round 2026-12-07 (post-snapshot JMLtk constructs)
+
+JMLtk 1.2.1-SNAPSHOT moved on after the branch was validated (see the construct analysis in
+`JMLTK_GAPS.md` §25–§27). Two rounds of work covered the gaps that are reachable from KeY input:
+
+- **Element quantifiers (§26) are translated.** `JmlElementQuantifiers` rewrites range
+  (`lo..hi`) and array element domains into KeY's classic index form via jmltk's
+  `JmlQuantifierDesugarer` before the specifications are re-serialized; the rewrite also covers
+  nested quantifiers and a body that is exactly the bound variable
+  (`(\sum int e : a; e)`, an upstream substitution edge case). `Iterable` domains stay
+  untranslatable and are rejected loudly.
+- **Untranslatable constructs are rejected loudly (§27).** `JmlUnsupportedFeatureChecker`
+  rejects `\datatype` declarations, `\match` expressions, `\lemma` declarations, refining
+  blocks, `model class` declarations and class `constraint` clauses instead of dropping them
+  silently (or failing with a raw parser/NPE error). The refining guard is already in place for
+  the next snapshot, which starts parsing `//@ refining … begin … end`.
+
+Verification (local, single-core): `JmlElementQuantifiersTest` 5/5,
+`ElementQuantifierTranslationTest` 1/1 (2 contracts translated and proof obligations built),
+`JmlUnsupportedFeatureTest` 7/7 (5 fixtures + `\match` and refining unit guards), the
+`de.uka.ilkd.key.speclang.*` slice and `KeyJavaPipelineTest` unchanged and green.
