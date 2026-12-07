@@ -322,7 +322,7 @@ public final class SLEnvInput extends AbstractEnvInput {
      */
     private void registerJmlDatatypes() {
         var services = initConfig.getServices();
-        String declarations = services.getJmlDatatypeDeclarations();
+        String declarations = services.getJavaService().getJmlDatatypeDeclarations();
         if (declarations == null) {
             // fallback for environments that did not go through JavaService
             List<com.github.javaparser.ast.CompilationUnit> units =
