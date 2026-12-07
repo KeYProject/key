@@ -11,7 +11,6 @@ import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.ldt.IntegerLDT;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.TermBuilder;
-import de.uka.ilkd.key.logic.op.AbstractTermTransformer;
 import de.uka.ilkd.key.logic.op.Equality;
 import de.uka.ilkd.key.rule.metaconstruct.arith.JMonomial;
 
@@ -67,7 +66,7 @@ public class RootsGenerator implements TermGenerator {
         assert op.arity() == 2;
 
         final BigInteger lit = new BigInteger(
-            AbstractTermTransformer.convertToDecimalString(powerRel.sub(1), services));
+            numbers.convertToDecimalString(powerRel.sub(1)));
 
         final Monomial mon = JMonomial.create(powerRel.sub(0), services);
         final int pow = mon.getParts().size();

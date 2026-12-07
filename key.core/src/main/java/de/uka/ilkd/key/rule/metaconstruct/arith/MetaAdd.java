@@ -7,6 +7,7 @@ package de.uka.ilkd.key.rule.metaconstruct.arith;
 import java.math.BigInteger;
 
 import de.uka.ilkd.key.java.Services;
+import de.uka.ilkd.key.ldt.IntegerLDT;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.op.AbstractTermTransformer;
 import de.uka.ilkd.key.rule.inst.SVInstantiations;
@@ -27,8 +28,9 @@ public final class MetaAdd extends AbstractTermTransformer {
         BigInteger bigIntArg1;
         BigInteger bigIntArg2;
 
-        bigIntArg1 = new BigInteger(convertToDecimalString(arg1, services));
-        bigIntArg2 = new BigInteger(convertToDecimalString(arg2, services));
+        final IntegerLDT intLDT = services.getTypeConverter().getIntegerLDT();
+        bigIntArg1 = new BigInteger(intLDT.convertToDecimalString(arg1));
+        bigIntArg2 = new BigInteger(intLDT.convertToDecimalString(arg2));
 
         BigInteger bigIntResult = bigIntArg1.add(bigIntArg2);
 

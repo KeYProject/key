@@ -8,7 +8,6 @@ import java.util.Properties;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.JTerm;
-import de.uka.ilkd.key.logic.op.AbstractTermTransformer;
 
 import org.key_project.logic.Term;
 import org.key_project.logic.op.Function;
@@ -41,8 +40,8 @@ public class NumberConstantsHandler implements IsabelleHandler {
         // of KeY
         assert (term instanceof JTerm);
 
-        String string = AbstractTermTransformer
-                .convertToDecimalString((JTerm) term, services);
+        String string = services.getTypeConverter().getIntegerLDT()
+                .convertToDecimalString(term);
         return new StringBuilder("(").append(string).append("::int)");
     }
 

@@ -7,6 +7,7 @@ package de.uka.ilkd.key.rule.metaconstruct.arith;
 import java.math.BigInteger;
 
 import de.uka.ilkd.key.java.Services;
+import de.uka.ilkd.key.ldt.IntegerLDT;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.TermBuilder;
 import de.uka.ilkd.key.logic.op.AbstractTermTransformer;
@@ -33,8 +34,11 @@ public final class MetaPow extends AbstractTermTransformer {
         final JTerm arg1 = term.sub(0);
         final JTerm arg2 = term.sub(1);
 
-        final BigInteger bigIntArg1 = new BigInteger(convertToDecimalString(arg1, services));
-        final BigInteger bigIntArg2 = new BigInteger(convertToDecimalString(arg2, services));
+        final IntegerLDT intLDT = services.getTypeConverter().getIntegerLDT();
+        final BigInteger bigIntArg1 =
+            new BigInteger(intLDT.convertToDecimalString(arg1));
+        final BigInteger bigIntArg2 =
+            new BigInteger(intLDT.convertToDecimalString(arg2));
 
         final TermBuilder tb = services.getTermBuilder();
         BigInteger result;

@@ -281,6 +281,41 @@ public final class IntegerLDT extends LDT implements IIntLdt {
         one = makeDigit(1, services.getTermBuilder());
     }
 
+    /**
+     * Returns the decimal representation of an integer literal. An integer literal is the function
+     * {@code Z} applied to a number literal, see {@link #isNumberLiteral(Term)}. Update
+     * applications in front of {@code Z} and inside the number literal are skipped.
+     *
+     * @param term an integer literal
+     * @return the decimal digits, preceded by {@code -} for a negative literal
+     * @throws NumberFormatException if the top operator below the updates is not {@code Z}
+     */
+    public String convertToDecimalString(Term term) {
+        JTerm t = TermBuilder.goBelowUpdates((JTerm) term);
+        if (t.op() != getNumberSymbol()) {
+            LOGGER.debug("Cannot convert to number: {}", term);
+            throw new NumberFormatException();
+        }
+        t = TermBuilder.goBelowUpdates(t.sub(0));
+
+        boolean neg = false;
+        while (t.op() == getNegativeNumberSign()) {
+            neg = !neg;
+            t = TermBuilder.goBelowUpdates(t.sub(0));
+        }
+
+        StringBuilder result = new StringBuilder();
+        while (t.op() != getNumberTerminator()) {
+            result.insert(0, t.op().name());
+            t = TermBuilder.goBelowUpdates(t.sub(0));
+        }
+
+        if (neg) {
+            result.insert(0, "-");
+        }
+        return result.toString();
+    }
+
 
     // -------------------------------------------------------------------------
     // internal methods
@@ -334,7 +369,7 @@ public final class IntegerLDT extends LDT implements IIntLdt {
      * terminated by the number terminator, optionally negated. Update applications in the chain
      * are skipped. This is the precondition of the arithmetic meta constructs (such as
      * {@code #add} or {@code #sub}), which decode literals with
-     * {@link de.uka.ilkd.key.logic.op.AbstractTermTransformer#convertToDecimalString}.
+     * {@link #convertToDecimalString(Term)}.
      *
      * @param term the term to inspect
      * @return true if the term can be decoded as a number literal

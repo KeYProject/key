@@ -8,7 +8,6 @@ import java.math.BigInteger;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.JTerm;
-import de.uka.ilkd.key.logic.op.AbstractTermTransformer;
 import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.rule.metaconstruct.arith.JMonomial;
 
@@ -37,7 +36,8 @@ public abstract class AbstractDividePolynomialsProjection implements ProjectionT
 
         final Services services = ((Proof) goal.proof()).getServices();
         final BigInteger coeff =
-            new BigInteger(AbstractTermTransformer.convertToDecimalString(coeffT, services));
+            new BigInteger(
+                services.getTypeConverter().getIntegerLDT().convertToDecimalString(coeffT));
 
         return quotient(coeff, polyT, services);
     }
