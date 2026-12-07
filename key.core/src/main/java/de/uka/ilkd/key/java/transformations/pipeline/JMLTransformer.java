@@ -53,6 +53,7 @@ import org.slf4j.LoggerFactory;
 import static de.uka.ilkd.key.java.transformations.MarkerStatementHelper.KEY_ASSERT;
 import static de.uka.ilkd.key.java.transformations.MarkerStatementHelper.KEY_ASSIGN;
 import static de.uka.ilkd.key.java.transformations.MarkerStatementHelper.KEY_JML_FALLBACK;
+import static de.uka.ilkd.key.java.transformations.MarkerStatementHelper.KEY_REFINING_BLOCK;
 
 /// JMLTransformer translates the JML annotation comments into the JML AST that is attached to
 /// the Java AST nodes.
@@ -396,12 +397,28 @@ public final class JMLTransformer extends JavaTransformerAbstract {
      * @param block the given block
      */
     private void transformMethodLevelCommentsAt(BlockStmt block) {
-        for (Statement stmt : new ArrayList<>(block.getStatements())) {
+        transformMethodLevelCommentsAt(block.getStatements());
+    }
+
+    private void transformMethodLevelCommentsAt(
+            com.github.javaparser.ast.NodeList<Statement> stmts) {
+        for (Statement stmt : new ArrayList<>(stmts)) {
             // JMLtk attaches contracts to the innermost statement after a JML comment,
             // ignoring labels.
             var inner = unwrapLabels(stmt);
             if (inner instanceof BlockStmt bs) {
                 transformMethodLevelCommentsAt(bs);
+            } else if (inner instanceof com.github.javaparser.ast.jml.stmt.JmlRefiningStmt refining) {
+                // JavaParser's symbol resolver only understands real block scopes, so a refining
+                // block is replaced by a BlockStmt. The refining node stays reachable through the
+                // marker and remains the mapping target of the KeY block (and its contract).
+                BlockStmt synthetic = new BlockStmt();
+                synthetic.setStatements(
+                    new NodeList<>(new ArrayList<>(refining.getStatements())));
+                refining.getRange().ifPresent(synthetic::setRange);
+                synthetic.setData(KEY_REFINING_BLOCK, refining);
+                refining.replace(synthetic);
+                transformMethodLevelCommentsAt(synthetic.getStatements());
             } else if (inner instanceof IfStmt ifStmt) {
                 transformIf(ifStmt);
             } else if (inner instanceof NodeWithBody<?> nodeWithBody) {
@@ -418,7 +435,7 @@ public final class JMLTransformer extends JavaTransformerAbstract {
             } else if (inner instanceof JmlExpressionStmt expr) {
                 markExpressionStatement(expr);
             } else if (inner instanceof JmlDocStmt docStmt) {
-                transformFallbackJmlDocStmt(block, stmt, docStmt);
+                transformFallbackJmlDocStmt(stmts, stmt, docStmt);
             }
         }
     }
@@ -447,9 +464,8 @@ public final class JMLTransformer extends JavaTransformerAbstract {
      * @param stmt the leftover statement itself (possibly wrapped in labels)
      * @param docStmt the leftover raw comment block
      */
-    private static void transformFallbackJmlDocStmt(BlockStmt block, Statement stmt,
+    private static void transformFallbackJmlDocStmt(NodeList<Statement> stmts, Statement stmt,
             JmlDocStmt docStmt) {
-        NodeList<Statement> stmts = block.getStatements();
         int idx = stmts.indexOf(stmt);
         if (idx < 0) {
             return;
