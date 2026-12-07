@@ -53,6 +53,7 @@ import com.github.javaparser.ast.jml.body.JmlRepresentsDeclaration;
 import com.github.javaparser.ast.jml.clauses.ContractType;
 import com.github.javaparser.ast.jml.clauses.JmlContract;
 import com.github.javaparser.ast.jml.stmt.JmlMergePointStmt;
+import com.github.javaparser.ast.jml.stmt.JmlRefiningStmt;
 import org.jspecify.annotations.Nullable;
 
 import static java.lang.String.format;
@@ -397,17 +398,27 @@ public final class JMLSpecExtractor implements SpecExtractor {
             final List<Label> labels, final StatementBlock block)
             throws SLTranslationException {
         ImmutableSet<BlockContract> result = DefaultImmutableSet.nil();
-        if (mapping().nodeFromKeY(block) instanceof NodeWithContracts<?> carrier) {
-            for (JmlContract contract : carrier.getContracts()) {
-                // loop contracts and loop invariants are no block contracts
-                if (contract.getType() != ContractType.LOOP
-                        && contract.getType() != ContractType.LOOP_INV) {
-                    try {
-                        result = result.union(jsf.createJMLBlockContracts(method, labels, block,
-                            contract));
-                    } catch (final SLWarningException exception) {
-                        warnings = warnings.append(exception.getWarning());
-                    }
+        Node jmlNode = mapping().nodeFromKeY(block);
+        // A refining block ({@code //@ refining … //@ begin … //@ end}) is not a
+        // NodeWithContracts, but carries its contracts on JmlRefiningStmt. It is mapped to the
+        // (flattened) KeY block, so the refining contract becomes the block contract.
+        List<JmlContract> contracts;
+        if (jmlNode instanceof NodeWithContracts<?> carrier) {
+            contracts = carrier.getContracts();
+        } else if (jmlNode instanceof JmlRefiningStmt refining) {
+            contracts = refining.getContracts();
+        } else {
+            contracts = List.of();
+        }
+        for (JmlContract contract : contracts) {
+            // loop contracts and loop invariants are no block contracts
+            if (contract.getType() != ContractType.LOOP
+                    && contract.getType() != ContractType.LOOP_INV) {
+                try {
+                    result = result.union(
+                        jsf.createJMLBlockContracts(method, labels, block, contract));
+                } catch (final SLWarningException exception) {
+                    warnings = warnings.append(exception.getWarning());
                 }
             }
         }

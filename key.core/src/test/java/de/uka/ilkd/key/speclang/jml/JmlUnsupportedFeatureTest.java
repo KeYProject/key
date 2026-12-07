@@ -7,14 +7,9 @@ package de.uka.ilkd.key.speclang.jml;
 import java.nio.file.Path;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
-import de.uka.ilkd.key.java.transformations.pipeline.JmlUnsupportedFeatureChecker;
 import de.uka.ilkd.key.proof.io.ProblemLoaderException;
 import de.uka.ilkd.key.util.HelperClassForTests;
 
-import com.github.javaparser.JavaParser;
-import com.github.javaparser.ParserConfiguration;
-import com.github.javaparser.ast.jml.stmt.JmlRefiningStmt;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -53,27 +48,5 @@ class JmlUnsupportedFeatureTest {
         assertTrue(messageChain(ex).contains(expectedPhrase),
             "expected a diagnostic containing '" + expectedPhrase + "', but got:\n"
                 + messageChain(ex));
-    }
-
-    @Test
-    void refiningBlockIsRejectedByTheFeatureGuard() {
-        var parser = new JavaParser(new ParserConfiguration().setProcessJml(true));
-        var cu = parser.parse("""
-                class A {
-                    void m() {
-                        //@ refining
-                        //@ ensures true;
-                        //@ begin
-                        ;
-                        //@ end
-                    }
-                }
-                """).getResult().orElseThrow();
-        JmlRefiningStmt refining = cu.findFirst(JmlRefiningStmt.class).orElseThrow();
-
-        var ex = assertThrows(RuntimeException.class,
-            () -> JmlUnsupportedFeatureChecker.check(refining));
-        assertTrue(ex.getMessage().contains("JML refining blocks are not supported"),
-            "unexpected message: " + ex.getMessage());
     }
 }
