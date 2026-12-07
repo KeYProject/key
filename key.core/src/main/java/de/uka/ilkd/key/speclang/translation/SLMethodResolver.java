@@ -48,6 +48,11 @@ public final class SLMethodResolver extends SLExpressionResolver {
         if (containingType == null) {
             return null;
         }
+        // Specification-only types (e.g. JML datatypes) have no Java declaration and hence no
+        // program methods; selector applications are plain logic-function calls.
+        if (containingType.getJavaType() == null) {
+            return null;
+        }
         ImmutableList<SLExpression> ps = parameters.parameters();
         for (LocationVariable h : HeapContext.getModifiableHeaps(services, false)) {
             while (ps.size() > 0
@@ -59,8 +64,9 @@ public final class SLMethodResolver extends SLExpressionResolver {
         ImmutableList<KeYJavaType> signature =
             new SLParameters(ps).getSignature(javaInfo.getServices());
         // Arguments that are not Java-typed (e.g. logic-function terms such as a JML datatype
-        // constructor) cannot select a program method.
-        if (signature.stream().anyMatch(java.util.Objects::isNull)) {
+        // constructor or selector) cannot select a program method: the program-method lookup
+        // maps the signature to JavaParser types, which only exist for Java types.
+        if (signature.stream().anyMatch(kjt -> kjt == null || kjt.getJavaType() == null)) {
             return null;
         }
 

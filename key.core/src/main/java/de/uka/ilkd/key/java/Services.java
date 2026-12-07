@@ -108,6 +108,41 @@ public class Services implements TermServices, LogicServices, ProofServices {
     }
 
     /**
+     * Returns whether any specification-only (logic) type is registered.
+     *
+     * @return {@code true} if a JML datatype was registered as a logic type
+     */
+    public boolean hasLogicTypes() {
+        return !logicTypes.isEmpty();
+    }
+
+    /**
+     * The KeY declaration text of the JML datatypes registered while the Java classes were
+     * converted (see {@code JavaService}), or {@code null} if no datatype was registered yet.
+     * {@code SLEnvInput} reads it to add the derived datatype taclets without re-declaring the
+     * sorts and functions.
+     */
+    private @Nullable String jmlDatatypeDeclarations;
+
+    /**
+     * Remembers the rendered JML datatype declarations of this problem.
+     *
+     * @param declarations the KeY declaration text, or {@code null} if there is none
+     */
+    public void setJmlDatatypeDeclarations(@Nullable String declarations) {
+        jmlDatatypeDeclarations = declarations;
+    }
+
+    /**
+     * Returns the rendered JML datatype declarations of this problem.
+     *
+     * @return the KeY declaration text, or {@code null} if no datatype was registered
+     */
+    public @Nullable String getJmlDatatypeDeclarations() {
+        return jmlDatatypeDeclarations;
+    }
+
+    /**
      * the proof↔proof-obligation registry. Owned here (not by the specification repository) since
      * proof-lifecycle bookkeeping is orthogonal to JML; see {@link ProofRegistry}. Shared by
      * {@link #copy(boolean)} copies like the specification repository.

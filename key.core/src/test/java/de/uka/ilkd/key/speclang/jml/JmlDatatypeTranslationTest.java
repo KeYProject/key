@@ -54,6 +54,31 @@ class JmlDatatypeTranslationTest {
     }
 
     @Test
+    void parametricDatatypeIsMonomorphisedAndUsableInBinders() throws Exception {
+        Path javaFile = HelperClassForTests.TESTCASE_DIRECTORY
+                .resolve("jmltkfeatures/datatypeparametric/ParametricList.java");
+
+        KeYEnvironment<?> env = KeYEnvironment.load(javaFile);
+        try {
+            var services = env.getServices();
+            var list = services.getJavaInfo().getKeYJavaType("List");
+            assertNotNull(list, "the monomorphised datatype must be usable as a type");
+            assertEquals("List", list.getSort().name().toString(),
+                "the datatype type must be backed by the monomorphised datatype sort");
+            assertTrue(env.getInitConfig().getTaclets().stream()
+                    .anyMatch(t -> t.name().toString().equals("List_plen_0")),
+                "the parametric function body must become an axiom taclet");
+            assertFalse(env.getProofContracts().isEmpty(), "expected the datatype contracts");
+            for (var contract : env.getProofContracts()) {
+                assertNotNull(env.createProof(contract.createProofObl(env.getInitConfig())),
+                    "the proof obligation of " + contract.getName() + " must be constructible");
+            }
+        } finally {
+            env.dispose();
+        }
+    }
+
+    @Test
     void datatypeDeclarationIsRegisteredAndMatchTranslates() throws Exception {
         Path javaFile =
             HelperClassForTests.TESTCASE_DIRECTORY
