@@ -137,6 +137,20 @@ public class KeYJPMapping {
         return revMap.get(el);
     }
 
+    /**
+     * Registers an additional JMLtk node for an already mapped KeY element and makes it the
+     * primary reverse mapping. Used when a JMLtk node is replaced by a synthetic AST node for
+     * conversion (e.g. a refining block is flattened to a real block), but the JMLtk node remains
+     * the carrier of the specification (and thus the node the spec extractor must see).
+     *
+     * @param node the JMLtk node that carries the specification
+     * @param value the KeY element it belongs to
+     */
+    public void putAlias(Node node, ProgramElement value) {
+        map.put(node, value);
+        revMap.put(value, node);
+    }
+
     public void put(Node node, ProgramElement value) {
         Object formerValue = map.putIfAbsent(node, value);
         var formerNode = revMap.putIfAbsent(value, node);
