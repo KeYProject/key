@@ -101,6 +101,9 @@ JMLtk front-end shipped in PR #3997.
 
 | 25 | repeated `\declassifies` / `\erases` / `\new_objects` sections in an information flow clause | `determines X \by \itself \declassifies (…) \declassifies (…)` | `key.ui/examples/InformationFlow/ToyBanking/src/banking_example{2,}/UserAccount.java` (`tryLogin`) | ✔ RESOLVED (2026-12-06: the JMLtk AST keeps one list per section, so repeated sections are lost; inf-flow clauses are serialized from the JMLtk token stream instead — see §25) |
 
+| 26 | single-binding **element quantifiers** (`(\binder T x : domain; …)` ranges, arrays, `Iterable`) | `(\forall int e : a; e > 0)`, `(\forall int i : 0..n; a[i] > 0)`, `(\sum int e : a; e)` | `testcase/jmltkfeatures/elementquantifier/ElementQuantifier.java`, `JmlElementQuantifiersTest`, `ElementQuantifierTranslationTest` | ✔ RESOLVED (2026-12-07: front-end desugars ranges/arrays into KeY's index form via jmltk's `JmlQuantifierDesugarer`; `Iterable` domains are rejected loudly — see §26) |
+| 27 | JMLtk constructs **without a KeY translation** (datatypes, `\match`, lemmas, refining blocks, model classes, class constraints) | `\datatype`, `\match`, `\lemma … \by {…}`, `//@ refining … //@ begin … //@ end`, `/*@ model class … @*/`, `constraint` | `testcase/jmltkfeatures/{datatype,lemma,modelclass,constraint,iterablequantifier}/`, `JmlUnsupportedFeatureTest` | ✔ REJECTED LOUDLY (2026-12-07: explicit diagnostic instead of silent drop/NPE — see §27; translating them remains follow-up work) |
+
 ---
 
 ## 1. comment-form `merge_point`  — ✔ RESOLVED (fallback)
@@ -853,6 +856,61 @@ Both forms are parsed:
   `ToyBanking_fullmacro` 11/11 green with unchanged example sources.
 - The upstream AST limitation remains for other AST consumers. Suggested upstream fix:
   accumulate into the section lists instead of overwriting them.
+
+## 26. element-domain quantifiers — ✔ RESOLVED (front-end desugaring, 2026-12-07)
+
+- Fixture: `key.core/src/test/resources/testcase/jmltkfeatures/elementquantifier/ElementQuantifier.java`
+  (`\forall`/`\exists` over an array, `\forall` over a range, `\sum` over an array); unit coverage in
+  `JmlElementQuantifiersTest`, end-to-end coverage (load + proof obligation construction) in
+  `ElementQuantifierTranslationTest`.
+- **Before:** JMLtk parsed the element-domain form, but `JmlToTextual` re-serialized it verbatim into
+  KeY's `JmlParser.g4`, which only knows the classic binder form — the load failed with a raw ANTLR
+  error (`no viable alternative at input '(\forall int e :'`).
+- **Status:** RESOLVED on the KeY side. `JmlElementQuantifiers` rewrites every
+  `JmlQuantifiedExpr` that JMLtk classifies as an element quantifier through jmltk's core
+  `JmlQuantifierDesugarer` (the implementation the JMLtk tool backends use as well), before the
+  unsupported-feature guard runs:
+  `(\binder int x : lo..hi; F…) ⇒ (\binder int x; lo <= x && x < hi; F…)` and
+  `(\binder T x : a; F…) ⇒ (\binder int _i; 0 <= _i && _i < a.length; F[x := a[_i]])`.
+  The walk is post-order, so nested element quantifiers are rewritten inside-out with a fresh index.
+- **Limits (loud):** `Iterable` domains (and domains whose type cannot be resolved) have no KeY
+  representation; they are left untouched and rejected with a dedicated diagnostic instead of
+  reaching KeY's parser (§27).
+- **Upstream edge case worked around:** jmltk's desugarer substitutes the bound variable only in
+  *descendants* of the quantified expression, so a body that is exactly the bound variable
+  (`(\sum int e : a; e)`) kept an out-of-scope `e` and failed later with
+  "Cannot resolve 'e'". `JmlElementQuantifiers` wraps such a body in parentheses before the rewrite
+  (`(\sum int _i; 0 <= _i && _i < a.length; (a[_i]))`), which is semantically neutral. Remove the
+  workaround once the upstream desugarer substitutes at the expression root.
+
+## 27. constructs without a KeY translation — ✔ REJECTED LOUDLY (2026-12-07)
+
+JMLtk accepts more JML than KeY translates. Before this guard the unsupported constructs either
+disappeared without a trace or failed with an opaque parser/NPE error further down the pipeline,
+which contradicts the front-end takeover's "never drop or weaken a specification" rule.
+`JmlUnsupportedFeatureChecker` now rejects each of them with one explicit diagnostic at load time
+(construct and source line); tests: `JmlUnsupportedFeatureTest`, fixtures under
+`key.core/src/test/resources/testcase/jmltkfeatures/`.
+
+| Construct | Diagnostic | Translation status |
+|---|---|---|
+| `\datatype` declarations (with constructors, selectors, functions, equations) | `JML \datatype declarations are not supported by KeY yet` | follow-up: lower onto KeY's `datatype_decls` (`JavaKeYParser.g4`/`DeclarationBuilder`), resolve types via jmltk's `JmlDatatypeIndex` |
+| `\match` expressions / patterns | `JML \match expressions are not supported by KeY yet` | follow-up: translate into constructor tests + `ite` (or taclets) in `JmlTermFactory` |
+| `\lemma … \by {…}` declarations | `JML \lemma declarations are not supported by KeY yet` | follow-up: map to KeY lemma rules; `use_lemma` is deferred upstream as well |
+| refining blocks (`//@ refining … //@ begin … //@ end`) | `JML refining blocks are not supported by KeY yet` | follow-up: splice the block statements into the enclosing body and map the contract onto KeY **block contracts** |
+| `model class` type-level declarations | `JML model classes are not supported by KeY yet` | follow-up: decide spec-only semantics (exclude from `JavaInfo`/constructors) or keep rejecting |
+| class `constraint` clauses | `JML class constraint clauses are not supported by KeY yet` | follow-up: wire `JmlBodyClauseKeyword.CONSTRAINT` to the existing `history_constraint` grammar and a class-axiom element |
+| element quantifiers over `Iterable` (or unresolvable domains) | `JML element quantifier domains: only range (lo..hi) and array domains are supported by KeY; this domain is not` | see §26 |
+
+Notes:
+- The refining guard is **forward compatible**: the snapshot resolved by the PR
+  (`1.2.1-20261206.045008-7`) does not parse the `begin`/`end` markers yet (the grouping landed
+  upstream in `6733eea82`), so today such a block's contract is merely left as a dropped JML
+  comment; as soon as the snapshot parses it, `JmlRefiningStmt` reaches the guard instead of
+  being converted into an unhandled node.
+- Class `constraint` clauses were already dropped by the pre-takeover front end (`main` has the
+  `history_constraint` grammar rule but no extraction path); the guard fixes that parity gap on
+  the branch without changing the translation.
 
 ## Appendix A — how to re-measure
 
