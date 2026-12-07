@@ -433,7 +433,14 @@ public final class JavaInfo {
      */
     public KeYJavaType getKeYJavaType(String fullName) {
         KeYJavaType result = getPrimitiveKeYJavaType(fullName);
-        return (result == null ? getTypeByClassName(fullName) : result);
+        if (result == null) {
+            result = getTypeByClassName(fullName);
+        }
+        if (result == null) {
+            // specification-only types (e.g. JML datatypes) have no Java declaration
+            result = services.lookupLogicType(fullName);
+        }
+        return result;
     }
 
 

@@ -11,8 +11,10 @@ import de.uka.ilkd.key.util.HelperClassForTests;
 
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Locks the end-to-end path of a JML {@code \datatype} declaration whose constructor is used in a
@@ -20,6 +22,36 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
  * the proof obligation is constructible (JMLTK_GAPS §28).
  */
 class JmlDatatypeTranslationTest {
+
+    @Test
+    void datatypeTypesBridgeProgramDeclarationsAndQuantifierBinders() throws Exception {
+        Path javaFile = HelperClassForTests.TESTCASE_DIRECTORY
+                .resolve("jmltkfeatures/datatypebridge/DatatypeBridge.java");
+
+        KeYEnvironment<?> env = KeYEnvironment.load(javaFile);
+        try {
+            var services = env.getServices();
+            var nat = services.getJavaInfo().getKeYJavaType("Nat");
+            assertNotNull(nat, "the datatype must be usable as a type");
+            assertEquals("Nat", nat.getSort().name().toString(),
+                "the datatype type must be backed by the datatype sort");
+            var counter = services.getJavaInfo().getAttribute("counter",
+                services.getJavaInfo().getKeYJavaType("DatatypeBridge"));
+            assertNotNull(counter, "the ghost declaration of datatype type must be converted");
+            assertEquals(nat.getSort(), counter.getKeYJavaType().getSort(),
+                "the ghost variable must have the datatype sort");
+            assertTrue(env.getInitConfig().getTaclets().stream()
+                    .anyMatch(t -> t.name().toString().equals("Nat_len_1")),
+                "the datatype equation must be registered as an axiom taclet");
+            assertFalse(env.getProofContracts().isEmpty(), "expected the datatype contracts");
+            for (var contract : env.getProofContracts()) {
+                assertNotNull(env.createProof(contract.createProofObl(env.getInitConfig())),
+                    "the proof obligation of " + contract.getName() + " must be constructible");
+            }
+        } finally {
+            env.dispose();
+        }
+    }
 
     @Test
     void datatypeDeclarationIsRegisteredAndMatchTranslates() throws Exception {

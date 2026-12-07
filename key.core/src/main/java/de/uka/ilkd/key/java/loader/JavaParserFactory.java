@@ -353,6 +353,13 @@ public class JavaParserFactory {
 
         @Override
         public SymbolReference<ResolvedReferenceTypeDeclaration> tryToSolveType(String name) {
+            // Specification-only types (JML datatypes) are registered as name -> sort-backed
+            // KeYJavaType by the datatype front-end (JMLTK_GAPS §28); they have no Java
+            // declaration, so the symbol solver must be taught about them.
+            KeYJavaType logicType = services.lookupLogicType(name);
+            if (logicType != null) {
+                return SymbolReference.solved(new ResolvedLogicalType(logicType));
+            }
             if (name.contains("\\")) { // e.g., java.math.\bigint.
                 name = "\\" + name.replaceFirst(".*\\\\", "");
                 KeYJavaType kjt = services.getJavaInfo().getPrimitiveKeYJavaType(name);

@@ -1497,6 +1497,16 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         if (type.getName().asString().startsWith("#")) {
             return lookupSchemaVariable(type.asString(), type);
         }
+        // Specification-only types (JML datatypes) have no Java declaration to resolve; they are
+        // registered by the datatype front-end as name -> sort-backed KeYJavaType (JMLTK_GAPS §28).
+        if (type.getScope().isEmpty() && type.getTypeArguments().isEmpty()) {
+            KeYJavaType logicType = services.lookupLogicType(type.getNameAsString());
+            if (logicType != null) {
+                ImmutableList<Annotation> annots = map(type.getAnnotations());
+                return new TypeRef(createProgramElementName(type.getName()), annots, 0, null,
+                    logicType);
+            }
+        }
         ReferencePrefix prefix =
             type.getScope().map(JP2KeYVisitor::convertScopeToReferencePrefix).orElse(null);
         ProgramElementName name = createProgramElementName(type.getName());

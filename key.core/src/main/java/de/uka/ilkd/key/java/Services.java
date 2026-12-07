@@ -10,6 +10,7 @@ import java.nio.file.Paths;
 import java.util.*;
 import java.util.Map.Entry;
 
+import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.transformations.ConstantExpressionEvaluator;
 import de.uka.ilkd.key.ldt.JavaDLTheory;
 import de.uka.ilkd.key.logic.*;
@@ -78,6 +79,33 @@ public class Services implements TermServices, LogicServices, ProofServices {
      * map of names to counters
      */
     private final HashMap<String, Counter> counters;
+
+    /**
+     * Specification-only ("logic") types registered by the JML datatype front-end: the type name
+     * (as written in JML) to a sort-backed {@link KeYJavaType}. This bridges datatype types into
+     * program declarations and quantifier binders (JMLTK_GAPS §28).
+     */
+    private final Map<String, KeYJavaType> logicTypes = new LinkedHashMap<>();
+
+    /**
+     * Registers a specification-only type name for the given sort-backed type.
+     *
+     * @param name the type name as used in declarations and specifications
+     * @param kjt the sort-backed KeYJavaType of that name
+     */
+    public void registerLogicType(String name, KeYJavaType kjt) {
+        logicTypes.putIfAbsent(name, kjt);
+    }
+
+    /**
+     * Looks up a registered specification-only type.
+     *
+     * @param name the type name
+     * @return the sort-backed type, or {@code null} if no such logic type is registered
+     */
+    public @Nullable KeYJavaType lookupLogicType(String name) {
+        return logicTypes.get(name);
+    }
 
     /**
      * the proof↔proof-obligation registry. Owned here (not by the specification repository) since

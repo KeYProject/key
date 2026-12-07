@@ -329,9 +329,18 @@ public final class SLEnvInput extends AbstractEnvInput {
             return;
         }
         String declarations = JmlDatatypes.toKeyDeclarations(datatypes);
+        var io = new de.uka.ilkd.key.nparser.KeyIO(services, initConfig.namespaces());
+        // The sorts, constructor/selector/function declarations and the logic types were already
+        // registered while the Java classes were converted (see JavaService), because program
+        // declarations and quantifier binders may use the datatype names. Re-declaring them here
+        // would be a duplicate definition; only the derived datatype taclets are still missing.
         try {
-            var io = new de.uka.ilkd.key.nparser.KeyIO(services, initConfig.namespaces());
-            initConfig.addTaclets(io.load(declarations).loadComplete());
+            var loader = io.load(declarations).parseFile();
+            if (services.lookupLogicType(datatypes.get(0).name()) != null) {
+                initConfig.addTaclets(loader.loadTaclets());
+            } else {
+                initConfig.addTaclets(loader.loadComplete());
+            }
         } catch (java.io.IOException e) {
             throw new IllegalStateException(
                 "Cannot register the JML datatype declarations:\n" + declarations, e);
