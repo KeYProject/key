@@ -13,7 +13,6 @@ import de.uka.ilkd.key.util.HelperClassForTests;
 
 import com.github.javaparser.JavaParser;
 import com.github.javaparser.ParserConfiguration;
-import com.github.javaparser.ast.NodeList;
 import com.github.javaparser.ast.jml.expr.JmlMatchExpr;
 import com.github.javaparser.ast.jml.stmt.JmlRefiningStmt;
 import org.junit.jupiter.api.Test;
@@ -78,9 +77,19 @@ class JmlUnsupportedFeatureTest {
 
     @Test
     void refiningBlockIsRejectedByTheFeatureGuard() {
-        // The pinned snapshot still has the pre-block shape of the node; the guard only needs
-        // the node type, which the next snapshot keeps when it starts parsing refining blocks.
-        JmlRefiningStmt refining = new JmlRefiningStmt(new NodeList<>());
+        var parser = new JavaParser(new ParserConfiguration().setProcessJml(true));
+        var cu = parser.parse("""
+                class A {
+                    void m() {
+                        //@ refining
+                        //@ ensures true;
+                        //@ begin
+                        ;
+                        //@ end
+                    }
+                }
+                """).getResult().orElseThrow();
+        JmlRefiningStmt refining = cu.findFirst(JmlRefiningStmt.class).orElseThrow();
 
         var ex = assertThrows(RuntimeException.class,
             () -> JmlUnsupportedFeatureChecker.check(refining));
