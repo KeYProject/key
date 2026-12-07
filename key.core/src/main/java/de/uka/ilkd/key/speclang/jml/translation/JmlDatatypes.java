@@ -14,6 +14,7 @@ import java.util.Set;
 import de.uka.ilkd.key.java.transformations.pipeline.JmlMatchElimination;
 
 import com.github.javaparser.ast.CompilationUnit;
+import com.github.javaparser.ast.Node;
 import com.github.javaparser.ast.body.Parameter;
 import com.github.javaparser.ast.expr.BinaryExpr;
 import com.github.javaparser.ast.expr.BooleanLiteralExpr;
@@ -32,6 +33,10 @@ import com.github.javaparser.ast.jml.expr.JmlConstructorPattern;
 import com.github.javaparser.ast.jml.expr.JmlPattern;
 import com.github.javaparser.ast.jml.expr.JmlVariablePattern;
 import com.github.javaparser.ast.jml.expr.JmlWildcardPattern;
+import com.github.javaparser.ast.type.ClassOrInterfaceType;
+import com.github.javaparser.ast.type.TypeParameter;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Translates JMLtk {@code \datatype} declarations into KeY's algebraic-datatype declarations
@@ -52,19 +57,27 @@ import com.github.javaparser.ast.jml.expr.JmlWildcardPattern;
  * ({@code f(zero()) = 0;}) become {@code \axioms} lemmas with the pattern variables quantified
  * over their inferred sorts.
  * <p>
- * Parametric datatypes are rejected: KeY's JML grammar has no syntax for instantiating a
- * parametric logic function in a specification call, and JMLtk's symbol solver does not resolve
- * datatype constructor calls, so there is no instantiation information to monomorphise with.
+ * Parametric datatypes are monomorphised: KeY's JML grammar has no syntax for instantiating a
+ * parametric logic function in a specification call and JMLtk's symbol solver does not resolve
+ * datatype types, so the instantiation is read from the specification's type uses. A datatype
+ * must have exactly one instantiation in the problem (e.g. {@code List<Integer>} everywhere);
+ * its declaration is then emitted monomorphically under the original name and the type arguments
+ * are dropped from the specification type nodes, so constructor and function calls keep their
+ * names. Instantiating one datatype with different sort tuples, or with a non-logic type, is
+ * rejected loudly.
  */
 public final class JmlDatatypes {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(JmlDatatypes.class);
 
     /**
      * A constructor of a JML datatype. The parameter names are also the names of the selectors
      * (destructor functions) that KeY generates for the constructor.
      */
-    public record Constructor(String name, List<Parameter> parameters) {
+    public record Constructor(String name, List<String> parameterNames,
+            List<String> parameterTypes) {
         public List<String> selectors() {
-            return parameters.stream().map(Parameter::getNameAsString).toList();
+            return parameterNames;
         }
     }
 
@@ -73,34 +86,41 @@ public final class JmlDatatypes {
     }
 
     /** A function declared inside a JML datatype. */
-    public record Function(String name, String returnType, List<Parameter> parameters,
-            Expression body, List<Clause> clauses) {
+    public record Function(String name, String returnType, List<String> parameterNames,
+            List<String> parameterTypes, Expression body, List<Clause> clauses) {
     }
 
-    /** A monomorphic JML datatype declaration. */
-    public record Datatype(String name, List<Constructor> constructors, List<Function> functions) {
+    /**
+     * A JML datatype declaration. {@code typeParameters} is empty for a monomorphic datatype;
+     * {@code instantiations} holds the type-argument lists of the JML type uses found in the
+     * specification (empty for a monomorphic datatype).
+     */
+    public record Datatype(String name, List<String> typeParameters, List<Constructor> constructors,
+            List<Function> functions, List<List<String>> instantiations) {
+        public boolean isParametric() {
+            return !typeParameters.isEmpty();
+        }
     }
 
     private JmlDatatypes() {
     }
 
     /**
-     * Collects and validates all JML datatype declarations of the given compilation units.
+     * Collects all JML datatype declarations of the given compilation units, together with the
+     * type-argument lists with which a parametric datatype is used in a JML type position.
      *
      * @param units the parsed compilation units
      * @return the datatypes in declaration order
-     * @throws IllegalArgumentException for datatypes without a KeY lowering (parametric
-     *         datatypes, unsupported argument types)
      */
     public static List<Datatype> collect(Iterable<CompilationUnit> units) {
+        List<CompilationUnit> unitList = new ArrayList<>();
+        units.forEach(unitList::add);
         List<JmlDatatypeDeclaration> declarations = new ArrayList<>();
-        for (CompilationUnit unit : units) {
+        for (CompilationUnit unit : unitList) {
             for (JmlDatatypeDeclaration declaration : unit.findAll(JmlDatatypeDeclaration.class)) {
                 declarations.add(declaration);
             }
         }
-        Set<String> names = new LinkedHashSet<>();
-        declarations.forEach(d -> names.add(d.getNameAsString()));
         // The Java transformation pipeline may leave more than one copy of the same JML
         // declaration node in the unit; copies share name and source range. Two different
         // declarations with the same name would clash in the global KeY namespaces.
@@ -115,7 +135,8 @@ public final class JmlDatatypes {
             }
         }
         Map<String, Datatype> result = new LinkedHashMap<>();
-        byName.forEach((name, declaration) -> result.put(name, toDatatype(declaration, names)));
+        byName.forEach((name, declaration) -> result.put(name,
+            toDatatype(declaration, findInstantiations(unitList, declaration))));
         return new ArrayList<>(result.values());
     }
 
@@ -127,75 +148,102 @@ public final class JmlDatatypes {
     }
 
     private static Datatype toDatatype(JmlDatatypeDeclaration declaration,
-            Set<String> datatypeNames) {
+            List<List<String>> instantiations) {
         String name = declaration.getNameAsString();
-        if (!declaration.getTypeParameters().isEmpty()) {
-            throw new IllegalArgumentException(
-                "JML parametric datatype '" + name + "' is not supported by KeY yet at line "
-                    + declaration.getRange().map(r -> r.begin.line).orElse(0)
-                    + ": KeY's JML grammar has no syntax for instantiating a generic datatype "
-                    + "function call, so parametric uses cannot be translated");
-        }
+        List<String> typeParameters = declaration.getTypeParameters().stream()
+                .map(TypeParameter::getNameAsString).toList();
         List<Constructor> constructors = new ArrayList<>();
         for (JmlDatatypeConstructor constructor : declaration.getConstructors()) {
-            for (Parameter parameter : constructor.getParameters()) {
-                requireSupportedSort(parameter, declaration, name, datatypeNames);
-            }
-            constructors.add(
-                new Constructor(constructor.getNameAsString(),
-                    new ArrayList<>(constructor.getParameters())));
+            constructors.add(new Constructor(constructor.getNameAsString(),
+                constructor.getParameters().stream().map(Parameter::getNameAsString).toList(),
+                constructor.getParameters().stream().map(p -> p.getType().asString()).toList()));
         }
         List<Function> functions = new ArrayList<>();
         for (JmlDatatypeFunction function : declaration.getFunctions()) {
-            if (!supportedSort(function.getType().asString(), datatypeNames)) {
-                throw new IllegalArgumentException("Unsupported JML datatype function result type '"
-                    + function.getType() + "' in datatype '" + name + "' at line "
-                    + declaration.getRange().map(r -> r.begin.line).orElse(0));
-            }
-            for (Parameter parameter : function.getParameters()) {
-                requireSupportedSort(parameter, declaration, name, datatypeNames);
-            }
             List<Clause> clauses = new ArrayList<>();
             for (JmlDatatypeFunctionClause clause : function.getClauses()) {
                 clauses.add(new Clause(new ArrayList<>(clause.getPatterns()), clause.getBody()));
             }
             functions.add(new Function(function.getNameAsString(), function.getType().asString(),
-                new ArrayList<>(function.getParameters()),
+                function.getParameters().stream().map(Parameter::getNameAsString).toList(),
+                function.getParameters().stream().map(p -> p.getType().asString()).toList(),
                 function.getBody().orElse(null), clauses));
         }
-        return new Datatype(name, constructors, functions);
+        return new Datatype(name, typeParameters, constructors, functions, instantiations);
     }
 
     /**
-     * KeY's datatype declaration has no notion of Java types, so datatype members must be
-     * primitives with a logic sort or other datatypes.
+     * Finds the JML type uses {@code D<…>} of the given datatype. Only JML type positions are
+     * considered, so that Java uses of a class with the same name (e.g. {@code java.util.List})
+     * are not mistaken for datatype instantiations.
      */
-    private static void requireSupportedSort(Parameter parameter,
-            JmlDatatypeDeclaration declaration, String datatype, Set<String> datatypeNames) {
-        if (!supportedSort(parameter.getType().asString(), datatypeNames)) {
-            throw new IllegalArgumentException("Unsupported JML datatype member type '"
-                + parameter.getType() + "' in datatype '" + datatype + "' at line "
-                + declaration.getRange().map(r -> r.begin.line).orElse(0)
-                + "; only int, boolean and other datatypes are supported");
+    private static List<List<String>> findInstantiations(List<CompilationUnit> units,
+            JmlDatatypeDeclaration declaration) {
+        if (declaration.getTypeParameters().isEmpty()) {
+            return List.of();
         }
+        Set<List<String>> instantiations = new LinkedHashSet<>();
+        for (CompilationUnit unit : units) {
+            for (ClassOrInterfaceType type : unit.findAll(ClassOrInterfaceType.class)) {
+                if (!type.getNameAsString().equals(declaration.getNameAsString())
+                        || type.getTypeArguments().isEmpty()
+                        || !inJmlContext(type)
+                        || isInside(declaration, type)) {
+                    continue;
+                }
+                instantiations.add(type.getTypeArguments().get().stream()
+                        .map(arg -> arg.asString()).toList());
+            }
+        }
+        return new ArrayList<>(instantiations);
     }
 
-    private static boolean supportedSort(String type, Set<String> datatypeNames) {
-        return type.equals("int") || type.equals("boolean") || datatypeNames.contains(type);
+    private static boolean inJmlContext(Node node) {
+        return node.findAncestor(
+            ancestor -> ancestor.getClass().getPackageName()
+                    .startsWith("com.github.javaparser.ast.jml")) != null;
+    }
+
+    private static boolean isInside(Node ancestor, Node node) {
+        Node current = node;
+        while (current != null) {
+            if (current == ancestor) {
+                return true;
+            }
+            current = current.getParentNode().orElse(null);
+        }
+        return false;
     }
 
     /**
-     * Returns the KeY sort name for a datatype member type: primitives keep their name, a
-     * datatype reference is resolved through the whole compilation (forward references included).
+     * Drops the type arguments of JML type uses of monomorphised datatypes, so that the
+     * serialized specification contains {@code List} instead of {@code List<Integer>}, which
+     * KeY's JML grammar can parse. Only JML type positions are rewritten.
+     *
+     * @param units the compilation units to rewrite in place
+     * @param datatypes the collected datatypes
      */
-    private static String keySortOf(String type, Set<String> datatypeNames) {
-        if (type.equals("int") || type.equals("boolean")) {
-            return type;
+    public static void dropTypeArguments(Iterable<CompilationUnit> units,
+            List<Datatype> datatypes) {
+        Set<String> parametric = new LinkedHashSet<>();
+        for (Datatype datatype : datatypes) {
+            if (datatype.isParametric() && resolveInstantiation(datatype, datatypes) != null) {
+                parametric.add(datatype.name());
+            }
         }
-        if (datatypeNames.contains(type)) {
-            return type;
+        if (parametric.isEmpty()) {
+            return;
         }
-        throw new IllegalArgumentException("No KeY sort for JML type '" + type + "'");
+        for (CompilationUnit unit : units) {
+            for (ClassOrInterfaceType type : unit.findAll(ClassOrInterfaceType.class)) {
+                if (type.getTypeArguments().isPresent()
+                        && parametric.contains(type.getNameAsString())
+                        && inJmlContext(type)) {
+                    type.setTypeArguments(
+                        (com.github.javaparser.ast.NodeList<com.github.javaparser.ast.type.Type>) null);
+                }
+            }
+        }
     }
 
     /**
@@ -205,25 +253,50 @@ public final class JmlDatatypes {
      *
      * @param datatypes the datatypes to render
      * @return the declaration text, or the empty string if there is nothing to declare
+     * @throws IllegalArgumentException if a parametric datatype is used with no unambiguous
+     *         instantiation or a member type has no KeY sort
      */
     public static String toKeyDeclarations(List<Datatype> datatypes) {
-        if (datatypes.isEmpty()) {
-            return "";
-        }
         Set<String> datatypeNames = new LinkedHashSet<>();
         datatypes.forEach(d -> datatypeNames.add(d.name()));
+        // Resolve the instantiation of every parametric datatype first: a datatype without a
+        // JML use is simply not declared, an ambiguous one is rejected.
+        Map<String, Map<String, String>> substitutions = new LinkedHashMap<>();
+        List<Datatype> declared = new ArrayList<>();
+        for (Datatype datatype : datatypes) {
+            if (!datatype.isParametric()) {
+                declared.add(datatype);
+                continue;
+            }
+            Map<String, String> substitution = resolveInstantiation(datatype, datatypes);
+            if (substitution == null) {
+                LOGGER.warn("JML parametric datatype '{}' is not instantiated in any JML type "
+                    + "use; it is not declared", datatype.name());
+                continue;
+            }
+            substitutions.put(datatype.name(), substitution);
+            declared.add(datatype);
+        }
+        if (declared.isEmpty()) {
+            return "";
+        }
+        datatypeNames.retainAll(declared.stream().map(Datatype::name).toList());
+
         Map<String, Constructor> constructorIndex = new LinkedHashMap<>();
-        datatypes.forEach(d -> d.constructors()
+        declared.forEach(d -> d.constructors()
                 .forEach(c -> constructorIndex.put(c.name(), c)));
 
         StringBuilder text = new StringBuilder("\\datatypes {\n");
-        for (Datatype datatype : datatypes) {
+        for (Datatype datatype : declared) {
+            Map<String, String> substitution = substitutions.getOrDefault(datatype.name(),
+                Map.of());
             text.append(datatype.name()).append(" = ");
             for (int i = 0; i < datatype.constructors().size(); i++) {
                 if (i > 0) {
                     text.append(" | ");
                 }
-                text.append(renderConstructor(datatype.constructors().get(i), datatypeNames));
+                text.append(renderConstructor(datatype, datatype.constructors().get(i),
+                    substitution, datatypeNames));
             }
             text.append(";\n");
         }
@@ -231,10 +304,13 @@ public final class JmlDatatypes {
 
         List<String> functions = new ArrayList<>();
         List<String> axioms = new ArrayList<>();
-        for (Datatype datatype : datatypes) {
+        for (Datatype datatype : declared) {
+            Map<String, String> substitution = substitutions.getOrDefault(datatype.name(),
+                Map.of());
             for (Function function : datatype.functions()) {
-                functions.add(renderFunction(function, datatypeNames));
-                renderAxioms(datatype, function, datatypeNames, constructorIndex, axioms);
+                functions.add(renderFunction(datatype, function, substitution, datatypeNames));
+                renderAxioms(datatype, function, substitution, datatypeNames, constructorIndex,
+                    axioms);
             }
         }
         if (!functions.isEmpty()) {
@@ -250,39 +326,133 @@ public final class JmlDatatypes {
         return text.toString();
     }
 
-    private static String renderConstructor(Constructor constructor, Set<String> datatypeNames) {
+    /**
+     * Resolves the single instantiation of a parametric datatype. Returns {@code null} if the
+     * datatype is not used with type arguments anywhere.
+     */
+    private static Map<String, String> resolveInstantiation(Datatype datatype,
+            List<Datatype> datatypes) {
+        Set<String> datatypeNames = new LinkedHashSet<>();
+        datatypes.forEach(d -> datatypeNames.add(d.name()));
+        Set<List<String>> resolved = new LinkedHashSet<>();
+        for (List<String> instantiation : datatype.instantiations()) {
+            if (instantiation.size() != datatype.typeParameters().size()) {
+                throw new IllegalArgumentException("JML datatype '" + datatype.name()
+                    + "' expects " + datatype.typeParameters().size()
+                    + " type argument(s) but is used with " + instantiation.size());
+            }
+            List<String> sorts = new ArrayList<>();
+            for (String argument : instantiation) {
+                sorts.add(resolveTypeArgument(datatype, argument, datatypeNames));
+            }
+            resolved.add(sorts);
+        }
+        if (resolved.isEmpty()) {
+            return null;
+        }
+        if (resolved.size() > 1) {
+            throw new IllegalArgumentException("JML parametric datatype '" + datatype.name()
+                + "' is used with different type arguments " + resolved
+                + "; KeY monomorphises a JML datatype to a single instantiation per problem");
+        }
+        Map<String, String> substitution = new LinkedHashMap<>();
+        List<String> sorts = resolved.iterator().next();
+        for (int i = 0; i < datatype.typeParameters().size(); i++) {
+            substitution.put(datatype.typeParameters().get(i), sorts.get(i));
+        }
+        return substitution;
+    }
+
+    private static String resolveTypeArgument(Datatype datatype, String argument,
+            Set<String> datatypeNames) {
+        String text = argument.trim();
+        // JML parses primitive type arguments, but reports a problem; accepting them here keeps
+        // the diagnostic about the actual limitation instead of a parser problem.
+        switch (text) {
+            case "int", "Integer" -> {
+                return "int";
+            }
+            case "boolean", "Boolean" -> {
+                return "boolean";
+            }
+            default -> {
+                if (datatypeNames.contains(text)) {
+                    return text;
+                }
+                throw new IllegalArgumentException("JML datatype '" + datatype.name()
+                    + "' cannot be instantiated with type '" + argument
+                    + "': only int, boolean and monomorphic datatypes have a KeY sort");
+            }
+        }
+    }
+
+    private static String renderConstructor(Datatype datatype, Constructor constructor,
+            Map<String, String> substitution, Set<String> datatypeNames) {
         StringBuilder text = new StringBuilder(constructor.name());
-        if (!constructor.parameters().isEmpty()) {
+        if (!constructor.parameterNames().isEmpty()) {
             text.append('(');
-            for (int p = 0; p < constructor.parameters().size(); p++) {
+            for (int p = 0; p < constructor.parameterNames().size(); p++) {
                 if (p > 0) {
                     text.append(", ");
                 }
-                Parameter parameter = constructor.parameters().get(p);
-                text.append(keySortOf(parameter.getType().asString(), datatypeNames)).append(' ')
-                        .append(parameter.getNameAsString());
+                text.append(keySortOf(datatype, constructor.parameterTypes().get(p), substitution,
+                    datatypeNames)).append(' ').append(constructor.parameterNames().get(p));
             }
             text.append(')');
         }
         return text.toString();
     }
 
-    private static String renderFunction(Function function, Set<String> datatypeNames) {
-        StringBuilder text = new StringBuilder(keySortOf(function.returnType(), datatypeNames));
+    private static String renderFunction(Datatype datatype, Function function,
+            Map<String, String> substitution, Set<String> datatypeNames) {
+        StringBuilder text = new StringBuilder(
+            keySortOf(datatype, function.returnType(), substitution, datatypeNames));
         text.append(' ').append(function.name()).append('(');
-        for (int p = 0; p < function.parameters().size(); p++) {
+        for (int p = 0; p < function.parameterTypes().size(); p++) {
             if (p > 0) {
                 text.append(", ");
             }
-            Parameter parameter = function.parameters().get(p);
-            text.append(keySortOf(parameter.getType().asString(), datatypeNames));
+            text.append(keySortOf(datatype, function.parameterTypes().get(p), substitution,
+                datatypeNames));
         }
         return text.append(");").toString();
     }
 
+    /**
+     * Returns the KeY sort name for a datatype member type: primitives keep their name, a type
+     * parameter is replaced by its instantiation, the datatype itself (an occurrence of
+     * {@code D<…>} inside {@code D}) becomes {@code D}, and another datatype keeps its name.
+     */
+    private static String keySortOf(Datatype datatype, String type,
+            Map<String, String> substitution, Set<String> datatypeNames) {
+        String text = type.trim();
+        if (substitution.containsKey(text)) {
+            return substitution.get(text);
+        }
+        if (text.equals("int") || text.equals("boolean")) {
+            return text;
+        }
+        int genericStart = text.indexOf('<');
+        if (genericStart >= 0) {
+            String base = text.substring(0, genericStart).trim();
+            if (base.equals(datatype.name())) {
+                return base;
+            }
+            throw new IllegalArgumentException("JML datatype '" + datatype.name()
+                + "' uses '" + type + "' as a member type; a parametric datatype may only refer "
+                + "to itself or to monomorphic datatypes");
+        }
+        if (datatypeNames.contains(text)) {
+            return text;
+        }
+        throw new IllegalArgumentException("JML datatype '" + datatype.name()
+            + "' uses '" + type + "' as a member type; only int, boolean and datatypes have a "
+            + "KeY sort");
+    }
+
     private static void renderAxioms(Datatype datatype, Function function,
-            Set<String> datatypeNames, Map<String, Constructor> constructorIndex,
-            List<String> axioms) {
+            Map<String, String> substitution, Set<String> datatypeNames,
+            Map<String, Constructor> constructorIndex, List<String> axioms) {
         Map<String, List<String>> selectors = new LinkedHashMap<>();
         constructorIndex
                 .forEach((name, constructor) -> selectors.put(name, constructor.selectors()));
@@ -290,10 +460,12 @@ public final class JmlDatatypes {
             // int f(T1 p1, T2 p2) = body; ==> \forall T1 p1; T2 p2; f(p1, p2) = body;
             List<String> binders = new ArrayList<>();
             List<String> args = new ArrayList<>();
-            for (Parameter parameter : function.parameters()) {
-                binders.add("[ " + keySortOf(parameter.getType().asString(), datatypeNames) + " "
-                    + parameter.getNameAsString() + " ]");
-                args.add(parameter.getNameAsString());
+            for (int i = 0; i < function.parameterNames().size(); i++) {
+                binders.add("[ "
+                    + keySortOf(datatype, function.parameterTypes().get(i), substitution,
+                        datatypeNames)
+                    + " " + function.parameterNames().get(i) + " ]");
+                args.add(function.parameterNames().get(i));
             }
             axioms.add(lemma(datatype, function, 0,
                 quantify(binders,
@@ -304,18 +476,15 @@ public final class JmlDatatypes {
             List<String> binders = new ArrayList<>();
             List<String> args = new ArrayList<>();
             for (int i = 0; i < clause.patterns().size(); i++) {
-                String expected =
-                    i < function.parameters().size()
-                            ? keySortOf(function.parameters().get(i).getType().asString(),
-                                datatypeNames)
-                            : null;
-                if (expected == null) {
+                if (i >= function.parameterTypes().size()) {
                     throw new IllegalArgumentException(
                         "Too many arguments in an equation of datatype function '" + function.name()
                             + "' in datatype '" + datatype.name() + "'");
                 }
-                args.add(patternTerm(clause.patterns().get(i), expected, datatypeNames,
-                    constructorIndex, binders, "w" + i));
+                String expected = keySortOf(datatype, function.parameterTypes().get(i),
+                    substitution, datatypeNames);
+                args.add(patternTerm(datatype, clause.patterns().get(i), expected, substitution,
+                    datatypeNames, constructorIndex, binders, "w" + i));
             }
             axioms.add(lemma(datatype, function, index++,
                 quantify(binders,
@@ -405,7 +574,7 @@ public final class JmlDatatypes {
         }
         if (expression instanceof ConditionalExpr conditional) {
             // \match elimination produces nested conditionals
-            return "\\if (" + renderTerm(conditional.getCondition()) + ") ("
+            return "\\if (" + renderTerm(conditional.getCondition()) + ") \\then ("
                 + renderTerm(conditional.getThenExpr()) + ") \\else ("
                 + renderTerm(conditional.getElseExpr()) + ")";
         }
@@ -426,9 +595,10 @@ public final class JmlDatatypes {
     /**
      * Renders an equation pattern to a term and records the sorts of the pattern variables.
      */
-    private static String patternTerm(JmlPattern pattern, String expectedSort,
-            Set<String> datatypeNames, Map<String, Constructor> constructorIndex,
-            List<String> binders, String wildcardPrefix) {
+    private static String patternTerm(Datatype datatype, JmlPattern pattern, String expectedSort,
+            Map<String, String> substitution, Set<String> datatypeNames,
+            Map<String, Constructor> constructorIndex, List<String> binders,
+            String wildcardPrefix) {
         if (pattern instanceof JmlVariablePattern variable) {
             String name = variable.getNameAsString();
             binders.add("[ " + expectedSort + " " + name + " ]");
@@ -448,7 +618,7 @@ public final class JmlDatatypes {
         if (pattern instanceof JmlConstructorPattern constructorPattern) {
             Constructor constructor = constructorIndex.get(constructorPattern.getNameAsString());
             if (constructor == null
-                    || constructor.parameters().size() != constructorPattern.getArguments()
+                    || constructor.parameterTypes().size() != constructorPattern.getArguments()
                             .size()) {
                 throw new IllegalArgumentException(
                     "Unknown JML constructor pattern '" + constructorPattern.getNameAsString()
@@ -456,10 +626,12 @@ public final class JmlDatatypes {
                         + constructorPattern.getRange().map(r -> r.begin.line).orElse(0));
             }
             List<String> args = new ArrayList<>();
-            for (int i = 0; i < constructor.parameters().size(); i++) {
-                args.add(patternTerm(constructorPattern.getArguments().get(i),
-                    keySortOf(constructor.parameters().get(i).getType().asString(), datatypeNames),
-                    datatypeNames, constructorIndex, binders, wildcardPrefix + "_" + i));
+            for (int i = 0; i < constructor.parameterTypes().size(); i++) {
+                args.add(patternTerm(datatype, constructorPattern.getArguments().get(i),
+                    keySortOf(datatype, constructor.parameterTypes().get(i), substitution,
+                        datatypeNames),
+                    substitution, datatypeNames, constructorIndex, binders,
+                    wildcardPrefix + "_" + i));
             }
             return call(constructor.name(), args);
         }
