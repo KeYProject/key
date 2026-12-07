@@ -7,7 +7,6 @@ package de.uka.ilkd.key.smt.newsmt2;
 import java.util.Properties;
 
 import de.uka.ilkd.key.java.Services;
-import de.uka.ilkd.key.logic.op.AbstractTermTransformer;
 
 import org.key_project.logic.Term;
 import org.key_project.logic.op.Function;
@@ -40,10 +39,11 @@ public class NumberConstantsHandler implements SMTHandler {
     @Override
     public SExpr handle(MasterHandler trans, Term term) {
         if (term.sub(0).op() == negNumberSign) {
-            String s = AbstractTermTransformer.convertToDecimalString(term, services);
+            String s = services.getTypeConverter().getIntegerLDT().convertToDecimalString(term);
             return new SExpr("-", IntegerOpHandler.INT, s.substring(1));
         } else {
-            String string = AbstractTermTransformer.convertToDecimalString(term, services);
+            String string =
+                services.getTypeConverter().getIntegerLDT().convertToDecimalString(term);
             return new SExpr(string, IntegerOpHandler.INT);
         }
     }

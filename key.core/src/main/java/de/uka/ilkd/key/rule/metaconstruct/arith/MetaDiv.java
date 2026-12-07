@@ -7,6 +7,7 @@ package de.uka.ilkd.key.rule.metaconstruct.arith;
 import java.math.BigInteger;
 
 import de.uka.ilkd.key.java.Services;
+import de.uka.ilkd.key.ldt.IntegerLDT;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.op.AbstractTermTransformer;
 import de.uka.ilkd.key.logic.op.JFunction;
@@ -54,8 +55,9 @@ public final class MetaDiv extends AbstractTermTransformer {
         BigInteger bigIntArg1;
         BigInteger bigIntArg2;
 
-        bigIntArg1 = new BigInteger(convertToDecimalString(arg1, services));
-        bigIntArg2 = new BigInteger(convertToDecimalString(arg2, services));
+        final IntegerLDT intLDT = services.getTypeConverter().getIntegerLDT();
+        bigIntArg1 = new BigInteger(intLDT.convertToDecimalString(arg1));
+        bigIntArg2 = new BigInteger(intLDT.convertToDecimalString(arg2));
         if (bigIntArg2.compareTo(new BigInteger("0")) == 0) {
             Name undefName = new Name("undef(" + term + ")");
             Function undef = services.getNamespaces().functions().lookup(undefName);

@@ -12,7 +12,6 @@ import de.uka.ilkd.key.java.TypeConverter;
 import de.uka.ilkd.key.ldt.IntegerLDT;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.label.TermLabelManager;
-import de.uka.ilkd.key.logic.op.AbstractTermTransformer;
 
 import org.key_project.logic.Term;
 import org.key_project.logic.op.Operator;
@@ -113,7 +112,7 @@ public class JPolynomial {
         }
 
         private @NonNull String convertToDecimalString(Term polynomial) {
-            return AbstractTermTransformer.convertToDecimalString(polynomial, services);
+            return tc.getIntegerLDT().convertToDecimalString(polynomial);
         }
     }
 }

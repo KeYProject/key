@@ -11,7 +11,6 @@ import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.ldt.IntegerLDT;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.label.TermLabelManager;
-import de.uka.ilkd.key.logic.op.AbstractTermTransformer;
 
 import org.key_project.logic.LogicServices;
 import org.key_project.logic.Term;
@@ -93,7 +92,7 @@ public class JMonomial {
                 analyse(monomial.sub(1));
             } else if (monomial.op() == numbers) {
                 final BigInteger c = new BigInteger(
-                    AbstractTermTransformer.convertToDecimalString(monomial, services));
+                    services.getTypeConverter().getIntegerLDT().convertToDecimalString(monomial));
                 coeff = coeff.multiply(c);
             } else {
                 parts = parts.prepend(monomial);
