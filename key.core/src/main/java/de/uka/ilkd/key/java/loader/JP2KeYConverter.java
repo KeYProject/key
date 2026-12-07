@@ -303,7 +303,17 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         ImmutableList<Statement> body = map(n.getStatements());
         PositionInfo pi = createPositionInfo(n);
         List<Comment> c = createComments(n);
-        return addToMapping(n, new StatementBlock(pi, c, body));
+        StatementBlock block = addToMapping(n, new StatementBlock(pi, c, body));
+        // A refining block was replaced by a synthetic BlockStmt during the pipeline; the JMLtk
+        // refining node carries its contract and must stay the node the spec extractor sees for
+        // this block (JMLSpecExtractor#createBlockContracts).
+        if (n.containsData(
+            de.uka.ilkd.key.java.transformations.MarkerStatementHelper.KEY_REFINING_BLOCK)) {
+            mapping.putAlias(n.getData(
+                de.uka.ilkd.key.java.transformations.MarkerStatementHelper.KEY_REFINING_BLOCK),
+                block);
+        }
+        return block;
     }
 
     @Override
@@ -1065,6 +1075,20 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
      * point statements, {@code set} statements and {@code assert}/{@code assume} statements with
      * KeY proof scripts or obtain clauses, which JMLtk cannot parse.
      */
+    /**
+     * Translates a JML refining block ({@code //@ refining <clauses> //@ begin … //@ end}) into
+     * a KeY statement block. The JMLtk node stays the mapping target, so
+     * {@code JMLSpecExtractor} finds its contract and turns it into a block contract; the
+     * enclosed statements remain in the program.
+     */
+    @Override
+    public Object visit(com.github.javaparser.ast.jml.stmt.JmlRefiningStmt n, Void arg) {
+        ImmutableList<Statement> body = map(n.getStatements());
+        PositionInfo pi = createPositionInfo(n);
+        List<Comment> c = createComments(n);
+        return addToMapping(n, new StatementBlock(pi, c, body));
+    }
+
     @Override
     public Object visit(JmlDocStmt n, Void arg) {
         var element = n.getData(MarkerStatementHelper.KEY_JML_FALLBACK);
@@ -1496,6 +1520,16 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
     private @NonNull Object getKeYJavaType(ClassOrInterfaceType type) {
         if (type.getName().asString().startsWith("#")) {
             return lookupSchemaVariable(type.asString(), type);
+        }
+        // Specification-only types (JML datatypes) have no Java declaration to resolve; they are
+        // registered by the datatype front-end as name -> sort-backed KeYJavaType (JMLTK_GAPS §28).
+        if (type.getScope().isEmpty() && type.getTypeArguments().isEmpty()) {
+            KeYJavaType logicType = services.lookupLogicType(type.getNameAsString());
+            if (logicType != null) {
+                ImmutableList<Annotation> annots = map(type.getAnnotations());
+                return new TypeRef(createProgramElementName(type.getName()), annots, 0, null,
+                    logicType);
+            }
         }
         ReferencePrefix prefix =
             type.getScope().map(JP2KeYVisitor::convertScopeToReferencePrefix).orElse(null);

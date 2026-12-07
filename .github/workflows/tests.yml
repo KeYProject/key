@@ -3,7 +3,13 @@ name: Tests
 on:
   workflow_dispatch:
   push:
-    branches: [ "main" ]
+    branches:
+      - "main"
+      # Stacked PRs target a branch other than main, so the pull_request filter below cannot
+      # match them. Their pushes run the full matrix instead, which validates the stack head
+      # before it is retargeted to main. Keep the stack branch names in sync with the stack bases.
+      - "weigl/jmltk-jml"
+      - "weigl/jmltk-jml-*"
   pull_request:
     branches:
       - "main"

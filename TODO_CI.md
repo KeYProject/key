@@ -354,3 +354,17 @@ Verification (local, single-core): `JmlElementQuantifiersTest` 5/5,
 `ElementQuantifierTranslationTest` 1/1 (2 contracts translated and proof obligations built),
 `JmlUnsupportedFeatureTest` 7/7 (5 fixtures + `\match` and refining unit guards), the
 `de.uka.ilkd.key.speclang.*` slice and `KeyJavaPipelineTest` unchanged and green.
+
+## Datatypes round 2026-12-07 (JML `\datatype` + `\match`)
+
+First lowering of JML algebraic data types (JMLTK_GAPS §28), stacked on the feature-gap round:
+monomorphic `\datatype` declarations are registered in KeY's own `\datatypes` machinery before
+spec translation, constructor/selector calls resolve through a new `SLFunctionResolver`, and
+`\match` expressions are eliminated into conditional expressions (nested patterns included).
+Parametric datatypes, datatype functions/equations, datatype-typed program declarations and
+datatype binders remain rejected loudly with explicit diagnostics.
+
+Verification (local): `JmlDatatypesTest` 4/4, `JmlMatchEliminationTest` 3/3
+(unit) plus `JmlDatatypeTranslationTest` (load + proof obligation), the updated
+`JmlUnsupportedFeatureTest`, the `de.uka.ilkd.key.speclang.*` slice and `KeyJavaPipelineTest`
+green.

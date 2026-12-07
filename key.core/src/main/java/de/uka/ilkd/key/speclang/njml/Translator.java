@@ -1105,7 +1105,11 @@ class Translator extends JmlParserBaseVisitor<Object> {
                     createSignatureString(params.parameters())), ctx);
             }
         }
-        if (((IProgramMethod) result.getTerm().op()).getStateCount() > 1
+        // A call may also resolve to a plain logic function (e.g. a JML datatype constructor or
+        // a problem function); only program methods carry the two-state restriction.
+        if (result.getTerm() != null
+                && result.getTerm().op() instanceof IProgramMethod resultMethod
+                && resultMethod.getStateCount() > 1
                 && (atPres == null || atPres.get(getBaseHeap()) == null)) {
             raiseError("Two-state model method " + lookupName + " not allowed in this context!",
                 ctx);

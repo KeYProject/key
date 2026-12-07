@@ -27,7 +27,12 @@ public final class JMLResolverManager extends SLResolverManager {
         addResolver(new JMLBuiltInPropertyResolver(javaInfo, this, specInClass));
         addResolver(new SLAttributeResolver(javaInfo, this, specInClass));
         addResolver(new SLMethodResolver(javaInfo, this, specInClass));
+        // before the Java type resolver: logic types have no Java declaration, and the Java type
+        // resolver reports an unknown type instead of falling through to the next resolver
+        addResolver(new SLLogicalTypeResolver(javaInfo, this, specInClass));
         addResolver(new SLTypeResolver(javaInfo, this, specInClass));
+        // last: logic functions (JML datatype constructors/selectors/functions, problem functions)
+        addResolver(new SLFunctionResolver(javaInfo, this, specInClass));
     }
 
 
