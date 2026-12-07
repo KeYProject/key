@@ -733,16 +733,21 @@ public class JavaService {
         if (datatypes.isEmpty()) {
             return;
         }
+        String text =
+            de.uka.ilkd.key.speclang.jml.translation.JmlDatatypes.toKeyDeclarations(datatypes);
+        de.uka.ilkd.key.speclang.jml.translation.JmlDatatypes.dropTypeArguments(cUnits, datatypes);
+        // SLEnvInput adds the derived datatype taclets from the same text; it must see it even if
+        // the declarations were already loaded by an earlier preparation of these services.
+        services.setJmlDatatypeDeclarations(text);
         // The declarations may already be present (the initial configuration is prepared more
         // than once for the same services); re-declaring them would be a duplicate definition.
-        boolean alreadyDeclared = services.getNamespaces().sorts()
+        boolean alreadyDeclared = text.isEmpty() || services.getNamespaces().sorts()
                 .lookup(new org.key_project.logic.Name(datatypes.get(0).name())) != null;
         if (!alreadyDeclared) {
-            String text =
-                de.uka.ilkd.key.speclang.jml.translation.JmlDatatypes.toKeyDeclarations(datatypes);
             try {
-                new de.uka.ilkd.key.nparser.KeyIO(services, services.getNamespaces()).load(text)
-                        .parseFile().loadDeclarations().loadSndDegreeDeclarations();
+                new de.uka.ilkd.key.nparser.KeyIO(services, services.getNamespaces())
+                        .load(text).parseFile().loadDeclarations()
+                        .loadSndDegreeDeclarations();
             } catch (java.io.IOException e) {
                 throw new IllegalStateException(
                     "Cannot register the JML datatype declarations:\n" + text, e);

@@ -87,17 +87,93 @@ class JmlDatatypesTest {
     }
 
     @Test
-    void parametricDatatypeIsRejectedLoudly() {
+    void parametricDatatypeIsMonomorphisedForItsOnlyInstantiation() {
+        CompilationUnit cu = parse("""
+                class A {
+                    /*@ \\datatype List<A> {
+                      @   nil();
+                      @   cons(A head, List<A> tail);
+                      @   int length(List<A> xs);
+                      @ };
+                      @*/
+                    /*@ requires (\\forall List<Integer> xs; length(xs) == 0); @*/
+                    void m() {}
+                }
+                """);
+
+        String text = JmlDatatypes.toKeyDeclarations(JmlDatatypes.collect(List.of(cu)));
+
+        assertEquals("""
+                \\datatypes {
+                List = nil | cons(int head, List tail);
+                }
+                \\functions {
+                int length(List);
+                }
+                """, text);
+    }
+
+    @Test
+    void typeArgumentsAreDroppedFromJmlTypeNodes() {
+        CompilationUnit cu = parse("""
+                class A {
+                    /*@ \\datatype List<A> { nil(); cons(A head, List<A> tail); }; @*/
+                    /*@ requires (\\forall List<Integer> xs; xs == nil()); @*/
+                    void m() {}
+                }
+                """);
+
+        List<JmlDatatypes.Datatype> datatypes = JmlDatatypes.collect(List.of(cu));
+        JmlDatatypes.dropTypeArguments(List.of(cu), datatypes);
+
+        var quantifier = cu.findFirst(com.github.javaparser.ast.jml.expr.JmlQuantifiedExpr.class)
+                .orElseThrow();
+        assertTrue(quantifier.toString().contains("\\forall List xs"), quantifier.toString());
+    }
+
+    @Test
+    void ambiguousInstantiationIsRejectedLoudly() {
+        CompilationUnit cu = parse("""
+                class A {
+                    /*@ \\datatype List<A> { nil(); cons(A head, List<A> tail); }; @*/
+                    /*@ requires (\\forall List<Integer> xs; xs == nil());
+                      @ requires (\\forall List<Boolean> bs; bs == nil());
+                      @*/
+                    void m() {}
+                }
+                """);
+
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+            () -> JmlDatatypes.toKeyDeclarations(JmlDatatypes.collect(List.of(cu))));
+        assertTrue(ex.getMessage().contains("different type arguments"),
+            "unexpected message: " + ex.getMessage());
+    }
+
+    @Test
+    void nonLogicTypeArgumentIsRejectedLoudly() {
+        CompilationUnit cu = parse("""
+                class A {
+                    /*@ \\datatype List<A> { nil(); cons(A head, List<A> tail); }; @*/
+                    /*@ requires (\\forall List<String> xs; xs == nil()); @*/
+                    void m() {}
+                }
+                """);
+
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+            () -> JmlDatatypes.toKeyDeclarations(JmlDatatypes.collect(List.of(cu))));
+        assertTrue(ex.getMessage().contains("cannot be instantiated with type 'String'"),
+            "unexpected message: " + ex.getMessage());
+    }
+
+    @Test
+    void uninstantiatedParametricDatatypeIsNotDeclared() {
         CompilationUnit cu = parse("""
                 class A {
                     /*@ \\datatype List<A> { nil(); cons(A head, List<A> tail); }; @*/
                 }
                 """);
 
-        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
-            () -> JmlDatatypes.collect(List.of(cu)));
-        assertTrue(ex.getMessage().contains("parametric datatype"),
-            "unexpected message: " + ex.getMessage());
+        assertEquals("", JmlDatatypes.toKeyDeclarations(JmlDatatypes.collect(List.of(cu))));
     }
 
     @Test

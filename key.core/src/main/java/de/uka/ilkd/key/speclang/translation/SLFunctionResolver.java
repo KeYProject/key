@@ -57,10 +57,27 @@ public final class SLFunctionResolver extends SLExpressionResolver {
             args[i++] = argument.getTerm();
         }
         try {
-            return new SLExpression(services.getTermBuilder().func(function, args, null));
+            JTerm term = services.getTermBuilder().func(function, args, null);
+            KeYJavaType resultType = typeForSort(function.sort());
+            // the relational/arithmetic operators need the operand type; keep the expression
+            // untyped only for sorts without a KeYJavaType (the previous behaviour)
+            return resultType == null ? new SLExpression(term) : new SLExpression(term, resultType);
         } catch (TermCreationException e) {
             // not applicable to these argument sorts; leave the name to the remaining resolvers
             return null;
         }
+    }
+
+    private KeYJavaType typeForSort(org.key_project.logic.sort.Sort sort) {
+        String name = sort.name().toString();
+        KeYJavaType logicType = services.lookupLogicType(name);
+        if (logicType != null) {
+            return logicType;
+        }
+        KeYJavaType primitive = services.getJavaInfo().getPrimitiveKeYJavaType(name);
+        if (primitive != null) {
+            return primitive;
+        }
+        return services.getJavaInfo().getKeYJavaType(name);
     }
 }

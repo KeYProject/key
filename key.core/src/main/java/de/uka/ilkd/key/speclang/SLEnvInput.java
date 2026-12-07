@@ -322,13 +322,20 @@ public final class SLEnvInput extends AbstractEnvInput {
      */
     private void registerJmlDatatypes() {
         var services = initConfig.getServices();
-        List<com.github.javaparser.ast.CompilationUnit> units =
-            services.getJavaService().getUserClasses();
-        List<JmlDatatypes.Datatype> datatypes = JmlDatatypes.collect(units);
-        if (datatypes.isEmpty()) {
+        String declarations = services.getJmlDatatypeDeclarations();
+        if (declarations == null) {
+            // fallback for environments that did not go through JavaService
+            List<com.github.javaparser.ast.CompilationUnit> units =
+                services.getJavaService().getUserClasses();
+            List<JmlDatatypes.Datatype> datatypes = JmlDatatypes.collect(units);
+            if (datatypes.isEmpty()) {
+                return;
+            }
+            declarations = JmlDatatypes.toKeyDeclarations(datatypes);
+        }
+        if (declarations.isEmpty()) {
             return;
         }
-        String declarations = JmlDatatypes.toKeyDeclarations(datatypes);
         var io = new de.uka.ilkd.key.nparser.KeyIO(services, initConfig.namespaces());
         // The sorts, constructor/selector/function declarations and the logic types were already
         // registered while the Java classes were converted (see JavaService), because program
@@ -336,7 +343,7 @@ public final class SLEnvInput extends AbstractEnvInput {
         // would be a duplicate definition; only the derived datatype taclets are still missing.
         try {
             var loader = io.load(declarations).parseFile();
-            if (services.lookupLogicType(datatypes.get(0).name()) != null) {
+            if (services.hasLogicTypes()) {
                 initConfig.addTaclets(loader.loadTaclets());
             } else {
                 initConfig.addTaclets(loader.loadComplete());
