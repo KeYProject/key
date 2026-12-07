@@ -2,8 +2,10 @@
  * The order of the steps of a qualified instance creation when static initialisation is enabled.
  * Each step appends a digit to trace: 1 the qualifier is evaluated, 2 the class of the new object
  * is initialized, 3 the argument is evaluated, 4 the constructor body runs, 9 a
- * NullPointerException is caught. The class is initialized first, as in the code that javac
- * generates. The qualifier is evaluated and checked for null before the arguments.
+ * NullPointerException is caught. The order follows JLS 15.9.4 and 12.4.1. The qualifier is
+ * evaluated and checked for null first. The class is initialized next. The argument is evaluated
+ * after that. A null qualifier leaves the class uninitialized. The code that javac generates
+ * initializes the class before it evaluates the qualifier.
  */
 public class CreationOrder {
     static int trace;
