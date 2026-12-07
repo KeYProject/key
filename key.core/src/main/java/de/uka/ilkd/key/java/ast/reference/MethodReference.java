@@ -334,16 +334,9 @@ public class MethodReference extends JavaNonTerminalProgramElement
         if (pm == null) {
             return context;
         }
-        KeYJavaType type = context;
-        while (!services.getJavaInfo().isMember(type, pm, pm.getContainerType())) {
-            final ProgramVariable enclosing = services.getJavaInfo()
-                    .getAttribute(PipelineConstants.IMPLICIT_ENCLOSING_THIS, type);
-            if (enclosing == null) {
-                return pm.getContainerType();
-            }
-            type = enclosing.getKeYJavaType();
-        }
-        return type;
+        final KeYJavaType owner = services.getJavaInfo().innermostClassWithMember(context, pm,
+            pm.getContainerType());
+        return owner == null ? pm.getContainerType() : owner;
     }
 
     /**

@@ -287,7 +287,7 @@ public class ConstructorNormalformBuilder extends JavaTransformerAbstract {
      * Returns the enclosing instance that a call super(...) without qualifier passes to the
      * constructor of an inner superclass (JLS 8.8.7.1). It is the n-th lexically enclosing
      * instance of the created object. The n-th lexically enclosing class of {@code cd} is the
-     * innermost one that is a subclass of the class declaring the superclass. The expression is
+     * innermost one that has the superclass as a member. The expression is
      * {@code $ENCLOSING_THIS} for n = 1, {@code $ENCLOSING_THIS.$enclosingThis} for n = 2, and so
      * on.
      *
@@ -304,7 +304,8 @@ public class ConstructorNormalformBuilder extends JavaTransformerAbstract {
         TypeDeclaration<?> current = cd;
         while (current.isNestedType() && !current.isStatic()) {
             final var enclosing = (TypeDeclaration<?>) current.getParentNode().orElseThrow();
-            if (enclosing.resolve().canBeAssignedTo(owner)) {
+            if (TransformationPipelineServices.isMember(enclosing.resolve(),
+                superclass.getAccessSpecifier(), owner)) {
                 return result;
             }
             result = new FieldAccessExpr(result, PipelineConstants.IMPLICIT_ENCLOSING_THIS);

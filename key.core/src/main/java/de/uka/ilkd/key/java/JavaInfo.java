@@ -440,15 +440,36 @@ public final class JavaInfo {
 
 
     /**
-     * Returns whether a field or method declared in {@code declaring} is a member of {@code type}
-     * (JLS 8.2). It is a member if {@code type} is {@code declaring}, or if {@code type} is a
+     * Returns the innermost class that has {@code member} as a member. The search starts at
+     * {@code type} and continues with the classes that lexically enclose it.
+     *
+     * @param type the class where the search starts
+     * @param member a field, method or member class
+     * @param declaring the class that declares {@code member}
+     * @return the class, or null if neither {@code type} nor a class enclosing it has the member
+     */
+    public @Nullable KeYJavaType innermostClassWithMember(KeYJavaType type,
+            MemberDeclaration member, KeYJavaType declaring) {
+        KeYJavaType current = type;
+        while (current != null && !isMember(current, member, declaring)) {
+            final ProgramVariable enclosingThis =
+                getAttribute(PipelineConstants.IMPLICIT_ENCLOSING_THIS, current);
+            current = enclosingThis == null ? null : enclosingThis.getKeYJavaType();
+        }
+        return current;
+    }
+
+    /**
+     * Returns whether a field, method or member class declared in {@code declaring} is a member
+     * of {@code type} (JLS 8.2, 8.5). It is a member if {@code type} is {@code declaring}, or if
+     * {@code type} is a
      * subtype of {@code declaring} and inherits it. A private member is not inherited. A member
      * without access modifier is inherited only if {@code type} and all classes between it and
      * {@code declaring} are in the package of {@code declaring}. A member of an interface is public
      * (JLS 9.3, 9.4).
      *
      * @param type a class
-     * @param member a field or method
+     * @param member a field, method or member class
      * @param declaring the class that declares {@code member}
      * @return true if {@code member} is a member of {@code type}
      */

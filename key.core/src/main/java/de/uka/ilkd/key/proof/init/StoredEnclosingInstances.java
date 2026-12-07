@@ -13,6 +13,7 @@ import java.util.function.Predicate;
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.StatementBlock;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
+import de.uka.ilkd.key.java.ast.declaration.TypeDeclaration;
 import de.uka.ilkd.key.java.ast.expression.Expression;
 import de.uka.ilkd.key.java.ast.reference.ExecutionContext;
 import de.uka.ilkd.key.java.ast.reference.SpecialConstructorReference;
@@ -41,8 +42,8 @@ import org.jspecify.annotations.Nullable;
  * <ul>
  * <li>The class of the object: the enclosing instance of the instance creation (JLS 15.9.2).</li>
  * <li>A superclass whose constructor is called without qualifier: a lexically enclosing instance
- * of the object (JLS 8.8.7.1). Its class is the innermost enclosing class that is a subclass of
- * the class declaring the superclass, as in javac.</li>
+ * of the object. Its class is the innermost enclosing class that has the superclass as a member
+ * (JLS 8.8.7.1).</li>
  * <li>A superclass whose constructor is called by {@code q.super(...)}: the value of {@code q}
  * (JLS 8.8.7.1).</li>
  * </ul>
@@ -186,7 +187,7 @@ public final class StoredEnclosingInstances {
     private @Nullable JTerm superclassInstance(Invocation caller, KeYJavaType superclass,
             @Nullable SpecialConstructorReference call) {
         final ProgramVariable field = enclosingThisField(superclass);
-        if (field == null) {
+        if (field == null || !(superclass.getJavaType() instanceof TypeDeclaration declaration)) {
             return null;
         }
         if (call instanceof SuperConstructorReference qualified
@@ -197,7 +198,7 @@ public final class StoredEnclosingInstances {
         }
         final KeYJavaType declaring = field.getKeYJavaType();
         return lexicallyEnclosingInstance(caller,
-            enclosing -> services.getJavaInfo().isSubtype(enclosing, declaring));
+            enclosing -> services.getJavaInfo().isMember(enclosing, declaration, declaring));
     }
 
     /**

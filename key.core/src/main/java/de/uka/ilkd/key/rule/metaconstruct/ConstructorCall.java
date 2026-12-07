@@ -133,8 +133,7 @@ public class ConstructorCall extends ProgramTransformer {
                 (Expression) (constructorReference.getReferencePrefix() instanceof Expression
                         ? constructorReference.getReferencePrefix()
                         : services.getTypeConverter().convertToProgramElement(
-                            services.getTypeConverter().findThisForSort(enclosingThisField.sort(),
-                                ec)));
+                            services.getTypeConverter().findThisForMemberClass(classType, ec)));
             argumentVariables
                     .add(EvaluateArgs.evaluate(enclosingThis, evaluatedArgs, services, ec));
         }

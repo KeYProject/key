@@ -1000,7 +1000,7 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
                 final ReferencePrefix rp = inst.mr.getReferencePrefix();
                 final JTerm enclosingInstance = rp instanceof Expression
                         ? tc.convertToLogicElement(rp, ec)
-                        : tc.findThisForSort(enclosingThisField.sort(), ec);
+                        : tc.findThisForMemberClass(inst.pm.getContainerType(), ec);
                 enclosingInstanceBefore = OpReplacer.replace(baseHeapTerm,
                     atPres.get(baseHeap), enclosingInstance, services.getTermFactory());
             }

@@ -11,6 +11,7 @@ import java.util.TreeMap;
 
 import de.uka.ilkd.key.java.ast.ProgramElement;
 import de.uka.ilkd.key.java.ast.abstraction.*;
+import de.uka.ilkd.key.java.ast.declaration.TypeDeclaration;
 import de.uka.ilkd.key.java.ast.expression.Expression;
 import de.uka.ilkd.key.java.ast.expression.Operator;
 import de.uka.ilkd.key.java.ast.expression.ParenthesizedExpression;
@@ -242,6 +243,32 @@ public final class TypeConverter {
         JTerm inst = convertToLogicElement(pe, ec);
         return findThisForSort(s, inst, ec.getTypeReference().getKeYJavaType(), true);
 
+    }
+
+    /**
+     * Returns the enclosing instance of an instance creation {@code new C(...)} without
+     * qualifier (JLS 15.9.2). It is the instance of the innermost class that has {@code C} as a
+     * member. The search starts at the class of {@code ec} and continues with the classes that
+     * lexically enclose it.
+     *
+     * @param memberClass the inner class {@code C}
+     * @param ec the execution context of the creation
+     * @return the enclosing instance, or null in a static context
+     */
+    public JTerm findThisForMemberClass(KeYJavaType memberClass, ExecutionContext ec) {
+        final JavaInfo javaInfo = services.getJavaInfo();
+        final KeYJavaType declaring = javaInfo
+                .getAttribute(PipelineConstants.IMPLICIT_ENCLOSING_THIS, memberClass)
+                .getKeYJavaType();
+        final KeYJavaType owner =
+            javaInfo.innermostClassWithMember(ec.getTypeReference().getKeYJavaType(),
+                (TypeDeclaration) memberClass.getJavaType(), declaring);
+        if (owner == null) {
+            throw new IllegalArgumentException("No enclosing class of "
+                + ec.getTypeReference().getKeYJavaType().getFullName() + " has the member class "
+                + memberClass.getFullName());
+        }
+        return findThisForSortExact(owner.getSort(), ec);
     }
 
     public JTerm findThisForSort(Sort s, ExecutionContext ec) {
