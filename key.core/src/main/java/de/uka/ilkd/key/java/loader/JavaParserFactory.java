@@ -133,6 +133,13 @@ public class JavaParserFactory {
         return new JavaParser(getConfiguration());
     }
 
+    /**
+     * Returns the user classes parsed for this problem (in load order).
+     */
+    public List<CompilationUnit> getUserClasses() {
+        return userClasses;
+    }
+
     public TypeSolver getTypeSolver() {
         return typeSolver;
     }

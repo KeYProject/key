@@ -142,6 +142,13 @@ public final class JMLTransformer extends JavaTransformerAbstract {
             // JMLtk accepts more JML than KeY translates. Rewrite the supported element-quantifier
             // domains into KeY's classic index form first, then reject the constructs that have no
             // translation at all instead of dropping them silently (JMLTK_GAPS §26/§27).
+            // Lower JML datatype declarations and eliminate \match/selectors first, then the
+            // element quantifiers, and finally reject what KeY cannot translate at all.
+            var datatypes =
+                de.uka.ilkd.key.speclang.jml.translation.JmlDatatypes.collect(List.of(cu));
+            JmlMatchElimination.eliminate(cu,
+                de.uka.ilkd.key.speclang.jml.translation.JmlDatatypes
+                        .constructorSelectors(datatypes));
             JmlElementQuantifiers.desugar(cu);
             JmlUnsupportedFeatureChecker.check(cu);
 

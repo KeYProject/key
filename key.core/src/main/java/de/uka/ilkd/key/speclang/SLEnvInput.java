@@ -34,6 +34,7 @@ import de.uka.ilkd.key.settings.GeneralSettings;
 import de.uka.ilkd.key.settings.ProofIndependentSettings;
 import de.uka.ilkd.key.speclang.jml.JMLSpecExtractor;
 import de.uka.ilkd.key.speclang.jml.translation.JMLSpecFactory;
+import de.uka.ilkd.key.speclang.jml.translation.JmlDatatypes;
 
 import org.key_project.util.collection.DefaultImmutableSet;
 import org.key_project.util.collection.ImmutableList;
@@ -314,12 +315,39 @@ public final class SLEnvInput extends AbstractEnvInput {
         }
     }
 
+    /**
+     * Lowers the JML {@code \datatype} declarations of the parsed user classes onto KeY's own
+     * datatype declarations and registers sorts, constructors, selectors and the derived
+     * datatype taclets in the initial configuration (JMLTK_GAPS §28).
+     */
+    private void registerJmlDatatypes() {
+        var services = initConfig.getServices();
+        List<com.github.javaparser.ast.CompilationUnit> units =
+            services.getJavaService().getUserClasses();
+        List<JmlDatatypes.Datatype> datatypes = JmlDatatypes.collect(units);
+        if (datatypes.isEmpty()) {
+            return;
+        }
+        String declarations = JmlDatatypes.toKeyDeclarations(datatypes);
+        try {
+            var io = new de.uka.ilkd.key.nparser.KeyIO(services, initConfig.namespaces());
+            initConfig.addTaclets(io.load(declarations).loadComplete());
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException(
+                "Cannot register the JML datatype declarations:\n" + declarations, e);
+        }
+    }
+
     private ImmutableSet<PositionedString> createSpecs(SpecExtractor specExtractor)
             throws ProofInputException {
         final JavaInfo javaInfo = initConfig.getServices().getJavaInfo();
         final ContractRegistry contractRegistry =
             initConfig.getServices().getContractRegistry();
         final JMLSpecFactory jsf = new JMLSpecFactory(initConfig.getServices());
+
+        // JML datatype declarations must be in the namespaces before any contract that uses
+        // them is translated (JMLTK_GAPS §28).
+        registerJmlDatatypes();
 
         // read DL library specs before any other specs
         ImmutableSet<PositionedString> warnings = createDLLibrarySpecs();

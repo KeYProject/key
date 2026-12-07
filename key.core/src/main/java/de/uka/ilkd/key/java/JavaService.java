@@ -1045,6 +1045,13 @@ public class JavaService {
 
     // ----- error handling
 
+    /**
+     * Returns the user classes parsed for this problem (in load order).
+     */
+    public List<CompilationUnit> getUserClasses() {
+        return programFactory.getUserClasses();
+    }
+
     public JavaParserFactory getProgramFactory() {
         return programFactory;
     }
