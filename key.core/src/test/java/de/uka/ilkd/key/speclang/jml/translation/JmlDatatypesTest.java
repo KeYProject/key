@@ -13,6 +13,7 @@ import com.github.javaparser.ast.CompilationUnit;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -59,6 +60,33 @@ class JmlDatatypesTest {
     }
 
     @Test
+    void datatypeFromAnotherCompilationUnitIsUsable() {
+        CompilationUnit nat = parse("""
+                class NatHolder {
+                    /*@ \\datatype Nat {
+                      @   zero();
+                      @   succ(Nat pred);
+                      @ };
+                      @*/
+                }
+                """);
+        CompilationUnit user = parse("""
+                class User {
+                    /*@ \\datatype Tree {
+                      @   leaf();
+                      @   node(Nat value, Tree left, Tree right);
+                      @ };
+                      @*/
+                }
+                """);
+
+        String text = JmlDatatypes.toKeyDeclarations(JmlDatatypes.collect(List.of(nat, user)));
+
+        assertTrue(text.contains("Tree = leaf | node(Nat value, Tree left, Tree right);"), text);
+        assertTrue(text.contains("Nat = zero | succ(Nat pred);"), text);
+    }
+
+    @Test
     void parametricDatatypeIsRejectedLoudly() {
         CompilationUnit cu = parse("""
                 class A {
@@ -73,21 +101,77 @@ class JmlDatatypesTest {
     }
 
     @Test
-    void datatypeFunctionsAreRejectedLoudly() {
+    void datatypeFunctionsAndEquationsBecomeFunctionsAndAxioms() {
         CompilationUnit cu = parse("""
                 class A {
                     /*@ \\datatype Nat {
                       @   zero();
                       @   succ(Nat pred);
-                      @   int length(Nat n) = 0;
+                      @   int len(Nat n);
+                      @   len(zero()) = 0;
+                      @   len(succ(p)) = 1 + len(p);
                       @ };
                       @*/
                 }
                 """);
 
-        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
-            () -> JmlDatatypes.collect(List.of(cu)));
-        assertTrue(ex.getMessage().contains("datatype functions"),
-            "unexpected message: " + ex.getMessage());
+        String text = JmlDatatypes.toKeyDeclarations(JmlDatatypes.collect(List.of(cu)));
+
+        assertEquals("""
+                \\datatypes {
+                Nat = zero | succ(Nat pred);
+                }
+                \\functions {
+                int len(Nat);
+                }
+                \\axioms {
+                  \\lemma Nat_len_1 { len(zero()) = 0 };
+                  \\lemma Nat_len_2 { \\forall Nat p; len(succ(p)) = (1 + len(p)) };
+                }
+                """, text);
+    }
+
+    @Test
+    void matchAndEqualityInFunctionBodiesAreRenderedAsKeyTerms() {
+        CompilationUnit cu = parse("""
+                class A {
+                    /*@ \\datatype Nat {
+                      @   zero();
+                      @   succ(Nat pred);
+                      @   int len(Nat n);
+                      @   len(zero()) = 0;
+                      @   len(succ(p)) = 1 + len(p);
+                      @   boolean isZero(Nat n) = n == zero();
+                      @   int predLen(Nat n) =
+                      @     \\match n { case zero() => 0; case succ(p) => len(p); };
+                      @ };
+                      @*/
+                }
+                """);
+
+        String text = JmlDatatypes.toKeyDeclarations(JmlDatatypes.collect(List.of(cu)));
+
+        assertTrue(text.contains("isZero(n) = (n = zero())"), text);
+        assertTrue(text.contains("predLen(n) = (\\if ("), text);
+        assertTrue(text.contains("\\else (") && text.contains("len(pred(n))"), text);
+        assertFalse(text.contains("\\match"), text);
+    }
+
+    @Test
+    void definitionalFunctionBodyBecomesAnAxiom() {
+        CompilationUnit cu = parse("""
+                class A {
+                    /*@ \\datatype Nat {
+                      @   zero();
+                      @   succ(Nat pred);
+                      @   int one(Nat unused) = 1;
+                      @ };
+                      @*/
+                }
+                """);
+
+        String text = JmlDatatypes.toKeyDeclarations(JmlDatatypes.collect(List.of(cu)));
+        assertTrue(text.contains("\\functions {\nint one(Nat);\n}"), text);
+        assertTrue(text.contains("\\forall Nat unused; one(unused) = 1 }"), text);
     }
 }
