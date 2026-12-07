@@ -44,9 +44,11 @@ tasks.register("testRAP", Test) {
     systemProperty 'key.rap.reload',
         (project.findProperty('rapReload')
                 ?: System.getProperty('key.rap.reload', 'true'))
-    // set heap size for the test JVM(s)
+    // set heap size for the test JVM(s); the information flow RunAll corpus is the largest proof
+    // load in the build and ran out of memory at 3g on CI (SimpleEvoting_fullmacro), so it uses the
+    // same overridable default as the key.core RunAll task
     minHeapSize = "1g"
-    maxHeapSize = "3g"
+    maxHeapSize = (project.findProperty('rapHeap') ?: '4g')
 
     // set JVM arguments for the test JVM(s)
     //jvmArgs('-XX:MaxPermSize=1g')
