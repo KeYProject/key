@@ -23,6 +23,7 @@ import com.github.javaparser.ast.NodeList;
 import com.github.javaparser.ast.body.BodyDeclaration;
 import com.github.javaparser.ast.body.CallableDeclaration;
 import com.github.javaparser.ast.body.ConstructorDeclaration;
+import com.github.javaparser.ast.body.FieldDeclaration;
 import com.github.javaparser.ast.body.InitializerDeclaration;
 import com.github.javaparser.ast.body.MethodDeclaration;
 import com.github.javaparser.ast.body.TypeDeclaration;
@@ -31,12 +32,14 @@ import com.github.javaparser.ast.jml.body.JmlClassLevelDeclaration;
 import com.github.javaparser.ast.jml.body.JmlFieldDeclaration;
 import com.github.javaparser.ast.jml.body.JmlMethodDeclaration;
 import com.github.javaparser.ast.jml.doc.JmlDoc;
+import com.github.javaparser.ast.jml.doc.JmlDocDeclaration;
 import com.github.javaparser.ast.jml.doc.JmlDocStmt;
 import com.github.javaparser.ast.jml.stmt.JmlExpressionStmt;
 import com.github.javaparser.ast.jml.stmt.JmlExpressionStmt.JmlStmtKind;
 import com.github.javaparser.ast.jml.stmt.JmlGhostStmt;
 import com.github.javaparser.ast.key.KeyLoopScopeBlockStmt;
 import com.github.javaparser.ast.nodeTypes.NodeWithBody;
+import com.github.javaparser.ast.nodeTypes.NodeWithModifiers;
 import com.github.javaparser.ast.stmt.BlockStmt;
 import com.github.javaparser.ast.stmt.IfStmt;
 import com.github.javaparser.ast.stmt.LabeledStmt;
@@ -173,6 +176,7 @@ public final class JMLTransformer extends JavaTransformerAbstract {
      * @param td the given type declaration (typically a class declaration)
      */
     private void transformType(TypeDeclaration<?> td) {
+        restoreGroupedFieldModifiers(td);
         restoreSourceOrderOfJmlFields(td);
         for (BodyDeclaration<?> member : new ArrayList<>(td.getMembers())) {
             switch (member) {
@@ -238,6 +242,91 @@ public final class JMLTransformer extends JavaTransformerAbstract {
                 }
             }
         }
+    }
+
+    /**
+     * Workaround for jmltk#167: JMLtk groups two adjacent JML comments into one
+     * {@code JmlDocDeclaration} (e.g. an invariant comment directly followed by a field modifier
+     * comment). Since jmltk's lemma-contract fix, the modifiers of the later comment are attached
+     * to the class-level declaration produced by the earlier one instead of the following field,
+     * so the field silently loses e.g. {@code spec_public}. Move those modifiers back to the
+     * field they precede.
+     *
+     * @see <a href="https://github.com/jmltoolkit/jmltk/issues/167">jmltk#167</a>
+     */
+    private static void restoreGroupedFieldModifiers(TypeDeclaration<?> td) {
+        for (JmlDocDeclaration docDeclaration : td.findAll(JmlDocDeclaration.class)) {
+            var docs = docDeclaration.getJmlComments();
+            if (docs.size() < 2) {
+                continue;
+            }
+            FieldDeclaration field = nextFieldOf(td, docDeclaration);
+            if (field == null) {
+                continue;
+            }
+            int producedLine = docs.get(0).getRange().map(r -> r.begin.line).orElse(-1);
+            for (int k = 1; k < docs.size(); k++) {
+                JmlDoc doc = docs.get(k);
+                if (!endsDirectlyBefore(doc, field)) {
+                    continue;
+                }
+                for (Modifier.DefaultKeyword keyword : fieldModifiersOf(doc.getContent())) {
+                    if (field.getModifiers().stream()
+                            .anyMatch(modifier -> modifier.getKeyword() == keyword)) {
+                        continue;
+                    }
+                    // the produced class-level declaration starts where the first doc starts
+                    td.getMembers().stream()
+                            .filter(member -> member.getRange()
+                                    .map(range -> range.begin.line == producedLine)
+                                    .orElse(false))
+                            .filter(NodeWithModifiers.class::isInstance)
+                            .forEach(member -> ((NodeWithModifiers<?>) member).getModifiers()
+                                    .removeIf(modifier -> modifier.getKeyword() == keyword));
+                    field.addModifier(keyword);
+                }
+            }
+        }
+    }
+
+    private static FieldDeclaration nextFieldOf(TypeDeclaration<?> td,
+            JmlDocDeclaration docDeclaration) {
+        boolean after = false;
+        for (BodyDeclaration<?> member : td.getMembers()) {
+            if (member == docDeclaration) {
+                after = true;
+            } else if (after && member instanceof FieldDeclaration field) {
+                return field;
+            }
+        }
+        return null;
+    }
+
+    private static boolean endsDirectlyBefore(JmlDoc doc, FieldDeclaration field) {
+        var docRange = doc.getRange().orElse(null);
+        var fieldRange = field.getRange().orElse(null);
+        return docRange != null && fieldRange != null
+                && (docRange.end.line == fieldRange.begin.line
+                        || docRange.end.line == fieldRange.begin.line - 1);
+    }
+
+    /** The JML modifiers of a modifier-only comment that belong to a field declaration. */
+    private static List<Modifier.DefaultKeyword> fieldModifiersOf(String content) {
+        String text = content.replace("//@", " ").replace("/*@", " ").replace("*/", " ");
+        List<Modifier.DefaultKeyword> result = new ArrayList<>();
+        for (String token : text.split("[\\s;]+")) {
+            switch (token) {
+                case "spec_public" -> result.add(Modifier.DefaultKeyword.JML_SPEC_PUBLIC);
+                case "spec_protected" -> result.add(Modifier.DefaultKeyword.JML_SPEC_PROTECTED);
+                case "spec_package" -> result.add(Modifier.DefaultKeyword.JML_SPEC_PACKAGE);
+                case "spec_private" -> result.add(Modifier.DefaultKeyword.JML_SPEC_PRIVATE);
+                case "nullable" -> result.add(Modifier.DefaultKeyword.JML_NULLABLE);
+                case "non_null" -> result.add(Modifier.DefaultKeyword.JML_NON_NULL);
+                default -> {
+                }
+            }
+        }
+        return result;
     }
 
     /**
