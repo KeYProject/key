@@ -903,11 +903,16 @@ which contradicts the front-end takeover's "never drop or weaken a specification
 | element quantifiers over `Iterable` (or unresolvable domains) | `JML element quantifier domains: only range (lo..hi) and array domains are supported by KeY; this domain is not` | see §26 |
 
 Notes:
-- The refining guard is **forward compatible**: the snapshot resolved by the PR
-  (`1.2.1-20261206.045008-7`) does not parse the `begin`/`end` markers yet (the grouping landed
-  upstream in `6733eea82`), so today such a block's contract is merely left as a dropped JML
-  comment; as soon as the snapshot parses it, `JmlRefiningStmt` reaches the guard instead of
-  being converted into an unhandled node.
+- The refining guard now sees parsed blocks: snapshot `1.2.1-20261207.120740-8` contains the
+  `begin`/`end` grouping (`6733eea82`), so a refining block reaches `JmlRefiningStmt` and is
+  rejected here instead of being left as a dropped JML comment. The stacked datatypes PR maps it
+  onto KeY block contracts (JMLTK_GAPS §29 there).
+- **Upstream regression workaround:** snapshot `1.2.1-20261207.120740-8` attaches the modifiers of
+  a JML comment that is grouped with a preceding class-level comment to that class-level
+  declaration, so the following field silently loses e.g. `spec_public`
+  ([jmltoolkit/jmltk#167](https://github.com/jmltoolkit/jmltk/issues/167)). `JMLTransformer` moves
+  such field modifiers back to the field (`restoreGroupedFieldModifiers`, covered by
+  `JmlGroupedDocModifierTest`); the workaround is removed once the snapshot is fixed.
 - Class `constraint` clauses were already dropped by the pre-takeover front end (`main` has the
   `history_constraint` grammar rule but no extraction path); the guard fixes that parity gap on
   the branch without changing the translation.
