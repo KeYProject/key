@@ -238,7 +238,8 @@ public final class JmlDatatypes {
             for (ClassOrInterfaceType type : unit.findAll(ClassOrInterfaceType.class)) {
                 if (type.getTypeArguments().isPresent()
                         && parametric.contains(type.getNameAsString())
-                        && inJmlContext(type)) {
+                        && inJmlContext(type)
+                        && type.findAncestor(JmlDatatypeDeclaration.class).isEmpty()) {
                     type.setTypeArguments(
                         (com.github.javaparser.ast.NodeList<com.github.javaparser.ast.type.Type>) null);
                 }
@@ -369,10 +370,10 @@ public final class JmlDatatypes {
         // JML parses primitive type arguments, but reports a problem; accepting them here keeps
         // the diagnostic about the actual limitation instead of a parser problem.
         switch (text) {
-            case "int", "Integer" -> {
+            case "int", "Integer", "java.lang.Integer" -> {
                 return "int";
             }
-            case "boolean", "Boolean" -> {
+            case "boolean", "Boolean", "java.lang.Boolean" -> {
                 return "boolean";
             }
             default -> {
