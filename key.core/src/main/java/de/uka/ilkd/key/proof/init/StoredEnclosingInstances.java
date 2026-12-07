@@ -5,24 +5,22 @@
 package de.uka.ilkd.key.proof.init;
 
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 
-import de.uka.ilkd.key.java.JavaAstUtils;
 import de.uka.ilkd.key.java.Services;
-import de.uka.ilkd.key.java.ast.Statement;
+import de.uka.ilkd.key.java.ast.StatementBlock;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
-import de.uka.ilkd.key.java.ast.declaration.LocalVariableDeclaration;
-import de.uka.ilkd.key.java.ast.declaration.VariableSpecification;
-import de.uka.ilkd.key.java.ast.expression.Assignment;
 import de.uka.ilkd.key.java.ast.expression.Expression;
 import de.uka.ilkd.key.java.ast.reference.ExecutionContext;
-import de.uka.ilkd.key.java.ast.reference.FieldReference;
-import de.uka.ilkd.key.java.ast.reference.MethodReference;
-import de.uka.ilkd.key.java.ast.reference.SuperReference;
+import de.uka.ilkd.key.java.ast.reference.SpecialConstructorReference;
+import de.uka.ilkd.key.java.ast.reference.SuperConstructorReference;
+import de.uka.ilkd.key.java.ast.reference.ThisConstructorReference;
 import de.uka.ilkd.key.java.ast.reference.ThisReference;
 import de.uka.ilkd.key.java.ast.reference.TypeRef;
+import de.uka.ilkd.key.java.ast.reference.TypeReference;
 import de.uka.ilkd.key.java.transformations.pipeline.PipelineConstants;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.TermBuilder;
@@ -35,157 +33,269 @@ import org.key_project.util.collection.ImmutableList;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Builds a chain of equations to capture the value of the {@code $enclosingThis} field in the
- * class to be created and all its enclosing classes.
+ * The equations for the enclosing instances of an object that a constructor creates.
  * <p>
- * The enclosing instances that a constructor stores in the object it creates. The normal form
- * {@code $init} of a constructor of an inner class stores its first parameter in the field
- * {@code $enclosingThis} of its class. The constructor called by {@code super(...)} or
- * {@code this(...)} stores the enclosing instance of its own class in the same way. The stored
- * value is known if it is a parameter of one of these normal forms or a chain of reads of
- * {@code $enclosingThis} fields on such a parameter.
+ * An object has one enclosing instance with respect to each inner class among its class and its
+ * superclasses. The field {@code $enclosingThis} of that inner class holds this instance. Java
+ * fixes the instance as follows.
+ * <ul>
+ * <li>The class of the object: the enclosing instance of the instance creation (JLS 15.9.2).</li>
+ * <li>A superclass whose constructor is called without qualifier: a lexically enclosing instance
+ * of the object (JLS 8.8.7.1). Its class is the innermost enclosing class that is a subclass of
+ * the class declaring the superclass, as in javac.</li>
+ * <li>A superclass whose constructor is called by {@code q.super(...)}: the value of {@code q}
+ * (JLS 8.8.7.1).</li>
+ * </ul>
+ * The calls are read from the constructors as written. The constructor of the instance creation
+ * is the first one. A call {@code this(...)} leads to another constructor of the same class. A
+ * call {@code super(...)} leads to a constructor of the superclass. The value of {@code q} or of
+ * an argument is known if it is a parameter with a known value or a qualified this
+ * {@code T.this}.
  */
 public final class StoredEnclosingInstances {
 
-    private StoredEnclosingInstances() {
+    private final Services services;
+    private final TermBuilder tb;
+    /** The created object. */
+    private final JTerm self;
+    /** One equation for each enclosing instance whose value is known. */
+    private final List<JTerm> equations = new ArrayList<>();
+
+    private StoredEnclosingInstances(JTerm self, Services services) {
+        this.services = services;
+        this.tb = services.getTermBuilder();
+        this.self = self;
     }
 
     /**
-     * Returns the formula that the enclosing instance fields of a created object hold the values
-     * that its constructor stores. The formula contains one equation for each field whose value
-     * is known. The reads of {@code $enclosingThis} fields refer to the current heap.
+     * A constructor that runs for the created object.
      *
      * @param constructor the constructor
+     * @param type the class that declares the constructor
+     * @param instance the enclosing instance of the created object with respect to {@code type}.
+     *        It is null if {@code type} is no inner class or the value is unknown.
+     * @param values the known values of the parameters of the constructor
+     */
+    private record Invocation(IProgramMethod constructor, KeYJavaType type,
+            @Nullable JTerm instance, Map<ProgramVariable, JTerm> values) {
+    }
+
+    /**
+     * Returns the formula that the fields {@code $enclosingThis} of a created object hold its
+     * enclosing instances. The formula contains one equation for each enclosing instance whose
+     * value is known. The reads of {@code $enclosingThis} fields refer to the current heap.
+     *
+     * @param constructor the constructor of the instance creation
      * @param self the created object
-     * @param enclosingInstance the enclosing instance passed to the constructor, or null if its
-     *        class is no inner class
+     * @param enclosingInstance the enclosing instance of the instance creation, or null if the
+     *        class of the object is no inner class
      * @param params the arguments of the constructor
      * @param services the services
      * @return the conjunction of the equations, or null if no value is known
      */
     public static @Nullable JTerm of(IProgramMethod constructor, JTerm self,
             @Nullable JTerm enclosingInstance, ImmutableList<JTerm> params, Services services) {
-        final KeYJavaType type = constructor.getContainerType();
-        final List<JTerm> arguments = new ArrayList<>();
-        if (enclosingInstance != null) {
-            arguments.add(enclosingInstance);
-        }
-        arguments.addAll(params.toList());
-        final IProgramMethod init = normalForm(constructor, enclosingInstance != null, services);
-        if (init == null) {
-            return null;
-        }
-        final List<JTerm> equations = new ArrayList<>();
-        collect(init, type, bind(init, arguments), self, equations, services);
-        return equations.isEmpty() ? null : services.getTermBuilder().and(equations);
+        final var collector = new StoredEnclosingInstances(self, services);
+        collector.collect(new Invocation(constructor, constructor.getContainerType(),
+            enclosingInstance, bind(constructor, params.toList())));
+        return collector.equations.isEmpty() ? null
+                : services.getTermBuilder().and(collector.equations);
     }
 
     /**
-     * Returns the normal form of a constructor: the method {@code $init} of its class whose
-     * parameter types are those of the constructor, preceded by the type of the enclosing
-     * instance for an inner class.
+     * Adds the equation for the class of {@code first} and the equations for its superclasses.
+     * The called constructors are followed while a superclass of the current class is an inner
+     * class.
+     *
+     * @param first the constructor of the instance creation
      */
-    private static @Nullable IProgramMethod normalForm(IProgramMethod constructor,
-            boolean inner, Services services) {
-        final KeYJavaType type = constructor.getContainerType();
-        final List<KeYJavaType> expected = new ArrayList<>();
-        if (inner) {
-            expected.add(services.getJavaInfo()
-                    .getAttribute(PipelineConstants.IMPLICIT_ENCLOSING_THIS, type)
-                    .getKeYJavaType());
-        }
-        expected.addAll(constructor.getParamTypes().toList());
-        for (IProgramMethod m : services.getJavaInfo().getAllProgramMethods(type)) {
-            if (m.getContainerType().equals(type)
-                    && m.getName().equals(PipelineConstants.CONSTRUCTOR_NORMALFORM_IDENTIFIER)
-                    && m.getParamTypes().toList().equals(expected)) {
-                return m;
+    private void collect(Invocation first) {
+        addEquation(first.type(), first.instance());
+        Invocation current = first;
+        while (current != null && hasInnerSuperclass(current.type())) {
+            final Invocation called = called(current);
+            if (called != null && !called.type().equals(current.type())) {
+                addEquation(called.type(), called.instance());
             }
+            current = called;
+        }
+    }
+
+    /**
+     * Adds the equation that the field {@code $enclosingThis} of {@code type} holds
+     * {@code instance}. No equation is added if {@code type} is no inner class or the instance is
+     * unknown.
+     *
+     * @param type the class of the created object or one of its superclasses
+     * @param instance the enclosing instance with respect to {@code type}, or null
+     */
+    private void addEquation(KeYJavaType type, @Nullable JTerm instance) {
+        final ProgramVariable field = enclosingThisField(type);
+        if (field != null && instance != null) {
+            equations.add(tb.equals(select(self, field), instance));
+        }
+    }
+
+    /**
+     * Returns the invocation of the constructor that {@code caller} calls as its first statement.
+     * A call {@code this(...)} leads to a constructor of the same class. A call
+     * {@code super(...)}, or no written call, leads to a constructor of the superclass.
+     *
+     * @param caller a constructor whose class has a superclass
+     * @return the invocation of the called constructor. It is null if the caller has no body or
+     *         the called constructor is not found.
+     */
+    private @Nullable Invocation called(Invocation caller) {
+        final StatementBlock body = caller.constructor().getBody();
+        if (body == null) {
+            return null;
+        }
+        final SpecialConstructorReference call = body.getStatementCount() > 0
+                && body.getStatementAt(0) instanceof SpecialConstructorReference first ? first
+                        : null;
+        final ImmutableList<Expression> arguments =
+            call == null ? ImmutableList.nil() : call.getArguments();
+        KeYJavaType type = caller.type();
+        JTerm instance = caller.instance();
+        if (!(call instanceof ThisConstructorReference)) {
+            type = services.getJavaInfo().getSuperclass(caller.type());
+            instance = superclassInstance(caller, type, call);
+        }
+        final IProgramMethod constructor = services.getJavaInfo().getConstructor(type,
+            signature(arguments, caller.type()), caller.type());
+        if (constructor == null) {
+            return null;
+        }
+        final List<JTerm> values = new ArrayList<>();
+        for (Expression argument : arguments) {
+            values.add(value(argument, caller));
+        }
+        return new Invocation(constructor, type, instance, bind(constructor, values));
+    }
+
+    /**
+     * Returns the enclosing instance of the created object with respect to the superclass of the
+     * class of {@code caller}.
+     *
+     * @param caller the constructor that calls the superclass constructor
+     * @param superclass the superclass
+     * @param call the written call {@code super(...)}, or null if none is written
+     * @return the instance. It is null if the superclass is no inner class or the value is
+     *         unknown.
+     */
+    private @Nullable JTerm superclassInstance(Invocation caller, KeYJavaType superclass,
+            @Nullable SpecialConstructorReference call) {
+        final ProgramVariable field = enclosingThisField(superclass);
+        if (field == null) {
+            return null;
+        }
+        if (call instanceof SuperConstructorReference qualified
+                && qualified.getReferencePrefix() != null) {
+            return qualified.getReferencePrefix() instanceof Expression qualifier
+                    ? value(qualifier, caller)
+                    : null;
+        }
+        final KeYJavaType declaring = field.getKeYJavaType();
+        return lexicallyEnclosingInstance(caller,
+            enclosing -> services.getJavaInfo().isSubtype(enclosing, declaring));
+    }
+
+    /**
+     * Returns the value of an expression in an argument or qualifier of a constructor call.
+     *
+     * @param expression the expression
+     * @param caller the constructor that contains the call
+     * @return the value of a parameter or of a qualified this {@code T.this}. It is null for
+     *         other expressions and for a parameter whose value is unknown.
+     */
+    private @Nullable JTerm value(Expression expression, Invocation caller) {
+        if (expression instanceof ProgramVariable parameter) {
+            return caller.values().get(parameter);
+        }
+        if (expression instanceof ThisReference reference
+                && reference.getReferencePrefix() instanceof TypeReference qualifier) {
+            return lexicallyEnclosingInstance(caller, qualifier.getKeYJavaType()::equals);
         }
         return null;
     }
 
-    private static Map<ProgramVariable, JTerm> bind(IProgramMethod init, List<JTerm> arguments) {
-        final Map<ProgramVariable, JTerm> values = new HashMap<>();
-        for (int i = 0; i < init.getParameterDeclarationCount() && i < arguments.size(); i++) {
+    /**
+     * Returns the innermost lexically enclosing instance of the created object whose class
+     * satisfies {@code target}. The first lexically enclosing instance is the enclosing instance
+     * with respect to the class of {@code caller}. Each further one is read from the field
+     * {@code $enclosingThis} of the previous one.
+     *
+     * @param caller the constructor in which the instance is used
+     * @param target the condition on the class of the instance
+     * @return the instance. It is null if no enclosing class satisfies {@code target} or the
+     *         first instance is unknown.
+     */
+    private @Nullable JTerm lexicallyEnclosingInstance(Invocation caller,
+            Predicate<KeYJavaType> target) {
+        JTerm instance = caller.instance();
+        ProgramVariable field = enclosingThisField(caller.type());
+        while (instance != null && field != null) {
+            final KeYJavaType enclosing = field.getKeYJavaType();
+            if (target.test(enclosing)) {
+                return instance;
+            }
+            field = enclosingThisField(enclosing);
+            instance = field == null ? null : select(instance, field);
+        }
+        return null;
+    }
+
+    /** Returns the static types of the arguments of a constructor call in {@code type}. */
+    private ImmutableList<KeYJavaType> signature(ImmutableList<Expression> arguments,
+            KeYJavaType type) {
+        final ExecutionContext context = new ExecutionContext(new TypeRef(type), null, null);
+        ImmutableList<KeYJavaType> result = ImmutableList.nil();
+        for (Expression argument : arguments) {
+            result = result.append(services.getTypeConverter().getKeYJavaType(argument, context));
+        }
+        return result;
+    }
+
+    /** Returns whether a superclass of {@code type} is an inner class. */
+    private boolean hasInnerSuperclass(KeYJavaType type) {
+        final KeYJavaType object = services.getJavaInfo().getJavaLangObject();
+        KeYJavaType current = type;
+        while (!current.equals(object)) {
+            current = services.getJavaInfo().getSuperclass(current);
+            if (enclosingThisField(current) != null) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Returns the field {@code $enclosingThis} of an inner class, or null for other classes. */
+    private @Nullable ProgramVariable enclosingThisField(KeYJavaType type) {
+        return services.getJavaInfo().getAttribute(PipelineConstants.IMPLICIT_ENCLOSING_THIS, type);
+    }
+
+    private JTerm select(JTerm object, ProgramVariable field) {
+        return tb.dot(field.sort(), object, (LocationVariable) field);
+    }
+
+    /**
+     * Returns the known values of the parameters of a constructor.
+     *
+     * @param constructor the constructor
+     * @param arguments the values of the arguments by position. An unknown value is null.
+     */
+    private static Map<ProgramVariable, JTerm> bind(IProgramMethod constructor,
+            List<JTerm> arguments) {
+        final Map<ProgramVariable, JTerm> values = new LinkedHashMap<>();
+        for (int i = 0; i < constructor.getParameterDeclarationCount()
+                && i < arguments.size(); i++) {
             final JTerm value = arguments.get(i);
             if (value != null) {
-                values.put((ProgramVariable) init.getParameterDeclarationAt(i)
+                values.put((ProgramVariable) constructor.getParameterDeclarationAt(i)
                         .getVariableSpecification().getProgramVariable(),
                     value);
             }
         }
         return values;
-    }
-
-    /**
-     * Adds the equations for the fields stored by {@code init} and by the constructors it calls.
-     * The statements of {@code init} are processed up to the call of {@code super.$init} or
-     * {@code this.$init}.
-     */
-    private static void collect(IProgramMethod init, KeYJavaType type,
-            Map<ProgramVariable, JTerm> values, JTerm self, List<JTerm> equations,
-            Services services) {
-        final TermBuilder tb = services.getTermBuilder();
-        final ProgramVariable field = services.getJavaInfo()
-                .getAttribute(PipelineConstants.IMPLICIT_ENCLOSING_THIS, type);
-        for (Statement statement : init.getBody().getBody()) {
-            if (JavaAstUtils.isCopyAssignment(statement) && field != null
-                    && statement instanceof Assignment<?> assignment
-                    && assignment.getExpressionAt(0) instanceof FieldReference target
-                    && target.getProgramVariable().equals(field)
-                    && target.getReferencePrefix() instanceof ThisReference) {
-                final JTerm value = value(assignment.getExpressionAt(1), values, tb);
-                if (value != null) {
-                    equations.add(tb.equals(tb.dot(field.sort(), self, (LocationVariable) field),
-                        value));
-                }
-            } else if (statement instanceof LocalVariableDeclaration declaration) {
-                for (VariableSpecification spec : declaration.getVariables()) {
-                    final JTerm value =
-                        spec.getInitializer() == null ? null
-                                : value(spec.getInitializer(), values, tb);
-                    if (value != null) {
-                        values.put((ProgramVariable) spec.getProgramVariable(), value);
-                    }
-                }
-            } else if (statement instanceof MethodReference call && call.getName()
-                    .equals(PipelineConstants.CONSTRUCTOR_NORMALFORM_IDENTIFIER)) {
-                final KeYJavaType target = call.getReferencePrefix() instanceof SuperReference
-                        ? services.getJavaInfo().getSuperclass(type)
-                        : type;
-                final ExecutionContext ec = new ExecutionContext(new TypeRef(type), null, null);
-                final IProgramMethod callee = call.method(services, target, ec);
-                if (callee != null) {
-                    final List<JTerm> arguments = new ArrayList<>();
-                    for (Expression argument : call.getArguments()) {
-                        arguments.add(value(argument, values, tb));
-                    }
-                    collect(callee, target, bind(callee, arguments), self, equations, services);
-                }
-                return;
-            }
-        }
-    }
-
-    /**
-     * Returns the value of a parameter, a local variable, or a read of an {@code $enclosingThis}
-     * field on one of them. Returns null for other expressions.
-     */
-    private static @Nullable JTerm value(Expression expression,
-            Map<ProgramVariable, JTerm> values, TermBuilder tb) {
-        if (expression instanceof FieldReference read
-                && read.getProgramVariable().name().toString()
-                        .endsWith(PipelineConstants.IMPLICIT_ENCLOSING_THIS)
-                && read.getReferencePrefix() instanceof Expression prefix) {
-            final JTerm object = value(prefix, values, tb);
-            return object == null ? null
-                    : tb.dot(read.getProgramVariable().sort(), object,
-                        (LocationVariable) read.getProgramVariable());
-        }
-        if (expression instanceof ProgramVariable variable) {
-            return values.get(variable);
-        }
-        return null;
     }
 }

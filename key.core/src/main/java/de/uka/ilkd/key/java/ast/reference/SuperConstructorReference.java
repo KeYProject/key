@@ -23,8 +23,9 @@ public class SuperConstructorReference extends SpecialConstructorReference
 
 
     /**
-     * Access path to enclosing class. As KeY normalises inner classes this should be always null
-     * and may be removed in future
+     * The qualifier {@code q} of a call {@code q.super(...)}, or null for a call without
+     * qualifier. Its value is the enclosing instance of the created object with respect to the
+     * superclass (JLS 8.8.7.1).
      */
     protected final ReferencePrefix prefix;
 
@@ -110,10 +111,18 @@ public class SuperConstructorReference extends SpecialConstructorReference
         this.prefix = accessPath;
     }
 
-    public SuperConstructorReference(ImmutableList<Expression> arguments, PositionInfo pi,
-            List<Comment> c) {
+    /**
+     * Super constructor reference.
+     *
+     * @param qualifier the qualifier {@code q} of {@code q.super(...)}, or null
+     * @param arguments the arguments
+     * @param pi the position
+     * @param c the comments
+     */
+    public SuperConstructorReference(ReferencePrefix qualifier,
+            ImmutableList<Expression> arguments, PositionInfo pi, List<Comment> c) {
         super(arguments, pi, c);
-        this.prefix = null;
+        this.prefix = qualifier;
     }
 
 

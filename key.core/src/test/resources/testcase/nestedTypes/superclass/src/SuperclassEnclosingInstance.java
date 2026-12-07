@@ -59,6 +59,30 @@ public class SuperclassEnclosingInstance {
     }
 
     /**
+     * The first constructor passes SuperclassEnclosingInstance.this to the second one. The second
+     * one passes its parameter as the enclosing instance of the superclass part with o.super()
+     * (JLS 8.8.7.1).
+     */
+    public class QualifiedThis extends B {
+        /*@ public normal_behavior
+          @ ensures true;
+          @ assignable \nothing;
+          @*/
+        public QualifiedThis() {
+            this(SuperclassEnclosingInstance.this);
+        }
+
+        /*@ public normal_behavior
+          @ requires o != null;
+          @ ensures true;
+          @ assignable \nothing;
+          @*/
+        public QualifiedThis(SuperclassEnclosingInstance o) {
+            o.super();
+        }
+    }
+
+    /**
      * An inner class of an inner class. The superclass part of Deep gets the enclosing instance
      * of D.
      */
@@ -121,6 +145,22 @@ public class SuperclassEnclosingInstance {
         D d = new D();
         D.Deep p = d.new Deep();
         return p.outer();
+    }
+
+    /*@ public normal_behavior
+      @ ensures \result == v;
+      @*/
+    public int viaQualifiedThis() {
+        QualifiedThis c = new QualifiedThis();
+        return c.outer();
+    }
+
+    /*@ public normal_behavior
+      @ ensures \result == v + 1;
+      @*/
+    public int viaQualifiedThisWrong() {
+        QualifiedThis c = new QualifiedThis();
+        return c.outer();
     }
 
     /*@ public normal_behavior

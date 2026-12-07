@@ -18,11 +18,9 @@
 package de.uka.ilkd.key.java.transformations.pipeline;
 
 import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import com.github.javaparser.ast.AccessSpecifier;
 import com.github.javaparser.ast.Modifier;
 import com.github.javaparser.ast.NodeList;
 import com.github.javaparser.ast.body.*;
@@ -34,7 +32,6 @@ import com.github.javaparser.ast.stmt.Statement;
 import com.github.javaparser.ast.type.ClassOrInterfaceType;
 import com.github.javaparser.ast.type.PrimitiveType;
 import com.github.javaparser.ast.type.VoidType;
-import com.github.javaparser.resolution.declarations.ResolvedReferenceTypeDeclaration;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -183,9 +180,6 @@ public class ConstructorNormalformBuilder extends JavaTransformerAbstract {
                                 .map(TransformationPipelineServices::cloneList)
                                 .orElse(new NodeList<>());
 
-                    if (implictParameter != null) {
-                        useEnclosingParameter(cd, constructorCall, etId);
-                    }
                     final NodeList<Expression> params =
                         TransformationPipelineServices.cloneList(constructorCall.getArguments());
                     if (implictParameter != null)
@@ -196,11 +190,6 @@ public class ConstructorNormalformBuilder extends JavaTransformerAbstract {
                         PipelineConstants.CONSTRUCTOR_NORMALFORM_IDENTIFIER,
                         params);
                     body.replace(constructorCall, new ExpressionStmt(methodCall));
-                    if (implictParameter != null) {
-                        // javac stores the enclosing instance only in the constructor that
-                        // calls super(...)
-                        body.getStatement(0).remove();
-                    }
                 } else {
                     final NodeList<Expression> args =
                         TransformationPipelineServices.cloneList(constructorCall.getArguments());
@@ -263,98 +252,6 @@ public class ConstructorNormalformBuilder extends JavaTransformerAbstract {
         }
     }
 
-
-    /**
-     * Replaces the references to enclosing instances in the arguments of a call this(...) by
-     * expressions on the parameter {@code $ENCLOSING_THIS}. The arguments are evaluated before the
-     * delegated constructor stores the field {@code $enclosingThis} (JLS 8.8.7.1). A qualified
-     * this {@code T.this}, and a field or method of an enclosing class {@code T} used without
-     * qualifier, refer to the instance of {@code T} reached from the parameter. javac compiles
-     * these references in the same way.
-     *
-     * @param cd the class whose constructor is transformed
-     * @param call the call this(...)
-     * @param etId the name of the parameter for the enclosing instance of {@code cd}
-     */
-    private void useEnclosingParameter(ClassOrInterfaceDeclaration cd,
-            ExplicitConstructorInvocationStmt call, String etId) {
-        final var self = cd.resolve();
-        final List<Runnable> replacements = new ArrayList<>();
-        for (Expression argument : call.getArguments()) {
-            for (ThisExpr e : argument.findAll(ThisExpr.class)) {
-                if (e.getTypeName().isPresent()) {
-                    final var target = e.resolve().asReferenceType();
-                    if (!target.getQualifiedName().equals(self.getQualifiedName())) {
-                        replacements.add(() -> e.replace(enclosingInstance(cd, target, etId)));
-                    }
-                }
-            }
-            for (NameExpr e : argument.findAll(NameExpr.class)) {
-                final var declaration = e.resolve();
-                if (declaration.isField()
-                        && !TransformationPipelineServices.isStatic(declaration.asField())) {
-                    final var field = declaration.asField();
-                    final var target = memberOwner(cd, field.accessSpecifier(),
-                        field.declaringType().asReferenceType());
-                    if (target != null) {
-                        replacements.add(() -> e.replace(new FieldAccessExpr(
-                            enclosingInstance(cd, target, etId), e.getNameAsString())));
-                    }
-                }
-            }
-            for (MethodCallExpr e : argument.findAll(MethodCallExpr.class)) {
-                if (e.getScope().isEmpty()) {
-                    final var method = e.resolve();
-                    if (!method.isStatic()) {
-                        final var target =
-                            memberOwner(cd, method.accessSpecifier(), method.declaringType());
-                        if (target != null) {
-                            replacements
-                                    .add(() -> e.setScope(enclosingInstance(cd, target, etId)));
-                        }
-                    }
-                }
-            }
-        }
-        replacements.forEach(Runnable::run);
-    }
-
-    /**
-     * Returns the innermost class enclosing {@code cd} that has a member declared in
-     * {@code owner} with the given access. Returns null if {@code cd} has the member itself.
-     */
-    private static @Nullable ResolvedReferenceTypeDeclaration memberOwner(
-            ClassOrInterfaceDeclaration cd, AccessSpecifier access,
-            ResolvedReferenceTypeDeclaration owner) {
-        TypeDeclaration<?> current = cd;
-        while (true) {
-            final var type = current.resolve();
-            if (TransformationPipelineServices.isMember(type, access, owner)) {
-                return current == cd ? null : type;
-            }
-            if (!current.isNestedType()) {
-                return null;
-            }
-            current = (TypeDeclaration<?>) current.getParentNode().orElseThrow();
-        }
-    }
-
-    /**
-     * Returns the expression for the instance of the enclosing class {@code target} reached from
-     * the parameter for the enclosing instance of {@code cd}: {@code $ENCLOSING_THIS} for the
-     * directly enclosing class, {@code $ENCLOSING_THIS.$enclosingThis} for the next one, and so
-     * on.
-     */
-    private static Expression enclosingInstance(ClassOrInterfaceDeclaration cd,
-            ResolvedReferenceTypeDeclaration target, String etId) {
-        Expression result = new NameExpr(etId);
-        var current = (TypeDeclaration<?>) cd.getParentNode().orElseThrow();
-        while (!current.resolve().getQualifiedName().equals(target.getQualifiedName())) {
-            result = new FieldAccessExpr(result, PipelineConstants.IMPLICIT_ENCLOSING_THIS);
-            current = (TypeDeclaration<?>) current.getParentNode().orElseThrow();
-        }
-        return result;
-    }
 
     /**
      * Returns the declaration of the superclass of a class if the superclass is an inner class.

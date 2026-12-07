@@ -137,11 +137,22 @@ public class Account {
             this(fail(reason));
         }
 
+        // The enclosing instance is fixed when the Entry is created (JLS 8.1.3, 15.9.2). It is
+        // the enclosing instance also when the arguments of this(...) throw an exception.
         /*@ public exceptional_behavior
           @ signals_only IllegalArgumentException;
           @ signals (IllegalArgumentException) Account.this != null;
           @*/
         public Entry(String reason, boolean enclosingStored) {
+            this(fail(reason));
+        }
+
+        // Wrong: the enclosing instance is not null (JLS 15.9.4).
+        /*@ public exceptional_behavior
+          @ signals_only IllegalArgumentException;
+          @ signals (IllegalArgumentException) Account.this == null;
+          @*/
+        public Entry(String reason, int enclosingMissing) {
             this(fail(reason));
         }
 
@@ -221,6 +232,7 @@ public class Account {
 
     /*@ public exceptional_behavior
       @ signals_only IllegalArgumentException;
+      @ assignable \nothing;
       @*/
     static int fail(String reason) {
         throw new IllegalArgumentException(reason);

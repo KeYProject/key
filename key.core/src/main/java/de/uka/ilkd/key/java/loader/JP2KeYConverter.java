@@ -767,8 +767,12 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         PositionInfo pi = createPositionInfo(n);
         List<Comment> c = createComments(n);
         ImmutableList<Expression> args = map(n.getArguments());
-        return n.isThis() ? new ThisConstructorReference(args, pi, c)
-                : new SuperConstructorReference(args, pi, c);
+        if (n.isThis()) {
+            return new ThisConstructorReference(args, pi, c);
+        }
+        ReferencePrefix qualifier =
+            n.getExpression().<ReferencePrefix>map(this::accept).orElse(null);
+        return new SuperConstructorReference(qualifier, args, pi, c);
     }
 
     @Override

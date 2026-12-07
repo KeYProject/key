@@ -262,6 +262,7 @@ public class InnerClassesWithInitializers {
         }
 
         public void $init(InnerClassesWithInitializers $ENCLOSING_THIS) {
+            this.$enclosingThis = $ENCLOSING_THIS;
             this.$init($ENCLOSING_THIS, 5);
         }
 
