@@ -58,6 +58,11 @@ public final class SLMethodResolver extends SLExpressionResolver {
 
         ImmutableList<KeYJavaType> signature =
             new SLParameters(ps).getSignature(javaInfo.getServices());
+        // Arguments that are not Java-typed (e.g. logic-function terms such as a JML datatype
+        // constructor) cannot select a program method.
+        if (signature.stream().anyMatch(java.util.Objects::isNull)) {
+            return null;
+        }
 
         IProgramMethod pm = null;
         JTerm recTerm = receiver.getTerm();

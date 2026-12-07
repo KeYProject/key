@@ -1,11 +1,11 @@
-class UnsupportedDatatype {
+class DatatypeMatch {
     /*@ \datatype Nat {
       @   zero();
       @   succ(Nat pred);
       @ };
       @*/
     /*@ normal_behavior
-      @ ensures true;
+      @ ensures \match succ(zero()) { case zero() => false; case succ(p) => true; };
       @*/
     void m() {
     }

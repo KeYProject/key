@@ -13,7 +13,7 @@ import de.uka.ilkd.key.util.HelperClassForTests;
 
 import com.github.javaparser.JavaParser;
 import com.github.javaparser.ParserConfiguration;
-import com.github.javaparser.ast.jml.expr.JmlMatchExpr;
+import com.github.javaparser.ast.jml.stmt.JmlRefiningStmt;
 import com.github.javaparser.ast.jml.stmt.JmlRefiningStmt;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -42,7 +42,6 @@ class JmlUnsupportedFeatureTest {
 
     @ParameterizedTest(name = "{0}")
     @CsvSource({
-        "datatype/UnsupportedDatatype, JML \\datatype declarations are not supported",
         "lemma/UnsupportedLemma, JML \\lemma declarations are not supported",
         "modelclass/UnsupportedModelClass, JML model classes are not supported",
         "constraint/UnsupportedConstraint, JML class constraint clauses are not supported",
@@ -55,24 +54,6 @@ class JmlUnsupportedFeatureTest {
         assertTrue(messageChain(ex).contains(expectedPhrase),
             "expected a diagnostic containing '" + expectedPhrase + "', but got:\n"
                 + messageChain(ex));
-    }
-
-    @Test
-    void matchExpressionIsRejectedByTheFeatureGuard() {
-        var parser = new JavaParser(new ParserConfiguration().setProcessJml(true));
-        var cu = parser.parse("""
-                class A {
-                    /*@ \\datatype Truth { yes(); no(); }; @*/
-                    //@ ensures \\match yes() { case yes() => true; case no() => false; };
-                    void m() {}
-                }
-                """).getResult().orElseThrow();
-        JmlMatchExpr match = cu.findFirst(JmlMatchExpr.class).orElseThrow();
-
-        var ex = assertThrows(RuntimeException.class,
-            () -> JmlUnsupportedFeatureChecker.check(match));
-        assertTrue(ex.getMessage().contains("JML \\match expressions are not supported"),
-            "unexpected message: " + ex.getMessage());
     }
 
     @Test
