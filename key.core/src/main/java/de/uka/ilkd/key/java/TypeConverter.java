@@ -248,27 +248,39 @@ public final class TypeConverter {
     /**
      * Returns the enclosing instance of an instance creation {@code new C(...)} without
      * qualifier (JLS 15.9.2). It is the instance of the innermost class that has {@code C} as a
-     * member. The search starts at the class of {@code ec} and continues with the classes that
-     * lexically enclose it.
+     * member ({@link #ownerOfMemberClass}).
      *
      * @param memberClass the inner class {@code C}
      * @param ec the execution context of the creation
      * @return the enclosing instance, or null in a static context
      */
     public JTerm findThisForMemberClass(KeYJavaType memberClass, ExecutionContext ec) {
+        final KeYJavaType owner =
+            ownerOfMemberClass(memberClass, ec.getTypeReference().getKeYJavaType());
+        return findThisForSortExact(owner.getSort(), ec);
+    }
+
+    /**
+     * Returns the innermost class that has the inner class {@code C} as a member. The search
+     * starts at {@code context} and continues with the classes that lexically enclose it.
+     *
+     * @param memberClass the inner class {@code C}
+     * @param context the class that contains the reference to {@code C}
+     * @return the class
+     * @throws IllegalArgumentException if no class on this path has {@code C} as a member
+     */
+    public KeYJavaType ownerOfMemberClass(KeYJavaType memberClass, KeYJavaType context) {
         final JavaInfo javaInfo = services.getJavaInfo();
         final KeYJavaType declaring = javaInfo
                 .getAttribute(PipelineConstants.IMPLICIT_ENCLOSING_THIS, memberClass)
                 .getKeYJavaType();
-        final KeYJavaType owner =
-            javaInfo.innermostClassWithMember(ec.getTypeReference().getKeYJavaType(),
-                (TypeDeclaration) memberClass.getJavaType(), declaring);
+        final KeYJavaType owner = javaInfo.innermostClassWithMember(context,
+            (TypeDeclaration) memberClass.getJavaType(), declaring);
         if (owner == null) {
-            throw new IllegalArgumentException("No enclosing class of "
-                + ec.getTypeReference().getKeYJavaType().getFullName() + " has the member class "
-                + memberClass.getFullName());
+            throw new IllegalArgumentException("No enclosing class of " + context.getFullName()
+                + " has the member class " + memberClass.getFullName());
         }
-        return findThisForSortExact(owner.getSort(), ec);
+        return owner;
     }
 
     public JTerm findThisForSort(Sort s, ExecutionContext ec) {
