@@ -1018,6 +1018,10 @@ class Translator extends JmlParserBaseVisitor<Object> {
             try {
                 return lookupIdentifier(lookupName, receiver, params, ctx);
             } catch (Exception e) {
+                if (receiver != null && receiver.isTerm()) {
+                    // the receiver is an object, so the name denotes a member of its class only
+                    throw e;
+                }
                 return lookupIdentifier(fullyQualifiedName, null, null, ctx);
             }
         }
@@ -1073,12 +1077,13 @@ class Translator extends JmlParserBaseVisitor<Object> {
         }
         final KeYJavaType self = javaInfo.getKeYJavaType(selfVar.sort());
         final KeYJavaType type = javaInfo.getTypeByClassName(name, containerType);
-        if (type == null || !isClassOrEnclosingClass(type, self)) {
+        final JTerm instance = type == null ? null
+                : javaInfo.enclosingClasses().instance(tb.var(selfVar), self, type);
+        if (instance == null) {
             raiseError(ctx, "%s.this: %s is neither the class %s nor a class that encloses it.",
                 name, name, self.getFullName());
         }
-        return new SLExpression(services.getTypeConverter().findThisForSort(type.getSort(),
-            tb.var(selfVar), self, true), type);
+        return new SLExpression(instance, type);
     }
 
     /** Returns the text of a postfix expression before one of its suffixes. */
@@ -1094,20 +1099,11 @@ class Translator extends JmlParserBaseVisitor<Object> {
         return text.toString();
     }
 
-    /** Returns whether {@code type} is {@code inner} or a class that lexically encloses it. */
-    private boolean isClassOrEnclosingClass(KeYJavaType type, KeYJavaType inner) {
-        KeYJavaType current = inner;
-        while (current != null && !current.equals(type)) {
-            final ProgramVariable enclosingThis =
-                javaInfo.getAttribute(PipelineConstants.IMPLICIT_ENCLOSING_THIS, current);
-            current = enclosingThis == null ? null : enclosingThis.getKeYJavaType();
-        }
-        return current != null;
-    }
-
     @Override
     public Object visitPrimarySuffixCall(JmlParser.PrimarySuffixCallContext ctx) {
-        final SLExpression receiver = this.receiver;
+        // A call without receiver is looked up as a method. The variable, field or type that
+        // the name alone denotes is no receiver (JLS 6.5.7.1).
+        final SLExpression receiver = fullyQualifiedName.indexOf('.') < 0 ? null : this.receiver;
         String lookupName = fullyQualifiedName;
 
         if (fullyQualifiedName.startsWith("\\dl_")) {
@@ -1137,14 +1133,8 @@ class Translator extends JmlParserBaseVisitor<Object> {
 
         SLExpression result = lookupIdentifier(lookupName, receiver, params, ctx);
         if (result == null) {
-            if (fullyQualifiedName.indexOf('.') < 0 && selfVar != null) {
-                // resolve by prefixing an `this.`
-                result = lookupIdentifier(lookupName, getThisReceiver(), params, ctx);
-            }
-            if (result == null) {
-                raiseError(format("Method %s(%s) not found!", lookupName,
-                    createSignatureString(params.parameters())), ctx);
-            }
+            raiseError(format("Method %s(%s) not found!", lookupName,
+                createSignatureString(params.parameters())), ctx);
         }
         if (((IProgramMethod) result.getTerm().op()).getStateCount() > 1
                 && (atPres == null || atPres.get(getBaseHeap()) == null)) {

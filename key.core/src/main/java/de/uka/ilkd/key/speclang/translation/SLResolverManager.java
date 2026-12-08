@@ -8,6 +8,8 @@ package de.uka.ilkd.key.speclang.translation;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import de.uka.ilkd.key.java.EnclosingClasses;
+import de.uka.ilkd.key.java.JavaInfo;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.declaration.MemberDeclaration;
 import de.uka.ilkd.key.java.ast.declaration.Modifier;
@@ -35,6 +37,7 @@ public abstract class SLResolverManager {
     private final KeYJavaType specInClass;
     private final LocationVariable selfVar;
     private final TermBuilder tb;
+    private final EnclosingClasses enclosingClasses;
 
     private ImmutableList<Namespace<LocationVariable>> localVariablesNamespaces =
         ImmutableList.nil();
@@ -49,12 +52,13 @@ public abstract class SLResolverManager {
     // -------------------------------------------------------------------------
 
     protected SLResolverManager(SLExceptionFactory excManager, KeYJavaType specInClass,
-            LocationVariable selfVar, TermBuilder tb) {
+            LocationVariable selfVar, JavaInfo javaInfo) {
         // assert excManager != null;
         this.excManager = excManager;
         this.specInClass = specInClass;
         this.selfVar = selfVar;
-        this.tb = tb;
+        this.tb = javaInfo.getServices().getTermBuilder();
+        this.enclosingClasses = javaInfo.enclosingClasses();
     }
 
 
@@ -103,26 +107,41 @@ public abstract class SLResolverManager {
 
 
     /**
-     * Tries to resolve a name as a property call on any available implicit receiver.
+     * Resolves a name without receiver. The name denotes a member of the innermost class that
+     * has a member of this name (JLS 6.4.1). The candidates are the class of the specification
+     * and the classes that lexically enclose it. Each resolver searches all these classes before
+     * the next resolver is asked, so a field of an enclosing class takes precedence over a type
+     * (JLS 6.5.2).
      */
     private SLExpression resolveImplicit(String name, SLParameters parameters)
             throws SLTranslationException {
-        if (selfVar != null) {
-            SLExpression receiver = new SLExpression(tb.var(selfVar), specInClass);
-            SLExpression result = resolveExplicit(receiver, name, parameters);
-            if (result != null) {
-                return result;
+        if (specInClass == null) {
+            return null;
+        }
+        for (SLExpressionResolver resolver : resolvers) {
+            final EnclosingClasses.Found<SLExpression> found =
+                enclosingClasses.innermost(specInClass,
+                    type -> resolver.resolve(implicitReceiver(type), name, parameters));
+            if (found != null) {
+                return found.member();
             }
         }
-
-        // the class where the specification is written can be an implicit type receiver
-        // (e.g. for static attributes or static methods)
-        if (specInClass != null) {
-            SLExpression receiver = new SLExpression(specInClass);
-            return resolveExplicit(receiver, name, parameters);
-        }
-
         return null;
+    }
+
+    /**
+     * Returns the receiver of a name without receiver that denotes a member of {@code type}. It
+     * is the lexically enclosing instance of the current object with respect to {@code type}
+     * (JLS 8.1.3). In a static context it is the class {@code type}, which has static members
+     * only.
+     *
+     * @param type the class of the specification or a class that lexically encloses it
+     * @return the receiver
+     */
+    private SLExpression implicitReceiver(KeYJavaType type) {
+        final JTerm instance = selfVar == null ? null
+                : enclosingClasses.instance(tb.var(selfVar), specInClass, type);
+        return instance == null ? new SLExpression(type) : new SLExpression(instance, type);
     }
 
 
@@ -153,7 +172,8 @@ public abstract class SLResolverManager {
         if (receiver != null) {
             result = resolveExplicit(receiver, name, parameters);
         } else {
-            result = resolveLocal(name);
+            // a call is no local variable (JLS 6.5.7.1)
+            result = parameters == null ? resolveLocal(name) : null;
             if (result == null) {
                 result = resolveImplicit(name, parameters);
             }

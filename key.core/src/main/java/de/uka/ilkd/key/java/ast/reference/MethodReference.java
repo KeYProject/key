@@ -17,12 +17,13 @@ import de.uka.ilkd.key.logic.JavaDLFieldNames;
 import de.uka.ilkd.key.logic.ProgramElementName;
 import de.uka.ilkd.key.logic.op.IProgramMethod;
 import de.uka.ilkd.key.logic.op.ProgramSV;
-import de.uka.ilkd.key.logic.op.ProgramVariable;
 import de.uka.ilkd.key.util.Debug;
 
 import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
+
+import org.jspecify.annotations.Nullable;
 
 /**
  * Method reference.
@@ -323,27 +324,55 @@ public class MethodReference extends JavaNonTerminalProgramElement
     }
 
     /**
-     * Returns the innermost class that declares or inherits this method. The search starts at
-     * the class of {@code ec} and follows {@code $enclosingThis}. If no class on this path has
-     * the method, the method is static and its declaring class is returned. Returns the class
-     * of {@code ec} if the method is not found.
+     * Returns the class in which a reference without prefix finds its method. It is the
+     * innermost class that has the method as a member ({@link #memberOfEnclosingClass}). A
+     * method that is a member of no class on this path is statically imported, and its declaring
+     * class is returned. Returns the class of {@code ec} if the method is not found.
      */
     private KeYJavaType classToSearch(Services services, ExecutionContext ec) {
-        final KeYJavaType context = ec.getTypeReference().getKeYJavaType();
-        final IProgramMethod pm = method(services, context, ec);
-        if (pm == null) {
-            return context;
+        final EnclosingClasses.Found<IProgramMethod> found =
+            memberOfEnclosingClass(services, ec);
+        if (found != null) {
+            return found.owner();
         }
-        final KeYJavaType owner = services.getJavaInfo().innermostClassWithMember(context, pm,
-            pm.getContainerType());
-        return owner == null ? pm.getContainerType() : owner;
+        final KeYJavaType context = ec.getTypeReference().getKeYJavaType();
+        final IProgramMethod pm = lookup(services, context, ec);
+        return pm == null ? context : pm.getContainerType();
     }
 
     /**
-     * Returns the method that this reference calls. The lookup starts in {@code refPrefixType}.
-     * If the method is not found there, it continues in the classes that enclose the class of
-     * {@code ec}. The normal form {@code $init} of a constructor is looked up in
-     * {@code refPrefixType} only, because a constructor belongs to its class.
+     * Returns the method that a reference without prefix calls, with the innermost class that
+     * has it as a member (JLS 15.12.1). The search starts at the class of {@code ec} and
+     * continues with the classes that lexically enclose it.
+     *
+     * @param services the services
+     * @param ec the execution context of this reference
+     * @return the method with its class, or null if no class on this path has such a member
+     */
+    private EnclosingClasses.@Nullable Found<IProgramMethod> memberOfEnclosingClass(
+            Services services, ExecutionContext ec) {
+        final JavaInfo javaInfo = services.getJavaInfo();
+        return javaInfo.enclosingClasses().innermost(ec.getTypeReference().getKeYJavaType(),
+            type -> {
+                final IProgramMethod pm = lookup(services, type, ec);
+                return pm != null && javaInfo.isMember(type, pm, pm.getContainerType()) ? pm
+                        : null;
+            });
+    }
+
+    /** Returns the method that this reference calls on a receiver of class {@code type}. */
+    private @Nullable IProgramMethod lookup(Services services, KeYJavaType type,
+            ExecutionContext ec) {
+        return services.getJavaInfo().getProgramMethod(type, name.toString(),
+            getMethodSignature(services, ec), ec.getTypeReference().getKeYJavaType());
+    }
+
+    /**
+     * Returns the method that this reference calls. The method is looked up in
+     * {@code refPrefixType}. A reference without prefix whose method is not found there calls a
+     * member of an enclosing class ({@link #memberOfEnclosingClass}). The normal form
+     * {@code $init} of a constructor is looked up in {@code refPrefixType} only, because a
+     * constructor belongs to its class.
      *
      * @param services the services
      * @param refPrefixType the static type of the prefix
@@ -352,27 +381,14 @@ public class MethodReference extends JavaNonTerminalProgramElement
      */
     public IProgramMethod method(Services services, KeYJavaType refPrefixType,
             ExecutionContext ec) {
-        final String methodName = name.toString();
-        var sig = getMethodSignature(services, ec);
-        ProgramVariable inst = services.getJavaInfo().getAttribute(
-            PipelineConstants.IMPLICIT_ENCLOSING_THIS, ec.getTypeReference().getKeYJavaType());
-        IProgramMethod pm =
-            services.getJavaInfo().getProgramMethod(refPrefixType, methodName, sig,
-                ec.getTypeReference().getKeYJavaType());
-        if (implicit() && methodName.equals(PipelineConstants.CONSTRUCTOR_NORMALFORM_IDENTIFIER)) {
+        final IProgramMethod pm = lookup(services, refPrefixType, ec);
+        if (pm != null || prefix != null || implicit()
+                && name.toString().equals(PipelineConstants.CONSTRUCTOR_NORMALFORM_IDENTIFIER)) {
             return pm;
         }
-        while (inst != null && pm == null) {
-            KeYJavaType classType = inst.getKeYJavaType();
-            pm = services.getJavaInfo().getProgramMethod(classType, methodName, sig,
-                ec.getTypeReference().getKeYJavaType());
-            if (pm != null) {
-                return pm;
-            }
-            inst = services.getJavaInfo().getAttribute(PipelineConstants.IMPLICIT_ENCLOSING_THIS,
-                classType);
-        }
-        return pm;
+        final EnclosingClasses.Found<IProgramMethod> found =
+            memberOfEnclosingClass(services, ec);
+        return found == null ? null : found.member();
     }
 
     /**

@@ -273,9 +273,8 @@ public final class MethodCall extends ProgramTransformer {
         if (newContext == null) {
             // the instance of the innermost enclosing class that has the method as a member
             JTerm self = pm.isStatic() ? null
-                    : services.getTypeConverter().findThisForSortExact(
-                        methRef.determineStaticPrefixType(services, execContext).getSort(),
-                        execContext);
+                    : services.getTypeConverter().enclosingInstance(
+                        methRef.determineStaticPrefixType(services, execContext), execContext);
             if (self != null) {
                 newContext =
                     (ReferencePrefix) services.getTypeConverter().convertToProgramElement(self);

@@ -18,6 +18,7 @@
 package de.uka.ilkd.key.java.transformations.pipeline;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -300,19 +301,23 @@ public class ConstructorNormalformBuilder extends JavaTransformerAbstract {
             ClassOrInterfaceDeclaration superclass, String etId) {
         final var owner =
             ((TypeDeclaration<?>) superclass.getParentNode().orElseThrow()).resolve();
-        Expression result = new NameExpr(etId);
-        TypeDeclaration<?> current = cd;
-        while (current.isNestedType() && !current.isStatic()) {
-            final var enclosing = (TypeDeclaration<?>) current.getParentNode().orElseThrow();
-            if (TransformationPipelineServices.isMember(enclosing.resolve(),
-                superclass.getAccessSpecifier(), owner)) {
-                return result;
-            }
-            result = new FieldAccessExpr(result, PipelineConstants.IMPLICIT_ENCLOSING_THIS);
-            current = enclosing;
+        // the enclosing classes of cd up to the one that has the superclass as a member
+        final List<TypeDeclaration<?>> path = !cd.isNestedType() ? List.of()
+                : TransformationPipelineServices.pathToTypeWithMember(
+                    (TypeDeclaration<?>) cd.getParentNode().orElseThrow(),
+                    superclass.getAccessSpecifier(), owner);
+        // cd and every class on the path before the last one must have an enclosing instance
+        if (path.isEmpty() || cd.isStatic()
+                || path.subList(0, path.size() - 1).stream().anyMatch(TypeDeclaration::isStatic)) {
+            throw reportError(cd, "No enclosing instance of type %s is in scope for the "
+                + "superclass constructor call of %s", owner.getQualifiedName(),
+                cd.getNameAsString());
         }
-        throw reportError(cd, "No enclosing instance of type %s is in scope for the superclass "
-            + "constructor call of %s", owner.getQualifiedName(), cd.getNameAsString());
+        Expression result = new NameExpr(etId);
+        for (int i = 1; i < path.size(); i++) {
+            result = new FieldAccessExpr(result, PipelineConstants.IMPLICIT_ENCLOSING_THIS);
+        }
+        return result;
     }
 
     private Optional<ClassOrInterfaceDeclaration> getEnclosingClass(

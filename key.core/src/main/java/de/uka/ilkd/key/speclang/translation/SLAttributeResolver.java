@@ -23,6 +23,8 @@ import org.key_project.logic.TermCreationException;
 import org.key_project.logic.op.Function;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * Resolver for attributes (i.e., fields).
  */
@@ -34,13 +36,24 @@ public final class SLAttributeResolver extends SLExpressionResolver {
     }
 
 
-    private ProgramVariable lookupVisibleAttribute(String name, KeYJavaType containingType) {
-        assert containingType.getJavaType() instanceof TypeDeclaration
-                : "type %s is primitive, lookup for %s".formatted(containingType, name);
-        final TypeDeclaration td = (TypeDeclaration) containingType.getJavaType();
-        // lookup locally
+    /**
+     * Returns the field with the given name that is a member of the class of the receiver
+     * (JLS 8.2) and accessible in the class of the specification. A field declared in the class
+     * hides a field of a supertype with the same name.
+     *
+     * @param name the name of the field
+     * @param type the class of the receiver or one of its supertypes, searched for the field
+     * @param receiverType the class of the receiver
+     * @return the field, or null if the class of the receiver has no such member
+     */
+    private @Nullable ProgramVariable memberField(String name, KeYJavaType type,
+            KeYJavaType receiverType) {
+        assert type.getJavaType() instanceof TypeDeclaration
+                : "type %s is primitive, lookup for %s".formatted(type, name);
+        final TypeDeclaration td = (TypeDeclaration) type.getJavaType();
         for (MemberDeclaration md : td.getMembers()) {
-            if (md instanceof FieldDeclaration && isVisible(md, containingType)) {
+            if (md instanceof FieldDeclaration && isVisible(md, type)
+                    && javaInfo.isMember(receiverType, type, visibility(md))) {
                 for (FieldSpecification fs : ((FieldDeclaration) md).getFieldSpecifications()) {
                     if (fs.getProgramName().equals(name)) {
                         return (ProgramVariable) fs.getProgramVariable();
@@ -49,19 +62,16 @@ public final class SLAttributeResolver extends SLExpressionResolver {
             }
         }
 
-        // recursively lookup in supertypes
         ImmutableList<KeYJavaType> sups = td.getSupertypes();
-        if (sups.isEmpty() && !containingType.equals(javaInfo.getJavaLangObject())) {
+        if (sups.isEmpty() && !type.equals(javaInfo.getJavaLangObject())) {
             sups = sups.prepend(javaInfo.getJavaLangObject());
         }
         for (KeYJavaType sup : sups) {
-            final ProgramVariable res = lookupVisibleAttribute(name, sup);
+            final ProgramVariable res = memberField(name, sup, receiverType);
             if (res != null) {
                 return res;
             }
         }
-
-        // not found
         return null;
     }
 
@@ -80,8 +90,7 @@ public final class SLAttributeResolver extends SLExpressionResolver {
         }
 
         final HeapLDT heapLDT = services.getTypeConverter().getHeapLDT();
-
-        JTerm recTerm = receiver.getTerm();
+        final JTerm recTerm = receiver.getTerm();
 
         // $inv and <inv_free> are special cases
         // (because they're predicates, not boolean attributes)
@@ -93,32 +102,16 @@ public final class SLAttributeResolver extends SLExpressionResolver {
         }
 
 
-        ProgramVariable attribute = null;
+        ProgramVariable attribute;
         try {
             // try as fully qualified name
             attribute = javaInfo.getAttribute(name);
         } catch (IllegalArgumentException e) {
-            // try as short name and in enclosing classes
-            KeYJavaType containingType = receiver.getType();
-            while (attribute == null) {
-                attribute = lookupVisibleAttribute(name, containingType);
-                if (attribute == null) {
-                    attribute = lookupVisibleAttribute(PipelineConstants.FINAL_VAR_PREFIX + name,
-                        containingType);
-                }
-                final LocationVariable et = (LocationVariable) javaInfo
-                        .getAttribute(PipelineConstants.IMPLICIT_ENCLOSING_THIS, containingType);
-                if (et != null && attribute == null) {
-                    containingType = et.getKeYJavaType();
-                    if (recTerm != null) {
-                        final Function thisFieldSymbol =
-                            heapLDT.getFieldSymbolForPV(et, services);
-                        recTerm =
-                            services.getTermBuilder().dot(et.sort(), recTerm, thisFieldSymbol);
-                    }
-                } else {
-                    break;
-                }
+            // a member of the class of the receiver
+            final KeYJavaType type = receiver.getType();
+            attribute = memberField(name, type, type);
+            if (attribute == null) {
+                attribute = memberField(PipelineConstants.FINAL_VAR_PREFIX + name, type, type);
             }
         }
 

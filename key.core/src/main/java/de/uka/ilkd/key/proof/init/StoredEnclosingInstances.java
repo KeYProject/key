@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
 
+import de.uka.ilkd.key.java.EnclosingClasses;
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.StatementBlock;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
@@ -223,8 +224,8 @@ public final class StoredEnclosingInstances {
     /**
      * Returns the innermost lexically enclosing instance of the created object whose class
      * satisfies {@code target}. The first lexically enclosing instance is the enclosing instance
-     * with respect to the class of {@code caller}. Each further one is read from the field
-     * {@code $enclosingThis} of the previous one.
+     * with respect to the class of {@code caller}. The further ones are its lexically enclosing
+     * instances ({@link EnclosingClasses}).
      *
      * @param caller the constructor in which the instance is used
      * @param target the condition on the class of the instance
@@ -233,17 +234,14 @@ public final class StoredEnclosingInstances {
      */
     private @Nullable JTerm lexicallyEnclosingInstance(Invocation caller,
             Predicate<KeYJavaType> target) {
-        JTerm instance = caller.instance();
-        ProgramVariable field = enclosingThisField(caller.type());
-        while (instance != null && field != null) {
-            final KeYJavaType enclosing = field.getKeYJavaType();
-            if (target.test(enclosing)) {
-                return instance;
-            }
-            field = enclosingThisField(enclosing);
-            instance = field == null ? null : select(instance, field);
+        final EnclosingClasses enclosing = services.getJavaInfo().enclosingClasses();
+        final KeYJavaType first = enclosing.enclosingClass(caller.type());
+        if (caller.instance() == null || first == null) {
+            return null;
         }
-        return null;
+        final EnclosingClasses.Found<KeYJavaType> found =
+            enclosing.innermost(first, c -> target.test(c) ? c : null);
+        return found == null ? null : enclosing.instance(caller.instance(), first, found.owner());
     }
 
     /** Returns the static types of the arguments of a constructor call in {@code type}. */

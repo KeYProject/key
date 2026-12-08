@@ -297,7 +297,7 @@ class FinalFieldCodeValidator {
         if (qualifier instanceof ThisReference) {
             return isObjectUnderConstruction(qualifier);
         }
-        return qualifier != null || initConfig.getServices().getTypeConverter()
+        return qualifier != null || initConfig.getServices().getJavaInfo().enclosingClasses()
                 .ownerOfMemberClass(created, currentClass()).equals(currentClass());
     }
 

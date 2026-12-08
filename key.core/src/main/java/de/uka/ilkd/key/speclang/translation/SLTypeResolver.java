@@ -6,8 +6,6 @@ package de.uka.ilkd.key.speclang.translation;
 
 import de.uka.ilkd.key.java.JavaInfo;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
-import de.uka.ilkd.key.java.transformations.pipeline.PipelineConstants;
-import de.uka.ilkd.key.logic.op.ProgramVariable;
 
 /**
  * Resolves types occurring explicitly in specification expressions (e.g. as part of a static method
@@ -35,29 +33,6 @@ public final class SLTypeResolver extends SLExpressionResolver {
         } catch (RuntimeException e) {
             // the name denotes no type
         }
-        if (type != null) {
-            return new SLExpression(type);
-        }
-        try {
-            if (receiver != null) {
-                KeYJavaType containingType = receiver.getType();
-                while (true) {
-                    String typeName = containingType.getSort().name().toString();
-                    if (typeName.substring(typeName.lastIndexOf('.') + 1).equals(name)) {
-                        return new SLExpression(containingType);
-                    }
-                    ProgramVariable et = javaInfo.getAttribute(
-                        PipelineConstants.IMPLICIT_ENCLOSING_THIS, containingType);
-                    if (et != null) {
-                        containingType = et.getKeYJavaType();
-                    } else {
-                        break;
-                    }
-                }
-            }
-        } catch (RuntimeException ex) {
-        }
-        // Type not found
-        return null;
+        return type == null ? null : new SLExpression(type);
     }
 }

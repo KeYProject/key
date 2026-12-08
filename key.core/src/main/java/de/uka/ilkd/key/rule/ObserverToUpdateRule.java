@@ -387,8 +387,8 @@ public final class ObserverToUpdateRule implements BuiltInRule {
         final ReferencePrefix rp = result.fieldReference.getReferencePrefix();
         if (!result.modelField.isStatic()) {
             if (rp == null) {
-                result.receiver =
-                    tc.findThisForSort(result.modelField.getContainerType().getSort(), ec);
+                // a field without prefix is a field of the current object
+                result.receiver = tc.convertToLogicElement(ec.getRuntimeInstance(), ec);
             } else {
                 result.receiver = tc.convertToLogicElement(rp, ec);
             }

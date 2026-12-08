@@ -534,6 +534,31 @@ public class TransformationPipelineServices {
     }
 
     /**
+     * Returns the type declarations from {@code start} to the innermost one that has a member
+     * (JLS 6.4.1). The search starts at {@code start} and continues with the type declarations
+     * that lexically enclose it. A name without qualifier denotes a member of the last element.
+     *
+     * @param start the type declaration that contains the name
+     * @param access the access of the member
+     * @param owner the class that declares the member
+     * @return the path, innermost first. It is empty if no type declaration on this path has the
+     *         member.
+     */
+    public static List<TypeDeclaration<?>> pathToTypeWithMember(TypeDeclaration<?> start,
+            AccessSpecifier access, ResolvedReferenceTypeDeclaration owner) {
+        final List<TypeDeclaration<?>> path = new ArrayList<>();
+        Optional<TypeDeclaration<?>> current = Optional.of(start);
+        while (current.isPresent()) {
+            path.add(current.get());
+            if (isMember(current.get().resolve(), access, owner)) {
+                return path;
+            }
+            current = current.get().findAncestor(TypeDeclaration.class).map(t -> t);
+        }
+        return List.of();
+    }
+
+    /**
      * Returns whether a field or method declared in {@code owner} with the given access is a
      * member of {@code type} (JLS 8.2). A private member is not inherited. A member without access
      * modifier is inherited only if {@code type} and all classes between it and {@code owner} are

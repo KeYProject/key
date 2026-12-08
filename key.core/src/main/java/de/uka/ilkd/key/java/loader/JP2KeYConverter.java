@@ -1181,21 +1181,16 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         if (TransformationPipelineServices.isStatic(field)) {
             return null;
         }
-        final ResolvedReferenceTypeDeclaration owner = field.declaringType().asReferenceType();
-        var enclosing = access.findAncestor(com.github.javaparser.ast.body.TypeDeclaration.class);
-        boolean innermost = true;
-        while (enclosing.isPresent()) {
-            ResolvedReferenceTypeDeclaration type = enclosing.get().resolve();
-            if (TransformationPipelineServices.isMember(type, field.accessSpecifier(), owner)) {
-                return innermost ? null
-                        : new ThisReference(
-                            new TypeRef(getKeYJavaType(new ReferenceTypeImpl(type))));
-            }
-            innermost = false;
-            enclosing = enclosing.get()
-                    .findAncestor(com.github.javaparser.ast.body.TypeDeclaration.class);
+        final var innermost =
+            access.findAncestor(com.github.javaparser.ast.body.TypeDeclaration.class);
+        if (innermost.isEmpty()) {
+            return null;
         }
-        return null;
+        final var path = TransformationPipelineServices.pathToTypeWithMember(innermost.get(),
+            field.accessSpecifier(), field.declaringType().asReferenceType());
+        return path.size() < 2 ? null
+                : new ThisReference(new TypeRef(
+                    getKeYJavaType(new ReferenceTypeImpl(path.getLast().resolve()))));
     }
 
     @Override

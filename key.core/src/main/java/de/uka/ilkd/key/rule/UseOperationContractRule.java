@@ -224,8 +224,8 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
             return null;
         } else if (rp == null) {
             // the instance of the innermost enclosing class that has the method as a member
-            return tc.findThisForSortExact(
-                ((MethodReference) mr).determineStaticPrefixType(services, ec).getSort(), ec);
+            return tc.enclosingInstance(
+                ((MethodReference) mr).determineStaticPrefixType(services, ec), ec);
         } else {
             return tc.convertToLogicElement(rp, ec);
         }

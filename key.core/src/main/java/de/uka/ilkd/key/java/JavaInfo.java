@@ -50,6 +50,7 @@ public final class JavaInfo {
 
     private final Services services;
     private final KeYProgModelInfo kpmi;
+    private final EnclosingClasses enclosingClasses = new EnclosingClasses(this);
 
     /**
      * the type of null
@@ -135,6 +136,15 @@ public final class JavaInfo {
     JavaInfo(KeYProgModelInfo kpmi, Services s) {
         this.kpmi = kpmi;
         services = s;
+    }
+
+    /**
+     * Returns the lookups in the lexically enclosing classes of a class.
+     *
+     * @return the lookups
+     */
+    public EnclosingClasses enclosingClasses() {
+        return enclosingClasses;
     }
 
     /**
@@ -440,47 +450,43 @@ public final class JavaInfo {
 
 
     /**
-     * Returns the innermost class that has {@code member} as a member. The search starts at
-     * {@code type} and continues with the classes that lexically enclose it.
-     *
-     * @param type the class where the search starts
-     * @param member a field, method or member class
-     * @param declaring the class that declares {@code member}
-     * @return the class, or null if neither {@code type} nor a class enclosing it has the member
-     */
-    public @Nullable KeYJavaType innermostClassWithMember(KeYJavaType type,
-            MemberDeclaration member, KeYJavaType declaring) {
-        KeYJavaType current = type;
-        while (current != null && !isMember(current, member, declaring)) {
-            final ProgramVariable enclosingThis =
-                getAttribute(PipelineConstants.IMPLICIT_ENCLOSING_THIS, current);
-            current = enclosingThis == null ? null : enclosingThis.getKeYJavaType();
-        }
-        return current;
-    }
-
-    /**
      * Returns whether a field, method or member class declared in {@code declaring} is a member
-     * of {@code type} (JLS 8.2, 8.5). It is a member if {@code type} is {@code declaring}, or if
-     * {@code type} is a
-     * subtype of {@code declaring} and inherits it. A private member is not inherited. A member
-     * without access modifier is inherited only if {@code type} and all classes between it and
-     * {@code declaring} are in the package of {@code declaring}. A member of an interface is public
-     * (JLS 9.3, 9.4).
+     * of {@code type} (JLS 8.2, 8.5). The access of the member is taken from its declaration.
      *
      * @param type a class
      * @param member a field, method or member class
      * @param declaring the class that declares {@code member}
      * @return true if {@code member} is a member of {@code type}
+     * @see #isMember(KeYJavaType, KeYJavaType, ModifierKind)
      */
     public boolean isMember(KeYJavaType type, MemberDeclaration member, KeYJavaType declaring) {
+        return isMember(type, declaring, member.isPublic() ? PUBLIC
+                : member.isProtected() ? PROTECTED : member.isPrivate() ? PRIVATE : null);
+    }
+
+    /**
+     * Returns whether a member declared in {@code declaring} with the given access is a member of
+     * {@code type} (JLS 8.2, 8.5). It is a member if {@code type} is {@code declaring}, or if
+     * {@code type} is a subtype of {@code declaring} and inherits it. A private member is not
+     * inherited. A member with package access is inherited only if {@code type} and all classes
+     * between it and {@code declaring} are in the package of {@code declaring}. A member of an
+     * interface is public (JLS 9.3, 9.4).
+     *
+     * @param type a class
+     * @param declaring the class that declares the member
+     * @param access {@code PUBLIC}, {@code PROTECTED} or {@code PRIVATE}, or null for package
+     *        access
+     * @return true if the member is a member of {@code type}
+     */
+    public boolean isMember(KeYJavaType type, KeYJavaType declaring,
+            @Nullable ModifierKind access) {
         if (type.equals(declaring)) {
             return true;
         }
-        if (!isSubtype(type, declaring) || member.isPrivate()) {
+        if (!isSubtype(type, declaring) || access == PRIVATE) {
             return false;
         }
-        if (member.isPublic() || member.isProtected()
+        if (access == PUBLIC || access == PROTECTED
                 || declaring.getJavaType() instanceof ClassType c && c.isInterface()) {
             return true;
         }
@@ -507,15 +513,11 @@ public final class JavaInfo {
 
     /**
      * Returns the name of the package of a type, or the empty string for the unnamed package. The
-     * prefix of a nested type names its enclosing type, so the search continues with that type.
+     * package of a nested type is the package of its outermost enclosing type.
      */
     private String packageOf(KeYJavaType type) {
-        var prefix = type.createPackagePrefix();
-        while (prefix != null && !isPackage(prefix.toString())) {
-            final KeYJavaType enclosing = getTypeByClassName(prefix.toString());
-            prefix = enclosing == null ? null : enclosing.createPackagePrefix();
-        }
-        return prefix == null ? "" : prefix.toString();
+        final var prefix = enclosingClasses.outermostClass(type).createPackagePrefix();
+        return prefix == null || !isPackage(prefix.toString()) ? "" : prefix.toString();
     }
 
     /**
