@@ -36,7 +36,6 @@ class JmlUnsupportedFeatureTest {
 
     @ParameterizedTest(name = "{0}")
     @CsvSource({
-        "lemma/UnsupportedLemma, JML \\lemma declarations are not supported",
         "modelclass/UnsupportedModelClass, JML model classes are not supported",
         "constraint/UnsupportedConstraint, JML class constraint clauses are not supported",
         "iterablequantifier/UnsupportedIterableQuantifier, only range (lo..hi) and array domains are supported"
