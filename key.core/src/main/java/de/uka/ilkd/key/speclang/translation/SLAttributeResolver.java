@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.speclang.translation;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import de.uka.ilkd.key.java.JavaInfo;
@@ -11,6 +12,7 @@ import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.declaration.FieldDeclaration;
 import de.uka.ilkd.key.java.ast.declaration.FieldSpecification;
 import de.uka.ilkd.key.java.ast.declaration.MemberDeclaration;
+import de.uka.ilkd.key.java.ast.declaration.ModifierKind;
 import de.uka.ilkd.key.java.ast.declaration.TypeDeclaration;
 import de.uka.ilkd.key.java.transformations.pipeline.PipelineConstants;
 import de.uka.ilkd.key.ldt.FinalHeapResolution;
@@ -37,26 +39,37 @@ public final class SLAttributeResolver extends SLExpressionResolver {
 
 
     /**
-     * Returns the field with the given name that is a member of the class of the receiver
-     * (JLS 8.2) and accessible in the class of the specification. A field declared in the class
-     * hides a field of a supertype with the same name.
+     * A field together with its declaration.
+     *
+     * @param field the field
+     * @param declaration the declaration of the field
+     * @param declaring the class that declares the field
+     */
+    private record Member(ProgramVariable field, FieldDeclaration declaration,
+            KeYJavaType declaring) {
+    }
+
+    /**
+     * Returns the fields with the given name that are members of a class (JLS 8.2, 8.3). A field
+     * declared in the class is the only one, because it hides the fields of the supertypes with
+     * this name. Otherwise the members are the fields that the class inherits from its direct
+     * supertypes. Two different fields in the result make the name ambiguous.
      *
      * @param name the name of the field
-     * @param type the class of the receiver or one of its supertypes, searched for the field
-     * @param receiverType the class of the receiver
-     * @return the field, or null if the class of the receiver has no such member
+     * @param type the class
+     * @return the fields, each with its declaration
      */
-    private @Nullable ProgramVariable memberField(String name, KeYJavaType type,
-            KeYJavaType receiverType) {
+    private List<Member> memberFields(String name, KeYJavaType type) {
         assert type.getJavaType() instanceof TypeDeclaration
                 : "type %s is primitive, lookup for %s".formatted(type, name);
         final TypeDeclaration td = (TypeDeclaration) type.getJavaType();
         for (MemberDeclaration md : td.getMembers()) {
-            if (md instanceof FieldDeclaration && isVisible(md, type)
-                    && javaInfo.isMember(receiverType, type, visibility(md))) {
-                for (FieldSpecification fs : ((FieldDeclaration) md).getFieldSpecifications()) {
+            if (md instanceof FieldDeclaration declaration) {
+                for (FieldSpecification fs : declaration.getFieldSpecifications()) {
                     if (fs.getProgramName().equals(name)) {
-                        return (ProgramVariable) fs.getProgramVariable();
+                        return List.of(
+                            new Member((ProgramVariable) fs.getProgramVariable(), declaration,
+                                type));
                     }
                 }
             }
@@ -66,13 +79,57 @@ public final class SLAttributeResolver extends SLExpressionResolver {
         if (sups.isEmpty() && !type.equals(javaInfo.getJavaLangObject())) {
             sups = sups.prepend(javaInfo.getJavaLangObject());
         }
+        final List<Member> inherited = new ArrayList<>();
         for (KeYJavaType sup : sups) {
-            final ProgramVariable res = memberField(name, sup, receiverType);
-            if (res != null) {
-                return res;
+            for (Member member : memberFields(name, sup)) {
+                if (inherits(type, sup, member) && inherited.stream()
+                        .noneMatch(other -> other.field() == member.field())) {
+                    inherited.add(member);
+                }
             }
         }
-        return null;
+        return inherited;
+    }
+
+    /**
+     * Returns whether a class inherits a field from one of its direct supertypes (JLS 8.2). A
+     * private field is not inherited. A field with package access is inherited only by a class
+     * in the package of the supertype. The access is the one that holds in specifications
+     * ({@link #visibility}).
+     *
+     * @param type the class
+     * @param supertype a direct supertype of {@code type} that has the field as a member
+     * @param member the field
+     * @return true if {@code type} inherits the field
+     */
+    private boolean inherits(KeYJavaType type, KeYJavaType supertype, Member member) {
+        final ModifierKind access = visibility(member.declaration());
+        return access == ModifierKind.PUBLIC || access == ModifierKind.PROTECTED
+                || access != ModifierKind.PRIVATE && (javaInfo.isInterface(member.declaring())
+                        || javaInfo.samePackage(type, supertype));
+    }
+
+    /**
+     * Returns the field that a name denotes on a receiver of the given class (JLS 15.11.1). It
+     * is the field with this name that is a member of the class ({@link #memberFields}) and
+     * accessible in the class of the specification.
+     *
+     * @param name the name of the field
+     * @param type the class of the receiver
+     * @return the field, or null if the class has no accessible member with this name
+     * @throws SLTranslationException if the class has two accessible members with this name
+     */
+    private @Nullable ProgramVariable memberField(String name, KeYJavaType type)
+            throws SLTranslationException {
+        final List<Member> accessible = memberFields(name, type).stream()
+                .filter(member -> isVisible(member.declaration(), member.declaring())).toList();
+        if (accessible.size() > 1) {
+            throw manager.excManager.createException("Reference to field " + name
+                + " is ambiguous: " + type.getFullName() + " inherits it from "
+                + accessible.get(0).declaring().getFullName() + " and "
+                + accessible.get(1).declaring().getFullName());
+        }
+        return accessible.isEmpty() ? null : accessible.get(0).field();
     }
 
 
@@ -109,9 +166,9 @@ public final class SLAttributeResolver extends SLExpressionResolver {
         } catch (IllegalArgumentException e) {
             // a member of the class of the receiver
             final KeYJavaType type = receiver.getType();
-            attribute = memberField(name, type, type);
+            attribute = memberField(name, type);
             if (attribute == null) {
-                attribute = memberField(PipelineConstants.FINAL_VAR_PREFIX + name, type, type);
+                attribute = memberField(PipelineConstants.FINAL_VAR_PREFIX + name, type);
             }
         }
 

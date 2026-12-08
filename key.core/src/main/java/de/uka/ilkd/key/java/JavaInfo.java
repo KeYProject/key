@@ -451,42 +451,25 @@ public final class JavaInfo {
 
     /**
      * Returns whether a field, method or member class declared in {@code declaring} is a member
-     * of {@code type} (JLS 8.2, 8.5). The access of the member is taken from its declaration.
-     *
-     * @param type a class
-     * @param member a field, method or member class
-     * @param declaring the class that declares {@code member}
-     * @return true if {@code member} is a member of {@code type}
-     * @see #isMember(KeYJavaType, KeYJavaType, ModifierKind)
-     */
-    public boolean isMember(KeYJavaType type, MemberDeclaration member, KeYJavaType declaring) {
-        return isMember(type, declaring, member.isPublic() ? PUBLIC
-                : member.isProtected() ? PROTECTED : member.isPrivate() ? PRIVATE : null);
-    }
-
-    /**
-     * Returns whether a member declared in {@code declaring} with the given access is a member of
-     * {@code type} (JLS 8.2, 8.5). It is a member if {@code type} is {@code declaring}, or if
+     * of {@code type} (JLS 8.2, 8.5). It is a member if {@code type} is {@code declaring}, or if
      * {@code type} is a subtype of {@code declaring} and inherits it. A private member is not
      * inherited. A member with package access is inherited only if {@code type} and all classes
      * between it and {@code declaring} are in the package of {@code declaring}. A member of an
      * interface is public (JLS 9.3, 9.4).
      *
      * @param type a class
-     * @param declaring the class that declares the member
-     * @param access {@code PUBLIC}, {@code PROTECTED} or {@code PRIVATE}, or null for package
-     *        access
-     * @return true if the member is a member of {@code type}
+     * @param member a field, method or member class
+     * @param declaring the class that declares {@code member}
+     * @return true if {@code member} is a member of {@code type}
      */
-    public boolean isMember(KeYJavaType type, KeYJavaType declaring,
-            @Nullable ModifierKind access) {
+    public boolean isMember(KeYJavaType type, MemberDeclaration member, KeYJavaType declaring) {
         if (type.equals(declaring)) {
             return true;
         }
-        if (!isSubtype(type, declaring) || access == PRIVATE) {
+        if (!isSubtype(type, declaring) || member.isPrivate()) {
             return false;
         }
-        if (access == PUBLIC || access == PROTECTED
+        if (member.isPublic() || member.isProtected()
                 || declaring.getJavaType() instanceof ClassType c && c.isInterface()) {
             return true;
         }

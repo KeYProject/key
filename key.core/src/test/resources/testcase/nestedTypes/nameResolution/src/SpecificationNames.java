@@ -6,6 +6,7 @@
  */
 public class SpecificationNames {
     private int secret;
+    int level;
     static int shared;
 
     /*@ public normal_behavior
@@ -143,6 +144,28 @@ public class SpecificationNames {
     }
 
     /**
+     * An inner class whose superclass declares a private field level. This field hides the
+     * public field level of the class above (JLS 8.3) and is not inherited (JLS 8.2), so the
+     * inner class has no member with this name. The name denotes the field of the enclosing
+     * class.
+     */
+    public final class Hiding extends SpecificationNamesHiding {
+        /*@ public normal_behavior
+          @ ensures \result == level;
+          @*/
+        public int hiddenField() {
+            return SpecificationNames.this.level;
+        }
+
+        /*@ public normal_behavior
+          @ ensures \result == level;
+          @*/
+        public int hiddenFieldWrong() {
+            return ((SpecificationNamesTop) this).level;
+        }
+    }
+
+    /**
      * A nested class with a private field. A private member is accessible in the whole
      * top-level class that contains its declaration (JLS 6.6.1).
      */
@@ -163,4 +186,12 @@ public class SpecificationNames {
     public int privateOfNestedWrong(Box b) {
         return b.content;
     }
+}
+
+class SpecificationNamesTop {
+    public int level;
+}
+
+class SpecificationNamesHiding extends SpecificationNamesTop {
+    private int level;
 }
