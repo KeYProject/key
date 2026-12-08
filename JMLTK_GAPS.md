@@ -905,8 +905,8 @@ which contradicts the front-end takeover's "never drop or weaken a specification
 Notes:
 - The refining guard now sees parsed blocks: snapshot `1.2.1-20261207.120740-8` contains the
   `begin`/`end` grouping (`6733eea82`), so a refining block reaches `JmlRefiningStmt` and is
-  rejected here instead of being left as a dropped JML comment. The stacked datatypes PR maps it
-  onto KeY block contracts (JMLTK_GAPS §29 there).
+  rejected here instead of being left as a dropped JML comment. A stacked follow-up PR maps it
+  onto KeY block contracts.
 - **Upstream regression workaround:** snapshot `1.2.1-20261207.120740-8` attaches the modifiers of
   a JML comment that is grouped with a preceding class-level comment to that class-level
   declaration, so the following field silently loses e.g. `spec_public`
