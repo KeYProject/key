@@ -1,10 +1,7 @@
-/*
- * Copyright (C) 2010 Universitaet Karlsruhe, Germany
- *    written by Mattias Ulbrich
- *
- * The system is protected by the GNU General Public License.
- * See LICENSE.TXT for details.
- */
+/* This file is part of KeY - https://key-project.org
+ * KeY is licensed under the GNU General Public License Version 2, 
+ * or (at your option) any later version.
+ * SPDX-License-Identifier: GPL-2.0-or-later */
 package edu.kit.kastel.formal.mixfix;
 
 import java.util.Arrays;
@@ -47,7 +44,7 @@ public class DebugLog {
      * Enter a method.
      *
      * @param args
-     *            the arguments to the method.
+     *        the arguments to the method.
      */
     public static void enter(Object... args) {
         if (!DEBUG) {
@@ -68,7 +65,7 @@ public class DebugLog {
      * Leave a method.
      *
      * @param returned
-     *            the returned value.
+     *        the returned value.
      */
     public static void leave(Object returned) {
         if (!DEBUG) {
@@ -81,7 +78,7 @@ public class DebugLog {
             Exception ex = new Exception();
             StackTraceElement ste = ex.getStackTrace()[1];
             String methodExpected = ste.getClassName() + "." + ste.getMethodName();
-            if(!method.equals(methodExpected)) {
+            if (!method.equals(methodExpected)) {
                 throw new Error("Entered " + method + " but left " + methodExpected);
             }
         }

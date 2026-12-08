@@ -119,6 +119,7 @@ public class Services implements TermServices, LogicServices, ProofServices {
     private JavaService javaService;
 
     public final MixFixResolver mixFixResolver = new MixFixResolver(this);
+
     /**
      * creates a new Services object with a new TypeConverter and a new JavaInfo object with no
      * information stored at none of these.
