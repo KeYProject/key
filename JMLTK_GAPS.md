@@ -102,7 +102,7 @@ JMLtk front-end shipped in PR #3997.
 | 25 | repeated `\declassifies` / `\erases` / `\new_objects` sections in an information flow clause | `determines X \by \itself \declassifies (…) \declassifies (…)` | `key.ui/examples/InformationFlow/ToyBanking/src/banking_example{2,}/UserAccount.java` (`tryLogin`) | ✔ RESOLVED (2026-12-06: the JMLtk AST keeps one list per section, so repeated sections are lost; inf-flow clauses are serialized from the JMLtk token stream instead — see §25) |
 
 | 26 | single-binding **element quantifiers** (`(\binder T x : domain; …)` ranges, arrays, `Iterable`) | `(\forall int e : a; e > 0)`, `(\forall int i : 0..n; a[i] > 0)`, `(\sum int e : a; e)` | `testcase/jmltkfeatures/elementquantifier/ElementQuantifier.java`, `JmlElementQuantifiersTest`, `ElementQuantifierTranslationTest` | ✔ RESOLVED (2026-12-07: front-end desugars ranges/arrays into KeY's index form via jmltk's `JmlQuantifierDesugarer`; `Iterable` domains are rejected loudly — see §26) |
-| 27 | JMLtk constructs **without a KeY translation** (lemmas, refining blocks, model classes, class constraints) | `\lemma … \by {…}`, `//@ refining … //@ begin … //@ end`, `/*@ model class … @*/`, `constraint` | `testcase/jmltkfeatures/{datatype,lemma,modelclass,constraint,iterablequantifier}/`, `JmlUnsupportedFeatureTest` | ✔ REJECTED LOUDLY (2026-12-07: explicit diagnostic instead of silent drop/NPE — see §27; translating them remains follow-up work) |
+| 27 | JMLtk constructs **without a KeY translation** (lemmas, model classes, class constraints) | `\lemma … \by {…}`, `/*@ model class … @*/`, `constraint` | `testcase/jmltkfeatures/{lemma,modelclass,constraint,iterablequantifier}/`, `JmlUnsupportedFeatureTest` | ✔ REJECTED LOUDLY (2026-12-07: explicit diagnostic instead of silent drop/NPE — see §27; translating them remains follow-up work) |
 
 | 28 | JML algebraic data types (`\datatype` + `\match`) | `\datatype Nat { zero(); succ(Nat pred); }`, `\match zero() { … }`, `succ(x).pred`, datatype functions/equations, `\datatype List<A>`, `\forall Nat n; …`, ghost fields typed with a datatype | `testcase/jmltkfeatures/datatype/DatatypeMatch.java`, `DatatypeBridge.java`, `ParametricList.java`, `JmlDatatypesTest`, `JmlMatchEliminationTest`, `JmlDatatypeTranslationTest` | ✔ SUPPORTED (2026-12-07: declarations + constructors/selectors + `\match` + datatype functions/equations, all lowered onto KeY's own `\datatypes`; parametric datatypes monomorphised from their single JML instantiation; datatype-typed program declarations and quantifier binders through the logic-type bridge — see §28) |
 
@@ -897,16 +897,14 @@ which contradicts the front-end takeover's "never drop or weaken a specification
 | Construct | Diagnostic | Translation status |
 |---|---|---|
 | `\lemma … \by {…}` declarations | `JML \lemma declarations are not supported by KeY yet` | follow-up: map to KeY lemma rules; `use_lemma` is deferred upstream as well |
-| refining blocks (`//@ refining … //@ begin … //@ end`) | `JML refining blocks are not supported by KeY yet` | follow-up: splice the block statements into the enclosing body and map the contract onto KeY **block contracts** |
 | `model class` type-level declarations | `JML model classes are not supported by KeY yet` | follow-up: decide spec-only semantics (exclude from `JavaInfo`/constructors) or keep rejecting |
 | class `constraint` clauses | `JML class constraint clauses are not supported by KeY yet` | follow-up: wire `JmlBodyClauseKeyword.CONSTRAINT` to the existing `history_constraint` grammar and a class-axiom element |
 | element quantifiers over `Iterable` (or unresolvable domains) | `JML element quantifier domains: only range (lo..hi) and array domains are supported by KeY; this domain is not` | see §26 |
 
 Notes:
-- The refining guard now sees parsed blocks: snapshot `1.2.1-20261207.120740-8` contains the
-  `begin`/`end` grouping (`6733eea82`), so a refining block reaches `JmlRefiningStmt` and is
-  rejected here instead of being left as a dropped JML comment. A stacked follow-up PR maps it
-  onto KeY block contracts.
+- Refining blocks left this table with the block-contract mapping (§29): snapshot
+  `1.2.1-20261207.120740-8` parses the `begin`/`end` grouping (`6733eea82`), so the contract is
+  translated instead of being rejected or dropped.
 - **Upstream regression workaround:** snapshot `1.2.1-20261207.120740-8` attaches the modifiers of
   a JML comment that is grouped with a preceding class-level comment to that class-level
   declaration, so the following field silently loses e.g. `spec_public`
@@ -978,6 +976,28 @@ Notes:
   `IProgramMethod` (a call may legitimately resolve to a logic function), and
   `SLMethodResolver` returns "not a program method" for arguments without a Java type instead of
   asserting inside `KeYJPMapping`.
+
+## 29. JML refining blocks — ✔ SUPPORTED (2026-12-07)
+
+- Fixture: `testcase/jmltkfeatures/refining/RefiningBlock.java`; end-to-end coverage in
+  `JmlRefiningBlockTest`.
+- **Mapping:** JMLtk groups `//@ refining <clauses> //@ begin … //@ end` into a
+  `JmlRefiningStmt` whose contract clauses apply to the enclosed region. KeY maps the region to a
+  **block contract**: the enclosed statements stay in the program (as a `StatementBlock`), and
+  `JMLSpecExtractor` turns the refining contract into a `BlockContract`, so the region is verified
+  against its own specification (`FunctionalBlockContractPO`) and can be used through the block
+  contract in the enclosing method. `refining` is therefore no longer in the §27 reject list.
+- **Implementation detail:** JavaParser's symbol resolver only understands real block scopes, so
+  the pipeline replaces the `JmlRefiningStmt` by a `BlockStmt` with the same statements (marked
+  with `MarkerStatementHelper.KEY_REFINING_BLOCK`). The JMLtk node stays registered as an alias in
+  `KeYJPMapping`, so `JMLSpecExtractor` still sees the contract carrier while the statements
+  resolve like ordinary Java code. The pipeline recurses into the replaced block, so
+  assert/set/ghost statements and nested refining/loop specs inside a refining block are
+  processed as usual.
+- **Limits:** the contract may only refer to variables visible at the block entry (method
+  parameters, fields, and locals declared before the block), matching KeY's block-contract
+  scoping; a block-local variable declared inside the refining region is not visible in its
+  `ensures` (declaration order in JMLtk's own example follows the supported form).
 
 ## Appendix A — how to re-measure
 
