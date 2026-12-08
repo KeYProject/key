@@ -102,7 +102,7 @@ JMLtk front-end shipped in PR #3997.
 | 25 | repeated `\declassifies` / `\erases` / `\new_objects` sections in an information flow clause | `determines X \by \itself \declassifies (…) \declassifies (…)` | `key.ui/examples/InformationFlow/ToyBanking/src/banking_example{2,}/UserAccount.java` (`tryLogin`) | ✔ RESOLVED (2026-12-06: the JMLtk AST keeps one list per section, so repeated sections are lost; inf-flow clauses are serialized from the JMLtk token stream instead — see §25) |
 
 | 26 | single-binding **element quantifiers** (`(\binder T x : domain; …)` ranges, arrays, `Iterable`) | `(\forall int e : a; e > 0)`, `(\forall int i : 0..n; a[i] > 0)`, `(\sum int e : a; e)` | `testcase/jmltkfeatures/elementquantifier/ElementQuantifier.java`, `JmlElementQuantifiersTest`, `ElementQuantifierTranslationTest` | ✔ RESOLVED (2026-12-07: front-end desugars ranges/arrays into KeY's index form via jmltk's `JmlQuantifierDesugarer`; `Iterable` domains are rejected loudly — see §26) |
-| 27 | JMLtk constructs **without a KeY translation** (lemmas, model classes, class constraints) | `\lemma … \by {…}`, `/*@ model class … @*/`, `constraint` | `testcase/jmltkfeatures/{lemma,modelclass,constraint,iterablequantifier}/`, `JmlUnsupportedFeatureTest` | ✔ REJECTED LOUDLY (2026-12-07: explicit diagnostic instead of silent drop/NPE — see §27; translating them remains follow-up work) |
+| 27 | JMLtk constructs **without a KeY translation** (model classes, class constraints) | `/*@ model class … @*/`, `constraint` | `testcase/jmltkfeatures/{lemma,modelclass,constraint,iterablequantifier}/`, `JmlUnsupportedFeatureTest` | ✔ REJECTED LOUDLY (2026-12-07: explicit diagnostic instead of silent drop/NPE — see §27; translating them remains follow-up work) |
 
 | 28 | JML algebraic data types (`\datatype` + `\match`) | `\datatype Nat { zero(); succ(Nat pred); }`, `\match zero() { … }`, `succ(x).pred`, datatype functions/equations, `\datatype List<A>`, `\forall Nat n; …`, ghost fields typed with a datatype | `testcase/jmltkfeatures/datatype/DatatypeMatch.java`, `DatatypeBridge.java`, `ParametricList.java`, `JmlDatatypesTest`, `JmlMatchEliminationTest`, `JmlDatatypeTranslationTest` | ✔ SUPPORTED (2026-12-07: declarations + constructors/selectors + `\match` + datatype functions/equations, all lowered onto KeY's own `\datatypes`; parametric datatypes monomorphised from their single JML instantiation; datatype-typed program declarations and quantifier binders through the logic-type bridge — see §28) |
 
@@ -896,7 +896,6 @@ which contradicts the front-end takeover's "never drop or weaken a specification
 
 | Construct | Diagnostic | Translation status |
 |---|---|---|
-| `\lemma … \by {…}` declarations | `JML \lemma declarations are not supported by KeY yet` | follow-up: map to KeY lemma rules; `use_lemma` is deferred upstream as well |
 | `model class` type-level declarations | `JML model classes are not supported by KeY yet` | follow-up: decide spec-only semantics (exclude from `JavaInfo`/constructors) or keep rejecting |
 | class `constraint` clauses | `JML class constraint clauses are not supported by KeY yet` | follow-up: wire `JmlBodyClauseKeyword.CONSTRAINT` to the existing `history_constraint` grammar and a class-axiom element |
 | element quantifiers over `Iterable` (or unresolvable domains) | `JML element quantifier domains: only range (lo..hi) and array domains are supported by KeY; this domain is not` | see §26 |
@@ -913,6 +912,9 @@ Notes:
   `JmlGroupedDocModifierTest`); the workaround is removed once the snapshot is fixed.
 - `\datatype` declarations and `\match` expressions moved out of this table with the first datatype
   lowering (§28); unsupported datatype variants are still rejected loudly.
+- `\lemma` declarations left this table with the lemma translation (§30): a lemma is verified as
+  a boolean model method, its `\by` script proves the contract obligation, and `use_lemma` is
+  available as a proof-script command.
 - Class `constraint` clauses were already dropped by the pre-takeover front end (`main` has the
   `history_constraint` grammar rule but no extraction path); the guard fixes that parity gap on
   the branch without changing the translation.
@@ -998,6 +1000,35 @@ Notes:
   parameters, fields, and locals declared before the block), matching KeY's block-contract
   scoping; a block-local variable declared inside the refining region is not visible in its
   `ensures` (declaration order in JMLtk's own example follows the supported form).
+
+## 30. JML lemmas and `use_lemma` — ✔ SUPPORTED (2026-12-07)
+
+- Fixture: `testcase/jmltkfeatures/lemma/LemmaExample.java`; end-to-end coverage in
+  `JmlLemmaTest` (contracts found, each contract proof closed by its script, `use_lemma` used by
+  one lemma's script, `\seq`-typed parameter).
+- **Declaration:** JMLtk parses `/*@ requires …; ensures …; lemma L(…) \by { … }; @*/` into a
+  `JmlLemmaDeclaration` with modifiers, parameters, a mandatory `\by` script and (since snapshot
+  `1.2.1-20261207.120740-8`) the lemma's contract. `JMLTransformer` turns the declaration into a
+  **`boolean` model method** named like the lemma, with the lemma's contract attached and a
+  `lemma` JML modifier (`ModifierKind.JML_LEMMA`, `MethodDeclaration#isLemma`,
+  `ProgramMethod#isLemma`). The following member does not inherit the lemma's contract or
+  modifiers. Parameters may use KeY's logic types (`\seq`, `\bigint`, `\locset`, `\map`);
+  `JP2KeYConverter` maps `\`-prefixed type names to the primitive `KeYJavaType`s.
+- **Verification:** the lemma's proof obligation is the model-method contract PO
+  (`…JML model_behavior operation contract.N`). `LemmaScriptMacro` recognises it by that name,
+  re-parses the JMLtk `\by` script against KeY's proof-script grammar (its `use_lemma`
+  arguments are translated in the lemma method's context) and executes it; it is chained into
+  `ApplyScriptsMacro`, so lemma scripts run together with assertion scripts.
+- **Using lemmas:** `use_lemma L(args);` is a proof-script command (`UseLemmaCommand`,
+  registered as a script command). It introduces the lemma call as an equality with `intro`,
+  applies the lemma's `Contract_axiom_for_*` taclet to add the instantiated postcondition to the
+  antecedent, and hides the temporary equality again. A lemma without a contract is still
+  verified (default contract) but provides no assumption. JMLtk only accepts `use_lemma` inside
+  proof scripts, not as a method-body or contract statement; that remains the supported form.
+- **Limits (loud diagnostics):** `\seq_length`-style built-in functions in a lemma's contract are
+  not resolved by KeY's JML term translation yet (pre-existing limitation of the contract
+  translation, independent of lemmas); equality and ordinary expressions over such parameters
+  work.
 
 ## Appendix A — how to re-measure
 
