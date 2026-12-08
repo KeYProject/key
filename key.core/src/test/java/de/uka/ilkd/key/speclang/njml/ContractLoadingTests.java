@@ -58,6 +58,23 @@ public class ContractLoadingTests {
         Assertions.assertNotNull(proof);
     }
 
+    /**
+     * Regression test for <a href="https://github.com/KeYProject/key/issues/3717">issue 3717</a>:
+     * {@code \values} in a loop contract of an enhanced for loop made loading the specification
+     * fail with {@code term has sort: Seq; type has sort: ...}.
+     */
+    @Test
+    void issues3717() throws ProblemLoaderException, ProofInputException {
+        Path javaFile = HelperClassForTests.TESTCASE_DIRECTORY.resolve(
+            "issues/3717/ValuesInLoopContract.java");
+        Assumptions.assumeTrue(Files.exists(javaFile));
+        KeYEnvironment<?> file = KeYEnvironment.load(javaFile);
+        Assertions.assertFalse(file.getProofContracts().isEmpty());
+        var contract = file.getProofContracts().getFirst();
+        var proof = file.createProof(contract.createProofObl(file.getInitConfig()));
+        Assertions.assertNotNull(proof);
+    }
+
     @Test
     public void specMathJavaMathTest() throws ProblemLoaderException {
         final Path javaFile =
