@@ -19,11 +19,6 @@ public final class TermLabelSV extends JOperatorSV implements TermLabel {
     }
 
     @Override
-    public String toString() {
-        return toString("termLabel");
-    }
-
-    @Override
     public int getTLChildCount() {
         return 0;
     }

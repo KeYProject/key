@@ -24,11 +24,6 @@ public final class FormulaSV extends JOperatorSV implements TerminalSyntaxElemen
     }
 
     @Override
-    public String toString() {
-        return toString("formula");
-    }
-
-    @Override
     public boolean isFormula() {
         return true;
     }
