@@ -9,7 +9,6 @@ import com.github.javaparser.ast.Node;
 import com.github.javaparser.ast.body.ClassOrInterfaceDeclaration;
 import com.github.javaparser.ast.jml.body.JmlBodyClauseKeyword;
 import com.github.javaparser.ast.jml.body.JmlClassExprDeclaration;
-import com.github.javaparser.ast.jml.body.JmlLemmaDeclaration;
 import com.github.javaparser.ast.jml.expr.JmlQuantifiedExpr;
 import com.github.javaparser.ast.visitor.VoidVisitorAdapter;
 import com.github.javaparser.jml.JmlQuantifierDesugarer;
@@ -44,11 +43,6 @@ public final class JmlUnsupportedFeatureChecker extends VoidVisitorAdapter<Void>
         if (node != null) {
             node.accept(new JmlUnsupportedFeatureChecker(), null);
         }
-    }
-
-    @Override
-    public void visit(JmlLemmaDeclaration n, Void arg) {
-        fail(n, "JML \\lemma declarations are not supported by KeY yet");
     }
 
     @Override
