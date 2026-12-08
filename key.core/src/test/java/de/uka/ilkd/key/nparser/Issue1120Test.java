@@ -31,17 +31,17 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  */
 class Issue1120Test {
 
-    private static Path testcase(String dir) throws Exception {
-        Path p = Paths.get(Issue1120Test.class.getResource("/" + dir).toURI());
-        assertThat(Files.isDirectory(p)).as("missing testcase directory: %s", p).isTrue();
+    private static Path testcase(String resource) throws Exception {
+        Path p = Paths.get(Issue1120Test.class.getResource("/" + resource).toURI());
+        assertThat(Files.exists(p)).as("missing testcase: %s", p).isTrue();
         return p;
     }
 
     @Test
     void instanceMemberAccessInStaticMethodIsRejected() throws Exception {
-        Path dir = testcase("testcase/issues/1120");
+        Path file = testcase("testcase/issues/1120/Test2.java");
         ProblemLoaderException exception = assertThrows(ProblemLoaderException.class,
-            () -> KeYEnvironment.load(dir, null, null, null));
+            () -> KeYEnvironment.load(file, null, null, null));
 
         List<PositionedString> messages = ExceptionTools.getMessages(exception);
         assertThat(messages).anySatisfy(message -> {
@@ -51,8 +51,63 @@ class Issue1120Test {
     }
 
     @Test
+    void inheritedInstanceFieldAccessInStaticMethodIsRejected() throws Exception {
+        Path file = testcase("testcase/issues/1120/inherited/Inherited.java");
+        ProblemLoaderException exception = assertThrows(ProblemLoaderException.class,
+            () -> KeYEnvironment.load(file, null, null, null));
+
+        assertThat(ExceptionTools.getMessages(exception))
+                .anySatisfy(
+                    message -> assertThat(message.text).contains("Instance field access 'x'"));
+    }
+
+    @Test
+    void explicitThisAccessInStaticMethodIsRejected() throws Exception {
+        Path file = testcase("testcase/issues/1120/explicitthis/ExplicitThis.java");
+        ProblemLoaderException exception = assertThrows(ProblemLoaderException.class,
+            () -> KeYEnvironment.load(file, null, null, null));
+
+        assertThat(ExceptionTools.getMessages(exception))
+                .anySatisfy(
+                    message -> assertThat(message.text).contains("Instance field access 'x'"));
+    }
+
+    @Test
+    void instanceMethodCallFromStaticMethodIsRejected() throws Exception {
+        Path file = testcase("testcase/issues/1120/instancecall/InstanceCall.java");
+        ProblemLoaderException exception = assertThrows(ProblemLoaderException.class,
+            () -> KeYEnvironment.load(file, null, null, null));
+
+        assertThat(ExceptionTools.getMessages(exception))
+                .anySatisfy(
+                    message -> assertThat(message.text).contains("Instance method call 'get'"));
+    }
+
+    @Test
+    void superFieldAccessInStaticMethodIsRejected() throws Exception {
+        Path file = testcase("testcase/issues/1120/superfield/SuperField.java");
+        ProblemLoaderException exception = assertThrows(ProblemLoaderException.class,
+            () -> KeYEnvironment.load(file, null, null, null));
+
+        assertThat(ExceptionTools.getMessages(exception))
+                .anySatisfy(
+                    message -> assertThat(message.text).contains("Instance field access 'g'"));
+    }
+
+    @Test
+    void instanceFieldAccessInStaticInitializerIsRejected() throws Exception {
+        Path file = testcase("testcase/issues/1120/staticinit/StaticInit.java");
+        ProblemLoaderException exception = assertThrows(ProblemLoaderException.class,
+            () -> KeYEnvironment.load(file, null, null, null));
+
+        assertThat(ExceptionTools.getMessages(exception))
+                .anySatisfy(
+                    message -> assertThat(message.text).contains("Instance field access 'x'"));
+    }
+
+    @Test
     void instanceMemberAccessInInstanceMethodIsAccepted() throws Exception {
-        Path dir = testcase("testcase/issues/1120/valid");
-        assertDoesNotThrow(() -> KeYEnvironment.load(dir, null, null, null));
+        Path file = testcase("testcase/issues/1120/valid/Valid.java");
+        assertDoesNotThrow(() -> KeYEnvironment.load(file, null, null, null));
     }
 }
