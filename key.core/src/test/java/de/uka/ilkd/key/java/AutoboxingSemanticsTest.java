@@ -829,6 +829,36 @@ class AutoboxingSemanticsTest {
                         System.out.println("int=" + m());
                     }
                 }
+                """),
+        new SemanticCase("cast-char-string", "CastCharString", PROVABLE, "cast=b", """
+                public class CastCharString {
+                    /*@ public normal_behavior
+                      @ requires true;
+                      @ ensures \\result == "b";
+                      @*/
+                    public static String m() {
+                        return "" + (char) 98;
+                    }
+
+                    public static void main(String[] args) {
+                        System.out.println("cast=" + m());
+                    }
+                }
+                """),
+        new SemanticCase("cast-int-string", "CastIntString", PROVABLE, "cast=97", """
+                public class CastIntString {
+                    /*@ public normal_behavior
+                      @ requires true;
+                      @ ensures \\result == "97";
+                      @*/
+                    public static String m() {
+                        return "" + (int) 'a';
+                    }
+
+                    public static void main(String[] args) {
+                        System.out.println("cast=" + m());
+                    }
+                }
                 """));
 
     @TestFactory
