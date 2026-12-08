@@ -14,7 +14,6 @@ import de.uka.ilkd.key.util.HelperClassForTests;
 import com.github.javaparser.JavaParser;
 import com.github.javaparser.ParserConfiguration;
 import com.github.javaparser.ast.jml.stmt.JmlRefiningStmt;
-import com.github.javaparser.ast.jml.stmt.JmlRefiningStmt;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
