@@ -83,6 +83,9 @@ public class ApplyScriptsMacro extends AbstractProofMacro {
 
     private final @Nullable ProofMacro fallBackMacro;
 
+    /** Runs the {@code \by} script of a JML lemma proof obligation. */
+    private final ProofMacro lemmaScriptMacro = new LemmaScriptMacro();
+
     public ApplyScriptsMacro(ProofMacro fallBackMacro) {
         this.fallBackMacro = fallBackMacro;
     }
@@ -105,7 +108,8 @@ public class ApplyScriptsMacro extends AbstractProofMacro {
     @Override
     public boolean canApplyTo(Proof proof, ImmutableList<@NonNull Goal> goals,
             PosInOccurrence posInOcc) {
-        return fallBackMacro != null && fallBackMacro.canApplyTo(proof, goals, posInOcc)
+        return lemmaScriptMacro.canApplyTo(proof, goals, posInOcc)
+                || fallBackMacro != null && fallBackMacro.canApplyTo(proof, goals, posInOcc)
                 || goals.exists(g -> getJmlAssert(g.node()) != null);
     }
 
@@ -217,6 +221,18 @@ public class ApplyScriptsMacro extends AbstractProofMacro {
     public ProofMacroFinishedInfo applyTo(UserInterfaceControl uic, Proof proof,
             ImmutableList<Goal> goals, PosInOccurrence posInOcc, ProverTaskListener listener)
             throws Exception {
+        if (lemmaScriptMacro.canApplyTo(proof, goals, posInOcc)) {
+            lemmaScriptMacro.applyTo(uic, proof, goals, posInOcc, listener);
+            ImmutableList<Goal> openGoals = proof.openGoals();
+            if (openGoals.isEmpty()) {
+                return new ProofMacroFinishedInfo(this, proof);
+            }
+            if (fallBackMacro != null) {
+                fallBackMacro.applyTo(uic, proof, openGoals, posInOcc, listener);
+            }
+            return new ProofMacroFinishedInfo(this, proof);
+        }
+
         ArrayList<Goal> laterGoals = new ArrayList<>(goals.size());
         for (Goal goal : goals) {
             if (Thread.interrupted()) {
@@ -242,27 +258,7 @@ public class ApplyScriptsMacro extends AbstractProofMacro {
             OpReplacer updateReplacer = getUpdateReplacer(goal);
             List<ScriptCommandAst> renderedProof =
                 renderProof(proofScript, termMap, updateReplacer, proof.getServices());
-            ProofScriptEngine pse = new ProofScriptEngine(proof);
-            pse.setInitiallySelectedGoal(goal);
-            pse.getStateMap().getUserData().set(USER_DATA_JML_OBTAIN_VAR_MAP, obtainMap);
-            pse.getStateMap().getValueInjector().addConverter(Integer.class, ObtainAwareTerm.class,
-                oat -> {
-                    String numberStr = Notation.NumLiteral.printNumberTerm(oat.term);
-                    if (numberStr == null)
-                        throw new ScriptException(
-                            "Expected a number literal, but got: " + oat.term);
-                    return Integer.parseInt(numberStr);
-                });
-            pse.getStateMap().getValueInjector().addConverter(JTerm.class, ObtainAwareTerm.class,
-                oat -> oat.resolve(obtainMap, goal.proof().getServices()));
-            // TODO: Perhaps have holes also in JML?
-            pse.getStateMap().getValueInjector().addConverter(TermWithHoles.class,
-                ObtainAwareTerm.class,
-                oat -> new TermWithHoles(oat.resolve(obtainMap, goal.proof().getServices())));
-            pse.getStateMap().getValueInjector().addConverter(boolean.class, ObtainAwareTerm.class,
-                oat -> Boolean.parseBoolean(oat.term.toString()));
-            pse.getStateMap().getValueInjector().addConverter(String.class, ObtainAwareTerm.class,
-                oat -> oat.term.toString());
+            ProofScriptEngine pse = prepareEngine(proof, goal, obtainMap);
             LOGGER.debug("---- Script");
             LOGGER.debug(renderedProof.stream()
                     .map(ScriptCommandAst::asCommandLine)
@@ -321,7 +317,7 @@ public class ApplyScriptsMacro extends AbstractProofMacro {
 
     }
 
-    private Map<LocationVariable, JFunction> makeObtainVarMap(
+    static Map<LocationVariable, JFunction> makeObtainVarMap(
             ImmutableList<LocationVariable> locationVariables) {
         HashMap<LocationVariable, JFunction> result = new LinkedHashMap<>();
         for (LocationVariable lv : locationVariables) {
@@ -330,20 +326,75 @@ public class ApplyScriptsMacro extends AbstractProofMacro {
         return result;
     }
 
-    private static List<ScriptCommandAst> renderProof(KeyAst.JMLProofScript script,
+    static List<ScriptCommandAst> renderProof(KeyAst.JMLProofScript script,
             Map<ParserRuleContext, JTerm> termMap, @Nullable OpReplacer update, Services services)
             throws ScriptException {
+        return renderProof(script, termMap, update, services, true);
+    }
+
+    /**
+     * Renders a JML proof script as a list of script commands.
+     *
+     * @param script the script
+     * @param termMap the translation of the script's expression arguments
+     * @param update an update to wrap argument terms in, or {@code null}
+     * @param services the services
+     * @param withInitialOss whether to resolve pending updates with a leading one-step
+     *        simplifier call (needed after an assertion rule was applied, not on a lemma's root
+     *        goal)
+     * @return the script commands
+     * @throws ScriptException if the script cannot be rendered
+     */
+    static List<ScriptCommandAst> renderProof(KeyAst.JMLProofScript script,
+            Map<ParserRuleContext, JTerm> termMap, @Nullable OpReplacer update, Services services,
+            boolean withInitialOss) throws ScriptException {
         List<ScriptCommandAst> result = new ArrayList<>();
         // Push current settings onto the settings stack
         result.add(new ScriptCommandAst("set", Map.of("stack", "push"), List.of()));
-        // Prepare by resolving the update
-        result.add(new ScriptCommandAst("oss", Map.of("recentOnly", true), List.of()));
+        if (withInitialOss) {
+            // Prepare by resolving the update
+            result.add(new ScriptCommandAst("oss", Map.of("recentOnly", true), List.of()));
+        }
         for (ProofCmdContext proofCmdContext : script.ctx.proofCmd()) {
             result.addAll(renderProofCmd(proofCmdContext, termMap, update, services));
         }
         // Pop settings stack to restore old settings
         result.add(new ScriptCommandAst("set", Map.of("stack", "pop"), List.of()));
         return result;
+    }
+
+    /**
+     * Creates the script engine for a JML proof script with the obtain-variable machinery
+     * installed.
+     *
+     * @param proof the proof the script runs in
+     * @param goal the initially selected goal
+     * @param obtainMap the obtain variables of the script (may be empty)
+     * @return the prepared engine
+     */
+    static ProofScriptEngine prepareEngine(Proof proof, Goal goal,
+            Map<LocationVariable, JFunction> obtainMap) {
+        ProofScriptEngine pse = new ProofScriptEngine(proof);
+        pse.setInitiallySelectedGoal(goal);
+        pse.getStateMap().getUserData().set(USER_DATA_JML_OBTAIN_VAR_MAP, obtainMap);
+        pse.getStateMap().getValueInjector().addConverter(Integer.class, ObtainAwareTerm.class,
+            oat -> {
+                String numberStr = Notation.NumLiteral.printNumberTerm(oat.term);
+                if (numberStr == null)
+                    throw new ScriptException(
+                        "Expected a number literal, but got: " + oat.term);
+                return Integer.parseInt(numberStr);
+            });
+        pse.getStateMap().getValueInjector().addConverter(JTerm.class, ObtainAwareTerm.class,
+            oat -> oat.resolve(obtainMap, goal.proof().getServices()));
+        pse.getStateMap().getValueInjector().addConverter(TermWithHoles.class,
+            ObtainAwareTerm.class,
+            oat -> new TermWithHoles(oat.resolve(obtainMap, goal.proof().getServices())));
+        pse.getStateMap().getValueInjector().addConverter(boolean.class, ObtainAwareTerm.class,
+            oat -> Boolean.parseBoolean(oat.term.toString()));
+        pse.getStateMap().getValueInjector().addConverter(String.class, ObtainAwareTerm.class,
+            oat -> oat.term.toString());
+        return pse;
     }
 
     private static List<ScriptCommandAst> renderProofCmd(ProofCmdContext ctx,
