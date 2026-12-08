@@ -122,7 +122,8 @@ public final class SLAttributeResolver extends SLExpressionResolver {
     private @Nullable ProgramVariable memberField(String name, KeYJavaType type)
             throws SLTranslationException {
         final List<Member> accessible = memberFields(name, type).stream()
-                .filter(member -> isVisible(member.declaration(), member.declaring())).toList();
+                .filter(member -> isVisible(member.declaration(), member.declaring(), type))
+                .toList();
         if (accessible.size() > 1) {
             throw manager.excManager.createException("Reference to field " + name
                 + " is ambiguous: " + type.getFullName() + " inherits it from "

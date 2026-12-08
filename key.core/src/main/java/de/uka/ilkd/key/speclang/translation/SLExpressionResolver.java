@@ -58,26 +58,47 @@ public abstract class SLExpressionResolver {
     /**
      * Returns whether a member is accessible in the class of the specification (JLS 6.6.1). A
      * private member is accessible in the whole top-level class that contains its declaration. A
-     * protected member is accessible in its package and in the body of a subclass of its class,
-     * which includes the classes nested in the subclass.
+     * member with package access is accessible in its package. A protected member is accessible
+     * in its package and by the rule of {@link #isAccessibleInSubclass}.
      *
      * @param md the member
      * @param containingType the class that declares the member
+     * @param receiverType the class of the receiver on which the member is accessed
      * @return true if the member is accessible
      */
-    protected final boolean isVisible(MemberDeclaration md, KeYJavaType containingType) {
-        final EnclosingClasses enclosing = javaInfo.enclosingClasses();
+    protected final boolean isVisible(MemberDeclaration md, KeYJavaType containingType,
+            KeYJavaType receiverType) {
         final ModifierKind access = visibility(md);
         if (access == ModifierKind.PUBLIC) {
             return true;
         } else if (access == ModifierKind.PRIVATE) {
+            final EnclosingClasses enclosing = javaInfo.enclosingClasses();
             return enclosing.outermostClass(specInClass)
                     .equals(enclosing.outermostClass(containingType));
-        } else if (javaInfo.samePackage(specInClass, containingType)) {
-            return true;
         }
-        return access == ModifierKind.PROTECTED && enclosing.innermost(specInClass,
-            c -> c.getSort().extendsTrans(containingType.getSort()) ? c : null) != null;
+        return javaInfo.samePackage(specInClass, containingType)
+                || access == ModifierKind.PROTECTED
+                        && isAccessibleInSubclass(md, containingType, receiverType);
+    }
+
+    /**
+     * Returns whether a protected member is accessible outside its package (JLS 6.6.2.1). The
+     * access must occur in the body of a subclass of the class that declares the member, which
+     * includes the classes nested in the subclass. An instance member is accessible there only
+     * on a receiver whose class is this subclass or a subclass of it.
+     *
+     * @param md the protected member
+     * @param containingType the class that declares the member
+     * @param receiverType the class of the receiver on which the member is accessed
+     * @return true if the member is accessible
+     */
+    private boolean isAccessibleInSubclass(MemberDeclaration md, KeYJavaType containingType,
+            KeYJavaType receiverType) {
+        return javaInfo.enclosingClasses().innermost(specInClass,
+            subclass -> subclass.getSort().extendsTrans(containingType.getSort())
+                    && (md.isStatic()
+                            || receiverType.getSort().extendsTrans(subclass.getSort())) ? subclass
+                                    : null) != null;
     }
 
 
