@@ -18,6 +18,7 @@ import com.github.javaparser.symbolsolver.resolution.typesolvers.ReflectionTypeS
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -139,12 +140,108 @@ class ConstantExpressionEvaluatorTest {
     }
 
     @Test
-    void foldsStringConcatenationWithNullAndBoolean() throws EvaluationException {
+    void doesNotFoldStringConcatenationWithNull() {
+        // The null literal is not a primitive or String literal, hence not a constant
+        // expression (JLS 15.29): ("a" + null) == "anull" is false in Java at run time,
+        // so "a" + null must not fold (in particular not to "anull").
+        assertThrows(EvaluationException.class, () -> evaluate(
+            "class T { boolean m() { return (\"a\" + null) == \"anull\"; } }",
+            "\"a\" + null"));
+    }
+
+    @Test
+    void doesNotFoldMethodCall() {
+        // A call is not a constant expression (JLS 15.29). Folding it would remove the
+        // call, including its side effects, from the program.
+        assertThrows(EvaluationException.class, () -> evaluate(
+            "class T { String id(String s) { return \"x\"; } "
+                + "String m() { return \"a\" + id(\"b\"); } }",
+            "\"a\" + id(\"b\")"));
+    }
+
+    @Test
+    void doesNotFoldArrayAccess() {
+        assertThrows(EvaluationException.class, () -> evaluate(
+            "class T { String m(String[] arr) { return \"a\" + arr[1]; } }",
+            "\"a\" + arr[1]"));
+    }
+
+    @Test
+    void doesNotFoldConditionalWithNonConstantCondition() {
+        assertThrows(EvaluationException.class, () -> evaluate(
+            "class T { String m(boolean flag) { return \"a\" + (flag ? \"b\" : \"c\"); } }",
+            "\"a\" + (flag ? \"b\" : \"c\")"));
+    }
+
+    @Test
+    void doesNotFoldObjectCreation() {
+        assertThrows(EvaluationException.class, () -> evaluate(
+            "class T { String m() { return \"a\" + new String(\"b\"); } }",
+            "\"a\" + new String(\"b\")"));
+    }
+
+    @Test
+    void foldsConditionalWithConstantCondition() throws EvaluationException {
         Expression out = evaluate(
-            "class T { String m() { return \"x\" + null + true; } }",
-            "\"x\" + null + true");
+            "class T { String m() { return \"a\" + (true ? \"b\" : \"c\"); } }",
+            "\"a\" + (true ? \"b\" : \"c\")");
         assertInstanceOf(StringLiteralExpr.class, out);
-        assertEquals("xnulltrue", out.asStringLiteralExpr().asString());
+        assertEquals("ab", out.asStringLiteralExpr().asString());
+    }
+
+    @Test
+    void foldsPrimitiveCastToChar() throws EvaluationException {
+        // (char) 98 promotes to int in the concatenation: Java prints "b"
+        Expression out = evaluate(
+            "class T { String m() { return \"\" + (char) 98; } }",
+            "\"\" + (char) 98");
+        assertInstanceOf(StringLiteralExpr.class, out);
+        assertEquals("b", out.asStringLiteralExpr().asString());
+    }
+
+    @Test
+    void foldsPrimitiveCastToInt() throws EvaluationException {
+        // (int) 'a' is the int 97: Java prints "97", not "a"
+        Expression out = evaluate(
+            "class T { String m() { return \"\" + (int) 'a'; } }",
+            "\"\" + (int) 'a'");
+        assertInstanceOf(StringLiteralExpr.class, out);
+        assertEquals("97", out.asStringLiteralExpr().asString());
+    }
+
+    @Test
+    void doesNotFoldCastToReferenceType() throws EvaluationException {
+        assertThrows(EvaluationException.class, () -> evaluate(
+            "class T { String m(String x) { return \"a\" + (String) x; } }",
+            "\"a\" + (String) x"));
+    }
+
+    @Test
+    void foldsLongEqualityExactly() throws EvaluationException {
+        // 9007199254740993 and 9007199254740992 are distinct longs that merge in double
+        // precision; the fold must keep false, not the double-merged true
+        Expression out = evaluate(
+            "class T { static final long A = 9007199254740993L; "
+                + "static final long B = 9007199254740992L; "
+                + "boolean m() { return A == B; } }",
+            "A == B");
+        assertInstanceOf(BooleanLiteralExpr.class, out);
+        assertFalse(out.asBooleanLiteralExpr().getValue());
+    }
+
+    @Test
+    void foldsStringLiteralWithEscapingRoundTrip() throws EvaluationException {
+        // "a" + '\n' must survive a print/parse round trip even though the folded value
+        // contains a control character, and "a" + '\\' + "n" keeps its backslash
+        var cce = new ConstantExpressionEvaluator();
+        StringLiteralExpr newline = cce.evaluate("\"a\" + '\\n'").asStringLiteralExpr();
+        assertEquals("a\n", newline.asString());
+        assertEquals("a\n",
+            cce.evaluate(newline.toString()).asStringLiteralExpr().asString());
+        StringLiteralExpr backslash = cce.evaluate("\"a\" + '\\\\' + \"n\"").asStringLiteralExpr();
+        assertEquals("a\\n", backslash.asString());
+        assertEquals("a\\n",
+            cce.evaluate(backslash.toString()).asStringLiteralExpr().asString());
     }
 
     @Test

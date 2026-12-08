@@ -20,7 +20,8 @@ import com.github.javaparser.ast.key.KeyEscapeExpression;
 import com.github.javaparser.ast.key.KeyPassiveExpression;
 import com.github.javaparser.ast.key.sv.KeyExpressionSV;
 import com.github.javaparser.ast.stmt.ExplicitConstructorInvocationStmt;
-import com.github.javaparser.ast.visitor.GenericVisitorAdapter;
+import com.github.javaparser.ast.type.PrimitiveType;
+import com.github.javaparser.ast.visitor.GenericVisitorWithDefaults;
 import com.github.javaparser.resolution.types.ResolvedType;
 import org.jspecify.annotations.Nullable;
 
@@ -56,7 +57,9 @@ public class ConstantExpressionEvaluator {
             return new BooleanLiteralExpr((Boolean) value);
         }
         if (value instanceof String) {
-            return new StringLiteralExpr(value.toString());
+            // setString escapes special characters (JLS 3.10.7), so a folded value with
+            // quotes, backslashes or line breaks is written back as valid source text.
+            return new StringLiteralExpr(value.toString()).setString(value.toString());
         }
         if (value instanceof Integer) {
             return new IntegerLiteralExpr(value.toString());
@@ -77,9 +80,23 @@ public class ConstantExpressionEvaluator {
             return new IntegerLiteralExpr(value.toString());
         }
         if (value instanceof Character) {
-            return new CharLiteralExpr(value.toString());
+            return new CharLiteralExpr(escapeCharLiteral((Character) value));
         }
         throw new EvaluationException("Can not express the given value as a literal", null);
+    }
+
+    /** Escapes a character for use inside a Java char literal (JLS 3.10.6). */
+    private static String escapeCharLiteral(char c) {
+        return switch (c) {
+            case '\'' -> "\\'";
+            case '\\' -> "\\\\";
+            case '\n' -> "\\n";
+            case '\r' -> "\\r";
+            case '\t' -> "\\t";
+            case '\b' -> "\\b";
+            case '\f' -> "\\f";
+            default -> c < 0x20 ? String.format("\\u%04x", (int) c) : String.valueOf(c);
+        };
     }
 
     public Expression evaluate(String string) throws EvaluationException {
@@ -87,14 +104,15 @@ public class ConstantExpressionEvaluator {
     }
 
     private static class ConstantExpressionEvaluatorVisitor
-            extends GenericVisitorAdapter<Object, Void> {
+            extends GenericVisitorWithDefaults<Object, Void> {
 
         /**
-         * Marker for the Java {@code null} literal. It is a constant that stringifies
-         * to {@code "null"}, unlike the evaluator's {@code null} return value, which
-         * signals that an expression is not a compile-time constant.
+         * Marker for an expression that is not a compile-time constant (JLS 15.29). The visitor
+         * is based on {@link GenericVisitorWithDefaults}, so every node type that is not
+         * explicitly handled reports this marker instead of the value of a constant sub-expression
+         * it happens to contain.
          */
-        private static final Object NULL_VALUE = new Object();
+        private static final Object NOT_CONSTANT = new Object();
 
         private final Queue<FieldDeclaration> path = new LinkedList<>();
 
@@ -103,23 +121,28 @@ public class ConstantExpressionEvaluator {
             Collections.newSetFromMap(new IdentityHashMap<>());
 
         @Override
+        public Object defaultAction(Node n, Void arg) {
+            return NOT_CONSTANT;
+        }
+
+        @Override
         public Object visit(ArrayAccessExpr n, Void arg) {
-            return super.visit(n, arg);
+            return NOT_CONSTANT;
         }
 
         @Override
         public Object visit(ArrayCreationExpr n, Void arg) {
-            return super.visit(n, arg);
+            return NOT_CONSTANT;
         }
 
         @Override
         public Object visit(ArrayInitializerExpr n, Void arg) {
-            return super.visit(n, arg);
+            return NOT_CONSTANT;
         }
 
         @Override
         public Object visit(AssignExpr n, Void arg) {
-            return super.visit(n, arg);
+            return NOT_CONSTANT;
         }
 
         @Override
@@ -258,7 +281,7 @@ public class ConstantExpressionEvaluator {
 
         /** Compares two constant values under binary numeric promotion (JLS 5.6.2). */
         private static boolean equalValues(Object left, Object right) {
-            if (left == null || right == null) {
+            if (!isConstantValue(left) || !isConstantValue(right)) {
                 // an operand that is not a compile-time constant cannot be folded
                 throw new RuntimeException();
             }
@@ -266,6 +289,10 @@ public class ConstantExpressionEvaluator {
                 throw new RuntimeException();
             }
             if (isNumeric(left)) {
+                if (left instanceof Long && right instanceof Long) {
+                    // compare as long, not as double: doubles merge distinct values above 2^53
+                    return ((Long) left).longValue() == ((Long) right).longValue();
+                }
                 if (isIntOperand(left) && isIntOperand(right)) {
                     return toIntOperand(left) == toIntOperand(right);
                 }
@@ -288,9 +315,14 @@ public class ConstantExpressionEvaluator {
             return notRepresentable(value);
         }
 
+        /** True for a value produced by a truly constant sub-expression. */
+        private static boolean isConstantValue(Object value) {
+            return value != null && value != NOT_CONSTANT;
+        }
+
         /** String concatenation of two constant values (JLS 15.18.1). */
         private static String concatenate(Object left, Object right) {
-            if (left == null || right == null) {
+            if (!isConstantValue(left) || !isConstantValue(right)) {
                 // one side is not a compile-time constant: the concatenation is not either
                 // (JLS 15.29) and must not fold to a literal
                 throw new RuntimeException("operand is not a compile-time constant");
@@ -300,9 +332,6 @@ public class ConstantExpressionEvaluator {
 
         /** Converts a constant value to a String under string conversion (JLS 5.1.11). */
         private static String stringValue(Object value) {
-            if (value == NULL_VALUE) {
-                return "null";
-            }
             if (value instanceof String string) {
                 return string;
             }
@@ -326,12 +355,36 @@ public class ConstantExpressionEvaluator {
 
         @Override
         public Object visit(CastExpr n, Void arg) {
-            return super.visit(n, arg);
+            // A cast to a primitive type of a constant operand is a constant expression
+            // (JLS 15.29); casts to reference types are not.
+            if (n.getType() instanceof PrimitiveType primitive) {
+                Object value = n.getExpression().accept(this, arg);
+                if (!isConstantValue(value)) {
+                    return NOT_CONSTANT;
+                }
+                return castToPrimitive(value, primitive);
+            }
+            return NOT_CONSTANT;
+        }
+
+        /** Applies a Java narrowing or widening cast to a constant primitive value. */
+        private static Object castToPrimitive(Object value, PrimitiveType primitive) {
+            return switch (primitive.getType()) {
+                case BOOLEAN -> value instanceof Boolean aBoolean ? aBoolean
+                        : notRepresentable(value);
+                case BYTE -> Byte.valueOf((byte) asInt(value));
+                case CHAR -> Character.valueOf((char) asInt(value));
+                case SHORT -> Short.valueOf((short) asInt(value));
+                case INT -> Integer.valueOf(asInt(value));
+                case LONG -> Long.valueOf(asLong(value));
+                case FLOAT -> Float.valueOf(asFloat(value));
+                case DOUBLE -> Double.valueOf(asDouble(value));
+            };
         }
 
         @Override
         public Object visit(CharLiteralExpr n, Void arg) {
-            return n.getValue().charAt(0);
+            return n.asChar();
         }
 
         @Override
@@ -341,7 +394,14 @@ public class ConstantExpressionEvaluator {
 
         @Override
         public Object visit(ConditionalExpr n, Void arg) {
-            return super.visit(n, arg);
+            // A conditional expression is a constant expression only if its condition is a
+            // constant boolean: then the selected branch is evaluated (JLS 15.29).
+            Object condition = n.getCondition().accept(this, arg);
+            if (condition instanceof Boolean b) {
+                return b ? n.getThenExpr().accept(this, arg)
+                        : n.getElseExpr().accept(this, arg);
+            }
+            return NOT_CONSTANT;
         }
 
         @Override
@@ -365,13 +425,15 @@ public class ConstantExpressionEvaluator {
                 (FieldDeclaration) n.resolve().asField().toAst().orElse(null);
             if (fd.isFinal() && fd.isStatic() && !path.contains(fd)) {
                 path.add(fd);
-                var result = super.visit(fd, arg);
+                var result = fd.getVariables().getFirst().getInitializer()
+                        .map(initializer -> initializer.accept(this, arg))
+                        .orElse(null);
                 path.remove(fd);
                 Object converted = convertToDeclaredType(result,
                     fd.getVariables().getFirst().getType().resolve());
                 return converted;
             } else {
-                return null;
+                return NOT_CONSTANT;
             }
         }
 
@@ -553,7 +615,9 @@ public class ConstantExpressionEvaluator {
 
         @Override
         public Object visit(NullLiteralExpr n, Void arg) {
-            return NULL_VALUE;
+            // The null literal is not a primitive or String literal, hence not a constant
+            // expression (JLS 15.29); e.g. "a" + null must not fold.
+            return NOT_CONSTANT;
         }
 
         @Override
