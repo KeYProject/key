@@ -14,9 +14,11 @@ import java.util.Set;
 
 import de.uka.ilkd.key.java.loader.CompilationUnitMerger;
 import de.uka.ilkd.key.java.loader.JmlScope;
+import de.uka.ilkd.key.java.transformations.MarkerStatementHelper;
 import de.uka.ilkd.key.settings.ProofIndependentSettings;
 import de.uka.ilkd.key.speclang.jml.pretranslation.JMLModifier;
 import de.uka.ilkd.key.speclang.njml.JmlFacade;
+import de.uka.ilkd.key.speclang.njml.JmlProofScriptSupport;
 import de.uka.ilkd.key.util.parsing.BuildingExceptions;
 import de.uka.ilkd.key.util.parsing.BuildingIssue;
 
@@ -45,6 +47,7 @@ import com.github.javaparser.ast.expr.StringLiteralExpr;
 import com.github.javaparser.ast.expr.VariableDeclarationExpr;
 import com.github.javaparser.ast.jml.body.JmlClassLevelDeclaration;
 import com.github.javaparser.ast.jml.body.JmlFieldDeclaration;
+import com.github.javaparser.ast.jml.body.JmlLemmaDeclaration;
 import com.github.javaparser.ast.jml.body.JmlMethodDeclaration;
 import com.github.javaparser.ast.jml.doc.JmlDoc;
 import com.github.javaparser.ast.jml.doc.JmlDocDeclaration;
@@ -61,6 +64,7 @@ import com.github.javaparser.ast.stmt.LabeledStmt;
 import com.github.javaparser.ast.stmt.Statement;
 import com.github.javaparser.ast.type.ArrayType;
 import com.github.javaparser.ast.type.ClassOrInterfaceType;
+import com.github.javaparser.ast.type.PrimitiveType;
 import com.github.javaparser.ast.type.Type;
 import com.github.javaparser.resolution.UnsolvedSymbolException;
 import org.jspecify.annotations.NonNull;
@@ -103,9 +107,6 @@ public final class JMLTransformer extends JavaTransformerAbstract {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(JMLTransformer.class);
 
-    /**
-     * Java modifiers that can appear in a textual JML model method declaration.
-     */
     public static final EnumSet<JMLModifier> JAVA_MODS =
         EnumSet.of(JMLModifier.ABSTRACT, JMLModifier.FINAL, JMLModifier.PRIVATE,
             JMLModifier.PROTECTED, JMLModifier.PUBLIC, JMLModifier.STATIC);
@@ -284,6 +285,9 @@ public final class JMLTransformer extends JavaTransformerAbstract {
                         initialize(td, decl);
                     }
                 }
+                // JML lemma declarations are class-level in JMLtk, but KeY verifies them as
+                // boolean model methods whose contract is the lemma.
+                case JmlLemmaDeclaration lemma -> replaceMember(td, lemma, transformLemma(lemma));
                 // Class level specifications: invariants, initially clauses, axioms,
                 // represents clauses and accessible-clauses. They stay on the JMLtk type and
                 // are read by the JMLSpecExtractor. Since the JmlMethodDeclaration and
@@ -652,6 +656,35 @@ public final class JMLTransformer extends JavaTransformerAbstract {
     /**
      * Replaces the given wrapper member by the contained declaration within {@code td}.
      */
+    /**
+     * Turns a JML {@code \lemma} declaration into the boolean model method that KeY verifies:
+     * its contract is the lemma's contract, and the {@code \by} script is kept on the method for
+     * the lemma-script macro. The following member does not inherit the lemma's contract or
+     * modifiers (JMLtk already models that separation).
+     *
+     * @param lemma the lemma declaration
+     * @return the synthesized model method
+     */
+    private static MethodDeclaration transformLemma(JmlLemmaDeclaration lemma) {
+        MethodDeclaration method = new MethodDeclaration();
+        method.setName(lemma.getName());
+        method.setType(new PrimitiveType(PrimitiveType.Primitive.BOOLEAN));
+        method.addModifier(Modifier.DefaultKeyword.JML_MODEL);
+        for (Modifier modifier : lemma.getModifiers()) {
+            method.addModifier(modifier.getKeyword());
+        }
+        for (Parameter parameter : lemma.getParameters()) {
+            method.addParameter(parameter.getType().clone(), parameter.getNameAsString());
+        }
+        lemma.getContract()
+                .ifPresent(contract -> method.setContracts(new NodeList<>(contract.clone())));
+        lemma.getRange().ifPresent(method::setRange);
+        method.setData(MarkerStatementHelper.KEY_LEMMA, Boolean.TRUE);
+        method.setData(MarkerStatementHelper.KEY_LEMMA_SCRIPT,
+            JmlProofScriptSupport.toProofScript(lemma, lemma.getScript()));
+        return method;
+    }
+
     private static void replaceMember(TypeDeclaration<?> td, BodyDeclaration<?> oldMember,
             BodyDeclaration<?> newMember) {
         if (!td.replace(oldMember, newMember)) {
