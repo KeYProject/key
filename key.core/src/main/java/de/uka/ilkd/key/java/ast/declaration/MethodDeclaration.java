@@ -486,4 +486,14 @@ public class MethodDeclaration extends JavaDeclaration
     public JMLModifiers getJmlModifiers() {
         return jmlModifiers;
     }
+
+    /**
+     * Returns whether this method is the signature synthesized for a JML {@code \lemma}
+     * declaration.
+     *
+     * @return {@code true} for a lemma pseudo-method
+     */
+    public boolean isLemma() {
+        return containsModifier(ModifierKind.JML_LEMMA);
+    }
 }
