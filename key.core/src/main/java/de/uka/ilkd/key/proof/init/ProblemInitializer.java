@@ -9,22 +9,16 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
-import java.util.concurrent.atomic.AtomicReference;
 
 import de.uka.ilkd.key.java.*;
 import de.uka.ilkd.key.java.ast.NonTerminalProgramElement;
-import de.uka.ilkd.key.java.ast.PositionInfo;
 import de.uka.ilkd.key.java.ast.ProgramElement;
 import de.uka.ilkd.key.java.ast.abstraction.Field;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.abstraction.Type;
 import de.uka.ilkd.key.java.ast.declaration.ClassDeclaration;
 import de.uka.ilkd.key.java.ast.declaration.InterfaceDeclaration;
-import de.uka.ilkd.key.java.ast.declaration.MethodDeclaration;
 import de.uka.ilkd.key.java.ast.declaration.TypeDeclaration;
-import de.uka.ilkd.key.java.ast.reference.FieldReference;
-import de.uka.ilkd.key.java.ast.reference.ThisReference;
-import de.uka.ilkd.key.java.visitor.JavaASTWalker;
 import de.uka.ilkd.key.ldt.HeapLDT;
 import de.uka.ilkd.key.logic.NamespaceSet;
 import de.uka.ilkd.key.logic.label.OriginTermLabelFactory;
@@ -47,7 +41,6 @@ import de.uka.ilkd.key.settings.ProofIndependentSettings;
 import de.uka.ilkd.key.settings.ProofSettings;
 import de.uka.ilkd.key.speclang.PositionedString;
 import de.uka.ilkd.key.util.Debug;
-import de.uka.ilkd.key.util.KeYTypeUtil;
 import de.uka.ilkd.key.util.MiscTools;
 import de.uka.ilkd.key.util.ProgressMonitor;
 import de.uka.ilkd.key.util.parsing.BuildingExceptions;
@@ -303,8 +296,6 @@ public final class ProblemInitializer {
             JavaModel.createJavaModel(javaPath, classPath, bootClassPath, includes,
                 initialFile));
 
-        checkStaticContexts(initConfig);
-
         // Pre-materialise the default execution context (the synthetic __Default__ class) here,
         // single-threaded, so the matcher never has to register it lazily during proving. Otherwise
         // the first match of a context-block modality without an explicit execution context would
@@ -315,64 +306,6 @@ public final class ProblemInitializer {
         // fixed once proving starts. Unconditional on purpose: inline-program proofs can need it
         // even when javaPath is null, and it is a no-op when already created.
         initConfig.getServices().getJavaInfo().getDefaultExecutionContext();
-    }
-
-    /**
-     * Rejects instance field accesses in static methods. Java forbids them; the Java front-end
-     * otherwise installs an implicit {@code this} reference and symbolic execution fails later
-     * with a NullPointerException (issue #1120).
-     */
-    private void checkStaticContexts(InitConfig initConfig) throws ProofInputException {
-        JavaInfo javaInfo = initConfig.getServices().getJavaInfo();
-        for (KeYJavaType kjt : javaInfo.getAllKeYJavaTypes()) {
-            if (KeYTypeUtil.isLibraryClass(kjt)
-                    || !(kjt.getJavaType() instanceof TypeDeclaration)) {
-                continue;
-            }
-            for (IProgramMethod pm : javaInfo.getAllProgramMethodsLocallyDeclared(kjt)) {
-                if (!pm.isStatic() || pm.getBody() == null) {
-                    continue;
-                }
-                AtomicReference<FieldReference> violation = new AtomicReference<>();
-                new JavaASTWalker(pm.getBody()) {
-                    @Override
-                    protected void doAction(ProgramElement node) {
-                        if (node instanceof FieldReference fr
-                                && fr.getReferencePrefix() instanceof ThisReference) {
-                            violation.compareAndSet(null, fr);
-                        }
-                    }
-
-                    @Override
-                    protected boolean done() {
-                        return violation.get() != null;
-                    }
-
-                    @Override
-                    protected void walk(ProgramElement node) {
-                        // Nested types have their own static/instance context; their methods are
-                        // checked separately from the method list.
-                        if (node instanceof TypeDeclaration) {
-                            return;
-                        }
-                        // Instance members of local/anonymous classes have their own this.
-                        if (node instanceof MethodDeclaration md && !md.isStatic()) {
-                            return;
-                        }
-                        super.walk(node);
-                    }
-                }.start();
-
-                FieldReference violationRef = violation.get();
-                if (violationRef != null) {
-                    PositionInfo pos = violationRef.getPositionInfo();
-                    throw new ProofInputException(
-                        "Instance field access '" + violationRef.getProgramVariable().name()
-                            + "' in static method " + pm.getName()
-                            + (pos != null ? " at " + pos : "") + " is not allowed.");
-                }
-            }
-        }
     }
 
     /**

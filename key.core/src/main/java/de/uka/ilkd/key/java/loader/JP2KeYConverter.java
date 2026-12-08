@@ -916,6 +916,33 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         return null;
     }
 
+    /**
+     * Returns whether the given node occurs in a static context, i.e. in the body of a static
+     * method, in a static initializer, or in the initializer of a static field.
+     * <p>
+     * Only the innermost enclosing member decides: nested types as well as local and anonymous
+     * classes introduce their own {@code this}, and their members are reached first while walking
+     * up the tree. If no enclosing member exists, the context is unknown and {@code false} is
+     * returned.
+     */
+    private static boolean isInStaticContext(Node node) {
+        Node current = node.getParentNode().orElse(null);
+        while (current != null) {
+            if (current instanceof MethodDeclaration method) {
+                return method.isStatic();
+            } else if (current instanceof ConstructorDeclaration
+                    || current instanceof CompactConstructorDeclaration) {
+                return false;
+            } else if (current instanceof InitializerDeclaration initializer) {
+                return initializer.isStatic();
+            } else if (current instanceof FieldDeclaration field) {
+                return field.isStatic();
+            }
+            current = current.getParentNode().orElse(null);
+        }
+        return false;
+    }
+
     @Override
     public Object visit(JmlExpressionStmt n, Void arg) {
         PositionInfo pi = createPositionInfo(n);
@@ -1251,6 +1278,13 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         }
         final IProgramVariable variable = spec.getProgramVariable();
         if (target.isField() && variable instanceof ProgramVariable pv && pv.isMember()) {
+            // Java has no instance to refer to in a static context. Without this check,
+            // FieldReference would silently insert an implicit `this` and proving would fail
+            // later with an NPE (issue #1120).
+            if (!pv.isStatic() && isInStaticContext(n)) {
+                reportError(n, "Instance field access '" + n.getNameAsString()
+                    + "' from a static context is not allowed (there is no 'this').");
+            }
             return new FieldReference(createPositionInfo(n), createComments(n), pv,
                 implicitFieldPrefix(n, target.asField()));
         }
