@@ -78,6 +78,8 @@ public class UniverseMethodContractAdder extends JavaTransformerAbstract {
                     // for RepOnly methods we know that they can only access the `repfp`
                     // of the corresponding object. Therefore the complement of the `repfp`
                     // can never be assigned. It is therefore added as `assignable_free`.
+                    // The semantics of assignable_free are described further here:
+                    // https://github.com/KeYProject/key/pull/3188.
                     var complementContext = new LabeledParserRuleContext(
                         JmlFacade.parseExpr("\\set_minus(\\dl_allLocs(), \\dl_repfp(this))"));
                     sc.addClause(ASSIGNABLE_FREE, null, complementContext);
@@ -102,11 +104,14 @@ public class UniverseMethodContractAdder extends JavaTransformerAbstract {
 
     private static LabeledParserRuleContext getOwnershipContext(String varName,
             AnnotationExpr annot) {
-        String fstring = annot.getNameAsString().equals("Rep")
-                ? "%1$s != null ==> this == \\dl_owner(%1$s)"
-                : annot.getNameAsString().equals("Peer")
-                        ? "%1$s != null ==> \\dl_owner(this) == \\dl_owner(%1$s)"
-                        : "%1$s != null ==> \\dl_dominates(this, %1$s)";
+        String fstring = switch (annot.getNameAsString()) {
+            case "Rep" -> "%1$s != null ==> this == \\dl_owner(%1$s)";
+            case "Peer" -> "%1$s != null ==> \\dl_owner(this) == \\dl_owner(%1$s)";
+            case "Dom" -> "%1$s != null ==> \\dl_dominates(this, %1$s)";
+            default -> null;
+        };
+
+        assert fstring != null : "only the annotations Rep, Peer or Dom have an ownership context!";
         String expr = String.format(fstring, varName);
         return new LabeledParserRuleContext(JmlFacade.parseExpr(expr));
     }

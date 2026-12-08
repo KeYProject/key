@@ -272,6 +272,9 @@ public class JavaCompilerCheckFacade {
             LOGGER.info("{}", e);
         }
 
+        // Here we link the universe annotations to the java compiler. This is required
+        // since it would otherwise not be able to find the annotations and would error
+        // out.
         if (jarUri != null) {
             Path path = Path.of(jarUri).resolve("universe/qual");
             List<String> universeFiles =
