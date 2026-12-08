@@ -38,6 +38,7 @@ public enum ModifierKind {
     JML_NULLABLE("nullable"),
     JML_GHOST("ghost"),
     JML_MODEL("model"),
+    JML_LEMMA("lemma"),
     JML_SPEC_PUBLIC("spec_public"),
     JML_SPEC_PACKAGE("spec_package"),
     JML_SPEC_PROTECTED("spec_protected"),
