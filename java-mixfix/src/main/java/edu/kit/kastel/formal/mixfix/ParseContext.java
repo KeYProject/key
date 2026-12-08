@@ -1,6 +1,11 @@
+/* This file is part of KeY - https://key-project.org
+ * KeY is licensed under the GNU General Public License Version 2, 
+ * or (at your option) any later version.
+ * SPDX-License-Identifier: GPL-2.0-or-later */
 package edu.kit.kastel.formal.mixfix;
 
 import java.util.List;
+
 // TODO: Auto-generated Javadoc
 public class ParseContext<R, T> {
 
@@ -16,7 +21,7 @@ public class ParseContext<R, T> {
         this.maxBinding = Integer.MAX_VALUE;
     }
 
-    private ParseContext(ParseContext<R,T> copyFrom) {
+    private ParseContext(ParseContext<R, T> copyFrom) {
         this.parser = copyFrom.parser;
         this.curPos = copyFrom.curPos;
         this.tokenStream = copyFrom.tokenStream;
@@ -75,13 +80,15 @@ public class ParseContext<R, T> {
         return curPos >= tokenStream.size();
     }
 
-    /* (non-Javadoc)
+    /*
+     * (non-Javadoc)
+     *
      * @see java.lang.Object#toString()
      */
     @Override
     public String toString() {
         return "ParseContext [curPos=" + curPos + ", maxBinding=" + getMaxBinding()
-                + ", result=" + result + "]";
+            + ", result=" + result + "]";
     }
 
     public int getCurrentPosition() {

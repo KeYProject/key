@@ -31,14 +31,12 @@ import de.uka.ilkd.key.nparser.JavaKeYParser.RealLiteralContext;
 import de.uka.ilkd.key.parser.NotDeclException;
 import de.uka.ilkd.key.pp.AbbrevMap;
 import de.uka.ilkd.key.proof.calculus.JavaDLSequentKit;
-import de.uka.ilkd.key.speclang.translation.SLTranslationException;
 import de.uka.ilkd.key.util.Debug;
 import de.uka.ilkd.key.util.ExceptionTools;
 import de.uka.ilkd.key.util.parsing.BuildingException;
 import de.uka.ilkd.key.util.parsing.BuildingExceptions;
 import de.uka.ilkd.key.util.parsing.BuildingIssue;
 
-import edu.kit.kastel.formal.mixfix.MixFixException;
 import org.key_project.logic.Name;
 import org.key_project.logic.Namespace;
 import org.key_project.logic.TermCreationException;
@@ -55,6 +53,7 @@ import org.key_project.util.collection.ImmutableSet;
 import org.key_project.util.java.StringUtil;
 import org.key_project.util.parsing.Position;
 
+import edu.kit.kastel.formal.mixfix.MixFixException;
 import org.antlr.v4.runtime.ParserRuleContext;
 import org.antlr.v4.runtime.Token;
 import org.jspecify.annotations.Nullable;
@@ -203,7 +202,7 @@ public class ExpressionBuilder extends DefaultBuilder {
     }
 
     @Override
-    public JTerm visitTerm(JavaKeYParser.TermContext ctx) {
+    public JTerm visitMixfix(JavaKeYParser.MixfixContext ctx) {
         try {
             return services.mixFixResolver.resolve(ctx);
         } catch (MixFixException e) {

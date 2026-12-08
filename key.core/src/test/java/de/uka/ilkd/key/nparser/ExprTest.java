@@ -45,7 +45,8 @@ public class ExprTest {
     public static KeyIO io;
 
     private KeyIO getIo() throws IOException {
-        if(io!=null) return io;
+        if (io != null)
+            return io;
 
         Services services = new Services(new JavaProfile());
         services.activateJava(null);

@@ -1,3 +1,7 @@
+/* This file is part of KeY - https://key-project.org
+ * KeY is licensed under the GNU General Public License Version 2, 
+ * or (at your option) any later version.
+ * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.nparser.builder;
 
 import java.util.ArrayList;
@@ -9,10 +13,10 @@ import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.nparser.JavaKeYLexer;
 import de.uka.ilkd.key.nparser.JavaKeYParser;
 
-import edu.kit.kastel.formal.mixfix.*;
 import org.key_project.logic.op.Function;
 import org.key_project.logic.op.Operator;
 
+import edu.kit.kastel.formal.mixfix.*;
 import org.antlr.v4.runtime.ParserRuleContext;
 import org.antlr.v4.runtime.Token;
 import org.antlr.v4.runtime.tree.ParseTree;
@@ -35,7 +39,7 @@ public class MixFixResolver {
         // ... others as well
     }
 
-    public JTerm resolve(JavaKeYParser.TermContext ctx) throws MixFixException {
+    public JTerm resolve(JavaKeYParser.MixfixContext ctx) throws MixFixException {
         List<Token> tokens = extractTokens(ctx);
         // Currently there is ~ at the beginning and end of mixfix parts
         tokens.remove(0);
