@@ -75,6 +75,7 @@ import com.github.javaparser.ast.visitor.GenericVisitorAdapter;
 import com.github.javaparser.ast.visitor.Visitable;
 import com.github.javaparser.resolution.UnsolvedSymbolException;
 import com.github.javaparser.resolution.declarations.ResolvedFieldDeclaration;
+import com.github.javaparser.resolution.declarations.ResolvedMethodDeclaration;
 import com.github.javaparser.resolution.declarations.ResolvedReferenceTypeDeclaration;
 import com.github.javaparser.resolution.declarations.ResolvedValueDeclaration;
 import com.github.javaparser.resolution.model.typesystem.ReferenceTypeImpl;
@@ -869,6 +870,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
             final ProgramVariable variable = getProgramVariableForFieldSpecification(decl);
 
             if (notFullyQualifiedName) { // regular field access
+                checkInstanceFieldAccess(n, n.getNameAsString(), variable);
                 ReferencePrefix prefix = accept(n.getScope());
                 return new FieldReference(pi, c, variable, prefix);
             } else {
@@ -941,6 +943,22 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
             current = current.getParentNode().orElse(null);
         }
         return false;
+    }
+
+    /**
+     * Rejects an access to a non-static field from a static context. Java has no instance there,
+     * but KeY would otherwise silently add an implicit {@code this} and fail much later with a
+     * {@code NullPointerException} in the type converter.
+     *
+     * @param node the field access
+     * @param name the name of the accessed field, as written in the source
+     * @param variable the resolved field
+     */
+    private void checkInstanceFieldAccess(Node node, String name, ProgramVariable variable) {
+        if (!variable.isStatic() && isInStaticContext(node)) {
+            reportError(node, "Instance field access '" + name
+                + "' from a static context is not allowed (there is no 'this').");
+        }
     }
 
     @Override
@@ -1151,6 +1169,21 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
             return instantiate(expressionTransformer, args, n);
         }
 
+        // A call without a receiver in a static context can only refer to a static method. An
+        // instance method would need a `this` that does not exist (issue #1120).
+        if (n.getScope().isEmpty() && isInStaticContext(n)) {
+            ResolvedMethodDeclaration resolved = null;
+            try {
+                resolved = n.resolve();
+            } catch (RuntimeException e) {
+                // Unresolvable calls are reported by the regular diagnostics later on.
+            }
+            if (resolved != null && !resolved.isStatic()) {
+                reportError(n, "Instance method call '" + n.getNameAsString()
+                    + "' from a static context is not allowed (there is no 'this').");
+            }
+        }
+
         MethodName name;
         if (n.getName().asString().startsWith("#")) {
             name = (MethodName) lookupSchemaVariable(n.getName().asString(), n.getName());
@@ -1278,13 +1311,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         }
         final IProgramVariable variable = spec.getProgramVariable();
         if (target.isField() && variable instanceof ProgramVariable pv && pv.isMember()) {
-            // Java has no instance to refer to in a static context. Without this check,
-            // FieldReference would silently insert an implicit `this` and proving would fail
-            // later with an NPE (issue #1120).
-            if (!pv.isStatic() && isInStaticContext(n)) {
-                reportError(n, "Instance field access '" + n.getNameAsString()
-                    + "' from a static context is not allowed (there is no 'this').");
-            }
+            checkInstanceFieldAccess(n, n.getNameAsString(), pv);
             return new FieldReference(createPositionInfo(n), createComments(n), pv,
                 implicitFieldPrefix(n, target.asField()));
         }
@@ -1477,6 +1504,9 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
 
     @Override
     public Object visit(SuperExpr n, Void arg) {
+        if (isInStaticContext(n)) {
+            reportError(n, "'super' cannot be referenced from a static context.");
+        }
         PositionInfo pi = createPositionInfo(n);
         List<Comment> c = createComments(n);
         ReferencePrefix path = null;
@@ -1532,6 +1562,9 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
 
     @Override
     public Object visit(ThisExpr n, Void arg) {
+        if (isInStaticContext(n)) {
+            reportError(n, "'this' cannot be referenced from a static context.");
+        }
         ReferencePrefix prefix = null;
         if (n.typeName() != null) {
             final String qualifier = n.typeName().asString();
