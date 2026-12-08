@@ -1,11 +1,7 @@
-/*
- * Copyright (C) 2010 Universitaet Karlsruhe, Germany
- *    written by Mattias Ulbrich
- * 
- * The system is protected by the GNU General Public License. 
- * See LICENSE.TXT for details.
- */
-
+/* This file is part of KeY - https://key-project.org
+ * KeY is licensed under the GNU General Public License Version 2, 
+ * or (at your option) any later version.
+ * SPDX-License-Identifier: GPL-2.0-or-later */
 package edu.kit.kastel.formal.mixfix;
 
 import java.util.AbstractList;
@@ -19,7 +15,7 @@ import java.util.List;
  * @author mattias ulbrich
  */
 public class MaxList<E> extends AbstractList<E> {
-    
+
     /**
      * The wrapped list.
      */
@@ -29,7 +25,7 @@ public class MaxList<E> extends AbstractList<E> {
      * yet.
      */
     private int maxIndex = -1;
-    
+
     /**
      * Gets the maximum index read so far.
      *
@@ -45,13 +41,15 @@ public class MaxList<E> extends AbstractList<E> {
      * Instantiates a new max list by w
      *
      * @param wrappedList
-     *            the wrapped list
+     *        the wrapped list
      */
     public MaxList(List<E> wrappedList) {
         this.wrappedList = wrappedList;
     }
 
-    /* (non-Javadoc)
+    /*
+     * (non-Javadoc)
+     *
      * @see java.util.AbstractList#get(int)
      */
     @Override
@@ -60,7 +58,9 @@ public class MaxList<E> extends AbstractList<E> {
         return wrappedList.get(index);
     }
 
-    /* (non-Javadoc)
+    /*
+     * (non-Javadoc)
+     *
      * @see java.util.AbstractCollection#size()
      */
     @Override

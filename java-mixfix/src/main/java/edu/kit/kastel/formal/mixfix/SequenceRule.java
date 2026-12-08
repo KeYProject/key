@@ -1,11 +1,7 @@
-/*
- * Copyright (C) 2010 Universitaet Karlsruhe, Germany
- *    written by Mattias Ulbrich
- *
- * The system is protected by the GNU General Public License.
- * See LICENSE.TXT for details.
- */
-
+/* This file is part of KeY - https://key-project.org
+ * KeY is licensed under the GNU General Public License Version 2, 
+ * or (at your option) any later version.
+ * SPDX-License-Identifier: GPL-2.0-or-later */
 package edu.kit.kastel.formal.mixfix;
 
 // TODO Finish Javadoc
@@ -40,11 +36,11 @@ public abstract class SequenceRule<R, T> implements MixFixRule<R, T> {
      * <b>not</b> change it after the invocation of this constructor
      *
      * @param sequence
-     *            the sequence
+     *        the sequence
      * @param leftBinding
-     *            the left binding
+     *        the left binding
      * @param rightBinding
-     *            the right binding
+     *        the right binding
      */
     protected SequenceRule(Matcher<T>[] sequence, int leftBinding, int rightBinding) {
         super();
@@ -116,11 +112,13 @@ public abstract class SequenceRule<R, T> implements MixFixRule<R, T> {
             }
 
             results = results.cons(context.getResult());
-            ADTList<ParseContext<R, T>> returnValue = continueParsing(context, 1, results, origMaxBinding);
+            ADTList<ParseContext<R, T>> returnValue =
+                continueParsing(context, 1, results, origMaxBinding);
             DebugLog.leave(returnValue);
             return returnValue;
         } else {
-            ADTList<ParseContext<R, T>> returnValue = continueParsing(context, 0, results, origMaxBinding);
+            ADTList<ParseContext<R, T>> returnValue =
+                continueParsing(context, 0, results, origMaxBinding);
             DebugLog.leave(returnValue);
             return returnValue;
         }
@@ -130,11 +128,11 @@ public abstract class SequenceRule<R, T> implements MixFixRule<R, T> {
      * Continue parsing.
      *
      * @param context
-     *            the context
+     *        the context
      * @param seqPos
-     *            the seq pos
+     *        the seq pos
      * @param results
-     *            the results
+     *        the results
      * @param origMaxBinding
      *
      * @return the aDT list< parse context< r, t>>
@@ -163,11 +161,11 @@ public abstract class SequenceRule<R, T> implements MixFixRule<R, T> {
             int minBinding = 0;
             if (seqPos == sequence.length - 1 && isRightRecursive()) {
                 // use right binding only in last position if that is nonterminal
-                minBinding = getRightBinding()+1;
+                minBinding = getRightBinding() + 1;
             }
 
 
-            if(context.hasFinished()) {
+            if (context.hasFinished()) {
                 DebugLog.leave("[]");
                 return ADTList.nil();
             }
@@ -179,7 +177,7 @@ public abstract class SequenceRule<R, T> implements MixFixRule<R, T> {
             for (ParseContext<R, T> parseContext : parseRes) {
                 ADTList<R> newRes = results.cons(parseContext.getResult());
                 resultCtxs = resultCtxs.consAll(continueParsing(parseContext,
-                        seqPos + 1, newRes, origMaxBinding));
+                    seqPos + 1, newRes, origMaxBinding));
             }
 
             DebugLog.leave(resultCtxs);
@@ -189,9 +187,9 @@ public abstract class SequenceRule<R, T> implements MixFixRule<R, T> {
 
             R r = makeResult(results.rev());
             context = context.setResult(r);
-            if(isRightRecursive()) {
+            if (isRightRecursive()) {
                 context = context.setMaxBinding(
-                        Math.min(getRightBinding(), context.getMaxBinding()));
+                    Math.min(getRightBinding(), context.getMaxBinding()));
             } else {
                 context = context.setMaxBinding(origMaxBinding);
             }
@@ -206,7 +204,7 @@ public abstract class SequenceRule<R, T> implements MixFixRule<R, T> {
      * Make result.
      *
      * @param results
-     *            the results
+     *        the results
      *
      * @return the r
      */

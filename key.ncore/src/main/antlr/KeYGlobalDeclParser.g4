@@ -66,7 +66,14 @@ func_decl
    ;
 
 func_decl_syntax
-   : SYNTAX (MIXFIX_HOLE | OPERATOR | simple_ident | LPAREN | RPAREN)+
+   : SYNTAX ( MIXFIX_HOLE | simple_ident | LPAREN | RPAREN
+            | PLUS | MINUS | STAR | SLASH | PERCENT | NOT | PRIMES | EXP
+            | EQUALS | NOT_EQUALS | IMP | EQV | ASSIGN | PARALLEL | DOT | DOTRANGE | AT
+            | LESS | LESSEQUAL | GREATER | GREATEREQUAL | GREATER_CONTD
+            | LGUILLEMETS | RGUILLEMETS | EQV
+            | UTF_UNION | UTF_INTERSECT | UTF_SETMINUS | UTF_PRECEDES | UTF_SUBSET_EQ
+            | UTF_SUBSEQ | UTF_IN
+            )+
    ;
 
 /**

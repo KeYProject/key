@@ -1,15 +1,12 @@
-/*
- * Copyright (C) 2010 Universitaet Karlsruhe, Germany
- *    written by Mattias Ulbrich
- * 
- * The system is protected by the GNU General Public License. 
- * See LICENSE.TXT for details.
- */
+/* This file is part of KeY - https://key-project.org
+ * KeY is licensed under the GNU General Public License Version 2, 
+ * or (at your option) any later version.
+ * SPDX-License-Identifier: GPL-2.0-or-later */
 package edu.kit.kastel.formal.mixfix;
 
 
 /**
- * Simple sample implementation 
+ * Simple sample implementation
  */
 public class SyntaxRule extends SequenceRule<String, String> {
 
@@ -50,7 +47,7 @@ public class SyntaxRule extends SequenceRule<String, String> {
     protected String makeResult(ADTList<String> parameters) {
         return name + parameters;
     }
-    
+
     @Override
     public String toString() {
         return name + " - " + description;

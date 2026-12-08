@@ -1,17 +1,15 @@
-/*
- * Copyright (C) 2010 Universitaet Karlsruhe, Germany
- *    written by Mattias Ulbrich
- *
- * The system is protected by the GNU General Public License.
- * See LICENSE.TXT for details.
- */
+/* This file is part of KeY - https://key-project.org
+ * KeY is licensed under the GNU General Public License Version 2, 
+ * or (at your option) any later version.
+ * SPDX-License-Identifier: GPL-2.0-or-later */
 package edu.kit.kastel.formal.mixfix;
 
-import org.junit.Before;
-import org.junit.Test;
-
 import java.util.Arrays;
-import static org.junit.Assert.*;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test cases for the {@link MixFixParser}.
@@ -21,16 +19,15 @@ public class TestMixFixParser {
     private MixFixParser<String, String> parser;
     private MixFixRuleCollection<String, String> coll;
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         coll = new MixFixRuleCollection<String, String>();
-        parser = new MixFixParser<String,String>(coll);
+        parser = new MixFixParser<String, String>(coll);
     }
 
     private String parse(String arg) throws MixFixException {
         String[] arr = arg.split(" ");
         String result = parser.parseExpression(Arrays.asList(arr));
-        System.out.println(arg + " ==> " + result);
         return result;
     }
 
@@ -88,7 +85,6 @@ public class TestMixFixParser {
             assertEquals("mult[exp[a,b],c]", parse("a ^ b * c"));
             assertEquals("mult[exp[a,minus[b]],c]", parse("a ^ - b * c"));
         } catch (MixFixException mfe) {
-            System.err.println(mfe.getToken());
             throw mfe;
         }
     }
@@ -115,7 +111,7 @@ public class TestMixFixParser {
      * outer sequence?
      *
      * This is ambiguous:
-     *   pre[b,inf[c,d]] and pre[inf[b,c],d] are both valid parse trees
+     * pre[b,inf[c,d]] and pre[inf[b,c],d] are both valid parse trees
      */
     @Test
     public void testInnerOuter() throws Exception {
@@ -123,16 +119,12 @@ public class TestMixFixParser {
         coll.addRule(new SyntaxRule("pre", "! _ : _ ", 5, 5));
         coll.addRule(new SyntaxRule("inf", "_ : _ ", 10, 10));
 
-        try {
-            parse("! b : c : d");
-            fail("Grammar is ambiguous, should be noticed");
-        } catch(MixFixException ex) {
-        }
+        assertThrows(MixFixException.class, () -> parse("! b : c : d"));
     }
 
     /*
      * This is ambiguous:
-     *   pre[inf[b,c], d] and inf[pre[b,c],d] are both valid parse trees
+     * pre[inf[b,c], d] and inf[pre[b,c],d] are both valid parse trees
      */
     @Test
     public void testInnerOuter2() throws Exception {
@@ -140,11 +132,7 @@ public class TestMixFixParser {
         coll.addRule(new SyntaxRule("pre", "! _ : _ ", 50, 50));
         coll.addRule(new SyntaxRule("inf", "_ : _ ", 10, 10));
 
-        try {
-            parse("! b : c : d");
-            fail("Grammar is ambiguous, should be noticed");
-        } catch(MixFixException ex) {
-        }
+        assertThrows(MixFixException.class, () -> parse("! b : c : d"));
     }
 
     @Test
@@ -171,11 +159,7 @@ public class TestMixFixParser {
         coll.addRule(new SyntaxRule("paren", "( _ )", 50, 50));
         coll.addRule(new SyntaxRule("prefix_F", "F _", 50, 50));
 
-        try {
-            parse("F ( x )");
-            fail("Grammar is ambiguous, should be noticed");
-        } catch(MixFixException ex) {
-        }
+        assertThrows(MixFixException.class, () -> parse("F ( x )"));
     }
 
     @Test
@@ -197,14 +181,14 @@ public class TestMixFixParser {
         coll.addRule(new SyntaxRule("mult", "_ * _", 20, 20));
 
         ParseContext<String, String> pc =
-                new ParseContext<String, String>(parser, Arrays.asList("a + b * c".split(" ")))
-                .consumeToken().setResult("a");
+            new ParseContext<String, String>(parser, Arrays.asList("a + b * c".split(" ")))
+                    .consumeToken().setResult("a");
 
         ADTList<ParseContext<String, String>> result = plusRule.parse(pc, 0);
         assertEquals("ParseContext [curPos=5, maxBinding=10, result=plus[a,mult[b,c]]]",
-                result.hd().toString());
+            result.hd().toString());
         assertEquals("ParseContext [curPos=3, maxBinding=10, result=plus[a,b]]",
-                result.tl().hd().toString());
+            result.tl().hd().toString());
     }
 
     @Test
@@ -215,24 +199,24 @@ public class TestMixFixParser {
         coll.addRule(new SyntaxRule("plus", "_ + _", 20, 20));
 
         assertEquals("ite[plus[a,b],plus[a,b],plus[a,b]]",
-                parse("if a + b then a + b else a + b"));
+            parse("if a + b then a + b else a + b"));
 
         assertEquals("plus[wite[plus[a,b],plus[a,b],a],b]",
-                parse("weakif a + b then a + b else a + b"));
+            parse("weakif a + b then a + b else a + b"));
     }
 
     @Test
     public void testVeryLargeGrammar() throws Exception {
         for (int i = 0; i < 100; i++) {
-            coll.addRule(new SyntaxRule("lit-" + i, ""+i, 0, 0));
-            coll.addRule(new SyntaxRule("no-"  + i, "_ -" + i + "- _", i, i));
+            coll.addRule(new SyntaxRule("lit-" + i, "" + i, 0, 0));
+            coll.addRule(new SyntaxRule("no-" + i, "_ -" + i + "- _", i, i));
         }
 
         assertEquals("no-22[no-22[lit-1[],no-33[lit-2[],lit-3[]]],lit-4[]]",
-                parse("1 -22- 2 -33- 3 -22- 4"));
+            parse("1 -22- 2 -33- 3 -22- 4"));
         assertEquals("no-11[no-22[no-22[lit-1[],no-33[lit-2[],lit-3[]]]," +
-                "lit-4[]],no-77[no-99[lit-5[],lit-5[]],lit-1[]]]",
-                parse("1 -22- 2 -33- 3 -22- 4 -11- 5 -99- 5 -77- 1"));
+            "lit-4[]],no-77[no-99[lit-5[],lit-5[]],lit-1[]]]",
+            parse("1 -22- 2 -33- 3 -22- 4 -11- 5 -99- 5 -77- 1"));
     }
 
     // was a bug
@@ -243,8 +227,8 @@ public class TestMixFixParser {
         coll.addRule(new SyntaxRule("mult", "_ * _", 20, 20));
 
         assertEquals("plus[plus[plus[plus[plus[a,mult[b,c]],d],e],f],g]",
-                parse("a + b * c + d + e + f + g"));
+            parse("a + b * c + d + e + f + g"));
         assertEquals("plus[plus[plus[plus[plus[a,b],mult[c,d]],e],f],g]",
-                parse("a + b + c * d + e + f + g"));
+            parse("a + b + c * d + e + f + g"));
     }
 }

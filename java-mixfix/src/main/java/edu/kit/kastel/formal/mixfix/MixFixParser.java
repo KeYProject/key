@@ -1,28 +1,25 @@
-/*
- * Copyright (C) 2010 Universitaet Karlsruhe, Germany
- *    written by Mattias Ulbrich
- *
- * The system is protected by the GNU General Public License.
- * See LICENSE.TXT for details.
- */
+/* This file is part of KeY - https://key-project.org
+ * KeY is licensed under the GNU General Public License Version 2, 
+ * or (at your option) any later version.
+ * SPDX-License-Identifier: GPL-2.0-or-later */
 package edu.kit.kastel.formal.mixfix;
-
-import org.jspecify.annotations.NonNull;
 
 import java.util.List;
 
+import org.jspecify.annotations.NonNull;
+
 /*
  * def expression(rbp=0):
- global token
- t = token
- token = next()
- left = t.nud()
- while rbp < token.lbp:
- t = token
- token = next()
- left = t.led(left)
-
- return left
+ * global token
+ * t = token
+ * token = next()
+ * left = t.nud()
+ * while rbp < token.lbp:
+ * t = token
+ * token = next()
+ * left = t.led(left)
+ *
+ * return left
  */
 
 /**
@@ -64,10 +61,10 @@ import java.util.List;
  * NUD is short for null denotation, LED for left denotation.
  *
  * @param R
- *            the result type of the parsing process.
+ *        the result type of the parsing process.
  *
  * @param T
- *            the type of the tokens to be used for parsing.
+ *        the type of the tokens to be used for parsing.
  *
  * @author mattias ulbrich
  *
@@ -83,7 +80,7 @@ public class MixFixParser<R, T> {
      * Instantiates a new mix fix parser.
      *
      * @param rules
-     *            the rules collection
+     *        the rules collection
      */
     public MixFixParser(MixFixRuleCollection<R, T> rules) {
         super();
@@ -97,12 +94,12 @@ public class MixFixParser<R, T> {
      * time).
      *
      * @param tokenStream
-     *            the token stream to examine.
+     *        the token stream to examine.
      *
      * @return the resulting object.
      *
      * @throws MixFixException
-     *             in case of syntax errors
+     *         in case of syntax errors
      */
     public R parseExpression(List<T> tokenStream) throws MixFixException {
 
@@ -112,16 +109,16 @@ public class MixFixParser<R, T> {
 
         MaxList<T> tokenMaxStream = new MaxList<T>(tokenStream);
         ParseContext<R, T> context = new ParseContext<R, T>(this,
-                tokenMaxStream);
+            tokenMaxStream);
         ADTList<ParseContext<R, T>> results = parseExpression(context, 0);
 
         if (results.isEmpty()) {
             int max = tokenMaxStream.getMaxReadIndex();
             T token = null;
-            if(max != -1) {
+            if (max != -1) {
                 token = tokenMaxStream.get(max);
             }
-		// TODO toekn may be null
+            // TODO toekn may be null
             throw new MixFixException("Syntax error near " + token, token);
         }
 
@@ -136,9 +133,10 @@ public class MixFixParser<R, T> {
                     goodResult = ctx;
                 } else {
                     throw new MixFixException(
-                            "Ambiguous parse results. Two results are:\n"
-                                    + goodResult.getResult() + ",\n"
-                                    + ctx.getResult(), tokenStream.get(0));
+                        "Ambiguous parse results. Two results are:\n"
+                            + goodResult.getResult() + ",\n"
+                            + ctx.getResult(),
+                        tokenStream.get(0));
                 }
             }
             maxPos = Math.max(maxPos, ctx.getCurrentPosition());
@@ -162,13 +160,14 @@ public class MixFixParser<R, T> {
      * This is the point were NUD-rules are queried.
      *
      * @param context
-     *            the context to use
+     *        the context to use
      * @param minBinding
-     *            the minimum left binding for the first operator
+     *        the minimum left binding for the first operator
      *
      * @return a list of contexts to proceed with
      */
-    ADTList<ParseContext<R, T>> parseExpression(@NonNull ParseContext<R, T> context, int minBinding) {
+    ADTList<ParseContext<R, T>> parseExpression(@NonNull ParseContext<R, T> context,
+            int minBinding) {
 
         DebugLog.enter(context, minBinding);
         ADTList<ParseContext<R, T>> result = ADTList.nil();
@@ -179,7 +178,7 @@ public class MixFixParser<R, T> {
         List<MixFixRule<R, T>> nudRules = rules.getNUDRules();
         for (MixFixRule<R, T> rule : nudRules) {
             ADTList<ParseContext<R, T>> resultCtxs = rule.parse(context,
-                    minBinding);
+                minBinding);
             for (ParseContext<R, T> resultCtx : resultCtxs) {
                 result = result.consAll(continueParsing(resultCtx, minBinding));
             }
@@ -195,9 +194,9 @@ public class MixFixParser<R, T> {
      * This is the point were LED-rules are queried.
      *
      * @param context
-     *            the context to use
+     *        the context to use
      * @param minBinding
-     *            the minimum left binding for the first operator
+     *        the minimum left binding for the first operator
      *
      * @return a list of contexts to proceed with
      */
@@ -217,7 +216,7 @@ public class MixFixParser<R, T> {
         List<MixFixRule<R, T>> ledRules = rules.getLEDRules();
         for (MixFixRule<R, T> rule : ledRules) {
             ADTList<ParseContext<R, T>> resultCtxs = rule.parse(context,
-                    minBinding);
+                minBinding);
             for (ParseContext<R, T> resultCtx : resultCtxs) {
                 // TODO should this not be resultCtx.getLastBinding?
                 result = result.consAll(continueParsing(resultCtx, minBinding));

@@ -243,7 +243,7 @@ public class FunctionPredicateBuilder extends DefaultBuilder {
             semanticError(ctx, "Function '" + funcName + "' is already defined!");
         }
 
-        if(ctx.func_decl_syntax() != null) {
+        if (ctx.func_decl_syntax() != null) {
             List<Token> tokens = MixFixResolver.extractTokens(ctx.func_decl_syntax());
             tokens.remove(0);
             services.mixFixResolver.addMixFixRule(f, tokens);
