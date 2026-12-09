@@ -1,9 +1,8 @@
-// position: 12/20
+// position: 10/26
 // verbose: true
-// broken: true
 // noException: false
 
-// Originally, the problem was: currently does not report an exception
+// A depends clause is not a clause of a specification case.
 
 class NamedAccessInContract {
 

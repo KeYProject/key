@@ -13,6 +13,7 @@ import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.proof.init.ProofInputException;
 import de.uka.ilkd.key.proof.io.ProblemLoaderException;
 import de.uka.ilkd.key.speclang.Contract;
+import de.uka.ilkd.key.speclang.FunctionalOperationContract;
 import de.uka.ilkd.key.util.HelperClassForTests;
 
 import org.junit.jupiter.api.Assertions;
@@ -56,6 +57,23 @@ public class ContractLoadingTests {
         final var contract = file.getProofContracts().getFirst();
         var proof = file.createProof(contract.createProofObl(file.getInitConfig()));
         Assertions.assertNotNull(proof);
+    }
+
+    /**
+     * Issue 3937: a depends clause with a visibility modifier adds no contract to the method
+     * that follows it.
+     */
+    @Test
+    void issue3937() throws ProblemLoaderException {
+        Path javaFile =
+            HelperClassForTests.TESTCASE_DIRECTORY.resolve("issues/3937/DependsClause.java");
+        KeYEnvironment<?> file = KeYEnvironment.load(javaFile);
+        long operationContracts =
+            file.getServices().getSpecificationRepository().getAllContracts().stream()
+                    .filter(FunctionalOperationContract.class::isInstance)
+                    .filter(c -> c.getTarget().name().toString().equals("DependsClause::get"))
+                    .count();
+        Assertions.assertEquals(1, operationContracts);
     }
 
     @Test
