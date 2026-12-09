@@ -218,6 +218,13 @@ class ToStringVisitor extends JmlParserBaseVisitor<String> {
     @Override
     public String visitAccessible_clause(JmlParser.Accessible_clauseContext ctx) {
         return "accessible " + accept(ctx.targetHeap())
+            + accept(ctx.rhs)
+            + ";";
+    }
+
+    @Override
+    public String visitDepends_clause(JmlParser.Depends_clauseContext ctx) {
+        return "accessible " + accept(ctx.targetHeap())
             + accept(ctx.lhs, ":")
             + accept(ctx.rhs)
             + accept(" \\measured_by ", ctx.mby)
