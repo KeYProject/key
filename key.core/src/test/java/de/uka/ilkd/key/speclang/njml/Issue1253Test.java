@@ -9,32 +9,59 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
+import de.uka.ilkd.key.speclang.Contract;
+import de.uka.ilkd.key.speclang.DependencyContract;
+import de.uka.ilkd.key.speclang.FunctionalOperationContract;
 
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Reproducer for issue #1253: parsing accessible clauses fails.
- * <p>
- * {@code Test.java} declares a method contract with an {@code accessible} clause and no explicit
- * {@code requires}. Loading it fails with an {@code AssertionError} in
- * {@code TextualTranslator.visitAccessible_clause}: the clause is translated on the class-level
- * path, where {@code methodContract} is {@code null}. An assertion error is not a diagnostic, so
- * the problem is unparseable without any hint about what is wrong.
+ * Tests for issue #1253: an accessible clause at the start of a specification case is a clause of
+ * that specification case. {@code Test.java} is the file attached to the issue.
  */
 class Issue1253Test {
+    private static KeYEnvironment<?> env;
 
-    private static Path testcase() throws Exception {
-        Path p = Paths.get(Issue1253Test.class.getResource("/testcase/issues/1253").toURI());
-        assertTrue(Files.isDirectory(p), "missing testcase directory: " + p);
-        return p;
+    @BeforeAll
+    static void load() throws Exception {
+        Path dir = Paths.get(Issue1253Test.class.getResource("/testcase/issues/1253").toURI());
+        assertTrue(Files.isDirectory(dir), "missing testcase directory: " + dir);
+        env = KeYEnvironment.load(dir, null, null, null);
+    }
+
+    @AfterAll
+    static void dispose() {
+        env.dispose();
+    }
+
+    /**
+     * Returns the number of contracts of the given kind whose target is the given method.
+     *
+     * @param method the method as {@code Class::name}
+     * @param kind the contract class
+     * @return the number of such contracts
+     */
+    private static long count(String method, Class<? extends Contract> kind) {
+        return env.getServices().getSpecificationRepository().getAllContracts().stream()
+                .filter(kind::isInstance)
+                .filter(contract -> contract.getTarget().name().toString().equals(method))
+                .count();
     }
 
     @Test
-    void accessibleClauseLoads() throws Exception {
-        Path dir = testcase();
-        assertDoesNotThrow(() -> KeYEnvironment.load(dir, null, null, null).dispose());
+    void accessibleClauseAloneFormsOneContract() {
+        assertEquals(1, count("Test::foo", FunctionalOperationContract.class));
+        assertEquals(1, count("Test::foo", DependencyContract.class));
+    }
+
+    @Test
+    void accessibleClauseBeforeRequiresFormsOneContract() {
+        assertEquals(1, count("LeadingAccessible::m", FunctionalOperationContract.class));
+        assertEquals(1, count("LeadingAccessible::m", DependencyContract.class));
     }
 }
