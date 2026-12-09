@@ -39,7 +39,7 @@ class Issue1120Test {
 
     @Test
     void instanceMemberAccessInStaticMethodIsRejected() throws Exception {
-        Path file = testcase("testcase/issues/1120/Test2.java");
+        Path file = testcase("testcase/issues/1120/implicitfield/Test2.java");
         ProblemLoaderException exception = assertThrows(ProblemLoaderException.class,
             () -> KeYEnvironment.load(file, null, null, null));
 
@@ -108,6 +108,14 @@ class Issue1120Test {
     @Test
     void instanceMemberAccessInInstanceMethodIsAccepted() throws Exception {
         Path file = testcase("testcase/issues/1120/valid/Valid.java");
+        assertDoesNotThrow(() -> KeYEnvironment.load(file, null, null, null));
+    }
+
+    @Test
+    void instanceFieldAccessThroughLocalVariableInStaticMethodIsAccepted() throws Exception {
+        // #1120 regression: access like `ra.a` where `ra` is a local variable is valid Java
+        // even from a static method; only an implicit/explicit `this` receiver is forbidden.
+        Path file = testcase("testcase/issues/1120/localreceiver/LocalReceiver.java");
         assertDoesNotThrow(() -> KeYEnvironment.load(file, null, null, null));
     }
 }
