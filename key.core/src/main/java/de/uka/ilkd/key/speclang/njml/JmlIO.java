@@ -335,7 +335,7 @@ public class JmlIO {
      * Translates the given context into a dependency contract, aka, accessible-clause or
      * depends-clause.
      *
-     * @param ctx should a {@link JmlParser.Accessible_clauseContext}
+     * @param ctx should a {@link JmlParser.Depends_clauseContext}
      * @return a dependency contract
      * @throws ClassCastException if the {@code ctx} is not suitable
      */
