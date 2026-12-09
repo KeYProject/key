@@ -901,7 +901,10 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
 
     /**
      * Returns whether the given node occurs in a static context, i.e. in the body of a static
-     * method, in a static initializer, or in the initializer of a static field.
+     * method, in a static initializer, in the initializer of a static field, or in the argument
+     * expressions of an explicit constructor invocation ({@code this(...)} / {@code super(...)});
+     * JLS §8.1.3 and §8.8.7.1, javac: "reference to x may only appear after an explicit
+     * constructor invocation".
      * <p>
      * Only the innermost enclosing member decides: nested types as well as local and anonymous
      * classes introduce their own {@code this}, and their members are reached first while walking
@@ -911,7 +914,10 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
     private static boolean isInStaticContext(Node node) {
         Node current = node.getParentNode().orElse(null);
         while (current != null) {
-            if (current instanceof MethodDeclaration method) {
+            if (current instanceof ExplicitConstructorInvocationStmt) {
+                // this(...)/super(...) arguments are evaluated before the receiver exists
+                return true;
+            } else if (current instanceof MethodDeclaration method) {
                 return method.isStatic();
             } else if (current instanceof ConstructorDeclaration
                     || current instanceof CompactConstructorDeclaration) {
