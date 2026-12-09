@@ -846,7 +846,12 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
             final ProgramVariable variable = getProgramVariableForFieldSpecification(decl);
 
             if (notFullyQualifiedName) { // regular field access
-                checkInstanceFieldAccess(n, n.getNameAsString(), variable);
+                // Only accesses through an explicit or implicit `this` (or `super`) need an
+                // instance receiver. Accesses through other expressions, e.g. a local variable in
+                // `ra.a`, are valid in static contexts and must not be rejected.
+                if (n.getScope() instanceof ThisExpr || n.getScope() instanceof SuperExpr) {
+                    checkInstanceFieldAccess(n, n.getNameAsString(), variable);
+                }
                 ReferencePrefix prefix = accept(n.getScope());
                 return new FieldReference(pi, c, variable, prefix);
             } else {
@@ -925,6 +930,12 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
      * Rejects an access to a non-static field from a static context. Java has no instance there,
      * but KeY would otherwise silently add an implicit {@code this} and fail much later with a
      * {@code NullPointerException} in the type converter.
+     * <p>
+     * This is only invoked when the receiver is (or would be) {@code this} or {@code super}: for
+     * bare field names resolved in {@link #visit(NameExpr, Void)}, and for
+     * {@code this.f} / {@code super.f} accesses in {@link #visit(FieldAccessExpr, Void)}. Accesses
+     * through any other expression (e.g. a local variable in {@code ra.f}) carry their own receiver
+     * and are valid in static contexts.
      *
      * @param node the field access
      * @param name the name of the accessed field, as written in the source
