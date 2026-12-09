@@ -118,4 +118,26 @@ class Issue1120Test {
         Path file = testcase("testcase/issues/1120/localreceiver/LocalReceiver.java");
         assertDoesNotThrow(() -> KeYEnvironment.load(file, null, null, null));
     }
+
+    @Test
+    void instanceFieldInConstructorInvocationArgumentIsRejected() throws Exception {
+        // JLS 8.8.7.1: an explicit constructor invocation introduces a static context, so
+        // `this(x)` must not read the instance field `x` (javac: "reference to x may only
+        // appear after an explicit constructor invocation").
+        Path file = testcase("testcase/issues/1120/ctorinvokearg/CtorInvocationArg.java");
+        ProblemLoaderException exception = assertThrows(ProblemLoaderException.class,
+            () -> KeYEnvironment.load(file, null, null, null));
+
+        assertThat(ExceptionTools.getMessages(exception))
+                .anySatisfy(
+                    message -> assertThat(message.text).contains("Instance field access 'x'"));
+    }
+
+    @Test
+    void instanceFieldInConstructorBodyAndConstantInvocationArgumentIsAccepted() throws Exception {
+        // Negative control for the explicit-constructor-invocation rule: an instance field access
+        // in a constructor body is fine, and a non-field argument of `this(...)` is fine too.
+        Path file = testcase("testcase/issues/1120/ctorbody/CtorBodyAccess.java");
+        assertDoesNotThrow(() -> KeYEnvironment.load(file, null, null, null));
+    }
 }
