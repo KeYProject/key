@@ -1967,21 +1967,22 @@ class Translator extends JmlParserBaseVisitor<Object> {
     private ContractClauses contractClauses = new ContractClauses();
 
     @Override
-    public Object visitAccessible_clause(JmlParser.Accessible_clauseContext ctx) {
-        if (ctx.COLON() != null || ctx.MEASURED_BY() != null) {// depends clause
-            // depends clause
-            SLExpression lhs = accept(ctx.lhs);
-            JTerm rhs = accept(ctx.rhs);
-            SLExpression mby = accept(ctx.mby);
-            assert lhs != null;
-            assert rhs != null;
-            try {
-                return termFactory.depends(lhs, rhs, mby);
-            } catch (Exception e) {
-                // weigl: seems strange maybe someone missed switched the values
-                return termFactory.depends(new SLExpression(rhs), lhs.getTerm(), mby);
-            }
+    public Object visitDepends_clause(JmlParser.Depends_clauseContext ctx) {
+        SLExpression lhs = accept(ctx.lhs);
+        JTerm rhs = accept(ctx.rhs);
+        SLExpression mby = accept(ctx.mby);
+        assert lhs != null;
+        assert rhs != null;
+        try {
+            return termFactory.depends(lhs, rhs, mby);
+        } catch (Exception e) {
+            // weigl: seems strange maybe someone missed switched the values
+            return termFactory.depends(new SLExpression(rhs), lhs.getTerm(), mby);
         }
+    }
+
+    @Override
+    public Object visitAccessible_clause(JmlParser.Accessible_clauseContext ctx) {
         final JTerm term = requireNonNull(accept(ctx.storeRefUnion()));
         JTerm t = termFactory.accessible(term);
         LocationVariable[] heaps = visitTargetHeap(ctx.targetHeap());

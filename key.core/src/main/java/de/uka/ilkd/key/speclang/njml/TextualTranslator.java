@@ -263,20 +263,26 @@ class TextualTranslator extends JmlParserBaseVisitor<Object> {
 
     @Override
     public Object visitAccessible_clause(JmlParser.Accessible_clauseContext ctx) {
-        boolean depends = ctx.MEASURED_BY() != null || ctx.COLON() != null;
+        assert methodContract != null;
         Name[] heaps = visitTargetHeap(ctx.targetHeap());
         final LabeledParserRuleContext ctx2 =
             LabeledParserRuleContext.createLabeledParserRuleContext(ctx,
                 OriginTermLabel.SpecType.ACCESSIBLE, attachOriginLabel);
         for (Name heap : heaps) {
-            if (depends) {
-                TextualJMLDepends d = new TextualJMLDepends(mods, heaps, ctx2);
-                finishConstruct(d);
-            } else if (methodContract != null) {
-                methodContract.addClause(ACCESSIBLE, heap, ctx2);
-            } else {
-                assert false;
-            }
+            methodContract.addClause(ACCESSIBLE, heap, ctx2);
+        }
+        return null;
+    }
+
+    @Override
+    public Object visitDepends_clause(JmlParser.Depends_clauseContext ctx) {
+        Name[] heaps = visitTargetHeap(ctx.targetHeap());
+        final LabeledParserRuleContext ctx2 =
+            LabeledParserRuleContext.createLabeledParserRuleContext(ctx,
+                OriginTermLabel.SpecType.ACCESSIBLE, attachOriginLabel);
+        for (Name heap : heaps) {
+            TextualJMLDepends d = new TextualJMLDepends(mods, heaps, ctx2);
+            finishConstruct(d);
         }
         return null;
     }
