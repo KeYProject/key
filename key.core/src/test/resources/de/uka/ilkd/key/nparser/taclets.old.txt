@@ -52018,7 +52018,7 @@ unsignedShiftRightJlongDef {
 }
 -----------------------------------------------------
 == wellFormedStorePrimitive (wellFormedStorePrimitive) =========================================
-\rules (programRules:Java) {
+\rules (programRules:Java & intRules:arithmeticSemanticsIgnoringOF) {
   wellFormedStorePrimitive {
     \schemaVar \term Field f;
     \schemaVar \term Heap h;
@@ -52083,7 +52083,7 @@ unsignedShiftRightJlongDef {
 }
 -----------------------------------------------------
 == wellFormedStorePrimitiveEQ (wellFormedStorePrimitiveEQ) =========================================
-\rules (programRules:Java) {
+\rules (programRules:Java & intRules:arithmeticSemanticsIgnoringOF) {
   wellFormedStorePrimitiveEQ {
     \schemaVar \term Heap EQ;
     \schemaVar \term Field f;
