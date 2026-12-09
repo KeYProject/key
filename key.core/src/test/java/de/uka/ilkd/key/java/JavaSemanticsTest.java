@@ -44,4 +44,10 @@ public class JavaSemanticsTest extends ProblemFolderTest {
     Stream<DynamicTest> staticInitialisation() throws Exception {
         return problems("staticInitialisation");
     }
+
+    /** Contracts and method bodies used in a method frame whose {@code this} is null. */
+    @TestFactory
+    Stream<DynamicTest> methodFrame() throws Exception {
+        return problems("methodFrame");
+    }
 }

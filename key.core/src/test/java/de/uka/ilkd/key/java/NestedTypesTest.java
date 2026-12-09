@@ -57,6 +57,12 @@ public class NestedTypesTest extends ProblemFolderTest {
         return problems("kinds");
     }
 
+    /** Contracts and method bodies used on an enclosing instance that is null. */
+    @TestFactory
+    Stream<DynamicTest> enclosingInstance() throws Exception {
+        return problems("enclosingInstance");
+    }
+
     /**
      * Names in nested classes that JMLtk 1.0.1 resolves to the wrong declaration: hidden and
      * not inherited fields, private and not inherited overloads, static methods of the
