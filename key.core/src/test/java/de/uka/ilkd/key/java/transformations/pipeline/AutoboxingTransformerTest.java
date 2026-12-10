@@ -41,13 +41,13 @@ class AutoboxingTransformerTest {
     @Test
     void boxesPrimitiveInitializer() {
         String out = rewrite("void m() { Integer a = 42; }");
-        assertTrue(out.contains("Integer.valueOf(42)"), out);
+        assertTrue(out.contains("java.lang.Integer.valueOf(42)"), out);
     }
 
     @Test
     void unboxesInitializer() {
         String out = rewrite("void m() { Integer a = 42; int i = a; }");
-        assertTrue(out.contains("Integer.valueOf(42)"), out);
+        assertTrue(out.contains("java.lang.Integer.valueOf(42)"), out);
         assertTrue(out.contains("int i = a.value;"), out);
     }
 
@@ -60,76 +60,76 @@ class AutoboxingTransformerTest {
     @Test
     void doesNotWidenBeforeBoxing() {
         String out = rewrite("void m() { Long l = 1; }");
-        assertFalse(out.contains("Long.valueOf"), out);
+        assertFalse(out.contains("java.lang.Long.valueOf"), out);
         assertTrue(out.contains("Long l = 1;"), out);
     }
 
     @Test
     void narrowsConstantBeforeBoxing() {
         String out = rewrite("void m() { Byte b = 1; Short s = 2; }");
-        assertTrue(out.contains("Byte.valueOf((byte) 1)"), out);
-        assertTrue(out.contains("Short.valueOf((short) 2)"), out);
+        assertTrue(out.contains("java.lang.Byte.valueOf((byte) 1)"), out);
+        assertTrue(out.contains("java.lang.Short.valueOf((short) 2)"), out);
     }
 
     @Test
     void narrowsCharConstantBeforeBoxing() {
         String out = rewrite("void m() { Character c = 65; }");
-        assertTrue(out.contains("Character.valueOf((char) 65)"), out);
+        assertTrue(out.contains("java.lang.Character.valueOf((char) 65)"), out);
     }
 
     @Test
     void narrowsShortConstantToByte() {
         String out = rewrite("void m() { Byte b = (short) 1; }");
-        assertTrue(out.contains("Byte.valueOf((byte) (short) 1)"), out);
+        assertTrue(out.contains("java.lang.Byte.valueOf((byte) (short) 1)"), out);
     }
 
     @Test
     void narrowsByteConstantToShort() {
         String out = rewrite("void m() { Short s = (byte) 1; }");
-        assertTrue(out.contains("Short.valueOf((short) (byte) 1)"), out);
+        assertTrue(out.contains("java.lang.Short.valueOf((short) (byte) 1)"), out);
     }
 
     @Test
     void narrowsCharConstantToByte() {
         String out = rewrite("void m() { Byte b = (char) 65; }");
-        assertTrue(out.contains("Byte.valueOf((byte) (char) 65)"), out);
+        assertTrue(out.contains("java.lang.Byte.valueOf((byte) (char) 65)"), out);
     }
 
     @Test
     void refusesOutOfRangeConstant() {
         String out = rewrite("void m() { Byte b = 128; Character c = -1; }");
-        assertFalse(out.contains("Byte.valueOf"), out);
-        assertFalse(out.contains("Character.valueOf"), out);
+        assertFalse(out.contains("java.lang.Byte.valueOf"), out);
+        assertFalse(out.contains("java.lang.Character.valueOf"), out);
     }
 
     @Test
     void refusesNarrowingFromLong() {
         String out = rewrite("void m() { Byte b = 1L; }");
-        assertFalse(out.contains("Byte.valueOf"), out);
+        assertFalse(out.contains("java.lang.Byte.valueOf"), out);
     }
 
     @Test
     void doesNotNarrowToInteger() {
         String out = rewrite("void m() { Integer i = (short) 1; }");
-        assertFalse(out.contains("Integer.valueOf"), out);
+        assertFalse(out.contains("java.lang.Integer.valueOf"), out);
     }
 
     @Test
     void fieldAssignmentBoxes() {
         String out = rewrite("Integer f; void m() { f = 7; }");
-        assertTrue(out.contains("f = Integer.valueOf(7);"), out);
+        assertTrue(out.contains("f = java.lang.Integer.valueOf(7);"), out);
     }
 
     @Test
     void fieldInitializerBoxes() {
         String out = rewrite("static final Integer X = 42;");
-        assertTrue(out.contains("Integer.valueOf(42)"), out);
+        assertTrue(out.contains("java.lang.Integer.valueOf(42)"), out);
     }
 
     @Test
     void returnBoxes() {
         String out = rewrite("Integer m() { return 42; }");
-        assertTrue(out.contains("return Integer.valueOf(42);"), out);
+        assertTrue(out.contains("return java.lang.Integer.valueOf(42);"), out);
     }
 
     @Test
@@ -172,7 +172,7 @@ class AutoboxingTransformerTest {
                 static void g(Integer x) { }
                 void m() { g(42); }
                 """);
-        assertTrue(out.contains("g(Integer.valueOf(42))"), out);
+        assertTrue(out.contains("g(java.lang.Integer.valueOf(42))"), out);
     }
 
     @Test
@@ -181,7 +181,8 @@ class AutoboxingTransformerTest {
                 static void h(Integer... xs) { }
                 void m() { h(1, 2); }
                 """);
-        assertTrue(out.contains("h(Integer.valueOf(1), Integer.valueOf(2))"), out);
+        assertTrue(out.contains("h(java.lang.Integer.valueOf(1), java.lang.Integer.valueOf(2))"),
+            out);
     }
 
     @Test
@@ -199,7 +200,7 @@ class AutoboxingTransformerTest {
                 static class C { C(Integer x) { } }
                 void m() { C c = new C(42); }
                 """);
-        assertTrue(out.contains("new C(Integer.valueOf(42))"), out);
+        assertTrue(out.contains("new C(java.lang.Integer.valueOf(42))"), out);
     }
 
     @Test
@@ -208,7 +209,7 @@ class AutoboxingTransformerTest {
                 static class A { A(Integer x) { } }
                 static class B extends A { B() { super(42); } }
                 """);
-        assertTrue(out.contains("super(Integer.valueOf(42))"), out);
+        assertTrue(out.contains("super(java.lang.Integer.valueOf(42))"), out);
     }
 
     @Test
@@ -269,7 +270,7 @@ class AutoboxingTransformerTest {
                 """);
         assertTrue(out.contains("@A"), out);
         assertTrue(out.contains("new Integer @A []"), out);
-        assertTrue(out.contains("Integer.valueOf(1)"), out);
+        assertTrue(out.contains("java.lang.Integer.valueOf(1)"), out);
     }
 
     @Test
@@ -354,7 +355,7 @@ class AutoboxingTransformerTest {
     void boxesBooleanResultOfAnd() {
         String out = rewrite(
             "void m() { Boolean b = true; Boolean c = false; Boolean r = b & c; }");
-        assertTrue(out.contains("Boolean.valueOf(b.value & c.value)"), out);
+        assertTrue(out.contains("java.lang.Boolean.valueOf(b.value & c.value)"), out);
     }
 
     @Test
@@ -374,7 +375,7 @@ class AutoboxingTransformerTest {
     @Test
     void compoundBooleanAndOnBoxedTarget() {
         String out = rewrite("void m() { Boolean b = true; b &= true; }");
-        assertTrue(out.contains("b = Boolean.valueOf(b.value & true)"), out);
+        assertTrue(out.contains("b = java.lang.Boolean.valueOf(b.value & true)"), out);
     }
 
     @Test
@@ -392,7 +393,7 @@ class AutoboxingTransformerTest {
     @Test
     void compoundAssignment() {
         String out = rewrite("void m() { Integer a = 42; a += 1; }");
-        assertTrue(out.contains("Integer.valueOf"), out);
+        assertTrue(out.contains("java.lang.Integer.valueOf"), out);
         assertTrue(out.contains("a.value + 1"), out);
     }
 
@@ -406,7 +407,7 @@ class AutoboxingTransformerTest {
     @Test
     void prefixIncrementUsedAsValue() {
         String out = rewrite("void m() { Integer a = 42; int i = ++a; }");
-        assertTrue(out.contains("Integer.valueOf"), out);
+        assertTrue(out.contains("java.lang.Integer.valueOf"), out);
         assertTrue(out.contains(").value"), out);
     }
 
@@ -430,20 +431,21 @@ class AutoboxingTransformerTest {
     @Test
     void rewritesFloatPostfixStatement() {
         String out = rewrite("void m(Float f) { f++; }");
-        assertTrue(out.contains("f = Float.valueOf(f.value + 1);"), out);
+        assertTrue(out.contains("f = java.lang.Float.valueOf(f.value + 1);"), out);
     }
 
     @Test
     void rewritesDoublePostfixDecrementStatement() {
         String out = rewrite("void m(Double d) { d--; }");
-        assertTrue(out.contains("d = Double.valueOf(d.value - 1);"), out);
+        assertTrue(out.contains("d = java.lang.Double.valueOf(d.value - 1);"), out);
     }
 
     @Test
     void floatPostfixWithUsedValueReadsTheOldReference() {
         String out = rewrite("void m(Float f) { float x = f++; }");
         assertTrue(out.contains(
-            "float x = ((new Float[] { f, f = Float.valueOf(f.value + 1) })[0]).value;"), out);
+            "float x = ((new java.lang.Float[] { f, f = java.lang.Float.valueOf(f.value + 1) })[0]).value;"),
+            out);
     }
 
     @Test
@@ -451,31 +453,33 @@ class AutoboxingTransformerTest {
         // JLS 15.14.2: the expression has the type of the variable, here Integer.
         String out = rewrite("void m(Integer a) { Integer r = a++; }");
         assertTrue(out.contains(
-            "Integer r = (new Integer[] { a, a = Integer.valueOf((int) (a.value + 1)) })[0];"),
+            "Integer r = (new java.lang.Integer[] { a, a = java.lang.Integer.valueOf((int) (a.value + 1)) })[0];"),
             out);
     }
 
     @Test
     void prefixIncrementInReferenceContextYieldsTheNewReference() {
         String out = rewrite("void m(Integer a) { Integer r = ++a; }");
-        assertTrue(out.contains("Integer r = (a = Integer.valueOf((int) (a.value + 1)));"), out);
+        assertTrue(
+            out.contains("Integer r = (a = java.lang.Integer.valueOf((int) (a.value + 1)));"), out);
     }
 
     @Test
     void equalityWithIncrementComparesReferences() {
         String post = rewrite("boolean m(Integer x, Integer y) { return x == y++; }");
         assertTrue(post.contains(
-            "return x == (new Integer[] { y, y = Integer.valueOf((int) (y.value + 1)) })[0];"),
+            "return x == (new java.lang.Integer[] { y, y = java.lang.Integer.valueOf((int) (y.value + 1)) })[0];"),
             post);
         String pre = rewrite("boolean m(Integer x, Integer y) { return x == ++y; }");
-        assertTrue(pre.contains("return x == (y = Integer.valueOf((int) (y.value + 1)));"), pre);
+        assertTrue(
+            pre.contains("return x == (y = java.lang.Integer.valueOf((int) (y.value + 1)));"), pre);
     }
 
     @Test
     void conditionalWithIncrementAndWrapperStaysReference() {
         String out = rewrite("Integer m(boolean c, Integer y, Integer z) { return c ? y++ : z; }");
         assertTrue(out.contains(
-            "return c ? (new Integer[] { y, y = Integer.valueOf((int) (y.value + 1)) })[0] : z;"),
+            "return c ? (new java.lang.Integer[] { y, y = java.lang.Integer.valueOf((int) (y.value + 1)) })[0] : z;"),
             out);
     }
 
@@ -483,23 +487,27 @@ class AutoboxingTransformerTest {
     void equalityWithNullOrPrimitiveConditionalComparesReferences() {
         // JLS 15.25: c ? 1 : null has the type Integer, so == compares references.
         String numeric = rewrite("boolean m(Integer x, boolean c) { return x == (c ? 1 : null); }");
-        assertTrue(numeric.contains("return x == (c ? Integer.valueOf(1) : null);"), numeric);
+        assertTrue(numeric.contains("return x == (c ? java.lang.Integer.valueOf(1) : null);"),
+            numeric);
         String bool = rewrite("boolean m(Boolean b, boolean c) { return b == (c ? true : null); }");
-        assertTrue(bool.contains("return b == (c ? Boolean.valueOf(true) : null);"), bool);
+        assertTrue(bool.contains("return b == (c ? java.lang.Boolean.valueOf(true) : null);"),
+            bool);
     }
 
     @Test
     void equalityOfPrimitiveWithNullOrPrimitiveConditionalUnboxes() {
         String out = rewrite("boolean m(boolean c) { return 5 == (c ? 1 : null); }");
-        assertTrue(out.contains("return 5 == (c ? Integer.valueOf(1) : null).value;"), out);
+        assertTrue(out.contains("return 5 == (c ? java.lang.Integer.valueOf(1) : null).value;"),
+            out);
     }
 
     @Test
     void arrayInitializerKeepsNullOrPrimitiveConditionalAsReference() {
         String out = rewrite("void m(boolean c) { Integer[] a = { c ? 1 : null }; }");
-        assertTrue(out.contains("new Integer[] { c ? Integer.valueOf(1) : null }"), out);
+        assertTrue(out.contains("new Integer[] { c ? java.lang.Integer.valueOf(1) : null }"), out);
         String primitive = rewrite("void m(boolean c) { int[] a = { c ? 1 : null }; }");
-        assertTrue(primitive.contains("new int[] { (c ? Integer.valueOf(1) : null).value }"),
+        assertTrue(
+            primitive.contains("new int[] { (c ? java.lang.Integer.valueOf(1) : null).value }"),
             primitive);
     }
 
@@ -507,10 +515,12 @@ class AutoboxingTransformerTest {
     void nestedNullOrPrimitiveConditionalIsNotUnboxedBetweenReferences() {
         String out = rewrite(
             "Integer m(boolean c1, boolean c2) { return c1 ? c2 ? 1 : null : null; }");
-        assertTrue(out.contains("return c1 ? c2 ? Integer.valueOf(1) : null : null;"), out);
+        assertTrue(out.contains("return c1 ? c2 ? java.lang.Integer.valueOf(1) : null : null;"),
+            out);
         String same = rewrite("Integer m(boolean c1, boolean c2, Integer a) "
             + "{ return c1 ? (c2 ? 1 : null) : a; }");
-        assertTrue(same.contains("return c1 ? (c2 ? Integer.valueOf(1) : null) : a;"), same);
+        assertTrue(same.contains("return c1 ? (c2 ? java.lang.Integer.valueOf(1) : null) : a;"),
+            same);
     }
 
     @Test
@@ -518,14 +528,26 @@ class AutoboxingTransformerTest {
         // JLS 15.25: Integer with int gives int, so the first operand is unboxed.
         String out = rewrite(
             "Integer m(boolean c1, boolean c2) { return c1 ? (c2 ? 1 : null) : 5; }");
-        assertTrue(out.contains("return c1 ? Integer.valueOf((c2 ? Integer.valueOf(1) : null)"
-            + ".value) : Integer.valueOf(5);"), out);
+        assertTrue(out.contains(
+            "return c1 ? java.lang.Integer.valueOf((c2 ? java.lang.Integer.valueOf(1) : null)"
+                + ".value) : java.lang.Integer.valueOf(5);"),
+            out);
     }
 
     @Test
     void parenthesizedNullOrPrimitiveConditionalIsUnboxedForPrimitiveTarget() {
         String out = rewrite("void m(boolean c) { int i = (c ? 1 : null); }");
-        assertTrue(out.contains("int i = (c ? Integer.valueOf(1) : null).value;"), out);
+        assertTrue(out.contains("int i = (c ? java.lang.Integer.valueOf(1) : null).value;"), out);
+    }
+
+    @Test
+    void generatedWrapperNamesAreQualified() {
+        // A class of the program with the name Integer must not capture the generated call.
+        String out = rewrite("static class Integer { } "
+            + "void m() { java.lang.Integer a = 42; java.lang.Integer r = a++; }");
+        assertTrue(out.contains("java.lang.Integer a = java.lang.Integer.valueOf(42);"), out);
+        assertTrue(out.contains("new java.lang.Integer[] { a, a = java.lang.Integer.valueOf("),
+            out);
     }
 
     private static int count(String text, String needle) {
@@ -541,7 +563,7 @@ class AutoboxingTransformerTest {
     @Test
     void boxesCast() {
         String out = rewrite("void m() { Integer a = (Integer) 42; }");
-        assertTrue(out.contains("Integer.valueOf(42)"), out);
+        assertTrue(out.contains("java.lang.Integer.valueOf(42)"), out);
         assertFalse(out.contains("(Integer)"), out);
     }
 
@@ -554,16 +576,16 @@ class AutoboxingTransformerTest {
                     Character c = (Character) 65;
                 }
                 """);
-        assertFalse(out.contains("Integer.valueOf"), out);
-        assertFalse(out.contains("Byte.valueOf"), out);
-        assertFalse(out.contains("Character.valueOf"), out);
+        assertFalse(out.contains("java.lang.Integer.valueOf"), out);
+        assertFalse(out.contains("java.lang.Byte.valueOf"), out);
+        assertFalse(out.contains("java.lang.Character.valueOf"), out);
     }
 
     @Test
     void rewritesForUpdateIncrement() {
         String out = rewrite(
             "int m() { int s = 0; for (Integer i = 0; i < 3; i++) { s++; } return s; }");
-        assertTrue(out.contains("i = Integer.valueOf((int) (i.value + 1))"), out);
+        assertTrue(out.contains("i = java.lang.Integer.valueOf((int) (i.value + 1))"), out);
         assertFalse(out.contains(".value - 1"), out);
     }
 
@@ -571,7 +593,7 @@ class AutoboxingTransformerTest {
     void rewritesForUpdatePrefixIncrement() {
         String out = rewrite(
             "int m() { int s = 0; for (Integer i = 0; i < 3; ++i) { s++; } return s; }");
-        assertTrue(out.contains("i = Integer.valueOf((int) (i.value + 1))"), out);
+        assertTrue(out.contains("i = java.lang.Integer.valueOf((int) (i.value + 1))"), out);
         assertFalse(out.contains(").value"), out);
     }
 
@@ -579,7 +601,7 @@ class AutoboxingTransformerTest {
     void rewritesForInitIncrement() {
         String out = rewrite(
             "int m() { int s = 0; Integer i = 0; for (i++; i < 3; i++) { s++; } return s; }");
-        assertTrue(out.contains("for (i = Integer.valueOf((int) (i.value + 1));"), out);
+        assertTrue(out.contains("for (i = java.lang.Integer.valueOf((int) (i.value + 1));"), out);
         assertFalse(out.contains(".value - 1"), out);
     }
 
@@ -598,37 +620,37 @@ class AutoboxingTransformerTest {
     @Test
     void boxesCastToReference() {
         String out = rewrite("void m() { Object o = (Object) 42; }");
-        assertTrue(out.contains("(Object) Integer.valueOf(42)"), out);
+        assertTrue(out.contains("(Object) java.lang.Integer.valueOf(42)"), out);
     }
 
     @Test
     void boxesExactPrimitiveCastToReference() {
         String out = rewrite("void m() { Object o = (Object) (short) 1; }");
-        assertTrue(out.contains("(Object) Short.valueOf((short) 1)"), out);
+        assertTrue(out.contains("(Object) java.lang.Short.valueOf((short) 1)"), out);
     }
 
     @Test
     void parenthesisesNarrowingCastOfBinaryExpression() {
         String out = rewrite("void m() { Byte b = 1 + 2; }");
-        assertTrue(out.contains("Byte.valueOf((byte) (1 + 2))"), out);
+        assertTrue(out.contains("java.lang.Byte.valueOf((byte) (1 + 2))"), out);
     }
 
     @Test
     void parenthesisesConditionalCastOperand() {
         String out = rewrite("void m() { boolean f = true; Object o = (Object) (f ? 1 : 2); }");
-        assertTrue(out.contains("(Object) Integer.valueOf((f ? 1 : 2))"), out);
+        assertTrue(out.contains("(Object) java.lang.Integer.valueOf((f ? 1 : 2))"), out);
     }
 
     @Test
     void unboxesCastOperandBeforeBoxing() {
         String out = rewrite("void m() { Integer a = 1; Integer i = (Integer) (a + 1); }");
-        assertTrue(out.contains("Integer.valueOf((a.value + 1))"), out);
+        assertTrue(out.contains("java.lang.Integer.valueOf((a.value + 1))"), out);
     }
 
     @Test
     void rewritesIncrementInBoxingCast() {
         String out = rewrite("void m() { Integer a = 1; Integer i = (Integer) a++; }");
-        assertTrue(out.contains("Integer.valueOf"), out);
+        assertTrue(out.contains("java.lang.Integer.valueOf"), out);
         assertTrue(out.contains("a.value + 1"), out);
     }
 
@@ -642,13 +664,13 @@ class AutoboxingTransformerTest {
     @Test
     void unboxesOperandOfReferenceCast() {
         String out = rewrite("void m() { Integer a = 1; Object o = (Object) (a + 1); }");
-        assertTrue(out.contains("(Object) Integer.valueOf((a.value + 1))"), out);
+        assertTrue(out.contains("(Object) java.lang.Integer.valueOf((a.value + 1))"), out);
     }
 
     @Test
     void boxesAssignmentToNumber() {
         String out = rewrite("void m() { Number n = 42; }");
-        assertTrue(out.contains("Number n = Integer.valueOf(42)"), out);
+        assertTrue(out.contains("Number n = java.lang.Integer.valueOf(42)"), out);
     }
 
     @Test
@@ -660,14 +682,17 @@ class AutoboxingTransformerTest {
     @Test
     void boxesNumericConditionalResult() {
         String out = rewrite("void m() { boolean f = true; Integer a = f ? 1 : 2; }");
-        assertTrue(out.contains("f ? Integer.valueOf(1) : Integer.valueOf(2)"), out);
+        assertTrue(out.contains("f ? java.lang.Integer.valueOf(1) : java.lang.Integer.valueOf(2)"),
+            out);
     }
 
     @Test
     void boxesNumericConditionalBranch() {
         String out = rewrite(
             "void m() { Integer a = 1; boolean f = true; Integer c = f ? a : 2; }");
-        assertTrue(out.contains("f ? Integer.valueOf(a.value) : Integer.valueOf(2)"), out);
+        assertTrue(
+            out.contains("f ? java.lang.Integer.valueOf(a.value) : java.lang.Integer.valueOf(2)"),
+            out);
     }
 
     @Test
@@ -706,27 +731,28 @@ class AutoboxingTransformerTest {
                 Integer id(Integer x) { return x; }
                 void m() { Integer a = 1; boolean f = true; int i = f ? id(2) : a; }
                 """);
-        assertTrue(out.contains("(f ? id(Integer.valueOf(2)) : a).value"), out);
+        assertTrue(out.contains("(f ? id(java.lang.Integer.valueOf(2)) : a).value"), out);
     }
 
     @Test
     void boxesNullConditionalBranch() {
         String out = rewrite("void m() { boolean f = true; Integer c = f ? null : 1; }");
-        assertTrue(out.contains("f ? null : Integer.valueOf(1)"), out);
+        assertTrue(out.contains("f ? null : java.lang.Integer.valueOf(1)"), out);
     }
 
     @Test
     void boxesPrimitiveBranchOfReferenceConditional() {
         String out =
             rewrite("void m() { Object x = null; boolean f = true; Object c = f ? x : 1; }");
-        assertTrue(out.contains("f ? x : Integer.valueOf(1)"), out);
+        assertTrue(out.contains("f ? x : java.lang.Integer.valueOf(1)"), out);
     }
 
     @Test
     void boxesBooleanConditionalBranch() {
         String out = rewrite(
             "void m() { Boolean a = true; boolean f = true; Boolean c = f ? a : false; }");
-        assertTrue(out.contains("f ? Boolean.valueOf(a.value) : Boolean.valueOf(false)"), out);
+        assertTrue(out.contains(
+            "f ? java.lang.Boolean.valueOf(a.value) : java.lang.Boolean.valueOf(false)"), out);
     }
 
     @Test
@@ -755,27 +781,27 @@ class AutoboxingTransformerTest {
     @Test
     void boxesArrayInitializer() {
         String out = rewrite("void m() { Integer[] xs = { 1, 2 }; }");
-        assertTrue(out.contains("Integer.valueOf(1)"), out);
-        assertTrue(out.contains("Integer.valueOf(2)"), out);
+        assertTrue(out.contains("java.lang.Integer.valueOf(1)"), out);
+        assertTrue(out.contains("java.lang.Integer.valueOf(2)"), out);
     }
 
     @Test
     void boxesArrayInitializerToObject() {
         String out = rewrite("void m() { Object[] xs = { 1 }; }");
-        assertTrue(out.contains("Integer.valueOf(1)"), out);
+        assertTrue(out.contains("java.lang.Integer.valueOf(1)"), out);
     }
 
     @Test
     void boxesNestedArrayInitializer() {
         String out = rewrite("void m() { Integer[][] xs = { { 1 }, { 2 } }; }");
-        assertTrue(out.contains("Integer.valueOf(1)"), out);
-        assertTrue(out.contains("Integer.valueOf(2)"), out);
+        assertTrue(out.contains("java.lang.Integer.valueOf(1)"), out);
+        assertTrue(out.contains("java.lang.Integer.valueOf(2)"), out);
     }
 
     @Test
     void boxesArrayStore() {
         String out = rewrite("void m() { Integer[] xs = new Integer[2]; xs[0] = 1; }");
-        assertTrue(out.contains("xs[0] = Integer.valueOf(1)"), out);
+        assertTrue(out.contains("xs[0] = java.lang.Integer.valueOf(1)"), out);
     }
 
     @Test
@@ -794,7 +820,7 @@ class AutoboxingTransformerTest {
     void boxesEnhancedForArrayElement() {
         String out = rewrite("void m() { int[] a = new int[1]; for (Integer x : a) { } }");
         assertTrue(out.contains("$keYIndex"), out);
-        assertTrue(out.contains("Integer.valueOf"), out);
+        assertTrue(out.contains("java.lang.Integer.valueOf"), out);
         assertTrue(out.contains(".length"), out);
     }
 
@@ -893,14 +919,14 @@ class AutoboxingTransformerTest {
     @Test
     void rewritesArrayElementIncrement() {
         String out = rewrite("void m(Integer[] arr) { arr[0]++; }");
-        assertTrue(out.contains("arr[0] = Integer.valueOf"), out);
+        assertTrue(out.contains("arr[0] = java.lang.Integer.valueOf"), out);
         assertTrue(out.contains("arr[0].value + 1"), out);
     }
 
     @Test
     void rewritesArrayElementCompoundAssignment() {
         String out = rewrite("void m(Integer[] arr) { arr[0] += 1; }");
-        assertTrue(out.contains("arr[0] = Integer.valueOf"), out);
+        assertTrue(out.contains("arr[0] = java.lang.Integer.valueOf"), out);
         assertTrue(out.contains("arr[0].value + 1"), out);
     }
 
@@ -908,25 +934,25 @@ class AutoboxingTransformerTest {
     void keepsArrayElementIncrementWithSideEffectingIndex() {
         String out = rewrite("void m(Integer[] arr, int i) { arr[i++]++; }");
         assertTrue(out.contains("arr[i++]++"), out);
-        assertFalse(out.contains("Integer.valueOf"), out);
+        assertFalse(out.contains("java.lang.Integer.valueOf"), out);
     }
 
     @Test
     void narrowsConstantVariable() {
         String out = rewrite("Byte m() { final int K = 5; Byte r = K; return r; }");
-        assertTrue(out.contains("Byte r = Byte.valueOf((byte) K);"), out);
+        assertTrue(out.contains("Byte r = java.lang.Byte.valueOf((byte) K);"), out);
     }
 
     @Test
     void doesNotNarrowNonFinalVariable() {
         String out = rewrite("Byte m() { int K = 5; Byte r = K; return r; }");
-        assertFalse(out.contains("Byte.valueOf"), out);
+        assertFalse(out.contains("java.lang.Byte.valueOf"), out);
     }
 
     @Test
     void doesNotNarrowOutOfRangeConstantVariable() {
         String out = rewrite("Byte m() { final int K = 200; Byte r = K; return r; }");
-        assertFalse(out.contains("Byte.valueOf"), out);
+        assertFalse(out.contains("java.lang.Byte.valueOf"), out);
     }
 
     @Test
@@ -973,8 +999,8 @@ class AutoboxingTransformerTest {
     @Test
     void explicitCallsAreIdempotent() {
         String out = rewrite(
-            "void m() { Integer a = Integer.valueOf(42); int i = a.intValue(); }");
-        assertTrue(out.contains("Integer.valueOf(42)"), out);
+            "void m() { Integer a = java.lang.Integer.valueOf(42); int i = a.intValue(); }");
+        assertTrue(out.contains("java.lang.Integer.valueOf(42)"), out);
         assertTrue(out.contains("a.intValue()"), out);
         assertFalse(out.contains("a.value"), out);
     }
@@ -1034,38 +1060,39 @@ class AutoboxingTransformerTest {
     @Test
     void rewritesArrayInitializerWithConversionToArrayCreation() {
         String out = rewrite("void m(Integer a) { Integer[] w = { 1, a }; int[] q = { a }; }");
-        assertTrue(out.contains("new Integer[] { Integer.valueOf(1), a }"), out);
+        assertTrue(out.contains("new Integer[] { java.lang.Integer.valueOf(1), a }"), out);
         assertTrue(out.contains("new int[] { a.value }"), out);
     }
 
     @Test
     void boxesConstantByteConditional() {
         String out = rewrite("void m(boolean f, byte x) { Object o = f ? x : 2; }");
-        assertTrue(out.contains("f ? Byte.valueOf(x) : Byte.valueOf((byte) 2)"), out);
+        assertTrue(out.contains("f ? java.lang.Byte.valueOf(x) : java.lang.Byte.valueOf((byte) 2)"),
+            out);
     }
 
     @Test
     void refusesConstantByteConditionalAboveRange() {
         String out = rewrite("void m(boolean f, byte x) { Object o = f ? x : 200; }");
-        assertTrue(out.contains("Integer.valueOf((int) x)"), out);
-        assertTrue(out.contains("Integer.valueOf(200)"), out);
+        assertTrue(out.contains("java.lang.Integer.valueOf((int) x)"), out);
+        assertTrue(out.contains("java.lang.Integer.valueOf(200)"), out);
     }
 
     @Test
     void promotesBoxedByteAndShortToShort() {
         String out =
             rewrite("void m(boolean f, Byte x, Short y) { Object o = f ? x : y; }");
-        assertTrue(out.contains("Short.valueOf((short) x.value)"), out);
-        assertTrue(out.contains("Short.valueOf(y.value)"), out);
+        assertTrue(out.contains("java.lang.Short.valueOf((short) x.value)"), out);
+        assertTrue(out.contains("java.lang.Short.valueOf(y.value)"), out);
     }
 
     @Test
     void promotesByteBranchToShortConditionalForObject() {
         String out =
             rewrite("void m(boolean f, byte x) { Object o = f ? x : (short) 2; }");
-        assertTrue(out.contains("Short.valueOf((short) x)"), out);
-        assertTrue(out.contains("Short.valueOf((short) 2)"), out);
-        assertFalse(out.contains("Byte.valueOf"), out);
+        assertTrue(out.contains("java.lang.Short.valueOf((short) x)"), out);
+        assertTrue(out.contains("java.lang.Short.valueOf((short) 2)"), out);
+        assertFalse(out.contains("java.lang.Byte.valueOf"), out);
     }
 
     @Test
@@ -1077,46 +1104,46 @@ class AutoboxingTransformerTest {
     @Test
     void boxesBoxedIntegerAndLongConditional() {
         String out = rewrite("void m(boolean f, Integer x, Long y) { Object o = f ? x : y; }");
-        assertTrue(out.contains("Long.valueOf((long) x.value)"), out);
-        assertTrue(out.contains("Long.valueOf(y.value)"), out);
+        assertTrue(out.contains("java.lang.Long.valueOf((long) x.value)"), out);
+        assertTrue(out.contains("java.lang.Long.valueOf(y.value)"), out);
     }
 
     @Test
     void boxesCharConditional() {
         String out = rewrite("void m(boolean f) { Object o = f ? ',' : ';'; }");
-        assertTrue(out.contains("Character.valueOf(',')"), out);
-        assertTrue(out.contains("Character.valueOf(';')"), out);
+        assertTrue(out.contains("java.lang.Character.valueOf(',')"), out);
+        assertTrue(out.contains("java.lang.Character.valueOf(';')"), out);
     }
 
     @Test
     void promotesBoxedIntegerAndCharacterToInt() {
         String out =
             rewrite("void m(boolean f, Integer x, Character y) { Object o = f ? x : y; }");
-        assertTrue(out.contains("Integer.valueOf(x.value)"), out);
-        assertTrue(out.contains("Integer.valueOf((int) y.value)"), out);
+        assertTrue(out.contains("java.lang.Integer.valueOf(x.value)"), out);
+        assertTrue(out.contains("java.lang.Integer.valueOf((int) y.value)"), out);
     }
 
     @Test
     void appliesConstantCharRule() {
         String out = rewrite("void m(boolean f, char x) { Object o = f ? x : 65; }");
-        assertTrue(out.contains("Character.valueOf(x)"), out);
-        assertTrue(out.contains("Character.valueOf((char) 65)"), out);
+        assertTrue(out.contains("java.lang.Character.valueOf(x)"), out);
+        assertTrue(out.contains("java.lang.Character.valueOf((char) 65)"), out);
     }
 
     @Test
     void refusesConstantCharRuleAboveRange() {
         String out = rewrite("void m(boolean f, char x) { Object o = f ? x : 65536; }");
-        assertTrue(out.contains("Integer.valueOf((int) x)"), out);
-        assertTrue(out.contains("Integer.valueOf(65536)"), out);
+        assertTrue(out.contains("java.lang.Integer.valueOf((int) x)"), out);
+        assertTrue(out.contains("java.lang.Integer.valueOf(65536)"), out);
     }
 
     @Test
     void constantRuleRequiresIntOperand() {
         String out =
             rewrite("void m(boolean f, char x) { Object o = f ? x : (short) 2; }");
-        assertTrue(out.contains("Integer.valueOf((int) x)"), out);
-        assertTrue(out.contains("Integer.valueOf((int) (short) 2)"), out);
-        assertFalse(out.contains("Character.valueOf"), out);
+        assertTrue(out.contains("java.lang.Integer.valueOf((int) x)"), out);
+        assertTrue(out.contains("java.lang.Integer.valueOf((int) (short) 2)"), out);
+        assertFalse(out.contains("java.lang.Character.valueOf"), out);
     }
 
     @Test
@@ -1134,50 +1161,53 @@ class AutoboxingTransformerTest {
     @Test
     void unboxesNullConditionalInAddition() {
         String out = rewrite("void m(boolean f) { int i = (f ? null : 1) + 1; }");
-        assertTrue(out.contains("int i = (f ? null : Integer.valueOf(1)).value + 1;"), out);
+        assertTrue(out.contains("int i = (f ? null : java.lang.Integer.valueOf(1)).value + 1;"),
+            out);
     }
 
     @Test
     void unboxesNullConditionalInArrayIndex() {
         String out = rewrite("void m(boolean f, int[] arr) { int x = arr[f ? null : 1]; }");
-        assertTrue(out.contains("arr[(f ? null : Integer.valueOf(1)).value]"), out);
+        assertTrue(out.contains("arr[(f ? null : java.lang.Integer.valueOf(1)).value]"), out);
     }
 
     @Test
     void unboxesNullBooleanConditionalInBinaryOperation() {
         String out = rewrite("void m(boolean f) { Boolean b = (f ? null : true) & false; }");
         assertTrue(out
-                .contains("Boolean.valueOf((f ? null : Boolean.valueOf(true)).value & false)"),
+                .contains(
+                    "java.lang.Boolean.valueOf((f ? null : java.lang.Boolean.valueOf(true)).value & false)"),
             out);
     }
 
     @Test
     void unboxesNullConditionalInUnary() {
         String out = rewrite("void m(boolean f) { int i = -(f ? null : 1); }");
-        assertTrue(out.contains("-(f ? null : Integer.valueOf(1)).value"), out);
+        assertTrue(out.contains("-(f ? null : java.lang.Integer.valueOf(1)).value"), out);
     }
 
     @Test
     void unboxesNullConditionalInComparison() {
         String out = rewrite("void m(boolean f) { boolean r = (f ? null : 1) == 2; }");
-        assertTrue(out.contains("(f ? null : Integer.valueOf(1)).value == 2"), out);
+        assertTrue(out.contains("(f ? null : java.lang.Integer.valueOf(1)).value == 2"), out);
     }
 
     @Test
     void unboxesNullConditionalInShift() {
         String out = rewrite("void m(boolean f) { int i = (f ? null : 1) << 1; }");
-        assertTrue(out.contains("(f ? null : Integer.valueOf(1)).value << 1"), out);
+        assertTrue(out.contains("(f ? null : java.lang.Integer.valueOf(1)).value << 1"), out);
     }
 
     @Test
     void unboxesNullBooleanConditionalInIfCondition() {
         String out = rewrite("void m(boolean f) { if (f ? null : true) { } }");
-        assertTrue(out.contains("if ((f ? null : Boolean.valueOf(true)).value)"), out);
+        assertTrue(out.contains("if ((f ? null : java.lang.Boolean.valueOf(true)).value)"), out);
     }
 
     @Test
     void unboxesNullConditionalInCompoundAssignment() {
         String out = rewrite("void m(boolean f) { int a = 0; a += (f ? null : 1); }");
-        assertTrue(out.contains("a = (int) (a + (f ? null : Integer.valueOf(1)).value);"), out);
+        assertTrue(out.contains("a = (int) (a + (f ? null : java.lang.Integer.valueOf(1)).value);"),
+            out);
     }
 }

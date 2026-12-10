@@ -615,7 +615,7 @@ final class AutoboxingRewriter {
         // The value is the old reference. An array initializer evaluates its elements from left
         // to right, so the first element holds the reference from before the assignment.
         ArrayCreationExpr references = new ArrayCreationExpr(
-            new ClassOrInterfaceType(null, wrapper.simpleWrapperName()),
+            wrapperClassType(wrapper),
             NodeList.nodeList(new ArrayCreationLevel()),
             new ArrayInitializerExpr(NodeList.nodeList(oldReference, assignment)));
         unary.replace(
@@ -752,8 +752,29 @@ final class AutoboxingRewriter {
         return expression;
     }
 
+    /**
+     * Returns the qualified name of the wrapper class as an expression. A simple name could
+     * refer to a class, field or variable of the program with the same name.
+     */
+    private static Expression wrapperClassName(WrapperType wrapper) {
+        Expression name = null;
+        for (String part : wrapper.wrapperName().split("\\.")) {
+            name = name == null ? new NameExpr(part) : new FieldAccessExpr(name, part);
+        }
+        return name;
+    }
+
+    /** Returns the wrapper class as a type with its qualified name. */
+    private static ClassOrInterfaceType wrapperClassType(WrapperType wrapper) {
+        ClassOrInterfaceType type = null;
+        for (String part : wrapper.wrapperName().split("\\.")) {
+            type = new ClassOrInterfaceType(type, part);
+        }
+        return type;
+    }
+
     private static Expression boxPrimitive(WrapperType wrapper, Expression primitive) {
-        return new MethodCallExpr(new NameExpr(wrapper.simpleWrapperName()), "valueOf",
+        return new MethodCallExpr(wrapperClassName(wrapper), "valueOf",
             NodeList.nodeList(primitive));
     }
 
@@ -1586,7 +1607,7 @@ final class AutoboxingRewriter {
         }
 
         MethodCallExpr call = new MethodCallExpr(
-            new NameExpr(wrapper.simpleWrapperName()), "valueOf", NodeList.nodeList(argument));
+            wrapperClassName(wrapper), "valueOf", NodeList.nodeList(argument));
         copyRange(expression, call);
         return call;
     }
