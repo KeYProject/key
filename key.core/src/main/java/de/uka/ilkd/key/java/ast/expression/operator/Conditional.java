@@ -110,10 +110,14 @@ public class Conditional extends Operator {
                             && type2.getJavaType() == PrimitiveType.JAVA_BYTE) {
                 return javaServ.getJavaInfo().getKeYJavaType(PrimitiveType.JAVA_SHORT);
             }
-            if (tc.isImplicitNarrowing(getExpressionAt(1), (PrimitiveType) type2.getJavaType())) {
+            // JLS 15.25: only a constant of type int takes the type byte, short or char of the
+            // other operand. Assignment contexts also allow constants of other types.
+            if (type1.getJavaType() == PrimitiveType.JAVA_INT && tc
+                    .isImplicitNarrowing(getExpressionAt(1), (PrimitiveType) type2.getJavaType())) {
                 return type2;
             }
-            if (tc.isImplicitNarrowing(getExpressionAt(2), (PrimitiveType) type1.getJavaType())) {
+            if (type2.getJavaType() == PrimitiveType.JAVA_INT && tc
+                    .isImplicitNarrowing(getExpressionAt(2), (PrimitiveType) type1.getJavaType())) {
                 return type1;
             }
             return tc.getPromotedType(type1, type2);
