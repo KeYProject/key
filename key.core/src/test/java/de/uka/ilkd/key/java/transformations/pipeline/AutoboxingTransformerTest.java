@@ -999,10 +999,43 @@ class AutoboxingTransformerTest {
     }
 
     @Test
-    void widensByteBranchToShortConditional() {
+    void leavesPrimitiveConditionalUnchanged() {
         String out =
             rewrite("void m(boolean f, byte x, short y) { short s = f ? x : y; }");
-        assertTrue(out.contains("short s = f ? (short) x : y;"), out);
+        assertTrue(out.contains("short s = f ? x : y;"), out);
+    }
+
+    @Test
+    void leavesPrimitiveArithmeticUnchanged() {
+        String out = rewrite("void m(int i, long l, byte b, float f) { long r = i + l; "
+            + "float g = i * f; int n = -b; int s = b << l; boolean e = i == l; i += b; }");
+        assertTrue(out.contains("long r = i + l;"), out);
+        assertTrue(out.contains("float g = i * f;"), out);
+        assertTrue(out.contains("int n = -b;"), out);
+        assertTrue(out.contains("int s = b << l;"), out);
+        assertTrue(out.contains("boolean e = i == l;"), out);
+        assertTrue(out.contains("i += b;"), out);
+    }
+
+    @Test
+    void leavesPrimitiveOperandOfBoxedArithmeticUnchanged() {
+        String out = rewrite("void m(Integer a, long l) { long r = a + l; }");
+        assertTrue(out.contains("long r = (long) a.value + l;"), out);
+    }
+
+    @Test
+    void rewritesArrayInitializerWithoutConversionToArrayCreation() {
+        // A plain initializer of a local variable declaration makes the proof fail in KeY, so
+        // the initializer is written as an array creation even if no element is converted.
+        String out = rewrite("void m() { int[] q = { 1, 2 }; }");
+        assertTrue(out.contains("int[] q = new int[] { 1, 2 };"), out);
+    }
+
+    @Test
+    void rewritesArrayInitializerWithConversionToArrayCreation() {
+        String out = rewrite("void m(Integer a) { Integer[] w = { 1, a }; int[] q = { a }; }");
+        assertTrue(out.contains("new Integer[] { Integer.valueOf(1), a }"), out);
+        assertTrue(out.contains("new int[] { a.value }"), out);
     }
 
     @Test
