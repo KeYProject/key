@@ -270,4 +270,19 @@ class ConstantExpressionEvaluatorTest {
             "class T { String name; boolean m() { return name == null; } }",
             "name == null"));
     }
+
+    private static String foldToString(String members, String expression)
+            throws EvaluationException {
+        Expression out = evaluate("class T { " + members + " }", expression);
+        assertInstanceOf(StringLiteralExpr.class, out);
+        return out.asStringLiteralExpr().asString();
+    }
+
+    @Test
+    void foldsCastOfCharToFloatingPointType() throws EvaluationException {
+        assertEquals("97.0", foldToString(
+            "String m() { return \"\" + (double) 'a'; }", "\"\" + (double) 'a'"));
+        assertEquals("97.0", foldToString(
+            "String m() { return \"\" + (float) 'a'; }", "\"\" + (float) 'a'"));
+    }
 }

@@ -22,6 +22,7 @@ import com.github.javaparser.ast.key.sv.KeyExpressionSV;
 import com.github.javaparser.ast.stmt.ExplicitConstructorInvocationStmt;
 import com.github.javaparser.ast.type.PrimitiveType;
 import com.github.javaparser.ast.visitor.GenericVisitorWithDefaults;
+import com.github.javaparser.resolution.types.ResolvedPrimitiveType;
 import com.github.javaparser.resolution.types.ResolvedType;
 import org.jspecify.annotations.Nullable;
 
@@ -154,8 +155,8 @@ public class ConstantExpressionEvaluator {
             // keeps the char operand, since it is rendered from its own type (JLS 15.18.1).
             if ((left instanceof Character || right instanceof Character)
                     && !(left instanceof String || right instanceof String)) {
-                left = toIntOperand(left);
-                right = toIntOperand(right);
+                left = asInt(left);
+                right = asInt(right);
             }
             int[] operands = intOperands(left, right);
             boolean hasInts = operands != null;
@@ -259,7 +260,7 @@ public class ConstantExpressionEvaluator {
         /** Folds two operands that are both integral ({@code int}-like) to a pair of ints. */
         private static @Nullable int[] intOperands(Object left, Object right) {
             if (isIntOperand(left) && isIntOperand(right)) {
-                return new int[] { toIntOperand(left), toIntOperand(right) };
+                return new int[] { asInt(left), asInt(right) };
             }
             return null;
         }
@@ -267,16 +268,6 @@ public class ConstantExpressionEvaluator {
         private static boolean isIntOperand(Object value) {
             return value instanceof Character || value instanceof Integer
                     || value instanceof Short || value instanceof Byte;
-        }
-
-        private static int toIntOperand(Object value) {
-            if (value instanceof Character character) {
-                return character;
-            }
-            if (value instanceof Number number) {
-                return number.intValue();
-            }
-            return notRepresentable(value);
         }
 
         /** Compares two constant values under binary numeric promotion (JLS 5.6.2). */
@@ -294,25 +285,15 @@ public class ConstantExpressionEvaluator {
                     return ((Long) left).longValue() == ((Long) right).longValue();
                 }
                 if (isIntOperand(left) && isIntOperand(right)) {
-                    return toIntOperand(left) == toIntOperand(right);
+                    return asInt(left) == asInt(right);
                 }
-                return toDoubleOperand(left) == toDoubleOperand(right);
+                return asDouble(left) == asDouble(right);
             }
             return left.equals(right);
         }
 
         private static boolean isNumeric(Object value) {
             return value instanceof Number || value instanceof Character;
-        }
-
-        private static double toDoubleOperand(Object value) {
-            if (value instanceof Character character) {
-                return character;
-            }
-            if (value instanceof Number number) {
-                return number.doubleValue();
-            }
-            return notRepresentable(value);
         }
 
         /** True for a value produced by a truly constant sub-expression. */
@@ -362,24 +343,10 @@ public class ConstantExpressionEvaluator {
                 if (!isConstantValue(value)) {
                     return NOT_CONSTANT;
                 }
-                return castToPrimitive(value, primitive);
+                return convertToPrimitive(value,
+                    ResolvedPrimitiveType.byName(primitive.asString()).asPrimitive());
             }
             return NOT_CONSTANT;
-        }
-
-        /** Applies a Java narrowing or widening cast to a constant primitive value. */
-        private static Object castToPrimitive(Object value, PrimitiveType primitive) {
-            return switch (primitive.getType()) {
-                case BOOLEAN -> value instanceof Boolean aBoolean ? aBoolean
-                        : notRepresentable(value);
-                case BYTE -> Byte.valueOf((byte) asInt(value));
-                case CHAR -> Character.valueOf((char) asInt(value));
-                case SHORT -> Short.valueOf((short) asInt(value));
-                case INT -> Integer.valueOf(asInt(value));
-                case LONG -> Long.valueOf(asLong(value));
-                case FLOAT -> Float.valueOf(asFloat(value));
-                case DOUBLE -> Double.valueOf(asDouble(value));
-            };
         }
 
         @Override
@@ -555,17 +522,21 @@ public class ConstantExpressionEvaluator {
             if (value == null || !declared.isPrimitive()) {
                 return value;
             }
-            return switch (declared.asPrimitive().describe()) {
-                case "boolean" -> value instanceof Boolean aBoolean ? aBoolean
+            return convertToPrimitive(value, declared.asPrimitive());
+        }
+
+        /** Converts a constant value to the given primitive type (JLS 5.1.2, 5.1.3). */
+        private static Object convertToPrimitive(Object value, ResolvedPrimitiveType type) {
+            return switch (type) {
+                case BOOLEAN -> value instanceof Boolean aBoolean ? aBoolean
                         : notRepresentable(value);
-                case "byte" -> Byte.valueOf((byte) asInt(value));
-                case "char" -> Character.valueOf((char) asInt(value));
-                case "short" -> Short.valueOf((short) asInt(value));
-                case "int" -> Integer.valueOf(asInt(value));
-                case "long" -> Long.valueOf(asLong(value));
-                case "float" -> Float.valueOf(asFloat(value));
-                case "double" -> Double.valueOf(asDouble(value));
-                default -> value;
+                case BYTE -> Byte.valueOf((byte) asInt(value));
+                case CHAR -> Character.valueOf((char) asInt(value));
+                case SHORT -> Short.valueOf((short) asInt(value));
+                case INT -> Integer.valueOf(asInt(value));
+                case LONG -> Long.valueOf(asLong(value));
+                case FLOAT -> Float.valueOf(asFloat(value));
+                case DOUBLE -> Double.valueOf(asDouble(value));
             };
         }
 
@@ -593,12 +564,18 @@ public class ConstantExpressionEvaluator {
             if (value instanceof Number number) {
                 return number.floatValue();
             }
+            if (value instanceof Character character) {
+                return character;
+            }
             return notRepresentable(value);
         }
 
         private static double asDouble(Object value) {
             if (value instanceof Number number) {
                 return number.doubleValue();
+            }
+            if (value instanceof Character character) {
+                return character;
             }
             return notRepresentable(value);
         }
