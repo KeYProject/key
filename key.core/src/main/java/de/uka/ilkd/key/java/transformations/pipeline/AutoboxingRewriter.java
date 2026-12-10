@@ -163,6 +163,9 @@ final class AutoboxingRewriter {
         }
         if (initializer instanceof ArrayInitializerExpr arrayInitializer
                 && declarator.getType().isArrayType()) {
+            // Every array initializer of a declaration becomes an array creation, also without
+            // boxing. The converter to KeY's syntax tree fails for a plain initializer of a local
+            // variable declaration such as int[] a = { 1, 2 }.
             List<ArrayCreationLevel> levels = new ArrayList<>();
             Type elementType = baseElementType(declarator.getType(), levels);
             if (elementType != null && !levels.isEmpty()) {
@@ -1508,11 +1511,15 @@ final class AutoboxingRewriter {
     }
 
     /**
-     * Widens or unboxes an operand for a target primitive type. A {@code null}-versus-primitive
+     * Unboxes an operand for a target primitive type. A {@code null}-versus-primitive
      * conditional is unboxed as a whole, so the {@code null} branch stays {@code null}.
+     * A primitive operand is returned unchanged, because Java promotes it implicitly.
      */
     private static Expression widenOperand(Expression expression, @Nullable ResolvedType type,
             String actualPrimitive, String target) {
+        if (type != null && type.isPrimitive()) {
+            return expression;
+        }
         ConditionalExpr conditional = nullPrimitiveConditional(expression);
         if (conditional != null) {
             WrapperType wrapper = primitiveBranchWrapper(conditional);
