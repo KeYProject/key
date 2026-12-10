@@ -279,6 +279,135 @@ class ConstantExpressionEvaluatorTest {
     }
 
     @Test
+    void conditionalOfCharAndFittingIntConstantHasTypeChar() throws EvaluationException {
+        // JLS 15.25: char and an int constant that is representable in char give char.
+        assertEquals("b", foldToString(
+            "String m() { return \"\" + (false ? 'a' : 98); }", "\"\" + (false ? 'a' : 98)"));
+        assertEquals("\u0001", foldToString(
+            "String m() { return \"\" + (true ? 1 : 'a'); }", "\"\" + (true ? 1 : 'a')"));
+    }
+
+    @Test
+    void conditionalOfCharAndTooLargeIntConstantHasTypeInt() throws EvaluationException {
+        assertEquals("97", foldToString(
+            "String m() { return \"\" + (true ? 'a' : 70000); }",
+            "\"\" + (true ? 'a' : 70000)"));
+    }
+
+    @Test
+    void conditionalOfIntAndDoubleHasTypeDouble() throws EvaluationException {
+        assertEquals("1.0", foldToString(
+            "String m() { return \"\" + (true ? 1 : 2.0); }", "\"\" + (true ? 1 : 2.0)"));
+    }
+
+    @Test
+    void conditionalOfIntAndLongHasTypeLong() throws EvaluationException {
+        Expression out = evaluate(
+            "class T { long m() { return true ? 1 : 2L; } }", "true ? 1 : 2L");
+        assertEquals("1L", out.toString());
+    }
+
+    @Test
+    void conditionalOfByteAndShortHasTypeShort() throws EvaluationException {
+        assertEquals("-56", foldToString(
+            "String m() { return \"\" + (true ? (byte) 200 : (short) 1); }",
+            "\"\" + (true ? (byte) 200 : (short) 1)"));
+    }
+
+    @Test
+    void conditionalOfBooleansFolds() throws EvaluationException {
+        Expression out = evaluate(
+            "class T { boolean m() { return false ? true : false; } }", "false ? true : false");
+        assertInstanceOf(BooleanLiteralExpr.class, out);
+        assertFalse(out.asBooleanLiteralExpr().getValue());
+    }
+
+    @Test
+    void doesNotFoldConditionalWithNonConstantUnselectedBranch() {
+        // All three operands must be constant (JLS 15.29), although only one is selected.
+        assertThrows(EvaluationException.class, () -> evaluate(
+            "class T { String s; String m() { return \"x\" + (true ? \"a\" : s); } }",
+            "\"x\" + (true ? \"a\" : s)"));
+        assertThrows(EvaluationException.class, () -> evaluate(
+            "class T { String id(String s) { return s; } "
+                + "String m() { return \"x\" + (false ? id(\"a\") : \"b\"); } }",
+            "\"x\" + (false ? id(\"a\") : \"b\")"));
+    }
+
+    @Test
+    void doesNotFoldConditionalOfStringAndNumber() {
+        assertThrows(EvaluationException.class, () -> evaluate(
+            "class T { Object m() { return true ? \"a\" : 1; } }", "true ? \"a\" : 1"));
+    }
+
+    @Test
+    void floatLiteralKeepsTypeFloat() throws EvaluationException {
+        // 16777217f is rounded to the float 1.6777216E7.
+        assertEquals("1.6777216E7", foldToString(
+            "String m() { return \"\" + 16777217f; }", "\"\" + 16777217f"));
+        assertEquals("1.6777217E7", foldToString(
+            "String m() { return \"\" + 16777217d; }", "\"\" + 16777217d"));
+    }
+
+    @Test
+    void foldsQualifiedConstantVariable() throws EvaluationException {
+        assertEquals("ab", foldToString(
+            "static final String S = \"b\"; String m() { return \"a\" + T.S; }",
+            "\"a\" + T.S"));
+    }
+
+    @Test
+    void foldsQualifiedConstantVariableOfSecondDeclarator() throws EvaluationException {
+        assertEquals("ab", foldToString(
+            "static final String R = \"x\", S = \"b\"; String m() { return \"a\" + T.S; }",
+            "\"a\" + T.S"));
+    }
+
+    @Test
+    void doesNotFoldQualifiedFieldOfReferenceType() {
+        // A constant variable has a primitive type or the type String (JLS 4.12.4).
+        assertThrows(EvaluationException.class, () -> evaluate(
+            "class T { static final Object O = \"b\"; String m() { return \"a\" + T.O; } }",
+            "\"a\" + T.O"));
+    }
+
+    @Test
+    void doesNotFoldQualifiedFieldWithoutInitializer() {
+        assertThrows(EvaluationException.class, () -> evaluate(
+            "class T { static final String S; static { S = \"b\"; } "
+                + "String m() { return \"a\" + T.S; } }",
+            "\"a\" + T.S"));
+    }
+
+    @Test
+    void doesNotFoldFieldAccessOnExpression() {
+        // Only TypeName.Identifier is a constant expression (JLS 15.29).
+        assertThrows(EvaluationException.class, () -> evaluate(
+            "class T { static final String S = \"b\"; T self() { return this; } "
+                + "String m() { return \"a\" + self().S; } }",
+            "\"a\" + self().S"));
+        assertThrows(EvaluationException.class, () -> evaluate(
+            "class T { static final String S = \"b\"; String m(T t) { return \"a\" + t.S; } }",
+            "\"a\" + t.S"));
+        assertThrows(EvaluationException.class, () -> evaluate(
+            "class T { static final String S = \"b\"; String m() { return \"a\" + this.S; } }",
+            "\"a\" + this.S"));
+    }
+
+    @Test
+    void conditionalOfLongAndFloatHasTypeFloat() throws EvaluationException {
+        assertEquals("1.0", foldToString(
+            "String m() { return \"\" + (true ? 1L : 2.0f); }", "\"\" + (true ? 1L : 2.0f)"));
+    }
+
+    @Test
+    void conditionalOfByteAndCharHasTypeInt() throws EvaluationException {
+        assertEquals("97", foldToString(
+            "String m() { return \"\" + (false ? (byte) 1 : 'a'); }",
+            "\"\" + (false ? (byte) 1 : 'a')"));
+    }
+
+    @Test
     void foldsCastOfCharToFloatingPointType() throws EvaluationException {
         assertEquals("97.0", foldToString(
             "String m() { return \"\" + (double) 'a'; }", "\"\" + (double) 'a'"));

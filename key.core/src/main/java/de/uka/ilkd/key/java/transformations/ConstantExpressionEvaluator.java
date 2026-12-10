@@ -10,6 +10,8 @@ import java.util.LinkedList;
 import java.util.Queue;
 import java.util.Set;
 
+import de.uka.ilkd.key.java.ast.expression.literal.FloatLiteral;
+
 import com.github.javaparser.StaticJavaParser;
 import com.github.javaparser.ast.Modifier;
 import com.github.javaparser.ast.Node;
@@ -361,18 +363,92 @@ public class ConstantExpressionEvaluator {
 
         @Override
         public Object visit(ConditionalExpr n, Void arg) {
-            // A conditional expression is a constant expression only if its condition is a
-            // constant boolean: then the selected branch is evaluated (JLS 15.29).
+            // A conditional expression is constant only if all three operands are constant
+            // (JLS 15.29).
             Object condition = n.getCondition().accept(this, arg);
-            if (condition instanceof Boolean b) {
-                return b ? n.getThenExpr().accept(this, arg)
-                        : n.getElseExpr().accept(this, arg);
+            Object thenValue = n.getThenExpr().accept(this, arg);
+            Object elseValue = n.getElseExpr().accept(this, arg);
+            if (!(condition instanceof Boolean selectsThen) || !isConstantValue(thenValue)
+                    || !isConstantValue(elseValue)) {
+                return NOT_CONSTANT;
+            }
+            Object selected = selectsThen ? thenValue : elseValue;
+            if (thenValue instanceof String && elseValue instanceof String
+                    || thenValue instanceof Boolean && elseValue instanceof Boolean) {
+                return selected;
+            }
+            if (isNumeric(thenValue) && isNumeric(elseValue)) {
+                return convertToPrimitive(selected, conditionalType(thenValue, elseValue));
             }
             return NOT_CONSTANT;
         }
 
+        /**
+         * Returns the type of a conditional expression with two numeric constant operands
+         * (JLS 15.25).
+         */
+        private static ResolvedPrimitiveType conditionalType(Object thenValue,
+                Object elseValue) {
+            ResolvedPrimitiveType thenType = primitiveTypeOf(thenValue);
+            ResolvedPrimitiveType elseType = primitiveTypeOf(elseValue);
+            if (thenType == elseType) {
+                return thenType;
+            }
+            if (thenType == ResolvedPrimitiveType.BYTE && elseType == ResolvedPrimitiveType.SHORT
+                    || thenType == ResolvedPrimitiveType.SHORT
+                            && elseType == ResolvedPrimitiveType.BYTE) {
+                return ResolvedPrimitiveType.SHORT;
+            }
+            if (elseValue instanceof Integer constant && isRepresentable(constant, thenType)) {
+                return thenType;
+            }
+            if (thenValue instanceof Integer constant && isRepresentable(constant, elseType)) {
+                return elseType;
+            }
+            return thenType.bnp(elseType);
+        }
+
+        /** Returns the primitive type of a numeric constant value. */
+        private static ResolvedPrimitiveType primitiveTypeOf(Object value) {
+            if (value instanceof Byte) {
+                return ResolvedPrimitiveType.BYTE;
+            }
+            if (value instanceof Short) {
+                return ResolvedPrimitiveType.SHORT;
+            }
+            if (value instanceof Character) {
+                return ResolvedPrimitiveType.CHAR;
+            }
+            if (value instanceof Integer) {
+                return ResolvedPrimitiveType.INT;
+            }
+            if (value instanceof Long) {
+                return ResolvedPrimitiveType.LONG;
+            }
+            if (value instanceof Float) {
+                return ResolvedPrimitiveType.FLOAT;
+            }
+            if (value instanceof Double) {
+                return ResolvedPrimitiveType.DOUBLE;
+            }
+            return notRepresentable(value);
+        }
+
+        /** Returns true if the int constant is representable in the type byte, short or char. */
+        private static boolean isRepresentable(int constant, ResolvedPrimitiveType type) {
+            return switch (type) {
+                case BYTE -> Byte.MIN_VALUE <= constant && constant <= Byte.MAX_VALUE;
+                case SHORT -> Short.MIN_VALUE <= constant && constant <= Short.MAX_VALUE;
+                case CHAR -> Character.MIN_VALUE <= constant && constant <= Character.MAX_VALUE;
+                default -> false;
+            };
+        }
+
         @Override
         public Object visit(DoubleLiteralExpr n, Void arg) {
+            if (FloatLiteral.isFloatLiteral(n.getValue())) {
+                return Float.parseFloat(n.getValue().replace("_", ""));
+            }
             return n.asDouble();
         }
 
@@ -388,20 +464,47 @@ public class ConstantExpressionEvaluator {
 
         @Override
         public Object visit(FieldAccessExpr n, Void arg) {
-            final FieldDeclaration fd =
-                (FieldDeclaration) n.resolve().asField().toAst().orElse(null);
-            if (fd.isFinal() && fd.isStatic() && !path.contains(fd)) {
-                path.add(fd);
-                var result = fd.getVariables().getFirst().getInitializer()
-                        .map(initializer -> initializer.accept(this, arg))
-                        .orElse(null);
-                path.remove(fd);
-                Object converted = convertToDeclaredType(result,
-                    fd.getVariables().getFirst().getType().resolve());
-                return converted;
-            } else {
+            // Only a qualified name TypeName.Identifier that refers to a constant variable is a
+            // constant expression (JLS 15.29).
+            if (!isTypeName(n.getScope())) {
                 return NOT_CONSTANT;
             }
+            final FieldDeclaration fd =
+                (FieldDeclaration) n.resolve().asField().toAst().orElse(null);
+            VariableDeclarator declarator = declarationOf(fd, n.getNameAsString());
+            if (fd == null || declarator == null || !fd.isStatic()
+                    || !isConstantVariable(declarator) || path.contains(fd)) {
+                return NOT_CONSTANT;
+            }
+            path.add(fd);
+            try {
+                Object result = declarator.getInitializer()
+                        .map(initializer -> initializer.accept(this, arg))
+                        .orElse(NOT_CONSTANT);
+                return convertToDeclaredType(result, declarator.getType().resolve());
+            } finally {
+                path.remove(fd);
+            }
+        }
+
+        /**
+         * Returns true if the scope of a field access is a type name. A scope that resolves to
+         * a variable or a field is an expression.
+         */
+        private static boolean isTypeName(Expression scope) {
+            try {
+                if (scope instanceof NameExpr name) {
+                    name.resolve();
+                    return false;
+                }
+                if (scope instanceof FieldAccessExpr field) {
+                    field.resolve();
+                    return false;
+                }
+            } catch (RuntimeException e) {
+                return true;
+            }
+            return false;
         }
 
         @Override
