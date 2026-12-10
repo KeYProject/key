@@ -485,14 +485,15 @@ public interface ImmutableList<T extends @Nullable Object>
     /// @param type the class of the type
     /// @return an array of the specified type containing all elements in this list
     /// @see #iterator()
-    @SuppressWarnings("cast") // the explicit (S) cast is required by the nullness checker, see
-                              // below
+    // The assignment is sound: an absent element is only stored when S is instantiated with a
+    // nullable type. Checker Framework 3.55 rejects it because the lower bounds of S differ
+    // (`@Nullable` from Class.cast vs `@NonNull` of the array).
+    @SuppressWarnings("nullness")
     default <S extends @Nullable Object> S[] toArray(Class<S> type) {
         S[] result = (S[]) Array.newInstance(type, size());
         int pos = 0;
         for (var head : this) {
-            // Somehow the nullness checker needs this cast to be explicit.
-            result[pos++] = (S) type.cast(head);
+            result[pos++] = type.cast(head);
         }
         return result;
     }

@@ -234,6 +234,8 @@ public class TacletBuilderManipulators {
         new ConstructorBasedBuilder("isLocalVariable", LocalVariableCondition.class, SV);
     public static final AbstractConditionBuilder ARRAY_LENGTH =
         new ConstructorBasedBuilder("isArrayLength", ArrayLengthCondition.class, SV);
+    public static final AbstractConditionBuilder NUMBER_LITERAL =
+        new ConstructorBasedBuilder("isNumberLiteral", NumberLiteralCondition.class, SV);
     public static final AbstractConditionBuilder ARRAY =
         new ConstructorBasedBuilder("isArray", ArrayTypeCondition.class, SV);
     public static final AbstractConditionBuilder REFERENCE_ARRAY =
@@ -379,7 +381,8 @@ public class TacletBuilderManipulators {
 
     // region Registry
     static {
-        register(SAME_OBSERVER, SIMPLIFY_ITE_UPDATE, ABSTRACT_OR_INTERFACE, SAME, IS_SUBTYPE,
+        register(NUMBER_LITERAL, SAME_OBSERVER, SIMPLIFY_ITE_UPDATE, ABSTRACT_OR_INTERFACE, SAME,
+            IS_SUBTYPE,
             STRICT, DISJOINT_MODULO_NULL, NEW_JAVATYPE, NEW_VAR, NEW_LOCAL_VARS, FREE_1, FREE_2,
             FREE_3, FREE_4, FINAL_TYPE,
             FREE_5, NEW_TYPE_OF, NEW_DEPENDING_ON, FREE_LABEL_IN_VARIABLE, DIFFERENT, FINAL,

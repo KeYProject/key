@@ -368,11 +368,6 @@ public final class ProgramSV extends JOperatorSV
     }
 
     @Override
-    public String toString() {
-        return toString("program " + sort().name());
-    }
-
-    @Override
     public MethodDeclaration getMethodDeclaration() {
         return null;
     }

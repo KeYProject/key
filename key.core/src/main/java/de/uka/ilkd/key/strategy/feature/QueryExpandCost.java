@@ -9,7 +9,6 @@ import java.math.BigInteger;
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.ldt.IntegerLDT;
 import de.uka.ilkd.key.logic.JTerm;
-import de.uka.ilkd.key.logic.op.AbstractTermTransformer;
 import de.uka.ilkd.key.proof.Goal;
 import de.uka.ilkd.key.rule.QueryExpand;
 
@@ -137,7 +136,7 @@ public class QueryExpandCost implements Feature {
         for (int i = 0; i < t.arity(); i++) {
             JTerm arg = t.sub(i);
             if (arg.sort() == intSort) {
-                cost = cost.max(sumOfAbsLiteralsTimesTwo(arg, iLDT, serv));
+                cost = cost.max(sumOfAbsLiteralsTimesTwo(arg, iLDT));
             }
         }
         return cost;
@@ -152,9 +151,9 @@ public class QueryExpandCost implements Feature {
      *         The sum is modified by extrapolating negative numbers from zero by one. The cost of a
      *         query f(n-1) a slightly higher cost than the cost of f(n+1).
      */
-    private static BigInteger sumOfAbsLiteralsTimesTwo(JTerm t, IntegerLDT iLDT, Services serv) {
+    private static BigInteger sumOfAbsLiteralsTimesTwo(JTerm t, IntegerLDT iLDT) {
         if (t.op() == iLDT.getNumberSymbol()) {
-            String strVal = AbstractTermTransformer.convertToDecimalString(t, serv);
+            String strVal = iLDT.convertToDecimalString(t);
             BigInteger val = new BigInteger(strVal);
             if (val.compareTo(BigInteger.ZERO) >= 0) {
                 return val.multiply(BigInteger.TWO);
@@ -165,7 +164,7 @@ public class QueryExpandCost implements Feature {
         } else {
             BigInteger sum = BigInteger.ZERO;
             for (int i = 0; i < t.arity(); i++) {
-                sum = sum.add(sumOfAbsLiteralsTimesTwo(t.sub(i), iLDT, serv));
+                sum = sum.add(sumOfAbsLiteralsTimesTwo(t.sub(i), iLDT));
             }
             return sum;
         }

@@ -28,11 +28,6 @@ public final class VariableSV extends JOperatorSV
 
 
     @Override
-    public String toString() {
-        return toString("variable");
-    }
-
-    @Override
     public boolean isVariable() {
         return true;
     }

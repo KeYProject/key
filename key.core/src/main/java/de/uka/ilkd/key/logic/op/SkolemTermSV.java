@@ -45,8 +45,4 @@ public final class SkolemTermSV extends JOperatorSV implements TerminalSyntaxEle
         return true;
     }
 
-    @Override
-    public String toString() {
-        return toString(sort() + " skolem term");
-    }
 }

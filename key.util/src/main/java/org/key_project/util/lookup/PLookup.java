@@ -36,7 +36,8 @@ public class PLookup {
     /// @param key the property to be looked-uped
     /// @param defaultValue the defaultValue return
     @SuppressWarnings("unchecked")
-    public <T extends @Nullable Object> T get(Property<T> key, @Nullable T defaultValue) {
+    public <T extends @Nullable Object> @Nullable T get(Property<T> key,
+            @Nullable T defaultValue) {
         return (T) serviceMap.getOrDefault(key, defaultValue);
     }
 
@@ -58,7 +59,7 @@ public class PLookup {
     /// @param value the new value to assigned to key
     /// @return the previous value assigned to `value`; possible null.
     @SuppressWarnings("unchecked")
-    public <T extends @Nullable Object> T set(Property<T> key, T value) {
+    public <T extends @Nullable Object> @Nullable T set(Property<T> key, T value) {
         var old = serviceMap.put(key, value);
         changeSupport.firePropertyChange(key.name(), old, value);
         return (T) old;

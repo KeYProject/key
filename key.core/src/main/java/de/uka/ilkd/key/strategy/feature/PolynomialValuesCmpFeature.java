@@ -7,7 +7,6 @@ package de.uka.ilkd.key.strategy.feature;
 import java.math.BigInteger;
 
 import de.uka.ilkd.key.java.Services;
-import de.uka.ilkd.key.logic.op.AbstractTermTransformer;
 import de.uka.ilkd.key.proof.Goal;
 import de.uka.ilkd.key.rule.TacletApp;
 import de.uka.ilkd.key.rule.metaconstruct.arith.JPolynomial;
@@ -131,7 +130,8 @@ public final class PolynomialValuesCmpFeature extends BinaryTacletAppFeature {
         }
 
         final BigInteger coeff =
-            new BigInteger(AbstractTermTransformer.convertToDecimalString(coeffT, services));
+            new BigInteger(
+                services.getTypeConverter().getIntegerLDT().convertToDecimalString(coeffT));
         return poly.multiply(coeff);
     }
 }

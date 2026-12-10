@@ -76,5 +76,9 @@ checkstyle-diff.txt
 /key.ncore/src/main/antlr/KeYLexer.tokens
 /keyext.rusty/src/main/gen/
 
+
+# Rewritten by tests
+key.core.testgen/testcases/arrayutil/actual/src/test/java/TestGeneric0.java
+
 # Java Flight Recorder output (e.g. runJfrProbe default mt-jfr-probe.jfr)
 *.jfr

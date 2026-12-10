@@ -30,11 +30,6 @@ public final class TermSV extends JOperatorSV implements TerminalSyntaxElement {
     }
 
     @Override
-    public String toString() {
-        return toString(sort() + " term");
-    }
-
-    @Override
     public boolean isTerm() {
         return true;
     }

@@ -7,6 +7,7 @@ package de.uka.ilkd.key.rule.metaconstruct.arith;
 import java.math.BigInteger;
 
 import de.uka.ilkd.key.java.Services;
+import de.uka.ilkd.key.ldt.IntegerLDT;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.op.AbstractTermTransformer;
 import de.uka.ilkd.key.rule.inst.SVInstantiations;
@@ -31,8 +32,9 @@ public abstract class MetaShift extends AbstractTermTransformer {
         BigInteger left;
         BigInteger right;
 
-        left = new BigInteger(convertToDecimalString(arg1, services));
-        right = new BigInteger(convertToDecimalString(arg2, services));
+        final IntegerLDT intLDT = services.getTypeConverter().getIntegerLDT();
+        left = new BigInteger(intLDT.convertToDecimalString(arg1));
+        right = new BigInteger(intLDT.convertToDecimalString(arg2));
 
         BigInteger result = left;
         do {
