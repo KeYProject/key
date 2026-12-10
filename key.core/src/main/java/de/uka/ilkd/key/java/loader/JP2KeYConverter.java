@@ -72,6 +72,7 @@ import com.github.javaparser.ast.type.*;
 import com.github.javaparser.ast.visitor.GenericVisitorAdapter;
 import com.github.javaparser.ast.visitor.Visitable;
 import com.github.javaparser.resolution.UnsolvedSymbolException;
+import com.github.javaparser.resolution.declarations.ResolvedFieldDeclaration;
 import com.github.javaparser.resolution.declarations.ResolvedMethodDeclaration;
 import com.github.javaparser.resolution.declarations.ResolvedReferenceTypeDeclaration;
 import com.github.javaparser.resolution.declarations.ResolvedValueDeclaration;
@@ -900,11 +901,8 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
     }
 
     /**
-     * Returns whether the given node occurs in a static context, i.e. in the body of a static
-     * method, in a static initializer, in the initializer of a static field, or in the argument
-     * expressions of an explicit constructor invocation ({@code this(...)} / {@code super(...)});
-     * JLS §8.1.3 and §8.8.7.1, javac: "reference to x may only appear after an explicit
-     * constructor invocation".
+     * Returns whether the given node occurs in a static context (JLS 25, 8.1.3), i.e. in the body
+     * of a static method, in a static initializer, or in the initializer of a static field.
      * <p>
      * Only the innermost enclosing member decides: nested types as well as local and anonymous
      * classes introduce their own {@code this}, and their members are reached first while walking
@@ -914,10 +912,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
     private static boolean isInStaticContext(Node node) {
         Node current = node.getParentNode().orElse(null);
         while (current != null) {
-            if (current instanceof ExplicitConstructorInvocationStmt) {
-                // this(...)/super(...) arguments are evaluated before the receiver exists
-                return true;
-            } else if (current instanceof MethodDeclaration method) {
+            if (current instanceof MethodDeclaration method) {
                 return method.isStatic();
             } else if (current instanceof ConstructorDeclaration
                     || current instanceof CompactConstructorDeclaration) {
@@ -952,6 +947,210 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
             reportError(node, "Instance field access '" + name
                 + "' from a static context is not allowed (there is no 'this').");
         }
+    }
+
+    /**
+     * Rejects a simple name of an instance field in a static context and in an explicit
+     * constructor invocation of the class declaring the field or of a subclass (JLS 25, 6.5.6.1).
+     *
+     * @param n the simple name
+     * @param field the resolved field
+     * @param variable the program variable of the field
+     */
+    private void checkFieldName(NameExpr n, ResolvedFieldDeclaration field,
+            ProgramVariable variable) {
+        checkInstanceFieldAccess(n, n.getNameAsString(), variable);
+        if (!variable.isStatic() && isInConstructorInvocation(n)
+                && !isDeclaredInAnonymousClass(field.toAst())) {
+            String declaringType = field.declaringType().getQualifiedName();
+            rejectInConstructorInvocation(n, "Instance field access '" + n.getNameAsString() + "'",
+                cls -> isSubtypeOf(cls, declaringType));
+        }
+    }
+
+    /**
+     * Rejects a call without receiver of an instance method in a static context and in an
+     * explicit constructor invocation of the innermost enclosing class that has the method as a
+     * member (JLS 25, 15.12.3).
+     *
+     * @param n the method call
+     */
+    private void checkInstanceMethodCall(MethodCallExpr n) {
+        boolean inStaticContext = isInStaticContext(n);
+        if (n.getScope().isPresent() || !(inStaticContext || isInConstructorInvocation(n))) {
+            return;
+        }
+        ResolvedMethodDeclaration method;
+        try {
+            method = n.resolve();
+        } catch (RuntimeException e) {
+            // Unresolvable calls are reported by the regular diagnostics later on.
+            return;
+        }
+        if (method.isStatic()) {
+            return;
+        }
+        String what = "Instance method call '" + n.getNameAsString() + "'";
+        if (inStaticContext) {
+            reportError(n, what + " from a static context is not allowed (there is no 'this').");
+        }
+        if (!isDeclaredInAnonymousClass(method.toAst())) {
+            rejectInConstructorInvocationOfClassWithMember(n, what, method.declaringType(),
+                method.accessSpecifier() == AccessSpecifier.PRIVATE);
+        }
+    }
+
+    /**
+     * Returns whether the member declaration belongs to the body of an anonymous class. Such a
+     * member needs no check against explicit constructor invocations, because an anonymous class
+     * declares no constructor and has no subclass.
+     */
+    private static boolean isDeclaredInAnonymousClass(Optional<Node> declaration) {
+        return declaration.flatMap(Node::getParentNode)
+                .map(parent -> parent instanceof ObjectCreationExpr
+                        || parent instanceof EnumConstantDeclaration)
+                .orElse(false);
+    }
+
+    /**
+     * Rejects an unqualified creation of an inner member class in a static context and in an
+     * explicit constructor invocation of the innermost enclosing class that has the inner class as
+     * a member (JLS 25, 15.9.2). For an anonymous class the check applies to its superclass.
+     *
+     * @param n the class instance creation
+     */
+    private void checkInnerClassCreation(ObjectCreationExpr n) {
+        boolean inStaticContext = isInStaticContext(n);
+        if (n.getScope().isPresent() || !(inStaticContext || isInConstructorInvocation(n))) {
+            return;
+        }
+        ResolvedReferenceTypeDeclaration created;
+        try {
+            created = typeDeclaration(n.getType());
+        } catch (RuntimeException e) {
+            // Unresolvable types are reported by the regular diagnostics later on.
+            return;
+        }
+        if (!(created.toAst().orElse(null) instanceof ClassOrInterfaceDeclaration decl)
+                || !isInnerMemberClass(decl)) {
+            return;
+        }
+        String what = "Creation of the inner class '" + n.getType().getNameAsString() + "'";
+        if (inStaticContext) {
+            reportError(n, what
+                + " from a static context is not allowed (there is no enclosing instance).");
+        }
+        rejectInConstructorInvocationOfClassWithMember(n, what,
+            created.containerType().orElseThrow(),
+            decl.isPrivate());
+    }
+
+    /**
+     * Returns whether the class is an inner member class, i.e. a class member of a class that is
+     * not static (JLS 25, 8.1.3). A member class of an interface is implicitly static.
+     */
+    private static boolean isInnerMemberClass(ClassOrInterfaceDeclaration decl) {
+        return decl.isInnerClass() && !(decl.getParentNode()
+                .orElse(null) instanceof ClassOrInterfaceDeclaration outer && outer.isInterface());
+    }
+
+    /**
+     * Rejects the node if it occurs in an explicit constructor invocation of the innermost
+     * enclosing class that has the given member. This class is the type to search of a method
+     * call (JLS 25, 15.12.1) and the class whose object encloses a created inner class
+     * (JLS 25, 15.9.2).
+     *
+     * @param node the construct that uses the member
+     * @param what the description of the construct in the error message
+     * @param declaringType the type declaring the member
+     * @param isPrivate whether the member is private, i.e. not inherited by subclasses
+     */
+    private void rejectInConstructorInvocationOfClassWithMember(Node node, String what,
+            ResolvedReferenceTypeDeclaration declaringType, boolean isPrivate) {
+        String typeName = declaringType.getQualifiedName();
+        ResolvedReferenceTypeDeclaration owner = innermostEnclosingClass(node,
+            cls -> isPrivate ? cls.getQualifiedName().equals(typeName)
+                    : isSubtypeOf(cls, typeName));
+        if (owner != null) {
+            rejectInConstructorInvocation(node, what,
+                cls -> cls.getQualifiedName().equals(owner.getQualifiedName()));
+        }
+    }
+
+    /**
+     * Returns whether the node occurs in an explicit constructor invocation ({@code this(...)} or
+     * {@code super(...)}), i.e. in its arguments or in the qualifier of {@code o.super(...)}.
+     */
+    private static boolean isInConstructorInvocation(Node node) {
+        return node.getParentNode()
+                .map(parent -> parent instanceof ExplicitConstructorInvocationStmt
+                        || isInConstructorInvocation(parent))
+                .orElse(false);
+    }
+
+    /**
+     * Rejects the node if it occurs in an explicit constructor invocation of a constructor of a
+     * class that satisfies the predicate. The invocation belongs to the early construction context
+     * of the class (JLS 25, 8.8.7). The object of the class is not yet constructed there. Several
+     * invocations enclose the node if it lies in an anonymous class
+     * declared in the arguments of an invocation.
+     *
+     * @param node the rejected construct
+     * @param what the description of the construct in the error message
+     * @param isClass the predicate on the class of the constructor
+     */
+    private void rejectInConstructorInvocation(Node node, String what,
+            Predicate<ResolvedReferenceTypeDeclaration> isClass) {
+        for (Node current = node.getParentNode().orElse(null); current != null; current =
+            current.getParentNode().orElse(null)) {
+            if (current instanceof ExplicitConstructorInvocationStmt) {
+                ResolvedReferenceTypeDeclaration cls = innermostEnclosingClass(current, c -> true);
+                if (cls != null && isClass.test(cls)) {
+                    reportError(node, what + " in an explicit constructor invocation of '"
+                        + cls.getQualifiedName()
+                        + "' is not allowed (the object is not yet constructed).");
+                }
+            }
+        }
+    }
+
+    /**
+     * Returns the innermost class declaration that encloses the node and satisfies the predicate.
+     * An anonymous class satisfies the predicate if its direct supertype does.
+     *
+     * @param node the node
+     * @param accepts the predicate on the enclosing classes
+     * @return the class, or {@code null} if this class is anonymous or no enclosing class satisfies
+     *         the predicate
+     */
+    private static @Nullable ResolvedReferenceTypeDeclaration innermostEnclosingClass(Node node,
+            Predicate<ResolvedReferenceTypeDeclaration> accepts) {
+        Node child = node;
+        for (Node parent = node.getParentNode().orElse(null); parent != null; child =
+            parent, parent = parent.getParentNode().orElse(null)) {
+            if (parent instanceof com.github.javaparser.ast.body.TypeDeclaration<?> type
+                    && accepts.test(type.resolve())) {
+                return type.resolve();
+            }
+            if (parent instanceof ObjectCreationExpr creation && child instanceof BodyDeclaration<?>
+                    && accepts.test(typeDeclaration(creation.getType()))) {
+                return null;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Returns whether the class is the type with the given qualified name or a subtype of it.
+     */
+    private static boolean isSubtypeOf(ResolvedReferenceTypeDeclaration cls, String typeName) {
+        return cls.getQualifiedName().equals(typeName) || cls.getAllAncestors().stream()
+                .anyMatch(ancestor -> ancestor.getQualifiedName().equals(typeName));
+    }
+
+    /** Returns the declaration of the class or interface type. */
+    private static ResolvedReferenceTypeDeclaration typeDeclaration(ClassOrInterfaceType type) {
+        return type.resolve().asReferenceType().getTypeDeclaration().orElseThrow();
     }
 
     @Override
@@ -1162,20 +1361,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
             return instantiate(expressionTransformer, args, n);
         }
 
-        // A call without a receiver in a static context can only refer to a static method. An
-        // instance method would need a `this` that does not exist (issue #1120).
-        if (n.getScope().isEmpty() && isInStaticContext(n)) {
-            ResolvedMethodDeclaration resolved = null;
-            try {
-                resolved = n.resolve();
-            } catch (RuntimeException e) {
-                // Unresolvable calls are reported by the regular diagnostics later on.
-            }
-            if (resolved != null && !resolved.isStatic()) {
-                reportError(n, "Instance method call '" + n.getNameAsString()
-                    + "' from a static context is not allowed (there is no 'this').");
-            }
-        }
+        checkInstanceMethodCall(n);
 
         MethodName name;
         if (n.getName().asString().startsWith("#")) {
@@ -1276,7 +1462,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
                     .requireNonNull(mapping.nodeToKeY(f.getVariableDeclarator()));
             ProgramVariable pv = (ProgramVariable) keyDecl.getProgramVariable();
             if (pv.isMember()) {
-                checkInstanceFieldAccess(n, n.getNameAsString(), pv);
+                checkFieldName(n, f, pv);
                 return new FieldReference(pi, c, pv, null);
             }
             // This seems to happen when we create a fake field in JavaService::createContext
@@ -1293,7 +1479,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
             if (other instanceof de.uka.ilkd.key.java.ast.declaration.FieldDeclaration) {
                 if (var instanceof ProgramVariable pv) {
                     // Inherited fields are resolved through this path.
-                    checkInstanceFieldAccess(n, n.getNameAsString(), pv);
+                    checkFieldName(n, target.asField(), pv);
                     return new FieldReference(pv, new ThisReference());
                 } else if (var instanceof SchemaVariable sv) {
                     return new SchematicFieldReference(sv, new ThisReference());
@@ -1314,6 +1500,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
 
     @Override
     public Object visit(ObjectCreationExpr n, Void arg) {
+        checkInnerClassCreation(n);
         PositionInfo pi = createPositionInfo(n);
         List<Comment> c = createComments(n);
         ImmutableList<Expression> args = map(n.getArguments());
@@ -1488,6 +1675,13 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         if (isInStaticContext(n)) {
             reportError(n, "'super' cannot be referenced from a static context.");
         }
+        if (isInConstructorInvocation(n)) {
+            ResolvedReferenceTypeDeclaration current = innermostEnclosingClass(n, cls -> true);
+            if (current != null) {
+                rejectInConstructorInvocation(n, "'super'",
+                    cls -> cls.getQualifiedName().equals(current.getQualifiedName()));
+            }
+        }
         PositionInfo pi = createPositionInfo(n);
         List<Comment> c = createComments(n);
         // TODO
@@ -1535,6 +1729,11 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
     public Object visit(ThisExpr n, Void arg) {
         if (isInStaticContext(n)) {
             reportError(n, "'this' cannot be referenced from a static context.");
+        }
+        if (isInConstructorInvocation(n)) {
+            String self = n.resolve().getQualifiedName();
+            rejectInConstructorInvocation(n, "'this'",
+                cls -> cls.getQualifiedName().equals(self));
         }
         ReferencePrefix prefix = null;
         if (n.typeName() != null) {

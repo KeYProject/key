@@ -121,9 +121,8 @@ class Issue1120Test {
 
     @Test
     void instanceFieldInConstructorInvocationArgumentIsRejected() throws Exception {
-        // JLS 8.8.7.1: an explicit constructor invocation introduces a static context, so
-        // `this(x)` must not read the instance field `x` (javac: "reference to x may only
-        // appear after an explicit constructor invocation").
+        // JLS 25, 6.5.6.1: the arguments of `this(...)` belong to the early construction context
+        // of the class (8.8.7), so `this(x)` must not read the instance field `x`.
         Path file = testcase("testcase/issues/1120/ctorinvokearg/CtorInvocationArg.java");
         ProblemLoaderException exception = assertThrows(ProblemLoaderException.class,
             () -> KeYEnvironment.load(file, null, null, null));
@@ -134,10 +133,64 @@ class Issue1120Test {
     }
 
     @Test
+    void instanceMethodCallInConstructorInvocationArgumentIsRejected() throws Exception {
+        // JLS 25, 15.12.3: `this(get())` calls an instance method of the class under construction.
+        Path file = testcase("testcase/issues/1120/ctorinvokemethod/CtorInvocationMethod.java");
+        ProblemLoaderException exception = assertThrows(ProblemLoaderException.class,
+            () -> KeYEnvironment.load(file, null, null, null));
+
+        assertThat(ExceptionTools.getMessages(exception))
+                .anySatisfy(
+                    message -> assertThat(message.text).contains("Instance method call 'get'"));
+    }
+
+    @Test
     void instanceFieldInConstructorBodyAndConstantInvocationArgumentIsAccepted() throws Exception {
         // Negative control for the explicit-constructor-invocation rule: an instance field access
         // in a constructor body is fine, and a non-field argument of `this(...)` is fine too.
         Path file = testcase("testcase/issues/1120/ctorbody/CtorBodyAccess.java");
         assertDoesNotThrow(() -> KeYEnvironment.load(file, null, null, null));
+    }
+
+    @Test
+    void enclosingInstanceInConstructorInvocationArgumentIsAccepted() throws Exception {
+        // JLS 25, 6.5.6.1, 15.8.4, 15.12.3, 15.9.2: `this(...)` of an inner class may use the
+        // enclosing instance, whose construction is complete.
+        Path file = testcase("testcase/issues/1120/ctorinvokeouter/CtorInvocationOuter.java");
+        assertDoesNotThrow(() -> KeYEnvironment.load(file, null, null, null));
+    }
+
+    @Test
+    void anonymousClassMembersInConstructorInvocationArgumentAreAccepted() throws Exception {
+        // An anonymous class in the arguments of `this(...)` may use its own fields, methods and
+        // `this`: it declares no constructor of its own.
+        Path file = testcase("testcase/issues/1120/ctorinvokeanon/CtorInvocationAnon.java");
+        assertDoesNotThrow(() -> KeYEnvironment.load(file, null, null, null));
+    }
+
+    @Test
+    void innerClassCreationInStaticMethodIsRejected() throws Exception {
+        // JLS 25, 15.9.2: `new Inner()` in a static method has no enclosing instance.
+        Path file = testcase("testcase/issues/1120/innercreation/InnerCreation.java");
+        ProblemLoaderException exception = assertThrows(ProblemLoaderException.class,
+            () -> KeYEnvironment.load(file, null, null, null));
+
+        assertThat(ExceptionTools.getMessages(exception))
+                .anySatisfy(message -> assertThat(message.text)
+                        .contains("Creation of the inner class 'Inner' from a static context"));
+    }
+
+    @Test
+    void innerClassCreationInConstructorInvocationArgumentIsRejected() throws Exception {
+        // JLS 25, 15.9.2: the enclosing instance of `new Inner()` in `this(...)` is the object
+        // under construction.
+        Path file = testcase(
+            "testcase/issues/1120/ctorinvokeinner/CtorInvocationInnerCreation.java");
+        ProblemLoaderException exception = assertThrows(ProblemLoaderException.class,
+            () -> KeYEnvironment.load(file, null, null, null));
+
+        assertThat(ExceptionTools.getMessages(exception))
+                .anySatisfy(message -> assertThat(message.text).contains(
+                    "Creation of the inner class 'Inner' in an explicit constructor invocation"));
     }
 }
