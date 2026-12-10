@@ -136,10 +136,10 @@ public final class JMLTransformer extends JavaTransformerAbstract {
 
         // for cases like `int[] a[]`, which are allowed in Java (a is 2d here)
         int arrayDims =
-            (dims != null ? dims.LBRACKET().size() : 0) + decl.getDecl().LBRACKET().size();
+            (dims != null ? dims.LBRACKET().size() : 0) + decl.getDeclarator().LBRACKET().size();
         Type type = StaticJavaParser.parseType(
             decl.getDecl().typespec().type().getText() + Strings.repeat("[]", arrayDims));
-        String name = decl.getDecl().IDENT().getText();
+        String name = decl.getDeclarator().IDENT().getText();
 
         // TODO Copy position from textual jml field decl
         FieldDeclaration fieldDecl = new FieldDeclaration(
@@ -176,16 +176,16 @@ public final class JMLTransformer extends JavaTransformerAbstract {
 
         // for cases like `int[] a[]`, which are allowed in Java (a is 2d here)
         int arrayDims =
-            (dims != null ? dims.LBRACKET().size() : 0) + decl.getDecl().LBRACKET().size();
+            (dims != null ? dims.LBRACKET().size() : 0) + decl.getDeclarator().LBRACKET().size();
         Type type = StaticJavaParser.parseType(
             decl.getDecl().typespec().type().getText() + Strings.repeat("[]", arrayDims));
-        String name = decl.getDecl().IDENT().getText();
+        String name = decl.getDeclarator().IDENT().getText();
 
         // TODO Copy position from textual jml field decl
         var expr = new VariableDeclarationExpr(type, name);
         expr.setModifiers(modifiers);
-        if (decl.getDecl().initialiser() != null) {
-            var init = decl.getDecl().initialiser().expression().getText();
+        if (decl.getDeclarator().initialiser() != null) {
+            var init = decl.getDeclarator().initialiser().expression().getText();
             expr.getVariables().getFirst().setInitializer(StaticJavaParser.parseExpression(init));
         }
         return new ExpressionStmt(expr);
