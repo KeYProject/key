@@ -8,8 +8,12 @@ import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.ProgramElement;
 import de.uka.ilkd.key.java.ast.Statement;
 import de.uka.ilkd.key.java.ast.StatementBlock;
+import de.uka.ilkd.key.java.ast.declaration.LocalVariableDeclaration;
+import de.uka.ilkd.key.java.ast.declaration.VariableSpecification;
 import de.uka.ilkd.key.java.ast.expression.Assignment;
 import de.uka.ilkd.key.java.ast.expression.Expression;
+import de.uka.ilkd.key.java.ast.reference.SuperConstructorReference;
+import de.uka.ilkd.key.java.ast.reference.ThisConstructorReference;
 import de.uka.ilkd.key.java.ast.reference.TypeRef;
 import de.uka.ilkd.key.java.ast.statement.Break;
 import de.uka.ilkd.key.java.ast.statement.LabeledStatement;
@@ -17,6 +21,7 @@ import de.uka.ilkd.key.java.ast.statement.LoopInit;
 import de.uka.ilkd.key.java.ast.statement.LoopStatement;
 import de.uka.ilkd.key.java.visitor.JavaASTCollector;
 import de.uka.ilkd.key.logic.ProgramElementName;
+import de.uka.ilkd.key.logic.op.LocationVariable;
 import de.uka.ilkd.key.logic.op.SchemaVariableFactory;
 import de.uka.ilkd.key.logic.sort.ProgramSVSort;
 import de.uka.ilkd.key.proof.init.AbstractProfile;
@@ -143,5 +148,63 @@ public class TestProgramMetaConstructs {
         for (String stmt : expectedStmts) {
             assertEquals(stmt, stmts[i++].toString());
         }
+    }
+
+    /**
+     * Tests that {@link EvaluateArgs} evaluates the qualifier and the argument of
+     * {@code q.super(a)} into local variables. The call in the result has the two variables as
+     * its qualifier and its argument.
+     */
+    @Test
+    public void testEvaluateArgsOfQualifiedSuperConstructorCall() {
+        final LocationVariable q = variable("q", "java.lang.Object");
+        final LocationVariable a = variable("a", "int");
+
+        final StatementBlock block =
+            evaluateArgs(new SuperConstructorReference(q, new Expression[] { a }));
+
+        assertEquals(3, block.getStatementCount());
+        final VariableSpecification qualifier = declaration(block, 0);
+        final VariableSpecification argument = declaration(block, 1);
+        assertSame(q, qualifier.getInitializer());
+        assertSame(a, argument.getInitializer());
+        final SuperConstructorReference call = (SuperConstructorReference) block.getStatementAt(2);
+        assertSame(qualifier.getProgramVariable(), call.getReferencePrefix());
+        assertSame(argument.getProgramVariable(), call.getArguments().get(0));
+    }
+
+    /**
+     * Tests that {@link EvaluateArgs} evaluates the argument of {@code this(a)} into a local
+     * variable. The call in the result has the variable as its argument.
+     */
+    @Test
+    public void testEvaluateArgsOfThisConstructorCall() {
+        final LocationVariable a = variable("a", "int");
+
+        final StatementBlock block =
+            evaluateArgs(new ThisConstructorReference(new Expression[] { a }));
+
+        assertEquals(2, block.getStatementCount());
+        final VariableSpecification argument = declaration(block, 0);
+        assertSame(a, argument.getInitializer());
+        final ThisConstructorReference call = (ThisConstructorReference) block.getStatementAt(1);
+        assertSame(argument.getProgramVariable(), call.getArguments().get(0));
+    }
+
+    private static LocationVariable variable(String name, String type) {
+        return new LocationVariable(new ProgramElementName(name),
+            new TypeRef(TacletForTests.services().getJavaInfo().getKeYJavaType(type)));
+    }
+
+    /** Returns the block by which {@link EvaluateArgs} replaces {@code call}. */
+    private static StatementBlock evaluateArgs(ProgramElement call) {
+        return (StatementBlock) new EvaluateArgs(call).transform(call, TacletForTests.services(),
+            SVInstantiations.EMPTY_SVINSTANTIATIONS)[0];
+    }
+
+    /** Returns the variable that the statement at {@code index} of {@code block} declares. */
+    private static VariableSpecification declaration(StatementBlock block, int index) {
+        return ((LocalVariableDeclaration) block.getStatementAt(index))
+                .getVariableSpecifications().get(0);
     }
 }

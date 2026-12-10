@@ -8,6 +8,7 @@ import java.util.List;
 
 import de.uka.ilkd.key.java.ast.Comment;
 import de.uka.ilkd.key.java.ast.PositionInfo;
+import de.uka.ilkd.key.java.ast.ProgramElement;
 import de.uka.ilkd.key.java.ast.SourceElement;
 import de.uka.ilkd.key.java.ast.expression.Expression;
 import de.uka.ilkd.key.java.visitor.Visitor;
@@ -23,8 +24,9 @@ public class SuperConstructorReference extends SpecialConstructorReference
 
 
     /**
-     * Access path to enclosing class. As KeY normalises inner classes this should be always null
-     * and may be removed in future
+     * The qualifier {@code q} of a call {@code q.super(...)}, or null for a call without
+     * qualifier. Its value is the enclosing instance of the created object with respect to the
+     * superclass (JLS 8.8.7.1).
      */
     protected final ReferencePrefix prefix;
 
@@ -110,16 +112,64 @@ public class SuperConstructorReference extends SpecialConstructorReference
         this.prefix = accessPath;
     }
 
-    public SuperConstructorReference(ImmutableList<Expression> arguments, PositionInfo pi,
-            List<Comment> c) {
+    /**
+     * Super constructor reference.
+     *
+     * @param qualifier the qualifier {@code q} of {@code q.super(...)}, or null
+     * @param arguments the arguments
+     * @param pi the position
+     * @param c the comments
+     */
+    public SuperConstructorReference(ReferencePrefix qualifier,
+            ImmutableList<Expression> arguments, PositionInfo pi, List<Comment> c) {
         super(arguments, pi, c);
-        this.prefix = null;
+        this.prefix = qualifier;
     }
 
 
     @Override
     public ReferencePrefix getReferencePrefix() {
         return prefix;
+    }
+
+    /**
+     * Returns the number of children. The children are the qualifier, if there is one, followed
+     * by the arguments.
+     */
+    @Override
+    public int getChildCount() {
+        return (prefix == null ? 0 : 1) + super.getExpressionCount();
+    }
+
+    @Override
+    public ProgramElement getChildAt(int index) {
+        if (prefix != null) {
+            if (index == 0) {
+                return prefix;
+            }
+            index--;
+        }
+        return super.getChildAt(index);
+    }
+
+    /**
+     * Returns the number of expressions. The expressions are the qualifier, if it is an
+     * expression, followed by the arguments.
+     */
+    @Override
+    public int getExpressionCount() {
+        return (prefix instanceof Expression ? 1 : 0) + super.getExpressionCount();
+    }
+
+    @Override
+    public Expression getExpressionAt(int index) {
+        if (prefix instanceof Expression qualifier) {
+            if (index == 0) {
+                return qualifier;
+            }
+            index--;
+        }
+        return super.getExpressionAt(index);
     }
 
 

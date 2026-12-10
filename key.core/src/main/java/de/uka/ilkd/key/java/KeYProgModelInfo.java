@@ -16,6 +16,7 @@ import de.uka.ilkd.key.java.ast.abstraction.Field;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.declaration.*;
 import de.uka.ilkd.key.java.loader.JP2KeYTypeConverter;
+import de.uka.ilkd.key.java.transformations.pipeline.PipelineConstants;
 import de.uka.ilkd.key.logic.op.IProgramMethod;
 import de.uka.ilkd.key.logic.op.ProgramMethod;
 import de.uka.ilkd.key.util.Debug;
@@ -33,6 +34,7 @@ import com.github.javaparser.ast.type.PrimitiveType;
 import com.github.javaparser.ast.type.Type;
 import com.github.javaparser.resolution.MethodUsage;
 import com.github.javaparser.resolution.TypeSolver;
+import com.github.javaparser.resolution.UnsolvedSymbolException;
 import com.github.javaparser.resolution.declarations.*;
 import com.github.javaparser.resolution.logic.ConstructorResolutionLogic;
 import com.github.javaparser.resolution.logic.MethodResolutionCapability;
@@ -142,7 +144,16 @@ public class KeYProgModelInfo {
         return result;
     }
 
-    public KeYJavaType resolveType(String shortName, KeYJavaType context) {
+    /**
+     * Returns the type that a name denotes in the body of a class. The name is resolved by the
+     * scoping rules of Java (JLS 6.5.5). A member class of the class or of an enclosing class
+     * shadows a top-level class with the same name.
+     *
+     * @param shortName the name
+     * @param context the class
+     * @return the type, or null if no type with this name is in scope
+     */
+    public @Nullable KeYJavaType resolveType(String shortName, KeYJavaType context) {
         final ClassOrInterfaceType type = new ClassOrInterfaceType(null, shortName);
         Node contextTypeDeclaration = getReferenceType(context)
                 .flatMap(ResolvedReferenceType::getTypeDeclaration).orElseThrow().toAst()
@@ -151,6 +162,8 @@ public class KeYProgModelInfo {
             type.setParentNode(contextTypeDeclaration);
             var rtype = type.resolve();
             return typeConverter.getKeYJavaType(rtype);
+        } catch (UnsolvedSymbolException e) {
+            return null;
         } finally {
             contextTypeDeclaration.remove(type);
         }
@@ -456,12 +469,67 @@ public class KeYProgModelInfo {
         if (contextTypeDeclaration.isEmpty()) {
             return null;
         }
-        final SymbolReference<ResolvedMethodDeclaration> method = MethodResolutionLogic
-                .solveMethodInType(rct, name, jpSignature, contextTypeDeclaration.get());
+        final SymbolReference<ResolvedMethodDeclaration> method =
+            PipelineConstants.CONSTRUCTOR_NORMALFORM_IDENTIFIER.equals(name)
+                    ? solveNormalForm(rct, jpSignature, contextTypeDeclaration.get())
+                    : MethodResolutionLogic.solveMethodInType(rct, name, jpSignature,
+                        contextTypeDeclaration.get());
         return method.getDeclaration()
                 .map(d -> (IProgramMethod) Objects
                         .requireNonNull(mapping.resolvedDeclarationToKeY(d)))
                 .orElse(null);
+    }
+
+    /**
+     * Returns the normal form {@code $init} of the constructor that a constructor call with the
+     * given argument types invokes. Constructors are not inherited (JLS 8.8). The candidates are
+     * the normal forms declared in {@code type} that are accessible from {@code context}.
+     *
+     * @param type the class whose constructor is called
+     * @param argumentTypes the types of the arguments
+     * @param context the class that contains the call
+     * @return the normal form, or an unsolved reference if no candidate is applicable
+     */
+    private SymbolReference<ResolvedMethodDeclaration> solveNormalForm(
+            ResolvedReferenceTypeDeclaration type, List<ResolvedType> argumentTypes,
+            ResolvedReferenceTypeDeclaration context) {
+        final List<ResolvedMethodDeclaration> candidates = new ArrayList<>();
+        for (ResolvedMethodDeclaration m : type.getDeclaredMethods()) {
+            if (m.getName().equals(PipelineConstants.CONSTRUCTOR_NORMALFORM_IDENTIFIER)
+                    && isAccessible(m.accessSpecifier(), type, context)) {
+                candidates.add(m);
+            }
+        }
+        return MethodResolutionLogic.findMostApplicable(candidates,
+            PipelineConstants.CONSTRUCTOR_NORMALFORM_IDENTIFIER, argumentTypes,
+            typeConverter.getServices().getJavaService().getProgramFactory().getTypeSolver(),
+            (ResolvedReferenceTypeDeclaration) null);
+    }
+
+    /**
+     * Returns whether a member of {@code type} with the given access is accessible from
+     * {@code context} (JLS 6.6.1). A private member is accessible in the whole top-level class
+     * that contains its declaration.
+     */
+    private static boolean isAccessible(AccessSpecifier access,
+            ResolvedReferenceTypeDeclaration type, ResolvedReferenceTypeDeclaration context) {
+        final boolean samePackage = type.getPackageName().equals(context.getPackageName());
+        return switch (access) {
+            case PUBLIC -> true;
+            case PRIVATE -> topLevel(type).getQualifiedName()
+                    .equals(topLevel(context).getQualifiedName());
+            case PROTECTED -> samePackage || type.isAssignableBy(context);
+            case NONE -> samePackage;
+        };
+    }
+
+    private static ResolvedReferenceTypeDeclaration topLevel(
+            ResolvedReferenceTypeDeclaration type) {
+        ResolvedReferenceTypeDeclaration result = type;
+        while (result.containerType().isPresent()) {
+            result = result.containerType().get();
+        }
+        return result;
     }
 
     private List<Field> asKeYFieldsR(Stream<ResolvedFieldDeclaration> rfl) {
@@ -719,7 +787,31 @@ public class KeYProgModelInfo {
             } // no implementation is needed if classes above are abstract
         }
 
-        return classList;
+        return mostSpecificFirst(classList);
+    }
+
+    /**
+     * Orders the classes of a dispatch cascade such that no class precedes one of its subclasses.
+     * The cascade tests the classes in this order, so the most specific implementation is
+     * selected. The relative order of unrelated classes is kept.
+     *
+     * @param classes the classes that implement a method
+     * @return the classes, each subclass before its superclasses
+     */
+    private ImmutableList<KeYJavaType> mostSpecificFirst(ImmutableList<KeYJavaType> classes) {
+        final List<KeYJavaType> rest = new ArrayList<>(classes.toList());
+        ImmutableList<KeYJavaType> result = ImmutableList.nil();
+        while (!rest.isEmpty()) {
+            KeYJavaType next = rest.get(0);
+            for (KeYJavaType candidate : rest) {
+                if (!candidate.equals(next) && isSubtype(candidate, next)) {
+                    next = candidate;
+                }
+            }
+            rest.remove(next);
+            result = result.append(next);
+        }
+        return result;
     }
 
 

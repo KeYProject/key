@@ -13,7 +13,6 @@ import de.uka.ilkd.key.java.ast.SourceElement;
 import de.uka.ilkd.key.java.ast.StatementBlock;
 import de.uka.ilkd.key.java.ast.abstraction.ClassType;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
-import de.uka.ilkd.key.java.ast.abstraction.Type;
 import de.uka.ilkd.key.java.ast.declaration.ClassDeclaration;
 import de.uka.ilkd.key.java.ast.expression.Assignment;
 import de.uka.ilkd.key.java.ast.expression.BinaryAssignment;
@@ -176,20 +175,16 @@ class FinalFieldCodeValidator {
      */
     private void validateNew(New _new) {
 
-        TypeReference typeRef = _new.getTypeReference();
-        Type type = typeRef.getKeYJavaType().getJavaType();
-        if (type instanceof ClassDeclaration classType && classType.isInnerClass()
-                && !classType.isStatic()) {
-            // This also disallows things like "a.new B()" which would not like this. However,
-            // KeY cannot deal with this anyway, so we can do the easy check here.
+        if (passesThisAsEnclosingInstance(_new)) {
             throw new FinalViolationException(
-                "Constructor call to non-static inner class " + classType.getFullName() +
+                "Constructor call to non-static inner class "
+                    + _new.getTypeReference().getKeYJavaType().getFullName() +
                     " leaks 'this' to the constructor",
                 _new);
         }
 
         var hasThisArgument =
-            _new.getArguments().stream().anyMatch(ThisReference.class::isInstance);
+            _new.getArguments().stream().anyMatch(this::isObjectUnderConstruction);
 
         if (hasThisArgument) {
             throw new FinalViolationException(
@@ -204,10 +199,9 @@ class FinalFieldCodeValidator {
      * Method calls on 'this' must be effectively final and are recursively validated.
      */
     private void validateMethodReference(MethodReference methodReference) {
-        ReferencePrefix referencePrefix = methodReference.getReferencePrefix();
-        var calledOnThis = referencePrefix == null || referencePrefix instanceof ThisReference;
+        var calledOnThis = isCalledOnObjectUnderConstruction(methodReference);
         var hasThisArgument =
-            methodReference.getArguments().stream().anyMatch(ThisReference.class::isInstance);
+            methodReference.getArguments().stream().anyMatch(this::isObjectUnderConstruction);
 
         if (hasThisArgument) {
             throw new FinalViolationException(
@@ -239,10 +233,72 @@ class FinalFieldCodeValidator {
     }
 
     private IProgramMethod findMethod(MethodReference methodReference) {
-        ExecutionContext ec = new ExecutionContext(new TypeRef(enclosingClass), methodStack.peek(),
-            methodReference.getReferencePrefix());
+        ExecutionContext ec = executionContext(methodReference);
         return methodReference.method(initConfig.getServices(),
             methodReference.determineStaticPrefixType(initConfig.getServices(), ec), ec);
+    }
+
+    /**
+     * Returns the execution context of a method call in the checked method. Its class is the
+     * class that declares the checked method.
+     */
+    private ExecutionContext executionContext(MethodReference methodReference) {
+        return new ExecutionContext(new TypeRef(currentClass()), methodStack.peek(),
+            methodReference.getReferencePrefix());
+    }
+
+    /**
+     * Returns the class that declares the method whose body is checked. In this body
+     * {@code this} is the object under construction.
+     */
+    private KeYJavaType currentClass() {
+        return methodStack.peek().getContainerType();
+    }
+
+    /**
+     * Returns whether an expression is a {@code this} that denotes the object under
+     * construction. A qualified this {@code T.this} denotes it only if {@code T} is the checked
+     * class. For an enclosing class {@code T} it denotes an enclosing instance, which is another
+     * object.
+     */
+    private boolean isObjectUnderConstruction(SyntaxElement element) {
+        return element instanceof ThisReference reference
+                && (!(reference.getReferencePrefix() instanceof TypeReference qualifier)
+                        || qualifier.getKeYJavaType().equals(currentClass()));
+    }
+
+    /**
+     * Returns whether the receiver of a method call is the object under construction. A call
+     * without prefix has this receiver if the checked class has the method as a member. If only
+     * an enclosing class has it, the receiver is an enclosing instance (JLS 15.12.1).
+     */
+    private boolean isCalledOnObjectUnderConstruction(MethodReference call) {
+        final ReferencePrefix prefix = call.getReferencePrefix();
+        if (prefix != null) {
+            return isObjectUnderConstruction(prefix);
+        }
+        return call.determineStaticPrefixType(initConfig.getServices(), executionContext(call))
+                .equals(currentClass());
+    }
+
+    /**
+     * Returns whether an instance creation may pass the object under construction to the
+     * constructor as the enclosing instance of the new object. Without qualifier the enclosing
+     * instance is the instance of the innermost class that has the created class as a member
+     * (JLS 15.9.2). For a qualifier that is not a {@code this} the result is true.
+     */
+    private boolean passesThisAsEnclosingInstance(New creation) {
+        final KeYJavaType created = creation.getTypeReference().getKeYJavaType();
+        if (!(created.getJavaType() instanceof ClassDeclaration classType)
+                || !classType.isInnerClass() || classType.isStatic()) {
+            return false;
+        }
+        final ReferencePrefix qualifier = creation.getReferencePrefix();
+        if (qualifier instanceof ThisReference) {
+            return isObjectUnderConstruction(qualifier);
+        }
+        return qualifier != null || initConfig.getServices().getJavaInfo().enclosingClasses()
+                .ownerOfMemberClass(created, currentClass()).equals(currentClass());
     }
 
     /*
@@ -253,7 +309,7 @@ class FinalFieldCodeValidator {
         SyntaxElement assignee = assignment.getChild(0);
         if (assignment instanceof BinaryAssignment) {
             SyntaxElement value = assignment.getChild(1);
-            if (value instanceof ThisReference) {
+            if (isObjectUnderConstruction(value)) {
                 throw new FinalViolationException("'this' is leaked to a field or variable.",
                     assignment);
             }
@@ -273,7 +329,7 @@ class FinalFieldCodeValidator {
     private void validateFieldReference(FieldReference fieldReference) {
         ReferencePrefix prefix = fieldReference.getReferencePrefix();
         ProgramVariable field = fieldReference.getProgramVariable();
-        if (field.isFinal() && prefix instanceof ThisReference) {
+        if (field.isFinal() && isObjectUnderConstruction(prefix)) {
             throw new FinalViolationException("Final field " + field + " is read.", fieldReference);
         }
         validateChildren(fieldReference);

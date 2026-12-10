@@ -9,7 +9,6 @@ import java.util.stream.Collectors;
 
 import de.uka.ilkd.key.java.loader.JavaParserFactory;
 import de.uka.ilkd.key.java.transformations.ConstantExpressionEvaluator;
-import de.uka.ilkd.key.java.transformations.EvaluationException;
 import de.uka.ilkd.key.speclang.PositionedString;
 import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLAssertStatement;
 import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLConstruct;
@@ -20,6 +19,7 @@ import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.parsing.Position;
 
 import com.github.javaparser.JavaParser;
+import com.github.javaparser.ast.AccessSpecifier;
 import com.github.javaparser.ast.CompilationUnit;
 import com.github.javaparser.ast.Modifier;
 import com.github.javaparser.ast.Node;
@@ -30,6 +30,8 @@ import com.github.javaparser.ast.stmt.ExpressionStmt;
 import com.github.javaparser.ast.stmt.Statement;
 import com.github.javaparser.ast.type.*;
 import com.github.javaparser.ast.visitor.VoidVisitorAdapter;
+import com.github.javaparser.resolution.declarations.ResolvedFieldDeclaration;
+import com.github.javaparser.resolution.declarations.ResolvedReferenceTypeDeclaration;
 import com.github.javaparser.resolution.declarations.ResolvedValueDeclaration;
 import com.github.javaparser.resolution.model.SymbolReference;
 import com.github.javaparser.resolution.types.ResolvedReferenceType;
@@ -188,27 +190,17 @@ public class TransformationPipelineServices {
     }
 
     /**
-     * returns true if the given FieldDeclaration denotes a constant
-     * field. A constant field is declared as final and static and
-     * initialised with a time constant, which is not prepared or
-     * initialised here. ATTENTION: this is a derivation from the JLS
-     * but the obtained behaviour is equivalent as we only consider
-     * completely compiled programs and not partial compilations. The
-     * reason for preparation and initialisation of comnpile time
-     * constant fields is due to binary compatibility reasons.
+     * Returns whether a variable of a field declaration is static, final and a constant variable
+     * (JLS 4.12.4). Such a field is not prepared or initialized by the class initialization. This
+     * differs from the JLS, but the behavior is the same for completely compiled programs.
+     *
+     * @param field the field declaration
+     * @param variable a variable of {@code field}
+     * @return true if {@code variable} is a static constant variable
      */
-    private boolean isConstant(Expression expr) {
-        ConstantExpressionEvaluator ce = getConstantEvaluator();
-        try {
-            return ce.isCompileTimeConstant(expr);
-        } catch (EvaluationException e) {
-            LOGGER.error("Evaluation of {} resulted in exception", expr);
-            return false;
-        }
-    }
-
-    public boolean isConstant(Optional<Expression> initializer) {
-        return initializer.map(this::isConstant).orElse(false);
+    public boolean isConstantField(FieldDeclaration field, VariableDeclarator variable) {
+        return field.isStatic() && field.isFinal()
+                && getConstantEvaluator().valueOf(variable).isPresent();
     }
 
     public ClassOrInterfaceType getType(TypeDeclaration<?> decl) {
@@ -525,5 +517,74 @@ public class TransformationPipelineServices {
                     container.getRange().isPresent() &&
                     container.containsWithinRange(declaration);
         }
+    }
+
+    /**
+     * Returns whether a field is static. A field of an interface is static without the modifier
+     * (JLS 9.3), except for a JML instance field. {@link ResolvedFieldDeclaration#isStatic()}
+     * considers only the modifier.
+     *
+     * @param field the field
+     * @return true if {@code field} is static
+     */
+    public static boolean isStatic(ResolvedFieldDeclaration field) {
+        return field.isStatic() || field.toAst(FieldDeclaration.class)
+                .filter(f -> f.isStatic() && !f.hasModifier(Modifier.DefaultKeyword.JML_INSTANCE))
+                .isPresent();
+    }
+
+    /**
+     * Returns the type declarations from {@code start} to the innermost one that has a member
+     * (JLS 6.4.1). The search starts at {@code start} and continues with the type declarations
+     * that lexically enclose it. A name without qualifier denotes a member of the last element.
+     *
+     * @param start the type declaration that contains the name
+     * @param access the access of the member
+     * @param owner the class that declares the member
+     * @return the path, innermost first. It is empty if no type declaration on this path has the
+     *         member.
+     */
+    public static List<TypeDeclaration<?>> pathToTypeWithMember(TypeDeclaration<?> start,
+            AccessSpecifier access, ResolvedReferenceTypeDeclaration owner) {
+        final List<TypeDeclaration<?>> path = new ArrayList<>();
+        Optional<TypeDeclaration<?>> current = Optional.of(start);
+        while (current.isPresent()) {
+            path.add(current.get());
+            if (isMember(current.get().resolve(), access, owner)) {
+                return path;
+            }
+            current = current.get().findAncestor(TypeDeclaration.class).map(t -> t);
+        }
+        return List.of();
+    }
+
+    /**
+     * Returns whether a field or method declared in {@code owner} with the given access is a
+     * member of {@code type} (JLS 8.2). A private member is not inherited. A member without access
+     * modifier is inherited only if {@code type} and all classes between it and {@code owner} are
+     * in the package of {@code owner}. A member of an interface is public.
+     *
+     * @param type a class
+     * @param access the access of the member
+     * @param owner the class that declares the member
+     * @return true if the member is a member of {@code type}
+     */
+    public static boolean isMember(ResolvedReferenceTypeDeclaration type, AccessSpecifier access,
+            ResolvedReferenceTypeDeclaration owner) {
+        if (type.getQualifiedName().equals(owner.getQualifiedName())) {
+            return true;
+        }
+        if (!type.canBeAssignedTo(owner)) {
+            return false;
+        }
+        return switch (access) {
+            case PRIVATE -> false;
+            case NONE -> owner.isInterface() || owner.isAnnotation()
+                    || type.getPackageName().equals(owner.getPackageName())
+                            && type.getAncestors(true).stream()
+                                    .flatMap(a -> a.getTypeDeclaration().stream())
+                                    .anyMatch(a -> isMember(a, access, owner));
+            default -> true;
+        };
     }
 }

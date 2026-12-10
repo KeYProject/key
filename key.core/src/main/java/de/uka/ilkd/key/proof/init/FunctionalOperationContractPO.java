@@ -127,12 +127,22 @@ public class FunctionalOperationContractPO extends AbstractOperationPO implement
     }
 
     /**
+     * Returns the class that specifies the contract. A contract inherited by a subclass keeps this
+     * class. The proof obligation of a model method makes no assumption because no call of a model
+     * method proves it.
+     */
+    @Override
+    protected @Nullable KeYJavaType getEnclosingInstancesType() {
+        return getProgramMethod().isModel() ? null : getContract().getSpecifiedIn();
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
     protected ImmutableList<StatementBlock> buildOperationBlocks(
             ImmutableList<LocationVariable> formalParVars, ProgramVariable selfVar,
-            ProgramVariable resultVar, Services services) {
+            ProgramVariable enclosingThisVar, ProgramVariable resultVar, Services services) {
         final StatementBlock[] result = new StatementBlock[4];
         final ImmutableList<Expression> formalArray = ImmutableList.of(
             formalParVars.toArray(new ProgramVariable[formalParVars.size()]));
@@ -144,7 +154,7 @@ public class FunctionalOperationContractPO extends AbstractOperationPO implement
 
             final Expression[] formalArray2 =
                 formalArray.toArray(new Expression[formalArray.size()]);
-            final New n = new New(formalArray2, new TypeRef(type), null);
+            final New n = new New(formalArray2, new TypeRef(type), enclosingThisVar);
             final SVInstantiations svInst = SVInstantiations.EMPTY_SVINSTANTIATIONS;
 
             // construct what would be produced from rule instanceCreationAssignment

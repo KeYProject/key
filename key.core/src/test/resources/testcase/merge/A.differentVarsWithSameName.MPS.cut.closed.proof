@@ -89,8 +89,9 @@
 (keyLog "0" (keyUser "dscheurer" ) (keyVersion "327015b4b7182a877de25e71099a53d78919e1bb"))
 (keyLog "1" (keyUser "dscheurer" ) (keyVersion "327015b4b7182a877de25e71099a53d78919e1bb"))
 (keyLog "2" (keyUser "weigl" ) (keyVersion "cfe7b98d8a1a2de464e03cae9cff64a5a3b97852"))
+(keyLog "3" (keyUser "bubel" ) (keyVersion "4b8757ebd4cf140feacb795323bcfb43783124c4"))
 
-(autoModeTime "1328")
+(autoModeTime "1334")
 
 (branch "dummy ID"
  (builtin "One Step Simplification" (formula "1") (newnames "heapAtPre,o,f"))
@@ -140,7 +141,7 @@
       (rule "times_zero_1" (formula "11") (term "1,0,0,0,0,1,0"))
       (rule "add_literals" (formula "11") (term "0,0,0,0,1,0"))
       (rule "blockEmpty" (formula "11") (term "1"))
-       (builtin "MergeRule" (formula "11") (mergeProc "MergeByIfThenElse") (nrMergePartners "1") (mergeId "48"))
+       (builtin "MergeRule" (formula "11") (mergeProc "MergeByIfThenElse") (nrMergePartners "1") (mergeId "49"))
       (rule "deleteMergePoint" (formula "7") (term "1"))
       (rule "notLeft" (formula "1"))
       (rule "inEqSimp_sepPosMonomial1" (formula "7") (term "0,1,0,0,0,0"))
@@ -288,7 +289,13 @@
    )
    (branch "Pre (f)"
        (builtin "One Step Simplification" (formula "7") (ifInst ""  (formula "2")))
+      (rule "replace_known_left" (formula "7") (term "1") (ifseqformula "3"))
+       (builtin "One Step Simplification" (formula "7"))
       (rule "Class_invariant_axiom_for_A" (formula "7") (ifseqformula "4"))
+      (rule "closeTrue" (formula "7"))
+   )
+   (branch "Null reference (self = null)"
+       (builtin "One Step Simplification" (formula "7") (ifInst ""  (formula "6")))
       (rule "closeTrue" (formula "7"))
    )
 )
@@ -328,15 +335,15 @@
       (rule "replace_known_right" (formula "12") (term "0,0,1,0") (ifseqformula "9"))
        (builtin "One Step Simplification" (formula "12"))
       (rule "blockEmpty" (formula "12") (term "1"))
-       (builtin "CloseAfterMerge" (formula "12") (newnames "result_0_0,result_0_1,exc_0_0,exc_0_1,P") (mergeNode "48"))
+       (builtin "CloseAfterMerge" (formula "12") (newnames "result_0_0,result_0_1,exc_0_0,exc_0_1,P") (mergeNode "49"))
       (branch "Merged node is weakening"
          (rule "cut" (inst "cutFormula=     !self = null
    & (  !b = TRUE
       & (  !result_0_1 = null
          & (  wellFormed(heap)
             & (    select<boolean>(heap,
-                                     self,
-                                     java.lang.Object::#$created)
+                                   self,
+                                   java.lang.Object::#$created)
                  = TRUE
                & (  exactInstance<A>(self) = TRUE
                   & (  measuredByEmpty
@@ -347,18 +354,18 @@
                              = heapAfter_g
                            & (  exc_0_1 = null
                               & (    select<boolean>(heap,
-                                                       result_0_1,
-                                                       java.lang.Object::#$created)
+                                                     result_0_1,
+                                                     java.lang.Object::#$created)
                                    = TRUE
                                  |   select<boolean>(anon_heap_g<<anonHeapFunction>>,
-                                                       result_0_1,
-                                                       java.lang.Object::#$created)
+                                                     result_0_1,
+                                                     java.lang.Object::#$created)
                                    = TRUE))))))))))
 ->   !self = null
    & wellFormed(heap)
    &   select<boolean>(heap,
-                         self,
-                         java.lang.Object::#$created)
+                       self,
+                       java.lang.Object::#$created)
      = TRUE
    & exactInstance<A>(self) = TRUE
    & measuredByEmpty
@@ -379,12 +386,12 @@
         = heapAfter_g
       & exc_0_1 = null
       & (    select<boolean>(heap,
-                               result_0_1,
-                               java.lang.Object::#$created)
+                             result_0_1,
+                             java.lang.Object::#$created)
            = TRUE
          |   select<boolean>(anon_heap_g<<anonHeapFunction>>,
-                               result_0_1,
-                               java.lang.Object::#$created)
+                             result_0_1,
+                             java.lang.Object::#$created)
            = TRUE))") (userinteraction))
          (branch "CUT: !self = null & ( !b = TRUE & ( !result_0_1 = null & ( wellFormed(heap) & ( self.$created = TRUE & ( exactInstance<A>(self) = TRUE & ( measuredByEmpty & ( wellFormed(anon_heap_g<<anonHeapFunction>>) & ( heap[anon(allLocs, anon_heap_g<<anonHeapFunction>>)] = heapAfter_g & ( exc_0_1 = null & ( result_0_1.$created = TRUE | result_0_1.$created@anon_heap_g<<anonHeapFunction>> = TRUE)))))))))) -> !self = null & wellFormed(heap) & self.$created = TRUE & exactInstance<A>(self) = TRUE & measuredByEmpty & ( b = TRUE & wellFormed(anon_heap_f<<anonHeapFunction>>) & heap[anon(allLocs, anon_heap_f<<anonHeapFunction>>)] = heapAfter_f & exc_0_0 = null & result_0_0 >= 1 | !b = TRUE & !result_0_1 = null & wellFormed(anon_heap_g<<anonHeapFunction>>) & heap[anon(allLocs, anon_heap_g<<anonHeapFunction>>)] = heapAfter_g & exc_0_1 = null & ( result_0_1.$created = TRUE | result_0_1.$created@anon_heap_g<<anonHeapFunction>> = TRUE)) TRUE"
              (builtin "One Step Simplification" (formula "2"))
@@ -428,7 +435,7 @@
             (rule "closeTrue" (formula "12"))
          )
       )
-      (branch "Merged with node 48"
+      (branch "Merged with node 49"
       )
    )
    (branch "Exceptional Post (g)"
@@ -482,7 +489,13 @@
    )
    (branch "Pre (g)"
        (builtin "One Step Simplification" (formula "7") (ifInst ""  (formula "1")))
+      (rule "replace_known_left" (formula "7") (term "1") (ifseqformula "2"))
+       (builtin "One Step Simplification" (formula "7"))
       (rule "Class_invariant_axiom_for_A" (formula "7") (ifseqformula "3"))
+      (rule "closeTrue" (formula "7"))
+   )
+   (branch "Null reference (self = null)"
+       (builtin "One Step Simplification" (formula "7") (ifInst ""  (formula "6")))
       (rule "closeTrue" (formula "7"))
    )
 )

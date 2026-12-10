@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.rule;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -13,9 +14,11 @@ import de.uka.ilkd.key.java.ast.*;
 import de.uka.ilkd.key.java.ast.abstraction.*;
 import de.uka.ilkd.key.java.ast.declaration.*;
 import de.uka.ilkd.key.java.ast.expression.*;
+import de.uka.ilkd.key.java.ast.expression.PassiveExpression;
 import de.uka.ilkd.key.java.ast.expression.operator.New;
 import de.uka.ilkd.key.java.ast.reference.*;
 import de.uka.ilkd.key.java.ast.statement.Throw;
+import de.uka.ilkd.key.java.transformations.pipeline.PipelineConstants;
 import de.uka.ilkd.key.java.visitor.ProgramContextAdder;
 import de.uka.ilkd.key.ldt.HeapLDT;
 import de.uka.ilkd.key.ldt.JavaDLTheory;
@@ -28,10 +31,12 @@ import de.uka.ilkd.key.logic.sort.ProgramSVSort;
 import de.uka.ilkd.key.proof.Goal;
 import de.uka.ilkd.key.proof.OpReplacer;
 import de.uka.ilkd.key.proof.init.ContractPO;
+import de.uka.ilkd.key.proof.init.StoredEnclosingInstances;
 import de.uka.ilkd.key.proof.mgt.ComplexRuleJustificationBySpec;
 import de.uka.ilkd.key.proof.mgt.RuleJustificationBySpec;
 import de.uka.ilkd.key.proof.rules.ComplexJustificationable;
 import de.uka.ilkd.key.rule.inst.ContextStatementBlockInstantiation;
+import de.uka.ilkd.key.speclang.Contract;
 import de.uka.ilkd.key.speclang.FunctionalOperationContract;
 import de.uka.ilkd.key.speclang.HeapContext;
 
@@ -97,12 +102,27 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
     // internal methods
     // -------------------------------------------------------------------------
 
+    /**
+     * Returns the instance creation inside a passive expression {@code @(new C(...))}.
+     *
+     * @param element a program element
+     * @return the instance creation, or null if {@code element} is no passive instance creation
+     */
+    private static @Nullable New passiveCreation(SourceElement element) {
+        return element instanceof PassiveExpression p && p.getChildAt(0) instanceof New n ? n
+                : null;
+    }
+
     private static Pair<Expression, MethodOrConstructorReference> getMethodCall(JavaBlock jb,
             Services services) {
         final Expression actualResult;
         final MethodOrConstructorReference mr;
 
-        final SourceElement activeStatement = JavaTools.getActiveStatement(jb);
+        SourceElement activeStatement = JavaTools.getActiveStatement(jb);
+        final New activeCreation = passiveCreation(activeStatement);
+        if (activeCreation != null) {
+            activeStatement = activeCreation;
+        }
         // active statement must be method reference or assignment with
         // method reference
         if (activeStatement instanceof MethodReference) {
@@ -115,7 +135,8 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
         } else if (activeStatement instanceof Assignment<?> ca
                 && JavaAstUtils.isCopyAssignment(ca)) {
             final Expression lhs = ca.getExpressionAt(0);
-            final Expression rhs = ca.getExpressionAt(1);
+            final New rhsCreation = passiveCreation(ca.getExpressionAt(1));
+            final Expression rhs = rhsCreation != null ? rhsCreation : ca.getExpressionAt(1);
             if ((rhs instanceof MethodReference
                     || rhs instanceof New && ((New) rhs).getTypeDeclarationCount() == 0)
                     && (lhs instanceof LocationVariable || lhs instanceof FieldReference)) {
@@ -201,13 +222,10 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
         final ReferencePrefix rp = mr.getReferencePrefix();
         if (pm.isStatic() || pm.isConstructor()) {
             return null;
-        } else if (rp == null || rp instanceof ThisReference || rp instanceof SuperReference) {
-            return tc.findThisForSort(pm.getContainerType().getSort(), ec);
-        } else if (rp instanceof FieldReference
-                && ((FieldReference) rp).referencesOwnInstanceField()) {
-            final ReferencePrefix rp2 =
-                ((FieldReference) rp).setReferencePrefix(ec.getRuntimeInstance());
-            return tc.convertToLogicElement(rp2);
+        } else if (rp == null) {
+            // the instance of the innermost enclosing class that has the method as a member
+            return tc.enclosingInstance(
+                ((MethodReference) mr).determineStaticPrefixType(services, ec), ec);
         } else {
             return tc.convertToLogicElement(rp, ec);
         }
@@ -354,7 +372,7 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
             pe = curPrefix.getFirstActiveChildPos().getProgram(curPrefix);
 
             assert JavaAstUtils.isCopyAssignment(pe) || pe instanceof MethodReference
-                    || pe instanceof New;
+                    || pe instanceof New || passiveCreation(pe) != null;
 
             int i = length - 1;
             do {
@@ -367,7 +385,7 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
 
         } else {
             assert JavaAstUtils.isCopyAssignment(pe) || pe instanceof MethodReference
-                    || pe instanceof New;
+                    || pe instanceof New || passiveCreation(pe) != null;
         }
         return result;
     }
@@ -828,22 +846,39 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
             freePost = getFreePost(heapContext, inst.pm, inst.staticType.getKeYJavaType(),
                 contractResult, contractSelf, atPres, freeSpecPost, services);
             freeExcPost = inst.pm.isConstructor() ? freePost : tb.tt();
+            final JTerm enclosingInstanceStored = computeEnclosingInstanceStored(baseHeapTerm);
+            final JTerm normalFreePost = enclosingInstanceStored == null ? freePost
+                    : tb.and(freePost, enclosingInstanceStored);
             postAssumption = tb.applySequential(new JTerm[] { inst.u, atPreUpdates },
                 tb.and(anonAssumption,
-                    tb.apply(anonUpdate, tb.and(excNull, freePost, post), null)));
+                    tb.apply(anonUpdate, tb.and(excNull, normalFreePost, post), null)));
             excPostAssumption = tb.applySequential(new JTerm[] { inst.u, atPreUpdates },
                 tb.and(anonAssumption, tb.apply(anonUpdate,
                     tb.and(tb.not(excNull), excCreated, freeExcPost, post), null)));
 
         }
 
+        /**
+         * Returns the classes that specify the atomic contracts of the applied contract.
+         */
+        private List<KeYJavaType> specifyingClasses() {
+            final List<KeYJavaType> result = new ArrayList<>();
+            for (Contract atomic : services.getSpecificationRepository().splitContract(contract)) {
+                final KeYJavaType specifiedIn =
+                    ((FunctionalOperationContract) atomic).getSpecifiedIn();
+                if (!result.contains(specifiedIn)) {
+                    result.add(specifiedIn);
+                }
+            }
+            return result;
+        }
+
         public @NonNull ImmutableList<Goal> apply() {
             // split goal into three/four branches
             final ImmutableList<Goal> result;
             final Goal preGoal, postGoal, excPostGoal, nullGoal;
-            final ReferencePrefix rp = inst.mr.getReferencePrefix();
-            if (rp != null && !(rp instanceof ThisReference) && !(rp instanceof SuperReference)
-                    && !(rp instanceof TypeReference) && !(inst.pm.isStatic())) {
+            final JTerm assumedNotNull = objectAssumedNotNull();
+            if (assumedNotNull != null) {
                 result = goal.split(4);
                 postGoal = result.get(3);
                 excPostGoal = result.get(2);
@@ -858,8 +893,8 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
             }
 
             if (nullGoal != null) {
-                final var self = inst.actualSelf;
-                nullGoal.setBranchLabel(() -> "Null reference (%s = null)".formatted(self));
+                nullGoal.setBranchLabel(
+                    () -> "Null reference (%s = null)".formatted(assumedNotNull));
             }
 
             assert preGoal != null && postGoal != null && excPostGoal != null;
@@ -872,7 +907,15 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
             // create "Pre" branch
             if (nullGoal != null) {
                 // see #1555
-                reachableState = tb.and(reachableState, tb.created(contractSelf));
+                reachableState = tb.and(reachableState,
+                    tb.created(inst.pm.isConstructor() ? assumedNotNull : contractSelf));
+            }
+            if (!inst.pm.isStatic() && !inst.pm.isConstructor()) {
+                // the proof obligation of each atomic contract assumes this formula for self
+                for (KeYJavaType specifiedIn : specifyingClasses()) {
+                    reachableState = tb.and(reachableState,
+                        tb.enclosingInstancesNotNull(tb.getBaseHeap(), contractSelf, specifiedIn));
+                }
             }
             int i = 0;
             for (JTerm arg : contractParams) {
@@ -890,7 +933,7 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
 
             // create "Null Reference" branch
             if (nullGoal != null) {
-                createNullGoal(nullGoal);
+                createNullGoal(nullGoal, assumedNotNull);
             }
 
 
@@ -914,9 +957,72 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
             cjust.add(ruleApp, just);
         }
 
-        protected void createNullGoal(Goal nullGoal) {
-            final JTerm actualSelfNotNull = tb.not(tb.equals(inst.actualSelf, tb.NULL()));
-            nullGoal.changeFormula(new SequentFormula(tb.apply(inst.u, actualSelfNotNull, null)),
+        /**
+         * Returns the object that the proof obligation of the contract assumes to be not null and
+         * created. It is the receiver of an instance method. It is the enclosing instance of the
+         * created object for a constructor of an inner class. A static method and a constructor of
+         * another class have no such object.
+         *
+         * @return the object, or null if there is none
+         */
+        protected @Nullable JTerm objectAssumedNotNull() {
+            if (inst.pm.isStatic()) {
+                return null;
+            }
+            return inst.pm.isConstructor() ? enclosingInstanceOfCreation() : inst.actualSelf;
+        }
+
+        /**
+         * Returns the enclosing instance of the instance creation. It is the qualifier {@code o} of
+         * {@code o.new C()}. For {@code new C()} it is the instance of the innermost class that has
+         * {@code C} as a member (JLS 15.9.2).
+         *
+         * @return the enclosing instance, or null if the created class is no inner class
+         */
+        private @Nullable JTerm enclosingInstanceOfCreation() {
+            if (services.getJavaInfo().getAttribute(PipelineConstants.IMPLICIT_ENCLOSING_THIS,
+                inst.pm.getContainerType()) == null) {
+                return null;
+            }
+            final ExecutionContext ec =
+                JavaTools.getInnermostExecutionContext(inst.progPost.javaBlock(), services);
+            final TypeConverter tc = services.getTypeConverter();
+            final ReferencePrefix rp = inst.mr.getReferencePrefix();
+            return rp instanceof Expression ? tc.convertToLogicElement(rp, ec)
+                    : tc.findThisForMemberClass(inst.pm.getContainerType(), ec);
+        }
+
+        /**
+         * Returns the implicit postcondition of a constructor about enclosing instances: the
+         * enclosing instance fields of the created object hold the values that the constructor
+         * stores ({@link StoredEnclosingInstances}). The enclosing instance of the created class
+         * ({@link #enclosingInstanceOfCreation()}) is evaluated in the pre-state.
+         *
+         * @param baseHeapTerm the base heap
+         * @return the postcondition, or null if the operation is no constructor or no stored
+         *         value is known
+         */
+        private @Nullable JTerm computeEnclosingInstanceStored(JTerm baseHeapTerm) {
+            if (!inst.pm.isConstructor()) {
+                return null;
+            }
+            final JTerm enclosingInstance = enclosingInstanceOfCreation();
+            final JTerm enclosingInstanceBefore = enclosingInstance == null ? null
+                    : OpReplacer.replace(baseHeapTerm, atPres.get(baseHeap), enclosingInstance,
+                        services.getTermFactory());
+            return StoredEnclosingInstances.of(inst.pm, contractSelf, enclosingInstanceBefore,
+                contractParams, services);
+        }
+
+        /**
+         * Creates the goal in which {@link #objectAssumedNotNull()} is shown to be not null.
+         *
+         * @param nullGoal the goal
+         * @param assumedNotNull the object
+         */
+        protected void createNullGoal(Goal nullGoal, JTerm assumedNotNull) {
+            final JTerm notNull = tb.not(tb.equals(assumedNotNull, tb.NULL()));
+            nullGoal.changeFormula(new SequentFormula(tb.apply(inst.u, notNull, null)),
                 ruleApp.posInOccurrence());
             TermLabelManager.refactorGoal(termLabelState, services, ruleApp.posInOccurrence(),
                 ruleApp.rule(), nullGoal, null, null);
@@ -1011,7 +1117,7 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
 
                 3. Exceptional Post: The method terminates abruptly with an exception, the exceptional post-condition is assumed, and symbolic execution continues with this exception thrown.
 
-                4. Null reference: The receiver of the call can be null. This case is considered on this branch. If KeY can figure out automatically that this cannot be the case, this branch is suppressed.
+                4. Null reference: It must be established that the receiver of the method call is not null. For the creation of an object of an inner class, the same must be established for its enclosing instance. A static method and the creation of an object of another class have no such subgoal.
                 """;
     }
 }

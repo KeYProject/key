@@ -154,7 +154,19 @@ public class ThisReference extends JavaNonTerminalProgramElement
         return this;
     }
 
+    /**
+     * Returns the type of this reference. The type of a qualified this {@code T.this} is the class
+     * {@code T} (JLS 15.8.4). The type of an unqualified this is the class of the execution
+     * context.
+     *
+     * @param javaServ the services
+     * @param ec the execution context of this reference
+     * @return the type of this reference
+     */
     public KeYJavaType getKeYJavaType(Services javaServ, ExecutionContext ec) {
+        if (prefix instanceof TypeReference qualifier) {
+            return qualifier.getKeYJavaType();
+        }
         return ec.getTypeReference().getKeYJavaType();
     }
 

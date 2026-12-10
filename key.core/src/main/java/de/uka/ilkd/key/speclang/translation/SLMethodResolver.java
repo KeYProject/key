@@ -9,15 +9,15 @@ import java.util.List;
 
 import de.uka.ilkd.key.java.JavaInfo;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
-import de.uka.ilkd.key.java.transformations.pipeline.PipelineConstants;
 import de.uka.ilkd.key.ldt.JavaDLTheory;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.op.IProgramMethod;
 import de.uka.ilkd.key.logic.op.LocationVariable;
 import de.uka.ilkd.key.speclang.HeapContext;
 
-import org.key_project.logic.op.Function;
 import org.key_project.util.collection.ImmutableList;
+
+import org.jspecify.annotations.Nullable;
 
 
 /**
@@ -29,6 +29,26 @@ public final class SLMethodResolver extends SLExpressionResolver {
         super(javaInfo, manager, specInClass);
     }
 
+
+    /**
+     * Returns the method that a call invokes on a receiver of the given class. The method is a
+     * member of this class (JLS 15.12.1). The declaration of the method in the topmost supertype
+     * is returned if the class inherits it.
+     *
+     * @param type the class of the receiver
+     * @param name the name of the method
+     * @param signature the types of the arguments
+     * @return the method, or null if the class has no such member
+     */
+    private @Nullable IProgramMethod memberMethod(KeYJavaType type, String name,
+            ImmutableList<KeYJavaType> signature) {
+        final IProgramMethod top = javaInfo.getToplevelPM(type, name, signature);
+        if (top == null || javaInfo.isMember(type, top, top.getContainerType())) {
+            return top;
+        }
+        final IProgramMethod own = javaInfo.getProgramMethod(type, name, signature, type);
+        return own != null && javaInfo.isMember(type, own, own.getContainerType()) ? own : null;
+    }
 
     @Override
     protected boolean canHandleReceiver(SLExpression receiver) {
@@ -59,29 +79,11 @@ public final class SLMethodResolver extends SLExpressionResolver {
         ImmutableList<KeYJavaType> signature =
             new SLParameters(ps).getSignature(javaInfo.getServices());
 
-        IProgramMethod pm = null;
-        JTerm recTerm = receiver.getTerm();
-
-        while (true) {
-            pm = javaInfo.getToplevelPM(containingType, methodName, signature);
-
-            LocationVariable et = (LocationVariable) javaInfo
-                    .getAttribute(PipelineConstants.IMPLICIT_ENCLOSING_THIS, containingType);
-            if (et != null && pm == null) {
-                containingType = et.getKeYJavaType();
-                if (recTerm != null) {
-                    final Function fieldSymbol =
-                        services.getTypeConverter().getHeapLDT().getFieldSymbolForPV(et, services);
-                    recTerm = services.getTermBuilder().dot(et.sort(), recTerm, fieldSymbol);
-                }
-            } else {
-                break;
-            }
-        }
-
+        final IProgramMethod pm = memberMethod(containingType, methodName, signature);
         if (pm == null) {
             return null;
         }
+        final JTerm recTerm = receiver.getTerm();
 
         List<LocationVariable> heaps = new ArrayList<>();
         int hc = 0;
