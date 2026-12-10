@@ -8,6 +8,7 @@ import java.util.List;
 
 import de.uka.ilkd.key.java.ast.Comment;
 import de.uka.ilkd.key.java.ast.PositionInfo;
+import de.uka.ilkd.key.java.ast.ProgramElement;
 import de.uka.ilkd.key.java.ast.SourceElement;
 import de.uka.ilkd.key.java.ast.expression.Expression;
 import de.uka.ilkd.key.java.visitor.Visitor;
@@ -129,6 +130,46 @@ public class SuperConstructorReference extends SpecialConstructorReference
     @Override
     public ReferencePrefix getReferencePrefix() {
         return prefix;
+    }
+
+    /**
+     * Returns the number of children. The children are the qualifier, if there is one, followed
+     * by the arguments.
+     */
+    @Override
+    public int getChildCount() {
+        return (prefix == null ? 0 : 1) + super.getExpressionCount();
+    }
+
+    @Override
+    public ProgramElement getChildAt(int index) {
+        if (prefix != null) {
+            if (index == 0) {
+                return prefix;
+            }
+            index--;
+        }
+        return super.getChildAt(index);
+    }
+
+    /**
+     * Returns the number of expressions. The expressions are the qualifier, if it is an
+     * expression, followed by the arguments.
+     */
+    @Override
+    public int getExpressionCount() {
+        return (prefix instanceof Expression ? 1 : 0) + super.getExpressionCount();
+    }
+
+    @Override
+    public Expression getExpressionAt(int index) {
+        if (prefix instanceof Expression qualifier) {
+            if (index == 0) {
+                return qualifier;
+            }
+            index--;
+        }
+        return super.getExpressionAt(index);
     }
 
 
