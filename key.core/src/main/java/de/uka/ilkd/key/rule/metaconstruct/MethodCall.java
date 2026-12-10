@@ -192,12 +192,15 @@ public final class MethodCall extends ProgramTransformer {
     }
 
     /**
-     * Returns the method.
+     * Returns the method that the reference {@code mr} calls on a receiver of type
+     * {@code prefixType}. The method is looked up in {@code prefixType} for a call from the class
+     * of the execution context. If no method is found, or if there is no execution context, it is
+     * looked up for a call from {@code prefixType}.
      *
-     * @param prefixType TODO
-     * @param mr TODO
-     * @param services TODO
-     * @return TODO
+     * @param prefixType the type of the receiver
+     * @param mr the method reference
+     * @param services the services
+     * @return the method, or null if no method is found
      */
     protected IProgramMethod getMethod(KeYJavaType prefixType, MethodReference mr,
             Services services) {
@@ -394,24 +397,23 @@ public final class MethodCall extends ProgramTransformer {
      * {@code t} are visited in order. A method with the signature of {@code pm} declared in one of
      * them is selected if it overrides {@code pm} or a method selected before (JLS 8.4.8.1). It
      * overrides a method m if it is neither private nor static, and m is public or protected or
-     * declared in the same package.
+     * declared in the same package. If {@code t} is neither the declaring class of {@code pm} nor
+     * one of its subclasses, the result is the method that the lookup in {@code t} finds. A
+     * method declared in an interface is such a case.
      *
-     * @param t the class of the receiver
+     * @param t the type of the receiver
      * @param services the services
      * @return the method that is executed
      */
     private IProgramMethod implementation(KeYJavaType t, Services services) {
         final JavaInfo javaInfo = services.getJavaInfo();
         final KeYJavaType declaring = pm.getContainerType();
-        if (!(declaring.getJavaType() instanceof ClassDeclaration)
-                || !javaInfo.isSubtype(t, declaring)) {
+        if (!isClass(t) || !isClass(declaring) || !javaInfo.isSubtype(t, declaring)) {
             return getMethod(t, methRef, services);
         }
+        // a class that is a supertype of the class t is t or one of its superclasses
         final List<KeYJavaType> chain = new ArrayList<>();
         for (KeYJavaType c = t; !c.equals(declaring); c = javaInfo.getSuperclass(c)) {
-            if (c == null) {
-                return getMethod(t, methRef, services);
-            }
             chain.add(0, c);
         }
         final List<IProgramMethod> overridden = new ArrayList<>();
@@ -435,6 +437,11 @@ public final class MethodCall extends ProgramTransformer {
             }
         }
         return result;
+    }
+
+    /** Returns whether {@code type} is a class. An interface or an array type is no class. */
+    private static boolean isClass(KeYJavaType type) {
+        return type.getJavaType() instanceof ClassDeclaration;
     }
 
     private Expression makeIOf(Type t) {

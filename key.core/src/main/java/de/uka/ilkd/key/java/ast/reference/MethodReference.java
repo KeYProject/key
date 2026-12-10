@@ -325,9 +325,14 @@ public class MethodReference extends JavaNonTerminalProgramElement
 
     /**
      * Returns the class in which a reference without prefix finds its method. It is the
-     * innermost class that has the method as a member ({@link #memberOfEnclosingClass}). A
-     * method that is a member of no class on this path is statically imported, and its declaring
-     * class is returned. Returns the class of {@code ec} if the method is not found.
+     * innermost class that has the method as a member ({@link #memberOfEnclosingClass}). If no
+     * class on this path has the method as a member, the method is looked up in the class of
+     * {@code ec}. The result is then the declaring class of the method found, or the class of
+     * {@code ec} if no method is found.
+     *
+     * @param services the services
+     * @param ec the execution context of this reference
+     * @return the class to search for the method
      */
     private KeYJavaType classToSearch(Services services, ExecutionContext ec) {
         final EnclosingClasses.Found<IProgramMethod> found =
