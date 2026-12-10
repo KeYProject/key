@@ -18,7 +18,6 @@ import de.uka.ilkd.key.java.ast.expression.literal.Literal;
 import de.uka.ilkd.key.java.ast.expression.literal.NullLiteral;
 import de.uka.ilkd.key.java.ast.expression.operator.*;
 import de.uka.ilkd.key.java.ast.reference.*;
-import de.uka.ilkd.key.java.transformations.ConstantExpressionEvaluator;
 import de.uka.ilkd.key.java.transformations.EvaluationException;
 import de.uka.ilkd.key.java.transformations.pipeline.PipelineConstants;
 import de.uka.ilkd.key.ldt.*;
@@ -34,6 +33,7 @@ import org.key_project.logic.sort.Sort;
 import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
+import com.github.javaparser.ast.expr.CharLiteralExpr;
 import com.github.javaparser.ast.expr.IntegerLiteralExpr;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -431,7 +431,7 @@ public final class TypeConverter {
             return services.getJavaInfo().getKeYJavaType(PrimitiveType.JAVA_LONG);
         } else if ((t1 == PrimitiveType.JAVA_BIGINT) && isIntegerType(t2)) {
             return services.getJavaInfo().getKeYJavaType(PrimitiveType.JAVA_BIGINT);
-        } else if ((t2 == PrimitiveType.JAVA_BIGINT) && isIntegerType(t2)) {
+        } else if ((t2 == PrimitiveType.JAVA_BIGINT) && isIntegerType(t1)) {
             return services.getJavaInfo().getKeYJavaType(PrimitiveType.JAVA_BIGINT);
         } else if (t1 == PrimitiveType.JAVA_LOCSET && t2 == PrimitiveType.JAVA_LOCSET) {
             return services.getJavaInfo().getKeYJavaType(PrimitiveType.JAVA_LOCSET);
@@ -771,6 +771,17 @@ public final class TypeConverter {
     }
 
 
+    /**
+     * Returns true if the expression can be converted to the given type by an implicit
+     * narrowing conversion (JLS 5.2). This holds for a constant expression of type byte, short,
+     * char or int whose value is representable in the target type byte, short or char.
+     * <p>
+     * Names of constant variables are not resolved, so such expressions are not recognized.
+     *
+     * @param expr the expression to convert
+     * @param to the target type
+     * @return true if the implicit narrowing conversion is allowed
+     */
     public boolean isImplicitNarrowing(Expression expr, PrimitiveType to) {
 
         int minValue, maxValue;
@@ -787,18 +798,28 @@ public final class TypeConverter {
             return false;
         }
 
-        ConstantExpressionEvaluator cee = services.getConstantExpressionEvaluator();
+        final com.github.javaparser.ast.expr.Expression constant;
         try {
-            var e = cee.evaluate(expr.toString());
-            if (e instanceof IntegerLiteralExpr) {
-                int value = ((IntegerLiteralExpr) e).asNumber().intValue();
-                return (minValue <= value) && (value <= maxValue);
-            } else {
+            constant = services.getConstantExpressionEvaluator().evaluate(expr.toString());
+        } catch (EvaluationException | RuntimeException e) {
+            // The expression is not a constant expression.
+            return false;
+        }
+
+        final int value;
+        if (constant instanceof IntegerLiteralExpr literal) {
+            String text = literal.getValue();
+            if (text.endsWith("L") || text.endsWith("l")) {
+                // The evaluator writes a constant of type long as an integer literal with suffix.
                 return false;
             }
-        } catch (EvaluationException e) {
-            throw new RuntimeException(e);
+            value = literal.asNumber().intValue();
+        } else if (constant instanceof CharLiteralExpr literal) {
+            value = literal.asChar();
+        } else {
+            return false;
         }
+        return minValue <= value && value <= maxValue;
     }
 
 
