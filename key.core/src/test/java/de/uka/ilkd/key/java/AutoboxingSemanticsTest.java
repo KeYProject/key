@@ -1125,7 +1125,28 @@ class AutoboxingSemanticsTest {
                             }
                         }
                     }
-                    """));
+                    """),
+        new SemanticCase("shadowed-wrapper-name", "ShadowedWrapperName", PROVABLE, "r=43", """
+                public class ShadowedWrapperName {
+                    static class Integer {
+                    }
+
+                    /*@ public normal_behavior
+                      @ requires true;
+                      @ ensures \\result == 43;
+                      @*/
+                    public static int m() {
+                        java.lang.Integer a = 42;
+                        a++;
+                        int i = a;
+                        return i;
+                    }
+
+                    public static void main(String[] args) {
+                        System.out.println("r=" + m());
+                    }
+                }
+                """));
 
     @TestFactory
     Stream<DynamicTest> corpus() {
