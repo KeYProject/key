@@ -952,6 +952,8 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
     /**
      * Rejects a simple name of an instance field in a static context and in an explicit
      * constructor invocation of the class declaring the field or of a subclass (JLS 25, 6.5.6.1).
+     * JLS 25 allows one use in such an invocation: a simple assignment to a field of the class
+     * that has no initializer. KeY does not support this use yet.
      *
      * @param n the simple name
      * @param field the resolved field
@@ -960,12 +962,67 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
     private void checkFieldName(NameExpr n, ResolvedFieldDeclaration field,
             ProgramVariable variable) {
         checkInstanceFieldAccess(n, n.getNameAsString(), variable);
-        if (!variable.isStatic() && isInConstructorInvocation(n)
-                && !isDeclaredInAnonymousClass(field.toAst())) {
-            String declaringType = field.declaringType().getQualifiedName();
-            rejectInConstructorInvocation(n, "Instance field access '" + n.getNameAsString() + "'",
-                cls -> isSubtypeOf(cls, declaringType));
+        if (variable.isStatic() || !isInConstructorInvocation(n)
+                || isDeclaredInAnonymousClass(field.toAst())) {
+            return;
         }
+        String declaringType = field.declaringType().getQualifiedName();
+        ExplicitConstructorInvocationStmt invocation =
+            findConstructorInvocation(n, cls -> isSubtypeOf(cls, declaringType));
+        if (invocation == null) {
+            return;
+        }
+        if (isEarlyFieldAssignment(n, invocation) && !hasInitializer(field)
+                && constructorClass(invocation).getQualifiedName().equals(declaringType)) {
+            reportEarlyFieldAssignment(n, n.getNameAsString());
+        }
+        reportInConstructorInvocation(n, "Instance field access '" + n.getNameAsString() + "'",
+            invocation);
+    }
+
+    /** Returns whether the declarator of the field has an initializer. */
+    private static boolean hasInitializer(ResolvedFieldDeclaration field) {
+        return field.toAst().orElse(null) instanceof FieldDeclaration declaration
+                && declaration.getVariables().stream()
+                        .anyMatch(variable -> variable.getNameAsString().equals(field.getName())
+                                && variable.getInitializer().isPresent());
+    }
+
+    /**
+     * Returns whether the node is the left-hand operand of a simple assignment in the explicit
+     * constructor invocation, and no lambda expression or class body lies between them. JLS 25
+     * allows such an assignment to a field of the object under construction (6.5.6.1, 15.8.3,
+     * 15.8.4).
+     *
+     * @param target the assigned field reference
+     * @param invocation the explicit constructor invocation enclosing the assignment
+     * @return whether the assignment has this form
+     */
+    private static boolean isEarlyFieldAssignment(Node target,
+            ExplicitConstructorInvocationStmt invocation) {
+        if (!(target.getParentNode().orElse(null) instanceof AssignExpr assignment)
+                || assignment.getOperator() != AssignExpr.Operator.ASSIGN
+                || assignment.getTarget() != target) {
+            return false;
+        }
+        for (Node current =
+            assignment.getParentNode().orElseThrow(); current != invocation; current =
+                current.getParentNode().orElseThrow()) {
+            if (current instanceof LambdaExpr || current instanceof BodyDeclaration<?>) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Reports an assignment to a field in an explicit constructor invocation, which Java 25 allows
+     * and KeY does not support yet.
+     */
+    private void reportEarlyFieldAssignment(Node node, String field) {
+        reportError(node, "Assignment to the field '" + field
+            + "' in an explicit constructor invocation is not yet supported (Java 25); it will be"
+            + " supported together with constructor prologues.");
     }
 
     /**
@@ -1091,9 +1148,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
     /**
      * Rejects the node if it occurs in an explicit constructor invocation of a constructor of a
      * class that satisfies the predicate. The invocation belongs to the early construction context
-     * of the class (JLS 25, 8.8.7). The object of the class is not yet constructed there. Several
-     * invocations enclose the node if it lies in an anonymous class
-     * declared in the arguments of an invocation.
+     * of the class (JLS 25, 8.8.7). The object of the class is not yet constructed there.
      *
      * @param node the rejected construct
      * @param what the description of the construct in the error message
@@ -1101,17 +1156,48 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
      */
     private void rejectInConstructorInvocation(Node node, String what,
             Predicate<ResolvedReferenceTypeDeclaration> isClass) {
+        ExplicitConstructorInvocationStmt invocation = findConstructorInvocation(node, isClass);
+        if (invocation != null) {
+            reportInConstructorInvocation(node, what, invocation);
+        }
+    }
+
+    /**
+     * Reports the construct as a use of the object under construction in the explicit
+     * constructor invocation.
+     */
+    private void reportInConstructorInvocation(Node node, String what,
+            ExplicitConstructorInvocationStmt invocation) {
+        reportError(node, what + " in an explicit constructor invocation of '"
+            + constructorClass(invocation).getQualifiedName()
+            + "' is not allowed (the object is not yet constructed).");
+    }
+
+    /**
+     * Returns an explicit constructor invocation that encloses the node and belongs to a
+     * constructor of a class that satisfies the predicate. Several invocations enclose the node if
+     * it lies in an anonymous class declared in the arguments of an invocation.
+     *
+     * @param node the node
+     * @param isClass the predicate on the class of the constructor
+     * @return the invocation, or {@code null} if no enclosing invocation belongs to such a class
+     */
+    private static @Nullable ExplicitConstructorInvocationStmt findConstructorInvocation(Node node,
+            Predicate<ResolvedReferenceTypeDeclaration> isClass) {
         for (Node current = node.getParentNode().orElse(null); current != null; current =
             current.getParentNode().orElse(null)) {
-            if (current instanceof ExplicitConstructorInvocationStmt) {
-                ResolvedReferenceTypeDeclaration cls = innermostEnclosingClass(current, c -> true);
-                if (cls != null && isClass.test(cls)) {
-                    reportError(node, what + " in an explicit constructor invocation of '"
-                        + cls.getQualifiedName()
-                        + "' is not allowed (the object is not yet constructed).");
-                }
+            if (current instanceof ExplicitConstructorInvocationStmt invocation
+                    && isClass.test(constructorClass(invocation))) {
+                return invocation;
             }
         }
+        return null;
+    }
+
+    /** Returns the class that declares the constructor containing the invocation. */
+    private static ResolvedReferenceTypeDeclaration constructorClass(
+            ExplicitConstructorInvocationStmt invocation) {
+        return Objects.requireNonNull(innermostEnclosingClass(invocation, cls -> true));
     }
 
     /**
@@ -1732,8 +1818,15 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         }
         if (isInConstructorInvocation(n)) {
             String self = n.resolve().getQualifiedName();
-            rejectInConstructorInvocation(n, "'this'",
-                cls -> cls.getQualifiedName().equals(self));
+            ExplicitConstructorInvocationStmt invocation =
+                findConstructorInvocation(n, cls -> cls.getQualifiedName().equals(self));
+            if (invocation != null) {
+                if (n.getParentNode().orElse(null) instanceof FieldAccessExpr access
+                        && access.getScope() == n && isEarlyFieldAssignment(access, invocation)) {
+                    reportEarlyFieldAssignment(access, access.getNameAsString());
+                }
+                reportInConstructorInvocation(n, "'this'", invocation);
+            }
         }
         ReferencePrefix prefix = null;
         if (n.typeName() != null) {

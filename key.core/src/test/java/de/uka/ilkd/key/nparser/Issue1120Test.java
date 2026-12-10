@@ -133,6 +133,20 @@ class Issue1120Test {
     }
 
     @Test
+    void fieldAssignmentInConstructorInvocationArgumentIsNotYetSupported() throws Exception {
+        // JLS 25, 6.5.6.1: `this(x = 1)` assigns a field without initializer, which Java 25
+        // allows. KeY reports it as not yet supported.
+        Path file = testcase("testcase/issues/1120/ctorinvokeassign/CtorInvocationAssign.java");
+        ProblemLoaderException exception = assertThrows(ProblemLoaderException.class,
+            () -> KeYEnvironment.load(file, null, null, null));
+
+        assertThat(ExceptionTools.getMessages(exception))
+                .anySatisfy(message -> assertThat(message.text)
+                        .contains("Assignment to the field 'x'")
+                        .contains("not yet supported"));
+    }
+
+    @Test
     void instanceMethodCallInConstructorInvocationArgumentIsRejected() throws Exception {
         // JLS 25, 15.12.3: `this(get())` calls an instance method of the class under construction.
         Path file = testcase("testcase/issues/1120/ctorinvokemethod/CtorInvocationMethod.java");
