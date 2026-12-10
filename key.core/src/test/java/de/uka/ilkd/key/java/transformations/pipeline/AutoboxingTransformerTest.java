@@ -440,10 +440,92 @@ class AutoboxingTransformerTest {
     }
 
     @Test
-    void leavesFloatPostfixWithUsedValue() {
+    void floatPostfixWithUsedValueReadsTheOldReference() {
         String out = rewrite("void m(Float f) { float x = f++; }");
-        assertFalse(out.contains("Float.valueOf"), out);
-        assertTrue(out.contains("float x = f++;"), out);
+        assertTrue(out.contains(
+            "float x = ((new Float[] { f, f = Float.valueOf(f.value + 1) })[0]).value;"), out);
+    }
+
+    @Test
+    void postfixIncrementInReferenceContextYieldsTheOldReference() {
+        // JLS 15.14.2: the expression has the type of the variable, here Integer.
+        String out = rewrite("void m(Integer a) { Integer r = a++; }");
+        assertTrue(out.contains(
+            "Integer r = (new Integer[] { a, a = Integer.valueOf((int) (a.value + 1)) })[0];"),
+            out);
+    }
+
+    @Test
+    void prefixIncrementInReferenceContextYieldsTheNewReference() {
+        String out = rewrite("void m(Integer a) { Integer r = ++a; }");
+        assertTrue(out.contains("Integer r = (a = Integer.valueOf((int) (a.value + 1)));"), out);
+    }
+
+    @Test
+    void equalityWithIncrementComparesReferences() {
+        String post = rewrite("boolean m(Integer x, Integer y) { return x == y++; }");
+        assertTrue(post.contains(
+            "return x == (new Integer[] { y, y = Integer.valueOf((int) (y.value + 1)) })[0];"),
+            post);
+        String pre = rewrite("boolean m(Integer x, Integer y) { return x == ++y; }");
+        assertTrue(pre.contains("return x == (y = Integer.valueOf((int) (y.value + 1)));"), pre);
+    }
+
+    @Test
+    void conditionalWithIncrementAndWrapperStaysReference() {
+        String out = rewrite("Integer m(boolean c, Integer y, Integer z) { return c ? y++ : z; }");
+        assertTrue(out.contains(
+            "return c ? (new Integer[] { y, y = Integer.valueOf((int) (y.value + 1)) })[0] : z;"),
+            out);
+    }
+
+    @Test
+    void equalityWithNullOrPrimitiveConditionalComparesReferences() {
+        // JLS 15.25: c ? 1 : null has the type Integer, so == compares references.
+        String numeric = rewrite("boolean m(Integer x, boolean c) { return x == (c ? 1 : null); }");
+        assertTrue(numeric.contains("return x == (c ? Integer.valueOf(1) : null);"), numeric);
+        String bool = rewrite("boolean m(Boolean b, boolean c) { return b == (c ? true : null); }");
+        assertTrue(bool.contains("return b == (c ? Boolean.valueOf(true) : null);"), bool);
+    }
+
+    @Test
+    void equalityOfPrimitiveWithNullOrPrimitiveConditionalUnboxes() {
+        String out = rewrite("boolean m(boolean c) { return 5 == (c ? 1 : null); }");
+        assertTrue(out.contains("return 5 == (c ? Integer.valueOf(1) : null).value;"), out);
+    }
+
+    @Test
+    void arrayInitializerKeepsNullOrPrimitiveConditionalAsReference() {
+        String out = rewrite("void m(boolean c) { Integer[] a = { c ? 1 : null }; }");
+        assertTrue(out.contains("new Integer[] { c ? Integer.valueOf(1) : null }"), out);
+        String primitive = rewrite("void m(boolean c) { int[] a = { c ? 1 : null }; }");
+        assertTrue(primitive.contains("new int[] { (c ? Integer.valueOf(1) : null).value }"),
+            primitive);
+    }
+
+    @Test
+    void nestedNullOrPrimitiveConditionalIsNotUnboxedBetweenReferences() {
+        String out = rewrite(
+            "Integer m(boolean c1, boolean c2) { return c1 ? c2 ? 1 : null : null; }");
+        assertTrue(out.contains("return c1 ? c2 ? Integer.valueOf(1) : null : null;"), out);
+        String same = rewrite("Integer m(boolean c1, boolean c2, Integer a) "
+            + "{ return c1 ? (c2 ? 1 : null) : a; }");
+        assertTrue(same.contains("return c1 ? (c2 ? Integer.valueOf(1) : null) : a;"), same);
+    }
+
+    @Test
+    void nestedNullOrPrimitiveConditionalIsUnboxedAgainstPrimitive() {
+        // JLS 15.25: Integer with int gives int, so the first operand is unboxed.
+        String out = rewrite(
+            "Integer m(boolean c1, boolean c2) { return c1 ? (c2 ? 1 : null) : 5; }");
+        assertTrue(out.contains("return c1 ? Integer.valueOf((c2 ? Integer.valueOf(1) : null)"
+            + ".value) : Integer.valueOf(5);"), out);
+    }
+
+    @Test
+    void parenthesizedNullOrPrimitiveConditionalIsUnboxedForPrimitiveTarget() {
+        String out = rewrite("void m(boolean c) { int i = (c ? 1 : null); }");
+        assertTrue(out.contains("int i = (c ? Integer.valueOf(1) : null).value;"), out);
     }
 
     private static int count(String text, String needle) {

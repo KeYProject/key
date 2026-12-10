@@ -957,6 +957,174 @@ class AutoboxingSemanticsTest {
                             System.out.println("count=" + count);
                         }
                     }
+                    """),
+        new SemanticCase("postfix-old-reference", "PostfixOldReference", PROVABLE, "r=true", """
+                public class PostfixOldReference {
+                    /*@ public normal_behavior
+                      @ requires true;
+                      @ ensures \\result;
+                      @*/
+                    public static boolean m() {
+                        Integer y = 1000;
+                        Integer old = y;
+                        Integer r = y++;
+                        return r == old;
+                    }
+
+                    public static void main(String[] args) {
+                        System.out.println("r=" + m());
+                    }
+                }
+                """),
+        new SemanticCase("postfix-equality-other-object", "PostfixEqualityOtherObject", UNPROVABLE,
+            "r=false", """
+                    public class PostfixEqualityOtherObject {
+                        /*@ public normal_behavior
+                          @ requires true;
+                          @ ensures \\result;
+                          @*/
+                        public static boolean m() {
+                            Integer x = new Integer(1000);
+                            Integer y = new Integer(1000);
+                            return x == y++;
+                        }
+
+                        public static void main(String[] args) {
+                            System.out.println("r=" + m());
+                        }
+                    }
+                    """),
+        new SemanticCase("prefix-equality-other-object", "PrefixEqualityOtherObject", UNPROVABLE,
+            "r=false", """
+                    public class PrefixEqualityOtherObject {
+                        /*@ public normal_behavior
+                          @ requires true;
+                          @ ensures \\result;
+                          @*/
+                        public static boolean m() {
+                            Integer x = new Integer(1001);
+                            Integer y = new Integer(1000);
+                            return x == ++y;
+                        }
+
+                        public static void main(String[] args) {
+                            System.out.println("r=" + m());
+                        }
+                    }
+                    """),
+        new SemanticCase("conditional-postfix-null", "ConditionalPostfixNull", PROVABLE, "r=null",
+            """
+                    public class ConditionalPostfixNull {
+                        /*@ public normal_behavior
+                          @ requires true;
+                          @ ensures \\result == null;
+                          @*/
+                        public static /*@ nullable @*/ Integer m() {
+                            boolean c = false;
+                            Integer y = 1;
+                            Integer z = null;
+                            return c ? y++ : z;
+                        }
+
+                        public static void main(String[] args) {
+                            System.out.println("r=" + m());
+                        }
+                    }
+                    """),
+        new SemanticCase("equality-null-conditional", "EqualityNullConditional", PROVABLE,
+            "r=false", """
+                    public class EqualityNullConditional {
+                        /*@ public normal_behavior
+                          @ requires true;
+                          @ ensures !\\result;
+                          @*/
+                        public static boolean m() {
+                            boolean c = false;
+                            Integer x = 5;
+                            return x == (c ? 1 : null);
+                        }
+
+                        public static void main(String[] args) {
+                            System.out.println("r=" + m());
+                        }
+                    }
+                    """),
+        new SemanticCase("equality-boxed-conditional-other-object",
+            "EqualityBoxedConditionalOtherObject", UNPROVABLE, "r=false", """
+                    public class EqualityBoxedConditionalOtherObject {
+                        /*@ public normal_behavior
+                          @ requires true;
+                          @ ensures \\result;
+                          @*/
+                        public static boolean m() {
+                            boolean c = true;
+                            Integer x = new Integer(1);
+                            return x == (c ? 1 : null);
+                        }
+
+                        public static void main(String[] args) {
+                            System.out.println("r=" + m());
+                        }
+                    }
+                    """),
+        new SemanticCase("array-initializer-null-conditional", "ArrayInitializerNullConditional",
+            PROVABLE, "r=null", """
+                    public class ArrayInitializerNullConditional {
+                        /*@ public normal_behavior
+                          @ requires true;
+                          @ ensures \\result == null;
+                          @*/
+                        public static /*@ nullable @*/ Object m() {
+                            boolean c = false;
+                            Integer[] a = { c ? 1 : null };
+                            return a[0];
+                        }
+
+                        public static void main(String[] args) {
+                            System.out.println("r=" + m());
+                        }
+                    }
+                    """),
+        new SemanticCase("nested-conditional-null", "NestedConditionalNull", PROVABLE, "r=null", """
+                public class NestedConditionalNull {
+                    /*@ public normal_behavior
+                      @ requires true;
+                      @ ensures \\result == null;
+                      @*/
+                    public static /*@ nullable @*/ Integer m() {
+                        boolean c1 = true;
+                        boolean c2 = false;
+                        return c1 ? c2 ? 1 : null : null;
+                    }
+
+                    public static void main(String[] args) {
+                        System.out.println("r=" + m());
+                    }
+                }
+                """),
+        new SemanticCase("nested-conditional-unboxes-against-int",
+            "NestedConditionalUnboxesAgainstInt", SPLIT, "npe", """
+                    public class NestedConditionalUnboxesAgainstInt {
+                        /*@ public normal_behavior
+                          @ requires true;
+                          @ ensures true;
+                          @*/
+                        public static /*@ nullable @*/ Integer m() {
+                            boolean c1 = true;
+                            boolean c2 = false;
+                            Integer r = c1 ? (c2 ? 1 : null) : 5;
+                            return r;
+                        }
+
+                        public static void main(String[] args) {
+                            try {
+                                m();
+                                System.out.println("no-npe");
+                            } catch (NullPointerException e) {
+                                System.out.println("npe");
+                            }
+                        }
+                    }
                     """));
 
     @TestFactory

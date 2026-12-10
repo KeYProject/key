@@ -53,6 +53,7 @@ import com.github.javaparser.ast.stmt.Statement;
 import com.github.javaparser.ast.stmt.SwitchStmt;
 import com.github.javaparser.ast.stmt.WhileStmt;
 import com.github.javaparser.ast.type.ArrayType;
+import com.github.javaparser.ast.type.ClassOrInterfaceType;
 import com.github.javaparser.ast.type.PrimitiveType;
 import com.github.javaparser.ast.type.Type;
 import com.github.javaparser.ast.type.VarType;
@@ -276,8 +277,8 @@ final class AutoboxingRewriter {
     private static ConditionalKind classifyConditional(ConditionalExpr conditional) {
         Expression thenExpr = conditional.getThenExpr();
         Expression elseExpr = conditional.getElseExpr();
-        boolean thenNumeric = numericPrimitive(typeOf(thenExpr)) != null;
-        boolean elseNumeric = numericPrimitive(typeOf(elseExpr)) != null;
+        boolean thenNumeric = numericOperand(thenExpr, typeOf(thenExpr)) != null;
+        boolean elseNumeric = numericOperand(elseExpr, typeOf(elseExpr)) != null;
         if (thenNumeric && elseNumeric) {
             return numericConditionalType(conditional) != null
                     ? ConditionalKind.NUMERIC
@@ -310,13 +311,14 @@ final class AutoboxingRewriter {
     private static @Nullable String numericConditionalType(ConditionalExpr conditional) {
         ResolvedType thenType = typeOf(conditional.getThenExpr());
         ResolvedType elseType = typeOf(conditional.getElseExpr());
-        String then = numericPrimitive(thenType);
-        String other = numericPrimitive(elseType);
+        String then = numericOperand(conditional.getThenExpr(), thenType);
+        String other = numericOperand(conditional.getElseExpr(), elseType);
         if (then == null || other == null) {
             return null;
         }
-        boolean thenPrimitive = thenType.isPrimitive();
-        boolean otherPrimitive = elseType.isPrimitive();
+        // A null-or-primitive conditional has a wrapper type, for which typeOf has no type.
+        boolean thenPrimitive = thenType != null && thenType.isPrimitive();
+        boolean otherPrimitive = elseType != null && elseType.isPrimitive();
         if (then.equals(other) && thenPrimitive == otherPrimitive) {
             // Rule 1: int vs int is int, Integer vs Integer is the reference type Integer.
             return thenPrimitive ? then : null;
@@ -398,13 +400,15 @@ final class AutoboxingRewriter {
         }
         ResolvedType thenType = typeOf(conditional.getThenExpr());
         ResolvedType elseType = typeOf(conditional.getElseExpr());
-        String thenPrimitive = numericPrimitive(thenType);
-        String elsePrimitive = numericPrimitive(elseType);
+        String thenPrimitive = numericOperand(conditional.getThenExpr(), thenType);
+        String elsePrimitive = numericOperand(conditional.getElseExpr(), elseType);
         if (thenPrimitive == null || elsePrimitive == null) {
             return;
         }
-        conditional.setThenExpr(widen(conditional.getThenExpr(), thenType, thenPrimitive, type));
-        conditional.setElseExpr(widen(conditional.getElseExpr(), elseType, elsePrimitive, type));
+        conditional.setThenExpr(
+            widenOperand(conditional.getThenExpr(), thenType, thenPrimitive, type));
+        conditional.setElseExpr(
+            widenOperand(conditional.getElseExpr(), elseType, elsePrimitive, type));
     }
 
     private static void boxPrimitiveBranch(ConditionalExpr conditional) {
@@ -553,6 +557,11 @@ final class AutoboxingRewriter {
         return true;
     }
 
+    /**
+     * Rewrites an increment or decrement of a boxed variable. The expression has the wrapper type
+     * of the variable (JLS 15.14.2, 15.15.1), so the rewritten expression is a reference unless
+     * the context unboxes it.
+     */
     private void rewriteIncrement(UnaryExpr unary) {
         UnaryExpr.Operator operator = unary.getOperator();
         boolean increment = operator == UnaryExpr.Operator.PREFIX_INCREMENT
@@ -567,12 +576,8 @@ final class AutoboxingRewriter {
             return;
         }
         String primitive = wrapper.primitiveName();
-        boolean discarded = isValueDiscarded(unary);
-        if (!prefix && !isIntegral(primitive) && !discarded) {
-            // The old-value arithmetic below is only exact for the integral types. A
-            // floating-point postfix increment whose value is used is left unchanged.
-            return;
-        }
+        FieldAccessExpr unboxing = enclosingUnboxing(unary, wrapper);
+        Expression oldReference = operand.clone();
 
         Expression read = new FieldAccessExpr(operand.clone(), wrapper.valueFieldName());
         Expression changed = new BinaryExpr(read, new IntegerLiteralExpr("1"),
@@ -581,22 +586,52 @@ final class AutoboxingRewriter {
         AssignExpr assignment = new AssignExpr(operand,
             boxPrimitive(wrapper, narrowed), AssignExpr.Operator.ASSIGN);
 
-        if (discarded) {
+        if (isValueDiscarded(unary)) {
             // Prefix and postfix have the same effect when the value is not used, and only an
             // assignment is a legal Java expression statement.
             unary.replace(assignment);
             return;
         }
-        Expression value = new FieldAccessExpr(new EnclosedExpr(assignment),
-            wrapper.valueFieldName());
-
         if (prefix) {
-            unary.replace(value);
-        } else {
+            // The value is the new reference, which is the value of the assignment.
+            unary.replace(unary.getParentNode().filter(EnclosedExpr.class::isInstance).isPresent()
+                    ? assignment
+                    : new EnclosedExpr(assignment));
+            return;
+        }
+        if (unboxing != null && isIntegral(primitive)) {
+            // Only the old primitive value is used. It is the new value minus the increment,
+            // which is exact for the integral types.
+            Expression value = new FieldAccessExpr(new EnclosedExpr(assignment),
+                wrapper.valueFieldName());
             Expression old = new BinaryExpr(value, new IntegerLiteralExpr("1"),
                 increment ? BinaryExpr.Operator.MINUS : BinaryExpr.Operator.PLUS);
-            unary.replace(cast(primitive, old));
+            unboxing.replace(cast(primitive, old));
+            return;
         }
+        // The value is the old reference. An array initializer evaluates its elements from left
+        // to right, so the first element holds the reference from before the assignment.
+        ArrayCreationExpr references = new ArrayCreationExpr(
+            new ClassOrInterfaceType(null, wrapper.simpleWrapperName()),
+            NodeList.nodeList(new ArrayCreationLevel()),
+            new ArrayInitializerExpr(NodeList.nodeList(oldReference, assignment)));
+        unary.replace(
+            new ArrayAccessExpr(new EnclosedExpr(references), new IntegerLiteralExpr("0")));
+    }
+
+    /**
+     * Returns the read of the wrapper's value field that unboxes the expression, or null if the
+     * expression is not unboxed.
+     */
+    private static @Nullable FieldAccessExpr enclosingUnboxing(Expression expression,
+            WrapperType wrapper) {
+        Node current = expression;
+        Node parent;
+        while ((parent = current.getParentNode().orElse(null)) instanceof EnclosedExpr) {
+            current = parent;
+        }
+        return parent instanceof FieldAccessExpr access && access.getScope() == current
+                && access.getNameAsString().equals(wrapper.valueFieldName()) ? access : null;
     }
 
     private static boolean isIncrement(UnaryExpr.Operator operator) {
@@ -856,11 +891,7 @@ final class AutoboxingRewriter {
                 rewriteArrayInitializer(nested, nestedComponent);
                 continue;
             }
-            ResolvedType actualType = typeOf(value);
-            if (actualType == null) {
-                continue;
-            }
-            Expression converted = convertKnown(value, actualType, target);
+            Expression converted = convert(value, target);
             if (converted != value) {
                 value.replace(converted);
             }
@@ -1036,16 +1067,13 @@ final class AutoboxingRewriter {
     }
 
     private static @Nullable ResolvedType typeOf(Expression expression) {
-        // JavaParser reports the operand type for ++/-- and !, but the value of these
-        // expressions has the unboxed primitive type. Correcting this here keeps the
-        // conversion pass from wrapping an increment expression in an unboxing itself.
+        if (expression instanceof EnclosedExpr enclosed) {
+            return typeOf(enclosed.getInner());
+        }
         if (expression instanceof UnaryExpr unary) {
             if (isIncrement(unary.getOperator())) {
-                ResolvedType operand = typeOf(unary.getExpression());
-                WrapperType wrapper = wrapperOf(operand);
-                return wrapper != null
-                        ? ResolvedPrimitiveType.byName(wrapper.primitiveName())
-                        : operand;
+                // An increment expression has the type of its variable (JLS 15.14.2, 15.15.1).
+                return typeOf(unary.getExpression());
             }
             if (unary.getOperator() == UnaryExpr.Operator.LOGICAL_COMPLEMENT) {
                 return ResolvedPrimitiveType.BOOLEAN;
@@ -1072,6 +1100,11 @@ final class AutoboxingRewriter {
                 }
             } else if (kind == ConditionalKind.BOOLEAN) {
                 return ResolvedPrimitiveType.BOOLEAN;
+            } else if (kind == ConditionalKind.NULL_PRIMITIVE
+                    || kind == ConditionalKind.REFERENCE_WITH_PRIMITIVE) {
+                // The conditional has a reference type (JLS 15.25). The symbol solver would
+                // report the type of its first operand, which may be primitive.
+                return null;
             }
         }
         if (expression instanceof BinaryExpr binary) {
@@ -1136,11 +1169,8 @@ final class AutoboxingRewriter {
 
     private static boolean isPrimitiveNumeric(Expression expression) {
         ResolvedType type = typeOf(expression);
-        if (type != null && type.isPrimitive()) {
-            return isNumericName(type.asPrimitive().describe());
-        }
-        WrapperType wrapper = nullPrimitiveWrapper(expression);
-        return wrapper != null && isNumericName(wrapper.primitiveName());
+        return type != null && type.isPrimitive()
+                && isNumericName(type.asPrimitive().describe());
     }
 
     private static boolean isNumericName(String name) {
@@ -1298,6 +1328,14 @@ final class AutoboxingRewriter {
         if (expression instanceof ConditionalExpr conditional) {
             return convertConditional(conditional, target);
         }
+        Expression inner = expression;
+        while (inner instanceof EnclosedExpr enclosed) {
+            inner = enclosed.getInner();
+        }
+        if (inner != expression && inner instanceof ConditionalExpr conditional) {
+            Expression converted = convertConditional(conditional, target);
+            return converted == conditional ? expression : converted;
+        }
         ResolvedType actualType = typeOf(expression);
         return actualType == null ? expression : convertKnown(expression, actualType, target);
     }
@@ -1368,10 +1406,11 @@ final class AutoboxingRewriter {
     private Expression boxConditionalBranch(Expression branch, String promoted,
             WrapperType wrapper) {
         ResolvedType type = typeOf(branch);
-        if (type == null) {
+        boolean nullOrPrimitive = type == null && nullPrimitiveConditional(branch) != null;
+        if (type == null && !nullOrPrimitive) {
             return branch;
         }
-        if (type.isReferenceType()) {
+        if (nullOrPrimitive || type.isReferenceType()) {
             Expression primitive = convert(branch, Target.primitive(promoted));
             Expression boxed = box(primitive, promoted, wrapper);
             return boxed == primitive ? branch : boxed;
