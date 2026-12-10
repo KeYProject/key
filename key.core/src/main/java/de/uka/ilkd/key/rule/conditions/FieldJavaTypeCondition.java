@@ -59,8 +59,18 @@ public final class FieldJavaTypeCondition implements VariableCondition {
             return null;
         }
 
-        ProgramVariable attribute = ((Services) services).getJavaInfo()
-                .getAttribute(split.attributeName(), split.className());
+        ProgramVariable attribute;
+        try {
+            attribute =
+                ((Services) services).getJavaInfo().getAttribute(split.attributeName(),
+                    split.className());
+        } catch (RuntimeException e) {
+            // The field symbol may be a Skolem constant standing for an arbitrary field. Its class
+            // (or attribute) is then not part of the program model, and the lookup fails (e.g. with
+            // an UnknownJavaTypeException). The Java type is unknown, so the condition cannot
+            // succeed; failing closed keeps the taclet from matching on such symbols.
+            return null;
+        }
         if (attribute == null) {
             return null;
         }
