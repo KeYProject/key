@@ -11,9 +11,12 @@ import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.java.ast.abstraction.PrimitiveType;
 import de.uka.ilkd.key.java.ast.abstraction.Type;
 import de.uka.ilkd.key.java.ast.expression.Expression;
+import de.uka.ilkd.key.java.ast.expression.literal.BooleanLiteral;
 import de.uka.ilkd.key.java.ast.expression.literal.CharLiteral;
 import de.uka.ilkd.key.java.ast.expression.literal.IntLiteral;
 import de.uka.ilkd.key.java.ast.expression.literal.LongLiteral;
+import de.uka.ilkd.key.java.ast.expression.operator.Conditional;
+import de.uka.ilkd.key.java.ast.reference.TypeRef;
 import de.uka.ilkd.key.logic.ProgramElementName;
 import de.uka.ilkd.key.logic.op.LocationVariable;
 
@@ -53,6 +56,16 @@ class TypeConverterTest {
     private static Expression intVariable() {
         var intType = environment.getJavaInfo().getKeYJavaType(PrimitiveType.JAVA_INT);
         return new LocationVariable(new ProgramElementName("i"), intType.getSort());
+    }
+
+    private static Expression variable(String name, PrimitiveType type) {
+        var keyJavaType = environment.getJavaInfo().getKeYJavaType(type);
+        return new LocationVariable(new ProgramElementName(name), new TypeRef(keyJavaType));
+    }
+
+    private static Type conditionalType(Expression thenExpr, Expression elseExpr) {
+        var conditional = new Conditional(null, null, BooleanLiteral.TRUE, thenExpr, elseExpr);
+        return conditional.getKeYJavaType(environment.getServices(), null).getJavaType();
     }
 
     private static Type promote(PrimitiveType left, PrimitiveType right) {
@@ -135,5 +148,37 @@ class TypeConverterTest {
             () -> promote(PrimitiveType.JAVA_DOUBLE, PrimitiveType.JAVA_BIGINT));
         assertThrows(RuntimeException.class,
             () -> promote(PrimitiveType.JAVA_BIGINT, PrimitiveType.JAVA_FLOAT));
+    }
+
+    @Test
+    void conditionalWithFittingIntConstantHasTypeOfOtherOperand() {
+        Expression b = variable("b", PrimitiveType.JAVA_BYTE);
+        assertEquals(PrimitiveType.JAVA_BYTE, conditionalType(new IntLiteral(5), b));
+        assertEquals(PrimitiveType.JAVA_BYTE, conditionalType(b, new IntLiteral(5)));
+        assertEquals(PrimitiveType.JAVA_CHAR,
+            conditionalType(new IntLiteral(98), new CharLiteral('a')));
+    }
+
+    @Test
+    void conditionalWithIntConstantOutOfRangeIsPromoted() {
+        Expression b = variable("b", PrimitiveType.JAVA_BYTE);
+        assertEquals(PrimitiveType.JAVA_INT, conditionalType(new IntLiteral(200), b));
+    }
+
+    @Test
+    void conditionalWithCharConstantAndByteIsPromoted() {
+        // JLS 15.25 has no rule for a char constant, so binary numeric promotion applies.
+        Expression b = variable("b", PrimitiveType.JAVA_BYTE);
+        assertEquals(PrimitiveType.JAVA_INT, conditionalType(new CharLiteral('a'), b));
+        assertEquals(PrimitiveType.JAVA_INT, conditionalType(b, new CharLiteral('a')));
+    }
+
+    @Test
+    void conditionalOfVariablesIsPromoted() {
+        Expression c = variable("c", PrimitiveType.JAVA_CHAR);
+        Expression i = variable("i", PrimitiveType.JAVA_INT);
+        assertEquals(PrimitiveType.JAVA_INT, conditionalType(c, i));
+        assertEquals(PrimitiveType.JAVA_SHORT, conditionalType(
+            variable("b", PrimitiveType.JAVA_BYTE), variable("s", PrimitiveType.JAVA_SHORT)));
     }
 }
