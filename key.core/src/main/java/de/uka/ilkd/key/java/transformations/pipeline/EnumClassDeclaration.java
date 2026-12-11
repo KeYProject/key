@@ -74,6 +74,10 @@ public class EnumClassDeclaration extends ClassOrInterfaceDeclaration {
             // enum is always final
             modifiers.add(new Modifier(FINAL));
         }
+        if (ed.isNestedType() && !ed.hasModifier(STATIC)) {
+            // a nested enum is implicitly static (JLS 25, 8.9)
+            modifiers.add(new Modifier(STATIC));
+        }
         setModifiers(modifiers);
 
         if (ed.getComment().isPresent()) {
