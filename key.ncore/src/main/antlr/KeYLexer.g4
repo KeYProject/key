@@ -501,6 +501,16 @@ UTF_SETMINUS
    | '\\setminus'
    ;
 
+// Unicode sequence literal as printed by the sequent view
+
+UTF_SEQ_SINGLETON_L
+   : '\u2329' /*〈*/
+   ;
+
+UTF_SEQ_SINGLETON_R
+   : '\u232A' /*〉*/
+   ;
+
 fragment VOCAB
    : '\u0003' .. '\u0377'
    ;

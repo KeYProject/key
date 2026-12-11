@@ -176,7 +176,8 @@ public abstract class LexerHighlighter {
                         STAR, MINUS, PLUS, GREATER, GREATEREQUAL,
                         LESS, LESSEQUAL, LGUILLEMETS, RGUILLEMETS, EQV,
                         UTF_PRECEDES, UTF_IN, UTF_EMPTY, UTF_UNION, UTF_INTERSECT,
-                        UTF_SUBSET_EQ, UTF_SUBSEQ, UTF_SETMINUS, SEMI, SLASH,
+                        UTF_SUBSET_EQ, UTF_SUBSEQ, UTF_SETMINUS, UTF_SEQ_SINGLETON_L,
+                        UTF_SEQ_SINGLETON_R, SEMI, SLASH,
                         COLON, DOUBLECOLON, ASSIGN, DOT, DOTRANGE, COMMA,
                         LPAREN, RPAREN, LBRACE, RBRACE, LBRACKET, RBRACKET,
                         EMPTYBRACKETS ->

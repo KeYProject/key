@@ -58,7 +58,9 @@ public final class UnicodeHelper {
     // sequences
     public static final char SEQ_SINGLETON_L = '\u2329';
     public static final char SEQ_SINGLETON_R = '\u232A';
-    public static final char SEQ_CONCAT = '\u2218';
+    // the standard ASCII '+' rather than '∘', so that the sequent view's output is parseable
+    // (for operands of sort Seq the parser resolves '+' to seqConcat)
+    public static final char SEQ_CONCAT = '+';
 
     // greek alphabet
     public static final char ALPHA = '\u03B1';
