@@ -11,12 +11,6 @@ Name extends Record {
         return name;
     }
 
-    /*@ public  normal_behavior 
-      @ requires true;
-      @ ensures name == this.name;
-      @ assignable this.*;
-
-      @*/
     //              was package)'
     private Name(String name) {
         this.name = name;
@@ -50,17 +44,6 @@ Name extends Record {
         return "Name[" + "name=" + name + "]";
     }
 
-    /*@ public  normal_behavior 
-      @ requires true;
-      @ ensures name == this.name;
-      @ assignable this.*;
-
-      @*/
-    //              was package)'
-    private Name(String name) {
-        this.name = name;
-    }
-
     static Name of(String name) {
         return new Name(name);
     }
@@ -85,11 +68,6 @@ Name extends Record {
 
     public static // package-private
     Name $allocate();
-
-    private void $init(String name) {
-        super.$init();
-        this.name = name;
-    }
 
     private void $init(String name) {
         super.$init();
@@ -176,12 +154,6 @@ final class Point extends Record {
         return y;
     }
 
-    /*@ public  normal_behavior 
-      @ requires true;
-      @ ensures x == this.x && y == this.y;
-      @ assignable this.*;
-
-      @*/
     Point(int x, int y) {
         // boring!
         this.x = x;
@@ -216,18 +188,6 @@ final class Point extends Record {
         return "Point[" + "x=" + x + "," + "y=" + y + "]";
     }
 
-    /*@ public  normal_behavior 
-      @ requires true;
-      @ ensures x == this.x && y == this.y;
-      @ assignable this.*;
-
-      @*/
-    Point(int x, int y) {
-        // boring!
-        this.x = x;
-        this.y = y;
-    }
-
     Point(int x) {
         // a bit weird...
         // ... but perfectly fine for the compiler
@@ -258,13 +218,6 @@ final class Point extends Record {
     static public /*@ model */ boolean $staticInv_free;
 
     public static Point $allocate();
-
-    void $init(int x, int y) {
-        super.$init();
-        // boring!
-        this.x = x;
-        this.y = y;
-    }
 
     void $init(int x, int y) {
         super.$init();
