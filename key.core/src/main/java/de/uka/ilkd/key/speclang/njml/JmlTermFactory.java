@@ -597,9 +597,15 @@ public final class JmlTermFactory {
         JTerm bTerm = b.getType() == bool ? tb.convertToFormula(b.getTerm()) : b.getTerm();
 
         JTerm ife = tb.ife(tb.convertToFormula(result.getTerm()), aTerm, bTerm);
+        final TypeConverter tc = services.getTypeConverter();
         if (a.getType() != null && b.getType() != null) {
             if (a.getType().equals(b.getType())) {
                 // same type: obvious case
+                result = new SLExpression(ife, a.getType());
+            } else if (tc.isNullType(a.getType())) {
+                // JLS 15.25: the type of a conditional with a null branch is the other branch
+                result = new SLExpression(ife, b.getType());
+            } else if (tc.isNullType(b.getType())) {
                 result = new SLExpression(ife, a.getType());
             } else {
                 KeYJavaType promotedType =
