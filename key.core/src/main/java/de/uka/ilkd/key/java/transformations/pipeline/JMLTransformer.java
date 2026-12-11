@@ -39,6 +39,7 @@ import com.github.javaparser.ast.nodeTypes.NodeWithParameters;
 import com.github.javaparser.ast.stmt.*;
 import com.github.javaparser.ast.type.Type;
 import com.google.common.base.Strings;
+import org.antlr.v4.runtime.ParserRuleContext;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -458,6 +459,19 @@ public final class JMLTransformer extends JavaTransformerAbstract {
                             statement = transformAssertStatement(assertStatement);
                         case TextualJMLSpecCase spec -> {
                             var specifiedStmt = stmts.get(i + 1);
+                            // A method-level clause such as "accessible \\everything;" is not part
+                            // of a loop specification (see JmlParser.g4 loop_specification), but
+                            // the parser accepts it as a block specification. Attaching it to the
+                            // loop would shadow the loop specification, so the invariant would be
+                            // silently lost; report the misplaced keyword instead.
+                            if (!spec.isLoopContract() && isLoop(specifiedStmt)) {
+                                throw new SLTranslationException(
+                                    "Unknown keyword \"" + clauseKeywords(spec)
+                                        + "\" in loop specification. A loop specification "
+                                        + "accepts loop_invariant, decreases, determines, "
+                                        + "separates and assignable; did you mean \"assignable\"?",
+                                    spec.getLocation());
+                            }
                             if (specifiedStmt instanceof BlockStmt
                                     || specifiedStmt instanceof NodeWithBody<?> /* aka loops */
                                     || specifiedStmt instanceof LabeledStmt) {
@@ -505,6 +519,39 @@ public final class JMLTransformer extends JavaTransformerAbstract {
 
         blockStmt.getStatements().clear();
         blockStmt.getStatements().addAll(newStmts);
+    }
+
+    /**
+     * tells whether the passed statement is a loop (possibly behind labels)
+     *
+     * @param stmt the statement to inspect
+     * @return true if the statement is a loop
+     */
+    private static boolean isLoop(@Nullable Statement stmt) {
+        while (stmt instanceof LabeledStmt labeled) {
+            stmt = labeled.getStatement();
+        }
+        return stmt instanceof NodeWithBody<?>;
+    }
+
+    /**
+     * returns the keywords of the clauses of the passed specification case, e.g. {@code accessible}
+     *
+     * @param spec the specification case
+     * @return a comma-separated list of the clause keywords
+     */
+    private static String clauseKeywords(TextualJMLSpecCase spec) {
+        StringBuilder sb = new StringBuilder();
+        for (ParserRuleContext ctx : spec.getClauses()) {
+            if (ctx.getStart() == null) {
+                continue;
+            }
+            if (sb.length() > 0) {
+                sb.append(", ");
+            }
+            sb.append(ctx.getStart().getText());
+        }
+        return sb.length() > 0 ? sb.toString() : "specification clause";
     }
 
     @Override
