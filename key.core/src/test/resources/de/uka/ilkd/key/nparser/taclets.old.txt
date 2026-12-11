@@ -1,6 +1,6 @@
 # This files contains representation of taclets, which are accepted and revised.
 # Each taclet is printed in parseable KeY rule syntax.
-# Date: Tue Dec 08 14:06:45 CET 2026
+# Date: Thu Dec 10 00:55:37 CET 2026
 
 == abortJavaCardTransactionAPI (abortJavaCardTransactionAPI) =========================================
 \rules (programRules:Java & JavaCard:on) {
@@ -51485,7 +51485,7 @@ unsignedShiftRightJlongDef {
 }
 -----------------------------------------------------
 == wellFormedStorePrimitive (wellFormedStorePrimitive) =========================================
-\rules (programRules:Java) {
+\rules (programRules:Java & intRules:arithmeticSemanticsIgnoringOF) {
   wellFormedStorePrimitive {
     \schemaVar \term Field f;
     \schemaVar \term Heap h;
@@ -51550,7 +51550,7 @@ unsignedShiftRightJlongDef {
 }
 -----------------------------------------------------
 == wellFormedStorePrimitiveEQ (wellFormedStorePrimitiveEQ) =========================================
-\rules (programRules:Java) {
+\rules (programRules:Java & intRules:arithmeticSemanticsIgnoringOF) {
   wellFormedStorePrimitiveEQ {
     \schemaVar \term Heap EQ;
     \schemaVar \term Field f;
