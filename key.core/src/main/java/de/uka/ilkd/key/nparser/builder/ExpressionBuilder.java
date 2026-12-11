@@ -53,6 +53,7 @@ import org.key_project.util.collection.ImmutableSet;
 import org.key_project.util.java.StringUtil;
 import org.key_project.util.parsing.Position;
 
+import edu.kit.kastel.formal.mixfix.MixFixException;
 import org.antlr.v4.runtime.ParserRuleContext;
 import org.antlr.v4.runtime.Token;
 import org.jspecify.annotations.Nullable;
@@ -198,6 +199,20 @@ public class ExpressionBuilder extends DefaultBuilder {
     @Override
     public JTerm visitTermEOF(JavaKeYParser.TermEOFContext ctx) {
         return accept(ctx.term());
+    }
+
+    @Override
+    public JTerm visitMixfix(JavaKeYParser.MixfixContext ctx) {
+        try {
+            return services.mixFixResolver.resolve(ctx);
+        } catch (MixFixException e) {
+            Object val = e.getToken();
+            if (val instanceof Token token) {
+                throw new BuildingException(token, "Mixfix parser error", e);
+            } else {
+                throw new BuildingException(e);
+            }
+        }
     }
 
     @Override
