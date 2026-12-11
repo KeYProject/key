@@ -330,7 +330,7 @@ public abstract class ProgramSVSort extends SortImpl {
         @Override
         protected boolean canStandFor(ProgramElement pe, Services services) {
             if (pe instanceof ProgramVariable || pe instanceof ThisReference
-                    || pe instanceof VariableSpecification) {
+                    || pe instanceof SuperReference || pe instanceof VariableSpecification) {
                 return true;
             }
 

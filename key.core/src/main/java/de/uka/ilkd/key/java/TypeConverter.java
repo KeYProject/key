@@ -218,7 +218,7 @@ public final class TypeConverter {
             return tb.var(lv);
         } else if (prefix instanceof ArrayReference) {
             return convertArrayReference((ArrayReference) prefix, ec);
-        } else if (prefix instanceof ThisReference) {
+        } else if (prefix instanceof ThisReference || prefix instanceof SuperReference) {
             if (prefix.getReferencePrefix() != null
                     && (prefix.getReferencePrefix() instanceof TypeReference tr)) {
                 KeYJavaType kjt = tr.getKeYJavaType();
@@ -364,8 +364,8 @@ public final class TypeConverter {
             return convertArrayReference((ArrayReference) pe, ec);
         } else if (pe instanceof Literal) {
             return convertLiteralExpression((Literal) pe);
-        } else if (pe instanceof ThisReference) {
-            return convertReferencePrefix((ThisReference) pe, ec);
+        } else if (pe instanceof ThisReference || pe instanceof SuperReference) {
+            return convertReferencePrefix((ReferencePrefix) pe, ec);
         } else if (pe instanceof ParenthesizedExpression) {
             return convertToLogicElement(((ParenthesizedExpression) pe).getChildAt(0), ec);
         } else if (pe instanceof Instanceof) {
