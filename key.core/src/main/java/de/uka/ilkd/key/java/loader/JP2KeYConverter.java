@@ -1451,12 +1451,41 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
 
     @Override
     public Object visit(ThisExpr n, Void arg) {
+        if (isInStaticContext(n)) {
+            throw new ParserException("Cannot access \"this\" in a static context",
+                JavaSourceLocations.locationFromNode(n));
+        }
         ReferencePrefix prefix = null;
         if (n.typeName() != null) {
             KeYJavaType ty = typeConverter.getKeYJavaType(n.typeName().asString());
             prefix = new TypeRef(ty);
         }
         return new ThisReference(createPositionInfo(n), createComments(n), prefix);
+    }
+
+    /**
+     * An expression is in a static context if its nearest enclosing member is a static method, a
+     * static initializer block, or a static field initializer. Nested instance members (including
+     * members of anonymous classes) provide their own instance, so the search stops there.
+     */
+    private static boolean isInStaticContext(Node node) {
+        Node current = node.getParentNode().orElse(null);
+        while (current != null) {
+            if (current instanceof CallableDeclaration<?> callable) {
+                return callable.isStatic();
+            }
+            if (current instanceof CompactConstructorDeclaration) {
+                return false;
+            }
+            if (current instanceof InitializerDeclaration initializer) {
+                return initializer.isStatic();
+            }
+            if (current instanceof FieldDeclaration field) {
+                return field.isStatic();
+            }
+            current = current.getParentNode().orElse(null);
+        }
+        return false;
     }
 
     @Override
