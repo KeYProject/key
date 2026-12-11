@@ -5,9 +5,14 @@
 package de.uka.ilkd.key.strategy.quantifierHeuristics;
 
 
+import java.util.HashMap;
+import java.util.Map;
+
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.op.Quantifier;
+import de.uka.ilkd.key.proof.OpReplacer;
+import de.uka.ilkd.key.strategy.quantifierHeuristics.constraint.Metavariable;
 
 import org.key_project.logic.Term;
 import org.key_project.logic.op.QuantifiableVariable;
@@ -176,12 +181,20 @@ class UniTrigger implements Trigger {
      * substitution that defines some variable cyclically in terms of itself (which would loop
      * during instantiation). Uses the same matching as basic matching to find the substitutions.
      */
-    public static boolean passedLoopTest(Term candidate, Term searchTerm) {
+    public static boolean passedLoopTest(Term candidate, Term searchTerm, Services services) {
+        var mv = ReplacerOfQuanVariablesWithMetavariables.createSubstitutionForVars(searchTerm,
+            services);
+        Term applied = mv.apply(TriggerUtils.discardQuantifiers(searchTerm), services);
         final ImmutableSet<Substitution> substitutions =
-            BasicMatching.getSyntacticSubstitutions(candidate, searchTerm);
-
+            BasicMatching.getSyntacticSubstitutions(candidate, applied);
+        var invMap = new HashMap<Metavariable, QuantifiableVariable>();
+        for (var e : mv.getVarMap()) {
+            var op = e.value().op();
+            if (op instanceof Metavariable m)
+                invMap.put(m, e.key());
+        }
         for (Substitution substitution : substitutions) {
-            if (containsCycle(substitution)) {
+            if (containsCycle(substitution, invMap, services)) {
                 return false;
             }
         }
@@ -189,10 +202,12 @@ class UniTrigger implements Trigger {
     }
 
     /** Whether some variable of the substitution is (transitively) defined in terms of itself. */
-    private static boolean containsCycle(Substitution substitution) {
+    private static boolean containsCycle(Substitution substitution,
+            Map<Metavariable, QuantifiableVariable> mv, Services services) {
         final var keys = substitution.getVarMap().keyIterator();
         while (keys.hasNext()) {
-            if (reachesItself(substitution.getVarMap(), keys.next())) {
+            QuantifiableVariable key = keys.next();
+            if (reachesItself(substitution.getVarMap(), key, mv, services)) {
                 return true;
             }
         }
@@ -206,10 +221,13 @@ class UniTrigger implements Trigger {
      */
     private static boolean reachesItself(
             ImmutableMap<QuantifiableVariable, Term> varMap,
-            QuantifiableVariable var) {
+            QuantifiableVariable var, Map<Metavariable, QuantifiableVariable> mv,
+            Services services) {
         ImmutableList<QuantifiableVariable> visited = ImmutableList.nil();
         ImmutableList<Term> pending = ImmutableList.nil();
         Term current = varMap.get(var);
+        var or = new OpReplacer(mv, services.getTermFactory());
+        current = or.replace((JTerm) current);
 
         if (current.op() == var) {
             return false;
@@ -246,6 +264,4 @@ class UniTrigger implements Trigger {
     boolean isElementOfMultitrigger() {
         return isElementOfMultitrigger;
     }
-
-
 }
