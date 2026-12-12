@@ -1,6 +1,6 @@
 # This files contains representation of taclets, which are accepted and revised.
 # Each taclet is printed in parseable KeY rule syntax.
-# Date: Tue Dec 08 14:06:45 CET 2026
+# Date: Sat Dec 12 04:03:23 CET 2026
 
 == abortJavaCardTransactionAPI (abortJavaCardTransactionAPI) =========================================
 \rules (programRules:Java & JavaCard:on) {
@@ -9610,6 +9610,34 @@ closeFalse {
   \heuristics(closure)
 }
 -----------------------------------------------------
+== closePeerDominate (closePeerDominate) =========================================
+\rules (programRules:Java) {
+  closePeerDominate {
+    \schemaVar \term java.lang.Object x;
+    \schemaVar \term java.lang.Object y;
+
+    \assumes(dominates(y, x) ==>)
+    \find(dominates(x, y) ==>)
+    \closegoal
+
+    \heuristics(closure)
+  };
+}
+-----------------------------------------------------
+== closePeerOwn (closePeerOwn) =========================================
+\rules (programRules:Java) {
+  closePeerOwn {
+    \schemaVar \term java.lang.Object x;
+    \schemaVar \term java.lang.Object y;
+
+    \assumes(owner(x) = y ==>)
+    \find(owner(y) = x ==>)
+    \closegoal
+
+    \heuristics(closure)
+  };
+}
+-----------------------------------------------------
 == closeTrue (closeTrue) =========================================
 closeTrue {
 
@@ -13759,6 +13787,113 @@ cosRangeAlt {
   };
 }
 -----------------------------------------------------
+== createdRepfpDef (createdRepfpDef) =========================================
+\rules (programRules:Java) {
+  createdRepfpDef {
+    \schemaVar \term Heap h;
+    \schemaVar \term java.lang.Object x;
+    \schemaVar \variables java.lang.Object y;
+
+    \find(createdRepfp(h, x))
+
+    \varcond(\notFreeIn(y, h), \notFreeIn(y, x))
+    \replacewith(
+      intersect<Pair<java.lang.Object,Field>>(infiniteUnion<Pair<java.lang.Object,Field>>{y;}(\if (  select<boolean>(h,
+                                                                                                                     y,
+                                                                                                                     java.lang.Object::#$created)
+                                                                                                   = TRUE)
+                                                                                                  \then (allFields(y))
+                                                                                                  \else (empty<Pair<java.lang.Object,Field>>)),
+                                              repfp(x))
+    )
+  };
+}
+-----------------------------------------------------
+== createdRepfpDisjointComplement (createdRepfpDisjointComplement) =========================================
+\rules (programRules:Java) {
+  createdRepfpDisjointComplement {
+    \schemaVar \term Heap h;
+    \schemaVar \term java.lang.Object x;
+    \schemaVar \term java.lang.Object y;
+
+    \assumes(
+         select<boolean>(h,
+                         x,
+                         java.lang.Object::#$created)
+       = TRUE,
+         select<boolean>(h,
+                         y,
+                         java.lang.Object::#$created)
+       = TRUE
+      ==>
+    )
+    \find(
+         intersect<Pair<java.lang.Object,Field>>(setMinus<Pair<java.lang.Object,Field>>(allLocs,
+                                                                                        createdRepfp(h,
+                                                                                                     x)),
+                                                 createdRepfp(h,
+                                                              y))
+       = empty<Pair<java.lang.Object,Field>>
+    )
+
+    \replacewith(x = y | dominates(x, y))
+    \heuristics(simplify)
+  };
+}
+-----------------------------------------------------
+== createdRepfpDisjointComplementRepfp (createdRepfpDisjointComplementRepfp) =========================================
+\rules (programRules:Java) {
+  createdRepfpDisjointComplementRepfp {
+    \schemaVar \term Heap h;
+    \schemaVar \term java.lang.Object x;
+    \schemaVar \term java.lang.Object y;
+
+    \assumes(
+         select<boolean>(h,
+                         y,
+                         java.lang.Object::#$created)
+       = TRUE
+      ==>
+    )
+    \find(
+         intersect<Pair<java.lang.Object,Field>>(setMinus<Pair<java.lang.Object,Field>>(allLocs,
+                                                                                        repfp(x)),
+                                                 createdRepfp(h,
+                                                              y))
+       = empty<Pair<java.lang.Object,Field>>
+    )
+
+    \replacewith(x = y | dominates(x, y))
+    \heuristics(simplify)
+  };
+}
+-----------------------------------------------------
+== createdRepfpElement (createdRepfpElement) =========================================
+\rules (programRules:Java) {
+  createdRepfpElement {
+    \schemaVar \term Heap h;
+    \schemaVar \term Pair<java.lang.Object,Field> lx;
+    \schemaVar \term java.lang.Object y;
+
+    \find(
+       elementOf<Pair<java.lang.Object,Field>>(lx,
+                                               createdRepfp(h,
+                                                            y))
+    )
+
+    \replacewith(
+        (  dominates(y,
+                     first<java.lang.Object, Field>(lx))
+         | first<java.lang.Object, Field>(lx) = y)
+      &   select<boolean>(h,
+                          first<java.lang.Object, Field>(lx),
+                          java.lang.Object::#$created)
+        = TRUE
+    )
+    \heuristics(simplify)
+  };
+}
+-----------------------------------------------------
 == crossInst (crossInst) =========================================
 crossInst {
   \schemaVar \formula  a;
@@ -15510,6 +15645,646 @@ disjointWithSingleton2 {
   };
 }
 -----------------------------------------------------
+== dismissSelectOfDominatedAnon (dismissSelectOfDominatedAnon) =========================================
+\rules (programRules:Java) {
+  dismissSelectOfDominatedAnon {
+    \schemaVar \term Field f;
+    \schemaVar \term Heap h;
+    \schemaVar \term Heap h2;
+    \schemaVar \term java.lang.Object o;
+    \schemaVar \term java.lang.Object u;
+
+    \find(select<alpha>(anon(h, repfp(u), h2), o, f))
+
+    \replacewith(
+      \if (    select<boolean>(h,
+                               o,
+                               java.lang.Object::#$created)
+             = TRUE
+           & dominates(o, u))
+          \then (select<alpha>(h, o, f))
+          \else (select<alpha>(anon(h, repfp(u), h2),
+                               o,
+                               f))
+    )
+    \heuristics(universe_dismiss_select)
+  };
+}
+-----------------------------------------------------
+== dismissSelectOfDominatedAnonEQ (dismissSelectOfDominatedAnonEQ) =========================================
+\rules (programRules:Java) {
+  dismissSelectOfDominatedAnonEQ {
+    \schemaVar \term Heap EQ;
+    \schemaVar \term Field f;
+    \schemaVar \term Heap h;
+    \schemaVar \term Heap h2;
+    \schemaVar \term java.lang.Object o;
+    \schemaVar \term java.lang.Object u;
+
+    \assumes(anon(h, repfp(u), h2) = EQ ==>)
+    \find(select<alpha>(EQ, o, f))
+
+    \replacewith(
+      \if (    select<boolean>(h,
+                               o,
+                               java.lang.Object::#$created)
+             = TRUE
+           & dominates(o, u))
+          \then (select<alpha>(h, o, f))
+          \else (select<alpha>(anon(h, repfp(u), h2),
+                               o,
+                               f))
+    )
+    \heuristics(universe_dismiss_select)
+  };
+}
+-----------------------------------------------------
+== dismissSelectOfDominatedCreatedAnon (dismissSelectOfDominatedCreatedAnon) =========================================
+\rules (programRules:Java) {
+  dismissSelectOfDominatedCreatedAnon {
+    \schemaVar \term Field f;
+    \schemaVar \term Heap h;
+    \schemaVar \term Heap h2;
+    \schemaVar \term Heap h3;
+    \schemaVar \term java.lang.Object o;
+    \schemaVar \term java.lang.Object u;
+
+    \find(
+       select<alpha>(anon(h, createdRepfp(h3, u), h2),
+                     o,
+                     f)
+    )
+
+    \replacewith(
+      \if (    select<boolean>(h,
+                               o,
+                               java.lang.Object::#$created)
+             = TRUE
+           & dominates(o, u))
+          \then (select<alpha>(h, o, f))
+          \else (select<alpha>(anon(h,
+                                    createdRepfp(h3, u),
+                                    h2),
+                               o,
+                               f))
+    )
+    \heuristics(universe_dismiss_select)
+  };
+}
+-----------------------------------------------------
+== dismissSelectOfDominatedCreatedAnonEQ (dismissSelectOfDominatedCreatedAnonEQ) =========================================
+\rules (programRules:Java) {
+  dismissSelectOfDominatedCreatedAnonEQ {
+    \schemaVar \term Heap EQ;
+    \schemaVar \term Field f;
+    \schemaVar \term Heap h;
+    \schemaVar \term Heap h2;
+    \schemaVar \term Heap h3;
+    \schemaVar \term java.lang.Object o;
+    \schemaVar \term java.lang.Object u;
+
+    \assumes(anon(h, createdRepfp(h3, u), h2) = EQ ==>)
+    \find(select<alpha>(EQ, o, f))
+
+    \replacewith(
+      \if (    select<boolean>(h,
+                               o,
+                               java.lang.Object::#$created)
+             = TRUE
+           & dominates(o, u))
+          \then (select<alpha>(h, o, f))
+          \else (select<alpha>(anon(h,
+                                    createdRepfp(h3, u),
+                                    h2),
+                               o,
+                               f))
+    )
+    \heuristics(universe_dismiss_select)
+  };
+}
+-----------------------------------------------------
+== dismissSelectOfDominatedObject (dismissSelectOfDominatedObject) =========================================
+\rules (programRules:Java) {
+  dismissSelectOfDominatedObject {
+    \schemaVar \term Field f1;
+    \schemaVar \term Field f2;
+    \schemaVar \term Heap h;
+    \schemaVar \term java.lang.Object o;
+    \schemaVar \term java.lang.Object u;
+    \schemaVar \term any x;
+
+    \find(select<alpha>(store(h, o, f1, x), u, f2))
+
+    \replacewith(
+      \if (dominates(o, u))
+          \then (select<alpha>(h, u, f2))
+          \else (select<alpha>(store(h, o, f1, x), u, f2))
+    )
+    \heuristics(universe_dismiss_select)
+  };
+}
+-----------------------------------------------------
+== dismissSelectOfDominatedObjectEQ (dismissSelectOfDominatedObjectEQ) =========================================
+\rules (programRules:Java) {
+  dismissSelectOfDominatedObjectEQ {
+    \schemaVar \term Heap EQ;
+    \schemaVar \term Field f1;
+    \schemaVar \term Field f2;
+    \schemaVar \term Heap h;
+    \schemaVar \term java.lang.Object o;
+    \schemaVar \term java.lang.Object u;
+    \schemaVar \term any x;
+
+    \assumes(store(h, o, f1, x) = EQ ==>)
+    \find(select<alpha>(EQ, u, f2))
+
+    \replacewith(
+      \if (dominates(o, u))
+          \then (select<alpha>(h, u, f2))
+          \else (select<alpha>(store(h, o, f1, x), u, f2))
+    )
+    \heuristics(universe_dismiss_select)
+  };
+}
+-----------------------------------------------------
+== dismissSelectOfDominatingCreatedRepfpComplementAnon (dismissSelectOfDominatingCreatedRepfpComplementAnon) =========================================
+\rules (programRules:Java) {
+  dismissSelectOfDominatingCreatedRepfpComplementAnon {
+    \schemaVar \term Field f;
+    \schemaVar \term Heap h;
+    \schemaVar \term Heap h2;
+    \schemaVar \term Heap h3;
+    \schemaVar \term java.lang.Object o;
+    \schemaVar \term java.lang.Object u;
+
+    \find(
+       select<alpha>(anon(h,
+                          setMinus<Pair<java.lang.Object,Field>>(allLocs,
+                                                                 createdRepfp(h3,
+                                                                              u)),
+                          h2),
+                     o,
+                     f)
+    )
+
+    \replacewith(
+      \if (    select<boolean>(h,
+                               o,
+                               java.lang.Object::#$created)
+             = TRUE
+           &   select<boolean>(h3,
+                               o,
+                               java.lang.Object::#$created)
+             = TRUE
+           & dominates(u, o))
+          \then (select<alpha>(h, o, f))
+          \else (select<alpha>(anon(h,
+                                    setMinus<Pair<java.lang.Object,Field>>(allLocs,
+                                                                           createdRepfp(h3,
+                                                                                        u)),
+                                    h2),
+                               o,
+                               f))
+    )
+    \heuristics(universe_dismiss_select)
+  };
+}
+-----------------------------------------------------
+== dismissSelectOfDominatingCreatedRepfpComplementAnonEQ (dismissSelectOfDominatingCreatedRepfpComplementAnonEQ) =========================================
+\rules (programRules:Java) {
+  dismissSelectOfDominatingCreatedRepfpComplementAnonEQ {
+    \schemaVar \term Heap EQ;
+    \schemaVar \term Field f;
+    \schemaVar \term Heap h;
+    \schemaVar \term Heap h2;
+    \schemaVar \term Heap h3;
+    \schemaVar \term java.lang.Object o;
+    \schemaVar \term java.lang.Object u;
+
+    \assumes(
+         anon(h,
+              setMinus<Pair<java.lang.Object,Field>>(allLocs,
+                                                     createdRepfp(h3,
+                                                                  u)),
+              h2)
+       = EQ
+      ==>
+    )
+    \find(select<alpha>(EQ, o, f))
+
+    \replacewith(
+      \if (    select<boolean>(h,
+                               o,
+                               java.lang.Object::#$created)
+             = TRUE
+           &   select<boolean>(h3,
+                               o,
+                               java.lang.Object::#$created)
+             = TRUE
+           & dominates(u, o))
+          \then (select<alpha>(h, o, f))
+          \else (select<alpha>(anon(h,
+                                    setMinus<Pair<java.lang.Object,Field>>(allLocs,
+                                                                           createdRepfp(h3,
+                                                                                        u)),
+                                    h2),
+                               o,
+                               f))
+    )
+    \heuristics(universe_dismiss_select)
+  };
+}
+-----------------------------------------------------
+== dismissSelectOfDominatingObject (dismissSelectOfDominatingObject) =========================================
+\rules (programRules:Java) {
+  dismissSelectOfDominatingObject {
+    \schemaVar \term Field f1;
+    \schemaVar \term Field f2;
+    \schemaVar \term Heap h;
+    \schemaVar \term java.lang.Object o;
+    \schemaVar \term java.lang.Object u;
+    \schemaVar \term any x;
+
+    \find(select<alpha>(store(h, o, f1, x), u, f2))
+
+    \replacewith(
+      \if (dominates(u, o))
+          \then (select<alpha>(h, u, f2))
+          \else (select<alpha>(store(h, o, f1, x), u, f2))
+    )
+    \heuristics(universe_dismiss_select)
+  };
+}
+-----------------------------------------------------
+== dismissSelectOfDominatingObjectEQ (dismissSelectOfDominatingObjectEQ) =========================================
+\rules (programRules:Java) {
+  dismissSelectOfDominatingObjectEQ {
+    \schemaVar \term Heap EQ;
+    \schemaVar \term Field f1;
+    \schemaVar \term Field f2;
+    \schemaVar \term Heap h;
+    \schemaVar \term java.lang.Object o;
+    \schemaVar \term java.lang.Object u;
+    \schemaVar \term any x;
+
+    \assumes(store(h, o, f1, x) = EQ ==>)
+    \find(select<alpha>(EQ, u, f2))
+
+    \replacewith(
+      \if (dominates(u, o))
+          \then (select<alpha>(h, u, f2))
+          \else (select<alpha>(store(h, o, f1, x), u, f2))
+    )
+    \heuristics(universe_dismiss_select)
+  };
+}
+-----------------------------------------------------
+== dismissSelectOfDominatingRepfpComplementAnon (dismissSelectOfDominatingRepfpComplementAnon) =========================================
+\rules (programRules:Java) {
+  dismissSelectOfDominatingRepfpComplementAnon {
+    \schemaVar \term Field f;
+    \schemaVar \term Heap h;
+    \schemaVar \term Heap h2;
+    \schemaVar \term java.lang.Object o;
+    \schemaVar \term java.lang.Object u;
+
+    \find(
+       select<alpha>(anon(h,
+                          setMinus<Pair<java.lang.Object,Field>>(allLocs,
+                                                                 repfp(u)),
+                          h2),
+                     o,
+                     f)
+    )
+
+    \replacewith(
+      \if (    select<boolean>(h,
+                               o,
+                               java.lang.Object::#$created)
+             = TRUE
+           & dominates(u, o))
+          \then (select<alpha>(h, o, f))
+          \else (select<alpha>(anon(h,
+                                    setMinus<Pair<java.lang.Object,Field>>(allLocs,
+                                                                           repfp(u)),
+                                    h2),
+                               o,
+                               f))
+    )
+    \heuristics(universe_dismiss_select)
+  };
+}
+-----------------------------------------------------
+== dismissSelectOfDominatingRepfpComplementAnonEQ (dismissSelectOfDominatingRepfpComplementAnonEQ) =========================================
+\rules (programRules:Java) {
+  dismissSelectOfDominatingRepfpComplementAnonEQ {
+    \schemaVar \term Heap EQ;
+    \schemaVar \term Field f;
+    \schemaVar \term Heap h;
+    \schemaVar \term Heap h2;
+    \schemaVar \term java.lang.Object o;
+    \schemaVar \term java.lang.Object u;
+
+    \assumes(
+         anon(h,
+              setMinus<Pair<java.lang.Object,Field>>(allLocs,
+                                                     repfp(u)),
+              h2)
+       = EQ
+      ==>
+    )
+    \find(select<alpha>(EQ, o, f))
+
+    \replacewith(
+      \if (    select<boolean>(h,
+                               o,
+                               java.lang.Object::#$created)
+             = TRUE
+           & dominates(u, o))
+          \then (select<alpha>(h, o, f))
+          \else (select<alpha>(anon(h,
+                                    setMinus<Pair<java.lang.Object,Field>>(allLocs,
+                                                                           repfp(u)),
+                                    h2),
+                               o,
+                               f))
+    )
+    \heuristics(universe_dismiss_select)
+  };
+}
+-----------------------------------------------------
+== dismissSelectOfSelfCreatedRepfpComplementAnon (dismissSelectOfSelfCreatedRepfpComplementAnon) =========================================
+\rules (programRules:Java) {
+  dismissSelectOfSelfCreatedRepfpComplementAnon {
+    \schemaVar \term Field f;
+    \schemaVar \term Heap h;
+    \schemaVar \term Heap h2;
+    \schemaVar \term Heap h3;
+    \schemaVar \term java.lang.Object o;
+
+    \find(
+       select<alpha>(anon(h,
+                          setMinus<Pair<java.lang.Object,Field>>(allLocs,
+                                                                 createdRepfp(h3,
+                                                                              o)),
+                          h2),
+                     o,
+                     f)
+    )
+
+    \replacewith(
+      \if (    select<boolean>(h,
+                               o,
+                               java.lang.Object::#$created)
+             = TRUE
+           &   select<boolean>(h3,
+                               o,
+                               java.lang.Object::#$created)
+             = TRUE)
+          \then (select<alpha>(h, o, f))
+          \else (select<alpha>(anon(h,
+                                    setMinus<Pair<java.lang.Object,Field>>(allLocs,
+                                                                           createdRepfp(h3,
+                                                                                        o)),
+                                    h2),
+                               o,
+                               f))
+    )
+    \heuristics(universe_dismiss_select)
+  };
+}
+-----------------------------------------------------
+== dismissSelectOfSelfCreatedRepfpComplementAnonEQ (dismissSelectOfSelfCreatedRepfpComplementAnonEQ) =========================================
+\rules (programRules:Java) {
+  dismissSelectOfSelfCreatedRepfpComplementAnonEQ {
+    \schemaVar \term Heap EQ;
+    \schemaVar \term Field f;
+    \schemaVar \term Heap h;
+    \schemaVar \term Heap h2;
+    \schemaVar \term Heap h3;
+    \schemaVar \term java.lang.Object o;
+
+    \assumes(
+         anon(h,
+              setMinus<Pair<java.lang.Object,Field>>(allLocs,
+                                                     createdRepfp(h3,
+                                                                  o)),
+              h2)
+       = EQ
+      ==>
+    )
+    \find(select<alpha>(EQ, o, f))
+
+    \replacewith(
+      \if (    select<boolean>(h,
+                               o,
+                               java.lang.Object::#$created)
+             = TRUE
+           &   select<boolean>(h3,
+                               o,
+                               java.lang.Object::#$created)
+             = TRUE)
+          \then (select<alpha>(h, o, f))
+          \else (select<alpha>(anon(h,
+                                    setMinus<Pair<java.lang.Object,Field>>(allLocs,
+                                                                           createdRepfp(h3,
+                                                                                        o)),
+                                    h2),
+                               o,
+                               f))
+    )
+    \heuristics(universe_dismiss_select)
+  };
+}
+-----------------------------------------------------
+== dismissSelectOfSelfRepfpComplementAnon (dismissSelectOfSelfRepfpComplementAnon) =========================================
+\rules (programRules:Java) {
+  dismissSelectOfSelfRepfpComplementAnon {
+    \schemaVar \term Field f;
+    \schemaVar \term Heap h;
+    \schemaVar \term Heap h2;
+    \schemaVar \term java.lang.Object o;
+
+    \find(
+       select<alpha>(anon(h,
+                          setMinus<Pair<java.lang.Object,Field>>(allLocs,
+                                                                 repfp(o)),
+                          h2),
+                     o,
+                     f)
+    )
+
+    \replacewith(
+      \if (  select<boolean>(h,
+                             o,
+                             java.lang.Object::#$created)
+           = TRUE)
+          \then (select<alpha>(h, o, f))
+          \else (select<alpha>(anon(h,
+                                    setMinus<Pair<java.lang.Object,Field>>(allLocs,
+                                                                           repfp(o)),
+                                    h2),
+                               o,
+                               f))
+    )
+    \heuristics(universe_dismiss_select)
+  };
+}
+-----------------------------------------------------
+== dismissSelectOfSelfRepfpComplementAnonEQ (dismissSelectOfSelfRepfpComplementAnonEQ) =========================================
+\rules (programRules:Java) {
+  dismissSelectOfSelfRepfpComplementAnonEQ {
+    \schemaVar \term Heap EQ;
+    \schemaVar \term Field f;
+    \schemaVar \term Heap h;
+    \schemaVar \term Heap h2;
+    \schemaVar \term java.lang.Object o;
+
+    \assumes(
+         anon(h,
+              setMinus<Pair<java.lang.Object,Field>>(allLocs,
+                                                     repfp(o)),
+              h2)
+       = EQ
+      ==>
+    )
+    \find(select<alpha>(EQ, o, f))
+
+    \replacewith(
+      \if (  select<boolean>(h,
+                             o,
+                             java.lang.Object::#$created)
+           = TRUE)
+          \then (select<alpha>(h, o, f))
+          \else (select<alpha>(anon(h,
+                                    setMinus<Pair<java.lang.Object,Field>>(allLocs,
+                                                                           repfp(o)),
+                                    h2),
+                               o,
+                               f))
+    )
+    \heuristics(universe_dismiss_select)
+  };
+}
+-----------------------------------------------------
+== dismissSelectOfUndomAnon (dismissSelectOfUndomAnon) =========================================
+\rules (programRules:Java) {
+  dismissSelectOfUndomAnon {
+    \schemaVar \term Field f;
+    \schemaVar \term Heap h;
+    \schemaVar \term Heap h2;
+    \schemaVar \term java.lang.Object o;
+    \schemaVar \term java.lang.Object u;
+
+    \find(select<alpha>(anon(h, repfp(u), h2), o, f))
+
+    \replacewith(
+      \if (    select<boolean>(h,
+                               o,
+                               java.lang.Object::#$created)
+             = TRUE
+           & (undom(u, o) | undom(o, u)))
+          \then (select<alpha>(h, o, f))
+          \else (select<alpha>(anon(h, repfp(u), h2),
+                               o,
+                               f))
+    )
+    \heuristics(universe_dismiss_select)
+  };
+}
+-----------------------------------------------------
+== dismissSelectOfUndomAnonEQ (dismissSelectOfUndomAnonEQ) =========================================
+\rules (programRules:Java) {
+  dismissSelectOfUndomAnonEQ {
+    \schemaVar \term Heap EQ;
+    \schemaVar \term Field f;
+    \schemaVar \term Heap h;
+    \schemaVar \term Heap h2;
+    \schemaVar \term java.lang.Object o;
+    \schemaVar \term java.lang.Object u;
+
+    \assumes(anon(h, repfp(u), h2) = EQ ==>)
+    \find(select<alpha>(EQ, o, f))
+
+    \replacewith(
+      \if (    select<boolean>(h,
+                               o,
+                               java.lang.Object::#$created)
+             = TRUE
+           & (undom(u, o) | undom(o, u)))
+          \then (select<alpha>(h, o, f))
+          \else (select<alpha>(anon(h, repfp(u), h2),
+                               o,
+                               f))
+    )
+    \heuristics(universe_dismiss_select)
+  };
+}
+-----------------------------------------------------
+== dismissSelectOfUndomCreatedAnon (dismissSelectOfUndomCreatedAnon) =========================================
+\rules (programRules:Java) {
+  dismissSelectOfUndomCreatedAnon {
+    \schemaVar \term Field f;
+    \schemaVar \term Heap h;
+    \schemaVar \term Heap h2;
+    \schemaVar \term Heap h3;
+    \schemaVar \term java.lang.Object o;
+    \schemaVar \term java.lang.Object u;
+
+    \find(
+       select<alpha>(anon(h, createdRepfp(h3, u), h2),
+                     o,
+                     f)
+    )
+
+    \replacewith(
+      \if (    select<boolean>(h,
+                               o,
+                               java.lang.Object::#$created)
+             = TRUE
+           & (undom(u, o) | undom(o, u)))
+          \then (select<alpha>(h, o, f))
+          \else (select<alpha>(anon(h,
+                                    createdRepfp(h3, u),
+                                    h2),
+                               o,
+                               f))
+    )
+    \heuristics(universe_dismiss_select)
+  };
+}
+-----------------------------------------------------
+== dismissSelectOfUndomCreatedAnonEQ (dismissSelectOfUndomCreatedAnonEQ) =========================================
+\rules (programRules:Java) {
+  dismissSelectOfUndomCreatedAnonEQ {
+    \schemaVar \term Heap EQ;
+    \schemaVar \term Field f;
+    \schemaVar \term Heap h;
+    \schemaVar \term Heap h2;
+    \schemaVar \term Heap h3;
+    \schemaVar \term java.lang.Object o;
+    \schemaVar \term java.lang.Object u;
+
+    \assumes(anon(h, createdRepfp(h3, u), h2) = EQ ==>)
+    \find(select<alpha>(EQ, o, f))
+
+    \replacewith(
+      \if (    select<boolean>(h,
+                               o,
+                               java.lang.Object::#$created)
+             = TRUE
+           & (undom(u, o) | undom(o, u)))
+          \then (select<alpha>(h, o, f))
+          \else (select<alpha>(anon(h,
+                                    createdRepfp(h3, u),
+                                    h2),
+                               o,
+                               f))
+    )
+    \heuristics(universe_dismiss_select)
+  };
+}
+-----------------------------------------------------
 == distr_existsAnd1 (distr_existsAnd1) =========================================
 distr_existsAnd1 {
   \schemaVar \formula  phi;
@@ -16535,6 +17310,267 @@ div_zero {
         ... }\endmodality post
     )
     \heuristics(simplify_prog)
+  };
+}
+-----------------------------------------------------
+== domField (domField) =========================================
+\rules (programRules:Java) {
+  domField {
+    \schemaVar \term Field f;
+    \schemaVar \term Heap h;
+    \schemaVar \term java.lang.Object o;
+
+    \assumes(==> select<alphaObj>(h, o, f) = null)
+    \find(select<alphaObj>(h, o, f))
+
+    \varcond(\hasAnnotation(f, universe.qual.Dom))
+    \add(dominates(o, select<alphaObj>(h, o, f)) ==>)
+    \heuristics(universe_field_ownership)
+  };
+}
+-----------------------------------------------------
+== dominatesAntisymm (dominatesAntisymm) =========================================
+\rules (programRules:Java) {
+  dominatesAntisymm {
+    \schemaVar \term java.lang.Object x;
+    \schemaVar \term java.lang.Object y;
+
+    \find(dominates(x, y) ==>)
+    \add(==> x = y, dominates(y, x))
+  };
+}
+-----------------------------------------------------
+== dominatesDef (dominatesDef) =========================================
+\rules (programRules:Java) {
+  dominatesDef {
+    \schemaVar \variables int n;
+    \schemaVar \term java.lang.Object x;
+    \schemaVar \term java.lang.Object y;
+
+    \find(dominates(x, y))
+
+    \varcond(\notFreeIn(n, x), \notFreeIn(n, y))
+    \replacewith(\exists n; dominatesDepth(x, y, n))
+  };
+}
+-----------------------------------------------------
+== dominatesDepth2Dominates (dominatesDepth2Dominates) =========================================
+\rules (programRules:Java) {
+  dominatesDepth2Dominates {
+    \schemaVar \term int n;
+    \schemaVar \term java.lang.Object x;
+    \schemaVar \term java.lang.Object y;
+
+    \find(dominatesDepth(x, y, n) ==>)
+    \add(gt(n, Z(0(#))) & dominates(x, y) ==>)
+  };
+}
+-----------------------------------------------------
+== dominatesDepthDef (dominatesDepthDef) =========================================
+\rules (programRules:Java) {
+  dominatesDepthDef {
+    \schemaVar \term int n;
+    \schemaVar \variables java.lang.Object ov;
+    \schemaVar \term java.lang.Object x;
+    \schemaVar \term java.lang.Object y;
+
+    \find(dominatesDepth(x, y, n))
+
+    \varcond(
+      \notFreeIn(ov, n),
+      \notFreeIn(ov, x),
+      \notFreeIn(ov, y)
+    )
+    \replacewith(
+      \if (leq(n, Z(0(#))))
+          \then (false)
+          \else (\if (n = Z(1(#)))
+                     \then (x = owner(y))
+                     \else (\exists ov;
+                              (  x = owner(ov)
+                               & dominatesDepth(ov,
+                                                y,
+                                                sub(n,
+                                                    Z(1(#)))))))
+    )
+  };
+}
+-----------------------------------------------------
+== dominatesDepthTransitive (dominatesDepthTransitive) =========================================
+\rules (programRules:Java) {
+  dominatesDepthTransitive {
+    \schemaVar \term int n1;
+    \schemaVar \term int n2;
+    \schemaVar \term java.lang.Object x;
+    \schemaVar \term java.lang.Object y;
+    \schemaVar \term java.lang.Object z;
+
+    \assumes(dominatesDepth(x, y, n1) ==>)
+    \find(dominatesDepth(y, z, n2) ==>)
+    \add(dominatesDepth(x, z, add(n1, n2)) ==>)
+  };
+}
+-----------------------------------------------------
+== dominatesInverse (dominatesInverse) =========================================
+\rules (programRules:Java) {
+  dominatesInverse {
+    \schemaVar \term java.lang.Object x;
+    \schemaVar \term java.lang.Object y;
+
+    \assumes(dominates(x, y) ==>)
+    \find(dominates(y, x))
+
+    \replacewith(false)
+    \heuristics(concrete)
+  };
+}
+-----------------------------------------------------
+== dominatesLargerDepth (dominatesLargerDepth) =========================================
+\rules (programRules:Java) {
+  dominatesLargerDepth {
+    \schemaVar \term int m;
+    \schemaVar \term int n;
+    \schemaVar \term java.lang.Object x;
+    \schemaVar \term java.lang.Object y;
+    \schemaVar \term java.lang.Object z;
+
+    \assumes(gt(m, n), dominatesDepth(x, z, n) ==>)
+    \find(dominatesDepth(y, z, m) ==>)
+    \add(dominatesDepth(y, x, sub(m, n)) ==>)
+  };
+}
+-----------------------------------------------------
+== dominatesNegNotEqual (dominatesNegNotEqual) =========================================
+\rules (programRules:Java) {
+  dominatesNegNotEqual {
+    \schemaVar \term java.lang.Object x;
+    \schemaVar \term java.lang.Object y;
+    \schemaVar \term java.lang.Object z;
+
+    \assumes(dominates(x, z) ==> dominates(x, y))
+    \find(y = z)
+
+    \add(==> y = z)
+    \heuristics(universe_disequality)
+  };
+}
+-----------------------------------------------------
+== dominatesNegTransitive (dominatesNegTransitive) =========================================
+\rules (programRules:Java) {
+  dominatesNegTransitive {
+    \schemaVar \term java.lang.Object x;
+    \schemaVar \term java.lang.Object y;
+    \schemaVar \term java.lang.Object z;
+
+    \assumes(dominates(x, z) ==> dominates(x, y))
+    \find(dominates(z, y))
+
+    \replacewith(false)
+    \heuristics(concrete)
+  };
+}
+-----------------------------------------------------
+== dominatesNotEqual (dominatesNotEqual) =========================================
+\rules (programRules:Java) {
+  dominatesNotEqual {
+    \schemaVar \term java.lang.Object x;
+    \schemaVar \term java.lang.Object y;
+
+    \assumes(dominates(x, y) ==>)
+    \find(x = y)
+
+    \add(==> x = y)
+    \heuristics(universe_disequality)
+  };
+}
+-----------------------------------------------------
+== dominatesNotEqualLeft (dominatesNotEqual) =========================================
+\rules (programRules:Java) {
+  dominatesNotEqualLeft {
+    \schemaVar \term java.lang.Object x;
+    \schemaVar \term java.lang.Object y;
+
+    \assumes(dominates(x, y) ==>)
+    \find(y = x)
+
+    \add(==> y = x)
+    \heuristics(universe_disequality)
+    \displayname "dominatesNotEqual"
+  };
+}
+-----------------------------------------------------
+== dominatesSameDepth (dominatesSameDepth) =========================================
+\rules (programRules:Java) {
+  dominatesSameDepth {
+    \schemaVar \term int n;
+    \schemaVar \term java.lang.Object x;
+    \schemaVar \term java.lang.Object y;
+    \schemaVar \term java.lang.Object z;
+
+    \assumes(dominatesDepth(x, z, n) ==>)
+    \find(dominatesDepth(y, z, n) ==>)
+    \add(x = y ==>)
+  };
+}
+-----------------------------------------------------
+== dominatesSameNotUndom (dominatesSameNotUndom) =========================================
+\rules (programRules:Java) {
+  dominatesSameNotUndom {
+    \schemaVar \term java.lang.Object x;
+    \schemaVar \term java.lang.Object y;
+    \schemaVar \term java.lang.Object z;
+
+    \assumes(dominates(x, z) ==>)
+    \find(dominates(y, z) ==>)
+    \add(==> undom(x, y))
+    \heuristics(obsolete)
+  };
+}
+-----------------------------------------------------
+== dominatesSelf (dominatesSelf) =========================================
+\rules (programRules:Java) {
+  dominatesSelf {
+    \schemaVar \term java.lang.Object o;
+
+    \find(dominates(o, o))
+
+    \replacewith(false)
+    \heuristics(concrete)
+  };
+}
+-----------------------------------------------------
+== dominatesSingleDepth (dominatesSingleDepth) =========================================
+\rules (programRules:Java) {
+  dominatesSingleDepth {
+    \schemaVar \variables int m;
+    \schemaVar \term int n;
+    \schemaVar \term java.lang.Object x;
+    \schemaVar \term java.lang.Object y;
+
+    \find(dominatesDepth(x, y, n) ==>)
+    \varcond(
+      \notFreeIn(m, n),
+      \notFreeIn(m, x),
+      \notFreeIn(m, y)
+    )
+    \add(
+      \forall m; (dominatesDepth(x, y, m) -> m = n)
+      ==>
+    )
+  };
+}
+-----------------------------------------------------
+== dominatesTransitive (dominatesTransitive) =========================================
+\rules (programRules:Java) {
+  dominatesTransitive {
+    \schemaVar \term java.lang.Object x;
+    \schemaVar \term java.lang.Object y;
+    \schemaVar \term java.lang.Object z;
+
+    \assumes(dominates(x, y) ==>)
+    \find(dominates(y, z) ==>)
+    \add(dominates(x, z) ==>)
+    \heuristics(universe_saturate)
   };
 }
 -----------------------------------------------------
@@ -37169,6 +38205,30 @@ orRight {
   \heuristics(alpha)
 }
 -----------------------------------------------------
+== owns2Dominates (owns2Dominates) =========================================
+\rules (programRules:Java) {
+  owns2Dominates {
+    \schemaVar \term java.lang.Object x;
+    \schemaVar \term java.lang.Object y;
+
+    \find(owner(y) = x ==>)
+    \add(dominates(x, y) ==>)
+    \heuristics(universe_saturate)
+  };
+}
+-----------------------------------------------------
+== ownsSelf (ownsSelf) =========================================
+\rules (programRules:Java) {
+  ownsSelf {
+    \schemaVar \term java.lang.Object o;
+
+    \find(owner(o) = o)
+
+    \replacewith(false)
+    \heuristics(concrete)
+  };
+}
+-----------------------------------------------------
 == pairAxiom (pairAxiom) =========================================
 pairAxiom {
   \schemaVar \variables E1 e1;
@@ -37213,6 +38273,22 @@ partition_inequation {
   \assumes(==> lt(i, i0))
   \find(lt(i, i1) ==>)
   \add(==> lt(i1, i0))
+}
+-----------------------------------------------------
+== peerField (peerField) =========================================
+\rules (programRules:Java) {
+  peerField {
+    \schemaVar \term Field f;
+    \schemaVar \term Heap h;
+    \schemaVar \term java.lang.Object o;
+
+    \assumes(==> select<alphaObj>(h, o, f) = null)
+    \find(select<alphaObj>(h, o, f))
+
+    \varcond(\hasAnnotation(f, universe.qual.Peer))
+    \add(owner(o) = owner(select<alphaObj>(h, o, f)) ==>)
+    \heuristics(universe_field_ownership)
+  };
 }
 -----------------------------------------------------
 == permissionDefaultValue (permissionDefaultValue) =========================================
@@ -42070,6 +43146,22 @@ readPermission {
   };
 }
 -----------------------------------------------------
+== repField (repField) =========================================
+\rules (programRules:Java) {
+  repField {
+    \schemaVar \term Field f;
+    \schemaVar \term Heap h;
+    \schemaVar \term java.lang.Object o;
+
+    \assumes(==> select<alphaObj>(h, o, f) = null)
+    \find(select<alphaObj>(h, o, f))
+
+    \varcond(\hasAnnotation(f, universe.qual.Rep))
+    \add(owner(select<alphaObj>(h, o, f)) = o ==>)
+    \heuristics(universe_field_ownership)
+  };
+}
+-----------------------------------------------------
 == repeatAxiom (repeatAxiom) =========================================
 \rules (Strings:on) {
   repeatAxiom {
@@ -42190,6 +43282,80 @@ readPermission {
 
     \replacewith(regEx(seqEmpty))
     \heuristics(concrete)
+  };
+}
+-----------------------------------------------------
+== repfpDef (repfpDef) =========================================
+\rules (programRules:Java) {
+  repfpDef {
+    \schemaVar \term java.lang.Object x;
+    \schemaVar \variables java.lang.Object y;
+
+    \find(repfp(x))
+
+    \varcond(\notFreeIn(y, x))
+    \replacewith(
+      union<Pair<java.lang.Object,Field>>(allFields(x),
+                                          infiniteUnion<Pair<java.lang.Object,Field>>{y;}(\if (dominates(x,
+                                                                                                         y))
+                                                                                              \then (allFields(y))
+                                                                                              \else (empty<Pair<java.lang.Object,Field>>)))
+    )
+  };
+}
+-----------------------------------------------------
+== repfpDisjointComplement (repfpDisjointComplement) =========================================
+\rules (programRules:Java) {
+  repfpDisjointComplement {
+    \schemaVar \term java.lang.Object x;
+    \schemaVar \term java.lang.Object y;
+
+    \find(
+         intersect<Pair<java.lang.Object,Field>>(setMinus<Pair<java.lang.Object,Field>>(allLocs,
+                                                                                        repfp(x)),
+                                                 repfp(y))
+       = empty<Pair<java.lang.Object,Field>>
+    )
+
+    \replacewith(x = y | dominates(x, y))
+    \heuristics(simplify)
+  };
+}
+-----------------------------------------------------
+== repfpElement (repfpElement) =========================================
+\rules (programRules:Java) {
+  repfpElement {
+    \schemaVar \term Pair<java.lang.Object,Field> lx;
+    \schemaVar \term java.lang.Object y;
+
+    \find(
+       elementOf<Pair<java.lang.Object,Field>>(lx,
+                                               repfp(y))
+    )
+
+    \replacewith(
+        dominates(y, first<java.lang.Object, Field>(lx))
+      | first<java.lang.Object, Field>(lx) = y
+    )
+    \heuristics(simplify)
+  };
+}
+-----------------------------------------------------
+== repfpSubset (repfpSubset) =========================================
+\rules (programRules:Java) {
+  repfpSubset {
+    \schemaVar \term java.lang.Object x;
+    \schemaVar \term java.lang.Object y;
+
+    \assumes(dominates(x, y) ==>)
+    \find(repfp(y))
+
+    \add(
+       subset<Pair<java.lang.Object,Field>>(repfp(y),
+                                            repfp(x))
+      ==>
+    )
+    \heuristics(universe_saturate_lazy)
   };
 }
 -----------------------------------------------------
@@ -42640,6 +43806,34 @@ sCardsingleton {
 
   \replacewith(Z(1(#)))
   \heuristics(simplify)
+}
+-----------------------------------------------------
+== sameLevelUndom (sameLevelUndom) =========================================
+\rules (programRules:Java) {
+  sameLevelUndom {
+    \schemaVar \term java.lang.Object o;
+    \schemaVar \term java.lang.Object x;
+    \schemaVar \term java.lang.Object y;
+
+    \assumes(owner(x) = o, owner(y) = o ==>)
+    \find(==> x = y)
+    \add(undom(x, y) ==>)
+    \heuristics(universe_saturate)
+  };
+}
+-----------------------------------------------------
+== sameLevelUndomEquals (sameLevelUndom) =========================================
+\rules (programRules:Java) {
+  sameLevelUndomEquals {
+    \schemaVar \term java.lang.Object x;
+    \schemaVar \term java.lang.Object y;
+
+    \assumes(owner(x) = owner(y) ==>)
+    \find(==> x = y)
+    \add(undom(x, y) ==>)
+    \heuristics(universe_saturate)
+    \displayname "sameLevelUndom"
+  };
 }
 -----------------------------------------------------
 == sameTypeFalse (sameTypeFalse) =========================================
@@ -45819,6 +47013,298 @@ simplifyIfThenElseUpdate4 {
   };
 }
 -----------------------------------------------------
+== simplifySelectOfDominatedAnon (simplifySelectOfDominatedAnon) =========================================
+\rules (programRules:Java) {
+  simplifySelectOfDominatedAnon {
+    \schemaVar \term Field f;
+    \schemaVar \term Heap h;
+    \schemaVar \term Heap h2;
+    \schemaVar \term java.lang.Object o;
+    \schemaVar \term java.lang.Object u;
+
+    \find(select<alpha>(anon(h, repfp(u), h2), o, f))
+
+    \replacewith(
+      \if (dominates(o, u) & !o = null)
+          \then (\if (  select<boolean>(h,
+                                        o,
+                                        java.lang.Object::#$created)
+                      = TRUE)
+                     \then (select<alpha>(h, o, f))
+                     \else (select<alpha>(h2, o, f)))
+          \else (select<alpha>(anon(h, repfp(u), h2),
+                               o,
+                               f))
+    )
+    \heuristics(universe_simplify_select)
+  };
+}
+-----------------------------------------------------
+== simplifySelectOfDominatedAnonEQ (simplifySelectOfDominatedAnonEQ) =========================================
+\rules (programRules:Java) {
+  simplifySelectOfDominatedAnonEQ {
+    \schemaVar \term Heap EQ;
+    \schemaVar \term Field f;
+    \schemaVar \term Heap h;
+    \schemaVar \term Heap h2;
+    \schemaVar \term java.lang.Object o;
+    \schemaVar \term java.lang.Object u;
+
+    \assumes(anon(h, repfp(u), h2) = EQ ==>)
+    \find(select<alpha>(EQ, o, f))
+
+    \replacewith(
+      \if (dominates(o, u) & !o = null)
+          \then (\if (  select<boolean>(h,
+                                        o,
+                                        java.lang.Object::#$created)
+                      = TRUE)
+                     \then (select<alpha>(h, o, f))
+                     \else (select<alpha>(h2, o, f)))
+          \else (select<alpha>(anon(h, repfp(u), h2),
+                               o,
+                               f))
+    )
+    \heuristics(universe_simplify_select)
+  };
+}
+-----------------------------------------------------
+== simplifySelectOfDominatedCreatedAnon (simplifySelectOfDominatedCreatedAnon) =========================================
+\rules (programRules:Java) {
+  simplifySelectOfDominatedCreatedAnon {
+    \schemaVar \term Field f;
+    \schemaVar \term Heap h;
+    \schemaVar \term Heap h2;
+    \schemaVar \term Heap h3;
+    \schemaVar \term java.lang.Object o;
+    \schemaVar \term java.lang.Object u;
+
+    \find(
+       select<alpha>(anon(h, createdRepfp(h3, u), h2),
+                     o,
+                     f)
+    )
+
+    \replacewith(
+      \if (dominates(o, u) & !o = null)
+          \then (\if (  select<boolean>(h,
+                                        o,
+                                        java.lang.Object::#$created)
+                      = TRUE)
+                     \then (select<alpha>(h, o, f))
+                     \else (select<alpha>(h2, o, f)))
+          \else (select<alpha>(anon(h,
+                                    createdRepfp(h3, u),
+                                    h2),
+                               o,
+                               f))
+    )
+    \heuristics(universe_simplify_select)
+  };
+}
+-----------------------------------------------------
+== simplifySelectOfDominatedCreatedAnonEQ (simplifySelectOfDominatedCreatedAnonEQ) =========================================
+\rules (programRules:Java) {
+  simplifySelectOfDominatedCreatedAnonEQ {
+    \schemaVar \term Heap EQ;
+    \schemaVar \term Field f;
+    \schemaVar \term Heap h;
+    \schemaVar \term Heap h2;
+    \schemaVar \term Heap h3;
+    \schemaVar \term java.lang.Object o;
+    \schemaVar \term java.lang.Object u;
+
+    \assumes(anon(h, createdRepfp(h3, u), h2) = EQ ==>)
+    \find(select<alpha>(EQ, o, f))
+
+    \replacewith(
+      \if (dominates(o, u) & !o = null)
+          \then (\if (  select<boolean>(h,
+                                        o,
+                                        java.lang.Object::#$created)
+                      = TRUE)
+                     \then (select<alpha>(h, o, f))
+                     \else (select<alpha>(h2, o, f)))
+          \else (select<alpha>(anon(h,
+                                    createdRepfp(h3, u),
+                                    h2),
+                               o,
+                               f))
+    )
+    \heuristics(universe_simplify_select)
+  };
+}
+-----------------------------------------------------
+== simplifySelectOfDominatingCreatedRepfpComplementAnon (simplifySelectOfDominatingCreatedRepfpComplementAnon) =========================================
+\rules (programRules:Java) {
+  simplifySelectOfDominatingCreatedRepfpComplementAnon {
+    \schemaVar \term Field f;
+    \schemaVar \term Heap h;
+    \schemaVar \term Heap h2;
+    \schemaVar \term Heap h3;
+    \schemaVar \term java.lang.Object o;
+    \schemaVar \term java.lang.Object u;
+
+    \find(
+       select<alpha>(anon(h,
+                          setMinus<Pair<java.lang.Object,Field>>(allLocs,
+                                                                 createdRepfp(h3,
+                                                                              u)),
+                          h2),
+                     o,
+                     f)
+    )
+
+    \replacewith(
+      \if (dominates(u, o) & !o = null)
+          \then (\if (    select<boolean>(h,
+                                          o,
+                                          java.lang.Object::#$created)
+                        = TRUE
+                      & (    select<boolean>(h3,
+                                             o,
+                                             java.lang.Object::#$created)
+                           = TRUE
+                         |   f
+                           = java.lang.Object::#$created))
+                     \then (select<alpha>(h, o, f))
+                     \else (select<alpha>(h2, o, f)))
+          \else (select<alpha>(anon(h,
+                                    setMinus<Pair<java.lang.Object,Field>>(allLocs,
+                                                                           createdRepfp(h3,
+                                                                                        u)),
+                                    h2),
+                               o,
+                               f))
+    )
+    \heuristics(universe_simplify_select)
+  };
+}
+-----------------------------------------------------
+== simplifySelectOfDominatingCreatedRepfpComplementAnonEQ (simplifySelectOfDominatingCreatedRepfpComplementAnonEQ) =========================================
+\rules (programRules:Java) {
+  simplifySelectOfDominatingCreatedRepfpComplementAnonEQ {
+    \schemaVar \term Heap EQ;
+    \schemaVar \term Field f;
+    \schemaVar \term Heap h;
+    \schemaVar \term Heap h2;
+    \schemaVar \term Heap h3;
+    \schemaVar \term java.lang.Object o;
+    \schemaVar \term java.lang.Object u;
+
+    \assumes(
+         anon(h,
+              setMinus<Pair<java.lang.Object,Field>>(allLocs,
+                                                     createdRepfp(h3,
+                                                                  u)),
+              h2)
+       = EQ
+      ==>
+    )
+    \find(select<alpha>(EQ, o, f))
+
+    \replacewith(
+      \if (dominates(u, o) & !o = null)
+          \then (\if (    select<boolean>(h,
+                                          o,
+                                          java.lang.Object::#$created)
+                        = TRUE
+                      & (    select<boolean>(h3,
+                                             o,
+                                             java.lang.Object::#$created)
+                           = TRUE
+                         |   f
+                           = java.lang.Object::#$created))
+                     \then (select<alpha>(h, o, f))
+                     \else (select<alpha>(h2, o, f)))
+          \else (select<alpha>(anon(h,
+                                    setMinus<Pair<java.lang.Object,Field>>(allLocs,
+                                                                           createdRepfp(h3,
+                                                                                        u)),
+                                    h2),
+                               o,
+                               f))
+    )
+    \heuristics(universe_simplify_select)
+  };
+}
+-----------------------------------------------------
+== simplifySelectOfDominatingRepfpComplementAnon (simplifySelectOfDominatingRepfpComplementAnon) =========================================
+\rules (programRules:Java) {
+  simplifySelectOfDominatingRepfpComplementAnon {
+    \schemaVar \term Field f;
+    \schemaVar \term Heap h;
+    \schemaVar \term Heap h2;
+    \schemaVar \term java.lang.Object o;
+    \schemaVar \term java.lang.Object u;
+
+    \find(
+       select<alpha>(anon(h,
+                          setMinus<Pair<java.lang.Object,Field>>(allLocs,
+                                                                 repfp(u)),
+                          h2),
+                     o,
+                     f)
+    )
+
+    \replacewith(
+      \if (dominates(u, o) & !o = null)
+          \then (\if (  select<boolean>(h,
+                                        o,
+                                        java.lang.Object::#$created)
+                      = TRUE)
+                     \then (select<alpha>(h, o, f))
+                     \else (select<alpha>(h2, o, f)))
+          \else (select<alpha>(anon(h,
+                                    setMinus<Pair<java.lang.Object,Field>>(allLocs,
+                                                                           repfp(u)),
+                                    h2),
+                               o,
+                               f))
+    )
+    \heuristics(universe_simplify_select)
+  };
+}
+-----------------------------------------------------
+== simplifySelectOfDominatingRepfpComplementAnonEQ (simplifySelectOfDominatingRepfpComplementAnonEQ) =========================================
+\rules (programRules:Java) {
+  simplifySelectOfDominatingRepfpComplementAnonEQ {
+    \schemaVar \term Heap EQ;
+    \schemaVar \term Field f;
+    \schemaVar \term Heap h;
+    \schemaVar \term Heap h2;
+    \schemaVar \term java.lang.Object o;
+    \schemaVar \term java.lang.Object u;
+
+    \assumes(
+         anon(h,
+              setMinus<Pair<java.lang.Object,Field>>(allLocs,
+                                                     repfp(u)),
+              h2)
+       = EQ
+      ==>
+    )
+    \find(select<alpha>(EQ, o, f))
+
+    \replacewith(
+      \if (dominates(u, o) & !o = null)
+          \then (\if (  select<boolean>(h,
+                                        o,
+                                        java.lang.Object::#$created)
+                      = TRUE)
+                     \then (select<alpha>(h, o, f))
+                     \else (select<alpha>(h2, o, f)))
+          \else (select<alpha>(anon(h,
+                                    setMinus<Pair<java.lang.Object,Field>>(allLocs,
+                                                                           repfp(u)),
+                                    h2),
+                               o,
+                               f))
+    )
+    \heuristics(universe_simplify_select)
+  };
+}
+-----------------------------------------------------
 == simplifySelectOfMemset (simplifySelectOfMemset) =========================================
 \rules (programRules:Java) {
   simplifySelectOfMemset {
@@ -45909,6 +47395,172 @@ simplifyIfThenElseUpdate4 {
 
     \replacewith(select<beta>(h, o2, f))
     \heuristics(simplify_select_elim_store)
+  };
+}
+-----------------------------------------------------
+== simplifySelectOfSelfCreatedRepfpComplementAnon (simplifySelectOfSelfCreatedRepfpComplementAnon) =========================================
+\rules (programRules:Java) {
+  simplifySelectOfSelfCreatedRepfpComplementAnon {
+    \schemaVar \term Field f;
+    \schemaVar \term Heap h;
+    \schemaVar \term Heap h2;
+    \schemaVar \term Heap h3;
+    \schemaVar \term java.lang.Object o;
+
+    \find(
+       select<alpha>(anon(h,
+                          setMinus<Pair<java.lang.Object,Field>>(allLocs,
+                                                                 createdRepfp(h3,
+                                                                              o)),
+                          h2),
+                     o,
+                     f)
+    )
+
+    \replacewith(
+      \if (!o = null)
+          \then (\if (    select<boolean>(h,
+                                          o,
+                                          java.lang.Object::#$created)
+                        = TRUE
+                      & (    select<boolean>(h3,
+                                             o,
+                                             java.lang.Object::#$created)
+                           = TRUE
+                         |   f
+                           = java.lang.Object::#$created))
+                     \then (select<alpha>(h, o, f))
+                     \else (select<alpha>(h2, o, f)))
+          \else (select<alpha>(anon(h,
+                                    setMinus<Pair<java.lang.Object,Field>>(allLocs,
+                                                                           createdRepfp(h3,
+                                                                                        o)),
+                                    h2),
+                               o,
+                               f))
+    )
+    \heuristics(universe_simplify_select)
+  };
+}
+-----------------------------------------------------
+== simplifySelectOfSelfCreatedRepfpComplementAnonEQ (simplifySelectOfSelfCreatedRepfpComplementAnonEQ) =========================================
+\rules (programRules:Java) {
+  simplifySelectOfSelfCreatedRepfpComplementAnonEQ {
+    \schemaVar \term Heap EQ;
+    \schemaVar \term Field f;
+    \schemaVar \term Heap h;
+    \schemaVar \term Heap h2;
+    \schemaVar \term Heap h3;
+    \schemaVar \term java.lang.Object o;
+
+    \assumes(
+         anon(h,
+              setMinus<Pair<java.lang.Object,Field>>(allLocs,
+                                                     createdRepfp(h3,
+                                                                  o)),
+              h2)
+       = EQ
+      ==>
+    )
+    \find(select<alpha>(EQ, o, f))
+
+    \replacewith(
+      \if (!o = null)
+          \then (\if (    select<boolean>(h,
+                                          o,
+                                          java.lang.Object::#$created)
+                        = TRUE
+                      & (    select<boolean>(h3,
+                                             o,
+                                             java.lang.Object::#$created)
+                           = TRUE
+                         |   f
+                           = java.lang.Object::#$created))
+                     \then (select<alpha>(h, o, f))
+                     \else (select<alpha>(h2, o, f)))
+          \else (select<alpha>(anon(h,
+                                    setMinus<Pair<java.lang.Object,Field>>(allLocs,
+                                                                           createdRepfp(h3,
+                                                                                        o)),
+                                    h2),
+                               o,
+                               f))
+    )
+    \heuristics(universe_simplify_select)
+  };
+}
+-----------------------------------------------------
+== simplifySelectOfSelfRepfpComplementAnon (simplifySelectOfSelfRepfpComplementAnon) =========================================
+\rules (programRules:Java) {
+  simplifySelectOfSelfRepfpComplementAnon {
+    \schemaVar \term Field f;
+    \schemaVar \term Heap h;
+    \schemaVar \term Heap h2;
+    \schemaVar \term java.lang.Object o;
+
+    \find(
+       select<alpha>(anon(h,
+                          setMinus<Pair<java.lang.Object,Field>>(allLocs,
+                                                                 repfp(o)),
+                          h2),
+                     o,
+                     f)
+    )
+
+    \replacewith(
+      \if (!o = null)
+          \then (\if (  select<boolean>(h,
+                                        o,
+                                        java.lang.Object::#$created)
+                      = TRUE)
+                     \then (select<alpha>(h, o, f))
+                     \else (select<alpha>(h2, o, f)))
+          \else (select<alpha>(anon(h,
+                                    setMinus<Pair<java.lang.Object,Field>>(allLocs,
+                                                                           repfp(o)),
+                                    h2),
+                               o,
+                               f))
+    )
+    \heuristics(universe_simplify_select)
+  };
+}
+-----------------------------------------------------
+== simplifySelectOfSelfRepfpComplementAnonEQ (simplifySelectOfSelfRepfpComplementAnonEQ) =========================================
+\rules (programRules:Java) {
+  simplifySelectOfSelfRepfpComplementAnonEQ {
+    \schemaVar \term Heap EQ;
+    \schemaVar \term Field f;
+    \schemaVar \term Heap h;
+    \schemaVar \term Heap h2;
+    \schemaVar \term java.lang.Object o;
+
+    \assumes(
+         anon(h,
+              setMinus<Pair<java.lang.Object,Field>>(allLocs,
+                                                     repfp(o)),
+              h2)
+       = EQ
+      ==>
+    )
+    \find(select<alpha>(EQ, o, f))
+
+    \replacewith(
+      \if (!o = null)
+          \then (\if (  select<boolean>(h,
+                                        o,
+                                        java.lang.Object::#$created)
+                      = TRUE)
+                     \then (select<alpha>(h, o, f))
+                     \else (select<alpha>(h2, o, f)))
+          \else (select<alpha>(anon(h,
+                                    setMinus<Pair<java.lang.Object,Field>>(allLocs,
+                                                                           repfp(o)),
+                                    h2),
+                               o,
+                               f))
+    )
+    \heuristics(universe_simplify_select)
   };
 }
 -----------------------------------------------------
@@ -50548,6 +52200,195 @@ typeStatic {
   };
 }
 -----------------------------------------------------
+== undomDef (undomDef) =========================================
+\rules (programRules:Java) {
+  undomDef {
+    \schemaVar \term java.lang.Object x;
+    \schemaVar \term java.lang.Object y;
+
+    \find(undom(x, y))
+
+    \replacewith(
+      !dominates(x, y) & !dominates(y, x) & !x = y
+    )
+  };
+}
+-----------------------------------------------------
+== undomDisjointCreatedRepfp (undomDisjointCreatedRepfp) =========================================
+\rules (programRules:Java) {
+  undomDisjointCreatedRepfp {
+    \schemaVar \term Heap h1;
+    \schemaVar \term Heap h2;
+    \schemaVar \term java.lang.Object x;
+    \schemaVar \term java.lang.Object y;
+
+    \assumes(undom(x, y) ==>)
+    \find(
+       intersect<Pair<java.lang.Object,Field>>(createdRepfp(h1,
+                                                            x),
+                                               createdRepfp(h2,
+                                                            y))
+    )
+
+    \replacewith(empty<Pair<java.lang.Object,Field>>)
+    \heuristics(concrete)
+  };
+}
+-----------------------------------------------------
+== undomDisjointCreatedRepfpInv (undomDisjointCreatedRepfp) =========================================
+\rules (programRules:Java) {
+  undomDisjointCreatedRepfpInv {
+    \schemaVar \term Heap h1;
+    \schemaVar \term Heap h2;
+    \schemaVar \term java.lang.Object x;
+    \schemaVar \term java.lang.Object y;
+
+    \assumes(undom(y, x) ==>)
+    \find(
+       intersect<Pair<java.lang.Object,Field>>(createdRepfp(h1,
+                                                            x),
+                                               createdRepfp(h2,
+                                                            y))
+    )
+
+    \replacewith(empty<Pair<java.lang.Object,Field>>)
+    \heuristics(concrete)
+    \displayname "undomDisjointCreatedRepfp"
+  };
+}
+-----------------------------------------------------
+== undomDisjointRepfp (undomDisjointRepfp) =========================================
+\rules (programRules:Java) {
+  undomDisjointRepfp {
+    \schemaVar \term java.lang.Object x;
+    \schemaVar \term java.lang.Object y;
+
+    \assumes(undom(x, y) ==>)
+    \find(
+       intersect<Pair<java.lang.Object,Field>>(repfp(x),
+                                               repfp(y))
+    )
+
+    \replacewith(empty<Pair<java.lang.Object,Field>>)
+    \heuristics(concrete)
+  };
+}
+-----------------------------------------------------
+== undomDisjointRepfpInv (undomDisjointRepfp) =========================================
+\rules (programRules:Java) {
+  undomDisjointRepfpInv {
+    \schemaVar \term java.lang.Object x;
+    \schemaVar \term java.lang.Object y;
+
+    \assumes(undom(y, x) ==>)
+    \find(
+       intersect<Pair<java.lang.Object,Field>>(repfp(x),
+                                               repfp(y))
+    )
+
+    \replacewith(empty<Pair<java.lang.Object,Field>>)
+    \heuristics(concrete)
+    \displayname "undomDisjointRepfp"
+  };
+}
+-----------------------------------------------------
+== undomNotDominates (undomNotDominates) =========================================
+\rules (programRules:Java) {
+  undomNotDominates {
+    \schemaVar \term java.lang.Object x;
+    \schemaVar \term java.lang.Object y;
+
+    \assumes(undom(x, y) ==>)
+    \find(dominates(x, y))
+
+    \replacewith(false)
+    \heuristics(concrete)
+  };
+}
+-----------------------------------------------------
+== undomNotDominatesInv (undomDominates) =========================================
+\rules (programRules:Java) {
+  undomNotDominatesInv {
+    \schemaVar \term java.lang.Object x;
+    \schemaVar \term java.lang.Object y;
+
+    \assumes(undom(x, y) ==>)
+    \find(dominates(y, x))
+
+    \replacewith(false)
+    \heuristics(concrete)
+    \displayname "undomDominates"
+  };
+}
+-----------------------------------------------------
+== undomNotEqual (undomNotEqual) =========================================
+\rules (programRules:Java) {
+  undomNotEqual {
+    \schemaVar \term java.lang.Object x;
+    \schemaVar \term java.lang.Object y;
+
+    \assumes(undom(x, y) ==>)
+    \find(x = y)
+
+    \add(==> x = y)
+    \heuristics(universe_disequality)
+  };
+}
+-----------------------------------------------------
+== undomSelf (undomSelf) =========================================
+\rules (programRules:Java) {
+  undomSelf {
+    \schemaVar \term java.lang.Object x;
+
+    \find(undom(x, x))
+
+    \replacewith(false)
+    \heuristics(concrete)
+  };
+}
+-----------------------------------------------------
+== undomSymm (undomSymm) =========================================
+\rules (programRules:Java) {
+  undomSymm {
+    \schemaVar \term java.lang.Object commEqLeft;
+    \schemaVar \term java.lang.Object commEqRight;
+
+    \find(undom(commEqLeft, commEqRight))
+
+    \replacewith(undom(commEqRight, commEqLeft))
+    \heuristics(order_terms)
+  };
+}
+-----------------------------------------------------
+== undomTransitive (undomTransitive) =========================================
+\rules (programRules:Java) {
+  undomTransitive {
+    \schemaVar \term java.lang.Object x;
+    \schemaVar \term java.lang.Object y;
+    \schemaVar \term java.lang.Object z;
+
+    \assumes(dominates(y, z) ==>)
+    \find(undom(x, y) ==>)
+    \add(undom(x, z) ==>)
+    \heuristics(universe_saturate)
+  };
+}
+-----------------------------------------------------
+== undomTransitiveInv (undomTransitive) =========================================
+\rules (programRules:Java) {
+  undomTransitiveInv {
+    \schemaVar \term java.lang.Object x;
+    \schemaVar \term java.lang.Object y;
+    \schemaVar \term java.lang.Object z;
+
+    \assumes(dominates(x, z) ==>)
+    \find(undom(x, y) ==>)
+    \add(undom(z, y) ==>)
+    \heuristics(universe_saturate)
+    \displayname "undomTransitive"
+  };
+}
+-----------------------------------------------------
 == unionArrayRangeAdjacent (unionArrayRangeAdjacent) =========================================
 \rules (programRules:Java) {
   unionArrayRangeAdjacent {
@@ -51089,6 +52930,52 @@ unsignedShiftRightJlongDef {
   };
 }
 -----------------------------------------------------
+== variableDeclarationDomAssignVariable (variableDeclarationDomAssignVariable) =========================================
+\rules (programRules:Java) {
+  variableDeclarationDomAssignVariable {
+    \schemaVar \modalOperator {
+      box,
+      box_transaction,
+      diamond,
+      diamond_transaction
+    } #allmodal;
+    \schemaVar \program ProgramMethod #pm;
+    \schemaVar \program Type #t;
+    \schemaVar \program Type #t1;
+    \schemaVar \program Variable #v;
+    \schemaVar \program Variable #v0;
+    \schemaVar \program VariableInitializer #vi;
+    \schemaVar \formula  post;
+
+    \find(
+       \modality{#allmodal}{ .#pm@#t1()..
+           #t #v0 = #vi;
+         ... }\endmodality post
+    )
+
+    \varcond(
+      \hasAnnotation(#v0, universe.qual.Dom),
+      \isLocalVariable (#vi)
+    )
+    \replacewith(
+      \modality{#allmodal}{ ..
+          #t #v0;
+          #v0 = #vi;
+        ... }\endmodality post
+    )
+    \add(
+          !#vi = null
+       -> dominates(cast<java.lang.Object>(#v),
+                    cast<java.lang.Object>(#vi))
+      ==>
+    )
+    \heuristics(
+      simplify_prog,
+      simplify_prog_subset,
+      simplify_prog_universe)
+  };
+}
+-----------------------------------------------------
 == variableDeclarationFinal (variableDeclaration) =========================================
 \rules (programRules:Java) {
   variableDeclarationFinal {
@@ -51232,6 +53119,98 @@ unsignedShiftRightJlongDef {
     )
     \heuristics(simplify_prog, simplify_prog_subset)
     \displayname "variableDeclaration"
+  };
+}
+-----------------------------------------------------
+== variableDeclarationPeerAssignVariable (variableDeclarationPeerAssignVariable) =========================================
+\rules (programRules:Java) {
+  variableDeclarationPeerAssignVariable {
+    \schemaVar \modalOperator {
+      box,
+      box_transaction,
+      diamond,
+      diamond_transaction
+    } #allmodal;
+    \schemaVar \program ProgramMethod #pm;
+    \schemaVar \program Type #t;
+    \schemaVar \program Type #t1;
+    \schemaVar \program Variable #v;
+    \schemaVar \program Variable #v0;
+    \schemaVar \program VariableInitializer #vi;
+    \schemaVar \formula  post;
+
+    \find(
+       \modality{#allmodal}{ .#pm@#t1()..
+           #t #v0 = #vi;
+         ... }\endmodality post
+    )
+
+    \varcond(
+      \hasAnnotation(#v0, universe.qual.Peer),
+      \isLocalVariable (#vi)
+    )
+    \replacewith(
+      \modality{#allmodal}{ ..
+          #t #v0;
+          #v0 = #vi;
+        ... }\endmodality post
+    )
+    \add(
+          !#vi = null
+       ->   owner(cast<java.lang.Object>(#vi))
+          = owner(cast<java.lang.Object>(#v))
+      ==>
+    )
+    \heuristics(
+      simplify_prog,
+      simplify_prog_subset,
+      simplify_prog_universe)
+  };
+}
+-----------------------------------------------------
+== variableDeclarationRepAssignVariable (variableDeclarationRepAssignVariable) =========================================
+\rules (programRules:Java) {
+  variableDeclarationRepAssignVariable {
+    \schemaVar \modalOperator {
+      box,
+      box_transaction,
+      diamond,
+      diamond_transaction
+    } #allmodal;
+    \schemaVar \program ProgramMethod #pm;
+    \schemaVar \program Type #t;
+    \schemaVar \program Type #t1;
+    \schemaVar \program Variable #v;
+    \schemaVar \program Variable #v0;
+    \schemaVar \program VariableInitializer #vi;
+    \schemaVar \formula  post;
+
+    \find(
+       \modality{#allmodal}{ .#pm@#t1()..
+           #t #v0 = #vi;
+         ... }\endmodality post
+    )
+
+    \varcond(
+      \hasAnnotation(#v0, universe.qual.Rep),
+      \isLocalVariable (#vi)
+    )
+    \replacewith(
+      \modality{#allmodal}{ ..
+          #t #v0;
+          #v0 = #vi;
+        ... }\endmodality post
+    )
+    \add(
+          !#vi = null
+       ->   owner(cast<java.lang.Object>(#vi))
+          = cast<java.lang.Object>(#v)
+      ==>
+    )
+    \heuristics(
+      simplify_prog,
+      simplify_prog_subset,
+      simplify_prog_universe)
   };
 }
 -----------------------------------------------------

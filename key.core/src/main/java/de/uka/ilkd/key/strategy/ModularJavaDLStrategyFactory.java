@@ -29,7 +29,7 @@ public class ModularJavaDLStrategyFactory implements StrategyFactory {
             new IntegerStrategyFactory(),
             new SetStrategyFactory(), new LocSetStrategyFactory(), new SeqStrategyFactory(),
             new SymExStrategyFactory(), new StringStrategyFactory(),
-            new JavaCardDLStrategyFactory());
+            new UniverseStrategyFactory(), new JavaCardDLStrategyFactory());
 
     /**
      * The unique {@link Name} of this {@link StrategyFactory}.

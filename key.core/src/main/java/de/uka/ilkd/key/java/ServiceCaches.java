@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.java;
 
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
@@ -12,6 +13,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.label.OriginTermLabel.Origin;
+import de.uka.ilkd.key.logic.op.IObserverFunction;
+import de.uka.ilkd.key.logic.op.IProgramMethod;
 import de.uka.ilkd.key.proof.Node;
 import de.uka.ilkd.key.proof.PrefixTermTacletAppIndexCacheImpl.CacheKey;
 import de.uka.ilkd.key.proof.Proof;
@@ -21,6 +24,8 @@ import de.uka.ilkd.key.strategy.CostReuse;
 import de.uka.ilkd.key.strategy.IfInstantiationCachePool;
 import de.uka.ilkd.key.strategy.feature.AbstractBetaFeature.TermInfo;
 import de.uka.ilkd.key.strategy.feature.AppliedRuleAppsNameCache;
+import de.uka.ilkd.key.strategy.feature.ObserverDefinition;
+import de.uka.ilkd.key.strategy.feature.QueryContract;
 import de.uka.ilkd.key.strategy.quantifierHeuristics.ClausesGraph;
 import de.uka.ilkd.key.strategy.quantifierHeuristics.TriggersSet;
 import de.uka.ilkd.key.strategy.quantifierHeuristics.constraint.Metavariable;
@@ -188,6 +193,28 @@ public class ServiceCaches implements SessionCaches {
     private final AssumesFormulaInstantiationCache assumesFormulaInstantiationCache =
         new AssumesFormulaInstantiationCache();
 
+    /**
+     * The definitions of the observers of the proof. A definition depends only on the axioms
+     * of the proof, so it does not matter which thread computes it.
+     */
+    private final Map<IObserverFunction, ObserverDefinition> observerDefinitionCache =
+        new ConcurrentHashMap<>();
+
+    /**
+     * The properties of the contracts of the queries of the proof. They depend only on the
+     * contracts of the proof, so it does not matter which thread computes them.
+     */
+    private final Map<IProgramMethod, QueryContract> queryContractCache =
+        new ConcurrentHashMap<>();
+
+    /**
+     * The select terms of a sequent formula. The formulas are immutable and shared by the
+     * sequents of a branch, so the terms are collected once per formula. The strategy reads
+     * the cache for every formula of a sequent.
+     */
+    private final GenerationalCache<SequentFormula, List<JTerm>> selectTermsCache =
+        new GenerationalCache<>(10000);
+
     /** applied rule apps name cache */
     private final AppliedRuleAppsNameCache appliedRuleAppsNameCache =
         new AppliedRuleAppsNameCache();
@@ -282,6 +309,18 @@ public class ServiceCaches implements SessionCaches {
 
     public final AssumesFormulaInstantiationCache getAssumesFormulaInstantiationCache() {
         return assumesFormulaInstantiationCache;
+    }
+
+    public final Map<IObserverFunction, ObserverDefinition> getObserverDefinitionCache() {
+        return observerDefinitionCache;
+    }
+
+    public final Map<IProgramMethod, QueryContract> getQueryContractCache() {
+        return queryContractCache;
+    }
+
+    public final GenerationalCache<SequentFormula, List<JTerm>> getSelectTermsCache() {
+        return selectTermsCache;
     }
 
     public AppliedRuleAppsNameCache getAppliedRuleAppsNameCache() {

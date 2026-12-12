@@ -172,7 +172,7 @@ public class SpecificationRepository {
                 ImmutableList.nil(), unlimitedTerm));
         tacletBuilder.setName(
             MiscTools.toValidTacletName("unlimit " + getUniqueNameForObserver(unlimited)));
-        // tacletBuilder.addRuleSet(new RuleSet(new Name("unlimitObserver")));
+        tacletBuilder.addRuleSet(new RuleSet(new Name("unlimitObserver")));
         return tacletBuilder.getTaclet();
     }
 
