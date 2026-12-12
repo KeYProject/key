@@ -61,6 +61,14 @@ final class JavaCardDLCost {
     /** Dependency-contract application ({@code UseDependencyContractRule} / dependency feature). */
     static final long DEPENDENCY_CONTRACT = 250;
 
+    /**
+     * Cost offset of the query expand rule ({@code QueryExpand}) for a query with succedent
+     * polarity whose contracts specify the result and are not recursive. The offset is added to
+     * the cost of the query treatment setting. The query is then expanded before the rules that
+     * enlarge the sequent are applied.
+     */
+    static final long QUERY_BY_CONTRACT_OFFSET = CostBand.SOLVE.value();
+
     // Comprehensions form a simplify/enlarge-style pair (cf. simplify / simplify_ENLARGING). The
     // ENLARGE band doc even names "comprehension / map unfolding" — a step-3 candidate to normalize
     // COMPREHENSION_SIMPLIFY -> SIMPLIFY and COMPREHENSION_ENLARGE -> ENLARGE. Byte-identical here.
