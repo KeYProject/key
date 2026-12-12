@@ -5,44 +5,55 @@
 package de.uka.ilkd.key.strategy.feature;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.OpCollector;
+import de.uka.ilkd.key.logic.op.Equality;
 import de.uka.ilkd.key.logic.op.IProgramMethod;
 import de.uka.ilkd.key.logic.op.JModality;
 import de.uka.ilkd.key.logic.op.LocationVariable;
+import de.uka.ilkd.key.speclang.Contract;
 import de.uka.ilkd.key.speclang.Contract.OriginalVariables;
 import de.uka.ilkd.key.speclang.FunctionalOperationContract;
+import de.uka.ilkd.key.speclang.infflow.InformationFlowContract;
+import de.uka.ilkd.key.util.InfFlowSpec;
 
 import org.key_project.logic.op.Operator;
 
 import org.jspecify.annotations.Nullable;
 
 /**
- * Properties of the operation contracts of a query. The strategy computes the cost of the query
- * expand rule ({@code QueryExpand}) from them.
+ * Properties of the contracts of a query. The strategy computes the cost of the query expand
+ * rule ({@code QueryExpand}) from them.
  *
  * <p>
- * The contracts are the functional operation contracts for total correctness. The rule
- * {@code UseOperationContractRule} applies them to the method call of an expanded query.
+ * The operation contracts are the functional operation contracts for total correctness that
+ * are applicable in the proof (see {@code ProofCorrectnessMgt#isContractApplicable}). The
+ * contract rule applies them to the method call of an expanded query. A query without such a
+ * contract is expanded by its method body.
  * </p>
  *
  * @param specifiesResult true if a postcondition contains the result variable
  * @param recursive true if a precondition or a postcondition contains the query. The contracts
  *        of the queries in the preconditions and postconditions are searched as well.
- * @param recursiveOnSameArguments true if a postcondition contains the query with the self
- *        variable and the parameter variables of the contract as arguments, as in
- *        {@code ensures \result == size()}. The postcondition of an expanded query then contains
- *        the query with the same arguments.
+ * @param equatesResultWithQuery true if a postcondition contains an equation between the
+ *        result variable and the query on the self variable and the parameter variables, as in
+ *        {@code ensures \result == size()}. By the equation the result of each invocation of
+ *        the method is equal to a query term. Dependency contracts relate these terms.
+ * @param determinesResult true if a determines clause of an information flow contract of the
+ *        query contains the result
  */
 public record QueryContract(boolean specifiesResult, boolean recursive,
-        boolean recursiveOnSameArguments) {
+        boolean equatesResultWithQuery, boolean determinesResult) {
 
     /**
      * Returns the properties of the contracts of a query. They are computed once per proof.
@@ -63,57 +74,93 @@ public record QueryContract(boolean specifiesResult, boolean recursive,
         final LocationVariable heap = services.getTypeConverter().getHeapLDT().getHeap();
         final int firstArgument = query.getHeapCount(services) * query.getStateCount();
         boolean specifiesResult = false;
-        boolean recursiveOnSameArguments = false;
+        boolean equatesResultWithQuery = false;
         for (FunctionalOperationContract contract : contracts(query, services)) {
             final JTerm post = contract.getEnsures(heap);
-            if (post != null) {
-                final OriginalVariables vars = contract.getOrigVars();
-                specifiesResult |= operators(post).contains(vars.result);
-                recursiveOnSameArguments |=
-                    containsQueryOnVariables(post, query, vars, firstArgument);
+            final OriginalVariables vars = contract.getOrigVars();
+            if (post != null && operators(post).contains(vars.result)) {
+                specifiesResult = true;
+                equatesResultWithQuery |=
+                    containsQueryEquation(post, query, vars, firstArgument);
+            }
+        }
+        boolean determinesResult = false;
+        for (Contract contract : services.getSpecificationRepository()
+                .getContracts(query.getContainerType(), query)) {
+            if (contract instanceof InformationFlowContract infFlow
+                    && infFlow.getResult() != null) {
+                for (InfFlowSpec spec : infFlow.getInfFlowSpecs()) {
+                    for (JTerm determined : spec.postExpressions) {
+                        determinesResult |=
+                            operators(determined).contains(infFlow.getResult().op());
+                    }
+                }
             }
         }
         return new QueryContract(specifiesResult, isRecursive(query, heap, services),
-            recursiveOnSameArguments);
-    }
-
-    /** Returns the contracts for total correctness of the method. */
-    private static Iterable<FunctionalOperationContract> contracts(IProgramMethod method,
-            Services services) {
-        return services.getSpecificationRepository().getOperationContracts(
-            method.getContainerType(), method, JModality.JavaModalityKind.DIA);
+            equatesResultWithQuery, determinesResult);
     }
 
     /**
-     * Returns true if the term contains the query with the self variable and the parameter
-     * variables as arguments.
+     * Returns true if the term contains an equation between the result variable and the query
+     * on the self variable and the parameter variables.
      *
      * @param firstArgument the position of the first argument after the heaps
      */
-    private static boolean containsQueryOnVariables(JTerm term, IProgramMethod query,
+    private static boolean containsQueryEquation(JTerm term, IProgramMethod query,
             OriginalVariables vars, int firstArgument) {
-        if (term.op() == query) {
-            int pos = firstArgument;
-            boolean onVariables = true;
-            if (vars.self != null) {
-                onVariables = term.sub(pos++).op() == vars.self;
-            }
-            for (LocationVariable param : vars.params) {
-                // ghost parameters are no arguments of the query
-                if (pos < term.arity()) {
-                    onVariables &= term.sub(pos++).op() == param;
-                }
-            }
-            if (onVariables) {
-                return true;
-            }
+        if (term.op() == Equality.EQUALS
+                && (term.sub(0).op() == vars.result
+                        && isQueryOnVariables(term.sub(1), query, vars, firstArgument)
+                        || term.sub(1).op() == vars.result
+                                && isQueryOnVariables(term.sub(0), query, vars, firstArgument))) {
+            return true;
         }
         for (JTerm sub : term.subs()) {
-            if (containsQueryOnVariables(sub, query, vars, firstArgument)) {
+            if (containsQueryEquation(sub, query, vars, firstArgument)) {
                 return true;
             }
         }
         return false;
+    }
+
+    /**
+     * Returns true if the term is the query with the self variable and the parameter variables
+     * as arguments.
+     */
+    private static boolean isQueryOnVariables(JTerm term, IProgramMethod query,
+            OriginalVariables vars, int firstArgument) {
+        if (term.op() != query) {
+            return false;
+        }
+        int pos = firstArgument;
+        if (vars.self != null && term.sub(pos++).op() != vars.self) {
+            return false;
+        }
+        for (LocationVariable param : vars.params) {
+            // ghost parameters are no arguments of the query
+            if (pos < term.arity() && term.sub(pos++).op() != param) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Returns the contracts for total correctness of the method that are applicable in the
+     * proof.
+     */
+    private static List<FunctionalOperationContract> contracts(IProgramMethod method,
+            Services services) {
+        final List<FunctionalOperationContract> result = new ArrayList<>();
+        for (FunctionalOperationContract contract : services.getSpecificationRepository()
+                .getOperationContracts(method.getContainerType(), method,
+                    JModality.JavaModalityKind.DIA)) {
+            if (services.getProof().mgt().isContractApplicable(contract)) {
+                result.add(contract);
+            }
+        }
+        return result;
     }
 
     /**
@@ -146,7 +193,7 @@ public record QueryContract(boolean specifiesResult, boolean recursive,
     /** Returns the operators of the term. */
     private static Set<Operator> operators(@Nullable JTerm term) {
         if (term == null) {
-            return Set.of();
+            return Collections.emptySet();
         }
         final OpCollector collector = new OpCollector();
         term.execPostOrder(collector);

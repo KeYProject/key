@@ -362,11 +362,15 @@ public class JavaCardDLStrategy extends JavaAbstractFeatureStrategy
     }
 
     /**
-     * Returns the cost that the operation contracts of a query add to the cost of the query
-     * expand rule. The cost is zero unless methods are treated by contracts.
+     * Returns the cost that the contracts of a query add to the cost of the query expand rule.
+     * The cost is zero unless methods are treated by contracts.
      * <ul>
-     * <li>The cost is infinite if a contract is recursive on the same arguments. The expansion
-     * of such a query introduces the query with the same arguments.</li>
+     * <li>The cost is infinite if a postcondition equates the result with the query on the same
+     * arguments and no determines clause contains the result. By the equation the result of
+     * each invocation is equal to a query term, and dependency contracts relate these terms.
+     * The expansion would replace the query term by a constant to which no dependency contract
+     * applies. With a determines clause the information flow contract relates the constants of
+     * two expansions.</li>
      * <li>The cost is {@link JavaCardDLCost#QUERY_BY_CONTRACT_OFFSET} if the query has succedent
      * polarity and its contracts specify the result and are not recursive.</li>
      * </ul>
@@ -379,11 +383,11 @@ public class JavaCardDLStrategy extends JavaAbstractFeatureStrategy
             return longConst(0);
         }
         final ProjectionToTerm focus = FocusProjection.create();
-        final Feature recursiveOnSameArguments =
-            applyTF(focus, queryContractTF(QueryContract::recursiveOnSameArguments));
+        final Feature equalToQuery = applyTF(focus,
+            queryContractTF(c -> c.equatesResultWithQuery() && !c.determinesResult()));
         final Feature specifiedByContract =
             applyTF(focus, queryContractTF(c -> c.specifiesResult() && !c.recursive()));
-        return ifZero(recursiveOnSameArguments, inftyConst(),
+        return ifZero(equalToQuery, inftyConst(),
             ifZero(add(specifiedByContract, SuccedentPolarityFeature.INSTANCE),
                 longConst(JavaCardDLCost.QUERY_BY_CONTRACT_OFFSET)));
     }
