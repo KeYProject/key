@@ -5,9 +5,12 @@
 package de.uka.ilkd.key.strategy;
 
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.Predicate;
 
+import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.ldt.HeapLDT;
 import de.uka.ilkd.key.logic.op.Equality;
+import de.uka.ilkd.key.logic.op.IProgramMethod;
 import de.uka.ilkd.key.proof.Goal;
 import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.rule.QueryExpand;
@@ -35,6 +38,7 @@ import org.key_project.prover.strategy.costbased.feature.*;
 import org.key_project.prover.strategy.costbased.feature.instantiator.ChoicePoint;
 import org.key_project.prover.strategy.costbased.termProjection.FocusFormulaProjection;
 import org.key_project.prover.strategy.costbased.termProjection.FocusProjection;
+import org.key_project.prover.strategy.costbased.termProjection.ProjectionToTerm;
 import org.key_project.prover.strategy.costbased.termProjection.TermBuffer;
 import org.key_project.prover.strategy.costbased.termfeature.TermFeature;
 import org.key_project.prover.strategy.costbased.termfeature.TermPredicateTermFeature;
@@ -102,11 +106,12 @@ public class JavaCardDLStrategy extends JavaAbstractFeatureStrategy
         final Feature queryF;
         switch (queryProp) {
             case StrategyProperties.QUERY_ON -> queryF =
-                querySpecFeature(new QueryExpandCost(200, 1, 1, false));
+                querySpecFeature(add(queryContractF(), new QueryExpandCost(200, 1, 1, false)));
             case StrategyProperties.QUERY_RESTRICTED ->
                 // All tests in the example directory pass with this strategy.
                 // Hence, the old query_on strategy is obsolete.
-                queryF = querySpecFeature(new QueryExpandCost(500, 0, 1, true));
+                queryF =
+                    querySpecFeature(add(queryContractF(), new QueryExpandCost(500, 0, 1, true)));
             case StrategyProperties.QUERY_OFF -> queryF = querySpecFeature(inftyConst());
             default -> {
                 queryF = null;
@@ -354,6 +359,43 @@ public class JavaCardDLStrategy extends JavaAbstractFeatureStrategy
                 bindRuleSet(d, "userTaclets" + i, inftyConst());
             }
         }
+    }
+
+    /**
+     * Returns the cost that the operation contracts of a query add to the cost of the query
+     * expand rule. The cost is zero unless methods are treated by contracts.
+     * <ul>
+     * <li>The cost is infinite if a contract is recursive on the same arguments. The expansion
+     * of such a query introduces the query with the same arguments.</li>
+     * <li>The cost is {@link JavaCardDLCost#QUERY_BY_CONTRACT_OFFSET} if the query has succedent
+     * polarity and its contracts specify the result and are not recursive.</li>
+     * </ul>
+     *
+     * @see QueryContract
+     */
+    private Feature queryContractF() {
+        if (!StrategyProperties.METHOD_CONTRACT
+                .equals(strategyProperties.getProperty(StrategyProperties.METHOD_OPTIONS_KEY))) {
+            return longConst(0);
+        }
+        final ProjectionToTerm focus = FocusProjection.create();
+        final Feature recursiveOnSameArguments =
+            applyTF(focus, queryContractTF(QueryContract::recursiveOnSameArguments));
+        final Feature specifiedByContract =
+            applyTF(focus, queryContractTF(c -> c.specifiesResult() && !c.recursive()));
+        return ifZero(recursiveOnSameArguments, inftyConst(),
+            ifZero(add(specifiedByContract, SuccedentPolarityFeature.INSTANCE),
+                longConst(JavaCardDLCost.QUERY_BY_CONTRACT_OFFSET)));
+    }
+
+    /**
+     * Returns a term feature that returns zero cost for a query whose contracts have the
+     * property, and infinite cost for any other term.
+     */
+    private TermFeature queryContractTF(Predicate<QueryContract> property) {
+        final Services services = getServices();
+        return TermPredicateTermFeature.create(term -> term.op() instanceof IProgramMethod query
+                && property.test(QueryContract.of(query, services)));
     }
 
     private Feature pullOutHeap(int minHeapSizeForPullout) {
