@@ -37,4 +37,11 @@ final class UniverseCost {
     /// Replace a select term on a heap by a case distinction on the created objects
     /// (`universe_simplify_select`). The rule enlarges the term.
     static final long SIMPLIFY_SELECT = CostBand.ENLARGE.value();
+
+    /// Cost offset of a dependency contract application whose frame condition follows from
+    /// ownership. The offset is added to the cost the Java strategy binds to the rule. The
+    /// contract replaces an observer on a later heap by the observer on an earlier heap. With
+    /// the offset it is applied before the rules that enlarge the sequent, so before class
+    /// axioms unfold invariants and before a proof splits.
+    static final long FRAMED_DEPENDENCY_CONTRACT_OFFSET = CostBand.SOLVE.value();
 }
