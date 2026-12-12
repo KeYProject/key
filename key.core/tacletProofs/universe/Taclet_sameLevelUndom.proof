@@ -93,7 +93,6 @@
 (rule "notRight" (formula "3"))
 (rule "andLeft" (formula "1"))
 (rule "eqSymm" (formula "4"))
-(rule "undomSymm" (formula "3"))
 (rule "owns2Dominates" (formula "1"))
 (rule "owns2Dominates" (formula "3"))
 (rule "undomDef" (formula "5") (userinteraction))

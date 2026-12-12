@@ -100,10 +100,11 @@
 (rule "andRight" (formula "1") (userinteraction))
 (branch "Case 1"
    (rule "notRight" (formula "2"))
-   (rule "undomSymm" (formula "1"))
    (rule "intersectUnionEqualsEmpty2" (formula "2"))
     (builtin "One Step Simplification" (formula "2"))
    (rule "undomNotEqual" (formula "2") (term "0,0") (ifseqformula "1"))
+   (rule "replace_known_right" (formula "3") (term "0,0") (ifseqformula "2"))
+   (rule "hide_right" (formula "2"))
     (builtin "One Step Simplification" (formula "2"))
    (rule "equalityToElementOfRight" (formula "2") (inst "fv=fv") (inst "ov=ov"))
     (builtin "One Step Simplification" (formula "2"))
@@ -124,7 +125,6 @@
    (rule "andRight" (formula "1") (userinteraction))
    (branch "Case 1"
       (rule "notRight" (formula "2"))
-      (rule "undomSymm" (formula "1"))
       (rule "commuteIntersection" (formula "2") (term "0"))
       (rule "equalityToElementOfRight" (formula "2") (inst "fv=fv") (inst "ov=ov"))
        (builtin "One Step Simplification" (formula "2"))

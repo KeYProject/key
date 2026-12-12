@@ -14,12 +14,13 @@
         "javaLoopTreatment" : "javaLoopTreatment:efficient",
         "mergeGenerateIsWeakeningGoal" : "mergeGenerateIsWeakeningGoal:off",
         "methodExpansion" : "methodExpansion:modularOnly",
-        "modelFields" : "modelFields:showSatisfiability",
-        "moreSeqRules" : "moreSeqRules:off",
+        "modelFields" : "modelFields:treatAsAxiom",
+        "moreSeqRules" : "moreSeqRules:on",
+        "optimisedSelectRules" : "optimisedSelectRules:on",
         "permissions" : "permissions:off",
         "programRules" : "programRules:Java",
         "reach" : "reach:on",
-        "runtimeExceptions" : "runtimeExceptions:ban",
+        "runtimeExceptions" : "runtimeExceptions:allow",
         "sequences" : "sequences:on",
         "soundDefaultContracts" : "soundDefaultContracts:on",
         "wdChecks" : "wdChecks:off",
@@ -47,22 +48,22 @@
     },
     "Strategy" : {
         "ActiveStrategy" : "Modular JavaDL Strategy",
-        "MaximumNumberOfAutomaticApplications" : 10000,
+        "MaximumNumberOfAutomaticApplications" : 20000,
         "Timeout" : -1,
         "options" : {
             "AUTO_INDUCTION_OPTIONS_KEY" : "AUTO_INDUCTION_OFF",
             "BLOCK_OPTIONS_KEY" : "BLOCK_CONTRACT_INTERNAL",
             "CLASS_AXIOM_OPTIONS_KEY" : "CLASS_AXIOM_FREE",
-            "DEP_OPTIONS_KEY" : "DEP_OFF",
+            "DEP_OPTIONS_KEY" : "DEP_ON",
             "HEAP_REDUCTION_OPTIONS_KEY" : "HEAP_REDUCTION_NORMAL",
-            "LOOP_OPTIONS_KEY" : "LOOP_SCOPE_INV_TACLET",
+            "LOOP_OPTIONS_KEY" : "LOOP_INVARIANT",
             "METHOD_OPTIONS_KEY" : "METHOD_CONTRACT",
             "MPS_OPTIONS_KEY" : "MPS_MERGE",
-            "NON_LIN_ARITH_OPTIONS_KEY" : "NON_LIN_ARITH_DEF_OPS",
+            "NON_LIN_ARITH_OPTIONS_KEY" : "NON_LIN_ARITH_NONE",
             "OSS_OPTIONS_KEY" : "OSS_ON",
             "QUANTIFIERS_OPTIONS_KEY" : "QUANTIFIERS_NON_SPLITTING_WITH_PROGS",
-            "QUERYAXIOM_OPTIONS_KEY" : "QUERYAXIOM_ON",
-            "QUERY_NEW_OPTIONS_KEY" : "QUERY_OFF",
+            "QUERYAXIOM_OPTIONS_KEY" : "QUERYAXIOM_OFF",
+            "QUERY_NEW_OPTIONS_KEY" : "QUERY_RESTRICTED",
             "SPLITTING_OPTIONS_KEY" : "SPLITTING_DELAYED",
             "STOPMODE_OPTIONS_KEY" : "STOPMODE_DEFAULT",
             "SYMBOLIC_EXECUTION_ALIAS_CHECK_OPTIONS_KEY" : "SYMBOLIC_EXECUTION_ALIAS_CHECK_NEVER",
@@ -86,9 +87,9 @@
 }
 
 \proof {
-(keyLog "0" (keyUser "gigi" ) (keyVersion "f9c48b7acf0b470ef52053a4332ecb53e544e897"))
+(keyLog "0" (keyUser "bubel" ) (keyVersion "749a56ae9c07de0ec6a4407c78d28aeddfc99c29"))
 
-(autoModeTime "291")
+(autoModeTime "72")
 
 (branch "dummy ID"
 (rule "impRight" (formula "1"))
@@ -121,21 +122,16 @@
     (builtin "One Step Simplification" (formula "3"))
    (rule "applyEq" (formula "1") (term "0") (ifseqformula "3"))
    (rule "undomNotEqual" (formula "1") (ifseqformula "5"))
-   (rule "closeFalse" (formula "1"))
+   (rule "close" (formula "6") (ifseqformula "1"))
 )
 (branch "CUT: first<java.lang.Object, Field>(av_0) = f_x FALSE"
     (builtin "One Step Simplification" (formula "1"))
-   (rule "dominatesNotEqualLeft" (formula "6") (ifseqformula "1"))
-   (rule "false_right" (formula "6"))
    (rule "undomTransitive" (formula "5") (ifseqformula "1"))
    (rule "undomNotDominates" (formula "3") (term "0") (ifseqformula "5"))
     (builtin "One Step Simplification" (formula "3"))
    (rule "undomSymm" (formula "5"))
-   (rule "applyEq" (formula "2") (term "1,0") (ifseqformula "3"))
-   (rule "applyEq" (formula "4") (term "1,0") (ifseqformula "3"))
-   (rule "applyEq" (formula "1") (term "1") (ifseqformula "3"))
-   (rule "undomNotDominatesInv" (formula "1") (ifseqformula "6"))
-   (rule "closeFalse" (formula "1"))
+   (rule "undomNotEqual" (formula "3") (ifseqformula "5"))
+   (rule "close" (formula "7") (ifseqformula "3"))
 )
 )
 }
