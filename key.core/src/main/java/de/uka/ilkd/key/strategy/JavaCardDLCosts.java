@@ -44,9 +44,11 @@ final class JavaCardDLCost {
     static final long IN_REACHABLE_STATE = 100;
 
     /**
-     * Limit an observer symbol ({@code limitObserver}); must have better priority than classAxiom.
+     * Limit an observer symbol ({@code limitObserver}). The cost is lower than
+     * {@link #CLASS_AXIOM}. The limited and the unlimited term are therefore related before a
+     * class axiom replaces the unlimited term by its definition.
      */
-    static final long LIMIT_OBSERVER = -200;
+    static final long LIMIT_OBSERVER = CLASS_AXIOM - 50;
 
     /** Dependency-contract application ({@code UseDependencyContractRule} / dependency feature). */
     static final long DEPENDENCY_CONTRACT = 250;
