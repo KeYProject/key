@@ -73,8 +73,8 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>
  * Only positions in which the switch expression is the first-evaluated operand of the statement are
- * supported; any other position aborts with a clear message (sound, incomplete). Nested switch
- * expressions are supported as the direct operand of a {@code yield}.
+ * supported; the rule is not applicable anywhere else, so the goal stays open instead of reporting
+ * an application error.
  */
 public final class SwitchExpressionRule implements BuiltInRule {
 
@@ -105,7 +105,7 @@ public final class SwitchExpressionRule implements BuiltInRule {
                 return false;
             }
             SourceElement active = JavaTools.getActiveStatement(javaBlock);
-            return active instanceof Statement stmt && findSwitchExpression(stmt) != null;
+            return active instanceof Statement stmt && hoistableSwitchExpression(stmt) != null;
         } catch (RuntimeException e) {
             return false;
         }
