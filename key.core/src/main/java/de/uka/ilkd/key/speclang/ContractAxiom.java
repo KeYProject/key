@@ -26,6 +26,9 @@ import org.key_project.util.collection.ImmutableSet;
 import org.key_project.util.collection.Pair;
 
 
+/**
+ * An axiom that makes a contract available as a rewrite rule during proof search.
+ */
 public final class ContractAxiom extends ClassAxiom {
 
     private final String name;
@@ -41,21 +44,66 @@ public final class ContractAxiom extends ClassAxiom {
     private final LocationVariable originalResultVar;
     private final ImmutableList<LocationVariable> originalParamVars;
     private final Map<LocationVariable, LocationVariable> atPreVars;
+    /**
+     * The contract for which this axiom was generated, or {@code null} if it is not tied to a
+     * single contract. It is used to restrict the use of the axiom by the contract order.
+     */
+    private final FunctionalOperationContract contract;
 
+    /**
+     * @deprecated use
+     *             {@link #ContractAxiom(FunctionalOperationContract, String, IObserverFunction, KeYJavaType, ModifierKind, JTerm, JTerm, JTerm, JTerm, JTerm, Map, LocationVariable, LocationVariable, ImmutableList)}
+     *             and pass the originating contract, so that the contract-order condition can be
+     *             attached.
+     */
+    @Deprecated
     public ContractAxiom(String name, IObserverFunction target, KeYJavaType kjt,
             ModifierKind visibility, JTerm pre, JTerm freePre, JTerm post, JTerm freePost,
             JTerm mby, Map<LocationVariable, LocationVariable> atPreVars, LocationVariable selfVar,
             LocationVariable resultVar, ImmutableList<LocationVariable> paramVars) {
-        this(name, null, target, kjt, visibility, pre, freePre, post, freePost, mby, atPreVars,
-            selfVar, resultVar, paramVars);
+        this((FunctionalOperationContract) null, name, target, kjt, visibility, pre, freePre,
+            post, freePost, mby, atPreVars, selfVar, resultVar, paramVars);
     }
 
+    /**
+     * Creates a contract axiom for the given contract (used for the contract-order condition).
+     */
+    public ContractAxiom(FunctionalOperationContract contract, String name,
+            IObserverFunction target, KeYJavaType kjt,
+            ModifierKind visibility, JTerm pre, JTerm freePre, JTerm post, JTerm freePost,
+            JTerm mby, Map<LocationVariable, LocationVariable> atPreVars, LocationVariable selfVar,
+            LocationVariable resultVar, ImmutableList<LocationVariable> paramVars) {
+        this(contract, name, null, target, kjt, visibility, pre, freePre, post, freePost, mby,
+            atPreVars, selfVar, resultVar, paramVars);
+    }
+
+    /**
+     * @deprecated use
+     *             {@link #ContractAxiom(FunctionalOperationContract, String, String, IObserverFunction, KeYJavaType, ModifierKind, JTerm, JTerm, JTerm, JTerm, JTerm, Map, LocationVariable, LocationVariable, ImmutableList)}
+     *             and pass the originating contract.
+     */
+    @Deprecated
     public ContractAxiom(String name, String displayName, IObserverFunction target, KeYJavaType kjt,
             ModifierKind visibility, JTerm originalPre, JTerm originalFreePre,
             JTerm originalPost, JTerm originalFreePost, JTerm originalMby,
             Map<LocationVariable, LocationVariable> atPreVars, LocationVariable selfVar,
             LocationVariable resultVar, ImmutableList<LocationVariable> paramVars) {
+        this(null, name, displayName, target, kjt, visibility, originalPre, originalFreePre,
+            originalPost, originalFreePost, originalMby, atPreVars, selfVar, resultVar,
+            paramVars);
+    }
 
+    /**
+     * Creates a contract axiom with an explicit display name for the given contract.
+     */
+    public ContractAxiom(FunctionalOperationContract contract, String name, String displayName,
+            IObserverFunction target, KeYJavaType kjt,
+            ModifierKind visibility, JTerm originalPre, JTerm originalFreePre,
+            JTerm originalPost, JTerm originalFreePost, JTerm originalMby,
+            Map<LocationVariable, LocationVariable> atPreVars, LocationVariable selfVar,
+            LocationVariable resultVar, ImmutableList<LocationVariable> paramVars) {
+
+        this.contract = contract;
         assert name != null;
         assert kjt != null;
         assert target != null;
@@ -80,7 +128,8 @@ public final class ContractAxiom extends ClassAxiom {
 
     @Override
     public ContractAxiom map(UnaryOperator<JTerm> op, Services services) {
-        return new ContractAxiom(name, displayName, target, kjt, visibility, op.apply(originalPre),
+        return new ContractAxiom(contract, name, displayName, target, kjt, visibility,
+            op.apply(originalPre),
             op.apply(originalFreePre), op.apply(originalPost), op.apply(originalFreePost),
             op.apply(originalMby), atPreVars, originalSelfVar, originalResultVar,
             originalParamVars);
@@ -99,7 +148,7 @@ public final class ContractAxiom extends ClassAxiom {
         return TG.generateContractAxiomTaclets(tacletName, originalPre, originalFreePre,
             originalPost, originalFreePost, originalMby, kjt, target, heaps, self,
             originalResultVar, atPreVars, originalParamVars, toLimit, satisfiabilityGuard,
-            services);
+            contract == null ? null : contract.getName(), services);
     }
 
     @Override
