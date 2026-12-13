@@ -42,7 +42,7 @@ public class ObserverFunction extends JFunction implements IObserverFunction {
     // constructors
     // -------------------------------------------------------------------------
 
-    public ObserverFunction(String baseName, Sort sort, KeYJavaType type, Sort heapSort,
+    public ObserverFunction(String baseName, Sort sort, @Nullable KeYJavaType type, Sort heapSort,
             KeYJavaType container, boolean isStatic, ImmutableList<KeYJavaType> paramTypes,
             int heapCount, int stateCount) {
         super(createName(baseName, Objects.requireNonNull(container)), sort,

@@ -41,14 +41,15 @@ public class ContextStatementBlock extends StatementBlock {
     /**
      * the last execution context of the context term
      */
-    private final IExecutionContext executionContext;
+    private final @Nullable IExecutionContext executionContext;
 
-    public ContextStatementBlock(Statement s, IExecutionContext executionContext) {
+    public ContextStatementBlock(Statement s, @Nullable IExecutionContext executionContext) {
         super(s);
         this.executionContext = executionContext;
     }
 
-    public ContextStatementBlock(Statement[] body, IExecutionContext executionContext) {
+    public ContextStatementBlock(Statement[] body,
+            @Nullable IExecutionContext executionContext) {
         super(body);
         this.executionContext = executionContext;
     }

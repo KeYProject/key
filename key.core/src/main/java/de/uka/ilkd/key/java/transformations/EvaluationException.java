@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.java.transformations;
 
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  *
@@ -13,7 +14,7 @@ import org.jspecify.annotations.NullMarked;
  */
 @NullMarked
 public class EvaluationException extends Exception {
-    public EvaluationException(String message, Exception exception) {
+    public EvaluationException(String message, @Nullable Exception exception) {
         super(message, exception);
     }
 }

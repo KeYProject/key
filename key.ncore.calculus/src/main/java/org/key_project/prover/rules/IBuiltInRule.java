@@ -9,6 +9,7 @@ import org.key_project.prover.proof.ProofGoal;
 import org.key_project.prover.sequent.PosInOccurrence;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 // The default getExecutor() implements the generic <G>getExecutor() from Rule by returning this,
 // which is a RuleExecutor<GOAL> by contract. The unchecked override warning cannot be silenced at
@@ -20,7 +21,7 @@ public interface IBuiltInRule<GOAL extends ProofGoal<GOAL>> extends Rule, RuleEx
      * that a rule application will change the goal (this decision is made due to performance
      * reasons)
      */
-    boolean isApplicable(GOAL goal, PosInOccurrence pio);
+    boolean isApplicable(GOAL goal, @Nullable PosInOccurrence pio);
 
     boolean isApplicableOnSubTerms();
 
