@@ -863,7 +863,7 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
          */
         private List<KeYJavaType> specifyingClasses() {
             final List<KeYJavaType> result = new ArrayList<>();
-            for (Contract atomic : services.getSpecificationRepository().splitContract(contract)) {
+            for (Contract atomic : services.getContractRegistry().splitContract(contract)) {
                 final KeYJavaType specifiedIn =
                     ((FunctionalOperationContract) atomic).getSpecifiedIn();
                 if (!result.contains(specifiedIn)) {
