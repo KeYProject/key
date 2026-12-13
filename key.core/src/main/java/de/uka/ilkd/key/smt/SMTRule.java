@@ -52,7 +52,7 @@ public class SMTRule implements ExternalSolverRule {
 
 
     @Override
-    public SMTRuleApp createApp(PosInOccurrence pos, LogicServices services) {
+    public SMTRuleApp createApp(@Nullable PosInOccurrence pos, LogicServices services) {
         return new SMTRuleApp(this, null, "");
     }
 

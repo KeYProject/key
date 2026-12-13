@@ -190,7 +190,7 @@ public class SuperReference extends JavaNonTerminalProgramElement implements Ref
      * {@code T.super} it is T if T is an interface, and the superclass of T otherwise. For
      * {@code super} it is the superclass of the class of {@code ec}.
      */
-    public KeYJavaType getKeYJavaType(Services javaServ, ExecutionContext ec) {
+    public KeYJavaType getKeYJavaType(Services javaServ, @Nullable ExecutionContext ec) {
         final KeYJavaType type =
             (prefix instanceof TypeReference t ? t : ec.getTypeReference()).getKeYJavaType();
         return prefix != null && javaServ.getJavaInfo().isInterface(type) ? type

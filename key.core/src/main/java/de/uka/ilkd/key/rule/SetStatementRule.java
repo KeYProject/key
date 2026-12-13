@@ -83,7 +83,7 @@ public final class SetStatementRule implements BuiltInRule {
     }
 
     @Override
-    public IBuiltInRuleApp createApp(PosInOccurrence occurrence, LogicServices services) {
+    public IBuiltInRuleApp createApp(@Nullable PosInOccurrence occurrence, LogicServices services) {
         return new SetStatementBuiltInRuleApp(this, occurrence);
     }
 

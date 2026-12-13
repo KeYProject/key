@@ -216,7 +216,8 @@ public final class StoredEnclosingInstances {
         }
         if (expression instanceof ThisReference reference
                 && reference.getReferencePrefix() instanceof TypeReference qualifier) {
-            return lexicallyEnclosingInstance(caller, qualifier.getKeYJavaType()::equals);
+            return lexicallyEnclosingInstance(caller,
+                java.util.Objects.requireNonNull(qualifier.getKeYJavaType())::equals);
         }
         return null;
     }

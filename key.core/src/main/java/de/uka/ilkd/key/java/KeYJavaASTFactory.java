@@ -1467,7 +1467,8 @@ public abstract class KeYJavaASTFactory {
     public static LocalVariableDeclaration declare(final ImmutableList<Modifier> modifiers,
             final IProgramVariable variable, final Expression init, final TypeReference typeRef) {
         final VariableSpecification varSpec =
-            variableSpecification(variable, init, typeRef.getKeYJavaType());
+            variableSpecification(variable, init,
+                java.util.Objects.requireNonNull(typeRef.getKeYJavaType()));
 
         return declare(modifiers, typeRef, varSpec);
     }

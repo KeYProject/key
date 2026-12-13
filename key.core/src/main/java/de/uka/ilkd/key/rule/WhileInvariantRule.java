@@ -133,7 +133,8 @@ public class WhileInvariantRule implements BuiltInRule {
 
 
     @Override
-    public LoopInvariantBuiltInRuleApp<?> createApp(PosInOccurrence pos, LogicServices services) {
+    public LoopInvariantBuiltInRuleApp<?> createApp(@Nullable PosInOccurrence pos,
+            LogicServices services) {
         return new LoopInvariantBuiltInRuleApp<>(this, pos, (TermServices) services);
     }
 

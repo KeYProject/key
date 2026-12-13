@@ -281,7 +281,8 @@ class FinalFieldCodeValidator {
     private boolean isObjectUnderConstruction(SyntaxElement element) {
         return element instanceof ThisReference reference
                 && (!(reference.getReferencePrefix() instanceof TypeReference qualifier)
-                        || qualifier.getKeYJavaType().equals(currentClass()));
+                        || java.util.Objects.requireNonNull(qualifier.getKeYJavaType())
+                                .equals(currentClass()));
     }
 
     /**

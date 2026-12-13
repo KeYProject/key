@@ -258,8 +258,9 @@ public final class TypeConverter {
         } else if (prefix instanceof ThisReference || prefix instanceof SuperReference) {
             // T.super denotes the object T.this, or this if T is an interface (JLS 15.12.4.1)
             if (prefix.getReferencePrefix() instanceof TypeReference tr
-                    && !services.getJavaInfo().isInterface(tr.getKeYJavaType())) {
-                return enclosingInstance(tr.getKeYJavaType(), ec);
+                    && !services.getJavaInfo()
+                            .isInterface(java.util.Objects.requireNonNull(tr.getKeYJavaType()))) {
+                return enclosingInstance(java.util.Objects.requireNonNull(tr.getKeYJavaType()), ec);
             }
             return convertToLogicElement(Objects.requireNonNull(
                 Objects.requireNonNull(ec, "no execution context for 'this'").getRuntimeInstance(),
@@ -287,7 +288,7 @@ public final class TypeConverter {
             return null;
         }
         return services.getJavaInfo().enclosingClasses().instance(convertToLogicElement(pe, ec),
-            ec.getTypeReference().getKeYJavaType(), owner);
+            java.util.Objects.requireNonNull(ec.getTypeReference().getKeYJavaType()), owner);
     }
 
     /**
@@ -302,7 +303,8 @@ public final class TypeConverter {
     public @Nullable JTerm findThisForMemberClass(KeYJavaType memberClass,
             ExecutionContext ec) {
         return enclosingInstance(services.getJavaInfo().enclosingClasses()
-                .ownerOfMemberClass(memberClass, ec.getTypeReference().getKeYJavaType()),
+                .ownerOfMemberClass(memberClass,
+                    java.util.Objects.requireNonNull(ec.getTypeReference().getKeYJavaType())),
             ec);
     }
 
