@@ -246,9 +246,10 @@ public class RecordClassBuilder extends JavaTransformerAbstract {
                                 return "(%s == ((%s)o).%s)".formatted(pname,
                                     recordDeclaration.getNameAsString(), pname);
                             else
-                                return "( this.%s != null ? (this.%s.equals(((%s)o).%s)) : (o.%s == null))"
+                                return "( this.%s != null ? (this.%s.equals(((%s)o).%s)) : (((%s)o).%s == null))"
                                         .formatted(pname, pname,
-                                            recordDeclaration.getNameAsString(), pname, pname);
+                                            recordDeclaration.getNameAsString(), pname,
+                                            recordDeclaration.getNameAsString(), pname);
                         })
                         .collect(Collectors.joining(" && "))));
 
