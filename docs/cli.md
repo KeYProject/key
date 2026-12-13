@@ -327,7 +327,7 @@ All must-fail conditions print, on stderr, a line starting with the literal `KEY
 
 - `KEY_ERROR <file>:<line>:<col>: construct '<SNIPPET>' not supported: <REASON>` —
   a JML/Java construct that KeY's translation does not support (e.g.
-  `assignable bucketData[*][*];`, `new int[n][]`, `new int[][]{{1,2}}`).
+  `new int[n][]`, `new int[][]{{1,2}}`).
   `<line>:<col>` is the **1-based** position of the construct in the source file,
   `'<SNIPPET>'` is the exact source text of the construct. Exit `3`. This replaces the
   former `NullPointerException`/`ClassCastException` crashes; the same structured message

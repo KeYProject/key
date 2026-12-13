@@ -301,6 +301,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         }
         return n.toString();
     }
+
     private ArrayInitializer visitArrayInitializerExpr(ArrayInitializerExpr n, KeYJavaType type) {
         PositionInfo pi = createPositionInfo(n);
         List<Comment> c = createComments(n);

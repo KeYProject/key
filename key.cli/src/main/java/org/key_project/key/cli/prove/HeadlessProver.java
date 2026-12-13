@@ -242,7 +242,7 @@ public final class HeadlessProver {
             ProofStarter starter = new ProofStarter(false);
             starter.init(proof);
             starter.setTimeout(timeoutMs > 0 ? timeoutMs : NO_TIMEOUT);
-            ProofSearchInformation<Proof, Goal> info = starter.start();
+            ProofSearchInformation<Goal> info = starter.start();
 
             long elapsedMs = info.getTime();
             int openGoals = proof.openGoals().size();

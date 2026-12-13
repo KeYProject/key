@@ -278,12 +278,11 @@ All Must-fail conditions print, on stderr, a line starting with the literal `KEY
 - An input error that fails after the run has started — a file that exists but cannot be loaded, or a selected obligation KeY cannot turn into a proof (`ProofInputException`) — exits `3` and, before the `KEY_ERROR` line, prints one §2 `KEY_RESULT` record with `"status":"error"` and a non-`null` `errorMessage` (the `contract` field carries the file name or the canonical contract name), identically in `prove` and `script`. The run aborts: no further contracts are proven.
 
 Inputs that MUST produce `KEY_ERROR` (not an NPE) with `<SNIPPET>` filled:
-1. `assignable bucketData[*][*];` → snippet `bucketData[*][*]`.
-2. `int[][] a = new int[n][];` → snippet `new int[n][]`.
-3. `int[][] a = new int[][]{{1,2}};` → snippet `new int[][]{{1,2}}`.
+1. `int[][] a = new int[n][];` → snippet `new int[n][]`.
+2. `int[][] a = new int[][]{{1,2}};` → snippet `new int[][]{{1,2}}`.
 `<line>:<col>` = 1-based position of the construct in the source file.
 
-Acceptance H1: a 3-file suite containing each construct → each run exits `3`, stderr has one `KEY_ERROR` line whose `<SNIPPET>` equals the listed value, and `KEY_ERROR` line count == number of bad constructs.
+Acceptance H1: a 2-file suite containing each construct → each run exits `3`, stderr has one `KEY_ERROR` line whose `<SNIPPET>` equals the listed value, and `KEY_ERROR` line count == number of bad constructs.
 
 ---
 

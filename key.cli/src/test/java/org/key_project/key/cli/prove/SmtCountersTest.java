@@ -108,9 +108,8 @@ class SmtCountersTest {
                 return true;
             }
 
-            @Nullable
             @Override
-            public PosInOccurrence posInOccurrence() {
+            public @Nullable PosInOccurrence posInOccurrence() {
                 return null;
             }
         };

@@ -345,7 +345,7 @@ public final class ScriptInterpreter {
         }
         starter.setMaxRuleApplications(maxSteps);
         starter.setTimeout(timeoutMs > 0 ? timeoutMs : -1L);
-        ProofSearchInformation<Proof, Goal> info = starter.start(goals);
+        ProofSearchInformation<Goal> info = starter.start(goals);
         appliedRuleApplications += info.getNumberOfAppliedRuleApps();
         elapsedMs += info.getTime();
         if (selectedGoal != null && selectedGoal.node().isClosed()) {
