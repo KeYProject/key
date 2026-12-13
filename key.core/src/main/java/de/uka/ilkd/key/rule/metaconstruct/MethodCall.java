@@ -333,8 +333,7 @@ public final class MethodCall extends ProgramTransformer {
         LOGGER.trace("#methodCall: invocation of static method detected");
         newContext = null;
         IProgramMethod staticMethod = getMethod(staticPrefixType, methRef, services);
-        result = KeYJavaASTFactory.methodBody(pvar, java.util.Objects.requireNonNull(newContext),
-            staticMethod, arguments);
+        result = KeYJavaASTFactory.methodBody(pvar, newContext, staticMethod, arguments);
         return result;
     }
 
@@ -419,7 +418,7 @@ public final class MethodCall extends ProgramTransformer {
 
         } else {
             result = KeYJavaASTFactory.methodBody(pvar,
-                java.util.Objects.requireNonNull(newContext), meth, arguments);
+                newContext, meth, arguments);
         }
         return result;
 
