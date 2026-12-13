@@ -41,7 +41,7 @@ public class ArrayReference extends JavaNonTerminalProgramElement implements Ref
     /**
      * Inits.
      */
-    protected final ImmutableListArray<Expression> inits;
+    protected final @Nullable ImmutableListArray<Expression> inits;
 
 
     /**

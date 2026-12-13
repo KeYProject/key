@@ -27,7 +27,7 @@ import org.jspecify.annotations.Nullable;
 @NullMarked
 public abstract class Operator extends JavaNonTerminalProgramElement
         implements Expression, ExpressionContainer {
-    protected final ImmutableListArray<Expression> children;
+    protected final @Nullable ImmutableListArray<Expression> children;
 
     /**
      * Relative positioning of the operator.

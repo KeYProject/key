@@ -17,6 +17,7 @@ import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Default.
@@ -28,7 +29,7 @@ public class Default extends BranchImp {
     /**
      * Body.
      */
-    protected final ImmutableListArray<Statement> body;
+    protected final @Nullable ImmutableListArray<Statement> body;
 
     /**
      * Default.

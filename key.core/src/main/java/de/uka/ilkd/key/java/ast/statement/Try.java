@@ -27,9 +27,9 @@ import org.jspecify.annotations.Nullable;
 @NullMarked
 public class Try extends BranchStatement implements StatementContainer, ProgramPrefix {
 
-    private final StatementBlock body;
+    private final @Nullable StatementBlock body;
     private final ImmutableListArray<Branch> branches;
-    private final MethodFrame innerMostMethodFrame;
+    private final @Nullable MethodFrame innerMostMethodFrame;
     private final int prefixLength;
 
     public Try(PositionInfo pi, List<Comment> comments, StatementBlock body,

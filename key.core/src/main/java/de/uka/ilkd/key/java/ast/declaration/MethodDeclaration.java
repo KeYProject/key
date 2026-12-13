@@ -47,7 +47,7 @@ public class MethodDeclaration extends JavaDeclaration
     /**
      * The name of the method.
      */
-    protected final ProgramElementName name;
+    protected final @Nullable ProgramElementName name;
     /**
      * Parameters of the method.
      */

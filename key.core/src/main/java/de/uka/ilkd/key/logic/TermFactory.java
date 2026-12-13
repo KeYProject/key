@@ -37,7 +37,7 @@ public final class TermFactory {
         ImmutableList.asArray();
     private static final ImmutableListArray<QuantifiableVariable> NO_BOUND_VARS =
         ImmutableList.asArray();
-    private final GenerationalCache<JTerm, JTerm> cache;
+    private final GenerationalCache<JTerm, @Nullable JTerm> cache;
 
 
     // -------------------------------------------------------------------------

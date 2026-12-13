@@ -33,7 +33,7 @@ public class ObserverFunction extends JFunction implements IObserverFunction {
     private final KeYJavaType container;
     private final boolean isStatic;
     private final ImmutableListArray<KeYJavaType> paramTypes;
-    private final KeYJavaType type;
+    private final @Nullable KeYJavaType type;
     private final int heapCount;
     private final int stateCount;
 

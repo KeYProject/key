@@ -32,7 +32,7 @@ public class Case extends BranchImp implements ExpressionContainer {
     /**
      * Body.
      */
-    protected final ImmutableListArray<Statement> body;
+    protected final @Nullable ImmutableListArray<Statement> body;
 
     /**
      * Case.
