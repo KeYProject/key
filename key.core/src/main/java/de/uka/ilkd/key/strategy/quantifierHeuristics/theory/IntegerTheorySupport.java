@@ -6,7 +6,6 @@ package de.uka.ilkd.key.strategy.quantifierHeuristics.theory;
 
 import java.math.BigInteger;
 import java.util.List;
-import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.ldt.IntegerLDT;

@@ -1982,7 +1982,7 @@ public class LogicPrinter {
                         JModality.getModality((JModality.JavaModalityKind) o, mod.programBlock());
                     // TermFactory treats an empty label list exactly like none (null)
                     final JTerm term = services.getTermFactory().createTerm(m, ta,
-                        phi.boundVars(), new ImmutableArray<TermLabel>());
+                        phi.boundVars(), ImmutableList.asArray());
                     notationInfo.getNotation(m).print(term, this);
                     return;
                 }

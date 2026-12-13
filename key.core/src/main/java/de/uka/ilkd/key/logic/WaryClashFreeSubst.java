@@ -191,7 +191,7 @@ public class WaryClashFreeSubst extends ClashFreeSubst {
 
         // use the master createTerm, which declares the labels parameter
         // nullable (null means "no labels"); the JTerm[] overload does not
-        return tb.tf().createTerm(t.op(), new ImmutableArray<>(newSubterms),
+        return tb.tf().createTerm(t.op(), ImmutableList.asArray(newSubterms),
             getSingleArray(newBoundVars), null);
     }
 

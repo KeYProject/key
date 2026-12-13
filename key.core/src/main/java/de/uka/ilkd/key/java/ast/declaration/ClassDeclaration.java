@@ -271,7 +271,7 @@ public class ClassDeclaration extends TypeDeclaration implements Statement {
         // (it has no parameterless constructor).
         final Extends ext = extending;
         if (ext != null) {
-            final ImmutableArray<TypeReference> supertypes = Objects.requireNonNull(
+            final ImmutableList<TypeReference> supertypes = Objects.requireNonNull(
                 ext.getSupertypes(), "extended type must have supertypes");
             if (!supertypes.isEmpty()) {
                 final KeYJavaType kjt = Objects.requireNonNull(

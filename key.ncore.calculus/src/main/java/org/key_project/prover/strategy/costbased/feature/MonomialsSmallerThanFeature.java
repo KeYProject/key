@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package org.key_project.prover.strategy.costbased.feature;
 
+import java.util.Objects;
+
 import org.key_project.ldt.IIntLdt;
 import org.key_project.logic.LogicServices;
 import org.key_project.logic.Term;
@@ -22,8 +24,6 @@ import org.key_project.prover.strategy.costbased.termfeature.OperatorTF;
 import org.key_project.prover.strategy.costbased.termfeature.SubTermFeature;
 import org.key_project.prover.strategy.costbased.termfeature.TermFeature;
 import org.key_project.util.collection.ImmutableList;
-
-import org.jspecify.annotations.NullMarked;
 
 
 /// Feature that returns zero iff each monomial of one polynomial is smaller than all monomials of a
@@ -70,10 +70,8 @@ public class MonomialsSmallerThanFeature extends AbstractMonomialSmallerThanFeat
     @Override
     protected boolean filter(ITacletApp app, PosInOccurrence pos,
             ProofGoal<?> goal, MutableState mState) {
-        final Term leftTerm = left.toTerm(app, pos, goal, mState);
-        final Term rightTerm = right.toTerm(app, pos, goal, mState);
-        assert leftTerm != null && rightTerm != null
-                : "@AssumeAssertion(nullness): Term should not be null";
+        final Term leftTerm = Objects.requireNonNull(left.toTerm(app, pos, goal, mState));
+        final Term rightTerm = Objects.requireNonNull(right.toTerm(app, pos, goal, mState));
         final MonomialCollector m1 = new MonomialCollector();
         m1.collect(leftTerm, mState, goal.proof().getServices());
         final MonomialCollector m2 = new MonomialCollector();

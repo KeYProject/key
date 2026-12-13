@@ -101,10 +101,10 @@ public class AntecTacletBuilder extends FindTacletBuilder<AntecTaclet> {
         return t;
     }
 
-    @SuppressWarnings("unchecked") // the cloned map preserves HashMap<TacletGoalTemplate,
-    // ChoiceExpr>; the clone() API only exposes Object
+    @SuppressWarnings({ "unchecked", "NullAway", "nullness:argument.type.incompatible" }) // the
+    // cloned map preserves HashMap<TacletGoalTemplate, ChoiceExpr>; the clone() API only exposes
+    // Object
     @Override
-    @SuppressWarnings({ "NullAway", "nullness:argument.type.incompatible" })
     public AntecTacletBuilder copy() {
         var rb = new AntecTacletBuilder().setFind((Sequent) getFind());
         rb.setAnnotations(tacletAnnotations);

@@ -6,6 +6,7 @@ package org.key_project.prover.engine.impl;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -217,8 +218,9 @@ public abstract class ParallelProverCore<Goal extends ProofGoal<Goal>> extends D
         } else {
             message = "No more rules automatically applicable to any goal.";
         }
-        return new ApplyStrategyInfo<>(message, proof, error, nonCloseableGoal, time, countApplied,
-            closedGoals);
+        return new ApplyStrategyInfo<>(message,
+            Objects.requireNonNull(proof, "set by initializeProverRun"), error, nonCloseableGoal,
+            time, countApplied, closedGoals);
     }
 
     /**
@@ -270,7 +272,8 @@ public abstract class ParallelProverCore<Goal extends ProofGoal<Goal>> extends D
     /** A single worker: claim goals and process them until the queue is quiescent or stopped. */
     private void workerLoop(GoalScheduler<Goal> scheduler, Object commitLock,
             long startTime) {
-        assert proof != null : "@AssumeAssertion(nullness): set by initializeProverRun";
+        final ProofObject<Goal> proofNonNull =
+            Objects.requireNonNull(proof, "set by initializeProverRun");
         // The rule executor's fresh-name proposals (made in the lock-free compute phase) go through
         // Services' per-thread name recorder, so this worker records into its own recorder with no
         // race on a shared one -- see Services#getNameRecorder. No explicit binding is needed: the
@@ -278,7 +281,7 @@ public abstract class ParallelProverCore<Goal extends ProofGoal<Goal>> extends D
         try {
             Goal goal;
             while (!stopRequested.get() && (goal = scheduler.claimOrAwait()) != null) {
-                if (proof.isErroneous()) {
+                if (proofNonNull.isErroneous()) {
                     // An internal error occurred (e.g., an essential proof listener failed) on some
                     // worker:
                     // wind all workers down through the regular stop path (the claimed goal is
@@ -336,8 +339,8 @@ public abstract class ParallelProverCore<Goal extends ProofGoal<Goal>> extends D
         // its successors offered). If it leaves the step any other way -- stop requested, or the
         // rule aborted -- the finally below drops it from the in-flight set. Exactly one of these
         // happens per goal, which is what keeps the scheduler's accounting (and termination) sound.
-        final StopCondition<Goal> stopCond = stopCondition;
-        assert stopCond != null : "@AssumeAssertion(nullness): set by initializeProverRun";
+        final StopCondition<Goal> stopCond =
+            Objects.requireNonNull(stopCondition, "set by initializeProverRun");
         boolean handled = false;
         try {
             if (stopRequested.get()) {
@@ -452,7 +455,7 @@ public abstract class ParallelProverCore<Goal extends ProofGoal<Goal>> extends D
         return cancelled;
     }
 
-    @SuppressWarnings("nullness:assignment.type.incompatible")
+    @SuppressWarnings({ "nullness:assignment.type.incompatible", "NullAway" })
     @Override
     public synchronized void clear() {
         proof = null;

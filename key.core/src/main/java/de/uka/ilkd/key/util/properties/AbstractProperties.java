@@ -12,6 +12,8 @@ import java.util.Set;
 
 import org.key_project.util.Properties;
 
+import org.jspecify.annotations.Nullable;
+
 public abstract class AbstractProperties implements Properties {
 
     private final Map<Property<?>, Set<PropertyListener>> listenerMap =

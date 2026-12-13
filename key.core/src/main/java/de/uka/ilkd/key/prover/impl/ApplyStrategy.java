@@ -6,6 +6,8 @@ package de.uka.ilkd.key.prover.impl;
 
 
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.proof.*;
 import de.uka.ilkd.key.settings.ProofSettings;
 import de.uka.ilkd.key.settings.StrategySettings;

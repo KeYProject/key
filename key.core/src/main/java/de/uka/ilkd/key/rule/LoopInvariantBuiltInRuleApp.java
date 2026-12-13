@@ -131,6 +131,7 @@ public class LoopInvariantBuiltInRuleApp<T extends BuiltInRule>
 
         // try to retrieve a sequence of values
         Statement body = loop.getBody();
+        StatementBlock block = (StatementBlock) body;
         skipValues = !(body instanceof StatementBlock);
         // get the second statement if possible
         Statement last =

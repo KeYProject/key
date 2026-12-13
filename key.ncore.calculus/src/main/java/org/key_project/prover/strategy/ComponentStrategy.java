@@ -11,7 +11,6 @@ import org.key_project.prover.rules.IBuiltInRule;
 import org.key_project.prover.rules.RuleSet;
 import org.key_project.prover.strategy.costbased.feature.RuleSetDispatchFeature;
 
-import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 public interface ComponentStrategy<GOAL extends ProofGoal<GOAL>> extends Strategy<GOAL> {

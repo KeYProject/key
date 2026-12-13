@@ -16,6 +16,7 @@ import de.uka.ilkd.key.nparser.JavaKeYLexer;
 
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.Token;
+import org.jspecify.annotations.NullMarked;
 
 import static de.uka.ilkd.key.nparser.JavaKeYLexer.*;
 

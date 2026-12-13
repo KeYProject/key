@@ -18,6 +18,7 @@ import de.uka.ilkd.key.speclang.HeapContext;
 
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 

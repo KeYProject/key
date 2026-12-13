@@ -5,6 +5,8 @@
 package de.uka.ilkd.key.strategy;
 
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.proof.Goal;
 import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.prover.impl.ParallelProver;

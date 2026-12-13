@@ -22,7 +22,7 @@ import de.uka.ilkd.key.logic.op.ObserverFunction;
 import de.uka.ilkd.key.util.KeYTypeUtil;
 
 import org.key_project.logic.sort.Sort;
-import org.key_project.util.collection.ImmutableArray;
+import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableSet;
 import org.key_project.util.collection.Pair;
 
@@ -245,7 +245,7 @@ public class ClassTree extends JTree {
         if (ov.getNumParams() > 0 || ov instanceof IProgramMethod) {
             sb.append("(");
         }
-        ImmutableArray<KeYJavaType> paramTypes = ov.getParamTypes();
+        ImmutableList<KeYJavaType> paramTypes = ov.getParamTypes();
         if (paramTypes != null) {
             for (KeYJavaType paramType : paramTypes) {
                 Sort sort = paramType.getSort();

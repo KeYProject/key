@@ -166,6 +166,10 @@ public class ModularJavaDLStrategy extends JavaAbstractFeatureStrategy {
     private void resolveConflict(RuleSetDispatchFeature d, RuleSet rs) {
         var folStrat = responsibleStrategyCache.getStrategyByName(JFOLStrategy.NAME);
         var intStrat = responsibleStrategyCache.getStrategyByName(JavaIntegerStrategy.NAME);
+        var folCost = Objects.requireNonNull(folStrat.getDispatcher(StrategyAspect.Cost),
+            "no cost dispatcher for the FOL strategy");
+        var intCost = Objects.requireNonNull(intStrat.getDispatcher(StrategyAspect.Cost),
+            "no cost dispatcher for the integer strategy");
         final ProjectionToTerm focus = FocusProjection.create(0);
         switch (rs.name().toString()) {
             case "order_terms" -> {

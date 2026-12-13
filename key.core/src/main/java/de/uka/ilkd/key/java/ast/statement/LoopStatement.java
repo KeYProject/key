@@ -334,7 +334,7 @@ public abstract class LoopStatement extends JavaStatement
             index -= 1;
         }
         if (inits != null) {
-            final ImmutableArray<LoopInitializer> inits2 =
+            final ImmutableList<LoopInitializer> inits2 =
                 Objects.requireNonNull(inits.getInits(), "loop inits are mandatory");
             int s = inits2.size();
             for (int i = 0; i < s && index >= 0; i++) {

@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.prover.impl;
 
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -29,7 +30,6 @@ import org.key_project.prover.proof.ProofObject;
 import org.key_project.prover.rules.RuleApp;
 import org.key_project.util.collection.ImmutableList;
 
-import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -312,6 +312,7 @@ public final class ParallelProver extends ParallelProverCore<Goal> {
     @Override
     protected RunScope enterWorkerScope() {
         final Proof proof = (Proof) this.proof;
+        final Proof proofNonNull = Objects.requireNonNull(proof, "proof");
         final ListenerSuspension suspension = proof.suspendNonEssentialListeners();
         final RunScope marker = getWorkerCount() >= 2 ? enterMultiThreadedRun(proof) : () -> {
         };

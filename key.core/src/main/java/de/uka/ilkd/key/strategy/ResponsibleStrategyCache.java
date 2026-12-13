@@ -17,7 +17,6 @@ import org.key_project.prover.strategy.ComponentStrategy;
 import org.key_project.prover.strategy.ComponentStrategy.StrategyAspect;
 
 import org.jspecify.annotations.NullMarked;
-import org.jspecify.annotations.Nullable;
 
 /// A cache for the strategies responsible for a given [Rule] and [RuleSet].
 @NullMarked

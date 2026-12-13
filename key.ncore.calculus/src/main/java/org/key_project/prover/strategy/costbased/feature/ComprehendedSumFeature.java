@@ -15,6 +15,8 @@ import org.key_project.prover.strategy.costbased.TopRuleAppCost;
 import org.key_project.prover.strategy.costbased.termProjection.TermBuffer;
 import org.key_project.prover.strategy.costbased.termgenerator.TermGenerator;
 
+import org.jspecify.annotations.NullMarked;
+
 /// A feature that computes the sum of the values of a feature term when a given variable ranges
 /// over
 /// a sequence of terms

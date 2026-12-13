@@ -13,7 +13,6 @@ import de.uka.ilkd.key.rule.OneStepSimplifierRuleApp;
 import org.key_project.prover.sequent.PosInOccurrence;
 
 import org.jspecify.annotations.NonNull;
-import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**

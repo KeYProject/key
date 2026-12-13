@@ -21,6 +21,7 @@ import de.uka.ilkd.key.gui.notification.events.GeneralInformationEvent;
 import de.uka.ilkd.key.macros.ProofMacro;
 import de.uka.ilkd.key.proof.*;
 import de.uka.ilkd.key.proof.init.Profile;
+import de.uka.ilkd.key.proof.io.AutoSaver;
 import de.uka.ilkd.key.prover.impl.AutoProvers;
 import de.uka.ilkd.key.rule.Taclet;
 import de.uka.ilkd.key.strategy.StrategyProperties;
@@ -251,7 +252,7 @@ public class MediatorProofControl extends AbstractProofControl {
                 // finished (the prover holds its own monitor for the whole run); this guard just
                 // avoids an EDT NullPointerException in the narrow assignment race.
                 if (info != null) {
-                    ProofSearchInformation<Proof, Goal> runInfo = info;
+                    ProofSearchInformation<Goal> runInfo = info;
                     emitInteractiveAutoMode(initialGoals, proof, runInfo);
                     Throwable runException = runInfo.getException();
                     if (runException != null) {

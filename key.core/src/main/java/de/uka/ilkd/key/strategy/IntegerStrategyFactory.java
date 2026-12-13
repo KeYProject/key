@@ -20,6 +20,8 @@ import de.uka.ilkd.key.strategy.termgenerator.RootsGenerator;
 import org.key_project.logic.Name;
 import org.key_project.prover.strategy.IntegerStrategy;
 
+import org.jspecify.annotations.NullMarked;
+
 /// Factory for [JavaIntegerStrategy]. Additionally, handles all strategy settings
 /// relevant to integers.
 @NullMarked

@@ -268,6 +268,7 @@ public class ProofStarter {
      * @throws NullPointerException if the proof object is not yet created
      */
     public ProofSearchInformation<Goal> start(ImmutableList<Goal> goals) {
+        final Proof proofNonNull = Objects.requireNonNull(proof, "proof not created");
         final Profile profile = proof.getInitConfig().getProfile();
 
         if (strategy == null) {

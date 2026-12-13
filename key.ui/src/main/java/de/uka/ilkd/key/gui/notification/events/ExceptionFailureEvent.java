@@ -6,6 +6,8 @@ package de.uka.ilkd.key.gui.notification.events;
 
 import de.uka.ilkd.key.gui.notification.NotificationEventID;
 
+import org.jspecify.annotations.Nullable;
+
 // GeneralFailureEvent is deprecated (successor: IssueDialog), but the notification-event pipeline
 // (NotificationManager/tasks) still dispatches these events; switching would change behavior.
 @SuppressWarnings("deprecation")

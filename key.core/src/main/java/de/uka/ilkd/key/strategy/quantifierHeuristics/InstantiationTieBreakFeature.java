@@ -23,6 +23,9 @@ import org.key_project.prover.strategy.costbased.feature.Feature;
 import org.key_project.prover.strategy.costbased.quantifierHeuristics.TriggerTreatment;
 import org.key_project.prover.strategy.costbased.termProjection.ProjectionToTerm;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Orders quantifier instantiation candidates whose predicted cost is equal, so the choice within a
  * cost band falls to the content of the instance instead of the position of the quantified formula.

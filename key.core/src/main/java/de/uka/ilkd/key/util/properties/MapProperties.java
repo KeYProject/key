@@ -8,6 +8,7 @@ import java.util.IdentityHashMap;
 
 import org.key_project.util.Properties;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 @NullMarked

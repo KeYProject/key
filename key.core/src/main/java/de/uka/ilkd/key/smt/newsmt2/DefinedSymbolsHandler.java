@@ -29,6 +29,8 @@ import org.key_project.logic.op.Operator;
 import org.key_project.logic.op.SortedOperator;
 
 import org.antlr.v4.runtime.CharStreams;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 import static de.uka.ilkd.key.smt.newsmt2.SExpr.Type.BOOL;
 import static de.uka.ilkd.key.smt.newsmt2.SExpr.Type.UNIVERSE;

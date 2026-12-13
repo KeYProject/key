@@ -126,6 +126,28 @@ subprojects {
         options.compilerArgs += ['-Xlint:all,-serial,-this-escape']
         // Increase the displayed warnings
         // options.compilerArgs += ['-Xmaxwarns', '100000']
+        // JSpecify-aware nullness gate (Uber NullAway). It is an Error Prone
+        // checker, so it needs the Error Prone compiler plugin; both are
+        // opt-in via -DENABLE_NULLAWAY and off by default. This is the
+        // operating CI nullness gate (blocking `nullaway` job in
+        // code_quality.yml); EISOP's NullnessChecker (-DENABLE_NULLNESS) was
+        // dropped as a CI gate because a full-checker compile hangs on
+        // GitHub Actions (per-module wiring stays opt-in for local runs).
+        options.errorprone.enabled = false
+        if (System.getProperty("ENABLE_NULLAWAY")) {
+            options.errorprone.enabled = true
+            options.errorprone.disableAllChecks = true
+            // Report more than the javac default (100) errors so the full
+            // NullAway finding set is visible in one pass.
+            options.compilerArgs.addAll(["-Xmaxerrs", "10000"])
+            // NullAway options live as a "nullaway" extension on the
+            // ErrorProne options of each JavaCompile task.
+            options.errorprone.nullaway.severity.set(
+                net.ltgt.gradle.errorprone.CheckSeverity.ERROR)
+            options.errorprone.nullaway.annotatedPackages.addAll(
+                ["de.uka.ilkd.key", "org.key_project"])
+            options.errorprone.nullaway.jspecifyMode.set(true)
+        }
     }
 
     tasks.withType(Javadoc).configureEach {

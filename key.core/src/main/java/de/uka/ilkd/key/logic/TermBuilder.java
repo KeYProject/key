@@ -533,7 +533,7 @@ public class TermBuilder {
     // }
 
     public JTerm prog(JModality.JavaModalityKind modKind, JavaBlock jb, JTerm t) {
-        return tf.createTerm(JModality.getModality(modKind, jb), new ImmutableArray<JTerm>(t),
+        return tf.createTerm(JModality.getModality(modKind, jb), ImmutableList.asArray(t),
             null, null);
     }
 
@@ -856,7 +856,7 @@ public class TermBuilder {
         } else if (t2.op() == Junctor.FALSE) {
             return not(t1);
         } else {
-            return tf.createTerm(Junctor.IMP, new ImmutableArray<JTerm>(t1, t2), null, labels);
+            return tf.createTerm(Junctor.IMP, ImmutableList.asArray(t1, t2), null, labels);
         }
     }
 
@@ -1166,7 +1166,7 @@ public class TermBuilder {
             return tt();
         } else {
             return tf.createTerm(UpdateApplication.UPDATE_APPLICATION,
-                new ImmutableArray<>(update, target), null, labels);
+                ImmutableList.asArray(update, target), null, labels);
         }
     }
 
@@ -1983,7 +1983,7 @@ public class TermBuilder {
         for (int i = 0; i < subs.length; i++) {
             subs[i] = unlabelRecursive(term.sub(i));
         }
-        return tf.createTerm(term.op(), new ImmutableArray<>(subs), term.boundVars(), null);
+        return tf.createTerm(term.op(), ImmutableList.asArray(subs), term.boundVars(), null);
     }
 
     public JTerm dotArr(@Nullable JTerm ref, @Nullable JTerm idx) {

@@ -64,11 +64,10 @@ public class DeclarationBuilder extends DefaultBuilder {
      * The overridden declaration requires a non-null return type, but this implementation may
      * legitimately return {@code null}; the difference is suppressed with a scoped key.
      */
-    @SuppressWarnings({ "nullness:override.return.invalid", "NullAway" })
+    @SuppressWarnings({ "nullness:override.return.invalid", "NullAway", "unchecked" }) // mapMapOf's
+    // parameterized varargs (List<? extends RuleContext>...) trigger a generic-array-creation
+    // warning that cannot be silenced at the helper (protected, non-final => no @SafeVarargs)
     @Override
-    @SuppressWarnings("unchecked") // mapMapOf's parameterized varargs (List<? extends
-    // RuleContext>...) trigger a generic-array-creation warning that cannot be silenced at the
-    // helper (protected, non-final => no @SafeVarargs)
     public Object visitDecls(JavaKeYParser.DeclsContext ctx) {
         mapMapOf(ctx.option_decls(), ctx.options_choice(), ctx.ruleset_decls(), ctx.sort_decls(),
             ctx.datatype_decls(),

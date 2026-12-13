@@ -83,6 +83,7 @@ import com.github.javaparser.resolution.types.ResolvedType;
 import com.github.javaparser.resolution.types.ResolvedVoidType;
 import com.github.javaparser.symbolsolver.JavaSymbolSolver;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -196,7 +197,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         if (n.getInitializer().isPresent()) {
             ai = visitArrayInitializerExpr(n.getInitializer().get(),
                 Objects.requireNonNull(type.getKeYJavaType()));
-            children = new ImmutableArray<>();
+            children = ImmutableList.asArray();
         } else {
             ai = null;
             children = map(n.getLevels());
@@ -1688,8 +1689,8 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
      */
     @SuppressWarnings({ "NullAway", "nullness:argument.type.incompatible" })
     private static ClassDeclaration anonymousClassDeclaration(PositionInfo pi, List<Comment> c,
-            ImmutableArray<MemberDeclaration> bodies) {
-        return new ClassDeclaration(pi, c, new ImmutableArray<>(), null, null, bodies, true, false,
+            ImmutableList<MemberDeclaration> bodies) {
+        return new ClassDeclaration(pi, c, ImmutableList.asArray(), null, null, bodies, true, false,
             null, null, true, false, true, ImmutableList.of());
     }
 

@@ -5,7 +5,6 @@
 package de.uka.ilkd.key.java.ast.statement;
 
 import java.util.List;
-import java.util.Objects;
 
 import de.uka.ilkd.key.java.*;
 import de.uka.ilkd.key.java.ast.*;
@@ -59,7 +58,7 @@ public class Try extends BranchStatement implements StatementContainer, ProgramP
         super(null, null);
         this.body = body;
         // empty default: a try may legitimately have no catch/finally branches
-        this.branches = new ImmutableArray<>(new Branch[0]);
+        this.branches = ImmutableList.asArray(new Branch[0]);
         ProgramPrefixUtil.ProgramPrefixInfo info = ProgramPrefixUtil.computeEssentials(this);
         prefixLength = info.getLength();
         innerMostMethodFrame = info.getInnerMostMethodFrame();

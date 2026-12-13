@@ -873,7 +873,7 @@ public class TacletGenerator {
      */
     @SuppressWarnings({ "NullAway", "nullness:argument.type.incompatible" })
     private JTerm createTermWithoutLabels(TermFactory tf, Operator op, JTerm[] subs,
-            @Nullable ImmutableArray<QuantifiableVariable> boundVars) {
+            @Nullable ImmutableList<QuantifiableVariable> boundVars) {
         return tf.createTerm(op, subs, boundVars, null);
     }
 

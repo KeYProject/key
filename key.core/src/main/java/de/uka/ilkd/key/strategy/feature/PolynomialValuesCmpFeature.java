@@ -5,7 +5,6 @@
 package de.uka.ilkd.key.strategy.feature;
 
 import java.math.BigInteger;
-import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.proof.Goal;
@@ -24,7 +23,6 @@ import org.key_project.prover.strategy.costbased.feature.helper.arith.Polynomial
 import org.key_project.prover.strategy.costbased.termProjection.ProjectionToTerm;
 
 import org.jspecify.annotations.NullMarked;
-import org.jspecify.annotations.Nullable;
 
 /**
  * Return zero only if the value of one (left) polynomial always will be (less or equal) or (less)

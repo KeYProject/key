@@ -780,7 +780,7 @@ public final class JavaInfo {
 
     public @Nullable IProgramMethod getToplevelPM(KeYJavaType kjt, IProgramMethod pm) {
         final String methodName = pm.getName();
-        final ImmutableArray<KeYJavaType> paramTypes =
+        final ImmutableList<KeYJavaType> paramTypes =
             Objects.requireNonNull(pm.getParamTypes(), "param types of " + methodName);
         final ImmutableList<KeYJavaType> sig = ImmutableList.<KeYJavaType>nil()
                 .append(paramTypes.toArray(new KeYJavaType[pm.getNumParams()]));

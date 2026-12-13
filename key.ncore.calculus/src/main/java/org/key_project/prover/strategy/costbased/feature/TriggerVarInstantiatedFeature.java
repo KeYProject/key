@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package org.key_project.prover.strategy.costbased.feature;
 
+import java.util.Objects;
+
 import org.key_project.prover.proof.ProofGoal;
 import org.key_project.prover.rules.ITacletApp;
 import org.key_project.prover.rules.Trigger;
@@ -24,8 +26,7 @@ public class TriggerVarInstantiatedFeature extends BinaryTacletAppFeature {
     @Override
     protected boolean filter(ITacletApp app, PosInOccurrence pos, ProofGoal<?> goal,
             MutableState mState) {
-        final Trigger trigger = app.taclet().getTrigger();
-        assert trigger != null : "@AssumeAssertion(nullness): Trigger should not be null";
+        final Trigger trigger = Objects.requireNonNull(app.taclet().getTrigger());
 
         SVInstantiationProjection instProj =
             SVInstantiationProjection.create(trigger.triggerVar().name(), false);

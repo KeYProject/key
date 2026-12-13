@@ -6,6 +6,7 @@ package de.uka.ilkd.key.rule.metaconstruct;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.JavaInfo;
 import de.uka.ilkd.key.java.KeYJavaASTFactory;
@@ -33,7 +34,6 @@ import de.uka.ilkd.key.java.ast.reference.SuperReference;
 import de.uka.ilkd.key.java.ast.reference.ThisReference;
 import de.uka.ilkd.key.java.ast.reference.TypeRef;
 import de.uka.ilkd.key.java.ast.reference.TypeReference;
-import de.uka.ilkd.key.java.ast.statement.MethodBodyStatement;
 import de.uka.ilkd.key.java.transformations.pipeline.PipelineConstants;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.ProgramElementName;
@@ -233,7 +233,7 @@ public final class MethodCall extends ProgramTransformer {
                     mr.getMethodSignature(services, execContext), prefixType);
             }
         } else {
-            result = mr.method(services, prefixType, methodSignatureWithoutContext(mr, services),
+            result = mr.method(services, prefixType, mr.getMethodSignature(services, execContext),
                 prefixType);
         }
         return Objects.requireNonNull(result, "no implementation of " + mr);
@@ -288,7 +288,7 @@ public final class MethodCall extends ProgramTransformer {
         staticPrefixType = getStaticPrefixType(methRef.getReferencePrefix(), services);
         pm = Objects.requireNonNull(execContext == null
                 ? methRef.method(services, staticPrefixType,
-                    methodSignatureWithoutContext(methRef, services), staticPrefixType)
+                    methRef.getMethodSignature(services, null), staticPrefixType)
                 : methRef.method(services, staticPrefixType, execContext),
             "methodcall:No implementation available for " + methRef);
 
@@ -328,7 +328,7 @@ public final class MethodCall extends ProgramTransformer {
         LOGGER.trace("#methodCall: invocation of static method detected");
         newContext = null;
         IProgramMethod staticMethod = getMethod(staticPrefixType, methRef, services);
-        result = createMethodBody(pvar, newContext, staticMethod, arguments);
+        result = KeYJavaASTFactory.methodBody(pvar, newContext, staticMethod, arguments);
         return result;
     }
 
@@ -411,7 +411,7 @@ public final class MethodCall extends ProgramTransformer {
             }
 
         } else {
-            result = createMethodBody(pvar, newContext, meth, arguments);
+            result = KeYJavaASTFactory.methodBody(pvar, newContext, meth, arguments);
         }
         return result;
 

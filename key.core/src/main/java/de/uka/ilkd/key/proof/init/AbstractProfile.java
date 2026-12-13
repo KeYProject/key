@@ -24,7 +24,6 @@ import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableSet;
 
 import org.jspecify.annotations.NonNull;
-import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 // AbstractProfile specializes Profile's generically-declared goal-chooser builders to
@@ -166,7 +165,7 @@ public abstract class AbstractProfile implements Profile {
      */
     @Override
     public void setSelectedGoalChooserBuilder(String name) {
-        final GoalChooserFactory<Proof, Goal> builder = lookupGC(name);
+        final GoalChooserFactory<Goal> builder = lookupGC(name);
 
         if (builder == null) {
             throw new IllegalArgumentException(

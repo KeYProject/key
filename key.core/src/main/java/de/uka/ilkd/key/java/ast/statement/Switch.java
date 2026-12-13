@@ -5,7 +5,6 @@
 package de.uka.ilkd.key.java.ast.statement;
 
 import java.util.List;
-import java.util.Objects;
 
 import de.uka.ilkd.key.java.ast.*;
 import de.uka.ilkd.key.java.ast.expression.Expression;
@@ -48,7 +47,7 @@ public class Switch extends BranchStatement
      * expression stays {@code null} (see {@link #getExpression()}).
      */
     public Switch() {
-        this.branches = new ImmutableArray<>(new Branch[0]);
+        this.branches = ImmutableList.asArray(new Branch[0]);
         this.expression = null;
     }
 
@@ -62,7 +61,7 @@ public class Switch extends BranchStatement
      *        an expression.
      */
     public Switch(Expression e) {
-        this.branches = new ImmutableArray<>(new Branch[0]);
+        this.branches = ImmutableList.asArray(new Branch[0]);
         this.expression = e;
     }
 

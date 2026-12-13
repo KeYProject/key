@@ -100,10 +100,10 @@ public class RewriteTacletBuilder<T extends RewriteTaclet> extends FindTacletBui
         return getRewriteTaclet();
     }
 
-    @SuppressWarnings("unchecked") // the cloned map preserves HashMap<TacletGoalTemplate,
-    // ChoiceExpr>; the clone() API only exposes Object
+    @SuppressWarnings({ "unchecked", "NullAway", "nullness:argument.type.incompatible" }) // the
+    // cloned map preserves HashMap<TacletGoalTemplate, ChoiceExpr>; the clone() API only exposes
+    // Object
     @Override
-    @SuppressWarnings({ "NullAway", "nullness:argument.type.incompatible" })
     public RewriteTacletBuilder<T> copy() {
         var rb = new RewriteTacletBuilder<T>().setFind((JTerm) getFind());
         rb.setSurviveSmbExec(surviveSmbExec);

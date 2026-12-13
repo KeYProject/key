@@ -18,6 +18,9 @@ import de.uka.ilkd.key.settings.ProofIndependentSettings;
 
 import org.key_project.util.java.IOUtil;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 
 /**
  * Extends the usual Swing file chooser by a bookmark panel and predefined filters. Obtain an

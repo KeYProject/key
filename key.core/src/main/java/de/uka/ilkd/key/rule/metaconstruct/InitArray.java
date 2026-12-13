@@ -25,7 +25,6 @@ import de.uka.ilkd.key.util.Debug;
 import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.NullMarked;
-import org.jspecify.annotations.Nullable;
 
 /**
  * Split an array creation expression with explicit array initializer, creating a creation

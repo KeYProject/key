@@ -1341,7 +1341,7 @@ public class ExpressionBuilder extends DefaultBuilder {
         ImmutableList<QuantifiableVariable> exVarsArray = ImmutableList.fromList(exVars);
         JTerm result = getTermFactory().createTerm(IfExThenElse.IF_EX_THEN_ELSE,
             new JTerm[] { condF, thenT, elseT }, exVarsArray,
-            new ImmutableArray<TermLabel>());
+            ImmutableList.asArray());
         unbindVars(orig);
         return result;
     }
@@ -1950,7 +1950,7 @@ public class ExpressionBuilder extends DefaultBuilder {
                 // create term
                 current = capsulateTf(ctx,
                     () -> getTermFactory().createTerm(finalOp, callArgs, finalBoundVars,
-                        new ImmutableArray<TermLabel>()));
+                        ImmutableList.asArray()));
             }
         }
         current = handleAttributes(current, ctx.attribute());
