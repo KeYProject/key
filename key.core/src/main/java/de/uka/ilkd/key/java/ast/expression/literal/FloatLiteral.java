@@ -32,6 +32,17 @@ public non-sealed class FloatLiteral extends Literal {
     protected final String value;
 
     /**
+     * Returns true if the text of a floating-point literal denotes a float.
+     *
+     * @param literal
+     *        the text of a floating-point literal
+     * @return true if the literal has the suffix f or F
+     */
+    public static boolean isFloatLiteral(String literal) {
+        return literal.endsWith("f") || literal.endsWith("F");
+    }
+
+    /**
      * Float literal.
      *
      * @param value
