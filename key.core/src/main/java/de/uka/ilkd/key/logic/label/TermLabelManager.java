@@ -532,7 +532,7 @@ public class TermLabelManager {
     public static ImmutableList<TermLabel> instantiateLabels(TermLabelState state,
             Services services,
             PosInOccurrence applicationPosInOccurrence, Rule rule,
-            RuleApp ruleApp, Goal goal, Object hint, @Nullable JTerm tacletTerm,
+            RuleApp ruleApp, Goal goal, @Nullable Object hint, @Nullable JTerm tacletTerm,
             JTerm newTerm) {
         JTerm applicationTerm =
             applicationPosInOccurrence != null ? (JTerm) applicationPosInOccurrence.subTerm()

@@ -63,7 +63,7 @@ public class MethodReference extends JavaNonTerminalProgramElement
     }
 
     public MethodReference(ImmutableList<? extends Expression> args, MethodName n,
-            ReferencePrefix p) {
+            @Nullable ReferencePrefix p) {
         this.prefix = p;
         name = n;
         Debug.assertTrue(name != null, "Tried to reference unnamed method.");
@@ -71,7 +71,8 @@ public class MethodReference extends JavaNonTerminalProgramElement
         checkArguments();
     }
 
-    public MethodReference(ImmutableList<Expression> args, MethodName n, ReferencePrefix p,
+    public MethodReference(ImmutableList<Expression> args, MethodName n,
+            @Nullable ReferencePrefix p,
             PositionInfo pos) {
         super(pos);
         this.prefix = p;
@@ -292,7 +293,8 @@ public class MethodReference extends JavaNonTerminalProgramElement
     /**
      * determines the arguments types and constructs a signature of the current method
      */
-    public ImmutableList<KeYJavaType> getMethodSignature(Services services, ExecutionContext ec) {
+    public ImmutableList<KeYJavaType> getMethodSignature(Services services,
+            @Nullable ExecutionContext ec) {
         ImmutableList<KeYJavaType> signature = ImmutableList.nil();
         if (arguments != null) {
             final TypeConverter typeConverter = services.getTypeConverter();

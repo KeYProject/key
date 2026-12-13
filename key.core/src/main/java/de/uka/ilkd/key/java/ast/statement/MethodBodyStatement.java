@@ -114,7 +114,7 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
 
     public MethodBodyStatement(IProgramMethod method, ReferencePrefix newContext,
             IProgramVariable res, ImmutableList<Expression> args, boolean useSpecification,
-            ProgramElement scope) {
+            @Nullable ProgramElement scope) {
         this.method = method;
         this.bodySource = new TypeRef(Objects.requireNonNull(method.getContainerType(),
             "a program method must have a container type"));
