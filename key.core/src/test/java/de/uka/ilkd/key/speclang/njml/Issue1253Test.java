@@ -47,7 +47,7 @@ class Issue1253Test {
      * @return the number of such contracts
      */
     private static long count(String method, Class<? extends Contract> kind) {
-        return env.getServices().getSpecificationRepository().getAllContracts().stream()
+        return env.getServices().getContractRegistry().getAllContracts().stream()
                 .filter(kind::isInstance)
                 .filter(contract -> contract.getTarget().name().toString().equals(method))
                 .count();
