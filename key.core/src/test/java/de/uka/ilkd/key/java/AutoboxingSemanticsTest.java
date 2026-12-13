@@ -46,6 +46,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class AutoboxingSemanticsTest {
     private static final String PROVABLE = "PROVABLE";
     private static final String SPLIT = "SPLIT";
+    /** The contract is false in Java, so its proof must not close. */
+    private static final String UNPROVABLE = "UNPROVABLE";
 
     @BeforeAll
     static void enableJml() {
@@ -859,7 +861,103 @@ class AutoboxingSemanticsTest {
                         System.out.println("cast=" + m());
                     }
                 }
-                """));
+                """),
+        new SemanticCase("conditional-char-string", "ConditionalCharString", PROVABLE, "s=b", """
+                public class ConditionalCharString {
+                    /*@ public normal_behavior
+                      @ requires true;
+                      @ ensures \\result == "b";
+                      @*/
+                    public static String m() {
+                        return "" + (false ? 'a' : 98);
+                    }
+
+                    public static void main(String[] args) {
+                        System.out.println("s=" + m());
+                    }
+                }
+                """),
+        new SemanticCase("qualified-constant-string", "QualifiedConstantString", PROVABLE, "s=ab",
+            """
+                    public class QualifiedConstantString {
+                        static final String S = "b";
+
+                        /*@ public normal_behavior
+                          @ requires true;
+                          @ ensures \\result == "ab";
+                          @*/
+                        public static String m() {
+                            return "a" + QualifiedConstantString.S;
+                        }
+
+                        public static void main(String[] args) {
+                            System.out.println("s=" + m());
+                        }
+                    }
+                    """),
+        new SemanticCase("conditional-nonconstant-branch", "ConditionalNonConstantBranch",
+            UNPROVABLE, "r=false", """
+                    public class ConditionalNonConstantBranch {
+                        static String s = "z";
+
+                        /*@ public normal_behavior
+                          @ requires true;
+                          @ ensures \\result;
+                          @*/
+                        public static boolean m() {
+                            return ("x" + (true ? "a" : s)) == "xa";
+                        }
+
+                        public static void main(String[] args) {
+                            System.out.println("r=" + m());
+                        }
+                    }
+                    """),
+        new SemanticCase("object-field-string", "ObjectFieldString", UNPROVABLE, "r=false", """
+                public class ObjectFieldString {
+                    static final Object O = "b";
+
+                    /*@ public normal_behavior
+                      @ requires true;
+                      @ ensures \\result;
+                      @*/
+                    public static boolean m() {
+                        return ("a" + ObjectFieldString.O) == "ab";
+                    }
+
+                    public static void main(String[] args) {
+                        System.out.println("r=" + m());
+                    }
+                }
+                """),
+        new SemanticCase("concat-call-side-effect", "ConcatCallSideEffect", UNPROVABLE, "count=1",
+            """
+                    public class ConcatCallSideEffect {
+                        static int count;
+
+                        /*@ public normal_behavior
+                          @ ensures \\result == s && count == \\old(count) + 1;
+                          @ assignable count;
+                          @*/
+                        static String tick(String s) {
+                            count++;
+                            return s;
+                        }
+
+                        /*@ public normal_behavior
+                          @ ensures count == \\old(count);
+                          @ assignable count;
+                          @*/
+                        public static void m() {
+                            String r = "a" + tick("b");
+                        }
+
+                        public static void main(String[] args) {
+                            m();
+                            System.out.println("count=" + count);
+                        }
+                    }
+                    """));
 
     @TestFactory
     Stream<DynamicTest> corpus() {
@@ -902,6 +1000,8 @@ class AutoboxingSemanticsTest {
                         () -> c.name() + " must leave a null obligation, open goals: "
                             + proof.openGoals());
                 }
+                case UNPROVABLE -> assertFalse(proof.closed(),
+                    () -> c.name() + " is false in Java, but its proof closed");
                 default -> throw new AssertionError("unknown corpus kind: " + c.kind());
             }
         } finally {
