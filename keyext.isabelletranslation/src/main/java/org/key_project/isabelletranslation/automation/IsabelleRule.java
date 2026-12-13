@@ -17,6 +17,7 @@ import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  *
@@ -50,7 +51,7 @@ public class IsabelleRule implements ExternalSolverRule {
     }
 
     @Override
-    public IsabelleRuleApp createApp(PosInOccurrence pos, LogicServices services) {
+    public IsabelleRuleApp createApp(@Nullable PosInOccurrence pos, LogicServices services) {
         return new IsabelleRuleApp(this, null, "", "");
     }
 

@@ -416,6 +416,7 @@ public class TestApplyTaclet {
     }
 
     @Test
+    @SuppressWarnings("NullAway")
     public void testIncompleteSuccTacletApp() {
         TacletApp orright = TacletForTests.lookupTaclet("or_right");
         assertFalse(orright.complete(),

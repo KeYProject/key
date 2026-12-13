@@ -542,7 +542,7 @@ public final class Main implements Callable<Integer> {
         return tempDir;
     }
 
-    private static Path EXAMPLE_DIR = null;
+    private static @Nullable Path EXAMPLE_DIR = null;
 
     public static @Nullable Path getExamplesDir() {
         return EXAMPLE_DIR;

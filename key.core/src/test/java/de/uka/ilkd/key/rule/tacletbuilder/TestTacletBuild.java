@@ -37,6 +37,8 @@ import static org.junit.jupiter.api.Assertions.fail;
  * SchemaVariables fulfill certain conditions. They must not occur more than once in find and if
  * taken as a whole. Is obviously quite incomplete.
  */
+// The test assumes the loaded Java model is fully initialised (non-null lookups).
+@SuppressWarnings("NullAway")
 public class TestTacletBuild {
 
     public static final JTerm[] NO_SUBTERMS = new JTerm[0];

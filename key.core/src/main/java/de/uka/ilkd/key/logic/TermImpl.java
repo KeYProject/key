@@ -131,7 +131,7 @@ class TermImpl implements JTerm {
      * @param boundVars the bounded variables (if applicable), e.g., for quantifiers
      */
     public TermImpl(Operator op, ImmutableList<JTerm> subs,
-            ImmutableList<QuantifiableVariable> boundVars) {
+            @Nullable ImmutableList<QuantifiableVariable> boundVars) {
         assert op != null;
         assert subs != null;
         this.op = op;

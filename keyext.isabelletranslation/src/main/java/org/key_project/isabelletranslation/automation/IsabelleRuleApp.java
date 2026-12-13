@@ -62,7 +62,8 @@ public class IsabelleRuleApp extends AbstractExternalSolverRuleApp<IsabelleRule>
 
     @Override
     public IsabelleRuleApp tryToInstantiate(Goal goal) {
-        IsabelleRuleApp app = IsabelleRule.INSTANCE.createApp(pio, goal.proof().getServices());
+        IsabelleRuleApp app = IsabelleRule.INSTANCE.createApp(
+            java.util.Objects.requireNonNull(pio), goal.proof().getServices());
         Sequent seq = goal.sequent();
         List<PosInOccurrence> ifInsts = new ArrayList<>();
         for (SequentFormula ante : seq.antecedent()) {

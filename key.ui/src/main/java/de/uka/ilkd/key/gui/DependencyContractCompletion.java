@@ -32,7 +32,7 @@ import org.jspecify.annotations.Nullable;
 public class DependencyContractCompletion implements InteractiveRuleApplicationCompletion {
 
     @Override
-    public IBuiltInRuleApp complete(IBuiltInRuleApp app, Goal goal, boolean forced) {
+    public @Nullable IBuiltInRuleApp complete(IBuiltInRuleApp app, Goal goal, boolean forced) {
         UseDependencyContractApp<?> cApp = (UseDependencyContractApp<?>) app;
 
         Services services = goal.proof().getServices();
@@ -57,7 +57,7 @@ public class DependencyContractCompletion implements InteractiveRuleApplicationC
         if (step == null) {
             return null;
         }
-        return cApp.setStep(step);
+        return java.util.Objects.requireNonNull(cApp.setStep(step));
     }
 
     /**

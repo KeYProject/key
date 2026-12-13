@@ -27,6 +27,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * {@code IndexOutOfBoundsException}, which rule application swallows, so the rule silently
  * produces no goals. The rule must therefore not be applicable to such arguments.
  */
+// The test assumes the loaded Java model is fully initialised (non-null lookups).
+@SuppressWarnings("NullAway")
 class Issue479Test {
 
     private static Path testcase(String file) throws Exception {

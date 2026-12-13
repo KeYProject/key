@@ -21,6 +21,8 @@ import static de.uka.ilkd.key.speclang.njml.JmlLexer.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 
+// The test assumes the loaded Java model is fully initialised (non-null lookups).
+@SuppressWarnings("NullAway")
 public class TestJMLPreTranslator {
     private ImmutableList<TextualJMLConstruct> parseMethodSpec(String ms) {
         return new PreParser().parseClassLevel(ms);

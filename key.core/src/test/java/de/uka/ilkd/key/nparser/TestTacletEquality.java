@@ -95,8 +95,8 @@ public class TestTacletEquality {
         return seq.build();
     }
 
-    private static InitConfig initConfig;
-    private static InitConfig parseConfig;
+    private static @Nullable InitConfig initConfig;
+    private static @Nullable InitConfig parseConfig;
 
     @BeforeAll
     static void setUp() throws Exception {
@@ -109,7 +109,7 @@ public class TestTacletEquality {
                     JavaProfile.getDefaultInstance(), true, control, false, null);
             loader.load();
             initConfig = loader.getInitConfig();
-            parseConfig = initConfig.copy();
+            parseConfig = java.util.Objects.requireNonNull(initConfig).copy();
             registerGenericSorts(parseConfig);
             // uncomment the line, if you want to generate a new oracle file
             // createNewOracle();
@@ -121,6 +121,7 @@ public class TestTacletEquality {
      * are deliberately removed from the base namespace after loading the standard rules, so the
      * printed taclets can only be parsed if their generic sorts are registered again.
      */
+    @SuppressWarnings("NullAway")
     private static void registerGenericSorts(InitConfig config) {
         for (Taclet taclet : initConfig.activatedTaclets()) {
             for (GenericSort sort : genericSorts(taclet)) {
@@ -139,6 +140,7 @@ public class TestTacletEquality {
      * Prints a taclet in parseable KeY rule syntax. Choice restrictions are not part of the
      * taclet declaration; {@link #printOracleEntry(Taclet)} adds them in a {@code \rules} block.
      */
+    @SuppressWarnings("NullAway")
     private static String printTaclet(Taclet taclet) {
         var notation = new NotationInfo();
         notation.refresh(initConfig.getServices(), false, false, false);
@@ -164,6 +166,7 @@ public class TestTacletEquality {
         return "\\rules " + expression + " {\n  " + printed.replace("\n", "\n  ") + ";\n}";
     }
 
+    @SuppressWarnings("NullAway")
     private static Taclet parseTaclet(String text) throws IOException {
         String source = text.strip();
         if (!source.startsWith("\\rules")) {
@@ -207,11 +210,12 @@ public class TestTacletEquality {
     }
 
     @Test
+    @SuppressWarnings("NullAway")
     public void testWholeOracleIsOneParseableFile() throws IOException {
         var cases = createCases().toList();
         var source = new StringBuilder();
         for (Arguments arguments : cases) {
-            String text = (String) arguments.get()[1];
+            String text = java.util.Objects.requireNonNull((String) arguments.get()[1]);
             if (text.strip().startsWith("\\rules")) {
                 source.append(text).append('\n');
             } else {

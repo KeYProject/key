@@ -66,7 +66,7 @@ class ProofCachingSingleRunTest {
             throw new NullPointerException("No profile in the init config of the proof.");
         }
         ApplyStrategy s = new ApplyStrategy(
-            p.getInitConfig().getProfile().<Goal>getSelectedGoalChooserBuilder().create());
+            profile.<Goal>getSelectedGoalChooserBuilder().create());
         return s.start(p, goals, maxSteps, timeout, false);
     }
 

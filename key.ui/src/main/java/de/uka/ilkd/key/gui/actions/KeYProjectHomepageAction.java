@@ -14,6 +14,7 @@ import de.uka.ilkd.key.gui.fonticons.IconFactory;
 import org.key_project.ui.util.SwingUtil;
 
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Open the KeY project homepage in the system default browser. May be inactive if Java 6 Desktop
@@ -45,7 +46,7 @@ public class KeYProjectHomepageAction extends MainWindowAction {
         return SwingUtil.browseIsSupported();
     }
 
-    private static URI getURI() {
+    private static @Nullable URI getURI() {
         try {
             return URI.create(url);
         } catch (IllegalArgumentException e) {

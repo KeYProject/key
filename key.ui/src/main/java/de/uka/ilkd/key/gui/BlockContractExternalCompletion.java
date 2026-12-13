@@ -21,6 +21,7 @@ import org.key_project.prover.sequent.PosInOccurrence;
 import org.key_project.util.collection.ImmutableSet;
 
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Interactive completion for {@link BlockContractExternalBuiltInRuleApp}.
@@ -35,7 +36,7 @@ public class BlockContractExternalCompletion implements InteractiveRuleApplicati
     }
 
     @Override
-    public IBuiltInRuleApp complete(final IBuiltInRuleApp application, final Goal goal,
+    public @Nullable IBuiltInRuleApp complete(final IBuiltInRuleApp application, final Goal goal,
             final boolean force) {
         BlockContractExternalBuiltInRuleApp<?> result =
             (BlockContractExternalBuiltInRuleApp<?>) application;

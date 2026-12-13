@@ -173,18 +173,19 @@ public abstract class AbstractMediatorUserInterfaceControl extends AbstractUserI
         if (info.getMacro() instanceof StartSideProofMacro) {
             final Proof initiatingProof = (Proof) info
                     .getValueFor(StartSideProofMacro.PROOF_MACRO_FINISHED_INFO_KEY_ORIGINAL_PROOF);
-            ((Proof) info.getProof()).addProofDisposedListener(new ProofDisposedListener() {
-                @Override
-                public void proofDisposing(final ProofDisposedEvent e) {
-                    e.getSource().removeProofDisposedListener(this);
-                    macroSideProofDisposing(info, initiatingProof, e.getSource());
-                }
+            ((Proof) java.util.Objects.requireNonNull(info.getProof()))
+                    .addProofDisposedListener(new ProofDisposedListener() {
+                        @Override
+                        public void proofDisposing(final ProofDisposedEvent e) {
+                            e.getSource().removeProofDisposedListener(this);
+                            macroSideProofDisposing(info, initiatingProof, e.getSource());
+                        }
 
-                @Override
-                public void proofDisposed(ProofDisposedEvent e) {
-                    // Nothing to do
-                }
-            });
+                        @Override
+                        public void proofDisposed(ProofDisposedEvent e) {
+                            // Nothing to do
+                        }
+                    });
             // stop interface again, because it is activated by the proof
             // change through startProver; the ProofMacroWorker will activate
             // it again at the right time.
@@ -236,7 +237,7 @@ public abstract class AbstractMediatorUserInterfaceControl extends AbstractUserI
             proofFolder = ProofIndependentSettings.DEFAULT_INSTANCE.getGeneralSettings()
                     .getLastUsedPathEnsureFolder().toPath();
         }
-        final Path toSave = proofFolder.resolve(filename);
+        final Path toSave = java.util.Objects.requireNonNull(proofFolder).resolve(filename);
         final KeYResourceManager krm = KeYResourceManager.getManager();
         final ProofSaver ps = new ProofSaver(proof, toSave.toAbsolutePath(), krm.getSHA1());
         final String errorMsg = ps.save();
