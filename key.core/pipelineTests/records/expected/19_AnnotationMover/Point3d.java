@@ -27,11 +27,11 @@ final class Point3d extends Record {
 
     @javax.annotation.processing.Generated("RecordClassBuilder")
     public Point3d(int x, int y, int z) {
-        //Created by RecordClassBuilder.java:110
+        //Created by RecordClassBuilder.java:107
         this.x = x;
-        //Created by RecordClassBuilder.java:110
+        //Created by RecordClassBuilder.java:107
         this.y = y;
-        //Created by RecordClassBuilder.java:110
+        //Created by RecordClassBuilder.java:107
         this.z = z;
     }
 
@@ -60,7 +60,7 @@ final class Point3d extends Record {
     @Override()
     @javax.annotation.processing.Generated("RecordClassBuilder")
     public final /*@ non_null */ String toString() {
-        return "Point3d[" + "x=" + x + "," + "y=" + y + "," + "z=" + z + "]";
+        return "Point3d[x=" + x + "," + "y=" + y + "," + "z=" + z + "]";
     }
 
     @javax.annotation.processing.Generated()
@@ -85,11 +85,11 @@ final class Point3d extends Record {
 
     public void $init(int x, int y, int z) {
         super.$init();
-        //Created by RecordClassBuilder.java:110
+        //Created by RecordClassBuilder.java:107
         this.x = x;
-        //Created by RecordClassBuilder.java:110
+        //Created by RecordClassBuilder.java:107
         this.y = y;
-        //Created by RecordClassBuilder.java:110
+        //Created by RecordClassBuilder.java:107
         this.z = z;
     }
 
@@ -100,35 +100,35 @@ final class Point3d extends Record {
         if (!@($classInitialized)) {
             if (!@($classInitializationInProgress)) {
                 if (!@($classPrepared)) {
-                    //Created by ClassInitializeMethodBuilder.java:220
+                    //Created by ClassInitializeMethodBuilder.java:196
                     @($clprepare());
                 }
                 if (@($classErroneous)) {
                     throw new java.lang.NoClassDefFoundError();
                 }
-                //Created by ClassInitializeMethodBuilder.java:244
+                //Created by ClassInitializeMethodBuilder.java:220
                 @($classInitializationInProgress) = true;
                 try {
                     @(java.lang.Record.$clinit());
-                }//Created by ClassInitializeMethodBuilder.java:195
+                }//Created by ClassInitializeMethodBuilder.java:171
                  catch (java.lang.Error err) {
-                    //Created by ClassInitializeMethodBuilder.java:155
+                    //Created by ClassInitializeMethodBuilder.java:131
                     @($classInitializationInProgress) = false;
-                    //Created by ClassInitializeMethodBuilder.java:156
+                    //Created by ClassInitializeMethodBuilder.java:132
                     @($classErroneous) = true;
                     throw err;
                 } catch (java.lang.Throwable twa) {
-                    //Created by ClassInitializeMethodBuilder.java:155
+                    //Created by ClassInitializeMethodBuilder.java:131
                     @($classInitializationInProgress) = false;
-                    //Created by ClassInitializeMethodBuilder.java:156
+                    //Created by ClassInitializeMethodBuilder.java:132
                     @($classErroneous) = true;
                     throw new java.lang.ExceptionInInitializerError(twa);
                 }
-                //Created by ClassInitializeMethodBuilder.java:250
+                //Created by ClassInitializeMethodBuilder.java:226
                 @($classInitializationInProgress) = false;
-                //Created by ClassInitializeMethodBuilder.java:252
+                //Created by ClassInitializeMethodBuilder.java:228
                 @($classErroneous) = false;
-                //Created by ClassInitializeMethodBuilder.java:254
+                //Created by ClassInitializeMethodBuilder.java:230
                 @($classInitialized) = true;
             }
         }
