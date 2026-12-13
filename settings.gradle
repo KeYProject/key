@@ -1,9 +1,23 @@
+pluginManagement {
+    repositories {
+        // Google's mirror of Maven Central goes first: unlike repo.maven.apache.org it does not
+        // answer 429 under CI load. Central stays as the fallback because the mirror lags it by
+        // about a day; the plugin portal stays last because it redirects to Central for artifacts
+        // it does not host, so it must never be pointed at the mirror.
+        maven { url = "https://maven-central.storage-download.googleapis.com/maven2/" }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
 plugins {
     id("org.gradle.toolchains.foojay-resolver-convention").version("1.0.0")
 }
 
 dependencyResolutionManagement {
     repositories {
+        // See pluginManagement above for why the mirror comes first.
+        maven { url = "https://maven-central.storage-download.googleapis.com/maven2/" }
         mavenCentral()
     }
 }
