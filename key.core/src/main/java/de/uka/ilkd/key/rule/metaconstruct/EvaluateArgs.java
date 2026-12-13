@@ -130,7 +130,7 @@ public class EvaluateArgs extends ProgramTransformer {
 
         final MethodOrConstructorReference resMR;
         if (mr instanceof MethodReference) {
-            resMR = new MethodReference(new ImmutableArray<>(newArgs),
+            resMR = new MethodReference(ImmutableList.asArray(newArgs),
                 ((MethodReference) mr).getMethodName(), newCalled);
         } else if (mr instanceof New) {
             resMR = KeYJavaASTFactory.newOperator(newCalled, ((New) mr).getTypeReference(),

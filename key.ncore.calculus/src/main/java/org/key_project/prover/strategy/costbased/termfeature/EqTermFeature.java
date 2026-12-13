@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package org.key_project.prover.strategy.costbased.termfeature;
 
+import java.util.Objects;
+
 import org.key_project.logic.LogicServices;
 import org.key_project.logic.Property;
 import org.key_project.logic.Term;
@@ -30,8 +32,7 @@ public class EqTermFeature extends BinaryTermFeature {
 
     @Override
     protected boolean filter(Term term, MutableState mState, LogicServices services) {
-        final Term patternTerm = pattern.getContent(mState);
-        assert patternTerm != null : "@AssumeAssertion(nullness): pattern should not be null";
+        final Term patternTerm = Objects.requireNonNull(pattern.getContent(mState));
         return equalsProp.equalsModThisProperty(term, patternTerm);
     }
 }

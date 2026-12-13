@@ -35,6 +35,7 @@ import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 import com.github.javaparser.ast.expr.IntegerLiteralExpr;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

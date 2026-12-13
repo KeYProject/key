@@ -179,7 +179,7 @@ class BasicSymbolicExecutionSnippet extends ReplaceAndRegisterMethod implements 
      */
     private static MethodBodyStatement buildMethodBodyStatement(IProgramMethod method,
             @Nullable ProgramVariable newContext, @Nullable ProgramVariable res,
-            ImmutableArray<Expression> args) {
+            ImmutableList<Expression> args) {
         return new MethodBodyStatement(method, newContext, res, args);
     }
 

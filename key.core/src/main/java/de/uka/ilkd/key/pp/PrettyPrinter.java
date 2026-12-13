@@ -1533,7 +1533,7 @@ public class PrettyPrinter implements Visitor {
         layouter.print(x.getName());
         layouter.print("(");
         boolean afterFirst = false;
-        ImmutableArray<ParameterDeclaration> parameters = Objects.requireNonNull(x.getParameters(),
+        ImmutableList<ParameterDeclaration> parameters = Objects.requireNonNull(x.getParameters(),
             "method has no parameter list");
         for (ParameterDeclaration pd : parameters) {
             if (afterFirst) {

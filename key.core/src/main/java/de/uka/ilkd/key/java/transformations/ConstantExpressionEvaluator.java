@@ -20,6 +20,8 @@ import com.github.javaparser.ast.type.PrimitiveType;
 import com.github.javaparser.ast.type.Type;
 import com.github.javaparser.ast.visitor.GenericVisitorWithDefaults;
 import com.github.javaparser.resolution.declarations.ResolvedValueDeclaration;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  * An evaluator for constant expressions (JLS 15.29) and constant variables (JLS 4.12.4). The value

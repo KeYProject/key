@@ -19,6 +19,8 @@ package de.uka.ilkd.key.java.transformations.pipeline;
 
 
 
+import java.util.Objects;
+
 import com.github.javaparser.ast.Modifier;
 import com.github.javaparser.ast.Node;
 import com.github.javaparser.ast.NodeList;

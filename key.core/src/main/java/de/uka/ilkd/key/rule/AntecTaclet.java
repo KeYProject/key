@@ -21,7 +21,6 @@ import org.key_project.util.collection.ImmutableMap;
 import org.key_project.util.collection.ImmutableSet;
 
 import org.checkerframework.checker.nullness.qual.EnsuresNonNull;
-import org.jspecify.annotations.NullMarked;
 
 
 /**

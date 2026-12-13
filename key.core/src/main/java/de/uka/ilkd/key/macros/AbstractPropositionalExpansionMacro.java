@@ -7,7 +7,6 @@ package de.uka.ilkd.key.macros;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedHashSet;
-import java.util.Objects;
 import java.util.Set;
 
 import de.uka.ilkd.key.proof.Goal;
@@ -26,7 +25,6 @@ import org.key_project.prover.strategy.costbased.TopRuleAppCost;
 
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.NullMarked;
-import org.jspecify.annotations.Nullable;
 
 /**
  * The Class AbstractPropositionalExpansionMacro applies purely propositional rules.

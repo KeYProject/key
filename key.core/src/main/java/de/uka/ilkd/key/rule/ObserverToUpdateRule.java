@@ -4,13 +4,14 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.rule;
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.java.JavaAstUtils;
 import de.uka.ilkd.key.java.JavaTools;
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.TypeConverter;
 import de.uka.ilkd.key.java.ast.SourceElement;
 import de.uka.ilkd.key.java.ast.StatementBlock;
-import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.expression.Assignment;
 import de.uka.ilkd.key.java.ast.expression.BinaryAssignment;
 import de.uka.ilkd.key.java.ast.expression.Expression;
@@ -34,7 +35,6 @@ import de.uka.ilkd.key.util.Union;
 
 import org.key_project.logic.LogicServices;
 import org.key_project.logic.Name;
-import org.key_project.logic.sort.Sort;
 import org.key_project.prover.rules.RuleApp;
 import org.key_project.prover.sequent.PosInOccurrence;
 import org.key_project.prover.sequent.SequentFormula;
@@ -425,12 +425,12 @@ public final class ObserverToUpdateRule implements BuiltInRule {
         // find receiver term
         final ExecutionContext ec =
             JavaTools.getInnermostExecutionContext(mainFml.javaBlock(), services);
-        final TypeConverter tc = services.getTypeConverter();
-        final ReferencePrefix rp = result.fieldReference.getReferencePrefix();
-        if (!result.modelField.isStatic()) {
+        final ReferencePrefix rp = fieldReference.getReferencePrefix();
+        final @Nullable JTerm receiver;
+        if (!modelField.isStatic()) {
             if (rp == null) {
                 // a field without prefix is a field of the current object
-                result.receiver = tc.convertToLogicElement(ec.getRuntimeInstance(), ec);
+                receiver = tc.convertToLogicElement(ec.getRuntimeInstance(), ec);
             } else {
                 receiver = tc.convertToLogicElement(rp, ec);
             }

@@ -6,6 +6,7 @@ package de.uka.ilkd.key.control.instantiation_model;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import javax.swing.table.AbstractTableModel;
 
 import de.uka.ilkd.key.java.Services;

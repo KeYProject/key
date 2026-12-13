@@ -5,7 +5,6 @@
 package org.key_project.prover.strategy.costbased.feature.instantiator;
 
 import java.util.Iterator;
-import java.util.Objects;
 
 import org.key_project.prover.proof.ProofGoal;
 import org.key_project.prover.rules.RuleApp;
@@ -13,6 +12,8 @@ import org.key_project.prover.sequent.PosInOccurrence;
 import org.key_project.prover.strategy.costbased.MutableState;
 import org.key_project.prover.strategy.costbased.RuleAppCost;
 import org.key_project.prover.strategy.costbased.feature.Feature;
+
+import org.jspecify.annotations.NullMarked;
 
 @NullMarked
 public class OneOfCP implements Feature {

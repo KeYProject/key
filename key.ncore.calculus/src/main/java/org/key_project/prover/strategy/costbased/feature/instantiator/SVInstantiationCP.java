@@ -58,8 +58,7 @@ public class SVInstantiationCP implements Feature {
 
     private SchemaVariable findSVWithName(ITacletApp app) {
         if (svToInstantiate == null) {
-            final Trigger trigger = app.taclet().getTrigger();
-            assert trigger != null : "@AssumeAssertion(nullness): Trigger should not be null";
+            final Trigger trigger = Objects.requireNonNull(app.taclet().getTrigger());
             return trigger.triggerVar();
         }
 
@@ -101,8 +100,8 @@ public class SVInstantiationCP implements Feature {
             }
 
             final SchemaVariable sv = Objects.requireNonNull(findSVWithName(tapp));
-            final Term instTerm = value.toTerm(app, pos, goal, mState);
-            assert instTerm != null : "@AssumeAssertion(nullness): Term should not be null";
+            final Term instTerm =
+                Objects.requireNonNull(value.toTerm(app, pos, goal, mState));
 
             final RuleApp newApp =
                 tapp.addCheckedInstantiation(sv, instTerm,

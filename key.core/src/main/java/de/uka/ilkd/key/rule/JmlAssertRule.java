@@ -33,7 +33,6 @@ import org.key_project.prover.rules.RuleApp;
 import org.key_project.prover.sequent.PosInOccurrence;
 import org.key_project.prover.sequent.Sequent;
 import org.key_project.prover.sequent.SequentFormula;
-import org.key_project.util.collection.ImmutableArray;
 import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.NullMarked;
@@ -200,7 +199,7 @@ public final class JmlAssertRule implements BuiltInRule {
         final JTerm newTerm = tb.apply(update,
             tb.imp(condition,
                 tb.prog(((Modality) target.op()).kind(), javaBlock, target.sub(0),
-                    new ImmutableArray<>())));
+                    ImmutableList.asArray())));
 
         goal.changeFormula(new SequentFormula(newTerm), occurrence);
         if (label != null) {

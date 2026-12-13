@@ -6,7 +6,6 @@ package org.key_project.prover.strategy.costbased.feature.findprefix;
 
 import org.key_project.prover.sequent.PosInOccurrence;
 
-import org.jspecify.annotations.NullMarked;
 
 
 /// Checks, whether the position in occurrence is top level.

@@ -14,6 +14,8 @@ import org.key_project.prover.strategy.costbased.feature.findprefix.Checker;
 import org.key_project.prover.strategy.costbased.feature.findprefix.SuccChecker;
 import org.key_project.prover.strategy.costbased.feature.findprefix.TopLevelChecker;
 
+import org.jspecify.annotations.NullMarked;
+
 /**
  * Feature for investigating whether some restrictions to the prefix of the find formula apply.
  *

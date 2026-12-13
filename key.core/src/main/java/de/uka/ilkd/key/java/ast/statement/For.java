@@ -89,7 +89,7 @@ public class For extends LoopStatement implements VariableScope {
 
     public ImmutableList<VariableSpecification> getVariablesInScope() {
         if (inits != null) {
-            final ImmutableArray<LoopInitializer> inits2 =
+            final ImmutableList<LoopInitializer> inits2 =
                 Objects.requireNonNull(inits.getInits(), "for-loop inits are mandatory");
             LoopInitializer li = inits2.get(0);
             if (li instanceof LocalVariableDeclaration) {
@@ -101,7 +101,7 @@ public class For extends LoopStatement implements VariableScope {
 
     public @Nullable VariableSpecification getVariableInScope(String name) {
         if (inits != null) {
-            final ImmutableArray<LoopInitializer> inits2 =
+            final ImmutableList<LoopInitializer> inits2 =
                 Objects.requireNonNull(inits.getInits(), "for-loop inits are mandatory");
             LoopInitializer li = inits2.get(0);
             if (li instanceof LocalVariableDeclaration) {

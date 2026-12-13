@@ -6,6 +6,9 @@ package de.uka.ilkd.key.smt;
 
 import java.util.Objects;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Encapsulates the result of a single solver.
  */

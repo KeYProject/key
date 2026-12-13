@@ -5,6 +5,8 @@
 package de.uka.ilkd.key.strategy;
 
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.java.TypeConverter;
 import de.uka.ilkd.key.logic.NamespaceSet;
 import de.uka.ilkd.key.proof.Goal;

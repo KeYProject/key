@@ -506,7 +506,7 @@ public class TestTermLabelManager {
      * deliberately.
      */
     @SuppressWarnings("NullAway")
-    private static ImmutableArray<TermLabel> instantiateLabelsNoContext(Services services,
+    private static ImmutableList<TermLabel> instantiateLabelsNoContext(Services services,
             PosInOccurrence pos, Rule rule, JTerm taclet) {
         return TermLabelManager.instantiateLabels(new TermLabelState(), services, pos, rule, null,
             null, null, taclet, null);

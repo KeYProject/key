@@ -15,7 +15,6 @@ import de.uka.ilkd.key.java.ast.statement.For;
 import de.uka.ilkd.key.rule.inst.SVInstantiations;
 import de.uka.ilkd.key.util.Debug;
 
-import org.key_project.util.collection.ImmutableArray;
 import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.NullMarked;
@@ -39,7 +38,7 @@ public class Unpack extends ProgramTransformer {
             SVInstantiations svInst) {
         Debug.assertTrue(pe instanceof For, "Unpack cannot handle ", pe);
         final For astFor = (For) pe;
-        final ImmutableArray<LoopInitializer> initializers = Objects.requireNonNull(
+        final ImmutableList<LoopInitializer> initializers = Objects.requireNonNull(
             astFor.getInitializers(), "no initializers for unpacked for loop");
         final Statement[] loopInitStatementList = new Statement[initializers.size() + 1];
         for (int i = 0; i < loopInitStatementList.length - 1; i++) {

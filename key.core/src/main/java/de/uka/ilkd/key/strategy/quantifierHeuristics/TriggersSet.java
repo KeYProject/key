@@ -418,7 +418,7 @@ public class TriggersSet {
             final Set<JTerm> result = new LinkedHashSet<>();
             if (i >= possibleSubs.length) {
                 final JTerm combined = services.getTermFactory().createTerm(originalTerm.op(),
-                    new ImmutableArray<>(chosenSubs), boundVars);
+                    ImmutableList.asArray(chosenSubs), boundVars);
                 result.add(combined);
                 return result;
             }

@@ -27,7 +27,7 @@ import de.uka.ilkd.key.speclang.FunctionalOperationContract;
 
 import org.key_project.logic.op.Operator;
 import org.key_project.logic.sort.Sort;
-import org.key_project.util.collection.ImmutableArray;
+import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -61,7 +61,7 @@ public record ProofInfo(Proof proof, Services services) {
             return null;
 
         StringBuilder params = new StringBuilder();
-        ImmutableArray<ParameterDeclaration> paramDecls = m.getParameters();
+        ImmutableList<ParameterDeclaration> paramDecls = m.getParameters();
         if (paramDecls == null) {
             throw new NullPointerException("Method under test has no parameter list.");
         }

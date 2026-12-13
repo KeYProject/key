@@ -419,6 +419,8 @@ public class LoopScopeInvariantRule extends AbstractLoopInvariantRule {
     private Pair<Optional<Label>, Statement> findLoopLabel(
             RuleApp ruleApp, While whileLoop) {
         Optional<Label> loopLabel = Optional.empty();
+        final PosInOccurrence pio = Objects.requireNonNull(ruleApp.posInOccurrence(),
+            "rule application needs a position in occurrence");
         Statement stmtToRepl = whileLoop;
 
         ImmutableList<ProgramPrefix> prefixElems =

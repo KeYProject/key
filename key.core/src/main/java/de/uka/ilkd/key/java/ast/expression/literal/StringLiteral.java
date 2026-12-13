@@ -32,6 +32,7 @@ import org.key_project.logic.Name;
 import org.key_project.util.ExtList;
 
 import com.github.javaparser.utils.StringEscapeUtils;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 @NullMarked

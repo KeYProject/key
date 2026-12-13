@@ -180,12 +180,11 @@ public abstract class AbstractMediatorUserInterfaceControl extends AbstractUserI
                     macroSideProofDisposing(info, initiatingProof, e.getSource());
                 }
 
-                    @Override
-                    public void proofDisposed(ProofDisposedEvent e) {
-                        // Nothing to do
-                    }
-                });
-            }
+                @Override
+                public void proofDisposed(ProofDisposedEvent e) {
+                    // Nothing to do
+                }
+            });
             // stop interface again, because it is activated by the proof
             // change through startProver; the ProofMacroWorker will activate
             // it again at the right time.
@@ -237,6 +236,7 @@ public abstract class AbstractMediatorUserInterfaceControl extends AbstractUserI
             proofFolder = ProofIndependentSettings.DEFAULT_INSTANCE.getGeneralSettings()
                     .getLastUsedPathEnsureFolder().toPath();
         }
+        final Path toSave = proofFolder.resolve(filename);
         final KeYResourceManager krm = KeYResourceManager.getManager();
         final ProofSaver ps = new ProofSaver(proof, toSave.toAbsolutePath(), krm.getSHA1());
         final String errorMsg = ps.save();

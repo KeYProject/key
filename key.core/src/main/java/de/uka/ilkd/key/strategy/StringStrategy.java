@@ -5,6 +5,8 @@
 package de.uka.ilkd.key.strategy;
 
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.ldt.BooleanLDT;
 import de.uka.ilkd.key.ldt.CharListLDT;
 import de.uka.ilkd.key.ldt.SeqLDT;

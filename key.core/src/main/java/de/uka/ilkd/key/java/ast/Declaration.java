@@ -9,7 +9,6 @@ import de.uka.ilkd.key.java.ast.declaration.Modifier;
 import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.NullMarked;
-import org.jspecify.annotations.Nullable;
 
 /**
  * Declaration. taken from COMPOST and changed to achieve an immutable structure

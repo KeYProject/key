@@ -92,7 +92,7 @@ public final class ApplyUpdateOnRigidCondition implements VariableCondition {
             }
 
             return services.getTermFactory().createTerm(phi.op(), updatedSubs, phi.boundVars(),
-                new ImmutableArray<>());
+                ImmutableList.asArray());
         }
 
         // Here we have to check for name collisions as there are free variables in u

@@ -17,6 +17,9 @@ import org.key_project.prover.engine.ProofSearchInformation;
 import org.key_project.prover.engine.impl.DefaultTaskFinishedInfo;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * An information object with additional information about the finished proof macro. The source is
  * always a proof macro and the result is always a list of goals. This information is created and

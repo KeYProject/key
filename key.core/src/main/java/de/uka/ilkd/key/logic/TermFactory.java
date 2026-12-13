@@ -16,6 +16,7 @@ import org.key_project.util.GenerationalCache;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
@@ -33,6 +34,8 @@ public final class TermFactory {
 
 
     private static final ImmutableListArray<JTerm> NO_SUBTERMS =
+        ImmutableList.asArray();
+    private static final ImmutableListArray<QuantifiableVariable> NO_BOUND_VARS =
         ImmutableList.asArray();
     private final GenerationalCache<JTerm, JTerm> cache;
 
@@ -124,7 +127,7 @@ public final class TermFactory {
             ImmutableList<QuantifiableVariable> boundVars,
             ImmutableList<TermLabel> labels, String origin) {
 
-        final ImmutableArray<QuantifiableVariable> boundVarsNonNull =
+        final ImmutableList<QuantifiableVariable> boundVarsNonNull =
             boundVars != null ? boundVars : NO_BOUND_VARS;
         final TermImpl newTerm =
             (labels == null || labels.isEmpty()

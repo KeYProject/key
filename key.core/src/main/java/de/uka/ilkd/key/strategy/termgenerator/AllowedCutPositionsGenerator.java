@@ -16,7 +16,6 @@ import org.key_project.prover.sequent.PosInOccurrence;
 import org.key_project.prover.strategy.costbased.MutableState;
 import org.key_project.prover.strategy.costbased.termgenerator.TermGenerator;
 
-import org.jspecify.annotations.NullMarked;
 
 /**
  * Enumerate potential subformulas of a formula that could be used for a cut (taclet cut_direct).

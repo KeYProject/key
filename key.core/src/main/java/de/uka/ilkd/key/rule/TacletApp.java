@@ -40,7 +40,7 @@ import org.key_project.prover.rules.instantiation.*;
 import org.key_project.prover.sequent.*;
 import org.key_project.util.collection.*;
 
-import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import static org.key_project.logic.op.Function.FunctionKind.*;

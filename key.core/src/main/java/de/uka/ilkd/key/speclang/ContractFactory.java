@@ -1001,7 +1001,7 @@ public class ContractFactory {
             Objects.requireNonNull(forClass.getJavaType(), "no java type").getFullName();
         final String specifiedInName =
             Objects.requireNonNull(specifiedIn.getJavaType(), "no java type").getFullName();
-        final ImmutableArray<KeYJavaType> paramTypes =
+        final ImmutableList<KeYJavaType> paramTypes =
             Objects.requireNonNull(target.getParamTypes(), "no parameter types for " + target);
         return forClassName + "[" + specifiedInName + "::" + methodShortName + "("
             + concatenate(",", paramTypes) + ")" + "]" + "." + baseName;

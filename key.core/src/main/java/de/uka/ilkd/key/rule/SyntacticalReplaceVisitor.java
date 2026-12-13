@@ -411,7 +411,6 @@ public class SyntacticalReplaceVisitor implements DefaultVisitor {
         return TermLabelManager.instantiateLabels(termLabelState, services,
             applicationPosInOccurrence, rule, ruleApp, goal, labelHint, tacletTerm,
             tb.tf().createTerm(newTermOp, newTermSubs, newTermBoundVars, newTermOriginalLabels));
-        return labels;
     }
 
     private Operator handleParametricFunction(ParametricFunctionInstance pfi) {

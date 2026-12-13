@@ -10,7 +10,6 @@ import de.uka.ilkd.key.java.ast.NonTerminalProgramElement;
 import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.NullMarked;
-import org.jspecify.annotations.Nullable;
 
 @NullMarked
 public interface ILoopInit extends NonTerminalProgramElement {

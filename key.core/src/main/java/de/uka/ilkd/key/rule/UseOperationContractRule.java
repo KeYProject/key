@@ -32,6 +32,7 @@ import de.uka.ilkd.key.logic.sort.ProgramSVSort;
 import de.uka.ilkd.key.proof.Goal;
 import de.uka.ilkd.key.proof.OpReplacer;
 import de.uka.ilkd.key.proof.init.ContractPO;
+import de.uka.ilkd.key.proof.init.InitConfig;
 import de.uka.ilkd.key.proof.init.StoredEnclosingInstances;
 import de.uka.ilkd.key.proof.mgt.ComplexRuleJustificationBySpec;
 import de.uka.ilkd.key.proof.mgt.RuleJustificationBySpec;
@@ -49,6 +50,7 @@ import org.key_project.prover.sequent.PosInOccurrence;
 import org.key_project.prover.sequent.SequentFormula;
 import org.key_project.util.collection.*;
 
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
@@ -171,7 +173,7 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
                 && !(rp instanceof TypeReference)) {
             return null;
         } else {
-            return new MethodCall(actualResult, mr);
+            return new Pair<>(actualResult, mr);
         }
     }
 
@@ -474,12 +476,13 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
         }
 
         // active statement must be method call or new
-        final MethodCall methodCall = getMethodCall(progPost.javaBlock(), services);
+        final Pair<Expression, MethodOrConstructorReference> methodCall =
+            getMethodCall(progPost.javaBlock(), services);
         if (methodCall == null) {
             return null;
         }
-        final Expression actualResult = methodCall.actualResult();
-        final MethodOrConstructorReference mr = methodCall.mr();
+        final Expression actualResult = methodCall.first;
+        final MethodOrConstructorReference mr = methodCall.second;
         assert mr != null;
         // arguments of method call must be simple expressions
         final ExecutionContext ec =
@@ -918,6 +921,10 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
                     "no KeYJavaType for static type " + inst.staticType),
                 contractResult, contractSelf, atPres, freeSpecPost, services);
             freeExcPost = inst.pm.isConstructor() ? freePost : tb.tt();
+            final JTerm anonAssumptionNonNull = Objects.requireNonNull(anonAssumption,
+                "no anonymous heap assumption has been computed");
+            final JTerm anonUpdateNonNull = Objects.requireNonNull(anonUpdate,
+                "no anonymous heap update has been computed");
             final JTerm enclosingInstanceStored = computeEnclosingInstanceStored(baseHeapTerm);
             final JTerm normalFreePost = enclosingInstanceStored == null ? freePost
                     : tb.and(freePost, enclosingInstanceStored);

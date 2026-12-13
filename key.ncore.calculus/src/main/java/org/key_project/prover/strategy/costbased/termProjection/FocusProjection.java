@@ -4,12 +4,16 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package org.key_project.prover.strategy.costbased.termProjection;
 
+import java.util.Objects;
+
 import org.key_project.logic.Term;
 import org.key_project.prover.proof.ProofGoal;
 import org.key_project.prover.rules.RuleApp;
 import org.key_project.prover.sequent.PosInOccurrence;
 import org.key_project.prover.strategy.costbased.MutableState;
 import org.key_project.prover.strategy.costbased.feature.WeakStableCost;
+
+import org.jspecify.annotations.NullMarked;
 
 /// Projection of a rule application to its focus (the term or formula that the rule operates on,
 /// that for taclets is described using `\find`, and that can be modified by the rule).
