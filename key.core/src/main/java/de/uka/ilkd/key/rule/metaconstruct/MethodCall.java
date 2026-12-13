@@ -81,7 +81,7 @@ public final class MethodCall extends ProgramTransformer {
     protected @Nullable ReferencePrefix newContext;
     protected ProgramVariable pvar;
     private final IExecutionContext execContextSV;
-    private ExecutionContext execContext;
+    private @Nullable ExecutionContext execContext;
     protected ImmutableListArray<Expression> arguments;
     protected KeYJavaType staticPrefixType;
 

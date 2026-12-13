@@ -16,6 +16,7 @@ import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Throws.
@@ -30,7 +31,7 @@ public class Throws extends JavaNonTerminalProgramElement implements TypeReferen
     /**
      * Exceptions thrown.
      */
-    protected final ImmutableListArray<TypeReference> exceptions;
+    protected final @Nullable ImmutableListArray<TypeReference> exceptions;
 
     /**
      * Throws.

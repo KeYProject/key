@@ -36,9 +36,9 @@ public abstract class TypeDeclaration extends JavaDeclaration
 
     private static final Logger LOGGER = LoggerFactory.getLogger(TypeDeclaration.class);
 
-    protected final ProgramElementName name;
+    protected final @Nullable ProgramElementName name;
 
-    protected final ProgramElementName fullName;
+    protected final @Nullable ProgramElementName fullName;
 
     protected final ImmutableListArray<MemberDeclaration> members;
 
