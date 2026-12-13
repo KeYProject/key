@@ -8,7 +8,11 @@ import java.util.Optional;
 
 import com.github.javaparser.JavaParser;
 import com.github.javaparser.ParserConfiguration;
+import com.github.javaparser.ast.CompilationUnit;
+import com.github.javaparser.ast.body.MethodDeclaration;
 import com.github.javaparser.ast.body.VariableDeclarator;
+import com.github.javaparser.ast.expr.Expression;
+import com.github.javaparser.ast.stmt.ReturnStmt;
 import com.github.javaparser.symbolsolver.JavaSymbolSolver;
 import com.github.javaparser.symbolsolver.resolution.typesolvers.ReflectionTypeSolver;
 import org.junit.jupiter.api.Test;
@@ -17,10 +21,12 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 /**
- * Compares the values of constant variables with the values that Java computes.
+ * Compares the values of constant variables and constant expressions with the values that Java
+ * computes.
  */
 class ConstantExpressionEvaluatorTest {
     private static final String CONTEXT = """
@@ -41,15 +47,46 @@ class ConstantExpressionEvaluatorTest {
             interface I { int K = 7; }
             """;
 
-    private static Optional<Object> valueOfX(String type, String initializer) {
+    private static final String EXPRESSION_CONTEXT = """
+            class T {
+                static final char C = 97, MAX = 65535;
+                static final int K = 'a';
+                static final long A = 9007199254740993L, B = 9007199254740992L;
+                static final String S = "b", U = "c";
+                static final Object OBJECT = "b";
+                static final String BLANK;
+                static { BLANK = "b"; }
+                String name;
+                T self() { return this; }
+                static String id(String s) { return s; }
+                Object m(boolean flag, String[] arr, String x, T t) {
+                    final char L = 97;
+                    return %s;
+                }
+            }
+            """;
+
+    private static CompilationUnit parse(String source) {
         var configuration = new ParserConfiguration()
                 .setLanguageLevel(ParserConfiguration.LanguageLevel.JAVA_21)
                 .setSymbolResolver(new JavaSymbolSolver(new ReflectionTypeSolver()));
-        var unit = new JavaParser(configuration).parse(CONTEXT.formatted(type, initializer))
-                .getResult().orElseThrow();
+        return new JavaParser(configuration).parse(source).getResult().orElseThrow();
+    }
+
+    private static Optional<Object> valueOfX(String type, String initializer) {
+        var unit = parse(CONTEXT.formatted(type, initializer));
         VariableDeclarator x = unit.findFirst(VariableDeclarator.class,
             v -> v.getNameAsString().equals("X")).orElseThrow();
         return new ConstantExpressionEvaluator().valueOf(x);
+    }
+
+    /** Returns the literal of the expression that {@code m} returns. */
+    private static String literalOf(String expression) throws EvaluationException {
+        Expression returned = parse(EXPRESSION_CONTEXT.formatted(expression))
+                .findFirst(MethodDeclaration.class, m -> m.getNameAsString().equals("m"))
+                .flatMap(m -> m.findFirst(ReturnStmt.class))
+                .flatMap(ReturnStmt::getExpression).orElseThrow();
+        return new ConstantExpressionEvaluator().evaluate(returned).toString();
     }
 
     static Arguments[] constants() {
@@ -118,6 +155,65 @@ class ConstantExpressionEvaluatorTest {
     @MethodSource("notConstant")
     void notConstant(String type, String initializer) {
         assertEquals(Optional.empty(), valueOfX(type, initializer));
+    }
+
+    static Arguments[] constantExpressions() {
+        return new Arguments[] {
+            arguments("C", "'a'"),
+            arguments("L", "'a'"),
+            arguments("MAX", "'\uffff'"),
+            arguments("K", "97"),
+            arguments("C + 3", "100"),
+            arguments("C == 97", "true"),
+            arguments("K == 97", "true"),
+            arguments("A == B", "false"),
+            arguments("\"\" + C", "\"a\""),
+            arguments("\"\" + K", "\"97\""),
+            arguments("\"a\" + T.S", "\"ab\""),
+            arguments("\"a\" + T.U", "\"ac\""),
+            arguments("\"\" + (char) 98", "\"b\""),
+            arguments("\"\" + (int) 'a'", "\"97\""),
+            arguments("\"\" + (double) 'a'", "\"97.0\""),
+            arguments("\"\" + (float) 'a'", "\"97.0\""),
+            arguments("\"\" + 1.5", "\"1.5\""),
+            arguments("\"\" + 16777217f", "\"1.6777216E7\""),
+            arguments("\"\" + 16777217d", "\"1.6777217E7\""),
+            arguments("\"a\" + (true ? \"b\" : \"c\")", "\"ab\""),
+            arguments("\"\" + (false ? 'a' : 98)", "\"b\""),
+            arguments("\"\" + (true ? 1 : 'a')", "\"\u0001\""),
+            arguments("\"\" + (true ? 'a' : 70000)", "\"97\""),
+            arguments("\"\" + (false ? (byte) 1 : 'a')", "\"97\""),
+            arguments("\"\" + (true ? (byte) 200 : (short) 1)", "\"-56\""),
+            arguments("\"\" + (true ? 1 : 2.0)", "\"1.0\""),
+            arguments("\"\" + (true ? 1L : 2.0f)", "\"1.0\""),
+            arguments("true ? 1 : 2L", "1L"),
+            arguments("false ? true : false", "false"),
+            arguments("\"a\" + '\\n'", "\"a\\n\""),
+            arguments("\"a\" + '\\\\' + \"n\"", "\"a\\\\n\""),
+        };
+    }
+
+    @ParameterizedTest
+    @MethodSource("constantExpressions")
+    void constantExpression(String expression, String literal) throws EvaluationException {
+        assertEquals(literal, literalOf(expression));
+    }
+
+    static String[] notConstantExpressions() {
+        return new String[] {
+            "\"a\" + null", "\"a\" + id(\"b\")", "\"a\" + arr[1]",
+            "\"a\" + (flag ? \"b\" : \"c\")", "\"a\" + new String(\"b\")", "\"a\" + (String) x",
+            "\"Name[\" + \"name=\" + name + \"]\"", "name == null",
+            "\"x\" + (true ? \"a\" : name)", "\"x\" + (false ? id(\"a\") : \"b\")",
+            "true ? \"a\" : 1", "\"a\" + T.OBJECT", "\"a\" + T.BLANK",
+            "\"a\" + self().S", "\"a\" + t.S", "\"a\" + this.S",
+        };
+    }
+
+    @ParameterizedTest
+    @MethodSource("notConstantExpressions")
+    void notConstantExpression(String expression) {
+        assertThrows(EvaluationException.class, () -> literalOf(expression));
     }
 
     @Test
