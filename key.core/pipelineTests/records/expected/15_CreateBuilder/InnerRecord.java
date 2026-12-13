@@ -21,7 +21,7 @@ public class OuterClass {
           @*/
         @javax.annotation.processing.Generated("RecordClassBuilder")
         public MyRecord(String test) {
-            //Created by RecordClassBuilder.java:135
+            //Created by RecordClassBuilder.java:132
             this.test = test;
         }
 
@@ -75,7 +75,7 @@ public class OuterClass {
 
         public void $init(String test) {
             super.$init();
-            //Created by RecordClassBuilder.java:135
+            //Created by RecordClassBuilder.java:132
             this.test = test;
         }
 
@@ -86,35 +86,35 @@ public class OuterClass {
             if (!@($classInitialized)) {
                 if (!@($classInitializationInProgress)) {
                     if (!@($classPrepared)) {
-                        //Created by ClassInitializeMethodBuilder.java:220
+                        //Created by ClassInitializeMethodBuilder.java:196
                         @($clprepare());
                     }
                     if (@($classErroneous)) {
                         throw new java.lang.NoClassDefFoundError();
                     }
-                    //Created by ClassInitializeMethodBuilder.java:244
+                    //Created by ClassInitializeMethodBuilder.java:220
                     @($classInitializationInProgress) = true;
                     try {
                         @(java.lang.Record.$clinit());
-                    }//Created by ClassInitializeMethodBuilder.java:195
+                    }//Created by ClassInitializeMethodBuilder.java:171
                      catch (java.lang.Error err) {
-                        //Created by ClassInitializeMethodBuilder.java:155
+                        //Created by ClassInitializeMethodBuilder.java:131
                         @($classInitializationInProgress) = false;
-                        //Created by ClassInitializeMethodBuilder.java:156
+                        //Created by ClassInitializeMethodBuilder.java:132
                         @($classErroneous) = true;
                         throw err;
                     } catch (java.lang.Throwable twa) {
-                        //Created by ClassInitializeMethodBuilder.java:155
+                        //Created by ClassInitializeMethodBuilder.java:131
                         @($classInitializationInProgress) = false;
-                        //Created by ClassInitializeMethodBuilder.java:156
+                        //Created by ClassInitializeMethodBuilder.java:132
                         @($classErroneous) = true;
                         throw new java.lang.ExceptionInInitializerError(twa);
                     }
-                    //Created by ClassInitializeMethodBuilder.java:250
+                    //Created by ClassInitializeMethodBuilder.java:226
                     @($classInitializationInProgress) = false;
-                    //Created by ClassInitializeMethodBuilder.java:252
+                    //Created by ClassInitializeMethodBuilder.java:228
                     @($classErroneous) = false;
-                    //Created by ClassInitializeMethodBuilder.java:254
+                    //Created by ClassInitializeMethodBuilder.java:230
                     @($classInitialized) = true;
                 }
             }
@@ -174,35 +174,35 @@ public class OuterClass {
         if (!@($classInitialized)) {
             if (!@($classInitializationInProgress)) {
                 if (!@($classPrepared)) {
-                    //Created by ClassInitializeMethodBuilder.java:220
+                    //Created by ClassInitializeMethodBuilder.java:196
                     @($clprepare());
                 }
                 if (@($classErroneous)) {
                     throw new java.lang.NoClassDefFoundError();
                 }
-                //Created by ClassInitializeMethodBuilder.java:244
+                //Created by ClassInitializeMethodBuilder.java:220
                 @($classInitializationInProgress) = true;
                 try {
                     @(java.lang.Object.$clinit());
-                }//Created by ClassInitializeMethodBuilder.java:195
+                }//Created by ClassInitializeMethodBuilder.java:171
                  catch (java.lang.Error err) {
-                    //Created by ClassInitializeMethodBuilder.java:155
+                    //Created by ClassInitializeMethodBuilder.java:131
                     @($classInitializationInProgress) = false;
-                    //Created by ClassInitializeMethodBuilder.java:156
+                    //Created by ClassInitializeMethodBuilder.java:132
                     @($classErroneous) = true;
                     throw err;
                 } catch (java.lang.Throwable twa) {
-                    //Created by ClassInitializeMethodBuilder.java:155
+                    //Created by ClassInitializeMethodBuilder.java:131
                     @($classInitializationInProgress) = false;
-                    //Created by ClassInitializeMethodBuilder.java:156
+                    //Created by ClassInitializeMethodBuilder.java:132
                     @($classErroneous) = true;
                     throw new java.lang.ExceptionInInitializerError(twa);
                 }
-                //Created by ClassInitializeMethodBuilder.java:250
+                //Created by ClassInitializeMethodBuilder.java:226
                 @($classInitializationInProgress) = false;
-                //Created by ClassInitializeMethodBuilder.java:252
+                //Created by ClassInitializeMethodBuilder.java:228
                 @($classErroneous) = false;
-                //Created by ClassInitializeMethodBuilder.java:254
+                //Created by ClassInitializeMethodBuilder.java:230
                 @($classInitialized) = true;
             }
         }
