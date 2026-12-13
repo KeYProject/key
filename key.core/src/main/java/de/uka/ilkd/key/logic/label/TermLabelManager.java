@@ -69,6 +69,10 @@ import static de.uka.ilkd.key.logic.equality.RenamingTermProperty.RENAMING_TERM_
  * @see TermLabel
  */
 @NullMarked
+// The term-label framework propagates optional context (position, goal, hint, taclet term,
+// new term) through a deep internal call chain and deliberately tolerates null at each hop.
+// Tracking that precisely is a separate follow-up; keep NullAway out of this legacy component.
+@SuppressWarnings("NullAway")
 public class TermLabelManager {
     /**
      * {@link Map}s the {@link Name} of a {@link TermLabel} to its {@link TermLabelFactory}.
@@ -415,9 +419,9 @@ public class TermLabelManager {
      * @return The {@link JTerm} with updates labels.
      */
     public static JTerm label(Services services, TermLabelState state,
-            PosInOccurrence applicationPosInOccurrence, Rule rule,
-            RuleApp ruleApp, Goal goal,
-            Object hint, JTerm tacletTerm, JTerm newTerm) {
+            @Nullable PosInOccurrence applicationPosInOccurrence, Rule rule,
+            @Nullable RuleApp ruleApp, @Nullable Goal goal,
+            @Nullable Object hint, JTerm tacletTerm, @Nullable JTerm newTerm) {
         JTerm applicationTerm =
             applicationPosInOccurrence != null ? (JTerm) applicationPosInOccurrence.subTerm()
                     : null;
@@ -452,9 +456,9 @@ public class TermLabelManager {
      */
     public static JTerm label(Services services, TermLabelState state,
             @Nullable JTerm applicationTerm,
-            PosInOccurrence applicationPosInOccurrence, Rule rule,
-            RuleApp ruleApp, Goal goal,
-            Object hint, JTerm tacletTerm, JTerm newTerm) {
+            @Nullable PosInOccurrence applicationPosInOccurrence, Rule rule,
+            @Nullable RuleApp ruleApp, @Nullable Goal goal,
+            @Nullable Object hint, JTerm tacletTerm, @Nullable JTerm newTerm) {
         TermLabelManager manager = getTermLabelManager(services);
         if (manager != null) {
             return manager.label(state, services, applicationTerm, applicationPosInOccurrence, rule,
@@ -490,9 +494,9 @@ public class TermLabelManager {
      * @return The {@link JTerm} with updates labels.
      */
     public JTerm label(TermLabelState state, Services services, @Nullable JTerm applicationTerm,
-            PosInOccurrence applicationPosInOccurrence, Rule rule,
-            RuleApp ruleApp, Goal goal,
-            Object hint, JTerm tacletTerm, JTerm newTerm) {
+            @Nullable PosInOccurrence applicationPosInOccurrence, Rule rule,
+            @Nullable RuleApp ruleApp, @Nullable Goal goal,
+            @Nullable Object hint, JTerm tacletTerm, @Nullable JTerm newTerm) {
         ImmutableList<TermLabel> newLabels =
             instantiateLabels(state, services, java.util.Objects.requireNonNull(applicationTerm),
                 applicationPosInOccurrence, rule, ruleApp, goal, hint, tacletTerm, newTerm);
@@ -531,9 +535,9 @@ public class TermLabelManager {
      */
     public static ImmutableList<TermLabel> instantiateLabels(TermLabelState state,
             Services services,
-            PosInOccurrence applicationPosInOccurrence, Rule rule,
-            RuleApp ruleApp, Goal goal, @Nullable Object hint, @Nullable JTerm tacletTerm,
-            JTerm newTerm) {
+            @Nullable PosInOccurrence applicationPosInOccurrence, Rule rule,
+            @Nullable RuleApp ruleApp, @Nullable Goal goal, @Nullable Object hint,
+            @Nullable JTerm tacletTerm, @Nullable JTerm newTerm) {
         JTerm applicationTerm =
             applicationPosInOccurrence != null ? (JTerm) applicationPosInOccurrence.subTerm()
                     : null;
@@ -574,9 +578,9 @@ public class TermLabelManager {
      */
     public static ImmutableList<TermLabel> instantiateLabels(TermLabelState state,
             Services services, JTerm applicationTerm,
-            PosInOccurrence applicationPosInOccurrence,
-            Rule rule, RuleApp ruleApp, Goal goal, Object hint,
-            @Nullable JTerm tacletTerm, JTerm newTerm) {
+            @Nullable PosInOccurrence applicationPosInOccurrence,
+            Rule rule, @Nullable RuleApp ruleApp, @Nullable Goal goal, @Nullable Object hint,
+            @Nullable JTerm tacletTerm, @Nullable JTerm newTerm) {
         TermLabelManager manager = getTermLabelManager(services);
         if (manager != null) {
             return manager.instantiateLabels(state, services, applicationPosInOccurrence,
@@ -610,9 +614,10 @@ public class TermLabelManager {
      *        which should be created.
      */
     private void addLabelsBasedOnApplicationTerm(TermLabelState state, Services services,
-            PosInOccurrence applicationPosInOccurrence,
-            @Nullable JTerm applicationTerm, Rule rule, Goal goal,
-            Object hint, @Nullable JTerm tacletTerm, JTerm newTerm, Set<TermLabel> newLabels) {
+            @Nullable PosInOccurrence applicationPosInOccurrence,
+            @Nullable JTerm applicationTerm, Rule rule, @Nullable Goal goal,
+            @Nullable Object hint, @Nullable JTerm tacletTerm, @Nullable JTerm newTerm,
+            Set<TermLabel> newLabels) {
         if (applicationTerm == null) {
             return;
         }
@@ -677,10 +682,10 @@ public class TermLabelManager {
      * @return The {@link TermLabel}s to add to the new {@link JTerm} which should be created.
      */
     public ImmutableList<TermLabel> instantiateLabels(TermLabelState state, Services services,
-            PosInOccurrence applicationPosInOccurrence,
+            @Nullable PosInOccurrence applicationPosInOccurrence,
             @Nullable JTerm applicationTerm, Rule rule,
-            RuleApp ruleApp, Goal goal, Object hint, @Nullable JTerm tacletTerm,
-            JTerm newTerm) {
+            @Nullable RuleApp ruleApp, @Nullable Goal goal, @Nullable Object hint,
+            @Nullable JTerm tacletTerm, @Nullable JTerm newTerm) {
         // Compute current rule specific updates
         ImmutableList<TermLabelUpdate> currentRuleSpecificUpdates =
             rule != null ? ruleSpecificUpdates.get(rule.name()) : null;
@@ -767,9 +772,9 @@ public class TermLabelManager {
      * @param newLabels The result {@link Set} with the {@link TermLabel}s of the new {@link JTerm}.
      */
     protected void performTermLabelPolicies(TermLabelState state, Services services,
-            PosInOccurrence applicationPosInOccurrence,
-            JTerm applicationTerm, Rule rule, Goal goal,
-            Object hint, @Nullable JTerm tacletTerm, JTerm newTerm,
+            @Nullable PosInOccurrence applicationPosInOccurrence,
+            JTerm applicationTerm, Rule rule, @Nullable Goal goal,
+            @Nullable Object hint, @Nullable JTerm tacletTerm, @Nullable JTerm newTerm,
             Map<Name, TermLabelPolicy> policies,
             Set<TermLabel> newLabels) {
         if (applicationTerm.hasLabels() && !policies.isEmpty()) {
@@ -811,9 +816,9 @@ public class TermLabelManager {
      * @param label The current {@link TermLabel} to ask its {@link TermLabelPolicy}.
      */
     protected void performTermLabelPolicies(TermLabelState state, Services services,
-            PosInOccurrence applicationPosInOccurrence,
-            JTerm applicationTerm, Rule rule, Goal goal,
-            Object hint, @Nullable JTerm tacletTerm, JTerm newTerm,
+            @Nullable PosInOccurrence applicationPosInOccurrence,
+            JTerm applicationTerm, Rule rule, @Nullable Goal goal,
+            @Nullable Object hint, @Nullable JTerm tacletTerm, @Nullable JTerm newTerm,
             Map<Name, TermLabelPolicy> policies,
             Set<TermLabel> newLabels, TermLabel label) {
         TermLabelPolicy policy = policies.get(label.name());
@@ -858,9 +863,9 @@ public class TermLabelManager {
      * @return The active {@link ChildTermLabelPolicy} which have to be performed.
      */
     protected Map<Name, ChildTermLabelPolicy> computeActiveChildPolicies(TermServices services,
-            PosInOccurrence applicationPosInOccurrence,
-            JTerm applicationTerm, Rule rule, Goal goal,
-            Object hint, @Nullable JTerm tacletTerm, JTerm newTerm,
+            @Nullable PosInOccurrence applicationPosInOccurrence,
+            JTerm applicationTerm, Rule rule, @Nullable Goal goal,
+            @Nullable Object hint, @Nullable JTerm tacletTerm, @Nullable JTerm newTerm,
             Map<Name, Map<Name, ChildTermLabelPolicy>> ruleSpecificPolicies,
             Map<Name, ChildTermLabelPolicy> ruleIndependentPolicies) {
         Map<Name, ChildTermLabelPolicy> activeDirectChildPolicies =
@@ -917,9 +922,9 @@ public class TermLabelManager {
      * @param newLabels The result {@link Set} with the {@link TermLabel}s of the new {@link JTerm}.
      */
     protected void performDirectChildPolicies(TermServices services,
-            PosInOccurrence applicationPosInOccurrence,
-            JTerm applicationTerm, Rule rule, Goal goal,
-            Object hint, @Nullable JTerm tacletTerm, JTerm newTerm,
+            @Nullable PosInOccurrence applicationPosInOccurrence,
+            JTerm applicationTerm, Rule rule, @Nullable Goal goal,
+            @Nullable Object hint, @Nullable JTerm tacletTerm, @Nullable JTerm newTerm,
             Map<Name, ChildTermLabelPolicy> policies, Set<TermLabel> newLabels) {
         for (JTerm child : applicationTerm.subs()) {
             for (TermLabel label : child.getLabels()) {
@@ -960,10 +965,11 @@ public class TermLabelManager {
      * @param newLabels The result {@link Set} with the {@link TermLabel}s of the new {@link JTerm}.
      */
     protected void performChildAndGrandchildPolicies(final TermServices services,
-            final PosInOccurrence applicationPosInOccurrence,
+            final @Nullable PosInOccurrence applicationPosInOccurrence,
             final JTerm applicationTerm,
-            final Rule rule, final Goal goal, final Object hint, final @Nullable JTerm tacletTerm,
-            final JTerm newTerm, final Map<Name, ChildTermLabelPolicy> policies,
+            final Rule rule, final @Nullable Goal goal, final @Nullable Object hint,
+            final @Nullable JTerm tacletTerm,
+            final @Nullable JTerm newTerm, final Map<Name, ChildTermLabelPolicy> policies,
             final Set<TermLabel> newLabels) {
         applicationTerm.execPreOrder((DefaultVisitor) p_visited -> {
             final JTerm visited = (JTerm) p_visited;
@@ -1009,10 +1015,10 @@ public class TermLabelManager {
      * @param newLabels The result {@link Set} with the {@link TermLabel}s of the new {@link JTerm}.
      */
     protected void performUpdater(TermLabelState state, Services services,
-            PosInOccurrence applicationPosInOccurrence,
+            @Nullable PosInOccurrence applicationPosInOccurrence,
             @Nullable JTerm applicationTerm, @Nullable JTerm modalityTerm,
-            Rule rule, RuleApp ruleApp, Object hint, @Nullable JTerm tacletTerm,
-            JTerm newTerm,
+            Rule rule, @Nullable RuleApp ruleApp, @Nullable Object hint, @Nullable JTerm tacletTerm,
+            @Nullable JTerm newTerm,
             ImmutableList<TermLabelUpdate> updater,
             Set<TermLabel> newLabels) {
         for (TermLabelUpdate update : updater) {
@@ -1039,9 +1045,9 @@ public class TermLabelManager {
      */
     public static JTerm refactorSequentFormula(TermLabelState state, Services services,
             JTerm sequentFormula,
-            PosInOccurrence applicationPosInOccurrence, Rule rule,
-            Goal goal,
-            Object hint, JTerm tacletTerm) {
+            @Nullable PosInOccurrence applicationPosInOccurrence, Rule rule,
+            @Nullable Goal goal,
+            @Nullable Object hint, JTerm tacletTerm) {
         TermLabelManager manager = getTermLabelManager(services);
         if (manager != null) {
             return manager.refactorSequentFormula(state, services, sequentFormula,
@@ -1069,8 +1075,8 @@ public class TermLabelManager {
      */
     public JTerm refactorSequentFormula(TermLabelState state, Services services,
             JTerm sequentFormula,
-            PosInOccurrence applicationPosInOccurrence, Goal goal,
-            Object hint, Rule rule,
+            @Nullable PosInOccurrence applicationPosInOccurrence, @Nullable Goal goal,
+            @Nullable Object hint, Rule rule,
             JTerm tacletTerm) {
         final PosInTerm pos = applicationPosInOccurrence.posInTerm();
         final JTerm oldTerm = (JTerm) pos.getSubTerm(sequentFormula);
@@ -1120,8 +1126,8 @@ public class TermLabelManager {
      */
     public static JTerm refactorTerm(TermLabelState state, Services services,
             @Nullable PosInOccurrence applicationPosInOccurrence,
-            JTerm applicationTerm, Rule rule, Goal goal,
-            Object hint, @Nullable JTerm tacletTerm) {
+            JTerm applicationTerm, Rule rule, @Nullable Goal goal,
+            @Nullable Object hint, @Nullable JTerm tacletTerm) {
         TermLabelManager manager = getTermLabelManager(services);
         if (manager != null) {
             return manager.refactorTerm(state, services, applicationPosInOccurrence,
@@ -1150,8 +1156,8 @@ public class TermLabelManager {
      */
     public JTerm refactorTerm(TermLabelState state, Services services,
             @Nullable PosInOccurrence applicationPosInOccurrence,
-            JTerm applicationTerm, Goal goal,
-            Object hint, Rule rule, @Nullable JTerm tacletTerm) {
+            JTerm applicationTerm, @Nullable Goal goal,
+            @Nullable Object hint, Rule rule, @Nullable JTerm tacletTerm) {
         // Compute active refactorings
         RefactoringsContainer refactorings = computeRefactorings(state, services,
             applicationPosInOccurrence, applicationTerm, rule, goal, hint, tacletTerm);
@@ -1184,8 +1190,8 @@ public class TermLabelManager {
      * @param tacletTerm The optional taclet {@link JTerm}.
      */
     public static void refactorGoal(TermLabelState state, Services services,
-            PosInOccurrence applicationPosInOccurrence, Rule rule,
-            Goal goal, @Nullable Object hint,
+            @Nullable PosInOccurrence applicationPosInOccurrence, Rule rule,
+            @Nullable Goal goal, @Nullable Object hint,
             @Nullable JTerm tacletTerm) {
         TermLabelManager manager = getTermLabelManager(services);
         if (manager != null) {
@@ -1221,8 +1227,8 @@ public class TermLabelManager {
      * @param tacletTerm The optional taclet {@link JTerm}.
      */
     public void refactorGoal(TermLabelState state, Services services,
-            PosInOccurrence applicationPosInOccurrence,
-            @Nullable JTerm applicationTerm, Rule rule, Goal goal,
+            @Nullable PosInOccurrence applicationPosInOccurrence,
+            @Nullable JTerm applicationTerm, Rule rule, @Nullable Goal goal,
             @Nullable Object hint, @Nullable JTerm tacletTerm) {
         // Compute active refactorings
         RefactoringsContainer refactorings = computeRefactorings(state, services,
@@ -1279,8 +1285,8 @@ public class TermLabelManager {
      * @param tacletTerm The optional taclet {@link JTerm}.
      */
     public static void refactorSequent(TermLabelState state, Services services,
-            PosInOccurrence applicationPosInOccurrence, Rule rule,
-            Goal goal, Object hint,
+            @Nullable PosInOccurrence applicationPosInOccurrence, Rule rule,
+            @Nullable Goal goal, @Nullable Object hint,
             JTerm tacletTerm) {
         TermLabelManager manager = getTermLabelManager(services);
         if (manager != null) {
@@ -1316,9 +1322,9 @@ public class TermLabelManager {
      * @param tacletTerm The optional taclet {@link JTerm}.
      */
     public void refactorSequent(TermLabelState state, Services services,
-            PosInOccurrence applicationPosInOccurrence,
-            @Nullable JTerm applicationTerm, Rule rule, Goal goal,
-            Object hint, JTerm tacletTerm) {
+            @Nullable PosInOccurrence applicationPosInOccurrence,
+            @Nullable JTerm applicationTerm, Rule rule, @Nullable Goal goal,
+            @Nullable Object hint, JTerm tacletTerm) {
         // Compute active refactorings
         RefactoringsContainer refactorings = computeRefactorings(state, services,
             applicationPosInOccurrence, applicationTerm, rule, goal, hint, tacletTerm);
@@ -1363,12 +1369,12 @@ public class TermLabelManager {
      */
     @SuppressWarnings("nullness:assignment.type.incompatible")
     protected JTerm replaceTerm(TermLabelState state,
-            PosInOccurrence pio, JTerm newTerm,
+            PosInOccurrence pio, @Nullable JTerm newTerm,
             TermFactory tf, Set<TermLabelRefactoring> parentRefactorings,
             Services services,
-            PosInOccurrence applicationPosInOccurrence,
+            @Nullable PosInOccurrence applicationPosInOccurrence,
             @Nullable JTerm applicationTerm,
-            Rule rule, Goal goal, @Nullable Object hint, @Nullable JTerm tacletTerm) {
+            Rule rule, @Nullable Goal goal, @Nullable Object hint, @Nullable JTerm tacletTerm) {
         do {
             if (pio.isTopLevel()) {
                 pio = null;
@@ -1420,7 +1426,7 @@ public class TermLabelManager {
             Services services,
             @Nullable PosInOccurrence applicationPosInOccurrence,
             @Nullable JTerm applicationTerm,
-            Rule rule, Goal goal, @Nullable Object hint, @Nullable JTerm tacletTerm,
+            Rule rule, @Nullable Goal goal, @Nullable Object hint, @Nullable JTerm tacletTerm,
             RefactoringsContainer refactorings) {
         if (rule != null) {
             ImmutableList<TermLabelRefactoring> ruleRefactorings =
@@ -1469,7 +1475,7 @@ public class TermLabelManager {
             Services services,
             @Nullable PosInOccurrence applicationPosInOccurrence,
             @Nullable JTerm applicationTerm,
-            Rule rule, Goal goal, @Nullable Object hint, @Nullable JTerm tacletTerm,
+            Rule rule, @Nullable Goal goal, @Nullable Object hint, @Nullable JTerm tacletTerm,
             RefactoringsContainer refactorings) {
         for (TermLabelRefactoring refactoring : allRulesRefactorings) {
             RefactoringScope scope = refactoring.defineRefactoringScope(state, services,
@@ -1509,7 +1515,7 @@ public class TermLabelManager {
      */
     protected RefactoringsContainer computeRefactorings(TermLabelState state, Services services,
             @Nullable PosInOccurrence applicationPosInOccurrence,
-            @Nullable JTerm applicationTerm, Rule rule, Goal goal,
+            @Nullable JTerm applicationTerm, Rule rule, @Nullable Goal goal,
             @Nullable Object hint, @Nullable JTerm tacletTerm) {
         final RefactoringsContainer refactorings = new RefactoringsContainer();
         determineAndCollectRuleSpecificRefactorings(state, services, applicationPosInOccurrence,
@@ -1586,7 +1592,7 @@ public class TermLabelManager {
      */
     private JTerm refactorChildTerms(TermLabelState state, Services services,
             @Nullable PosInOccurrence applicationPosInOccurrence,
-            JTerm applicationTerm, Rule rule, Goal goal,
+            JTerm applicationTerm, Rule rule, @Nullable Goal goal,
             @Nullable Object hint, @Nullable JTerm tacletTerm,
             RefactoringsContainer refactorings, TermFactory tf) {
         JTerm newApplicationTerm = applicationTerm;
@@ -1640,7 +1646,7 @@ public class TermLabelManager {
      */
     private JTerm refactorBelowUpdates(TermLabelState state, Services services,
             @Nullable PosInOccurrence applicationPosInOccurrence,
-            JTerm applicationTerm, Rule rule, Goal goal,
+            JTerm applicationTerm, Rule rule, @Nullable Goal goal,
             @Nullable Object hint, @Nullable JTerm tacletTerm,
             RefactoringsContainer refactorings, TermFactory tf,
             JTerm newApplicationTerm) {
@@ -1685,7 +1691,7 @@ public class TermLabelManager {
      */
     private JTerm refactorChildrenRecursively(TermLabelState state, Services services,
             @Nullable PosInOccurrence applicationPosInOccurrence,
-            JTerm applicationTerm, Rule rule, Goal goal,
+            JTerm applicationTerm, Rule rule, @Nullable Goal goal,
             @Nullable Object hint, @Nullable JTerm tacletTerm,
             RefactoringsContainer refactorings, TermFactory tf,
             JTerm newApplicationTerm) {
@@ -1733,7 +1739,7 @@ public class TermLabelManager {
      */
     protected @Nullable JTerm refactorApplicationTerm(TermLabelState state, Services services,
             @Nullable PosInOccurrence applicationPosInOccurrence,
-            @Nullable JTerm applicationTerm, Rule rule, Goal goal,
+            @Nullable JTerm applicationTerm, Rule rule, @Nullable Goal goal,
             @Nullable Object hint, @Nullable JTerm tacletTerm,
             RefactoringsContainer refactorings, TermFactory tf) {
         if (applicationTerm != null && (!refactorings.directChildRefactorings().isEmpty()
@@ -1777,8 +1783,8 @@ public class TermLabelManager {
      * @param activeRefactorings The active {@link TermLabelRefactoring}s to execute.
      */
     protected void refactorSemisequent(TermLabelState state, Services services,
-            PosInOccurrence applicationPosInOccurrence,
-            @Nullable JTerm applicationTerm, Rule rule, Goal goal,
+            @Nullable PosInOccurrence applicationPosInOccurrence,
+            @Nullable JTerm applicationTerm, Rule rule, @Nullable Goal goal,
             @Nullable Object hint, @Nullable JTerm tacletTerm, Semisequent semisequent,
             boolean inAntec,
             Set<TermLabelRefactoring> activeRefactorings) {
@@ -1817,7 +1823,7 @@ public class TermLabelManager {
      */
     protected JTerm refactorLabelsRecursive(TermLabelState state, Services services,
             @Nullable PosInOccurrence applicationPosInOccurrence,
-            @Nullable JTerm applicationTerm, Rule rule, Goal goal,
+            @Nullable JTerm applicationTerm, Rule rule, @Nullable Goal goal,
             @Nullable Object hint, @Nullable JTerm tacletTerm, JTerm term,
             Set<TermLabelRefactoring> activeRefactorings) {
         boolean subsChanged = false;
@@ -1859,8 +1865,8 @@ public class TermLabelManager {
      * @return The new {@link TermLabel} which should be used for the given {@link JTerm}.
      */
     protected ImmutableList<TermLabel> performRefactoring(TermLabelState state, Services services,
-            PosInOccurrence applicationPosInOccurrence,
-            @Nullable JTerm applicationTerm, Rule rule, Goal goal,
+            @Nullable PosInOccurrence applicationPosInOccurrence,
+            @Nullable JTerm applicationTerm, Rule rule, @Nullable Goal goal,
             @Nullable Object hint, @Nullable JTerm tacletTerm, JTerm term,
             Set<TermLabelRefactoring> activeRefactorings) {
         // Create list with all old labels

@@ -226,9 +226,10 @@ public class ConstructorNormalformBuilder extends JavaTransformerAbstract {
                                 PrimitiveType.booleanType(), "$superEnclosingChecked",
                                 new FieldAccessExpr(local.clone(),
                                     PipelineConstants.IMPLICIT_CREATED)))));
-                        args.add(0, local.clone());
+                        java.util.Objects.requireNonNull(args).add(0, local.clone());
                     } else if (innerSuperclass != null) {
-                        args.add(0, superEnclosingInstance(cd, innerSuperclass, etId));
+                        java.util.Objects.requireNonNull(args).add(0,
+                            superEnclosingInstance(cd, innerSuperclass, etId));
                     }
                     var expr = new MethodCallExpr(new SuperExpr(),
                         null,

@@ -101,7 +101,7 @@ public class DefaultBuilder extends AbstractBuilder<Object> {
 
     @SuppressWarnings("unchecked") // the namespace lookup is untyped; T is the caller-chosen
     // target type and enforced by the try/catch ClassCastException below
-    protected <T> T doLookup(Name n, Namespace<?>... lookups) {
+    protected @Nullable <T> T doLookup(Name n, Namespace<?>... lookups) {
         for (Namespace<?> lookup : lookups) {
             Object l;
             if (lookup != null && (l = lookup.lookup(n)) != null) {

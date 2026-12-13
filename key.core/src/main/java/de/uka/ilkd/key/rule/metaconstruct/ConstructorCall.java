@@ -142,9 +142,11 @@ public class ConstructorCall extends ProgramTransformer {
                         ? constructorReference.getReferencePrefix()
                         : services.getTypeConverter().convertToProgramElement(
                             java.util.Objects.requireNonNull(services.getTypeConverter()
-                                    .findThisForMemberClass(classType, ec))));
+                                    .findThisForMemberClass(classType,
+                                        java.util.Objects.requireNonNull(ec)))));
             argumentVariables
-                    .add(EvaluateArgs.evaluate(enclosingThis, evaluatedArgs, services, ec));
+                    .add(EvaluateArgs.evaluate(enclosingThis, evaluatedArgs, services,
+                        java.util.Objects.requireNonNull(ec)));
         }
         for (Expression argument : arguments) {
             argumentVariables.add(EvaluateArgs.evaluate(argument, evaluatedArgs, services, ec));
@@ -198,9 +200,11 @@ public class ConstructorCall extends ProgramTransformer {
             (KeYJavaType) declaration.getParameterDeclarationAt(params - 1)
                     .getVariableSpecification()
                     .getType();
-        if (arguments.size() == params && java.util.Objects
-                .requireNonNull(arguments.get(params - 1).getKeYJavaType()).getSort()
-                .extendsTrans(java.util.Objects.requireNonNull(arrayType.getSort()))) {
+        if (arguments.size() == params && java.util.Objects.requireNonNull(
+            java.util.Objects.requireNonNull(arguments.get(params - 1).getKeYJavaType())
+                    .getSort())
+                .extendsTrans(java.util.Objects.requireNonNull(
+                    java.util.Objects.requireNonNull(arrayType).getSort()))) {
             return arguments;
         }
         final Expression[] elements =

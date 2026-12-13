@@ -39,8 +39,8 @@ public class AssumesInstantiator {
     private final Goal goal;
     private final AssumesInstantiationCache ifInstCache;
 
-    private ImmutableListArray<AssumesFormulaInstantiation> allAntecFormulas;
-    private ImmutableListArray<AssumesFormulaInstantiation> allSuccFormulas;
+    private @Nullable ImmutableListArray<AssumesFormulaInstantiation> allAntecFormulas;
+    private @Nullable ImmutableListArray<AssumesFormulaInstantiation> allSuccFormulas;
 
     private ImmutableList<NoPosTacletApp> results = ImmutableList.nil();
 
@@ -103,7 +103,8 @@ public class AssumesInstantiator {
      * @return a list of potential if-formula instantiations (analogously to
      *         <code>IfFormulaInstSeq.createList</code>)
      */
-    private ImmutableList<AssumesFormulaInstantiation> getSequentFormulas(boolean p_antec,
+    private @Nullable ImmutableList<AssumesFormulaInstantiation> getSequentFormulas(
+            boolean p_antec,
             boolean p_all) {
         if (p_all) {
             return getAllSequentFormulas(p_antec);
@@ -130,7 +131,7 @@ public class AssumesInstantiator {
      */
     private ImmutableList<AssumesFormulaInstantiation> selectNewFormulas(boolean p_antec) {
         final ImmutableList<AssumesFormulaInstantiation> allSequentFormulas =
-            getAllSequentFormulas(p_antec);
+            java.util.Objects.requireNonNull(getAllSequentFormulas(p_antec));
         final AssumesFormulaInstantiation[] res =
             new AssumesFormulaInstantiation[allSequentFormulas.size()];
 
@@ -196,7 +197,8 @@ public class AssumesInstantiator {
     }
 
 
-    private ImmutableList<AssumesFormulaInstantiation> getAllSequentFormulas(boolean p_antec) {
+    private @Nullable ImmutableList<AssumesFormulaInstantiation> getAllSequentFormulas(
+            boolean p_antec) {
         return p_antec ? allAntecFormulas : allSuccFormulas;
     }
 
@@ -233,7 +235,8 @@ public class AssumesInstantiator {
         final boolean lastIfFormula =
             p_ifSeqTail.size() == 1 && (p_ifSeqTail2nd == null || p_ifSeqTail2nd.isEmpty());
         final ImmutableList<AssumesFormulaInstantiation> formulas =
-            getSequentFormulas(antec, !lastIfFormula || p_alreadyMatchedNewFor);
+            java.util.Objects.requireNonNull(
+                getSequentFormulas(antec, !lastIfFormula || p_alreadyMatchedNewFor));
         final AssumesMatchResult mr = Objects.requireNonNull(getTaclet().getMatcher(),
             "taclet has no matcher").matchAssumes(formulas, p_ifSeqTail.head().formula(),
                 p_matchCond, getServices());

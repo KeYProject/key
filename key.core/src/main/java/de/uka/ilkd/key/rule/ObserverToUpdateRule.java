@@ -431,8 +431,8 @@ public final class ObserverToUpdateRule implements BuiltInRule {
         if (!modelField.isStatic()) {
             if (rp == null) {
                 // a field without prefix is a field of the current object
-                receiver = tc.convertToLogicElement(
-                    java.util.Objects.requireNonNull(ec.getRuntimeInstance()), ec);
+                receiver = tc.convertToLogicElement(java.util.Objects.requireNonNull(
+                    java.util.Objects.requireNonNull(ec).getRuntimeInstance()), ec);
             } else {
                 receiver = tc.convertToLogicElement(rp, ec);
             }

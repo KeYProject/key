@@ -99,8 +99,8 @@ public class JavaCardDLStrategy extends JavaAbstractFeatureStrategy
     }
 
     protected Feature setupGlobalF(@NonNull Feature dispatcher) {
-        final String queryProp =
-            strategyProperties.getProperty(StrategyProperties.QUERY_OPTIONS_KEY);
+        final String queryProp = java.util.Objects.requireNonNull(
+            strategyProperties.getProperty(StrategyProperties.QUERY_OPTIONS_KEY));
         final Feature queryF;
         switch (queryProp) {
             case StrategyProperties.QUERY_ON -> queryF =

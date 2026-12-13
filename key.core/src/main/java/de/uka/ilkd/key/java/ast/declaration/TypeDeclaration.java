@@ -80,7 +80,7 @@ public abstract class TypeDeclaration extends JavaDeclaration
         super(pi, comments, modArray, jmlAttachments);
         this.name = name;
         this.fullName = fullName;
-        this.members = ImmutableList.asArray(members);
+        this.members = members == null ? ImmutableList.asArray() : ImmutableList.asArray(members);
         this.parentIsInterfaceDeclaration = parentIsInterfaceDeclaration;
         this.isLibrary = isLibrary;
         this.jmlModifiers = JMLInfoExtractor.parseClass(this);

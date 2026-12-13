@@ -366,7 +366,7 @@ public class SVInstantiations
      */
     // Inherently unchecked cast against the map-backed instantiation store.
     @SuppressWarnings("unchecked")
-    public <T> InstantiationEntry<T> getInstantiationEntry(SchemaVariable sv) {
+    public @Nullable <T> InstantiationEntry<T> getInstantiationEntry(SchemaVariable sv) {
         return (InstantiationEntry<T>) map.get(sv);
     }
 

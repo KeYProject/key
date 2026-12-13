@@ -101,7 +101,7 @@ public record Union<A, B>(@Nullable Object value, boolean isFirst) {
      * @return the stored value, may be null
      */
     @SuppressWarnings("unchecked") // the stored value is an A iff isFirst, tested above
-    public A getFirst() {
+    public @Nullable A getFirst() {
         if (isFirst) {
             return (A) value;
         } else {
@@ -117,7 +117,7 @@ public record Union<A, B>(@Nullable Object value, boolean isFirst) {
      * @return the stored value, may be null
      */
     @SuppressWarnings("unchecked") // the stored value is a B iff !isFirst, tested above
-    public B getSecond() {
+    public @Nullable B getSecond() {
         if (!isFirst) {
             return (B) value;
         } else {
@@ -133,7 +133,8 @@ public record Union<A, B>(@Nullable Object value, boolean isFirst) {
      * @param <C> the result type of function
      * @return a fresh union object
      */
-    @SuppressWarnings("unchecked") // the value is untouched; only the type parameter changes
+    @SuppressWarnings({ "unchecked", "NullAway" }) // union of nullable alternatives; the map
+    // function is only applied to the present alternative
     public <C> Union<C, B> mapFirst(Function<A, C> function) {
         if (isFirst()) {
             return fromFirst(function.apply(getFirst()));
@@ -150,7 +151,8 @@ public record Union<A, B>(@Nullable Object value, boolean isFirst) {
      * @param <C> the result type of function
      * @return a fresh union object
      */
-    @SuppressWarnings("unchecked") // the value is untouched; only the type parameter changes
+    @SuppressWarnings({ "unchecked", "NullAway" }) // union of nullable alternatives; the map
+    // function is only applied to the present alternative
     public <C> Union<A, C> mapSecond(Function<B, C> function) {
         if (isSecond()) {
             return fromSecond(function.apply(getSecond()));

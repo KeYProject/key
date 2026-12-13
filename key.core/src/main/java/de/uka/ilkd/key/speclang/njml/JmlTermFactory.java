@@ -642,8 +642,8 @@ public final class JmlTermFactory {
         }
 
         final LogicVariable index = new LogicVariable(new Name("i"),
-            java.util.Objects.requireNonNull(
-                services.getJavaInfo().getKeYJavaType(PrimitiveType.JAVA_INT).getSort()));
+            java.util.Objects.requireNonNull(java.util.Objects.requireNonNull(
+                services.getJavaInfo().getKeYJavaType(PrimitiveType.JAVA_INT)).getSort()));
         final JTerm indexTerm = tb.var(index);
         final JTerm guard;
         if (lower == null) {
@@ -1050,8 +1050,9 @@ public final class JmlTermFactory {
     }
 
     public SLExpression values() {
-        return new SLExpression(tb.values(), services.getJavaInfo()
-                .getKeYJavaType(services.getTypeConverter().getSeqLDT().targetSort()));
+        return new SLExpression(tb.values(),
+            java.util.Objects.requireNonNull(services.getJavaInfo()
+                    .getKeYJavaType(services.getTypeConverter().getSeqLDT().targetSort())));
     }
 
     /**
