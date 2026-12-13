@@ -426,7 +426,7 @@ public class WindowUserInterfaceControl extends AbstractMediatorUserInterfaceCon
     // GeneralFailureEvent is deprecated; the successor IssueDialog would bypass the configurable
     // notification pipeline (NotificationManager/tasks), so keep the notification event here.
     @SuppressWarnings("deprecation")
-    public Path saveProof(Proof proof, String fileExtension) {
+    public @Nullable Path saveProof(Proof proof, String fileExtension) {
         final MainWindow mainWindow = MainWindow.getInstance();
         final KeYFileChooser fc = KeYFileChooser.getFileChooser(
             "Choose filename to save proof", mainWindow.getRecentFiles().getRecentFolders());

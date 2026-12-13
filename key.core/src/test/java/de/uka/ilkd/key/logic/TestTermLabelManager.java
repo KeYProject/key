@@ -493,6 +493,7 @@ public class TestTermLabelManager {
     *
     */
     @Test
+    @SuppressWarnings("NullAway")
     public void testInstantiateLabels_null() {
         ImmutableList<TermLabel> labels = TermLabelManager.instantiateLabels(new TermLabelState(),
             null, null, null, null, null, null, null, null);

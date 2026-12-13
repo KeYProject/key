@@ -14,6 +14,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Checks that modality-body string escapes survive lexing and that integer literals remain
  * integer tokens when followed by parentheses.
  */
+// The test assumes the loaded Java model is fully initialised (non-null lookups).
+@SuppressWarnings("NullAway")
 class LexerEquivalenceTest {
 
     private Token tokenAt(String input, int index) {

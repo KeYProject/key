@@ -23,6 +23,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Reproducer for issue #1382: a qualified class instance creation {@code o.new Inner()} must
  * raise a {@link NullPointerException} when {@code o} is null, so {@code foo()} returns 1.
  */
+// The test assumes the loaded Java model is fully initialised (non-null lookups).
+@SuppressWarnings("NullAway")
 class Issue1382Test {
 
     @Test

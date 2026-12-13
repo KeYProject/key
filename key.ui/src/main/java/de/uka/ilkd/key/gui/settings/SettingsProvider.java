@@ -11,6 +11,7 @@ import javax.swing.*;
 import de.uka.ilkd.key.gui.MainWindow;
 
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A settings provider is an entry in an {@link SettingsUi}.
@@ -80,7 +81,7 @@ public interface SettingsProvider {
      *
      * @return nullable
      */
-    default Icon getIcon() {
+    default @Nullable Icon getIcon() {
         return null;
     }
 

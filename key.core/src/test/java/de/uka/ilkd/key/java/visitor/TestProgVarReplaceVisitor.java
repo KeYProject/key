@@ -31,6 +31,8 @@ import static org.junit.jupiter.api.Assertions.assertSame;
  * Tests that {@link ProgVarReplaceVisitor} keeps and renames the prefix of a node when it rebuilds
  * the node. The prefix {@code q} is replaced by {@code r} and the argument {@code a} by {@code b}.
  */
+// The test assumes the loaded Java model is fully initialised (non-null lookups).
+@SuppressWarnings("NullAway")
 public class TestProgVarReplaceVisitor {
     private Services services;
     private KeYJavaType object;

@@ -38,6 +38,8 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * tests the symbolic execution of the program meta constructs
  */
+// The test assumes the loaded Java model is fully initialised (non-null lookups).
+@SuppressWarnings("NullAway")
 public class TestProgramMetaConstructs {
     private static final Logger LOGGER = LoggerFactory.getLogger(TestProgramMetaConstructs.class);
 
