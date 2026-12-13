@@ -15,6 +15,8 @@ import de.uka.ilkd.key.speclang.PositionedString;
 import de.uka.ilkd.key.util.ExceptionTools;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -172,6 +174,34 @@ class Issue1120Test {
         // enclosing instance, whose construction is complete.
         Path file = testcase("testcase/issues/1120/ctorinvokeouter/CtorInvocationOuter.java");
         assertDoesNotThrow(() -> KeYEnvironment.load(file, null, null, null));
+    }
+
+    @Test
+    void enclosingInstanceSuperInConstructorInvocationArgumentIsAccepted() throws Exception {
+        // JLS 25, 15.12.1: `T.super.get()` with an enclosing class T calls the method on the
+        // enclosing instance, whose construction is complete.
+        Path file = testcase(
+            "testcase/issues/1120/ctorinvokeoutersuper/CtorInvocationOuterSuper.java");
+        assertDoesNotThrow(() -> KeYEnvironment.load(file, null, null, null));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "ctorinvokesuper/CtorInvocationSuper.java, 7",
+        "ctorinvokeownsuper/CtorInvocationOwnSuper.java, 7",
+        "ctorinvokeinterfacesuper/CtorInvocationInterfaceSuper.java, 9" })
+    void superOfObjectUnderConstructionInConstructorInvocationArgumentIsRejected(String resource,
+            int line) throws Exception {
+        // JLS 25, 15.12.1: `super.get()`, `C.super.get()` in a constructor of C and
+        // `I.super.get()` with an interface I call a method on the object under construction.
+        Path file = testcase("testcase/issues/1120/" + resource);
+        ProblemLoaderException exception = assertThrows(ProblemLoaderException.class,
+            () -> KeYEnvironment.load(file, null, null, null));
+
+        assertThat(ExceptionTools.getMessages(exception)).anySatisfy(message -> {
+            assertThat(message.text).contains("'super' in an explicit constructor invocation");
+            assertThat(message.location.getPosition().line()).isEqualTo(line);
+        });
     }
 
     @Test

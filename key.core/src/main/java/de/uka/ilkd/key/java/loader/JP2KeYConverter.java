@@ -1797,10 +1797,10 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
             reportError(n, "'super' cannot be referenced from a static context.");
         }
         if (isInConstructorInvocation(n)) {
-            ResolvedReferenceTypeDeclaration current = innermostEnclosingClass(n, cls -> true);
-            if (current != null) {
+            ResolvedReferenceTypeDeclaration object = classOfSuperObject(n);
+            if (object != null) {
                 rejectInConstructorInvocation(n, "'super'",
-                    cls -> cls.getQualifiedName().equals(current.getQualifiedName()));
+                    cls -> cls.getQualifiedName().equals(object.getQualifiedName()));
             }
         }
         PositionInfo pi = createPositionInfo(n);
@@ -1811,13 +1811,37 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
             if (qualifier.asString().startsWith("#")) {
                 path = (ReferencePrefix) lookupSchemaVariable(qualifier.asString(), n);
             } else {
-                final ClassOrInterfaceType type =
-                    StaticJavaParser.parseClassOrInterfaceType(qualifier.asString());
-                type.setParentNode(n);
-                path = new TypeRef(getKeYJavaType(type.resolve()));
+                path = new TypeRef(getKeYJavaType(qualifierType(n, qualifier)));
             }
         }
         return new SuperReference(path, pi, c);
+    }
+
+    /**
+     * Returns the class whose object a {@code super} expression refers to (JLS 25, 15.11.2,
+     * 15.12.1). For {@code T.super} with a class {@code T} this is {@code T}. For {@code super}
+     * and for {@code I.super} with an interface {@code I} this is the innermost enclosing class.
+     */
+    private static @Nullable ResolvedReferenceTypeDeclaration classOfSuperObject(SuperExpr n) {
+        if (n.getTypeName().isPresent() && !n.getTypeName().get().asString().startsWith("#")) {
+            ResolvedType type = qualifierType(n, n.getTypeName().get());
+            if (type.isReferenceType()) {
+                Optional<ResolvedReferenceTypeDeclaration> named =
+                    type.asReferenceType().getTypeDeclaration();
+                if (named.isPresent() && named.get().isClass()) {
+                    return named.get();
+                }
+            }
+        }
+        return innermostEnclosingClass(n, cls -> true);
+    }
+
+    /** Returns the type that the qualifier {@code T} of {@code T.super} names. */
+    private static ResolvedType qualifierType(SuperExpr n, Name qualifier) {
+        final ClassOrInterfaceType type =
+            StaticJavaParser.parseClassOrInterfaceType(qualifier.asString());
+        type.setParentNode(n);
+        return type.resolve();
     }
 
     @Override
