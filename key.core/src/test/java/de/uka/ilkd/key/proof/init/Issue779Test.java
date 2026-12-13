@@ -5,68 +5,39 @@
 package de.uka.ilkd.key.proof.init;
 
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
-import de.uka.ilkd.key.java.ast.abstraction.Field;
-import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
-import de.uka.ilkd.key.java.ast.declaration.TypeDeclaration;
-import de.uka.ilkd.key.java.loader.CompilationUnitMerger;
+import de.uka.ilkd.key.proof.io.ProblemLoaderException;
 
-import ch.qos.logback.classic.Logger;
-import ch.qos.logback.classic.spi.ILoggingEvent;
-import ch.qos.logback.core.AppenderBase;
 import org.junit.jupiter.api.Test;
-import org.slf4j.LoggerFactory;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
- * Reproducer for issue #779: loading two files that declare the same class used to merge them
- * silently. The first Java file in classpath order now wins and the duplicate is reported.
+ * Reproducer for issue #779: loading two Java files that declare the same class used to merge them
+ * silently. It is now a load error, because one of the two implementations would otherwise be
+ * verified without the user noticing.
  */
 class Issue779Test {
 
     @Test
-    void duplicateClassDeclarationKeepsFirstJavaFile() throws Exception {
+    void duplicateClassDeclarationFailsTheLoad() throws Exception {
         Path problem = Path.of(
             Issue779Test.class.getResource("/testcase/issues/779/problem.key").toURI());
-        List<String> warnings = new ArrayList<>();
-        Logger logger = (Logger) LoggerFactory.getLogger(CompilationUnitMerger.class);
-        AppenderBase<ILoggingEvent> appender = new AppenderBase<>() {
-            @Override
-            protected void append(ILoggingEvent event) {
-                warnings.add(event.getFormattedMessage());
-            }
-        };
-        appender.setContext(logger.getLoggerContext());
-        appender.start();
-        logger.addAppender(appender);
 
-        try (KeYEnvironment<?> env = KeYEnvironment.load(problem, null, null, null)) {
-            KeYJavaType type = env.getJavaInfo().getKeYJavaType("A");
-            assertNotNull(type, "class A must be loaded");
-            TypeDeclaration declaration = (TypeDeclaration) type.getJavaType();
-            assertNotNull(declaration, "class A must have a Java declaration");
+        ProblemLoaderException exception = assertThrows(ProblemLoaderException.class,
+            () -> KeYEnvironment.load(problem, null, null, null));
 
-            List<String> fields = new ArrayList<>();
-            for (Field field : env.getJavaInfo().getAllFields(declaration)) {
-                fields.add(field.getName());
-            }
-            assertTrue(fields.stream().anyMatch(it -> it.endsWith("::x")),
-                "A.java is first, so its field x must be kept, but got fields " + fields
-                    + " from " + declaration.getFullName());
-            assertFalse(fields.stream().anyMatch(it -> it.endsWith("::y")),
-                "the duplicate A2.java must be ignored, but got fields " + fields);
-        } finally {
-            logger.detachAppender(appender);
+        assertThat(messageChain(exception)).contains("Duplicate class 'A'").contains("A.java")
+                .contains("A2.java");
+    }
+
+    private static String messageChain(Throwable throwable) {
+        StringBuilder messages = new StringBuilder();
+        for (Throwable current = throwable; current != null; current = current.getCause()) {
+            messages.append(current.getMessage()).append('\n');
         }
-
-        assertTrue(warnings.stream().anyMatch(it -> it.contains("Duplicate class 'A'")
-                && it.contains("A.java") && it.contains("A2.java")),
-            "the duplicate declaration must be reported, but got: " + warnings);
+        return messages.toString();
     }
 }
