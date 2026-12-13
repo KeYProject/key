@@ -1664,7 +1664,7 @@ public final class JavaInfo {
      * @param containerType the KeYJavaType of the context in which the type should be resolved
      * @return the KeYJavaType of the given type or <code>null</code> if type name is unknown
      */
-    public KeYJavaType getTypeByClassName(String name, KeYJavaType containerType) {
+    public KeYJavaType getTypeByClassName(String name, @Nullable KeYJavaType containerType) {
         KeYJavaType result =
             containerType == null ? null : kpmi.resolveType(name, containerType);
         if (result == null) {

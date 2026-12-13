@@ -74,7 +74,8 @@ public abstract class TypeDeclaration extends JavaDeclaration
             @Nullable PositionInfo pi, @Nullable List<Comment> comments,
             @NonNull ImmutableList<Modifier> modArray,
             @Nullable ProgramElementName name, @Nullable ProgramElementName fullName,
-            ImmutableList<MemberDeclaration> members, boolean parentIsInterfaceDeclaration,
+            @Nullable ImmutableList<MemberDeclaration> members,
+            boolean parentIsInterfaceDeclaration,
             boolean isLibrary, ImmutableList<TextualJMLConstruct> jmlAttachments) {
         super(pi, comments, modArray, jmlAttachments);
         this.name = name;
