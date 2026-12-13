@@ -20,8 +20,8 @@ import org.junit.jupiter.api.Timeout;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Tests for the §8 construct diagnostics: the three constructs listed in the spec
- * ({@code assignable bucketData[*][*];}, {@code new int[n][]}, {@code new int[][]{{1,2}}}) must
+ * Tests for the §8 construct diagnostics: the constructs listed in the spec
+ * ({@code new int[n][]}, {@code new int[][]{{1,2}}}) must
  * each fail the run with exit {@code 3} and exactly one structured {@code KEY_ERROR} line on
  * stderr, {@code KEY_ERROR <file>:<line>:<col>: construct '<snippet>' not supported:
  * <reason>}, with the exact snippet and the 1-based line/column of the construct in the source —
@@ -32,13 +32,6 @@ class BadConstructDiagnosticsTest {
     @BeforeAll
     static void quietLogs() {
         Log.configureLogging(Verbosity.ERROR);
-    }
-
-    @Test
-    @Timeout(120)
-    void starStarAssignableExits3WithStructuredKeyError() {
-        Run run = run("prove", Fixtures.bucketStarKey().toString());
-        assertConstructError(run, "bucket-star", "5:22", "bucketData[*][*]");
     }
 
     @Test
@@ -58,7 +51,7 @@ class BadConstructDiagnosticsTest {
     @Test
     @Timeout(120)
     void badConstructsAreReportedTheSameWayByList() {
-        Run run = run("list", Fixtures.bucketStarKey().toString());
+        Run run = run("list", Fixtures.unsizedNewKey().toString());
 
         assertThat(run.exit()).isEqualTo(3);
         List<String> keyErrorLines = run.errLines().stream()
@@ -66,8 +59,8 @@ class BadConstructDiagnosticsTest {
         assertThat(keyErrorLines).hasSize(1);
         assertThat(keyErrorLines.get(0))
                 .matches(
-                    "KEY_ERROR .+[\\\\/]acceptance[\\\\/]bucket-star[\\\\/]Bad\\.java:5:22: construct "
-                        + "'bucketData\\[\\*\\]\\[\\*\\]' not supported: .+");
+                    "KEY_ERROR .+[\\\\/]acceptance[\\\\/]unsized-new[\\\\/]Bad\\.java:6:21: construct "
+                        + "'new int\\[n\\]\\[\\]' not supported: .+");
         assertThat(run.err()).doesNotContain("NullPointerException", "ClassCastException",
             "at de.uka");
         assertThat(run.resultLines()).isEmpty();

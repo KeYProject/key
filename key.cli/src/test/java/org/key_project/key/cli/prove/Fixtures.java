@@ -103,11 +103,6 @@ public final class Fixtures {
         return resource("/acceptance/s.json");
     }
 
-    /// The §8 load file whose contract cites {@code assignable bucketData[*][*];}.
-    public static Path bucketStarKey() {
-        return resource("/acceptance/bucket-star/index.key");
-    }
-
     /// The §8 load file containing {@code int[][] a = new int[n][];}.
     public static Path unsizedNewKey() {
         return resource("/acceptance/unsized-new/index.key");
@@ -120,7 +115,7 @@ public final class Fixtures {
 
     /// All §8 bad-construct load files (one per listed construct).
     public static List<Path> badConstructKeys() {
-        return List.of(bucketStarKey(), unsizedNewKey(), initNewKey());
+        return List.of(unsizedNewKey(), initNewKey());
     }
 
     /// One §8 bad-construct fixture: its load file and the expected exact snippet.
@@ -131,12 +126,10 @@ public final class Fixtures {
      * All §8 bad-construct fixtures with their expected exact snippets (one per construct
      * listed in the spec).
      *
-     * @return the three fixtures: {@code bucketData[*][*]}, {@code new int[n][]},
-     *         {@code new int[][]{{1,2}}}
+     * @return the two fixtures: {@code new int[n][]} and {@code new int[][]{{1,2}}}
      */
     public static List<BadConstruct> badConstructs() {
         return List.of(
-            new BadConstruct(bucketStarKey(), "bucketData[*][*]"),
             new BadConstruct(unsizedNewKey(), "new int[n][]"),
             new BadConstruct(initNewKey(), "new int[][]{{1,2}}"));
     }

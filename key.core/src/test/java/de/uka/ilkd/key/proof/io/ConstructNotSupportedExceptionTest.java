@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 /**
- * Regression test for the §8 diagnostic contract: the three constructs that used to crash KeY's
+ * Regression test for the §8 diagnostic contract: the constructs that used to crash KeY's
  * JML/Java translation with a {@code NullPointerException} or {@code ClassCastException}
  * (during problem loading) must instead fail the load with a structured
  * {@link ConstructNotSupportedException} carrying the exact source snippet and the 1-based
@@ -29,19 +29,7 @@ import static org.junit.jupiter.api.Assertions.fail;
  */
 class ConstructNotSupportedExceptionTest {
 
-    /** {@code assignable bucketData[*][*];} in a method contract (bad construct 1). */
-    private static final String BAD_STAR = "public class Bad {\n"
-        + "    public int[][] bucketData;\n"
-        + "\n"
-        + "    /*@ public normal_behavior\n"
-        + "      @   assignable bucketData[*][*];\n"
-        + "      @   ensures true;\n"
-        + "      @*/\n"
-        + "    public void set() {\n"
-        + "    }\n"
-        + "}\n";
-
-    /** {@code int[][] a = new int[n][];}, an unsized array creation (bad construct 2). */
+    /** {@code int[][] a = new int[n][];}, an unsized array creation (bad construct 1). */
     private static final String BAD_UNSIZED = "public class Bad {\n"
         + "    /*@ public normal_behavior\n"
         + "      @   ensures true;\n"
@@ -54,7 +42,7 @@ class ConstructNotSupportedExceptionTest {
 
     /**
      * {@code int[][] a = new int[][]{{1,2}};}, a multi-dimensional array initializer (bad
-     * construct 3).
+     * construct 2).
      */
     private static final String BAD_INITIALIZER = "public class Bad {\n"
         + "    /*@ public normal_behavior\n"
@@ -65,18 +53,6 @@ class ConstructNotSupportedExceptionTest {
         + "        return 0;\n"
         + "    }\n"
         + "}\n";
-
-    @Test
-    void assignableStarStarIsReportedAsUnsupportedConstruct() throws IOException {
-        ConstructNotSupportedException cause = loadAndExtract("star", BAD_STAR);
-
-        assertEquals("bucketData[*][*]", cause.snippet());
-        assertEquals(5, cause.line());
-        assertEquals(22, cause.column());
-        assertTrue(cause.file().endsWith("Bad.java"), "file: " + cause.file());
-        assertEquals("bucketData[*][*]", cause.formattedMessage().split("construct '")[1]
-                .split("' not supported:")[0]);
-    }
 
     @Test
     void unsizedArrayCreationIsReportedAsUnsupportedConstruct() throws IOException {

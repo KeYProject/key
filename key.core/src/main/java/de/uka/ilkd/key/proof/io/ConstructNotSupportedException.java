@@ -16,7 +16,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * A construct of the input being loaded is not supported by KeY's JML/Java translation, e.g.
- * {@code assignable bucketData[*][*];} or {@code int[][] a = new int[n][];}.
+ * {@code int[][] a = new int[n][];} or {@code int[][] a = new int[][]{{1,2}};}.
  * <p>
  * The exception carries the 1-based source position and the exact source snippet of the construct,
  * so that front-ends can report the stable, structured diagnostic
