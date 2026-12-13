@@ -702,10 +702,9 @@ public final class JmlTermFactory {
                 // same type: obvious case
                 result = new SLExpression(ife, a.getType());
             } else if (tc.isNullType(a.getType())) {
-                // JLS 15.25: the type of a conditional with a null branch is the other branch
-                result = new SLExpression(ife, b.getType());
+                result = new SLExpression(ife, boxedTypeOf(b.getType()));
             } else if (tc.isNullType(b.getType())) {
-                result = new SLExpression(ife, a.getType());
+                result = new SLExpression(ife, boxedTypeOf(a.getType()));
             } else {
                 KeYJavaType promotedType =
                     services.getTypeConverter().getPromotedType(a.getType(), b.getType());
@@ -723,6 +722,36 @@ public final class JmlTermFactory {
             result = new SLExpression(ife);
         }
         return result;
+    }
+
+    /**
+     * Returns the JLS 15.25 type of a conditional expression that has a {@code null} branch: the
+     * type of the other branch, with a primitive type replaced by its boxing conversion.
+     * <p>
+     * Types without a wrapper class in the Java model (such as {@code \bigint}) are returned
+     * unchanged; KeY does not support autoboxing for them.
+     *
+     * @param type the type of the branch that is not {@code null}
+     * @return the boxed type, or {@code type} if there is no wrapper class for it
+     */
+    private KeYJavaType boxedTypeOf(KeYJavaType type) {
+        if (!(type.getJavaType() instanceof PrimitiveType primitive)) {
+            return type;
+        }
+        String wrapperClass = switch (primitive.getName()) {
+            case "byte" -> "java.lang.Byte";
+            case "short" -> "java.lang.Short";
+            case "char" -> "java.lang.Character";
+            case "int" -> "java.lang.Integer";
+            case "long" -> "java.lang.Long";
+            case "float" -> "java.lang.Float";
+            case "double" -> "java.lang.Double";
+            case "boolean" -> "java.lang.Boolean";
+            default -> null;
+        };
+        KeYJavaType boxed = wrapperClass == null ? null
+                : services.getJavaInfo().getKeYJavaType(wrapperClass);
+        return boxed != null ? boxed : type;
     }
 
     public SLExpression cast(KeYJavaType type, SLExpression result) {
