@@ -260,8 +260,10 @@ public final class TypeConverter {
             if (prefix.getReferencePrefix() instanceof TypeReference tr
                     && !services.getJavaInfo()
                             .isInterface(java.util.Objects.requireNonNull(tr.getKeYJavaType()))) {
-                return enclosingInstance(java.util.Objects.requireNonNull(tr.getKeYJavaType()),
-                    java.util.Objects.requireNonNull(ec));
+                return java.util.Objects.requireNonNull(
+                    enclosingInstance(java.util.Objects.requireNonNull(tr.getKeYJavaType()),
+                        java.util.Objects.requireNonNull(ec)),
+                    "no enclosing instance");
             }
             return convertToLogicElement(Objects.requireNonNull(
                 Objects.requireNonNull(ec, "no execution context for 'this'").getRuntimeInstance(),
@@ -361,7 +363,9 @@ public final class TypeConverter {
                     java.util.Objects.requireNonNull(heapLDT)
                             .getFieldSymbolForPV((LocationVariable) var, services);
                 return tb.dot(var.sort(),
-                    convertToLogicElement(java.util.Objects.requireNonNull(ec.getRuntimeInstance()),
+                    convertToLogicElement(
+                        java.util.Objects.requireNonNull(
+                            java.util.Objects.requireNonNull(ec).getRuntimeInstance()),
                         ec),
                     fieldSymbol);
             } else {

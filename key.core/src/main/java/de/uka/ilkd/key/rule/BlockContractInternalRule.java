@@ -206,8 +206,9 @@ public class BlockContractInternalRule extends AbstractBlockContractRule {
 
     @Override
     public BlockContractInternalBuiltInRuleApp<? extends BlockContractInternalRule> createApp(
-            final PosInOccurrence occurrence, LogicServices services) {
-        return new BlockContractInternalBuiltInRuleApp<>(this, occurrence);
+            final @Nullable PosInOccurrence occurrence, LogicServices services) {
+        return new BlockContractInternalBuiltInRuleApp<>(this,
+            java.util.Objects.requireNonNull(occurrence));
     }
 
     // The self term is absent for static methods and {@code setInstantiationSelf} (in the

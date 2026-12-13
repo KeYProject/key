@@ -295,7 +295,8 @@ public final class StoredEnclosingInstances {
                 && i < arguments.size(); i++) {
             final JTerm value = arguments.get(i);
             if (value != null) {
-                values.put((ProgramVariable) constructor.getParameterDeclarationAt(i)
+                values.put((ProgramVariable) java.util.Objects.requireNonNull(
+                    constructor.getParameterDeclarationAt(i))
                         .getVariableSpecification().getProgramVariable(),
                     value);
             }

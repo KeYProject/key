@@ -276,7 +276,7 @@ public final class ProgramSV extends JOperatorSV
      */
     @SuppressWarnings("unchecked") // the stored instantiation was put with this schema variable's
     // element type; the runtime element type of insts cannot be checked statically
-    private MatchConditions addProgramInstantiation(ImmutableList<ProgramElement> list,
+    private @Nullable MatchConditions addProgramInstantiation(ImmutableList<ProgramElement> list,
             MatchConditions matchCond,
             Services services) {
         if (matchCond == null) {

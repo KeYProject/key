@@ -448,7 +448,8 @@ public final class MethodCall extends ProgramTransformer {
         }
         // a class that is a supertype of the class t is t or one of its superclasses
         final List<KeYJavaType> chain = new ArrayList<>();
-        for (KeYJavaType c = t; !c.equals(declaring); c = javaInfo.getSuperclass(c)) {
+        for (KeYJavaType c = java.util.Objects.requireNonNull(t); !c.equals(declaring); c =
+            java.util.Objects.requireNonNull(javaInfo.getSuperclass(c))) {
             chain.add(0, c);
         }
         final List<IProgramMethod> overridden = new ArrayList<>();

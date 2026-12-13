@@ -96,7 +96,7 @@ public class InfFlowBlockContractInternalRule extends BlockContractInternalRule 
 
     @Override
     public BlockContractInternalBuiltInRuleApp<? extends BlockContractInternalRule> createApp(
-            PosInOccurrence occurrence, LogicServices services) {
+            @Nullable PosInOccurrence occurrence, LogicServices services) {
         return new InfFlowBlockContractInternalBuiltInRuleApp(this, occurrence);
     }
 

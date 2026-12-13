@@ -60,7 +60,7 @@ public class StrategySettings extends AbstractSettings {
      * to select the next {@link Goal} to apply a rule on. If no one is defined the default one of
      * the {@link ApplyStrategy}, which is defined by the user interface, is used.
      */
-    private GoalChooser<Goal> customApplyStrategyGoalChooser;
+    private @Nullable GoalChooser<Goal> customApplyStrategyGoalChooser;
 
     /**
      * returns the maximal amount of heuristics steps before a user interaction is required
@@ -341,7 +341,7 @@ public class StrategySettings extends AbstractSettings {
      * @return The customized {@link GoalChooser} to use or {@code null} to use the default one of
      *         the {@link ApplyStrategy}.
      */
-    public GoalChooser<Goal> getCustomApplyStrategyGoalChooser() {
+    public @Nullable GoalChooser<Goal> getCustomApplyStrategyGoalChooser() {
         return customApplyStrategyGoalChooser;
     }
 

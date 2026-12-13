@@ -266,8 +266,9 @@ public class LoopContractInternalRule extends AbstractLoopContractRule {
 
     @Override
     public LoopContractInternalBuiltInRuleApp<LoopContractInternalRule> createApp(
-            final PosInOccurrence occurrence, LogicServices services) {
-        return new LoopContractInternalBuiltInRuleApp<>(this, occurrence);
+            final @Nullable PosInOccurrence occurrence, LogicServices services) {
+        return new LoopContractInternalBuiltInRuleApp<>(this,
+            java.util.Objects.requireNonNull(occurrence));
     }
 
     // The self term is absent for static methods: {@code setInstantiationSelf} (in the

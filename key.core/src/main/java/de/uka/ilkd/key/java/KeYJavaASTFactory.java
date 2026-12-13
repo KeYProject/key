@@ -1844,7 +1844,7 @@ public abstract class KeYJavaASTFactory {
      * @return a new {@link MethodBodyStatement} for <code>method</code> when called with
      *         <code>arguments</code>
      */
-    public static MethodBodyStatement methodBody(final ProgramVariable result,
+    public static MethodBodyStatement methodBody(final @Nullable ProgramVariable result,
             final ReferencePrefix reference, final IProgramMethod method,
             final Expression[] arguments) {
 
@@ -1864,7 +1864,7 @@ public abstract class KeYJavaASTFactory {
      * @return a new {@link MethodBodyStatement} for <code>method</code> when called with
      *         <code>arguments</code>
      */
-    public static MethodBodyStatement methodBody(final ProgramVariable result,
+    public static MethodBodyStatement methodBody(final @Nullable ProgramVariable result,
             final ReferencePrefix reference, final IProgramMethod method,
             final ImmutableList<Expression> arguments) {
 

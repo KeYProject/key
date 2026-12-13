@@ -107,13 +107,15 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
         this.useSpecification = false;
     }
 
-    public MethodBodyStatement(IProgramMethod method, ReferencePrefix newContext,
-            IProgramVariable res, ImmutableList<Expression> args, boolean useSpecification) {
+    public MethodBodyStatement(IProgramMethod method, @Nullable ReferencePrefix newContext,
+            @Nullable IProgramVariable res, ImmutableList<Expression> args,
+            boolean useSpecification) {
         this(method, newContext, res, args, useSpecification, null);
     }
 
-    public MethodBodyStatement(IProgramMethod method, ReferencePrefix newContext,
-            IProgramVariable res, ImmutableList<Expression> args, boolean useSpecification,
+    public MethodBodyStatement(IProgramMethod method, @Nullable ReferencePrefix newContext,
+            @Nullable IProgramVariable res, ImmutableList<Expression> args,
+            boolean useSpecification,
             @Nullable ProgramElement scope) {
         this.method = method;
         this.bodySource = new TypeRef(Objects.requireNonNull(method.getContainerType(),
@@ -160,13 +162,13 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
         }
     }
 
-    public MethodBodyStatement(IProgramMethod method, ReferencePrefix newContext,
-            IProgramVariable res, ImmutableList<Expression> args) {
+    public MethodBodyStatement(IProgramMethod method, @Nullable ReferencePrefix newContext,
+            @Nullable IProgramVariable res, ImmutableList<Expression> args) {
         this(method, newContext, res, args, false);
     }
 
-    public MethodBodyStatement(IProgramMethod method, ReferencePrefix newContext,
-            IProgramVariable res, ImmutableList<Expression> args, ProgramElement scope) {
+    public MethodBodyStatement(IProgramMethod method, @Nullable ReferencePrefix newContext,
+            @Nullable IProgramVariable res, ImmutableList<Expression> args, ProgramElement scope) {
         this(method, newContext, res, args, false, scope);
     }
 

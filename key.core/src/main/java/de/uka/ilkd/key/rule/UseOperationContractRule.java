@@ -117,7 +117,8 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
                 : null;
     }
 
-    private static Pair<Expression, MethodOrConstructorReference> getMethodCall(JavaBlock jb,
+    private static @Nullable Pair<Expression, MethodOrConstructorReference> getMethodCall(
+            JavaBlock jb,
             Services services) {
         final Expression actualResult;
         final MethodOrConstructorReference mr;
@@ -913,7 +914,8 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
                 if (reachableState == null) {
                     reachableState = tb.wellFormed(heap);
                 } else {
-                    reachableState = tb.and(reachableState, tb.wellFormed(heap));
+                    reachableState = tb.and(java.util.Objects.requireNonNull(reachableState),
+                        tb.wellFormed(heap));
                 }
             }
 
@@ -989,14 +991,14 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
             // create "Pre" branch
             if (nullGoal != null) {
                 // see #1555
-                reachableState = tb.and(reachableState,
+                reachableState = tb.and(java.util.Objects.requireNonNull(reachableState),
                     tb.created(java.util.Objects.requireNonNull(
                         inst.pm.isConstructor() ? assumedNotNull : contractSelf)));
             }
             if (!inst.pm.isStatic() && !inst.pm.isConstructor()) {
                 // the proof obligation of each atomic contract assumes this formula for self
                 for (KeYJavaType specifiedIn : specifyingClasses()) {
-                    reachableState = tb.and(reachableState,
+                    reachableState = tb.and(java.util.Objects.requireNonNull(reachableState),
                         tb.enclosingInstancesNotNull(tb.getBaseHeap(),
                             java.util.Objects.requireNonNull(contractSelf), specifiedIn));
                 }

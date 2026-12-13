@@ -62,7 +62,7 @@ public class InfFlowWhileInvariantRule extends WhileInvariantRule {
     }
 
     @Override
-    public InfFlowLoopInvariantBuiltInRuleApp createApp(PosInOccurrence pos,
+    public InfFlowLoopInvariantBuiltInRuleApp createApp(@Nullable PosInOccurrence pos,
             LogicServices services) {
         return new InfFlowLoopInvariantBuiltInRuleApp(this, pos, (TermServices) services);
     }

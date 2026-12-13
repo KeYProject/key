@@ -102,7 +102,7 @@ class TwoSidedMatching {
     // Constraint is deprecated wholesale (quantifierHeuristics.constraint); no replacement API
     // exists.
     @SuppressWarnings("deprecation")
-    private Substitution match(Term triggerTerm, Term targetTerm, Services services) {
+    private @Nullable Substitution match(Term triggerTerm, Term targetTerm, Services services) {
         final Constraint c = Constraint.BOTTOM.unify((JTerm) targetTerm,
             (JTerm) triggerTerm, services);
         if (c.isSatisfiable()) {

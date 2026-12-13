@@ -68,7 +68,7 @@ public interface ChildTermLabelPolicy extends RuleSpecificTask {
     boolean isRuleApplicationSupported(TermServices services,
             PosInOccurrence applicationPosInOccurrence,
             JTerm applicationTerm, Rule rule, Goal goal,
-            Object hint, @Nullable JTerm tacletTerm, JTerm newTerm);
+            @Nullable Object hint, @Nullable JTerm tacletTerm, JTerm newTerm);
 
     /**
      * <p>
@@ -105,6 +105,7 @@ public interface ChildTermLabelPolicy extends RuleSpecificTask {
      */
     boolean addLabel(TermServices services,
             PosInOccurrence applicationPosInOccurrence,
-            JTerm applicationTerm, Rule rule, Goal goal, Object hint, @Nullable JTerm tacletTerm,
+            JTerm applicationTerm, Rule rule, Goal goal, @Nullable Object hint,
+            @Nullable JTerm tacletTerm,
             JTerm newTerm, JTerm childTerm, TermLabel label);
 }

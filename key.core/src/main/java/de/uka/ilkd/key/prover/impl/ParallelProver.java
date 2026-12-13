@@ -222,8 +222,10 @@ public final class ParallelProver extends ParallelProverCore<Goal> {
             StrategySettings strategySettings) {
         int maxSteps = strategySettings.getMaxSteps();
         long timeout = strategySettings.getTimeout();
-        boolean stopAtFirstNonCloseableGoal = proof.getSettings().getStrategySettings()
-                .getActiveStrategyProperties().getProperty(StrategyProperties.STOPMODE_OPTIONS_KEY)
+        boolean stopAtFirstNonCloseableGoal = java.util.Objects.requireNonNull(
+            java.util.Objects.requireNonNull(java.util.Objects.requireNonNull(proof).getSettings())
+                    .getStrategySettings().getActiveStrategyProperties()
+                    .getProperty(StrategyProperties.STOPMODE_OPTIONS_KEY))
                 .equals(StrategyProperties.STOPMODE_NONCLOSE);
         return start(proof, goals, maxSteps, timeout, stopAtFirstNonCloseableGoal);
     }

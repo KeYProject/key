@@ -28,7 +28,7 @@ import org.jspecify.annotations.Nullable;
  * field is therefore {@code @Nullable} and its dereferences are guarded wherever the prover run is
  * active.
  */
-public class DefaultGoalChooser implements GoalChooser<@Nullable Goal> {
+public class DefaultGoalChooser implements GoalChooser<Goal> {
 
     /** the proof that is worked with */
     protected @Nullable Proof proof;
