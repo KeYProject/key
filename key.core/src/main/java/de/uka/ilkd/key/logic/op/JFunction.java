@@ -64,7 +64,8 @@ public class JFunction extends Function implements Sorted, Operator {
     JFunction(Name name, Sort sort, ImmutableList<Sort> argSorts,
             @Nullable ImmutableList<Boolean> whereToBind, boolean unique, boolean isRigid,
             FunctionKind kind, int introductionTime) {
-        super(name, argSorts, sort, whereToBind, isRigid, unique, kind, introductionTime);
+        super(name, argSorts, sort, java.util.Objects.requireNonNull(whereToBind), isRigid, unique,
+            kind, introductionTime);
 
         assert sort != JavaDLTheory.UPDATE;
         assert !(unique && sort == JavaDLTheory.FORMULA);

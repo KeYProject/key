@@ -490,12 +490,14 @@ public final class HeapLDT extends LDT {
                             invariantFieldNames
                                     .contains(fieldPV.getProgramElementName().getProgramName())) {
                         result = new ObserverFunction(kind.toString(), JavaDLTheory.FORMULA,
-                            null, targetSort(), fieldPV.getContainerType(),
+                            null, targetSort(),
+                            java.util.Objects.requireNonNull(fieldPV.getContainerType()),
                             fieldPV.isStatic(), ImmutableList.of(), heapCount, 1);
                     } else {
                         result = new ObserverFunction(kind.toString(), fieldPV.sort(),
                             java.util.Objects.requireNonNull(fieldPV.getKeYJavaType()),
-                            targetSort(), fieldPV.getContainerType(),
+                            targetSort(),
+                            java.util.Objects.requireNonNull(fieldPV.getContainerType()),
                             fieldPV.isStatic(), ImmutableList.of(), heapCount, 1);
                     }
                 } else {

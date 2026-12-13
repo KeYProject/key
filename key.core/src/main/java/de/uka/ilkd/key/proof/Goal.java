@@ -767,7 +767,7 @@ public final class Goal implements ProofGoal<Goal> {
 
         final ImmutableList<Goal> goalList;
         final long time = PerfScope.start();
-        ruleApp.checkApplicability();
+        java.util.Objects.requireNonNull(ruleApp).checkApplicability();
         addGoalListener(journal);
         ruleApp.registerSkolemConstants(localNamespaces.functions());
         addAppliedRuleApp(ruleApp);

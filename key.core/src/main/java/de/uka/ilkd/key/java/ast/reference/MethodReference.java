@@ -83,7 +83,7 @@ public class MethodReference extends JavaNonTerminalProgramElement
 
     public MethodReference(ExtList children, MethodName n, ReferencePrefix p) {
         this(ImmutableList.of(children.collect(Expression.class)), n, p,
-            children.get(PositionInfo.class));
+            java.util.Objects.requireNonNull(children.get(PositionInfo.class)));
     }
 
     public MethodReference(ExtList children, MethodName n, ReferencePrefix p, PositionInfo pos,
@@ -316,7 +316,7 @@ public class MethodReference extends JavaNonTerminalProgramElement
     public KeYJavaType determineStaticPrefixType(Services services, @Nullable ExecutionContext ec) {
         final KeYJavaType prefixType;
         if (prefix == null) {
-            prefixType = classToSearch(services, ec);
+            prefixType = classToSearch(services, java.util.Objects.requireNonNull(ec));
         } else {
             if (prefix instanceof Expression) {
                 prefixType =
@@ -348,7 +348,7 @@ public class MethodReference extends JavaNonTerminalProgramElement
             return found.owner();
         }
         final KeYJavaType context = ec.getTypeReference().getKeYJavaType();
-        final IProgramMethod pm = lookup(services, context, ec);
+        final IProgramMethod pm = lookup(services, java.util.Objects.requireNonNull(context), ec);
         return pm == null ? context : pm.getContainerType();
     }
 
@@ -368,8 +368,9 @@ public class MethodReference extends JavaNonTerminalProgramElement
             java.util.Objects.requireNonNull(ec.getTypeReference().getKeYJavaType()),
             type -> {
                 final IProgramMethod pm = lookup(services, type, ec);
-                return pm != null && javaInfo.isMember(type, pm, pm.getContainerType()) ? pm
-                        : null;
+                return pm != null && javaInfo.isMember(type, pm,
+                    java.util.Objects.requireNonNull(pm.getContainerType())) ? pm
+                            : null;
             });
     }
 

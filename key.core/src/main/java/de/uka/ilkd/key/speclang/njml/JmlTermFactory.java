@@ -510,10 +510,12 @@ public final class JmlTermFactory {
             } else if (receiver.getType() == null) {
                 // A wildcard index turned the receiver into a location set (e.g. a[*]);
                 // the index has to be applied to every element of that set.
-                result = translateLocationSetReference(receiver.getTerm(), rangeFrom, rangeTo);
+                result = translateLocationSetReference(
+                    java.util.Objects.requireNonNull(receiver.getTerm()), rangeFrom, rangeTo);
                 return result;
             } else if (!(receiver.getType().getJavaType() instanceof ArrayType
-                    || receiver.getType().getJavaType().equals(PrimitiveType.JAVA_SEQ))) {
+                    || java.util.Objects.requireNonNull(receiver.getType().getJavaType())
+                            .equals(PrimitiveType.JAVA_SEQ))) {
                 throw exc.createException0(
                     format("Cannot access {0} as an array.", receiver.getTerm()));
             }
@@ -584,11 +586,13 @@ public final class JmlTermFactory {
             // We have "rangeFrom .. rangeTo".
             final JTerm lower = rangeFrom.getTerm();
             final JTerm upper = rangeTo.getTerm();
-            access = element -> tb.arrayRange(element, lower, upper);
+            access = element -> tb.arrayRange(element, java.util.Objects.requireNonNull(lower),
+                java.util.Objects.requireNonNull(upper));
         } else {
             // We have a regular array access on every element.
             final JTerm index = rangeFrom.getTerm();
-            access = element -> tb.singleton(element, tb.arr(index));
+            access =
+                element -> tb.singleton(element, tb.arr(java.util.Objects.requireNonNull(index)));
         }
         return new SLExpression(mapElementLocations(receiver, access));
     }
@@ -638,14 +642,16 @@ public final class JmlTermFactory {
         }
 
         final LogicVariable index = new LogicVariable(new Name("i"),
-            services.getJavaInfo().getKeYJavaType(PrimitiveType.JAVA_INT).getSort());
+            java.util.Objects.requireNonNull(
+                services.getJavaInfo().getKeYJavaType(PrimitiveType.JAVA_INT).getSort()));
         final JTerm indexTerm = tb.var(index);
         final JTerm guard;
         if (lower == null) {
             guard = tb.and(tb.leq(tb.zero(), indexTerm), tb.lt(indexTerm, tb.dotLength(array)));
         } else {
             assert upper != null;
-            guard = tb.and(tb.leq(lower, indexTerm), tb.leq(indexTerm, upper));
+            guard = tb.and(tb.leq(lower, indexTerm),
+                tb.leq(indexTerm, java.util.Objects.requireNonNull(upper)));
         }
         return tb.infiniteUnion(new QuantifiableVariable[] { index }, guard,
             access.apply(tb.dotArr(array, indexTerm)));

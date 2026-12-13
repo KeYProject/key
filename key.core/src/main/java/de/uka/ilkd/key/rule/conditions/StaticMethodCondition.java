@@ -76,16 +76,19 @@ public final class StaticMethodCondition extends VariableConditionAdapter {
 
         if (rp != null && mn != null && ape != null) {
             ImmutableList<Expression> ar =
-                toExpArray((ImmutableList<ProgramElement>) svInst.getInstantiation(args));
+                toExpArray(java.util.Objects.requireNonNull(
+                    (ImmutableList<ProgramElement>) svInst.getInstantiation(args)));
             if (var == args) {
-                ar = toExpArray((ImmutableList<? extends ProgramElement>) subst);
+                ar = toExpArray(java.util.Objects
+                        .requireNonNull((ImmutableList<? extends ProgramElement>) subst));
             }
             ExecutionContext ec = Objects.requireNonNull(svInst.getContextInstantiation(),
                 "no context instantiation").activeStatementContext();
             MethodReference mr = new MethodReference(ar, mn, rp);
             IProgramMethod method = null;
             KeYJavaType prefixType =
-                services.getTypeConverter().getKeYJavaType((Expression) rp, ec);
+                services.getTypeConverter().getKeYJavaType((Expression) rp,
+                    java.util.Objects.requireNonNull(ec));
             if (rp instanceof LocationVariable locVar && locVar.sort() instanceof NullSort) {
                 return true;
             }

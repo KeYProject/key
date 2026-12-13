@@ -392,7 +392,8 @@ public class KeYProgModelInfo {
             }
         }
         TypeDeclaration cd = (TypeDeclaration) ct.getJavaType();
-        ImmutableList<MemberDeclaration> members = cd.getMembers();
+        ImmutableList<MemberDeclaration> members =
+            java.util.Objects.requireNonNull(cd).getMembers();
         for (int i = 0; i < members.size(); i++) {
             final MemberDeclaration member = members.get(i);
             if (member instanceof IProgramMethod pm
@@ -600,7 +601,8 @@ public class KeYProgModelInfo {
      */
     private List<Field> getVisibleArrayFields(KeYJavaType arrayType) {
         final ImmutableList<MemberDeclaration> members =
-            ((ArrayDeclaration) arrayType.getJavaType()).getMembers();
+            java.util.Objects.requireNonNull(((ArrayDeclaration) arrayType.getJavaType()))
+                    .getMembers();
         List<Field> result = new ArrayList<>();
         for (MemberDeclaration member : members) {
             if (member instanceof FieldDeclaration) {

@@ -303,7 +303,7 @@ public class CloseAfterMerge implements BuiltInRule {
 
     @Override
     public IBuiltInRuleApp createApp(@Nullable PosInOccurrence pos, LogicServices services) {
-        return new CloseAfterMergeRuleBuiltInRuleApp(this, pos);
+        return new CloseAfterMergeRuleBuiltInRuleApp(this, java.util.Objects.requireNonNull(pos));
     }
 
     /**
@@ -327,7 +327,8 @@ public class CloseAfterMerge implements BuiltInRule {
             Node thePartnerNode,
             Node correspondingMergeNode, SymbolicExecutionState mergeNodeState,
             SymbolicExecutionState partnerState, JTerm pc, Set<Name> newNames) {
-        return new CloseAfterMergeRuleBuiltInRuleApp(this, pio, thePartnerNode,
+        return new CloseAfterMergeRuleBuiltInRuleApp(this, java.util.Objects.requireNonNull(pio),
+            thePartnerNode,
             correspondingMergeNode, mergeNodeState, partnerState, pc, newNames);
     }
 

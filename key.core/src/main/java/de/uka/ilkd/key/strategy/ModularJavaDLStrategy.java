@@ -183,15 +183,19 @@ public class ModularJavaDLStrategy extends JavaAbstractFeatureStrategy {
             case "apply_equations" -> {
                 bindRuleSet(d, "apply_equations",
                     ifZero(applyTF(focus, tf.intF),
-                        intStrat.getDispatcher(StrategyAspect.Cost).remove(rs),
-                        folStrat.getDispatcher(StrategyAspect.Cost).remove(rs)));
+                        java.util.Objects.requireNonNull(
+                            intStrat.getDispatcher(StrategyAspect.Cost).remove(rs)),
+                        java.util.Objects.requireNonNull(
+                            folStrat.getDispatcher(StrategyAspect.Cost).remove(rs))));
             }
             case "apply_equations_andOr" -> {
                 if (quantifierInstantiatedEnabled()) {
                     bindRuleSet(d, "apply_equations_andOr",
                         ifZero(applyTF(focus, tf.intF),
-                            intStrat.getDispatcher(StrategyAspect.Cost).remove(rs),
-                            folStrat.getDispatcher(StrategyAspect.Cost).remove(rs)));
+                            java.util.Objects.requireNonNull(
+                                intStrat.getDispatcher(StrategyAspect.Cost).remove(rs)),
+                            java.util.Objects.requireNonNull(
+                                folStrat.getDispatcher(StrategyAspect.Cost).remove(rs))));
                 } else {
                     bindRuleSet(d, "apply_equations_andOr", inftyConst());
                 }

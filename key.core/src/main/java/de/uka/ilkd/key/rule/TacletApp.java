@@ -1068,7 +1068,8 @@ public abstract class TacletApp implements ITacletApp {
         Iterator<MatchResultInfo> itMC = mr.matchConditions().iterator();
         ruleSuccTail = ruleSuccTail.tail();
         for (final AssumesFormulaInstantiation instantiationCandidate : mr.candidates()) {
-            res = res.prepend(findIfFormulaInstantiationsHelp(ruleSuccTail, ruleAntecTail, instSucc,
+            res = res.prepend(findIfFormulaInstantiationsHelp(ruleSuccTail,
+                java.util.Objects.requireNonNull(ruleAntecTail), instSucc,
                 instAntec, instAlreadyMatched.prepend(instantiationCandidate),
                 itMC.next(), services));
         }

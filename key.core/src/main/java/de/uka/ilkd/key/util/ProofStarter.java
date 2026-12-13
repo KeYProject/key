@@ -258,7 +258,7 @@ public class ProofStarter {
      * @throws NullPointerException if the proof object is not yet created
      */
     public ProofSearchInformation<Goal> start() {
-        return start(proof.openGoals());
+        return start(java.util.Objects.requireNonNull(proof).openGoals());
     }
 
     /**
@@ -269,10 +269,12 @@ public class ProofStarter {
      */
     public ProofSearchInformation<Goal> start(ImmutableList<Goal> goals) {
         final Proof proofNonNull = Objects.requireNonNull(proof, "proof not created");
-        final Profile profile = proof.getInitConfig().getProfile();
+        final Profile profile =
+            java.util.Objects.requireNonNull(proof.getInitConfig()).getProfile();
 
         if (strategy == null) {
-            StrategyFactory factory = Objects.requireNonNull(profile.getDefaultStrategyFactory(),
+            StrategyFactory factory = Objects.requireNonNull(
+                java.util.Objects.requireNonNull(profile).getDefaultStrategyFactory(),
                 "strategy factory");
             StrategyProperties sp = Objects.requireNonNull(factory.getSettingsDefinition(),
                 "settings definition").getDefaultPropertiesFactory()
@@ -286,7 +288,8 @@ public class ProofStarter {
         // set!
         OneStepSimplifier.refreshOSS(proofNonNull);
 
-        var goalChooser = profile.<Goal>getSelectedGoalChooserBuilder().create();
+        var goalChooser = java.util.Objects.requireNonNull(profile)
+                .<Goal>getSelectedGoalChooserBuilder().create();
         ProverCore<Goal> prover =
             AutoProvers.create(goalChooser, profile, allowParallel);
         if (ptl != null) {

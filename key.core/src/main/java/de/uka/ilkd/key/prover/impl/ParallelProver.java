@@ -265,7 +265,8 @@ public final class ParallelProver extends ParallelProverCore<Goal> {
 
         final ApplyStrategyInfo<Goal> result;
         try (var ignored =
-            proof.setRuleAppIndexMode(proof.getActiveStrategy().getRuleAppIndexMode())) {
+            proof.setRuleAppIndexMode(java.util.Objects.requireNonNull(proof.getActiveStrategy())
+                    .getRuleAppIndexMode())) {
             // pass only enabled goals to scheduler (works only as long as goals cannot be disabled
             // during an automatic prover run, otherwise claimNext needs to be changed)
             final ImmutableList<Goal> enabledGoals = goals.filter(Goal::isAutomatic);

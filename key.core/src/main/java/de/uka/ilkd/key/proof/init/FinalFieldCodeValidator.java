@@ -307,7 +307,8 @@ class FinalFieldCodeValidator {
      */
     private boolean passesThisAsEnclosingInstance(New creation) {
         final KeYJavaType created = creation.getTypeReference().getKeYJavaType();
-        if (!(created.getJavaType() instanceof ClassDeclaration classType)
+        if (!(java.util.Objects.requireNonNull(created)
+                .getJavaType() instanceof ClassDeclaration classType)
                 || !classType.isInnerClass() || classType.isStatic()) {
             return false;
         }
@@ -350,7 +351,8 @@ class FinalFieldCodeValidator {
     private void validateFieldReference(FieldReference fieldReference) {
         ReferencePrefix prefix = fieldReference.getReferencePrefix();
         ProgramVariable field = fieldReference.getProgramVariable();
-        if (field.isFinal() && isObjectUnderConstruction(prefix)) {
+        if (field.isFinal()
+                && isObjectUnderConstruction(java.util.Objects.requireNonNull(prefix))) {
             throw new FinalViolationException("Final field " + field + " is read.", fieldReference);
         }
         validateChildren(fieldReference);

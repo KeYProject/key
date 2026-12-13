@@ -41,7 +41,7 @@ public abstract class JAbstractSortedOperator extends AbstractSortedOperator
             Boolean @Nullable [] whereToBind,
             boolean isRigid) {
         this(name, ImmutableList.ofFixedSize(argSorts), sort,
-            ImmutableList.ofFixedSize(whereToBind), isRigid);
+            ImmutableList.ofFixedSize(java.util.Objects.requireNonNull(whereToBind)), isRigid);
     }
 
     protected JAbstractSortedOperator(Name name, ImmutableList<Sort> argSorts, Sort sort,

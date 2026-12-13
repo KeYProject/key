@@ -60,7 +60,7 @@ public class DLEmbeddedExpression extends Operator {
      */
     @Override
     public int getArity() {
-        return children.size();
+        return java.util.Objects.requireNonNull(children).size();
     }
 
     /*
@@ -107,7 +107,7 @@ public class DLEmbeddedExpression extends Operator {
         }
 
         int expected = functionSymbol.arity();
-        int actual = children.size();
+        int actual = java.util.Objects.requireNonNull(children).size();
         // if the first argument is the implicit heap argument, then shift everything
         // by one
         int implicitOffset = 0;

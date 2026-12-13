@@ -167,7 +167,8 @@ public final class MethodCall extends ProgramTransformer {
         for (int i = args.size() - 1; i >= 0; i--) {
             Expression argument = args.get(i);
             result =
-                result.prepend(services.getTypeConverter().getKeYJavaType(argument, execContext));
+                result.prepend(services.getTypeConverter().getKeYJavaType(argument,
+                    java.util.Objects.requireNonNull(execContext)));
         }
         return result;
     }
@@ -233,7 +234,8 @@ public final class MethodCall extends ProgramTransformer {
                     mr.getMethodSignature(services, execContext), prefixType);
             }
         } else {
-            result = mr.method(services, prefixType, mr.getMethodSignature(services, execContext),
+            result = mr.method(services, prefixType,
+                mr.getMethodSignature(services, java.util.Objects.requireNonNull(execContext)),
                 prefixType);
         }
         return Objects.requireNonNull(result, "no implementation of " + mr);
@@ -285,7 +287,8 @@ public final class MethodCall extends ProgramTransformer {
             }
         }
 
-        staticPrefixType = getStaticPrefixType(methRef.getReferencePrefix(), services);
+        staticPrefixType = getStaticPrefixType(
+            java.util.Objects.requireNonNull(methRef.getReferencePrefix()), services);
         pm = Objects.requireNonNull(execContext == null
                 ? methRef.method(services, staticPrefixType,
                     methRef.getMethodSignature(services, null), staticPrefixType)
@@ -297,7 +300,9 @@ public final class MethodCall extends ProgramTransformer {
             // the instance of the innermost enclosing class that has the method as a member
             JTerm self = pm.isStatic() ? null
                     : services.getTypeConverter().enclosingInstance(
-                        methRef.determineStaticPrefixType(services, execContext), execContext);
+                        methRef.determineStaticPrefixType(services,
+                            java.util.Objects.requireNonNull(execContext)),
+                        execContext);
             if (self != null) {
                 newContext = (ReferencePrefix) services.getTypeConverter()
                         .convertToProgramElement(self);
@@ -328,7 +333,8 @@ public final class MethodCall extends ProgramTransformer {
         LOGGER.trace("#methodCall: invocation of static method detected");
         newContext = null;
         IProgramMethod staticMethod = getMethod(staticPrefixType, methRef, services);
-        result = KeYJavaASTFactory.methodBody(pvar, newContext, staticMethod, arguments);
+        result = KeYJavaASTFactory.methodBody(pvar, java.util.Objects.requireNonNull(newContext),
+            staticMethod, arguments);
         return result;
     }
 
@@ -336,7 +342,8 @@ public final class MethodCall extends ProgramTransformer {
         Statement result;
         LOGGER.trace(
             "#methodCall: super invocation of method detected." + "Requires static resolving.");
-        result = KeYJavaASTFactory.methodBody(pvar, newContext, pm, arguments);
+        result = KeYJavaASTFactory.methodBody(pvar, java.util.Objects.requireNonNull(newContext),
+            pm, arguments);
         return result;
     }
 
@@ -411,7 +418,8 @@ public final class MethodCall extends ProgramTransformer {
             }
 
         } else {
-            result = KeYJavaASTFactory.methodBody(pvar, newContext, meth, arguments);
+            result = KeYJavaASTFactory.methodBody(pvar,
+                java.util.Objects.requireNonNull(newContext), meth, arguments);
         }
         return result;
 
@@ -434,7 +442,8 @@ public final class MethodCall extends ProgramTransformer {
     private IProgramMethod implementation(KeYJavaType t, Services services) {
         final JavaInfo javaInfo = services.getJavaInfo();
         final KeYJavaType declaring = pm.getContainerType();
-        if (!isClass(t) || !isClass(declaring) || !javaInfo.isSubtype(t, declaring)) {
+        if (!isClass(t) || !isClass(java.util.Objects.requireNonNull(declaring))
+                || !javaInfo.isSubtype(t, declaring)) {
             return getMethod(t, methRef, services);
         }
         // a class that is a supertype of the class t is t or one of its superclasses
@@ -448,12 +457,14 @@ public final class MethodCall extends ProgramTransformer {
         for (KeYJavaType c : chain) {
             final IProgramMethod m =
                 javaInfo.getProgramMethod(c, pm.getName(), pm.getParamTypes(), c);
-            if (m == null || !m.getContainerType().equals(c) || m.isPrivate() || m.isStatic()) {
+            if (m == null || !java.util.Objects.requireNonNull(m.getContainerType()).equals(c)
+                    || m.isPrivate() || m.isStatic()) {
                 continue;
             }
             for (IProgramMethod o : overridden) {
                 if (o.isPublic() || o.isProtected()
-                        || javaInfo.samePackage(c, o.getContainerType())) {
+                        || javaInfo.samePackage(c,
+                            java.util.Objects.requireNonNull(o.getContainerType()))) {
                     result = m;
                     break;
                 }

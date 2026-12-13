@@ -139,7 +139,8 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
         } else if (activeStatement instanceof Assignment<?> ca
                 && JavaAstUtils.isCopyAssignment(ca)) {
             final Expression lhs = ca.getExpressionAt(0);
-            final New rhsCreation = passiveCreation(ca.getExpressionAt(1));
+            final New rhsCreation =
+                passiveCreation(java.util.Objects.requireNonNull(ca.getExpressionAt(1)));
             final Expression rhs = rhsCreation != null ? rhsCreation : ca.getExpressionAt(1);
             if ((rhs instanceof MethodReference
                     || rhs instanceof New && ((New) rhs).getTypeDeclarationCount() == 0)
@@ -173,7 +174,7 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
                 && !(rp instanceof TypeReference)) {
             return null;
         } else {
-            return new Pair<>(actualResult, mr);
+            return new Pair<>(java.util.Objects.requireNonNull(actualResult), mr);
         }
     }
 
@@ -243,7 +244,9 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
         } else if (rp == null) {
             // the instance of the innermost enclosing class that has the method as a member
             return tc.enclosingInstance(
-                ((MethodReference) mr).determineStaticPrefixType(services, ec), ec);
+                ((MethodReference) mr).determineStaticPrefixType(services,
+                    java.util.Objects.requireNonNull(ec)),
+                ec);
         } else {
             return tc.convertToLogicElement(rp, ec);
         }
@@ -987,13 +990,15 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
             if (nullGoal != null) {
                 // see #1555
                 reachableState = tb.and(reachableState,
-                    tb.created(inst.pm.isConstructor() ? assumedNotNull : contractSelf));
+                    tb.created(java.util.Objects.requireNonNull(
+                        inst.pm.isConstructor() ? assumedNotNull : contractSelf)));
             }
             if (!inst.pm.isStatic() && !inst.pm.isConstructor()) {
                 // the proof obligation of each atomic contract assumes this formula for self
                 for (KeYJavaType specifiedIn : specifyingClasses()) {
                     reachableState = tb.and(reachableState,
-                        tb.enclosingInstancesNotNull(tb.getBaseHeap(), contractSelf, specifiedIn));
+                        tb.enclosingInstancesNotNull(tb.getBaseHeap(),
+                            java.util.Objects.requireNonNull(contractSelf), specifiedIn));
                 }
             }
             int i = 0;
@@ -1015,7 +1020,7 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
 
             // create "Null Reference" branch
             if (nullGoal != null) {
-                createNullGoal(nullGoal, assumedNotNull);
+                createNullGoal(nullGoal, java.util.Objects.requireNonNull(assumedNotNull));
             }
 
 
@@ -1075,7 +1080,9 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
             final TypeConverter tc = services.getTypeConverter();
             final ReferencePrefix rp = inst.mr.getReferencePrefix();
             return rp instanceof Expression ? tc.convertToLogicElement(rp, ec)
-                    : tc.findThisForMemberClass(inst.pm.getContainerType(), ec);
+                    : tc.findThisForMemberClass(
+                        java.util.Objects.requireNonNull(inst.pm.getContainerType()),
+                        java.util.Objects.requireNonNull(ec));
         }
 
         /**
@@ -1094,9 +1101,11 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
             }
             final JTerm enclosingInstance = enclosingInstanceOfCreation();
             final JTerm enclosingInstanceBefore = enclosingInstance == null ? null
-                    : OpReplacer.replace(baseHeapTerm, atPres.get(baseHeap), enclosingInstance,
+                    : OpReplacer.replace(baseHeapTerm,
+                        java.util.Objects.requireNonNull(atPres.get(baseHeap)), enclosingInstance,
                         services.getTermFactory());
-            return StoredEnclosingInstances.of(inst.pm, contractSelf, enclosingInstanceBefore,
+            return StoredEnclosingInstances.of(inst.pm,
+                java.util.Objects.requireNonNull(contractSelf), enclosingInstanceBefore,
                 contractParams, services);
         }
 
@@ -1109,8 +1118,9 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
         protected void createNullGoal(Goal nullGoal, JTerm assumedNotNull) {
             final JTerm notNull = tb.not(tb.equals(assumedNotNull, tb.NULL()));
             nullGoal.changeFormula(new SequentFormula(tb.apply(inst.u, notNull, null)),
-                ruleApp.posInOccurrence());
-            TermLabelManager.refactorGoal(termLabelState, services, ruleApp.posInOccurrence(),
+                java.util.Objects.requireNonNull(ruleApp.posInOccurrence()));
+            TermLabelManager.refactorGoal(termLabelState, services,
+                java.util.Objects.requireNonNull(ruleApp.posInOccurrence()),
                 ruleApp.rule(), nullGoal, null, null);
         }
 
@@ -1129,7 +1139,7 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
             final JTerm originalExcPost = tb.apply(anonUpdate, tb.prog(instantiatedModality.kind(),
                 instantiatedModality.programBlock(), inst.progPost.sub(0),
                 TermLabelManager.instantiateLabels(termLabelState, services,
-                    ruleApp.posInOccurrence(),
+                    java.util.Objects.requireNonNull(ruleApp.posInOccurrence()),
                     ruleApp.rule(), ruleApp, excPostGoal, "ExceptionalPostModality", null,
                     tb.tf().createTerm(instantiatedModality,
                         ImmutableList.of(inst.progPost.sub(0)), null,

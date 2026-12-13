@@ -135,7 +135,8 @@ public class WhileInvariantRule implements BuiltInRule {
     @Override
     public LoopInvariantBuiltInRuleApp<?> createApp(@Nullable PosInOccurrence pos,
             LogicServices services) {
-        return new LoopInvariantBuiltInRuleApp<>(this, pos, (TermServices) services);
+        return new LoopInvariantBuiltInRuleApp<>(this, java.util.Objects.requireNonNull(pos),
+            (TermServices) services);
     }
 
     /**

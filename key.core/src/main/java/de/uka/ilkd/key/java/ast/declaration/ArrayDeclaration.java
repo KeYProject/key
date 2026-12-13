@@ -284,7 +284,7 @@ public class ArrayDeclaration extends TypeDeclaration implements ArrayType {
      * toString
      */
     public String toString() {
-        return name.toString().intern();
+        return java.util.Objects.requireNonNull(name).toString().intern();
     }
 
 }

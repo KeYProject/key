@@ -138,9 +138,10 @@ public final class MayExpandMethodCondition extends VariableConditionAdapter {
         MethodName mn = svInst.getInstantiation(methname);
 
         ImmutableList<Expression> ar =
-            toExpArray(svInst.getInstantiation(args));
+            toExpArray(java.util.Objects.requireNonNull(svInst.getInstantiation(args)));
         if (var == args) {
-            ar = toExpArray((ImmutableList<? extends ProgramElement>) subst);
+            ar = toExpArray(
+                java.util.Objects.requireNonNull((ImmutableList<? extends ProgramElement>) subst));
         }
 
         if (mn == null) {
@@ -150,7 +151,7 @@ public final class MayExpandMethodCondition extends VariableConditionAdapter {
             return false;
         }
 
-        MethodReference mr = new MethodReference(ar, mn, rp);
+        MethodReference mr = new MethodReference(ar, mn, java.util.Objects.requireNonNull(rp));
         IProgramMethod method;
         KeYJavaType prefixType;
         if (rp == null && ec != null) {
@@ -159,7 +160,7 @@ public final class MayExpandMethodCondition extends VariableConditionAdapter {
         } else {
             prefixType = services.getTypeConverter().getKeYJavaType(
                 Objects.requireNonNull((Expression) rp, "no receiver to determine the prefix type"),
-                ec);
+                java.util.Objects.requireNonNull(ec));
         }
 
         if (ec != null) {

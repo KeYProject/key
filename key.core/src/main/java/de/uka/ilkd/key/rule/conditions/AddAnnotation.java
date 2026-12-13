@@ -162,8 +162,8 @@ public final class AddAnnotation implements VariableCondition {
             Arrays.asList(n.getComments()),
             n.getArguments(),
             tRef,
-            n.getClassDeclaration(),
-            n.getReferencePrefix());
+            java.util.Objects.requireNonNull(n.getClassDeclaration()),
+            java.util.Objects.requireNonNull(n.getReferencePrefix()));
     }
 
     @Override

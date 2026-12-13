@@ -194,7 +194,8 @@ public final class LoopContractExternalRule extends AbstractLoopContractRule
     @Override
     public LoopContractExternalBuiltInRuleApp<?> createApp(@Nullable PosInOccurrence pos,
             LogicServices services) {
-        return new LoopContractExternalBuiltInRuleApp<>(this, pos);
+        return new LoopContractExternalBuiltInRuleApp<>(this,
+            java.util.Objects.requireNonNull(pos));
     }
 
     @Override

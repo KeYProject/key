@@ -147,7 +147,8 @@ public abstract class SLResolverManager {
      */
     private SLExpression implicitReceiver(KeYJavaType type) {
         final JTerm instance = selfVar == null ? null
-                : enclosingClasses.instance(tb.var(selfVar), specInClass, type);
+                : enclosingClasses.instance(tb.var(selfVar),
+                    java.util.Objects.requireNonNull(specInClass), type);
         return instance == null ? new SLExpression(type) : new SLExpression(instance, type);
     }
 

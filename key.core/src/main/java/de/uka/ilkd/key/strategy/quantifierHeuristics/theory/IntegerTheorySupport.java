@@ -183,7 +183,8 @@ final class IntegerTheorySupport implements QuantifierTheorySupport {
         final Polynomial solution = divideExactly(
             JPolynomial.create(instance, services).sub(rest), linear.getCoefficient());
         return solution == null ? null
-                : varMap.put(variable, JPolynomial.toTerm(solution, services));
+                : varMap.put(java.util.Objects.requireNonNull(variable),
+                    JPolynomial.toTerm(solution, services));
     }
 
     /** Divides every coefficient by the divisor, or returns null when a division is not exact. */

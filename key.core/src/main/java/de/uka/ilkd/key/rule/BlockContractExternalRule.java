@@ -193,7 +193,8 @@ public final class BlockContractExternalRule extends AbstractBlockContractRule
 
     @Override
     public IBuiltInRuleApp createApp(@Nullable PosInOccurrence pos, LogicServices services) {
-        return new BlockContractExternalBuiltInRuleApp<>(this, pos);
+        return new BlockContractExternalBuiltInRuleApp<>(this,
+            java.util.Objects.requireNonNull(pos));
     }
 
     /// Not applicable for information, but this is excluded by using the right profile.

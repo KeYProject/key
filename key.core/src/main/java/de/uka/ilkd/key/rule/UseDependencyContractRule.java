@@ -689,7 +689,7 @@ public final class UseDependencyContractRule implements BuiltInRule, ComplexJust
     public UseDependencyContractApp<UseDependencyContractRule> createApp(
             @Nullable PosInOccurrence pos,
             LogicServices services) {
-        return new UseDependencyContractApp<>(this, pos);
+        return new UseDependencyContractApp<>(this, java.util.Objects.requireNonNull(pos));
     }
 
     /**

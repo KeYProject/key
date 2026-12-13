@@ -48,7 +48,8 @@ public class SetStrategy extends AbstractFeatureStrategy<Goal> implements Compon
 
     public SetStrategy(Proof proof, StrategyProperties strategyProperties) {
         this.proof = proof;
-        stf = new SetTermFeatures(proof.getServices().getTypeConverter().getLDT(SetLDT.class));
+        stf = new SetTermFeatures(java.util.Objects
+                .requireNonNull(proof.getServices().getTypeConverter().getLDT(SetLDT.class)));
         setupCostComputationF(costComputationDispatcher);
 
         stopAtFirstNonCloseableGoal = Objects.requireNonNull(

@@ -97,10 +97,12 @@ public abstract class SLExpressionResolver {
     private boolean isAccessibleInSubclass(MemberDeclaration md, KeYJavaType containingType,
             KeYJavaType receiverType) {
         return javaInfo.enclosingClasses().innermost(specInClass,
-            subclass -> subclass.getSort().extendsTrans(containingType.getSort())
+            subclass -> java.util.Objects.requireNonNull(subclass.getSort())
+                    .extendsTrans(java.util.Objects.requireNonNull(containingType.getSort()))
                     && (md.isStatic()
-                            || receiverType.getSort().extendsTrans(subclass.getSort())) ? subclass
-                                    : null) != null;
+                            || java.util.Objects.requireNonNull(receiverType.getSort())
+                                    .extendsTrans(subclass.getSort())) ? subclass
+                                            : null) != null;
     }
 
 

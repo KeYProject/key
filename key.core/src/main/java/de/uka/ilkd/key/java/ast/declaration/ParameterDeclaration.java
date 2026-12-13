@@ -116,7 +116,8 @@ public class ParameterDeclaration extends VariableDeclaration {
         super(children, parentIsInterfaceDeclaration);
         this.varSpec =
             ImmutableList
-                    .asArray(children.get(VariableSpecification.class));
+                    .asArray(java.util.Objects
+                            .requireNonNull(children.get(VariableSpecification.class)));
         this.varArgParameter = parameterIsVarArg;
     }
 

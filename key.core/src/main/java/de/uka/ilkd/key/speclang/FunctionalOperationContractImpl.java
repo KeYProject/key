@@ -1062,7 +1062,7 @@ public class FunctionalOperationContractImpl implements FunctionalOperationContr
             args[i++] = arg;
         }
         final MethodReference mr = new MethodReference(ImmutableList.of(args),
-            pm.getProgramElementName(), originalSelfVar);
+            pm.getProgramElementName(), java.util.Objects.requireNonNull(originalSelfVar));
         final Statement callStatement;
         if (originalResultVar == null) {
             callStatement = mr;

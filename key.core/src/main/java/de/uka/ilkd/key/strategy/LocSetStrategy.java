@@ -46,9 +46,10 @@ public class LocSetStrategy extends AbstractFeatureStrategy<Goal>
         this.proof = proof;
         TypeConverter typeConverter = proof.getServices().getTypeConverter();
         this.lsf = new LocSetTermFeatures(
-            typeConverter.getLDT(de.uka.ilkd.key.ldt.SetLDT.class),
+            java.util.Objects
+                    .requireNonNull(typeConverter.getLDT(de.uka.ilkd.key.ldt.SetLDT.class)),
             typeConverter.getLocSetLDT(),
-            typeConverter.getHeapLDT());
+            java.util.Objects.requireNonNull(typeConverter.getHeapLDT()));
         setupCostComputationF(costComputationDispatcher);
 
         stopAtFirstNonCloseableGoal = Objects.requireNonNull(

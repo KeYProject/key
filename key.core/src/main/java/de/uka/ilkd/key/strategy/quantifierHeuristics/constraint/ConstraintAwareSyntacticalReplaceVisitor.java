@@ -42,7 +42,9 @@ public class ConstraintAwareSyntacticalReplaceVisitor extends SyntacticalReplace
         // these arguments in nullable fields and only consults them conditionally, so the
         // historical contract of this constructor is that they may all be null. The super
         // constructor's parameters are not nullable; suppressed with a scoped key.
-        super(termLabelState, labelHint, applicationPosInOccurrence, services, rule, ruleApp,
+        super(termLabelState, java.util.Objects.requireNonNull(labelHint),
+            java.util.Objects.requireNonNull(applicationPosInOccurrence), services,
+            java.util.Objects.requireNonNull(rule), java.util.Objects.requireNonNull(ruleApp),
             false);
         this.metavariableInst = metavariableInst;
     }

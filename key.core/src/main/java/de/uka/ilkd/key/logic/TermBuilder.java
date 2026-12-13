@@ -1936,7 +1936,8 @@ public class TermBuilder {
         if (label == null && !term.hasLabels()) {
             return term;
         } else {
-            return addLabel(term, ImmutableList.ofFixedSize(label));
+            return addLabel(term,
+                ImmutableList.ofFixedSize(java.util.Objects.requireNonNull(label)));
         }
     }
 

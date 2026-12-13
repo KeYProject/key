@@ -123,7 +123,8 @@ public class QuantifierHandler implements SMTHandler {
 
         ImmutableList<JTerm> subs = ImmutableList.of(current);
         ImmutableList<QuantifiableVariable> bvars = ImmutableList.fromList(boundVars);
-        return services.getTermFactory().createTerm(type, subs, bvars, null);
+        return java.util.Objects.requireNonNull(services).getTermFactory().createTerm(type, subs,
+            bvars, null);
     }
 
 }

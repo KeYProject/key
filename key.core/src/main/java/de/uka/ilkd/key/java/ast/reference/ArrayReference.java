@@ -276,7 +276,8 @@ public class ArrayReference extends JavaNonTerminalProgramElement implements Ref
 
     public KeYJavaType getKeYJavaType(Services services, @Nullable ExecutionContext ec) {
         final KeYJavaType arrayType =
-            services.getTypeConverter().getKeYJavaType((Expression) getChildAt(0), ec);
+            services.getTypeConverter().getKeYJavaType((Expression) getChildAt(0),
+                java.util.Objects.requireNonNull(ec));
         final ArrayDeclaration arrayDeclaration =
             (ArrayDeclaration) Objects.requireNonNull(arrayType.getJavaType(),
                 "array type has no Java type");

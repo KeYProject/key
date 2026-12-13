@@ -134,7 +134,8 @@ public class ApplyStrategy extends DefaultProver<Goal> {
         ProofTreeListener treeListener = prepareStrategy(proof, goals, maxSteps, timeout);
         ApplyStrategyInfo<Goal> result;
         try (var ignored =
-            proof.setRuleAppIndexMode(proof.getActiveStrategy().getRuleAppIndexMode())) {
+            proof.setRuleAppIndexMode(java.util.Objects.requireNonNull(proof.getActiveStrategy())
+                    .getRuleAppIndexMode())) {
             result = executeStrategy(treeListener);
         } catch (Exception e) { // should never be reached
             throw new RuntimeException(e);
@@ -213,7 +214,7 @@ public class ApplyStrategy extends DefaultProver<Goal> {
         final RuleApp app = super.nextRuleApp(goal);
         if (app == null) {
             goal.ruleAppIndex().scanBuiltInRules(goal);
-            return goal.getRuleAppManager().next();
+            return java.util.Objects.requireNonNull(goal.getRuleAppManager()).next();
         }
         return app;
     }

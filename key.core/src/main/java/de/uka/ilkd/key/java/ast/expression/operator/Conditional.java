@@ -101,8 +101,10 @@ public class Conditional extends Operator {
 
     public KeYJavaType getKeYJavaType(Services javaServ, @Nullable ExecutionContext ec) {
         final TypeConverter tc = javaServ.getTypeConverter();
-        final KeYJavaType type1 = tc.getKeYJavaType(getExpressionAt(1), ec);
-        final KeYJavaType type2 = tc.getKeYJavaType(getExpressionAt(2), ec);
+        final KeYJavaType type1 =
+            tc.getKeYJavaType(getExpressionAt(1), java.util.Objects.requireNonNull(ec));
+        final KeYJavaType type2 =
+            tc.getKeYJavaType(getExpressionAt(2), java.util.Objects.requireNonNull(ec));
         if (tc.isIdentical(type1, type2)) {
             return type1;
         }

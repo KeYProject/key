@@ -102,7 +102,8 @@ public class IntegerOpHandler implements SMTHandler {
     }
 
     private boolean isIntLiteral(Term term) {
-        return term.op() == integerLDT.getNumberSymbol() && integerLDT.isNumberLiteral(term.sub(0));
+        return term.op() == java.util.Objects.requireNonNull(integerLDT).getNumberSymbol()
+                && integerLDT.isNumberLiteral(term.sub(0));
     }
 
     @Override
