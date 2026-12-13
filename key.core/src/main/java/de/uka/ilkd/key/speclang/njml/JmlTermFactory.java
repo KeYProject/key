@@ -18,6 +18,7 @@ import de.uka.ilkd.key.java.ast.abstraction.Type;
 import de.uka.ilkd.key.ldt.*;
 import de.uka.ilkd.key.logic.*;
 import de.uka.ilkd.key.logic.op.*;
+import de.uka.ilkd.key.logic.sort.ArraySort;
 import de.uka.ilkd.key.parser.ParserException;
 import de.uka.ilkd.key.pp.LogicPrinter;
 import de.uka.ilkd.key.proof.OpReplacer;
@@ -476,6 +477,12 @@ public final class JmlTermFactory {
     private interface BoundedNumericalQuantifier {
         JTerm apply(QuantifiableVariable qv, JTerm lo, JTerm hi, JTerm body);
     }
+
+    /** Builds the location set for one element of an array, e.g. all fields or a specific index. */
+    @FunctionalInterface
+    private interface ElementAccess {
+        JTerm apply(JTerm element);
+    }
     // endregion
 
 
@@ -488,6 +495,11 @@ public final class JmlTermFactory {
             } else if (receiver.isType()) {
                 throw exc.createException0(
                     format("Error in array expression: \"{0}\" is a type.", fullyQualifiedName));
+            } else if (receiver.getType() == null) {
+                // A wildcard index turned the receiver into a location set (e.g. a[*]);
+                // the index has to be applied to every element of that set.
+                result = translateLocationSetReference(receiver.getTerm(), rangeFrom, rangeTo);
+                return result;
             } else if (!(receiver.getType().getJavaType() instanceof ArrayType
                     || receiver.getType().getJavaType().equals(PrimitiveType.JAVA_SEQ))) {
                 throw exc.createException0(
@@ -530,6 +542,93 @@ public final class JmlTermFactory {
         return result;
     }
 
+
+    /**
+     * Translates an array access whose receiver is a location set produced by a wildcard index,
+     * for example the second index in {@code a[*][*]}. The access is applied to every element of
+     * the location set, and the resulting location sets are joined in an infinite union.
+     */
+    private @NonNull SLExpression translateLocationSetReference(JTerm receiver,
+            SLExpression rangeFrom, SLExpression rangeTo) {
+        final LocSetLDT locSetLDT = services.getTypeConverter().getLocSetLDT();
+        if (!receiver.sort().equals(locSetLDT.targetSort())) {
+            throw exc.createException0(format("Cannot access {0} as an array.", receiver));
+        }
+
+        final ElementAccess access;
+        if (rangeFrom == null) {
+            // We have a star: all fields of every element of the location set.
+            access = tb::allFields;
+        } else if (rangeTo != null) {
+            // We have "rangeFrom .. rangeTo".
+            final JTerm lower = rangeFrom.getTerm();
+            final JTerm upper = rangeTo.getTerm();
+            access = element -> tb.arrayRange(element, lower, upper);
+        } else {
+            // We have a regular array access on every element.
+            final JTerm index = rangeFrom.getTerm();
+            access = element -> tb.singleton(element, tb.arr(index));
+        }
+        return new SLExpression(mapElementLocations(receiver, access));
+    }
+
+    /**
+     * Applies the given access to the elements described by a location set. Location sets
+     * produced by wildcard indices consist of {@code allFields} and {@code infiniteUnion} terms
+     * (and possibly unions of those), which are mapped element-wise.
+     */
+    private @NonNull JTerm mapElementLocations(JTerm locationSet, ElementAccess access) {
+        final LocSetLDT locSetLDT = services.getTypeConverter().getLocSetLDT();
+        if (locationSet.op() == locSetLDT.getAllFields()) {
+            return forEachArrayElement(locationSet.sub(0), null, null, access);
+        } else if (locationSet.op() == locSetLDT.getArrayRange()) {
+            return forEachArrayElement(locationSet.sub(0), locationSet.sub(1), locationSet.sub(2),
+                access);
+        } else if (locationSet.op() == locSetLDT.getInfiniteUnion()) {
+            final QuantifiableVariable[] qvs =
+                locationSet.boundVars().toArray(new QuantifiableVariable[0]);
+            final JTerm body = locationSet.sub(0);
+            final JTerm mappedBody;
+            if (body.op() == IfThenElse.IF_THEN_ELSE) {
+                mappedBody = tb.ife(body.sub(0), mapElementLocations(body.sub(1), access),
+                    body.sub(2));
+            } else {
+                mappedBody = mapElementLocations(body, access);
+            }
+            return tb.infiniteUnion(qvs, mappedBody);
+        } else if (locationSet.op() == locSetLDT.getUnion()) {
+            return tb.union(mapElementLocations(locationSet.sub(0), access),
+                mapElementLocations(locationSet.sub(1), access));
+        }
+        throw exc.createException0(format("Cannot access {0} as an array.", locationSet));
+    }
+
+    /**
+     * Joins the given access over all elements of the array. Without bounds, all valid indices
+     * are covered. Elements of the array must themselves be arrays, so that they can be indexed
+     * again.
+     */
+    private @NonNull JTerm forEachArrayElement(JTerm array, @Nullable JTerm lower,
+            @Nullable JTerm upper, ElementAccess access) {
+        if (!(array.sort() instanceof ArraySort arraySort)
+                || !(arraySort.elementSort() instanceof ArraySort)) {
+            throw exc.createException0(
+                format("Cannot access {0} as a multi-dimensional array.", array));
+        }
+
+        final LogicVariable index = new LogicVariable(new Name("i"),
+            services.getJavaInfo().getKeYJavaType(PrimitiveType.JAVA_INT).getSort());
+        final JTerm indexTerm = tb.var(index);
+        final JTerm guard;
+        if (lower == null) {
+            guard = tb.and(tb.leq(tb.zero(), indexTerm), tb.lt(indexTerm, tb.dotLength(array)));
+        } else {
+            assert upper != null;
+            guard = tb.and(tb.leq(lower, indexTerm), tb.leq(indexTerm, upper));
+        }
+        return tb.infiniteUnion(new QuantifiableVariable[] { index }, guard,
+            access.apply(tb.dotArr(array, indexTerm)));
+    }
 
     public SLExpression translateSequenceReference(SLExpression receiver, SLExpression rangeFrom,
             SLExpression rangeTo) {
