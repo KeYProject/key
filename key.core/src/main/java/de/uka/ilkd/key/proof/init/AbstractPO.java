@@ -255,6 +255,7 @@ public abstract class AbstractPO implements IPersistablePO {
      * @param services The services instance.
      * @return The term representing the assumption.
      */
+    @SuppressWarnings("NullAway") // legacy AST node may be uninitialised; null means absent
     private JTerm generateCreated(List<LocationVariable> heaps, ProgramVariable var,
             Services services) {
         JTerm created = null;

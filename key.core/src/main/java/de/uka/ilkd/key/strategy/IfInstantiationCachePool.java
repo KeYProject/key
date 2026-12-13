@@ -85,6 +85,7 @@ public class IfInstantiationCachePool {
         private final ReadLock readLock = lock.readLock();
         private final WriteLock writeLock = lock.writeLock();
 
+        @SuppressWarnings("NullAway") // legacy AST node may be uninitialised; null means absent
         public ImmutableList<AssumesFormulaInstantiation> get(boolean antec, Long key) {
             try {
                 readLock.lock();

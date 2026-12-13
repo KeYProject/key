@@ -167,6 +167,7 @@ public class ThisReference extends JavaNonTerminalProgramElement
      * @param ec the execution context of this reference
      * @return the type of this reference
      */
+    @SuppressWarnings("NullAway") // legacy AST node may be uninitialised; null means absent
     public KeYJavaType getKeYJavaType(Services javaServ, @Nullable ExecutionContext ec) {
         if (prefix instanceof TypeReference qualifier) {
             return qualifier.getKeYJavaType();

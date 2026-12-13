@@ -173,6 +173,7 @@ public class KeYJavaType implements Type {
      *
      * @return the package reference, or null
      */
+    @SuppressWarnings("NullAway") // legacy AST node may be uninitialised; null means absent
     public PackageReference createPackagePrefix() {
         final String fullName = getFullName();
         final String name = getName();

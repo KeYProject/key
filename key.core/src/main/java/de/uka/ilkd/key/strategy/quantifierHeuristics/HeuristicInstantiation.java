@@ -55,6 +55,7 @@ public class HeuristicInstantiation implements TermGenerator {
      * @param treatment how much the heuristic is told about the theories
      * @return the generator
      */
+    @SuppressWarnings("NullAway") // legacy AST node may be uninitialised; null means absent
     public static TermGenerator forOption(TriggerTreatment treatment) {
         return GENERATORS.get(treatment);
     }

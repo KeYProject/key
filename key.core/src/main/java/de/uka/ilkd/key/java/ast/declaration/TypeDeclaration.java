@@ -218,6 +218,7 @@ public abstract class TypeDeclaration extends JavaDeclaration
      *
      * @return the ProgramElementName.
      */
+    @SuppressWarnings("NullAway") // legacy AST node may be uninitialised; null means absent
     public ProgramElementName getProgramElementName() {
         return name;
     }

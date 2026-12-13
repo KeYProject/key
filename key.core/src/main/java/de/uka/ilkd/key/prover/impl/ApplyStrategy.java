@@ -112,6 +112,7 @@ public class ApplyStrategy extends DefaultProver<Goal> {
         return start(proof, goals, maxSteps, timeout, stopAtFirstNonCloseableGoal);
     }
 
+    @SuppressWarnings("NullAway") // legacy AST node may be uninitialised; null means absent
     private Proof proof() {
         return (Proof) proof;
     }

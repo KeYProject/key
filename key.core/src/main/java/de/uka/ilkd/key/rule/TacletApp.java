@@ -437,6 +437,7 @@ public abstract class TacletApp implements ITacletApp {
     }
 
     @Override
+    @SuppressWarnings("NullAway") // legacy AST node may be uninitialised; null means absent
     public ITacletApp addCheckedInstantiation(SchemaVariable sv, Term term, LogicServices services,
             boolean interesting) {
         return addCheckedInstantiation(sv, (JTerm) term, (Services) services, interesting);

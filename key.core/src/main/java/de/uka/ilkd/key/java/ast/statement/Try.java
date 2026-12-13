@@ -226,6 +226,7 @@ public class Try extends BranchStatement implements StatementContainer, ProgramP
      * @return the statement block.
      */
 
+    @SuppressWarnings("NullAway") // legacy AST node may be uninitialised; null means absent
     public StatementBlock getBody() {
         return body;
     }

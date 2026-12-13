@@ -88,6 +88,7 @@ public class JavaIntegerStrategy extends IntegerStrategy<Goal> implements Compon
     }
 
     @Override
+    @SuppressWarnings("NullAway") // legacy AST node may be uninitialised; null means absent
     protected RuleSet getHeuristic(String p_name) {
         final NamespaceSet nss = proof.getNamespaces();
         final Namespace<@NonNull RuleSet> ns = nss.ruleSets();

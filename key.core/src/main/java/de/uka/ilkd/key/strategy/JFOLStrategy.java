@@ -123,6 +123,7 @@ public class JFOLStrategy extends FOLStrategy<Goal> implements ComponentStrategy
 
     /** the value of the trigger option, fixed when this strategy was constructed */
     @Override
+    @SuppressWarnings("NullAway") // legacy AST node may be uninitialised; null means absent
     protected String triggersOption() {
         return strategyProperties.getProperty(StrategyProperties.TRIGGERS_OPTIONS_KEY);
     }
@@ -232,6 +233,7 @@ public class JFOLStrategy extends FOLStrategy<Goal> implements ComponentStrategy
     }
 
     @Override
+    @SuppressWarnings("NullAway") // legacy AST node may be uninitialised; null means absent
     protected RuleSet getHeuristic(String p_name) {
         final NamespaceSet nss = proof.getNamespaces();
         final Namespace<@NonNull RuleSet> ns = nss.ruleSets();

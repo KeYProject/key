@@ -93,7 +93,7 @@ public class FocussedRuleApplicationManager
     }
 
     @Override
-    public RuleApp next() {
+    public @Nullable RuleApp next() {
         final RuleApp app = delegate.next();
         onlyModifyFocussedFormula = false;
         return app;
