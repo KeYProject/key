@@ -667,7 +667,7 @@ public class MergeRule implements BuiltInRule {
     }
 
     @Override
-    public IBuiltInRuleApp createApp(PosInOccurrence pio, LogicServices services) {
+    public IBuiltInRuleApp createApp(@Nullable PosInOccurrence pio, LogicServices services) {
         return new MergeRuleBuiltInRuleApp(this, pio);
     }
 

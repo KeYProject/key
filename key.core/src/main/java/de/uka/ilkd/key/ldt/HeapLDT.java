@@ -494,7 +494,8 @@ public final class HeapLDT extends LDT {
                             fieldPV.isStatic(), ImmutableList.of(), heapCount, 1);
                     } else {
                         result = new ObserverFunction(kind.toString(), fieldPV.sort(),
-                            fieldPV.getKeYJavaType(), targetSort(), fieldPV.getContainerType(),
+                            java.util.Objects.requireNonNull(fieldPV.getKeYJavaType()),
+                            targetSort(), fieldPV.getContainerType(),
                             fieldPV.isStatic(), ImmutableList.of(), heapCount, 1);
                     }
                 } else {

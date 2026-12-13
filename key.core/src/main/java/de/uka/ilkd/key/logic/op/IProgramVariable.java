@@ -26,7 +26,7 @@ public interface IProgramVariable
     KeYJavaType getKeYJavaType(Services javaServ);
 
     @Nullable
-    KeYJavaType getKeYJavaType(Services javaServ, ExecutionContext ec);
+    KeYJavaType getKeYJavaType(Services javaServ, @Nullable ExecutionContext ec);
 
     @Nullable
     TypeReference getTypeReference();

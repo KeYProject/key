@@ -167,7 +167,7 @@ public class ThisReference extends JavaNonTerminalProgramElement
      * @param ec the execution context of this reference
      * @return the type of this reference
      */
-    public KeYJavaType getKeYJavaType(Services javaServ, ExecutionContext ec) {
+    public KeYJavaType getKeYJavaType(Services javaServ, @Nullable ExecutionContext ec) {
         if (prefix instanceof TypeReference qualifier) {
             return qualifier.getKeYJavaType();
         }

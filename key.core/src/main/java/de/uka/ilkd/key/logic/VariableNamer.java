@@ -450,7 +450,7 @@ public abstract class VariableNamer implements InstantiationProposer {
     @Override
     public @Nullable String getProposal(TacletApp app, SchemaVariable var, Services services,
             @Nullable Node undoAnchor,
-            ImmutableList<String> previousProposals) {
+            @Nullable ImmutableList<String> previousProposals) {
         // determine posOfDeclaration from ITacletApp
         ContextStatementBlockInstantiation cie = app.instantiations().getContextInstantiation();
         PosInProgram posOfDeclaration = (cie == null ? null : cie.prefix());

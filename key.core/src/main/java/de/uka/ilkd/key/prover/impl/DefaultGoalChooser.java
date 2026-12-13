@@ -177,7 +177,7 @@ public class DefaultGoalChooser implements GoalChooser<@Nullable Goal> {
      *
      * @see de.uka.ilkd.key.proof.IGoalChooser#removeGoal(de.uka.ilkd.key.proof.Goal)
      */
-    public void removeGoal(@NonNull Goal goal) {
+    public void removeGoal(@Nullable Goal goal) {
         selectedList = selectedList.removeAll(goal);
         nextGoals = ImmutableList.nil();
 

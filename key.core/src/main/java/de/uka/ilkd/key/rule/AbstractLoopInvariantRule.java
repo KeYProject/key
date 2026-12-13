@@ -156,7 +156,7 @@ public abstract class AbstractLoopInvariantRule implements BuiltInRule {
     }
 
     @Override
-    public IBuiltInRuleApp createApp(PosInOccurrence pos, LogicServices services) {
+    public IBuiltInRuleApp createApp(@Nullable PosInOccurrence pos, LogicServices services) {
         return new LoopInvariantBuiltInRuleApp<>(this, pos, (TermServices) services);
     }
 

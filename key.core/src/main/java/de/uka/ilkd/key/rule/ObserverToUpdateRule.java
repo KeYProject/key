@@ -111,12 +111,12 @@ public final class ObserverToUpdateRule implements BuiltInRule {
     }
 
 
-    public IBuiltInRuleApp createApp(PosInOccurrence pos) {
+    public IBuiltInRuleApp createApp(@Nullable PosInOccurrence pos) {
         return createApp(pos, null);
     }
 
     @Override
-    public IBuiltInRuleApp createApp(PosInOccurrence pos, LogicServices services) {
+    public IBuiltInRuleApp createApp(@Nullable PosInOccurrence pos, LogicServices services) {
         return new DefaultBuiltInRuleApp<>(this, pos);
     }
 

@@ -634,12 +634,12 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
         }
     }
 
-    public ContractRuleApp createApp(PosInOccurrence pos) {
+    public ContractRuleApp createApp(@Nullable PosInOccurrence pos) {
         return new ContractRuleApp(this, pos);
     }
 
     @Override
-    public ContractRuleApp createApp(PosInOccurrence pos, LogicServices services) {
+    public ContractRuleApp createApp(@Nullable PosInOccurrence pos, LogicServices services) {
         return new ContractRuleApp(this, pos);
     }
 

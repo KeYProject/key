@@ -192,7 +192,7 @@ public final class BlockContractExternalRule extends AbstractBlockContractRule
     }
 
     @Override
-    public IBuiltInRuleApp createApp(PosInOccurrence pos, LogicServices services) {
+    public IBuiltInRuleApp createApp(@Nullable PosInOccurrence pos, LogicServices services) {
         return new BlockContractExternalBuiltInRuleApp<>(this, pos);
     }
 

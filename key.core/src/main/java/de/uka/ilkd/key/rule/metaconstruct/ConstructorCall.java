@@ -194,7 +194,8 @@ public class ConstructorCall extends ProgramTransformer {
             (KeYJavaType) declaration.getParameterDeclarationAt(params - 1)
                     .getVariableSpecification()
                     .getType();
-        if (arguments.size() == params && arguments.get(params - 1).getKeYJavaType().getSort()
+        if (arguments.size() == params && java.util.Objects
+                .requireNonNull(arguments.get(params - 1).getKeYJavaType()).getSort()
                 .extendsTrans(arrayType.getSort())) {
             return arguments;
         }

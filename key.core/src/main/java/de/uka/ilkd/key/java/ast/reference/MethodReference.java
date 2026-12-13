@@ -364,7 +364,8 @@ public class MethodReference extends JavaNonTerminalProgramElement
     private EnclosingClasses.@Nullable Found<IProgramMethod> memberOfEnclosingClass(
             Services services, ExecutionContext ec) {
         final JavaInfo javaInfo = services.getJavaInfo();
-        return javaInfo.enclosingClasses().innermost(ec.getTypeReference().getKeYJavaType(),
+        return javaInfo.enclosingClasses().innermost(
+            java.util.Objects.requireNonNull(ec.getTypeReference().getKeYJavaType()),
             type -> {
                 final IProgramMethod pm = lookup(services, type, ec);
                 return pm != null && javaInfo.isMember(type, pm, pm.getContainerType()) ? pm
@@ -376,7 +377,8 @@ public class MethodReference extends JavaNonTerminalProgramElement
     private @Nullable IProgramMethod lookup(Services services, KeYJavaType type,
             ExecutionContext ec) {
         return services.getJavaInfo().getProgramMethod(type, name.toString(),
-            getMethodSignature(services, ec), ec.getTypeReference().getKeYJavaType());
+            getMethodSignature(services, ec),
+            java.util.Objects.requireNonNull(ec.getTypeReference().getKeYJavaType()));
     }
 
     /**

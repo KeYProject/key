@@ -363,7 +363,8 @@ public class TermBuilder {
         if (enclosingThisField == null) {
             return null;
         }
-        return locationVariable("enclosingThis", new TypeRef(enclosingThisField.getKeYJavaType()),
+        return locationVariable("enclosingThis",
+            new TypeRef(java.util.Objects.requireNonNull(enclosingThisField.getKeYJavaType())),
             makeNameUnique);
     }
 
@@ -2055,7 +2056,8 @@ public class TermBuilder {
             final JTerm enclosing = select(field.sort(), h, o, (LocationVariable) field);
             conjuncts.add(not(equals(enclosing, NULL())));
             path.add(field.getKeYJavaType());
-            collectEnclosingInstancesNotNull(h, enclosing, field.getKeYJavaType(), path,
+            collectEnclosingInstancesNotNull(h, enclosing,
+                java.util.Objects.requireNonNull(field.getKeYJavaType()), path,
                 conjuncts);
             path.removeLast();
         }

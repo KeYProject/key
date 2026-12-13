@@ -717,7 +717,7 @@ public class QueryExpand implements BuiltInRule {
     }
 
     @Override
-    public DefaultBuiltInRuleApp<QueryExpand> createApp(PosInOccurrence pos,
+    public DefaultBuiltInRuleApp<QueryExpand> createApp(@Nullable PosInOccurrence pos,
             LogicServices services) {
         return new DefaultBuiltInRuleApp<>(this, pos);
     }

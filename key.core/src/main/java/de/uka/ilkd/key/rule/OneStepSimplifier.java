@@ -811,7 +811,8 @@ public final class OneStepSimplifier implements BuiltInRule {
     }
 
     @Override
-    public OneStepSimplifierRuleApp createApp(PosInOccurrence pos, LogicServices services) {
+    public OneStepSimplifierRuleApp createApp(@Nullable PosInOccurrence pos,
+            LogicServices services) {
         return new OneStepSimplifierRuleApp(this, pos);
     }
 

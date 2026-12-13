@@ -302,7 +302,7 @@ public class CloseAfterMerge implements BuiltInRule {
     }
 
     @Override
-    public IBuiltInRuleApp createApp(PosInOccurrence pos, LogicServices services) {
+    public IBuiltInRuleApp createApp(@Nullable PosInOccurrence pos, LogicServices services) {
         return new CloseAfterMergeRuleBuiltInRuleApp(this, pos);
     }
 
@@ -323,7 +323,8 @@ public class CloseAfterMerge implements BuiltInRule {
      * @param newNames The set of new names (of Skolem constants) introduced in the merge.
      * @return A complete {@link CloseAfterMergeRuleBuiltInRuleApp}.
      */
-    public CloseAfterMergeRuleBuiltInRuleApp createApp(PosInOccurrence pio, Node thePartnerNode,
+    public CloseAfterMergeRuleBuiltInRuleApp createApp(@Nullable PosInOccurrence pio,
+            Node thePartnerNode,
             Node correspondingMergeNode, SymbolicExecutionState mergeNodeState,
             SymbolicExecutionState partnerState, JTerm pc, Set<Name> newNames) {
         return new CloseAfterMergeRuleBuiltInRuleApp(this, pio, thePartnerNode,

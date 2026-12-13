@@ -680,12 +680,14 @@ public final class UseDependencyContractRule implements BuiltInRule, ComplexJust
         return displayName();
     }
 
-    public UseDependencyContractApp<UseDependencyContractRule> createApp(PosInOccurrence pos) {
+    public UseDependencyContractApp<UseDependencyContractRule> createApp(
+            @Nullable PosInOccurrence pos) {
         return createApp(pos, null);
     }
 
     @Override
-    public UseDependencyContractApp<UseDependencyContractRule> createApp(PosInOccurrence pos,
+    public UseDependencyContractApp<UseDependencyContractRule> createApp(
+            @Nullable PosInOccurrence pos,
             LogicServices services) {
         return new UseDependencyContractApp<>(this, pos);
     }
