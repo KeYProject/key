@@ -62,7 +62,7 @@ public class JFunction extends Function implements Sorted, Operator {
      *        {@link Function#UNRECORDED}, if none available (e.g. existed from the beginning)
      */
     JFunction(Name name, Sort sort, ImmutableList<Sort> argSorts,
-            ImmutableList<Boolean> whereToBind, boolean unique, boolean isRigid,
+            @Nullable ImmutableList<Boolean> whereToBind, boolean unique, boolean isRigid,
             FunctionKind kind, int introductionTime) {
         super(name, argSorts, sort, whereToBind, isRigid, unique, kind, introductionTime);
 
@@ -73,7 +73,7 @@ public class JFunction extends Function implements Sorted, Operator {
     }
 
     public JFunction(Name name, Sort sort, ImmutableList<Sort> argSorts,
-            ImmutableList<Boolean> whereToBind, boolean unique) {
+            @Nullable ImmutableList<Boolean> whereToBind, boolean unique) {
         this(name, sort, argSorts, whereToBind, unique, true, ORDINARY, UNRECORDED);
     }
 
@@ -91,7 +91,7 @@ public class JFunction extends Function implements Sorted, Operator {
      *        {@link Function#UNRECORDED}, if none available (e.g. existed from the beginning)
      */
     public JFunction(Name name, Sort sort, ImmutableList<Sort> argSorts,
-            ImmutableList<Boolean> whereToBind, boolean unique, FunctionKind kind,
+            @Nullable ImmutableList<Boolean> whereToBind, boolean unique, FunctionKind kind,
             int introductionTime) {
         this(name, sort, argSorts, whereToBind, unique, true, kind, introductionTime);
     }

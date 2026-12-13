@@ -28,12 +28,12 @@ public abstract class JAbstractSortedOperator extends AbstractSortedOperator
         implements Sorted, Operator {
 
     protected JAbstractSortedOperator(Name name, ImmutableList<Sort> argSorts, Sort sort,
-            ImmutableList<Boolean> whereToBind, Modifier modifier) {
+            @Nullable ImmutableList<Boolean> whereToBind, Modifier modifier) {
         super(name, argSorts, sort, whereToBind, modifier);
     }
 
     protected JAbstractSortedOperator(Name name, ImmutableList<Sort> argSorts, Sort sort,
-            ImmutableList<Boolean> whereToBind, boolean isRigid) {
+            @Nullable ImmutableList<Boolean> whereToBind, boolean isRigid) {
         this(name, argSorts, sort, whereToBind, isRigid ? Modifier.RIGID : Modifier.NONE);
     }
 

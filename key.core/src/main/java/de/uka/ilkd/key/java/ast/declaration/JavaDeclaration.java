@@ -53,7 +53,7 @@ public abstract class JavaDeclaration extends JavaNonTerminalProgramElement impl
     @NonNull
     protected final ImmutableListArray<Modifier> modArray;
 
-    public JavaDeclaration(PositionInfo pi, List<Comment> comments,
+    public JavaDeclaration(@Nullable PositionInfo pi, @Nullable List<Comment> comments,
             @NonNull ImmutableList<Modifier> modArray,
             ImmutableList<TextualJMLConstruct> attachedJml) {
         super(pi, comments);

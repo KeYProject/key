@@ -71,9 +71,9 @@ public abstract class TypeDeclaration extends JavaDeclaration
      */
     @SuppressWarnings("nullness:argument.type.incompatible")
     public TypeDeclaration(
-            PositionInfo pi, List<Comment> comments,
+            @Nullable PositionInfo pi, @Nullable List<Comment> comments,
             @NonNull ImmutableList<Modifier> modArray,
-            ProgramElementName name, ProgramElementName fullName,
+            @Nullable ProgramElementName name, @Nullable ProgramElementName fullName,
             ImmutableList<MemberDeclaration> members, boolean parentIsInterfaceDeclaration,
             boolean isLibrary, ImmutableList<TextualJMLConstruct> jmlAttachments) {
         super(pi, comments, modArray, jmlAttachments);

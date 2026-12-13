@@ -46,7 +46,7 @@ public class InterfaceDeclaration extends TypeDeclaration {
     public InterfaceDeclaration(PositionInfo pi, List<Comment> comments,
             @NonNull ImmutableList<Modifier> modArray, ProgramElementName name,
             ProgramElementName fullName, ImmutableList<MemberDeclaration> members,
-            boolean parentIsInterfaceDeclaration, boolean isLibrary, Extends extending,
+            boolean parentIsInterfaceDeclaration, boolean isLibrary, @Nullable Extends extending,
             List<TextualJMLConstruct> spec) {
         super(pi, comments, modArray, name, fullName, members, parentIsInterfaceDeclaration,
             isLibrary, ImmutableList.fromList(spec));
