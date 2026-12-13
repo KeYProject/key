@@ -16,6 +16,8 @@ import de.uka.ilkd.key.proof.runallproofs.TestResult;
 import de.uka.ilkd.key.settings.PathConfig;
 import de.uka.ilkd.key.util.IOForwarder;
 
+import org.key_project.util.java.JavaLauncher;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -79,28 +81,6 @@ public abstract class ForkedTestFileRunner implements Serializable {
     }
 
     /**
-     * Returns the path to the Java launcher of the JVM running this process.
-     * <p>
-     * Forked proofs must run on the same JDK as the test classes, otherwise they fail with an
-     * {@link UnsupportedClassVersionError}. Resolving the launcher from {@code java.home} instead
-     * of taking a {@code java} from {@code PATH} also honours {@code JAVA_HOME}, from which Gradle
-     * derives the JVM running the build. If the JVM does not report a home directory, the
-     * operating system resolves {@code java} from {@code PATH} again.
-     *
-     * @return the path to the {@code java} executable of the current JVM, or {@code java} if
-     *         {@code java.home} is not available
-     */
-    static String javaExecutable() {
-        String javaHome = System.getProperty("java.home");
-        if (javaHome == null || javaHome.isBlank()) {
-            return "java";
-        }
-        boolean windows = System.getProperty("os.name", "").startsWith("Windows");
-        String executable = windows ? "java.exe" : "java";
-        return Paths.get(javaHome, "bin", executable).toAbsolutePath().toString();
-    }
-
-    /**
      * Process a list of {@link TestFile}s in a separate subprocess.
      *
      * @param testFiles files to be tested
@@ -117,7 +97,7 @@ public abstract class ForkedTestFileRunner implements Serializable {
             testFiles.toArray(new TestFile[0]));
 
         ProcessBuilder pb =
-            new ProcessBuilder(javaExecutable(), "-classpath",
+            new ProcessBuilder(JavaLauncher.javaExecutable(), "-classpath",
                 System.getProperty("java.class.path"),
                 // pass through the value of key.disregardSettings
                 "-D" + PathConfig.DISREGARD_SETTINGS_PROPERTY + "="

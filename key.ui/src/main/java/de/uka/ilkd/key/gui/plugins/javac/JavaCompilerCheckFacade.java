@@ -20,6 +20,7 @@ import de.uka.ilkd.key.gui.PositionedIssueString;
 import de.uka.ilkd.key.settings.Configuration;
 
 import org.key_project.util.Streams;
+import org.key_project.util.java.JavaLauncher;
 import org.key_project.util.parsing.Location;
 import org.key_project.util.parsing.Position;
 
@@ -118,8 +119,7 @@ public class JavaCompilerCheckFacade {
         settings.writeSettings(params);
 
         String classpath = System.getProperty("java.class.path");
-        String path =
-            Paths.get(System.getProperty("java.home"), "bin", "java").toAbsolutePath().toString();
+        String path = JavaLauncher.javaExecutable();
         ProcessBuilder processBuilder =
             new ProcessBuilder(path,
                 "--add-exports", "jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED",
