@@ -406,11 +406,13 @@ public abstract class AbstractSMTTranslator implements SMTTranslator {
             for (SortWrapper swParent : swChild.getParents()) {
                 StringBuilder form;
                 if (swChild.getSort() == nullOp.sort() && settings.instantiateNullAssumption()) {
-                    form = buildInstantiatedHierarchyPredicate(swParent.getPredicateName(),
+                    form = buildInstantiatedHierarchyPredicate(
+                        java.util.Objects.requireNonNull(swParent.getPredicateName()),
                         translateNull());
                 } else {
-                    form = buildGeneralHierarchyPredicate(swChild.getPredicateName(),
-                        swParent.getPredicateName());
+                    form = buildGeneralHierarchyPredicate(
+                        java.util.Objects.requireNonNull(swChild.getPredicateName()),
+                        java.util.Objects.requireNonNull(swParent.getPredicateName()));
                 }
 
                 if (form.length() > 0) {

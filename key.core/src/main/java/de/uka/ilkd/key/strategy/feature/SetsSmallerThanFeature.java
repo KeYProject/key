@@ -50,7 +50,8 @@ public class SetsSmallerThanFeature extends SmallerThanFeature {
         final Term leftTerm = left.toTerm(app, pos, goal, mState);
         final Term rightTerm = right.toTerm(app, pos, goal, mState);
 
-        return origLessThan(leftTerm, rightTerm, pos, goal);
+        return origLessThan(java.util.Objects.requireNonNull(leftTerm),
+            java.util.Objects.requireNonNull(rightTerm), pos, goal);
     }
 
 

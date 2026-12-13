@@ -66,7 +66,7 @@ public final class SLAttributeResolver extends SLExpressionResolver {
         assert type.getJavaType() instanceof TypeDeclaration
                 : "type %s is primitive, lookup for %s".formatted(type, name);
         final TypeDeclaration td = (TypeDeclaration) type.getJavaType();
-        for (MemberDeclaration md : td.getMembers()) {
+        for (MemberDeclaration md : java.util.Objects.requireNonNull(td).getMembers()) {
             if (md instanceof FieldDeclaration declaration) {
                 for (FieldSpecification fs : declaration.getFieldSpecifications()) {
                     if (fs.getProgramName().equals(name)) {
@@ -173,9 +173,10 @@ public final class SLAttributeResolver extends SLExpressionResolver {
         } catch (IllegalArgumentException e) {
             // a member of the class of the receiver
             final KeYJavaType type = receiver.getType();
-            attribute = memberField(name, type);
+            attribute = memberField(name, java.util.Objects.requireNonNull(type));
             if (attribute == null) {
-                attribute = memberField(PipelineConstants.FINAL_VAR_PREFIX + name, type);
+                attribute = memberField(PipelineConstants.FINAL_VAR_PREFIX + name,
+                    java.util.Objects.requireNonNull(type));
             }
         }
 
@@ -194,7 +195,8 @@ public final class SLAttributeResolver extends SLExpressionResolver {
             } else {
                 try {
                     final Function fieldSymbol =
-                        heapLDT.getFieldSymbolForPV((LocationVariable) attribute, services);
+                        java.util.Objects.requireNonNull(heapLDT)
+                                .getFieldSymbolForPV((LocationVariable) attribute, services);
                     JTerm attributeTerm;
                     if (attribute.isModel()) {
                         List<LocationVariable> heaps =

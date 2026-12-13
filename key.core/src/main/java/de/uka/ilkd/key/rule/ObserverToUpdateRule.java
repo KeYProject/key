@@ -300,7 +300,7 @@ public final class ObserverToUpdateRule implements BuiltInRule {
                     ruleApp.posInOccurrence(), this, ruleApp, contGoal, "PostModality", null,
                     tb.tf().createTerm(modality, ImmutableList.of(inst.progPost().sub(0)), null,
                         inst.progPost().getLabels())));
-        JTerm lhs = tb.var((ProgramVariable) inst.actualResult());
+        JTerm lhs = tb.var(java.util.Objects.requireNonNull((ProgramVariable) inst.actualResult()));
         JTerm update =
             tb.elementary(lhs,
                 makeCall(services, inst.pm(), inst.actualSelf(), inst.actualParams()));
@@ -430,7 +430,8 @@ public final class ObserverToUpdateRule implements BuiltInRule {
         if (!modelField.isStatic()) {
             if (rp == null) {
                 // a field without prefix is a field of the current object
-                receiver = tc.convertToLogicElement(ec.getRuntimeInstance(), ec);
+                receiver = tc.convertToLogicElement(
+                    java.util.Objects.requireNonNull(ec.getRuntimeInstance()), ec);
             } else {
                 receiver = tc.convertToLogicElement(rp, ec);
             }

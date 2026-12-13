@@ -46,11 +46,13 @@ public final class SLMethodResolver extends SLExpressionResolver {
     private @Nullable IProgramMethod memberMethod(KeYJavaType type, String name,
             ImmutableList<KeYJavaType> signature) {
         final IProgramMethod top = javaInfo.getToplevelPM(type, name, signature);
-        if (top == null || javaInfo.isMember(type, top, top.getContainerType())) {
+        if (top == null || javaInfo.isMember(type, top,
+            java.util.Objects.requireNonNull(top.getContainerType()))) {
             return top;
         }
         final IProgramMethod own = javaInfo.getProgramMethod(type, name, signature, type);
-        return own != null && javaInfo.isMember(type, own, own.getContainerType()) ? own : null;
+        return own != null && javaInfo.isMember(type, own,
+            java.util.Objects.requireNonNull(own.getContainerType())) ? own : null;
     }
 
     @Override

@@ -67,7 +67,8 @@ public class JFOLStrategy extends FOLStrategy<Goal> implements ComponentStrategy
 
     private static Feature oneStepSimplificationFeature(Proof proof, Feature cost) {
         SetRuleFilter filter = new SetRuleFilter();
-        filter.addRuleToSet(MiscTools.findOneStepSimplifier(proof));
+        filter.addRuleToSet(
+            java.util.Objects.requireNonNull(MiscTools.findOneStepSimplifier(proof)));
         return ConditionalFeature.createConditional(filter, cost);
     }
 

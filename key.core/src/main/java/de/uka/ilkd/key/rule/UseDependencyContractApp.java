@@ -36,7 +36,8 @@ public class UseDependencyContractApp<T extends UseDependencyContractRule>
 
     public UseDependencyContractApp(UseDependencyContractRule builtInRule, PosInOccurrence pio,
             @Nullable Contract instantiation, @Nullable PosInOccurrence step) {
-        this(builtInRule, pio, ImmutableList.nil(), instantiation, step);
+        this(builtInRule, pio, ImmutableList.nil(), java.util.Objects.requireNonNull(instantiation),
+            java.util.Objects.requireNonNull(step));
     }
 
     @SuppressWarnings("unchecked") // the type parameter T is only used for the raw super call
@@ -49,7 +50,9 @@ public class UseDependencyContractApp<T extends UseDependencyContractRule>
     }
 
     public UseDependencyContractApp<T> replacePos(PosInOccurrence newPos) {
-        return new UseDependencyContractApp<>(rule(), newPos, ifInsts, instantiation, step);
+        return new UseDependencyContractApp<>(rule(), newPos, ifInsts,
+            java.util.Objects.requireNonNull(instantiation),
+            java.util.Objects.requireNonNull(step));
     }
 
     public boolean isSufficientlyComplete() {
@@ -105,7 +108,8 @@ public class UseDependencyContractApp<T extends UseDependencyContractRule>
         // the chosen step is recorded as the assumes instantiation too: the policy reads the steps
         // already used on a focus off the assumes instantiations of the applied rules
         return new UseDependencyContractApp<>(rule(), posInOccurrence(),
-            ImmutableList.singleton(chosen), instantiation, chosen);
+            ImmutableList.singleton(chosen), java.util.Objects.requireNonNull(instantiation),
+            chosen);
     }
 
 
@@ -115,15 +119,18 @@ public class UseDependencyContractApp<T extends UseDependencyContractRule>
 
     public UseDependencyContractApp<T> setStep(PosInOccurrence p_step) {
         assert this.step == null;
-        return new UseDependencyContractApp<>(rule(), posInOccurrence(), assumesInsts(),
-            instantiation,
+        return new UseDependencyContractApp<>(rule(),
+            java.util.Objects.requireNonNull(posInOccurrence()), assumesInsts(),
+            java.util.Objects.requireNonNull(instantiation),
             p_step);
     }
 
     @Override
     public UseDependencyContractApp<T> setContract(@Nullable Contract contract) {
-        return new UseDependencyContractApp<>(rule(), posInOccurrence(), ifInsts, contract,
-            step);
+        return new UseDependencyContractApp<>(rule(),
+            java.util.Objects.requireNonNull(posInOccurrence()), ifInsts,
+            java.util.Objects.requireNonNull(contract),
+            java.util.Objects.requireNonNull(step));
     }
 
     public UseDependencyContractApp<T> tryToInstantiate(Goal goal) {
@@ -146,7 +153,7 @@ public class UseDependencyContractApp<T extends UseDependencyContractRule>
     }
 
     public UseDependencyContractApp<T> tryToInstantiateContract(final Services services) {
-        final var focus = posInOccurrence().subTerm();
+        final var focus = java.util.Objects.requireNonNull(posInOccurrence()).subTerm();
         if (!(focus.op() instanceof IObserverFunction target))
         // TODO: find more appropriate exception
         {

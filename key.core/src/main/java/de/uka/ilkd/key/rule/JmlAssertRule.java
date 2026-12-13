@@ -120,7 +120,7 @@ public final class JmlAssertRule implements BuiltInRule {
 
     @Override
     public IBuiltInRuleApp createApp(@Nullable PosInOccurrence occurrence, LogicServices services) {
-        return new JmlAssertBuiltInRuleApp(this, occurrence);
+        return new JmlAssertBuiltInRuleApp(this, java.util.Objects.requireNonNull(occurrence));
     }
 
     @Override

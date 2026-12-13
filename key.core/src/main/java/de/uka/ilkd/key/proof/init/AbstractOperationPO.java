@@ -714,7 +714,7 @@ public abstract class AbstractOperationPO extends AbstractPO {
         final JTerm mbyAtPreDef = generateMbyAtPreDef(selfVar, paramVars, services);
         JTerm wellFormed = null;
         for (LocationVariable heap : heaps) {
-            final JTerm wf = tb.wellFormed(tb.var(heap));
+            final JTerm wf = java.util.Objects.requireNonNull(tb).wellFormed(tb.var(heap));
             if (wellFormed == null) {
                 wellFormed = wf;
             } else {
@@ -722,7 +722,8 @@ public abstract class AbstractOperationPO extends AbstractPO {
             }
         }
 
-        JTerm result = tb.and(wellFormed != null ? wellFormed : tb.tt(), selfNotNull, selfCreated,
+        JTerm result = java.util.Objects.requireNonNull(tb).and(
+            wellFormed != null ? wellFormed : tb.tt(), selfNotNull, selfCreated,
             enclosingThisOK, enclosingInstancesNotNull, selfExactType, paramsOK, mbyAtPreDef);
 
         return tb.addLabelToAllSubs(result, new Origin(SpecType.REQUIRES));

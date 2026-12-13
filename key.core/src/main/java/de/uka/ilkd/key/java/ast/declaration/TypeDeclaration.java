@@ -428,7 +428,8 @@ public abstract class TypeDeclaration extends JavaDeclaration
 
     public boolean equals(@Nullable Object o) {
         if (o instanceof TypeDeclaration) {
-            return ((TypeDeclaration) o).fullName.equals(fullName);
+            return java.util.Objects.requireNonNull(((TypeDeclaration) o).fullName)
+                    .equals(fullName);
         } else
             return false;
     }

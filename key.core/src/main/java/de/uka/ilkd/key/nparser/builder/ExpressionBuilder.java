@@ -1246,7 +1246,7 @@ public class ExpressionBuilder extends DefaultBuilder {
             "a labeled term needs a primitive term");
         if (ctx.LGUILLEMETS() != null) {
             ImmutableList<TermLabel> labels = accept(ctx.label());
-            if (!labels.isEmpty()) {
+            if (!java.util.Objects.requireNonNull(labels).isEmpty()) {
                 t = getServices().getTermBuilder().addLabel(t, labels);
             }
         }
@@ -1363,8 +1363,12 @@ public class ExpressionBuilder extends DefaultBuilder {
         }
         List<QuantifiableVariable> vs = accept(ctx.bound_variables());
         JTerm a1 = accept(ctx.sub);
-        JTerm a = getTermFactory().createTerm(op, ImmutableList.ofFixedSize(a1),
-            ImmutableList.ofFixedSize(vs.toArray(new QuantifiableVariable[0])), null);
+        JTerm a =
+            getTermFactory().createTerm(java.util.Objects.requireNonNull(op),
+                ImmutableList.ofFixedSize(java.util.Objects.requireNonNull(a1)),
+                ImmutableList.ofFixedSize(
+                    java.util.Objects.requireNonNull(vs).toArray(new QuantifiableVariable[0])),
+                null);
         unbindVars(orig);
         return a;
     }
@@ -1897,7 +1901,7 @@ public class ExpressionBuilder extends DefaultBuilder {
 
         if ("skip".equals(firstName)) {
             op = UpdateJunctor.SKIP;
-        } else if (firstName.endsWith(LIMIT_SUFFIX)) {
+        } else if (java.util.Objects.requireNonNull(firstName).endsWith(LIMIT_SUFFIX)) {
             firstName = firstName.substring(0, firstName.length() - 5);
             op = lookupVarfuncId(ctx, sortId + "::" + firstName, null);
             if (ObserverFunction.class.isAssignableFrom(op.getClass())) {
@@ -2001,7 +2005,7 @@ public class ExpressionBuilder extends DefaultBuilder {
                 semanticError(ctx, "Function symbol '%s' not found.", ctx.INT_LITERAL().getText());
             }
             JTerm childTerm = accept(child);
-            return getTermFactory().createTerm(fct, childTerm);
+            return getTermFactory().createTerm(fct, java.util.Objects.requireNonNull(childTerm));
         }
         return toZNotation(ctx.getText());
     }

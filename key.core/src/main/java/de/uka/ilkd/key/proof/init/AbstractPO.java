@@ -222,9 +222,10 @@ public abstract class AbstractPO implements IPersistablePO {
     protected JTerm generateEnclosingInstancesNotNull(IProgramMethod pm, ProgramVariable selfVar,
             @Nullable KeYJavaType type) {
         if (selfVar == null || pm.isConstructor() || type == null) {
-            return tb.tt();
+            return java.util.Objects.requireNonNull(tb).tt();
         }
-        return tb.enclosingInstancesNotNull(tb.getBaseHeap(), tb.var(selfVar), type);
+        return java.util.Objects.requireNonNull(tb).enclosingInstancesNotNull(tb.getBaseHeap(),
+            tb.var(selfVar), type);
     }
 
     /**
@@ -239,9 +240,10 @@ public abstract class AbstractPO implements IPersistablePO {
     protected JTerm generateEnclosingThisCreated(List<LocationVariable> heaps,
             ProgramVariable enclosingThisVar, Services services) {
         if (enclosingThisVar == null) {
-            return tb.tt();
+            return java.util.Objects.requireNonNull(tb).tt();
         }
-        return tb.and(tb.not(tb.equals(tb.var(enclosingThisVar), tb.NULL())),
+        return java.util.Objects.requireNonNull(tb).and(
+            tb.not(tb.equals(tb.var(enclosingThisVar), tb.NULL())),
             generateCreated(heaps, enclosingThisVar, services));
     }
 
@@ -257,10 +259,12 @@ public abstract class AbstractPO implements IPersistablePO {
             Services services) {
         JTerm created = null;
         for (LocationVariable heap : heaps) {
-            if (heap == services.getTypeConverter().getHeapLDT().getSavedHeap()) {
+            if (heap == java.util.Objects.requireNonNull(services.getTypeConverter().getHeapLDT())
+                    .getSavedHeap()) {
                 continue;
             }
-            final JTerm cr = tb.created(tb.var(heap), tb.var(var));
+            final JTerm cr =
+                java.util.Objects.requireNonNull(tb).created(tb.var(heap), tb.var(var));
             if (created == null) {
                 created = cr;
             } else {

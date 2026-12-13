@@ -72,7 +72,9 @@ public class AutoCommand extends AbstractCommand {
 
             if (arguments.matches != null || arguments.breakpoint != null) {
                 setupFocussedBreakpointStrategy( //
-                    arguments.matches, arguments.breakpoint, goal, applyStrategy, services);
+                    java.util.Objects.requireNonNull(arguments.matches),
+                    java.util.Objects.requireNonNull(arguments.breakpoint), goal, applyStrategy,
+                    services);
             }
         }
 
@@ -102,14 +104,17 @@ public class AutoCommand extends AbstractCommand {
 
         SetCommand.updateStrategySettings(state(), activeStrategyProperties);
 
-        final Strategy<Goal> originalStrategy = state.getProof().getActiveStrategy();
+        final Strategy<Goal> originalStrategy =
+            java.util.Objects.requireNonNull(state).getProof().getActiveStrategy();
         if (arguments.additionalRules != null) {
             state().getProof().setActiveStrategy(
-                new AdditionalRulesStrategy(originalStrategy, arguments.additionalRules, false));
+                new AdditionalRulesStrategy(java.util.Objects.requireNonNull(originalStrategy),
+                    arguments.additionalRules, false));
         }
         if (arguments.onlyRules != null) {
             state().getProof().setActiveStrategy(
-                new AdditionalRulesStrategy(originalStrategy, arguments.onlyRules, true));
+                new AdditionalRulesStrategy(java.util.Objects.requireNonNull(originalStrategy),
+                    arguments.onlyRules, true));
         }
 
         // Give some feedback
@@ -142,7 +147,8 @@ public class AutoCommand extends AbstractCommand {
                     activeStrategyProperties.setProperty(ov.settingName, ov.oldValue);
                 }
             }
-            state().getProof().setActiveStrategy(originalStrategy);
+            state().getProof()
+                    .setActiveStrategy(java.util.Objects.requireNonNull(originalStrategy));
             SetCommand.updateStrategySettings(state(), activeStrategyProperties);
         }
     }

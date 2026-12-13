@@ -50,9 +50,11 @@ public class MultipleVarDecl extends ProgramTransformer {
 
         if (pe instanceof LocalVariableDeclaration) {
             LocalVariableDeclaration newVarDecl =
-                KeYJavaASTFactory.declare(modifiers, tref, headVar);
+                KeYJavaASTFactory.declare(modifiers, java.util.Objects.requireNonNull(tref),
+                    headVar);
             LocalVariableDeclaration newVarDeclList =
-                KeYJavaASTFactory.declare(modifiers, tref, tailVars);
+                KeYJavaASTFactory.declare(modifiers, java.util.Objects.requireNonNull(tref),
+                    tailVars);
             return new ProgramElement[] { KeYJavaASTFactory.block(newVarDecl, newVarDeclList) };
         }
         throw new RuntimeException(

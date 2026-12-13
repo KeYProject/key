@@ -216,8 +216,8 @@ public class MethodDeclaration extends JavaDeclaration
             returnType,
             name,
             ImmutableList.of(parameters),
-            exceptions,
-            body,
+            java.util.Objects.requireNonNull(exceptions),
+            java.util.Objects.requireNonNull(body),
             parentIsInterfaceDeclaration);
     }
 
@@ -413,7 +413,7 @@ public class MethodDeclaration extends JavaDeclaration
 
     @Override
     public final String getName() {
-        return name.toString();
+        return java.util.Objects.requireNonNull(name).toString();
     }
 
 

@@ -103,7 +103,7 @@ public class DependencyContractCommand extends AbstractCommand {
 
     private void apply(Goal goal, UseDependencyContractApp<?> ruleApp, Parameters arguments) {
         JTerm on = arguments.on;
-        JTerm[] subs = on.subs().toArray(new JTerm[0]);
+        JTerm[] subs = java.util.Objects.requireNonNull(on).subs().toArray(new JTerm[0]);
         subs[0] = Objects.requireNonNull(arguments.heap, "heap term is not set");
         Services services = goal.proof().getServices();
         JTerm replaced =

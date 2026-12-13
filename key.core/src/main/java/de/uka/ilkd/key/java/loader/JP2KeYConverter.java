@@ -205,7 +205,8 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
 
         int dimensions = n.getLevels().size();
         ResolvedType rtype = n.calculateResolvedType();
-        return new NewArray(pi, c, children, type, getKeYJavaType(rtype), dimensions, ai);
+        return new NewArray(pi, c, children, type, getKeYJavaType(rtype), dimensions,
+            java.util.Objects.requireNonNull(ai));
     }
 
     /**
@@ -233,7 +234,8 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
                 de.uka.ilkd.key.java.ast.abstraction.ArrayType array =
                     ((de.uka.ilkd.key.java.ast.abstraction.ArrayType) type.getJavaType());
                 expr = visitArrayInitializerExpr((ArrayInitializerExpr) node,
-                    Objects.requireNonNull(array.getBaseType().getKeYJavaType()));
+                    Objects.requireNonNull(
+                        java.util.Objects.requireNonNull(array).getBaseType().getKeYJavaType()));
             } else {
                 expr = accept(node);
             }
@@ -456,7 +458,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
     public Object visit(com.github.javaparser.ast.CompilationUnit n, Void arg) {
         return new CompilationUnit(
             createPositionInfo(n), createComments(n),
-            accepto(n.getPackageDeclaration()),
+            java.util.Objects.requireNonNull(accepto(n.getPackageDeclaration())),
             map(n.getImports()),
             map(n.getTypes()));
     }
@@ -786,7 +788,8 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         }
         ReferencePrefix qualifier =
             n.getExpression().<ReferencePrefix>map(this::accept).orElse(null);
-        return new SuperConstructorReference(qualifier, args, pi, c);
+        return new SuperConstructorReference(java.util.Objects.requireNonNull(qualifier), args, pi,
+            c);
     }
 
     @Override
@@ -1517,7 +1520,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         }
         ReferencePrefix prefix = accepto(n.getScope());
         ImmutableList<Expression> args = map(n.getArguments());
-        return new MethodReference(pi, c, prefix, name, args);
+        return new MethodReference(pi, c, java.util.Objects.requireNonNull(prefix), name, args);
     }
 
     /**
@@ -1680,7 +1683,8 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         }
         ReferencePrefix enclosingInstance =
             n.getScope().<ReferencePrefix>map(this::accept).orElse(null);
-        return new New(pi, c, args, type, decl, enclosingInstance);
+        return new New(pi, c, args, type, java.util.Objects.requireNonNull(decl),
+            java.util.Objects.requireNonNull(enclosingInstance));
     }
 
     /**

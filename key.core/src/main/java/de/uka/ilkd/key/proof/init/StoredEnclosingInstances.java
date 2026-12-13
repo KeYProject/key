@@ -98,7 +98,8 @@ public final class StoredEnclosingInstances {
     public static @Nullable JTerm of(IProgramMethod constructor, JTerm self,
             @Nullable JTerm enclosingInstance, ImmutableList<JTerm> params, Services services) {
         final var collector = new StoredEnclosingInstances(self, services);
-        collector.collect(new Invocation(constructor, constructor.getContainerType(),
+        collector.collect(new Invocation(constructor,
+            java.util.Objects.requireNonNull(constructor.getContainerType()),
             enclosingInstance, bind(constructor, params.toList())));
         return collector.equations.isEmpty() ? null
                 : services.getTermBuilder().and(collector.equations);
@@ -161,10 +162,11 @@ public final class StoredEnclosingInstances {
         JTerm instance = caller.instance();
         if (!(call instanceof ThisConstructorReference)) {
             type = services.getJavaInfo().getSuperclass(caller.type());
-            instance = superclassInstance(caller, type, call);
+            instance = superclassInstance(caller, java.util.Objects.requireNonNull(type), call);
         }
-        final IProgramMethod constructor = services.getJavaInfo().getConstructor(type,
-            signature(arguments, caller.type()), caller.type());
+        final IProgramMethod constructor =
+            services.getJavaInfo().getConstructor(java.util.Objects.requireNonNull(type),
+                signature(arguments, caller.type()), caller.type());
         if (constructor == null) {
             return null;
         }
@@ -172,7 +174,8 @@ public final class StoredEnclosingInstances {
         for (Expression argument : arguments) {
             values.add(value(argument, caller));
         }
-        return new Invocation(constructor, type, instance, bind(constructor, values));
+        return new Invocation(constructor, java.util.Objects.requireNonNull(type), instance,
+            bind(constructor, values));
     }
 
     /**
@@ -199,7 +202,8 @@ public final class StoredEnclosingInstances {
         }
         final KeYJavaType declaring = field.getKeYJavaType();
         return lexicallyEnclosingInstance(caller,
-            enclosing -> services.getJavaInfo().isMember(enclosing, declaration, declaring));
+            enclosing -> services.getJavaInfo().isMember(enclosing, declaration,
+                java.util.Objects.requireNonNull(declaring)));
     }
 
     /**
@@ -260,9 +264,9 @@ public final class StoredEnclosingInstances {
     private boolean hasInnerSuperclass(KeYJavaType type) {
         final KeYJavaType object = services.getJavaInfo().getJavaLangObject();
         KeYJavaType current = type;
-        while (!current.equals(object)) {
+        while (!java.util.Objects.requireNonNull(current).equals(object)) {
             current = services.getJavaInfo().getSuperclass(current);
-            if (enclosingThisField(current) != null) {
+            if (enclosingThisField(java.util.Objects.requireNonNull(current)) != null) {
                 return true;
             }
         }

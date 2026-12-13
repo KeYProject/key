@@ -131,7 +131,7 @@ public final class UnaryAssignment extends Operator
         String base = super.reuseSignature(services, ec);
         Expression rhs;
         try {
-            rhs = children.get(1);
+            rhs = java.util.Objects.requireNonNull(children).get(1);
         } catch (ArrayIndexOutOfBoundsException e) {
             // no second argument, e.g. PostIncrement
             return base;

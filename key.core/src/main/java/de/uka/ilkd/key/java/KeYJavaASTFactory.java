@@ -139,7 +139,7 @@ public abstract class KeYJavaASTFactory {
      */
     public static LocalVariableDeclaration declare(IProgramVariable var,
             @Nullable Expression init, TypeReference typeRef) {
-        return declare(new Modifier[0], var, init, typeRef);
+        return declare(new Modifier[0], var, java.util.Objects.requireNonNull(init), typeRef);
     }
 
     /**

@@ -64,7 +64,8 @@ public class InstantiationTieBreakFeature implements Feature {
             case StrategyProperties.TRIGGERS_CLASSIC -> null;
             default -> PolarityTieBreak.INSTANCE;
         };
-        return new InstantiationTieBreakFeature(varInst, strategy);
+        return new InstantiationTieBreakFeature(varInst,
+            java.util.Objects.requireNonNull(strategy));
     }
 
     @Override

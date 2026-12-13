@@ -185,7 +185,8 @@ public class QueryExpand implements BuiltInRule {
 
 
         final MethodReference mr =
-            new MethodReference(args, method.getProgramElementName(), callee);
+            new MethodReference(args, method.getProgramElementName(),
+                java.util.Objects.requireNonNull(callee));
 
         final Function placeHolderResult;
         final JTerm placeHolderResultTrm;

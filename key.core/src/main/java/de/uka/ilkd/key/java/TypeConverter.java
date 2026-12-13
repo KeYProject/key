@@ -260,7 +260,8 @@ public final class TypeConverter {
             if (prefix.getReferencePrefix() instanceof TypeReference tr
                     && !services.getJavaInfo()
                             .isInterface(java.util.Objects.requireNonNull(tr.getKeYJavaType()))) {
-                return enclosingInstance(java.util.Objects.requireNonNull(tr.getKeYJavaType()), ec);
+                return enclosingInstance(java.util.Objects.requireNonNull(tr.getKeYJavaType()),
+                    java.util.Objects.requireNonNull(ec));
             }
             return convertToLogicElement(Objects.requireNonNull(
                 Objects.requireNonNull(ec, "no execution context for 'this'").getRuntimeInstance(),
@@ -357,8 +358,11 @@ public final class TypeConverter {
             if (var.isMember()) {
                 // a field without prefix is a field of the current object
                 final Function fieldSymbol =
-                    heapLDT.getFieldSymbolForPV((LocationVariable) var, services);
-                return tb.dot(var.sort(), convertToLogicElement(ec.getRuntimeInstance(), ec),
+                    java.util.Objects.requireNonNull(heapLDT)
+                            .getFieldSymbolForPV((LocationVariable) var, services);
+                return tb.dot(var.sort(),
+                    convertToLogicElement(java.util.Objects.requireNonNull(ec.getRuntimeInstance()),
+                        ec),
                     fieldSymbol);
             } else {
                 return tb.var(var);

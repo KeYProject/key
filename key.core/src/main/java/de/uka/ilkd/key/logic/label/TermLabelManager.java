@@ -493,8 +493,9 @@ public class TermLabelManager {
             PosInOccurrence applicationPosInOccurrence, Rule rule,
             RuleApp ruleApp, Goal goal,
             Object hint, JTerm tacletTerm, JTerm newTerm) {
-        ImmutableList<TermLabel> newLabels = instantiateLabels(state, services, applicationTerm,
-            applicationPosInOccurrence, rule, ruleApp, goal, hint, tacletTerm, newTerm);
+        ImmutableList<TermLabel> newLabels =
+            instantiateLabels(state, services, java.util.Objects.requireNonNull(applicationTerm),
+                applicationPosInOccurrence, rule, ruleApp, goal, hint, tacletTerm, newTerm);
         JTerm newlyLabeledTerm = services.getTermBuilder().addLabel(newTerm, newLabels);
         return refactorTerm(state, services, applicationPosInOccurrence, newlyLabeledTerm, goal,
             hint, rule, tacletTerm);
@@ -536,7 +537,8 @@ public class TermLabelManager {
         JTerm applicationTerm =
             applicationPosInOccurrence != null ? (JTerm) applicationPosInOccurrence.subTerm()
                     : null;
-        return instantiateLabels(state, services, applicationTerm, applicationPosInOccurrence, rule,
+        return instantiateLabels(state, services, java.util.Objects.requireNonNull(applicationTerm),
+            applicationPosInOccurrence, rule,
             ruleApp, goal, hint, tacletTerm, newTerm);
     }
 
@@ -1594,7 +1596,8 @@ public class TermLabelManager {
             for (int i = 0; i < newSubs.length; i++) {
                 final JTerm sub = newApplicationTerm.sub(i);
                 ImmutableList<TermLabel> newLabels = performRefactoring(state, services,
-                    applicationPosInOccurrence, applicationTerm, rule, goal, hint, tacletTerm, sub,
+                    java.util.Objects.requireNonNull(applicationPosInOccurrence), applicationTerm,
+                    rule, goal, hint, tacletTerm, sub,
                     refactorings.directChildRefactorings());
 
                 if (newLabels != sub.getLabels()) {
@@ -1645,7 +1648,8 @@ public class TermLabelManager {
             Pair<ImmutableList<JTerm>, JTerm> pair =
                 TermBuilder.goBelowUpdates2(newApplicationTerm);
             ImmutableList<TermLabel> newLabels = performRefactoring(state, services,
-                applicationPosInOccurrence, applicationTerm, rule, goal, hint, tacletTerm,
+                java.util.Objects.requireNonNull(applicationPosInOccurrence), applicationTerm, rule,
+                goal, hint, tacletTerm,
                 pair.second, refactorings.belowUpdatesRefactorings());
             if (newLabels != pair.second.getLabels()) {
                 JTerm newModality = tf.createTerm(pair.second.op(), pair.second.subs(),
@@ -1827,7 +1831,8 @@ public class TermLabelManager {
             }
         }
         ImmutableList<TermLabel> newLabels =
-            performRefactoring(state, services, applicationPosInOccurrence, applicationTerm, rule,
+            performRefactoring(state, services,
+                java.util.Objects.requireNonNull(applicationPosInOccurrence), applicationTerm, rule,
                 goal, hint, tacletTerm, term, activeRefactorings);
         return subsChanged || newLabels != term.getLabels() ? services.getTermFactory()
                 .createTerm(term.op(), newSubs, term.boundVars(), newLabels)

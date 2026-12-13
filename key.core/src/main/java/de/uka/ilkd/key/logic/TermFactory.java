@@ -74,7 +74,8 @@ public final class TermFactory {
             subs = NO_SUBTERMS;
         }
 
-        return doCreateTerm(op, subs, boundVars, labels, "");
+        return doCreateTerm(op, subs, java.util.Objects.requireNonNull(boundVars),
+            java.util.Objects.requireNonNull(labels), "");
     }
 
     public JTerm createTerm(Operator op, ImmutableList<JTerm> subs,
@@ -84,7 +85,8 @@ public final class TermFactory {
     }
 
     public JTerm createTerm(@Nullable Operator op, JTerm... subs) {
-        return createTerm(op, createSubtermArray(subs), null, null);
+        return createTerm(java.util.Objects.requireNonNull(op), createSubtermArray(subs), null,
+            null);
     }
 
     public JTerm createTerm(Operator op, JTerm[] subs,

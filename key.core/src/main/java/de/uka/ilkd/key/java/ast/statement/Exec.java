@@ -126,13 +126,14 @@ public class Exec extends BranchStatement implements StatementContainer, Program
 
     @Override
     public boolean hasNextPrefixElement() {
-        return !body.isEmpty() && body.getStatementAt(0) instanceof ProgramPrefix;
+        return !java.util.Objects.requireNonNull(body).isEmpty()
+                && body.getStatementAt(0) instanceof ProgramPrefix;
     }
 
     @Override
     public ProgramPrefix getNextPrefixElement() {
         if (hasNextPrefixElement()) {
-            return (ProgramPrefix) body.getStatementAt(0);
+            return (ProgramPrefix) java.util.Objects.requireNonNull(body).getStatementAt(0);
         } else {
             throw new IndexOutOfBoundsException("No next prefix element " + this);
         }
@@ -155,12 +156,13 @@ public class Exec extends BranchStatement implements StatementContainer, Program
 
     @Override
     public ImmutableList<ProgramPrefix> getPrefixElements() {
-        return StatementBlock.computePrefixElements(body.getBody(), this);
+        return StatementBlock
+                .computePrefixElements(java.util.Objects.requireNonNull(body).getBody(), this);
     }
 
     @Override
     public SourceElement getFirstElement() {
-        return body.getFirstElement();
+        return java.util.Objects.requireNonNull(body).getFirstElement();
     }
 
     @Override
@@ -295,6 +297,7 @@ public class Exec extends BranchStatement implements StatementContainer, Program
 
     @Override
     public PosInProgram getFirstActiveChildPos() {
-        return body.isEmpty() ? PosInProgram.TOP : PosInProgram.ZERO_ZERO;
+        return java.util.Objects.requireNonNull(body).isEmpty() ? PosInProgram.TOP
+                : PosInProgram.ZERO_ZERO;
     }
 }

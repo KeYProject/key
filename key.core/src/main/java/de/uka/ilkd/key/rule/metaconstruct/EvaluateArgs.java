@@ -131,12 +131,14 @@ public class EvaluateArgs extends ProgramTransformer {
         final MethodOrConstructorReference resMR;
         if (mr instanceof MethodReference) {
             resMR = new MethodReference(ImmutableList.asArray(newArgs),
-                ((MethodReference) mr).getMethodName(), newCalled);
+                ((MethodReference) mr).getMethodName(),
+                java.util.Objects.requireNonNull(newCalled));
         } else if (mr instanceof New) {
             resMR = KeYJavaASTFactory.newOperator(newCalled, ((New) mr).getTypeReference(),
                 newArgs);
         } else if (mr instanceof SuperConstructorReference) {
-            resMR = KeYJavaASTFactory.superConstructor(newCalled, newArgs);
+            resMR = KeYJavaASTFactory.superConstructor(java.util.Objects.requireNonNull(newCalled),
+                newArgs);
         } else if (mr instanceof ThisConstructorReference) {
             resMR = KeYJavaASTFactory.thisConstructor(newArgs);
         } else {
@@ -148,7 +150,8 @@ public class EvaluateArgs extends ProgramTransformer {
             passive ? KeYJavaASTFactory.passiveExpression((Expression) resMR) : resMR;
         if (pe instanceof Assignment<?> a && JavaAstUtils.isCopyAssignment(a)) {
             res[res.length - 1] =
-                KeYJavaASTFactory.assign(a.getExpressionAt(0), (Expression) call);
+                KeYJavaASTFactory.assign(java.util.Objects.requireNonNull(a.getExpressionAt(0)),
+                    (Expression) call);
         } else {
             res[res.length - 1] = call;
         }
