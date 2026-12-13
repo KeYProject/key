@@ -69,8 +69,7 @@ public final class ProgramTransformerRegistry {
         register(byName, InitArrayCreation.class);
         register(byName, ReattachLoopInvariant.class);
         register(byName, DeclarePatternVars.class);
-        register(byName, RecordPatternTest.class);
-        register(byName, AssumeBinding.class);
+        register(byName, UnfoldPattern.class);
         BY_NAME = DefaultImmutableMap.fromMap(byName);
         NAMES = Collections.unmodifiableSet(new LinkedHashSet<>(byName.keySet()));
 
