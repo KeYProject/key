@@ -120,10 +120,31 @@ public final class JmlToTextual {
      * @return one spec case per (sub-)contract
      */
     public static ImmutableList<TextualJMLSpecCase> toSpecCases(JmlContract contract) {
+        return toSpecCases(contract, null);
+    }
+
+    /**
+     * Collects the specification cases of a (possibly nested) contract. JML allows a specification
+     * case to be nested: the clauses before a nested block are shared by all nested cases, and the
+     * bare outer case is not a specification case of its own (issue #220). The clauses are
+     * therefore merged into every nested case, and only the innermost cases are returned.
+     *
+     * @param contract the contract to translate
+     * @param inherited the clauses inherited from the enclosing contract, or {@code null}
+     * @return one spec case per innermost contract
+     */
+    private static ImmutableList<TextualJMLSpecCase> toSpecCases(JmlContract contract,
+            @Nullable TextualJMLSpecCase inherited) {
+        TextualJMLSpecCase specCase = toSpecCase(contract);
+        if (inherited != null) {
+            specCase = specCase.merge(inherited);
+        }
+        if (contract.getSubContracts().isEmpty()) {
+            return ImmutableList.of(specCase);
+        }
         ImmutableList<TextualJMLSpecCase> result = ImmutableList.of();
-        result = result.append(toSpecCase(contract));
         for (JmlContract sub : contract.getSubContracts()) {
-            result = result.append(toSpecCase(sub));
+            result = result.append(toSpecCases(sub, specCase));
         }
         return result;
     }
@@ -197,7 +218,9 @@ public final class JmlToTextual {
             text.append(" \\measured_by ").append(decl.getMeasuredBy().get());
         }
         text.append(';');
-        var ctx = parse(JmlParser::accessible_clause, text.toString(), decl);
+        // a class-level accessible declaration names a measured variable, i.e. it is a depends
+        // clause; KeY's grammar only accepts the "variable: store-refs" form there
+        var ctx = parse(JmlParser::depends_clause, text.toString(), decl);
         return new TextualJMLDepends(mapModifiers(decl.getModifiers()),
             new Name[] { HeapLDT.BASE_HEAP_NAME }, new LabeledParserRuleContext(ctx));
     }
