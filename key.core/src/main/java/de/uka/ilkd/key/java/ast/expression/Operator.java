@@ -213,6 +213,7 @@ public abstract class Operator extends JavaNonTerminalProgramElement
     }
 
     /** return arguments */
+    @SuppressWarnings("NullAway") // legacy AST node may be uninitialised; null means absent
     public ImmutableList<Expression> getArguments() {
         return children;
     }

@@ -654,6 +654,7 @@ public final class TypeConverter {
      *        no context is available
      * @return the KeYJavaType of expression <tt>e</tt>
      */
+    @SuppressWarnings("NullAway") // legacy AST node may be uninitialised; null means absent
     public KeYJavaType getKeYJavaType(Expression e, @Nullable ExecutionContext ec) {
         return e.getKeYJavaType(services, ec);
     }

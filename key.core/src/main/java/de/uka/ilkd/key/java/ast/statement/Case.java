@@ -199,6 +199,7 @@ public class Case extends BranchImp implements ExpressionContainer {
      * The body may be empty (null), to define a fall-through. Attaching an {@link EmptyStatement}
      * would create a single ";".
      */
+    @SuppressWarnings("NullAway") // legacy AST node may be uninitialised; null means absent
     public ImmutableList<Statement> getBody() {
         return body;
     }

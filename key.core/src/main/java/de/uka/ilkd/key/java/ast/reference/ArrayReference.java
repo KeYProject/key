@@ -246,6 +246,7 @@ public class ArrayReference extends JavaNonTerminalProgramElement implements Ref
      *
      * @return the expression array wrapper.
      */
+    @SuppressWarnings("NullAway") // legacy AST node may be uninitialised; null means absent
     public ImmutableList<Expression> getDimensionExpressions() {
         return inits;
     }

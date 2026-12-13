@@ -75,7 +75,7 @@ public class FocussedBreakpointRuleApplicationManager
     }
 
     @Override
-    public RuleApp next() {
+    public @Nullable RuleApp next() {
         return delegate.next();
     }
 

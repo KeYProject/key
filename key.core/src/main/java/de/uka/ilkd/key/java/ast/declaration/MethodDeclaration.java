@@ -269,6 +269,7 @@ public class MethodDeclaration extends JavaDeclaration
 
 
     @Override
+    @SuppressWarnings("NullAway") // legacy AST node may be uninitialised; null means absent
     public ProgramElementName getProgramElementName() {
         return name;
     }

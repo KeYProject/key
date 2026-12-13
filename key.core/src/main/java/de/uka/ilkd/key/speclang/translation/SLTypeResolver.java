@@ -30,7 +30,8 @@ public final class SLTypeResolver extends SLExpressionResolver {
 
 
     @Override
-    protected SLExpression doResolving(SLExpression receiver, String name, SLParameters parameters)
+    protected @Nullable SLExpression doResolving(@Nullable SLExpression receiver, String name,
+            @Nullable SLParameters parameters)
             throws SLTranslationException {
         KeYJavaType type = null;
         try {

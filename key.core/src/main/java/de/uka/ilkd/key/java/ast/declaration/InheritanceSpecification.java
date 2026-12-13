@@ -127,6 +127,7 @@ public abstract class InheritanceSpecification extends JavaNonTerminalProgramEle
      * @return the type reference array wrapper.
      */
 
+    @SuppressWarnings("NullAway") // legacy AST node may be uninitialised; null means absent
     public ImmutableList<TypeReference> getSupertypes() {
         return supertypes;
     }

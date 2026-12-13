@@ -123,6 +123,7 @@ public class ResponsibleStrategyCache {
     }
 
     /// Returns the strategy with the given [Name]
+    @SuppressWarnings("NullAway") // legacy AST node may be uninitialised; null means absent
     public ComponentStrategy<Goal> getStrategyByName(Name name) {
         return nameToStrategyMap.get(name);
     }

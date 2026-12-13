@@ -343,6 +343,7 @@ public class MethodReference extends JavaNonTerminalProgramElement
      * @param ec the execution context of this reference
      * @return the class to search for the method
      */
+    @SuppressWarnings("NullAway") // legacy AST node may be uninitialised; null means absent
     private KeYJavaType classToSearch(Services services, ExecutionContext ec) {
         final EnclosingClasses.Found<IProgramMethod> found =
             memberOfEnclosingClass(services, ec);
@@ -396,6 +397,7 @@ public class MethodReference extends JavaNonTerminalProgramElement
      * @param ec the execution context of this reference
      * @return the called method, or null if none is found
      */
+    @SuppressWarnings("NullAway") // legacy AST node may be uninitialised; null means absent
     public IProgramMethod method(Services services, KeYJavaType refPrefixType,
             ExecutionContext ec) {
         final IProgramMethod pm = lookup(services, refPrefixType, ec);

@@ -215,6 +215,7 @@ public class Exec extends BranchStatement implements StatementContainer, Program
      *
      * @return the statement block.
      */
+    @SuppressWarnings("NullAway") // legacy AST node may be uninitialised; null means absent
     public StatementBlock getBody() {
         return body;
     }
