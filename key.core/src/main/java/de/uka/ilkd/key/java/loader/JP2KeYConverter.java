@@ -605,12 +605,12 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         return result;
     }
 
-    @SuppressWarnings("unchecked")
+    @SuppressWarnings({ "unchecked", "NullAway" }) // accept may return null for ignorable nodes
     private <T> ImmutableList<T> map(NodeList<? extends Visitable> nodes) {
         ArrayList<T> list = new ArrayList<T>(nodes.size());
         for (Node node : nodes) {
             Object res = node.accept(this, null);
-            list.add((T) Objects.requireNonNull(res));
+            list.add((T) res);
         }
         return ImmutableList.fromList(list);
     }

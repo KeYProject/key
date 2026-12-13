@@ -117,6 +117,7 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
                 : null;
     }
 
+    @SuppressWarnings("NullAway") // a plain method reference yields no result expression
     private static @Nullable Pair<Expression, MethodOrConstructorReference> getMethodCall(
             JavaBlock jb,
             Services services) {
@@ -175,7 +176,7 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
                 && !(rp instanceof TypeReference)) {
             return null;
         } else {
-            return new Pair<>(java.util.Objects.requireNonNull(actualResult), mr);
+            return new Pair<>(actualResult, mr);
         }
     }
 

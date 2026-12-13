@@ -1819,7 +1819,8 @@ public abstract class KeYJavaASTFactory {
      */
     public static @Nullable MethodBodyStatement methodBody(final JavaInfo model,
             final ProgramVariable result,
-            final ReferencePrefix reference, final KeYJavaType classType, final String methodName,
+            final @Nullable ReferencePrefix reference, final KeYJavaType classType,
+            final String methodName,
             final ProgramVariable[] arguments) {
         final IProgramMethod method =
             model.getProgramMethod(classType, methodName, arguments, classType);
@@ -1845,7 +1846,7 @@ public abstract class KeYJavaASTFactory {
      *         <code>arguments</code>
      */
     public static MethodBodyStatement methodBody(final @Nullable ProgramVariable result,
-            final ReferencePrefix reference, final IProgramMethod method,
+            final @Nullable ReferencePrefix reference, final IProgramMethod method,
             final Expression[] arguments) {
 
         return methodBody(result, reference,
@@ -1865,7 +1866,7 @@ public abstract class KeYJavaASTFactory {
      *         <code>arguments</code>
      */
     public static MethodBodyStatement methodBody(final @Nullable ProgramVariable result,
-            final ReferencePrefix reference, final IProgramMethod method,
+            final @Nullable ReferencePrefix reference, final IProgramMethod method,
             final ImmutableList<Expression> arguments) {
 
         return new MethodBodyStatement(method, reference, result, arguments);
