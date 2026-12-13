@@ -110,6 +110,7 @@ public class ContractLoadingTests {
         KeYEnvironment<?> file = KeYEnvironment.load(javaFile);
         Assertions.assertFalse(file.getProofContracts().isEmpty());
     }
+
     /**
      * Loads the sources of a folder below {@code testcase/specAccess}.
      *
