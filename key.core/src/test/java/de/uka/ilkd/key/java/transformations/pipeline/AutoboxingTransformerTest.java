@@ -268,9 +268,7 @@ class AutoboxingTransformerTest {
                 @interface A { }
                 void m() { Integer @A [] a = { 1 }; }
                 """);
-        assertTrue(out.contains("@A"), out);
-        assertTrue(out.contains("new Integer @A []"), out);
-        assertTrue(out.contains("java.lang.Integer.valueOf(1)"), out);
+        assertTrue(out.contains("Integer @A [] a = { java.lang.Integer.valueOf(1) };"), out);
     }
 
     @Test
@@ -504,10 +502,10 @@ class AutoboxingTransformerTest {
     @Test
     void arrayInitializerKeepsNullOrPrimitiveConditionalAsReference() {
         String out = rewrite("void m(boolean c) { Integer[] a = { c ? 1 : null }; }");
-        assertTrue(out.contains("new Integer[] { c ? java.lang.Integer.valueOf(1) : null }"), out);
+        assertTrue(out.contains("Integer[] a = { c ? java.lang.Integer.valueOf(1) : null };"), out);
         String primitive = rewrite("void m(boolean c) { int[] a = { c ? 1 : null }; }");
         assertTrue(
-            primitive.contains("new int[] { (c ? java.lang.Integer.valueOf(1) : null).value }"),
+            primitive.contains("int[] a = { (c ? java.lang.Integer.valueOf(1) : null).value };"),
             primitive);
     }
 
@@ -1050,18 +1048,26 @@ class AutoboxingTransformerTest {
     }
 
     @Test
-    void rewritesArrayInitializerWithoutConversionToArrayCreation() {
-        // A plain initializer of a local variable declaration makes the proof fail in KeY, so
-        // the initializer is written as an array creation even if no element is converted.
-        String out = rewrite("void m() { int[] q = { 1, 2 }; }");
-        assertTrue(out.contains("int[] q = new int[] { 1, 2 };"), out);
+    void leavesArrayInitializerWithoutConversionUnchanged() {
+        String out = rewrite("void m() { int[] q = { 1, 2 }; int[][] n = { { 1 }, { 2, 3 } }; }");
+        assertTrue(out.contains("int[] q = { 1, 2 };"), out);
+        assertTrue(out.contains("int[][] n = { { 1 }, { 2, 3 } };"), out);
     }
 
     @Test
-    void rewritesArrayInitializerWithConversionToArrayCreation() {
+    void convertsArrayInitializerElementsInPlace() {
         String out = rewrite("void m(Integer a) { Integer[] w = { 1, a }; int[] q = { a }; }");
-        assertTrue(out.contains("new Integer[] { java.lang.Integer.valueOf(1), a }"), out);
-        assertTrue(out.contains("new int[] { a.value }"), out);
+        assertTrue(out.contains("Integer[] w = { java.lang.Integer.valueOf(1), a };"), out);
+        assertTrue(out.contains("int[] q = { a.value };"), out);
+    }
+
+    @Test
+    void convertsNestedArrayInitializerElementsInPlace() {
+        String out = rewrite("void m(Integer x) { Integer[][] b = { { 1 }, { 2, x } }; "
+            + "int[][] u = { { 1 }, { 2, x } }; }");
+        assertTrue(out.contains("Integer[][] b = { { java.lang.Integer.valueOf(1) }, "
+            + "{ java.lang.Integer.valueOf(2), x } };"), out);
+        assertTrue(out.contains("int[][] u = { { 1 }, { 2, x.value } };"), out);
     }
 
     @Test

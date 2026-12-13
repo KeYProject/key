@@ -6,7 +6,7 @@ public class ImplicitlyStaticMembers {
 
         int a = 1;
 
-        private static String[] $enumConstantNames = new String[] { "A" };
+        private static String[] $enumConstantNames = { "A" };
 
         public static Kind[] values() {
             return new Kind[] { A };

@@ -17,7 +17,6 @@ import com.github.javaparser.ast.Node;
 import com.github.javaparser.ast.NodeList;
 import com.github.javaparser.ast.body.MethodDeclaration;
 import com.github.javaparser.ast.body.VariableDeclarator;
-import com.github.javaparser.ast.expr.AnnotationExpr;
 import com.github.javaparser.ast.expr.ArrayAccessExpr;
 import com.github.javaparser.ast.expr.ArrayCreationExpr;
 import com.github.javaparser.ast.expr.ArrayInitializerExpr;
@@ -52,7 +51,6 @@ import com.github.javaparser.ast.stmt.ReturnStmt;
 import com.github.javaparser.ast.stmt.Statement;
 import com.github.javaparser.ast.stmt.SwitchStmt;
 import com.github.javaparser.ast.stmt.WhileStmt;
-import com.github.javaparser.ast.type.ArrayType;
 import com.github.javaparser.ast.type.ClassOrInterfaceType;
 import com.github.javaparser.ast.type.PrimitiveType;
 import com.github.javaparser.ast.type.Type;
@@ -161,37 +159,11 @@ final class AutoboxingRewriter {
         if (initializer == null) {
             return;
         }
-        if (initializer instanceof ArrayInitializerExpr arrayInitializer
-                && declarator.getType().isArrayType()) {
-            // Every array initializer of a declaration becomes an array creation, also without
-            // boxing. The converter to KeY's syntax tree fails for a plain initializer of a local
-            // variable declaration such as int[] a = { 1, 2 }.
-            List<ArrayCreationLevel> levels = new ArrayList<>();
-            Type elementType = baseElementType(declarator.getType(), levels);
-            if (elementType != null && !levels.isEmpty()) {
-                ArrayCreationExpr creation = new ArrayCreationExpr(elementType,
-                    NodeList.nodeList(levels), arrayInitializer.clone());
-                copyRange(initializer, creation);
-                declarator.setInitializer(creation);
-                return;
-            }
+        if (initializer instanceof ArrayInitializerExpr) {
+            // The elements are converted in place by rewriteTopLevelArrayInitializer.
+            return;
         }
         declarator.setInitializer(convert(initializer, targetOf(declarator.getType())));
-    }
-
-    private static @Nullable Type baseElementType(Type arrayType,
-            List<ArrayCreationLevel> levels) {
-        Type current = arrayType;
-        while (current.isArrayType()) {
-            ArrayType array = current.asArrayType();
-            NodeList<AnnotationExpr> annotations = new NodeList<>();
-            for (AnnotationExpr annotation : array.getAnnotations()) {
-                annotations.add(annotation.clone());
-            }
-            levels.add(new ArrayCreationLevel(null, annotations));
-            current = array.getComponentType();
-        }
-        return current;
     }
 
     private void rewriteAssignment(AssignExpr assign) {

@@ -6,7 +6,7 @@ public class ImplicitlyStaticMembers {
 
         int a = 1;
 
-        private static String[] $enumConstantNames = new String[] { "A" };
+        private static String[] $enumConstantNames = { "A" };
 
         public static Kind[] values() {
             return new Kind[] { A };
@@ -74,7 +74,7 @@ public class ImplicitlyStaticMembers {
                             @(A) = $initialValue;
                         }
                         {
-                            String[] $initialValue = new String[] { "A" };
+                            String[] $initialValue = { "A" };
                             @($enumConstantNames) = $initialValue;
                         }
                     }//Created by ClassInitializeMethodBuilder.java:171

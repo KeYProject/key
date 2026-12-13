@@ -1146,7 +1146,58 @@ class AutoboxingSemanticsTest {
                         System.out.println("r=" + m());
                     }
                 }
-                """));
+                """),
+        new SemanticCase("array-initializer-nested", "ArrayInitializerNested", PROVABLE, "r=2", """
+                public class ArrayInitializerNested {
+                    /*@ public normal_behavior
+                      @ requires true;
+                      @ ensures \\result == 2;
+                      @*/
+                    public static int m() {
+                        int[][] a = { { 1 }, { 2, 3 } };
+                        return a[1].length;
+                    }
+
+                    public static void main(String[] args) {
+                        System.out.println("r=" + m());
+                    }
+                }
+                """),
+        new SemanticCase("array-initializer-nested-box", "ArrayInitializerNestedBox", PROVABLE,
+            "r=3", """
+                    public class ArrayInitializerNestedBox {
+                        /*@ public normal_behavior
+                          @ requires true;
+                          @ ensures \\result == 3;
+                          @*/
+                        public static int m() {
+                            Integer[][] a = { { 1 }, { 2, 3 } };
+                            return a[1][1];
+                        }
+
+                        public static void main(String[] args) {
+                            System.out.println("r=" + m());
+                        }
+                    }
+                    """),
+        new SemanticCase("array-initializer-nested-unbox", "ArrayInitializerNestedUnbox", PROVABLE,
+            "r=3", """
+                    public class ArrayInitializerNestedUnbox {
+                        /*@ public normal_behavior
+                          @ requires true;
+                          @ ensures \\result == 3;
+                          @*/
+                        public static int m() {
+                            Integer x = 3;
+                            int[][] a = { { 1 }, { 2, x } };
+                            return a[1][1];
+                        }
+
+                        public static void main(String[] args) {
+                            System.out.println("r=" + m());
+                        }
+                    }
+                    """));
 
     @TestFactory
     Stream<DynamicTest> corpus() {
