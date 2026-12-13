@@ -6,7 +6,6 @@ package de.uka.ilkd.key.rule.conditions;
 
 import de.uka.ilkd.key.java.ast.expression.Expression;
 import de.uka.ilkd.key.java.ast.expression.operator.InstanceofPattern;
-import de.uka.ilkd.key.java.ast.pattern.RecordPattern;
 
 import org.key_project.logic.LogicServices;
 import org.key_project.logic.SyntaxElement;
@@ -18,27 +17,24 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 /**
- * This is a variable condition that checks whether a given expression is an {@code instanceof}
- * expression with a record pattern.
- *
- * @author Alexander Weigl
- * @version 1 (20.08.26)
+ * Checks whether a given expression is an {@code instanceof} with a pattern (a type pattern, an
+ * any pattern or a record pattern).
  */
-public class RecordPatternInstanceofCond implements VariableCondition {
+public class PatternInstanceofCond implements VariableCondition {
     /** Is negated */
     private final boolean negated;
 
     /** A schema variable representing a Java Expression. */
     private final SchemaVariable svExpr;
 
-    public RecordPatternInstanceofCond(SchemaVariable svExpr, boolean negated) {
+    public PatternInstanceofCond(SchemaVariable svExpr, boolean negated) {
         this.svExpr = svExpr;
         this.negated = negated;
     }
 
     @Override
     public String toString() {
-        return (negated ? "\\not " : "") + "\\isRecordPatternInstanceof(" + svExpr.name() + ")";
+        return (negated ? "\\not " : "") + "\\isPatternInstanceof(" + svExpr.name() + ")";
     }
 
     @Override
@@ -51,13 +47,12 @@ public class RecordPatternInstanceofCond implements VariableCondition {
         if (!(condition instanceof Expression)) {
             return null;
         }
-        boolean isRecordPattern = condition instanceof InstanceofPattern instanceofPattern
-                && instanceofPattern.getPattern() instanceof RecordPattern;
+        boolean isPatternInstanceof = condition instanceof InstanceofPattern;
 
         if (negated) {
-            return isRecordPattern ? null : matchCond;
+            return isPatternInstanceof ? null : matchCond;
         } else {
-            return isRecordPattern ? matchCond : null;
+            return isPatternInstanceof ? matchCond : null;
         }
     }
 }

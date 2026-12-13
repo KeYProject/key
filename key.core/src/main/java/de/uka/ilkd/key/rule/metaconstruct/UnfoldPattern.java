@@ -6,11 +6,13 @@ package de.uka.ilkd.key.rule.metaconstruct;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import de.uka.ilkd.key.java.KeYJavaASTFactory;
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.ProgramElement;
 import de.uka.ilkd.key.java.ast.Statement;
+import de.uka.ilkd.key.java.ast.abstraction.PrimitiveType;
 import de.uka.ilkd.key.java.ast.expression.Expression;
 import de.uka.ilkd.key.java.ast.expression.ParenthesizedExpression;
 import de.uka.ilkd.key.java.ast.expression.operator.Instanceof;
@@ -24,59 +26,64 @@ import de.uka.ilkd.key.java.ast.pattern.TypePattern;
 import de.uka.ilkd.key.java.ast.reference.ReferencePrefix;
 import de.uka.ilkd.key.java.ast.reference.TypeRef;
 import de.uka.ilkd.key.java.ast.reference.TypeReference;
+import de.uka.ilkd.key.java.ast.statement.JmlAssert;
+import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.ProgramElementName;
 import de.uka.ilkd.key.logic.op.LocationVariable;
 import de.uka.ilkd.key.logic.op.ProgramVariable;
+import de.uka.ilkd.key.nparser.KeyAst;
+import de.uka.ilkd.key.proof.mgt.SpecificationRepository;
 import de.uka.ilkd.key.rule.inst.SVInstantiations;
+import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLAssertStatement;
+import de.uka.ilkd.key.speclang.jml.translation.ProgramVariableCollection;
+import de.uka.ilkd.key.speclang.njml.JmlFacade;
+import de.uka.ilkd.key.speclang.njml.JmlParser;
 
 import org.key_project.logic.op.sv.SchemaVariable;
 import org.key_project.util.collection.ImmutableList;
 
 /**
- * The meta construct {@code #unfoldRecordPattern}: lowers one record-pattern test into plain Java
- * statements.
+ * The meta construct {@code #unfoldPattern}: lowers a pattern-matching {@code instanceof} into
+ * plain statements.
  *
  * <p>
- * For {@code #v = subject instanceof R(p1, ..., pn)} it generates
+ * The result variable receives the outcome of the match and the pattern variables are assigned on
+ * the paths where their pattern matched. The tested expression is evaluated exactly once. For
+ * {@code #v = subject instanceof String s} it generates
  *
  * <pre>
- * TypeOfSubject tmp = subject;   // the subject is evaluated exactly once
+ * String subj = subject;
  * #v = false;
- * if (tmp instanceof R) {
- *     C1 c1 = ((R) tmp).a1();   // every accessor is invoked once, in component order
- *     ...tests and assignments for p1...
- *     Cn cn = ((R) tmp).an();
- *     ...tests and assignments for pn...
+ * if (subj instanceof String) {
+ *     String s = (String) subj;
+ *     //@ assume subj == s;
  *     #v = true;
  * }
  * </pre>
  *
  * <p>
- * The pattern variables are already declared by {@link DeclarePatternVars}; this transformer only
- * assigns them. A component pattern that is not a match-all pattern guards the remaining
- * components, so a failing component stops the match and the later accessors are not invoked
- * (JLS 14.30.2). A match-all pattern matches every value, including {@code null}, and only assigns
- * its variable.
+ * A record pattern is destructured recursively: every accessor is invoked once in component order
+ * and its value is tested and assigned, as specified by JLS 14.30.2. A component pattern that is
+ * not an any pattern guards the remaining components, so a failing component stops the match and
+ * the later accessors are not invoked.
  *
  * <p>
- * The accessor of a record component can complete abruptly. JLS 14.30.2 then requires the pattern
- * match to throw a {@code MatchException}. That is not modelled yet, so the converter rejects
- * record patterns over records with an explicit accessor; for the generated (implicit) accessors a
- * plain call is equivalent.
- *
- * @author Alexander Weigl
+ * The assignment {@code T x = (T) subject;} already evaluates the subject once; the assumption
+ * {@code x == subject} is a proof hint that lets the prover transfer the type and non-null
+ * information from the tested subject to the pattern variable. It is emitted only on the branch
+ * where the pattern matched.
  */
-@TransformerMeta(name = "#unfoldRecordPattern")
-public final class RecordPatternTest extends ProgramTransformer {
+@TransformerMeta(name = "#unfoldPattern")
+public final class UnfoldPattern extends ProgramTransformer {
     private final SchemaVariable resultVariable;
     private final SchemaVariable expression;
 
     /**
      * @param resultVariable the boolean variable that receives the result of the pattern match
-     * @param expression the expression {@code subject instanceof RecordPattern}
+     * @param expression the expression {@code subject instanceof Pattern}
      */
-    public RecordPatternTest(ProgramElement resultVariable, ProgramElement expression) {
-        super("#unfoldRecordPattern", resultVariable);
+    public UnfoldPattern(ProgramElement resultVariable, ProgramElement expression) {
+        super("#unfoldPattern", resultVariable);
         this.resultVariable = (SchemaVariable) resultVariable;
         this.expression = (SchemaVariable) expression;
     }
@@ -91,32 +98,54 @@ public final class RecordPatternTest extends ProgramTransformer {
             SVInstantiations svInst) {
         var result = (ProgramVariable) svInst.getInstantiation(resultVariable);
         var test = unwrap((Expression) svInst.getInstantiation(expression));
-        if (!(test instanceof InstanceofPattern pattern)
-                || !(pattern.getPattern() instanceof RecordPattern recordPattern)) {
+        if (!(test instanceof InstanceofPattern pattern)) {
             throw new IllegalStateException(
-                "#unfoldRecordPattern expects a record pattern, but got " + test);
+                "#unfoldPattern expects a pattern instanceof, but got " + test);
         }
-
-        requireImplicitAccessors(recordPattern);
 
         Expression subject = pattern.getExpressionAt(0);
-        TypeReference subjectType;
-        try {
-            subjectType = new TypeRef(subject.getKeYJavaType(services, null));
-        } catch (RuntimeException e) {
-            // a method call needs an execution context here; Object is a valid supertype
-            subjectType = new TypeRef(services.getJavaInfo().getKeYJavaType("java.lang.Object"));
-        }
+        TypeReference subjectType = subjectType(subject, services);
         LocationVariable subjectTemp = fresh("subj", subjectType, services);
 
         List<Statement> statements = new ArrayList<>();
         statements.add(KeYJavaASTFactory.declare(subjectTemp, subject, subjectType));
         statements.add(KeYJavaASTFactory.assign(result, KeYJavaASTFactory.falseLiteral()));
-        statements.add(KeYJavaASTFactory.ifThen(
-            new Instanceof(subjectTemp, recordPattern.getTypeReference()),
-            KeYJavaASTFactory.block(components(recordPattern, subjectTemp,
-                List.of(KeYJavaASTFactory.assign(result, KeYJavaASTFactory.trueLiteral())),
-                services))));
+
+        Pattern bound = pattern.getPattern();
+        if (bound instanceof TypePattern typePattern) {
+            LocationVariable variable =
+                (LocationVariable) typePattern.getVariable().getProgramVariable();
+            List<Statement> then = new ArrayList<>();
+            then.add(KeYJavaASTFactory.assign(variable,
+                new TypeCast(subjectTemp, typePattern.getTypeReference())));
+            var assumption = assumption(variable, subjectTemp, services);
+            if (assumption != null) {
+                then.add(assumption);
+            }
+            then.add(KeYJavaASTFactory.assign(result, KeYJavaASTFactory.trueLiteral()));
+            statements.add(KeYJavaASTFactory.ifThen(
+                new Instanceof(subjectTemp, typePattern.getTypeReference()),
+                KeYJavaASTFactory.block(then)));
+        } else if (bound instanceof AnyPattern anyPattern) {
+            if (anyPattern.getVariable() != null) {
+                var variable = (ProgramVariable) anyPattern.getVariable().getProgramVariable();
+                statements.add(KeYJavaASTFactory.assign(variable, subjectTemp));
+                var assumption = assumption(variable, subjectTemp, false, services);
+                if (assumption != null) {
+                    statements.add(assumption);
+                }
+            }
+            statements.add(KeYJavaASTFactory.assign(result, KeYJavaASTFactory.trueLiteral()));
+        } else if (bound instanceof RecordPattern recordPattern) {
+            requireImplicitAccessors(recordPattern);
+            statements.add(KeYJavaASTFactory.ifThen(
+                new Instanceof(subjectTemp, recordPattern.getTypeReference()),
+                KeYJavaASTFactory.block(components(recordPattern, subjectTemp,
+                    List.of(KeYJavaASTFactory.assign(result, KeYJavaASTFactory.trueLiteral())),
+                    services))));
+        } else {
+            throw new IllegalStateException("Unsupported pattern: " + bound);
+        }
         return statements.toArray(ProgramElement[]::new);
     }
 
@@ -153,7 +182,7 @@ public final class RecordPatternTest extends ProgramTransformer {
             if (anyPattern.getVariable() != null) {
                 var var = (ProgramVariable) anyPattern.getVariable().getProgramVariable();
                 result.add(KeYJavaASTFactory.assign(var, value));
-                var assumption = AssumeBinding.assumption(var, value, false, services);
+                var assumption = assumption(var, value, false, services);
                 if (assumption != null) {
                     result.add(assumption);
                 }
@@ -165,7 +194,7 @@ public final class RecordPatternTest extends ProgramTransformer {
             List<Statement> then = new ArrayList<>();
             then.add(KeYJavaASTFactory.assign(variable,
                 new TypeCast(value, typePattern.getTypeReference())));
-            var assumption = AssumeBinding.assumption(variable, value, services);
+            var assumption = assumption(variable, value, services);
             if (assumption != null) {
                 then.add(assumption);
             }
@@ -183,6 +212,44 @@ public final class RecordPatternTest extends ProgramTransformer {
         return result;
     }
 
+    /**
+     * Builds the assume statement {@code variable == value} (optionally with {@code variable !=
+     * null}). Returns {@code null} if the value cannot be converted to a logic term, for example
+     * because it needs a method-frame context.
+     */
+    private static Statement assumption(ProgramVariable variable, Expression value,
+            Services services) {
+        return assumption(variable, value, true, services);
+    }
+
+    private static Statement assumption(ProgramVariable variable, Expression value,
+            boolean nonNull, Services services) {
+        var unwrapped = value instanceof TypeCast cast ? cast.getExpressionAt(0) : value;
+        final JTerm valueTerm;
+        try {
+            valueTerm = services.getTypeConverter().convertToLogicElement(unwrapped, null);
+        } catch (RuntimeException e) {
+            return null;
+        }
+        var termBuilder = services.getTermBuilder();
+        JTerm equality = termBuilder.equals(valueTerm, termBuilder.var(variable));
+        if (nonNull && !(variable.getKeYJavaType().getJavaType() instanceof PrimitiveType)) {
+            JTerm nonNullTerm = termBuilder
+                    .not(termBuilder.equals(termBuilder.var(variable), termBuilder.NULL()));
+            equality = termBuilder.and(equality, nonNullTerm);
+        }
+
+        var condition = (JmlParser.ExpressionContext) JmlFacade.parseExpr("true");
+        var construct = new TextualJMLAssertStatement(TextualJMLAssertStatement.Kind.ASSUME,
+            new KeyAst.Expression(condition));
+        var assumption = new JmlAssert(TextualJMLAssertStatement.Kind.ASSUME, construct, null);
+        var variables = new ProgramVariableCollection(null, ImmutableList.nil(), null, null,
+            Map.of(), Map.of(), Map.of(), Map.of());
+        services.getSpecificationRepository().addStatementSpec(assumption,
+            new SpecificationRepository.JmlStatementSpec(variables, ImmutableList.of(equality)));
+        return assumption;
+    }
+
     private static void requireImplicitAccessors(RecordPattern pattern) {
         for (RecordPatternComponent component : pattern.getComponents()) {
             if (!component.hasImplicitAccessor()) {
@@ -194,6 +261,15 @@ public final class RecordPatternTest extends ProgramTransformer {
             if (component.getPattern() instanceof RecordPattern nested) {
                 requireImplicitAccessors(nested);
             }
+        }
+    }
+
+    private static TypeReference subjectType(Expression subject, Services services) {
+        try {
+            return new TypeRef(subject.getKeYJavaType(services, null));
+        } catch (RuntimeException e) {
+            // a method call needs an execution context here; Object is a valid supertype
+            return new TypeRef(services.getJavaInfo().getKeYJavaType("java.lang.Object"));
         }
     }
 

@@ -1,6 +1,6 @@
 # This files contains representation of taclets, which are accepted and revised.
 # Each taclet is printed in parseable KeY rule syntax.
-# Date: Sun Dec 13 20:45:12 CET 2026
+# Date: Sun Dec 13 22:02:55 CET 2026
 
 == abortJavaCardTransactionAPI (abortJavaCardTransactionAPI) =========================================
 \rules (programRules:Java & JavaCard:on) {
@@ -31643,58 +31643,20 @@ instEx {
       diamond,
       diamond_transaction
     } #allmodal;
-    \schemaVar \program Variable #b0;
-    \schemaVar \program Variable #boolv;
-    \schemaVar \program Variable #id;
-    \schemaVar \program Type #t;
+    \schemaVar \program Variable #b;
+    \schemaVar \program Expression #e;
     \schemaVar \formula  post;
 
     \find(
        \modality{#allmodal}{ ..
-           #boolv = #b0 instanceof #t #id;
+           #b = #e;
          ... }\endmodality post
     )
 
+    \varcond(\isPatternInstanceof(#e))
     \replacewith(
       \modality{#allmodal}{ ..
-          #boolv = #b0 instanceof #t;
-          if (#boolv) {
-            #id = (#t) #b0;
-            #assumeBinding(#id, #b0)
-          }
-        ... }\endmodality post
-    )
-    \heuristics(simplify_autoname)
-  };
-}
------------------------------------------------------
-== instanceofPatternAssignmentNSE (instanceofPatternAssignmentNSE) =========================================
-\rules (programRules:Java) {
-  instanceofPatternAssignmentNSE {
-    \schemaVar \modalOperator {
-      box,
-      box_transaction,
-      diamond,
-      diamond_transaction
-    } #allmodal;
-    \schemaVar \program Variable #boolv;
-    \schemaVar \program Variable #id;
-    \schemaVar \program NonSimpleExpression #nse;
-    \schemaVar \program Type #t;
-    \schemaVar \program Variable #v0;
-    \schemaVar \formula  post;
-
-    \find(
-       \modality{#allmodal}{ ..
-           #boolv = #nse instanceof #t #id;
-         ... }\endmodality post
-    )
-
-    \varcond(\newTypeOf(#v0, #nse))
-    \replacewith(
-      \modality{#allmodal}{ ..
-          #typeof(#nse) #v0 = #nse;
-          #boolv = #v0 instanceof #t #id;
+          #unfoldPattern(#b, #e)
         ... }\endmodality post
     )
     \heuristics(simplify_autoname)
@@ -39094,6 +39056,36 @@ partition_inequation {
   \add(==> lt(i1, i0))
 }
 -----------------------------------------------------
+== patternDeclaration (patternDeclaration) =========================================
+\rules (programRules:Java) {
+  patternDeclaration {
+    \schemaVar \modalOperator {
+      box,
+      box_transaction,
+      diamond,
+      diamond_transaction
+    } #allmodal;
+    \schemaVar \program Variable #b;
+    \schemaVar \program Expression #e;
+    \schemaVar \formula  post;
+
+    \find(
+       \modality{#allmodal}{ ..
+           boolean #b = #e;
+         ... }\endmodality post
+    )
+
+    \varcond(\isPatternInstanceof(#e))
+    \replacewith(
+      \modality{#allmodal}{ ..
+          boolean #b;
+          #unfoldPattern(#b, #e)
+        ... }\endmodality post
+    )
+    \heuristics(simplify_autoname)
+  };
+}
+-----------------------------------------------------
 == patternDeclarationToAssignment (patternDeclarationToAssignment) =========================================
 \rules (programRules:Java) {
   patternDeclarationToAssignment {
@@ -43497,65 +43489,6 @@ readPermission {
 
     \replacewith(true)
     \heuristics(concrete)
-  };
-}
------------------------------------------------------
-== recordPatternAssignment (recordPatternAssignment) =========================================
-\rules (programRules:Java) {
-  recordPatternAssignment {
-    \schemaVar \modalOperator {
-      box,
-      box_transaction,
-      diamond,
-      diamond_transaction
-    } #allmodal;
-    \schemaVar \program Variable #boolv;
-    \schemaVar \program NonSimpleExpression #nse;
-    \schemaVar \formula  post;
-
-    \find(
-       \modality{#allmodal}{ ..
-           #boolv = #nse;
-         ... }\endmodality post
-    )
-
-    \varcond(\isRecordPatternInstanceof(#nse))
-    \replacewith(
-      \modality{#allmodal}{ ..
-          #unfoldRecordPattern(#boolv, #nse)
-        ... }\endmodality post
-    )
-    \heuristics(simplify_autoname)
-  };
-}
------------------------------------------------------
-== recordPatternDeclaration (recordPatternDeclaration) =========================================
-\rules (programRules:Java) {
-  recordPatternDeclaration {
-    \schemaVar \modalOperator {
-      box,
-      box_transaction,
-      diamond,
-      diamond_transaction
-    } #allmodal;
-    \schemaVar \program Variable #b;
-    \schemaVar \program NonSimpleExpression #nse;
-    \schemaVar \formula  post;
-
-    \find(
-       \modality{#allmodal}{ ..
-           boolean #b = #nse;
-         ... }\endmodality post
-    )
-
-    \varcond(\isRecordPatternInstanceof(#nse))
-    \replacewith(
-      \modality{#allmodal}{ ..
-          boolean #b;
-          #unfoldRecordPattern(#b, #nse)
-        ... }\endmodality post
-    )
-    \heuristics(simplify_autoname)
   };
 }
 -----------------------------------------------------

@@ -222,7 +222,7 @@ class RecordPatternTest {
 
     @Test
     void recordPatternAssignmentIsLowered() {
-        Goal goal = applyRule("recordPatternDeclaration",
+        Goal goal = applyRule("patternDeclaration",
             "boolean c = new Object() instanceof Point(int x, int y);");
         String printed = ProofSaver.printAnything(
             goal.sequent().succedent().getFirst().formula(), services);
@@ -234,7 +234,7 @@ class RecordPatternTest {
 
     @Test
     void recordPatternAssignmentChecksConditionalComponent() {
-        Goal goal = applyRule("recordPatternDeclaration",
+        Goal goal = applyRule("patternDeclaration",
             "boolean c = new Object() instanceof Box(String s);");
         String printed = ProofSaver.printAnything(
             goal.sequent().succedent().getFirst().formula(), services);
@@ -249,7 +249,7 @@ class RecordPatternTest {
     void recordPatternAssignmentDoesNotCheckUnconditionalComponent() {
         // JLS 14.30.1: Object is unconditional for an Object component, so no type test is
         // emitted and the pattern also matches a null component.
-        Goal goal = applyRule("recordPatternDeclaration",
+        Goal goal = applyRule("patternDeclaration",
             "boolean c = new Object() instanceof Box(Object v);");
         String printed = ProofSaver.printAnything(
             goal.sequent().succedent().getFirst().formula(), services);
@@ -263,7 +263,7 @@ class RecordPatternTest {
     void recordPatternAssignmentDoesNotCheckVarComponent() {
         // JLS 14.30.1: 'var' infers the component's declared type (Object), which is
         // unconditional, so the pattern also matches a null component.
-        Goal goal = applyRule("recordPatternDeclaration",
+        Goal goal = applyRule("patternDeclaration",
             "boolean c = new Object() instanceof Box(var v);");
         String printed = ProofSaver.printAnything(
             goal.sequent().succedent().getFirst().formula(), services);
