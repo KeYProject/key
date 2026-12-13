@@ -33,6 +33,8 @@ public class InstanceofPattern extends TypeOperator {
 
     public InstanceofPattern(ExtList children) {
         super(children);
+        assert this.children.size() == 1 && typeReference != null
+                : "InstanceofPattern has an expression, a type and a pattern variable";
         this.patternVariable =
             Objects.requireNonNull(children.get(VariableSpecification.class));
     }
@@ -54,17 +56,7 @@ public class InstanceofPattern extends TypeOperator {
      * @return an int giving the number of children of this node
      */
     public int getChildCount() {
-        int result = 0;
-        if (children != null) {
-            result += children.size();
-        }
-        if (typeReference != null) {
-            result++;
-        }
-
-        result++;
-        assert result == 3;
-        return result;
+        return 3;
     }
 
     public SourceElement getLastElement() {

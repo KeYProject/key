@@ -54,4 +54,31 @@ class InstanceOfPatternFlowScopingTest {
             environment.dispose();
         }
     }
+
+    /// Two patterns may bind the same name in separate scopes; each scope gets its own variable
+    /// with the pattern's declared type. A shared variable would surface when the second scope
+    /// calls a method of its own type (here {@code Integer.intValue}).
+    @Test
+    void sameNameInSeparateScopes(@TempDir Path tempDir) throws Exception {
+        Path source = tempDir.resolve("SameName.java");
+        Files.writeString(source, """
+                public class SameName {
+                    /*@ normal_behavior
+                      @ requires true;
+                      @ ensures true;
+                      @*/
+                    public static void m(Object x, Object z) {
+                        if (x instanceof String y) {
+                            y.isEmpty();
+                        }
+                        if (z instanceof Integer y) {
+                            y.intValue();
+                        }
+                    }
+                }
+                """);
+
+        KeYEnvironment<?> environment = KeYEnvironment.load(source);
+        environment.dispose();
+    }
 }

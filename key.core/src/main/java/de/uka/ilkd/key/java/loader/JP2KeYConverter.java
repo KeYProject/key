@@ -1624,6 +1624,12 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         }
 
         Node ast = target.toAst().get();
+        if (ast instanceof TypePatternExpr pattern) {
+            // A use of a pattern variable resolves to the declaring TypePatternExpr; return the
+            // variable that the pattern declaration created.
+            return (Expression) getPatternVariable(pattern.getName(),
+                requireTypeReference(pattern.getType()));
+        }
         // A field or local variable declaration can declare several variables.
         final VariableDeclarator decl = ast instanceof NodeWithVariables<?> declaration
                 ? declaration.getVariables().stream()

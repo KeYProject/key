@@ -1,6 +1,6 @@
 # This files contains representation of taclets, which are accepted and revised.
 # Each taclet is printed in parseable KeY rule syntax.
-# Date: Sun Dec 13 20:41:14 CET 2026
+# Date: Sun Dec 13 21:15:33 CET 2026
 
 == abortJavaCardTransactionAPI (abortJavaCardTransactionAPI) =========================================
 \rules (programRules:Java & JavaCard:on) {
@@ -30664,9 +30664,9 @@ instEx {
   };
 }
 -----------------------------------------------------
-== instanceofPatternAssignmentNSE (instanceofPatternAssignmentNSE) =========================================
+== instanceofPatternAssignment (instanceofPatternAssignment) =========================================
 \rules (programRules:Java) {
-  instanceofPatternAssignmentNSE {
+  instanceofPatternAssignment {
     \schemaVar \modalOperator {
       box,
       box_transaction,
@@ -30674,49 +30674,20 @@ instEx {
       diamond_transaction
     } #allmodal;
     \schemaVar \program Variable #b;
-    \schemaVar \program NonSimpleExpression #nse;
+    \schemaVar \program Expression #e;
     \schemaVar \program Type #t;
     \schemaVar \program Variable #v;
     \schemaVar \formula  post;
 
     \find(
        \modality{#allmodal}{ ..
-           boolean #b = #nse instanceof #t #v;
+           boolean #b = #e instanceof #t #v;
          ... }\endmodality post
     )
 
     \replacewith(
       \modality{#allmodal}{ ..
-          boolean #b = #nse instanceof #t;
-        ... }\endmodality post
-    )
-  };
-}
------------------------------------------------------
-== instanceofPatternAssignmentSE (instanceofPatternAssignmentSE) =========================================
-\rules (programRules:Java) {
-  instanceofPatternAssignmentSE {
-    \schemaVar \modalOperator {
-      box,
-      box_transaction,
-      diamond,
-      diamond_transaction
-    } #allmodal;
-    \schemaVar \program Variable #b;
-    \schemaVar \program SimpleExpression #se;
-    \schemaVar \program Type #t;
-    \schemaVar \program Variable #v;
-    \schemaVar \formula  post;
-
-    \find(
-       \modality{#allmodal}{ ..
-           boolean #b = #se instanceof #t #v;
-         ... }\endmodality post
-    )
-
-    \replacewith(
-      \modality{#allmodal}{ ..
-          boolean #b = #se instanceof #t;
+          boolean #b = #e instanceof #t;
         ... }\endmodality post
     )
   };
