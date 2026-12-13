@@ -1,0 +1,53 @@
+/* This file is part of KeY - https://key-project.org
+ * KeY is licensed under the GNU General Public License Version 2, 
+ * or (at your option) any later version.
+ * SPDX-License-Identifier: GPL-2.0-or-later */
+package de.uka.ilkd.key.java;
+
+import java.io.IOException;
+import java.util.stream.Stream;
+
+import org.junit.jupiter.api.DynamicTest;
+import org.junit.jupiter.api.TestFactory;
+
+/**
+ * Proves the problems on initializers, constants and inherited fields in
+ * {@code testcase/javaSemantics}. Each subfolder holds the problems of one topic and the sources
+ * they load.
+ */
+public class JavaSemanticsTest extends ProblemFolderTest {
+
+    public JavaSemanticsTest() throws IOException {
+        super("/testcase/javaSemantics");
+    }
+
+    /** Array initializers in local variables, fields and nested arrays. */
+    @TestFactory
+    Stream<DynamicTest> arrayInitializers() throws Exception {
+        return problems("arrayInitializers");
+    }
+
+    /** Values of constant variables, including escapes and constants of interfaces. */
+    @TestFactory
+    Stream<DynamicTest> constants() throws Exception {
+        return problems("constants");
+    }
+
+    /** Reads and writes of fields inherited from a superclass or an interface. */
+    @TestFactory
+    Stream<DynamicTest> inheritedFields() throws Exception {
+        return problems("inheritedFields");
+    }
+
+    /** Static field initializers and the order of class initialization. */
+    @TestFactory
+    Stream<DynamicTest> staticInitialisation() throws Exception {
+        return problems("staticInitialisation");
+    }
+
+    /** Contracts and method bodies used in a method frame whose {@code this} is null. */
+    @TestFactory
+    Stream<DynamicTest> methodFrame() throws Exception {
+        return problems("methodFrame");
+    }
+}

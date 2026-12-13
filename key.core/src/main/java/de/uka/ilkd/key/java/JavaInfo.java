@@ -9,7 +9,9 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import de.uka.ilkd.key.java.ast.ProgramElement;
 import de.uka.ilkd.key.java.ast.abstraction.*;
+import de.uka.ilkd.key.java.ast.abstraction.ClassType;
 import de.uka.ilkd.key.java.ast.declaration.*;
+import de.uka.ilkd.key.java.ast.declaration.MemberDeclaration;
 import de.uka.ilkd.key.java.ast.expression.Expression;
 import de.uka.ilkd.key.java.ast.reference.ExecutionContext;
 import de.uka.ilkd.key.java.ast.reference.TypeRef;
@@ -48,6 +50,7 @@ public final class JavaInfo {
 
     private final Services services;
     private final KeYProgModelInfo kpmi;
+    private final EnclosingClasses enclosingClasses = new EnclosingClasses(this);
 
     /**
      * the type of null
@@ -133,6 +136,15 @@ public final class JavaInfo {
     JavaInfo(KeYProgModelInfo kpmi, Services s) {
         this.kpmi = kpmi;
         services = s;
+    }
+
+    /**
+     * Returns the lookups in the lexically enclosing classes of a class.
+     *
+     * @return the lookups
+     */
+    public EnclosingClasses enclosingClasses() {
+        return enclosingClasses;
     }
 
     /**
@@ -436,6 +448,60 @@ public final class JavaInfo {
         return (result == null ? getTypeByClassName(fullName) : result);
     }
 
+
+    /**
+     * Returns whether a field, method or member class declared in {@code declaring} is a member
+     * of {@code type} (JLS 8.2, 8.5). It is a member if {@code type} is {@code declaring}, or if
+     * {@code type} is a subtype of {@code declaring} and inherits it. A private member is not
+     * inherited. A member with package access is inherited only if {@code type} and all classes
+     * between it and {@code declaring} are in the package of {@code declaring}. A member of an
+     * interface is public (JLS 9.3, 9.4).
+     *
+     * @param type a class
+     * @param member a field, method or member class
+     * @param declaring the class that declares {@code member}
+     * @return true if {@code member} is a member of {@code type}
+     */
+    public boolean isMember(KeYJavaType type, MemberDeclaration member, KeYJavaType declaring) {
+        if (type.equals(declaring)) {
+            return true;
+        }
+        if (!isSubtype(type, declaring) || member.isPrivate()) {
+            return false;
+        }
+        if (member.isPublic() || member.isProtected()
+                || declaring.getJavaType() instanceof ClassType c && c.isInterface()) {
+            return true;
+        }
+        KeYJavaType current = type;
+        while (current != null && !current.equals(declaring)) {
+            if (!samePackage(current, declaring)) {
+                return false;
+            }
+            current = getSuperclass(current);
+        }
+        return true;
+    }
+
+    /**
+     * Returns whether two types belong to the same package.
+     *
+     * @param a a type
+     * @param b a type
+     * @return true if {@code a} and {@code b} are in the same package
+     */
+    public boolean samePackage(KeYJavaType a, KeYJavaType b) {
+        return packageOf(a).equals(packageOf(b));
+    }
+
+    /**
+     * Returns the name of the package of a type, or the empty string for the unnamed package. The
+     * package of a nested type is the package of its outermost enclosing type.
+     */
+    private String packageOf(KeYJavaType type) {
+        final var prefix = enclosingClasses.outermostClass(type).createPackagePrefix();
+        return prefix == null || !isPackage(prefix.toString()) ? "" : prefix.toString();
+    }
 
     /**
      * returns true iff the given subType KeYJavaType is a sub type of the given KeYJavaType
@@ -1510,11 +1576,10 @@ public final class JavaInfo {
      * @return the KeYJavaType of the given type or <code>null</code> if type name is unknown
      */
     public KeYJavaType getTypeByClassName(String name, KeYJavaType containerType) {
-        KeYJavaType result = getTypeByName(name);
+        KeYJavaType result =
+            containerType == null ? null : kpmi.resolveType(name, containerType);
         if (result == null) {
-            if (containerType != null) {
-                result = kpmi.resolveType(name, containerType);
-            }
+            result = getTypeByName(name);
 
             if (result == null) {
                 final int lastSep =

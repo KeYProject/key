@@ -6,6 +6,7 @@ package de.uka.ilkd.key.java.transformations.pipeline;
 
 import java.util.List;
 
+import com.github.javaparser.ast.ArrayCreationLevel;
 import com.github.javaparser.ast.Modifier;
 import com.github.javaparser.ast.NodeList;
 import com.github.javaparser.ast.body.*;
@@ -139,7 +140,7 @@ public class EnumClassDeclaration extends ClassOrInterfaceDeclaration {
     }
 
     private void addImplicitMethods() {
-        // public static #E[] values() { return new #E { #consts }; }
+        // public static #E[] values() { return new #E[] { #consts }; }
         var consts = new NodeList<Expression>();
         for (var ec : getEnumConstantDeclarations()) {
             consts.add(new NameExpr(ec.getNameAsString()));
@@ -150,7 +151,10 @@ public class EnumClassDeclaration extends ClassOrInterfaceDeclaration {
             new NodeList<>(), new NodeList<>(),
             new ArrayType(new ClassOrInterfaceType(null, getNameAsString())),
             new SimpleName("values"), new NodeList<>(), new NodeList<>(), new BlockStmt(
-                new NodeList<>(new ReturnStmt(new ArrayInitializerExpr(consts))))));
+                new NodeList<>(new ReturnStmt(
+                    new ArrayCreationExpr(new ClassOrInterfaceType(null, getNameAsString()),
+                        new NodeList<>(new ArrayCreationLevel()),
+                        new ArrayInitializerExpr(consts)))))));
 
         // public static #E valueOf(String string) { for (#E e : values()) { if
         // (e.name().equals(string)) return e; } throw new IllegalArgumentException(); }
@@ -176,7 +180,7 @@ public class EnumClassDeclaration extends ClassOrInterfaceDeclaration {
 
         // public String name() { return $enumConstantNames[ordinal()]; }
         addMember(new MethodDeclaration(new NodeList<>(new Modifier(PUBLIC)),
-            new NodeList<>(), new NodeList<>(), new ClassOrInterfaceType(null, getNameAsString()),
+            new NodeList<>(), new NodeList<>(), new ClassOrInterfaceType(null, "String"),
             new SimpleName("name"), new NodeList<>(), new NodeList<>(), new BlockStmt(
                 new NodeList<>(new ReturnStmt(new ArrayAccessExpr(new NameExpr(ENUM_NAMES),
                     new MethodCallExpr("ordinal")))))));

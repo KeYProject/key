@@ -1,6 +1,6 @@
 # This files contains representation of taclets, which are accepted and revised.
 # Each taclet is printed in parseable KeY rule syntax.
-# Date: Tue Dec 08 14:06:45 CET 2026
+# Date: Wed Dec 09 00:50:46 CET 2026
 
 == abortJavaCardTransactionAPI (abortJavaCardTransactionAPI) =========================================
 \rules (programRules:Java & JavaCard:on) {
@@ -4859,6 +4859,7 @@ asineRange {
        \not \isArrayLength(#a),
        \not \static(#a),
       \hasSort(#a, G),
+      \not\isModelField(#a),
       \not\isThisReference (#v)
     )
     "Normal Execution (#v != null)":
@@ -4899,6 +4900,7 @@ asineRange {
        \not \static(#a),
       \final(#a),
       \hasSort(#a, G),
+      \not\isModelField(#a),
       \not\isThisReference (#v)
     )
     "Normal Execution (#v != null)":
@@ -4977,7 +4979,8 @@ asineRange {
        \not \static(#a),
       \final(#a),
       \hasSort(#a, G),
-      \isThisReference (#v)
+      \isThisReference (#v),
+      \not\isModelField(#a)
     )
     "Normal Execution":
       \replacewith(
@@ -5071,7 +5074,11 @@ asineRange {
          ... }\endmodality post
     )
     \sameUpdateLevel
-    \varcond( \not \final(#sv), \hasSort(#sv, G))
+    \varcond(
+       \not \final(#sv),
+      \hasSort(#sv, G),
+      \not\isModelField(#sv)
+    )
     \replacewith(
       {#v0:=select<G>(heap, null, #memberPVToField(#sv))}
         \modality{#allmodal}{ ..  ... }\endmodality post
@@ -5099,7 +5106,11 @@ asineRange {
          ... }\endmodality post
     )
     \sameUpdateLevel
-    \varcond(\final(#sv), \hasSort(#sv, G))
+    \varcond(
+      \final(#sv),
+      \hasSort(#sv, G),
+      \not\isModelField(#sv)
+    )
     \replacewith(
       {#v0:=final<G>(null, #memberPVToField(#sv))}
         \modality{#allmodal}{ ..  ... }\endmodality post
@@ -5128,7 +5139,7 @@ asineRange {
          ... }\endmodality post
     )
     \sameUpdateLevel
-    \varcond(\hasSort(#sv, G))
+    \varcond(\hasSort(#sv, G), \not\isModelField(#sv))
     \replacewith(
       {#loc:=select<G>(heap, #v, #memberPVToField(#sv))}
         \modality{#allmodal}{ ..  ... }\endmodality post
@@ -29967,7 +29978,7 @@ instEx {
 
     \find(
        \modality{#allmodal}{ ..
-           #n
+           @(#n);
          ... }\endmodality post
     )
 
@@ -29983,6 +29994,34 @@ instEx {
   };
 }
 -----------------------------------------------------
+== instanceCreationActive (instanceCreationActive) =========================================
+\rules (programRules:Java & initialisation:disableStaticInitialisation) {
+  instanceCreationActive {
+    \schemaVar \modalOperator {
+      box,
+      box_transaction,
+      diamond,
+      diamond_transaction
+    } #allmodal;
+    \schemaVar \program Expression #args;
+    \schemaVar \program Type #t;
+    \schemaVar \formula  post;
+
+    \find(
+       \modality{#allmodal}{ ..
+           new #t(#args);
+         ... }\endmodality post
+    )
+
+    \replacewith(
+      \modality{#allmodal}{ ..
+          @(new #t(#args));
+        ... }\endmodality post
+    )
+    \heuristics(simplify_autoname)
+  };
+}
+-----------------------------------------------------
 == instanceCreationAssignment (instanceCreationAssignment) =========================================
 \rules (programRules:Java) {
   instanceCreationAssignment {
@@ -29994,7 +30033,7 @@ instEx {
 
     \find(
        \modality{#normal}{ ..
-           #lhs = #n;
+           #lhs = @(#n);
          ... }\endmodality post
     )
 
@@ -30008,6 +30047,152 @@ instEx {
         ... }\endmodality post
     )
     \heuristics(method_expand)
+  };
+}
+-----------------------------------------------------
+== instanceCreationAssignmentActive (instanceCreationAssignmentActive) =========================================
+\rules (programRules:Java & initialisation:disableStaticInitialisation) {
+  instanceCreationAssignmentActive {
+    \schemaVar \modalOperator {
+      box,
+      box_transaction,
+      diamond,
+      diamond_transaction
+    } #allmodal;
+    \schemaVar \program Expression #args;
+    \schemaVar \program LeftHandSide #lhs;
+    \schemaVar \program Type #t;
+    \schemaVar \formula  post;
+
+    \find(
+       \modality{#allmodal}{ ..
+           #lhs = new #t(#args);
+         ... }\endmodality post
+    )
+
+    \replacewith(
+      \modality{#allmodal}{ ..
+          #lhs = @(new #t(#args));
+        ... }\endmodality post
+    )
+    \heuristics(simplify_autoname)
+  };
+}
+-----------------------------------------------------
+== instanceCreationAssignmentQualified (instanceCreationAssignmentQualified) =========================================
+\rules (programRules:Java & runtimeExceptions:ban) {
+  instanceCreationAssignmentQualified {
+    \schemaVar \program SimpleExpression #args;
+    \schemaVar \program SimpleExpression #encl;
+    \schemaVar \program LeftHandSide #lhs;
+    \schemaVar \modalOperator {box, diamond} #normal;
+    \schemaVar \program Type #t;
+    \schemaVar \program Variable #v0;
+    \schemaVar \formula  post;
+
+    \find(
+      ==>
+       \modality{#normal}{ ..
+           #lhs = @(#encl.new #t(#args));
+         ... }\endmodality post
+    )
+    \varcond(\newTypeOf(#v0, #lhs))
+    "Normal Execution (#encl != null)":
+      \replacewith(
+        ==>
+         \modality{#normal}{ ..
+             #typeof(#v0) #v0 = #createObject(#encl.new #t(
+                 #args
+               ));
+             #constructorCall(#v0, #encl.new #t(#args))
+             #postWork(#v0)
+             #lhs = #v0;
+           ... }\endmodality post
+      )
+      \add(==> #encl = null);
+    "Null Reference (#encl = null)":
+      \replacewith(==> false)
+      \add(#encl = null ==>)
+    \heuristics(method_expand)
+  };
+}
+-----------------------------------------------------
+== instanceCreationAssignmentQualifiedActive (instanceCreationAssignmentQualifiedActive) =========================================
+\rules ((programRules:Java & runtimeExceptions:ban) & initialisation:disableStaticInitialisation) {
+  instanceCreationAssignmentQualifiedActive {
+    \schemaVar \modalOperator {
+      box,
+      box_transaction,
+      diamond,
+      diamond_transaction
+    } #allmodal;
+    \schemaVar \program Expression #args;
+    \schemaVar \program SimpleExpression #encl;
+    \schemaVar \program LeftHandSide #lhs;
+    \schemaVar \program Type #t;
+    \schemaVar \formula  post;
+
+    \find(
+      ==>
+       \modality{#allmodal}{ ..
+           #lhs = #encl.new #t(#args);
+         ... }\endmodality post
+    )
+    "Normal Execution (#encl != null)":
+      \replacewith(
+        ==>
+         \modality{#allmodal}{ ..
+             #lhs = @(#encl.new #t(#args));
+           ... }\endmodality post
+      )
+      \add(==> #encl = null);
+    "Null Reference (#encl = null)":
+      \replacewith(==> false)
+      \add(#encl = null ==>)
+    \heuristics(simplify_autoname)
+  };
+}
+-----------------------------------------------------
+== instanceCreationAssignmentQualifiedUnfoldArguments (instanceCreationAssignmentQualifiedUnfoldArguments) =========================================
+\rules (programRules:Java & runtimeExceptions:ban) {
+  instanceCreationAssignmentQualifiedUnfoldArguments {
+    \schemaVar \modalOperator {
+      box,
+      box_transaction,
+      diamond,
+      diamond_transaction
+    } #allmodal;
+    \schemaVar \program Expression #args;
+    \schemaVar \program SimpleExpression #encl;
+    \schemaVar \program LeftHandSide #lhs;
+    \schemaVar \program NonSimpleExpression #nse;
+    \schemaVar \program SimpleExpression #sargs;
+    \schemaVar \program Type #t;
+    \schemaVar \formula  post;
+
+    \find(
+      ==>
+       \modality{#allmodal}{ ..
+           #lhs = @(#encl.new #t(#sargs, #nse, #args));
+         ... }\endmodality post
+    )
+    "Normal Execution (#encl != null)":
+      \replacewith(
+        ==>
+         \modality{#allmodal}{ ..
+             #evaluateArguments(#lhs =
+                                  @(#encl.new #t(
+                                    #sargs,
+                                    #nse,
+                                    #args
+                                  )))
+           ... }\endmodality post
+      )
+      \add(==> #encl = null);
+    "Null Reference (#encl = null)":
+      \replacewith(==> false)
+      \add(#encl = null ==>)
+    \heuristics(simplify_autoname)
   };
 }
 -----------------------------------------------------
@@ -30026,15 +30211,166 @@ instEx {
 
     \find(
        \modality{#allmodal}{ ..
-           #lhs = #nsn;
+           #lhs = @(#nsn);
          ... }\endmodality post
     )
 
     \replacewith(
       \modality{#allmodal}{ ..
-          #evaluateArguments(#lhs = #nsn)
+          #evaluateArguments(#lhs = @(#nsn))
         ... }\endmodality post
     )
+    \heuristics(simplify_autoname)
+  };
+}
+-----------------------------------------------------
+== instanceCreationAssignmentUnfoldEnclosingInstance (instanceCreationAssignmentUnfoldEnclosingInstance) =========================================
+\rules (programRules:Java) {
+  instanceCreationAssignmentUnfoldEnclosingInstance {
+    \schemaVar \modalOperator {
+      box,
+      box_transaction,
+      diamond,
+      diamond_transaction
+    } #allmodal;
+    \schemaVar \program Expression #args;
+    \schemaVar \program LeftHandSide #lhs;
+    \schemaVar \program NonSimpleExpression #nse;
+    \schemaVar \program Type #t;
+    \schemaVar \program Variable #v0;
+    \schemaVar \formula  post;
+
+    \find(
+       \modality{#allmodal}{ ..
+           #lhs = #nse.new #t(#args);
+         ... }\endmodality post
+    )
+
+    \varcond(\newTypeOf(#v0, #nse))
+    \replacewith(
+      \modality{#allmodal}{ ..
+          #typeof(#nse) #v0;
+          #v0 = #nse;
+          #lhs = #v0.new #t(#args);
+        ... }\endmodality post
+    )
+    \heuristics(simplify_autoname)
+  };
+}
+-----------------------------------------------------
+== instanceCreationQualified (instanceCreationQualified) =========================================
+\rules (programRules:Java & runtimeExceptions:ban) {
+  instanceCreationQualified {
+    \schemaVar \modalOperator {
+      box,
+      box_transaction,
+      diamond,
+      diamond_transaction
+    } #allmodal;
+    \schemaVar \program SimpleExpression #args;
+    \schemaVar \program SimpleExpression #encl;
+    \schemaVar \program Type #t;
+    \schemaVar \program Variable #v0;
+    \schemaVar \formula  post;
+
+    \find(
+      ==>
+       \modality{#allmodal}{ ..
+           @(#encl.new #t(#args));
+         ... }\endmodality post
+    )
+    \varcond(\newTypeOf(#v0, #t))
+    "Normal Execution (#encl != null)":
+      \replacewith(
+        ==>
+         \modality{#allmodal}{ ..
+             #typeof(#v0) #v0 = #createObject(#encl.new #t(
+                 #args
+               ));
+             #constructorCall(#v0, #encl.new #t(#args))
+             #postWork(#v0)
+           ... }\endmodality post
+      )
+      \add(==> #encl = null);
+    "Null Reference (#encl = null)":
+      \replacewith(==> false)
+      \add(#encl = null ==>)
+    \heuristics(method_expand)
+  };
+}
+-----------------------------------------------------
+== instanceCreationQualifiedActive (instanceCreationQualifiedActive) =========================================
+\rules ((programRules:Java & runtimeExceptions:ban) & initialisation:disableStaticInitialisation) {
+  instanceCreationQualifiedActive {
+    \schemaVar \modalOperator {
+      box,
+      box_transaction,
+      diamond,
+      diamond_transaction
+    } #allmodal;
+    \schemaVar \program Expression #args;
+    \schemaVar \program SimpleExpression #encl;
+    \schemaVar \program Type #t;
+    \schemaVar \formula  post;
+
+    \find(
+      ==>
+       \modality{#allmodal}{ ..
+           #encl.new #t(#args);
+         ... }\endmodality post
+    )
+    "Normal Execution (#encl != null)":
+      \replacewith(
+        ==>
+         \modality{#allmodal}{ ..
+             @(#encl.new #t(#args));
+           ... }\endmodality post
+      )
+      \add(==> #encl = null);
+    "Null Reference (#encl = null)":
+      \replacewith(==> false)
+      \add(#encl = null ==>)
+    \heuristics(simplify_autoname)
+  };
+}
+-----------------------------------------------------
+== instanceCreationQualifiedUnfoldArguments (instanceCreationQualifiedUnfoldArguments) =========================================
+\rules (programRules:Java & runtimeExceptions:ban) {
+  instanceCreationQualifiedUnfoldArguments {
+    \schemaVar \modalOperator {
+      box,
+      box_transaction,
+      diamond,
+      diamond_transaction
+    } #allmodal;
+    \schemaVar \program Expression #args;
+    \schemaVar \program SimpleExpression #encl;
+    \schemaVar \program NonSimpleExpression #nse;
+    \schemaVar \program SimpleExpression #sargs;
+    \schemaVar \program Type #t;
+    \schemaVar \formula  post;
+
+    \find(
+      ==>
+       \modality{#allmodal}{ ..
+           @(#encl.new #t(#sargs, #nse, #args));
+         ... }\endmodality post
+    )
+    "Normal Execution (#encl != null)":
+      \replacewith(
+        ==>
+         \modality{#allmodal}{ ..
+             #evaluateArguments(@(#encl.new #t(
+               #sargs,
+               #nse,
+               #args
+             )))
+           ... }\endmodality post
+      )
+      \add(==> #encl = null);
+    "Null Reference (#encl = null)":
+      \replacewith(==> false)
+      \add(#encl = null ==>)
     \heuristics(simplify_autoname)
   };
 }
@@ -30053,13 +30389,46 @@ instEx {
 
     \find(
        \modality{#allmodal}{ ..
-           #nsn
+           @(#nsn);
          ... }\endmodality post
     )
 
     \replacewith(
       \modality{#allmodal}{ ..
-          #evaluateArguments(#nsn)
+          #evaluateArguments(@(#nsn))
+        ... }\endmodality post
+    )
+    \heuristics(simplify_autoname)
+  };
+}
+-----------------------------------------------------
+== instanceCreationUnfoldEnclosingInstance (instanceCreationUnfoldEnclosingInstance) =========================================
+\rules (programRules:Java) {
+  instanceCreationUnfoldEnclosingInstance {
+    \schemaVar \modalOperator {
+      box,
+      box_transaction,
+      diamond,
+      diamond_transaction
+    } #allmodal;
+    \schemaVar \program Expression #args;
+    \schemaVar \program NonSimpleExpression #nse;
+    \schemaVar \program Type #t;
+    \schemaVar \program Variable #v0;
+    \schemaVar \formula  post;
+
+    \find(
+       \modality{#allmodal}{ ..
+           #nse.new #t(#args);
+         ... }\endmodality post
+    )
+
+    \varcond(\newTypeOf(#v0, #nse))
+    \replacewith(
+      \modality{#allmodal}{ ..
+          #typeof(#nse) #v0;
+          #v0 = #nse;
+          #v0.new #t(#args);
         ... }\endmodality post
     )
     \heuristics(simplify_autoname)
@@ -34760,6 +35129,82 @@ measuredByCheckEmpty {
   };
 }
 -----------------------------------------------------
+== methodCallQualifiedSuper (methodCallSuper) =========================================
+\rules (programRules:Java) {
+  methodCallQualifiedSuper {
+    \schemaVar \modalOperator {
+      box,
+      box_transaction,
+      diamond,
+      diamond_transaction
+    } #allmodal;
+    \schemaVar \program Expression #elist;
+    \schemaVar \program ExecutionContext #ex;
+    \schemaVar \program MethodName #mn;
+    \schemaVar \program Type #t;
+    \schemaVar \formula  post;
+
+    \find(
+       \modality{#allmodal}{ .#ex..
+           #t.super.#mn(#elist);
+         ... }\endmodality post
+    )
+
+    \varcond(\isInterface (#t))
+    \replacewith(
+      \modality{#allmodal}{ ..
+          #methodCall(#ex, #t.super.#mn(#elist))
+        ... }\endmodality post
+    )
+    \heuristics(method_expand, simplify_autoname)
+    \displayname "methodCallSuper"
+  };
+}
+-----------------------------------------------------
+== methodCallQualifiedSuperClass (methodCallSuper) =========================================
+\rules (programRules:Java & runtimeExceptions:ban) {
+  methodCallQualifiedSuperClass {
+    \schemaVar \modalOperator {
+      box,
+      box_transaction,
+      diamond,
+      diamond_transaction
+    } #allmodal;
+    \schemaVar \program ExecutionContext #ex;
+    \schemaVar \program MethodName #mn;
+    \schemaVar \program SimpleExpression #selist;
+    \schemaVar \program Type #t;
+    \schemaVar \program Variable #v1;
+    \schemaVar \formula  post;
+
+    \find(
+      ==>
+       \modality{#allmodal}{ .#ex..
+           #t.super.#mn(#selist);
+         ... }\endmodality post
+    )
+    \varcond(\newTypeOf(#v1, #t), \not\isInterface (#t))
+    "Normal Execution (#t.this != null)":
+      \replacewith(
+        ==>
+         \modality{#allmodal}{ ..
+             #methodCall(#ex, #t.super.#mn(#selist))
+           ... }\endmodality post
+      );
+    "Null Reference (#t.this = null)":
+      \replacewith(
+        ==>
+         \<{
+             method-frame (#ex) {
+               #v1 = #t.this;
+             }
+           }\> !#v1 = null
+      )
+    \heuristics(method_expand, simplify_autoname)
+    \displayname "methodCallSuper"
+  };
+}
+-----------------------------------------------------
 == methodCallReturn (methodCallReturn) =========================================
 \rules (programRules:Java) {
   methodCallReturn {
@@ -34988,6 +35433,94 @@ measuredByCheckEmpty {
       \replacewith(==> false)
       \add(#se = null ==>)
     \heuristics(method_expand)
+  };
+}
+-----------------------------------------------------
+== methodCallWithAssignmentQualifiedSuper (methodCallSuper) =========================================
+\rules (programRules:Java) {
+  methodCallWithAssignmentQualifiedSuper {
+    \schemaVar \modalOperator {
+      box,
+      box_transaction,
+      diamond,
+      diamond_transaction
+    } #allmodal;
+    \schemaVar \program Expression #elist;
+    \schemaVar \program ExecutionContext #ex;
+    \schemaVar \program LeftHandSide #lhs;
+    \schemaVar \program MethodName #mn;
+    \schemaVar \program Type #t;
+    \schemaVar \program Variable #v0;
+    \schemaVar \formula  post;
+
+    \find(
+       \modality{#allmodal}{ .#ex..
+           #lhs = #t.super.#mn(#elist);
+         ... }\endmodality post
+    )
+
+    \varcond(\newTypeOf(#v0, #lhs), \isInterface (#t))
+    \replacewith(
+      \modality{#allmodal}{ ..
+          #typeof(#lhs) #v0;
+          #methodCall(#ex, #v0, #t.super.#mn(#elist))
+          #lhs = #v0;
+        ... }\endmodality post
+    )
+    \heuristics(method_expand, simplify_autoname)
+    \displayname "methodCallSuper"
+  };
+}
+-----------------------------------------------------
+== methodCallWithAssignmentQualifiedSuperClass (methodCallSuper) =========================================
+\rules (programRules:Java & runtimeExceptions:ban) {
+  methodCallWithAssignmentQualifiedSuperClass {
+    \schemaVar \modalOperator {
+      box,
+      box_transaction,
+      diamond,
+      diamond_transaction
+    } #allmodal;
+    \schemaVar \program ExecutionContext #ex;
+    \schemaVar \program LeftHandSide #lhs;
+    \schemaVar \program MethodName #mn;
+    \schemaVar \program SimpleExpression #selist;
+    \schemaVar \program Type #t;
+    \schemaVar \program Variable #v0;
+    \schemaVar \program Variable #v1;
+    \schemaVar \formula  post;
+
+    \find(
+      ==>
+       \modality{#allmodal}{ .#ex..
+           #lhs = #t.super.#mn(#selist);
+         ... }\endmodality post
+    )
+    \varcond(
+      \newTypeOf(#v0, #lhs),
+      \newTypeOf(#v1, #t),
+      \not\isInterface (#t)
+    )
+    "Normal Execution (#t.this != null)":
+      \replacewith(
+        ==>
+         \modality{#allmodal}{ ..
+             #typeof(#lhs) #v0;
+             #methodCall(#ex, #v0, #t.super.#mn(#selist))
+             #lhs = #v0;
+           ... }\endmodality post
+      );
+    "Null Reference (#t.this = null)":
+      \replacewith(
+        ==>
+         \<{
+             method-frame (#ex) {
+               #v1 = #t.this;
+             }
+           }\> !#v1 = null
+      )
+    \heuristics(method_expand, simplify_autoname)
+    \displayname "methodCallSuper"
   };
 }
 -----------------------------------------------------

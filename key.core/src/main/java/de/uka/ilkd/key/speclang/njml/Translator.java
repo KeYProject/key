@@ -1018,6 +1018,10 @@ class Translator extends JmlParserBaseVisitor<Object> {
             try {
                 return lookupIdentifier(lookupName, receiver, params, ctx);
             } catch (Exception e) {
+                if (receiver != null && receiver.isTerm()) {
+                    // the receiver is an object, so the name denotes a member of its class only
+                    throw e;
+                }
                 return lookupIdentifier(fullyQualifiedName, null, null, ctx);
             }
         }
@@ -1030,13 +1034,7 @@ class Translator extends JmlParserBaseVisitor<Object> {
         }
         if (ctx.THIS() != null) {
             assert !methodCall;
-            if (receiver == null) {
-                raiseError("Unknown reference to " + fullyQualifiedName, ctx);
-            }
-            return new SLExpression(
-                services.getTypeConverter().findThisForSort(receiver.getType().getSort(),
-                    tb.var(selfVar), javaInfo.getKeYJavaType(selfVar.sort()), true),
-                receiver.getType());
+            return qualifiedThis(ctx);
         }
         if (ctx.INV() != null) {
             assert !methodCall;
@@ -1064,9 +1062,48 @@ class Translator extends JmlParserBaseVisitor<Object> {
         return null;
     }
 
+    /**
+     * Returns the object that a qualified this {@code T.this} denotes (JLS 15.8.4). The name
+     * {@code T} is a type name. It is resolved as a type from the class of the specification. A
+     * variable or a field with the same name is not considered.
+     *
+     * @param ctx the suffix {@code .this}
+     * @return the enclosing instance of the class {@code T}
+     */
+    private SLExpression qualifiedThis(JmlParser.PrimarySuffixAccessContext ctx) {
+        final String name = textBefore(ctx);
+        if (selfVar == null) {
+            raiseError(ctx, "%s.this is used in a static context.", name);
+        }
+        final KeYJavaType self = javaInfo.getKeYJavaType(selfVar.sort());
+        final KeYJavaType type = javaInfo.getTypeByClassName(name, containerType);
+        final JTerm instance = type == null ? null
+                : javaInfo.enclosingClasses().instance(tb.var(selfVar), self, type);
+        if (instance == null) {
+            raiseError(ctx, "%s.this: %s is neither the class %s nor a class that encloses it.",
+                name, name, self.getFullName());
+        }
+        return new SLExpression(instance, type);
+    }
+
+    /** Returns the text of a postfix expression before one of its suffixes. */
+    private static String textBefore(JmlParser.PrimarysuffixContext suffix) {
+        final var expression = (JmlParser.PostfixexprContext) suffix.getParent();
+        final StringBuilder text = new StringBuilder(expression.primaryexpr().getText());
+        for (JmlParser.PrimarysuffixContext previous : expression.primarysuffix()) {
+            if (previous == suffix) {
+                break;
+            }
+            text.append(previous.getText());
+        }
+        return text.toString();
+    }
+
     @Override
     public Object visitPrimarySuffixCall(JmlParser.PrimarySuffixCallContext ctx) {
-        final SLExpression receiver = this.receiver;
+        // A call without receiver is looked up as a method. The variable, field or type that
+        // the name alone denotes is no receiver (JLS 6.5.7.1).
+        final SLExpression receiver = fullyQualifiedName.indexOf('.') < 0 ? null : this.receiver;
         String lookupName = fullyQualifiedName;
 
         if (fullyQualifiedName.startsWith("\\dl_")) {
@@ -1096,14 +1133,8 @@ class Translator extends JmlParserBaseVisitor<Object> {
 
         SLExpression result = lookupIdentifier(lookupName, receiver, params, ctx);
         if (result == null) {
-            if (fullyQualifiedName.indexOf('.') < 0 && selfVar != null) {
-                // resolve by prefixing an `this.`
-                result = lookupIdentifier(lookupName, getThisReceiver(), params, ctx);
-            }
-            if (result == null) {
-                raiseError(format("Method %s(%s) not found!", lookupName,
-                    createSignatureString(params.parameters())), ctx);
-            }
+            raiseError(format("Method %s(%s) not found!", lookupName,
+                createSignatureString(params.parameters())), ctx);
         }
         if (((IProgramMethod) result.getTerm().op()).getStateCount() > 1
                 && (atPres == null || atPres.get(getBaseHeap()) == null)) {

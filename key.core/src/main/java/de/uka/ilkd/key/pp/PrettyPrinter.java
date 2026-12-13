@@ -914,8 +914,9 @@ public class PrettyPrinter implements Visitor {
         if (validStatement) {
             markEnd(s);
         }
+        // An instance creation may contain a class body, but as a statement it ends with ";".
         if (!(s instanceof BranchStatement) && !(s instanceof StatementContainer)
-                && !(s instanceof TypeDeclarationContainer)) {
+                && !(s instanceof TypeDeclaration)) {
             layouter.print(";");
         }
         layouter.end();

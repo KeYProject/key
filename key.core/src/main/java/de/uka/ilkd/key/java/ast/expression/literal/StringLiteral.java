@@ -31,6 +31,7 @@ import de.uka.ilkd.key.ldt.CharListLDT;
 import org.key_project.logic.Name;
 import org.key_project.util.ExtList;
 
+import com.github.javaparser.utils.StringEscapeUtils;
 import org.jspecify.annotations.Nullable;
 
 
@@ -77,6 +78,25 @@ public final class StringLiteral extends Literal implements ReferencePrefix {
     @Override
     public int computeHashCode() {
         return 17 * super.computeHashCode() + getValue().hashCode();
+    }
+
+    /**
+     * Returns the source text of the literal with the given content.
+     *
+     * @param content the characters of a string
+     * @return the content with escape sequences and surrounding quotes
+     */
+    public static String quote(String content) {
+        return '"' + StringEscapeUtils.escapeJava(content) + '"';
+    }
+
+    /**
+     * Returns the characters of the string that this literal denotes.
+     *
+     * @return the source text without quotes and with the escape sequences replaced
+     */
+    public String getContent() {
+        return StringEscapeUtils.unescapeJava(value.substring(1, value.length() - 1));
     }
 
     public String getValue() {

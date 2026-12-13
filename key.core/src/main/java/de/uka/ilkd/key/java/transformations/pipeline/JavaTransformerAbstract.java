@@ -5,6 +5,8 @@
 package de.uka.ilkd.key.java.transformations.pipeline;
 
 
+import java.util.ArrayList;
+
 import com.github.javaparser.ast.CompilationUnit;
 import com.github.javaparser.ast.Node;
 import com.github.javaparser.ast.body.TypeDeclaration;
@@ -47,10 +49,9 @@ public abstract class JavaTransformerAbstract implements JavaTransformer {
     }
 
     /**
-     * The method is called for each type declaration of the compilation
-     * unit and initiates the syntactical transformation. If you want to
-     * descend in inner classes you have to implement the recursion by
-     * yourself.
+     * Transforms a single type declaration. {@link #apply(CompilationUnit)} calls this method
+     * for every top-level type and every member type at any nesting depth. Local and anonymous
+     * classes are not visited.
      */
     @Override
     public void apply(TypeDeclaration<?> td) {
@@ -59,11 +60,15 @@ public abstract class JavaTransformerAbstract implements JavaTransformer {
     @Override
     public void apply(CompilationUnit cu) {
         for (TypeDeclaration<?> type : cu.getTypes()) {
-            apply(type);
-            for (var m : type.getMembers()) {
-                if (m instanceof TypeDeclaration<?> ty) {
-                    apply(ty);
-                }
+            applyWithMemberTypes(type);
+        }
+    }
+
+    private void applyWithMemberTypes(TypeDeclaration<?> type) {
+        apply(type);
+        for (var member : new ArrayList<>(type.getMembers())) {
+            if (member instanceof TypeDeclaration<?> memberType) {
+                applyWithMemberTypes(memberType);
             }
         }
     }

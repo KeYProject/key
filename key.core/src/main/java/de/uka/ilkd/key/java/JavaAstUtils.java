@@ -6,6 +6,9 @@ package de.uka.ilkd.key.java;
 
 import de.uka.ilkd.key.java.ast.expression.Assignment;
 import de.uka.ilkd.key.java.ast.expression.BinaryAssignment;
+import de.uka.ilkd.key.java.ast.reference.ReferencePrefix;
+import de.uka.ilkd.key.java.ast.reference.SuperReference;
+import de.uka.ilkd.key.java.ast.reference.ThisReference;
 
 import org.key_project.logic.SyntaxElement;
 
@@ -18,5 +21,18 @@ public class JavaAstUtils {
     public static boolean isCopyAssignment(SyntaxElement a) {
         return a instanceof Assignment<?> b
                 && b.getKind() == BinaryAssignment.BinaryAssignmentKind.COPY;
+    }
+
+    /**
+     * Returns whether a reference prefix is an unqualified this or super reference. Such a prefix
+     * denotes the current object, which is not null. A qualified this reference {@code T.this}
+     * denotes a stored enclosing instance. No assumption excludes null for it.
+     *
+     * @param prefix the reference prefix
+     * @return true for {@code this} and {@code super}
+     */
+    public static boolean isUnqualifiedThisOrSuper(ReferencePrefix prefix) {
+        return (prefix instanceof ThisReference || prefix instanceof SuperReference)
+                && prefix.getReferencePrefix() == null;
     }
 }

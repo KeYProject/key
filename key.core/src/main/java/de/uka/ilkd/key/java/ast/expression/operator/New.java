@@ -105,9 +105,24 @@ public class New extends TypeOperator implements ConstructorReference, Expressio
 
     public New(PositionInfo pi, List<Comment> c, ImmutableList<Expression> arguments,
             TypeReference type, ClassDeclaration anonymousClass) {
+        this(pi, c, arguments, type, anonymousClass, null);
+    }
+
+    /**
+     * Creates an instance creation expression with an access path.
+     *
+     * @param pi the position of the expression
+     * @param c the comments of the expression
+     * @param arguments the constructor arguments
+     * @param type the created type
+     * @param anonymousClass the body of an anonymous class, or null
+     * @param rp the enclosing instance <code>o</code> of <code>o.new T()</code>, or null
+     */
+    public New(PositionInfo pi, List<Comment> c, ImmutableList<Expression> arguments,
+            TypeReference type, ClassDeclaration anonymousClass, ReferencePrefix rp) {
         super(pi, c, arguments, type);
         this.anonymousClass = anonymousClass;
-        accessPath = null;
+        accessPath = rp;
     }
 
 

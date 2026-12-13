@@ -20,7 +20,6 @@ import de.uka.ilkd.key.java.ast.expression.operator.*;
 import de.uka.ilkd.key.java.ast.reference.*;
 import de.uka.ilkd.key.java.transformations.ConstantExpressionEvaluator;
 import de.uka.ilkd.key.java.transformations.EvaluationException;
-import de.uka.ilkd.key.java.transformations.pipeline.PipelineConstants;
 import de.uka.ilkd.key.ldt.*;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.ProgramInLogic;
@@ -35,6 +34,7 @@ import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 import com.github.javaparser.ast.expr.IntegerLiteralExpr;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -211,18 +211,18 @@ public final class TypeConverter {
             LOGGER.warn("WARNING: metaclass references not supported yet");
             throw new IllegalArgumentException("TypeConverter could not handle" + " this");
         } else if (prefix instanceof ProgramConstant c) {
-            // the base case: the leftmost item is a local variable
+            // the base case: the leftmost item is a compile time constant static field
             return tb.var(c);
         } else if (prefix instanceof LocationVariable lv) {
             // the base case: the leftmost item is a local variable
             return tb.var(lv);
         } else if (prefix instanceof ArrayReference) {
             return convertArrayReference((ArrayReference) prefix, ec);
-        } else if (prefix instanceof ThisReference) {
-            if (prefix.getReferencePrefix() != null
-                    && (prefix.getReferencePrefix() instanceof TypeReference tr)) {
-                KeYJavaType kjt = tr.getKeYJavaType();
-                return findThisForSortExact(kjt.getSort(), ec);
+        } else if (prefix instanceof ThisReference || prefix instanceof SuperReference) {
+            // T.super denotes the object T.this, or this if T is an interface (JLS 15.12.4.1)
+            if (prefix.getReferencePrefix() instanceof TypeReference tr
+                    && !services.getJavaInfo().isInterface(tr.getKeYJavaType())) {
+                return enclosingInstance(tr.getKeYJavaType(), ec);
             }
             return convertToLogicElement(ec.getRuntimeInstance());
         } else {
@@ -233,38 +233,38 @@ public final class TypeConverter {
     }
 
 
-    public JTerm findThisForSortExact(Sort s, ExecutionContext ec) {
-        ProgramElement pe = ec.getRuntimeInstance();
+    /**
+     * Returns the lexically enclosing instance of the current object with respect to an
+     * enclosing class (JLS 8.1.3).
+     *
+     * @param owner the class of the execution context or a class that encloses it
+     * @param ec the execution context
+     * @return the instance, or null in a static context
+     * @see EnclosingClasses#instance
+     */
+    public @Nullable JTerm enclosingInstance(KeYJavaType owner, ExecutionContext ec) {
+        final ProgramElement pe = ec.getRuntimeInstance();
         if (pe == null) {
             return null;
         }
-        JTerm inst = convertToLogicElement(pe, ec);
-        return findThisForSort(s, inst, ec.getTypeReference().getKeYJavaType(), true);
-
+        return services.getJavaInfo().enclosingClasses().instance(convertToLogicElement(pe, ec),
+            ec.getTypeReference().getKeYJavaType(), owner);
     }
 
-    public JTerm findThisForSort(Sort s, ExecutionContext ec) {
-        ProgramElement pe = ec.getRuntimeInstance();
-        if (pe == null) {
-            return null;
-        }
-        JTerm inst = convertToLogicElement(pe, ec);
-        return findThisForSort(s, inst, ec.getTypeReference().getKeYJavaType(), false);
-    }
-
-
-    public JTerm findThisForSort(Sort s, JTerm self, KeYJavaType context, boolean exact) {
-        JTerm result = self;
-        LocationVariable inst;
-        while (!exact && !context.getSort().extendsTrans(s)
-                || exact && !context.getSort().equals(s)) {
-            inst = (LocationVariable) services.getJavaInfo()
-                    .getAttribute(PipelineConstants.IMPLICIT_ENCLOSING_THIS, context);
-            final Function fieldSymbol = heapLDT.getFieldSymbolForPV(inst, services);
-            result = tb.dot(inst.sort(), result, fieldSymbol);
-            context = inst.getKeYJavaType();
-        }
-        return result;
+    /**
+     * Returns the enclosing instance of an instance creation {@code new C(...)} without
+     * qualifier (JLS 15.9.2). It is the instance of the innermost class that has {@code C} as a
+     * member ({@link EnclosingClasses#ownerOfMemberClass}).
+     *
+     * @param memberClass the inner class {@code C}
+     * @param ec the execution context of the creation
+     * @return the enclosing instance, or null in a static context
+     */
+    public @Nullable JTerm findThisForMemberClass(KeYJavaType memberClass,
+            ExecutionContext ec) {
+        return enclosingInstance(services.getJavaInfo().enclosingClasses()
+                .ownerOfMemberClass(memberClass, ec.getTypeReference().getKeYJavaType()),
+            ec);
     }
 
     public JTerm convertMethodReference(MethodReference mr, ExecutionContext ec) {
@@ -304,9 +304,10 @@ public final class TypeConverter {
             return tb.staticDot(var.sort(), fieldSymbol);
         } else if (prefix == null) {
             if (var.isMember()) {
+                // a field without prefix is a field of the current object
                 final Function fieldSymbol =
                     heapLDT.getFieldSymbolForPV((LocationVariable) var, services);
-                return tb.dot(var.sort(), findThisForSort(var.getContainerType().getSort(), ec),
+                return tb.dot(var.sort(), convertToLogicElement(ec.getRuntimeInstance(), ec),
                     fieldSymbol);
             } else {
                 return tb.var(var);
@@ -364,8 +365,8 @@ public final class TypeConverter {
             return convertArrayReference((ArrayReference) pe, ec);
         } else if (pe instanceof Literal) {
             return convertLiteralExpression((Literal) pe);
-        } else if (pe instanceof ThisReference) {
-            return convertReferencePrefix((ThisReference) pe, ec);
+        } else if (pe instanceof ThisReference || pe instanceof SuperReference) {
+            return convertReferencePrefix((ReferencePrefix) pe, ec);
         } else if (pe instanceof ParenthesizedExpression) {
             return convertToLogicElement(((ParenthesizedExpression) pe).getChildAt(0), ec);
         } else if (pe instanceof Instanceof) {
@@ -538,9 +539,6 @@ public final class TypeConverter {
      * @return the KeYJavaType of expression <tt>e</tt>
      */
     public KeYJavaType getKeYJavaType(Expression e, ExecutionContext ec) {
-        if (e instanceof ThisReference) {
-            return ec.getTypeReference().getKeYJavaType();
-        }
         return e.getKeYJavaType(services, ec);
     }
 
@@ -797,7 +795,7 @@ public final class TypeConverter {
                 return false;
             }
         } catch (EvaluationException e) {
-            throw new RuntimeException(e);
+            return false;
         }
     }
 

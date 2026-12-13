@@ -4,6 +4,10 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.rule.metaconstruct;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import de.uka.ilkd.key.java.JavaInfo;
 import de.uka.ilkd.key.java.KeYJavaASTFactory;
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.ProgramElement;
@@ -12,6 +16,7 @@ import de.uka.ilkd.key.java.ast.abstraction.ArrayType;
 import de.uka.ilkd.key.java.ast.abstraction.ClassType;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.abstraction.Type;
+import de.uka.ilkd.key.java.ast.declaration.ClassDeclaration;
 import de.uka.ilkd.key.java.ast.declaration.LocalVariableDeclaration;
 import de.uka.ilkd.key.java.ast.declaration.MethodDeclaration;
 import de.uka.ilkd.key.java.ast.declaration.ParameterDeclaration;
@@ -158,7 +163,10 @@ public final class MethodCall extends ProgramTransformer {
     }
 
     private KeYJavaType getStaticPrefixType(ReferencePrefix refPrefix, Services services) {
-        if (refPrefix == null
+        if (refPrefix == null && execContext != null) {
+            // the innermost enclosing class that has the method as a member (JLS 15.12.1)
+            return methRef.determineStaticPrefixType(services, execContext);
+        } else if (refPrefix == null
                 || refPrefix instanceof ThisReference && refPrefix.getReferencePrefix() == null) {
             return execContext.getTypeReference().getKeYJavaType();
         } else if (refPrefix instanceof ThisReference) {
@@ -176,9 +184,7 @@ public final class MethodCall extends ProgramTransformer {
         } else if (refPrefix instanceof FieldReference) {
             return ((FieldReference) refPrefix).getProgramVariable().getKeYJavaType();
         } else if (refPrefix instanceof SuperReference) {
-            KeYJavaType st = services.getJavaInfo()
-                    .getSuperclass(execContext.getTypeReference().getKeYJavaType());
-            return st;
+            return ((SuperReference) refPrefix).getKeYJavaType(services, execContext);
         } else {
             throw new IllegalArgumentException(
                 "Unsupported method invocation mode\n" + refPrefix.getClass());
@@ -186,12 +192,15 @@ public final class MethodCall extends ProgramTransformer {
     }
 
     /**
-     * Returns the method.
+     * Returns the method that the reference {@code mr} calls on a receiver of type
+     * {@code prefixType}. The method is looked up in {@code prefixType} for a call from the class
+     * of the execution context. If no method is found, or if there is no execution context, it is
+     * looked up for a call from {@code prefixType}.
      *
-     * @param prefixType TODO
-     * @param mr TODO
-     * @param services TODO
-     * @return TODO
+     * @param prefixType the type of the receiver
+     * @param mr the method reference
+     * @param services the services
+     * @return the method, or null if no method is found
      */
     protected IProgramMethod getMethod(KeYJavaType prefixType, MethodReference mr,
             Services services) {
@@ -210,15 +219,6 @@ public final class MethodCall extends ProgramTransformer {
                 prefixType);
         }
         return result;
-    }
-
-    private IProgramMethod getSuperMethod(ExecutionContext ex, MethodReference mr,
-            Services services) {
-        return mr.method(services, getSuperType(ex, services), ex);
-    }
-
-    private KeYJavaType getSuperType(ExecutionContext ex, Services services) {
-        return services.getJavaInfo().getSuperclass(ex.getTypeReference().getKeYJavaType());
     }
 
     /**
@@ -274,20 +274,17 @@ public final class MethodCall extends ProgramTransformer {
 
         newContext = methRef.getReferencePrefix();
         if (newContext == null) {
-            JTerm self =
-                services.getTypeConverter().findThisForSort(pm.getContainerType().getSort(),
-                    execContext);
+            // the instance of the innermost enclosing class that has the method as a member
+            JTerm self = pm.isStatic() ? null
+                    : services.getTypeConverter().enclosingInstance(
+                        methRef.determineStaticPrefixType(services, execContext), execContext);
             if (self != null) {
                 newContext =
                     (ReferencePrefix) services.getTypeConverter().convertToProgramElement(self);
             }
-        } else if (newContext instanceof ThisReference) {
+        } else if (newContext instanceof ThisReference || newContext instanceof SuperReference) {
             newContext = (ReferencePrefix) services.getTypeConverter().convertToProgramElement(
                 services.getTypeConverter().convertToLogicElement(newContext, execContext));
-        } else if (newContext instanceof FieldReference fieldContext) {
-            if (fieldContext.referencesOwnInstanceField()) {
-                newContext = fieldContext.setReferencePrefix(execContext.getRuntimeInstance());
-            }
         }
 
         VariableSpecification[] paramSpecs = createParamSpecs(services);
@@ -298,7 +295,7 @@ public final class MethodCall extends ProgramTransformer {
         if (pm.isStatic()) { // Static invocation mode
             result = handleStatic(services);
         } else if (refPrefix instanceof SuperReference) {
-            result = handleSuperReference(services);
+            result = handleSuperReference();
         } else { // Instance invocation mode
             result = handleInstanceInvocation(services, result);
         }
@@ -315,13 +312,11 @@ public final class MethodCall extends ProgramTransformer {
         return result;
     }
 
-    private Statement handleSuperReference(Services services) {
+    private Statement handleSuperReference() {
         Statement result;
         LOGGER.trace(
             "#methodCall: super invocation of method detected." + "Requires static resolving.");
-        IProgramMethod superMethod = getSuperMethod(execContext, methRef, services);
-        result = KeYJavaASTFactory.methodBody(pvar, execContext.getRuntimeInstance(), superMethod,
-            arguments);
+        result = KeYJavaASTFactory.methodBody(pvar, newContext, pm, arguments);
         return result;
     }
 
@@ -363,7 +358,7 @@ public final class MethodCall extends ProgramTransformer {
 
     private Statement makeMbs(KeYJavaType t, Services services) {
         Statement result;
-        IProgramMethod meth = getMethod(t, methRef, services);
+        IProgramMethod meth = implementation(t, services);
 
         // Add a down cast if the programvariable is of a supertype
         // bugfix for #1226 (first bugfix was in expand, but moved here and
@@ -394,6 +389,59 @@ public final class MethodCall extends ProgramTransformer {
         }
         return result;
 
+    }
+
+    /**
+     * Returns the method that an object of class {@code t} executes for the called method
+     * {@code pm} (JLS 15.12.4.4). The classes from the declaring class of {@code pm} down to
+     * {@code t} are visited in order. A method with the signature of {@code pm} declared in one of
+     * them is selected if it overrides {@code pm} or a method selected before (JLS 8.4.8.1). It
+     * overrides a method m if it is neither private nor static, and m is public or protected or
+     * declared in the same package. If {@code t} is neither the declaring class of {@code pm} nor
+     * one of its subclasses, the result is the method that the lookup in {@code t} finds. A
+     * method declared in an interface is such a case.
+     *
+     * @param t the type of the receiver
+     * @param services the services
+     * @return the method that is executed
+     */
+    private IProgramMethod implementation(KeYJavaType t, Services services) {
+        final JavaInfo javaInfo = services.getJavaInfo();
+        final KeYJavaType declaring = pm.getContainerType();
+        if (!isClass(t) || !isClass(declaring) || !javaInfo.isSubtype(t, declaring)) {
+            return getMethod(t, methRef, services);
+        }
+        // a class that is a supertype of the class t is t or one of its superclasses
+        final List<KeYJavaType> chain = new ArrayList<>();
+        for (KeYJavaType c = t; !c.equals(declaring); c = javaInfo.getSuperclass(c)) {
+            chain.add(0, c);
+        }
+        final List<IProgramMethod> overridden = new ArrayList<>();
+        overridden.add(pm);
+        IProgramMethod result = pm;
+        for (KeYJavaType c : chain) {
+            final IProgramMethod m =
+                javaInfo.getProgramMethod(c, pm.getName(), pm.getParamTypes(), c);
+            if (m == null || !m.getContainerType().equals(c) || m.isPrivate() || m.isStatic()) {
+                continue;
+            }
+            for (IProgramMethod o : overridden) {
+                if (o.isPublic() || o.isProtected()
+                        || javaInfo.samePackage(c, o.getContainerType())) {
+                    result = m;
+                    break;
+                }
+            }
+            if (result == m) {
+                overridden.add(m);
+            }
+        }
+        return result;
+    }
+
+    /** Returns whether {@code type} is a class. An interface or an array type is no class. */
+    private static boolean isClass(KeYJavaType type) {
+        return type.getJavaType() instanceof ClassDeclaration;
     }
 
     private Expression makeIOf(Type t) {

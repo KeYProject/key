@@ -9,6 +9,7 @@ import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.ProgramElement;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.expression.Expression;
+import de.uka.ilkd.key.java.ast.expression.operator.New;
 import de.uka.ilkd.key.java.ast.reference.ExecutionContext;
 import de.uka.ilkd.key.java.ast.reference.FieldReference;
 import de.uka.ilkd.key.java.ast.reference.MethodReference;
@@ -65,9 +66,9 @@ public class StaticInitialisation extends ProgramTransformer {
                 }
             }
 
+        } else if (pe instanceof New creation) {
+            typeToBeInitialised = creation.getTypeReference().getKeYJavaType();
         } else {
-            // at the moment the 'new' case is catched via static method
-            // call of $createObject
             Debug.fail("static initialisation: Unexpected case in static initialisation.");
         }
 
