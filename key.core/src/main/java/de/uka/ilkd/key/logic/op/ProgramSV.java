@@ -178,12 +178,12 @@ public final class ProgramSV extends JOperatorSV
 
     @Override
     public ImmutableList<Expression> getUpdates() {
-        return null;
+        return ImmutableList.nil();
     }
 
     @Override
     public ImmutableList<LoopInitializer> getInits() {
-        return null;
+        return ImmutableList.nil();
     }
 
     @Override
@@ -384,6 +384,7 @@ public final class ProgramSV extends JOperatorSV
     }
 
     @Override
+    @SuppressWarnings("NullAway") // null means "not applicable" here
     public MethodDeclaration getMethodDeclaration() {
         return null;
     }
@@ -485,7 +486,7 @@ public final class ProgramSV extends JOperatorSV
 
     @Override
     public ImmutableList<ParameterDeclaration> getParameters() {
-        return null;
+        return ImmutableList.nil();
     }
 
     @Override
@@ -520,12 +521,12 @@ public final class ProgramSV extends JOperatorSV
 
     @Override
     public ImmutableList<Modifier> getModifiers() {
-        return null;
+        return ImmutableList.nil();
     }
 
     @Override
     public ImmutableList<KeYJavaType> getParamTypes() {
-        return null;
+        return ImmutableList.nil();
     }
 
     @Override

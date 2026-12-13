@@ -353,6 +353,7 @@ public class TermBuilder {
      * if the method is no constructor or its class has no enclosing instance. Take care to
      * register it in the namespaces!
      */
+    @SuppressWarnings("NullAway") // null means "not applicable" here
     public LocationVariable enclosingThisVar(IProgramMethod pm, KeYJavaType classType,
             boolean makeNameUnique) {
         if (!pm.isConstructor()) {

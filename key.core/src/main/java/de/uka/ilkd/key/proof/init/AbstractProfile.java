@@ -183,6 +183,7 @@ public abstract class AbstractProfile implements Profile {
      * @return a new instance of the builder or <code>null</code> if the demanded chooser is not
      *         supported
      */
+    @SuppressWarnings("NullAway") // null means "not applicable" here
     public GoalChooserFactory<Goal> lookupGC(String name) {
         for (var supprotedGCB : supportedGCB) {
             if (supprotedGCB.name().equals(name)) {

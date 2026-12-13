@@ -410,6 +410,7 @@ public abstract class LoopStatement extends JavaStatement
      *
      * @return the loop initializer array wrapper .
      */
+    @SuppressWarnings("NullAway") // null means "not applicable" here
     public ImmutableList<LoopInitializer> getInitializers() {
         if (inits != null) {
             return inits.getInits();
@@ -423,6 +424,7 @@ public abstract class LoopStatement extends JavaStatement
      *
      * @return the expression mutable list.
      */
+    @SuppressWarnings("NullAway") // null means "not applicable" here
     public ImmutableList<Expression> getUpdates() {
         if (updates != null) {
             return updates.getUpdates();
