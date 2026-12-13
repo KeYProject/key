@@ -63,9 +63,9 @@ public final class TermFactory {
      * Master method for term creation. Should be the only place where terms are created in the
      * entire system.
      */
-    public JTerm createTerm(@NonNull Operator op, ImmutableList<JTerm> subs,
-            ImmutableList<QuantifiableVariable> boundVars,
-            ImmutableList<TermLabel> labels) {
+    public JTerm createTerm(@NonNull Operator op, @Nullable ImmutableList<JTerm> subs,
+            @Nullable ImmutableList<QuantifiableVariable> boundVars,
+            @Nullable ImmutableList<TermLabel> labels) {
         if (op == null) {
             throw new TermCreationException("Given operator is null.");
         }

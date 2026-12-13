@@ -23,6 +23,7 @@ import org.key_project.prover.strategy.costbased.feature.helper.arith.Polynomial
 import org.key_project.prover.strategy.costbased.termProjection.ProjectionToTerm;
 
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Return zero only if the value of one (left) polynomial always will be (less or equal) or (less)
@@ -38,11 +39,13 @@ public final class PolynomialValuesCmpFeature extends BinaryTacletAppFeature {
         LT, LEQ, EQ, DIVIDES
     }
 
-    private final ProjectionToTerm left, right, leftCoeff, rightCoeff;
+    private final ProjectionToTerm left, right;
+    private final @Nullable ProjectionToTerm leftCoeff, rightCoeff;
     private final Cmp cmp;
 
     private PolynomialValuesCmpFeature(ProjectionToTerm left, ProjectionToTerm right,
-            ProjectionToTerm leftCoeff, ProjectionToTerm rightCoeff, Cmp cmp) {
+            @Nullable ProjectionToTerm leftCoeff, @Nullable ProjectionToTerm rightCoeff,
+            Cmp cmp) {
         this.left = left;
         this.right = right;
         this.leftCoeff = leftCoeff;
@@ -55,7 +58,7 @@ public final class PolynomialValuesCmpFeature extends BinaryTacletAppFeature {
     }
 
     public static Feature lt(ProjectionToTerm left, ProjectionToTerm right,
-            ProjectionToTerm leftCoeff, ProjectionToTerm rightCoeff) {
+            @Nullable ProjectionToTerm leftCoeff, @Nullable ProjectionToTerm rightCoeff) {
         return new PolynomialValuesCmpFeature(left, right, leftCoeff, rightCoeff, Cmp.LT);
     }
 
@@ -64,7 +67,7 @@ public final class PolynomialValuesCmpFeature extends BinaryTacletAppFeature {
     }
 
     public static Feature leq(ProjectionToTerm left, ProjectionToTerm right,
-            ProjectionToTerm leftCoeff, ProjectionToTerm rightCoeff) {
+            @Nullable ProjectionToTerm leftCoeff, @Nullable ProjectionToTerm rightCoeff) {
         return new PolynomialValuesCmpFeature(left, right, leftCoeff, rightCoeff, Cmp.LEQ);
     }
 
@@ -73,7 +76,7 @@ public final class PolynomialValuesCmpFeature extends BinaryTacletAppFeature {
     }
 
     public static Feature eq(ProjectionToTerm left, ProjectionToTerm right,
-            ProjectionToTerm leftCoeff, ProjectionToTerm rightCoeff) {
+            @Nullable ProjectionToTerm leftCoeff, @Nullable ProjectionToTerm rightCoeff) {
         return new PolynomialValuesCmpFeature(left, right, leftCoeff, rightCoeff, Cmp.EQ);
     }
 
@@ -82,7 +85,7 @@ public final class PolynomialValuesCmpFeature extends BinaryTacletAppFeature {
     }
 
     public static Feature divides(ProjectionToTerm left, ProjectionToTerm right,
-            ProjectionToTerm leftCoeff, ProjectionToTerm rightCoeff) {
+            @Nullable ProjectionToTerm leftCoeff, @Nullable ProjectionToTerm rightCoeff) {
         return new PolynomialValuesCmpFeature(left, right, leftCoeff, rightCoeff, Cmp.DIVIDES);
     }
 
@@ -118,11 +121,14 @@ public final class PolynomialValuesCmpFeature extends BinaryTacletAppFeature {
     }
 
     private Polynomial getPolynomial(ProjectionToTerm polyProj,
-            ProjectionToTerm coeffProj,
+            @Nullable ProjectionToTerm coeffProj,
             TacletApp app, PosInOccurrence pos, Goal goal, MutableState mState) {
         final Services services = goal.proof().getServices();
         final Polynomial poly =
-            JPolynomial.create(polyProj.toTerm(app, pos, goal, mState), services);
+            JPolynomial.create(
+                java.util.Objects.requireNonNull(polyProj.toTerm(app, pos, goal, mState),
+                    "polynomial projection has no term"),
+                services);
 
         if (coeffProj == null) {
             return poly;

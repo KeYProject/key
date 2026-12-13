@@ -34,7 +34,7 @@ public class Try extends BranchStatement implements StatementContainer, ProgramP
 
     public Try(PositionInfo pi, List<Comment> comments, StatementBlock body,
             ImmutableList<Branch> branches,
-            MethodFrame innerMostMethodFrame, int prefixLength) {
+            @Nullable MethodFrame innerMostMethodFrame, int prefixLength) {
         super(pi, comments);
         this.body = body;
         this.branches = ImmutableList.asArray(branches);

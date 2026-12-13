@@ -848,7 +848,7 @@ public class TermBuilder {
         return imp(t1, t2, null);
     }
 
-    public JTerm imp(JTerm t1, JTerm t2, ImmutableList<TermLabel> labels) {
+    public JTerm imp(JTerm t1, JTerm t2, @Nullable ImmutableList<TermLabel> labels) {
         if (t1.op() == Junctor.FALSE || t2.op() == Junctor.TRUE) {
             return tt();
         } else if (t1.op() == Junctor.TRUE) {
@@ -1157,7 +1157,7 @@ public class TermBuilder {
         return result;
     }
 
-    public JTerm apply(JTerm update, JTerm target, ImmutableList<TermLabel> labels) {
+    public JTerm apply(JTerm update, JTerm target, @Nullable ImmutableList<TermLabel> labels) {
         if (update.sort() != JavaDLTheory.UPDATE) {
             throw new TermCreationException("Not an update: " + update);
         } else if (update.op() == UpdateJunctor.SKIP) {

@@ -28,7 +28,7 @@ public class Exec extends BranchStatement implements StatementContainer, Program
 
     public Exec(PositionInfo pi, List<Comment> comments, StatementBlock body,
             ImmutableList<Branch> branches,
-            MethodFrame innerMostMethodFrame, int prefixLength) {
+            @Nullable MethodFrame innerMostMethodFrame, int prefixLength) {
         super(pi, comments);
         this.body = body;
         this.branches = ImmutableList.asArray(branches);
