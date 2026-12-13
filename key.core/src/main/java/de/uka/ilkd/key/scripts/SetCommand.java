@@ -150,6 +150,7 @@ public class SetCommand extends AbstractCommand {
         proof.setActiveStrategy(strategy);
     }
 
+    @SuppressWarnings("NullAway") // null means "not applicable" here
     private static Strategy<Goal> getStrategy(EngineState state, StrategyProperties properties) {
         final Profile profile = state.getProof().getServices().getProfile();
         final Proof proof = state.getProof();

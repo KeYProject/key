@@ -570,6 +570,7 @@ public final class LoopContractImpl extends AbstractAuxiliaryContractImpl implem
             this.targetClass = targetClass;
         }
 
+        @SuppressWarnings("NullAway") // null means "not applicable" here
         public static LoopContractImpl.ReplaceTypes fromClass(Class<?> cls) {
             for (ReplaceTypes c : values()) {
                 if (c.targetClass.isAssignableFrom(cls)) {

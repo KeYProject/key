@@ -63,6 +63,7 @@ public class ClashFreeSubst {
     }
 
     // XXX
+    @SuppressWarnings("NullAway") // null means "not applicable" here
     protected static ImmutableList<QuantifiableVariable> getSingleArray(
             ImmutableList<QuantifiableVariable>[] bv) {
         if (bv == null) {
