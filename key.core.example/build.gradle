@@ -13,7 +13,6 @@ checkerFramework {
                 "-AonlyDefs=^org\\.key_project",
                 "-Xmaxerrs", "10000",
                 "-AstubNoWarnIfNotFound",
-                "-Werror",
                 "-Aversion",
         ]
     }

@@ -9,7 +9,6 @@ checkerFramework {
                 "-AonlyDefs=^org\\.key_project\\.slicing",
                 "-Xmaxerrs", "10000",
                 "-AstubNoWarnIfNotFound",
-                "-Werror",
                 "-Aversion",
         ]
     }

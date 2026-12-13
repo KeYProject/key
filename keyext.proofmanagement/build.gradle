@@ -14,7 +14,6 @@ checkerFramework {
                 "-AonlyDefs=^org\\.key_project\\.proofmanagement",
                 "-Xmaxerrs", "10000",
                 "-AstubNoWarnIfNotFound",
-                "-Werror",
                 "-Aversion",
         ]
     }

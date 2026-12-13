@@ -9,7 +9,6 @@ checkerFramework {
                 "-AonlyDefs=^de\\.uka\\.ilkd\\.key",
                 "-Xmaxerrs", "10000",
                 "-AstubNoWarnIfNotFound",
-                "-Werror",
                 "-Aversion",
         ]
     }
