@@ -74,12 +74,11 @@ public final class TermFactory {
             subs = NO_SUBTERMS;
         }
 
-        return doCreateTerm(op, subs, java.util.Objects.requireNonNull(boundVars),
-            java.util.Objects.requireNonNull(labels), "");
+        return doCreateTerm(op, subs, boundVars, labels, "");
     }
 
     public JTerm createTerm(Operator op, ImmutableList<JTerm> subs,
-            ImmutableList<QuantifiableVariable> boundVars) {
+            @Nullable ImmutableList<QuantifiableVariable> boundVars) {
 
         return createTerm(op, subs, boundVars, null);
     }
@@ -90,30 +89,30 @@ public final class TermFactory {
     }
 
     public JTerm createTerm(Operator op, JTerm[] subs,
-            ImmutableList<QuantifiableVariable> boundVars,
-            ImmutableList<TermLabel> labels) {
+            @Nullable ImmutableList<QuantifiableVariable> boundVars,
+            @Nullable ImmutableList<TermLabel> labels) {
         return createTerm(op, createSubtermArray(subs), boundVars, labels);
     }
 
-    public JTerm createTerm(Operator op, JTerm[] subs, TermLabel label) {
+    public JTerm createTerm(Operator op, JTerm[] subs, @Nullable TermLabel label) {
         return createTerm(op, subs, null, ImmutableList.ofFixedSize(label));
     }
 
-    public JTerm createTerm(Operator op, JTerm[] subs, ImmutableList<TermLabel> labels) {
+    public JTerm createTerm(Operator op, JTerm[] subs, @Nullable ImmutableList<TermLabel> labels) {
         return createTerm(op, createSubtermArray(subs), null, labels);
     }
 
-    public JTerm createTerm(Operator op, JTerm sub, ImmutableList<TermLabel> labels) {
+    public JTerm createTerm(Operator op, JTerm sub, @Nullable ImmutableList<TermLabel> labels) {
         return createTerm(op, ImmutableList.ofFixedSize(sub), null, labels);
     }
 
     public JTerm createTerm(Operator op, JTerm sub1, JTerm sub2,
-            ImmutableList<TermLabel> labels) {
+            @Nullable ImmutableList<TermLabel> labels) {
         return createTerm(op, new JTerm[] { sub1, sub2 }, labels);
     }
 
 
-    public JTerm createTerm(Operator op, ImmutableList<TermLabel> labels) {
+    public JTerm createTerm(Operator op, @Nullable ImmutableList<TermLabel> labels) {
         return createTerm(op, NO_SUBTERMS, null, labels);
     }
 
@@ -125,9 +124,9 @@ public final class TermFactory {
         return subs == null || subs.length == 0 ? NO_SUBTERMS : ImmutableList.ofFixedSize(subs);
     }
 
-    private JTerm doCreateTerm(Operator op, ImmutableList<JTerm> subs,
-            ImmutableList<QuantifiableVariable> boundVars,
-            ImmutableList<TermLabel> labels, String origin) {
+    private JTerm doCreateTerm(Operator op, @Nullable ImmutableList<JTerm> subs,
+            @Nullable ImmutableList<QuantifiableVariable> boundVars,
+            @Nullable ImmutableList<TermLabel> labels, String origin) {
 
         final ImmutableList<QuantifiableVariable> boundVarsNonNull =
             boundVars != null ? boundVars : NO_BOUND_VARS;
