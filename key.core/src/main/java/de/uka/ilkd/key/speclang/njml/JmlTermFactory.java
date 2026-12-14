@@ -1011,24 +1011,46 @@ public final class JmlTermFactory {
         return new SLExpression(resultTerm, seqtype);
     }
 
-    public SLExpression createMsetRange(SLExpression left, SLExpression right,
-            SLExpression supplier,
-            KeYJavaType declsType, ImmutableList<? extends QuantifiableVariable> declVars) {
+    public @NonNull SLExpression quantifiedMset(KeYJavaType declsType, boolean nullable,
+            Iterable<LogicVariable> qvs, @Nullable JTerm guard, JTerm body) {
         if (!(declsType.getJavaType().equals(PrimitiveType.JAVA_INT)
                 || declsType.getJavaType().equals(PrimitiveType.JAVA_BIGINT))) {
             throw exc.createException0(
-                "msetRange definition variable must be of type int or \\bigint");
-        } else if (declVars.size() != 1) {
-            throw exc.createException0("msetRange definition must declare exactly one variable");
+                "multiset definition variable must be of type int or \\bigint");
         }
-        QuantifiableVariable qv = declVars.head();
-        JTerm supplierTerm = ensureTerm(supplier.getTerm());
-        final Sort elementSort = supplierTerm.sort();
-        JTerm resultTerm =
-            tb.msetRange(qv, left.getTerm(), right.getTerm(), supplierTerm, elementSort);
-        final KeYJavaType msetType =
-            services.getTypeConverter().getMSetLDT().getMsetJavaType(elementSort, services);
-        return new SLExpression(resultTerm, msetType);
+        Iterator<LogicVariable> it = qvs.iterator();
+        if (!it.hasNext()) {
+            throw exc.createException0(
+                "multiset definition must declare exactly one variable");
+        }
+        LogicVariable lv = it.next();
+        if (it.hasNext()) {
+            throw exc.createException0(
+                "multiset definition must declare exactly one variable");
+        }
+        JTerm lower = guard == null ? null : lowerBound(guard, lv);
+        JTerm upper = guard == null ? null : upperBoundInclusive(guard, lv);
+        if (lower == null || upper == null) {
+            throw exc.createException0(
+                "multiset definition requires an interval guard of the form "
+                    + "'low <= k < high' or 'low <= k <= high'");
+        }
+        JTerm resultTerm = tb.msetRange(lv, lower, upper, body, body.sort());
+        return new SLExpression(resultTerm,
+            services.getTypeConverter().getMSetLDT().getMsetJavaType(body.sort(), services));
+    }
+
+    private JTerm upperBoundInclusive(JTerm guard, LogicVariable lv) {
+        if (guard.arity() == 2 && guard.op() == Junctor.AND && guard.sub(1).arity() == 2
+                && guard.sub(1).sub(0).op() == lv) {
+            final IntegerLDT integerLDT = services.getTypeConverter().getIntegerLDT();
+            if (guard.sub(1).op().equals(integerLDT.getLessOrEquals())) {
+                return guard.sub(1).sub(1);
+            } else if (guard.sub(1).op().equals(integerLDT.getLessThan())) {
+                return tb.func(integerLDT.getSub(), guard.sub(1).sub(1), integerLDT.one());
+            }
+        }
+        return null;
     }
 
     public SLExpression createUnionF(boolean nullable,

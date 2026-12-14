@@ -14,7 +14,7 @@
 class Quicksort {
 
     /*@ public normal_behaviour
-      @  ensures (\msetRange int k; 0; array.length-1; array[k]) == \old((\msetRange int k; 0; array.length-1; array[k]));
+      @  ensures (\mset int k; 0 <= k < array.length; array[k]) == \old((\mset int k; 0 <= k < array.length; array[k]));
       @  assignable array[*];
       @*/
     public void sort(int[] array) {
@@ -26,7 +26,7 @@ class Quicksort {
     /*@ public normal_behaviour
       @  requires 0 <= from;
       @  requires to < array.length;
-      @  ensures (\msetRange int k; 0; array.length-1; array[k]) == \old((\msetRange int k; 0; array.length-1; array[k]));
+      @  ensures (\mset int k; 0 <= k < array.length; array[k]) == \old((\mset int k; 0 <= k < array.length; array[k]));
       @  assignable array[*];
       @  measured_by to - from + 1;
       @*/
@@ -40,7 +40,7 @@ class Quicksort {
 
     /*@ public normal_behaviour
       @  requires 0 <= from && from < to && to <= array.length-1;
-      @  ensures (\msetRange int k; 0; array.length-1; array[k]) == \old((\msetRange int k; 0; array.length-1; array[k]));
+      @  ensures (\mset int k; 0 <= k < array.length; array[k]) == \old((\mset int k; 0 <= k < array.length; array[k]));
       @  ensures from <= \result && \result <= to;
       @  assignable array[*];
       @*/
@@ -52,7 +52,7 @@ class Quicksort {
         /*@
           @ loop_invariant from <= i && i <= j;
           @ loop_invariant from <= j && j <= to;
-          @ loop_invariant (\msetRange int k; 0; array.length-1; array[k]) == \old((\msetRange int k; 0; array.length-1; array[k]));
+          @ loop_invariant (\mset int k; 0 <= k < array.length; array[k]) == \old((\mset int k; 0 <= k < array.length; array[k]));
           @ decreases to + to - j - i + 2;
           @ assignable array[*];
           @*/

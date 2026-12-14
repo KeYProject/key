@@ -253,12 +253,14 @@ public class TestJMLTranslator {
 
     @Test
     public void testMsetRange() {
-        JTerm result = jmlIO.parseExpression("(\\msetRange int k; 0; 10; k)");
+        JTerm result = jmlIO.parseExpression("(\\mset int k; 0 <= k < 10; k)");
         assertNotNull(result);
         assertInstanceOf(ParametricFunctionInstance.class, result.op());
         ParametricFunctionInstance op = (ParametricFunctionInstance) result.op();
         assertEquals("msetRange", op.getBase().name().toString());
         assertEquals("Mset<int>", result.sort().name().toString());
+        var intLDT = services.getTypeConverter().getIntegerLDT();
+        assertEquals(TB.func(intLDT.getSub(), TB.zTerm("10"), intLDT.one()), result.sub(1));
 
         KeYJavaType msetType = javaInfo.getPrimitiveKeYJavaType(PrimitiveType.JAVA_MSET);
         assertNotNull(msetType);
