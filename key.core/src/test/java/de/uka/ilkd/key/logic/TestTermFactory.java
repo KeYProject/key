@@ -125,8 +125,7 @@ public class TestTermFactory {
         } catch (TermCreationException e) {
             exc = e;
         }
-        assertNotNull(Objects.requireNonNull(exc, "the term creation must fail"),
-            "expected TermCreationException but got " + exc);
+        assertNotNull(exc, "the term creation must fail" + "; " + "expected TermCreationException but got " + exc);
     }
 
     /**

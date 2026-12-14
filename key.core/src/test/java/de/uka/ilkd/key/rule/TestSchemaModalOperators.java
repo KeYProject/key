@@ -162,8 +162,7 @@ public class TestSchemaModalOperators {
                 .requireNonNull(t.getMatcher(), "the taclet has a matcher")
                 .matchFind(goal, EMPTY_MATCHCONDITIONS, services),
             "the taclet must match the modality");
-        assertNotNull(Objects.requireNonNull(mc.getInstantiations().getInstantiation(osv),
-            "osv is instantiated"));
+        assertNotNull(mc.getInstantiations().getInstantiation(osv), "osv is instantiated");
         assertTrue(mc.getInstantiations().isInstantiated(osv),
             "Schemamodality " + osv + " has not been instantiated");
         assertSame(JModality.JavaModalityKind.DIA, Objects

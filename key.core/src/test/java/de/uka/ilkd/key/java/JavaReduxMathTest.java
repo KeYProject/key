@@ -36,7 +36,7 @@ class JavaReduxMathTest {
         String resource = "/de/uka/ilkd/key/java/JavaRedux/java/lang/Math.java";
         CompilationUnit redux;
         try (var source = JavaReduxMathTest.class.getResourceAsStream(resource)) {
-            assertNotNull(Objects.requireNonNull(source, "the JavaRedux Math model is a resource"));
+            assertNotNull(source, "the JavaRedux Math model is a resource");
             redux = StaticJavaParser.parse(source);
         }
         var executable = new CompilationUnit();

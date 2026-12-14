@@ -70,7 +70,7 @@ public class TestGoal {
         lg.tail().tail().head().addNoPosTacletApp(TacletForTests.lookupTaclet("or_right"));
         // just check if the test is trivially correct because of rules
         // not found
-        assertNotNull(Objects.requireNonNull(lg.head().indexOfTaclets().lookup("imp_right")));
+        assertNotNull(lg.head().indexOfTaclets().lookup("imp_right"));
 
         ImmutableList<Goal> lg0 = lg.head().split(3);
         ImmutableList<Goal> lg00 = lg0.tail().head().split(8);
@@ -127,7 +127,7 @@ public class TestGoal {
         firstGoal.addTaclet(onFirst, SVInstantiations.EMPTY_SVINSTANTIATIONS, true);
         residualGoal.addTaclet(onResidual, SVInstantiations.EMPTY_SVINSTANTIATIONS, true);
 
-        assertNotNull(Objects.requireNonNull(initConfig.getJustifInfo().getJustification(onFirst)));
+        assertNotNull(initConfig.getJustifInfo().getJustification(onFirst));
         assertNotNull(
             Objects.requireNonNull(initConfig.getJustifInfo().getJustification(onResidual)));
 
@@ -153,7 +153,7 @@ public class TestGoal {
         lg.tail().tail().head().addNoPosTacletApp(TacletForTests.lookupTaclet("or_right"));
         // just check if the test is trivially correct because of rules
         // not found
-        assertNotNull(Objects.requireNonNull(lg.head().indexOfTaclets().lookup("imp_right")));
+        assertNotNull(lg.head().indexOfTaclets().lookup("imp_right"));
 
         ImmutableList<Goal> lg0 = lg.head().split(4);
         lg0.head().addNoPosTacletApp(TacletForTests.lookupTaclet("or_left"));
@@ -165,7 +165,7 @@ public class TestGoal {
         assertEquals(4, proof.openGoals().size());
 
         assertTrue(proof.openGoals().contains(lg1.head()));
-        assertNotNull(Objects.requireNonNull(lg1.head().indexOfTaclets().lookup("or_right")));
+        assertNotNull(lg1.head().indexOfTaclets().lookup("or_right"));
         //
 
         // use reflection as method has private access
@@ -185,8 +185,7 @@ public class TestGoal {
         remove.invoke(proof, lg1.tail().head());
 
         if (proof.openGoals().head().indexOfTaclets().lookup("imp_right") != null) {
-            assertNotNull(Objects.requireNonNull(
-                proof.openGoals().tail().head().indexOfTaclets().lookup("imp_left")));
+            assertNotNull(proof.openGoals().tail().head().indexOfTaclets().lookup("imp_left"));
         } else {
             assertNull(proof.openGoals().head().indexOfTaclets().lookup("imp_left"));
             assertNull(proof.openGoals().tail().head().indexOfTaclets().lookup("imp_right"));

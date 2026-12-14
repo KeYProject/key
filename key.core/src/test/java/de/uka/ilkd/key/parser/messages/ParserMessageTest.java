@@ -101,8 +101,7 @@ public class ParserMessageTest {
         location = Objects.requireNonNull(ExceptionTools.getLocation(exception),
             "Cannot recover error location from Exception: " + exception);
 
-        assertNotNull(Objects.requireNonNull(location.getFileUri(),
-            "Couldn't recreate file URL from received exception."));
+        assertNotNull(location.getFileUri(), "Couldn't recreate file URL from received exception.");
 
         assertEquals(javaFile.toAbsolutePath(),
             Paths.get(Objects.requireNonNull(location.getFileUri())),

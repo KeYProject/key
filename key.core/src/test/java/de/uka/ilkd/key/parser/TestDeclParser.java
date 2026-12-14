@@ -59,9 +59,9 @@ public class TestDeclParser {
             NamespaceBuilder nb = new NamespaceBuilder(nss);
             nb.addSort("boolean").addSort("int").addSort("Seq").addSort("LocSet").addSort("double")
                     .addSort("float");
-            assertNotNull(Objects.requireNonNull(nss.sorts().lookup("boolean")));
-            assertNotNull(Objects.requireNonNull(nss.sorts().lookup("int")));
-            assertNotNull(Objects.requireNonNull(nss.sorts().lookup("boolean")));
+            assertNotNull(nss.sorts().lookup("boolean"));
+            assertNotNull(nss.sorts().lookup("int"));
+            assertNotNull(nss.sorts().lookup("boolean"));
             services.activateJava(null);
             services.getJavaService().parseSpecialClasses();
             SERVICES = services;
@@ -94,7 +94,7 @@ public class TestDeclParser {
 
     private GenericSort checkGenericSort(@Nullable Named name, ImmutableSet<Sort> pExt,
             ImmutableSet<Sort> pOneOf) {
-        assertNotNull(Objects.requireNonNull(name, "Generic sort does not exist"));
+        assertNotNull(name, "Generic sort does not exist");
         assertTrue(name instanceof GenericSort,
             "Generic sort does not have type GenericSort, but " + name.getClass());
         GenericSort gs = (GenericSort) name;
@@ -107,7 +107,7 @@ public class TestDeclParser {
     }
 
     private Sort checkSort(@Nullable Named name) {
-        assertNotNull(Objects.requireNonNull(name, "Sort does not exist"));
+        assertNotNull(name, "Sort does not exist");
         assertTrue(name instanceof Sort, "Sort does not have type Sort, but " + name.getClass());
         return (Sort) name;
     }

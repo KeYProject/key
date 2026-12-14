@@ -506,7 +506,7 @@ public class TestTacletParser {
             "badIsStatic {\\find(\\<{.. #v0 = #isstatic(); ...}\\>true) \\replacewith(true)}"));
         JavaBuildingExceptions jbe =
             (JavaBuildingExceptions) causeOf(e, JavaBuildingExceptions.class);
-        assertNotNull(Objects.requireNonNull(jbe));
+        assertNotNull(jbe);
         JavaBuildingIssue issue = jbe.getIssues().get(0);
         assertNotEquals(-1, issue.getLine(), "error must carry a real line number");
         assertNotEquals(-1, issue.getColumn(), "error must carry a real column number");

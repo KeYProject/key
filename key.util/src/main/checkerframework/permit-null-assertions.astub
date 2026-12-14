@@ -1,0 +1,34 @@
+/* This file is part of KeY - https://key-project.org
+ * KeY is licensed under the GNU General Public License Version 2,
+ * or (at your option) any later version.
+ * SPDX-License-Identifier: GPL-2.0-or-later */
+
+package org.junit.jupiter.api;
+
+import java.util.function.Supplier;
+
+import org.checkerframework.checker.nullness.qual.Nullable;
+
+/**
+ * Re-specification of JUnit's nullness assertions for the nullness checker.
+ * <p>
+ * {@code assertNull} and {@code assertNotNull} exist to inspect a value that may be null, so a
+ * nullable argument is their normal use. The unannotated library signature makes the checker treat
+ * the parameter as non-null, which forces tests to hide the value behind a guard — that turns
+ * {@code assertNotNull(requireNonNull(x))} into a tautology whose failure surfaces as a bare
+ * {@link NullPointerException} instead of an assertion with a message.
+ */
+class Assertions {
+
+    public static void assertNull(@Nullable Object actual);
+
+    public static void assertNull(@Nullable Object actual, String message);
+
+    public static void assertNull(@Nullable Object actual, Supplier<String> messageSupplier);
+
+    public static void assertNotNull(@Nullable Object actual);
+
+    public static void assertNotNull(@Nullable Object actual, String message);
+
+    public static void assertNotNull(@Nullable Object actual, Supplier<String> messageSupplier);
+}

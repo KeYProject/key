@@ -57,8 +57,7 @@ public class TestClashFreeSubst extends AbstractTestTermParser {
         io = new KeyIO(services, nss);
         String sorts = "\\sorts{boolean;int;LocSet;Seq;double;float;}";
         parseDecls(sorts);
-        assertNotNull(Objects.requireNonNull(nss.sorts().lookup("boolean"),
-            "the boolean sort must be declared"));
+        assertNotNull(nss.sorts().lookup("boolean"), "the boolean sort must be declared");
 
         services.activateJava(null);
         JavaService r2k = services.getJavaService();

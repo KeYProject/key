@@ -112,9 +112,8 @@ public class TestNamingInvariants {
                     siblingGoal = g;
                 }
             }
-            assertNotNull(Objects.requireNonNull(hideGoal,
-                "one goal must carry the introduced insert_hidden taclet"));
-            assertNotNull(Objects.requireNonNull(siblingGoal, "the sibling goal must exist"));
+            assertNotNull(hideGoal, "one goal must carry the introduced insert_hidden taclet");
+            assertNotNull(siblingGoal, "the sibling goal must exist");
 
             final String introducedName = localRules(hideGoal).get(0).taclet().name().toString();
             assertTrue(introducedName.startsWith("insert_hidden"),
@@ -140,7 +139,7 @@ public class TestNamingInvariants {
                     redoneGoal = g;
                 }
             }
-            assertNotNull(Objects.requireNonNull(redoneGoal, "the hide must be redoable"));
+            assertNotNull(redoneGoal, "the hide must be redoable");
             assertEquals(introducedName,
                 localRules(redoneGoal).get(0).taclet().name().toString(),
                 "redoing the hide after pruning must reproduce the same taclet name");
@@ -176,9 +175,7 @@ public class TestNamingInvariants {
                     "int type must be registered in the services")));
             goal.addProgramVariable(pv);
 
-            assertNotNull(Objects.requireNonNull(
-                goal.getLocalNamespaces().programVariables().lookup(pvName)),
-                "added program variable must be in the goal-local namespace");
+            assertNotNull(goal.getLocalNamespaces().programVariables().lookup(pvName), "added program variable must be in the goal-local namespace");
             assertNull(sibling.getLocalNamespaces().programVariables().lookup(pvName),
                 "added program variable must not leak to the sibling goal");
             assertNull(services.getNamespaces().programVariables().lookup(pvName),
@@ -379,9 +376,7 @@ public class TestNamingInvariants {
                 "expected exactly one '" + originStem + "' skolem per goal, got " + perGoal);
             names.add(perGoal.get(0));
             // and it must be resolvable through the goal-local namespaces
-            assertNotNull(Objects.requireNonNull(
-                g.getLocalNamespaces().functions().lookup(new Name(perGoal.get(0)))),
-                "skolem must be visible through the goal-local namespace: " + perGoal.get(0));
+            assertNotNull(g.getLocalNamespaces().functions().lookup(new Name(perGoal.get(0))), "skolem must be visible through the goal-local namespace: " + perGoal.get(0));
         }
         return names;
     }
@@ -421,7 +416,7 @@ public class TestNamingInvariants {
                 impGoal = g;
             }
         }
-        assertNotNull(Objects.requireNonNull(impGoal, "expected the (b -> b) branch"));
+        assertNotNull(impGoal, "expected the (b -> b) branch");
         applyOnFormula(proof, impGoal, "impRight", 1, false);
         // after impRight the goal has antecedent [b], succedent [b]; hide the antecedent b
         applyOnFormula(proof, impGoal, "hide_left", 1, true);
@@ -436,7 +431,7 @@ public class TestNamingInvariants {
         final var taclet = Objects.requireNonNull(
             proof.getInitConfig(), "init config must be present on the proof")
                 .lookupActiveTaclet(new Name(tacletName));
-        assertNotNull(Objects.requireNonNull(taclet, "taclet not found: " + tacletName));
+        assertNotNull(taclet, "taclet not found: " + tacletName);
         final int nr = inAntec ? formulaNr
                 : goal.sequent().antecedent().size() + formulaNr;
         final PosInOccurrence pio = new PosInOccurrence(
@@ -449,7 +444,7 @@ public class TestNamingInvariants {
             tacletName + " must be applicable at the given position");
         app = app.tryToInstantiate(
             proof.getServices().getOverlay(goal.getLocalNamespaces()));
-        assertNotNull(Objects.requireNonNull(app, tacletName + " must be instantiable"));
+        assertNotNull(app, tacletName + " must be instantiable");
         goal.apply(app);
     }
 
