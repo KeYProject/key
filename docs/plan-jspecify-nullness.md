@@ -8,13 +8,23 @@ modules, package by package.**
 
 ## Status
 
-**✅ COMPLETE (PR #4003).** Every module is annotated and NullAway-clean;
-NullAway is the operating nullness gate and runs as a **blocking** CI job
-(`nullaway` in `code_quality.yml`). The EISOP NullnessChecker stays opt-in per
-module (`-DENABLE_NULLNESS`) for local conformance runs but is not a CI gate —
-its full-checker compile hangs ~6h on GitHub Actions (the `checkerFramework`
-job is disabled with `if: false`). The per-module/per-wave commit history is in
-the PR description.
+**✅ COMPLETE (PR #4003).** Every module is annotated and clean under **both**
+nullness gates. `nullaway` is a **blocking** CI job, and `checkerFramework`
+(EISOP) is re-enabled and green: the former ~6h hang is gone with EISOP
+3.55.1-eisop1 (a full checker build takes ~2–3 minutes on CI). The
+per-module/per-wave commit history is in the PR description.
+
+**🔧 Guards repaired (2026-12-14).** The annotation campaign also inserted
+roughly 245 `Objects.requireNonNull(...)` guards to silence NullAway. Many of
+them guarded values that are legitimately null, so they did not move a failure
+earlier — they created one. `.key` parsing, JML contract loading, SMT
+translation, the meta-variable constraint machinery and several rule
+applications were dead or crashed on their normal path. Each such guard was
+replaced by the declaration it belongs on: a `@Nullable` parameter, field or
+return. Guards remain only where `main` threw at the same point. A full
+inventory with the tests that prove each case is in the PR description; the two
+gate false-friends (`NullAway` vs the EISOP keys) are the reason both gates must
+be run on every change.
 
 **ℹ️ Rebased on `main` (`624adc3699`).** The branch was replayed onto the
 current `main` (55 commits past the previous base `76167728c6`): all 75 commits
@@ -41,9 +51,10 @@ driven to zero (guards + honest `@Nullable` widenings in `AppliedRuleAppsNameCac
    `./gradlew -DENABLE_NULLAWAY=true compileTestJava` runs as the blocking
    `nullaway` job and reports 0 findings across every module.
 3. **Goal 3 — EISOP semantics.** The **EISOP NullnessChecker** was driven clean
-   per module during the campaign; its wiring stays opt-in via
-   `-DENABLE_NULLNESS`. As the *CI* gate it was dropped (hangs ~6h on
-   GitHub Actions) — NullAway is the operating gate.
+   per module during the campaign and is a CI gate again
+   (`-DENABLE_NULLNESS`, `checkerFramework` job): EISOP 3.55.1-eisop1 brought
+   the compile down to minutes, so the former hang no longer applies. Both
+   gates run with `--rerun-tasks`; incremental builds hide their findings.
 
 ## Module scope & dependency order
 
@@ -74,10 +85,14 @@ NullAway-clean (main + test sources) before the next one started.
   justified `@SuppressWarnings("NullAway")`.
 - `./gradlew -DENABLE_NULLAWAY=true compileTestJava` → 0 findings (all modules:
   main + test + testFixtures).
+- `./gradlew -DENABLE_NULLNESS=true compileTestJava` → 0 findings across every
+  module.
 - `./gradlew spotlessCheck` → green.
-- CI (`code_quality.yml`): `nullaway` job **blocking** (ran with
-  `continue-on-error` until the campaign finished); `checkerFramework` job
-  disabled (`if: false`, EISOP hangs on CI).
+- CI (`code_quality.yml`): `nullaway` **blocking**; `checkerFramework` enabled
+  and green.
+- Behaviour is not changed by the annotations. Where the campaign had changed it
+  to satisfy a checker, the original semantics are restored (see "Guards
+  repaired" above).
 - Build/config: Gradle 9.8, JDK 25 toolchain (release 21), clean build compiles
   in ~40 s. Spotless Eclipse formatter + importOrder(`java|javax`, `de.uka`,
   `org.key_project`, `''`, `\#`) + license headers + `removeUnusedImports`.
@@ -99,8 +114,11 @@ NullAway-clean (main + test sources) before the next one started.
   type argument; add `T extends @Nullable Object` bounds only when nullable type
   args must be supported. Do not write `<@Nullable T>`.
 - `@NullUnmarked` only as an escape hatch for legacy pockets; report them.
-- Never change method behavior, only annotations and imports (crash-equivalent
-  guards and scoped, justified suppressions are the only allowed exceptions).
+- Never change method behavior, only annotations and imports. A
+  `Objects.requireNonNull` guard is acceptable **only** where `main` would have
+  thrown at the same point; anywhere else the honest fix is the `@Nullable`
+  annotation on the declaration that receives the value. Scoped, justified
+  suppressions remain the last resort.
 - Every file keeps: license header, javadoc, existing `@formatter:on/off`
   blocks, and the spotless import order.
 
