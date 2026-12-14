@@ -109,7 +109,7 @@ public abstract class FindTaclet extends Taclet {
      *         {@code null} when it is extended; those dereferences are suppressed with a scoped
      *         key.
      */
-    @SuppressWarnings({ "nullness:return.type.incompatible", "nullness:dereference.of.nullable" })
+    @SuppressWarnings({ "return.type.incompatible", "dereference.of.nullable" })
     public ImmutableSet<SchemaVariable> getAssumesAndFindVariables() {
         if (assumesAndFindSchemaVariables == null) {
             TacletSchemaVariableCollector svc = new TacletSchemaVariableCollector();

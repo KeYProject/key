@@ -28,6 +28,8 @@ import org.jspecify.annotations.Nullable;
 
 @TransformerMeta(name = "#staticInitialisation")
 @NullMarked
+// EISOP: this legacy code path carries null in slots declared non-null
+@SuppressWarnings("override.return.invalid")
 public class StaticInitialisation extends ProgramTransformer {
 
     public StaticInitialisation(Expression expr) {

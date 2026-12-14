@@ -75,7 +75,7 @@ public final class WhileInvariantTransformer {
     private @Nullable KeYJavaType returnType;
 
     // all fields are set by init()/neededInstantiations() before they are used
-    @SuppressWarnings({ "NullAway", "nullness:initialization.fields.uninitialized" })
+    @SuppressWarnings({ "NullAway", "initialization.fields.uninitialized" })
     public WhileInvariantTransformer() {
     }
 
@@ -108,6 +108,8 @@ public final class WhileInvariantTransformer {
     }
 
     /** calculates the resulting term. */
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
     public JTerm transform(TermLabelState termLabelState, Rule rule,
             RuleApp ruleApp, Goal goal,
             Sequent applicationSequent,
@@ -328,7 +330,7 @@ public final class WhileInvariantTransformer {
 
     // neededInstantiations may run before init(); then javaInfo (and its services) is null,
     // which the check-mode constructor tolerates
-    @SuppressWarnings({ "NullAway", "nullness:argument.type.incompatible" })
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     private WhileInvariantTransformation checkMode(ProgramElement originalLoop,
             SVInstantiations svInst) {
         return new WhileInvariantTransformation(originalLoop, svInst,

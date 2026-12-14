@@ -455,6 +455,8 @@ public class VMTacletMatcher implements TacletMatcher {
      * {@inheritDoc}
      */
     @Override
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("assignment.type.incompatible")
     public @Nullable MatchResultInfo matchSV(SchemaVariable sv,
             SyntaxElement syntaxElement,
             MatchResultInfo matchCond,

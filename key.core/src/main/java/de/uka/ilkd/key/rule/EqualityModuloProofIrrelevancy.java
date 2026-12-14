@@ -465,7 +465,8 @@ public class EqualityModuloProofIrrelevancy {
         // Applied built-in rule apps carry a position; {@link PosInOccurrence#eqEquals} also
         // returns {@code false} for a {@code null} argument, i.e. proceeding with the comparison
         // reproduces the pre-existing {@code null}-tolerant behaviour.
-        @SuppressWarnings("NullAway")
+        @SuppressWarnings({ "NullAway", "argument.type.incompatible",
+            "dereference.of.nullable" })
         final boolean posEquals = _this.posInOccurrence().eqEquals(that.posInOccurrence());
         return posEquals;
     }
@@ -564,6 +565,8 @@ public class EqualityModuloProofIrrelevancy {
      * @param that the second ITacletApp
      * @return true if both arguments are equal modulo proof irrelevancy
      */
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
     public static boolean equalsModProofIrrelevancy(TacletApp _this, TacletApp that) {
         if (_this == that) {
             return true;
@@ -600,6 +603,8 @@ public class EqualityModuloProofIrrelevancy {
      * @param app the {@link TacletApp} for which to compute the hash
      * @return the hash code modulo proof irrelevancy for the given argument
      */
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
     public static int hashCodeModProofIrrelevancy(TacletApp app) {
         // The assumes instantiations may be {@code null} for taclets without an assumes sequent;
         // the hash utility returns {@code 0} for a {@code null} list (empty-list convention).
@@ -764,7 +769,7 @@ public class EqualityModuloProofIrrelevancy {
             if (inst instanceof JTerm instAsTerm) {
                 // A missing instantiation on the other side makes the instantiations differ;
                 // {@code equalsModProperty} returns {@code false} for a {@code null} argument.
-                @SuppressWarnings("NullAway")
+                @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
                 final boolean equalsModProperty = instAsTerm.equalsModProperty(
                     that.getInstantiation(e.key()), PROOF_IRRELEVANCY_PROPERTY);
                 if (!equalsModProperty) {

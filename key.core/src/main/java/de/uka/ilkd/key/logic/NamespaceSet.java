@@ -77,7 +77,7 @@ public class NamespaceSet {
      * @deprecated use one of the other constructors
      */
     @Deprecated
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     public NamespaceSet(Namespace<QuantifiableVariable> varNS,
             Namespace<Function> funcNS,
             Namespace<Sort> sortNS,

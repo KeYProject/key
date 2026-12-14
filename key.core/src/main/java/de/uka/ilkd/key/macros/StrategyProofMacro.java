@@ -101,8 +101,8 @@ public abstract class StrategyProofMacro extends AbstractProofMacro {
      * it is used; the dereferences of the (nullable) init config and (nullable) rule-app manager
      * are suppressed with a scoped key.
      */
-    @SuppressWarnings({ "NullAway", "nullness:return.type.incompatible",
-        "nullness:dereference.of.nullable" })
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible", "dereference.of.nullable",
+        "return.type.incompatible" })
     @Override
     public ProofMacroFinishedInfo applyTo(UserInterfaceControl uic, Proof proof,
             ImmutableList<Goal> goals, @Nullable PosInOccurrence posInOcc,

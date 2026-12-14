@@ -682,7 +682,7 @@ public class MergeRule implements BuiltInRule {
      *         proof
      *         of the services is suppressed with a scoped key.
      */
-    @SuppressWarnings({ "NullAway", "nullness:dereference.of.nullable" })
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public static ImmutableList<MergePartner> findPotentialMergePartners(Goal goal,
             PosInOccurrence pio) {
 

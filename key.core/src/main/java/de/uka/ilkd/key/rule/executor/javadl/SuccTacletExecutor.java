@@ -35,7 +35,7 @@ public class SuccTacletExecutor extends FindTacletExecutor {
     // The base addToAntec/addToSucc document a "null for head" position; the calls below pass
     // {@code null} or the (possibly absent) whereToAdd position deliberately, although the base
     // parameters are declared @NonNull.
-    @SuppressWarnings("NullAway")
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     @Override
     protected void applyReplacewith(TacletGoalTemplate gt, TermLabelState termLabelState,
             SequentChangeInfo currentSequent,
@@ -61,7 +61,7 @@ public class SuccTacletExecutor extends FindTacletExecutor {
     /**
      * {@inheritDoc}
      */
-    @SuppressWarnings("NullAway")
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     @Override
     protected void applyAdd(Sequent add, TermLabelState termLabelState,
             SequentChangeInfo currentSequent,

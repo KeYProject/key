@@ -210,7 +210,7 @@ public class QueryExpand implements BuiltInRule {
             // The master {@code TermFactory.createTerm} maps a {@code null} bound-variable list to
             // an empty one; {@code TermBuilder.func} (outside this package) forwards to it without
             // declaring the parameter @Nullable. I'm not sure about the third parameter!
-            @SuppressWarnings("NullAway")
+            @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
             final JTerm funcTrm = tb.func(placeHolderResult, lvTrms, null);
             placeHolderResultTrm = funcTrm;
         }

@@ -134,7 +134,7 @@ public abstract class AbstractLoopContractRule extends AbstractAuxiliaryContract
      *         (hence for {@code null}) argument, so the null pass reproduces the pre-existing
      *         behavior; the pass is suppressed with a scoped key.
      */
-    @SuppressWarnings("NullAway")
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     protected boolean contractApplied(final LoopContract contract, final Goal goal) {
         Node selfOrParentNode = goal.node();
         Node previousNode = null;

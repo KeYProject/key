@@ -41,7 +41,8 @@ import static de.uka.ilkd.key.speclang.njml.Translator.raiseError;
 // NullAway: the parser visitor must be able to return {@code null} for absent/unmatched
 // constructs, but a @Nullable type argument cannot be expressed because the (generated)
 // JmlParserBaseVisitor's type variable has no @Nullable upper bound
-@SuppressWarnings("NullAway")
+@SuppressWarnings({ "NullAway", "argument.type.incompatible", "dereference.of.nullable",
+    "return.type.incompatible" })
 class TextualTranslator extends JmlParserBaseVisitor<@Nullable Object> {
 
     private final boolean attachOriginLabel;
@@ -489,7 +490,7 @@ class TextualTranslator extends JmlParserBaseVisitor<@Nullable Object> {
         }
     }
 
-    @SuppressWarnings({ "unchecked", "NullAway" })
+    @SuppressWarnings({ "NullAway", "return.type.incompatible", "unchecked" })
     // NullAway: generic helper must be able to return null for absent (nullable) contexts
     private <T> T accept(@Nullable ParserRuleContext ctx) {
         if (ctx == null) {

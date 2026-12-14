@@ -44,7 +44,7 @@ public class ProblemFinder extends ExpressionBuilder {
      * The overridden declaration requires a non-null return type, but this implementation may
      * legitimately return {@code null}; the difference is suppressed with a scoped key.
      */
-    @SuppressWarnings({ "nullness:override.return.invalid", "NullAway" })
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public @Nullable Object visitFile(JavaKeYParser.FileContext ctx) {
         each(ctx.problem());
@@ -55,7 +55,7 @@ public class ProblemFinder extends ExpressionBuilder {
      * The overridden declaration requires a non-null return type, but this implementation may
      * legitimately return {@code null}; the difference is suppressed with a scoped key.
      */
-    @SuppressWarnings({ "nullness:override.return.invalid", "NullAway" })
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public @Nullable KeYJavaType visitArrayopid(JavaKeYParser.ArrayopidContext ctx) {
         return accept(ctx.typemapping());
@@ -82,8 +82,8 @@ public class ProblemFinder extends ExpressionBuilder {
      *         parameters, which is not a legal location for that annotation. Both differences are
      *         suppressed with scoped keys.
      */
-    @SuppressWarnings({ "nullness:override.return.invalid",
-        "nullness:type.invalid.annotations.on.location", "NullAway" })
+    @SuppressWarnings({ "override.return.invalid",
+        "type.invalid.annotations.on.location", "NullAway" })
     @Override
     public @Nullable JTerm visitProblem(JavaKeYParser.ProblemContext ctx) {
         if (ctx.CHOOSECONTRACT() != null) {
@@ -128,7 +128,7 @@ public class ProblemFinder extends ExpressionBuilder {
      * The overridden declaration requires a non-null return type, but this implementation may
      * legitimately return {@code null}; the difference is suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:override.return.invalid")
+    @SuppressWarnings("override.return.invalid")
     @Override
     public @Nullable Sequent visitTermorseq(JavaKeYParser.TermorseqContext ctx) {
         var obj = super.visitTermorseq(ctx);

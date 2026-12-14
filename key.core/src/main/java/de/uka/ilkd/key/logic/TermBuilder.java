@@ -353,7 +353,8 @@ public class TermBuilder {
      * if the method is no constructor or its class has no enclosing instance. Take care to
      * register it in the namespaces!
      */
-    @SuppressWarnings("NullAway") // null means "not applicable" here
+    // null means "not applicable" here
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public LocationVariable enclosingThisVar(IProgramMethod pm, KeYJavaType classType,
             boolean makeNameUnique) {
         if (!pm.isConstructor()) {
@@ -2052,15 +2053,18 @@ public class TermBuilder {
         for (KeYJavaType c = type; c != null && !c.equals(object); c = javaInfo.getSuperclass(c)) {
             final ProgramVariable field =
                 javaInfo.getAttribute(PipelineConstants.IMPLICIT_ENCLOSING_THIS, c);
-            if (field == null || path.contains(field.getKeYJavaType())) {
+            if (field == null) {
+                continue;
+            }
+            final KeYJavaType enclosingType = java.util.Objects.requireNonNull(
+                field.getKeYJavaType(), "an enclosing instance field has a type");
+            if (path.contains(enclosingType)) {
                 continue;
             }
             final JTerm enclosing = select(field.sort(), h, o, (LocationVariable) field);
             conjuncts.add(not(equals(enclosing, NULL())));
-            path.add(field.getKeYJavaType());
-            collectEnclosingInstancesNotNull(h, enclosing,
-                java.util.Objects.requireNonNull(field.getKeYJavaType()), path,
-                conjuncts);
+            path.add(enclosingType);
+            collectEnclosingInstancesNotNull(h, enclosing, enclosingType, path, conjuncts);
             path.removeLast();
         }
     }

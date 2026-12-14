@@ -328,8 +328,9 @@ public class PrettyPrinter implements Visitor {
      */
     private void printExecutionContextPrefix(IExecutionContext executionContext) {
         if (executionContext instanceof ExecutionContext context) {
-            if (context.getMethodContext() != null) {
-                context.getMethodContext().visit(this);
+            final IProgramMethod methodContext = context.getMethodContext();
+            if (methodContext != null) {
+                methodContext.visit(this);
             }
             layouter.print("@");
             if (context.getTypeReference() != null) {

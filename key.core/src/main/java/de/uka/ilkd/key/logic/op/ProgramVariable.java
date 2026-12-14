@@ -68,16 +68,17 @@ public abstract class ProgramVariable extends JAbstractSortedOperator
      * derived from the type reference; the fallback may still resolve to {@code null} and is
      * passed on to the super class field as in main (EISOP/NullAway suppression).
      */
-    @SuppressWarnings({ "NullAway", "nullness:method.invocation.invalid" })
+    @SuppressWarnings({ "NullAway", "method.invocation.invalid" })
     protected ProgramVariable(ProgramElementName name, @Nullable Sort s, @Nullable TypeReference t,
             @Nullable KeYJavaType containingType, boolean isStatic, boolean isModel,
             boolean isGhost,
             boolean isFinal) {
         super(name, s == null
                 ? Objects.requireNonNull(
-                    Objects.requireNonNull(t, "program variable type").getKeYJavaType(),
-                    "type has no KeYJavaType")
-                        .getSort()
+                    Objects.requireNonNull(
+                        Objects.requireNonNull(t, "program variable type").getKeYJavaType(),
+                        "type has no KeYJavaType").getSort(),
+                    "type has no sort")
                 : s,
             false);
         this.type = t;

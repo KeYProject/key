@@ -35,7 +35,7 @@ public class SLTranslationException extends ProofInputException implements HasLo
         this(message, null, location);
     }
 
-    @SuppressWarnings({ "NullAway", "nullness:argument.type.incompatible" })
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     public SLTranslationException(String message) {
         // main's default: an absent file with an undefined position (Location tolerates null
         // fileUri at runtime, cf. UNDEFINED and fromToken).

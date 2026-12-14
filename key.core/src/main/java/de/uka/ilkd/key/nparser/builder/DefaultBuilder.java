@@ -132,7 +132,7 @@ public class DefaultBuilder extends AbstractBuilder<Object> {
         return mapOf(ctx.arg_sorts_or_formula_helper());
     }
 
-    @SuppressWarnings({ "nullness:override.return.invalid", "NullAway" })
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public @Nullable Sort visitArg_sorts_or_formula_helper(
             JavaKeYParser.Arg_sorts_or_formula_helperContext ctx) {
@@ -301,7 +301,7 @@ public class DefaultBuilder extends AbstractBuilder<Object> {
      * (nullable) accepted list is suppressed with a scoped key.
      */
     @Override
-    @SuppressWarnings("nullness:dereference.of.nullable")
+    @SuppressWarnings("dereference.of.nullable")
     public Object visitVarIds(JavaKeYParser.VarIdsContext ctx) {
         Collection<String> ids = Objects.requireNonNull(accept(ctx.simple_ident_comma_list()));
         List<ParsableVariable> list = new ArrayList<>(ids.size());
@@ -352,8 +352,8 @@ public class DefaultBuilder extends AbstractBuilder<Object> {
      * inference difference is suppressed with a scoped key. The looked-up parametric sort
      * declaration is asserted present below; its dereference is suppressed with a scoped key.
      */
-    @SuppressWarnings({ "nullness:type.arguments.not.inferred",
-        "nullness:dereference.of.nullable", "NullAway" })
+    @SuppressWarnings({ "type.arguments.not.inferred",
+        "dereference.of.nullable", "NullAway" })
     @Override
     public Sort visitSortId(JavaKeYParser.SortIdContext ctx) {
         String primitiveName = ctx.id.getText();
@@ -427,7 +427,7 @@ public class DefaultBuilder extends AbstractBuilder<Object> {
      * the dereference of the (nullable) type reference is suppressed with a scoped key.
      */
     @Override
-    @SuppressWarnings({ "nullness:dereference.of.nullable", "NullAway" })
+    @SuppressWarnings({ "dereference.of.nullable", "NullAway" })
     public KeYJavaType visitTypemapping(JavaKeYParser.TypemappingContext ctx) {
         boolean array = false;
         StringBuilder type = new StringBuilder(visitSimple_ident_dots(ctx.simple_ident_dots()));
@@ -482,7 +482,7 @@ public class DefaultBuilder extends AbstractBuilder<Object> {
      * The overridden declaration requires a non-null return type, but this implementation may
      * legitimately return {@code null}; the difference is suppressed with a scoped key.
      */
-    @SuppressWarnings({ "nullness:override.return.invalid", "NullAway" })
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public @Nullable List<GenericParameter> visitFormal_sort_param_decls(
             JavaKeYParser.Formal_sort_param_declsContext ctx) {
@@ -493,7 +493,7 @@ public class DefaultBuilder extends AbstractBuilder<Object> {
      * The overridden declaration requires a non-null return type, but this implementation may
      * legitimately return {@code null}; the difference is suppressed with a scoped key.
      */
-    @SuppressWarnings({ "nullness:override.return.invalid", "NullAway" })
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public @Nullable GenericParameter visitFormal_sort_param_decl(
             JavaKeYParser.Formal_sort_param_declContext ctx) {

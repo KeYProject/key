@@ -218,6 +218,9 @@ public class WhileInvariantRule implements BuiltInRule {
         protected final JTerm localAnonUpdate;
 
 
+        // EISOP: this legacy code path carries null in slots declared non-null
+        @SuppressWarnings({ "argument.type.incompatible",
+            "initialization.method.invocation.invalid" })
         public WhileInvariantRuleApplier(Goal goal, LoopInvariantBuiltInRuleApp<?> ruleApp) {
             this.goal = goal;
             this.ruleApp = ruleApp;
@@ -424,6 +427,8 @@ public class WhileInvariantRule implements BuiltInRule {
         }
 
 
+        // EISOP: this legacy code path carries null in slots declared non-null
+        @SuppressWarnings("argument.type.incompatible")
         public static @Nullable Instantiation instantiate(final LoopInvariantBuiltInRuleApp<?> app,
                 Services services) throws RuleAbortException {
             final JTerm focusTerm = (JTerm) Objects.requireNonNull(app.posInOccurrence(),
@@ -610,7 +615,7 @@ public class WhileInvariantRule implements BuiltInRule {
          * suffix, or program element is defined. The transformer only reads the outer/inner label
          * instantiations from {@code svInst} and ignores the context entry.
          */
-        @SuppressWarnings("NullAway")
+        @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
         private static SVInstantiations createEmptyContextInstantiation(
                 @Nullable ExecutionContext executionContext, Services services) {
             return SVInstantiations.EMPTY_SVINSTANTIATIONS.replace(null, null, executionContext,

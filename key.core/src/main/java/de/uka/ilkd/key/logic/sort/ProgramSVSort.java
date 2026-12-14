@@ -290,7 +290,7 @@ public abstract class ProgramSVSort extends SortImpl {
      * and therefore blocks on the same class initializer, so a half-built sort is never observable;
      * hence the sanctioned constructor-leak-into-registry suppression.
      */
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     protected ProgramSVSort(Name name) {
         super(name, DefaultImmutableSet.nil(), false);
         NAME2SORT.put(name, this);

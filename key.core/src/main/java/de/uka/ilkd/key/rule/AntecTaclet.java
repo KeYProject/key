@@ -27,8 +27,10 @@ import org.checkerframework.checker.nullness.qual.EnsuresNonNull;
  * An AntecTaclet represents a taclet whose find part has to match a top level formula in the
  * antecedent of the sequent.
  */
-@SuppressWarnings({ "unchecked", "rawtypes" }) // inherits the deliberately raw getExecutor(), see
-                                               // Taclet
+@SuppressWarnings({ "override.receiver.invalid", "rawtypes", "unchecked" }) // inherits the
+                                                                            // deliberately raw
+                                                                            // getExecutor(), see
+// Taclet
 public class AntecTaclet extends FindTaclet {
     /**
      * creates a Schematic Theory Specific Rule (Taclet) with the given parameters.

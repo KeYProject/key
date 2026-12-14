@@ -92,7 +92,7 @@ public class NoFindTacletBuilder extends TacletBuilder<NoFindTaclet> {
      * suppressed.
      */
     @Override
-    @SuppressWarnings({ "NullAway", "nullness:argument.type.incompatible" })
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     public NoFindTacletBuilder copy() {
         var rb = new NoFindTacletBuilder();
         rb.setAnnotations(tacletAnnotations);

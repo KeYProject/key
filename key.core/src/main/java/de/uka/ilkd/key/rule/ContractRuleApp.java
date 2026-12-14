@@ -124,7 +124,7 @@ public class ContractRuleApp extends AbstractContractRuleApp<UseOperationContrac
      * The occurrence position of a closed contract application is guaranteed to carry a term; the
      * dereference of the (nullable) position is suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:dereference.of.nullable")
+    @SuppressWarnings("dereference.of.nullable")
     public @Nullable JTerm programTerm() {
         if (posInOccurrence() != null) {
             return TermBuilder.goBelowUpdates((JTerm) posInOccurrence().subTerm());

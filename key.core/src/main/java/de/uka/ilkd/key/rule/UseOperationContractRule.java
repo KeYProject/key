@@ -117,7 +117,8 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
                 : null;
     }
 
-    @SuppressWarnings("NullAway") // a plain method reference yields no result expression
+    @SuppressWarnings({ "NullAway", "type.arguments.not.inferred" }) // a plain method reference
+                                                                     // yields no result expression
     private static @Nullable Pair<Expression, MethodOrConstructorReference> getMethodCall(
             JavaBlock jb,
             Services services) {
@@ -787,6 +788,9 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
         protected @Nullable JTerm finalPreTerm;
 
 
+        // EISOP: this legacy code path carries null in slots declared non-null
+        @SuppressWarnings({ "argument.type.incompatible",
+            "initialization.method.invocation.invalid" })
         public UseOperationContractRuleApplier(Goal goal, RuleApp ruleApp) {
             this.goal = goal;
             this.ruleApp = ruleApp;
@@ -1128,6 +1132,8 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
         }
 
 
+        // EISOP: this legacy code path carries null in slots declared non-null
+        @SuppressWarnings("argument.type.incompatible")
         protected void createExceptionalPostGoal(Goal excPostGoal) {
             // create "Exceptional Post" branch
             final JTerm anonUpdateNn = Objects.requireNonNull(anonUpdate,

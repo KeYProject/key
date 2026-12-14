@@ -11,6 +11,8 @@ import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.declaration.MemberDeclaration;
 import de.uka.ilkd.key.java.ast.declaration.ModifierKind;
 
+import org.key_project.logic.sort.Sort;
+
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
@@ -96,13 +98,18 @@ public abstract class SLExpressionResolver {
      */
     private boolean isAccessibleInSubclass(MemberDeclaration md, KeYJavaType containingType,
             KeYJavaType receiverType) {
+        final Sort containingSort =
+            java.util.Objects.requireNonNull(containingType.getSort(), "containing type sort");
+        final Sort receiverSort =
+            java.util.Objects.requireNonNull(receiverType.getSort(), "receiver type sort");
         return javaInfo.enclosingClasses().innermost(specInClass,
-            subclass -> java.util.Objects.requireNonNull(subclass.getSort())
-                    .extendsTrans(java.util.Objects.requireNonNull(containingType.getSort()))
-                    && (md.isStatic()
-                            || java.util.Objects.requireNonNull(receiverType.getSort())
-                                    .extendsTrans(subclass.getSort())) ? subclass
-                                            : null) != null;
+            subclass -> {
+                final Sort subclassSort =
+                    java.util.Objects.requireNonNull(subclass.getSort(), "subclass sort");
+                return subclassSort.extendsTrans(containingSort)
+                        && (md.isStatic() || receiverSort.extendsTrans(subclassSort)) ? subclass
+                                : null;
+            }) != null;
     }
 
 

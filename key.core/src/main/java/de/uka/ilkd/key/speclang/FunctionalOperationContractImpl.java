@@ -348,7 +348,7 @@ public class FunctionalOperationContractImpl implements FunctionalOperationContr
     // (see the @Nullable atPre-related getters of the interface); the term maps below store such
     // nulls as-is, which the replacement-map construction tolerates.
     @Deprecated
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     protected Map<JTerm, JTerm> getReplaceMap(LocationVariable heap, JTerm heapTerm,
             @Nullable JTerm selfTerm,
             @Nullable ImmutableList<JTerm> paramTerms, @Nullable JTerm resultTerm,
@@ -379,7 +379,7 @@ public class FunctionalOperationContractImpl implements FunctionalOperationContr
      *         dereference
      *         is suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:dereference.of.nullable")
+    @SuppressWarnings("dereference.of.nullable")
     protected Map<JTerm, JTerm> getReplaceMap(Map<LocationVariable, JTerm> heapTerms,
             @Nullable JTerm selfTerm,
             @Nullable ImmutableList<JTerm> paramTerms, @Nullable JTerm resultTerm,
@@ -724,7 +724,7 @@ public class FunctionalOperationContractImpl implements FunctionalOperationContr
      * text generation ({@link #getClauseText}, {@link #getModifiableText}) explicitly skips
      * {@code null} clauses, so the resulting entries are stored as-is.
      */
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     public static String getText(FunctionalOperationContract contract,
             ImmutableList<JTerm> contractParams, @Nullable JTerm resultTerm,
             @Nullable JTerm contractSelf,
@@ -1433,7 +1433,7 @@ public class FunctionalOperationContractImpl implements FunctionalOperationContr
      * {@link OpReplacer#replace(de.uka.ilkd.key.logic.JTerm)}, which {@code getDep}'s
      * {@code @Nullable} contract allows.
      */
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     @Override
     public @Nullable JTerm getDep(LocationVariable heap, boolean atPre,
             @Nullable LocationVariable selfVar,
@@ -1476,7 +1476,7 @@ public class FunctionalOperationContractImpl implements FunctionalOperationContr
      * {@link OpReplacer#replace(de.uka.ilkd.key.logic.JTerm)}, which {@code getDep}'s
      * {@code @Nullable} contract allows.
      */
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     @Override
     public @Nullable JTerm getDep(LocationVariable heap, boolean atPre, JTerm heapTerm,
             @Nullable JTerm selfTerm,

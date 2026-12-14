@@ -94,8 +94,8 @@ public abstract class FunctionalAuxiliaryContract<T extends AuxiliaryContract> i
      *        {@link #id()}, assigned above; the overrides merely delegate to the same set or to the
      *        fully-initialized loop contract).
      */
-    @SuppressWarnings({ "nullness:method.invocation.invalid",
-        "nullness:argument.type.incompatible" })
+    @SuppressWarnings({ "method.invocation.invalid",
+        "argument.type.incompatible" })
     FunctionalAuxiliaryContract(T contract, int id) {
         this.contract = contract;
         this.id = id;

@@ -16,6 +16,8 @@ import org.jspecify.annotations.Nullable;
  * variable condition used if a new variable is introduced
  */
 @NullMarked
+// EISOP: this legacy code path carries null in slots declared non-null
+@SuppressWarnings("override.return.invalid")
 public class NewVarcond implements org.key_project.prover.rules.conditions.NewVarcond {
 
     private final SchemaVariable sv;

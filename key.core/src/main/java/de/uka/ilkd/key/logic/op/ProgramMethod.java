@@ -265,7 +265,7 @@ public final class ProgramMethod extends ObserverFunction
     // getChildAt never yields a child (getChildCount()==0); honest @Nullable conflicts with the
     // @NonNull NonTerminalProgramElement base — base widening deferred to the getChildAt-base item
     // (see progress ledger)
-    @SuppressWarnings({ "nullness:override.return.invalid", "NullAway" })
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     public @Nullable ProgramElement getChildAt(int i) {
         return null;
     }

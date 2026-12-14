@@ -45,7 +45,7 @@ public class LexPathOrdering implements TermOrdering {
      * arguments; this value is never null in practice, so the difference is suppressed with a
      * scoped key.
      */
-    @SuppressWarnings("nullness:type.argument.type.incompatible")
+    @SuppressWarnings("type.argument.type.incompatible")
     private final ThreadLocal<java.util.HashMap<CacheKey, CompRes>> callMemo =
         ThreadLocal.withInitial(java.util.HashMap::new);
 

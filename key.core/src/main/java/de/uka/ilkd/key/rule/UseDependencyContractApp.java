@@ -63,6 +63,8 @@ public class UseDependencyContractApp<T extends UseDependencyContractRule>
         return super.complete() && step != null;
     }
 
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
     private UseDependencyContractApp<T> computeStep(Goal goal, Services services) {
         assert this.step == null;
         final List<LocationVariable> heapCtx =

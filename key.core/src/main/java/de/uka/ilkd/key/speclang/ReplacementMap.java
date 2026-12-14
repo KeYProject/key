@@ -105,9 +105,18 @@ public abstract class ReplacementMap<S extends Sorted & SyntaxElement>
      * @param newRemembranceHeaps new remembrance heaps.
      * @param services services.
      */
-    @SuppressWarnings("NullAway") // newRemembranceHeaps may lack an entry for a heap present in
-                                  // oldRemembranceHeaps; main stores a null mapping in that case
-                                  // (the wrapped LinkedHashMap accepts null values)
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible", "dereference.of.nullable" }) // newRemembranceHeaps
+                                                                                               // may
+                                                                                               // lack
+                                                                                               // an
+                                                                                               // entry
+                                                                                               // for
+                                                                                               // a
+                                                                                               // heap
+                                                                                               // present
+                                                                                               // in
+    // oldRemembranceHeaps; main stores a null mapping in that case
+    // (the wrapped LinkedHashMap accepts null values)
     public void replaceRemembranceHeaps(
             final Map<LocationVariable, LocationVariable> oldRemembranceHeaps,
             final Map<LocationVariable, ? extends S> newRemembranceHeaps, final Services services) {

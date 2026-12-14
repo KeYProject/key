@@ -154,8 +154,8 @@ public class TryCloseMacro extends AbstractProofMacro {
      * may legitimately be <code>null</code> (no progress reports desired); the progress-bar
      * listeners accept that too, so passing it on is suppressed with a scoped key.
      */
-    @SuppressWarnings({ "NullAway", "nullness:return.type.incompatible",
-        "nullness:argument.type.incompatible" })
+    @SuppressWarnings({ "NullAway", "return.type.incompatible",
+        "argument.type.incompatible" })
     @Override
     public ProofMacroFinishedInfo applyTo(UserInterfaceControl uic, Proof proof,
             ImmutableList<Goal> goals, @Nullable PosInOccurrence posInOcc,

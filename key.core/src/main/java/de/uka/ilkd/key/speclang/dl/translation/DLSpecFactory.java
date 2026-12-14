@@ -298,10 +298,10 @@ public final class DLSpecFactory {
         final boolean isLibraryClass = ((TypeDeclaration) Objects.requireNonNull(
             Objects.requireNonNull(pm.getContainerType(), "no container type").getJavaType(),
             "no java type")).isLibraryClass();
-        @SuppressWarnings("NullAway") // DL contracts support neither measured_by/axioms clauses nor
-                                      // a self or result variable for static/constructor contracts;
-                                      // the params of ContractFactory.func are @NonNull but should
-                                      // be @Nullable (like the JML path)
+        @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+        // DL contracts support neither measured_by/axioms clauses nor a self or result variable
+        // for static/constructor contracts; the params of ContractFactory.func are @NonNull but
+        // should be @Nullable (like the JML path)
         FunctionalOperationContract contract = cf.func(name, pm.getContainerType(), pm,
             modalityKind, pres,
             new LinkedHashMap<>(), null, // TODO measured_by in DL contracts

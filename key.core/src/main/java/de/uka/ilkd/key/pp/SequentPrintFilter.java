@@ -91,7 +91,7 @@ public abstract class SequentPrintFilter {
      * The antecedent and succedent filter lists are re-initialized before they are appended to
      * below; the dereferences of the (nullable) list fields are suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:dereference.of.nullable")
+    @SuppressWarnings("dereference.of.nullable")
     protected void filterIdentity() {
         antec = ImmutableList.nil();
         Iterator<SequentFormula> it = originalSequent.antecedent().iterator();

@@ -119,7 +119,7 @@ public abstract class AbstractTermTransformer extends JAbstractSortedOperator
      * initializer, so a half-built transformer is never observable; hence the sanctioned
      * constructor-leak-into-registry suppression.
      */
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     protected AbstractTermTransformer(Name name, int arity, Sort sort) {
         super(name, createMetaSortArray(arity), sort, false);
         NAME_TO_META_OP.put(name.toString(), this);

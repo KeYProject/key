@@ -11,6 +11,7 @@ import de.uka.ilkd.key.java.ast.ContextStatementBlock;
 import de.uka.ilkd.key.java.ast.Statement;
 import de.uka.ilkd.key.java.ast.StatementBlock;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
+import de.uka.ilkd.key.java.ast.abstraction.Type;
 import de.uka.ilkd.key.java.ast.declaration.ClassDeclaration;
 import de.uka.ilkd.key.java.ast.statement.MethodBodyStatement;
 import de.uka.ilkd.key.ldt.JavaDLTheory;
@@ -120,7 +121,7 @@ public class TacletGenerator {
 
     // selfSV is null for static targets; the resulting \notfreein condition without a self
     // schema variable is meaningless but preserved as in the original code.
-    @SuppressWarnings({ "NullAway", "nullness:argument.type.incompatible" })
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     public Taclet generateRelationalRepresentsTaclet(Name tacletName, JTerm originalAxiom,
             KeYJavaType kjt, IObserverFunction target, List<LocationVariable> heaps,
             @Nullable LocationVariable self, ImmutableList<LocationVariable> paramVars,
@@ -230,14 +231,17 @@ public class TacletGenerator {
         for (var heap : heaps) {
             if (target.getStateCount() >= 1) {
                 pvs = pvs.append(heap);
-                TermSV heapSV = createSchemaVariable(heap);
+                final TermSV heapSV = Objects.requireNonNull(createSchemaVariable(heap),
+                    "no schema variable for " + heap);
                 svs = svs.append(heapSV);
                 heapSVs.add(heapSV);
                 if (target.getStateCount() == 2) {
                     pvs = pvs.append(atPreVars.get(heap));
-                    heapSV = createSchemaVariable(atPreVars.get(heap));
-                    svs = svs.append(heapSV);
-                    heapSVs.add(heapSV);
+                    final TermSV atPreHeapSV =
+                        Objects.requireNonNull(createSchemaVariable(atPreVars.get(heap)),
+                            "no schema variable for the atPre heap");
+                    svs = svs.append(atPreHeapSV);
+                    heapSVs.add(atPreHeapSV);
                 }
             }
         }
@@ -263,8 +267,9 @@ public class TacletGenerator {
         result = result.union(limited.second);
 
         // create if sequent
-        final boolean finalClass = kjt.getJavaType() instanceof ClassDeclaration
-                && ((ClassDeclaration) kjt.getJavaType()).isFinal();
+        final Type javaType = kjt.getJavaType();
+        final boolean finalClass =
+            javaType instanceof ClassDeclaration cd && cd.isFinal();
         final Sequent ifSeq;
         if (target.isStatic()) {
             ifSeq = null;
@@ -642,7 +647,7 @@ public class TacletGenerator {
 
         // The receiver is null for static targets; MethodBodyStatement then substitutes the
         // method's container type as context (see its constructor), so null is legitimate here.
-        @SuppressWarnings({ "NullAway", "nullness:argument.type.incompatible" })
+        @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
         final MethodBodyStatement mbs = new MethodBodyStatement(targetImpl, selfProgSV,
             resultProgSV, ImmutableList.of(paramProgSVs));
         final JavaBlock findBlock = JavaBlock.createJavaBlock(new ContextStatementBlock(mbs, null));
@@ -703,6 +708,8 @@ public class TacletGenerator {
     }
 
 
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
     public ImmutableSet<Taclet> generatePartialInvTaclet(Name name, List<TermSV> heapSVs,
             JOperatorSV selfSV, JOperatorSV eqSV, JTerm term, KeYJavaType kjt,
             ImmutableSet<Pair<Sort, IObserverFunction>> toLimit, boolean isStatic, boolean isFree,
@@ -871,7 +878,7 @@ public class TacletGenerator {
      * Creates a term without term labels. {@link TermFactory#createTerm} declares the labels
      * argument {@code @NonNull} although its implementation treats {@code null} as "no labels".
      */
-    @SuppressWarnings({ "NullAway", "nullness:argument.type.incompatible" })
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     private JTerm createTermWithoutLabels(TermFactory tf, Operator op, JTerm[] subs,
             @Nullable ImmutableList<QuantifiableVariable> boundVars) {
         return tf.createTerm(op, subs, boundVars, null);
@@ -883,7 +890,7 @@ public class TacletGenerator {
      * its context field nullable in practice and null-guards all accessors, although its
      * constructor declares the argument {@code @NonNull}.
      */
-    @SuppressWarnings({ "NullAway", "nullness:argument.type.incompatible" })
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     private ContextStatementBlock contextStatementBlock(Statement s) {
         return new ContextStatementBlock(s, null);
     }
@@ -1131,8 +1138,8 @@ public class TacletGenerator {
 
     private JTerm prepareExactInstanceGuard(KeYJavaType kjt, IObserverFunction target,
             TermServices services, final @Nullable JOperatorSV selfSV) {
-        final boolean finalClass = kjt.getJavaType() instanceof ClassDeclaration
-                && ((ClassDeclaration) kjt.getJavaType()).isFinal();
+        final Type javaType = kjt.getJavaType();
+        final boolean finalClass = javaType instanceof ClassDeclaration cd && cd.isFinal();
         // TODO: exact instance necessary?
         // or better: instance(finalClass, selfSV, services)?
         final TermBuilder TB = services.getTermBuilder();

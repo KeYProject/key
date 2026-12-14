@@ -1084,7 +1084,7 @@ public interface AuxiliaryContract extends SpecificationElement {
         // A null label denotes an unlabeled outer break/continue (see
         // OuterBreakContinueAndReturnCollector#isJumpToOuterLabel); createFlags() maps such a label
         // to a flag with an empty infix, so these nulls are a genuine part of the data model.
-        @SuppressWarnings("nullness:argument.type.incompatible")
+        @SuppressWarnings("argument.type.incompatible")
         private Set<Label> collectLabels(final List<? extends LabelJumpStatement> jumps) {
             final Set<Label> result = new LinkedHashSet<>();
             for (LabelJumpStatement jump : jumps) {

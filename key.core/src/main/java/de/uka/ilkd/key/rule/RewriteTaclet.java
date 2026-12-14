@@ -100,7 +100,7 @@ public class RewriteTaclet extends FindTaclet {
      * (it is called from the base constructor); this override's implicit {@code @Initialized}
      * receiver is the default, and the difference is suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:override.receiver.invalid")
+    @SuppressWarnings("override.receiver.invalid")
     @Override
     @EnsuresNonNull("executor")
     protected void createAndInitializeExecutor() {
@@ -130,7 +130,7 @@ public class RewriteTaclet extends FindTaclet {
      *         sub-term
      *         of the position iterator exists; the dereferences are suppressed with a scoped key.
      */
-    @SuppressWarnings({ "NullAway", "nullness:dereference.of.nullable" })
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public @Nullable MatchConditions checkPrefix(
             PosInOccurrence p_pos,
             MatchConditions p_mc) {
@@ -217,7 +217,7 @@ public class RewriteTaclet extends FindTaclet {
      * suppressed with a scoped key.
      */
     @Override
-    @SuppressWarnings({ "NullAway", "nullness:dereference.of.nullable" })
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     protected StringBuffer toStringFind(StringBuffer sb) {
         StringBuffer res = super.toStringFind(sb);
         return res.append(applicationRestriction().toString(needsSameUpdateLevel()));

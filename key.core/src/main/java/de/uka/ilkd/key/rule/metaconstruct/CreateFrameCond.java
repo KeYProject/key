@@ -155,7 +155,6 @@ public final class CreateFrameCond extends AbstractTermTransformer {
 
     private static void put(Map<LocationVariable, Map<JTerm, JTerm>> map, LocationVariable key,
             JTerm t1, JTerm t2) {
-        map.computeIfAbsent(key, k -> new LinkedHashMap<>());
-        map.get(key).put(t1, t2);
+        map.computeIfAbsent(key, k -> new LinkedHashMap<>()).put(t1, t2);
     }
 }

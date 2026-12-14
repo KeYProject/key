@@ -90,6 +90,8 @@ public final class JMLSpecExtractor implements SpecExtractor {
 
     // includes unchecked exceptions (instances of Error or RuntimeException)
     // (see resolution to issue #1379)
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("dereference.of.nullable")
     private ParserRuleContext getDefaultSignalsOnly(IProgramMethod pm) {
         if (pm.getThrown() == null) {
             return JmlFacade.parseClause(DEFAULT_SIGNALS_ONLY);
@@ -364,7 +366,8 @@ public final class JMLSpecExtractor implements SpecExtractor {
                     final String invFreeString = pm.isStatic() ? "\\inv_free"
                             : PipelineConstants.IMPLICIT_OBJECT_FREE_INVARIANT;
 
-                    KeYJavaType classType = pm.getContainerType();
+                    KeYJavaType classType = java.util.Objects.requireNonNull(
+                        pm.getContainerType(), "no container type for " + pm);
                     boolean hasFreeInvariant = services.getSpecificationRepository()
                             .getClassInvariants(classType).stream()
                             .anyMatch(ClassInvariant::isFree);

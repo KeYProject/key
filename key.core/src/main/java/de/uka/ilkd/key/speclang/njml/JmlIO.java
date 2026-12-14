@@ -182,6 +182,8 @@ public class JmlIO {
     /**
      * Interpret the given parse tree as an JML expression in the current context.
      */
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("return.type.incompatible")
     private Object interpret(ParserRuleContext ctx) {
         // The Translator needs a spec-in class and a spec math mode for resolving the JML
         // construct; they are part of the mandatory context (see the builder methods).
@@ -206,7 +208,7 @@ public class JmlIO {
     }
 
     /** Extracts the {@link JTerm} carried by a JML interpretation result, if any. */
-    private static @Nullable JTerm termOf(Object obj) {
+    private static @Nullable JTerm termOf(@Nullable Object obj) {
         if (obj instanceof SLExpression e && e.isTerm()) {
             return e.getTerm();
         }

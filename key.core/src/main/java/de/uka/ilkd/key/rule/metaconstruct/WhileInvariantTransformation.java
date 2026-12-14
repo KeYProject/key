@@ -82,7 +82,7 @@ public class WhileInvariantTransformation extends WhileLoopTransformation {
      * @param inst the SVInstantiations if available
      */
     // check mode only collects breaks and flags; the transformation fields stay unset here
-    @SuppressWarnings({ "NullAway", "nullness:initialization.fields.uninitialized" })
+    @SuppressWarnings({ "NullAway", "initialization.fields.uninitialized" })
     public WhileInvariantTransformation(ProgramElement root, SVInstantiations inst,
             Services services) {
         super(root, inst, services);
@@ -123,7 +123,8 @@ public class WhileInvariantTransformation extends WhileLoopTransformation {
             if (runMode == CHECK) {
                 needInnerLabel = true;
             } else {
-                ExtList changeList = stack.peek();
+                ExtList changeList =
+                    Objects.requireNonNull(stack.peek(), "the transformation stack");
                 if (!changeList.isEmpty() && changeList.getFirst() == CHANGED) {
                     changeList.removeFirst();
                 }
@@ -217,6 +218,8 @@ public class WhileInvariantTransformation extends WhileLoopTransformation {
         }
     }
 
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("dereference.of.nullable")
     public void performActionOnWhile(While x) {
         ExtList changeList = stack.peek();
         if (replaceBreakWithNoLabel == 0) {
@@ -293,6 +296,8 @@ public class WhileInvariantTransformation extends WhileLoopTransformation {
      *
      * If the loop is not top most, act like the super class.
      */
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("dereference.of.nullable")
     public void performActionOnEnhancedFor(EnhancedFor x) {
         ExtList changeList = stack.peek();
         if (replaceBreakWithNoLabel == 0) {

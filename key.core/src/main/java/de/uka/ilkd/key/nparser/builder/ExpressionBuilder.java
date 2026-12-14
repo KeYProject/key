@@ -102,7 +102,7 @@ public class ExpressionBuilder extends DefaultBuilder {
      * under initialization (EISOP initialization check); safe here because it only stores the
      * freshly-constructed {@code schemaNamespace} parameter, suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     public ExpressionBuilder(Services services, NamespaceSet nss,
             Namespace<SchemaVariable> schemaNamespace) {
         super(services, nss);
@@ -203,7 +203,7 @@ public class ExpressionBuilder extends DefaultBuilder {
         return updateOrigin(a, ctx, services);
     }
 
-    @SuppressWarnings({ "nullness:override.return.invalid", "NullAway" })
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public @Nullable JTerm visitTermEOF(JavaKeYParser.TermEOFContext ctx) {
         return accept(ctx.term());
@@ -220,7 +220,7 @@ public class ExpressionBuilder extends DefaultBuilder {
         return updateOrigin(a, ctx, services);
     }
 
-    @SuppressWarnings({ "nullness:override.return.invalid", "NullAway" })
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public @Nullable JTerm visitEquivalence_term(JavaKeYParser.Equivalence_termContext ctx) {
         JTerm a = accept(ctx.a);
@@ -266,7 +266,7 @@ public class ExpressionBuilder extends DefaultBuilder {
         return binaryTerm(ctx, Junctor.IMP, termL, termR);
     }
 
-    @SuppressWarnings({ "nullness:override.return.invalid", "NullAway" })
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public @Nullable JTerm visitDisjunction_term(JavaKeYParser.Disjunction_termContext ctx) {
         JTerm t = accept(ctx.a);
@@ -276,7 +276,7 @@ public class ExpressionBuilder extends DefaultBuilder {
         return t;
     }
 
-    @SuppressWarnings({ "nullness:override.return.invalid", "NullAway" })
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public @Nullable JTerm visitConjunction_term(JavaKeYParser.Conjunction_termContext ctx) {
         JTerm t = accept(ctx.a);
@@ -293,7 +293,7 @@ public class ExpressionBuilder extends DefaultBuilder {
      * runs; the {@code override.return.invalid} and dereference warnings are suppressed with
      * scoped keys.
      */
-    @SuppressWarnings({ "nullness:override.return.invalid", "nullness:dereference.of.nullable",
+    @SuppressWarnings({ "override.return.invalid", "dereference.of.nullable",
         "NullAway" })
     @Override
     public @Nullable Object visitUnary_minus_term(JavaKeYParser.Unary_minus_termContext ctx) {
@@ -337,7 +337,7 @@ public class ExpressionBuilder extends DefaultBuilder {
         return result;
     }
 
-    @SuppressWarnings({ "nullness:override.return.invalid", "NullAway" })
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public @Nullable JTerm visitNegation_term(JavaKeYParser.Negation_termContext ctx) {
         JTerm termL = Objects.requireNonNull(accept(ctx.sub), "a negation needs a subterm");
@@ -432,7 +432,7 @@ public class ExpressionBuilder extends DefaultBuilder {
     }
 
 
-    @SuppressWarnings({ "nullness:override.return.invalid", "NullAway" })
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public @Nullable Object visitStrong_arith_term_1(JavaKeYParser.Strong_arith_term_1Context ctx) {
         JTerm termL = Objects.requireNonNull(accept(ctx.a),
@@ -460,7 +460,7 @@ public class ExpressionBuilder extends DefaultBuilder {
      * runs and that the checked location sets exist; the {@code override.return.invalid} and
      * dereference warnings are suppressed with scoped keys.
      */
-    @SuppressWarnings({ "nullness:override.return.invalid", "nullness:dereference.of.nullable",
+    @SuppressWarnings({ "override.return.invalid", "dereference.of.nullable",
         "NullAway" })
     @Override
     public @Nullable Object visitStrong_arith_term_2(JavaKeYParser.Strong_arith_term_2Context ctx) {
@@ -525,7 +525,7 @@ public class ExpressionBuilder extends DefaultBuilder {
         }
     }
 
-    @SuppressWarnings({ "nullness:override.return.invalid", "NullAway" })
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public @Nullable Object visitBracket_term(JavaKeYParser.Bracket_termContext ctx) {
         JTerm t = Objects.requireNonNull(accept(ctx.primitive_labeled_term()),
@@ -639,7 +639,7 @@ public class ExpressionBuilder extends DefaultBuilder {
         return JavaDLSequentKit.createSequent(ant, suc);
     }
 
-    @SuppressWarnings({ "nullness:override.return.invalid", "NullAway" })
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public @Nullable Sequent visitSeqEOF(JavaKeYParser.SeqEOFContext ctx) {
         return accept(ctx.seq());
@@ -649,7 +649,7 @@ public class ExpressionBuilder extends DefaultBuilder {
      * The overridden declaration requires a non-null return type, but this implementation may
      * legitimately return {@code null}; the difference is suppressed with a scoped key.
      */
-    @SuppressWarnings({ "nullness:override.return.invalid", "NullAway" })
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public @Nullable Object visitTermorseq(JavaKeYParser.TermorseqContext ctx) {
         JTerm head = accept(ctx.head);
@@ -924,7 +924,7 @@ public class ExpressionBuilder extends DefaultBuilder {
      * {@link de.uka.ilkd.key.java.TypeConverter#getHeapLDT()}), enforced non-null with an explicit
      * check below.
      */
-    @SuppressWarnings("nullness:dereference.of.nullable")
+    @SuppressWarnings("dereference.of.nullable")
     public JTerm createAttributeTerm(@Nullable JTerm prefix, Operator attribute,
             ParserRuleContext ctx) {
         JTerm result = prefix;
@@ -1061,7 +1061,7 @@ public class ExpressionBuilder extends DefaultBuilder {
                 .convertToLogicElement(new StringLiteral(StringLiteral.quote(content)));
     }
 
-    @SuppressWarnings({ "nullness:override.return.invalid", "NullAway" })
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public @Nullable Object visitCast_term(JavaKeYParser.Cast_termContext ctx) {
         JTerm result = accept(ctx.sub);
@@ -1110,7 +1110,7 @@ public class ExpressionBuilder extends DefaultBuilder {
      * The parser guarantees that the heap-update target and value are present when this visitor
      * runs; both are enforced non-null with explicit checks below.
      */
-    @SuppressWarnings("nullness:dereference.of.nullable")
+    @SuppressWarnings("dereference.of.nullable")
     @Override
     public Object visitBracket_access_heap_update(
             JavaKeYParser.Bracket_access_heap_updateContext ctx) {
@@ -1130,7 +1130,7 @@ public class ExpressionBuilder extends DefaultBuilder {
      * constructor are present when this visitor runs; the argument list is enforced non-null with
      * an explicit check below.
      */
-    @SuppressWarnings("nullness:dereference.of.nullable")
+    @SuppressWarnings("dereference.of.nullable")
     @Override
     public Object visitBracket_access_heap_term(JavaKeYParser.Bracket_access_heap_termContext ctx) {
         JTerm heap = pop();
@@ -1157,7 +1157,7 @@ public class ExpressionBuilder extends DefaultBuilder {
      * The overridden declaration requires a non-null return type, but this implementation may
      * legitimately return {@code null}; the difference is suppressed with a scoped key.
      */
-    @SuppressWarnings({ "nullness:override.return.invalid", "NullAway" })
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public @Nullable Object visitBracket_access_star(JavaKeYParser.Bracket_access_starContext ctx) {
         JTerm reference = pop();
@@ -1239,7 +1239,7 @@ public class ExpressionBuilder extends DefaultBuilder {
      * The parser guarantees that the labels and the primitive term of a labeled term are present
      * when this visitor runs; the labels are enforced non-null with an explicit check below.
      */
-    @SuppressWarnings("nullness:dereference.of.nullable")
+    @SuppressWarnings("dereference.of.nullable")
     @Override
     public Object visitPrimitive_labeled_term(JavaKeYParser.Primitive_labeled_termContext ctx) {
         JTerm t = Objects.requireNonNull(accept(ctx.primitive_term()),
@@ -1293,7 +1293,7 @@ public class ExpressionBuilder extends DefaultBuilder {
      * The abbreviation map is installed (see {@link #setAbbrevMap(AbbrevMap)}) before any
      * abbreviation is parsed; it is enforced non-null with an explicit check below.
      */
-    @SuppressWarnings("nullness:dereference.of.nullable")
+    @SuppressWarnings("dereference.of.nullable")
     @Override
     public Object visitAbbreviation(JavaKeYParser.AbbreviationContext ctx) {
         String sc = Objects.requireNonNull(accept(ctx.name),
@@ -1324,7 +1324,7 @@ public class ExpressionBuilder extends DefaultBuilder {
      * The parser guarantees that the bound variables and condition of an {@code \ifEx} term are
      * present when this visitor runs; the dereferences are suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:dereference.of.nullable")
+    @SuppressWarnings({ "argument.type.incompatible", "dereference.of.nullable" })
     @Override
     public Object visitIfExThenElseTerm(JavaKeYParser.IfExThenElseTermContext ctx) {
         Namespace<QuantifiableVariable> orig = variables();
@@ -1350,7 +1350,7 @@ public class ExpressionBuilder extends DefaultBuilder {
      * The parser guarantees that the bound variables and sub-term of a quantifier term are
      * present when this visitor runs; the dereferences are suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:dereference.of.nullable")
+    @SuppressWarnings("dereference.of.nullable")
     @Override
     public JTerm visitQuantifierterm(JavaKeYParser.QuantifiertermContext ctx) {
         Operator op = null;
@@ -1473,7 +1473,7 @@ public class ExpressionBuilder extends DefaultBuilder {
     }
 
 
-    @SuppressWarnings({ "nullness:override.return.invalid", "NullAway" })
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public @Nullable Object visitModality_term(JavaKeYParser.Modality_termContext ctx) {
         JTerm a1 = accept(ctx.sub);
@@ -1616,7 +1616,7 @@ public class ExpressionBuilder extends DefaultBuilder {
      * access term are present and that the resolved class/attribute exists; the dereferences are
      * suppressed with a scoped key.
      */
-    @SuppressWarnings({ "nullness:dereference.of.nullable", "NullAway" })
+    @SuppressWarnings({ "dereference.of.nullable", "NullAway" })
     private @Nullable JTerm visitAccesstermAsJava(JavaKeYParser.AccesstermContext ctx) {
         String firstName = Objects.requireNonNull(accept(ctx.firstName),
             "a Java access term needs a first name");
@@ -1731,7 +1731,7 @@ public class ExpressionBuilder extends DefaultBuilder {
         return null;
     }
 
-    @SuppressWarnings({ "nullness:override.return.invalid", "NullAway" })
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public @Nullable Object visitTermParen(JavaKeYParser.TermParenContext ctx) {
         JTerm base = Objects.requireNonNull(accept(ctx.term()),
@@ -1747,7 +1747,7 @@ public class ExpressionBuilder extends DefaultBuilder {
      * the referenced class names and sorts exist; the dereferences are suppressed with a scoped
      * key.
      */
-    @SuppressWarnings({ "nullness:dereference.of.nullable", "NullAway" })
+    @SuppressWarnings({ "dereference.of.nullable", "NullAway" })
     private JTerm handleAttributes(JTerm current, List<JavaKeYParser.AttributeContext> attribute) {
         for (int i = 0; i < attribute.size(); i++) {
             JavaKeYParser.AttributeContext ctxSuffix = attribute.get(i);
@@ -1865,7 +1865,7 @@ public class ExpressionBuilder extends DefaultBuilder {
      * lists are present; the first name and the call arguments are enforced non-null with
      * explicit checks below.
      */
-    @SuppressWarnings("nullness:dereference.of.nullable")
+    @SuppressWarnings({ "dereference.of.nullable", "type.arguments.not.inferred" })
     @Override
     public JTerm visitAccessterm(JavaKeYParser.AccesstermContext ctx) {
         JTerm t = visitAccesstermAsJava(ctx);
@@ -2112,7 +2112,7 @@ public class ExpressionBuilder extends DefaultBuilder {
      * The variables passed to an instantiation with schema variables are guaranteed to have a
      * container type, enforced non-null with an explicit check below.
      */
-    @SuppressWarnings("nullness:dereference.of.nullable")
+    @SuppressWarnings("dereference.of.nullable")
     private String getTypeList(ImmutableList<ProgramVariable> vars) {
         StringBuilder result = new StringBuilder();
         final Iterator<ProgramVariable> it = vars.iterator();
@@ -2153,7 +2153,7 @@ public class ExpressionBuilder extends DefaultBuilder {
      * (see {@link de.uka.ilkd.key.java.TypeConverter#getHeapLDT()}), enforced non-null with an
      * explicit check below.
      */
-    @SuppressWarnings("nullness:dereference.of.nullable")
+    @SuppressWarnings("dereference.of.nullable")
     protected boolean isHeapTerm(JTerm term) {
         return term != null && term.sort() == Objects.requireNonNull(
             getServices().getTypeConverter().getHeapLDT(),
@@ -2293,7 +2293,7 @@ public class ExpressionBuilder extends DefaultBuilder {
      * The overridden declaration requires a non-null return type, but this implementation may
      * legitimately return {@code null}; the difference is suppressed with a scoped key.
      */
-    @SuppressWarnings({ "nullness:override.return.invalid", "NullAway" })
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public @Nullable Object visitProofScript(JavaKeYParser.ProofScriptContext ctx) {
         return null;// Do not traverse into proof scripts.
@@ -2312,7 +2312,7 @@ public class ExpressionBuilder extends DefaultBuilder {
      * {@link #getJavaBlock(Token)}; the default constructor cannot assign the fields, so the
      * difference is suppressed with a scoped key.
      */
-    @SuppressWarnings({ "nullness:initialization.field.uninitialized", "NullAway" })
+    @SuppressWarnings({ "initialization.field.uninitialized", "NullAway" })
     public static class PairOfStringAndJavaBlock {
         String opName;
         JavaBlock javaBlock;

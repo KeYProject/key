@@ -37,7 +37,7 @@ public class PositionedString {
         this(text, Location.fromToken(t));
     }
 
-    @SuppressWarnings({ "NullAway", "nullness:argument.type.incompatible" })
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     // A null file name means the source has no file (e.g. standard input); Location's fileUri
     // component tolerates null at runtime (cf. UNDEFINED and fromToken), like main's behavior.
     public PositionedString(String text, @Nullable URI fileName) {

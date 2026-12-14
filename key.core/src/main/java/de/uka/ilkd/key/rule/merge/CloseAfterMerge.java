@@ -105,7 +105,7 @@ public class CloseAfterMerge implements BuiltInRule {
      * the (nullable) parent of the corresponding merge node is suppressed with a scoped key.
      */
     @Override
-    @SuppressWarnings("nullness:dereference.of.nullable")
+    @SuppressWarnings("dereference.of.nullable")
     public ImmutableList<Goal> apply(final Goal goal,
             final RuleApp ruleApp) throws RuleAbortException {
         final TermLabelState termLabelState = new TermLabelState();
@@ -195,7 +195,7 @@ public class CloseAfterMerge implements BuiltInRule {
      *         (nullable) proof, merge node and open goal are guarded with
      *         {@link Objects#requireNonNull}.
      */
-    @SuppressWarnings("nullness:dereference.of.nullable")
+    @SuppressWarnings("dereference.of.nullable")
     private JTerm getSyntacticWeakeningFormula(CloseAfterMergeRuleBuiltInRuleApp closeApp,
             Goal isWeakeningGoal) {
         final Services services = isWeakeningGoal.proof().getServices();
@@ -250,7 +250,7 @@ public class CloseAfterMerge implements BuiltInRule {
         // namespaces; the namespace lookup is declared @Nullable, which the collector's non-null
         // element bound cannot see through, so the type inference difference is suppressed with a
         // scoped key.
-        @SuppressWarnings("nullness:type.arguments.not.inferred")
+        @SuppressWarnings("type.arguments.not.inferred")
         HashSet<Function> newConstants = closeApp.getNewNames().stream()
                 .map(name -> isWeakeningGoal.getLocalNamespaces().functions().lookup(name))
                 .collect(Collectors.toCollection(LinkedHashSet::new));

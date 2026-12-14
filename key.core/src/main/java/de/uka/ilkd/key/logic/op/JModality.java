@@ -189,7 +189,7 @@ public class JModality extends Modality implements Operator {
          * blocks on the same class initializer, so a half-built kind is never observable; hence the
          * sanctioned constructor-leak-into-registry suppression (mirrors the NAME2SORT precedent).
          */
-        @SuppressWarnings("nullness:argument.type.incompatible")
+        @SuppressWarnings("argument.type.incompatible")
         public JavaModalityKind(Name name) {
             super(name);
             kinds.put(name.toString(), this);

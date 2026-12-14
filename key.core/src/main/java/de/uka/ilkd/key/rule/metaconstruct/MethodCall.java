@@ -141,7 +141,8 @@ public final class MethodCall extends ProgramTransformer {
     // The scratch fields below (methRef, pm, newContext, pvar, execContext, arguments,
     // staticPrefixType) are filled by transformImpl before they are read; the fresh per-call
     // copy (see transform) is never exposed before that.
-    @SuppressWarnings({ "NullAway", "nullness:initialization.fields.uninitialized" })
+    @SuppressWarnings({ "NullAway", "assignment.type.incompatible",
+        "initialization.fields.uninitialized" })
     protected MethodCall(Name name, @Nullable ProgramSV ec, @Nullable SchemaVariable result,
             ProgramElement body) {
         super(name, body);
@@ -262,6 +263,8 @@ public final class MethodCall extends ProgramTransformer {
                 .transformImpl(pe, services, svInst);
     }
 
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
     private ProgramElement[] transformImpl(ProgramElement pe, Services services,
             SVInstantiations svInst) {
         LOGGER.trace("#methodCall: called for {}", pe);

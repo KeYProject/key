@@ -88,7 +88,7 @@ public final class TypeComparisonCondition extends VariableConditionAdapter {
      * candidate arguments. Since {@code isComplete}/{@code resolveSort} still declare non-null
      * parameters, the calls are suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     @Override
     public boolean check(@Nullable SchemaVariable var, @Nullable SyntaxElement subst,
             SVInstantiations svInst, Services services) {
@@ -115,7 +115,7 @@ public final class TypeComparisonCondition extends VariableConditionAdapter {
      * always supply non-null sorts, so the {@code extendsTrans} arguments are guarded with
      * {@link Objects#requireNonNull}.
      */
-    @SuppressWarnings({ "NullAway", "nullness:dereference.of.nullable" })
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private boolean checkSorts(final @Nullable Sort fstSort, final @Nullable Sort sndSort,
             final Services services) {
 

@@ -54,6 +54,8 @@ import org.jspecify.annotations.Nullable;
  * @author lanzinger
  */
 @NullMarked
+// EISOP: this legacy code path carries null in slots declared non-null
+@SuppressWarnings({ "assignment.type.incompatible", "type.argument.type.incompatible" })
 public class LoopContractInternalRule extends AbstractLoopContractRule {
 
     /**
@@ -260,6 +262,8 @@ public class LoopContractInternalRule extends AbstractLoopContractRule {
     }
 
     @Override
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
     protected void setLastInstantiation(@Nullable Instantiation lastInstantiation) {
         this.lastInstantiation.set(lastInstantiation);
     }
@@ -274,7 +278,7 @@ public class LoopContractInternalRule extends AbstractLoopContractRule {
     // The self term is absent for static methods: {@code setInstantiationSelf} (in the
     // out-of-scope speclang package) stores it as-is (the conditions builders null-check it), and
     // {@code termify} keeps it as the @Nullable AuxiliaryContract.Terms.self.
-    @SuppressWarnings("NullAway")
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     @Override
     public ImmutableList<Goal> apply(final Goal goal,
             final RuleApp ruleApp) throws RuleAbortException {

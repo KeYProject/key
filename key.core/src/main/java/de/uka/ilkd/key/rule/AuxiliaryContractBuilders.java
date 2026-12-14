@@ -218,7 +218,7 @@ public final class AuxiliaryContractBuilders {
          * the contract body; the dereferences of the (nullable) result variable and (nullable)
          * result type are suppressed with a scoped key.
          */
-        @SuppressWarnings({ "nullness:dereference.of.nullable", "NullAway" })
+        @SuppressWarnings({ "dereference.of.nullable", "NullAway" })
         private void declareResultDefault() {
             if (occursReturnAndIsReturnTypeNotVoid()) {
                 if (alreadyDeclared != null && alreadyDeclared.result != null) {
@@ -295,7 +295,7 @@ public final class AuxiliaryContractBuilders {
             // returnFlag is null exactly when the block contains no return statement (see
             // AuxiliaryContract.VariablesCreator); the replacer only consults it when processing a
             // return, which cannot occur in that case, so the flag is deliberately passed as-is.
-            @SuppressWarnings({ "nullness:argument.type.incompatible", "NullAway" })
+            @SuppressWarnings({ "argument.type.incompatible", "NullAway" })
             OuterBreakContinueAndReturnReplacer replacer =
                 new OuterBreakContinueAndReturnReplacer(block, labels, breakOutLabel,
                     variables.breakFlags, variables.continueFlags, variables.returnFlag,
@@ -377,7 +377,7 @@ public final class AuxiliaryContractBuilders {
          * (existingPO == false); the rule-application callers of this overload always build in an
          * existing PO, so the null program element is never dereferenced.
          */
-        @SuppressWarnings({ "nullness:argument.type.incompatible", "NullAway" })
+        @SuppressWarnings({ "argument.type.incompatible", "NullAway" })
         public Variables createAndRegister(@Nullable JTerm self, boolean existingPO) {
             return createAndRegister(self, existingPO, null);
         }
@@ -703,7 +703,7 @@ public final class AuxiliaryContractBuilders {
          *         with a
          *         scoped key.
          */
-        @SuppressWarnings({ "nullness:dereference.of.nullable", "NullAway" })
+        @SuppressWarnings({ "dereference.of.nullable", "NullAway" })
         public JTerm buildAnonOutUpdate(final Set<? extends LocationVariable> vars,
                 final Map<LocationVariable, Function> anonymisationHeaps,
                 final Map<LocationVariable, JTerm> modifiableClauses, final String prefix) {
@@ -810,7 +810,7 @@ public final class AuxiliaryContractBuilders {
         // termify stores the (possibly absent) self term into AuxiliaryContract.Terms.self, which
         // is @Nullable (de.uka.ilkd.key.speclang is out of scope of the rule fixes); the pass is
         // suppressed with a scoped key.
-        @SuppressWarnings("NullAway")
+        @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
         public ConditionsAndClausesBuilder(final AuxiliaryContract contract,
                 final List<LocationVariable> heaps, final BlockContract.Variables variables,
                 final @Nullable JTerm self, final Services services) {
@@ -1038,7 +1038,7 @@ public final class AuxiliaryContractBuilders {
          *         scoped
          *         key.
          */
-        @SuppressWarnings({ "nullness:dereference.of.nullable", "NullAway" })
+        @SuppressWarnings({ "dereference.of.nullable", "NullAway" })
         private Map<LocationVariable, Map<JTerm, JTerm>> constructRemembranceVariables() {
             Map<LocationVariable, Map<JTerm, JTerm>> result =
                 new LinkedHashMap<>();
@@ -1063,7 +1063,7 @@ public final class AuxiliaryContractBuilders {
          *
          * @return the base heap.
          */
-        @SuppressWarnings({ "nullness:dereference.of.nullable", "NullAway" })
+        @SuppressWarnings({ "dereference.of.nullable", "NullAway" })
         private LocationVariable getBaseHeapFunction() {
             return services.getTypeConverter().getHeapLDT().getHeap();
         }
@@ -1129,7 +1129,7 @@ public final class AuxiliaryContractBuilders {
          * @param services services.
          * @return the assumptions for the {@code self} variable.
          */
-        @SuppressWarnings({ "nullness:dereference.of.nullable", "NullAway" })
+        @SuppressWarnings({ "dereference.of.nullable", "NullAway" })
         public JTerm buildSelfConditions(List<LocationVariable> heaps, IProgramMethod pm,
                 KeYJavaType selfKJT, @Nullable JTerm self, Services services) {
             if (self != null && !pm.isConstructor()) {
@@ -1748,7 +1748,7 @@ public final class AuxiliaryContractBuilders {
          * Stores the flag for a jump that may be unlabeled; the null label then keys the entry,
          * exactly as in {@code AuxiliaryContract.VariablesCreator.createFlags}.
          */
-        @SuppressWarnings("nullness:argument.type.incompatible")
+        @SuppressWarnings("argument.type.incompatible")
         private static void putLabelFlag(final Map<Label, LocationVariable> flags,
                 @Nullable Label label, final LocationVariable flag) {
             flags.put(label, flag);
@@ -1758,7 +1758,7 @@ public final class AuxiliaryContractBuilders {
          * Drops the null-key entry that models an unlabeled continue inside the loop body; the
          * loop's own continue flag is stored under the null key before it is filtered here.
          */
-        @SuppressWarnings("nullness:argument.type.incompatible")
+        @SuppressWarnings("argument.type.incompatible")
         private static void removeNullKey(final Map<Label, LocationVariable> flags) {
             flags.remove(null);
         }

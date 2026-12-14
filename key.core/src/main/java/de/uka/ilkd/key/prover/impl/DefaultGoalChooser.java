@@ -89,8 +89,8 @@ public class DefaultGoalChooser implements GoalChooser<Goal> {
      *        proof.root()} to {@link #findMinimalSubtreeBelow(Node)} is suppressed with a scoped
      *        key.
      */
-    @SuppressWarnings({ "nullness:dereference.of.nullable", "NullAway",
-        "nullness:argument.type.incompatible" })
+    @SuppressWarnings({ "dereference.of.nullable", "NullAway",
+        "argument.type.incompatible" })
     protected void setupGoals(ImmutableList<Goal> p_goals) {
         goalList = ImmutableList.nil();
         selectedList = ImmutableList.nil();
@@ -130,8 +130,8 @@ public class DefaultGoalChooser implements GoalChooser<Goal> {
          * {@code getSubtreeGoals} is suppressed with a scoped key.
          */
         @Override
-        @SuppressWarnings({ "nullness:dereference.of.nullable", "NullAway",
-            "nullness:argument.type.incompatible" })
+        @SuppressWarnings({ "dereference.of.nullable", "NullAway",
+            "argument.type.incompatible" })
         public void proofPruned(ProofTreeEvent e) {
             currentSubtreeRoot = e.getNode();
             setupGoals(proof.getSubtreeGoals(proof.root()));
@@ -256,7 +256,7 @@ public class DefaultGoalChooser implements GoalChooser<Goal> {
      *         The proof is initialized while the goal chooser is active; the dereference of the
      *         (nullable) proof field is suppressed with a scoped key.
      */
-    @SuppressWarnings({ "nullness:dereference.of.nullable", "NullAway" })
+    @SuppressWarnings({ "dereference.of.nullable", "NullAway" })
     protected ImmutableList<Goal> insertNewGoals(ImmutableList<Goal> newGoals,
             ImmutableList<Goal> prevGoalList) {
 
@@ -287,7 +287,7 @@ public class DefaultGoalChooser implements GoalChooser<Goal> {
      * The proof is initialized while the goal chooser is active; the dereferences of the
      * (nullable) proof field are suppressed with a scoped key.
      */
-    @SuppressWarnings({ "nullness:dereference.of.nullable", "NullAway" })
+    @SuppressWarnings({ "dereference.of.nullable", "NullAway" })
     protected void removeClosedGoals() {
         boolean changed = false;
         Iterator<Goal> it = goalList.iterator();
@@ -344,7 +344,7 @@ public class DefaultGoalChooser implements GoalChooser<Goal> {
      *         The proof is initialized while the goal chooser is active; the dereference of the
      *         (nullable) proof field is suppressed with a scoped key.
      */
-    @SuppressWarnings({ "nullness:dereference.of.nullable", "NullAway" })
+    @SuppressWarnings({ "dereference.of.nullable", "NullAway" })
     protected boolean findMinimalSubtreeBelow(@NonNull Node p_startNode) {
         Node node = p_startNode;
 
@@ -397,8 +397,8 @@ public class DefaultGoalChooser implements GoalChooser<Goal> {
      *        the root of the active proof always exists; both differences are suppressed with
      *        scoped keys.
      */
-    @SuppressWarnings({ "nullness:dereference.of.nullable", "NullAway",
-        "nullness:assignment.type.incompatible", "nullness:argument.type.incompatible" })
+    @SuppressWarnings({ "dereference.of.nullable", "NullAway",
+        "assignment.type.incompatible", "argument.type.incompatible" })
     protected void findMinimalSubtree(@NonNull Node p_startNode) {
         while (!isSatisfiableSubtree(p_startNode)) {
             p_startNode = p_startNode.parent();

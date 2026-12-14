@@ -101,9 +101,9 @@ public final class ContractAxiom extends ClassAxiom {
 
         Name tacletName = MiscTools.toValidTacletName(name);
         TacletGenerator TG = TacletGenerator.getInstance();
-        @SuppressWarnings("NullAway") // static contracts legitimately pass a null self variable
-                                      // and absent measure-by clauses; the callee
-                                      // generateContractAxiomTaclets handles both as null
+        @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+        // static contracts legitimately pass a null self variable and absent measure-by clauses;
+        // the callee generateContractAxiomTaclets handles both as null
         ImmutableSet<Taclet> conds = TG.generateContractAxiomTaclets(tacletName, originalPre,
             originalFreePre, originalPost, originalFreePost, originalMby, kjt, target, heaps, self,
             originalResultVar, atPreVars, originalParamVars, toLimit, satisfiabilityGuard,
