@@ -143,11 +143,11 @@ class LegacyPipe implements Pipe {
         stdoutReceiver = new Receiver(stdout, MessageType.OUTPUT, "receiver for normal messages");
         stderrReceiver = new Receiver(stderr, MessageType.ERROR, "receiver for stderr messages");
 
-        stdoutReceiver.setDaemon(true);
-        stdoutReceiver.start();
+        Objects.requireNonNull(stdoutReceiver, "stdout receiver").setDaemon(true);
+        Objects.requireNonNull(stdoutReceiver, "stdout receiver").start();
 
-        stderrReceiver.setDaemon(true);
-        stderrReceiver.start();
+        Objects.requireNonNull(stderrReceiver, "stderr receiver").setDaemon(true);
+        Objects.requireNonNull(stderrReceiver, "stderr receiver").start();
     }
 
     public void close() {

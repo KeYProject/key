@@ -14,6 +14,7 @@ import org.key_project.util.java.IntegerUtil;
 
 import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /// Injects values from script arguments into annotated parameter objects.
 /// Handles type conversion using registered [Converter] instances and validates
@@ -46,7 +47,7 @@ public class ValueInjector {
      * @param <S>
      * @param <T>
      */
-    private record ConverterKey<S, T>(
+    private record ConverterKey<S extends @Nullable Object, T extends @Nullable Object>(
             Class<S> source, Class<T> target) {
     }
 
@@ -134,7 +135,9 @@ public class ValueInjector {
 
         Set<Object> handledOptions = new HashSet<>();
         for (ProofScriptArgument arg : meta) {
-            handledOptions.addAll(injectIntoField(arg, arguments, obj));
+            for (Object handled : injectIntoField(arg, arguments, obj)) {
+                handledOptions.add(Objects.requireNonNull(handled, "handled argument"));
+            }
         }
 
         Optional<String> unhandled = arguments.namedArgs().keySet().stream()
@@ -205,7 +208,9 @@ public class ValueInjector {
 
         if (meta.isOptionalVarArgs()) {
             OptionalVarargs ov = Objects.requireNonNull(meta.getOptionalVarArgs());
-            var targetType = ov.as();
+            // the annotation declares the value class of the map; the wildcard is erased here
+            @SuppressWarnings("unchecked")
+            final Class<Object> targetType = (Class<Object>) ov.as();
             Map<String, Object> result = new TreeMap<>();
             for (var entry : args.namedArgs().entrySet()) {
                 if (entry.getKey().startsWith(ov.prefix())) {
@@ -267,9 +272,12 @@ public class ValueInjector {
         if (meta.isPositionalVarArgs()) {
             var source = (List<?>) val;
             var seq = new ArrayList<>();
-            var targetType = Objects.requireNonNull(meta.getPositionalVarargs()).as();
+            // the annotation declares the element class; the wildcard is erased here
+            @SuppressWarnings("unchecked")
+            final Class<Object> targetType =
+                (Class<Object>) Objects.requireNonNull(meta.getPositionalVarargs()).as();
             for (var o : source) {
-                seq.add(convert(o, targetType));
+                seq.add(convert(Objects.requireNonNull(o, "vararg value"), targetType));
             }
             return seq;
         }
@@ -277,14 +285,20 @@ public class ValueInjector {
         if (meta.isOptionalVarArgs()) {
             var source = (Map<String, ?>) val;
             var seq = new TreeMap<String, Object>();
-            var targetType = Objects.requireNonNull(meta.getOptionalVarArgs()).as();
+            // the annotation declares the value class of the map; the wildcard is erased here
+            @SuppressWarnings("unchecked")
+            final Class<Object> targetType =
+                (Class<Object>) Objects.requireNonNull(meta.getOptionalVarArgs()).as();
             for (var o : source.entrySet()) {
-                seq.put(o.getKey(), convert(o.getValue(), targetType));
+                seq.put(o.getKey(),
+                    convert(Objects.requireNonNull(o.getValue(), "vararg value"), targetType));
             }
             return seq;
         }
 
-        var targetType = meta.getField().getType();
+        // the field's declared class is erased to a non-null Object here
+        @SuppressWarnings("unchecked")
+        final Class<Object> targetType = (Class<Object>) meta.getField().getType();
         return convert(targetType, val);
     }
 

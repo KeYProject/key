@@ -64,10 +64,13 @@ class StdPredicateEstimator implements PredicateEstimator {
      * different node.
      * <p>
      * The first different node is guaranteed to be present for a partner pair under evaluation; the
-     * dereference of the (nullable) node is suppressed with a scoped key.
+     * dereference of the (nullable) node is suppressed with a scoped key. The result carries the
+     * nullable decision predicate (the user has to specify it) and the nullable parent of the first
+     * different node (absent at the root); widening the interface would ripple into the GUI.
      */
     @Override
-    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable", "return.type.incompatible",
+        "override.return.invalid" })
     public Result estimate(ProspectivePartner partner, final Proof proof) {
         final Node node = getFirstDifferentNode(partner);
         String branchLabel = node.getNodeInfo().getBranchLabel();

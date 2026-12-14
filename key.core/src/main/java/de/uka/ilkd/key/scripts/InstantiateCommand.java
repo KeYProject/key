@@ -116,9 +116,10 @@ public class InstantiateCommand extends AbstractCommand {
         RuleAppIndex index = g.ruleAppIndex();
 
         ImmutableList<TacletApp> allApps = ImmutableList.nil();
+        final JTerm pFormula = p.formula;
         for (SequentFormula sf : g.node().sequent().antecedent()) {
-            if (p.formula != null
-                    && !(RENAMING_TERM_PROPERTY.equalsModThisProperty(sf.formula(), p.formula))) {
+            if (pFormula != null
+                    && !(RENAMING_TERM_PROPERTY.equalsModThisProperty(sf.formula(), pFormula))) {
                 continue;
             }
             allApps = allApps.append(index.getTacletAppAtAndBelow(filter,
@@ -126,8 +127,8 @@ public class InstantiateCommand extends AbstractCommand {
         }
 
         for (SequentFormula sf : g.node().sequent().succedent()) {
-            if (p.formula != null
-                    && !(RENAMING_TERM_PROPERTY.equalsModThisProperty(sf.formula(), p.formula))) {
+            if (pFormula != null
+                    && !(RENAMING_TERM_PROPERTY.equalsModThisProperty(sf.formula(), pFormula))) {
                 continue;
             }
             allApps = allApps.append(index.getTacletAppAtAndBelow(filter,
@@ -251,7 +252,7 @@ public class InstantiateCommand extends AbstractCommand {
 
         @Documentation("The occurrence number of the quantifier over 'var' in the sequent starting at 1. Default is 1.")
         @Option(value = "occ")
-        public @Nullable int occ = 1;
+        public int occ = 1;
 
         @Documentation("If given, the rule used for instantiation is the one that hides the instantiated formula to "
             + "prevent it from being used for further automatic proof steps.")

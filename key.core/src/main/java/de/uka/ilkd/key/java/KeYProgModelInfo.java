@@ -499,6 +499,9 @@ public class KeYProgModelInfo {
      * @param context the class that contains the call
      * @return the normal form, or an unsolved reference if no candidate is applicable
      */
+    // the javaparser API accepts a null invocation context for a constructor normal form, which
+    // is why the cast below passes one
+    @SuppressWarnings("argument.type.incompatible")
     private SymbolReference<ResolvedMethodDeclaration> solveNormalForm(
             ResolvedReferenceTypeDeclaration type, List<ResolvedType> argumentTypes,
             ResolvedReferenceTypeDeclaration context) {

@@ -48,11 +48,15 @@ public final class RuleAppIndex {
     private @Nullable NewRuleListener ruleListener = null;
 
     private final NewRuleListener newRuleListener = new NewRuleListener() {
+        // the listener is registered during construction; forwarding only reads the (already
+        // assigned) rule listener field, which the initialization check cannot model
+        @SuppressWarnings("method.invocation.invalid")
         public void ruleAdded(RuleApp taclet, PosInOccurrence pos) {
             informNewRuleListener(taclet, pos);
         }
 
         @Override
+        @SuppressWarnings("method.invocation.invalid")
         public void rulesAdded(ImmutableList<? extends RuleApp> rules,
                 PosInOccurrence pos) {
             informNewRuleListener(rules, pos);

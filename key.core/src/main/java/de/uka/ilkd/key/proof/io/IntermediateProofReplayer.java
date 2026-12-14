@@ -157,7 +157,8 @@ public class IntermediateProofReplayer {
      *        nullable entry is enqueued as in the pre-nullness code and the replay loop tolerates
      *        it, hence the scoped suppression.
      */
-    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible",
+        "type.arguments.not.inferred" })
     public IntermediateProofReplayer(AbstractProblemLoader loader, Proof proof,
             IntermediatePresentationProofFileParser.Result parserResult) {
         this.proof = proof;

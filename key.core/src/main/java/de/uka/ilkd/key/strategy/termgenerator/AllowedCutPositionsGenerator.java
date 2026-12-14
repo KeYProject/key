@@ -36,6 +36,9 @@ public class AllowedCutPositionsGenerator implements TermGenerator {
     private static class ACPIterator implements Iterator<Term> {
         private final ArrayDeque<Object> termStack = new ArrayDeque<>();
 
+        // the constructor only calls helper methods that fill its own caches; the EISOP
+        // initialization check cannot model them, so the calls are suppressed
+        @SuppressWarnings({ "method.invocation.invalid" })
         public ACPIterator(Term t, boolean negated) {
             push(t, negated);
         }

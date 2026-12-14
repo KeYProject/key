@@ -79,12 +79,13 @@ public class WitnessCommand extends AbstractCommand {
             throw new ScriptException("Expected quantifier " + expected + ", but got " + op);
         }
 
-        if (!GOOD_NAME.matcher(params.as).matches()) {
-            throw new ScriptException("Invalid name: " + params.as);
+        final String as = Objects.requireNonNull(params.as, "no witness name given");
+        if (!GOOD_NAME.matcher(as).matches()) {
+            throw new ScriptException("Invalid name: " + as);
         }
 
         NamespaceSet nss = services.getNamespaces();
-        Name asName = new Name(params.as);
+        Name asName = new Name(as);
         if (nss.functions().lookup(asName) != null) {
             throw new ScriptException("Name already used as function or predicate: " + params.as);
         }

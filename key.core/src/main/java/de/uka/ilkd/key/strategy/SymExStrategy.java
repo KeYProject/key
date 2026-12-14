@@ -45,6 +45,9 @@ public class SymExStrategy extends JavaAbstractFeatureStrategy implements Compon
     private final Feature costComputationF;
     private final Feature instantiationF;
 
+    // the constructor only calls helper methods that fill its own caches; the EISOP
+    // initialization check cannot model them, so the calls are suppressed
+    @SuppressWarnings({ "initialization.method.invocation.invalid" })
     public SymExStrategy(Proof proof, StrategyProperties strategyProperties) {
         super(proof);
 

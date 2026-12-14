@@ -133,8 +133,8 @@ public record Union<A, B>(@Nullable Object value, boolean isFirst) {
      * @param <C> the result type of function
      * @return a fresh union object
      */
-    @SuppressWarnings({ "unchecked", "NullAway" }) // union of nullable alternatives; the map
-    // function is only applied to the present alternative
+    @SuppressWarnings({ "unchecked", "NullAway", "argument.type.incompatible" }) // union of
+    // nullable alternatives; the map function is only applied to the present alternative
     public <C> Union<C, B> mapFirst(Function<A, C> function) {
         if (isFirst()) {
             return fromFirst(function.apply(getFirst()));
@@ -151,8 +151,8 @@ public record Union<A, B>(@Nullable Object value, boolean isFirst) {
      * @param <C> the result type of function
      * @return a fresh union object
      */
-    @SuppressWarnings({ "unchecked", "NullAway" }) // union of nullable alternatives; the map
-    // function is only applied to the present alternative
+    @SuppressWarnings({ "unchecked", "NullAway", "argument.type.incompatible" }) // union of
+    // nullable alternatives; the map function is only applied to the present alternative
     public <C> Union<A, C> mapSecond(Function<B, C> function) {
         if (isSecond()) {
             return fromSecond(function.apply(getSecond()));

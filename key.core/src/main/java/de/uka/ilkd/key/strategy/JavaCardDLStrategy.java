@@ -74,6 +74,9 @@ public class JavaCardDLStrategy extends JavaAbstractFeatureStrategy
     private final FormulaTermFeatures ff;
 
 
+    // the constructor only calls helper methods that fill its own caches; the EISOP
+    // initialization check cannot model them, so the calls are suppressed
+    @SuppressWarnings({ "initialization.method.invocation.invalid" })
     protected JavaCardDLStrategy(Proof proof, StrategyProperties strategyProperties) {
         super(proof);
         heapLDT = Objects.requireNonNull(getServices().getTypeConverter().getHeapLDT(),

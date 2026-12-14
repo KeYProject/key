@@ -45,6 +45,7 @@ public abstract class SMTBeautifier {
             if (head != null) {
                 result += head.length();
             }
+            final List<Element> children = this.children;
             if (children != null) {
                 for (Element child : children) {
                     result += child.length();
@@ -172,10 +173,11 @@ public abstract class SMTBeautifier {
     private static Element parseParen(String s, MutableInt pos) {
         assert s.charAt(pos.val) == '(';
         Element result = new Element();
-        result.children = new ArrayList<>();
+        final List<Element> children = new ArrayList<>();
+        result.children = children;
         pos.val++;
         while (pos.val < s.length() && s.charAt(pos.val) != ')') {
-            result.children.add(parse(s, pos));
+            children.add(Objects.requireNonNull(parse(s, pos), "unexpected end of the element"));
             while (pos.val < s.length() && Character.isWhitespace(s.charAt(pos.val))) {
                 pos.val++;
             }

@@ -176,7 +176,8 @@ public abstract class AbstractPropertiesSettings extends AbstractSettings {
 
     @SuppressWarnings("unchecked") // the converter receives a raw Object from the Properties
     // storage; its runtime type is a Collection<String> as produced by parseStringSet
-    protected PropertyEntry<Set<String>> createStringSetProperty(String key, String defValue) {
+    protected PropertyEntry<Set<String>> createStringSetProperty(
+            @UnderInitialization AbstractPropertiesSettings this, String key, String defValue) {
         PropertyEntry<Set<String>> pe = new DefaultPropertyEntry<>(key, parseStringSet(defValue),
             AbstractPropertiesSettings::parseStringSet,
             AbstractPropertiesSettings::stringSetToString,
@@ -194,7 +195,8 @@ public abstract class AbstractPropertiesSettings extends AbstractSettings {
      */
     @SuppressWarnings("unchecked") // the converter receives a raw Object from the Properties
     // storage; its runtime type is a List<String> as produced by parseStringList
-    protected PropertyEntry<List<String>> createStringListProperty(@NonNull String key,
+    protected PropertyEntry<List<String>> createStringListProperty(
+            @UnderInitialization AbstractPropertiesSettings this, @NonNull String key,
             @Nullable String defValue) {
         PropertyEntry<List<String>> pe = new DefaultPropertyEntry<>(key,
             parseStringList(Objects.requireNonNull(defValue,

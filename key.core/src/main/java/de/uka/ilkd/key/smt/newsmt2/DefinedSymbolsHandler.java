@@ -156,7 +156,8 @@ public class DefinedSymbolsHandler implements SMTHandler {
         // Lookup a declaration in the snippets or use default if not present
         Writable decls;
         if (snippets.containsKey(name + DECLS_SUFFIX)) {
-            decls = new VerbatimSMT(snippets.getProperty(name + DECLS_SUFFIX));
+            decls = new VerbatimSMT(Objects.requireNonNull(
+                snippets.getProperty(name + DECLS_SUFFIX), "declarations of " + name));
         } else {
             decls = HandlerUtil.funDeclaration(op, prefixedname);
         }
@@ -221,7 +222,9 @@ public class DefinedSymbolsHandler implements SMTHandler {
     private void handleTacletAxioms(String name, MasterHandler trans)
             throws SMTTranslationException {
         Properties snippets = Objects.requireNonNull(this.snippets, "snippets");
-        String[] strTaclets = snippets.getProperty(name + TACLETS_SUFFIX).trim().split(" *, *");
+        String[] strTaclets = Objects
+                .requireNonNull(snippets.getProperty(name + TACLETS_SUFFIX), "taclets of " + name)
+                .trim().split(" *, *");
         Services services = Objects.requireNonNull(this.services, "services");
         for (String str : strTaclets) {
             // the proof and its init config are always present during translation
@@ -242,7 +245,8 @@ public class DefinedSymbolsHandler implements SMTHandler {
     private void handleSMTAxioms(MasterHandler trans, String name) throws SMTTranslationException {
         // well ... if that is defined by axioms use the general purpose mechanism.
         Properties snippets = Objects.requireNonNull(this.snippets, "snippets");
-        String axioms = snippets.getProperty(name + AXIOMS_SUFFIX);
+        String axioms =
+            Objects.requireNonNull(snippets.getProperty(name + AXIOMS_SUFFIX), "axioms of " + name);
         trans.addAxiom(new VerbatimSMT(axioms));
         String[] deps = snippets.getProperty(name + ".deps", "").trim().split(", *");
         for (String dep : deps) {
@@ -255,7 +259,8 @@ public class DefinedSymbolsHandler implements SMTHandler {
         String snipName = name + DL_SUFFIX;
         Properties snippets = Objects.requireNonNull(this.snippets, "snippets");
         Services services = Objects.requireNonNull(this.services, "services");
-        String dl = snippets.getProperty(snipName);
+        String dl =
+            Objects.requireNonNull(snippets.getProperty(snipName), "snippet " + snipName);
         do {
             try {
                 NamespaceSet nss = services.getNamespaces().copy();

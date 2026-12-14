@@ -42,8 +42,8 @@ public class ScriptCommand extends AbstractCommand {
         if (!Files.isDirectory(root)) {
             root = root.getParent();
         }
-        Path file =
-            Objects.requireNonNull(root, "base script path has no parent").resolve(args.filename);
+        Path file = Objects.requireNonNull(root, "base script path has no parent")
+                .resolve(Objects.requireNonNull(args.filename, "no filename given"));
 
         LOGGER.info("Included script {}", file);
 

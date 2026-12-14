@@ -282,7 +282,7 @@ public class QueueRuleApplicationManager implements RuleApplicationManager<Goal>
      *         (e.g. {@link de.uka.ilkd.key.proof.Goal#hasApplicableRules}), so the return is
      *         suppressed with a scoped key.
      */
-    @SuppressWarnings("NullAway")
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     @Override
     public RuleApp peekNext() {
         final long otime = PerfScope.start();

@@ -95,6 +95,10 @@ public class StatementBlock extends JavaStatement implements StatementContainer,
             ImmutableList.fromList(Arrays.asList(children.collect(TextualJMLConstruct.class)));
     }
 
+    // computeEssentials hands the partially constructed instance to a read-only utility that
+    // traverses the prefix chain without retaining it; the EISOP initialization check treats this
+    // as a this-escape
+    @SuppressWarnings("argument.type.incompatible")
     public StatementBlock(@NonNull ImmutableList<? extends Statement> as) {
         super((PositionInfo) null, null);
         // check for non-null elements (bug fix)

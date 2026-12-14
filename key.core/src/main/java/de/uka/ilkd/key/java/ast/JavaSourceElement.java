@@ -160,8 +160,8 @@ public abstract class JavaSourceElement implements SourceElement {
     }
 
     /** get the class the statement originates from */
-    @SuppressWarnings({ "NullAway", "return.type.incompatible" }) // PositionInfo.getParentClassURI()
-                                                                           // is
+    // PositionInfo.getParentClassURI() is
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     // honestly @Nullable, but the @NonNull
     // contract is relied upon by
     // SpecificationRepository's

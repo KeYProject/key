@@ -101,6 +101,7 @@ public class Try extends BranchStatement implements StatementContainer, ProgramP
      *        a branch array.
      */
 
+    @SuppressWarnings("argument.type.incompatible")
     public Try(StatementBlock body, ImmutableList<Branch> branches) {
         super(null, null);
         this.body = body;
@@ -226,7 +227,8 @@ public class Try extends BranchStatement implements StatementContainer, ProgramP
      * @return the statement block.
      */
 
-    @SuppressWarnings("NullAway") // legacy AST node may be uninitialised; null means absent
+    // legacy AST node may be uninitialised; null means absent
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public StatementBlock getBody() {
         return body;
     }

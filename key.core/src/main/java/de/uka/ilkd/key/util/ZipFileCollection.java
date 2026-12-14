@@ -90,11 +90,11 @@ public class ZipFileCollection implements FileCollection, AutoCloseable {
         }
 
         public InputStream openCurrent() throws IOException {
-            if (currentEntry == null) {
+            final ZipEntry entry = currentEntry;
+            if (entry == null) {
                 throw new NoSuchElementException();
-            } else {
-                return zipFile.getInputStream(currentEntry);
             }
+            return Objects.requireNonNull(zipFile.getInputStream(entry), "entry input stream");
         }
 
         @Override

@@ -163,8 +163,10 @@ public abstract class TacletLoader {
         }
 
         private void prepareKeYFile(Path file) throws ProofInputException {
-            KeYFile keyFileDefs =
-                new KeYFile(file.getFileName().toString(), file, monitor, profile);
+            KeYFile keyFileDefs = new KeYFile(
+                Objects.requireNonNull(file.getFileName(), "no file name").toString(), file,
+                monitor,
+                profile);
             if (initConfig != null) {
                 problemInitializer.readEnvInput(keyFileDefs, initConfig);
             } else {
@@ -184,7 +186,8 @@ public abstract class TacletLoader {
 
             prepareKeYFile(fileForTaclets);
 
-            ImmutableList<Taclet> listAfter = initConfig.getTaclets();
+            ImmutableList<Taclet> listAfter =
+                Objects.requireNonNull(initConfig, "init config").getTaclets();
 
             // weigl: This implementation is no good. It assumes that the new Taclets are
             // prepended to the Taclet lists. This does have to be the case!

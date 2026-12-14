@@ -40,6 +40,9 @@ public class JavaIntegerStrategy extends IntegerStrategy<Goal> implements Compon
     /// a settings strategy pane (not the strategy pane)
     private static final int BRANCH_MULT_CAP = 8;
 
+    // the constructor only calls helper methods that fill its own caches; the EISOP
+    // initialization check cannot model them, so the calls are suppressed
+    @SuppressWarnings({ "method.invocation.invalid" })
     public JavaIntegerStrategy(Config cfg, IFormulaTermFeatures ff, Proof proof) {
         super(cfg, ff,
             new JavaFeatureConstants());
@@ -88,7 +91,8 @@ public class JavaIntegerStrategy extends IntegerStrategy<Goal> implements Compon
     }
 
     @Override
-    @SuppressWarnings("NullAway") // legacy AST node may be uninitialised; null means absent
+    // legacy AST node may be uninitialised; null means absent
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     protected RuleSet getHeuristic(String p_name) {
         final NamespaceSet nss = proof.getNamespaces();
         final Namespace<@NonNull RuleSet> ns = nss.ruleSets();

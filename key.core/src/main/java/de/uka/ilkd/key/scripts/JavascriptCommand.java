@@ -63,7 +63,7 @@ public class JavascriptCommand extends AbstractCommand {
         engine.getBindings(ScriptContext.GLOBAL_SCOPE).put("__state", jsIntf);
         try {
             engine.eval(PREAMBLE);
-            engine.eval(args.script);
+            engine.eval(Objects.requireNonNull(args.script, "no script given"));
         } catch (javax.script.ScriptException e) {
             throw new ScriptException(e);
         }

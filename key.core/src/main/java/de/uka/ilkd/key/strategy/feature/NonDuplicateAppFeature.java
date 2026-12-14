@@ -12,7 +12,6 @@ import org.key_project.prover.sequent.PosInOccurrence;
 import org.key_project.prover.strategy.costbased.MutableState;
 import org.key_project.prover.strategy.costbased.feature.Feature;
 
-import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
 import org.jspecify.annotations.NullMarked;
 
 
@@ -25,7 +24,7 @@ public class NonDuplicateAppFeature extends AbstractNonDuplicateAppFeature {
     public static final Feature INSTANCE = new NonDuplicateAppFeature();
 
     @Override
-    public boolean filter(@MonotonicNonNull ITacletApp app, PosInOccurrence pos,
+    public boolean filter(ITacletApp app, PosInOccurrence pos,
             ProofGoal<?> goal, MutableState mState) {
         if (!app.assumesInstantionsComplete()) {
             return true;

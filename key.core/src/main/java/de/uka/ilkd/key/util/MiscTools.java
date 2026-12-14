@@ -142,7 +142,7 @@ public final class MiscTools {
         }
 
         if (isPermissions(services)) {
-            result.add(heapLdt.getPermissionHeap());
+            result.add(Objects.requireNonNull(heapLdt.getPermissionHeap(), "permission heap"));
         }
         return result;
     }
@@ -517,7 +517,8 @@ public final class MiscTools {
      */
     public static @Nullable OneStepSimplifier findOneStepSimplifier(@Nullable Proof proof) {
         if (proof != null && !proof.isDisposed() && proof.getInitConfig() != null) {
-            Profile profile = proof.getInitConfig().getProfile();
+            Profile profile =
+                Objects.requireNonNull(proof.getInitConfig(), "init config").getProfile();
             return findOneStepSimplifier(profile);
         } else {
             return null;
@@ -548,8 +549,9 @@ public final class MiscTools {
             @Nullable Node node) {
         if (node != null) {
             do {
-                if (node.getRenamingTable() != null) {
-                    for (RenamingTable rt : node.getRenamingTable()) {
+                final ImmutableList<RenamingTable> renamingTable = node.getRenamingTable();
+                if (renamingTable != null) {
+                    for (RenamingTable rt : renamingTable) {
                         ProgramVariable renamedVar = (ProgramVariable) rt.getRenaming(originalVar);
                         if (renamedVar != null || !node.getLocalProgVars().contains(originalVar)) {
                             return renamedVar;
@@ -810,8 +812,8 @@ public final class MiscTools {
         String schemeSpecPart = "";
         Matcher m = URL_PATTERN.matcher(input);
         if (m.matches() && m.groupCount() == 2) {
-            scheme = m.group(1);
-            schemeSpecPart = m.group(2);
+            scheme = Objects.requireNonNull(m.group(1), "URL scheme");
+            schemeSpecPart = Objects.requireNonNull(m.group(2), "URL specification");
         }
         switch (scheme) {
             case "URL" -> {

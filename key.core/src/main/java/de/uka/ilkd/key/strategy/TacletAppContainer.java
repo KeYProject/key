@@ -96,12 +96,12 @@ public abstract class TacletAppContainer extends RuleAppContainer {
         return instantiator.getResults();
     }
 
+    // a null position (a no-find taclet) is legitimately handed to the strategy's cost
+    // computation, which tolerates it; the parameter is still declared @NonNull there.
+    @SuppressWarnings({ "NullAway", "return.type.incompatible", "argument.type.incompatible" })
     protected static TacletAppContainer createContainer(NoPosTacletApp p_app,
             @Nullable PosInOccurrence p_pio,
             Goal p_goal, boolean p_initial) {
-        // a null position (a no-find taclet) is legitimately handed to the strategy's cost
-        // computation, which tolerates it; the parameter is still declared @NonNull there.
-        @SuppressWarnings("NullAway")
         final RuleAppCost p_ageFreeCost =
             p_goal.getGoalStrategy().computeCost(p_app, p_pio, p_goal);
         // the cost is the regular strategy cost, so it may be reused
@@ -181,7 +181,8 @@ public abstract class TacletAppContainer extends RuleAppContainer {
      * {@code instantiateApp}; the parameter is still declared non-null there, so the call is
      * suppressed with a scoped key.
      */
-    @SuppressWarnings("NullAway")
+    @SuppressWarnings({ "NullAway", "return.type.incompatible",
+        "argument.type.incompatible" })
     private ImmutableList<RuleAppContainer> instantiateApp(NoPosTacletApp app,
             ImmutableList<RuleAppContainer> targetList, final Goal p_goal) {
         // just for being able to modify the result-list in an
@@ -257,7 +258,8 @@ public abstract class TacletAppContainer extends RuleAppContainer {
      * {@code computeCost}; the parameters are still declared non-null there, so the calls are
      * suppressed with a scoped key.
      */
-    @SuppressWarnings("NullAway")
+    @SuppressWarnings({ "NullAway", "return.type.incompatible",
+        "argument.type.incompatible" })
     private @Nullable TacletAppContainer costLocalReusedContainerOr(Goal p_goal) {
         // only a regular (computeCost) base may be carried forward; an instantiation-supplied base
         // would re-cost differently, so such containers always fall through to a normal recompute
@@ -318,7 +320,8 @@ public abstract class TacletAppContainer extends RuleAppContainer {
         for (NoPosTacletApp app : p_app) {
             // a null position (a no-find taclet) is legitimately handed to the strategy's cost
             // computation, which tolerates it; the parameter is still declared @NonNull there.
-            @SuppressWarnings("NullAway")
+            @SuppressWarnings({ "NullAway", "return.type.incompatible",
+                "argument.type.incompatible" })
             final RuleAppCost cost = p_goal.getGoalStrategy().computeCost(app, p_pio, p_goal);
             costs.add(cost);
         }
@@ -411,7 +414,8 @@ public abstract class TacletAppContainer extends RuleAppContainer {
      * {@code isApprovedApp}; the parameter is still declared non-null there, so the call is
      * suppressed with a scoped key.
      */
-    @SuppressWarnings("NullAway")
+    @SuppressWarnings({ "NullAway", "return.type.incompatible",
+        "argument.type.incompatible" })
     @Override
     public @Nullable TacletApp completeRuleApp(Goal p_goal) {
         if (!(isStillApplicable(p_goal) && assumesFormulasStillValid(p_goal))) {

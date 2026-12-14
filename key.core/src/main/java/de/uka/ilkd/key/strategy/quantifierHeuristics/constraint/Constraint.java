@@ -98,7 +98,7 @@ public interface Constraint {
      * checks equality of constraints
      */
     @Override
-    boolean equals(Object obj);
+    boolean equals(@Nullable Object obj);
 
     @Override
     int hashCode();

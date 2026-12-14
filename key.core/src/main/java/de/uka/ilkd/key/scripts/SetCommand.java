@@ -80,15 +80,17 @@ public class SetCommand extends AbstractCommand {
             OneStepSimplifier.refreshOSS(proof);
         }
 
-        if (args.proofSteps != null) {
-            state().setMaxAutomaticSteps(args.proofSteps);
+        final Integer proofSteps = args.proofSteps;
+        if (proofSteps != null) {
+            state().setMaxAutomaticSteps(proofSteps);
         }
 
-        if (args.stackAction != null) {
+        final String stackAction = args.stackAction;
+        if (stackAction != null) {
             ArrayList<StrategyProperties> stack = Objects.requireNonNull(
                 state().getUserData().putIfAbsent(USER_DATA_SETTINGS_STACK, ArrayList::new),
                 "Could not obtain the settings stack");
-            switch (args.stackAction) {
+            switch (stackAction) {
                 case "push":
                     stack.addLast(newProps.clone());
                     break;
@@ -112,8 +114,8 @@ public class SetCommand extends AbstractCommand {
                 "You have to set oss, steps, stack, or key(s) and value(s).");
         }
 
-        if (args.proofSteps != null) {
-            state().setMaxAutomaticSteps(args.proofSteps);
+        if (proofSteps != null) {
+            state().setMaxAutomaticSteps(proofSteps);
         }
 
         for (var entry : args.settings.entrySet()) {
@@ -150,7 +152,8 @@ public class SetCommand extends AbstractCommand {
         proof.setActiveStrategy(strategy);
     }
 
-    @SuppressWarnings("NullAway") // null means "not applicable" here
+    // null means "not applicable" here
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     private static Strategy<Goal> getStrategy(EngineState state, StrategyProperties properties) {
         final Profile profile = state.getProof().getServices().getProfile();
         final Proof proof = state.getProof();

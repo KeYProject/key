@@ -65,7 +65,8 @@ public abstract class JavaAbstractFeatureStrategy extends AbstractFeatureStrateg
         return new IHTacletFilter(false, heur);
     }
 
-    @SuppressWarnings("NullAway") // legacy AST node may be uninitialised; null means absent
+    // legacy AST node may be uninitialised; null means absent
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     protected RuleSet getHeuristic(String p_name) {
         final NamespaceSet nss = getProof().getNamespaces();
         final Namespace<@NonNull RuleSet> ns = nss.ruleSets();

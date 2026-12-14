@@ -53,6 +53,9 @@ public abstract class AbstractProperties implements Properties {
         }
     }
 
+    // key.util's Properties declares the listener with a nullable value although Property's type
+    // variable is non-null bounded, which EISOP cannot reconcile
+    @SuppressWarnings({ "type.argument.type.incompatible", "type.arguments.not.inferred" })
     protected <T> void firePropertyChange(Property<T> property, @Nullable T oldValue,
             @Nullable T newValue) {
         if (oldValue == null || !oldValue.equals(newValue)) {

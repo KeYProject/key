@@ -129,10 +129,10 @@ public class MethodDeclaration extends JavaDeclaration
     public MethodDeclaration(
             PositionInfo pi, List<Comment> comments,
             @NonNull ImmutableList<Modifier> modArray,
-            TypeReference returnType,
-            Comment[] voidComments, ProgramElementName name,
-            ImmutableList<ParameterDeclaration> parameters, Throws exceptions,
-            StatementBlock body, boolean parentIsInterfaceDeclaration,
+            @Nullable TypeReference returnType,
+            Comment @Nullable [] voidComments, ProgramElementName name,
+            ImmutableList<ParameterDeclaration> parameters, @Nullable Throws exceptions,
+            @Nullable StatementBlock body, boolean parentIsInterfaceDeclaration,
             ImmutableList<TextualJMLConstruct> attachedJml) {
         super(pi, comments, modArray, attachedJml);
         this.returnType = returnType;
@@ -269,7 +269,8 @@ public class MethodDeclaration extends JavaDeclaration
 
 
     @Override
-    @SuppressWarnings("NullAway") // legacy AST node may be uninitialised; null means absent
+    // legacy AST node may be uninitialised; null means absent
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public ProgramElementName getProgramElementName() {
         return name;
     }

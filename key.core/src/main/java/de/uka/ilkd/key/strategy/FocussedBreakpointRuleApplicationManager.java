@@ -39,6 +39,9 @@ public class FocussedBreakpointRuleApplicationManager
         this.breakpoint = breakpoint;
     }
 
+    // the constructor only calls helper methods that fill its own caches; the EISOP
+    // initialization check cannot model them, so the calls are suppressed
+    @SuppressWarnings({ "method.invocation.invalid" })
     public FocussedBreakpointRuleApplicationManager(RuleApplicationManager<Goal> delegate,
             Goal goal,
             @Nullable PosInOccurrence focussedSubterm,

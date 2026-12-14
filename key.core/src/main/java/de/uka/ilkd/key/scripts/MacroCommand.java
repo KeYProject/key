@@ -68,7 +68,8 @@ public class MacroCommand extends AbstractCommand {
 
         final Services services = state().getProof().getServices();
         // look up macro name
-        ProofMacro macro = macroMap.get(args.macroName);
+        ProofMacro macro =
+            macroMap.get(Objects.requireNonNull(args.macroName, "no macro name given"));
         if (macro == null) {
             throw new ScriptException("Macro '" + args.macroName + "' not found");
         }

@@ -69,7 +69,8 @@ public class ProofStarter {
          * @param env the proof environment
          * @param proofName the name of the proof (may be {@code null})
          */
-        @SuppressWarnings("NullAway") // printAnything tolerates a missing Services (null env)
+        @SuppressWarnings({ "NullAway", "return.type.incompatible",
+            "argument.type.incompatible" }) // printAnything tolerates a missing Services (null env)
         public UserProvidedInput(Sequent seq, ProofEnvironment env, @Nullable String proofName) {
             this.seq = seq;
             this.env = env;
@@ -282,7 +283,8 @@ public class ProofStarter {
             strategy = factory.create(proofNonNull, sp);
         }
 
-        proofNonNull.setActiveStrategy(strategy);
+        final var activeStrategy = Objects.requireNonNull(strategy, "strategy");
+        proofNonNull.setActiveStrategy(activeStrategy);
 
         // It is important that OSS is refreshed AFTER the strategy has been
         // set!
@@ -303,7 +305,7 @@ public class ProofStarter {
         ProofSearchInformation<Goal> result;
 
         result = prover.start(proofNonNull, goals, maxSteps, timeout,
-            strategy.isStopAtFirstNonCloseableGoal());
+            activeStrategy.isStopAtFirstNonCloseableGoal());
 
         if (result.isError()) {
             throw new RuntimeException(
@@ -330,7 +332,8 @@ public class ProofStarter {
      * exactly this way is main's documented cleanup; the wider {@code @NonNull} contract in
      * {@code AutoSaver} is therefore not relied upon here.
      */
-    @SuppressWarnings("NullAway") // AutoSaver tolerates a null proof; releasing after the run
+    @SuppressWarnings({ "NullAway", "return.type.incompatible", "argument.type.incompatible",
+        "dereference.of.nullable" }) // AutoSaver tolerates a null proof; releasing after the run
     private void releaseAutoSaver() {
         autoSaver.setProof(null);
     }

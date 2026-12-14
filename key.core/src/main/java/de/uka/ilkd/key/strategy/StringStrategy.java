@@ -48,6 +48,9 @@ public class StringStrategy extends JavaAbstractFeatureStrategy implements Compo
 
     private final boolean stopAtFirstNonCloseableGoal;
 
+    // the constructor only calls helper methods that fill its own caches; the EISOP
+    // initialization check cannot model them, so the calls are suppressed
+    @SuppressWarnings({ "method.invocation.invalid" })
     public StringStrategy(Proof proof, StrategyProperties strategyProperties) {
         super(proof);
         this.tf = new JavaArithTermFeatures(proof.getServices().getTypeConverter().getIntegerLDT());

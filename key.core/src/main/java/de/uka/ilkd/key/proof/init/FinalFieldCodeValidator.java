@@ -268,9 +268,11 @@ class FinalFieldCodeValidator {
      * Returns the class that declares the method whose body is checked. In this body
      * {@code this} is the object under construction.
      */
-    @SuppressWarnings("NullAway") // legacy AST node may be uninitialised; null means absent
+    // legacy AST node may be uninitialised; null means absent
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     private KeYJavaType currentClass() {
-        return methodStack.peek().getContainerType();
+        return Objects.requireNonNull(methodStack.peek(), "no method on the stack")
+                .getContainerType();
     }
 
     /**

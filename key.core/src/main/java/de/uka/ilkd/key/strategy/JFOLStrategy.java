@@ -55,6 +55,9 @@ public class JFOLStrategy extends FOLStrategy<Goal> implements ComponentStrategy
     private final ArithTermFeatures tf;
     private final Proof proof;
 
+    // the constructor only calls helper methods that fill its own caches; the EISOP
+    // initialization check cannot model them, so the calls are suppressed
+    @SuppressWarnings({ "method.invocation.invalid" })
     public JFOLStrategy(ArithTermFeatures tf, IFormulaTermFeatures ff, Proof proof,
             StrategyProperties strategyProperties) {
         super(ff, new JavaFeatureConstants(),
@@ -123,7 +126,8 @@ public class JFOLStrategy extends FOLStrategy<Goal> implements ComponentStrategy
 
     /** the value of the trigger option, fixed when this strategy was constructed */
     @Override
-    @SuppressWarnings("NullAway") // legacy AST node may be uninitialised; null means absent
+    // legacy AST node may be uninitialised; null means absent
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     protected String triggersOption() {
         return strategyProperties.getProperty(StrategyProperties.TRIGGERS_OPTIONS_KEY);
     }
@@ -233,7 +237,8 @@ public class JFOLStrategy extends FOLStrategy<Goal> implements ComponentStrategy
     }
 
     @Override
-    @SuppressWarnings("NullAway") // legacy AST node may be uninitialised; null means absent
+    // legacy AST node may be uninitialised; null means absent
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     protected RuleSet getHeuristic(String p_name) {
         final NamespaceSet nss = proof.getNamespaces();
         final Namespace<@NonNull RuleSet> ns = nss.ruleSets();

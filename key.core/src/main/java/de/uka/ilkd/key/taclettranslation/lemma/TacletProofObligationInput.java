@@ -133,10 +133,11 @@ public class TacletProofObligationInput implements IPersistablePO {
         if (definitionFile != null) {
             c.set("definitionFile", definitionFile);
         }
-        if (axiomFiles != null) {
-            for (int i = 0; i < axiomFiles.length; i++) {
+        final String[] axioms = axiomFiles;
+        if (axioms != null) {
+            for (int i = 0; i < axioms.length; i++) {
                 String name = AXIOM_FILE + (i == 0 ? "" : (i + 1));
-                c.set(name, axiomFiles[i]);
+                c.set(name, axioms[i]);
             }
         }
         return c;
@@ -167,7 +168,8 @@ public class TacletProofObligationInput implements IPersistablePO {
                     "no profile"));
             // bugfix: All files are loaded relative to the basedir of the loaded file
             loader = new TacletLoader.TacletFromFileLoader(null, null, problemInitializer,
-                Paths.get(baseDir, tacletFile),
+                Paths.get(Objects.requireNonNull(baseDir, "no base directory"),
+                    Objects.requireNonNull(tacletFile, "no taclet file")),
                 fileCollection(Objects.requireNonNull(axiomFiles)), environmentConfig);
         }
 
@@ -192,7 +194,7 @@ public class TacletProofObligationInput implements IPersistablePO {
     private Collection<Path> fileCollection(String[] strings) {
         ArrayList<Path> result = new ArrayList<>();
         for (String string : strings) {
-            result.add(Paths.get(baseDir, string));
+            result.add(Paths.get(Objects.requireNonNull(baseDir, "no base directory"), string));
         }
         return result;
     }
@@ -231,13 +233,13 @@ public class TacletProofObligationInput implements IPersistablePO {
     public void setLoadInfo(Path tacletFile, File definitionFile, Collection<Path> axiomFiles) {
         this.tacletFile = tacletFile.toString();
         this.definitionFile = definitionFile.toString();
-        this.axiomFiles = new String[axiomFiles.size()];
-
+        final String[] fileNames = new String[axiomFiles.size()];
         int i = 0;
         for (Path file : axiomFiles) {
-            this.axiomFiles[i] = file.toString();
+            fileNames[i] = file.toString();
             i++;
         }
+        this.axiomFiles = fileNames;
     }
 
     /**

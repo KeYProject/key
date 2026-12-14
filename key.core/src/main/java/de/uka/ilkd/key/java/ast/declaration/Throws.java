@@ -74,7 +74,8 @@ public class Throws extends JavaNonTerminalProgramElement implements TypeReferen
             ImmutableList.asArray(children.collect(TypeReference.class));
     }
 
-    public Throws(PositionInfo pi, List<Comment> c, ImmutableList<TypeReference> exc) {
+    public Throws(@Nullable PositionInfo pi, @Nullable List<Comment> c,
+            ImmutableList<TypeReference> exc) {
         super(pi, c);
         this.exceptions = ImmutableList.asArray(exc);
     }
@@ -120,7 +121,8 @@ public class Throws extends JavaNonTerminalProgramElement implements TypeReferen
      *
      * @return the type reference mutable list.
      */
-    @SuppressWarnings("NullAway") // legacy AST node may be uninitialised; null means absent
+    // legacy AST node may be uninitialised; null means absent
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public ImmutableList<TypeReference> getExceptions() {
         return exceptions;
     }

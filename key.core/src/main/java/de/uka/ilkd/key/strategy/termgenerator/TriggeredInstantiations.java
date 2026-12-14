@@ -57,9 +57,13 @@ public class TriggeredInstantiations implements TermGenerator {
      * shared cache would race -- and a check-then-act on the sequent could hand back another goal's
      * candidates. ThreadLocal keeps the per-thread caching without any sharing.
      */
-    private final ThreadLocal<CandidateCache> candidateCache = ThreadLocal.withInitial(
-        () -> new CandidateCache(JavaDLSequentKit.getInstance().getEmptySequent(), new HashSet<>(),
-            DefaultImmutableSet.nil()));
+    // EISOP rejects the type argument although ThreadLocal's parameter is nullable-bounded
+    @SuppressWarnings("type.argument.type.incompatible")
+    private final ThreadLocal<CandidateCache> candidateCache =
+        ThreadLocal.<CandidateCache>withInitial(
+            () -> new CandidateCache(JavaDLSequentKit.getInstance().getEmptySequent(),
+                new HashSet<>(),
+                DefaultImmutableSet.nil()));
 
     private final boolean checkConditions;
 
@@ -110,7 +114,8 @@ public class TriggeredInstantiations implements TermGenerator {
                 if (tapp.uninstantiatedVars().size() <= 1) {
                     SVInstantiations svInst = tapp.instantiations();
 
-                    final var sv = Objects.requireNonNull(taclet.getTrigger()).triggerVar();
+                    final var trigger = Objects.requireNonNull(taclet.getTrigger(), "no trigger");
+                    final var sv = trigger.triggerVar();
                     final Sort svSort;
                     if (sv.sort() instanceof GenericSort) {
                         svSort = svInst.getGenericSortInstantiations().getRealSort(sv, services);
@@ -120,12 +125,13 @@ public class TriggeredInstantiations implements TermGenerator {
 
                     final Metavariable mv = new Metavariable(new Name("$MV$" + sv.name()), svSort);
 
-                    final JTerm trigger =
-                        instantiateTerm((JTerm) taclet.getTrigger().trigger(), services,
+                    final JTerm triggerTerm =
+                        instantiateTerm((JTerm) trigger.trigger(), services,
                             svInst.replace(sv, services.getTermFactory().createTerm(mv), services));
 
                     final Set<org.key_project.logic.Term> instances =
-                        computeInstances(services, comprehension, mv, trigger, terms, axioms, tapp);
+                        computeInstances(services, comprehension, mv, triggerTerm, terms, axioms,
+                            tapp);
 
                     return instances.iterator();
                 } else {
@@ -233,7 +239,7 @@ public class TriggeredInstantiations implements TermGenerator {
             conditions =
                 conditions.append(
                     instantiateTerm((JTerm) singleAvoidCond, services, app.instantiations()
-                            .replace(app.taclet().getTrigger().triggerVar(), middle, services)));
+                            .replace(trigger.triggerVar(), middle, services)));
         }
         return conditions;
     }

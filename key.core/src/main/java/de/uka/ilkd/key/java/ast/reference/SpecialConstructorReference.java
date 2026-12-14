@@ -146,7 +146,8 @@ public abstract class SpecialConstructorReference extends JavaNonTerminalProgram
      *
      * @return the expression mutable list.
      */
-    @SuppressWarnings("NullAway") // legacy AST node may be uninitialised; null means absent
+    // legacy AST node may be uninitialised; null means absent
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public ImmutableList<Expression> getArguments() {
         return arguments;
     }

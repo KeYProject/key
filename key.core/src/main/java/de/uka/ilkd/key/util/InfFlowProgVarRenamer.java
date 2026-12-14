@@ -51,6 +51,9 @@ public class InfFlowProgVarRenamer extends TermBuilder {
     private final Goal goalForVariableRegistration;
 
 
+    // the constructor only calls helper methods that fill its own caches; the EISOP
+    // initialization check cannot model them, so the calls are suppressed
+    @SuppressWarnings({ "method.invocation.invalid" })
     public InfFlowProgVarRenamer(JTerm[] terms,
             @Nullable Map<JTerm, JTerm> preInitialisedReplaceMap,
             String postfix, Goal goalForVariableRegistration, Services services) {

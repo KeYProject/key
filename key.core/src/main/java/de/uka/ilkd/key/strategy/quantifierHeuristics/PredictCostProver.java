@@ -51,6 +51,9 @@ public class PredictCostProver {
      */
     private final Congruence congruence;
 
+    // the constructor only calls helper methods that fill its own caches; the EISOP
+    // initialization check cannot model them, so the calls are suppressed
+    @SuppressWarnings({ "method.invocation.invalid" })
     private PredictCostProver(JTerm instance, ImmutableSet<JTerm> assertList, Congruence congruence,
             Services services) {
         this.assertLiterals = assertList;

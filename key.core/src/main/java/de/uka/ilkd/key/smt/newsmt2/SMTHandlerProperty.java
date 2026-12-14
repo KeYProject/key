@@ -265,7 +265,8 @@ public abstract class SMTHandlerProperty<T> {
         }
 
         public @Nullable E fromString(String value) {
-            for (E enumConstant : enumType.getEnumConstants()) {
+            for (E enumConstant : Objects.requireNonNull(enumType.getEnumConstants(),
+                "no enum constants")) {
                 if (value.equalsIgnoreCase(enumConstant.toString())) {
                     return enumConstant;
                 }
@@ -280,7 +281,7 @@ public abstract class SMTHandlerProperty<T> {
 
         @Override
         public E defaultValue() {
-            return enumType.getEnumConstants()[0];
+            return Objects.requireNonNull(enumType.getEnumConstants(), "no enum constants")[0];
         }
 
         public Class<E> getEnumType() {

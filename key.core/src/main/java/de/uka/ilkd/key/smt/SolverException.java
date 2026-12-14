@@ -33,8 +33,9 @@ public class SolverException extends RuntimeException {
             s.append("Solver: ").append(solver.name()).append("\n");
             // a solver that raised an exception has a problem object attached
             SMTProblem problem = Objects.requireNonNull(solver.getProblem(), "problem");
-            if (problem.getGoal() != null) {
-                s.append("Goal-No.: ").append(problem.getGoal().node().serialNr()).append("\n");
+            final var goal = problem.getGoal();
+            if (goal != null) {
+                s.append("Goal-No.: ").append(goal.node().serialNr()).append("\n");
             }
             s.append("Exception:\n");
             s.append(solver.getException());

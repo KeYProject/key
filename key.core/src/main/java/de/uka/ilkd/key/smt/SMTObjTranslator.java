@@ -197,6 +197,11 @@ public class SMTObjTranslator implements SMTTranslator {
      */
     private static final boolean GUARD_OVERFLOW = true;
 
+    // the initialization checker cannot follow the helper methods below, which populate the
+    // remaining fields; the helpers are safe as they only fill caches and touch no uninitialized
+    // state of the receiver
+    @SuppressWarnings({ "initialization.method.invocation.invalid",
+        "initialization.fields.uninitialized" })
     public SMTObjTranslator(SMTSettings settings, Services services,
             KeYJavaType typeOfClassUnderTest) {
         super();
@@ -394,8 +399,11 @@ public class SMTObjTranslator implements SMTTranslator {
      * Create the needed SMT sorts.
      */
     private void initSMTSorts() {
-        sorts = new HashMap<>();
-        sortNumbers = new HashMap<>();
+        // locals keep the freshly created maps non-null for the rest of this method
+        final Map<String, SMTSort> sorts = new HashMap<>();
+        final Map<SMTSort, SMTTermNumber> sortNumbers = new HashMap<>();
+        this.sorts = sorts;
+        this.sortNumbers = sortNumbers;
         long maxSize = 0;
         // Bounded Integer
         SMTSort smtBoundedInt = new SMTSort(BINT_SORT);
@@ -864,9 +872,10 @@ public class SMTObjTranslator implements SMTTranslator {
         SMTTermVariable v = new SMTTermVariable("v", source);
         SMTFunction fun = getCastFunction(source, target);
         SMTTerm call = SMTTerm.call(fun, v);
-        long anySize = Objects.requireNonNull(sorts.get(ANY_SORT), "ANY_SORT sort").getBitSize();
+        SMTSort anySort = Objects.requireNonNull(sorts.get(ANY_SORT), "ANY_SORT sort");
+        long anySize = anySort.getBitSize();
         SMTTerm sub;
-        if (target.getId().equals(sorts.get(ANY_SORT).getId())) {
+        if (target.getId().equals(anySort.getId())) {
             if (source.equals(SMTSort.BOOL)) {
                 sub = SMTTerm.ite(v, new SMTTermNumber(1, anySize, sorts.get(BINT_SORT)),
                     new SMTTermNumber(0, anySize, sorts.get(BINT_SORT)));
@@ -890,7 +899,7 @@ public class SMTObjTranslator implements SMTTranslator {
             functions.put(id, def);
             functionDefinitionOrder.add(id);
             return;
-        } else if (source.getId().equals(sorts.get(ANY_SORT).getId())) {
+        } else if (source.getId().equals(anySort.getId())) {
             if (target.equals(SMTSort.BOOL)) {
                 SMTTermNumber one = new SMTTermNumber(1, anySize, sorts.get(BINT_SORT));
                 SMTTermNumber zero = new SMTTermNumber(0, anySize, sorts.get(BINT_SORT));
@@ -901,14 +910,14 @@ public class SMTObjTranslator implements SMTTranslator {
                 // extract type
                 long targetSize = target.getBitSize();
                 List<SMTSort> extrIDDomain = new LinkedList<>();
-                extrIDDomain.add(sorts.get(ANY_SORT));
+                extrIDDomain.add(anySort);
                 SMTFunction isFunction = getIsFunction(target);
                 // extract value
                 long firstBit = targetSize - 1;
                 long lastBit = 0;
                 String extractValID = "(_ extract " + firstBit + " " + lastBit + ")";
                 List<SMTSort> extrValDomain = new LinkedList<>();
-                extrValDomain.add(sorts.get(ANY_SORT));
+                extrValDomain.add(anySort);
                 SMTFunction extractVal =
                     new SMTFunction(extractValID, extrIDDomain, SMTSort.mkBV(targetSize));
                 SMTTerm extractValue = SMTTerm.call(extractVal, v);
@@ -1361,7 +1370,7 @@ public class SMTObjTranslator implements SMTTranslator {
                     concreteParent = n.getSort();
                 }
             }
-            LOGGER.debug("Concrete parent: {}", concreteParent);
+            LOGGER.debug("Concrete parent: {}", String.valueOf(concreteParent));
             if (concreteParent == null) {
                 LOGGER.debug("{} has no concrete Parent", s);
             }
@@ -1405,7 +1414,8 @@ public class SMTObjTranslator implements SMTTranslator {
     private boolean isFinal(Sort s) {
         KeYJavaType kjt = services.getJavaInfo().getKeYJavaType(s);
         return kjt != null && kjt.getJavaType() instanceof ClassDeclaration
-                && ((ClassDeclaration) kjt.getJavaType()).isFinal();
+                && ((ClassDeclaration) Objects.requireNonNull(kjt.getJavaType(), "java type"))
+                        .isFinal();
     }
 
     private String varName(char c) {
@@ -1685,7 +1695,7 @@ public class SMTObjTranslator implements SMTTranslator {
         SMTTerm assertion = fo.equal(body);
         assertion = forallWithoutPatterns(o, assertion);
         assertion.setComment("Assertion for " + castTarget + " cast function.");
-        typeAssertions.put(f.getId(), assertion);
+        typeAssertions.put(Objects.requireNonNull(f.getId(), "cast function id"), assertion);
     }
 
     private String getCastFunctionName(Sort castTarget) {
@@ -1780,7 +1790,7 @@ public class SMTObjTranslator implements SMTTranslator {
             return def;
         } else {
             List<SMTSort> domain = new LinkedList<>();
-            domain.add(sorts.get(OBJECT_SORT));
+            domain.add(Objects.requireNonNull(sorts.get(OBJECT_SORT), "OBJECT_SORT sort"));
             SMTFunction fun = new SMTFunction(id, domain, image);
             SMTTerm call = SMTTerm.call(fun, o);
             body = call.implies(body);
@@ -1827,7 +1837,7 @@ public class SMTObjTranslator implements SMTTranslator {
         long lastBit = anySize - 3;
         String extractTypeID = "(_ extract " + firstBit + " " + lastBit + ")";
         List<SMTSort> extrIDDomain = new LinkedList<>();
-        extrIDDomain.add(sorts.get(ANY_SORT));
+        extrIDDomain.add(Objects.requireNonNull(sorts.get(ANY_SORT), "ANY_SORT sort"));
         SMTFunction extractId = new SMTFunction(extractTypeID, extrIDDomain, SMTSort.mkBV(3));
         SMTTerm extract = SMTTerm.call(extractId, v);
         SMTTerm isAssertion =

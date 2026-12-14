@@ -380,9 +380,10 @@ public final class SMTSolverImplementation implements SMTSolver, Runnable {
         if (solverTimeout != null) {
             solverTimeout.cancel();
         }
-        if (thread != null) {
+        final var launcherThread = thread;
+        if (launcherThread != null) {
             processLauncher.stop();
-            thread.interrupt();
+            launcherThread.interrupt();
         }
     }
 

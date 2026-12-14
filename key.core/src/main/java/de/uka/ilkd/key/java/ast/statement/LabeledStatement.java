@@ -194,7 +194,7 @@ public class LabeledStatement extends JavaStatement
     // @Nullable return is defensive; the override cannot be widened to @NullMarked's @NonNull
     // without rippling into NamedModelElement.getName(), whose contract cannot be widened
     // without ripple (see TypeDeclaration.getName()).
-    @SuppressWarnings("NullAway")
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public final @Nullable String getName() {
         return (name == null) ? null : name.toString();
     }
@@ -218,7 +218,7 @@ public class LabeledStatement extends JavaStatement
     // require a non-null Label); the final null return is defensive for schema-variable
     // labels. The override cannot be widened to the @NonNull contract of
     // NamedProgramElement.getProgramElementName(), which cannot be widened without ripple.
-    @SuppressWarnings("NullAway")
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public @Nullable ProgramElementName getProgramElementName() {
         if ((name instanceof ProgramElementName) || (name == null)) {
             return (ProgramElementName) name;

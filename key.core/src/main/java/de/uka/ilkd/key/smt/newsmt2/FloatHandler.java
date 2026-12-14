@@ -58,8 +58,11 @@ public class FloatHandler implements SMTHandler {
             @Nullable Properties handlerSnippets, String[] handlerOptions) throws IOException {
 
         this.services = services;
-        floatLDT = services.getTypeConverter().getFloatLDT();
-        doubleLDT = services.getTypeConverter().getDoubleLDT();
+        // locals keep the LDT references non-null for the rest of this method
+        final FloatLDT floatLDT = services.getTypeConverter().getFloatLDT();
+        final DoubleLDT doubleLDT = services.getTypeConverter().getDoubleLDT();
+        this.floatLDT = floatLDT;
+        this.doubleLDT = doubleLDT;
         sqrtNative = SQRT_PROPERTY.get(services) != SqrtMode.AXIOMS;
 
         // operators with arguments

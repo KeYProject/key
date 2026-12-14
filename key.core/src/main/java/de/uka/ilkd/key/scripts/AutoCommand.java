@@ -106,15 +106,17 @@ public class AutoCommand extends AbstractCommand {
 
         final Strategy<Goal> originalStrategy =
             java.util.Objects.requireNonNull(state).getProof().getActiveStrategy();
-        if (arguments.additionalRules != null) {
+        final String additionalRules = arguments.additionalRules;
+        if (additionalRules != null) {
             state().getProof().setActiveStrategy(
                 new AdditionalRulesStrategy(java.util.Objects.requireNonNull(originalStrategy),
-                    arguments.additionalRules, false));
+                    additionalRules, false));
         }
-        if (arguments.onlyRules != null) {
+        final String onlyRules = arguments.onlyRules;
+        if (onlyRules != null) {
             state().getProof().setActiveStrategy(
                 new AdditionalRulesStrategy(java.util.Objects.requireNonNull(originalStrategy),
-                    arguments.onlyRules, true));
+                    onlyRules, true));
         }
 
         // Give some feedback

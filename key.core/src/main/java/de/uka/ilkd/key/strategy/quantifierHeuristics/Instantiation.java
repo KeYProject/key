@@ -71,6 +71,10 @@ class Instantiation {
     /** How much this instantiation is told about the theories. */
     private final TriggerTreatment treatment;
 
+    // the constructor only fills its own instance tables via helpers, which the EISOP
+    // initialization check cannot model
+    @SuppressWarnings({ "initialization.method.invocation.invalid",
+        "method.invocation.invalid" })
     private Instantiation(Term allterm, Sequent seq, Services services,
             TriggerTreatment treatment) {
         this.sequent = seq;
@@ -130,7 +134,9 @@ class Instantiation {
      * mutable instance table, to several workers at once. Confining it to one worker
      * also drops the cross-proof lock the class used to take.
      */
-    private static final ThreadLocal<Cached> lastCreate = new ThreadLocal<>();
+    // EISOP rejects the type argument although ThreadLocal's parameter is nullable-bounded
+    @SuppressWarnings("type.argument.type.incompatible")
+    private static final ThreadLocal<Cached> lastCreate = new ThreadLocal<Cached>();
 
     static Instantiation create(Term qf, Sequent seq, Services services,
             TriggerTreatment treatment) {

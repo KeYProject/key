@@ -54,8 +54,10 @@ public class BooleanConnectiveHandler implements SMTHandler {
 
         // the master always loads the snippets for every handler
         Properties snippets = Objects.requireNonNull(handlerSnippets, "handler snippets");
-        masterHandler.addDeclaration(new VerbatimSMT(snippets.getProperty("bool.decls")));
-        masterHandler.addAxiom(new VerbatimSMT(snippets.getProperty("bool.axioms")));
+        masterHandler.addDeclaration(new VerbatimSMT(Objects.requireNonNull(
+            snippets.getProperty("bool.decls"), "bool.decls snippet")));
+        masterHandler.addAxiom(new VerbatimSMT(Objects.requireNonNull(
+            snippets.getProperty("bool.axioms"), "bool.axioms snippet")));
         masterHandler.addKnownSymbol("sort_boolean");
         masterHandler.addSort(ldt.targetSort());
     }

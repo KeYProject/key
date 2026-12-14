@@ -162,7 +162,8 @@ public class MergeRuleUtils {
             // The KeyIO constructor declares a non-null services parameter, although a null
             // services here only surfaces as an NPE during parsing, caught below, yielding the
             // documented null result.
-            @SuppressWarnings("NullAway")
+            @SuppressWarnings({ "NullAway", "return.type.incompatible",
+                "argument.type.incompatible" })
             @NonNull
             JTerm result = new KeyIO(services).parseExpression(toTranslate);
             return result.sort() == JavaDLTheory.FORMULA ? result : null;

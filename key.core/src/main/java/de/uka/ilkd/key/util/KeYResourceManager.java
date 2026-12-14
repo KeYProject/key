@@ -14,6 +14,7 @@ import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 import org.jspecify.annotations.NullMarked;
@@ -235,11 +236,12 @@ public class KeYResourceManager {
         // see
         // https://docs.oracle.com/javase/7/docs/technotes/guides/io/fsp/zipfilesystemprovider.html
         try {
-            var jar = KeYResourceManager.class
-                    .getProtectionDomain()
-                    .getCodeSource()
-                    .getLocation()
-                    .toURI();
+            final var codeSource = Objects.requireNonNull(
+                Objects.requireNonNull(KeYResourceManager.class.getProtectionDomain(),
+                    "no protection domain").getCodeSource(),
+                "no code source of the KeY jar");
+            var jar = Objects.requireNonNull(codeSource.getLocation(),
+                "no location of the KeY jar").toURI();
             if (Files.isRegularFile(Path.of(jar))) {
                 var uri = new URI("jar:" + jar.toString());
                 FileSystems.newFileSystem(uri, Map.of("create", "true"));

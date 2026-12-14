@@ -53,6 +53,9 @@ public final class JavaInfo {
 
     private final Services services;
     private final KeYProgModelInfo kpmi;
+    // the enclosing-class view receives this model during construction; it only stores the
+    // reference, which the EISOP initialization check cannot model
+    @SuppressWarnings({ "argument.type.incompatible", "assignment.type.incompatible" })
     private final EnclosingClasses enclosingClasses = new EnclosingClasses(this);
 
     /**
@@ -395,8 +398,11 @@ public final class JavaInfo {
         }
 
         final HashMap<String, KeYJavaType> nameCache = name2KJTCache;
-        if (nameCache != null && nameCache.containsKey(type.getName())) {
-            return nameCache.get(type.getName());
+        if (nameCache != null) {
+            final KeYJavaType cached = nameCache.get(type.getName());
+            if (cached != null) {
+                return cached;
+            }
         }
 
         Name ldtName;
@@ -1664,7 +1670,8 @@ public final class JavaInfo {
      * @param containerType the KeYJavaType of the context in which the type should be resolved
      * @return the KeYJavaType of the given type or <code>null</code> if type name is unknown
      */
-    @SuppressWarnings("NullAway") // legacy AST node may be uninitialised; null means absent
+    // legacy AST node may be uninitialised; null means absent
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public KeYJavaType getTypeByClassName(String name, @Nullable KeYJavaType containerType) {
         KeYJavaType result =
             containerType == null ? null : kpmi.resolveType(name, containerType);

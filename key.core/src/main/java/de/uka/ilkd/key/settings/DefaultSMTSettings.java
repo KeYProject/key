@@ -84,20 +84,22 @@ public class DefaultSMTSettings implements SMTSettings {
 
     @Override
     public Collection<Taclet> getTaclets() {
-        if (taclets == null) {
-            taclets = new LinkedList<>();
+        LinkedList<Taclet> cache = taclets;
+        if (cache == null) {
+            cache = new LinkedList<>();
+            taclets = cache;
             if (proof == null) {
-                return taclets;
+                return cache;
             }
 
             for (Taclet taclet : Objects.requireNonNull(proof.getInitConfig(),
                 "the proof carries an init config while SMT translation runs").activatedTaclets()) {
                 if (pdSettings.getSupportedTaclets().contains(taclet.name().toString(), true)) {
-                    taclets.add(taclet);
+                    cache.add(taclet);
                 }
             }
         }
-        return taclets;
+        return cache;
     }
 
     @Override

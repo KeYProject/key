@@ -234,7 +234,7 @@ public class ConstructorNormalformBuilder extends JavaTransformerAbstract {
                     var expr = new MethodCallExpr(new SuperExpr(),
                         null,
                         PipelineConstants.CONSTRUCTOR_NORMALFORM_IDENTIFIER,
-                        args);
+                        java.util.Objects.requireNonNull(args));
                     body.replace(constructorCall, new ExpressionStmt(expr));
                     addInitializers(cd, body, superIndex);
                 }

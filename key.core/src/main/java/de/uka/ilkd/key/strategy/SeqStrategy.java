@@ -45,6 +45,9 @@ public class SeqStrategy extends JavaAbstractFeatureStrategy implements Componen
     private final boolean stopAtFirstNonCloseableGoal;
     private final FormulaTermFeatures ff;
 
+    // the constructor only calls helper methods that fill its own caches; the EISOP
+    // initialization check cannot model them, so the calls are suppressed
+    @SuppressWarnings({ "initialization.method.invocation.invalid", "method.invocation.invalid" })
     public SeqStrategy(Proof proof, StrategyProperties strategyProperties) {
         super(proof);
         final TypeConverter types = getServices().getTypeConverter();
