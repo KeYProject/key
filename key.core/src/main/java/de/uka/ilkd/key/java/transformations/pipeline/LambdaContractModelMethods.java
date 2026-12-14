@@ -13,7 +13,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
-import de.uka.ilkd.key.java.transformations.pipeline.lambda.ClauseText;
 import de.uka.ilkd.key.java.transformations.pipeline.lambda.LambdaContractSpec;
 import de.uka.ilkd.key.java.transformations.pipeline.lambda.LambdaContractSpec.Clause;
 import de.uka.ilkd.key.java.transformations.pipeline.lambda.LambdaContractSpec.ClauseKind;
@@ -59,7 +58,8 @@ import org.jspecify.annotations.Nullable;
  * checks that the functional interface declares the corresponding abstract model method (or
  * model field for the frame clauses) and takes the return type and the {@code two_state}
  * modifier from that declaration. If nothing matches, the conversion reports an error
- * (cs = &perp;).
+ * (cs = &perp;). The declaration is required because the functional interface's own contract
+ * refers to these model methods; the desugared class supplies their definitions.
  * <p>
  * The clause bodies are rewritten ({@code cb}) so that they refer to the members of the
  * desugared class: {@code \result} becomes the {@code __result} parameter, the keywords
@@ -127,12 +127,8 @@ public class LambdaContractModelMethods extends JavaTransformerAbstract {
     private List<String> emit(Clause clause, FiMembers members, MethodDeclaration sam,
             RewriteContext ctx, ClassOrInterfaceDeclaration cls) {
         return switch (clause.kind()) {
-            case REQUIRES ->
-                List.of(modelMethodText("preCondition", clause, false, members, sam, ctx, cls));
-            case ENSURES ->
-                List.of(modelMethodText("postCondition", clause, true, members, sam, ctx, cls));
-            case INVARIANT ->
-                List.of(modelMethodText("invariantMethod", clause, true, members, sam, ctx, cls));
+            case REQUIRES, ENSURES, INVARIANT ->
+                List.of(modelMethodText(clause, members, sam, ctx, cls));
             case ASSIGNABLE, ACCESSIBLE -> frameText(clause, members, sam, ctx, cls);
         };
     }
@@ -142,16 +138,18 @@ public class LambdaContractModelMethods extends JavaTransformerAbstract {
      * return type and {@code two_state} modifier are taken from the model method declared by the
      * functional interface.
      */
-    private String modelMethodText(String name, Clause clause, boolean takesResult,
-            FiMembers members, MethodDeclaration sam, RewriteContext ctx,
-            ClassOrInterfaceDeclaration cls) {
+    private String modelMethodText(Clause clause, FiMembers members, MethodDeclaration sam,
+            RewriteContext ctx, ClassOrInterfaceDeclaration cls) {
+        ClauseKind kind = clause.kind();
+        String name = kind.modelMethodName();
         FiMethod m = members.methods.get(name);
         if (m == null) {
             throw reportError(cls, "The functional interface does not declare the model method "
                 + "%s that the %s clause of the lambda requires (Def. 7)",
-                name, keyword(clause.kind()));
+                name, keyword(kind));
         }
-        String params = samParams(sam, takesResult ? sam.getType().asString() + " " + RESULT_PARAM
+        String params = samParams(sam, kind.takesResult()
+                ? sam.getType().asString() + " " + RESULT_PARAM
                 : null);
         String body = ctx.cb(clause.expression());
         return "model%s %s %s(%s) { return %s; }".formatted(
@@ -166,9 +164,9 @@ public class LambdaContractModelMethods extends JavaTransformerAbstract {
      */
     private List<String> frameText(Clause clause, FiMembers members, MethodDeclaration sam,
             RewriteContext ctx, ClassOrInterfaceDeclaration cls) {
-        boolean assignable = clause.kind() == ClauseKind.ASSIGNABLE;
-        String methodName = assignable ? "frameCondition" : "accessibleMethod";
-        String fieldName = assignable ? "footprint" : "accessibleFields";
+        ClauseKind kind = clause.kind();
+        String methodName = kind.modelMethodName();
+        String fieldName = kind.modelFieldName();
         FiMethod m = members.methods.get(methodName);
         if (m != null) {
             // model method route: wrap the store reference into a locset expression
@@ -177,22 +175,24 @@ public class LambdaContractModelMethods extends JavaTransformerAbstract {
             return List.of("model%s %s %s(%s) { return %s; }".formatted(
                 m.twoState() ? " two_state" : "", m.returnType(), methodName, params, body));
         }
-        String fieldType = members.fields.get(fieldName);
-        if (fieldType != null) {
-            // model field route; only valid if the clause does not depend on the arguments
-            // of the functional method (Def. 7)
-            if (usesSamParams(clause.expression(), sam)) {
-                throw reportError(cls, "The %s clause of the lambda must not depend on the "
-                    + "arguments of the functional method when the frame is stated as model "
-                    + "field %s (Def. 7)", keyword(clause.kind()), fieldName);
+        if (fieldName != null) {
+            String fieldType = members.fields.get(fieldName);
+            if (fieldType != null) {
+                // model field route; only valid if the clause does not depend on the arguments
+                // of the functional method (Def. 7)
+                if (usesSamParams(clause.expression(), sam)) {
+                    throw reportError(cls, "The %s clause of the lambda must not depend on the "
+                        + "arguments of the functional method when the frame is stated as model "
+                        + "field %s (Def. 7)", keyword(kind), fieldName);
+                }
+                String body = ctx.cb(clause.expression());
+                return List.of("model " + fieldType + " " + fieldName + ";",
+                    "represents " + fieldName + " <- " + body + ";");
             }
-            String body = ctx.cb(clause.expression());
-            return List.of("model " + fieldType + " " + fieldName + ";",
-                "represents " + fieldName + " <- " + body + ";");
         }
         throw reportError(cls, "The functional interface declares neither a model method %s nor "
             + "a model field %s for the %s clause of the lambda (Def. 7)",
-            methodName, fieldName, keyword(clause.kind()));
+            methodName, fieldName, keyword(kind));
     }
 
     private static String keyword(ClauseKind kind) {
@@ -224,7 +224,7 @@ public class LambdaContractModelMethods extends JavaTransformerAbstract {
         for (Parameter p : sam.getParameters()) {
             names.add(p.getNameAsString());
         }
-        for (ClauseText.Part p : ClauseText.parts(expression)) {
+        for (LambdaContractSpec.Part p : LambdaContractSpec.parts(expression)) {
             if (p.identifier() && !p.prevDot() && names.contains(p.text())) {
                 return true;
             }
@@ -415,7 +415,7 @@ public class LambdaContractModelMethods extends JavaTransformerAbstract {
         String cb(String expression) {
             StringBuilder sb = new StringBuilder();
             List<String> unresolved = new ArrayList<>();
-            for (ClauseText.Part p : ClauseText.parts(expression)) {
+            for (LambdaContractSpec.Part p : LambdaContractSpec.parts(expression)) {
                 if (!p.identifier() || p.prevDot()) {
                     sb.append(p.text());
                     continue;

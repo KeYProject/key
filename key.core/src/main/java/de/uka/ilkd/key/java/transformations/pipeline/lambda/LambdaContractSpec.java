@@ -7,6 +7,8 @@ package de.uka.ilkd.key.java.transformations.pipeline.lambda;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.function.UnaryOperator;
 
 import com.github.javaparser.ast.DataKey;
 import com.github.javaparser.ast.jml.doc.JmlDoc;
@@ -35,6 +37,11 @@ import org.jspecify.annotations.Nullable;
  * {@code LambdaContractModelMethods} pipeline step — the "contract conversion" of Csiky's
  * thesis, Def. 7/8.
  * <p>
+ * This class is the textual representation passed between those two pipeline stages; the
+ * conversion into JML model declarations itself is implemented in {@code
+ * LambdaContractModelMethods}, driven by the {@link ClauseKind} mapping. The class also provides
+ * the identifier tokenizer ({@link #parts}) used to rewrite clause bodies ({@code cb}).
+ * <p>
  * Only clause kinds that {@link ClauseKind} knows about are captured; every other JML comment
  * inside a lambda body is left untouched.
  *
@@ -54,12 +61,11 @@ public final class LambdaContractSpec {
         REQUIRES, ENSURES, INVARIANT, ASSIGNABLE, ACCESSIBLE;
 
         /**
-         * The model method a clause of this kind is converted into (Table 6.1). {@code null}
-         * marks kinds without a model method (the frame clauses can also be stated as model
-         * fields).
+         * The model method a clause of this kind is converted into (Table 6.1). Every clause
+         * kind has a model method; the frame clauses can alternatively be stated as model
+         * fields, see {@link #modelFieldName()}.
          */
-        @Nullable
-        String modelMethodName() {
+        public String modelMethodName() {
             return switch (this) {
                 case REQUIRES -> "preCondition";
                 case ENSURES -> "postCondition";
@@ -69,9 +75,11 @@ public final class LambdaContractSpec {
             };
         }
 
-        /** The model field a frame clause can alternatively be converted into. */
-        @Nullable
-        String modelFieldName() {
+        /**
+         * The model field a frame clause can alternatively be converted into; {@code null} for
+         * the predicate clauses.
+         */
+        public @Nullable String modelFieldName() {
             return switch (this) {
                 case ASSIGNABLE -> "footprint";
                 case ACCESSIBLE -> "accessibleFields";
@@ -84,7 +92,7 @@ public final class LambdaContractSpec {
          * holding the result of the functional method (Def. 7: postCondition and
          * invariantMethod).
          */
-        boolean takesResult() {
+        public boolean takesResult() {
             return this == ENSURES || this == INVARIANT;
         }
 
@@ -195,17 +203,137 @@ public final class LambdaContractSpec {
      * rename the parameters of a method reference target to the parameter names of the
      * synthetic lambda expression (Def. 8, "Application: Method References").
      */
-    public void renameIdentifiers(java.util.Map<String, String> rename) {
+    public void renameIdentifiers(Map<String, String> rename) {
         if (rename.isEmpty()) {
             return;
         }
         for (int i = 0; i < clauses.size(); i++) {
             Clause c = clauses.get(i);
-            String expr = ClauseText.rewrite(c.expression(), rename::get);
+            String expr = rewrite(c.expression(), rename::get);
             if (!expr.equals(c.expression())) {
                 clauses.set(i, new Clause(c.kind(), expr));
             }
         }
+    }
+
+    /**
+     * An identifier-like token of a clause body together with its syntactic neighborhood.
+     *
+     * @param text the token text, including the leading {@code \} of JML escapes (e.g.
+     *        {@code \result}) but without any surrounding whitespace
+     * @param identifier whether this part is an identifier-like token (as opposed to verbatim
+     *        operator/whitespace text)
+     * @param prevDot is the preceding non-whitespace character a {@code .} (a qualified
+     *        name component, e.g. {@code PI} in {@code Math.PI} or {@code this} in
+     *        {@code Outer.this})
+     * @param nextDot is the following non-whitespace character a {@code .} (a receiver or
+     *        type name, e.g. {@code Math} in {@code Math.PI} or {@code x} in {@code x.y})
+     * @param nextParen is the following non-whitespace character a {@code (} (a method or
+     *        operator name, e.g. {@code abs} in {@code Math.abs(x)})
+     */
+    public record Part(String text, boolean identifier, boolean prevDot, boolean nextDot,
+            boolean nextParen) {
+    }
+
+    /**
+     * Splits a clause body into identifier-like tokens and verbatim text, marking each
+     * identifier with its syntactic neighborhood so that callers can decide locally which
+     * tokens to substitute.
+     */
+    public static List<Part> parts(String source) {
+        List<Part> result = new ArrayList<>();
+        int i = 0;
+        int n = source.length();
+        while (i < n) {
+            if (isIdentStart(source.charAt(i))) {
+                int end = i + 1;
+                while (end < n && isIdentPart(source.charAt(end))) {
+                    end++;
+                }
+                result.add(new Part(source.substring(i, end), true, prevDot(source, i),
+                    nextDot(source, end), nextParen(source, end)));
+                i = end;
+            } else if (source.charAt(i) == '\\' && i + 1 < n
+                    && isIdentStart(source.charAt(i + 1))) {
+                // JML escape identifier: \result, \old, \nothing, ...
+                int end = i + 2;
+                while (end < n && isIdentPart(source.charAt(end))) {
+                    end++;
+                }
+                String text = source.substring(i, end);
+                result.add(
+                    new Part(text, true, prevDot(source, i), nextDot(source, end),
+                        nextParen(source, end)));
+                i = end;
+            } else {
+                int end = i + 1;
+                while (end < n && !isIdentStart(source.charAt(end))
+                        && !(source.charAt(end) == '\\' && end + 1 < n
+                                && isIdentStart(source.charAt(end + 1)))) {
+                    end++;
+                }
+                result.add(new Part(source.substring(i, end), false, source.charAt(i) == '.', false,
+                    false));
+                i = end;
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Applies {@code mapper} to every identifier token that is not a qualified-name component
+     * (i.e. not preceded by a dot) and returns the resulting text. A {@code null} return keeps
+     * the token verbatim.
+     */
+    private static String rewrite(String source, UnaryOperator<String> mapper) {
+        StringBuilder sb = new StringBuilder();
+        for (Part p : parts(source)) {
+            if (p.identifier() && !p.prevDot()) {
+                String rep = mapper.apply(p.text());
+                sb.append(rep == null ? p.text() : rep);
+            } else {
+                sb.append(p.text());
+            }
+        }
+        return sb.toString();
+    }
+
+    private static boolean prevDot(String source, int begin) {
+        for (int i = begin - 1; i >= 0; i--) {
+            char c = source.charAt(i);
+            if (!Character.isWhitespace(c)) {
+                return c == '.';
+            }
+        }
+        return false;
+    }
+
+    private static boolean nextDot(String source, int end) {
+        for (int i = end; i < source.length(); i++) {
+            char c = source.charAt(i);
+            if (!Character.isWhitespace(c)) {
+                return c == '.';
+            }
+        }
+        return false;
+    }
+
+    private static boolean nextParen(String source, int end) {
+        for (int i = end; i < source.length(); i++) {
+            char c = source.charAt(i);
+            if (!Character.isWhitespace(c)) {
+                return c == '(';
+            }
+        }
+        return false;
+    }
+
+    private static boolean isIdentStart(char c) {
+        return Character.isJavaIdentifierStart(c);
+    }
+
+    private static boolean isIdentPart(char c) {
+        return Character.isJavaIdentifierPart(c) || c == '$';
     }
 
     /**
