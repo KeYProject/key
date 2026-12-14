@@ -246,6 +246,30 @@ class RecordPatternTest {
     }
 
     @Test
+    void conditionalComponentBindingIsAssumedNonNull() {
+        // JLS 14.30.1: String is conditional for the Object component, so the lowering tests the
+        // component and the bound variable is assumed to be the component value and non-null
+        Goal goal = applyRule("patternDeclaration",
+            "boolean b = new Object() instanceof Box(String s);");
+        String printed = ProofSaver.printAnything(
+            goal.sequent().succedent().getFirst().formula(), services);
+        assertTrue(printed.contains("if (c instanceof String)"), printed);
+        assertTrue(printed.contains("//@ assume c = s & !s = null;"), printed);
+    }
+
+    @Test
+    void unconditionalComponentBindingIsNotAssumedNonNull() {
+        // Object is unconditional for the Object component: the component is assigned as it is,
+        // without a test and without a non-nullness assumption (it may be null)
+        Goal goal = applyRule("patternDeclaration",
+            "boolean b = new Object() instanceof Box(Object o);");
+        String printed = ProofSaver.printAnything(
+            goal.sequent().succedent().getFirst().formula(), services);
+        assertFalse(printed.contains("instanceof Object"), printed);
+        assertTrue(printed.contains("//@ assume c = o;"), printed);
+    }
+
+    @Test
     void recordPatternAssignmentDoesNotCheckUnconditionalComponent() {
         // JLS 14.30.1: Object is unconditional for an Object component, so no type test is
         // emitted and the pattern also matches a null component.
