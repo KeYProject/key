@@ -108,7 +108,7 @@ public class IFProofObligationVars {
      * cannot be widened to {@code @Nullable} because the downstream consumers
      * in key.core declare the unannotated {@code Map<JTerm, JTerm>}.
      */
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     private static void linkToCopy(Map<JTerm, JTerm> map, JTerm symbTerm,
             @Nullable JTerm ifTerm) {
         map.put(symbTerm, ifTerm);

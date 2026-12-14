@@ -41,7 +41,8 @@ public class SMTTestSettings implements de.uka.ilkd.key.smt.SMTSettings {
     }
 
     @Override
-    @SuppressWarnings("NullAway") // test fixture: null means "no special taclets"
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" }) // test fixture: no special
+                                                                  // taclets
     public Collection<Taclet> getTaclets() {
         return null;
     }

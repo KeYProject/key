@@ -86,6 +86,7 @@ public class TestFile implements Serializable {
         return ret;
     }
 
+    @SuppressWarnings("method.invocation.invalid") // validates the key file while constructing
     protected TestFile(TestProperty testProperty, String path, ProofCollectionSettings settings)
             throws IOException {
         this.path = path;
@@ -299,7 +300,8 @@ public class TestFile implements Serializable {
     // Pair's type parameters cannot be @Nullable, but getProofScript() is @Nullable (auto-mode
     // runs have no proof script); callers null-check the second component.
     @SuppressWarnings("NullAway")
-    private Pair<KeYEnvironment<DefaultUserInterfaceControl>, ProofScript> load(Path keyFile)
+    private Pair<KeYEnvironment<DefaultUserInterfaceControl>, @Nullable ProofScript> load(
+            Path keyFile)
             throws ProblemLoaderException {
         KeYEnvironment<DefaultUserInterfaceControl> env = KeYEnvironment.load(keyFile);
         return new Pair<>(env, env.getProofScript());

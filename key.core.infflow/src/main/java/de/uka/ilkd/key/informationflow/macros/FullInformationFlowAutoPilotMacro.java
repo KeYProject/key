@@ -70,7 +70,7 @@ public class FullInformationFlowAutoPilotMacro extends DoWhileFinallyMacro {
 
             @Override
             @SuppressWarnings("NullAway") // uncategorized macro: null is deliberate
-            public String getCategory() { return null; }
+            public @Nullable String getCategory() { return null; }
 
             @Override
             public String getDescription() { return "Anonymous Macro"; }
@@ -88,7 +88,7 @@ public class FullInformationFlowAutoPilotMacro extends DoWhileFinallyMacro {
 
             @Override
             @SuppressWarnings("NullAway") // uncategorized macro: null is deliberate
-            public String getCategory() { return null; }
+            public @Nullable String getCategory() { return null; }
 
             @Override
             public String getDescription() { return "Anonymous Macro"; }
@@ -100,7 +100,7 @@ public class FullInformationFlowAutoPilotMacro extends DoWhileFinallyMacro {
 
             @Override
             @SuppressWarnings("NullAway") // uncategorized macro: null is deliberate
-            public String getCategory() { return null; }
+            public @Nullable String getCategory() { return null; }
 
             @Override
             public String getDescription() { return "Anonymous Macro"; }
@@ -157,7 +157,7 @@ public class FullInformationFlowAutoPilotMacro extends DoWhileFinallyMacro {
      * macro; the base signature is not nullness-annotated and cannot be
      * widened from this module.
      */
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     private boolean canApplyToSuper(Proof proof, ImmutableList<Goal> goals,
             @Nullable PosInOccurrence posInOcc) {
         return super.canApplyTo(proof, goals, posInOcc);

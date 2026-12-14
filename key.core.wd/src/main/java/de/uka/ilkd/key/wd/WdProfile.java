@@ -51,7 +51,7 @@ public class WdProfile extends JavaProfile {
      * construction; safe here since the method is resolved non-virtually, suppressed with a
      * scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     public WdProfile() {
         super();
 

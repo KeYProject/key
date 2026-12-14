@@ -71,7 +71,7 @@ public class BlockWellDefinedness extends StatementWellDefinedness {
      *        they
      *        are safe since all involved methods are final, suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     public BlockWellDefinedness(BlockContract block, BlockContract.@Nullable Variables variables,
             ImmutableSet<LocationVariable> params, Services services) {
         super(block.getName(), block.getBlock().getStartPosition().line(), block.getMethod(),

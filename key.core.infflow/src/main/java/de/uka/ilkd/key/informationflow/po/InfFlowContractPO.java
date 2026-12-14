@@ -131,7 +131,7 @@ public class InfFlowContractPO extends AbstractInfFlowPO implements ContractPO, 
      * configuration. The base {@code AbstractPO} parameter is not
      * nullness-annotated and cannot be widened from this module.
      */
-    @SuppressWarnings({ "NullAway", "nullness:argument.type.incompatible" })
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     private void collectAxioms(KeYJavaType kjt, @Nullable InitConfig proofConfig) {
         collectClassAxioms(kjt, proofConfig);
     }

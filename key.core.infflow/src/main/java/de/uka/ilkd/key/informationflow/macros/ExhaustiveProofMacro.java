@@ -64,7 +64,7 @@ public abstract class ExhaustiveProofMacro extends AbstractProofMacro {
      * handled by every reader. The {@code Map} is not nullness-annotated in
      * key.core, which cannot be changed from this module.
      */
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     private static void cacheApplicablePosition(Map<Node, PosInOccurrence> cache, Node node,
             @Nullable PosInOccurrence applicableAt) {
         cache.put(node, applicableAt);

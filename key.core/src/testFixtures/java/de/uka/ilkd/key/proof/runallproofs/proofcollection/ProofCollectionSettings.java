@@ -170,7 +170,7 @@ public class ProofCollectionSettings implements Serializable {
              * Unknown value used for fork mode. Printing out warning to the user.
              */
             LOGGER.warn("Warning: Unknown value used for runAllProofs fork mode:  {}",
-                forkModeString);
+                String.valueOf(forkModeString));
             LOGGER.warn("Use either of the following: noFork (default), perGroup, perFile");
             LOGGER.warn("Using default fork mode: noFork");
             LOGGER.warn("If you want to inspect source code, look up the following location:");

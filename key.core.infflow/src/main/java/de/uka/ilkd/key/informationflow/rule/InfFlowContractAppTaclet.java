@@ -82,7 +82,7 @@ public class InfFlowContractAppTaclet extends RewriteTaclet {
      * assigned exactly like RewriteTaclet does after all fields the executor
      * reads are set, so the receiver state carries no nullness risk.
      */
-    @SuppressWarnings("nullness:override.receiver.invalid")
+    @SuppressWarnings("override.receiver.invalid")
     @Override
     @EnsuresNonNull("executor")
     protected void createAndInitializeExecutor() {

@@ -664,7 +664,7 @@ public final class InformationFlowContractImpl implements InformationFlowContrac
      * result.
      */
     @Override
-    @SuppressWarnings({ "NullAway", "nullness:override.return.invalid" })
+    @SuppressWarnings({ "NullAway", "override.return.invalid" })
     public @Nullable OriginalVariables getOrigVars() {
         // TODO Auto-generated method stub
         return null;
