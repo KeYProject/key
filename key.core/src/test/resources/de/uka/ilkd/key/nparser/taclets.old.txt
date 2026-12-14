@@ -1,6 +1,6 @@
 # This files contains representation of taclets, which are accepted and revised.
 # Each taclet is printed in parseable KeY rule syntax.
-# Date: Sun Dec 13 22:14:37 CET 2026
+# Date: Mon Dec 14 05:13:15 CET 2026
 
 == abortJavaCardTransactionAPI (abortJavaCardTransactionAPI) =========================================
 \rules (programRules:Java & JavaCard:on) {
@@ -39131,38 +39131,6 @@ partition_inequation {
     \heuristics(simplify_autoname)
   };
 }
------------------------------------------------------
-== patternDeclarationToAssignment (patternDeclarationToAssignment) =========================================
-\rules (programRules:Java) {
-  patternDeclarationToAssignment {
-    \schemaVar \modalOperator {
-      box,
-      box_transaction,
-      diamond,
-      diamond_transaction
-    } #allmodal;
-    \schemaVar \program NonSimpleExpression #nse;
-    \schemaVar \program Type #t;
-    \schemaVar \program Variable #v;
-    \schemaVar \formula  post;
-
-    \find(
-       \modality{#allmodal}{ ..
-           #t #v = #nse;
-         ... }\endmodality post
-    )
-
-    \varcond(\isBindingExpr(#nse))
-    \replacewith(
-      \modality{#allmodal}{ ..
-          #t #v;
-          #v = #nse;
-        ... }\endmodality post
-    )
-    \heuristics(simplify_autoname)
-  };
-}
------------------------------------------------------
 == peerField (peerField) =========================================
 \rules (programRules:Java) {
   peerField {
