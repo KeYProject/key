@@ -196,9 +196,8 @@ class InstanceOfPatternLoopScopingTest {
                     public static int m(Object o) {
                         int n = 0;
                         for (int i = 0; i < 3 && o instanceof String s; i++) {
-                            if (i == 1) { continue; }
+                            if (i == 1) { o = null; continue; }
                             n += s.length();
-                            o = null;
                         }
                         return n;
                     }
