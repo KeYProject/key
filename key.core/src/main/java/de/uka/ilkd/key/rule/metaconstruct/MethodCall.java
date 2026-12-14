@@ -79,7 +79,7 @@ public final class MethodCall extends ProgramTransformer {
     protected MethodReference methRef;
     private IProgramMethod pm;
     protected @Nullable ReferencePrefix newContext;
-    protected ProgramVariable pvar;
+    protected @Nullable ProgramVariable pvar;
     private final IExecutionContext execContextSV;
     private @Nullable ExecutionContext execContext;
     protected ImmutableListArray<Expression> arguments;
@@ -174,7 +174,8 @@ public final class MethodCall extends ProgramTransformer {
         return result;
     }
 
-    private KeYJavaType getStaticPrefixType(ReferencePrefix refPrefix, Services services) {
+    private KeYJavaType getStaticPrefixType(@Nullable ReferencePrefix refPrefix,
+            Services services) {
         if (refPrefix == null && execContext != null) {
             // the innermost enclosing class that has the method as a member (JLS 15.12.1)
             return methRef.determineStaticPrefixType(services, execContext);
@@ -269,8 +270,7 @@ public final class MethodCall extends ProgramTransformer {
             SVInstantiations svInst) {
         LOGGER.trace("#methodCall: called for {}", pe);
         if (resultVar != null) {
-            pvar = (ProgramVariable) Objects.requireNonNull(svInst.getInstantiation(resultVar),
-                "no instantiation of " + resultVar);
+            pvar = (ProgramVariable) svInst.getInstantiation(resultVar);
         }
 
         execContext = execContextSV == null
@@ -290,8 +290,7 @@ public final class MethodCall extends ProgramTransformer {
             }
         }
 
-        staticPrefixType = getStaticPrefixType(
-            java.util.Objects.requireNonNull(methRef.getReferencePrefix()), services);
+        staticPrefixType = getStaticPrefixType(methRef.getReferencePrefix(), services);
         pm = Objects.requireNonNull(execContext == null
                 ? methRef.method(services, staticPrefixType,
                     methRef.getMethodSignature(services, null), staticPrefixType)
