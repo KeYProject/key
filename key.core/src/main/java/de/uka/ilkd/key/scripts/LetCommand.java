@@ -11,7 +11,6 @@ import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.pp.AbbrevMap;
 import de.uka.ilkd.key.scripts.meta.Documentation;
 import de.uka.ilkd.key.scripts.meta.OptionalVarargs;
-import de.uka.ilkd.key.scripts.meta.ProofScriptArgument;
 
 import org.jspecify.annotations.NullMarked;
 
@@ -50,11 +49,6 @@ public class LetCommand extends AbstractCommand {
 
     public LetCommand() {
         super(Parameters.class);
-    }
-
-    @Override
-    public List<ProofScriptArgument> getArguments() {
-        return List.of();
     }
 
     public void execute(ScriptCommandAst ast) throws ScriptException, InterruptedException {

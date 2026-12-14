@@ -20,4 +20,10 @@ public abstract class AbstractConditionBuilder extends AbstractTacletBuilderComm
             boolean negationSupported, ArgumentType... types) {
         super(TacletBuilderCommandInfo.createVarcondInfo(name, clazz, negationSupported, types));
     }
+
+    public AbstractConditionBuilder(String name, Class<? extends VariableCondition> clazz,
+            String documentation, boolean negationSupported, ArgumentType... types) {
+        super(TacletBuilderCommandInfo.createVarcondInfo(name, clazz, documentation,
+            negationSupported, types));
+    }
 }

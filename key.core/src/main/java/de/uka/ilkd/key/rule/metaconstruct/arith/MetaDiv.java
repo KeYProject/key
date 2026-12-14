@@ -19,6 +19,10 @@ import org.key_project.logic.Name;
 import org.key_project.logic.op.Function;
 import org.key_project.logic.sort.Sort;
 
+/**
+ * Metaoperator for dividing two integer literals with Java integer division semantics, including
+ * handling division by zero.
+ */
 @TransformerMeta(name = "#div")
 public final class MetaDiv extends AbstractTermTransformer {
 

@@ -37,9 +37,12 @@ public class VarcondDoc extends AbstractDocGenerator {
             String name = entry.getKey();
             List<TacletBuilderCommandInfo> cmds = entry.getValue();
 
-            final var generalDocumentation = cmds.getFirst().getGeneralDocumentation();
-            String documentation =
-                cleanJavadoc(new CommentFormatter().format(generalDocumentation.getComment()));
+            final var first = cmds.getFirst();
+            final var generalDocumentation = first.getGeneralDocumentation();
+            String documentation = first.documentationOverride() != null
+                    ? cleanJavadoc(first.documentationOverride())
+                    : cleanJavadoc(
+                        new CommentFormatter().format(generalDocumentation.getComment()));
 
             var signatures = new ArrayList<DocSignature>();
             for (TacletBuilderCommandInfo cmd : cmds) {

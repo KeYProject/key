@@ -15,7 +15,9 @@ import de.uka.ilkd.key.rule.metaconstruct.TransformerMeta;
 
 import org.key_project.logic.Name;
 
-
+/**
+ * Metaoperator for checking whether the first integer literal is greater than the second.
+ */
 @TransformerMeta(name = "#greater")
 public final class MetaGreater extends AbstractTermTransformer {
 

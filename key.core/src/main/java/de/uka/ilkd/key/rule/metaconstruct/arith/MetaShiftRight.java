@@ -11,7 +11,7 @@ import de.uka.ilkd.key.rule.metaconstruct.TransformerMeta;
 import org.key_project.logic.Name;
 
 /**
- *
+ * Metaoperator for shifting the first integer literal to the right by the second.
  */
 @TransformerMeta(name = "#ShiftRight")
 public final class MetaShiftRight extends MetaShift {
