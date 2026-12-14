@@ -175,7 +175,8 @@ public class TestNamingInvariants {
                     "int type must be registered in the services")));
             goal.addProgramVariable(pv);
 
-            assertNotNull(goal.getLocalNamespaces().programVariables().lookup(pvName), "added program variable must be in the goal-local namespace");
+            assertNotNull(goal.getLocalNamespaces().programVariables().lookup(pvName),
+                "added program variable must be in the goal-local namespace");
             assertNull(sibling.getLocalNamespaces().programVariables().lookup(pvName),
                 "added program variable must not leak to the sibling goal");
             assertNull(services.getNamespaces().programVariables().lookup(pvName),
@@ -376,7 +377,8 @@ public class TestNamingInvariants {
                 "expected exactly one '" + originStem + "' skolem per goal, got " + perGoal);
             names.add(perGoal.get(0));
             // and it must be resolvable through the goal-local namespaces
-            assertNotNull(g.getLocalNamespaces().functions().lookup(new Name(perGoal.get(0))), "skolem must be visible through the goal-local namespace: " + perGoal.get(0));
+            assertNotNull(g.getLocalNamespaces().functions().lookup(new Name(perGoal.get(0))),
+                "skolem must be visible through the goal-local namespace: " + perGoal.get(0));
         }
         return names;
     }

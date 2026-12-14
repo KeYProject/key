@@ -57,14 +57,16 @@ public class TestJavaInfo {
     public void testRetrieveArrayTypeByJLSName() {
         assertNotNull(javaInfo.getKeYJavaType("[I"), "Did not find [I");
 
-        assertNotNull(javaInfo.getKeYJavaType("[Ljava.lang.Object"), "Did not find [java.lang.Object");
+        assertNotNull(javaInfo.getKeYJavaType("[Ljava.lang.Object"),
+            "Did not find [java.lang.Object");
     }
 
     @Test
     public void testRetrieveArrayTypeByAlternativeName() {
         assertNotNull(javaInfo.getKeYJavaType("int[]"), "Did not find int[]");
 
-        assertNotNull(javaInfo.getKeYJavaType("java.lang.Object[]"), "Did not find java.lang.Object[]");
+        assertNotNull(javaInfo.getKeYJavaType("java.lang.Object[]"),
+            "Did not find java.lang.Object[]");
     }
 
     @Test
@@ -94,7 +96,8 @@ public class TestJavaInfo {
     @Test
     public void testFindArrayLength() {
         KeYJavaType intarray = javaInfo.getKeYJavaType("int[]");
-        assertNotNull(javaInfo.getAttribute("length", intarray), "Could not find length attribute for arrays: ");
+        assertNotNull(javaInfo.getAttribute("length", intarray),
+            "Could not find length attribute for arrays: ");
 
     }
 
