@@ -37,6 +37,12 @@ public class Assertions {
     @EnsuresNonNull("#1")
     public static void assertNotNull(@Nullable Object actual, Supplier<String> messageSupplier);
 
+    public static void assertNull(@Nullable Object actual);
+
+    public static void assertNull(@Nullable Object actual, String message);
+
+    public static void assertNull(@Nullable Object actual, Supplier<String> messageSupplier);
+
     public static void assertEquals(short expected, short actual);
     public static void assertEquals(short expected, @Nullable Short actual);
     public static void assertEquals(@Nullable Short expected, short actual);
