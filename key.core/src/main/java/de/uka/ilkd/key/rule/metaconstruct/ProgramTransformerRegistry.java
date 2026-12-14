@@ -72,7 +72,7 @@ public final class ProgramTransformerRegistry {
         register(byName, UnfoldPattern.class);
         register(byName, PositiveBindingsOfExpr.class);
         register(byName, NegativeBindingsOfExpr.class);
-        register(byName, BlockBody.class);
+        register(byName, SpliceStatements.class);
         BY_NAME = DefaultImmutableMap.fromMap(byName);
         NAMES = Collections.unmodifiableSet(new LinkedHashSet<>(byName.keySet()));
 

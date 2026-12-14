@@ -11,14 +11,16 @@ import de.uka.ilkd.key.rule.inst.SVInstantiations;
 
 import org.key_project.util.collection.ImmutableList;
 
-/// Expands a statement into the statements of its block. Non-block statements are returned
-/// unchanged. This lets a taclet splice a branch body into a surrounding block without introducing
-/// an additional block level, regardless of whether the branch was written with braces.
-@TransformerMeta(name = "#blockBody")
-public final class BlockBody extends ProgramTransformer {
+/// Splices a statement into the statement list surrounding it: a block contributes its
+/// statements, any other statement contributes itself. This lets a taclet insert a branch body
+/// into a surrounding statement sequence without adding a block level, regardless of whether the
+/// branch was written with braces. Like the Lisp `,@` (comma-at), it splices the elements instead
+/// of nesting them.
+@TransformerMeta(name = "#spliceStatements")
+public final class SpliceStatements extends ProgramTransformer {
 
-    public BlockBody(ProgramElement body) {
-        super("#blockBody", body);
+    public SpliceStatements(ProgramElement body) {
+        super("#spliceStatements", body);
     }
 
     @Override
