@@ -31,6 +31,9 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+// JUnit initializes these fields per test (@BeforeEach); the Initialization Checker
+// cannot see that lifecycle.
+@SuppressWarnings("initialization.field.uninitialized")
 public class TestSyntacticalReplaceVisitor {
 
     // set in setUp() and reset in tearDown(); null outside of that window
@@ -81,7 +84,8 @@ public class TestSyntacticalReplaceVisitor {
     }
 
     @AfterEach
-    @SuppressWarnings("NullAway") // deliberate null reset after each test
+    // deliberate null reset after each test
+    @SuppressWarnings({ "NullAway", "assignment.type.incompatible" })
     public void tearDown() {
         insts = null;
         rw = null;

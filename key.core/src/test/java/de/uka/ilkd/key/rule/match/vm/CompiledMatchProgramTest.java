@@ -42,6 +42,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * {@link #compiledBoundVariableMatching() bound variables} (quantifiers / renaming), which the
  * compiler handles cursor-free.
  */
+// JUnit creates the test state per test (@BeforeEach/@BeforeAll); the Initialization
+// Checker cannot see that lifecycle.
+@SuppressWarnings("initialization.static.field.uninitialized")
 public class CompiledMatchProgramTest {
 
     private static final MatchResultInfo EMPTY = MatchConditions.EMPTY_MATCHCONDITIONS;
@@ -69,7 +72,7 @@ public class CompiledMatchProgramTest {
                 .requireNonNull(proof.getInitConfig(), "the proof has an init config")
                 .lookupActiveTaclet(new Name(name));
         assertTrue(t instanceof FindTaclet, name + " must be a find taclet");
-        return (FindTaclet) t;
+        return (FindTaclet) Objects.requireNonNull(t, name + " must be a find taclet");
     }
 
     /** compiles the find expression; the taclets here are all within the framework's coverage. */
@@ -89,14 +92,19 @@ public class CompiledMatchProgramTest {
         final MatchProgram p = compile(propositional);
 
         final JTerm toMatch = services.getTermBuilder().parseTerm("A & B");
-        final MatchResultInfo mc = p.match(toMatch, EMPTY, services);
-        assertNotNull(mc, "compiled matcher should match A & B");
-        assertSame(toMatch.sub(0), mc.getInstantiations().lookupValue(new Name("phi")));
-        assertSame(toMatch.sub(1), mc.getInstantiations().lookupValue(new Name("psi")));
+        final MatchResultInfo mc = Objects.requireNonNull(p.match(toMatch, EMPTY, services),
+            "compiled matcher should match A & B");
+        assertSame(toMatch.sub(0),
+            Objects.requireNonNull(mc.getInstantiations().lookupValue(new Name("phi")),
+                "phi is instantiated"));
+        assertSame(toMatch.sub(1),
+            Objects.requireNonNull(mc.getInstantiations().lookupValue(new Name("psi")),
+                "psi is instantiated"));
 
         for (String matching : new String[] { "(!A | (A<->B)) & B", "A & (B & A)",
             "(\\forall int x; x>=0) & A" }) {
-            assertNotNull(match(p, matching), "compiled matcher should match " + matching);
+            Objects.requireNonNull(match(p, matching),
+                "compiled matcher should match " + matching);
         }
         // failure cases
         for (String nonMatching : new String[] { "A | (B & A)", "A",
@@ -110,7 +118,8 @@ public class CompiledMatchProgramTest {
         final MatchProgram p = compile(function);
 
         for (String matching : new String[] { "f(1, 1, 2)", "f(c, c, d)" }) {
-            assertNotNull(match(p, matching), "compiled matcher should match " + matching);
+            Objects.requireNonNull(match(p, matching),
+                "compiled matcher should match " + matching);
         }
         // failure cases: wrong shape / different head symbol / repeated-SV mismatch
         for (String nonMatching : new String[] { "f(1,2,1)", "g(1,1,2)", "h(1,1)", "c",
@@ -123,7 +132,7 @@ public class CompiledMatchProgramTest {
     public void compiledBoundVariableMatching() throws ParserException {
         final MatchProgram p = compile(binder);
 
-        assertNotNull(match(p, "\\forall int x; x + 1 > 0"),
+        Objects.requireNonNull(match(p, "\\forall int x; x + 1 > 0"),
             "compiled matcher should match the bound-variable pattern");
         // failure case: the body shape differs (1 + x rather than x + 1)
         assertNull(match(p, "\\forall int x; 1 + x > 0"),

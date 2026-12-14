@@ -16,7 +16,6 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -46,8 +45,8 @@ class Issue3867Test {
         Throwable ex = assertThrows(Throwable.class, () -> load(src));
 
         Location loc = assertDoesNotThrow(() -> ExceptionTools.getLocation(ex));
-        assertNotNull(loc, "a location should be reported");
-        assertEquals(4, loc.getPosition().line(),
+        assertEquals(4, Objects.requireNonNull(loc, "a location should be reported").getPosition()
+                .line(),
             "the error should point at the unterminated modality (line 4), not the later "
                 + "'\\endmodality' on line 5");
 

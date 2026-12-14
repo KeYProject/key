@@ -175,8 +175,11 @@ public final class FeatureStatelessnessLintTest {
     }
 
     private static Set<String> scannedClassNames() throws Exception {
-        final URL codeSource =
-            de.uka.ilkd.key.proof.Goal.class.getProtectionDomain().getCodeSource().getLocation();
+        final URL codeSource = Objects.requireNonNull(
+            Objects.requireNonNull(de.uka.ilkd.key.proof.Goal.class.getProtectionDomain()
+                    .getCodeSource(),
+                "the class has a code source").getLocation(),
+            "the code source has a location");
         final Path classesRoot = Path.of(codeSource.toURI());
         if (!Files.isDirectory(classesRoot)) {
             throw new IllegalStateException("expected a classes directory, got: " + classesRoot);

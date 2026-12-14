@@ -42,6 +42,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * @author mulbrich
  * @since 2017-03
  */
+// JUnit initializes these fields per test (@BeforeEach); the Initialization Checker
+// cannot see that lifecycle.
+@SuppressWarnings("initialization.field.uninitialized")
 public class TestLocalSymbols {
     private static final Path TEST_RESOURCES_DIR_PREFIX =
         HelperClassForTests.TESTCASE_DIRECTORY.resolve("localSymbols/");
@@ -127,7 +130,7 @@ public class TestLocalSymbols {
     // there was a bug.
     // the null user interface control in execute is deliberate: the script runs headlessly
     @Test
-    @SuppressWarnings("NullAway")
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     public void testDoubleInstantiation() throws Exception {
         Path proofFile = TEST_RESOURCES_DIR_PREFIX.resolve("doubleSkolem.key");
         Assertions.assertTrue(Files.exists(proofFile), "Proof file does not exist" + proofFile);
@@ -183,9 +186,6 @@ public class TestLocalSymbols {
      * @param proofFileName The file name of the proof file to load.
      * @return The loaded proof.
      */
-    // the catch block always calls Assertions.fail, which does not return; the trailing
-    // return null merely satisfies the compiler
-    @SuppressWarnings("NullAway")
     private KeYEnvironment<?> loadProof(String proofFileName) {
         Path proofFile = TEST_RESOURCES_DIR_PREFIX.resolve(proofFileName);
         Assertions.assertTrue(Files.exists(proofFile), "Proof file does not exist" + proofFile);
@@ -194,8 +194,7 @@ public class TestLocalSymbols {
             return KeYEnvironment.load(JavaProfile.getDefaultInstance(),
                 proofFile, null, null, null, true);
         } catch (ProblemLoaderException e) {
-            Assertions.fail("Proof could not be loaded.");
-            return null;
+            throw new IllegalStateException("Proof could not be loaded.", e);
         }
     }
 }

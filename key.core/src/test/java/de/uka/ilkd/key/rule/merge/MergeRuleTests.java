@@ -211,8 +211,9 @@ public class MergeRuleTests {
                 break;
             }
         }
-        Assertions.assertNotNull(mergeNode, "expected a merge rule application in the proof");
-        final Node mergeChild = mergeNode.child(0);
+        final Node mergeChild =
+            Objects.requireNonNull(mergeNode, "expected a merge rule application in the proof")
+                    .child(0);
 
         // The names minted BY the merge application, clash renames among them. The merge
         // neither records its renames in the name recorder (MergeRule.apply deliberately empties
@@ -245,8 +246,8 @@ public class MergeRuleTests {
 
         // (b) prune to the merged goal: the rebuilt goal namespaces must still resolve them
         proof.pruneProof(mergeChild);
-        final Goal prunedGoal = proof.getOpenGoal(mergeChild);
-        Assertions.assertNotNull(prunedGoal, "pruning should reopen the merged goal");
+        final Goal prunedGoal = Objects.requireNonNull(proof.getOpenGoal(mergeChild),
+            "pruning should reopen the merged goal");
         for (Name name : minted) {
             final boolean found =
                 prunedGoal.getLocalNamespaces().functions().lookup(name) != null
@@ -432,8 +433,8 @@ public class MergeRuleTests {
      * @param macro The macro to execute.
      * @param node The node to execute the macro on.
      */
-    @SuppressWarnings("NullAway") // null UserInterfaceControl is intentional: the macro runs
-                                  // headless
+    // null UserInterfaceControl is intentional: the macro runs headless
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     private void runMacro(AbstractProofMacro macro, Node node) {
         try {
             macro.applyTo(null, node, null, null);
@@ -462,8 +463,8 @@ public class MergeRuleTests {
         var environment = Assertions
                 .assertDoesNotThrow(() -> KeYEnvironment.load(JavaProfile.getDefaultInstance(),
                     proofFile, null, null, null, true));
-        Proof proof = environment.getLoadedProof();
-        Assertions.assertNotNull(proof, "Loaded proof should not be null");
+        Proof proof = Objects.requireNonNull(environment.getLoadedProof(),
+            "Loaded proof should not be null");
         var replayResult = Objects
                 .requireNonNull(environment.getReplayResult(), "the load has a replay result");
         var errors = replayResult.getErrorList();

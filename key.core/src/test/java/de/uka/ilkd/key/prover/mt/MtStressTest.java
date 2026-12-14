@@ -16,6 +16,7 @@ import de.uka.ilkd.key.util.ProofStarter;
 
 import org.key_project.util.helper.FindResources;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
@@ -23,7 +24,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * Regression stress test for the goal-level parallel prover: a guard against reintroducing a
@@ -48,6 +48,9 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
  *
  */
 @EnabledIfSystemProperty(named = "key.mt.stress", matches = "true")
+// The settings snapshot is taken in @BeforeAll; the Initialization Checker cannot see the
+// JUnit lifecycle.
+@SuppressWarnings("initialization.static.field.uninitialized")
 public class MtStressTest {
 
     /**
@@ -91,8 +94,8 @@ public class MtStressTest {
     })
     void splittingProofClosesEveryRunInParallel(String relPath, int reps, int workers)
             throws Exception {
-        final Path examples = FindResources.getExampleDirectory();
-        assumeTrue(examples != null, "examples directory not found");
+        final Path examples = Objects.requireNonNull(FindResources.getExampleDirectory(),
+            "examples directory not found");
         final Path keyFile = examples.resolve(relPath);
         assertTrue(Files.exists(keyFile), () -> "missing example proof " + relPath);
 
@@ -131,7 +134,9 @@ public class MtStressTest {
         }
     }
 
-    private static void restore(String key, String previous) {
+    // the previous value is null when the property was not set before the test
+    @SuppressWarnings("clear.system.property") // only test-local keys
+    private static void restore(String key, @Nullable String previous) {
         if (previous == null) {
             System.clearProperty(key);
         } else {

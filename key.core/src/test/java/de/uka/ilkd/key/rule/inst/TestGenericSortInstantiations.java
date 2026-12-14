@@ -21,6 +21,9 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.fail;
 
+// JUnit creates the test state per test (@BeforeEach/@BeforeAll); the Initialization
+// Checker cannot see that lifecycle.
+@SuppressWarnings("initialization.field.uninitialized")
 public class TestGenericSortInstantiations {
 
     static final ImmutableSet<Sort> emptySortSet = DefaultImmutableSet.nil();
@@ -175,7 +178,7 @@ public class TestGenericSortInstantiations {
             H3 = new GenericSort(new Name("H3"), emptySortSet.add(A3).add(H1), emptySortSet);
             H4 = new GenericSort(new Name("H4"), emptySortSet.add(H3), emptySortSet);
         } catch (GenericSupersortException e) {
-            fail(e.getMessage());
+            throw new IllegalStateException("cannot create the generic sorts", e);
         }
     }
 

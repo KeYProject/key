@@ -19,6 +19,7 @@ import de.uka.ilkd.key.prover.impl.ParallelProver;
 import de.uka.ilkd.key.strategy.StrategyProperties;
 import de.uka.ilkd.key.util.ProofStarter;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -127,6 +128,8 @@ public class MtSyntheticBenchmark {
     }
 
     /** Runs one generated proof; {@code workers == 0} means the single-threaded baseline. */
+    // only the test-local key.prover.* properties are cleared here
+    @SuppressWarnings("clear.system.property")
     private static Run run(Path keyFile, int workers, boolean loopExpand) throws Exception {
         KeYEnvironment<?> env = KeYEnvironment.load(keyFile);
         String prevEnabled = System.getProperty(ParallelProver.PARALLEL_PROPERTY);
@@ -265,7 +268,9 @@ public class MtSyntheticBenchmark {
         return v == null || v.isBlank() ? dflt : Integer.parseInt(v.trim());
     }
 
-    private static void restore(String key, String previous) {
+    // the previous value is null when the property was not set before the test
+    @SuppressWarnings("clear.system.property") // only test-local keys
+    private static void restore(String key, @Nullable String previous) {
         if (previous == null) {
             System.clearProperty(key);
         } else {

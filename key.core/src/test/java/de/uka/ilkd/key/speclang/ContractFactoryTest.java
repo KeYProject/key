@@ -35,6 +35,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  *
  * @author Wolfram Pfeifer
  */
+// JUnit creates the test state before the tests run; the Initialization Checker cannot
+// see that lifecycle.
+@SuppressWarnings("initialization.field.uninitialized")
 public class ContractFactoryTest {
     /**
      * the filename of the key file which is needed to create Services and JavaInfo

@@ -29,6 +29,9 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+// JUnit initializes these fields per test (@BeforeEach); the Initialization Checker
+// cannot see that lifecycle.
+@SuppressWarnings("initialization.field.uninitialized")
 public class TestClashFreeSubst extends AbstractTestTermParser {
 
     TermFactory tf;
@@ -54,7 +57,8 @@ public class TestClashFreeSubst extends AbstractTestTermParser {
         io = new KeyIO(services, nss);
         String sorts = "\\sorts{boolean;int;LocSet;Seq;double;float;}";
         parseDecls(sorts);
-        assertNotNull(nss.sorts().lookup("boolean"));
+        assertNotNull(Objects.requireNonNull(nss.sorts().lookup("boolean"),
+            "the boolean sort must be declared"));
 
         services.activateJava(null);
         JavaService r2k = services.getJavaService();
@@ -135,7 +139,7 @@ public class TestClashFreeSubst extends AbstractTestTermParser {
         }
 
         // the normalized terms deliberately carry no attributes, hence the null argument
-        @SuppressWarnings("NullAway")
+        @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
         public void visit(final Term p_visited) {
             final JTerm visited = (JTerm) p_visited;
             Operator op = visited.op();

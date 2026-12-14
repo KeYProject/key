@@ -6,6 +6,7 @@ package de.uka.ilkd.key.prover.mt;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.proof.Proof;
@@ -15,6 +16,7 @@ import de.uka.ilkd.key.util.ProofStarter;
 
 import org.key_project.util.helper.FindResources;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeAll;
@@ -22,7 +24,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
  * Equivalence gate over a curated set of <em>real</em> proofs from {@code key.ui/examples} (drawn
@@ -49,6 +50,9 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
  * are a separate, manual concern.
  *
  */
+// The settings snapshot is taken in @BeforeAll; the Initialization Checker cannot see the
+// JUnit lifecycle.
+@SuppressWarnings("initialization.static.field.uninitialized")
 public class RealProofMtEquivalenceTest {
 
     private static final int WORKERS = 4;
@@ -90,8 +94,8 @@ public class RealProofMtEquivalenceTest {
     })
     void parallelMatchesSingleThreadedOnRealProof(String relPath, boolean provable)
             throws Exception {
-        Path examples = FindResources.getExampleDirectory();
-        Assumptions.assumeTrue(examples != null, "examples directory not found");
+        final Path examples = Objects.requireNonNull(FindResources.getExampleDirectory(),
+            "examples directory not found");
         Path keyFile = examples.resolve(relPath);
         Assumptions.assumeTrue(Files.exists(keyFile), () -> "missing example: " + keyFile);
 
@@ -120,8 +124,8 @@ public class RealProofMtEquivalenceTest {
             MtSwitch.assertSingleThreaded();
         }
         try {
-            Proof proof = env.getLoadedProof();
-            assertNotNull(proof, () -> "no proof loaded for " + keyFile);
+            Proof proof = Objects.requireNonNull(env.getLoadedProof(),
+                () -> "no proof loaded for " + keyFile);
             ProofStarter starter = new ProofStarter(false);
             starter.init(proof);
             starter.start();
@@ -133,7 +137,9 @@ public class RealProofMtEquivalenceTest {
         }
     }
 
-    private static void restore(String key, String previous) {
+    // the previous value is null when the property was not set before the test
+    @SuppressWarnings("clear.system.property") // only test-local keys
+    private static void restore(String key, @Nullable String previous) {
         if (previous == null) {
             System.clearProperty(key);
         } else {

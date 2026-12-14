@@ -24,6 +24,9 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+// JUnit creates the test state per test (@BeforeEach/@BeforeAll); the Initialization
+// Checker cannot see that lifecycle.
+@SuppressWarnings("initialization.static.field.uninitialized")
 public class VMTacletMatcherTest {
 
     private static final int NR_TACLETS = 6;
@@ -70,12 +73,17 @@ public class VMTacletMatcherTest {
             JTerm toMatch = services.getTermBuilder().parseTerm(fml);
 
             MatchResultInfo mc =
-                matcher[0].matchFind(toMatch, EMPTY_MATCHCONDITIONS, services);
-
-            assertNotNull(mc,
-                "Expected that " + findTerm + " matches " + toMatch + " but did not.");
-            assertSame(mc.getInstantiations().lookupValue(new Name("phi")), toMatch.sub(0));
-            assertSame(mc.getInstantiations().lookupValue(new Name("psi")), toMatch.sub(1));
+                Objects.requireNonNull(
+                    matcher[0].matchFind(toMatch, EMPTY_MATCHCONDITIONS, services),
+                    "Expected that " + findTerm + " matches " + toMatch + " but did not.");
+            assertSame(
+                Objects.requireNonNull(mc.getInstantiations().lookupValue(new Name("phi")),
+                    "phi is instantiated"),
+                toMatch.sub(0));
+            assertSame(
+                Objects.requireNonNull(mc.getInstantiations().lookupValue(new Name("psi")),
+                    "psi is instantiated"),
+                toMatch.sub(1));
         }
 
 
@@ -101,10 +109,9 @@ public class VMTacletMatcherTest {
             JTerm toMatch = services.getTermBuilder().parseTerm(fml);
 
             MatchResultInfo mc =
-                matcher[1].matchFind(toMatch, EMPTY_MATCHCONDITIONS, services);
-
-            assertNotNull(mc,
-                "Expected that " + findTerm + " matches " + toMatch + " but did not.");
+                Objects.requireNonNull(
+                    matcher[1].matchFind(toMatch, EMPTY_MATCHCONDITIONS, services),
+                    "Expected that " + findTerm + " matches " + toMatch + " but did not.");
         }
 
         final String[] notMatchingFormulas = { "f(1,2,1)", "g(1,1,2)", "g(1,2,1)", "h(1,1)",
@@ -127,9 +134,9 @@ public class VMTacletMatcherTest {
 
         JTerm toMatch = services.getTermBuilder().parseTerm("\\forall int x; x + 1 > 0");
 
-        MatchResultInfo mc =
-            matcher[2].matchFind(toMatch, EMPTY_MATCHCONDITIONS, services);
-        assertNotNull(mc, "Expected that " + findTerm + " matches " + toMatch + " but did not.");
+        MatchResultInfo mc = Objects.requireNonNull(
+            matcher[2].matchFind(toMatch, EMPTY_MATCHCONDITIONS, services),
+            "Expected that " + findTerm + " matches " + toMatch + " but did not.");
 
         toMatch = services.getTermBuilder().parseTerm("\\forall int x; 1 + x > 0");
 
@@ -148,10 +155,9 @@ public class VMTacletMatcherTest {
             JTerm toMatch = services.getTermBuilder().parseTerm(fml);
 
             MatchResultInfo mc =
-                matcher[3].matchFind(toMatch, EMPTY_MATCHCONDITIONS, services);
-
-            assertNotNull(mc,
-                "Expected that " + findTerm + " matches " + toMatch + " but did not.");
+                Objects.requireNonNull(
+                    matcher[3].matchFind(toMatch, EMPTY_MATCHCONDITIONS, services),
+                    "Expected that " + findTerm + " matches " + toMatch + " but did not.");
         }
 
         final String[] notMatchingFormulas = { "\\forall int x; \\forall int y; y + x > 0",
@@ -178,10 +184,9 @@ public class VMTacletMatcherTest {
             JTerm toMatch = services.getTermBuilder().parseTerm(fml);
 
             MatchResultInfo mc =
-                matcher[4].matchFind(toMatch, EMPTY_MATCHCONDITIONS, services);
-
-            assertNotNull(mc,
-                "Expected that " + findTerm + " matches " + toMatch + " but did not.");
+                Objects.requireNonNull(
+                    matcher[4].matchFind(toMatch, EMPTY_MATCHCONDITIONS, services),
+                    "Expected that " + findTerm + " matches " + toMatch + " but did not.");
         }
 
         final String[] notMatchingFormulas =
@@ -208,10 +213,9 @@ public class VMTacletMatcherTest {
             JTerm toMatch = services.getTermBuilder().parseTerm(fml);
 
             MatchResultInfo mc =
-                matcher[5].matchFind(toMatch, EMPTY_MATCHCONDITIONS, services);
-
-            assertNotNull(mc,
-                "Expected that " + findTerm + " matches " + toMatch + " but did not.");
+                Objects.requireNonNull(
+                    matcher[5].matchFind(toMatch, EMPTY_MATCHCONDITIONS, services),
+                    "Expected that " + findTerm + " matches " + toMatch + " but did not.");
         }
 
         final String[] notMatchingFormulas =

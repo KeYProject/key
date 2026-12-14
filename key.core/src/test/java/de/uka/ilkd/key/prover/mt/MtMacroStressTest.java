@@ -17,6 +17,7 @@ import de.uka.ilkd.key.util.ProofStarter;
 
 import org.key_project.util.helper.FindResources;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -25,7 +26,6 @@ import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * Stress tests for tree-shrinking mutations and macro filter strategies under the multi-core
@@ -47,6 +47,9 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
  *
  */
 @EnabledIfSystemProperty(named = "key.mt.stress", matches = "true")
+// The settings snapshot is taken in @BeforeAll; the Initialization Checker cannot see the
+// JUnit lifecycle.
+@SuppressWarnings("initialization.static.field.uninitialized")
 public class MtMacroStressTest {
 
     private static final String PROOF = "standard_key/java_dl/symmArray.key";
@@ -89,8 +92,8 @@ public class MtMacroStressTest {
      */
     @Test
     void pruneOfParallelSubtreeStaysSafeUnderManyWorkers() throws Exception {
-        final Path examples = FindResources.getExampleDirectory();
-        assumeTrue(examples != null, "examples directory not found");
+        final Path examples = Objects.requireNonNull(FindResources.getExampleDirectory(),
+            "examples directory not found");
         final Path keyFile = examples.resolve(PROOF);
         assertTrue(Files.exists(keyFile), () -> "missing example proof " + PROOF);
 
@@ -156,10 +159,10 @@ public class MtMacroStressTest {
      */
     // the null user interface control in applyTo is deliberate: the macro runs headlessly
     @Test
-    @SuppressWarnings("NullAway")
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     void finishSymbolicExecutionStaysSafeUnderManyWorkers() throws Exception {
-        final Path examples = FindResources.getExampleDirectory();
-        assumeTrue(examples != null, "examples directory not found");
+        final Path examples = Objects.requireNonNull(FindResources.getExampleDirectory(),
+            "examples directory not found");
         final Path keyFile = examples.resolve(PROOF);
         assertTrue(Files.exists(keyFile), () -> "missing example proof " + PROOF);
 
@@ -201,7 +204,9 @@ public class MtMacroStressTest {
         }
     }
 
-    private static void restore(String key, String previous) {
+    // the previous value is null when the property was not set before the test
+    @SuppressWarnings("clear.system.property") // only test-local keys
+    private static void restore(String key, @Nullable String previous) {
         if (previous == null) {
             System.clearProperty(key);
         } else {

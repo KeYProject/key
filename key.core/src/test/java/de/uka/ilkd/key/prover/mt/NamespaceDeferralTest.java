@@ -7,6 +7,7 @@ package de.uka.ilkd.key.prover.mt;
 import java.net.URL;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.proof.Proof;
@@ -14,10 +15,10 @@ import de.uka.ilkd.key.proof.init.JavaProfile;
 import de.uka.ilkd.key.prover.impl.ParallelProver;
 import de.uka.ilkd.key.util.ProofStarter;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -62,8 +63,8 @@ public class NamespaceDeferralTest {
         String prevEnabled = System.getProperty(ParallelProver.PARALLEL_PROPERTY);
         String prevThreads = System.getProperty(ParallelProver.THREADS_PROPERTY);
         try {
-            Proof proof = env.getLoadedProof();
-            assertNotNull(proof);
+            Proof proof =
+                Objects.requireNonNull(env.getLoadedProof(), "the proof must have been loaded");
             int before = proof.getServices().getNamespaces().functions().elements().size();
 
             if (parallel) {
@@ -87,7 +88,9 @@ public class NamespaceDeferralTest {
         }
     }
 
-    private static void restore(String key, String previous) {
+    // the previous value is null when the property was not set before the test
+    @SuppressWarnings("clear.system.property") // only test-local keys
+    private static void restore(String key, @Nullable String previous) {
         if (previous == null) {
             System.clearProperty(key);
         } else {
@@ -96,9 +99,9 @@ public class NamespaceDeferralTest {
     }
 
     private static Path corpusFile() throws Exception {
-        URL url = NamespaceDeferralTest.class.getResource(
-            "/de/uka/ilkd/key/prover/mt/equiv/" + FILE);
-        assertNotNull(url, () -> "Corpus file not on classpath: " + FILE);
+        URL url = Objects.requireNonNull(NamespaceDeferralTest.class.getResource(
+            "/de/uka/ilkd/key/prover/mt/equiv/" + FILE),
+            () -> "Corpus file not on classpath: " + FILE);
         return Paths.get(url.toURI());
     }
 }

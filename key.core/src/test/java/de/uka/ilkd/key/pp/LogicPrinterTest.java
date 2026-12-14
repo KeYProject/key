@@ -104,8 +104,7 @@ class LogicPrinterTest {
         try {
             LogicPrinter.quickPrintTerm(problem, services);
         } catch (Exception e) {
-            fail(e.getMessage());
-            return;
+            throw new AssertionError("pretty printing failed", e);
         }
         assertTrue(true);
     }

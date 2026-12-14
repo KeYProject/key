@@ -16,6 +16,7 @@ import de.uka.ilkd.key.prover.impl.ParallelProver;
 import de.uka.ilkd.key.settings.ProofSettings;
 import de.uka.ilkd.key.util.ProofStarter;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -36,6 +37,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * {@code arith_poly} (the eviction/history-sensitive arithmetic caches).
  *
  */
+// The settings snapshot is taken in @BeforeAll; the Initialization Checker cannot see the
+// JUnit lifecycle.
+@SuppressWarnings("initialization.static.field.uninitialized")
 public class ConcurrentMatchingStressTest {
 
     private static final int WORKERS = 8;
@@ -93,7 +97,9 @@ public class ConcurrentMatchingStressTest {
         ProofSettings.DEFAULT_SETTINGS.loadSettingsFromPropertyString(settingsSnapshot);
         URL url = ConcurrentMatchingStressTest.class
                 .getResource("/de/uka/ilkd/key/prover/mt/equiv/" + file);
-        Path keyFile = Paths.get(url.toURI());
+        Path keyFile =
+            Paths.get(Objects.requireNonNull(url, "the corpus file must be on the classpath")
+                    .toURI());
         KeYEnvironment<?> env =
             KeYEnvironment.load(JavaProfile.getDefaultInstance(), keyFile, null, null, null, true);
         try {
@@ -108,7 +114,9 @@ public class ConcurrentMatchingStressTest {
         }
     }
 
-    private static void restore(String key, String previous) {
+    // the previous value is null when the property was not set before the test
+    @SuppressWarnings("clear.system.property") // only test-local keys
+    private static void restore(String key, @Nullable String previous) {
         if (previous == null) {
             System.clearProperty(key);
         } else {

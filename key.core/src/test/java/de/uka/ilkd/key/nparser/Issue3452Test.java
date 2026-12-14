@@ -57,8 +57,7 @@ public class Issue3452Test {
             System.err.println("Unexpected load success");
         });
 
-        assertThat(exception.getMessage())
-                .startsWith("Load failed");
+        assertThat(exception).hasMessageStartingWith("Load failed");
         // .startsWithIgnoringCase("Heap used in a `no_state` method.");
     }
 }

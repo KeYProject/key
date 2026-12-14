@@ -18,6 +18,8 @@ import de.uka.ilkd.key.proof.Proof;
 
 import org.key_project.prover.rules.RuleApp;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * Deterministic, prover-agnostic summary of a finished {@link Proof}.
  *
@@ -178,7 +180,7 @@ public final class ProofFingerprint {
      * Strict equality: every field including the scheduling-sensitive {@link #orderedDigest}.
      */
     @Override
-    public boolean equals(Object o) {
+    public boolean equals(@Nullable Object o) {
         if (this == o) {
             return true;
         }

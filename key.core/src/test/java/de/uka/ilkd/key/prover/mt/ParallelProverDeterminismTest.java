@@ -18,6 +18,7 @@ import org.key_project.prover.rules.RuleApp;
 import org.key_project.prover.sequent.PosInOccurrence;
 import org.key_project.util.helper.FindResources;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -34,6 +35,9 @@ import static org.junit.jupiter.api.Assertions.*;
  * candidate reporting depend on which goal indexed a term first), which under multiple workers
  * turns into run-to-run nondeterminism of the proof shape.
  */
+// The settings snapshot is taken in @BeforeAll; the Initialization Checker cannot see the
+// JUnit lifecycle.
+@SuppressWarnings("initialization.static.field.uninitialized")
 public class ParallelProverDeterminismTest {
 
     /**
@@ -56,8 +60,8 @@ public class ParallelProverDeterminismTest {
     private static final int MAX_STEPS = 20000;
 
     private static String settingsBaseline;
-    private static String oldParallel;
-    private static String oldThreads;
+    private static @Nullable String oldParallel;
+    private static @Nullable String oldThreads;
 
     @BeforeAll
     static void rememberEnvironment() {
@@ -73,7 +77,9 @@ public class ParallelProverDeterminismTest {
         ProofSettings.DEFAULT_SETTINGS.loadSettingsFromPropertyString(settingsBaseline);
     }
 
-    private static void restoreProperty(String key, String value) {
+    // the previous value is null when the property was not set before the test
+    @SuppressWarnings("clear.system.property")
+    private static void restoreProperty(String key, @Nullable String value) {
         if (value == null) {
             System.clearProperty(key);
         } else {
@@ -83,8 +89,8 @@ public class ParallelProverDeterminismTest {
 
     @Test
     void sequentialAndOneWorkerProofsAreIdentical() throws Exception {
-        final Path examples = FindResources.getExampleDirectory();
-        assertNotNull(examples, "examples directory not found");
+        final Path examples = Objects.requireNonNull(FindResources.getExampleDirectory(),
+            "examples directory not found");
 
         for (final String rel : PROOFS) {
             final Path file = examples.resolve(rel);
@@ -141,10 +147,13 @@ public class ParallelProverDeterminismTest {
     /** Structural, name-independent position: antec/succ + path in the focus term. */
     private static String position(Node n) {
         final RuleApp app = n.getAppliedRuleApp();
-        if (app == null || app.posInOccurrence() == null) {
+        if (app == null) {
             return "-";
         }
         final PosInOccurrence pio = app.posInOccurrence();
+        if (pio == null) {
+            return "-";
+        }
         return (pio.isInAntec() ? "antec " : "succ ") + pio.posInTerm();
     }
 

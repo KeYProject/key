@@ -24,6 +24,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
  */
 
 
+// JUnit initializes these fields per test (@BeforeEach); the Initialization Checker
+// cannot see that lifecycle.
+@SuppressWarnings("initialization.field.uninitialized")
 public class TestNamespace {
 
     Namespace<LogicVariable> ns1;
@@ -55,7 +58,8 @@ public class TestNamespace {
     }
 
     @AfterEach
-    @SuppressWarnings("NullAway") // deliberate null reset of all fields between tests
+    // deliberate null reset of all fields between tests
+    @SuppressWarnings({ "NullAway", "assignment.type.incompatible" })
     public void tearDown() {
         ns1 = null;
         ns2 = null;

@@ -41,8 +41,10 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * class tests the apply methods in Taclet
  */
-@SuppressWarnings("unchecked") // pervasive: every test method calls the raw TacletExecutor
-                               // returned by Taclet#getExecutor()/TacletApp#rule()
+// Every test method calls the raw TacletExecutor returned by
+// Taclet#getExecutor()/TacletApp#rule(); JUnit creates the test state per test (@BeforeEach),
+// which the Initialization Checker cannot see.
+@SuppressWarnings({ "unchecked", "initialization.field.uninitialized" })
 public class TestApplyTaclet {
 
     final static String[] strs = {
@@ -111,7 +113,8 @@ public class TestApplyTaclet {
     }
 
     @AfterEach
-    @SuppressWarnings("NullAway") // null out proof after each test to release references
+    // null out proof after each test to release references
+    @SuppressWarnings({ "NullAway", "assignment.type.incompatible" })
     public void tearDown() {
         proof = null;
     }
@@ -165,7 +168,8 @@ public class TestApplyTaclet {
             "Wrong antecedent after imp_right_add");
         assertEquals(seq.succedent().getFirst().formula(), fma.sub(1),
             "Wrong succedent after imp_right_add");
-        @SuppressWarnings("NullAway") // null Services is intentional: taclet is pure logic
+        // null Services is intentional: taclet is pure logic
+        @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
         ImmutableList<NoPosTacletApp> nfapp = goals.head().indexOfTaclets()
                 .getNoFindTaclet(new IHTacletFilter(true, ImmutableList.nil()), null);
         JTerm aimpb = TacletForTests.parseTerm("A -> B");
@@ -437,11 +441,14 @@ public class TestApplyTaclet {
             "or_right app after instantiating b");
         assertFalse(orright.complete(),
             "ITacletApp should not be complete, as B is not instantiated");
-        orright = orright.addInstantiation(c, TacletForTests.parseTerm("B"), false, services);
+        orright = Objects.requireNonNull(
+            orright.addInstantiation(c, TacletForTests.parseTerm("B"), false, services),
+            "or_right app after instantiating c");
         assertFalse(orright.complete(), "ITacletApp should not be complete, as Position unknown");
-        Sequent seq = proof[0].root().sequent();
-        orright = orright.setPosInOccurrence(
-            new PosInOccurrence(seq.succedent().get(0), PosInTerm.getTopLevel(), false), services);
+        Sequent seq = Objects.requireNonNull(proof[0].root(), "root of proof[0]").sequent();
+        orright = Objects.requireNonNull(orright.setPosInOccurrence(
+            new PosInOccurrence(seq.succedent().get(0), PosInTerm.getTopLevel(), false), services),
+            "or_right app with a position");
         assertTrue(orright.complete(),
             "ITacletApp should now be complete with Position set and SVs " + "instantiated");
     }
@@ -842,14 +849,14 @@ public class TestApplyTaclet {
     }
 
     // a null Services is intentional: the test taclets are pure logic
-    @SuppressWarnings("NullAway")
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     private static ImmutableList<TacletApp> tacletAppsAt(RuleAppIndex index,
             PosInOccurrence pos) {
         return index.getTacletAppAt(TacletFilter.TRUE, pos, null);
     }
 
     // a null Services is intentional: the test taclets are pure logic
-    @SuppressWarnings("NullAway")
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     private static ImmutableList<TacletApp> tacletAppsAtAndBelow(RuleAppIndex index,
             PosInOccurrence pos) {
         return index.getTacletAppAtAndBelow(TacletFilter.TRUE, pos, null);

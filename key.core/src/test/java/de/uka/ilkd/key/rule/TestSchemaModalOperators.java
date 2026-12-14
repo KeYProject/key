@@ -40,6 +40,9 @@ import static org.junit.jupiter.api.Assertions.*;
 /*
  * tests if match checks the variable conditions in Taclets.
  */
+// JUnit creates the test state per test (@BeforeEach/@BeforeAll); the Initialization
+// Checker cannot see that lifecycle.
+@SuppressWarnings("initialization.field.uninitialized")
 public class TestSchemaModalOperators {
 
     public static final MatchResultInfo EMPTY_MATCHCONDITIONS =
@@ -115,7 +118,8 @@ public class TestSchemaModalOperators {
     }
 
     @AfterEach
-    @SuppressWarnings("NullAway") // deliberate null reset after each test
+    // deliberate null reset after each test
+    @SuppressWarnings({ "NullAway", "assignment.type.incompatible" })
     public void tearDown() {
         proof = null;
     }
@@ -154,14 +158,17 @@ public class TestSchemaModalOperators {
         RewriteTaclet t = rtb.getRewriteTaclet();
 
         JTerm goal = TB.prog(JModality.JavaModalityKind.DIA, JavaBlock.EMPTY_JAVABLOCK, TB.ff());
-        MatchResultInfo mc = Objects
+        MatchResultInfo mc = Objects.requireNonNull(Objects
                 .requireNonNull(t.getMatcher(), "the taclet has a matcher")
-                .matchFind(goal, EMPTY_MATCHCONDITIONS, services);
-        assertNotNull(mc);
-        assertNotNull(mc.getInstantiations().getInstantiation(osv));
+                .matchFind(goal, EMPTY_MATCHCONDITIONS, services),
+            "the taclet must match the modality");
+        assertNotNull(Objects.requireNonNull(mc.getInstantiations().getInstantiation(osv),
+            "osv is instantiated"));
         assertTrue(mc.getInstantiations().isInstantiated(osv),
             "Schemamodality " + osv + " has not been instantiated");
-        assertSame(JModality.JavaModalityKind.DIA, mc.getInstantiations().getInstantiation(osv));
+        assertSame(JModality.JavaModalityKind.DIA, Objects
+                .requireNonNull(mc.getInstantiations().getInstantiation(osv),
+                    "osv is instantiated"));
 
         PosInOccurrence pos =
             new PosInOccurrence(new SequentFormula(goal), PosInTerm.getTopLevel(), true);
@@ -299,7 +306,7 @@ public class TestSchemaModalOperators {
     }
 
     // a null Services is intentional: the test taclets are pure logic
-    @SuppressWarnings("NullAway")
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     private static ImmutableList<TacletApp> tacletAppsAt(RuleAppIndex index,
             PosInOccurrence pos) {
         return index.getTacletAppAt(TacletFilter.TRUE, pos, null);
