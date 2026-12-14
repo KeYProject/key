@@ -42,7 +42,7 @@ public class RegroupSequentPrintFilter extends SearchSequentPrintFilter {
      * prepended below; the dereferences of the (nullable) list fields are suppressed with a scoped
      * key.
      */
-    @SuppressWarnings("nullness:dereference.of.nullable")
+    @SuppressWarnings("dereference.of.nullable")
     @Override
     protected void filterSequent() {
 

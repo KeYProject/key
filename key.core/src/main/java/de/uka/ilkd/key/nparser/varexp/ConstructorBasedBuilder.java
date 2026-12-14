@@ -48,7 +48,7 @@ public class ConstructorBasedBuilder extends AbstractConditionBuilder {
      * this scope.
      */
     @Override
-    @SuppressWarnings("nullness:assignment.type.incompatible")
+    @SuppressWarnings("assignment.type.incompatible")
     public VariableCondition build(Object[] arguments, List<String> parameters, boolean negated) {
         if (negated && !negationSupported) {
             throw new RuntimeException(clazz.getName() + " does not support negation.");

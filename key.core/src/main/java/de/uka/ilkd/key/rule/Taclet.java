@@ -152,7 +152,7 @@ public abstract class Taclet extends org.key_project.prover.rules.Taclet impleme
      * (it is called from the base constructor); this override's implicit {@code @Initialized}
      * receiver is the default, and the difference is suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:override.receiver.invalid")
+    @SuppressWarnings("override.receiver.invalid")
     @EnsuresNonNull("matcher")
     protected void createAndInitializeMatcher() {
         this.matcher = TacletMatcherKit.getKit().createTacletMatcher(this);
@@ -166,7 +166,7 @@ public abstract class Taclet extends org.key_project.prover.rules.Taclet impleme
      * (it is called from the base constructor); this override's implicit {@code @Initialized}
      * receiver is the default, and the difference is suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:override.receiver.invalid")
+    @SuppressWarnings("override.receiver.invalid")
     @EnsuresNonNull("executor")
     protected abstract void createAndInitializeExecutor();
 
@@ -274,7 +274,7 @@ public abstract class Taclet extends org.key_project.prover.rules.Taclet impleme
      *         {@code null} when it is extended; those dereferences are suppressed with a scoped
      *         key.
      */
-    @SuppressWarnings({ "nullness:return.type.incompatible", "nullness:dereference.of.nullable" })
+    @SuppressWarnings({ "return.type.incompatible", "dereference.of.nullable" })
     protected ImmutableSet<SchemaVariable> getAssumesVariables() {
         // should be synchronized
         if (assumesVariables == null) {

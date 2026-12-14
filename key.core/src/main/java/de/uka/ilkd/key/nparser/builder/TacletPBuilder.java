@@ -97,7 +97,7 @@ public class TacletPBuilder extends ExpressionBuilder {
      * The overridden declaration requires a non-null return type, but this implementation may
      * legitimately return {@code null}; the difference is suppressed with a scoped key.
      */
-    @SuppressWarnings({ "nullness:override.return.invalid", "NullAway" })
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public @Nullable Object visitDecls(JavaKeYParser.DeclsContext ctx) {
         mapOf(ctx.schema_var_decls());
@@ -110,7 +110,7 @@ public class TacletPBuilder extends ExpressionBuilder {
      * The overridden declaration requires a non-null return type, but this implementation may
      * legitimately return {@code null}; the difference is suppressed with a scoped key.
      */
-    @SuppressWarnings({ "nullness:override.return.invalid", "NullAway" })
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public @Nullable Object visitRulesOrAxioms(JavaKeYParser.RulesOrAxiomsContext ctx) {
         enableJavaSchemaMode();
@@ -133,7 +133,7 @@ public class TacletPBuilder extends ExpressionBuilder {
      * {@code SchemaVariableFactory.createModalOperatorSV}; a missing sort is legitimately
      * {@code null}, so the difference to the factory's non-null parameter is suppressed.
      */
-    @SuppressWarnings({ "nullness:argument.type.incompatible", "NullAway" })
+    @SuppressWarnings({ "argument.type.incompatible", "NullAway" })
     @Override
     public Object visitOne_schema_modal_op_decl(JavaKeYParser.One_schema_modal_op_declContext ctx) {
         ImmutableSet<JModality.JavaModalityKind> modalities = DefaultImmutableSet.nil();
@@ -157,7 +157,7 @@ public class TacletPBuilder extends ExpressionBuilder {
      * The overridden declaration requires a non-null return type, but this implementation may
      * legitimately return {@code null}; the difference is suppressed with a scoped key.
      */
-    @SuppressWarnings({ "nullness:override.return.invalid", "NullAway" })
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public @Nullable TacletBuilder<?> visitTriggers(JavaKeYParser.TriggersContext ctx) {
         String id = (String) ctx.id.accept(this);
@@ -316,7 +316,7 @@ public class TacletPBuilder extends ExpressionBuilder {
     /// <p>
     /// The builders, goal-to-choice mappings and taclet lookups involved in the EQ generation are
     /// guaranteed to be present; the dereferences are suppressed with a scoped key.
-    @SuppressWarnings("nullness:dereference.of.nullable")
+    @SuppressWarnings("dereference.of.nullable")
     private Taclet generateEQTaclet(JavaKeYParser.EqGeneratorContext ctx,
             TacletBuilder<? extends Taclet> tb, @Nullable String doc, String origin) {
         JTerm eqTerm = accept(ctx.term());
@@ -494,7 +494,7 @@ public class TacletPBuilder extends ExpressionBuilder {
      * parametric sort of a declared polymorphic datatype is guaranteed to be registered and is
      * enforced non-null with an explicit check below.
      */
-    @SuppressWarnings({ "nullness:override.return.invalid", "nullness:dereference.of.nullable",
+    @SuppressWarnings({ "override.return.invalid", "dereference.of.nullable",
         "NullAway" })
     @Override
     public @Nullable Object visitDatatype_decl(JavaKeYParser.Datatype_declContext ctx) {
@@ -821,7 +821,7 @@ public class TacletPBuilder extends ExpressionBuilder {
      * The overridden declaration requires a non-null return type, but this implementation may
      * legitimately return {@code null}; the difference is suppressed with a scoped key.
      */
-    @SuppressWarnings({ "nullness:override.return.invalid", "NullAway" })
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public @Nullable Object visitModifiers(JavaKeYParser.ModifiersContext ctx) {
         TacletBuilder<?> b = Objects.requireNonNull(peekTBuilder());
@@ -851,7 +851,7 @@ public class TacletPBuilder extends ExpressionBuilder {
      * The overridden declaration requires a non-null return type, but this implementation may
      * legitimately return {@code null}; the difference is suppressed with a scoped key.
      */
-    @SuppressWarnings({ "nullness:override.return.invalid", "NullAway" })
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public @Nullable Object visitVarexp(JavaKeYParser.VarexpContext ctx) {
         boolean negated = ctx.NOT_() != null;
@@ -886,7 +886,7 @@ public class TacletPBuilder extends ExpressionBuilder {
      * The (possibly absent) enclosing builder is passed to {@code apply} likewise; a {@code null}
      * builder is reported as "not applicable" by the surrounding catch-all.
      */
-    @SuppressWarnings({ "nullness:assignment.type.incompatible", "NullAway" })
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible", "assignment.type.incompatible" })
     private boolean applyManipulator(boolean negated, Object[] args,
             TacletBuilderCommand manipulator, List<JavaKeYParser.Varexp_argumentContext> arguments,
             List<String> parameters) {
@@ -928,7 +928,7 @@ public class TacletPBuilder extends ExpressionBuilder {
      * which only admits non-null type arguments; the pre-existing nullable component cannot be
      * expressed, so the type inference difference is suppressed with a scoped key.
      */
-    @SuppressWarnings({ "nullness:type.arguments.not.inferred", "NullAway" })
+    @SuppressWarnings({ "type.arguments.not.inferred", "NullAway" })
     private Sort visitSortId(String text, ParserRuleContext ctx) {
         String primitiveName = text;
         Type t = null;
@@ -1003,7 +1003,7 @@ public class TacletPBuilder extends ExpressionBuilder {
      * The overridden declaration requires a non-null return type, but this implementation may
      * legitimately return {@code null}; the difference is suppressed with a scoped key.
      */
-    @SuppressWarnings({ "nullness:override.return.invalid", "NullAway" })
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public @Nullable Object visitGoalspecwithoption(JavaKeYParser.GoalspecwithoptionContext ctx) {
         ChoiceExpr expr = accept(ctx.option_list());
@@ -1028,7 +1028,7 @@ public class TacletPBuilder extends ExpressionBuilder {
      * {@code @NonNull}-parameter method reference {@code ChoiceExpr::and} cannot be inferred as a
      * {@code BinaryOperator}; the difference is suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:methodref.param.invalid")
+    @SuppressWarnings("methodref.param.invalid")
     @Override
     public ChoiceExpr visitOption_list(JavaKeYParser.Option_listContext ctx) {
         return ctx.option_expr().stream()
@@ -1047,7 +1047,7 @@ public class TacletPBuilder extends ExpressionBuilder {
      * The overridden declaration requires a non-null return type, but this implementation may
      * legitimately return {@code null}; the difference is suppressed with a scoped key.
      */
-    @SuppressWarnings({ "nullness:override.return.invalid", "NullAway" })
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public @Nullable ChoiceExpr visitOption_expr_paren(JavaKeYParser.Option_expr_parenContext ctx) {
         return accept(ctx.option_expr());
@@ -1085,7 +1085,7 @@ public class TacletPBuilder extends ExpressionBuilder {
      * The overridden declaration requires a non-null return type, but this implementation may
      * legitimately return {@code null}; the difference is suppressed with a scoped key.
      */
-    @SuppressWarnings({ "nullness:override.return.invalid", "NullAway" })
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public @Nullable Object visitGoalspec(JavaKeYParser.GoalspecContext ctx) {
         var soc = this.goalChoice;
@@ -1121,7 +1121,7 @@ public class TacletPBuilder extends ExpressionBuilder {
      * The overridden declaration requires a non-null return type, but this implementation may
      * legitimately return {@code null}; the difference is suppressed with a scoped key.
      */
-    @SuppressWarnings({ "nullness:override.return.invalid", "NullAway" })
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public @Nullable Object visitReplacewith(JavaKeYParser.ReplacewithContext ctx) {
         return accept(ctx.o);
@@ -1131,7 +1131,7 @@ public class TacletPBuilder extends ExpressionBuilder {
      * The overridden declaration requires a non-null return type, but this implementation may
      * legitimately return {@code null}; the difference is suppressed with a scoped key.
      */
-    @SuppressWarnings({ "nullness:override.return.invalid", "NullAway" })
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public @Nullable Object visitAdd(JavaKeYParser.AddContext ctx) {
         return accept(ctx.s);
@@ -1141,7 +1141,7 @@ public class TacletPBuilder extends ExpressionBuilder {
      * The overridden declaration requires a non-null return type, but this implementation may
      * legitimately return {@code null}; the difference is suppressed with a scoped key.
      */
-    @SuppressWarnings({ "nullness:override.return.invalid", "NullAway" })
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public @Nullable Object visitAddrules(JavaKeYParser.AddrulesContext ctx) {
         return accept(ctx.lor);
@@ -1248,7 +1248,7 @@ public class TacletPBuilder extends ExpressionBuilder {
      * The overridden declaration requires a non-null return type, but this implementation may
      * legitimately return {@code null}; the difference is suppressed with a scoped key.
      */
-    @SuppressWarnings({ "nullness:override.return.invalid", "NullAway" })
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public @Nullable SchemaVariable visitVarId(JavaKeYParser.VarIdContext ctx) {
         String id = ctx.id.getText();
@@ -1273,8 +1273,8 @@ public class TacletPBuilder extends ExpressionBuilder {
      * declaration does not name a sort (the factory never dereferences it there); the difference
      * to the non-null parameter is suppressed with a scoped key.
      */
-    @SuppressWarnings({ "nullness:override.return.invalid", "nullness:dereference.of.nullable",
-        "nullness:argument.type.incompatible", "NullAway" })
+    @SuppressWarnings({ "override.return.invalid", "dereference.of.nullable",
+        "argument.type.incompatible", "NullAway" })
     @Override
     public @Nullable Object visitOne_schema_var_decl(JavaKeYParser.One_schema_var_declContext ctx) {
         boolean makeVariableSV = false;
@@ -1357,7 +1357,7 @@ public class TacletPBuilder extends ExpressionBuilder {
      * The overridden declaration requires a non-null return type, but this implementation may
      * legitimately return {@code null}; the difference is suppressed with a scoped key.
      */
-    @SuppressWarnings({ "nullness:override.return.invalid", "NullAway" })
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public @Nullable Object visitSchema_modifiers(JavaKeYParser.Schema_modifiersContext ctx) {
         SchemaVariableModifierSet mods = pop();

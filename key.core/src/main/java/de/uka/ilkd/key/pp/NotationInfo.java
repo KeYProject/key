@@ -154,7 +154,7 @@ public final class NotationInfo {
      * #createDefaultNotation()} builds and returns the table without reading instance state,
      * suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     public NotationInfo() {
         this.notationTable = createDefaultNotation();
     }
@@ -165,7 +165,7 @@ public final class NotationInfo {
      * #createDefaultNotation()} builds and returns the table without reading instance state,
      * suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     public NotationInfo(boolean prettySyntax, boolean unicodeEnabled,
             boolean hidePackagePrefix) {
         this.notationTable = createDefaultNotation();
@@ -248,7 +248,7 @@ public final class NotationInfo {
      * environment (see {@link de.uka.ilkd.key.java.TypeConverter#getHeapLDT()}); the dereference
      * is suppressed with a scoped key.
      */
-    @SuppressWarnings({ "NullAway", "nullness:dereference.of.nullable" })
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private HashMap<Object, Notation> createPrettyNotation(Services services) {
 
         HashMap<Object, Notation> tbl = createDefaultNotation();
@@ -375,7 +375,7 @@ public final class NotationInfo {
      *
      * @param services
      */
-    @SuppressWarnings({ "NullAway", "nullness:dereference.of.nullable" })
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private HashMap<Object, Notation> createUnicodeNotation(Services services) {
 
         HashMap<Object, Notation> tbl = createPrettyNotation(services);

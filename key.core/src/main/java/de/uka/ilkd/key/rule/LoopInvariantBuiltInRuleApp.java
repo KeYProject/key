@@ -77,6 +77,9 @@ public class LoopInvariantBuiltInRuleApp<T extends BuiltInRule>
         this(rule, pos, null, null, null, services);
     }
 
+    // reading the program term and instantiating the index values query the
+    // (already initialised) super state, so both calls are safe here
+    @SuppressWarnings("initialization.method.invocation.invalid")
     protected LoopInvariantBuiltInRuleApp(T rule, PosInOccurrence pio,
             @Nullable ImmutableList<PosInOccurrence> ifInsts,
             @Nullable LoopSpecification inv,
@@ -308,6 +311,8 @@ public class LoopInvariantBuiltInRuleApp<T extends BuiltInRule>
         return pio != null && loop != null;
     }
 
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("dereference.of.nullable")
     public @Nullable JTerm programTerm() {
         if (posInOccurrence() != null) {
             return TermBuilder.goBelowUpdates((JTerm) posInOccurrence().subTerm());

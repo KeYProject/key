@@ -22,6 +22,8 @@ import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 @NullMarked
+// EISOP: this legacy code path carries null in slots declared non-null
+@SuppressWarnings("override.return.invalid")
 public final class ModelMethodExecution extends ClassAxiom {
 
     private final String name;

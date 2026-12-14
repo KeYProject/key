@@ -34,6 +34,8 @@ public class NoFindTacletExecutor extends TacletExecutor {
     }
 
     @Override
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
     public ImmutableList<SequentChangeInfo> getResultSequentChanges(Goal goal, RuleApp ruleApp) {
         final TermLabelState termLabelState = new TermLabelState();
         final Services services = goal.getOverlayServices();
@@ -71,7 +73,7 @@ public class NoFindTacletExecutor extends TacletExecutor {
      */
     // The position and the find position are null deliberately: the base addToAntec/addToSucc
     // document a "null for head" position and tolerate an absent application position.
-    @SuppressWarnings("NullAway")
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     protected void applyAdd(TermLabelState termLabelState, Sequent add,
             SequentChangeInfo currentSequent,
             MatchConditions matchCond,
@@ -95,7 +97,7 @@ public class NoFindTacletExecutor extends TacletExecutor {
     // The added-program-variable position, the optional branch label and the label-refactoring
     // hint/tacletTerm arguments are absent in the no-find case; the receivers tolerate the absent
     // values although their parameters are declared @NonNull.
-    @SuppressWarnings("NullAway")
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     public ImmutableList<Goal> apply(Goal goal, RuleApp ruleApp) {
         final TermLabelState termLabelState = new TermLabelState();
 

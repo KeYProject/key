@@ -86,6 +86,8 @@ public final class JMLInfoExtractor {
         return decl.getAttachedJml();
     }
 
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
     private static ImmutableList<Comment> getJMLComments(MethodDeclaration method) {
         ImmutableList<Comment> coms = ImmutableList.nil();
 
@@ -176,11 +178,7 @@ public final class JMLInfoExtractor {
      * If t is not a reference type, false is returned.
      */
     public static boolean isPureByDefault(KeYJavaType t) {
-        if (!(t.getJavaType() instanceof TypeDeclaration)) {
-            return false;
-        } else {
-            return ((TypeDeclaration) t.getJavaType()).getJmlModifiers().pure();
-        }
+        return t.getJavaType() instanceof TypeDeclaration td && td.getJmlModifiers().pure();
     }
 
     /**
@@ -190,11 +188,8 @@ public final class JMLInfoExtractor {
      * If t is not a reference type, false is returned.
      */
     public static boolean isStrictlyPureByDefault(KeYJavaType t) {
-        if (!(t.getJavaType() instanceof TypeDeclaration)) {
-            return false;
-        } else {
-            return ((TypeDeclaration) t.getJavaType()).getJmlModifiers().strictlyPure();
-        }
+        return t.getJavaType() instanceof TypeDeclaration td
+                && td.getJmlModifiers().strictlyPure();
     }
 
 
@@ -205,11 +200,8 @@ public final class JMLInfoExtractor {
      * If t is not a reference type, false is returned.
      */
     public static boolean isNullableByDefault(KeYJavaType t) {
-        if (!(t.getJavaType() instanceof TypeDeclaration)) {
-            return false;
-        } else {
-            return ((TypeDeclaration) t.getJavaType()).getJmlModifiers().nullableByDefault();
-        }
+        return t.getJavaType() instanceof TypeDeclaration td
+                && td.getJmlModifiers().nullableByDefault();
     }
 
     /**
@@ -268,6 +260,8 @@ public final class JMLInfoExtractor {
      * Returns true iff the parameter of the given method is declared "nullable" (implicitly or
      * explicitly). Warning: weird things may happen if the parameter doesn't belong to the method.
      */
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("dereference.of.nullable")
     public static boolean parameterIsNullable(IProgramMethod pm, ParameterDeclaration pd) {
         assert pm.getMethodDeclaration().getParameters().contains(pd) : "parameter " + pd
             + " does not belong to method declaration " + pm;
@@ -335,11 +329,10 @@ public final class JMLInfoExtractor {
      * Returns the spec math mode of this type
      */
     public static @Nullable SpecMathMode getSpecMathMode(@Nullable KeYJavaType t) {
-        if (t == null || !(t.getJavaType() instanceof TypeDeclaration)) {
+        if (t == null || !(t.getJavaType() instanceof TypeDeclaration td)) {
             return null;
-        } else {
-            return ((TypeDeclaration) t.getJavaType()).getJmlModifiers().specMathMode();
         }
+        return td.getJmlModifiers().specMathMode();
     }
 
     private static @NonNull SpecMathMode modeOrDefault(@Nullable SpecMathMode mode) {

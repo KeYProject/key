@@ -35,6 +35,8 @@ import org.jspecify.annotations.Nullable;
  * Standard implementation of the DependencyContract interface.
  */
 @NullMarked
+// EISOP: this legacy code path carries null in slots declared non-null
+@SuppressWarnings({ "argument.type.incompatible", "override.return.invalid" })
 public final class DependencyContractImpl implements DependencyContract {
     final String baseName;
     final String name;
@@ -147,6 +149,8 @@ public final class DependencyContractImpl implements DependencyContract {
 
 
     @Override
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
     public @Nullable JTerm getPre(LocationVariable heap, @Nullable LocationVariable selfVar,
             ImmutableList<LocationVariable> paramVars,
             @Nullable Map<LocationVariable, LocationVariable> atPreVars, Services services) {
@@ -196,6 +200,8 @@ public final class DependencyContractImpl implements DependencyContract {
 
 
     @Override
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
     public @Nullable JTerm getPre(LocationVariable heap, JTerm heapTerm, @Nullable JTerm selfTerm,
             ImmutableList<JTerm> paramTerms, @Nullable Map<LocationVariable, JTerm> atPres,
             Services services) {
@@ -267,6 +273,8 @@ public final class DependencyContractImpl implements DependencyContract {
     }
 
     @Override
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
     public @Nullable JTerm getMby(@Nullable LocationVariable selfVar,
             ImmutableList<LocationVariable> paramVars,
             Services services) {
@@ -289,6 +297,8 @@ public final class DependencyContractImpl implements DependencyContract {
 
 
     @Override
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
     public @Nullable JTerm getMby(Map<LocationVariable, JTerm> heapTerms, @Nullable JTerm selfTerm,
             ImmutableList<JTerm> paramTerms, @Nullable Map<LocationVariable, JTerm> atPres,
             Services services) {

@@ -378,7 +378,11 @@ public abstract class AbstractLoopInvariantRule implements BuiltInRule {
      * @throws RuleAbortException If the {@link LoopInvariantBuiltInRuleApp} does not contain a
      *         {@link LoopSpecification}.
      */
-    @SuppressWarnings("NullAway") // null means "not applicable" here
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible", "return.type.incompatible" }) // null
+                                                                                                // means
+                                                                                                // "not
+                                                                                                // applicable"
+                                                                                                // here
     protected static Instantiation instantiate(final LoopInvariantBuiltInRuleApp<?> app,
             Services services) throws RuleAbortException {
         // Use the instantiation cached on this (thread-confined) rule app if it is still valid,

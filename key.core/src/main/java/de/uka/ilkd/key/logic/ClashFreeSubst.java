@@ -14,6 +14,7 @@ import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableSet;
 
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 @NullMarked
 public class ClashFreeSubst {
@@ -63,9 +64,9 @@ public class ClashFreeSubst {
     }
 
     // XXX
-    @SuppressWarnings("NullAway") // null means "not applicable" here
-    protected static ImmutableList<QuantifiableVariable> getSingleArray(
-            ImmutableList<QuantifiableVariable>[] bv) {
+    /** Returns the single set of bound variables, or {@code null} if there is none. */
+    protected static @Nullable ImmutableList<QuantifiableVariable> getSingleArray(
+            @Nullable ImmutableList<QuantifiableVariable>[] bv) {
         if (bv == null) {
             return null;
         }

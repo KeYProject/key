@@ -103,8 +103,9 @@ public class RewriteTacletExecutor extends FindTacletExecutor {
             Services services, TacletApp app) {
         assert taclet.goalTemplates().size() == 1;
         assert taclet.goalTemplates().head().sequent().isEmpty();
-        assert !taclet
-                .applicationRestriction().matches(ApplicationRestriction.IN_SEQUENT_STATE);
+        assert !Objects.requireNonNull(taclet.applicationRestriction(),
+            "a rewrite taclet has an application restriction")
+                .matches(ApplicationRestriction.IN_SEQUENT_STATE);
         assert app.complete();
         final RewriteTacletGoalTemplate gt =
             (RewriteTacletGoalTemplate) taclet.goalTemplates().head();
@@ -135,7 +136,7 @@ public class RewriteTacletExecutor extends FindTacletExecutor {
             final JTerm oldFormula = (JTerm) posOfFind.sequentFormula().formula();
             // The hint and taclet term arguments are deliberately absent; no label refactoring
             // applies to a replacewith-less rewrite taclet.
-            @SuppressWarnings("NullAway")
+            @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
             final JTerm newFormula = TermLabelManager.refactorSequentFormula(termLabelState,
                 services, oldFormula, posOfFind, taclet, goal, null, null);
             if (oldFormula != newFormula) {
@@ -162,7 +163,7 @@ public class RewriteTacletExecutor extends FindTacletExecutor {
      */
     // The base addToAntec/addToSucc document a "null for head" position; whereToAdd (possibly
     // null) and null are the intended positions for the added semisequents.
-    @SuppressWarnings("NullAway")
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     @Override
     protected void applyAdd(Sequent add, TermLabelState termLabelState,
             SequentChangeInfo currentSequent,

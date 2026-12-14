@@ -145,7 +145,7 @@ public final class ProgramSV extends JOperatorSV
      * The overridden declaration requires a non-null return type, but this implementation may
      * legitimately return {@code null}; the difference is suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:override.return.invalid")
+    @SuppressWarnings("override.return.invalid")
     @Override
     public @Nullable Expression getExpressionAt(int index) {
         return null;
@@ -384,7 +384,8 @@ public final class ProgramSV extends JOperatorSV
     }
 
     @Override
-    @SuppressWarnings("NullAway") // null means "not applicable" here
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" }) // null means "not applicable"
+                                                                  // here
     public MethodDeclaration getMethodDeclaration() {
         return null;
     }

@@ -7,6 +7,7 @@ package de.uka.ilkd.key.rule.label;
 import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 import de.uka.ilkd.key.java.Services;
@@ -96,7 +97,8 @@ public class OriginTermLabelRefactoring implements TermLabelRefactoring {
         for (JTerm sub : term.subs()) {
             subtermOrigins.addAll(collectSubtermOrigins(sub, originsCache));
         }
-        OriginTermLabelFactory factory = services.getTermBuilder().getOriginFactory();
+        OriginTermLabelFactory factory = Objects.requireNonNull(
+            services.getTermBuilder().getOriginFactory(), "the proof installs an origin factory");
         OriginTermLabel newLabel = null;
         if (oldLabel != null) {
             labels.remove(oldLabel);
@@ -139,7 +141,7 @@ public class OriginTermLabelRefactoring implements TermLabelRefactoring {
      * @return the origins of {@code term} (including its own label) and of all its
      *         subterms; the returned set is unmodifiable and shared, do not mutate
      */
-    @SuppressWarnings("unchecked")
+    @SuppressWarnings({ "argument.type.incompatible", "unchecked" })
     private Set<Origin> collectSubtermOrigins(JTerm term, Map<JTerm, Set<Origin>> originsCache) {
         Set<Origin> cached = originsCache.get(term);
         if (cached != null) {

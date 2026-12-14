@@ -13,6 +13,7 @@ import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonToken;
 import org.antlr.v4.runtime.Token;
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  * This program is a little for debugging KeY Lexer.
@@ -43,15 +44,25 @@ public class DebugJmlLexer {
 
     public DebugJmlLexer(List<File> files) {
         stream = System.out;
-        lexer = files.stream().map(it -> {
-            try {
-                return JmlFacade.createLexer(CharStreams.fromPath(it.toPath()));
-            } catch (IOException e) {
-                e.printStackTrace(stream);
+        final List<JmlLexer> lexers = new ArrayList<>();
+        for (File file : files) {
+            final JmlLexer created = createLexer(file, stream);
+            if (created != null) {
+                lexers.add(created);
             }
-            return null;
-        }).filter(Objects::nonNull).collect(Collectors.toList());
+        }
+        lexer = lexers;
         format = DEFAULT_FORMAT;
+    }
+
+    /** Creates a lexer for the given file, or {@code null} if the file cannot be read. */
+    private static @Nullable JmlLexer createLexer(File file, PrintStream stream) {
+        try {
+            return JmlFacade.createLexer(CharStreams.fromPath(file.toPath()));
+        } catch (IOException e) {
+            e.printStackTrace(stream);
+        }
+        return null;
     }
 
     public static void main(String[] args) {

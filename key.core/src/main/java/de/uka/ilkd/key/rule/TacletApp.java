@@ -437,7 +437,8 @@ public abstract class TacletApp implements ITacletApp {
     }
 
     @Override
-    @SuppressWarnings("NullAway") // legacy AST node may be uninitialised; null means absent
+    // legacy AST node may be uninitialised; null means absent
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public ITacletApp addCheckedInstantiation(SchemaVariable sv, Term term, LogicServices services,
             boolean interesting) {
         return addCheckedInstantiation(sv, (JTerm) term, (Services) services, interesting);
@@ -571,8 +572,8 @@ public abstract class TacletApp implements ITacletApp {
      * @param previousProposals the names already proposed in this context
      * @return the proposed name, or null if the proposer cannot propose one
      */
-    @SuppressWarnings({ "NullAway", "nullness:argument.type.incompatible" }) // the undo anchor is
-                                                                             // intentionally
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" }) // the undo anchor is
+                                                                    // intentionally
     // null: no undo action is recorded
     // here, and VariableNameProposer
     // never dereferences the anchor
@@ -1035,7 +1036,7 @@ public abstract class TacletApp implements ITacletApp {
      */
     private ImmutableList<TacletApp> findIfFormulaInstantiationsHelp(
             ImmutableList<SequentFormula> ruleSuccTail,
-            ImmutableList<SequentFormula> ruleAntecTail,
+            @Nullable ImmutableList<SequentFormula> ruleAntecTail,
             ImmutableList<AssumesFormulaInstantiation> instSucc,
             ImmutableList<AssumesFormulaInstantiation> instAntec,
             ImmutableList<AssumesFormulaInstantiation> instAlreadyMatched,

@@ -41,7 +41,8 @@ public abstract class InitArray extends ProgramTransformer {
     /**
      * Extract the variable initializers from the array initializer
      */
-    @SuppressWarnings("NullAway") // null means "not applicable" here
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" }) // null means "not applicable"
+                                                                  // here
     protected ImmutableList<Expression> extractInitializers(NewArray p_creationExpression) {
 
         Debug.assertTrue(p_creationExpression instanceof NewArray, "Don't know how to handle ",

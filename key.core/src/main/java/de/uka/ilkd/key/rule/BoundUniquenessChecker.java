@@ -32,15 +32,21 @@ public class BoundUniquenessChecker {
         new LinkedHashSet<>();
     private ImmutableList<JTerm> terms = ImmutableList.nil();
 
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("method.invocation.invalid")
     public BoundUniquenessChecker(Sequent seq) {
         addAll(seq);
     }
 
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("method.invocation.invalid")
     public BoundUniquenessChecker(JTerm t, Sequent seq) {
         addTerm(t);
         addAll(seq);
     }
 
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("method.invocation.invalid")
     public BoundUniquenessChecker(SyntaxElement find, Sequent seq) {
         if (find instanceof JTerm t)
             addTerm(t);

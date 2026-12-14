@@ -77,7 +77,7 @@ public class WaryClashFreeSubst extends ClashFreeSubst {
      * The set of wary variables is initialized before the walk of the term below; the
      * dereferences of the (nullable) set field are suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:dereference.of.nullable")
+    @SuppressWarnings("dereference.of.nullable")
     private void findUsedVariables(JTerm t) {
         VariableCollectVisitor vcv;
 

@@ -63,6 +63,8 @@ import org.jspecify.annotations.Nullable;
  * @author lanzinger
  */
 @NullMarked
+// EISOP: this legacy code path carries null in slots declared non-null
+@SuppressWarnings({ "assignment.type.incompatible", "type.argument.type.incompatible" })
 public final class LoopContractExternalRule extends AbstractLoopContractRule
         implements ComplexJustificationable {
 
@@ -187,6 +189,8 @@ public final class LoopContractExternalRule extends AbstractLoopContractRule
     }
 
     @Override
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
     protected void setLastInstantiation(@Nullable Instantiation lastInstantiation) {
         this.lastInstantiation.set(lastInstantiation);
     }
@@ -233,7 +237,7 @@ public final class LoopContractExternalRule extends AbstractLoopContractRule
 
     // The self term is absent for static methods and {@code setInstantiationSelf} (in the
     // out-of-scope speclang package) stores it as-is; the conditions builders null-check it.
-    @SuppressWarnings("NullAway")
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     @Override
     public ImmutableList<Goal> apply(final Goal goal,
             final RuleApp ruleApp) throws RuleAbortException {

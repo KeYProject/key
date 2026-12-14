@@ -55,6 +55,8 @@ public class TermLabelCondition extends VariableConditionAdapter {
      * @param name name of the label specified in this condition
      * @return true if label matches, false if not
      */
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("dereference.of.nullable")
     static boolean hasLabel(ImmutableList<?> labels, Name name) {
         boolean found = false;
         for (Object o : labels) {

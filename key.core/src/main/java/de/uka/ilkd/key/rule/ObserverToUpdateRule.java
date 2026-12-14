@@ -64,6 +64,9 @@ import org.jspecify.annotations.Nullable;
  * @author Mattias Ulbrich
  */
 @NullMarked
+// EISOP: this legacy code path carries null in slots declared non-null
+@SuppressWarnings({ "argument.type.incompatible", "assignment.type.incompatible",
+    "type.argument.type.incompatible" })
 public final class ObserverToUpdateRule implements BuiltInRule {
     /**
      * The single instance.

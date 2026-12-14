@@ -29,7 +29,7 @@ import org.jspecify.annotations.Nullable;
  * @see #getIncludes()
  */
 @NullMarked
-@SuppressWarnings("nullness:type.argument.type.incompatible")
+@SuppressWarnings("type.argument.type.incompatible")
 public class IncludeFinder extends AbstractBuilder<Void> {
     private final Path base;
     private final Includes includes = new Includes();

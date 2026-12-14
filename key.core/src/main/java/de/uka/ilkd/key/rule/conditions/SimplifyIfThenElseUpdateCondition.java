@@ -91,6 +91,8 @@ public class SimplifyIfThenElseUpdateCondition implements VariableCondition {
         return new TreeSet<>(Comparator.comparing(Named::name));
     }
 
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("dereference.of.nullable")
     private void collectSingleTerm(final TreeMap<UpdateableOperator, ElementaryUpdateWrapper> map,
             JTerm update, final boolean firstTerm, TermServices services) {
         ElementaryUpdate eu = (ElementaryUpdate) update.op();

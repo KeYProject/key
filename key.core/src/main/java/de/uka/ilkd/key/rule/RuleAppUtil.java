@@ -17,6 +17,7 @@ import org.key_project.prover.rules.RuleApp;
 import org.key_project.prover.rules.instantiation.AssumesFormulaInstSeq;
 import org.key_project.prover.rules.instantiation.AssumesFormulaInstantiation;
 import org.key_project.prover.sequent.PosInOccurrence;
+import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.NullMarked;
 
@@ -45,8 +46,10 @@ public final class RuleAppUtil {
         // taclets with \find or similar
         if (ruleApp instanceof PosTacletApp posTacletApp) {
 
-            if (posTacletApp.assumesFormulaInstantiations() != null) {
-                for (AssumesFormulaInstantiation x : posTacletApp.assumesFormulaInstantiations()) {
+            final ImmutableList<AssumesFormulaInstantiation> instantiations =
+                posTacletApp.assumesFormulaInstantiations();
+            if (instantiations != null) {
+                for (AssumesFormulaInstantiation x : instantiations) {
 
                     if (x instanceof AssumesFormulaInstSeq assumes) {
                         boolean antec = assumes.inAntecedent();

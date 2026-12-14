@@ -41,7 +41,7 @@ public class HideSequentPrintFilter extends SearchSequentPrintFilter {
      * The antecedent and succedent filter lists are re-initialized after the early returns below;
      * the dereferences of the (nullable) list fields are suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:dereference.of.nullable")
+    @SuppressWarnings("dereference.of.nullable")
     protected void filterSequent() {
         Iterator<SequentFormula> it;
 

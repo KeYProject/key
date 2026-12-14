@@ -147,7 +147,7 @@ public abstract class KeyAst<T extends ParserRuleContext> {
             // The visitor result type is {@code Void}, which the generic {@code accept} result
             // bound cannot express; the result is unused here, so the type inference difference
             // is suppressed with a scoped key.
-            @SuppressWarnings("nullness:type.arguments.not.inferred")
+            @SuppressWarnings("type.arguments.not.inferred")
             final Object accepted = accept(finder);
             return finder.getIncludes();
         }
@@ -389,7 +389,7 @@ public abstract class KeyAst<T extends ParserRuleContext> {
                 JavaKeYParser.ProofScriptCodeBlockContext ctx) {
             // The position is meaningful even for in-memory scripts without a file URI;
             // Location's fileUri tolerates null at runtime (cf. UNDEFINED and fromToken).
-            @SuppressWarnings({ "NullAway", "nullness:argument.type.incompatible" })
+            @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
             Location loc = new Location(file, Position.fromToken(ctx.start));
             final var proofScriptCommandContexts = ctx.proofScript().proofScriptCommand();
             final List<ScriptCommandAst> list =
@@ -402,7 +402,7 @@ public abstract class KeyAst<T extends ParserRuleContext> {
         private static @NonNull ScriptCommandAst asAst(@Nullable URI file,
                 JavaKeYParser.ProofScriptCommandContext it) {
             // See asAst(ProofScriptCodeBlockContext): the position is kept without a file URI.
-            @SuppressWarnings({ "NullAway", "nullness:argument.type.incompatible" })
+            @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
             Location loc = new Location(file, Position.fromToken(it.start));
             var nargs = new HashMap<String, Object>();
             List<Object> pargs = new ArrayList<>();
@@ -441,7 +441,8 @@ public abstract class KeyAst<T extends ParserRuleContext> {
                     ctx.programSource(0).oneProgramSource().string_value(0);
                 String v = ParsingFacade.getValueDocumentation(value);
                 var location = Location.fromToken(ctx.start);
-                var keyFile = Paths.get(location.fileUri());
+                var keyFile = Paths.get(Objects.requireNonNull(location.fileUri(),
+                    "expected a location with a file uri"));
                 final Path parent = Objects.requireNonNull(keyFile.getParent(),
                     "expected a key file with a parent directory");
                 return parent.resolve(v);
@@ -458,10 +459,10 @@ public abstract class KeyAst<T extends ParserRuleContext> {
         // editing the generated superclass: the visitor is instantiated with the raw upper bound
         // Object, and the @Nullable return types of the overrides (they never produce a result)
         // necessarily conflict with the generated T = Object signatures. Each override is
-        // suppressed individually.
+        // suppressed individually (NullAway and override.return.invalid).
         public void printDefinitions(PrintWriter out) {
             ctx.accept(new JavaKeYParserBaseVisitor<Object>() {
-                @SuppressWarnings("NullAway")
+                @SuppressWarnings({ "NullAway", "override.return.invalid" })
                 @Override
                 public @Nullable Object visitOne_include(JavaKeYParser.One_includeContext ctx) {
                     if (ctx.absfile != null) {
@@ -470,7 +471,7 @@ public abstract class KeyAst<T extends ParserRuleContext> {
                     return null;
                 }
 
-                @SuppressWarnings("NullAway")
+                @SuppressWarnings({ "NullAway", "override.return.invalid" })
                 @Override
                 public @Nullable Object visitOptions_choice(
                         JavaKeYParser.Options_choiceContext ctx) {
@@ -478,21 +479,21 @@ public abstract class KeyAst<T extends ParserRuleContext> {
                     return null;
                 }
 
-                @SuppressWarnings("NullAway")
+                @SuppressWarnings({ "NullAway", "override.return.invalid" })
                 @Override
                 public @Nullable Object visitOption_decls(JavaKeYParser.Option_declsContext ctx) {
                     printAsIs(ctx);
                     return null;
                 }
 
-                @SuppressWarnings("NullAway")
+                @SuppressWarnings({ "NullAway", "override.return.invalid" })
                 @Override
                 public @Nullable Object visitSort_decls(JavaKeYParser.Sort_declsContext ctx) {
                     printAsIs(ctx);
                     return null;
                 }
 
-                @SuppressWarnings("NullAway")
+                @SuppressWarnings({ "NullAway", "override.return.invalid" })
                 @Override
                 public @Nullable Object visitProg_var_decls(
                         JavaKeYParser.Prog_var_declsContext ctx) {
@@ -500,7 +501,7 @@ public abstract class KeyAst<T extends ParserRuleContext> {
                     return null;
                 }
 
-                @SuppressWarnings("NullAway")
+                @SuppressWarnings({ "NullAway", "override.return.invalid" })
                 @Override
                 public @Nullable Object visitSchema_var_decls(
                         JavaKeYParser.Schema_var_declsContext ctx) {
@@ -508,21 +509,21 @@ public abstract class KeyAst<T extends ParserRuleContext> {
                     return null;
                 }
 
-                @SuppressWarnings("NullAway")
+                @SuppressWarnings({ "NullAway", "override.return.invalid" })
                 @Override
                 public @Nullable Object visitPred_decls(JavaKeYParser.Pred_declsContext ctx) {
                     printAsIs(ctx);
                     return null;
                 }
 
-                @SuppressWarnings("NullAway")
+                @SuppressWarnings({ "NullAway", "override.return.invalid" })
                 @Override
                 public @Nullable Object visitFunc_decls(JavaKeYParser.Func_declsContext ctx) {
                     printAsIs(ctx);
                     return null;
                 }
 
-                @SuppressWarnings("NullAway")
+                @SuppressWarnings({ "NullAway", "override.return.invalid" })
                 @Override
                 public @Nullable Object visitTransform_decls(
                         JavaKeYParser.Transform_declsContext ctx) {
@@ -530,7 +531,7 @@ public abstract class KeyAst<T extends ParserRuleContext> {
                     return null;
                 }
 
-                @SuppressWarnings("NullAway")
+                @SuppressWarnings({ "NullAway", "override.return.invalid" })
                 @Override
                 public @Nullable Object visitDatatype_decls(
                         JavaKeYParser.Datatype_declsContext ctx) {
@@ -539,7 +540,7 @@ public abstract class KeyAst<T extends ParserRuleContext> {
                 }
 
 
-                @SuppressWarnings("NullAway")
+                @SuppressWarnings({ "NullAway", "override.return.invalid" })
                 @Override
                 public @Nullable Object visitRuleset_decls(JavaKeYParser.Ruleset_declsContext ctx) {
                     printAsIs(ctx);
@@ -547,21 +548,21 @@ public abstract class KeyAst<T extends ParserRuleContext> {
                 }
 
 
-                @SuppressWarnings("NullAway")
+                @SuppressWarnings({ "NullAway", "override.return.invalid" })
                 @Override
                 public @Nullable Object visitContracts(JavaKeYParser.ContractsContext ctx) {
                     printAsIs(ctx);
                     return null;
                 }
 
-                @SuppressWarnings("NullAway")
+                @SuppressWarnings({ "NullAway", "override.return.invalid" })
                 @Override
                 public @Nullable Object visitInvariants(JavaKeYParser.InvariantsContext ctx) {
                     printAsIs(ctx);
                     return null;
                 }
 
-                @SuppressWarnings("NullAway")
+                @SuppressWarnings({ "NullAway", "override.return.invalid" })
                 @Override
                 public @Nullable Object visitRulesOrAxioms(JavaKeYParser.RulesOrAxiomsContext ctx) {
                     printAsIs(ctx);

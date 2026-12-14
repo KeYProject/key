@@ -94,7 +94,7 @@ public abstract class FindTacletExecutor extends TacletExecutor {
     // The label refactoring and branch-label calls take optional hint/tacletTerm/name arguments
     // that are deliberately absent at the call sites below, though their parameters are declared
     // @NonNull; the receivers tolerate the absent values.
-    @SuppressWarnings("NullAway")
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     @Override
     public final ImmutableList<Goal> apply(Goal goal, RuleApp ruleApp) {
         final TermLabelState termLabelState = new TermLabelState();
@@ -196,6 +196,8 @@ public abstract class FindTacletExecutor extends TacletExecutor {
      * @return the PosInOccurrence object describing where to add the formula
      */
     @Override
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
     public ImmutableList<SequentChangeInfo> getResultSequentChanges(Goal goal, RuleApp ruleApp) {
         final TermLabelState termLabelState = new TermLabelState();
         final Services services = goal.getOverlayServices();

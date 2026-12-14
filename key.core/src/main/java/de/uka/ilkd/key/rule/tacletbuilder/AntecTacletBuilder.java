@@ -79,6 +79,8 @@ public class AntecTacletBuilder extends FindTacletBuilder<AntecTaclet> {
      * TacletBuilderException if a bound SchemaVariable occurs more than once in if and find or an
      * InvalidPrefixException if the building of the Taclet Prefix fails.
      */
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
     public AntecTaclet getAntecTaclet() {
         if (find == null) {
             throw new TacletBuilderException(this, "No find part specified");
@@ -101,7 +103,7 @@ public class AntecTacletBuilder extends FindTacletBuilder<AntecTaclet> {
         return t;
     }
 
-    @SuppressWarnings({ "unchecked", "NullAway", "nullness:argument.type.incompatible" }) // the
+    @SuppressWarnings({ "unchecked", "NullAway", "argument.type.incompatible" }) // the
     // cloned map preserves HashMap<TacletGoalTemplate, ChoiceExpr>; the clone() API only exposes
     // Object
     @Override

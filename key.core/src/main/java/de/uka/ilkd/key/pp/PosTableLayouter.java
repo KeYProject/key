@@ -351,7 +351,7 @@ public class PosTableLayouter extends Layouter<PosTableLayouter.Mark> {
          * is suppressed with a scoped key.
          */
         @Override
-        @SuppressWarnings("nullness:dereference.of.nullable")
+        @SuppressWarnings("dereference.of.nullable")
         public void mark(@Nullable Mark pair) {
             Mark mark = Objects.requireNonNull(pair, "a mark must be present");
             MarkType markType = mark.type;

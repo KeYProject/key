@@ -64,7 +64,8 @@ public class DeclarationBuilder extends DefaultBuilder {
      * The overridden declaration requires a non-null return type, but this implementation may
      * legitimately return {@code null}; the difference is suppressed with a scoped key.
      */
-    @SuppressWarnings({ "nullness:override.return.invalid", "NullAway", "unchecked" }) // mapMapOf's
+    @SuppressWarnings({ "NullAway", "override.return.invalid", "return.type.incompatible",
+        "unchecked" }) // mapMapOf's
     // parameterized varargs (List<? extends RuleContext>...) trigger a generic-array-creation
     // warning that cannot be silenced at the helper (protected, non-final => no @SafeVarargs)
     @Override
@@ -79,7 +80,7 @@ public class DeclarationBuilder extends DefaultBuilder {
      * The overridden declaration requires a non-null return type, but this implementation may
      * legitimately return {@code null}; the difference is suppressed with a scoped key.
      */
-    @SuppressWarnings({ "nullness:override.return.invalid", "NullAway" })
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public @Nullable Object visitDatatype_decl(JavaKeYParser.Datatype_declContext ctx) {
         var name = ctx.name.getText();
@@ -116,7 +117,7 @@ public class DeclarationBuilder extends DefaultBuilder {
      * suppressed with a scoped key.
      */
     @Override
-    @SuppressWarnings({ "nullness:override.return.invalid", "nullness:dereference.of.nullable",
+    @SuppressWarnings({ "override.return.invalid", "dereference.of.nullable",
         "NullAway" })
     public @Nullable Object visitProg_var_decls(JavaKeYParser.Prog_var_declsContext ctx) {
         for (int i = 0; i < ctx.simple_ident_comma_list_with_docs().size(); i++) {
@@ -149,7 +150,7 @@ public class DeclarationBuilder extends DefaultBuilder {
     }
 
 
-    @SuppressWarnings({ "nullness:override.return.invalid", "NullAway" })
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public @Nullable Object visitChoice(JavaKeYParser.ChoiceContext ctx) {
         String cat = ctx.category.getText();
@@ -180,7 +181,7 @@ public class DeclarationBuilder extends DefaultBuilder {
         return null;
     }
 
-    @SuppressWarnings({ "nullness:override.return.invalid", "NullAway" })
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public @Nullable Object visitSort_decls(JavaKeYParser.Sort_declsContext ctx) {
         for (JavaKeYParser.One_sort_declContext c : ctx.one_sort_decl()) {
@@ -195,7 +196,7 @@ public class DeclarationBuilder extends DefaultBuilder {
      * information, so the violating argument of the nullable {@code findOrigin} result is
      * suppressed here; the sort alias below is guarded with an explicit non-null check.
      */
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     @Override
     public Object visitOne_sort_decl(JavaKeYParser.One_sort_declContext ctx) {
         List<Sort> sortOneOf = accept(ctx.sortOneOf);
@@ -327,7 +328,7 @@ public class DeclarationBuilder extends DefaultBuilder {
     }
 
 
-    @SuppressWarnings({ "nullness:override.return.invalid", "NullAway" })
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public @Nullable Object visitRuleset_decls(JavaKeYParser.Ruleset_declsContext ctx) {
         for (JavaKeYParser.Simple_ident_with_docContext iddoc : ctx.id) {
@@ -343,7 +344,7 @@ public class DeclarationBuilder extends DefaultBuilder {
     }
 
 
-    @SuppressWarnings({ "nullness:override.return.invalid", "NullAway" })
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public @Nullable Object visitOptions_choice(JavaKeYParser.Options_choiceContext ctx) {
         return null;

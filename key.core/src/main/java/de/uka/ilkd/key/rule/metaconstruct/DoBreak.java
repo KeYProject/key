@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.rule.metaconstruct;
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.java.KeYJavaASTFactory;
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.Label;
@@ -85,8 +87,9 @@ public class DoBreak extends ProgramTransformer {
         } else {
             breakStmnt = (Break) ((StatementBlock) lst.getChildAt(1)).getChildAt(0);
         }
-        return new ProgramElement[] {
-            doBreak((NonTerminalProgramElement) pe, breakStmnt.getLabel(), breakStmnt) };
+        return new ProgramElement[] { Objects.requireNonNull(
+            doBreak((NonTerminalProgramElement) pe, breakStmnt.getLabel(), breakStmnt),
+            "a labelled break always transforms to a statement") };
     }
 
     @Override

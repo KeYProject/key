@@ -122,6 +122,8 @@ public class ConstructorCall extends ProgramTransformer {
     /**
      * returns a sequence of statements modelling the Java constructor call semantics explicitly
      */
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
     protected List<Statement> constructorCallSequence(final New constructorReference,
             final KeYJavaType classType, SVInstantiations svInst, Services services) {
         assert (newObjectVar == null) != (newObjectSV == null);

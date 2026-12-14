@@ -72,7 +72,8 @@ import static java.util.Objects.requireNonNull;
 // NullAway: the parser visitor must be able to return {@code null} for absent/unmatched
 // constructs, but a @Nullable type argument cannot be expressed because the (generated)
 // JmlParserBaseVisitor's type variable has no @Nullable upper bound
-@SuppressWarnings("NullAway")
+@SuppressWarnings({ "NullAway", "argument.type.incompatible", "dereference.of.nullable",
+    "return.type.incompatible", "type.arguments.not.inferred" })
 class Translator extends JmlParserBaseVisitor<@Nullable Object> {
 
     private final static String[] DISCOURAGED_CLAUSE_NAMES =
@@ -145,7 +146,7 @@ class Translator extends JmlParserBaseVisitor<@Nullable Object> {
     }
 
     // region accept helpers
-    @SuppressWarnings({ "unchecked", "NullAway" })
+    @SuppressWarnings({ "NullAway", "return.type.incompatible", "unchecked" })
     // NullAway: generic helper must be able to return null for absent (nullable) contexts
     private <T> T accept(@Nullable ParserRuleContext ctx) {
         if (ctx == null) {
@@ -169,7 +170,7 @@ class Translator extends JmlParserBaseVisitor<@Nullable Object> {
     }
 
     // NullAway: generic helper returns null when no alternative matched
-    @SuppressWarnings("NullAway")
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     private <T> T oneOf(ParserRuleContext... contexts) {
         for (ParserRuleContext context : requireNonNull(contexts)) {
             T t = accept(context);

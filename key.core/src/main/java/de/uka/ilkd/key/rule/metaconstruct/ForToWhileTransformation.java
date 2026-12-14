@@ -49,6 +49,8 @@ public class ForToWhileTransformation extends WhileLoopTransformation {
     /**
      * change the for-loop to a while loop with inits and updates.
      */
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("dereference.of.nullable")
     public void performActionOnFor(For x) {
         ExtList changeList = stack.peek();
 

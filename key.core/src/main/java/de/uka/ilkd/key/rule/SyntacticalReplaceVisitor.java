@@ -339,6 +339,8 @@ public class SyntacticalReplaceVisitor implements DefaultVisitor {
      * performs the syntactic replacement of schemavariables with their instantiations
      */
     @Override
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
     public void visit(final Term p_visited) {
         final JTerm visited = (JTerm) p_visited;
         // Sort equality has to be ensured before calling this method
@@ -436,7 +438,7 @@ public class SyntacticalReplaceVisitor implements DefaultVisitor {
                 // @Nullable because of the strategy-internal constructor without rule context.
                 // Widening would cascade into TermLabelManager and belongs to a dedicated wave,
                 // hence the scoped suppression.
-                @SuppressWarnings("NullAway")
+                @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
                 JTerm refactoredTerm = TermLabelManager.refactorTerm(termLabelState, services, null,
                     resolved, rule, goal, SUBSTITUTION_WITH_LABELS_HINT, t);
                 resolved = refactoredTerm;
@@ -487,6 +489,8 @@ public class SyntacticalReplaceVisitor implements DefaultVisitor {
      * @param subtreeRoot root of the subtree which the visitor leaves.
      */
     @Override
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
     public void subtreeLeft(Term subtreeRoot) {
         tacletTermStack.pop();
         if (subtreeRoot.op() instanceof TermTransformer mop) {

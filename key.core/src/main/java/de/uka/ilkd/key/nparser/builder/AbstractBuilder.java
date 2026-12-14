@@ -57,7 +57,7 @@ abstract class AbstractBuilder<T> extends JavaKeYParserBaseVisitor<T> {
         return aggregate;
     }
 
-    @SuppressWarnings("nullness:cast.unsafe") // the stack holds only caller-typed builder values
+    @SuppressWarnings("cast.unsafe") // the stack holds only caller-typed builder values
     protected <U> @Nullable U peek() {
         return (U) (parameters == null || parameters.isEmpty() ? null : parameters.peek());
     }
@@ -97,7 +97,7 @@ abstract class AbstractBuilder<T> extends JavaKeYParserBaseVisitor<T> {
      * through the field assignment, hence the dereference of the (nullable) stack field is
      * suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:dereference.of.nullable")
+    @SuppressWarnings("dereference.of.nullable")
     protected <U> @Nullable U accept(@Nullable RuleContext ctx, Object... args) {
         if (parameters == null) {
             parameters = new Stack<>();
@@ -143,7 +143,8 @@ abstract class AbstractBuilder<T> extends JavaKeYParserBaseVisitor<T> {
     }
     // endregion
 
-    @SuppressWarnings("nullness:cast.unsafe") // accept() results match the caller-typed roles
+    @SuppressWarnings({ "cast.unsafe", "type.arguments.not.inferred" }) // accept() results match
+                                                                        // the caller-typed roles
     protected <T2> List<T2> mapMapOf(List<? extends RuleContext>... ctxss) {
         return Arrays.stream(ctxss).flatMap(it -> it.stream().map(a -> (T2) accept(a)))
                 .collect(Collectors.toList());

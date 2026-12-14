@@ -40,7 +40,7 @@ public class JmlMarkerDecision {
      * initialization (EISOP initialization check); safe here because it only stores the
      * caller-provided collection, suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     public JmlMarkerDecision(@Nullable JmlLexer lexer) {
         this.lexer = lexer;
         setEnabledKeys(

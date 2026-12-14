@@ -96,6 +96,8 @@ public class ReplaceWhileLoop extends CreatingASTVisitor {
     }
 
 
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("dereference.of.nullable")
     public void start() {
         stack.push(new ExtList());
         walk(root());

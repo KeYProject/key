@@ -70,7 +70,7 @@ public class BindVariablesInstruction implements MatchInstruction {
             if (templateVar != instantiationCandidate) {
                 if (instantiationCandidate.sort() != templateVar.sort() || !matchCond.renameTable()
                         .sameAbstractName(templateVar, instantiationCandidate)) {
-                    matchCond = null;
+                    return null;
                 }
             }
             return matchCond;

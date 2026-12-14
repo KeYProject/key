@@ -53,7 +53,7 @@ public class NoFindTaclet extends Taclet {
      *        callee; the call is therefore suppressed.
      *        </p>
      */
-    @SuppressWarnings({ "NullAway", "nullness:argument.type.incompatible" })
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     public NoFindTaclet(Name name, TacletApplPart applPart,
             ImmutableList<TacletGoalTemplate> goalTemplates, ImmutableList<RuleSet> ruleSets,
             TacletAttributes attrs,
@@ -69,7 +69,7 @@ public class NoFindTaclet extends Taclet {
      * (it is called from the base constructor); this override's implicit {@code @Initialized}
      * receiver is the default, and the difference is suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:override.receiver.invalid")
+    @SuppressWarnings("override.receiver.invalid")
     @Override
     @EnsuresNonNull("executor")
     protected void createAndInitializeExecutor() {

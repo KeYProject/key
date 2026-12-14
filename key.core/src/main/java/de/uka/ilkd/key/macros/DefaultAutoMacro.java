@@ -67,8 +67,8 @@ public class DefaultAutoMacro extends AbstractProofMacro {
      * carries an init config; the dereferences of the (nullable) init config are suppressed with a
      * scoped key.
      */
-    @SuppressWarnings({ "NullAway", "nullness:return.type.incompatible",
-        "nullness:dereference.of.nullable" })
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible", "dereference.of.nullable",
+        "return.type.incompatible" })
     @Override
     public ProofMacroFinishedInfo applyTo(UserInterfaceControl uic, Proof proof,
             ImmutableList<Goal> goals, @Nullable PosInOccurrence posInOcc,

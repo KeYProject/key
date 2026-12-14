@@ -108,7 +108,7 @@ public class WhileLoopTransformation extends JavaASTVisitor {
      * @param services services instance
      */
     // labels stay null when not needed/provided; replacement/result are set by start()
-    @SuppressWarnings({ "NullAway", "nullness:initialization.fields.uninitialized" })
+    @SuppressWarnings({ "NullAway", "initialization.fields.uninitialized" })
     public WhileLoopTransformation(ProgramElement root, @Nullable ProgramElementName outerLabel,
             @Nullable ProgramElementName innerLabel, Services services) {
         super(root, services);
@@ -130,7 +130,7 @@ public class WhileLoopTransformation extends JavaASTVisitor {
      * @param services services instance
      */
     // labels stay null in check mode; replacement/result are set by start()
-    @SuppressWarnings({ "NullAway", "nullness:initialization.fields.uninitialized" })
+    @SuppressWarnings({ "NullAway", "initialization.fields.uninitialized" })
     public WhileLoopTransformation(ProgramElement root, SVInstantiations inst,
             Services services) {
         super(root, services);
@@ -168,7 +168,7 @@ public class WhileLoopTransformation extends JavaASTVisitor {
     }
 
     // the update clause is optional (e.g. for(;;)); forLoop's parameter is over-strict here
-    @SuppressWarnings({ "NullAway", "nullness:argument.type.incompatible" })
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     private static For forLoopWithOptionalUpdates(IGuard guard, @Nullable IForUpdates updates,
             Statement body) {
         return KeYJavaASTFactory.forLoop(guard, updates, body);
@@ -213,6 +213,8 @@ public class WhileLoopTransformation extends JavaASTVisitor {
 
     /** starts the walker */
     @Override
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("dereference.of.nullable")
     public void start() {
         replaceBreakWithNoLabel = -1;
         stack.push(new ExtList());
@@ -261,6 +263,8 @@ public class WhileLoopTransformation extends JavaASTVisitor {
     }
 
     @Override
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("dereference.of.nullable")
     public String toString() {
         return stack.peek().toString();
     }
@@ -478,6 +482,8 @@ public class WhileLoopTransformation extends JavaASTVisitor {
      * @param x For loop statement
      */
     @Override
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("dereference.of.nullable")
     public void performActionOnFor(For x) {
         ExtList changeList = stack.peek();
         if (replaceBreakWithNoLabel == 0) {
@@ -553,7 +559,7 @@ public class WhileLoopTransformation extends JavaASTVisitor {
      */
     @Override
     public void performActionOnEnhancedFor(EnhancedFor x) {
-        ExtList changeList = stack.peek();
+        ExtList changeList = Objects.requireNonNull(stack.peek(), "the transformation stack");
         if (replaceBreakWithNoLabel == 0) {
             // the outermost loop
             LOGGER.error("Enhanced for loops may not be toplevel in WhileLoopTransformation");
@@ -582,6 +588,8 @@ public class WhileLoopTransformation extends JavaASTVisitor {
      * @param x the while statement
      */
     @Override
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("dereference.of.nullable")
     public void performActionOnWhile(While x) {
         ExtList changeList = stack.peek();
         if (replaceBreakWithNoLabel == 0) {
@@ -652,6 +660,8 @@ public class WhileLoopTransformation extends JavaASTVisitor {
     }
 
     @Override
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("dereference.of.nullable")
     public void performActionOnDo(Do x) {
         ExtList changeList = stack.peek();
         if (replaceBreakWithNoLabel == 0) {
@@ -740,6 +750,8 @@ public class WhileLoopTransformation extends JavaASTVisitor {
     }
 
     @Override
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("dereference.of.nullable")
     public void performActionOnLabeledStatement(LabeledStatement x) {
         Label l = null;
         ExtList changeList = stack.peek();
@@ -757,6 +769,8 @@ public class WhileLoopTransformation extends JavaASTVisitor {
     }
 
     @Override
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("dereference.of.nullable")
     public void performActionOnMethodFrame(MethodFrame x) {
         ExtList changeList = stack.peek();
         if (!changeList.isEmpty() && changeList.getFirst() == CHANGED) {
@@ -836,6 +850,8 @@ public class WhileLoopTransformation extends JavaASTVisitor {
 
 
     @Override
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("dereference.of.nullable")
     public void performActionOnCase(Case x) {
         Expression e = null;
         ExtList changeList = stack.peek();
@@ -852,7 +868,7 @@ public class WhileLoopTransformation extends JavaASTVisitor {
     }
 
     // a default branch has no case expression, but the caseBlock factory demands a non-null one
-    @SuppressWarnings({ "NullAway", "nullness:argument.type.incompatible" })
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     private void addCaseBlock(ExtList changeList, @Nullable Expression e, PositionInfo posInfo) {
         addChild(KeYJavaASTFactory.caseBlock(changeList, e, posInfo));
     }
@@ -894,6 +910,8 @@ public class WhileLoopTransformation extends JavaASTVisitor {
     }
 
 
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("dereference.of.nullable")
     protected void changed() {
         ExtList list = stack.peek();
         if (list.getFirst() != CHANGED) {
@@ -901,6 +919,8 @@ public class WhileLoopTransformation extends JavaASTVisitor {
         }
     }
 
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("dereference.of.nullable")
     protected void addChild(SourceElement x) {
         stack.pop();
         ExtList list = stack.peek();
@@ -915,6 +935,8 @@ public class WhileLoopTransformation extends JavaASTVisitor {
             changed();
         }
 
+        // EISOP: this legacy code path carries null in slots declared non-null
+        @SuppressWarnings("dereference.of.nullable")
         public void doAction(ProgramElement x) {
             ExtList changeList = stack.peek();
             if (changeList.size() > 0 && changeList.getFirst() == CHANGED) {

@@ -27,7 +27,7 @@ import org.jspecify.annotations.Nullable;
 public abstract class TextualJMLConstruct {
 
     protected final ImmutableList<JMLModifier> modifiers;
-    @SuppressWarnings({ "NullAway", "nullness:argument.type.incompatible" })
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     // initial value until the real location is assigned; Location's fileUri tolerates null
     // (cf. UNDEFINED and fromToken); main initializes with a null file directly.
     private Location location = new Location(null, Position.UNDEFINED);

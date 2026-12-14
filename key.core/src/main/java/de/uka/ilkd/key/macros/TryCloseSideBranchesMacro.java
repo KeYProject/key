@@ -97,7 +97,7 @@ public class TryCloseSideBranchesMacro extends TryCloseMacro {
      * The branch label of a side goal is present when the goal came from symbolic execution; the
      * dereference of the (nullable) label is suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:dereference.of.nullable")
+    @SuppressWarnings("dereference.of.nullable")
     private static boolean isSideGoal(Goal g) {
         Node node = g.node();
         while (node != null && node.getNodeInfo() != null

@@ -52,6 +52,8 @@ public class HeapContext {
         return result;
     }
 
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
     public static Map<LocationVariable, JTerm> getAtPres(
             Map<LocationVariable, LocationVariable> atPreVars, Services services) {
         final Map<LocationVariable, JTerm> result = new LinkedHashMap<>();

@@ -107,7 +107,7 @@ public class PreParser {
             @Nullable URI fileName, Position pos) {
         // Preserve the position even when the source has no file URI (cf. Location.UNDEFINED);
         // main constructs the Location with a null file directly.
-        @SuppressWarnings({ "NullAway", "nullness:argument.type.incompatible" })
+        @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
         Location loc = new Location(fileName, pos);
         return parseClassLevel(new PositionedString(concatenatedComment, loc));
     }
@@ -128,7 +128,7 @@ public class PreParser {
     public ImmutableList<TextualJMLConstruct> parseMethodLevel(String concatenatedComment,
             @Nullable URI fileName, Position position) {
         // See parseClassLevel: the position is kept even without a file URI.
-        @SuppressWarnings({ "NullAway", "nullness:argument.type.incompatible" })
+        @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
         Location loc = new Location(fileName, position);
         return parseMethodLevel(new PositionedString(concatenatedComment, loc));
     }

@@ -234,7 +234,7 @@ public abstract class TypeResolver {
          * The container type of a program variable or observer function is always present; the
          * dereferences of the (nullable) container types are suppressed with a scoped key.
          */
-        @SuppressWarnings({ "NullAway", "nullness:dereference.of.nullable" })
+        @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
         private @Nullable Sort getContainerSort(Operator op, TermServices services) {
             Sort result = null;
             if (op instanceof ProgramVariable) {

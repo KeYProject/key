@@ -126,7 +126,7 @@ public final class RepresentsAxiom extends ClassAxiom {
      * when the method's {@code selfVar} parameter is non-null. The checker cannot derive this
      * link, so the {@code Map.put} of the key is suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     public JTerm getAxiom(JAbstractSortedOperator heapVar,
             @Nullable JAbstractSortedOperator selfVar,
             Services services) {

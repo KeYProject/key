@@ -269,7 +269,7 @@ public class EnhancedForElimination extends ProgramTransformer {
      */
     // While's position parameter is declared @NonNull, but null positions are accepted by the
     // AST and KeYJavaASTFactory is read-only; no source position is attached here.
-    @SuppressWarnings("NullAway")
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     private ProgramElement makeIterableForLoop(EnhancedFor enhancedFor, TransformationData data,
             Services services) {
         final Expression iterableExpr = Objects.requireNonNull(enhancedFor.getGuardExpression(),
@@ -453,7 +453,7 @@ public class EnhancedForElimination extends ProgramTransformer {
 
         // all other fields are set via the setters of this class before any getter is called
         // (see makeArrayForLoop, makeIterableForLoop and doTransform)
-        @SuppressWarnings({ "NullAway", "nullness:initialization.fields.uninitialized" })
+        @SuppressWarnings({ "NullAway", "initialization.fields.uninitialized" })
         public TransformationData(ExecutionContext execContext) {
             this.execContext = execContext;
         }

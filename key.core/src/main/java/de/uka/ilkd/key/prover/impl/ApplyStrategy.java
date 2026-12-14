@@ -112,7 +112,9 @@ public class ApplyStrategy extends DefaultProver<Goal> {
         return start(proof, goals, maxSteps, timeout, stopAtFirstNonCloseableGoal);
     }
 
-    @SuppressWarnings("NullAway") // legacy AST node may be uninitialised; null means absent
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" }) // legacy AST node may be
+                                                                  // uninitialised; null means
+                                                                  // absent
     private Proof proof() {
         return (Proof) proof;
     }
@@ -226,7 +228,7 @@ public class ApplyStrategy extends DefaultProver<Goal> {
      * @see de.uka.ilkd.key.prover.ProverCore#clear()
      */
     @Override
-    @SuppressWarnings({ "nullness:assignment.type.incompatible", "NullAway" })
+    @SuppressWarnings({ "assignment.type.incompatible", "NullAway" })
     public void clear() {
         final GoalChooser<Goal> goalChooser = getGoalChooserForProof(proof());
         proof = null;
