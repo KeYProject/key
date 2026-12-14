@@ -42,37 +42,69 @@ import de.uka.ilkd.key.speclang.njml.JmlParser;
 import org.key_project.logic.op.sv.SchemaVariable;
 import org.key_project.util.collection.ImmutableList;
 
-/**
- * The meta construct {@code #unfoldPattern}: lowers a pattern-matching {@code instanceof} into
- * plain statements.
- *
- * <p>
- * The result variable receives the outcome of the match and the pattern variables are assigned on
- * the paths where their pattern matched. The tested expression is evaluated exactly once. For
- * {@code #v = subject instanceof String s} it generates
- *
- * <pre>
- * String subj = subject;
- * #v = false;
- * if (subj instanceof String) {
- *     String s = (String) subj;
- *     //@ assume subj == s;
- *     #v = true;
- * }
- * </pre>
- *
- * <p>
- * A record pattern is destructured recursively: every accessor is invoked once in component order
- * and its value is tested and assigned, as specified by JLS 14.30.2. A component pattern that is
- * not an any pattern guards the remaining components, so a failing component stops the match and
- * the later accessors are not invoked.
- *
- * <p>
- * The assignment {@code T x = (T) subject;} already evaluates the subject once; the assumption
- * {@code x == subject} is a proof hint that lets the prover transfer the type and non-null
- * information from the tested subject to the pattern variable. It is emitted only on the branch
- * where the pattern matched.
- */
+// @formatter:off
+/// The meta construct `#unfoldPattern`: lowers a pattern-matching `instanceof` into plain
+/// statements.
+///
+/// The result variable receives the outcome of the match, and the pattern variables (declared by
+/// the invoking rule) are assigned only on the paths where their pattern matched. The tested
+/// expression is evaluated once. For `#v = subject instanceof String s` it generates
+///
+/// ```java
+/// Object subj = subject;
+/// #v = false;
+/// if (subj instanceof String) {
+///     s = (String) subj;
+///     //@ assume subj = s & !s = null;
+///     #v = true;
+/// }
+/// ```
+///
+/// A record pattern is destructured recursively, following JLS 14.30.2: the subject is tested
+/// against the record type, then the accessors are invoked once in component order, and the
+/// components of a nested record pattern are completed before the next outer component. A
+/// component pattern that is not an any pattern guards the remaining components, so a failing
+/// component stops the match and the later accessors are not invoked. For
+/// `#v = subject instanceof Line(Point(int x, int y), String label)` with
+/// `record Line(Point a, Object label)` it generates
+///
+/// ```java
+/// Object subj = subject;
+/// #v = false;
+/// if (subj instanceof Line) {
+///     Point c = ((Line) subj).a();
+///     if (c instanceof Point) {
+///         int c0 = ((Point) c).x();
+///         x = c0;
+///         //@ assume c0 = x;
+///         int c1 = ((Point) c).y();
+///         y = c1;
+///         //@ assume c1 = y;
+///         Object c2 = ((Line) subj).label();
+///         if (c2 instanceof String) {
+///             label = (String) c2;
+///             //@ assume c2 = label & !label = null;
+///             #v = true;
+///         }
+///     }
+/// }
+/// ```
+///
+/// An unconditional component pattern (an any pattern, including `var`, or a type pattern whose
+/// type is the component's declared type or a supertype) is not tested: a variable is assigned the
+/// value directly, so the pattern also matches a null component (JLS 14.30.1). A conditional or
+/// type pattern is assigned from a cast of the tested value. The `//@ assume` statements are proof
+/// hints: a conditional pattern is assumed equal to the tested value and non-null, an
+/// unconditional any pattern is only assumed equal, and the assumption is omitted if the value
+/// cannot be converted to a logic term.
+///
+/// The temporary program variables are fresh symbols without a name of their own yet; the example
+/// numbers them (`c`, `c0`, `c1`, `c2`) so that the nesting stays readable. They receive their
+/// final names when the declarations are added to the goal's namespace.
+///
+/// Records whose components declare their own accessor are rejected, because JLS 14.30.2 requires
+/// accessor failures to be wrapped in a `MatchException`, which is not modelled yet.
+// @formatter:on
 @TransformerMeta(name = "#unfoldPattern")
 public final class UnfoldPattern extends ProgramTransformer {
     private final SchemaVariable resultVariable;
