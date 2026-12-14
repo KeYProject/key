@@ -37,7 +37,6 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import static de.uka.ilkd.key.proof.io.RuleSource.ldtFile;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.fail;
 
 /**
@@ -146,11 +145,10 @@ public class TacletForTests {
     }
 
     public static NoPosTacletApp getTaclet(String name) {
-        var result =
+        return Objects.requireNonNull(
             Objects.requireNonNull(rules, "the taclets must have been parsed")
-                    .lookup(new Name(name));
-        assertNotNull(result, "Failed to find taclet " + name);
-        return result;
+                    .lookup(new Name(name)),
+            "Failed to find taclet " + name);
     }
 
     public static AbbrevMap getAbbrevs() {
@@ -167,9 +165,8 @@ public class TacletForTests {
 
     @NonNull
     public static NoPosTacletApp lookupTaclet(String name) {
-        var result = getRules().lookup(name);
-        assertNotNull(result, "Failed to find taclet " + name);
-        return result;
+        return Objects.requireNonNull(getRules().lookup(name),
+            "Failed to find taclet " + name);
     }
 
     public static Namespace<RuleSet> getHeuristics() {
@@ -214,7 +211,7 @@ public class TacletForTests {
 
     // an empty term string yields null (no caller passes one) and the return after fail() is
     // unreachable; the @NonNull return type is kept so the ~130 call sites stay unaffected
-    @SuppressWarnings("NullAway")
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public static JTerm parseTerm(String termstr, Services services, NamespaceSet nss) {
         if (termstr.isEmpty()) {
             return null;
@@ -231,7 +228,8 @@ public class TacletForTests {
 
     }
 
-    @SuppressWarnings("NullAway") // see parseTerm(String, Services, NamespaceSet)
+    // see parseTerm(String, Services, NamespaceSet)
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public static JTerm parseTerm(String termstr, Services services) {
         if (termstr.isEmpty()) {
             return null;
@@ -248,7 +246,8 @@ public class TacletForTests {
 
     }
 
-    @SuppressWarnings("NullAway") // see parseTerm(String, Services, NamespaceSet)
+    // see parseTerm(String, Services, NamespaceSet)
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public static JTerm parseTerm(String termstr, NamespaceSet set) {
         if (termstr.isEmpty()) {
             return null;

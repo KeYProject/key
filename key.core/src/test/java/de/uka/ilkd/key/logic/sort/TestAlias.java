@@ -24,6 +24,9 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+// JUnit initializes these fields per test (@BeforeEach); the Initialization Checker
+// cannot see that lifecycle.
+@SuppressWarnings("initialization.field.uninitialized")
 public class TestAlias {
     private NamespaceSet nss;
     private Services services;

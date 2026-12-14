@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.file.Path;
+import java.util.Objects;
 import java.util.Properties;
 import java.util.stream.Stream;
 
@@ -44,11 +45,13 @@ public class JMLParserExceptionTest extends ParserExceptionTest {
      * If this here is not null, this file name (referring to the resources
      * directory) will be loaded.
      */
-    @SuppressWarnings("NullAway") // FIX_FILE is deliberately null; getFiles() scans a directory
+    // FIX_FILE is deliberately null; getFiles() then scans a directory
+    @SuppressWarnings("assignment.type.incompatible")
     private static final String FIX_FILE = null; // "SomeSpecificFile.java";
 
     public static Stream<Arguments> getFiles() throws URISyntaxException, IOException {
-        URL fileURL = JMLParserExceptionTest.class.getResource("exceptional");
+        URL fileURL = Objects.requireNonNull(JMLParserExceptionTest.class.getResource(
+            "exceptional"), "the exceptional test directory must be on the classpath");
         return getFiles(FIX_FILE, fileURL, ".java");
     }
 
@@ -62,7 +65,8 @@ public class JMLParserExceptionTest extends ParserExceptionTest {
     @Override
     protected void tryLoadFile(Path file) throws Exception {
         ProblemLoaderControl control = new DefaultUserInterfaceControl(null);
-        @SuppressWarnings("NullAway") // unused loader options; null was always passed here
+        // unused loader options; null was always passed here
+        @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
         AbstractProblemLoader pl = new SingleThreadProblemLoader(file, null, null,
             null, AbstractProfile.getDefaultProfile(), false,
             control, false, new Properties());

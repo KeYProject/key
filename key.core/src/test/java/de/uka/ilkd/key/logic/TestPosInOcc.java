@@ -24,6 +24,8 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 
+// Set up per test in setUp(); the Initialization Checker cannot see the JUnit lifecycle.
+@SuppressWarnings("initialization.static.field.uninitialized")
 public class TestPosInOcc {
 
     // assigned in setUp() before every test; JUnit lifecycle initialization is invisible

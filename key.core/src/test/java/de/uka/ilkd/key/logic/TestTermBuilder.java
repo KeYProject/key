@@ -23,6 +23,9 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
+// JUnit initializes these fields per test (@BeforeEach); the Initialization Checker
+// cannot see that lifecycle.
+@SuppressWarnings("initialization.field.uninitialized")
 public class TestTermBuilder {
     // lazily initialized proof aggregate, cached across tests
     private static @Nullable Proof PROOF = null;
@@ -112,7 +115,7 @@ public class TestTermBuilder {
         double doubleVal = Double.parseDouble(number);
         JTerm doubleTerm = tb.dfpTerm(doubleVal);
         // literal decoding never consults the children parameter, so null is deliberate
-        @SuppressWarnings("NullAway")
+        @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
         DoubleLiteral literal =
             services.getTypeConverter().getDoubleLDT().translateTerm(doubleTerm, null, services);
         assertEquals(doubleVal, Double.parseDouble(literal.getValue()),
@@ -136,7 +139,7 @@ public class TestTermBuilder {
         JTerm floatTerm = tb.fpTerm(floatval);
         // literal decoding never consults the children parameter, so null is deliberate; the
         // guard is crash-equivalent (a null result previously threw NPE at literal.getValue())
-        @SuppressWarnings("NullAway")
+        @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
         FloatLiteral literal = Objects.requireNonNull(
             services.getTypeConverter().getFloatLDT().translateTerm(floatTerm, null, services),
             "float literal term must decode back to a float literal");

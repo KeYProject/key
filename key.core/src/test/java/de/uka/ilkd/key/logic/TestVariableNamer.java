@@ -42,6 +42,9 @@ import static de.uka.ilkd.key.java.ast.expression.UnaryAssignment.UnaryAssignmen
 import static org.junit.jupiter.api.Assertions.*;
 
 
+// The final fields are built by helper methods in their initializers; the Initialization
+// Checker cannot model that the helpers only read already-initialized state.
+@SuppressWarnings("initialization.method.invocation.invalid")
 public class TestVariableNamer {
 
 

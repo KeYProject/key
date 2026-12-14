@@ -39,6 +39,9 @@ import static org.junit.jupiter.api.Assertions.*;
  *
  * @author Tobias Reinhold
  */
+// JUnit initializes these fields per test (@BeforeEach); the Initialization Checker
+// cannot see that lifecycle.
+@SuppressWarnings("initialization.field.uninitialized")
 public class TestEqualsModProperty {
     private TermBuilder tb;
 
@@ -47,8 +50,8 @@ public class TestEqualsModProperty {
     final private TermLabel relevantLabel1 = ParameterlessTermLabel.UNDEFINED_VALUE_LABEL;
     final private TermLabel relevantLabel2 = ParameterlessTermLabel.SHORTCUT_EVALUATION_LABEL;
     // assigned in setIrrelevantLabel() (@BeforeAll) before any test runs; the JUnit lifecycle
-    // assignment is invisible to NullAway's field initialization analysis
-    @SuppressWarnings("NullAway")
+    // assignment is invisible to the initialization checker
+    @SuppressWarnings({ "NullAway", "assignment.type.incompatible" })
     private static TermLabel irrelevantLabel = null;
     final private static OriginTermLabelFactory factory = new OriginTermLabelFactory();
 

@@ -37,8 +37,9 @@ import static org.junit.jupiter.api.Assertions.fail;
  * SchemaVariables fulfill certain conditions. They must not occur more than once in find and if
  * taken as a whole. Is obviously quite incomplete.
  */
-// The test assumes the loaded Java model is fully initialised (non-null lookups).
-@SuppressWarnings("NullAway")
+// The test assumes the loaded Java model is fully initialised (non-null lookups) and the
+// fields are created per test by JUnit.
+@SuppressWarnings({ "NullAway", "initialization.field.uninitialized" })
 public class TestTacletBuild {
 
     public static final JTerm[] NO_SUBTERMS = new JTerm[0];
@@ -166,8 +167,13 @@ public class TestTacletBuild {
         } catch (BuildingException e) {
             assertTrue(e.toString().contains("schemaVarInAddruleRespectPrefix.key:9:3"),
                 "Position of error message is wrong.");
-            assertTrue(e.getCause().getMessage().contains(
-                "Schema variable b occurs at different places in taclet all_left_hide with different prefixes."),
+            assertTrue(Objects
+                    .requireNonNull(
+                        Objects.requireNonNull(e.getCause(), "the building exception has a cause")
+                                .getMessage(),
+                        "the cause has a message")
+                    .contains(
+                        "Schema variable b occurs at different places in taclet all_left_hide with different prefixes."),
                 "Cause should be prefix error");
             return;
         } catch (ProofInputException e) {

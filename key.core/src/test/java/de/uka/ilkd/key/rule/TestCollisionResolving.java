@@ -38,6 +38,9 @@ import static org.junit.jupiter.api.Assertions.*;
  * these tests are used to control if the collision mechanisms work correctly. Collisions may be:
  * collisions between variablesv, with the context or inside formula- and termsvs
  */
+// JUnit creates the test state per test (@BeforeEach/@BeforeAll); the Initialization
+// Checker cannot see that lifecycle.
+@SuppressWarnings("initialization.field.uninitialized")
 public class TestCollisionResolving {
 
     Sort s;
@@ -61,13 +64,14 @@ public class TestCollisionResolving {
         Node node = new Node(proof, seq);
         TacletIndex tacletIndex = TacletIndexKit.getKit().createTacletIndex();
         // a null built-in rule index is intentional: the test goal needs no built-in rules
-        @SuppressWarnings("NullAway")
+        @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
         BuiltInRuleAppIndex builtInRuleAppIndex = new BuiltInRuleAppIndex(null);
         goal = new Goal(node, tacletIndex, builtInRuleAppIndex, proof.getServices());
     }
 
     @AfterEach
-    @SuppressWarnings("NullAway") // deliberate null reset after each test
+    // deliberate null reset after each test
+    @SuppressWarnings({ "NullAway", "assignment.type.incompatible" })
     public void tearDown() {
         s = null;
         goal = null;
@@ -164,7 +168,8 @@ public class TestCollisionResolving {
                     PosTacletApp.createPosTacletApp(taclet,
                         matchFindNoServices(taclet, term.sub(0)), pos, services),
                     "the taclet application must be valid");
-        TacletApp app1 = app.prepareUserInstantiation(services);
+        TacletApp app1 = Objects.requireNonNull(app.prepareUserInstantiation(services),
+            "the user instantiation returns an application");
         assertSame(app, app1);
         TacletFindModel instModel = new TacletFindModel(app, TacletForTests.services(),
             TacletForTests.getNamespaces(), TacletForTests.getAbbrevs(), goal);
@@ -192,7 +197,8 @@ public class TestCollisionResolving {
     @Test
     public void testVarNamespaceCreationWithPrefix() {
         TacletApp app = TacletForTests.getTaclet("TestCollisionResolving_ns2");
-        TacletApp app1 = app.prepareUserInstantiation(services);
+        TacletApp app1 = Objects.requireNonNull(app.prepareUserInstantiation(services),
+            "the user instantiation returns an application");
         assertSame(app, app1);
 
         TacletFindModel instModel = new TacletFindModel(app, services,
@@ -264,7 +270,8 @@ public class TestCollisionResolving {
     public void testNameConflictAfterInput() throws SVInstantiationException {
 
         TacletApp app = TacletForTests.getTaclet("TestCollisionResolving_name_conflict2");
-        TacletApp app1 = app.prepareUserInstantiation(services);
+        TacletApp app1 = Objects.requireNonNull(app.prepareUserInstantiation(services),
+            "the user instantiation returns an application");
         assertSame(app, app1);
 
         TacletFindModel instModel = new TacletFindModel(app, services,
@@ -351,7 +358,8 @@ public class TestCollisionResolving {
         TacletApp app = Objects
                 .requireNonNull(PosTacletApp.createPosTacletApp(taclet, mc, pos, services),
                     "the taclet application must be valid");
-        TacletApp app1 = app.prepareUserInstantiation(services);
+        TacletApp app1 = Objects.requireNonNull(app.prepareUserInstantiation(services),
+            "the user instantiation returns an application");
         assertSame(app, app1, "Actually there are no conflicts yet.");
         TacletFindModel instModel = new TacletFindModel(app, services,
             TacletForTests.getNamespaces(), TacletForTests.getAbbrevs(), goal);
@@ -445,12 +453,12 @@ public class TestCollisionResolving {
     }
 
     // a null services argument is deliberate: the test taclets match pure logic terms
-    @SuppressWarnings("NullAway")
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     private static MatchResultInfo matchFindNoServices(FindTaclet taclet, JTerm term) {
         return Objects
                 .requireNonNull(
-                    taclet.getMatcher().matchFind(term, MatchConditions.EMPTY_MATCHCONDITIONS,
-                        null),
+                    Objects.requireNonNull(taclet.getMatcher(), "the taclet has a matcher")
+                            .matchFind(term, MatchConditions.EMPTY_MATCHCONDITIONS, null),
                     "the term must match the taclet");
     }
 }

@@ -23,7 +23,6 @@ import de.uka.ilkd.key.util.ProofStarter;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -223,8 +222,9 @@ public class ListenerSuspensionTest {
     }
 
     private static KeYEnvironment<?> load(String file) throws Exception {
-        URL url = ListenerSuspensionTest.class.getResource(CORPUS_DIR + file);
-        assertNotNull(url, () -> "Corpus file not on classpath: " + CORPUS_DIR + file);
+        URL url = Objects.requireNonNull(ListenerSuspensionTest.class.getResource(CORPUS_DIR
+                + file),
+            () -> "Corpus file not on classpath: " + CORPUS_DIR + file);
         Path keyFile = Paths.get(url.toURI());
         return KeYEnvironment.load(JavaProfile.getDefaultInstance(), keyFile, null, null, null,
             true);

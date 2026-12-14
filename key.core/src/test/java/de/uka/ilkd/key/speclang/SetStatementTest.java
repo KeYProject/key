@@ -40,6 +40,9 @@ import static org.junit.jupiter.api.Assertions.*;
  *
  * @author Julian Wiesler
  */
+// JUnit creates the test state before the tests run; the Initialization Checker cannot
+// see that lifecycle.
+@SuppressWarnings("initialization.field.uninitialized")
 public class SetStatementTest {
     /**
      * the filename of the key file which is needed to create Services and JavaInfo
@@ -116,7 +119,7 @@ public class SetStatementTest {
     }
 
     private void testError(String statement, String reason) {
-        assertNotNull(parseAndCheck(statement),
+        Objects.requireNonNull(parseAndCheck(statement),
             "'" + statement + "' should produce an error: " + reason);
     }
 

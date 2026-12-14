@@ -202,6 +202,8 @@ final class HeapRootFinder {
         }
     }
 
+    // the reflection API requires a null receiver to read a static field
+    @SuppressWarnings("argument.type.incompatible")
     private static @Nullable Object readStatic(Field f) {
         try {
             f.setAccessible(true);

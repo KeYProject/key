@@ -86,7 +86,8 @@ public class TestPosInTerm {
         }
 
         assertEquals(1000, pit.getIndex());
-        assertEquals(10000, pit.up().getIndex());
+        assertEquals(10000, Objects.requireNonNull(pit.up(), "position is not at top level")
+                .getIndex());
     }
 
     private PosInTerm toPosInTerm(int[] pos) {

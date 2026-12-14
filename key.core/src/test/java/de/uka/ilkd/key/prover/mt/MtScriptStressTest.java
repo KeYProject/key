@@ -19,14 +19,13 @@ import de.uka.ilkd.key.settings.ProofSettings;
 
 import org.key_project.util.helper.FindResources;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * Stress test: a real, position-sensitive proof script must still close the proof when the
@@ -47,6 +46,9 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
  * {@link MtMacroStressTest}.
  */
 @EnabledIfSystemProperty(named = "key.mt.stress", matches = "true")
+// The settings snapshot is taken in @BeforeAll; the Initialization Checker cannot see the
+// JUnit lifecycle.
+@SuppressWarnings("initialization.static.field.uninitialized")
 public class MtScriptStressTest {
 
     /**
@@ -76,8 +78,8 @@ public class MtScriptStressTest {
 
     @Test
     void sortScriptClosesUnderMultiCore() throws Exception {
-        Path examples = FindResources.getExampleDirectory();
-        assumeTrue(examples != null, "examples directory not found");
+        final Path examples = Objects.requireNonNull(FindResources.getExampleDirectory(),
+            "examples directory not found");
         Path keyFile = examples.resolve("heap/quicksort/sort.key");
         String scriptText = Files.readString(examples.resolve("heap/quicksort/sort.script"));
 
@@ -102,14 +104,16 @@ public class MtScriptStressTest {
      */
     @Test
     void multiCoreProofSavesAndReloadsSingleCore() throws Exception {
-        Path examples = FindResources.getExampleDirectory();
-        assumeTrue(examples != null, "examples directory not found");
+        final Path examples = Objects.requireNonNull(FindResources.getExampleDirectory(),
+            "examples directory not found");
         Path keyFile = examples.resolve("heap/quicksort/sort.key");
         String scriptText = Files.readString(examples.resolve("heap/quicksort/sort.script"));
         // Save next to sort.key so the proof's relative \javaSource "." resolves on reload. The
         // file lives in the examples source tree, so the outermost finally must delete it on
         // EVERY exit path (a step-1 failure used to leak it).
-        Path saved = Files.createTempFile(keyFile.getParent(), "mt-sort-proof", ".proof");
+        Path saved = Files.createTempFile(
+            Objects.requireNonNull(keyFile.getParent(), "the example proof has a parent directory"),
+            "mt-sort-proof", ".proof");
         String prevEnabled = System.getProperty(ParallelProver.PARALLEL_PROPERTY);
         String prevThreads = System.getProperty(ParallelProver.THREADS_PROPERTY);
         try {
@@ -139,8 +143,8 @@ public class MtScriptStressTest {
             ProofSettings.DEFAULT_SETTINGS.loadSettingsFromPropertyString(settingsSnapshot);
             KeYEnvironment<DefaultUserInterfaceControl> reloadEnv = KeYEnvironment.load(saved);
             try {
-                Proof reloaded = reloadEnv.getLoadedProof();
-                assertNotNull(reloaded, "reloading the saved multi-core proof produced no proof");
+                Proof reloaded = Objects.requireNonNull(reloadEnv.getLoadedProof(),
+                    "reloading the saved multi-core proof produced no proof");
                 assertTrue(reloaded.closed(),
                     "the saved multi-core proof did not reload as a closed proof");
             } finally {
@@ -190,7 +194,9 @@ public class MtScriptStressTest {
         }
     }
 
-    private static void restore(String key, String previous) {
+    // the previous value is null when the property was not set before the test
+    @SuppressWarnings("clear.system.property") // only test-local keys
+    private static void restore(String key, @Nullable String previous) {
         if (previous == null) {
             System.clearProperty(key);
         } else {

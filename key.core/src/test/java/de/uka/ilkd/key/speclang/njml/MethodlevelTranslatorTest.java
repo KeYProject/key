@@ -26,8 +26,9 @@ import static org.junit.jupiter.api.Assertions.*;
 public class MethodlevelTranslatorTest {
     @TestFactory
     public Stream<DynamicTest> getFiles() throws IOException {
-        InputStream resourceAsStream =
-            ExpressionTranslatorTest.class.getResourceAsStream("methodlevel.txt");
+        InputStream resourceAsStream = Objects.requireNonNull(
+            ExpressionTranslatorTest.class.getResourceAsStream("methodlevel.txt"),
+            "the methodlevel test input must be on the classpath");
         return ClasslevelTranslatorTest.readInputs(resourceAsStream, this::parseAndInterpret);
     }
 

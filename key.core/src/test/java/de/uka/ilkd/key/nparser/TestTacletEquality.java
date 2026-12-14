@@ -29,7 +29,6 @@ import org.key_project.logic.ChoiceExpr;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -59,8 +58,9 @@ import org.junit.jupiter.params.provider.MethodSource;
  */
 public class TestTacletEquality {
     public static Stream<Arguments> createCases() throws IOException {
-        InputStream is = TestTacletEquality.class.getResourceAsStream("taclets.old.txt");
-        Assumptions.assumeTrue(is != null);
+        InputStream is = Objects.requireNonNull(
+            TestTacletEquality.class.getResourceAsStream("taclets.old.txt"),
+            "the taclet oracle must be on the classpath");
         var seq = Stream.<Arguments>builder();
         try (BufferedReader r =
             new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))) {
@@ -103,7 +103,8 @@ public class TestTacletEquality {
         Path file = HelperClassForTests.TESTCASE_DIRECTORY.resolve("merge/gcd.closed.proof");
         if (initConfig == null) {
             ProblemLoaderControl control = new DefaultUserInterfaceControl(null);
-            @SuppressWarnings("NullAway") // unused loader options; null was always passed here
+            // unused loader options; null was always passed here
+            @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
             SingleThreadProblemLoader loader =
                 new SingleThreadProblemLoader(file, null, null, null,
                     JavaProfile.getDefaultInstance(), true, control, false, null);
@@ -123,7 +124,8 @@ public class TestTacletEquality {
      */
     @SuppressWarnings("NullAway")
     private static void registerGenericSorts(InitConfig config) {
-        for (Taclet taclet : initConfig.activatedTaclets()) {
+        InitConfig loaded = Objects.requireNonNull(initConfig, "setUp() must have been executed");
+        for (Taclet taclet : loaded.activatedTaclets()) {
             for (GenericSort sort : genericSorts(taclet)) {
                 if (config.namespaces().sorts().lookup(sort.name()) == null) {
                     config.namespaces().sorts().add(sort);
@@ -143,8 +145,9 @@ public class TestTacletEquality {
     @SuppressWarnings("NullAway")
     private static String printTaclet(Taclet taclet) {
         var notation = new NotationInfo();
-        notation.refresh(initConfig.getServices(), false, false, false);
-        var printer = LogicPrinter.purePrinter(notation, initConfig.getServices());
+        InitConfig loaded = Objects.requireNonNull(initConfig, "setUp() must have been executed");
+        notation.refresh(loaded.getServices(), false, false, false);
+        var printer = LogicPrinter.purePrinter(notation, loaded.getServices());
         printer.printTaclet(taclet);
         return printer.result().strip();
     }
@@ -172,7 +175,8 @@ public class TestTacletEquality {
         if (!source.startsWith("\\rules")) {
             source = "\\rules { " + source + "; }";
         }
-        var io = new KeyIO(parseConfig.getServices(), parseConfig.namespaces());
+        InitConfig config = Objects.requireNonNull(parseConfig, "setUp() must have been executed");
+        var io = new KeyIO(config.getServices(), config.namespaces());
         List<Taclet> taclets = io.load(source).loadComplete();
         return taclets.get(0);
     }
@@ -223,7 +227,8 @@ public class TestTacletEquality {
             }
         }
 
-        var io = new KeyIO(parseConfig.getServices(), parseConfig.namespaces());
+        InitConfig config = Objects.requireNonNull(parseConfig, "setUp() must have been executed");
+        var io = new KeyIO(config.getServices(), config.namespaces());
         List<Taclet> parsed = io.load(source.toString()).loadComplete();
         Assertions.assertEquals(cases.size(), parsed.size(),
             "Every oracle entry must parse from one KeY document");
@@ -232,8 +237,7 @@ public class TestTacletEquality {
     @ParameterizedTest
     @MethodSource("createCases")
     public void testEquality(String name, String expected) {
-        Taclet taclet = findTaclet(name);
-        Assumptions.assumeTrue(taclet != null);
+        Taclet taclet = Objects.requireNonNull(findTaclet(name), "the oracle names a taclet");
 
         String printed = printOracleEntry(taclet);
         assertEquals(expected, printed);

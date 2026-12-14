@@ -20,6 +20,7 @@ import de.uka.ilkd.key.util.ProofStarter;
 
 import org.key_project.util.helper.FindResources;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeAll;
@@ -51,6 +52,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * the property holds and the GUI listeners are only re-attached once the proof is quiescent.
  *
  */
+// The settings snapshot is taken in @BeforeAll; the Initialization Checker cannot see the
+// JUnit lifecycle.
+@SuppressWarnings("initialization.static.field.uninitialized")
 public class MtStopTest {
 
     /**
@@ -74,8 +78,8 @@ public class MtStopTest {
     @Timeout(120)
     void interruptingTheRunLeavesNoWorkerAliveWhenStartReturns() throws Exception {
         // A real, sizeable proof so the run is still going when we interrupt it ~400 ms in.
-        Path examples = FindResources.getExampleDirectory();
-        Assumptions.assumeTrue(examples != null, "examples directory not found");
+        final Path examples = Objects.requireNonNull(FindResources.getExampleDirectory(),
+            "examples directory not found");
         Path keyFile = examples.resolve("standard_key/java_dl/symmArray.key");
         Assumptions.assumeTrue(Files.exists(keyFile), "symmArray example missing");
 
@@ -92,7 +96,7 @@ public class MtStopTest {
             ProofStarter starter = new ProofStarter(false);
             starter.init(proof);
 
-            AtomicReference<Throwable> failure = new AtomicReference<>();
+            AtomicReference<@Nullable Throwable> failure = new AtomicReference<>();
             Thread driver = new Thread(() -> {
                 try {
                     starter.start();
@@ -132,6 +136,7 @@ public class MtStopTest {
 
             // The interrupted stop must wind down cleanly: a crash on that path surfaced in the
             // driver thread would otherwise be silently swallowed and the test would still pass.
+            @Nullable
             Throwable driverFailure = failure.get();
             assertTrue(driverFailure == null,
                 "the driver thread failed on the interrupted-stop path: " + driverFailure);
@@ -168,7 +173,9 @@ public class MtStopTest {
                 .collect(Collectors.toList());
     }
 
-    private static void restore(String key, String previous) {
+    // the previous value is null when the property was not set before the test
+    @SuppressWarnings("clear.system.property") // only test-local keys
+    private static void restore(String key, @Nullable String previous) {
         if (previous == null) {
             System.clearProperty(key);
         } else {

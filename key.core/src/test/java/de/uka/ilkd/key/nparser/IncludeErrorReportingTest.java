@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.nparser;
 
+import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Objects;
@@ -45,11 +46,11 @@ public class IncludeErrorReportingTest {
     }
 
     private static Location locationOf(Throwable t) throws Exception {
-        Location loc = ExceptionTools.getLocation(t);
-        assertNotNull(loc, "a location is expected");
-        assertNotNull(loc.getFileUri(), "the location must name a file");
-        assertTrue(loc.getFileUri().toString().endsWith("inc.key"),
-            "the error must point at the included file inc.key, but was: " + loc.getFileUri());
+        Location loc = Objects.requireNonNull(ExceptionTools.getLocation(t),
+            "a location is expected");
+        URI fileUri = Objects.requireNonNull(loc.getFileUri(), "the location must name a file");
+        assertTrue(fileUri.toString().endsWith("inc.key"),
+            "the error must point at the included file inc.key, but was: " + fileUri);
         return loc;
     }
 

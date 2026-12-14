@@ -493,7 +493,7 @@ public class TestTermLabelManager {
     *
     */
     @Test
-    @SuppressWarnings("NullAway")
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     public void testInstantiateLabels_null() {
         ImmutableList<TermLabel> labels = TermLabelManager.instantiateLabels(new TermLabelState(),
             null, null, null, null, null, null, null, null);
@@ -506,7 +506,7 @@ public class TestTermLabelManager {
      * are optional for the label policies under test, which never use them, so null is passed
      * deliberately.
      */
-    @SuppressWarnings("NullAway")
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     private static ImmutableList<TermLabel> instantiateLabelsNoContext(Services services,
             PosInOccurrence pos, Rule rule, JTerm taclet) {
         return TermLabelManager.instantiateLabels(new TermLabelState(), services, pos, rule, null,
@@ -536,7 +536,7 @@ public class TestTermLabelManager {
 
 
     // null arguments are passed deliberately: the logging factory must survive them
-    @SuppressWarnings("NullAway")
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     private static TermLabel parseLabelNullArgs(TermLabelManager manager, String name,
             Services services) throws TermLabelException {
         return manager.parseLabel(name, null, services);
@@ -603,9 +603,11 @@ public class TestTermLabelManager {
     public void testGetTermLabelManager() {
         assertNull(TermLabelManager.getTermLabelManager(null));
         Services services = new Services(JavaProfile.getDefaultProfile());
-        TermLabelManager manager = TermLabelManager.getTermLabelManager(services);
+        TermLabelManager manager = Objects.requireNonNull(
+            TermLabelManager.getTermLabelManager(services), "the profile installs a manager");
         assertSame(services.getProfile().getTermLabelManager(), manager);
-        TermLabelManager managerAgain = TermLabelManager.getTermLabelManager(services);
+        TermLabelManager managerAgain = Objects.requireNonNull(
+            TermLabelManager.getTermLabelManager(services), "the profile installs a manager");
         assertSame(services.getProfile().getTermLabelManager(), managerAgain);
         assertSame(manager, managerAgain);
     }

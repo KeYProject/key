@@ -36,6 +36,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * @author Mattias Ulbrich
  */
+// The printer and the services are created in @BeforeAll; the Initialization Checker
+// cannot see the JUnit lifecycle.
+@SuppressWarnings("initialization.static.field.uninitialized")
 public class PrettyPrinterRoundtripTest {
 
     public static final Choice WITH_FINAL = new Choice("immutable", "finalFields");
@@ -50,7 +53,8 @@ public class PrettyPrinterRoundtripTest {
     }
 
     @AfterAll
-    @SuppressWarnings("NullAway") // io is released after all tests and never read again
+    // io is released after all tests and never read again
+    @SuppressWarnings({ "NullAway", "assignment.type.incompatible" })
     public static void tearDown() {
         io = null;
     }

@@ -130,10 +130,11 @@ public class MtRetentionProbe {
         try {
             Path p = Path.of(path);
             Files.deleteIfExists(p);
-            Object bean = ManagementFactory.newPlatformMXBeanProxy(
+            Object bean = Objects.requireNonNull(ManagementFactory.newPlatformMXBeanProxy(
                 ManagementFactory.getPlatformMBeanServer(),
                 "com.sun.management:type=HotSpotDiagnostic",
-                Class.forName("com.sun.management.HotSpotDiagnosticMXBean"));
+                Class.forName("com.sun.management.HotSpotDiagnosticMXBean")),
+                "the diagnostic bean must be available");
             bean.getClass().getMethod("dumpHeap", String.class, boolean.class)
                     .invoke(bean, p.toAbsolutePath().toString(), true);
             System.out.printf("[retention] heap dump written: %s%n", p.toAbsolutePath());
