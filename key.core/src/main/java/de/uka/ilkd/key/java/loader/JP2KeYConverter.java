@@ -144,14 +144,14 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
     private final Map<FullVariableDeclarator, ProgramVariable> fieldSpecificationMapping =
         new LinkedHashMap<>();
     /**
-     * Maps the name of a type pattern to the program variable it binds. The variable occurs both
-     * in the pattern that declares it and in every use within the pattern's scope, where the
-     * symbol resolver maps the use back to the same name node. All occurrences must be converted
-     * to the same program variable; otherwise a declaration generated for the pattern variable
-     * would not be visible to its uses.
+     * The program variable declared by a type pattern, attached to the declaring pattern node. The
+     * variable occurs in the pattern that declares it and in every use within the pattern's
+     * scope, where the symbol resolver maps the use back to the same pattern node. All
+     * occurrences must be converted to the same program variable; otherwise a declaration
+     * generated for the pattern variable would not be visible to its uses.
      */
-    private final Map<SimpleName, IProgramVariable> patternVariableMapping =
-        new IdentityHashMap<>();
+    private static final DataKey<IProgramVariable> PATTERN_VARIABLE_KEY = new DataKey<>() {
+    };
 
     JP2KeYVisitor(@NonNull Services services,
             @NonNull Namespace<SchemaVariable> schemaVariables) {
@@ -192,22 +192,22 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
     }
 
     /**
-     * Returns the program variable bound by the type pattern with the given name, creating it on
-     * first use.
+     * Returns the program variable bound by the given type pattern, creating it on first use.
      *
-     * @param name the name of the pattern variable
+     * @param pattern the declaring type pattern
      * @param type the type of the pattern variable
      * @return the program variable bound by the pattern
      */
-    private IProgramVariable getPatternVariable(SimpleName name, TypeReference type) {
-        IProgramVariable variable = patternVariableMapping.get(name);
+    private IProgramVariable getPatternVariable(TypePatternExpr pattern, TypeReference type) {
+        IProgramVariable variable = pattern.findData(PATTERN_VARIABLE_KEY).orElse(null);
         if (variable == null) {
+            SimpleName name = pattern.getName();
             if (name.getIdentifier().startsWith("#")) {
                 variable = (ProgramSV) lookupSchemaVariable(name);
             } else {
                 variable = new LocationVariable(new ProgramElementName(name.getIdentifier()), type);
             }
-            patternVariableMapping.put(name, variable);
+            pattern.setData(PATTERN_VARIABLE_KEY, variable);
         }
         return variable;
     }
@@ -1646,7 +1646,6 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
             @Nullable ResolvedFieldDeclaration component) {
         PositionInfo pi = createPositionInfo(typePattern);
         List<Comment> c = createComments(typePattern);
-        SimpleName name = typePattern.getName();
         Type declaredType = typePattern.getType();
 
         if (declaredType.isVarType()) {
@@ -1658,13 +1657,13 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
             // and is unconditional for that type, so the pattern also matches a null component.
             TypeReference inferred = new TypeRef(getKeYJavaType(component.getType()));
             VariableSpecification inferredSpecification =
-                specification(pi, c, getPatternVariable(name, inferred), inferred);
+                specification(pi, c, getPatternVariable(typePattern, inferred), inferred);
             return new AnyPattern(pi, c, inferred, inferredSpecification);
         }
 
         TypeReference type = requireTypeReference(declaredType);
         VariableSpecification specification =
-            specification(pi, c, getPatternVariable(name, type), type);
+            specification(pi, c, getPatternVariable(typePattern, type), type);
 
         if (component != null && isUnconditional(declaredType, component.getType())) {
             // JLS 14.30.1: an unconditional type pattern is resolved to a match-all pattern, i.e.
@@ -2004,8 +2003,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
             // value declaration.
             TypePatternExpr pattern = findTypePatternInScope(n);
             if (pattern != null) {
-                return (Expression) getPatternVariable(pattern.getName(),
-                    patternVariableType(pattern));
+                return (Expression) getPatternVariable(pattern, patternVariableType(pattern));
             }
             try {
                 ResolvedType type = n.calculateResolvedType();
@@ -2026,8 +2024,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         if (ast instanceof TypePatternExpr pattern) {
             // A use of a pattern variable resolves to the declaring TypePatternExpr; return the
             // variable that the pattern declaration created.
-            return (Expression) getPatternVariable(pattern.getName(),
-                patternVariableType(pattern));
+            return (Expression) getPatternVariable(pattern, patternVariableType(pattern));
         }
         // A field or local variable declaration can declare several variables.
         final VariableDeclarator decl = ast instanceof NodeWithVariables<?> declaration
@@ -3186,10 +3183,9 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
     public Object visit(TypePatternExpr n, Void arg) {
         // A name expression in the scope of a pattern resolves to this node, so the declaration
         // is built here; the variable is shared with the declaring InstanceOfExpr.
-        var nName = n.getName();
         TypeRef type = accept(n.getType());
 
-        IProgramVariable pvar = getPatternVariable(nName, type);
+        IProgramVariable pvar = getPatternVariable(n, type);
 
         ImmutableList<de.uka.ilkd.key.java.ast.declaration.Modifier> mods = map(n.getModifiers());
         return new LocalVariableDeclaration(mods, type, new VariableSpecification(pvar));
