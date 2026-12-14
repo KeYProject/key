@@ -139,8 +139,7 @@ public class LoopInvariantBuiltInRuleApp<T extends BuiltInRule>
         // get the second statement if possible
         Statement last =
             (skipValues || block.getStatementCount() < 2) ? null : block.getStatementAt(1);
-        skipValues =
-            skipValues || !JavaAstUtils.isCopyAssignment(java.util.Objects.requireNonNull(last));
+        skipValues = skipValues || !JavaAstUtils.isCopyAssignment(last);
         Assignment<?> assignment = skipValues ? null : ((Assignment<?>) last);
         ProgramElement lhs =
             skipValues ? null : java.util.Objects.requireNonNull(assignment).getChildAt(0);

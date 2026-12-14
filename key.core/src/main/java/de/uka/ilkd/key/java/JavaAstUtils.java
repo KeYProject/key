@@ -13,6 +13,7 @@ import de.uka.ilkd.key.java.ast.reference.ThisReference;
 import org.key_project.logic.SyntaxElement;
 
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  *
@@ -21,7 +22,7 @@ import org.jspecify.annotations.NullMarked;
  */
 @NullMarked
 public class JavaAstUtils {
-    public static boolean isCopyAssignment(SyntaxElement a) {
+    public static boolean isCopyAssignment(@Nullable SyntaxElement a) {
         return a instanceof Assignment<?> b
                 && b.getKind() == BinaryAssignment.BinaryAssignmentKind.COPY;
     }
