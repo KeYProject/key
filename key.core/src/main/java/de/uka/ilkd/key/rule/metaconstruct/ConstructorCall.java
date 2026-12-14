@@ -147,8 +147,7 @@ public class ConstructorCall extends ProgramTransformer {
                                     .findThisForMemberClass(classType,
                                         java.util.Objects.requireNonNull(ec)))));
             argumentVariables
-                    .add(EvaluateArgs.evaluate(enclosingThis, evaluatedArgs, services,
-                        java.util.Objects.requireNonNull(ec)));
+                    .add(EvaluateArgs.evaluate(enclosingThis, evaluatedArgs, services, ec));
         }
         for (Expression argument : arguments) {
             argumentVariables.add(EvaluateArgs.evaluate(argument, evaluatedArgs, services, ec));
@@ -162,7 +161,7 @@ public class ConstructorCall extends ProgramTransformer {
         Debug.assertTrue(init != null, "Call to non-existent constructor.");
         final List<ProgramVariable> initArguments =
             variableArityArguments(java.util.Objects.requireNonNull(init), argumentVariables,
-                evaluatedArgs, services, java.util.Objects.requireNonNull(ec));
+                evaluatedArgs, services, ec);
         final MethodBodyStatement mbs =
             KeYJavaASTFactory.methodBody(null, newObject, java.util.Objects.requireNonNull(init),
                 initArguments.toArray(new ProgramVariable[0]));
@@ -191,7 +190,7 @@ public class ConstructorCall extends ProgramTransformer {
      */
     private static List<ProgramVariable> variableArityArguments(IProgramMethod init,
             List<ProgramVariable> arguments, List<Statement> evaluated, Services services,
-            ExecutionContext ec) {
+            @Nullable ExecutionContext ec) {
         final MethodDeclaration declaration = init.getMethodDeclaration();
         final int params =
             java.util.Objects.requireNonNull(declaration).getParameterDeclarationCount();
