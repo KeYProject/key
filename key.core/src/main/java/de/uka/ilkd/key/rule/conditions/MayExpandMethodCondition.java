@@ -151,7 +151,7 @@ public final class MayExpandMethodCondition extends VariableConditionAdapter {
             return false;
         }
 
-        MethodReference mr = new MethodReference(ar, mn, java.util.Objects.requireNonNull(rp));
+        MethodReference mr = new MethodReference(ar, mn, rp);
         IProgramMethod method;
         KeYJavaType prefixType;
         if (rp == null && ec != null) {

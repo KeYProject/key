@@ -85,10 +85,8 @@ public class UnwindLoop extends ProgramTransformer {
         }
 
         final WhileLoopTransformation w = new WhileLoopTransformation(originalLoop,
-            (ProgramElementName) Objects.requireNonNull(svInst.getInstantiation(outerLabel),
-                "no instantiation of " + outerLabel),
-            (ProgramElementName) Objects.requireNonNull(svInst.getInstantiation(innerLabel),
-                "no instantiation of " + innerLabel),
+            (ProgramElementName) svInst.getInstantiation(outerLabel),
+            (ProgramElementName) svInst.getInstantiation(innerLabel),
             services);
         w.start();
         return new ProgramElement[] { w.result() };

@@ -48,8 +48,7 @@ public class TypeOf extends ProgramTransformer {
         KeYJavaType kjt = null;
         ImmutableList<Annotation> annotations = null;
         if (pe instanceof Expression) {
-            kjt = services.getTypeConverter().getKeYJavaType((Expression) pe,
-                java.util.Objects.requireNonNull(ec));
+            kjt = services.getTypeConverter().getKeYJavaType((Expression) pe, ec);
         } else {
             kjt = ((TypeRef) pe).getKeYJavaType();
             annotations = ((TypeRef) pe).getAnnotations();

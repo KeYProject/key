@@ -77,10 +77,10 @@ public class ThrownExceptionFeature extends BinaryFeature {
             PosInOccurrence pos, ProofGoal<?> goal, MutableState mState) {
         return app instanceof TacletApp tacletApp
                 && filter((JTerm) pos.subTerm(), (Services) goal.proof().getServices(),
-                    Objects.requireNonNull(tacletApp.instantiations().getExecutionContext()));
+                    tacletApp.instantiations().getExecutionContext());
     }
 
-    protected boolean filter(JTerm term, Services services, ExecutionContext ec) {
+    protected boolean filter(JTerm term, Services services, @Nullable ExecutionContext ec) {
         if (term.op() instanceof JModality) {
             final ProgramElement fstActive = getFirstExecutableStatement(term);
             return fstActive instanceof Throw fstThrow && blockedExceptions(
