@@ -123,7 +123,7 @@ public class TestMiscTools {
      *         if a string can not be converted successfully
      */
     @Test
-    @SuppressWarnings("argument.type.incompatible")
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     // deliberately passes null to assert that parseURL rejects it
     public void testTryParseURL() throws Exception {
         // test null string -> MalformedURLException
