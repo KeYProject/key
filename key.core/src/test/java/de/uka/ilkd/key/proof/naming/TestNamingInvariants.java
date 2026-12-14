@@ -440,8 +440,7 @@ public class TestNamingInvariants {
             goal.sequent().getFormulaByNr(nr), PosInTerm.getTopLevel(), inAntec);
         TacletApp app = NoPosTacletApp.createNoPosTacletApp(taclet)
                 .matchFind(pio, proof.getServices());
-        assertNotNull(
-            Objects.requireNonNull(app, tacletName + " must match at the given position"));
+        assertNotNull(app, tacletName + " must match at the given position");
         app = Objects.requireNonNull(app.setPosInOccurrence(pio, proof.getServices()),
             tacletName + " must be applicable at the given position");
         app = app.tryToInstantiate(

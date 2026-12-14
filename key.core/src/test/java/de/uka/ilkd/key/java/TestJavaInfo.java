@@ -114,14 +114,11 @@ public class TestJavaInfo {
         KeYJavaType obj = Objects.requireNonNull(javaInfo.getKeYJavaType("java.lang.Object"),
             "type java.lang.Object must be known");
         for (String generalImplicitField : generalImplicitFields) {
-            assertNotNull(
-                Objects.requireNonNull(javaInfo.lookupVisibleAttribute(generalImplicitField, obj)),
+            assertNotNull(javaInfo.lookupVisibleAttribute(generalImplicitField, obj),
                 "Could not find " + generalImplicitField + "attribute for arrays.");
         }
         for (String anImplictFieldsClassOnly : implictFieldsClassOnly) {
-            assertNotNull(
-                Objects.requireNonNull(
-                    javaInfo.lookupVisibleAttribute(anImplictFieldsClassOnly, obj)),
+            assertNotNull(javaInfo.lookupVisibleAttribute(anImplictFieldsClassOnly, obj),
                 "Could not find " + anImplictFieldsClassOnly + "attribute for arrays.");
         }
     }
@@ -136,8 +133,7 @@ public class TestJavaInfo {
         KeYJavaType rte = javaInfo.getKeYJavaType("java.lang.RuntimeException");
 
 
-        assertNotNull(
-            Objects.requireNonNull(javaInfo.getAttribute(PipelineConstants.IMPLICIT_CREATED, obj)),
+        assertNotNull(javaInfo.getAttribute(PipelineConstants.IMPLICIT_CREATED, obj),
             "Did not find locally declared attribute " + PipelineConstants.IMPLICIT_CREATED);
 
         assertNull(javaInfo.getAttribute(PipelineConstants.IMPLICIT_CREATED, rte),
@@ -201,8 +197,7 @@ public class TestJavaInfo {
             { "long", "int", "short", "byte", "char", "boolean" };
 
         for (String primitiveTypeName : primitiveTypeNames) {
-            assertNotNull(
-                Objects.requireNonNull(javaInfo.getPrimitiveKeYJavaType(primitiveTypeName)),
+            assertNotNull(javaInfo.getPrimitiveKeYJavaType(primitiveTypeName),
                 "Type" + primitiveTypeName + " not found");
         }
 

@@ -6,7 +6,6 @@ package de.uka.ilkd.key.wd;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.Objects;
 import java.util.function.UnaryOperator;
 
 import de.uka.ilkd.key.java.Services;
@@ -259,9 +258,8 @@ public final class MethodWellDefinedness extends WellDefinednessCheck {
             for (var pv : params) {
                 paramVars = paramVars.append(pv);
             }
-            final JTerm mby = contract.getMby(
-                Objects.requireNonNull(self, "a measured_by contract needs a self variable"),
-                paramVars, services);
+            // a static method has no self variable, and getMby is specified to accept null
+            final JTerm mby = contract.getMby(self, paramVars, services);
             if (mby == null) {
                 throw new NullPointerException(
                     "No measured-by term for the well-definedness check.");

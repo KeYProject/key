@@ -30,17 +30,19 @@ public class UseDependencyContractApp<T extends UseDependencyContractRule>
     private final @Nullable PosInOccurrence step;
     private @Nullable List<LocationVariable> heapContext;
 
-    public UseDependencyContractApp(UseDependencyContractRule builtInRule, PosInOccurrence pio) {
+    public UseDependencyContractApp(UseDependencyContractRule builtInRule,
+            @Nullable PosInOccurrence pio) {
         this(builtInRule, pio, null, null);
     }
 
-    public UseDependencyContractApp(UseDependencyContractRule builtInRule, PosInOccurrence pio,
+    public UseDependencyContractApp(UseDependencyContractRule builtInRule,
+            @Nullable PosInOccurrence pio,
             @Nullable Contract instantiation, @Nullable PosInOccurrence step) {
         this(builtInRule, pio, ImmutableList.nil(), instantiation, step);
     }
 
     @SuppressWarnings("unchecked") // the type parameter T is only used for the raw super call
-    public UseDependencyContractApp(UseDependencyContractRule rule, PosInOccurrence pio,
+    public UseDependencyContractApp(UseDependencyContractRule rule, @Nullable PosInOccurrence pio,
             ImmutableList<PosInOccurrence> ifInsts, @Nullable Contract contract,
             @Nullable PosInOccurrence step) {
         // weigl: why is this unchecked cast needed?
@@ -126,8 +128,7 @@ public class UseDependencyContractApp<T extends UseDependencyContractRule>
 
     @Override
     public UseDependencyContractApp<T> setContract(@Nullable Contract contract) {
-        return new UseDependencyContractApp<>(rule(),
-            Objects.requireNonNull(posInOccurrence()), ifInsts, contract, step);
+        return new UseDependencyContractApp<>(rule(), posInOccurrence(), ifInsts, contract, step);
     }
 
     public UseDependencyContractApp<T> tryToInstantiate(Goal goal) {

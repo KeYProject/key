@@ -127,8 +127,7 @@ public class TestGoal {
         residualGoal.addTaclet(onResidual, SVInstantiations.EMPTY_SVINSTANTIATIONS, true);
 
         assertNotNull(initConfig.getJustifInfo().getJustification(onFirst));
-        assertNotNull(
-            Objects.requireNonNull(initConfig.getJustifInfo().getJustification(onResidual)));
+        assertNotNull(initConfig.getJustifInfo().getJustification(onResidual));
 
         proof.pruneProof(Objects.requireNonNull(proof.root(), "the proof has a root node"));
 
@@ -176,8 +175,7 @@ public class TestGoal {
 
 
         assertTrue(proof.openGoals().contains(lg1.tail().head()));
-        assertNotNull(
-            Objects.requireNonNull(lg1.tail().head().indexOfTaclets().lookup("or_right")));
+        assertNotNull(lg1.tail().head().indexOfTaclets().lookup("or_right"));
         //
         assertNull(lg1.tail().head().indexOfTaclets().lookup("or_left"));
         // use reflection as method has private access
