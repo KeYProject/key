@@ -75,8 +75,8 @@ public abstract class SMTTestCommons {
             throws ProblemLoaderException {
         KeYEnvironment<?> p = loadProof(filepath);
         try {
-            Proof proof = Objects.requireNonNull(p.getLoadedProof(),
-                "the proof file must yield a loaded proof");
+            Proof proof = p.getLoadedProof();
+            assertNotNull(proof);
             assertEquals(1, proof.openGoals().size());
             Goal g = proof.openGoals().iterator().next();
             return checkGoal(expected, g);
@@ -129,6 +129,7 @@ public abstract class SMTTestCommons {
      */
     protected ProofAggregate parse(Path file, Profile pro) {
         assertTrue(Files.exists(file));
+        ProofAggregate result = null;
         try {
             KeYUserProblemFile po =
                 new KeYUserProblemFile(
@@ -140,10 +141,9 @@ public abstract class SMTTestCommons {
             }
             ProblemInitializer init = initializer;
             InitConfig initConfig = init.prepare(po);
-            ProofAggregate result = init.startProver(initConfig, po);
+            result = init.startProver(initConfig, po);
             services = initConfig.getServices();
             // po.close();
-            return result;
         } catch (Exception e) {
             throw new AssertionError(
                 "Error while loading problem file " + file + ":\n\n" + e.getMessage(), e);

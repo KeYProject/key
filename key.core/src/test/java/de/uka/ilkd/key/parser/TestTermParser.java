@@ -510,8 +510,8 @@ public class TestTermParser extends AbstractTestTermParser {
 
         t = parseTerm("\\if (3=4) \\then (1=2) \\else (2=3)");
         assertTrue(
-            t3.op() == IfThenElse.IF_THEN_ELSE && t3.sub(0).equals(parseTerm("3=4"))
-                    && t3.sub(1).equals(parseTerm("1=2")) && t3.sub(2).equals(parseTerm("2=3")),
+            t.op() == IfThenElse.IF_THEN_ELSE && t.sub(0).equals(parseTerm("3=4"))
+                    && t.sub(1).equals(parseTerm("1=2")) && t.sub(2).equals(parseTerm("2=3")),
             "Failed parsing propositional if-then-else term");
 
     }

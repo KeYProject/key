@@ -39,6 +39,7 @@ public class FilelessSourceParsingTest {
 
         assertFalse(ex instanceof NullPointerException,
             "a syntax error must not surface as a NullPointerException: " + ex);
+        assertNotNull(ex.getMessage(), "a syntax error must carry a message");
         assertTrue(ex.getMessage().contains("';'"),
             "the message should name the missing semicolon, but is: " + ex.getMessage());
 

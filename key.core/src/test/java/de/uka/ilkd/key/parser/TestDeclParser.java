@@ -65,7 +65,7 @@ public class TestDeclParser {
             created.getJavaService().parseSpecialClasses();
             SERVICES = created;
         }
-        serv = services.copy(false);
+        serv = SERVICES.copy(false);
         nss = serv.getNamespaces();
         io = new KeyIO(serv, nss);
     }
@@ -116,7 +116,8 @@ public class TestDeclParser {
         evaluateDeclarations(
             "\\sorts { A; B; \\proxy P; \\proxy Q \\extends A,B; \\proxy R \\extends Q; }");
 
-        Sort P = Objects.requireNonNull(nss.sorts().lookup(new Name("P")), "sort P must exist");
+        Sort P = nss.sorts().lookup(new Name("P"));
+        assertNotNull(P);
         assertTrue(P instanceof ProxySort);
         assertEquals("P", P.name().toString());
         assertEquals(DefaultImmutableSet.nil().add(JavaDLTheory.ANY), P.extendsSorts());

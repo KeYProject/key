@@ -5,7 +5,6 @@
 package de.uka.ilkd.key.ui;
 
 import java.util.List;
-import java.util.Objects;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.ExecutionException;
 import java.util.stream.Collectors;

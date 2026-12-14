@@ -581,7 +581,8 @@ public class TermLabelManager {
     public static ImmutableList<TermLabel> instantiateLabels(TermLabelState state,
             Services services, JTerm applicationTerm,
             @Nullable PosInOccurrence applicationPosInOccurrence,
-            @Nullable Rule rule, @Nullable RuleApp ruleApp, @Nullable Goal goal, @Nullable Object hint,
+            @Nullable Rule rule, @Nullable RuleApp ruleApp, @Nullable Goal goal,
+            @Nullable Object hint,
             @Nullable JTerm tacletTerm, @Nullable JTerm newTerm) {
         TermLabelManager manager = getTermLabelManager(services);
         if (manager != null) {
@@ -1034,7 +1035,8 @@ public class TermLabelManager {
     protected void performUpdater(TermLabelState state, Services services,
             @Nullable PosInOccurrence applicationPosInOccurrence,
             @Nullable JTerm applicationTerm, @Nullable JTerm modalityTerm,
-            @Nullable Rule rule, @Nullable RuleApp ruleApp, @Nullable Object hint, @Nullable JTerm tacletTerm,
+            @Nullable Rule rule, @Nullable RuleApp ruleApp, @Nullable Object hint,
+            @Nullable JTerm tacletTerm,
             @Nullable JTerm newTerm,
             ImmutableList<TermLabelUpdate> updater,
             Set<TermLabel> newLabels) {
@@ -1403,7 +1405,8 @@ public class TermLabelManager {
             Services services,
             @Nullable PosInOccurrence applicationPosInOccurrence,
             @Nullable JTerm applicationTerm,
-            @Nullable Rule rule, @Nullable Goal goal, @Nullable Object hint, @Nullable JTerm tacletTerm) {
+            @Nullable Rule rule, @Nullable Goal goal, @Nullable Object hint,
+            @Nullable JTerm tacletTerm) {
         do {
             if (pio.isTopLevel()) {
                 pio = null;
@@ -1458,7 +1461,8 @@ public class TermLabelManager {
             Services services,
             @Nullable PosInOccurrence applicationPosInOccurrence,
             @Nullable JTerm applicationTerm,
-            @Nullable Rule rule, @Nullable Goal goal, @Nullable Object hint, @Nullable JTerm tacletTerm,
+            @Nullable Rule rule, @Nullable Goal goal, @Nullable Object hint,
+            @Nullable JTerm tacletTerm,
             RefactoringsContainer refactorings) {
         if (rule != null) {
             ImmutableList<TermLabelRefactoring> ruleRefactorings =
@@ -1510,7 +1514,8 @@ public class TermLabelManager {
             Services services,
             @Nullable PosInOccurrence applicationPosInOccurrence,
             @Nullable JTerm applicationTerm,
-            @Nullable Rule rule, @Nullable Goal goal, @Nullable Object hint, @Nullable JTerm tacletTerm,
+            @Nullable Rule rule, @Nullable Goal goal, @Nullable Object hint,
+            @Nullable JTerm tacletTerm,
             RefactoringsContainer refactorings) {
         for (TermLabelRefactoring refactoring : allRulesRefactorings) {
             RefactoringScope scope = refactoring.defineRefactoringScope(state, services,
