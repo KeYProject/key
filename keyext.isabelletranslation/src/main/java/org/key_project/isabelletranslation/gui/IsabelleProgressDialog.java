@@ -373,12 +373,10 @@ class ProgressTable extends JTable {
 
 
         @Override
-        public Object getCellEditorValue() {
-            Object value = currentValue;
-            if (value == null) {
-                throw new NullPointerException("Cell editor value was never initialized.");
-            }
-            return value;
+        public @Nullable Object getCellEditorValue() {
+            // the editor value is optional (Swing allows null, and the editing may not have
+            // started for a cell yet)
+            return currentValue;
         }
 
     }

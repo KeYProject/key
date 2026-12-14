@@ -98,8 +98,9 @@ public interface IsabelleSolver extends Callable<IsabelleResult> {
     /**
      * Raw output of solver
      *
-     * @return raw output of solver
+     * @return raw output of solver, or {@code null} if the solver produced none (e.g. on timeout)
      */
+    @Nullable
     String getRawSolverOutput();
 
     /**

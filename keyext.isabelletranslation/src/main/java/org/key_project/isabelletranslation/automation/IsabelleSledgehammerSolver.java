@@ -162,12 +162,10 @@ public class IsabelleSledgehammerSolver implements IsabelleSolver {
     }
 
     @Override
-    public String getRawSolverOutput() {
-        String output = rawOutput;
-        if (output == null) {
-            throw new NullPointerException("No raw solver output available yet.");
-        }
-        return output;
+    public @Nullable String getRawSolverOutput() {
+        // the output is only recorded by the successful sledgehammer path; a timed-out solver has
+        // none yet and the information dialog renders an empty tab for it
+        return rawOutput;
     }
 
     @Override

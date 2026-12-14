@@ -30,7 +30,11 @@ import org.jspecify.annotations.Nullable;
 @NullMarked
 public class InformationWindow extends JDialog {
 
-    public record Information(String title, String content, String solver) {
+    /**
+     * The content of one information tab; {@code null} renders an empty tab (the solvers may have
+     * no output to show, e.g. when they timed out).
+     */
+    public record Information(String title, @Nullable String content, String solver) {
     }
 
     private @Nullable JTabbedPane tabbedPane;
