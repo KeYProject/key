@@ -13,6 +13,7 @@ import javax.tools.ToolProvider;
 import com.github.javaparser.StaticJavaParser;
 import com.github.javaparser.ast.CompilationUnit;
 import com.github.javaparser.ast.body.MethodDeclaration;
+import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -20,6 +21,8 @@ import org.junit.jupiter.api.io.TempDir;
 import static org.junit.jupiter.api.Assertions.*;
 
 /** Regression test for #4068: compare JavaRedux floating-point min/max with the JDK. */
+// directory and model are set up in @BeforeAll; the Initialization Checker cannot see that.
+@SuppressWarnings("initialization.static.field.uninitialized")
 class JavaReduxMathTest {
     @TempDir
     static Path directory;
@@ -31,7 +34,7 @@ class JavaReduxMathTest {
         String resource = "/de/uka/ilkd/key/java/JavaRedux/java/lang/Math.java";
         CompilationUnit redux;
         try (var source = JavaReduxMathTest.class.getResourceAsStream(resource)) {
-            assertNotNull(source);
+            assertNotNull(source, "the JavaRedux Math model is a resource");
             redux = StaticJavaParser.parse(source);
         }
         var executable = new CompilationUnit();
@@ -73,14 +76,19 @@ class JavaReduxMathTest {
         compareWithJdk(float.class, values);
     }
 
-    private static <T> void compareWithJdk(Class<?> type, T[] values) throws Exception {
+    @SuppressWarnings("argument.type.incompatible")
+    // A reflective static invocation passes null as the receiver, which the JDK declares
+    // non-null; there is no way to satisfy that signature.
+    private static <T extends @NonNull Object> void compareWithJdk(Class<?> type, T[] values)
+            throws Exception {
         for (String operation : new String[] { "min", "max" }) {
             var actual = model.getMethod(operation, type, type);
             var expected = Math.class.getMethod(operation, type, type);
             for (T a : values) {
                 for (T b : values) {
                     // Float/Double equality distinguishes signed zeros and treats NaNs as equal.
-                    assertEquals(expected.invoke(null, a, b), actual.invoke(null, a, b),
+                    // static methods ignore the receiver; pass the type instead of null
+                    assertEquals(expected.invoke(type, a, b), actual.invoke(type, a, b),
                         () -> operation + "(" + a + ", " + b + ")");
                 }
             }

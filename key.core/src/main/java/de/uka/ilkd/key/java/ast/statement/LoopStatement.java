@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.java.ast.statement;
 
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.*;
 import de.uka.ilkd.key.java.ast.*;
@@ -15,7 +16,7 @@ import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.parsing.Position;
 
-import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -23,6 +24,7 @@ import org.jspecify.annotations.Nullable;
  *
  */
 
+@NullMarked
 public abstract class LoopStatement extends JavaStatement
         implements StatementContainer, ExpressionContainer {
 
@@ -30,25 +32,23 @@ public abstract class LoopStatement extends JavaStatement
     /**
      * Inits.
      */
-    protected final ILoopInit inits;
+    protected final @Nullable ILoopInit inits;
 
     /**
      * Updates.
      */
-    protected final IForUpdates updates;
+    protected final @Nullable IForUpdates updates;
 
 
     /**
      * Guard.
      */
-    @NonNull
     protected final IGuard guard;
 
 
     /**
      * Body.
      */
-    @NonNull
     protected final Statement body;
 
     protected final ImmutableList<TextualJMLConstruct> attachedJml;
@@ -59,7 +59,7 @@ public abstract class LoopStatement extends JavaStatement
      * @param body
      *        a statement.
      */
-    public LoopStatement(@NonNull Expression guard, @NonNull Statement body, ExtList comments) {
+    public LoopStatement(Expression guard, Statement body, ExtList comments) {
         super(comments);
         this.body = body;
         this.updates = null;
@@ -68,7 +68,7 @@ public abstract class LoopStatement extends JavaStatement
         this.attachedJml = ImmutableList.nil();
     }
 
-    public LoopStatement(Expression guard, @NonNull Statement body, ExtList comments,
+    public LoopStatement(Expression guard, Statement body, ExtList comments,
             PositionInfo pos) {
         super(add(comments, pos));
         this.body = body;
@@ -78,7 +78,7 @@ public abstract class LoopStatement extends JavaStatement
         this.attachedJml = ImmutableList.nil();
     }
 
-    public LoopStatement(Expression guard, @NonNull Statement body) {
+    public LoopStatement(Expression guard, Statement body) {
         this.body = body;
         this.updates = null;
         this.inits = null;
@@ -86,7 +86,7 @@ public abstract class LoopStatement extends JavaStatement
         this.attachedJml = ImmutableList.nil();
     }
 
-    public LoopStatement(Expression guard, @NonNull Statement body, PositionInfo pos) {
+    public LoopStatement(Expression guard, Statement body, PositionInfo pos) {
         super(pos);
         this.body = body;
         this.updates = null;
@@ -109,7 +109,7 @@ public abstract class LoopStatement extends JavaStatement
      *        the body of the loop
      */
     public LoopStatement(LoopInitializer[] inits, Expression guard, Expression[] updates,
-            @NonNull Statement body) {
+            Statement body) {
         this.body = body;
         if (updates != null) {
             this.updates = new ForUpdates(ImmutableList.ofFixedSize(updates));
@@ -135,8 +135,8 @@ public abstract class LoopStatement extends JavaStatement
      * @param comments
      *        the comments attached to this statement.
      */
-    public LoopStatement(ILoopInit inits, @NonNull IGuard guard, IForUpdates updates,
-            @NonNull Statement body,
+    public LoopStatement(@Nullable ILoopInit inits, IGuard guard, @Nullable IForUpdates updates,
+            Statement body,
             ExtList comments) {
         super(comments);
         this.body = body;
@@ -147,8 +147,8 @@ public abstract class LoopStatement extends JavaStatement
     }
 
 
-    public LoopStatement(ILoopInit inits, @NonNull IGuard guard, IForUpdates updates,
-            @NonNull Statement body,
+    public LoopStatement(ILoopInit inits, IGuard guard, IForUpdates updates,
+            Statement body,
             ExtList comments, PositionInfo pos) {
         super(add(comments, pos));
         this.body = body;
@@ -173,8 +173,8 @@ public abstract class LoopStatement extends JavaStatement
      * @param pos
      *        the position of the loop
      */
-    public LoopStatement(ILoopInit inits, @NonNull IGuard guard, IForUpdates updates,
-            @NonNull Statement body,
+    public LoopStatement(ILoopInit inits, IGuard guard, IForUpdates updates,
+            Statement body,
             PositionInfo pos) {
         super(pos);
         this.body = body;
@@ -197,8 +197,8 @@ public abstract class LoopStatement extends JavaStatement
      * @param body
      *        the body of the loop
      */
-    public LoopStatement(ILoopInit inits, @NonNull IGuard guard, IForUpdates updates,
-            @NonNull Statement body) {
+    public LoopStatement(@Nullable ILoopInit inits, IGuard guard, IForUpdates updates,
+            Statement body) {
         this.body = body;
         this.updates = updates;
         this.inits = inits;
@@ -206,8 +206,9 @@ public abstract class LoopStatement extends JavaStatement
         this.attachedJml = ImmutableList.nil();
     }
 
-    public LoopStatement(PositionInfo pi, List<Comment> comments, ILoopInit inits,
-            IForUpdates updates, @NonNull IGuard guard, @NonNull Statement body,
+    public LoopStatement(PositionInfo pi, @Nullable List<Comment> comments,
+            @Nullable ILoopInit inits,
+            @Nullable IForUpdates updates, IGuard guard, Statement body,
             ImmutableList<TextualJMLConstruct> attachedJml) {
         super(pi, comments);
         this.inits = inits;
@@ -333,9 +334,11 @@ public abstract class LoopStatement extends JavaStatement
             index -= 1;
         }
         if (inits != null) {
-            int s = inits.size();
+            final ImmutableList<LoopInitializer> inits2 =
+                Objects.requireNonNull(inits.getInits(), "loop inits are mandatory");
+            int s = inits2.size();
             for (int i = 0; i < s && index >= 0; i++) {
-                final LoopInitializer ii = inits.getInits().get(i);
+                final LoopInitializer ii = inits2.get(i);
                 if (ii instanceof Expression) {
                     if (index == 0) {
                         return (Expression) ii;
@@ -355,7 +358,6 @@ public abstract class LoopStatement extends JavaStatement
      *
      * @return the expression.
      */
-    @NonNull
     public IGuard getGuard() {
         return guard;
     }
@@ -365,8 +367,7 @@ public abstract class LoopStatement extends JavaStatement
      *
      * @return the expression.
      */
-    @Nullable
-    public Expression getGuardExpression() {
+    public @Nullable Expression getGuardExpression() {
         return (Expression) guard.getChildAt(0);
     }
 
@@ -375,7 +376,6 @@ public abstract class LoopStatement extends JavaStatement
      *
      * @return the statement.
      */
-    @NonNull
     public Statement getBody() {
         return body;
     }
@@ -410,6 +410,8 @@ public abstract class LoopStatement extends JavaStatement
      *
      * @return the loop initializer array wrapper .
      */
+    // null means "not applicable" here
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public ImmutableList<LoopInitializer> getInitializers() {
         if (inits != null) {
             return inits.getInits();
@@ -423,6 +425,8 @@ public abstract class LoopStatement extends JavaStatement
      *
      * @return the expression mutable list.
      */
+    // null means "not applicable" here
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public ImmutableList<Expression> getUpdates() {
         if (updates != null) {
             return updates.getUpdates();
@@ -435,7 +439,7 @@ public abstract class LoopStatement extends JavaStatement
      *
      * @return the expression mutable list.
      */
-    public IForUpdates getIForUpdates() {
+    public @Nullable IForUpdates getIForUpdates() {
         return updates;
     }
 
@@ -444,7 +448,7 @@ public abstract class LoopStatement extends JavaStatement
      *
      * @return the loop initializer
      */
-    public ILoopInit getILoopInit() {
+    public @Nullable ILoopInit getILoopInit() {
         return inits;
     }
 
@@ -456,7 +460,7 @@ public abstract class LoopStatement extends JavaStatement
     public abstract boolean isCheckedBeforeIteration();
 
     @Override
-    public boolean equals(Object o) {
+    public boolean equals(@Nullable Object o) {
         if (!(o instanceof LoopStatement cmp)) {
             return false;
         }

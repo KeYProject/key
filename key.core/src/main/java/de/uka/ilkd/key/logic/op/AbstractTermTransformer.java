@@ -14,6 +14,8 @@ import de.uka.ilkd.key.rule.metaconstruct.arith.*;
 import org.key_project.logic.Name;
 import org.key_project.logic.sort.Sort;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -21,6 +23,7 @@ import org.slf4j.LoggerFactory;
  * Abstract class factoring out commonalities of typical term transformer implementations. The
  * available singletons of term transformers are kept here.
  */
+@NullMarked
 public abstract class AbstractTermTransformer extends JAbstractSortedOperator
         implements TermTransformer {
     public static final Logger LOGGER = LoggerFactory.getLogger(AbstractTermTransformer.class);
@@ -106,6 +109,17 @@ public abstract class AbstractTermTransformer extends JAbstractSortedOperator
         return result;
     }
 
+    /**
+     * Constructor.
+     * <p>
+     * Registers this transformer in {@link #NAME_TO_META_OP} while the receiver is still
+     * {@code @UnderInitialization}. All registrations happen during class initialization (every
+     * {@code new ...()} runs in a static field initializer of this class), and any reader of the
+     * map, such as {@link #name2metaop(String)}, triggers and therefore blocks on the same class
+     * initializer, so a half-built transformer is never observable; hence the sanctioned
+     * constructor-leak-into-registry suppression.
+     */
+    @SuppressWarnings("argument.type.incompatible")
     protected AbstractTermTransformer(Name name, int arity, Sort sort) {
         super(name, createMetaSortArray(arity), sort, false);
         NAME_TO_META_OP.put(name.toString(), this);
@@ -115,7 +129,7 @@ public abstract class AbstractTermTransformer extends JAbstractSortedOperator
         this(name, arity, METASORT);
     }
 
-    public static TermTransformer name2metaop(String s) {
+    public static @Nullable TermTransformer name2metaop(String s) {
         return NAME_TO_META_OP.get(s);
     }
 

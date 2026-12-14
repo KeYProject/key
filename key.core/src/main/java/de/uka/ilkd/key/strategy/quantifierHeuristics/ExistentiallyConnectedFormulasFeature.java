@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.strategy.quantifierHeuristics;
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.java.Services;
 
 import org.key_project.prover.proof.ProofGoal;
@@ -14,9 +16,12 @@ import org.key_project.prover.strategy.costbased.feature.BinaryTacletAppFeature;
 import org.key_project.prover.strategy.costbased.feature.Feature;
 import org.key_project.prover.strategy.costbased.termProjection.ProjectionToTerm;
 
+import org.jspecify.annotations.NullMarked;
+
 /**
  * Binary feature that return zero if two given projection term is CS-Releated.
  */
+@NullMarked
 public class ExistentiallyConnectedFormulasFeature extends BinaryTacletAppFeature {
 
     private final ProjectionToTerm for0, for1;
@@ -40,8 +45,8 @@ public class ExistentiallyConnectedFormulasFeature extends BinaryTacletAppFeatur
         final ClausesGraph graph =
             ClausesGraph.create(pos.sequentFormula().formula(), services.getCaches());
 
-        return graph.connected(for0.toTerm(app, pos, goal, mState),
-            for1.toTerm(app, pos, goal, mState));
+        return graph.connected(Objects.requireNonNull(for0.toTerm(app, pos, goal, mState)),
+            Objects.requireNonNull(for1.toTerm(app, pos, goal, mState)));
     }
 
 }

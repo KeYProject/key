@@ -11,6 +11,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.JTerm;
@@ -23,6 +24,7 @@ import org.key_project.logic.Term;
 import org.key_project.prover.sequent.Sequent;
 import org.key_project.prover.sequent.SequentFormula;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -37,6 +39,7 @@ import org.slf4j.LoggerFactory;
  * @author Jonas Schiffl
  * @author Mattias Ulbrich
  */
+@NullMarked
 public class ModularSMTLib2Translator implements SMTTranslator {
     /**
      * Logger.
@@ -95,7 +98,7 @@ public class ModularSMTLib2Translator implements SMTTranslator {
         try {
             SMTHandlerServices.getInstance().getTemplateHandlers(handlerNames);
         } catch (IOException e) {
-            LOGGER.warn(e.getMessage());
+            LOGGER.warn(String.valueOf(e.getMessage()));
         }
     }
 
@@ -204,7 +207,8 @@ public class ModularSMTLib2Translator implements SMTTranslator {
 
     private static String readResource(String s) {
         BufferedReader r = new BufferedReader(
-            new InputStreamReader(ModularSMTLib2Translator.class.getResourceAsStream(s),
+            new InputStreamReader(Objects.requireNonNull(
+                ModularSMTLib2Translator.class.getResourceAsStream(s), "no resource " + s),
                 StandardCharsets.UTF_8));
 
         try {

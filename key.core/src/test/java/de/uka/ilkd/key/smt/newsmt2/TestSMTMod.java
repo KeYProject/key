@@ -38,11 +38,15 @@ public class TestSMTMod {
     private static final Path testCaseDirectory =
         Objects.requireNonNull(FindResources.getTestCasesDirectory());
 
+    // orElse(null): the registry always contains these solver types, and a missing entry
+    // would NPE at the first dereference, which is the pre-existing behavior
+    @SuppressWarnings({ "NullAway", "assignment.type.incompatible" })
     private static final SolverType Z3_SOLVER = SolverTypes.getSolverTypes().stream()
             .filter(it -> it.getClass().equals(SolverTypeImplementation.class)
                     && it.getName().equals("Z3"))
             .findFirst().orElse(null);
 
+    @SuppressWarnings({ "NullAway", "assignment.type.incompatible" })
     private static final SolverType CVC5_SOLVER = SolverTypes.getSolverTypes().stream()
             .filter(it -> it.getClass().equals(SolverTypeImplementation.class)
                     && it.getName().equals("cvc5"))
@@ -60,8 +64,8 @@ public class TestSMTMod {
         KeYEnvironment<DefaultUserInterfaceControl> env =
             KeYEnvironment.load(testCaseDirectory.resolve("smt/modSpec.key"));
         try {
-            Proof proof = env.getLoadedProof();
-            assertNotNull(proof);
+            Proof proof = Objects.requireNonNull(env.getLoadedProof(),
+                "the proof file must yield a loaded proof");
             assertEquals(1, proof.openGoals().size());
             Goal g = proof.openGoals().iterator().next();
             SMTSolverResult result;

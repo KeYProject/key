@@ -4,15 +4,9 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.strategy;
 
-/*
- * Theory-internal cost constants for the JavaCardDL strategy, grouped per sub-area
- * (Integer-style, one file per theory): JavaCardDLCost for the axiom / observer /
- * comprehension / induction reasoning, HeapSelectCost for the pull-out-select pipeline
- * (a future component strategy of its own; it is kept as a separate holder to pre-stage
- * that split and moves with it).
- */
-
 import org.key_project.prover.strategy.costbased.CombinationCost;
+
+import org.jspecify.annotations.NullMarked;
 
 /**
  * JavaCardDL-theory-internal ordering costs, used by {@link JavaCardDLStrategy} (the axiom /
@@ -28,6 +22,7 @@ import org.key_project.prover.strategy.costbased.CombinationCost;
  * runAllProofs.
  * </p>
  */
+@NullMarked
 final class JavaCardDLCost {
     private JavaCardDLCost() {}
 
@@ -98,6 +93,7 @@ final class JavaCardDLCost {
  * (as for {@link org.key_project.prover.strategy.costbased.CostBand}).
  * </p>
  */
+@NullMarked
 final class HeapSelectCost {
     private HeapSelectCost() {}
 

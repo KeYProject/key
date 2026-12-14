@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.prover.mt;
 
 import java.nio.file.Path;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.proof.Goal;
@@ -42,9 +43,7 @@ public class MergeRuleMultiThreadGuardTest {
     private static Proof loadDummyProof() {
         KeYEnvironment<?> env = Assertions.assertDoesNotThrow(
             () -> KeYEnvironment.load(TEST_RESOURCES_DIR.resolve("dummy.key")));
-        Proof proof = env.getLoadedProof();
-        assertNotNull(proof);
-        return proof;
+        return Objects.requireNonNull(env.getLoadedProof(), "the dummy proof must be loaded");
     }
 
     @Test

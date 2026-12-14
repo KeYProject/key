@@ -1,5 +1,19 @@
 description = "Well-defined calculus for JML specifciation and Java using the KeY theorem prover"
 
+checkerFramework {
+    if(System.getProperty("ENABLE_NULLNESS")) {
+        checkers = [
+                "org.checkerframework.checker.nullness.NullnessChecker",
+        ]
+        extraJavacArgs = [
+                "-AonlyDefs=^de\\.uka\\.ilkd\\.key\\.wd",
+                "-Astubs=$rootDir/key.util/src/main/checkerframework",
+                "-Xmaxerrs", "10000",
+                "-AstubNoWarnIfNotFound",
+                "-Aversion",
+        ]
+    }
+}
 
 dependencies {
     api(project(":key.core"))

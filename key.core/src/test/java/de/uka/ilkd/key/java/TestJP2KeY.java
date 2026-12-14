@@ -8,9 +8,11 @@ import java.io.IOException;
 import java.net.URISyntaxException;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Objects;
 import java.util.stream.Stream;
 
 import de.uka.ilkd.key.java.ast.StatementBlock;
+import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.abstraction.PrimitiveType;
 import de.uka.ilkd.key.java.ast.declaration.LocalVariableDeclaration;
 import de.uka.ilkd.key.java.ast.declaration.VariableSpecification;
@@ -23,6 +25,7 @@ import de.uka.ilkd.key.logic.op.LocationVariable;
 import de.uka.ilkd.key.logic.op.ProgramVariable;
 import de.uka.ilkd.key.rule.TacletForTests;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.Test;
@@ -33,9 +36,11 @@ import org.slf4j.LoggerFactory;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
+// The test assumes the loaded Java model is fully initialised (non-null lookups).
+@SuppressWarnings("NullAway")
 public class TestJP2KeY {
     private static final Logger LOGGER = LoggerFactory.getLogger(TestJP2KeY.class);
-    private static JavaService c2k;
+    private static @Nullable JavaService c2k;
 
     // some nonsense java blocks with lots of statements and expressions
     private static final String[] JAVA_BLOCKS = new String[] {
@@ -138,11 +143,15 @@ public class TestJP2KeY {
 
     @Test
     public void testReadBlockWithContext() {
+        final JavaService service =
+            Objects.requireNonNull(c2k, "initialized in @BeforeEach setUp()");
+        final KeYJavaType intType = Objects.requireNonNull(
+            TacletForTests.services().getJavaInfo().getKeYJavaType(PrimitiveType.JAVA_INT),
+            "the primitive type int must be known");
         IProgramVariable pv = new LocationVariable(new ProgramElementName("i"),
-            new TypeRef(
-                TacletForTests.services().getJavaInfo().getKeYJavaType(PrimitiveType.JAVA_INT)));
-        var list = Collections.singletonList(pv);
-        JavaBlock block = c2k.readBlock("{ i = 2; }", c2k.createContext(list), null);
+            new TypeRef(intType));
+        var list = Collections.<IProgramVariable>singletonList(pv);
+        JavaBlock block = service.readBlock("{ i = 2; }", service.createContext(list), null);
         ProgramVariable prgVarCmp =
             (ProgramVariable) ((Operator) ((StatementBlock) block.program()).getStatementAt(0))
                     .getChildAt(0);
@@ -151,12 +160,15 @@ public class TestJP2KeY {
 
     @Test
     public void testReferenceToEarlierVariableInSameDeclaration() {
-        JavaBlock block = c2k.readBlockWithEmptyContext("{ int a = 3, b = a; }", null);
+        final JavaService service =
+            Objects.requireNonNull(c2k, "initialized in @BeforeEach setUp()");
+        JavaBlock block = service.readBlockWithEmptyContext("{ int a = 3, b = a; }", null);
         LocalVariableDeclaration decl =
             (LocalVariableDeclaration) ((StatementBlock) block.program()).getStatementAt(0);
         VariableSpecification a = decl.getVariables().get(0);
         VariableSpecification b = decl.getVariables().get(1);
-        assertSame(a.getProgramVariable(), b.getInitializer());
+        assertSame(a.getProgramVariable(),
+            Objects.requireNonNull(b.getInitializer(), "the initializer must be resolved"));
     }
 
     /**
@@ -165,16 +177,20 @@ public class TestJP2KeY {
     @TestFactory
     public Stream<DynamicTest> testJBlocks() {
         return Arrays.stream(JAVA_BLOCKS).map(it -> DynamicTest.dynamicTest(it, () -> {
-            String keyProg = removeBlanks(c2k.readBlockWithEmptyContext(it, null).toString());
+            final JavaService service =
+                Objects.requireNonNull(c2k, "initialized in @BeforeEach setUp()");
+            String keyProg = removeBlanks(service.readBlockWithEmptyContext(it, null).toString());
             String recoderProg =
-                removeBlanks(c2k.parseBlock(it, c2k.createEmptyContext()).toString());
+                removeBlanks(service.parseBlock(it, service.createEmptyContext()).toString());
             assertEquals(recoderProg, keyProg);
         }));
     }
 
     private void testClass(String is) {
+        final JavaService service =
+            Objects.requireNonNull(c2k, "initialized in @BeforeEach setUp()");
         try {
-            c2k.readCompilationUnit(is);
+            service.readCompilationUnit(is);
         } catch (RuntimeException e) {
             LOGGER.error("An error occurred while parsing:", e);
             throw e;

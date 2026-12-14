@@ -16,6 +16,7 @@ import org.key_project.prover.sequent.PosInOccurrence;
 import org.key_project.prover.strategy.costbased.MutableState;
 import org.key_project.prover.strategy.costbased.termgenerator.TermGenerator;
 
+
 /**
  * Enumerate potential subformulas of a formula that could be used for a cut (taclet cut_direct).
  * This term-generator does not descend below quantifiers, only below propositional junctors
@@ -35,6 +36,9 @@ public class AllowedCutPositionsGenerator implements TermGenerator {
     private static class ACPIterator implements Iterator<Term> {
         private final ArrayDeque<Object> termStack = new ArrayDeque<>();
 
+        // the constructor only calls helper methods that fill its own caches; the EISOP
+        // initialization check cannot model them, so the calls are suppressed
+        @SuppressWarnings({ "method.invocation.invalid" })
         public ACPIterator(Term t, boolean negated) {
             push(t, negated);
         }

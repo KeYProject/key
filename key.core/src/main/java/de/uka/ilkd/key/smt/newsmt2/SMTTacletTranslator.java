@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.JTerm;
@@ -22,18 +23,22 @@ import org.key_project.logic.op.Operator;
 import org.key_project.logic.op.QuantifiableVariable;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
+
 /**
  * This class uses the existing taclet translation technology to translate taclets to smt axioms.
  *
  * @author Mattias Ulbrich
  */
+@NullMarked
 public class SMTTacletTranslator {
 
     private final SkeletonGenerator tacletTranslator = new DefaultTacletTranslator() {
         @Override
         protected JTerm getFindFromTaclet(FindTaclet findTaclet) {
             JTerm org = super.getFindFromTaclet(findTaclet);
-            return services.getTermBuilder().label(org, DefinedSymbolsHandler.TRIGGER_LABEL);
+            return Objects.requireNonNull(services, "services").getTermBuilder().label(org,
+                DefinedSymbolsHandler.TRIGGER_LABEL);
         }
     };
 

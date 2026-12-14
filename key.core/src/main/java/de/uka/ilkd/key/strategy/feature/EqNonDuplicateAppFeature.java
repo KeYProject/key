@@ -12,7 +12,7 @@ import org.key_project.prover.sequent.PosInOccurrence;
 import org.key_project.prover.strategy.costbased.MutableState;
 import org.key_project.prover.strategy.costbased.feature.Feature;
 
-import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
+import org.jspecify.annotations.NullMarked;
 
 /**
  * Binary feature that returns zero iff a certain Taclet app has not already been performed.
@@ -20,6 +20,7 @@ import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
  * meta-constructs correctly (these constructs return equal, but not identical formulas in case of a
  * failure), but is less efficient.
  */
+@NullMarked
 public class EqNonDuplicateAppFeature extends AbstractNonDuplicateAppFeature {
 
     public static final Feature INSTANCE = new EqNonDuplicateAppFeature();
@@ -27,7 +28,7 @@ public class EqNonDuplicateAppFeature extends AbstractNonDuplicateAppFeature {
     private EqNonDuplicateAppFeature() {}
 
     @Override
-    public boolean filter(@MonotonicNonNull ITacletApp app, PosInOccurrence pos,
+    public boolean filter(ITacletApp app, PosInOccurrence pos,
             ProofGoal<?> goal, MutableState mState) {
         assert pos != null : "Feature is only applicable to rules with find";
 

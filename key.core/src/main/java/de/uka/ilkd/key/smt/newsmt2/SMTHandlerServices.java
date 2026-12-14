@@ -20,6 +20,8 @@ import de.uka.ilkd.key.smt.solvertypes.SolverPropertiesLoader;
 import org.key_project.util.Streams;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -34,6 +36,7 @@ import org.slf4j.LoggerFactory;
  * @author Mattias Ulbrich
  * @author Alicia Appelhagen (load handlers from handler names array instead of ServiceLoader)
  */
+@NullMarked
 public class SMTHandlerServices {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(SMTHandlerServices.class);
@@ -46,7 +49,7 @@ public class SMTHandlerServices {
     private static final String DEFAULT_HANDLERS = "defaultHandlers.txt";
 
     /** Singleton instance */
-    private static SMTHandlerServices theInstance;
+    private static @Nullable SMTHandlerServices theInstance;
 
     /**
      * A map from template handler objects to their smt2 snippets.
@@ -63,12 +66,15 @@ public class SMTHandlerServices {
     // preamble is volatile since sonarcube tells me the synchronisation scheme
     // for loading would be broken otherwise. (MU 2021)
     /** The smt2 preamble */
-    private volatile String preamble;
+    private volatile @Nullable String preamble;
 
     /** lock for synchronisation */
     private final Object handlerModificationLock = new Object();
 
     /** A collection of the properties */
+    // the builtin properties are created during construction; the factory only touches its own
+    // cache, which the EISOP initialization check cannot model
+    @SuppressWarnings("initialization.method.invocation.invalid")
     private final List<SMTHandlerProperty<?>> smtProperties = makeBuiltinProperties();
 
     /**
@@ -108,8 +114,8 @@ public class SMTHandlerServices {
         // If handlerNames is empty, use default handlerNames list.
         if (handlerNames.length == 0) {
             InputStream stream = SolverPropertiesLoader.class.getResourceAsStream(DEFAULT_HANDLERS);
-            BufferedReader reader =
-                new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8));
+            BufferedReader reader = new BufferedReader(new InputStreamReader(
+                Objects.requireNonNull(stream, "no default handler list"), StandardCharsets.UTF_8));
             handlerNames = reader.lines().toArray(String[]::new);
         }
         Collection<SMTHandler> result = new LinkedList<>();
@@ -215,7 +221,7 @@ public class SMTHandlerServices {
      * @return freshly created property object, null if the resource does not exist
      * @throws IOException may be thrown during reading of the resource
      */
-    private static Properties loadSnippets(Class<?> aClass) throws IOException {
+    private static @Nullable Properties loadSnippets(Class<?> aClass) throws IOException {
         String resourceName = aClass.getSimpleName() + ".preamble.xml";
         URL resource = aClass.getResource(resourceName);
         if (resource != null) {
@@ -242,8 +248,9 @@ public class SMTHandlerServices {
                     if (preamble == null) {
                         // make sure this is only ever read once and everyone
                         // waits for it.
-                        preamble = Streams.toString(
-                            SMTHandlerServices.class.getResourceAsStream("preamble.smt2"));
+                        preamble = Streams.toString(Objects.requireNonNull(
+                            SMTHandlerServices.class.getResourceAsStream("preamble.smt2"),
+                            "no SMT preamble"));
                     }
                 }
             }

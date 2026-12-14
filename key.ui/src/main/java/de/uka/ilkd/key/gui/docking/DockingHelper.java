@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.gui.docking;
 
+import java.awt.event.ActionEvent;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.stream.Stream;
@@ -34,7 +35,9 @@ import bibliothek.gui.dock.common.intern.action.CDecorateableAction;
 import bibliothek.gui.dock.control.focus.DefaultFocusRequest;
 import bibliothek.gui.dock.control.focus.FocusRequest;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 
+@NullMarked
 public class DockingHelper {
     public final static List<String> LEFT_TOP_PANEL = new LinkedList<>();
     public final static List<String> RIGHT_PANEL = new LinkedList<>();
@@ -125,7 +128,14 @@ public class DockingHelper {
      *
      * @param mainWindow main window
      * @param panel class name of the panel to show
+     *
+     *        <p>
+     *        A {@code null} focus component requests the docking framework to focus the dockable
+     *        without selecting a specific child component; the deliberate {@code null} for the
+     *        non-null parameter of the framework's {@link DefaultFocusRequest} is suppressed with
+     *        a scoped key.
      */
+    @SuppressWarnings("argument.type.incompatible")
     public static void focus(MainWindow mainWindow, Class<?> panel) {
         SingleCDockable dockable = mainWindow.getDockControl().getSingleDockable(panel.getName());
         if (dockable == null) {
@@ -156,7 +166,6 @@ public class DockingHelper {
         }
     }
 
-
     /**
      * Constructs a dockable for the given component.
      *
@@ -174,9 +183,17 @@ public class DockingHelper {
     }
 
     /**
-     * @param p
-     * @return
+     * Creates a dockable for the given tab panel.
+     *
+     * @param p the tab panel to wrap
+     * @return a new single dockable
+     *
+     *         <p>
+     *         {@link TabPanel#getIcon()} and {@link TabPanel#getPermissions()} are optional and
+     *         default to {@code null}; the docking framework treats these deliberately {@code null}
+     *         values as "absent" at runtime, suppressed with a scoped key.
      */
+    @SuppressWarnings("argument.type.incompatible")
     public static SingleCDockable createSingleDock(TabPanel p) {
         Stream<CAction> actions = p.getTitleActions().stream().map(DockingHelper::translateAction);
         CAction[] a = Stream.concat(actions, p.getTitleCActions().stream()).toArray(CAction[]::new);
@@ -211,9 +228,12 @@ public class DockingHelper {
         CCheckBox button = new CCheckBox((String) action.getValue(Action.NAME),
             (Icon) action.getValue(Action.SMALL_ICON)) {
             @Override
+            @SuppressWarnings("argument.type.incompatible")
+            // the action does not read its event
             protected void changed() {
                 action.putValue(Action.SELECTED_KEY, this.isSelected());
-                action.actionPerformed(null);
+                // the delegation target ignores the event, but the listener contract requires one
+                action.actionPerformed(new ActionEvent(this, ActionEvent.ACTION_PERFORMED, ""));
             }
         };
 

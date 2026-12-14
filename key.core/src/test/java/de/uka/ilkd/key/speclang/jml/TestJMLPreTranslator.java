@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.speclang.jml;
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.speclang.jml.pretranslation.Behavior;
 import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLConstruct;
 import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLSpecCase;
@@ -11,7 +13,9 @@ import de.uka.ilkd.key.speclang.njml.*;
 
 import org.key_project.util.collection.ImmutableList;
 
+import org.antlr.v4.runtime.ParserRuleContext;
 import org.antlr.v4.runtime.Token;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
@@ -19,6 +23,8 @@ import static de.uka.ilkd.key.speclang.njml.JmlLexer.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 
+// The test assumes the loaded Java model is fully initialised (non-null lookups).
+@SuppressWarnings("NullAway")
 public class TestJMLPreTranslator {
     private ImmutableList<TextualJMLConstruct> parseMethodSpec(String ms) {
         return new PreParser().parseClassLevel(ms);
@@ -153,7 +159,8 @@ public class TestJMLPreTranslator {
         assertEquals(0, specCase.getSignals().size());
         assertEquals(0, specCase.getSignalsOnly().size());
         assertEquals("requirestrue;",
-            specCase.getRequires().head().first.getText().trim());
+            Objects.requireNonNull(specCase.getRequires().head().first, "the clause is labeled")
+                    .getText().trim());
     }
 
 
@@ -185,15 +192,21 @@ public class TestJMLPreTranslator {
         System.out.println(specCase);
 
         assertEquals("ensuresfalse;",
-            specCase.getEnsures().head().first.getText().trim());
+            Objects.requireNonNull(specCase.getEnsures().head().first, "the clause is labeled")
+                    .getText().trim());
         assertEquals("assignable\\nothing;",
-            specCase.getAssignable().head().first.getText().trim());
+            Objects.requireNonNull(specCase.getAssignable().head().first, "the clause is labeled")
+                    .getText().trim());
         assertEquals("signals(Exception)e;",
-            specCase.getSignals().head().first.getText().trim());
+            Objects.requireNonNull(specCase.getSignals().head().first, "the clause is labeled")
+                    .getText().trim());
         assertEquals("signals_onlyonlythis;",
-            specCase.getSignalsOnly().head().first.getText().trim());
+            Objects.requireNonNull(specCase.getSignalsOnly().head().first,
+                "the clause is labeled")
+                    .getText().trim());
         assertEquals("requirestrue;",
-            specCase.getRequires().head().first.getText().trim());
+            Objects.requireNonNull(specCase.getRequires().head().first, "the clause is labeled")
+                    .getText().trim());
     }
 
 
@@ -254,18 +267,23 @@ public class TestJMLPreTranslator {
         TextualJMLSpecCase second = (TextualJMLSpecCase) constructs.tail().head();
 
         assertEquals(2, first.getRequires().size());
-        assertEquals("requiresa;", first.getRequires().head().first.getText().trim());
-        assertEquals("requiresc;", first.getRequires().tail().head().first.getText().trim());
+        assertEquals("requiresa;", clauseText(first.getRequires().head().first));
+        assertEquals("requiresc;", clauseText(first.getRequires().tail().head().first));
         assertEquals(2, first.getEnsures().size());
-        assertEquals("ensuresb;", first.getEnsures().head().first.getText().trim());
-        assertEquals("ensuresd;", first.getEnsures().tail().head().first.getText().trim());
+        assertEquals("ensuresb;", clauseText(first.getEnsures().head().first));
+        assertEquals("ensuresd;", clauseText(first.getEnsures().tail().head().first));
 
         assertEquals(2, second.getRequires().size());
-        assertEquals("requiresa;", second.getRequires().head().first.getText().trim());
-        assertEquals("requirese;", second.getRequires().tail().head().first.getText().trim());
+        assertEquals("requiresa;", clauseText(second.getRequires().head().first));
+        assertEquals("requirese;", clauseText(second.getRequires().tail().head().first));
         assertEquals(2, second.getEnsures().size());
-        assertEquals("ensuresb;", second.getEnsures().head().first.getText().trim());
-        assertEquals("ensuresf;", second.getEnsures().tail().head().first.getText().trim());
+        assertEquals("ensuresb;", clauseText(second.getEnsures().head().first));
+        assertEquals("ensuresf;", clauseText(second.getEnsures().tail().head().first));
+    }
+
+    /** Returns the text of a specification clause that the test expects to be present. */
+    private static String clauseText(@Nullable ParserRuleContext clause) {
+        return Objects.requireNonNull(clause, "the clause is present").getText().trim();
     }
 
     @Test

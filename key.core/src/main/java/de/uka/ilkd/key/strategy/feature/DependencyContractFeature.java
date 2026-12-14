@@ -19,8 +19,11 @@ import org.key_project.prover.strategy.costbased.MutableState;
 import org.key_project.prover.strategy.costbased.feature.BinaryFeature;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
 
 
+
+@NullMarked
 public final class DependencyContractFeature extends BinaryFeature {
 
     @Override
@@ -31,8 +34,9 @@ public final class DependencyContractFeature extends BinaryFeature {
 
         final var goal = (de.uka.ilkd.key.proof.Goal) p_goal;
         final Services services = goal.proof().getServices();
-        List<LocationVariable> heapContext = bapp.getHeapContext() != null ? bapp.getHeapContext()
-                : HeapContext.getModifiableHeaps(services, false);
+        final List<LocationVariable> context = bapp.getHeapContext();
+        List<LocationVariable> heapContext =
+            context != null ? context : HeapContext.getModifiableHeaps(services, false);
 
         // the rule's step policy, shared with the completion of the application, see chooseStep
         final PosInOccurrence step =

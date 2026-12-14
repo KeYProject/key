@@ -14,12 +14,16 @@ import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Inheritance specification.
  *
  * @author <TT>AutoDoc</TT>
  */
 
+@NullMarked
 public abstract class InheritanceSpecification extends JavaNonTerminalProgramElement
         implements TypeReferenceContainer {
 
@@ -27,7 +31,7 @@ public abstract class InheritanceSpecification extends JavaNonTerminalProgramEle
      * Supertypes.
      */
 
-    protected final ImmutableListArray<TypeReference> supertypes;
+    protected final @Nullable ImmutableListArray<TypeReference> supertypes;
 
 
     /**
@@ -123,6 +127,8 @@ public abstract class InheritanceSpecification extends JavaNonTerminalProgramEle
      * @return the type reference array wrapper.
      */
 
+    // legacy AST node may be uninitialised; null means absent
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public ImmutableList<TypeReference> getSupertypes() {
         return supertypes;
     }

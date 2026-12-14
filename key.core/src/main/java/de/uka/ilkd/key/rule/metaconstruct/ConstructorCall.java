@@ -6,6 +6,7 @@ package de.uka.ilkd.key.rule.metaconstruct;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.KeYJavaASTFactory;
 import de.uka.ilkd.key.java.Services;
@@ -30,6 +31,9 @@ import org.key_project.logic.Name;
 import org.key_project.logic.op.sv.SchemaVariable;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * The constructor call meta construct is used to handle a allocation expression like
  * <code>new Class(...)</code>. Thereby it replaces the allocation expression by a method reference
@@ -37,13 +41,14 @@ import org.key_project.util.collection.ImmutableList;
  * normalform.
  */
 @TransformerMeta(name = "#constructorCall")
+@NullMarked
 public class ConstructorCall extends ProgramTransformer {
 
     private static final String CONSTRUCTOR_CALL = "#constructorCall";
 
     // @ invariant (newObjectSV == null) != (newObjectVar == null);
-    private final SchemaVariable newObjectSV;
-    private final ProgramVariable newObjectVar;
+    private final @Nullable SchemaVariable newObjectSV;
+    private final @Nullable ProgramVariable newObjectVar;
 
     /**
      * @param name
@@ -99,7 +104,9 @@ public class ConstructorCall extends ProgramTransformer {
             SVInstantiations svInst) {
 
         final New constructorReference = (New) pe;
-        final KeYJavaType classType = constructorReference.getTypeReference().getKeYJavaType();
+        final KeYJavaType classType = Objects.requireNonNull(
+            constructorReference.getTypeReference().getKeYJavaType(),
+            "no KeYJavaType for type reference " + constructorReference.getTypeReference());
 
         if (!(classType.getJavaType() instanceof ClassDeclaration)) {
             // no implementation available
@@ -115,13 +122,16 @@ public class ConstructorCall extends ProgramTransformer {
     /**
      * returns a sequence of statements modelling the Java constructor call semantics explicitly
      */
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
     protected List<Statement> constructorCallSequence(final New constructorReference,
             final KeYJavaType classType, SVInstantiations svInst, Services services) {
         assert (newObjectVar == null) != (newObjectSV == null);
 
-        final ProgramVariable newObject = newObjectSV == null
+        final ProgramVariable newObject = Objects.requireNonNull(newObjectSV == null
                 ? newObjectVar
-                : (ProgramVariable) svInst.getInstantiation(newObjectSV);
+                : (ProgramVariable) svInst.getInstantiation(newObjectSV),
+            "no new object variable for " + constructorReference);
         final ExecutionContext ec = svInst.getExecutionContext();
         final ImmutableList<Expression> arguments = constructorReference.getArguments();
         final ArrayList<Statement> evaluatedArgs = new ArrayList<>();
@@ -133,7 +143,9 @@ public class ConstructorCall extends ProgramTransformer {
                 (Expression) (constructorReference.getReferencePrefix() instanceof Expression
                         ? constructorReference.getReferencePrefix()
                         : services.getTypeConverter().convertToProgramElement(
-                            services.getTypeConverter().findThisForMemberClass(classType, ec)));
+                            java.util.Objects.requireNonNull(services.getTypeConverter()
+                                    .findThisForMemberClass(classType,
+                                        java.util.Objects.requireNonNull(ec)))));
             argumentVariables
                     .add(EvaluateArgs.evaluate(enclosingThis, evaluatedArgs, services, ec));
         }
@@ -148,9 +160,11 @@ public class ConstructorCall extends ProgramTransformer {
             argumentVariables.stream().map(ProgramVariable::getKeYJavaType).toList(), classType);
         Debug.assertTrue(init != null, "Call to non-existent constructor.");
         final List<ProgramVariable> initArguments =
-            variableArityArguments(init, argumentVariables, evaluatedArgs, services, ec);
-        final MethodBodyStatement mbs = KeYJavaASTFactory.methodBody(null, newObject, init,
-            initArguments.toArray(new ProgramVariable[0]));
+            variableArityArguments(java.util.Objects.requireNonNull(init), argumentVariables,
+                evaluatedArgs, services, ec);
+        final MethodBodyStatement mbs =
+            KeYJavaASTFactory.methodBody(null, newObject, java.util.Objects.requireNonNull(init),
+                initArguments.toArray(new ProgramVariable[0]));
         // the assignment statements + the method body statement +
         // <allocateArea> for memory areas
 
@@ -176,9 +190,10 @@ public class ConstructorCall extends ProgramTransformer {
      */
     private static List<ProgramVariable> variableArityArguments(IProgramMethod init,
             List<ProgramVariable> arguments, List<Statement> evaluated, Services services,
-            ExecutionContext ec) {
+            @Nullable ExecutionContext ec) {
         final MethodDeclaration declaration = init.getMethodDeclaration();
-        final int params = declaration.getParameterDeclarationCount();
+        final int params =
+            java.util.Objects.requireNonNull(declaration).getParameterDeclarationCount();
         if (!declaration.isVarArgMethod()) {
             return arguments;
         }
@@ -186,14 +201,18 @@ public class ConstructorCall extends ProgramTransformer {
             (KeYJavaType) declaration.getParameterDeclarationAt(params - 1)
                     .getVariableSpecification()
                     .getType();
-        if (arguments.size() == params && arguments.get(params - 1).getKeYJavaType().getSort()
-                .extendsTrans(arrayType.getSort())) {
+        if (arguments.size() == params && java.util.Objects.requireNonNull(
+            java.util.Objects.requireNonNull(arguments.get(params - 1).getKeYJavaType())
+                    .getSort())
+                .extendsTrans(java.util.Objects.requireNonNull(
+                    java.util.Objects.requireNonNull(arrayType).getSort()))) {
             return arguments;
         }
         final Expression[] elements =
             arguments.subList(params - 1, arguments.size()).toArray(new Expression[0]);
         final NewArray array = KeYJavaASTFactory.newArray(
-            ((ArrayType) arrayType.getJavaType()).getBaseType(), 1,
+            java.util.Objects.requireNonNull(((ArrayType) arrayType.getJavaType())).getBaseType(),
+            1,
             KeYJavaASTFactory.arrayInitializer(elements, arrayType), arrayType);
         final List<ProgramVariable> result = new ArrayList<>(arguments.subList(0, params - 1));
         result.add(EvaluateArgs.evaluate(array, evaluated, services, ec));

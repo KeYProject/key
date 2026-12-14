@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.rule;
 
 import java.nio.file.Path;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.DefaultUserInterfaceControl;
 import de.uka.ilkd.key.control.KeYEnvironment;
@@ -19,6 +20,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Regression tests for the schema variables collected from program meta constructs.
  */
+// The test assumes the loaded Java model is fully initialised (non-null lookups).
+@SuppressWarnings("NullAway")
 public class ProgramSVCollectorTest {
 
     /**
@@ -33,7 +36,8 @@ public class ProgramSVCollectorTest {
         KeYEnvironment<DefaultUserInterfaceControl> environment =
             KeYEnvironment.load(file, null, null, null);
         try {
-            Proof proof = environment.getLoadedProof();
+            Proof proof =
+                Objects.requireNonNull(environment.getLoadedProof(), "the proof must be loaded");
             ProofStarter starter = new ProofStarter(false);
             starter.init(proof);
             starter.start();

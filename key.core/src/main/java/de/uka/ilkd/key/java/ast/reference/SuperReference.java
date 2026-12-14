@@ -14,18 +14,22 @@ import de.uka.ilkd.key.java.visitor.Visitor;
 
 import org.key_project.util.ExtList;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Super reference.
  *
  */
 
+@NullMarked
 public class SuperReference extends JavaNonTerminalProgramElement implements Reference, Expression,
         ReferencePrefix, ReferenceSuffix, ExpressionContainer, TypeReferenceContainer {
 
     /**
      * Access path.
      */
-    private final ReferencePrefix prefix;
+    private final @Nullable ReferencePrefix prefix;
 
 
     /**
@@ -45,7 +49,7 @@ public class SuperReference extends JavaNonTerminalProgramElement implements Ref
         this.prefix = accessPath;
     }
 
-    public SuperReference(ReferencePrefix accessPath, PositionInfo pi, List<Comment> c) {
+    public SuperReference(@Nullable ReferencePrefix accessPath, PositionInfo pi, List<Comment> c) {
         super(pi, c);
         this.prefix = accessPath;
     }
@@ -76,7 +80,7 @@ public class SuperReference extends JavaNonTerminalProgramElement implements Ref
      * @return the reference prefix.
      */
 
-    public ReferencePrefix getReferencePrefix() {
+    public @Nullable ReferencePrefix getReferencePrefix() {
         return prefix;
     }
 
@@ -186,11 +190,16 @@ public class SuperReference extends JavaNonTerminalProgramElement implements Ref
      * {@code T.super} it is T if T is an interface, and the superclass of T otherwise. For
      * {@code super} it is the superclass of the class of {@code ec}.
      */
-    public KeYJavaType getKeYJavaType(Services javaServ, ExecutionContext ec) {
+    // legacy AST node may be uninitialised; null means absent
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
+    public KeYJavaType getKeYJavaType(Services javaServ, @Nullable ExecutionContext ec) {
         final KeYJavaType type =
-            (prefix instanceof TypeReference t ? t : ec.getTypeReference()).getKeYJavaType();
-        return prefix != null && javaServ.getJavaInfo().isInterface(type) ? type
-                : javaServ.getJavaInfo().getSuperclass(type);
+            (prefix instanceof TypeReference t ? t
+                    : java.util.Objects.requireNonNull(ec).getTypeReference()).getKeYJavaType();
+        return prefix != null
+                && javaServ.getJavaInfo().isInterface(java.util.Objects.requireNonNull(type)) ? type
+                        : javaServ.getJavaInfo()
+                                .getSuperclass(java.util.Objects.requireNonNull(type));
     }
 
 }

@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.macros;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 import de.uka.ilkd.key.control.UserInterfaceControl;
@@ -25,6 +26,8 @@ import org.key_project.prover.strategy.Strategy;
 import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The abstract class StrategyProofMacro can be used to define proof macros which use their own
@@ -40,9 +43,11 @@ import org.jspecify.annotations.NonNull;
  * @see ProverTaskListener
  * @see JavaStrategy
  */
+@NullMarked
 public abstract class StrategyProofMacro extends AbstractProofMacro {
 
-    protected abstract Strategy<Goal> createStrategy(Proof proof, PosInOccurrence posInOcc);
+    protected abstract Strategy<Goal> createStrategy(Proof proof,
+            @Nullable PosInOccurrence posInOcc);
 
     /**
      * Whether this macro's run may use the multi-core prover.
@@ -70,7 +75,7 @@ public abstract class StrategyProofMacro extends AbstractProofMacro {
      */
     @Override
     public boolean canApplyTo(Proof proof, ImmutableList<Goal> goals,
-            PosInOccurrence posInOcc) {
+            @Nullable PosInOccurrence posInOcc) {
         return goals != null && !goals.isEmpty();
     }
 
@@ -89,9 +94,19 @@ public abstract class StrategyProofMacro extends AbstractProofMacro {
      *
      * If the automation is interrupted, report the interruption as an exception.
      */
+    /**
+     * Returns <code>null</code> when no goal is applicable; the interface declares a non-null
+     * result, so the difference is suppressed with a scoped key. The proof of the macro always
+     * carries an init config, and a real rule-app manager is created for every focused goal before
+     * it is used; the dereferences of the (nullable) init config and (nullable) rule-app manager
+     * are suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible", "dereference.of.nullable",
+        "return.type.incompatible" })
     @Override
     public ProofMacroFinishedInfo applyTo(UserInterfaceControl uic, Proof proof,
-            ImmutableList<Goal> goals, PosInOccurrence posInOcc, ProverTaskListener listener)
+            ImmutableList<Goal> goals, @Nullable PosInOccurrence posInOcc,
+            @Nullable ProverTaskListener listener)
             throws InterruptedException {
         if (goals == null || goals.isEmpty()) {
             // should not happen, because in this case canApplyTo returns
@@ -128,7 +143,9 @@ public abstract class StrategyProofMacro extends AbstractProofMacro {
         }
 
         // set a new strategy.
-        Strategy<@NonNull Goal> oldStrategy = proof.getActiveStrategy();
+        Strategy<@NonNull Goal> oldStrategy = Objects.requireNonNull(
+            proof.getActiveStrategy(),
+            "the proof carries an active strategy while the macro runs");
         proof.setActiveStrategy(createStrategy(proof, posInOcc));
 
         ProofMacroFinishedInfo info;

@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package org.key_project.prover.strategy.costbased.feature;
 
+import java.util.Objects;
+
 import org.key_project.prover.proof.ProofGoal;
 import org.key_project.prover.rules.ITacletApp;
 import org.key_project.prover.rules.instantiation.AssumesFormulaInstSeq;
@@ -13,6 +15,8 @@ import org.key_project.prover.sequent.SequentFormula;
 import org.key_project.prover.strategy.costbased.MutableState;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
+
 /// Binary feature that returns zero iff the `\assumes`- and find-formula of a Taclet are
 /// matched to different members of the sequent. If a taclet has more than one formula in its
 /// `\assumes` part, all of them must be matched to different members.
@@ -20,6 +24,7 @@ import org.key_project.util.collection.ImmutableList;
 // application's \assumes instantiations. The find can be a proper sub-formula (replace_known's
 // \find(b)), so the formula sits above the find term; a sibling rewrite then changes the formula
 // while the find subterm survives. Reusable only while the find formula is unchanged.
+@NullMarked
 @WeakStableCost
 public class DiffFindAndAssumesFeature extends BinaryTacletAppFeature {
     public static DiffFindAndAssumesFeature create() {
@@ -37,9 +42,7 @@ public class DiffFindAndAssumesFeature extends BinaryTacletAppFeature {
         final var findFormula = pos.sequentFormula();
         final boolean findIsInAntec = pos.isInAntec();
 
-        assert list != null;
-
-        for (final AssumesFormulaInstantiation aList : list) {
+        for (final AssumesFormulaInstantiation aList : Objects.requireNonNull(list)) {
             final AssumesFormulaInstSeq instantiationOfAssumesFormula =
                 (AssumesFormulaInstSeq) aList;
             assert instantiationOfAssumesFormula != null;

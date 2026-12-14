@@ -7,6 +7,7 @@ package de.uka.ilkd.key.speclang.njml;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Stream;
 
 import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLMethodDecl;
@@ -25,8 +26,9 @@ import static org.junit.jupiter.api.Assertions.*;
 public class MethodlevelTranslatorTest {
     @TestFactory
     public Stream<DynamicTest> getFiles() throws IOException {
-        InputStream resourceAsStream =
-            ExpressionTranslatorTest.class.getResourceAsStream("methodlevel.txt");
+        InputStream resourceAsStream = Objects.requireNonNull(
+            ExpressionTranslatorTest.class.getResourceAsStream("methodlevel.txt"),
+            "the methodlevel test input must be on the classpath");
         return ClasslevelTranslatorTest.readInputs(resourceAsStream, this::parseAndInterpret);
     }
 
@@ -69,6 +71,7 @@ public class MethodlevelTranslatorTest {
             System.out.println(e.getMessage());
         }
         assertEquals(0, parser.getNumberOfSyntaxErrors());
+        ctx = Objects.requireNonNull(ctx, "the parse must have succeeded");
 
         // Test parser
         List<JmlParser.ModifierContext> modelMethodModifiers =
@@ -116,6 +119,7 @@ public class MethodlevelTranslatorTest {
             debugLexer(modelMethodNullable);
         }
         assertEquals(0, parser.getNumberOfSyntaxErrors());
+        ctx = Objects.requireNonNull(ctx, "the parse must have succeeded");
 
         // Test parser
 

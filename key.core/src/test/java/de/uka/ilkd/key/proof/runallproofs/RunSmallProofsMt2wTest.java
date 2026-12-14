@@ -5,12 +5,14 @@
 package de.uka.ilkd.key.proof.runallproofs;
 
 import java.io.IOException;
+import java.util.Objects;
 import java.util.stream.Stream;
 
 import de.uka.ilkd.key.prover.impl.ParallelProver;
 import de.uka.ilkd.key.prover.mt.MtFailureAdvice;
 import de.uka.ilkd.key.settings.ProofSettings;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DynamicTest;
@@ -33,12 +35,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @Tag("slow")
 @Tag("owntest")
 @Tag("testRunAllProofs")
+// The fixtures are assigned in @BeforeAll; the Initialization Checker cannot see that lifecycle.
+@SuppressWarnings("initialization.static.field.uninitialized")
 public final class RunSmallProofsMt2wTest {
 
     static final int WORKERS = 2;
 
-    private static String prevEnabled;
-    private static String prevThreads;
+    private static @Nullable String prevEnabled;
+    private static @Nullable String prevThreads;
     private static String settingsSnapshot;
 
     @BeforeAll
@@ -69,7 +73,10 @@ public final class RunSmallProofsMt2wTest {
     @TestFactory
     Stream<DynamicTest> data() throws IOException {
         var proofCollection = ProofCollections.smallMultiThreaded();
-        proofCollection.getSettings().getStatisticsFile().setUp();
+        var statisticsFile =
+            Objects.requireNonNull(proofCollection.getSettings().getStatisticsFile(),
+                "statistics file");
+        statisticsFile.setUp();
         // append the multi-core advice block to every failure, so a developer who has never
         // worked with the multi-core prover knows what to look for
         return RunAllProofsTest.data(proofCollection)
@@ -82,7 +89,9 @@ public final class RunSmallProofsMt2wTest {
                 }));
     }
 
-    private static void restore(String key, String value) {
+    @SuppressWarnings("clear.system.property")
+    // restoring a property that was read before the suite is exactly the point here
+    private static void restore(String key, @Nullable String value) {
         if (value == null) {
             System.clearProperty(key);
         } else {

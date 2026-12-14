@@ -40,6 +40,8 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
  * property holds). Instantiating it with an index known to be out of range makes a range
  * disjunct true, so the instance is useless and its cost must be {@code -1}.
  */
+// The fixtures are assigned in @BeforeEach; the Initialization Checker cannot see that lifecycle.
+@SuppressWarnings("initialization.field.uninitialized")
 public class PredictCostProverTest {
 
     private Services services;

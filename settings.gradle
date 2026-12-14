@@ -1,9 +1,23 @@
+pluginManagement {
+    repositories {
+        // The plugin portal goes first: Gradle plugin (marker) artifacts such as the foojay
+        // resolver live there, and a failing lookup aborts settings evaluation on CI before any
+        // task runs. The mirror and Central stay as fallbacks for plugins they host; the portal
+        // redirects there for artifacts it does not host.
+        gradlePluginPortal()
+        maven { url = "https://maven-central.storage-download.googleapis.com/maven2/" }
+        mavenCentral()
+    }
+}
+
 plugins {
     id("org.gradle.toolchains.foojay-resolver-convention").version("1.0.0")
 }
 
 dependencyResolutionManagement {
     repositories {
+        // See pluginManagement above for why the mirror comes first.
+        maven { url = "https://maven-central.storage-download.googleapis.com/maven2/" }
         mavenCentral()
     }
 }

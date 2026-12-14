@@ -11,6 +11,9 @@ import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.declaration.MemberDeclaration;
 import de.uka.ilkd.key.java.ast.declaration.ModifierKind;
 
+import org.key_project.logic.sort.Sort;
+
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -18,6 +21,7 @@ import org.jspecify.annotations.Nullable;
  * expressions to terms. Subclasses of this abstract base class deal with specific operators that
  * may occur in specification expressions.
  */
+@NullMarked
 public abstract class SLExpressionResolver {
 
     protected final JavaInfo javaInfo;
@@ -94,11 +98,18 @@ public abstract class SLExpressionResolver {
      */
     private boolean isAccessibleInSubclass(MemberDeclaration md, KeYJavaType containingType,
             KeYJavaType receiverType) {
+        final Sort containingSort =
+            java.util.Objects.requireNonNull(containingType.getSort(), "containing type sort");
+        final Sort receiverSort =
+            java.util.Objects.requireNonNull(receiverType.getSort(), "receiver type sort");
         return javaInfo.enclosingClasses().innermost(specInClass,
-            subclass -> subclass.getSort().extendsTrans(containingType.getSort())
-                    && (md.isStatic()
-                            || receiverType.getSort().extendsTrans(subclass.getSort())) ? subclass
-                                    : null) != null;
+            subclass -> {
+                final Sort subclassSort =
+                    java.util.Objects.requireNonNull(subclass.getSort(), "subclass sort");
+                return subclassSort.extendsTrans(containingSort)
+                        && (md.isStatic() || receiverSort.extendsTrans(subclassSort)) ? subclass
+                                : null;
+            }) != null;
     }
 
 
@@ -111,12 +122,13 @@ public abstract class SLExpressionResolver {
      * @return a suitable term or collection if successful, null otherwise
      * @throws SLTranslationException
      */
-    protected abstract SLExpression doResolving(SLExpression receiver, String name,
-            SLParameters parameters) throws SLTranslationException;
+    protected abstract @Nullable SLExpression doResolving(@Nullable SLExpression receiver,
+            String name,
+            @Nullable SLParameters parameters) throws SLTranslationException;
 
 
-    public final SLExpression resolve(SLExpression receiver, String name, SLParameters parameters)
-            throws SLTranslationException {
+    public final @Nullable SLExpression resolve(@Nullable SLExpression receiver, String name,
+            @Nullable SLParameters parameters) throws SLTranslationException {
         if (!canHandleReceiver(receiver)) {
             return null;
         }
@@ -124,5 +136,5 @@ public abstract class SLExpressionResolver {
     }
 
 
-    protected abstract boolean canHandleReceiver(SLExpression receiver);
+    protected abstract boolean canHandleReceiver(@Nullable SLExpression receiver);
 }

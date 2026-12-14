@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 
 import de.uka.ilkd.key.nparser.ParsingFacade;
 import de.uka.ilkd.key.settings.Configuration;
@@ -27,6 +28,7 @@ import org.key_project.util.Streams;
 import org.key_project.util.reflection.ClassLoaderUtil;
 
 import org.antlr.v4.runtime.CharStreams;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -49,6 +51,7 @@ import org.slf4j.LoggerFactory;
 ///
 /// @author Alicia Appelhagen
 /// @author Alexander Weigl
+@NullMarked
 public class SolverPropertiesLoader {
     private static final Logger LOGGER = LoggerFactory.getLogger(SolverPropertiesLoader.class);
 
@@ -327,7 +330,8 @@ public class SolverPropertiesLoader {
             }
         }
 
-        var loader = SolverPropertiesLoader.class.getClassLoader();
+        var loader = Objects.requireNonNull(SolverPropertiesLoader.class.getClassLoader(),
+            "no class loader");
         var stream = loader.getResourceAsStream(preambleFile);
         if (stream != null) {
             try {
@@ -346,7 +350,9 @@ public class SolverPropertiesLoader {
     static Configuration loadSolvers() {
         try {
             var filesInClasspath =
-                Streams.fromEnumerator(SolverPropertiesLoader.class.getClassLoader()
+                Streams.fromEnumerator(Objects
+                        .requireNonNull(SolverPropertiesLoader.class.getClassLoader(),
+                            "no class loader")
                         .getResources(PACKAGE_PATH + SOLVER_LIST_FILE)).toList();
             var solverFiles = new ArrayList<>(filesInClasspath);
 

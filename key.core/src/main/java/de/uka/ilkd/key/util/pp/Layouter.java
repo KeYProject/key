@@ -7,6 +7,8 @@ package de.uka.ilkd.key.util.pp;
 import java.util.*;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  * This class pretty-prints information using line breaks and indentation. For instance, it can be
@@ -159,7 +161,8 @@ import org.jspecify.annotations.NonNull;
  *
  */
 
-public class Layouter<M> {
+@NullMarked
+public class Layouter<M extends @Nullable Object> {
 
     /** The Printer used for output. */
     private final Printer<M> out;
@@ -378,7 +381,7 @@ public class Layouter<M> {
      * @return this
      *
      */
-    public Layouter<M> mark(M o) {
+    public Layouter<M> mark(@Nullable M o) {
         if (delimStack.isEmpty()) {
             out.mark(o);
         } else {
@@ -631,7 +634,9 @@ public class Layouter<M> {
      */
     private void advanceLeft() {
         StreamToken<M> t;
-        while (!queue.isEmpty() && ((t = queue.peek()).followingSizeKnown())) {
+        // the queue is non-empty, so the peeked token is present; the extra null check keeps the
+        // flow analysis sound
+        while (!queue.isEmpty() && (t = queue.peek()) != null && t.followingSizeKnown()) {
             t.print(out);
             queue.poll();
             totalOutput += t.size();
@@ -643,7 +648,7 @@ public class Layouter<M> {
     /**
      * A stream token.
      */
-    private static abstract class StreamToken<M> {
+    private static abstract class StreamToken<M extends @Nullable Object> {
         /** Send this token to the Printer {@link #out}. */
         abstract void print(Printer<M> out);
 
@@ -677,7 +682,7 @@ public class Layouter<M> {
     }
 
     /** A token corresponding to a <code>print</code> call. */
-    private static class StringToken<M> extends StreamToken<M> {
+    private static class StringToken<M extends @Nullable Object> extends StreamToken<M> {
         final String s;
 
         StringToken(String s) {
@@ -694,7 +699,8 @@ public class Layouter<M> {
     }
 
     /** A token corresponding to an <code>ind</code> call. */
-    private static class IndentationToken<M> extends StreamToken<M> {
+    private static class IndentationToken<M extends @Nullable Object>
+            extends StreamToken<M> {
         protected final int width;
         protected final int offset;
 
@@ -713,7 +719,8 @@ public class Layouter<M> {
     }
 
     /** Superclass of tokens which calculate their followingSize. */
-    private static abstract class SizeCalculatingToken<M> extends StreamToken<M> {
+    private static abstract class SizeCalculatingToken<M extends @Nullable Object>
+            extends StreamToken<M> {
         protected final int begin;
         /** negative means that end has not been set yet. */
         protected int end = -1;
@@ -743,7 +750,8 @@ public class Layouter<M> {
     }
 
     /** A token corresponding to a <code>brk</code> call. */
-    private static class BreakToken<M> extends SizeCalculatingToken<M> {
+    private static class BreakToken<M extends @Nullable Object>
+            extends SizeCalculatingToken<M> {
         protected final int width;
         protected final int offset;
 
@@ -763,7 +771,8 @@ public class Layouter<M> {
     }
 
     /** A token corresponding to a <code>begin</code> call. */
-    private static class OpenBlockToken<M> extends SizeCalculatingToken<M> {
+    private static class OpenBlockToken<M extends @Nullable Object>
+            extends SizeCalculatingToken<M> {
         protected final boolean consistent;
         protected final boolean relative;
         protected final int indent;
@@ -785,7 +794,8 @@ public class Layouter<M> {
     }
 
     /** A token corresponding to an <code>end</code> call. */
-    private static class CloseBlockToken<M> extends StreamToken<M> {
+    private static class CloseBlockToken<M extends @Nullable Object>
+            extends StreamToken<M> {
         CloseBlockToken() {}
 
         void print(Printer<M> out) {
@@ -799,10 +809,11 @@ public class Layouter<M> {
     }
 
     /** A token corresponding to a <code>mark</code> call. */
-    private static class MarkToken<M> extends StreamToken<M> {
-        protected final M o;
+    private static class MarkToken<M extends @Nullable Object>
+            extends StreamToken<M> {
+        protected final @Nullable M o;
 
-        MarkToken(M o) {
+        MarkToken(@Nullable M o) {
             this.o = o;
         }
 

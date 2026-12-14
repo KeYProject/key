@@ -24,6 +24,7 @@ import org.key_project.logic.Name;
 import org.key_project.util.collection.DefaultImmutableSet;
 import org.key_project.util.collection.ImmutableSet;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -35,19 +36,20 @@ import org.slf4j.LoggerFactory;
  *
  * @author mattias ulbrich
  */
+@NullMarked
 public class TacletProofObligationInput implements IPersistablePO {
     static final Logger LOGGER = LoggerFactory.getLogger(TacletProofObligationInput.class);
     public static final String AXIOM_FILE = "axiomFile";
 
     private final String tacletName;
-    private ProofAggregate proofObligation;
-    private Throwable ex;
+    private @Nullable ProofAggregate proofObligation;
+    private @Nullable Throwable ex;
 
     // The following may all possibly be null
-    private String definitionFile;
-    private String tacletFile;
-    private String[] axiomFiles;
-    private String baseDir;
+    private @Nullable String definitionFile;
+    private @Nullable String tacletFile;
+    private String @Nullable [] axiomFiles;
+    private @Nullable String baseDir;
 
     /**
      * This filter is used to filter out precisely that taclet which has the required name.
@@ -99,7 +101,7 @@ public class TacletProofObligationInput implements IPersistablePO {
         }
     };
 
-    private final InitConfig environmentConfig;
+    private final @Nullable InitConfig environmentConfig;
 
 
     /**
@@ -108,7 +110,7 @@ public class TacletProofObligationInput implements IPersistablePO {
      * @param tacletName the name of the taclet which is to be created
      * @param initConfig the initconfig under which the PO is to be examined
      */
-    public TacletProofObligationInput(String tacletName, InitConfig initConfig) {
+    public TacletProofObligationInput(String tacletName, @Nullable InitConfig initConfig) {
         this.tacletName = tacletName;
         this.environmentConfig = initConfig;
     }
@@ -131,10 +133,11 @@ public class TacletProofObligationInput implements IPersistablePO {
         if (definitionFile != null) {
             c.set("definitionFile", definitionFile);
         }
-        if (axiomFiles != null) {
-            for (int i = 0; i < axiomFiles.length; i++) {
+        final String[] axioms = axiomFiles;
+        if (axioms != null) {
+            for (int i = 0; i < axioms.length; i++) {
                 String name = AXIOM_FILE + (i == 0 ? "" : (i + 1));
-                c.set(name, axiomFiles[i]);
+                c.set(name, axioms[i]);
             }
         }
         return c;
@@ -154,14 +157,20 @@ public class TacletProofObligationInput implements IPersistablePO {
 
         if (tacletFile == null) {
             // prove a KeY taclet
-            loader = new TacletLoader.KeYsTacletsLoader(null, null, environmentConfig.getProfile());
+            loader = new TacletLoader.KeYsTacletsLoader(null, null,
+                Objects.requireNonNull(
+                    Objects.requireNonNull(environmentConfig, "no environment config").getProfile(),
+                    "no profile"));
         } else {
             final ProblemInitializer problemInitializer =
-                new ProblemInitializer(environmentConfig.getProfile());
+                new ProblemInitializer(Objects.requireNonNull(
+                    Objects.requireNonNull(environmentConfig, "no environment config").getProfile(),
+                    "no profile"));
             // bugfix: All files are loaded relative to the basedir of the loaded file
             loader = new TacletLoader.TacletFromFileLoader(null, null, problemInitializer,
-                Paths.get(baseDir, tacletFile),
-                fileCollection(axiomFiles), environmentConfig);
+                Paths.get(Objects.requireNonNull(baseDir, "no base directory"),
+                    Objects.requireNonNull(tacletFile, "no taclet file")),
+                fileCollection(Objects.requireNonNull(axiomFiles)), environmentConfig);
         }
 
         ProofEnvironment proofEnv = createProofEnvironment();
@@ -178,14 +187,14 @@ public class TacletProofObligationInput implements IPersistablePO {
     }
 
     private ProofEnvironment createProofEnvironment() {
-        return new ProofEnvironment(environmentConfig);
+        return new ProofEnvironment(Objects.requireNonNull(environmentConfig));
     }
 
 
     private Collection<Path> fileCollection(String[] strings) {
         ArrayList<Path> result = new ArrayList<>();
         for (String string : strings) {
-            result.add(Paths.get(baseDir, string));
+            result.add(Paths.get(Objects.requireNonNull(baseDir, "no base directory"), string));
         }
         return result;
     }
@@ -196,7 +205,7 @@ public class TacletProofObligationInput implements IPersistablePO {
     @Override
     public ProofAggregate getPO() throws ProofInputException {
         assert proofObligation != null : "readProblem should have been called first";
-        return proofObligation;
+        return Objects.requireNonNull(proofObligation);
     }
 
     @Override
@@ -224,20 +233,20 @@ public class TacletProofObligationInput implements IPersistablePO {
     public void setLoadInfo(Path tacletFile, File definitionFile, Collection<Path> axiomFiles) {
         this.tacletFile = tacletFile.toString();
         this.definitionFile = definitionFile.toString();
-        this.axiomFiles = new String[axiomFiles.size()];
-
+        final String[] fileNames = new String[axiomFiles.size()];
         int i = 0;
         for (Path file : axiomFiles) {
-            this.axiomFiles[i] = file.toString();
+            fileNames[i] = file.toString();
             i++;
         }
+        this.axiomFiles = fileNames;
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public KeYJavaType getContainerType() {
+    public @Nullable KeYJavaType getContainerType() {
         return null;
     }
 }

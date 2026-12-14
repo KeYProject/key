@@ -15,9 +15,11 @@ import de.uka.ilkd.key.gui.fonticons.IconFactory;
 import de.uka.ilkd.key.settings.ProofIndependentSettings;
 import de.uka.ilkd.key.settings.ViewSettings;
 
+import org.jspecify.annotations.NullMarked;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+@NullMarked
 public class ExitMainAction extends MainWindowAction {
     private static final Logger LOGGER = LoggerFactory.getLogger(ExitMainAction.class);
 
@@ -32,6 +34,11 @@ public class ExitMainAction extends MainWindowAction {
      */
     private static final long serialVersionUID = 5881706859613947592L;
 
+    /**
+     * The action-configuration setters are called on {@code this} while the receiver is still
+     * under initialization (EISOP initialization check); safe here, suppressed with a scoped key.
+     */
+    @SuppressWarnings("method.invocation.invalid")
     public ExitMainAction(MainWindow mainWindow) {
         super(mainWindow);
         setName("Exit");
@@ -39,6 +46,8 @@ public class ExitMainAction extends MainWindowAction {
         setTooltip("Leave KeY.");
     }
 
+    @SuppressWarnings("method.invocation.invalid")
+    // the listener is only notified after the action is fully constructed
     public final WindowListener windowListener = new WindowAdapter() {
         @Override
         public void windowClosing(java.awt.event.WindowEvent e) {
@@ -58,7 +67,6 @@ public class ExitMainAction extends MainWindowAction {
             exitMainWithoutInteraction();
         }
     }
-
 
     /**
      * makes all GUI settings persistence; this method is also called by the Eclipse integration to

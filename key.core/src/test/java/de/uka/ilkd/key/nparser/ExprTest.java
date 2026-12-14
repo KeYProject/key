@@ -6,6 +6,7 @@ package de.uka.ilkd.key.nparser;
 
 import java.io.IOException;
 import java.net.URL;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.JTerm;
@@ -46,8 +47,8 @@ public class ExprTest {
         Services services = new Services(new JavaProfile());
         services.activateJava(null);
         String p = "/de/uka/ilkd/key/proof/rules/ldt.key";
-        URL url = getClass().getResource(p);
-        Assumptions.assumeTrue(url != null);
+        URL url = Objects.requireNonNull(getClass().getResource(p),
+            "the core rule file must be on the classpath");
         KeyIO io = new KeyIO(services);
         io.load(url).parseFile().loadDeclarations().loadSndDegreeDeclarations();
 

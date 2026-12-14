@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.strategy.feature;
 
+
 import de.uka.ilkd.key.logic.op.ParametricFunctionInstance;
 import de.uka.ilkd.key.strategy.SetTermFeatures;
 
@@ -18,7 +19,10 @@ import org.key_project.prover.strategy.costbased.feature.SmallerThanFeature;
 import org.key_project.prover.strategy.costbased.termProjection.ProjectionToTerm;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
 
+
+@NullMarked
 public class SetsSmallerThanFeature extends SmallerThanFeature {
 
     private final ProjectionToTerm left, right;
@@ -46,7 +50,8 @@ public class SetsSmallerThanFeature extends SmallerThanFeature {
         final Term leftTerm = left.toTerm(app, pos, goal, mState);
         final Term rightTerm = right.toTerm(app, pos, goal, mState);
 
-        return origLessThan(leftTerm, rightTerm, pos, goal);
+        return origLessThan(java.util.Objects.requireNonNull(leftTerm),
+            java.util.Objects.requireNonNull(rightTerm), pos, goal);
     }
 
 

@@ -25,11 +25,13 @@ import org.key_project.util.collection.ImmutableListArray;
 import org.key_project.util.parsing.Position;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
  * Statement block. taken from COMPOST and changed to achieve an immutable structure
  */
+@NullMarked
 public class StatementBlock extends JavaStatement implements StatementContainer,
         TypeDeclarationContainer, VariableScope, TypeScope, ProgramPrefix {
 
@@ -41,10 +43,17 @@ public class StatementBlock extends JavaStatement implements StatementContainer,
 
     private final int prefixLength;
 
-    @Nullable
-    private final MethodFrame innerMostMethodFrame;
+    private @Nullable MethodFrame innerMostMethodFrame;
     private final ImmutableList<TextualJMLConstruct> attachedJML;
 
+    /**
+     * Constructs a statement block with the given body and attached JML constructs.
+     * <p>
+     * The {@code computeEssentials(this)} call hands the partially constructed instance to a
+     * read-only utility that traverses the prefix chain without retaining it; the EISOP
+     * initialization check treats this as a {@code this}-escape and is suppressed scoped.
+     */
+    @SuppressWarnings("argument.type.incompatible")
     public StatementBlock(
             PositionInfo pi, List<Comment> comments,
             @NonNull ImmutableList<? extends Statement> body,
@@ -67,10 +76,15 @@ public class StatementBlock extends JavaStatement implements StatementContainer,
 
     /**
      * Statement block.
+     * <p>
+     * The {@code computeEssentials(this)} call hands the partially constructed instance to a
+     * read-only utility that traverses the prefix chain without retaining it; the EISOP
+     * initialization check treats this as a {@code this}-escape and is suppressed scoped.
      *
      * @param children
      *        an ExtList that contains the children
      */
+    @SuppressWarnings("argument.type.incompatible")
     public StatementBlock(ExtList children) {
         super(children);
         body = ImmutableList.asArray(children.collect(Statement.class));
@@ -81,6 +95,10 @@ public class StatementBlock extends JavaStatement implements StatementContainer,
             ImmutableList.fromList(Arrays.asList(children.collect(TextualJMLConstruct.class)));
     }
 
+    // computeEssentials hands the partially constructed instance to a read-only utility that
+    // traverses the prefix chain without retaining it; the EISOP initialization check treats this
+    // as a this-escape
+    @SuppressWarnings("argument.type.incompatible")
     public StatementBlock(@NonNull ImmutableList<? extends Statement> as) {
         super((PositionInfo) null, null);
         // check for non-null elements (bug fix)
@@ -112,7 +130,7 @@ public class StatementBlock extends JavaStatement implements StatementContainer,
     }
 
     @Override
-    public boolean equals(Object o) {
+    public boolean equals(@Nullable Object o) {
         if (o == this) {
             return true;
         }
@@ -272,7 +290,6 @@ public class StatementBlock extends JavaStatement implements StatementContainer,
     }
 
 
-    @NonNull
     public SourceElement getFirstElement() {
         if (isEmpty()) {
             return this;
@@ -314,9 +331,8 @@ public class StatementBlock extends JavaStatement implements StatementContainer,
         return prefixLength;
     }
 
-    @Nullable
     @Override
-    public MethodFrame getInnerMostMethodFrame() {
+    public @Nullable MethodFrame getInnerMostMethodFrame() {
         return innerMostMethodFrame;
     }
 

@@ -15,6 +15,8 @@ import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -25,6 +27,7 @@ import org.slf4j.LoggerFactory;
  * that it can be used as an immutable class
  */
 
+@NullMarked
 public class CompilationUnit extends JavaNonTerminalProgramElement
         implements TypeDeclarationContainer, TypeScope {
     private static final Logger LOGGER = LoggerFactory.getLogger(CompilationUnit.class);
@@ -33,7 +36,7 @@ public class CompilationUnit extends JavaNonTerminalProgramElement
      * Package spec.
      */
 
-    protected final PackageSpecification packageSpec;
+    protected final @Nullable PackageSpecification packageSpec;
 
     /**
      * Imports.
@@ -82,7 +85,7 @@ public class CompilationUnit extends JavaNonTerminalProgramElement
 
     public CompilationUnit(
             PositionInfo pi, List<Comment> c,
-            PackageSpecification accepto, ImmutableList<Import> map,
+            @Nullable PackageSpecification accepto, ImmutableList<Import> map,
             ImmutableList<TypeDeclaration> map1) {
         super(pi, c);
         this.packageSpec = accepto;
@@ -183,7 +186,7 @@ public class CompilationUnit extends JavaNonTerminalProgramElement
      * @return the package specification.
      */
 
-    public PackageSpecification getPackageSpecification() {
+    public @Nullable PackageSpecification getPackageSpecification() {
         return packageSpec;
     }
 
@@ -231,7 +234,7 @@ public class CompilationUnit extends JavaNonTerminalProgramElement
      * primary declaration, this method returns <CODE>null</CODE>.
      */
 
-    public TypeDeclaration getPrimaryTypeDeclaration() {
+    public @Nullable TypeDeclaration getPrimaryTypeDeclaration() {
         TypeDeclaration res = null;
         int s = typeDeclarations.size();
         for (int i = 0; i < s; i += 1) {

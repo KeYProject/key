@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.logic;
 
+
 import de.uka.ilkd.key.java.ast.StatementBlock;
 import de.uka.ilkd.key.java.ast.declaration.LocalVariableDeclaration;
 import de.uka.ilkd.key.ldt.JavaDLTheory;
@@ -27,6 +28,9 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * class tests the term factory
  */
+// JUnit initializes these fields per test (@BeforeEach); the Initialization Checker
+// cannot see that lifecycle.
+@SuppressWarnings("initialization.field.uninitialized")
 public class TestTermFactory {
 
 
@@ -120,7 +124,8 @@ public class TestTermFactory {
         } catch (TermCreationException e) {
             exc = e;
         }
-        assertNotNull(exc, "expected TermCreationException but got " + exc);
+        assertNotNull(exc,
+            "the term creation must fail" + "; " + "expected TermCreationException but got " + exc);
     }
 
     /**

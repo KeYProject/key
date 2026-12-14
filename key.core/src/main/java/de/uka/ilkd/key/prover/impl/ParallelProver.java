@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.prover.impl;
 
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -200,7 +201,7 @@ public final class ParallelProver extends ParallelProverCore<Goal> {
         RuleApp app = super.nextRuleApp(goal);
         if (app == null) {
             goal.ruleAppIndex().scanBuiltInRules(goal);
-            app = goal.getRuleAppManager().next();
+            app = Objects.requireNonNull(goal.getRuleAppManager(), "rule app manager").next();
         }
         return app;
     }
@@ -221,8 +222,10 @@ public final class ParallelProver extends ParallelProverCore<Goal> {
             StrategySettings strategySettings) {
         int maxSteps = strategySettings.getMaxSteps();
         long timeout = strategySettings.getTimeout();
-        boolean stopAtFirstNonCloseableGoal = proof.getSettings().getStrategySettings()
-                .getActiveStrategyProperties().getProperty(StrategyProperties.STOPMODE_OPTIONS_KEY)
+        boolean stopAtFirstNonCloseableGoal = java.util.Objects.requireNonNull(
+            java.util.Objects.requireNonNull(java.util.Objects.requireNonNull(proof).getSettings())
+                    .getStrategySettings().getActiveStrategyProperties()
+                    .getProperty(StrategyProperties.STOPMODE_OPTIONS_KEY))
                 .equals(StrategyProperties.STOPMODE_NONCLOSE);
         return start(proof, goals, maxSteps, timeout, stopAtFirstNonCloseableGoal);
     }
@@ -264,7 +267,8 @@ public final class ParallelProver extends ParallelProverCore<Goal> {
 
         final ApplyStrategyInfo<Goal> result;
         try (var ignored =
-            proof.setRuleAppIndexMode(proof.getActiveStrategy().getRuleAppIndexMode())) {
+            proof.setRuleAppIndexMode(java.util.Objects.requireNonNull(proof.getActiveStrategy())
+                    .getRuleAppIndexMode())) {
             // pass only enabled goals to scheduler (works only as long as goals cannot be disabled
             // during an automatic prover run, otherwise claimNext needs to be changed)
             final ImmutableList<Goal> enabledGoals = goals.filter(Goal::isAutomatic);
@@ -311,11 +315,12 @@ public final class ParallelProver extends ParallelProverCore<Goal> {
     @Override
     protected RunScope enterWorkerScope() {
         final Proof proof = (Proof) this.proof;
+        final Proof proofNonNull = Objects.requireNonNull(proof, "proof");
         final ListenerSuspension suspension = proof.suspendNonEssentialListeners();
         final RunScope marker = getWorkerCount() >= 2 ? enterMultiThreadedRun(proof) : () -> {
         };
         try {
-            final JavaInfo javaInfo = proof.getServices().getJavaInfo();
+            final JavaInfo javaInfo = proofNonNull.getServices().getJavaInfo();
             // Materialise the default execution context on this proof's (fresh) JavaInfo before
             // sealing, so the matcher reads it instead of registering it during the run.
             javaInfo.getDefaultExecutionContext();
