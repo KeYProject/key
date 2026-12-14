@@ -86,7 +86,7 @@ public class ContractLoadingTests {
             HelperClassForTests.TESTCASE_DIRECTORY.resolve("issues/3937/DependsClause.java");
         KeYEnvironment<?> file = KeYEnvironment.load(javaFile);
         long operationContracts =
-            file.getServices().getSpecificationRepository().getAllContracts().stream()
+            file.getServices().getContractRegistry().getAllContracts().stream()
                     .filter(FunctionalOperationContract.class::isInstance)
                     .filter(c -> c.getTarget().name().toString().equals("DependsClause::get"))
                     .count();
@@ -156,5 +156,25 @@ public class ContractLoadingTests {
     void protectedFieldOnReceiverOfDeclaringClassIsRejectedInInnerClass() {
         Assertions.assertThrows(ProblemLoaderException.class,
             () -> loadSpecAccess("protectedInInnerClass"));
+    }
+
+    /**
+     * A named spec case in the JMLtk-native form {@code [behavior] <name>:} must carry its name
+     * through to the operation contract: JmlToTextual maps {@code JmlContract.name} to the
+     * TextualJMLSpecCase name, and JMLSpecFactory.generateName uses it as the contract's base
+     * name instead of the generated default.
+     */
+    @Test
+    public void nameClauseCarriesContractName() throws ProblemLoaderException {
+        final Path javaFile =
+            HelperClassForTests.TESTCASE_DIRECTORY.resolve("speclang/njml/NameClause.java");
+        Assumptions.assumeTrue(Files.exists(javaFile));
+        KeYEnvironment<?> file = KeYEnvironment.load(javaFile);
+        Assertions.assertTrue(file.getProofContracts().stream()
+                .filter(FunctionalOperationContract.class::isInstance)
+                .map(FunctionalOperationContract.class::cast)
+                .anyMatch(c -> "CaseA".equals(c.getBaseName())),
+            "expected a functional operation contract with base name 'CaseA', got: "
+                + file.getProofContracts());
     }
 }
