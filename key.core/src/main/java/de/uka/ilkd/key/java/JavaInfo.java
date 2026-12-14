@@ -19,10 +19,14 @@ import de.uka.ilkd.key.java.ast.reference.TypeReference;
 import de.uka.ilkd.key.java.ast.statement.MethodBodyStatement;
 import de.uka.ilkd.key.java.ast.statement.MethodFrame;
 import de.uka.ilkd.key.java.transformations.pipeline.PipelineConstants;
+import de.uka.ilkd.key.ldt.JavaDLTheory;
+import de.uka.ilkd.key.logic.GenericArgument;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.JavaBlock;
 import de.uka.ilkd.key.logic.JavaDLFieldNames;
 import de.uka.ilkd.key.logic.op.*;
+import de.uka.ilkd.key.logic.sort.ParametricSortDecl;
+import de.uka.ilkd.key.logic.sort.ParametricSortInstance;
 import de.uka.ilkd.key.speclang.HeapContext;
 import de.uka.ilkd.key.speclang.SpecificationElement;
 
@@ -404,6 +408,18 @@ public final class JavaInfo {
         }
 
         Sort sort = services.getNamespaces().lookupSortOrAlias(ldtName);
+
+        if (sort == null) {
+            ParametricSortDecl parametricSort =
+                services.getNamespaces().parametricSorts().lookup(ldtName);
+            if (parametricSort != null) {
+                ImmutableList<GenericArgument> args = ImmutableList.nil();
+                for (int i = 0; i < parametricSort.getParameters().size(); i++) {
+                    args = args.append(new GenericArgument(JavaDLTheory.ANY));
+                }
+                sort = ParametricSortInstance.get(parametricSort, args, services);
+            }
+        }
 
         if (sort == null) {
             throw new IllegalStateException(

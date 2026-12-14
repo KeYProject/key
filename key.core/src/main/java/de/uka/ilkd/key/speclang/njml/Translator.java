@@ -1956,16 +1956,17 @@ class Translator extends JmlParserBaseVisitor<Object> {
     public Object visitMsetrangeterm(JmlParser.MsetrangetermContext ctx) {
         Pair<KeYJavaType, ImmutableList<LogicVariable>> decls = accept(ctx.quantifiedvardecls());
         resolverManager.pushLocalVariablesNamespace();
-        assert decls != null;
-        resolverManager.putIntoTopLocalVariablesNamespace(decls.second, decls.first);
-        SLExpression left = accept(ctx.expression(0));
-        SLExpression right = accept(ctx.expression(1));
-        SLExpression supplier = accept(ctx.expression(2));
-        assert supplier != null;
-        SLExpression result =
-            termFactory.createMsetRange(left, right, supplier, decls.first, decls.second);
-        resolverManager.popLocalVariablesNamespace();
-        return result;
+        try {
+            assert decls != null;
+            resolverManager.putIntoTopLocalVariablesNamespace(decls.second, decls.first);
+            SLExpression left = accept(ctx.expression(0));
+            SLExpression right = accept(ctx.expression(1));
+            SLExpression supplier = accept(ctx.expression(2));
+            assert supplier != null;
+            return termFactory.createMsetRange(left, right, supplier, decls.first, decls.second);
+        } finally {
+            resolverManager.popLocalVariablesNamespace();
+        }
     }
 
     @Override

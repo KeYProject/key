@@ -1,9 +1,9 @@
 /**
- * This shows how MultiSets can be used to verify the permutation property
- * of a sorting algorithm.
- * FIXME: The sortedness property is NOT shown.
- * The source code is the same as quicksort/QuickSort.java but the present
- * specification is proven automatically, without proof scripts.
+ * This example specifies and verifies the permutation property of a sorting
+ * algorithm using multiset comprehensions.
+ * Sortedness is intentionally not specified here.
+ * The source code is the same as quicksort/QuickSort.java, but the permutation
+ * specification can be proven automatically, without proof scripts.
  *
  * @author Silvia Zoraqi, Lukas Grätz, 2025
  *
@@ -14,7 +14,7 @@
 class Quicksort {
 
     /*@ public normal_behaviour
-      @  ensures (\mset int k; 0 <= k < array.length; array[k]) == \old((\mset int k; 0 <= k < array.length; array[k]));
+      @  ensures (\msetRange int k; 0; array.length-1; array[k]) == \old((\msetRange int k; 0; array.length-1; array[k]));
       @  assignable array[*];
       @*/
     public void sort(int[] array) {
@@ -26,7 +26,7 @@ class Quicksort {
     /*@ public normal_behaviour
       @  requires 0 <= from;
       @  requires to < array.length;
-      @  ensures (\mset int k; 0 <= k < array.length; array[k]) == \old((\mset int k; 0 <= k < array.length; array[k]));
+      @  ensures (\msetRange int k; 0; array.length-1; array[k]) == \old((\msetRange int k; 0; array.length-1; array[k]));
       @  assignable array[*];
       @  measured_by to - from + 1;
       @*/
@@ -40,7 +40,7 @@ class Quicksort {
 
     /*@ public normal_behaviour
       @  requires 0 <= from && from < to && to <= array.length-1;
-      @  ensures (\mset int k; 0 <= k < array.length; array[k]) == \old((\mset int k; 0 <= k < array.length; array[k]));
+      @  ensures (\msetRange int k; 0; array.length-1; array[k]) == \old((\msetRange int k; 0; array.length-1; array[k]));
       @  ensures from <= \result && \result <= to;
       @  assignable array[*];
       @*/
@@ -52,7 +52,7 @@ class Quicksort {
         /*@
           @ loop_invariant from <= i && i <= j;
           @ loop_invariant from <= j && j <= to;
-          @ loop_invariant (\mset int k; 0 <= k < array.length; array[k]) == \old((\mset int k; 0 <= k < array.length; array[k]));
+          @ loop_invariant (\msetRange int k; 0; array.length-1; array[k]) == \old((\msetRange int k; 0; array.length-1; array[k]));
           @ decreases to + to - j - i + 2;
           @ assignable array[*];
           @*/

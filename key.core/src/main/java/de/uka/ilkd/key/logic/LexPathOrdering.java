@@ -13,6 +13,7 @@ import java.util.WeakHashMap;
 import de.uka.ilkd.key.ldt.IntegerLDT;
 import de.uka.ilkd.key.logic.label.ParameterlessTermLabel;
 import de.uka.ilkd.key.logic.label.TermLabel;
+import de.uka.ilkd.key.logic.op.ParametricFunctionInstance;
 import de.uka.ilkd.key.logic.sort.NullSort;
 
 import org.key_project.logic.Term;
@@ -452,10 +453,13 @@ public class LexPathOrdering implements TermOrdering {
             }
 
 
-            if (opStr.equals("msetSingle")) {
+            final String baseName = p_op instanceof ParametricFunctionInstance pfi
+                    ? pfi.getBase().name().toString()
+                    : opStr;
+            if (baseName.equals("msetSingle")) {
                 return 6;
             }
-            if (opStr.equals("msetSum")) {
+            if (baseName.equals("msetSum")) {
                 return 7;
             }
             return null;

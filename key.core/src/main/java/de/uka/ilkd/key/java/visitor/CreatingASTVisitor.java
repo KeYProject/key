@@ -15,7 +15,6 @@ import de.uka.ilkd.key.java.ast.declaration.ParameterDeclaration;
 import de.uka.ilkd.key.java.ast.declaration.VariableSpecification;
 import de.uka.ilkd.key.java.ast.expression.*;
 import de.uka.ilkd.key.java.ast.expression.operator.*;
-import de.uka.ilkd.key.java.ast.expression.operator.mst.*;
 import de.uka.ilkd.key.java.ast.reference.*;
 import de.uka.ilkd.key.java.ast.statement.*;
 import de.uka.ilkd.key.logic.op.IProgramVariable;
@@ -952,93 +951,6 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
         };
         def.doAction(x);
     }
-
-    @Override
-    public void performActionOnMSetUnion(MSetUnion x) {
-
-        DefaultAction def = new DefaultAction(x) {
-            @Override
-            ProgramElement createNewElement(ExtList changeList) {
-
-                return new MSetUnion(changeList);
-            }
-
-        };
-
-        def.doAction(x);
-
-    }
-
-    @Override
-    public void performActionOnMSetIntersect(MSetIntersect x) {
-        DefaultAction def = new DefaultAction(x) {
-            @Override
-            ProgramElement createNewElement(ExtList changeList) {
-                return new MSetIntersect(changeList);
-            }
-        };
-        def.doAction(x);
-    }
-
-    @Override
-    public void performActionOnMSetSum(MSetSum x) {
-        DefaultAction def = new DefaultAction(x) {
-            @Override
-            ProgramElement createNewElement(ExtList changeList) {
-                return new MSetSum(changeList);
-            }
-        };
-        def.doAction(x);
-
-    }
-
-    @Override
-    public void performActionOnMSetDiff(MSetDiff x) {
-        DefaultAction def = new DefaultAction(x) {
-            @Override
-            ProgramElement createNewElement(ExtList changeList) {
-                return new MSetDiff(changeList);
-            }
-        };
-        def.doAction(x);
-
-
-    }
-
-    @Override
-    public void performActionOnMSetSingle(MSetSingle x) {
-        DefaultAction def = new DefaultAction(x) {
-            @Override
-            ProgramElement createNewElement(ExtList changeList) {
-                return new MSetSingle(changeList);
-            }
-        };
-        def.doAction(x);
-    }
-
-    @Override
-    public void performActionOnMSetCard(MSetCard x) {
-        DefaultAction def = new DefaultAction(x) {
-            @Override
-            ProgramElement createNewElement(ExtList changeList) {
-                return new MSetCard(changeList);
-            }
-        };
-        def.doAction(x);
-    }
-
-    @Override
-    public void performActionOnMSetMul(MSetMul x) {
-
-        DefaultAction def = new DefaultAction(x) {
-            @Override
-            ProgramElement createNewElement(ExtList changeList) {
-                return new MSetMul(changeList);
-            }
-        };
-        def.doAction(x);
-    }
-
 
     @Override
     public void performActionOnDLEmbeddedExpression(final DLEmbeddedExpression x) {

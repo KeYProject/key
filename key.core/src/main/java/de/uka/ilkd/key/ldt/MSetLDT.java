@@ -5,22 +5,27 @@
 package de.uka.ilkd.key.ldt;
 
 import de.uka.ilkd.key.java.Services;
+import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
+import de.uka.ilkd.key.java.ast.abstraction.PrimitiveType;
 import de.uka.ilkd.key.java.ast.expression.Expression;
 import de.uka.ilkd.key.java.ast.expression.Operator;
-import de.uka.ilkd.key.java.ast.expression.literal.*;
-import de.uka.ilkd.key.java.ast.expression.operator.mst.*;
+import de.uka.ilkd.key.java.ast.expression.literal.EmptyMSetLiteral;
+import de.uka.ilkd.key.java.ast.expression.literal.Literal;
 import de.uka.ilkd.key.java.ast.reference.ExecutionContext;
 import de.uka.ilkd.key.logic.GenericArgument;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.TermServices;
 import de.uka.ilkd.key.logic.op.ParametricFunctionDecl;
 import de.uka.ilkd.key.logic.op.ParametricFunctionInstance;
+import de.uka.ilkd.key.logic.sort.ParametricSortInstance;
 
 import org.key_project.logic.Name;
 import org.key_project.logic.op.Function;
 import org.key_project.logic.sort.Sort;
 import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
+
+import org.jspecify.annotations.Nullable;
 
 public final class MSetLDT extends ParametricLDT {
 
@@ -30,7 +35,6 @@ public final class MSetLDT extends ParametricLDT {
     private final ParametricFunctionDecl msetEmpty;
     private final ParametricFunctionDecl msetSingle;
     private final ParametricFunctionDecl msetSum;
-    private final ParametricFunctionDecl msetDiff;
     private final Function msetCard;
     private final Function msetMul;
 
@@ -40,25 +44,28 @@ public final class MSetLDT extends ParametricLDT {
         msetEmpty = addParametricFunction(services, "msetEmpty");
         msetSingle = addParametricFunction(services, "msetSingle");
         msetSum = addParametricFunction(services, "msetSum");
-        msetDiff = addParametricFunction(services, "msetDiff");
         msetCard = addFunction(services, "msetCard");
         msetRange = addParametricFunction(services, "msetRange");
     }
 
-
-    public ParametricFunctionDecl getMsetRange() { return msetRange; }
-
-    /**
-     * Returns the select function for the given sort.
-     */
-    public ParametricFunctionInstance getMsetRange(Sort instanceSort, TermServices services) {
-        return ParametricFunctionInstance.get(msetRange,
-            ImmutableList.of(new GenericArgument(instanceSort)), (Services) services);
+    public ParametricFunctionDecl getMsetRange() {
+        return msetRange;
     }
 
+    /**
+     * Returns the range function instantiated for the given element sort.
+     */
+    public ParametricFunctionInstance getMsetRange(Sort elementSort, TermServices services) {
+        return ParametricFunctionInstance.get(msetRange,
+            ImmutableList.of(new GenericArgument(elementSort)), (Services) services);
+    }
 
     public Function getMsetMul() {
         return msetMul;
+    }
+
+    public Function getMsetCard() {
+        return msetCard;
     }
 
     public ParametricFunctionDecl getMsetEmpty() {
@@ -66,24 +73,23 @@ public final class MSetLDT extends ParametricLDT {
     }
 
     /**
-     * Returns the select function for the given sort.
+     * Returns the empty multiset function instantiated for the given element sort.
      */
-    public ParametricFunctionInstance getMsetEmpty(Sort instanceSort, TermServices services) {
+    public ParametricFunctionInstance getMsetEmpty(Sort elementSort, TermServices services) {
         return ParametricFunctionInstance.get(msetEmpty,
-            ImmutableList.of(new GenericArgument(instanceSort)), (Services) services);
+            ImmutableList.of(new GenericArgument(elementSort)), (Services) services);
     }
-
 
     public ParametricFunctionDecl getMsetSingle() {
         return msetSingle;
     }
 
     /**
-     * Returns the select function for the given sort.
+     * Returns the singleton function instantiated for the given element sort.
      */
-    public ParametricFunctionInstance getMsetSingle(Sort instanceSort, TermServices services) {
+    public ParametricFunctionInstance getMsetSingle(Sort elementSort, TermServices services) {
         return ParametricFunctionInstance.get(msetSingle,
-            ImmutableList.of(new GenericArgument(instanceSort)), (Services) services);
+            ImmutableList.of(new GenericArgument(elementSort)), (Services) services);
     }
 
     public ParametricFunctionDecl getMsetSum() {
@@ -91,92 +97,68 @@ public final class MSetLDT extends ParametricLDT {
     }
 
     /**
-     * Returns the select function for the given sort.
+     * Returns the multiset sum function instantiated for the given element sort.
      */
-    public ParametricFunctionInstance getMsetSum(Sort instanceSort, TermServices services) {
+    public ParametricFunctionInstance getMsetSum(Sort elementSort, TermServices services) {
         return ParametricFunctionInstance.get(msetSum,
-            ImmutableList.of(new GenericArgument(instanceSort)), (Services) services);
-    }
-
-
-
-    public ParametricFunctionDecl getMsetDiff() {
-        return msetDiff;
+            ImmutableList.of(new GenericArgument(elementSort)), (Services) services);
     }
 
     /**
-     * Returns the select function for the given sort.
+     * Returns the parametric multiset sort instantiated for the given element sort.
      */
-    public ParametricFunctionInstance getMsetDiff(Sort instanceSort, TermServices services) {
-        return ParametricFunctionInstance.get(msetDiff,
-            ImmutableList.of(new GenericArgument(instanceSort)), (Services) services);
+    public ParametricSortInstance getMsetSort(Sort elementSort, Services services) {
+        return ParametricSortInstance.get(targetSort(),
+            ImmutableList.of(new GenericArgument(elementSort)), services);
+    }
+
+    /**
+     * Returns a Java type for a multiset over the given element sort.
+     */
+    public KeYJavaType getMsetJavaType(Sort elementSort, Services services) {
+        return new KeYJavaType(PrimitiveType.JAVA_MSET, getMsetSort(elementSort, services));
     }
 
     @Override
     public boolean isResponsible(Operator op, JTerm[] subs, Services services,
             ExecutionContext ec) {
-        return op instanceof MSetCard || op instanceof MSetMul
-                || op instanceof de.uka.ilkd.key.java.ast.expression.operator.mst.MSetSingle
-                || op instanceof MSetIntersect ||
-                op instanceof MSetDiff || op instanceof MSetUnion || op instanceof MSetSum;
+        return false;
     }
 
     @Override
     public boolean isResponsible(Operator op, JTerm left, JTerm right, Services services,
             ExecutionContext ec) {
-        return op instanceof MSetUnion || op instanceof MSetIntersect
-                || op instanceof de.uka.ilkd.key.java.ast.expression.operator.mst.MSetSum
-                || op instanceof MSetDiff;
+        return false;
     }
 
     @Override
     public boolean isResponsible(Operator op, JTerm sub, TermServices services,
             ExecutionContext ec) {
-        return op instanceof MSetSingle || op instanceof MSetMul || op instanceof MSetCard;
+        return false;
     }
 
     @Override
     public JTerm translateLiteral(Literal lit, Services services) {
-        throw new RuntimeException("Not implemented yet");
-        // assert lit instanceof EmptyMSetLiteral;
-        // return services.getTermBuilder().func(msetEmpty, lit.g);
+        assert lit instanceof EmptyMSetLiteral;
+        return services.getTermBuilder().func(getMsetEmpty(JavaDLTheory.ANY, services));
     }
 
     @Override
-    public Function getFunctionFor(Operator op, Services services, ExecutionContext ec) {
-        throw new RuntimeException("Not implemented yet");
-        // if (op instanceof MSetSingle) {
-        // return msetSingle;
-        // } else if (op instanceof MSetCard) {
-        // return msetCard;
-        // } else if (op instanceof MSetUnion) {
-        // return msetUnion;
-        // } else if (op instanceof MSetDiff) {
-        // return msetDiff;
-        // } else if (op instanceof MSetSum) {
-        // return msetSum;
-        // } else if (op instanceof MSetIntersect) {
-        // return msetIntersec;
-        // } else if (op instanceof MSetMul) {
-        // return msetMul;
-        // }
-        //
-        // assert false;
-        // return null;
+    public @Nullable Function getFunctionFor(Operator op, Services services, ExecutionContext ec) {
+        return null;
     }
 
     @Override
     public boolean hasLiteralFunction(Function f) {
-        return f.equals(msetEmpty);
+        return f instanceof ParametricFunctionInstance pfi && pfi.getBase() == msetEmpty;
     }
 
     @Override
     public Expression translateTerm(JTerm t, ExtList children, Services services) {
-        if (t.op().equals(msetEmpty)) {
+        if (t.op() instanceof ParametricFunctionInstance pfi && pfi.getBase() == msetEmpty) {
             return EmptyMSetLiteral.INSTANCE;
         }
         assert false;
         return null;
     }
-
 }

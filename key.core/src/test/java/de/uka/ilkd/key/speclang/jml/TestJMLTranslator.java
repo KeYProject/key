@@ -252,6 +252,25 @@ public class TestJMLTranslator {
     }
 
     @Test
+    public void testMsetRange() {
+        JTerm result = jmlIO.parseExpression("(\\msetRange int k; 0; 10; k)");
+        assertNotNull(result);
+        assertInstanceOf(ParametricFunctionInstance.class, result.op());
+        ParametricFunctionInstance op = (ParametricFunctionInstance) result.op();
+        assertEquals("msetRange", op.getBase().name().toString());
+        assertEquals("Mset<int>", result.sort().name().toString());
+
+        KeYJavaType msetType = javaInfo.getPrimitiveKeYJavaType(PrimitiveType.JAVA_MSET);
+        assertNotNull(msetType);
+        assertEquals("Mset<any>", msetType.getSort().name().toString());
+        KeYJavaType literalType =
+            de.uka.ilkd.key.java.ast.expression.literal.EmptyMSetLiteral.INSTANCE
+                    .getKeYJavaType(services);
+        assertNotNull(literalType);
+        assertEquals("Mset<any>", literalType.getSort().name().toString());
+    }
+
+    @Test
     public void testInfiniteUnion() {
         final String input = "\\infinite_union(Object o; \\empty)";
         JTerm result = jmlIO.parseExpression(input);
