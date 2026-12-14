@@ -88,7 +88,7 @@ JMLtk front-end shipped in PR #3997.
 | 12 | absent clause keywords | `when`, `duration`, `working_space`, `captures`, and the legacy clause-name `name "..."` | — | ⚠ **ACCEPTED** — `working_space`/`captures` are upstream-only gaps (`when`/`duration` were already unsupported by KeY); `name` replaced by the native `[behavior] <name>:` prefix (✔ RESOLVED) |
 | 13 | pragma-statements | `//@ nowarn;`, `//@ debug;` | `exceptional/NowarnDebug.java`, `exceptional/NowarnDebugInMethod.java` | ⚠ **ACCEPTED** — class level loud (`ProofInputException`), method level dropped (fallback); behavior pinned, no upstream fix scheduled |
 | 14 | datagroup / monitor clauses | `monitors_for`, `readable_if`, `writable_if`, `in_group`, `maps_into` | `exceptional/{Datagroup,MonitorsFor,ReadableIf,WritableIf,InGroup,MapsInto}.java` | ✔ RESOLVED (loud guard, no spurious fields) |
-| 15 | `\strictly_nothing`, `\nothing`, `\everything` | — | `LocsetClauseTranslationTest` | ✔ RESOLVED (measured 2026-11-10: names re-lex to the special tokens; residual: method-level `accessible` is a JMLtk-upstream gap, fallback mitigates) |
+| 15 | `\strictly_nothing`, `\nothing`, `\everything` | — | `LocsetClauseTranslationTest` | ✔ RESOLVED (measured 2026-11-10: names re-lex to the special tokens; method-level `accessible` is parsed by JMLtk since the #185 full-lookahead dispatch fix) |
 | 16 | assert label *after* `assert` | `//@ assert LAB: e;` | `JmlLabeledAssertTest` (jmltk) | ✔ RESOLVED (JMLtk stores it in `JmlExpressionStmt.getLabel()`; both `assert LAB: e;` and `LAB: assert e;` are covered — see §16) |
 | 17 | origin-label file info for re-parsed JML | `Precondition @ [no file]` | any JMLtk-converted spec (assert/assume/set, contract clauses, fallback) | ✔ RESOLVED (2026-11-15, root cause: `JmlFacade.positionedString` propagates the JMLtk node's URI+line to every re-parse; origins now render as `ensures @ file Foo.java @ line N`. Legacy `[no file]` remains parseable for old proofs — see §17) |
 | 18 | DL-typed ghost locals with initializer | `//@ ghost \seq x = \dl_array2seq(a);` | `key.ui/examples/heap/quicksort/{sort,split}{,-jmlscript}.key` | ✔ RESOLVED (2026-11-15, jmltk PR #99 / snapshot `1.2.1-20261115.031329-3`; `MtScriptStressTest` 2/2 — see §18) |
@@ -157,7 +157,7 @@ JMLtk front-end shipped in PR #3997.
   (normalized to `StringLiteralExpr`). The node exposes `by`, `lattice`,
   `predicateVariable`, `predicates`. **The legacy multi-line
   `//@ merge_point` + `//@ merge_proc "…"` + `//@ merge_params {…};` form is
-  *not* parsed by JMLtk** (JMLtk's own `FullExamplesTest` rewrites KeY's
+  *not* parsed by JMLtk** (JMLtk's own `FullExamplesTest` rewrites JMLtk's
   `firstTouch/11-StateMerging/Gcd.java` from it to the new form); it remains an
   unparsed leftover handled by the `KEY_JML_FALLBACK` re-parse. So at HEAD both
   comment forms work through different paths:
@@ -529,14 +529,16 @@ identical to the pre-takeover translation. Measured in every clause position
 (`assignable`, `modifies`, `represents`, loop contracts); pinned by
 `LocsetClauseTranslationTest` (5 tests).
 
-Residual (upstream, mitigated): JMLtk has **no method-level `accessible`
-clause** — its `JmlClassAccessible` production requires the class-level
+Residual (upstream, was mitigated): JMLtk used to have **no method-level
+`accessible` clause** — its class-level `JmlClassAccessible` production was
+selected for every comment starting with `accessible` and requires the
 `accessible <var> : <exprs>;` form, so the KeY method-level forms
-(`accessible this.x;`, `accessible \nothing;`) are a hard JMLtk error. The
-`KEY_JML_FALLBACK` re-parse with KeY's own grammar recovers them, so the
-status quo is: class-level `accessible` is JMLtk-native (via
-`JmlToTextual.toDepends`), method-level `accessible` goes through the
-fallback. Tracked as a JMLtk-upstream grammar gap, not a branch defect.
+(`accessible this.x;`, `accessible \nothing;`) were a hard JMLtk error. The
+`KEY_JML_FALLBACK` re-parse with KeY's own grammar recovered them. jmltk #185
+fixes the dispatch with a full syntactic lookahead, so a leading
+`accessible <locs>;` clause reaches the method-contract production; JMLtk's
+`LeadingAccessibleClauseTest` guards that form. Class-level `accessible` stays
+JMLtk-native (via `JmlToTextual.toDepends`).
 
 ### 16. assert label after `assert`  — ✔ RESOLVED (JMLtk)
 
