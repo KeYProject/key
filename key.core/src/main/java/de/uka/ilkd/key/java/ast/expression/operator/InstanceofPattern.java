@@ -30,8 +30,26 @@ import org.jspecify.annotations.NullMarked;
  * ({@code expr instanceof Record(int x, ...)}). The variables declared by the pattern are bound as
  * local variables where the pattern is definitely matched.
  *
+ * <p>
+ * There is a single node class for every pattern kind because the node itself has no
+ * kind-specific state. Its shape is always {@code lhs instanceof <pattern>}, and everything that
+ * differs between the kinds -- the tested type and the bound variable of a type pattern, the
+ * component patterns of a record pattern -- is state of the {@link Pattern} child. The kind is
+ * therefore encoded by that child, not by the instanceof node: visitors dispatch on
+ * {@code TypePattern}, {@code AnyPattern} and {@code RecordPattern}, and code that cares about the
+ * kind inspects {@link #getPattern()}. Splitting this class would duplicate the {@link ExtList}
+ * constructor and the visitor method without removing any of those pattern switches.
+ *
+ * <p>
+ * The top-level pattern is always a {@code TypePattern} or a {@code RecordPattern};
+ * {@code AnyPattern} only occurs as a component of a record pattern, because JLS 14.30.1 resolves
+ * a type pattern to a match-all pattern only when it is matched against a record component. The
+ * type reference stored here mirrors the type tested by the pattern; it is kept as a field
+ * because {@link TypeOperator} models {@code expr instanceof Type} uniformly.
+ *
  * @see Pattern
  * @see TypeOperator
+ * @see #getPattern()
  */
 @NullMarked
 public class InstanceofPattern extends TypeOperator {
