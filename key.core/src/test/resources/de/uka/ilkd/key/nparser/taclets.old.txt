@@ -27496,7 +27496,7 @@ ifExthenelse1_unused_var_for {
           }
           if (#boolv) {
             #posBinding(#nse)
-            #blockBody(#s0)
+            #spliceStatements(#s0)
           }
           #negBinding(#nse)
         ... }\endmodality post
