@@ -30,6 +30,9 @@ import org.jspecify.annotations.Nullable;
 /// complete normally, but it never claims that a statement cannot complete normally when it can.
 /// This direction is required by the pattern-matching rules, which use the analysis to decide
 /// whether a pattern variable is definitely bound after an {@code if} statement.
+///
+/// The recursion follows the nesting depth of a single statement; statement lists are traversed
+/// iteratively, so a long list costs time but not stack.
 final class AlwaysAbnormallyTerminatingAnalysis {
 
     private final Services services;

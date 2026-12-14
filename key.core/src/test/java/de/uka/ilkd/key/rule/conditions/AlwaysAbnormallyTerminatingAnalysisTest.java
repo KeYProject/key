@@ -4,19 +4,28 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.rule.conditions;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.JPContext;
 import de.uka.ilkd.key.java.ast.Statement;
+import de.uka.ilkd.key.java.ast.StatementBlock;
 import de.uka.ilkd.key.nparser.NamespaceBuilder;
 import de.uka.ilkd.key.proof.init.JavaProfile;
 
+import org.key_project.util.collection.ImmutableList;
+
 import com.github.javaparser.StaticJavaParser;
 import com.github.javaparser.ast.body.ClassOrInterfaceDeclaration;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /// Tests for [AlwaysAbnormallyTerminatingAnalysis], i.e. the JLS 14.22 notion of a statement that
 /// cannot complete normally.
@@ -46,6 +55,21 @@ class AlwaysAbnormallyTerminatingAnalysisTest {
     private Statement parseStatement(String javaStatementSource) {
         return (Statement) services.getJavaService()
                 .readBlock("{" + javaStatementSource + "}", context, null).program();
+    }
+
+    /// A flat list of statements is traversed iteratively, so its length costs time but not
+    /// stack. The statement that cannot complete normally is the last element, which forces a
+    /// full traversal; a recursive fold over the list would overflow the stack long before
+    /// reaching it. The elements are shared to keep the test independent of the Java parser's
+    /// throughput.
+    @Test
+    void longStatementListIsAnalysedWithoutStackOverflow() {
+        List<Statement> body = new ArrayList<>(Collections.nCopies(200_000,
+            parseStatement("y = z;")));
+        body.add(parseStatement("return 1;"));
+        var analysis = new AlwaysAbnormallyTerminatingAnalysis(services);
+        assertTrue(analysis.isAlwaysAbnormallyTerminating(
+            new StatementBlock(ImmutableList.fromList(body))));
     }
 
     @ParameterizedTest(name = "[{index}] {1}")
