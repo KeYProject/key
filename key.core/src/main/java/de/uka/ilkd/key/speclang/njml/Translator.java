@@ -43,6 +43,7 @@ import de.uka.ilkd.key.util.parsing.BuildingException;
 
 import org.key_project.logic.Name;
 import org.key_project.logic.op.Function;
+import org.key_project.logic.op.QuantifiableVariable;
 import org.key_project.logic.sort.Sort;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.Pair;
@@ -897,7 +898,19 @@ class Translator extends JmlParserBaseVisitor<Object> {
         fullyQualifiedName = "";
         SLExpression expr = accept(ctx.primaryexpr());
 
-        for (JmlParser.PrimarysuffixContext c : ctx.primarysuffix()) {
+        List<JmlParser.PrimarysuffixContext> suffixes = ctx.primarysuffix();
+        for (int i = 0; i < suffixes.size(); i++) {
+            JmlParser.PrimarysuffixContext c = suffixes.get(i);
+            if (c instanceof JmlParser.PrimarySuffixArrayContext arraySuffix
+                    && arraySuffix.MULT() != null
+                    && i + 1 < suffixes.size()
+                    && suffixes.get(i + 1) instanceof JmlParser.PrimarySuffixAccessContext access
+                    && access.LPAREN() == null
+                    && (access.IDENT() != null || access.MULT() != null)) {
+                expr = translateArrayStarField(expr, access, ctx);
+                i++;
+                continue;
+            }
             receiver = expr;
             expr = accept(c);
         }
@@ -910,6 +923,45 @@ class Translator extends JmlParserBaseVisitor<Object> {
         }
         fullyQualifiedName = oldFqName;
         return expr;
+    }
+
+    /**
+     * Translates {@code array[*].field} and {@code array[*].*} into the infinite union of the
+     * locations of the array elements. The simple {@code array[*]} case is handled by
+     * {@link #visitPrimarySuffixArray} as a location set of the array itself.
+     */
+    private SLExpression translateArrayStarField(SLExpression array,
+            JmlParser.PrimarySuffixAccessContext access, ParserRuleContext ctx) {
+        if (array == null || array.getType() == null
+                || !(array.getType().getJavaType() instanceof ArrayType arrayType)) {
+            raiseError(ctx, "The [*] suffix can only be applied to arrays");
+            return null;
+        }
+        KeYJavaType elementType = arrayType.getBaseType().getKeYJavaType();
+        LogicVariable index = new LogicVariable(new Name(tb.newName("i")),
+            javaInfo.getKeYJavaType(PrimitiveType.JAVA_INT).getSort());
+        JTerm arrayTerm = array.getTerm();
+        JTerm guard = tb.and(tb.leq(tb.zero(), tb.var(index)),
+            tb.lt(tb.var(index), tb.dotLength(arrayTerm)));
+        JTerm element = tb.dotArr(arrayTerm, tb.var(index));
+        JTerm locations;
+        if (access.MULT() != null) {
+            locations = tb.allFields(element);
+        } else {
+            String fieldName = access.IDENT().getText();
+            ProgramVariable attribute = javaInfo.getAttribute(fieldName, elementType);
+            if (!(attribute instanceof LocationVariable fieldVariable)) {
+                raiseError(ctx, "Cannot resolve field '" + fieldName + "' in " + elementType);
+                return null;
+            }
+            Function fieldSymbol =
+                services.getTypeConverter().getHeapLDT().getFieldSymbolForPV(fieldVariable,
+                    services);
+            locations = tb.singleton(element, tb.func(fieldSymbol));
+        }
+        JTerm result = tb.infiniteUnion(new QuantifiableVariable[] { index }, guard, locations);
+        return new SLExpression(result,
+            javaInfo.getPrimitiveKeYJavaType(PrimitiveType.JAVA_LOCSET));
     }
 
     @Override
