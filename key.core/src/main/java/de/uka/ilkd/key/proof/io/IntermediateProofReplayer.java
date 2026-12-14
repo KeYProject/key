@@ -599,8 +599,7 @@ public class IntermediateProofReplayer {
         // TODO: In certain cases, the below method call returns null and
         // induces follow-up NullPointerExceptions. This was encountered
         // in a proof of the TimSort method binarySort with several joins.
-        ourApp = ourApp.setIfFormulaInstantiations(Objects.requireNonNull(ifFormulaList),
-            services);
+        ourApp = ourApp.setIfFormulaInstantiations(ifFormulaList, services);
 
         if (!ourApp.complete()) {
             ourApp = ourApp.tryToInstantiate(proof.getServices());

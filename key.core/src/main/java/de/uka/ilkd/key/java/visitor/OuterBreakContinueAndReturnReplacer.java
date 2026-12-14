@@ -142,10 +142,9 @@ public class OuterBreakContinueAndReturnReplacer extends JavaASTVisitor {
     private void performActionOnJump(final LabelJumpStatement x,
             final Map<Label, LocationVariable> flags) {
         if (isJumpToOuterLabel(x)) {
-            // An outer jump is necessarily labeled (see {@link #isJumpToOuterLabel}); an unlabeled
-            // break/continue at loop depth 0 cannot occur in a well-formed program.
-            final Label label = Objects.requireNonNull(x.getLabel(),
-                "an outer break/continue must carry a label");
+            // the label is null for an unlabeled jump at depth 0; the map keys that case by null
+            final Label label = x.getLabel();
+            @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
             final LocationVariable flag = flags.get(label);
             assert flag != null : "a label flag must not be null";
             // The flag is guaranteed present by the caller-supplied map (see the constructor);

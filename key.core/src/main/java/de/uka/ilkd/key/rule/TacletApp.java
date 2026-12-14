@@ -970,7 +970,7 @@ public abstract class TacletApp implements ITacletApp {
      * if the assumes-formulas have already been instantiated.
      */
     public @Nullable TacletApp setIfFormulaInstantiations(
-            ImmutableList<AssumesFormulaInstantiation> p_list,
+            @Nullable ImmutableList<AssumesFormulaInstantiation> p_list,
             Services p_services) {
         if (p_list == null) {
             // (LG 2022-02-07) Apparently findIfFormulaInstantiations() might return null
