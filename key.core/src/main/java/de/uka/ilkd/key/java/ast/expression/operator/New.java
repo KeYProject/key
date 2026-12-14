@@ -123,7 +123,8 @@ public class New extends TypeOperator implements ConstructorReference, Expressio
      * @param rp the enclosing instance <code>o</code> of <code>o.new T()</code>, or null
      */
     public New(PositionInfo pi, List<Comment> c, ImmutableList<Expression> arguments,
-            TypeReference type, ClassDeclaration anonymousClass, @Nullable ReferencePrefix rp) {
+            TypeReference type, @Nullable ClassDeclaration anonymousClass,
+            @Nullable ReferencePrefix rp) {
         super(pi, c, arguments, type);
         this.anonymousClass = anonymousClass;
         accessPath = rp;

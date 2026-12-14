@@ -250,7 +250,8 @@ public final class JmlTermFactory {
 
     public @NonNull SLExpression quantifiedNumOf(@Nullable JTerm t1, JTerm t2,
             KeYJavaType declsType,
-            boolean nullable, Iterable<LogicVariable> qvs, KeYJavaType resultType) {
+            boolean nullable, Iterable<LogicVariable> qvs,
+            @Nullable KeYJavaType resultType) {
         BoundedNumericalQuantifier bounded = (qv, lo, hi, body) -> {
             final JTerm cond = tb.ife(tb.convertToFormula(body), tb.one(), tb.zero());
             return tb.bsum(qv, lo, hi, cond);
@@ -264,7 +265,8 @@ public final class JmlTermFactory {
     }
 
     public @NonNull SLExpression quantifiedProduct(KeYJavaType declsType, boolean nullable,
-            Iterable<LogicVariable> qvs, @Nullable JTerm t1, JTerm t2, KeYJavaType resultType) {
+            Iterable<LogicVariable> qvs, @Nullable JTerm t1, JTerm t2,
+            @Nullable KeYJavaType resultType) {
         BoundedNumericalQuantifier bounded =
             (qv, lo, hi, body) -> tb.bprod(qv, lo, hi, body, services);
 
@@ -276,7 +278,8 @@ public final class JmlTermFactory {
     }
 
     public @NonNull SLExpression quantifiedSum(KeYJavaType javaType, boolean nullable,
-            Iterable<LogicVariable> qvs, @Nullable JTerm t1, JTerm t2, KeYJavaType resultType) {
+            Iterable<LogicVariable> qvs, @Nullable JTerm t1, JTerm t2,
+            @Nullable KeYJavaType resultType) {
         BoundedNumericalQuantifier bounded = tb::bsum;
         UnboundedNumericalQuantifier unbounded = (declsType, n, vars, range, body) -> {
             final JTerm tr = typerestrict(declsType, n, vars);
@@ -286,7 +289,8 @@ public final class JmlTermFactory {
     }
 
     public SLExpression forall(JTerm preTerm, JTerm bodyTerm, KeYJavaType declsType,
-            ImmutableList<LogicVariable> declVars, boolean nullable, KeYJavaType resultType) {
+            ImmutableList<LogicVariable> declVars, boolean nullable,
+            @Nullable KeYJavaType resultType) {
         BiFunction<QuantifiableVariable, JTerm, JTerm> quantify = tb::all;
         BiFunction<JTerm, JTerm, JTerm> combineGuard = tb::imp;
         return simpleQuantifier(preTerm, bodyTerm, declsType, declVars, nullable, resultType,
@@ -294,7 +298,8 @@ public final class JmlTermFactory {
     }
 
     public SLExpression exists(JTerm preTerm, JTerm bodyTerm, KeYJavaType declsType,
-            ImmutableList<LogicVariable> declVars, boolean nullable, KeYJavaType resultType) {
+            ImmutableList<LogicVariable> declVars, boolean nullable,
+            @Nullable KeYJavaType resultType) {
         boolean isGeneralized = false;
         BiFunction<QuantifiableVariable, JTerm, JTerm> quantify = tb::ex;
         BiFunction<JTerm, JTerm, JTerm> combineGuard = tb::andSC;
@@ -1277,8 +1282,9 @@ public final class JmlTermFactory {
         } else {
             Map /* Operator -> Operator */<LogicVariable, LocationVariable> replaceMap =
                 new LinkedHashMap<>();
-            replaceMap.put(Objects.requireNonNull(eVar, "no exception variable"),
-                Objects.requireNonNull(excVar, "no exception variable"));
+            if (eVar != null) {
+                replaceMap.put(eVar, Objects.requireNonNull(excVar, "no exception variable"));
+            }
             OpReplacer excVarReplacer = new OpReplacer(replaceMap, services.getTermFactory());
 
             Sort os = Objects.requireNonNull(excType.getSort(), "no sort of exception type");

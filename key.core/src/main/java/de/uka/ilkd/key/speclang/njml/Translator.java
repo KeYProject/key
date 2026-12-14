@@ -1922,7 +1922,7 @@ class Translator extends JmlParserBaseVisitor<@Nullable Object> {
         guard = tb.convertToFormula(guard);
         assert expr != null;
         final JTerm body = requireNonNull(expr.getTerm(), "operand is no term");
-        final KeYJavaType exprType = requireNonNull(expr.getType(), "no operand type");
+        final @Nullable KeYJavaType exprType = expr.getType();
         return switch (ctx.quantifier().start.getType()) {
             case JmlLexer.FORALL ->
                 termFactory.forall(guard, body, declVars.first, declVars.second, nullable,

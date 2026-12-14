@@ -92,7 +92,7 @@ public class MethodReference extends JavaNonTerminalProgramElement
         this(ImmutableList.of(children.collect(Expression.class)), n, p, pos);
     }
 
-    public MethodReference(PositionInfo pi, List<Comment> c, ReferencePrefix prefix,
+    public MethodReference(PositionInfo pi, List<Comment> c, @Nullable ReferencePrefix prefix,
             MethodName name, ImmutableList<Expression> args) {
         super(pi, c);
         this.arguments = ImmutableList.asArray(args);

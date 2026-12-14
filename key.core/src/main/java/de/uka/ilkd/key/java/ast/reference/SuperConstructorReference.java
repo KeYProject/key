@@ -124,7 +124,7 @@ public class SuperConstructorReference extends SpecialConstructorReference
      * @param pi the position
      * @param c the comments
      */
-    public SuperConstructorReference(ReferencePrefix qualifier,
+    public SuperConstructorReference(@Nullable ReferencePrefix qualifier,
             ImmutableList<Expression> arguments, PositionInfo pi, List<Comment> c) {
         super(arguments, pi, c);
         this.prefix = qualifier;

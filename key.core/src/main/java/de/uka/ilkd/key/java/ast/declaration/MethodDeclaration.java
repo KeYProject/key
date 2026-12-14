@@ -216,8 +216,8 @@ public class MethodDeclaration extends JavaDeclaration
             returnType,
             name,
             ImmutableList.of(parameters),
-            java.util.Objects.requireNonNull(exceptions),
-            java.util.Objects.requireNonNull(body),
+            exceptions,
+            body,
             parentIsInterfaceDeclaration);
     }
 

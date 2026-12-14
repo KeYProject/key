@@ -545,7 +545,7 @@ public abstract class VariableNamer implements InstantiationProposer {
             int index = Integer.parseInt(name.substring(sepPos + 1));
             return new TempIndProgramElementName(basename, index, creationInfo, comments);
         }
-        return parsePermanentName(name, java.util.Objects.requireNonNull(creationInfo), comments);
+        return parsePermanentName(name, creationInfo, comments);
     }
 
     /**
@@ -558,7 +558,7 @@ public abstract class VariableNamer implements InstantiationProposer {
      * @return the name as a ProgramElementName
      */
     private static ProgramElementName parsePermanentName(String name,
-            NameCreationInfo creationInfo, Comment[] comments) {
+            @Nullable NameCreationInfo creationInfo, Comment[] comments) {
         int sepPos = name.lastIndexOf(PermIndProgramElementName.SEPARATOR);
         if (sepPos > 0) {
             try {

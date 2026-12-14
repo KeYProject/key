@@ -85,7 +85,7 @@ public class CompilationUnit extends JavaNonTerminalProgramElement
 
     public CompilationUnit(
             PositionInfo pi, List<Comment> c,
-            PackageSpecification accepto, ImmutableList<Import> map,
+            @Nullable PackageSpecification accepto, ImmutableList<Import> map,
             ImmutableList<TypeDeclaration> map1) {
         super(pi, c);
         this.packageSpec = accepto;
