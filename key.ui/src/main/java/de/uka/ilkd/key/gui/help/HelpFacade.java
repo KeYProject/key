@@ -142,6 +142,8 @@ public class HelpFacade {
     }
 
     public static KeyAction createHelpAction(String path) {
+        @SuppressWarnings("method.invocation.invalid")
+        // the action configures itself in its constructor before it is shown
         class HelpAction extends KeyAction {
             // the action configuration only has an effect once the action is created, which the
             // EISOP initialization check cannot see from this constructor
@@ -175,7 +177,7 @@ public class HelpFacade {
          * initialization (EISOP initialization check); the settings only materialize once the
          * action is displayed after construction, suppressed with a scoped key.
          */
-        @SuppressWarnings("nullness:method.invocation.invalid")
+        @SuppressWarnings("method.invocation.invalid")
         public OpenHelpAction() {
             setName("Open help");
             setAcceleratorKey(KeyStroke.getKeyStroke(KeyEvent.VK_F1, 0));

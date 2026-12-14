@@ -136,7 +136,7 @@ public final class IssueDialog extends JDialog {
      * has completed; the EISOP initialization check nevertheless analyzes the field initializer
      * under initialization, suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     private final transient ItemListener detailsBoxListener = e -> {
         int width = getWidth();
         int height = getHeight();
@@ -246,7 +246,7 @@ public final class IssueDialog extends JDialog {
      *        under initialization (EISOP initialization check); both only take effect once the
      *        dialog is shown after construction, suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     IssueDialog(Window owner, String title, String head, Set<PositionedIssueString> warnings,
             boolean critical, @Nullable Throwable throwable) {
         super(owner, title, ModalityType.APPLICATION_MODAL);
@@ -692,8 +692,7 @@ public final class IssueDialog extends JDialog {
             fTextField.setVisible(false);
             txtSource.setText("[SOURCE COULD NOT BE LOADED]");
         } else {
-            // the null case is handled above, which the checker cannot infer across accessor calls
-            URI uri = Objects.requireNonNull(location.getFileUri(), "file URI");
+            URI uri = Objects.requireNonNull(location.getFileUri());
             if (uri.getScheme() == null) {
                 uri = URI.create("file:" + uri.getPath());
             }

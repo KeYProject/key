@@ -84,7 +84,7 @@ public final class ExampleChooser extends JDialog {
      * fire once the dialog is displayed at the end of construction, suppressed with a scoped
      * key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     private ExampleChooser(Path examplesDir) {
         super(MainWindow.getInstance(), "Load Example", true);
         assert examplesDir != null;
@@ -110,6 +110,8 @@ public final class ExampleChooser extends JDialog {
         @SuppressWarnings("dereference.of.nullable")
         MouseAdapter loadOnDoubleClick = new MouseAdapter() {
             @Override
+            @SuppressWarnings("dereference.of.nullable")
+            // loadButton is created before the tree is shown and never nulled afterwards
             public void mouseClicked(MouseEvent e) {
                 // row is -1 when the user does not click on an entry but on the background
                 int row = exampleList.getRowForLocation(e.getX(), e.getY());

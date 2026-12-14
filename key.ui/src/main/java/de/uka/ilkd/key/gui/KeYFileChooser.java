@@ -154,12 +154,7 @@ public final class KeYFileChooser extends JFileChooser {
      */
     public KeYFileChooserBookmarkPanel addBookmarkPanel(List<File> recentFiles) {
         var p = new KeYFileChooserBookmarkPanel(this, recentFiles);
-        Container accessory = getAccessory();
-        if (accessory == null) {
-            // the accessory is created by the constructor of this chooser
-            throw new NullPointerException("No accessory available.");
-        }
-        accessory.add(p);
+        Objects.requireNonNull(getAccessory(), "an accessory panel was set above").add(p);
         return p;
     }
 

@@ -45,7 +45,7 @@ public class SettingsUi extends JPanel {
      * arrive, which the {@link DefaultTreeModel} stub rejects as a non-null parameter; the
      * deliberate {@code null} initializer is suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     private DefaultTreeModel treeModel = new DefaultTreeModel(null, false);
     private final JTree treeSettingsPanels = new JTree(treeModel);
     private final JTextField txtSearch = new JTextField();
@@ -60,7 +60,7 @@ public class SettingsUi extends JPanel {
      * the receiver is still under initialization (EISOP initialization check); all of it only
      * takes effect once the pane is displayed after construction, suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     public SettingsUi(MainWindow mainWindow, JDialog frame) {
         this.frame = frame;
         this.mainWindow = mainWindow;
@@ -76,10 +76,11 @@ public class SettingsUi extends JPanel {
             private static final long serialVersionUID = 1770380144400699946L;
 
             @Override
+            @SuppressWarnings("argument.type.incompatible")
             public Component getTreeCellRendererComponent(JTree tree, @Nullable Object value,
                     boolean sel, boolean expanded, boolean leaf, int row, boolean hasFocus) {
                 SettingsTreeNode node =
-                    (SettingsTreeNode) Objects.requireNonNull(value, "settings node");
+                    (SettingsTreeNode) Objects.requireNonNull(value, "the tree has no null nodes");
                 SettingsProvider panel = node.provider;
                 JLabel lbl;
                 if (panel == null) {
@@ -90,9 +91,10 @@ public class SettingsUi extends JPanel {
                     lbl = (JLabel) super.getTreeCellRendererComponent(tree, panel.getDescription(),
                         sel, expanded, leaf, row, hasFocus);
 
-                    Icon icon = panel.getIcon();
-                    if (node.isLeaf() && icon != null) {
-                        lbl.setIcon(icon);
+                    if (node.isLeaf()) {
+                        // a null icon clears the previously rendered one, which the checker's
+                        // Swing model does not allow
+                        lbl.setIcon(panel.getIcon());
                     }
                     lbl.setBorder(BorderFactory.createEmptyBorder(2, 2, 2, 2));
                     if (!txtSearch.getText().isEmpty() && panel.contains(txtSearch.getText())) {
@@ -146,7 +148,7 @@ public class SettingsUi extends JPanel {
      * entirely; the swing split pane accepts {@code null} here, while its model declares a
      * non-null component, suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     private void setSettingsPanel(@Nullable JComponent comp) {
         if (comp == null) {
             // an empty provider list clears the settings area without a panel
@@ -284,7 +286,7 @@ class SettingsTreeNode implements TreeNode {
      * renders it under the "KeY Settings" caption, while the constructor declares a non-null
      * provider, suppressed with a scoped key.
      */
-    @SuppressWarnings({ "nullness:argument.type.incompatible", "NullAway" })
+    @SuppressWarnings({ "argument.type.incompatible", "NullAway" })
     public SettingsTreeNode(List<SettingsProvider> providers) {
         this(null, providers);
     }
@@ -311,7 +313,7 @@ class SettingsTreeNode implements TreeNode {
      * {@code null} is always reported; the swing tree tolerates this as the end of the path,
      * while the JDK declares a non-null return, suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:override.return.invalid")
+    @SuppressWarnings("override.return.invalid")
     @Override
     public @Nullable TreeNode getParent() {
         return null;

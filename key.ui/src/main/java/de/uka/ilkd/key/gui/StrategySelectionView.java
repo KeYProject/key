@@ -169,9 +169,8 @@ public final class StrategySelectionView extends JPanel implements TabPanel {
     /**
      * Observe changes on {@link #mediator}.
      */
-    // the listener only fires after the view is attached to a mediator, which the EISOP
-    // initialization check cannot see from this field initializer
     @SuppressWarnings("method.invocation.invalid")
+    // the listener is only notified after the view is fully constructed
     private final KeYSelectionListener mediatorListener = new KeYSelectionListener() {
 
         public void selectedProofChanged(KeYSelectionEvent<Proof> e) {
@@ -187,9 +186,8 @@ public final class StrategySelectionView extends JPanel implements TabPanel {
      * effects only take place after construction completes or are deferred into listeners,
      * suppressed with scoped keys.
      */
-    @SuppressWarnings({ "nullness:method.invocation.invalid",
-        "nullness:initialization.fields.uninitialized", "nullness:argument.type.incompatible",
-        "nullness:dereference.of.nullable" })
+    @SuppressWarnings({ "method.invocation.invalid",
+        "initialization.fields.uninitialized", "argument.type.incompatible" })
     public StrategySelectionView() {
         layoutPane();
         // Keep the merge-point option in sync with the prover mode (merge is single-core only).
@@ -200,7 +198,10 @@ public final class StrategySelectionView extends JPanel implements TabPanel {
         setVisible(true);
         addComponentListener(new java.awt.event.ComponentAdapter() {
             public void componentShown(java.awt.event.ComponentEvent e) {
-                MaxRuleAppSlider slider = Objects.requireNonNull(components.getMaxRuleAppSlider(),
+                final var builtComponents =
+                    Objects.requireNonNull(components, "components not built");
+                MaxRuleAppSlider slider = Objects.requireNonNull(
+                    builtComponents.getMaxRuleAppSlider(),
                     "max rule applications slider not created");
                 slider.refresh();
             }
@@ -658,8 +659,10 @@ public final class StrategySelectionView extends JPanel implements TabPanel {
                 .getActiveStrategyProperties();
         StrategyProperties displayed = getProperties();
         for (String key : displayed.stringPropertyNames()) {
-            // the key stems from the property set itself, hence a value exists
-            base.setProperty(key, Objects.requireNonNull(displayed.getProperty(key), key));
+            final String value = displayed.getProperty(key);
+            if (value != null) {
+                base.setProperty(key, value);
+            }
         }
         return base;
     }
@@ -1042,10 +1045,10 @@ public final class StrategySelectionView extends JPanel implements TabPanel {
             if (selected != null) {
                 p.setProperty(entry.getKey(), selected.getActionCommand());
             } else {
-                p.setProperty(entry.getKey(),
-                    Objects.requireNonNull(DEFINITION.getDefaultPropertiesFactory()
-                            .createDefaultStrategyProperties().getProperty(entry.getKey()),
-                        entry.getKey()));
+                final String defaultValue = DEFINITION.getDefaultPropertiesFactory()
+                        .createDefaultStrategyProperties().getProperty(entry.getKey());
+                p.setProperty(entry.getKey(), Objects.requireNonNull(defaultValue,
+                    "every strategy option has a default: " + entry.getKey()));
             }
         }
 
@@ -1054,10 +1057,11 @@ public final class StrategySelectionView extends JPanel implements TabPanel {
         // into the persisted settings: keep the user's stored MPS choice instead.
         Proof proof = mediator == null ? null : mediator.getSelectedProof();
         if (SingleCoreFeatureGate.isActive() && proof != null) {
-            p.setProperty(StrategyProperties.MPS_OPTIONS_KEY, Objects.requireNonNull(
-                proof.getSettings().getStrategySettings().getActiveStrategyProperties()
-                        .getProperty(StrategyProperties.MPS_OPTIONS_KEY),
-                StrategyProperties.MPS_OPTIONS_KEY));
+            final String storedMps = proof.getSettings().getStrategySettings()
+                    .getActiveStrategyProperties()
+                    .getProperty(StrategyProperties.MPS_OPTIONS_KEY);
+            p.setProperty(StrategyProperties.MPS_OPTIONS_KEY, Objects.requireNonNull(storedMps,
+                "the merge-point option is part of every strategy properties instance"));
         }
 
         return p;

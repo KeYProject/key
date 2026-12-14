@@ -135,7 +135,7 @@ public class DockingHelper {
      *        non-null parameter of the framework's {@link DefaultFocusRequest} is suppressed with
      *        a scoped key.
      */
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     public static void focus(MainWindow mainWindow, Class<?> panel) {
         SingleCDockable dockable = mainWindow.getDockControl().getSingleDockable(panel.getName());
         if (dockable == null) {
@@ -193,7 +193,7 @@ public class DockingHelper {
      *         default to {@code null}; the docking framework treats these deliberately {@code null}
      *         values as "absent" at runtime, suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     public static SingleCDockable createSingleDock(TabPanel p) {
         Stream<CAction> actions = p.getTitleActions().stream().map(DockingHelper::translateAction);
         CAction[] a = Stream.concat(actions, p.getTitleCActions().stream()).toArray(CAction[]::new);
@@ -228,6 +228,8 @@ public class DockingHelper {
         CCheckBox button = new CCheckBox((String) action.getValue(Action.NAME),
             (Icon) action.getValue(Action.SMALL_ICON)) {
             @Override
+            @SuppressWarnings("argument.type.incompatible")
+            // the action does not read its event
             protected void changed() {
                 action.putValue(Action.SELECTED_KEY, this.isSelected());
                 // the delegation target ignores the event, but the listener contract requires one

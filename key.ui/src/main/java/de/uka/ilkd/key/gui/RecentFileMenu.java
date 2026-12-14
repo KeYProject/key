@@ -320,17 +320,16 @@ public class RecentFileMenu {
      * @return the existing, unique directories of the recent files
      */
     public List<File> getRecentFolders() {
-        // a plain loop keeps the stream element type non-null: a method reference cannot refine
-        // the parent directory lookup to non-null for the downstream filter
-        List<File> folders = new ArrayList<>();
-        for (RecentFileEntry entry : recentFiles) {
-            File file = new File(entry.getAbsolutePath());
-            File folder = file.isDirectory() ? file : file.getParentFile();
-            if (folder != null && folder.isDirectory() && !folders.contains(folder)) {
-                folders.add(folder);
-            }
-        }
-        return folders;
+        return recentFiles.stream()
+                .map(entry -> {
+                    File file = new File(entry.getAbsolutePath());
+                    return file.isDirectory() ? file : file.getParentFile();
+                })
+                .map(file -> Objects.requireNonNull(file,
+                    "a recent file or its directory is non-null"))
+                .filter(File::isDirectory)
+                .distinct()
+                .toList();
     }
 
     public class RecentFileEntry {
@@ -440,7 +439,7 @@ public class RecentFileMenu {
          * under initialization (EISOP initialization check); safe here, suppressed with a scoped
          * key.
          */
-        @SuppressWarnings("nullness:method.invocation.invalid")
+        @SuppressWarnings("method.invocation.invalid")
         public RecentFileAction(RecentFileEntry fileEntry) {
             this.fileEntry = fileEntry;
             setName(fileEntry.getAbsolutePath());

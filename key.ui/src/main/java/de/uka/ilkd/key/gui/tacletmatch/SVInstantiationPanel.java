@@ -84,8 +84,8 @@ public class SVInstantiationPanel extends JPanel {
      * under-construction receiver to its own {@link BoxLayout}; the effects only take place
      * after construction completes, suppressed with scoped keys.
      */
-    @SuppressWarnings({ "nullness:method.invocation.invalid",
-        "nullness:argument.type.incompatible" })
+    @SuppressWarnings({ "method.invocation.invalid",
+        "argument.type.incompatible" })
     public SVInstantiationPanel(TacletInstantiationModel model, KeYMediator mediator,
             Runnable onChange) {
         this.tableModel = model.tableModel();
@@ -272,7 +272,7 @@ public class SVInstantiationPanel extends JPanel {
      * document treats as "use the current attributes"; the JDK declares a non-null parameter,
      * so the deliberate {@code null} is suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     private static void insertAtCaret(JTextComponent field, @Nullable String s) {
         if (s == null) {
             return;
@@ -298,10 +298,7 @@ public class SVInstantiationPanel extends JPanel {
                 // empty/unfocused
                 if (getText().isEmpty() && !isFocusOwner()) {
                     g.setColor(TmStyle.muted());
-                    Font font = getFont();
-                    if (font != null) {
-                        g.setFont(font);
-                    }
+                    g.setFont(Objects.requireNonNull(getFont(), "the field has a font"));
                     Insets in = getInsets();
                     g.drawString("drop a term or type…", in.left + 1,
                         in.top + g.getFontMetrics().getAscent());
@@ -323,7 +320,7 @@ public class SVInstantiationPanel extends JPanel {
          * actions only fire after construction completes, when the field is fully initialized,
          * suppressed with a scoped key.
          */
-        @SuppressWarnings("nullness:method.invocation.invalid")
+        @SuppressWarnings("method.invocation.invalid")
         SvField(String value) {
             area.setText(value);
             area.setFont(TmStyle.mono(area));

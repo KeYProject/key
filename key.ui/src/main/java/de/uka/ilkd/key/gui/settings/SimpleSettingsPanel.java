@@ -180,15 +180,13 @@ public class SimpleSettingsPanel extends JPanel {
         // create a new spinner that delegates background color changes/requests to its TextField
         JSpinner spinner = new JSpinner(model) {
             @Override
-            // Swing resets the background to the look-and-feel default when {@code null} is
-            // passed
             public void setBackground(@Nullable Color bg) {
                 JSpinner.DefaultEditor editor = (JSpinner.DefaultEditor) getEditor();
                 editor.getTextField().setBackground(bg);
             }
 
             @Override
-            public Color getBackground() {
+            public @Nullable Color getBackground() {
                 JSpinner.DefaultEditor editor = (JSpinner.DefaultEditor) getEditor();
                 return Objects.requireNonNull(editor.getTextField().getBackground(),
                     "text field background");

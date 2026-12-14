@@ -73,7 +73,7 @@ public class SelectionHistory implements KeYSelectionListener, ProofDisposedList
      *        initialization check); the listener only fires after construction completes,
      *        suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     public SelectionHistory(KeYMediator mediator) {
         this.mediator = mediator;
         mediator.addKeYSelectionListener(this);

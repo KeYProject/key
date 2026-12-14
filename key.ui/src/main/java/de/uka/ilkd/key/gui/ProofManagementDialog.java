@@ -94,10 +94,12 @@ public final class ProofManagementDialog extends JDialog {
         targetIcons = icons;
         classTree = tree;
         tree.addMouseListener(new MouseAdapter() {
-            @SuppressWarnings("NullAway") // the fields are set in the constructor before this
-            // listener is attached and only nulled in dispose(), which removes the components
-            // from the window so no event can fire after the nulling; entry is non-null because
-            // the double-clicked row (row != -1) is selected
+            // the fields are set in the constructor before this listener is attached and only
+            // nulled in dispose(), which removes the components from the window so no event can
+            // fire after the nulling; entry is non-null because the double-clicked row
+            // (row != -1) is selected
+            @SuppressWarnings({ "NullAway", "dereference.of.nullable",
+                "argument.type.incompatible" })
             @Override
             public void mouseClicked(MouseEvent e) {
                 // Check that it is a double click on an item, not a folder or the background
@@ -141,13 +143,14 @@ public final class ProofManagementDialog extends JDialog {
 
             @Override
             public Component getListCellRendererComponent(JList<?> list, @Nullable Object value,
-                    int index, boolean isSelected, boolean cellHasFocus) {
+                    int index,
+                    boolean isSelected, boolean cellHasFocus) {
                 Component result = super.getListCellRendererComponent(list, value, index,
                     isSelected, cellHasFocus);
 
                 if (result instanceof JLabel label) {
-                    ProofWrapper wrapper =
-                        (ProofWrapper) Objects.requireNonNull(value, "proof entry");
+                    ProofWrapper wrapper = (ProofWrapper) Objects.requireNonNull(value,
+                        "the proof list has no null entries");
                     ProofCorrectnessMgt mgt = Objects.requireNonNull(wrapper.proof.mgt(),
                         "proof has no correctness management");
                     ProofStatus ps = mgt.getStatus();
@@ -192,9 +195,8 @@ public final class ProofManagementDialog extends JDialog {
         // create contract panel by method
         contractPanelByMethod = new ContractSelectionPanel(initConfig.getServices(), false);
         contractPanelByMethod.addMouseListener(new MouseAdapter() {
-            @SuppressWarnings("NullAway") // startButton is set in the constructor before this
-            // listener is attached and only nulled in dispose(), which removes the components
-            // from the window so no event can fire after the nulling
+            // startButton is set in the constructor before this listener can fire
+            @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
             @Override
             public void mouseClicked(MouseEvent e) {
                 // startButton is nulled in dispose(), which detaches this listener
@@ -210,9 +212,8 @@ public final class ProofManagementDialog extends JDialog {
         // create contract panel by proof
         contractPanelByProof = new ContractSelectionPanel(initConfig.getServices(), false);
         contractPanelByProof.addMouseListener(new MouseAdapter() {
-            @SuppressWarnings("NullAway") // startButton is set in the constructor before this
-            // listener is attached and only nulled in dispose(), which removes the components
-            // from the window so no event can fire after the nulling
+            // startButton is set in the constructor before this listener can fire
+            @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
             @Override
             public void mouseClicked(MouseEvent e) {
                 updateStartButton();
@@ -577,7 +578,7 @@ public final class ProofManagementDialog extends JDialog {
      * clears the icon, but the annotated JDK shipped with the nullness checker declares the
      * parameter non-null, suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     private static void clearIcon(JButton button) {
         button.setIcon(null);
     }

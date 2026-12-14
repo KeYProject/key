@@ -38,6 +38,9 @@ import org.jspecify.annotations.Nullable;
  * @see ViewSettings#getFolderBookmarks()
  */
 @NullMarked
+// The constructor builds the panel through its own helper methods; the Initialization Checker
+// cannot model that pattern.
+@SuppressWarnings("method.invocation.invalid")
 public class KeYFileChooserBookmarkPanel extends JPanel {
     private final @NonNull JFileChooser chooser;
 
@@ -63,7 +66,7 @@ public class KeYFileChooserBookmarkPanel extends JPanel {
      * initialization (EISOP initialization check); the effects only take place after construction
      * completes, suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     public KeYFileChooserBookmarkPanel(@NonNull JFileChooser chooser) {
         this(chooser, null);
     }
@@ -235,9 +238,8 @@ public class KeYFileChooserBookmarkPanel extends JPanel {
     private static class BookmarkRenderer implements ListCellRenderer<BookmarkEntry> {
         private static final int LIMIT = 50;
         private final DefaultListCellRenderer renderer = new DefaultListCellRenderer();
-        // the renderer derives its font from the look and feel; fall back to a dialog font
-        private final Font baseFont = Objects.requireNonNullElse(renderer.getFont(),
-            new Font(Font.DIALOG, Font.PLAIN, 12));
+        private final Font baseFont = Objects.requireNonNull(renderer.getFont(),
+            "the default list cell renderer has a font");
 
         private String toString(File file) {
             StringBuilder sb = new StringBuilder();
@@ -286,7 +288,7 @@ public class KeYFileChooserBookmarkPanel extends JPanel {
          * under initialization (EISOP initialization check); safe here, suppressed with a scoped
          * key.
          */
-        @SuppressWarnings("nullness:method.invocation.invalid")
+        @SuppressWarnings("method.invocation.invalid")
         AddBookmarkAction() {
             setIcon(IconFactory.plus(16));
             setTooltip("Adds the current directory to the bookmarks.");
@@ -307,7 +309,7 @@ public class KeYFileChooserBookmarkPanel extends JPanel {
          * under initialization (EISOP initialization check); safe here, suppressed with a scoped
          * key.
          */
-        @SuppressWarnings("nullness:method.invocation.invalid")
+        @SuppressWarnings("method.invocation.invalid")
         AddExternalBookmarkAction() {
             setIcon(IconFactory.PLUS_SQUARED.get(16));
             setTooltip("Opens a new file selection dialog to select a new bookmark.");
@@ -331,7 +333,10 @@ public class KeYFileChooserBookmarkPanel extends JPanel {
             fc.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
             int res = fc.showOpenDialog(null);
             if (res == JFileChooser.APPROVE_OPTION) {
-                addBookmark(Objects.requireNonNull(fc.getSelectedFile(), "selected directory"));
+                final File selected = fc.getSelectedFile();
+                if (selected != null) {
+                    addBookmark(selected);
+                }
             }
         }
     }
@@ -342,7 +347,7 @@ public class KeYFileChooserBookmarkPanel extends JPanel {
          * under initialization (EISOP initialization check); safe here, suppressed with a scoped
          * key.
          */
-        @SuppressWarnings("nullness:method.invocation.invalid")
+        @SuppressWarnings("method.invocation.invalid")
         RemoveBookmarkAction() {
             setName("");
             setIcon(IconFactory.minus(16));

@@ -67,8 +67,8 @@ public class JavacSettingsProvider extends SettingsPanel implements SettingsProv
      * under initialization (EISOP initialization check); all of them only materialize once the
      * panel is shown after construction, suppressed with a scoped key.
      */
-    @SuppressWarnings({ "nullness:method.invocation.invalid",
-        "nullness:dereference.of.nullable" })
+    // the item listener below is only notified after the constructor assigned the fields
+    @SuppressWarnings({ "method.invocation.invalid", "dereference.of.nullable" })
     public JavacSettingsProvider() {
         pCenter.add(new JLabel(INTRO_LABEL), new CC().span().alignX("left"));
         useProcessors = addCheckBox(

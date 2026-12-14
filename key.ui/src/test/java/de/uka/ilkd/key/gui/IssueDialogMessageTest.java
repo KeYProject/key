@@ -104,10 +104,12 @@ public class IssueDialogMessageTest {
             assertTrue(
                 msgs.stream().anyMatch(m -> m.getText().contains("Java syntax error")),
                 "the dialog should show the concrete Java error, but got: " + msgs);
-            PositionedIssueString issue = msgs.stream().filter(m -> {
-                URI fileUri = m.getLocation().getFileUri();
-                return fileUri != null && fileUri.toString().endsWith("Broken.java");
-            }).findFirst().orElseThrow();
+            PositionedIssueString issue = msgs.stream()
+                    .filter(m -> {
+                        final var fileUri = m.getLocation().getFileUri();
+                        return fileUri != null && fileUri.toString().endsWith("Broken.java");
+                    })
+                    .findFirst().orElseThrow();
             assertEquals(2, issue.getLocation().getPosition().line(),
                 "the underline should point at line 2 of Broken.java");
         } finally {

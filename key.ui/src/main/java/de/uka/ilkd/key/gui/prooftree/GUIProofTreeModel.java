@@ -71,9 +71,8 @@ public class GUIProofTreeModel implements TreeModel, java.io.Serializable {
             }
         }
 
-        // the listener only fires once the model is attached, which the EISOP initialization
-        // check cannot see from this constructor
         @SuppressWarnings("method.invocation.invalid")
+        // the listener is only notified after the model is fully constructed
         GoalListener goalListener = new GoalListener() {
 
             @Override
@@ -333,7 +332,7 @@ public class GUIProofTreeModel implements TreeModel, java.io.Serializable {
      *         below {@link #getChildCount(Object)}, so the {@code null} case is never reached on
      *         the happy path; the return type is suppressed with a scoped key.
      */
-    @SuppressWarnings({ "NullAway", "nullness:return.type.incompatible" })
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     @Override
     public synchronized Object getChild(Object parent, int index) {
         if (bypassNodeFilter()) {
@@ -426,7 +425,7 @@ public class GUIProofTreeModel implements TreeModel, java.io.Serializable {
      *         loaded-proof case guards the root node before passing it on, because a loaded proof
      *         always has a root.
      */
-    @SuppressWarnings({ "NullAway", "nullness:return.type.incompatible" })
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     @Override
     public synchronized Object getRoot() {
         if (proof == null) {

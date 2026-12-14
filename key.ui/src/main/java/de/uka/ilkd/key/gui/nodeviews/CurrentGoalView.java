@@ -67,8 +67,8 @@ public final class CurrentGoalView extends SequentView implements Autoscroll {
      *        correspondingly typed by the checker while only used after construction completes,
      *        suppressed with scoped keys.
      */
-    @SuppressWarnings({ "nullness:method.invocation.invalid",
-        "nullness:argument.type.incompatible", "nullness:assignment.type.incompatible" })
+    @SuppressWarnings({ "method.invocation.invalid",
+        "argument.type.incompatible", "assignment.type.incompatible" })
     public CurrentGoalView(MainWindow mainWindow) {
         super(mainWindow);
         this.mediator = mainWindow.getMediator();
@@ -96,7 +96,8 @@ public final class CurrentGoalView extends SequentView implements Autoscroll {
                 refreshHighlightning = enableDnD;
 
                 // disable drag and drop instantiation of taclets
-                Objects.requireNonNull(getDropTarget(), "drop target").setActive(false);
+                Objects.requireNonNull(getDropTarget(),
+                    "drag and drop is enabled for the goal view").setActive(false);
             }
 
             /**
@@ -112,7 +113,8 @@ public final class CurrentGoalView extends SequentView implements Autoscroll {
                 refreshHighlightning = true;
 
                 // enable drag and drop instantiation of taclets
-                Objects.requireNonNull(getDropTarget(), "drop target").setActive(true);
+                Objects.requireNonNull(getDropTarget(),
+                    "drag and drop is enabled for the goal view").setActive(true);
             }
 
             /**

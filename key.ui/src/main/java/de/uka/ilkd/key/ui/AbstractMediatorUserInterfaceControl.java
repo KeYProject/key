@@ -64,7 +64,7 @@ public abstract class AbstractMediatorUserInterfaceControl extends AbstractUserI
      * this instance, which is not used before construction completes, suppressed with a scoped
      * key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     private final MediatorProofControl proofControl = createProofControl();
 
     private ProofMacro autoMacro = new SkipMacro();
@@ -231,10 +231,9 @@ public abstract class AbstractMediatorUserInterfaceControl extends AbstractUserI
         proofName = MiscTools.removeFileExtension(proofName);
         final String filename = MiscTools.toValidFileName(proofName) + ".proof";
         final Path proofFolder;
-        // bind the location to a local: the refinement is lost at the second accessor call
-        final Path proofFileLocation = proof.getProofFile();
-        if (proofFileLocation != null) {
-            proofFolder = proofFileLocation.getParent();
+        final Path proofFile = proof.getProofFile();
+        if (proofFile != null) {
+            proofFolder = proofFile.getParent();
         } else { // happens when a Java file is loaded
             proofFolder = ProofIndependentSettings.DEFAULT_INSTANCE.getGeneralSettings()
                     .getLastUsedPathEnsureFolder().toPath();
@@ -254,7 +253,7 @@ public abstract class AbstractMediatorUserInterfaceControl extends AbstractUserI
      * implementations only pass it on to logging and tolerate a {@code null}, suppressed with a
      * scoped key.
      */
-    @SuppressWarnings({ "nullness:argument.type.incompatible", "NullAway" })
+    @SuppressWarnings({ "argument.type.incompatible", "NullAway" })
     private void reportSideProofSaveFailure(Exception e) {
         reportException(this, null, e);
     }

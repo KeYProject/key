@@ -43,7 +43,7 @@ public abstract class AuxiliaryContractSelectionPanel<T extends AuxiliaryContrac
      * initialization (EISOP initialization check); the layout is only computed when the panel is
      * displayed, i.e. after construction completes, suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     protected AuxiliaryContractSelectionPanel(final Services services,
             final boolean multipleSelection) {
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
@@ -71,15 +71,16 @@ public abstract class AuxiliaryContractSelectionPanel<T extends AuxiliaryContrac
         final Services serv = services;
         contractList.setCellRenderer(new DefaultListCellRenderer() {
             private static final long serialVersionUID = 9088858130231994408L;
-            // the look-and-feel font is inherited from the renderer's super state, which the
-            // EISOP initialization check cannot see from this field initializer
             @SuppressWarnings("initialization.method.invocation.invalid")
-            private final Font PLAINFONT = plainFont(getFont());
+            // the renderer gets its font from the look and feel during construction
+            private final Font PLAINFONT = Objects.requireNonNull(getFont(),
+                "the renderer has a font").deriveFont(Font.PLAIN);
 
             public Component getListCellRendererComponent(JList<?> list, @Nullable Object value,
                     int index, boolean isSelected, boolean cellHasFocus) {
                 @SuppressWarnings("unchecked")
-                T contract = (T) Objects.requireNonNull(value, "contract entry");
+                T contract = (T) Objects.requireNonNull(value,
+                    "the contract list has no null entries");
                 Component supComp = super.getListCellRendererComponent(list, value, index,
                     isSelected, cellHasFocus);
 

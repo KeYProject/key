@@ -28,7 +28,7 @@ public class OpenFileAction extends MainWindowAction {
      * standalone GUI entry point after {@code PathConfig} setup, and the previous code crashed
      * with a NPE for a missing directory anyway (explicit crash-equivalent guard).
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     public OpenFileAction(MainWindow mainWindow) {
         super(mainWindow);
         setName("Load...");
@@ -47,7 +47,8 @@ public class OpenFileAction extends MainWindowAction {
         int result = fc.showOpenDialog(mainWindow);
 
         if (result == JFileChooser.APPROVE_OPTION) {
-            Path file = Objects.requireNonNull(fc.getSelectedFile(), "selected file").toPath();
+            Path file = Objects.requireNonNull(fc.getSelectedFile(),
+                "an approved selection has a file").toPath();
 
             // special case proof bundles -> allow to select the proof to load
             if (ProofSelectionDialog.isProofBundle(file)) {

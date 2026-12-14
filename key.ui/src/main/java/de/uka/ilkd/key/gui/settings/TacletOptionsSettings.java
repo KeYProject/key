@@ -60,8 +60,8 @@ public class TacletOptionsSettings extends SimpleSettingsPanel implements Settin
      * {@link #setChoiceSettings(ChoiceSettings)} and {@link #layoutHead()} before the panel is
      * displayed, suppressed with scoped keys.
      */
-    @SuppressWarnings({ "nullness:method.invocation.invalid",
-        "nullness:initialization.fields.uninitialized", "NullAway" })
+    @SuppressWarnings({ "method.invocation.invalid",
+        "initialization.fields.uninitialized", "NullAway" })
     public TacletOptionsSettings() {
         setHeaderText(getDescription());
         pCenter.setLayout(new MigLayout(new LC().fillX(), new AC().fill().grow().gap("3mm")));
@@ -243,8 +243,6 @@ public class TacletOptionsSettings extends SimpleSettingsPanel implements Settin
     protected JComponent mkExplanation(String explanation) {
         JTextArea explanationArea = new JTextArea() {
             @Override
-            // Swing resets the background to the look-and-feel default when {@code null} is
-            // passed
             public void setBackground(@Nullable Color bg) {
                 super.setBackground(bg);
             }
@@ -353,7 +351,7 @@ public class TacletOptionsSettings extends SimpleSettingsPanel implements Settin
      * @param cat The category of the choice
      * @param entry The current choice
      */
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     private void checkForDifferingOptions(JLabel lbl, String cat, @Nullable ChoiceEntry entry) {
         if (loadedProof != null) {
             String choiceOfLoadedProof =

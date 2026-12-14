@@ -830,20 +830,17 @@ public final class SourceView extends JComponent {
                                                             "no source collection registered");
                                                     sources.addRelevantFile(
                                                         posInf.getURI().get());
-                                                } else {
-                                                    // bind the URI to a local: the refinement is
-                                                    // lost at the source collection lookup
-                                                    URI parentClassURI =
-                                                        posInf.getParentClassURI();
-                                                    if (parentClassURI != null) {
-                                                        ProofJavaSourceCollection sources =
-                                                            Objects.requireNonNull(
-                                                                node.proof()
-                                                                        .lookup(
-                                                                            ProofJavaSourceCollection.class),
-                                                                "no source collection registered");
-                                                        sources.addRelevantFile(parentClassURI);
-                                                    }
+                                                } else if (posInf.getParentClassURI() != null) {
+                                                    ProofJavaSourceCollection sources =
+                                                        Objects.requireNonNull(
+                                                            node.proof()
+                                                                    .lookup(
+                                                                        ProofJavaSourceCollection.class),
+                                                            "no source collection registered");
+                                                    sources.addRelevantFile(
+                                                        Objects.requireNonNull(
+                                                            posInf.getParentClassURI(),
+                                                            "the class of the outer class URI"));
                                                 }
                                             }
                                         }
@@ -967,9 +964,8 @@ public final class SourceView extends JComponent {
          */
         private final JTextPane textPane = new JTextPane() {
             @Override
-            // the annotated JDK declares the inherited return type as non-null although every
-            // Swing tooltip lookup may legitimately yield "no tooltip"
             @SuppressWarnings("override.return.invalid")
+            // Swing permits a null tooltip, which means "no tooltip"
             public @Nullable String getToolTipText(MouseEvent mouseEvent) {
                 if (!ProofIndependentSettings.DEFAULT_INSTANCE.getViewSettings()
                         .isShowSourceViewTooltips()) {
@@ -1015,8 +1011,8 @@ public final class SourceView extends JComponent {
          * check); the effects only take place after construction completes, suppressed with
          * scoped keys.
          */
-        @SuppressWarnings({ "nullness:initialization.fields.uninitialized",
-            "nullness:method.invocation.invalid", "NullAway" })
+        @SuppressWarnings({ "initialization.fields.uninitialized",
+            "method.invocation.invalid", "NullAway" })
         private Tab(URI fileURI, InputStream stream) {
             this.absoluteFileName = fileURI;
             this.simpleFileName = extractFileName(fileURI);
@@ -1102,10 +1098,9 @@ public final class SourceView extends JComponent {
                 @Override
                 public void mouseMoved(MouseEvent e) {
                     synchronized (SourceView.this) {
-                        // bind the field to a local: the refinement is lost at getPoint()
-                        Highlight currentHighlight = selectionHL;
-                        if (currentHighlight != null) {
-                            paintSelectionHighlight(e.getPoint(), currentHighlight);
+                        final var highlight = selectionHL;
+                        if (highlight != null) {
+                            paintSelectionHighlight(e.getPoint(), highlight);
                         }
                     }
                 }

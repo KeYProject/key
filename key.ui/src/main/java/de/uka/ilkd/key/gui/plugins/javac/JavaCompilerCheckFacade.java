@@ -86,8 +86,7 @@ public class JavaCompilerCheckFacade {
                         "line", it.location.getPosition().line(),
                         "column", it.location.getPosition().column(),
                         "additionalInfo", it.getAdditionalInfo());
-                    // bind the URI to a local: the refinement is lost at the map creation
-                    var fileUri = it.location.fileUri();
+                    final var fileUri = it.location.fileUri();
                     if (fileUri != null) {
                         map = new TreeMap<>(map);
                         map.put("fileUri", fileUri.toString());
@@ -121,7 +120,7 @@ public class JavaCompilerCheckFacade {
      *        should be called with
      * @return future providing the list of diagnostics
      */
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     public static @NonNull CompletableFuture<List<PositionedIssueString>> checkExternally(
             @Nullable Path bootClassPath, List<Path> classPath, Path javaPath,
             JavacSettings settings) {
@@ -230,7 +229,7 @@ public class JavaCompilerCheckFacade {
      *        should be called with
      * @return future providing the list of diagnostics
      */
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     public static @NonNull CompletableFuture<List<PositionedIssueString>> check(
             @Nullable Path bootClassPath, List<Path> classPath, Path javaPath,
             JavacSettings settings) {

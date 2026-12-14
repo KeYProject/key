@@ -39,7 +39,7 @@ public class HeatmapSettingsAction extends MainWindowAction {
      * initialization check); safe here since these configure the local action only, suppressed
      * with a scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     public HeatmapSettingsAction(MainWindow mainWindow) {
         super(mainWindow);
         setName("Heatmap Options");
@@ -55,8 +55,9 @@ public class HeatmapSettingsAction extends MainWindowAction {
             }
 
             @Override
-            // the listener ignores the event and re-queries the selection model, so a
-            // fresh event is passed instead of a placeholder null
+            // deliberate null event: the listener re-queries the selection model and ignores the
+            // event itself
+            @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
             public void selectedProofChanged(KeYSelectionEvent<Proof> e) {
                 selectedNodeChanged(
                     new KeYSelectionEvent<>(getMediator().getSelectionModel()));

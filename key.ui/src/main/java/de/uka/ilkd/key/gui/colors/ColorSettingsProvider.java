@@ -42,8 +42,8 @@ public class ColorSettingsProvider extends SimpleSettingsPanel implements Settin
      * check can therefore not verify the model field, and the header texts are set while the
      * receiver is still under initialization, both suppressed with scoped keys.
      */
-    @SuppressWarnings({ "nullness:initialization.fields.uninitialized",
-        "nullness:method.invocation.invalid", "NullAway" })
+    @SuppressWarnings({ "initialization.fields.uninitialized",
+        "method.invocation.invalid", "NullAway" })
     public ColorSettingsProvider() {
         super();
         setHeaderText(getDescription());
@@ -81,12 +81,13 @@ public class ColorSettingsProvider extends SimpleSettingsPanel implements Settin
             @Override
             public Component getTableCellRendererComponent(JTable table, @Nullable Object value,
                     boolean isSelected, boolean hasFocus, int row, int column) {
-                Color c = (Color) Objects.requireNonNull(value, "color entry");
+                Color c = (Color) Objects.requireNonNull(value,
+                    "the colour table has no null entries");
                 String s = ColorSettings.toHex(c);
                 JLabel lbl = (JLabel) super.getTableCellRendererComponent(table, s, isSelected,
                     hasFocus, row, column);
                 lbl.setIcon(drawRect(c,
-                    Objects.requireNonNull(lbl.getFont(), "label font").getSize()));
+                    Objects.requireNonNull(lbl.getFont(), "the label has a font").getSize()));
                 return lbl;
             }
 
@@ -199,7 +200,7 @@ class HexColorCellEditor extends DefaultCellEditor {
      * initialization (EISOP initialization check); they only fire once the editor is used in the
      * table, by which time construction has completed, suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     HexColorCellEditor(JTextField textField) {
         super(textField);
 

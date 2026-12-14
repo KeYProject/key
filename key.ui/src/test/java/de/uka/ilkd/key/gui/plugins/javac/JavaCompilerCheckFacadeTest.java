@@ -57,7 +57,7 @@ class JavaCompilerCheckFacadeTest {
                 .orElseThrow();
         assertEquals(3, dup.location.getPosition().line(),
             "the duplicate is on line 3, but location was: " + dup.location);
-        URI fileUri = dup.location.fileUri();
+        final var fileUri = dup.location.fileUri();
         assertTrue(fileUri != null && fileUri.toString().endsWith("Dup.java"));
     }
 

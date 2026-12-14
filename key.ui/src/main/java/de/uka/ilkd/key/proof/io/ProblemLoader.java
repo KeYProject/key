@@ -47,7 +47,7 @@ public final class ProblemLoader extends AbstractProblemLoader {
      * possibly-{@code null} value, which the loader tolerates (it only consults the properties
      * when forcing is requested), suppressed with a scoped key.
      */
-    @SuppressWarnings({ "nullness:argument.type.incompatible", "NullAway" })
+    @SuppressWarnings({ "argument.type.incompatible", "NullAway" })
     public ProblemLoader(Path file, @Nullable List<Path> classPath, @Nullable Path bootClassPath,
             @Nullable List<Path> includes, Profile profileOfNewProofs,
             boolean forceNewProfileOfNewProofs, KeYMediator mediator,
@@ -152,8 +152,7 @@ public final class ProblemLoader extends AbstractProblemLoader {
                     } finally {
                         mediator.startInterface(true);
                         if (message != null) {
-                            // read the input once: it is null while no problem is loaded yet
-                            EnvInput envInput = getEnvInput();
+                            final var envInput = getEnvInput();
                             final String errorMessage = "Failed to load "
                                 + (envInput == null ? "problem/proof" : envInput.name());
                             mediator.notify(new ExceptionFailureEvent(errorMessage, message));

@@ -126,7 +126,7 @@ public class AbstractionPredicatesChoiceDialog extends JDialog {
      * while the receiver is still under initialization (EISOP initialization check); the
      * effects only take place after construction completes, suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     private AbstractionPredicatesChoiceDialog() {
         super(MAIN_WINDOW_INSTANCE, DIALOG_TITLE, true);
         setSize(INITIAL_SIZE);
@@ -300,8 +300,8 @@ public class AbstractionPredicatesChoiceDialog extends JDialog {
                     placeholdersProblemsListData.clear();
                 } catch (Exception e) {
                     placeholdersProblemsListData.clear();
-                    placeholdersProblemsListData.add(
-                        Objects.requireNonNullElse(e.getMessage(), e.toString()));
+                    final String message = e.getMessage();
+                    placeholdersProblemsListData.add(message == null ? e.toString() : message);
                     LOGGER.error("Exception!", e);
                 }
             }
@@ -421,8 +421,8 @@ public class AbstractionPredicatesChoiceDialog extends JDialog {
                     }
                 } catch (Exception e) {
                     abstrPredProblemsListData.clear();
-                    abstrPredProblemsListData.add(
-                        Objects.requireNonNullElse(e.getMessage(), e.toString()));
+                    final String message = e.getMessage();
+                    abstrPredProblemsListData.add(message == null ? e.toString() : message);
                     LOGGER.error("Exception!", e);
                 }
             }
@@ -760,7 +760,7 @@ public class AbstractionPredicatesChoiceDialog extends JDialog {
                             index, isSelected, cellHasFocus);
                     result.setText(abstrPredToStringRepr(
                         (Optional<AbstractPredicateAbstractionDomainElement>) Objects
-                                .requireNonNull(value, "domain element")));
+                                .requireNonNull(value, "the predicate list has no null entries")));
                     return result;
                 }
             });
@@ -797,7 +797,7 @@ public class AbstractionPredicatesChoiceDialog extends JDialog {
                     @SuppressWarnings("unchecked")
                     final Optional<AbstractPredicateAbstractionDomainElement> maybeDomElem = //
                         (Optional<AbstractPredicateAbstractionDomainElement>) Objects
-                                .requireNonNull(value, "domain element");
+                                .requireNonNull(value, "the predicate table has no null entries");
                     result.setText(abstrPredToStringRepr(maybeDomElem));
                     return result;
                 }

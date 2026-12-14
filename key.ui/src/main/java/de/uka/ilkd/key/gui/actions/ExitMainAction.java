@@ -38,7 +38,7 @@ public class ExitMainAction extends MainWindowAction {
      * The action-configuration setters are called on {@code this} while the receiver is still
      * under initialization (EISOP initialization check); safe here, suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     public ExitMainAction(MainWindow mainWindow) {
         super(mainWindow);
         setName("Exit");
@@ -46,9 +46,8 @@ public class ExitMainAction extends MainWindowAction {
         setTooltip("Leave KeY.");
     }
 
-    // the listener only fires once the application is running, which the EISOP initialization
-    // check cannot see from this field initializer
     @SuppressWarnings("method.invocation.invalid")
+    // the listener is only notified after the action is fully constructed
     public final WindowListener windowListener = new WindowAdapter() {
         @Override
         public void windowClosing(java.awt.event.WindowEvent e) {

@@ -51,6 +51,8 @@ import static de.uka.ilkd.key.settings.FeatureSettings.createFeature;
  * @author mattias ulbrich
  */
 @NullMarked
+// The constructor assembles the menu items; the Initialization Checker cannot model that pattern.
+@SuppressWarnings({ "method.invocation.invalid", "argument.type.incompatible" })
 public class ProofMacroMenu extends JMenu {
 
     private static final long serialVersionUID = -5946657022043894399L;

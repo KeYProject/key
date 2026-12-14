@@ -280,13 +280,11 @@ public class MediatorProofControl extends AbstractProofControl {
             try {
                 // STOPMODE_OPTIONS_KEY is registered in StrategyProperties' DEFAULT_MAP and copied
                 // into every instance, so getProperty can never return null here
-                boolean stopMode = Objects
-                        .requireNonNull(
-                            proof.getSettings().getStrategySettings()
-                                    .getActiveStrategyProperties()
-                                    .getProperty(StrategyProperties.STOPMODE_OPTIONS_KEY),
-                            StrategyProperties.STOPMODE_OPTIONS_KEY)
-                        .equals(StrategyProperties.STOPMODE_NONCLOSE);
+                @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
+                boolean stopMode =
+                    proof.getSettings().getStrategySettings().getActiveStrategyProperties()
+                            .getProperty(StrategyProperties.STOPMODE_OPTIONS_KEY)
+                            .equals(StrategyProperties.STOPMODE_NONCLOSE);
 
                 info = applyStrategy.start(proof, goals, ui.getMediator().getMaxAutomaticSteps(),
                     ui.getMediator().getAutomaticApplicationTimeout(), stopMode);

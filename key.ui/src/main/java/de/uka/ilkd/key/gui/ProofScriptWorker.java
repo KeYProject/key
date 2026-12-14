@@ -63,7 +63,7 @@ public class ProofScriptWorker extends SwingWorker<@Nullable Object, ProofScript
      * check nevertheless analyzes the field initializer's method reference under initialization,
      * suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:methodref.receiver.bound.invalid")
+    @SuppressWarnings("methodref.receiver.bound.invalid")
     private final Consumer<ProofScriptEngine.Message> observer = this::publish;
 
     /**
@@ -134,7 +134,7 @@ public class ProofScriptWorker extends SwingWorker<@Nullable Object, ProofScript
      * document treats as "use the current attributes"; the JDK declares a non-null parameter, so
      * the deliberate {@code null} is suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     @Override
     protected void process(List<ProofScriptEngine.Message> chunks) {
         Document doc = logArea.getDocument();
@@ -147,8 +147,7 @@ public class ProofScriptWorker extends SwingWorker<@Nullable Object, ProofScript
                 if (exec.command().startsWith("'echo ")) {
                     continue;
                 }
-                // bind the location to a local: accessor calls are not refined by the checker
-                var location = java.util.Objects.requireNonNull(exec.location());
+                final var location = java.util.Objects.requireNonNull(exec.location());
                 URI fileUri = location.getFileUri();
                 if (fileUri != null) {
                     message.append(fileUri).append(":");

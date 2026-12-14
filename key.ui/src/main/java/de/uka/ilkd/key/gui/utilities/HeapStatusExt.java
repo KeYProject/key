@@ -50,6 +50,8 @@ public class HeapStatusExt implements KeYGuiExtension, KeYGuiExtension.StatusLin
             var j = new JPopupMenu("Heap");
             progressBar.addMouseListener(new MouseAdapter() {
                 @Override
+                @SuppressWarnings("argument.type.incompatible")
+                // the action does not read its event
                 public void mouseClicked(MouseEvent e) {
                     // the action ignores the event, but the listener contract requires one
                     actionRunGc.actionPerformed(
@@ -69,7 +71,7 @@ public class HeapStatusExt implements KeYGuiExtension, KeYGuiExtension.StatusLin
          * under initialization (EISOP initialization check); the timer and the popup only take
          * effect after construction completes, suppressed with a scoped key.
          */
-        @SuppressWarnings("nullness:method.invocation.invalid")
+        @SuppressWarnings("method.invocation.invalid")
         public HeapStatusComponent() {
             super(BoxLayout.X_AXIS);
             add(progressBar);
@@ -115,7 +117,7 @@ public class HeapStatusExt implements KeYGuiExtension, KeYGuiExtension.StatusLin
              * initialization check); the name only materializes after construction, suppressed
              * with a scoped key.
              */
-            @SuppressWarnings("nullness:method.invocation.invalid")
+            @SuppressWarnings("method.invocation.invalid")
             RunGcAction() {
                 setName("Run Gc");
             }
@@ -146,7 +148,7 @@ public class HeapStatusExt implements KeYGuiExtension, KeYGuiExtension.StatusLin
              * (EISOP initialization check); the settings only take effect after construction,
              * suppressed with a scoped key.
              */
-            @SuppressWarnings("nullness:method.invocation.invalid")
+            @SuppressWarnings("method.invocation.invalid")
             ShowMonitoringAction() {
                 setName("Open JConsole");
                 pathJConsole = findJConsole();

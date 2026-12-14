@@ -92,8 +92,8 @@ public class AssumesSelectionPanel extends JPanel {
      * after construction completes, and the mediator always provides services while the panel
      * is in use, suppressed with scoped keys.
      */
-    @SuppressWarnings({ "nullness:method.invocation.invalid",
-        "nullness:argument.type.incompatible" })
+    @SuppressWarnings({ "method.invocation.invalid",
+        "argument.type.incompatible" })
     public AssumesSelectionPanel(TacletInstantiationModel model, KeYMediator mediator,
             Runnable onChange) {
         this.model = model;
@@ -179,9 +179,8 @@ public class AssumesSelectionPanel extends JPanel {
         }
         JList<AssumesFormulaInstantiation> list = new JList<>(lm) {
             @Override
-            // the annotated JDK declares the inherited return type as non-null although a list
-            // position without a tooltip may legitimately yield "no tooltip"
             @SuppressWarnings("override.return.invalid")
+            // Swing permits a null tooltip, which means "no tooltip"
             public @Nullable String getToolTipText(MouseEvent e) {
                 int idx = locationToIndex(e.getPoint());
                 return idx >= 0 ? TmText.htmlTooltip(text(getModel().getElementAt(idx))) : null;

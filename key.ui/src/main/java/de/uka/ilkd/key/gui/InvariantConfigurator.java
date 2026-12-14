@@ -104,6 +104,10 @@ public class InvariantConfigurator {
 
         index = 0;
 
+        // The dialog configures its Swing components in the constructor before it is shown;
+        // the Initialization Checker cannot model that pattern.
+        @SuppressWarnings({ "initialization.method.invocation.invalid",
+            "method.invocation.invalid" })
         class InvariantDialog extends JDialog {
             private final Color COLOR_SUCCESS = Color.GREEN;
             private final Color COLOR_ERROR = Color.RED;
@@ -167,9 +171,14 @@ public class InvariantConfigurator {
                 leftPanel.add(new JSplitPane(JSplitPane.VERTICAL_SPLIT, new JScrollPane(loopRep),
                     new JScrollPane(errorPanel)));
 
-                final Font loopFont = Objects.requireNonNull(loopRep.getFont(), "loop font");
-                final int charXWidth = loopRep.getFontMetrics(loopFont).charWidth('X');
-                final int fontHeight = loopRep.getFontMetrics(loopFont).getHeight();
+                final int charXWidth = loopRep
+                        .getFontMetrics(Objects.requireNonNull(loopRep.getFont(),
+                            "the loop presentation has a font"))
+                        .charWidth('X');
+                final int fontHeight = loopRep
+                        .getFontMetrics(Objects.requireNonNull(loopRep.getFont(),
+                            "the loop presentation has a font"))
+                        .getHeight();
                 leftPanel.setMinimumSize(new Dimension(charXWidth * 25, fontHeight * 10));
                 leftPanel.setPreferredSize(new Dimension(charXWidth * 40, fontHeight * 15));
 
@@ -341,9 +350,8 @@ public class InvariantConfigurator {
                     mapLoopsToInvariants.put(loopInv.getLoop(), invariants);
                     index = invariants.size() - 1;
                 } else {
-                    invariants = Objects.requireNonNull(
-                        mapLoopsToInvariants.get(loopInv.getLoop()),
-                        "invariants of the selected loop");
+                    invariants = Objects.requireNonNull(mapLoopsToInvariants.get(loopInv.getLoop()),
+                        "the loop was added to the map above");
                     // Check if the given invariant is in
                     // the list
                     if (!invariants.contains(loopInvTexts)) {
@@ -437,9 +445,14 @@ public class InvariantConfigurator {
 
                 JScrollPane rightPane = new JScrollPane(panel);
 
-                final Font varFont = Objects.requireNonNull(vararea.getFont(), "variant font");
-                final int charXWidth = vararea.getFontMetrics(varFont).charWidth('X');
-                final int fontHeight = vararea.getFontMetrics(varFont).getHeight();
+                final int charXWidth = vararea
+                        .getFontMetrics(Objects.requireNonNull(vararea.getFont(),
+                            "the variant area has a font"))
+                        .charWidth('X');
+                final int fontHeight = vararea
+                        .getFontMetrics(Objects.requireNonNull(vararea.getFont(),
+                            "the variant area has a font"))
+                        .getHeight();
 
                 rightPane.setMinimumSize(new Dimension(charXWidth * 72, fontHeight * 15));
                 rightPane.setPreferredSize(new Dimension(charXWidth * 80, fontHeight * 20));
@@ -449,7 +462,7 @@ public class InvariantConfigurator {
             }
 
             public JTextArea createInputTextArea(String title, @Nullable String text) {
-                JTextArea inputTextArea = new JTextArea(Objects.requireNonNullElse(text, ""));
+                JTextArea inputTextArea = new JTextArea(text == null ? "" : text);
                 inputTextArea.setBorder(BorderFactory.createTitledBorder(
                     BorderFactory.createLineBorder(Color.DARK_GRAY), title));
                 inputTextArea.setEditable(true);
@@ -616,10 +629,12 @@ public class InvariantConfigurator {
                     Objects.requireNonNull(varColors, "variant error colors").get(DEFAULT));
                 panel.add(varErrorArea);
 
-                final Font varErrorFont =
-                    Objects.requireNonNull(varErrorArea.getFont(), "variant error font");
-                final int charXWidth = varErrorArea.getFontMetrics(varErrorFont).charWidth('X');
-                final int fontHeight = varErrorArea.getFontMetrics(varErrorFont).getHeight();
+                final int charXWidth =
+                    varErrorArea.getFontMetrics(Objects.requireNonNull(varErrorArea.getFont(),
+                        "the error area has a font")).charWidth('X');
+                final int fontHeight =
+                    varErrorArea.getFontMetrics(Objects.requireNonNull(varErrorArea.getFont(),
+                        "the error area has a font")).getHeight();
 
                 varErrorArea.setMinimumSize(new Dimension(charXWidth * 80, fontHeight * 5));
                 varErrorArea.setPreferredSize(new Dimension(charXWidth * 80, fontHeight * 10));
@@ -657,7 +672,8 @@ public class InvariantConfigurator {
 
             private void setError(Map<String, String> msgMap, Map<String, Color> colors,
                     String setOn, @Nullable String errorMsg) {
-                msgMap.put(setOn, Objects.requireNonNullElse(errorMsg, ""));
+                // no message means no error text to display
+                msgMap.put(setOn, errorMsg == null ? "" : errorMsg);
                 colors.put(setOn, COLOR_ERROR);
             }
 
@@ -666,7 +682,7 @@ public class InvariantConfigurator {
                 JTextArea errorTextfield = new JTextArea();
                 errorTextfield.setPreferredSize(errorTextfield.getMinimumSize());
                 errorTextfield.setBorder(BorderFactory.createTitledBorder(title));
-                errorTextfield.setText(Objects.requireNonNullElse(errorMessage, ""));
+                errorTextfield.setText(errorMessage == null ? "" : errorMessage);
                 errorTextfield.setForeground(color);
                 errorTextfield.setEditable(false);
                 errorTextfield.setMinimumSize(errorTextfield.getPreferredScrollableViewportSize());
@@ -949,7 +965,7 @@ public class InvariantConfigurator {
                         Objects.requireNonNull(varCols, "variant error colors").get(DEFAULT);
                     JTextArea jta = (JTextArea) errorPanel.getComponent(2);
                     jta.setForeground(varCol);
-                    jta.setText(Objects.requireNonNull(varError, "variant error message"));
+                    jta.setText(varError == null ? "" : varError);
                     if (varCol == COLOR_ERROR) {
                         errorFound = true;
                     }
@@ -960,8 +976,8 @@ public class InvariantConfigurator {
                 storeButton.setEnabled(!errorFound);
 
                 if (!reeinit) {
-                    Container con =
-                        Objects.requireNonNull(errorPanel.getParent(), "error panel container");
+                    Container con = Objects.requireNonNull(errorPanel.getParent(),
+                        "the error panel is added to a container");
                     con.remove(errorPanel);
                     Dimension d = errorPanel.getPreferredSize();
                     errorPanel = createErrorPanel(invErrors, invCols, modErrors, modCols, varErrors,

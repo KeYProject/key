@@ -49,7 +49,7 @@ public class ClassTree extends JTree {
      * construction completes, suppressed with a scoped key. The icon map holds {@code null}
      * values for contract targets whose proof has not been started yet.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     public ClassTree(boolean addContractTargets, boolean skipLibraryClasses, Services services,
             Map<Pair<KeYJavaType, IObserverFunction>, @Nullable Icon> targetIcons) {
         super(new DefaultTreeModel(createTree(addContractTargets, skipLibraryClasses, services)));
@@ -64,8 +64,8 @@ public class ClassTree extends JTree {
 
             public Component getTreeCellRendererComponent(JTree tree, @Nullable Object value,
                     boolean sel, boolean expanded, boolean leaf, int row, boolean hasFocus) {
-                DefaultMutableTreeNode node = (DefaultMutableTreeNode) Objects
-                        .requireNonNull(value, "tree node");
+                DefaultMutableTreeNode node = (DefaultMutableTreeNode) Objects.requireNonNull(value,
+                    "the class tree has no null nodes");
                 Entry entry = (Entry) node.getUserObject();
 
                 Component result;

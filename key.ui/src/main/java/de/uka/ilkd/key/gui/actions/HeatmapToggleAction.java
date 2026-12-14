@@ -34,7 +34,7 @@ public class HeatmapToggleAction extends MainWindowAction {
      * action only and the registered listeners only fire after construction completes, suppressed
      * with a scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     public HeatmapToggleAction(MainWindow mainWindow) {
         super(mainWindow);
         setName("Toggle Heatmap");
@@ -62,8 +62,9 @@ public class HeatmapToggleAction extends MainWindowAction {
             }
 
             @Override
-            // the listener ignores the event and re-queries the selection model, so a
-            // fresh event is passed instead of a placeholder null
+            // deliberate null event: the listener re-queries the selection model and ignores the
+            // event itself
+            @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
             public void selectedProofChanged(KeYSelectionEvent<Proof> e) {
                 selectedNodeChanged(
                     new KeYSelectionEvent<>(getMediator().getSelectionModel()));

@@ -61,10 +61,9 @@ public class CurrentLineHighlighter implements Highlighter {
                 comp.getDocument().getDefaultRootElement().getElementIndex(caretPosition);
             try {
                 Rectangle2D modelToView =
-                    java.util.Objects.requireNonNull(component)
-                            .modelToView2D(component.getDocument()
-                                    .getDefaultRootElement().getElement(currentRow)
-                                    .getStartOffset());
+                    comp.modelToView2D(comp.getDocument()
+                            .getDefaultRootElement().getElement(currentRow)
+                            .getStartOffset());
                 graphics.setColor(color);
                 graphics.fillRect(0, (int) modelToView.getY(), comp.getWidth(),
                     (int) modelToView.getHeight());

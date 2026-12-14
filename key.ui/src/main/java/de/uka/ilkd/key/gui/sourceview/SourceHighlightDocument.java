@@ -41,9 +41,8 @@ public class SourceHighlightDocument extends DefaultStyledDocument {
     /**
      * The listener that triggers the re-parsing of the text.
      */
-    // the listener only fires once the document is in use, which the EISOP initialization check
-    // cannot see from this field initializer
     @SuppressWarnings("method.invocation.invalid")
+    // the listener is only notified after the document is fully constructed
     private final DocumentListener docListener = new DocumentListener() {
         @Override
         public void insertUpdate(DocumentEvent documentEvent) {
@@ -115,7 +114,7 @@ public class SourceHighlightDocument extends DefaultStyledDocument {
      *        receiver is still under initialization (EISOP initialization check); both only
      *        take effect after construction completes, suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     public SourceHighlightDocument(EditorLexer lexer) {
         this.lexer = lexer;
         // workaround for #1641: typing "enter" key shall insert only "\n", even on Windows

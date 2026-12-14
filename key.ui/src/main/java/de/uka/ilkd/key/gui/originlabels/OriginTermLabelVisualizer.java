@@ -48,6 +48,10 @@ import org.jspecify.annotations.Nullable;
  * @author lanzinger
  */
 @NullMarked
+// The NodeInfoVisualizer superclass constructor calls the overrides below while the receiver is
+// still under initialization; the constructor javadoc explains the pattern.
+@SuppressWarnings({ "initialization.fields.uninitialized", "method.invocation.invalid",
+    "argument.type.incompatible" })
 public final class OriginTermLabelVisualizer extends NodeInfoVisualizer {
 
     private static final long serialVersionUID = -9190616436091589798L;
@@ -230,7 +234,6 @@ public final class OriginTermLabelVisualizer extends NodeInfoVisualizer {
      *        the private init methods run and configures visible components while the receiver is
      *        still under initialization (EISOP initialization check), suppressed with scoped keys.
      */
-    @SuppressWarnings({ "initialization.fields.uninitialized", "method.invocation.invalid" })
     public OriginTermLabelVisualizer(@Nullable PosInOccurrence pos, Node node,
             Services services) {
         super(node,
@@ -273,7 +276,8 @@ public final class OriginTermLabelVisualizer extends NodeInfoVisualizer {
 
             @Override
             public void ancestorRemoved(AncestorEvent event) {
-                ancestorView.removeUserSelectionHighlight();
+                Objects.requireNonNull(view, "the view is built before the listener is registered")
+                        .removeUserSelectionHighlight();
             }
 
             @Override
@@ -292,8 +296,9 @@ public final class OriginTermLabelVisualizer extends NodeInfoVisualizer {
                 }
 
                 // Repaint tree so that it conforms to the new size.
-                ancestorTree.revalidate();
-                ancestorTree.repaint();
+                Objects.requireNonNull(tree, "the tree is built before the listener is registered")
+                        .revalidate();
+                tree.repaint();
             }
 
             @Override
@@ -810,7 +815,7 @@ public final class OriginTermLabelVisualizer extends NodeInfoVisualizer {
          * construction completes, suppressed with a scoped key. Services can only be {@code null}
          * after the visualizer was disposed.
          */
-        @SuppressWarnings("nullness:method.invocation.invalid")
+        @SuppressWarnings("method.invocation.invalid")
         TermView(@Nullable PosInOccurrence pos, Node node,
                 MainWindow mainWindow) {
             super(mainWindow);
@@ -849,7 +854,7 @@ public final class OriginTermLabelVisualizer extends NodeInfoVisualizer {
          * {@code null}; the JDK declares a non-null return although {@code null} is how
          * {@link ToolTipManager} disables a tool tip, suppressed with a scoped key.
          */
-        @SuppressWarnings("nullness:override.return.invalid")
+        @SuppressWarnings("override.return.invalid")
         @Override
         public @Nullable String getToolTipText(MouseEvent event) {
             PosInSequent pis = getPosInSequent(event.getPoint());

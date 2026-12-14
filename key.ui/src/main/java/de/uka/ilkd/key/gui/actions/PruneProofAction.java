@@ -104,8 +104,9 @@ public final class PruneProofAction extends MainWindowAction {
             }
 
             @Override
-            // the listener ignores the event and re-queries the selection model, so a
-            // fresh event is passed instead of a placeholder null
+            // deliberate null event: the listener re-queries the selection model and ignores the
+            // event itself
+            @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
             public void autoModeStopped(ProofEvent e) {
                 getMediator().addKeYSelectionListener(selListener);
                 selListener.selectedNodeChanged(

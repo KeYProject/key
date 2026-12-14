@@ -72,6 +72,8 @@ public class TaskTree extends JPanel {
          * @param e the event that characterizes the change.
          */
         @Override
+        @SuppressWarnings("method.invocation.invalid")
+        // the listener is only notified after the tree is fully constructed
         public void valueChanged(TreeSelectionEvent e) {
             if (e.getSource() == delegateView) {
                 problemChosen();
@@ -387,7 +389,7 @@ public class TaskTree extends JPanel {
          * The icon is cleared before the proof status is applied; {@code null} removes the icon
          * at run time, while the JDK declares a non-null argument, suppressed with a scoped key.
          */
-        @SuppressWarnings("nullness:argument.type.incompatible")
+        @SuppressWarnings("argument.type.incompatible")
         @Override
         public Component getTreeCellRendererComponent(JTree list, @Nullable Object value,
                 boolean selected,

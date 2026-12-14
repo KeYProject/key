@@ -44,7 +44,7 @@ public class MergeRuleMenuItem extends JMenuItem {
      *        formula).
      * @param mediator The KeY mediator.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     public MergeRuleMenuItem(final Goal goal, final PosInOccurrence pio,
             final KeYMediator mediator) {
         final Services services = goal.proof().getServices();
@@ -93,9 +93,8 @@ public class MergeRuleMenuItem extends JMenuItem {
                             }
 
                             @Override
-                            // the worker runs only after this menu item is constructed, which
-                            // the EISOP initialization check cannot see here
                             @SuppressWarnings("argument.type.incompatible")
+                            // the menu item is fully constructed once the worker can finish
                             protected void done() {
                                 completedApp.clearProgressListeners();
                                 mediator.getUI().taskFinished(

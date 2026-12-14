@@ -79,11 +79,9 @@ public class InfoView extends JSplitPane implements TabPanel {
 
     private LexerHighlighter lexerHighlighter = new LexerHighlighter.KeYLexerHighlighter();
 
-    /**
-     * The listener only fires after construction, while the EISOP initialization check cannot see
-     * that the constructor binds the mediator, suppressed with scoped keys.
-     */
-    @SuppressWarnings({ "method.invocation.invalid", "dereference.of.nullable" })
+    // the listener is only notified after registerMediator() set mediator and the view is
+    // fully constructed; the Initialization Checker cannot model that lifecycle
+    @SuppressWarnings({ "dereference.of.nullable", "method.invocation.invalid" })
     private final KeYSelectionListener selectionListener = new KeYSelectionListener() {
         @Override
         public void selectedNodeChanged(KeYSelectionEvent<Node> e) {
@@ -129,8 +127,8 @@ public class InfoView extends JSplitPane implements TabPanel {
      * take place after construction completes, suppressed with scoped keys. The mediator is
      * bound via {@link #setMediator(KeYMediator)}.
      */
-    @SuppressWarnings({ "nullness:initialization.fields.uninitialized",
-        "nullness:method.invocation.invalid", "nullness:argument.type.incompatible", "NullAway" })
+    @SuppressWarnings({ "initialization.fields.uninitialized",
+        "method.invocation.invalid", "argument.type.incompatible", "NullAway" })
     public InfoView(KeYMediator mediator) {
         super(VERTICAL_SPLIT);
 
@@ -276,7 +274,7 @@ public class InfoView extends JSplitPane implements TabPanel {
      *        which renders an empty tree at run time; the JDK declares a non-null root
      *        parameter, so the deliberate {@code null} is suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     private void updateModel(@Nullable Goal g) {
         if (g == null || lastShownGoalNode != g.node()) {
             if (lastShownGoalNode != null) {
@@ -645,7 +643,7 @@ public class InfoView extends JSplitPane implements TabPanel {
              * tolerated by the swing tree as the end of the path; the JDK declares a non-null
              * return, suppressed with a scoped key.
              */
-            @SuppressWarnings({ "NullAway", "nullness:return.type.incompatible" })
+            @SuppressWarnings({ "NullAway", "return.type.incompatible" })
             @Override
             public TreeNode getParent() {
                 return parent == null ? (TreeNode) null : parent;

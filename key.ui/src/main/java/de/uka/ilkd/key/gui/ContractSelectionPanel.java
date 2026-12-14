@@ -72,8 +72,8 @@ public class ContractSelectionPanel extends JPanel {
      * receiver to its own {@link BoxLayout}; the effects only take place after construction
      * completes, suppressed with scoped keys.
      */
-    @SuppressWarnings({ "nullness:method.invocation.invalid",
-        "nullness:argument.type.incompatible" })
+    @SuppressWarnings({ "method.invocation.invalid",
+        "argument.type.incompatible" })
     public ContractSelectionPanel(Services services, boolean multipleSelection) {
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
         this.services = services;
@@ -103,15 +103,13 @@ public class ContractSelectionPanel extends JPanel {
              *
              */
             private static final long serialVersionUID = 9066658130231994408L;
-            // the look-and-feel font is inherited from the renderer's super state, which the
-            // EISOP initialization check cannot see from this field initializer
-            @SuppressWarnings("initialization.method.invocation.invalid")
-            private final Font PLAINFONT = plainFont(getFont());
+            private final Font PLAINFONT = Objects.requireNonNull(getFont(),
+                "the renderer has a font").deriveFont(Font.PLAIN);
 
             public Component getListCellRendererComponent(JList<?> list, @Nullable Object value,
                     int index, boolean isSelected, boolean cellHasFocus) {
-                assert value != null;
-                Contract contract = (Contract) Objects.requireNonNull(value, "contract entry");
+                Contract contract = (Contract) Objects.requireNonNull(value,
+                    "the contract list has no null entries");
                 Component supComp = super.getListCellRendererComponent(list, value, index,
                     isSelected, cellHasFocus);
 

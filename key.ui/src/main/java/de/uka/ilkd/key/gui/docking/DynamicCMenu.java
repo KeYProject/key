@@ -41,8 +41,8 @@ public class DynamicCMenu extends CDecorateableAction<DynamicCMenu.Action> {
      *        check); both only take effect once construction completes, suppressed with scoped
      *        keys.
      */
-    @SuppressWarnings({ "nullness:argument.type.incompatible",
-        "nullness:method.invocation.invalid" })
+    @SuppressWarnings({ "argument.type.incompatible",
+        "method.invocation.invalid" })
     public DynamicCMenu(Supplier<CMenu> supplier) {
         super(null);
         this.init(new Action(this, supplier));
@@ -60,7 +60,7 @@ public class DynamicCMenu extends CDecorateableAction<DynamicCMenu.Action> {
      *        initialization (EISOP initialization check); both only materialize once the action
      *        is shown after construction, suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     public DynamicCMenu(String text, Icon icon, Supplier<CMenu> supplier) {
         this(supplier);
         this.setText(text);
@@ -102,7 +102,7 @@ public class DynamicCMenu extends CDecorateableAction<DynamicCMenu.Action> {
          * scoped key.
          */
         @Override
-        @SuppressWarnings("override.typaram.invalid")
+        @SuppressWarnings({ "override.param.invalid", "override.typaram.invalid" })
         public <V> V createView(ViewTarget<V> target, ActionViewConverter converter,
                 Dockable dockable) {
             return converter.createView(ActionType.MENU, this, target, dockable);

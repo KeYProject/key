@@ -301,6 +301,7 @@ public class WindowUserInterfaceControl extends AbstractMediatorUserInterfaceCon
 
     // STOPMODE_OPTIONS_KEY is registered in StrategyProperties' DEFAULT_MAP and copied into every
     // instance, so getProperty can never return null here
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     protected boolean inStopAtFirstUncloseableGoalMode(Proof proof) {
         return Objects
                 .requireNonNull(
@@ -604,7 +605,7 @@ public class WindowUserInterfaceControl extends AbstractMediatorUserInterfaceCon
      *        entirely; the checker cannot see those two facts, so the argument passing is
      *        suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     @Override
     public void loadingFinished(AbstractProblemLoader loader,
             @Nullable LoadedPOContainer poContainer, @Nullable ProofAggregate proofList,
