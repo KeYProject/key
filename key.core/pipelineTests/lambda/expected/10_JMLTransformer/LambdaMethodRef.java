@@ -8,7 +8,8 @@ class LambdaMethodRef {
 
         int size;
 
-        //@ requires size >= 0;//@ ensures this.size == size;
+        //@ requires size >= 0;
+        //@ ensures this.size == size;
 
         /*@  
           @ requires size [@5,34:35='>=',<235>,9:26] 0;
@@ -45,7 +46,8 @@ class LambdaMethodRef {
      */
     interface BoxFactory {
 
-        //@ model boolean preCondition(Integer size);//@ model two_state boolean postCondition(Integer size, Box __result);
+        //@ model boolean preCondition(Integer size);
+        //@ model two_state boolean postCondition(Integer size, Box __result);
 
         Box make(Integer size);
 
@@ -61,7 +63,8 @@ class LambdaMethodRef {
      */
     interface IntGetter {
 
-        //@ model boolean preCondition(Owner owner);//@ model two_state boolean postCondition(Owner owner, Integer __result);
+        //@ model boolean preCondition(Owner owner);
+        //@ model two_state boolean postCondition(Owner owner, Integer __result);
 
         Integer get(Owner owner);
 
