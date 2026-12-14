@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.wd;
 
+import java.util.Objects;
+
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.UnaryOperator;
@@ -242,7 +244,8 @@ public final class MethodWellDefinedness extends WellDefinednessCheck {
      * @param services
      * @return the measured by at pre equation for the precondition
      */
-    JTerm generateMbyAtPreDef(LocationVariable self, ImmutableList<LocationVariable> params,
+    JTerm generateMbyAtPreDef(@Nullable LocationVariable self,
+            ImmutableList<LocationVariable> params,
             @Nullable Function mbyAtPreFunc, Services services) {
         final JTerm mbyAtPreDef;
         if (hasMby()) {
@@ -257,7 +260,9 @@ public final class MethodWellDefinedness extends WellDefinednessCheck {
             for (var pv : params) {
                 paramVars = paramVars.append(pv);
             }
-            final JTerm mby = contract.getMby(self, paramVars, services);
+            final JTerm mby = contract.getMby(
+                Objects.requireNonNull(self, "a measured_by contract needs a self variable"),
+                paramVars, services);
             if (mby == null) {
                 throw new NullPointerException(
                     "No measured-by term for the well-definedness check.");

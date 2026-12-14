@@ -645,12 +645,8 @@ public abstract class WellDefinednessCheck implements Contract {
         final JTerm mbyAtPreDef;
         if (type().equals(Type.OPERATION_CONTRACT)) {
             MethodWellDefinedness mwd = (MethodWellDefinedness) this;
-            final LocationVariable selfVar = self;
-            if (selfVar == null) {
-                throw new NullPointerException(
-                    "No self variable for a well-definedness operation contract.");
-            }
-            mbyAtPreDef = mwd.generateMbyAtPreDef(selfVar, params, mbyAtPreFunc, services);
+            // self is only consulted for contracts that actually declare measured_by
+            mbyAtPreDef = mwd.generateMbyAtPreDef(self, params, mbyAtPreFunc, services);
         } else {
             mbyAtPreDef = TB.tt();
         }

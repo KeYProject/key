@@ -1701,7 +1701,7 @@ public class SpecificationRepository {
                     .requireNonNull(services.getTypeConverter().getHeapLDT(), "no heap LDT")
                     .targetSort();
             limited = new ObserverFunction(baseName, obs.sort(),
-                Objects.requireNonNull(obs.getType(), "no type for " + obs), heapSort,
+                obs.getType(), heapSort,
                 Objects.requireNonNull(obs.getContainerType(), "no container type for " + obs),
                 obs.isStatic(),
                 Objects.requireNonNull(obs.getParamTypes(), "no parameter types for " + obs),
