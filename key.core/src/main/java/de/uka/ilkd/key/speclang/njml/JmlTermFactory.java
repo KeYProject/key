@@ -1038,18 +1038,20 @@ public final class JmlTermFactory {
         return new SLExpression(resultTerm, seqtype);
     }
 
-    public SLExpression createMsetRange(SLExpression left, SLExpression right, SLExpression supplier,
-                                        KeYJavaType declsType, ImmutableList<? extends QuantifiableVariable> declVars) {
+    public SLExpression createMsetRange(SLExpression left, SLExpression right,
+            SLExpression supplier,
+            KeYJavaType declsType, ImmutableList<? extends QuantifiableVariable> declVars) {
         if (!(declsType.getJavaType().equals(PrimitiveType.JAVA_INT)
                 || declsType.getJavaType().equals(PrimitiveType.JAVA_BIGINT))) {
             throw exc.createException0(
-                    "msetRange definition variable must be of type int or \\bigint");
+                "msetRange definition variable must be of type int or \\bigint");
         } else if (declVars.size() != 1) {
             throw exc.createException0("msetRange definition must declare exactly one variable");
         }
         QuantifiableVariable qv = declVars.head();
         JTerm supplierTerm = ensureTerm(supplier.getTerm());
-        JTerm resultTerm = tb.msetRange(qv, left.getTerm(), right.getTerm(), supplierTerm, supplierTerm.sort());
+        JTerm resultTerm =
+            tb.msetRange(qv, left.getTerm(), right.getTerm(), supplierTerm, supplierTerm.sort());
         final KeYJavaType msetType = services.getJavaInfo().getPrimitiveKeYJavaType("\\mSet");
         return new SLExpression(resultTerm, msetType);
     }

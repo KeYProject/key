@@ -1962,7 +1962,8 @@ class Translator extends JmlParserBaseVisitor<Object> {
         SLExpression right = accept(ctx.expression(1));
         SLExpression supplier = accept(ctx.expression(2));
         assert supplier != null;
-        SLExpression result = termFactory.createMsetRange(left, right, supplier, decls.first, decls.second);
+        SLExpression result =
+            termFactory.createMsetRange(left, right, supplier, decls.first, decls.second);
         resolverManager.popLocalVariablesNamespace();
         return result;
     }

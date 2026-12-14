@@ -148,7 +148,7 @@ public final class TypeConverter {
     public PSeqLDT getPSeqLDT() { return getLDT(PSeqLDT.class); }
 
     public MSetLDT getMSetLDT() {
-        return (MSetLDT) getLDT(MSetLDT.NAME);
+        return getLDT(MSetLDT.class);
     }
 
     public SortLDT getSortLDT() {

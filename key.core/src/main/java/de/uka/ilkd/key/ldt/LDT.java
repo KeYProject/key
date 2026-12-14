@@ -91,7 +91,6 @@ public abstract class LDT extends AbstractLDT {
         ret.put(DoubleLDT.NAME, new DoubleLDT(s));
         ret.put(RealLDT.NAME, new RealLDT(s));
         ret.put(CharListLDT.NAME, new CharListLDT(s));
-        ret.put(MSetLDT.NAME, new MSetLDT(s));
 
         return ret;
     }

@@ -1,10 +1,10 @@
 /* This file is part of KeY - https://key-project.org
- * KeY is licensed under the GNU General Public License Version 2
- * SPDX-License-Identifier: GPL-2.0-only */
+ * KeY is licensed under the GNU General Public License Version 2, 
+ * or (at your option) any later version.
+ * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.ldt;
 
 import de.uka.ilkd.key.java.Services;
-import de.uka.ilkd.key.java.ast.abstraction.Type;
 import de.uka.ilkd.key.java.ast.expression.Expression;
 import de.uka.ilkd.key.java.ast.expression.Operator;
 import de.uka.ilkd.key.java.ast.expression.literal.*;
@@ -13,16 +13,16 @@ import de.uka.ilkd.key.java.ast.reference.ExecutionContext;
 import de.uka.ilkd.key.logic.GenericArgument;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.TermServices;
-
 import de.uka.ilkd.key.logic.op.ParametricFunctionDecl;
 import de.uka.ilkd.key.logic.op.ParametricFunctionInstance;
+
 import org.key_project.logic.Name;
 import org.key_project.logic.op.Function;
 import org.key_project.logic.sort.Sort;
 import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
-public class MSetLDT extends LDT {
+public final class MSetLDT extends ParametricLDT {
 
     public static final Name NAME = new Name("Mset");
 
@@ -53,7 +53,7 @@ public class MSetLDT extends LDT {
      */
     public ParametricFunctionInstance getMsetRange(Sort instanceSort, TermServices services) {
         return ParametricFunctionInstance.get(msetRange,
-                ImmutableList.of(new GenericArgument(instanceSort)), (Services) services);
+            ImmutableList.of(new GenericArgument(instanceSort)), (Services) services);
     }
 
 
@@ -70,7 +70,7 @@ public class MSetLDT extends LDT {
      */
     public ParametricFunctionInstance getMsetEmpty(Sort instanceSort, TermServices services) {
         return ParametricFunctionInstance.get(msetEmpty,
-                ImmutableList.of(new GenericArgument(instanceSort)), (Services) services);
+            ImmutableList.of(new GenericArgument(instanceSort)), (Services) services);
     }
 
 
@@ -83,7 +83,7 @@ public class MSetLDT extends LDT {
      */
     public ParametricFunctionInstance getMsetSingle(Sort instanceSort, TermServices services) {
         return ParametricFunctionInstance.get(msetSingle,
-                ImmutableList.of(new GenericArgument(instanceSort)), (Services) services);
+            ImmutableList.of(new GenericArgument(instanceSort)), (Services) services);
     }
 
     public ParametricFunctionDecl getMsetSum() {
@@ -95,7 +95,7 @@ public class MSetLDT extends LDT {
      */
     public ParametricFunctionInstance getMsetSum(Sort instanceSort, TermServices services) {
         return ParametricFunctionInstance.get(msetSum,
-                ImmutableList.of(new GenericArgument(instanceSort)), (Services) services);
+            ImmutableList.of(new GenericArgument(instanceSort)), (Services) services);
     }
 
 
@@ -109,7 +109,7 @@ public class MSetLDT extends LDT {
      */
     public ParametricFunctionInstance getMsetDiff(Sort instanceSort, TermServices services) {
         return ParametricFunctionInstance.get(msetDiff,
-                ImmutableList.of(new GenericArgument(instanceSort)), (Services) services);
+            ImmutableList.of(new GenericArgument(instanceSort)), (Services) services);
     }
 
     @Override
@@ -138,31 +138,31 @@ public class MSetLDT extends LDT {
     @Override
     public JTerm translateLiteral(Literal lit, Services services) {
         throw new RuntimeException("Not implemented yet");
-//        assert lit instanceof EmptyMSetLiteral;
-//        return services.getTermBuilder().func(msetEmpty, lit.g);
+        // assert lit instanceof EmptyMSetLiteral;
+        // return services.getTermBuilder().func(msetEmpty, lit.g);
     }
 
     @Override
     public Function getFunctionFor(Operator op, Services services, ExecutionContext ec) {
         throw new RuntimeException("Not implemented yet");
-        //        if (op instanceof MSetSingle) {
-//            return msetSingle;
-//        } else if (op instanceof MSetCard) {
-//            return msetCard;
-//        } else if (op instanceof MSetUnion) {
-//            return msetUnion;
-//        } else if (op instanceof MSetDiff) {
-//            return msetDiff;
-//        } else if (op instanceof MSetSum) {
-//            return msetSum;
-//        } else if (op instanceof MSetIntersect) {
-//            return msetIntersec;
-//        } else if (op instanceof MSetMul) {
-//            return msetMul;
-//        }
-//
-//        assert false;
-//        return null;
+        // if (op instanceof MSetSingle) {
+        // return msetSingle;
+        // } else if (op instanceof MSetCard) {
+        // return msetCard;
+        // } else if (op instanceof MSetUnion) {
+        // return msetUnion;
+        // } else if (op instanceof MSetDiff) {
+        // return msetDiff;
+        // } else if (op instanceof MSetSum) {
+        // return msetSum;
+        // } else if (op instanceof MSetIntersect) {
+        // return msetIntersec;
+        // } else if (op instanceof MSetMul) {
+        // return msetMul;
+        // }
+        //
+        // assert false;
+        // return null;
     }
 
     @Override
@@ -179,9 +179,4 @@ public class MSetLDT extends LDT {
         return null;
     }
 
-    @Override
-    public Type getType(JTerm t) {
-        assert false;
-        return null;
-    }
 }
