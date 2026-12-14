@@ -1,6 +1,6 @@
 # This files contains representation of taclets, which are accepted and revised.
 # Each taclet is printed in parseable KeY rule syntax.
-# Date: Mon Dec 14 05:13:15 CET 2026
+# Date: Mon Dec 14 06:09:52 CET 2026
 
 == abortJavaCardTransactionAPI (abortJavaCardTransactionAPI) =========================================
 \rules (programRules:Java & JavaCard:on) {
@@ -1640,7 +1640,44 @@ andLeft {
          ... }\endmodality post
     )
 
-    \varcond(\new(#b1, boolean))
+    \varcond(\new(#b1, boolean), \isBindingExpr(#nse2))
+    \replacewith(
+      \modality{#allmodal}{ ..
+          boolean #b1;
+          #b1 = #nse1;
+          if (#b1) {
+            #boolv = #nse2;
+          } else {
+            #boolv = false;
+          }
+        ... }\endmodality post
+    )
+    \heuristics(simplify_autoname)
+  };
+}
+-----------------------------------------------------
+== andPatternAssignmentLeft (andPatternAssignmentLeft) =========================================
+\rules (programRules:Java) {
+  andPatternAssignmentLeft {
+    \schemaVar \modalOperator {
+      box,
+      box_transaction,
+      diamond,
+      diamond_transaction
+    } #allmodal;
+    \schemaVar \program Variable #b1;
+    \schemaVar \program Variable #boolv;
+    \schemaVar \program NonSimpleExpression #nse1;
+    \schemaVar \program NonSimpleExpression #nse2;
+    \schemaVar \formula  post;
+
+    \find(
+       \modality{#allmodal}{ ..
+           #boolv = #nse1 && #nse2;
+         ... }\endmodality post
+    )
+
+    \varcond(\new(#b1, boolean), \isBindingExpr(#nse1))
     \replacewith(
       \modality{#allmodal}{ ..
           boolean #b1;
@@ -13335,7 +13372,7 @@ concrete_or_5 {
          ... }\endmodality post
     )
 
-    \varcond(\new(#b0, boolean))
+    \varcond(\new(#b0, boolean), \isBindingExpr(#nse0))
     \replacewith(
       \modality{#allmodal}{ ..
           boolean #b0;
@@ -37455,7 +37492,7 @@ notLeft {
          ... }\endmodality post
     )
 
-    \varcond(\new(#b1, boolean))
+    \varcond(\new(#b1, boolean), \isBindingExpr(#nse))
     \replacewith(
       \modality{#allmodal}{ ..
           boolean #b1;
@@ -37970,7 +38007,44 @@ orLeft {
          ... }\endmodality post
     )
 
-    \varcond(\new(#b1, boolean))
+    \varcond(\new(#b1, boolean), \isBindingExpr(#nse2))
+    \replacewith(
+      \modality{#allmodal}{ ..
+          boolean #b1;
+          #b1 = #nse1;
+          if (#b1) {
+            #boolv = true;
+          } else {
+            #boolv = #nse2;
+          }
+        ... }\endmodality post
+    )
+    \heuristics(simplify_autoname)
+  };
+}
+-----------------------------------------------------
+== orPatternAssignmentLeft (orPatternAssignmentLeft) =========================================
+\rules (programRules:Java) {
+  orPatternAssignmentLeft {
+    \schemaVar \modalOperator {
+      box,
+      box_transaction,
+      diamond,
+      diamond_transaction
+    } #allmodal;
+    \schemaVar \program Variable #b1;
+    \schemaVar \program Variable #boolv;
+    \schemaVar \program NonSimpleExpression #nse1;
+    \schemaVar \program NonSimpleExpression #nse2;
+    \schemaVar \formula  post;
+
+    \find(
+       \modality{#allmodal}{ ..
+           #boolv = #nse1 || #nse2;
+         ... }\endmodality post
+    )
+
+    \varcond(\new(#b1, boolean), \isBindingExpr(#nse1))
     \replacewith(
       \modality{#allmodal}{ ..
           boolean #b1;
