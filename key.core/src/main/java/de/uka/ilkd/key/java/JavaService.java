@@ -16,6 +16,7 @@ import java.util.stream.Collectors;
 import de.uka.ilkd.key.java.ast.JPContext;
 import de.uka.ilkd.key.java.ast.StatementBlock;
 import de.uka.ilkd.key.java.ast.abstraction.ArrayType;
+import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.abstraction.Type;
 import de.uka.ilkd.key.java.ast.declaration.FieldSpecification;
 import de.uka.ilkd.key.java.ast.declaration.Modifier;
@@ -708,6 +709,7 @@ public class JavaService {
      * @param cUnits a list of compilation units, not null.
      */
     protected void transformModel(List<CompilationUnit> cUnits) {
+        registerJmlDatatypes(cUnits);
         // weigl: Exclude java fragments for speed-up:
         // These fragments are boring: No JML, no constructors, no initializer. And therefore
         // no need for pre-transformation.
@@ -718,6 +720,63 @@ public class JavaService {
         pipeline.apply();
     }
 
+
+    /**
+     * The rendered KeY declaration text of the JML datatypes registered while the classes were
+     * converted, or {@code null} if no datatype was registered yet. {@code SLEnvInput} reads it to
+     * add the derived datatype taclets without re-declaring the sorts and functions.
+     */
+    private @Nullable String jmlDatatypeDeclarations;
+
+    /**
+     * Returns the rendered JML datatype declarations of this problem.
+     *
+     * @return the KeY declaration text, or {@code null} if no datatype was registered
+     */
+    public @Nullable String getJmlDatatypeDeclarations() {
+        return jmlDatatypeDeclarations;
+    }
+
+    /**
+     * Registers the JML {@code \datatype} declarations of the given units early enough that Java
+     * declarations and quantifier binders typed with a datatype can be converted: sorts and
+     * constructor/selector/function symbols are added to the namespaces, and the type names are
+     * registered as sort-backed logic types (JMLTK_GAPS §28). The derived datatype taclets are
+     * read later by {@code SLEnvInput}, which only loads the same declaration text's taclets then.
+     */
+    private void registerJmlDatatypes(List<CompilationUnit> cUnits) {
+        var datatypes = de.uka.ilkd.key.speclang.jml.translation.JmlDatatypes.collect(cUnits);
+        if (datatypes.isEmpty()) {
+            return;
+        }
+        String text =
+            de.uka.ilkd.key.speclang.jml.translation.JmlDatatypes.toKeyDeclarations(datatypes);
+        de.uka.ilkd.key.speclang.jml.translation.JmlDatatypes.dropTypeArguments(cUnits, datatypes);
+        // SLEnvInput adds the derived datatype taclets from the same text; it must see it even if
+        // the declarations were already loaded by an earlier preparation of these services.
+        jmlDatatypeDeclarations = text;
+        // The declarations may already be present (the initial configuration is prepared more
+        // than once for the same services); re-declaring them would be a duplicate definition.
+        boolean alreadyDeclared = text.isEmpty() || services.getNamespaces().sorts()
+                .lookup(new org.key_project.logic.Name(datatypes.get(0).name())) != null;
+        if (!alreadyDeclared) {
+            try {
+                new de.uka.ilkd.key.nparser.KeyIO(services, services.getNamespaces())
+                        .load(text).parseFile().loadDeclarations()
+                        .loadSndDegreeDeclarations();
+            } catch (java.io.IOException e) {
+                throw new IllegalStateException(
+                    "Cannot register the JML datatype declarations:\n" + text, e);
+            }
+        }
+        for (var datatype : datatypes) {
+            var sort = services.getNamespaces().sorts()
+                    .lookup(new org.key_project.logic.Name(datatype.name()));
+            if (sort != null) {
+                services.registerLogicType(datatype.name(), new KeYJavaType(sort));
+            }
+        }
+    }
 
     // ----- methods dealing with blocks.
 
@@ -1044,6 +1103,13 @@ public class JavaService {
     }
 
     // ----- error handling
+
+    /**
+     * Returns the user classes parsed for this problem (in load order).
+     */
+    public List<CompilationUnit> getUserClasses() {
+        return programFactory.getUserClasses();
+    }
 
     public JavaParserFactory getProgramFactory() {
         return programFactory;

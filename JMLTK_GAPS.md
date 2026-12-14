@@ -102,7 +102,9 @@ JMLtk front-end shipped in PR #3997.
 | 25 | repeated `\declassifies` / `\erases` / `\new_objects` sections in an information flow clause | `determines X \by \itself \declassifies (…) \declassifies (…)` | `key.ui/examples/InformationFlow/ToyBanking/src/banking_example{2,}/UserAccount.java` (`tryLogin`) | ✔ RESOLVED (2026-12-06: the JMLtk AST keeps one list per section, so repeated sections are lost; inf-flow clauses are serialized from the JMLtk token stream instead — see §25) |
 
 | 26 | single-binding **element quantifiers** (`(\binder T x : domain; …)` ranges, arrays, `Iterable`) | `(\forall int e : a; e > 0)`, `(\forall int i : 0..n; a[i] > 0)`, `(\sum int e : a; e)` | `testcase/jmltkfeatures/elementquantifier/ElementQuantifier.java`, `JmlElementQuantifiersTest`, `ElementQuantifierTranslationTest` | ✔ RESOLVED (2026-12-07: front-end desugars ranges/arrays into KeY's index form via jmltk's `JmlQuantifierDesugarer`; `Iterable` domains are rejected loudly — see §26) |
-| 27 | JMLtk constructs **without a KeY translation** (datatypes, `\match`, lemmas, refining blocks, model classes, class constraints) | `\datatype`, `\match`, `\lemma … \by {…}`, `//@ refining … //@ begin … //@ end`, `/*@ model class … @*/`, `constraint` | `testcase/jmltkfeatures/{datatype,lemma,modelclass,constraint,iterablequantifier}/`, `JmlUnsupportedFeatureTest` | ✔ REJECTED LOUDLY (2026-12-07: explicit diagnostic instead of silent drop/NPE — see §27; translating them remains follow-up work) |
+| 27 | JMLtk constructs **without a KeY translation** (lemmas, refining blocks, model classes, class constraints) | `\lemma … \by {…}`, `//@ refining … //@ begin … //@ end`, `/*@ model class … @*/`, `constraint` | `testcase/jmltkfeatures/{datatype,lemma,modelclass,constraint,iterablequantifier}/`, `JmlUnsupportedFeatureTest` | ✔ REJECTED LOUDLY (2026-12-07: explicit diagnostic instead of silent drop/NPE — see §27; translating them remains follow-up work) |
+
+| 28 | JML algebraic data types (`\datatype` + `\match`) | `\datatype Nat { zero(); succ(Nat pred); }`, `\match zero() { … }`, `succ(x).pred`, datatype functions/equations, `\datatype List<A>`, `\forall Nat n; …`, ghost fields typed with a datatype | `testcase/jmltkfeatures/datatype/DatatypeMatch.java`, `DatatypeBridge.java`, `ParametricList.java`, `JmlDatatypesTest`, `JmlMatchEliminationTest`, `JmlDatatypeTranslationTest` | ✔ SUPPORTED (2026-12-07: declarations + constructors/selectors + `\match` + datatype functions/equations, all lowered onto KeY's own `\datatypes`; parametric datatypes monomorphised from their single JML instantiation; datatype-typed program declarations and quantifier binders through the logic-type bridge — see §28) |
 
 ---
 
@@ -896,8 +898,6 @@ which contradicts the front-end takeover's "never drop or weaken a specification
 
 | Construct | Diagnostic | Translation status |
 |---|---|---|
-| `\datatype` declarations (with constructors, selectors, functions, equations) | `JML \datatype declarations are not supported by KeY yet` | follow-up: lower onto KeY's `datatype_decls` (`JavaKeYParser.g4`/`DeclarationBuilder`), resolve types via jmltk's `JmlDatatypeIndex` |
-| `\match` expressions / patterns | `JML \match expressions are not supported by KeY yet` | follow-up: translate into constructor tests + `ite` (or taclets) in `JmlTermFactory` |
 | `\lemma … \by {…}` declarations | `JML \lemma declarations are not supported by KeY yet` | follow-up: map to KeY lemma rules; `use_lemma` is deferred upstream as well |
 | refining blocks (`//@ refining … //@ begin … //@ end`) | `JML refining blocks are not supported by KeY yet` | follow-up: splice the block statements into the enclosing body and map the contract onto KeY **block contracts** |
 | `model class` type-level declarations | `JML model classes are not supported by KeY yet` | follow-up: decide spec-only semantics (exclude from `JavaInfo`/constructors) or keep rejecting |
@@ -907,17 +907,79 @@ which contradicts the front-end takeover's "never drop or weaken a specification
 Notes:
 - The refining guard now sees parsed blocks: snapshot `1.2.1-20261207.120740-8` contains the
   `begin`/`end` grouping (`6733eea82`), so a refining block reaches `JmlRefiningStmt` and is
-  rejected here instead of being left as a dropped JML comment. The stacked datatypes PR maps it
-  onto KeY block contracts (JMLTK_GAPS §29 there).
+  rejected here instead of being left as a dropped JML comment. A stacked follow-up PR maps it
+  onto KeY block contracts.
 - **Upstream regression workaround:** snapshot `1.2.1-20261207.120740-8` attaches the modifiers of
   a JML comment that is grouped with a preceding class-level comment to that class-level
   declaration, so the following field silently loses e.g. `spec_public`
   ([jmltoolkit/jmltk#167](https://github.com/jmltoolkit/jmltk/issues/167)). `JMLTransformer` moves
   such field modifiers back to the field (`restoreGroupedFieldModifiers`, covered by
   `JmlGroupedDocModifierTest`); the workaround is removed once the snapshot is fixed.
+- `\datatype` declarations and `\match` expressions moved out of this table with the first datatype
+  lowering (§28); unsupported datatype variants are still rejected loudly.
 - Class `constraint` clauses were already dropped by the pre-takeover front end (`main` has the
   `history_constraint` grammar rule but no extraction path); the guard fixes that parity gap on
   the branch without changing the translation.
+
+## 28. JML algebraic data types — ✔ SUPPORTED (declarations, `\match`, functions/equations, parametric monomorphisation, logic-type bridge, 2026-12-07)
+
+- Fixture: `testcase/jmltkfeatures/datatype/DatatypeMatch.java`; unit coverage in
+  `JmlDatatypesTest` and `JmlMatchEliminationTest`, end-to-end coverage (load + proof obligation)
+  in `JmlDatatypeTranslationTest`.
+- **Lowering:** a monomorphic JML declaration
+  `\datatype Nat { zero(); succ(Nat pred); };` is rendered as KeY's own free-datatype declaration
+  `\datatypes { Nat = zero | succ(Nat pred); }` and evaluated through `KeyIO` into the initial
+  configuration before any contract is translated (`SLEnvInput#registerJmlDatatypes`). KeY's
+  existing datatype machinery then provides the sort, the constructor and selector (destructor)
+  functions and the derived induction/injectivity taclets — no parallel theory is introduced.
+- **Expressions:** constructor and selector applications resolve through the new
+  `SLFunctionResolver`, which is registered after the program-member resolvers (fields, model
+  methods, types keep priority). `\match` — including constructor, variable and wildcard
+  patterns and nested patterns — is eliminated into conditional expressions before the clauses are
+  re-serialized: constructor patterns become constructor tests, pattern variables become selector
+  applications, and the last arm (exhaustiveness is validated by JMLtk) is the default branch.
+  JMLtk's selector syntax `C.sel(x)` (and `C(...).sel`) is rewritten to `sel(x)`.
+- **Datatype functions and equations:** a declaration `int len(Nat n);` becomes a KeY function
+  `int len(Nat);`, a definitional body `int one(Nat n) = 1;` becomes the axiom
+  `\forall Nat n; one(n) = 1`, and each equation `len(zero()) = 0;` becomes an axiom in which the
+  pattern variables are quantified over their inferred sorts (`\forall Nat p; len(succ(p)) =
+  (1 + len(p))`). Nested constructor patterns and wildcards are supported; the axiom names are
+  derived from datatype/function/index, so they are deterministic. JMLtk attaches the equations to
+  the most recently declared function, so equations must follow the function they belong to.
+- **Body expressions:** a function body or equation is rendered to KeY term syntax from the shared
+  subset of JML and KeY terms (variables, constructor/function calls, `true`/`false`, int literals,
+  `+ - *`, comparisons, `==`/`!=`, `&&`/`||`, `!` and conditionals). A `\match` in a body is first
+  eliminated exactly as in contracts, so `\match n { case zero() => 0; case succ(p) => len(p); }`
+  becomes `\if (n = zero()) \then (0) \else (len(pred(n)))`. Anything outside that subset (casts,
+  arrays, `\old`, long/float literals, division, …) is rejected with an explicit message instead
+  of being emitted as text KeY would misparse.
+- **Java-type ↔ logic-sort bridge:** datatype names are registered as specification-only types
+  (`Services#registerLogicType`). The registration happens early in
+  `JavaService#transformModel`, before the Java AST is converted, because program declarations and
+  quantifier binders may already use a datatype name. Three consumers make the names usable:
+  `LogicalTypeSolver` teaches the JavaParser symbol solver the datatype types (so `Type.resolve()`
+  works for ghost/model field types and method signatures), `JP2KeYTypeConverter` then produces the
+  sort-backed `KeYJavaType`, and `SLLogicalTypeResolver` resolves the names in specification type
+  positions such as `\forall Nat n; …`. `SLEnvInput` only adds the derived datatype taclets then,
+  because the declarations are already in the namespaces.
+- **Parametric datatypes:** monomorphised from the specification's own type uses. JMLtk's symbol
+  solver does not resolve datatype types and KeY's JML grammar has no syntax for instantiating a
+  generic logic function, so the instantiation is read from the JML type positions: a declaration
+  `\datatype List<A> { nil(); cons(A head, List<A> tail); }` used as
+  `\forall List<Integer> xs; …` is emitted as `List = nil | cons(int head, List tail)` and the
+  type arguments are dropped from the JML type nodes, so constructor and function calls keep
+  their names. `Integer`/`Boolean` map to `int`/`boolean`. A datatype must have exactly one
+  instantiation per problem; different sort tuples for the same datatype, non-logic type
+  arguments (`String`, …), nested generic arguments (`List<List<Integer>>`), and member types
+  that instantiate *another* parametric datatype are rejected with an explicit message.
+  A parametric datatype without any JML type use is not declared (warning).
+- **Limits (loud diagnostics):** constructor/function arguments other than
+  `int`/`boolean`/another datatype are rejected with an explicit message; datatype function
+  names must not collide with existing logic functions (KeY reports the duplicate).
+- **Robustness fixes that came with it:** `Translator` no longer casts every resolved call to
+  `IProgramMethod` (a call may legitimately resolve to a logic function), and
+  `SLMethodResolver` returns "not a program method" for arguments without a Java type instead of
+  asserting inside `KeYJPMapping`.
 
 ## Appendix A — how to re-measure
 
