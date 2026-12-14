@@ -373,6 +373,9 @@ class ProgressTable extends JTable {
 
 
         @Override
+        // Swing's CellEditor contract is @NonNull, but the editing may not have started for a
+        // cell yet, so the value is absent — main returned null here as well.
+        @SuppressWarnings("override.return.invalid")
         public @Nullable Object getCellEditorValue() {
             // the editor value is optional (Swing allows null, and the editing may not have
             // started for a cell yet)
