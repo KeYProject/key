@@ -33,9 +33,9 @@ import org.slf4j.LoggerFactory;
 /**
  * create Taclet for test cases.
  */
-// JUnit creates the test state per test (@BeforeEach); the Initialization Checker cannot
-// see that lifecycle.
-@SuppressWarnings({ "initialization.field.uninitialized",
+// the fixture state is assigned in setUp()/createTaclets() before use; neither
+// initialization checker can see that.
+@SuppressWarnings({ "NullAway.Init", "initialization.field.uninitialized",
     "initialization.static.field.uninitialized", "initialization.fields.uninitialized" })
 public class CreateTacletForTests extends AbstractTestTermParser {
     private static final Logger LOGGER = LoggerFactory.getLogger(CreateTacletForTests.class);

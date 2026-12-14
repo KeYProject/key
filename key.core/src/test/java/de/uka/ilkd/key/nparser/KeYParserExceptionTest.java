@@ -14,6 +14,7 @@ import java.util.stream.Stream;
 import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.util.ParserExceptionTest;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -41,8 +42,7 @@ public class KeYParserExceptionTest extends ParserExceptionTest {
      * directory) will be loaded.
      */
     // FIX_FILE is deliberately null; getFiles() then scans a directory
-    @SuppressWarnings("assignment.type.incompatible")
-    private static final String FIX_FILE = null; // "conflict.java";
+    private static final @Nullable String FIX_FILE = null; // "conflict.java";
 
     /// FIXME weigl: this seems to be broken and should always result into NPE.
     // I could not observe that this fails because of an NPE (MU)

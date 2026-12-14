@@ -19,6 +19,7 @@ import de.uka.ilkd.key.proof.io.ProblemLoaderControl;
 import de.uka.ilkd.key.proof.io.SingleThreadProblemLoader;
 import de.uka.ilkd.key.util.ParserExceptionTest;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -46,8 +47,7 @@ public class JMLParserExceptionTest extends ParserExceptionTest {
      * directory) will be loaded.
      */
     // FIX_FILE is deliberately null; getFiles() then scans a directory
-    @SuppressWarnings("assignment.type.incompatible")
-    private static final String FIX_FILE = null; // "SomeSpecificFile.java";
+    private static final @Nullable String FIX_FILE = null; // "SomeSpecificFile.java";
 
     public static Stream<Arguments> getFiles() throws URISyntaxException, IOException {
         URL fileURL = Objects.requireNonNull(JMLParserExceptionTest.class.getResource(
