@@ -121,6 +121,27 @@ public final class LambdaContractSpec {
     }
 
     /**
+     * Returns whether the given block body starts with JML contract clauses that are immediately
+     * followed by a nested block statement. Such a body is ambiguous: the leading JML comment
+     * could be read either as the lambda's contract or as a specification of the nested block
+     * (see Csiky, Def. 6), so the syntax is rejected by the {@link LambdaReplacer}.
+     *
+     * @param block the block body of a lambda expression
+     * @return {@code true} if leading JML contract clauses are followed by a block statement
+     */
+    public static boolean hasContractBeforeNestedBlock(BlockStmt block) {
+        List<JmlDoc> docs = new ArrayList<>();
+        for (Statement stmt : block.getStatements()) {
+            if (stmt instanceof JmlDocStmt jml) {
+                docs.addAll(jml.getJmlComments());
+                continue;
+            }
+            return stmt instanceof BlockStmt && fromJmlDocs(docs) != null;
+        }
+        return false;
+    }
+
+    /**
      * Extracts the leading contract clauses of the given block body and (optionally) removes
      * the consumed {@link JmlDocStmt} statements from the block.
      *
