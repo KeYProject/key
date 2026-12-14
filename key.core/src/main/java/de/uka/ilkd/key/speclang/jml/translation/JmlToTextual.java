@@ -13,6 +13,7 @@ import java.util.Set;
 
 import de.uka.ilkd.key.ldt.HeapLDT;
 import de.uka.ilkd.key.logic.label.OriginTermLabel;
+import de.uka.ilkd.key.parser.ParserException;
 import de.uka.ilkd.key.speclang.jml.pretranslation.Behavior;
 import de.uka.ilkd.key.speclang.jml.pretranslation.JMLModifier;
 import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLClassAxiom;
@@ -29,6 +30,8 @@ import de.uka.ilkd.key.speclang.njml.LabeledParserRuleContext;
 
 import org.key_project.logic.Name;
 import org.key_project.util.collection.ImmutableList;
+import org.key_project.util.parsing.Location;
+import org.key_project.util.parsing.Position;
 
 import com.github.javaparser.JavaToken;
 import com.github.javaparser.ast.Modifier;
@@ -408,6 +411,16 @@ public final class JmlToTextual {
             }
             case ACCESSIBLE, CALLABLE, CALLABLE_REDUNDANTLY -> {
                 List<String> heaps = heaps(clause.getHeaps());
+                var name = clause.getName();
+                if (name.isPresent()) {
+                    // `accessible \inv : \everything;` is JML's depends-clause form, where the
+                    // name before the colon is not part of a clause of a specification case.
+                    // Reject it with a diagnostic pointing at the offending colon instead of
+                    // silently dropping the name.
+                    throw new ParserException(
+                        "A depends clause is not a clause of a specification case",
+                        colonLocation(clause, name.get()));
+                }
                 var ctx = parse(JmlParser::accessible_clause,
                     "accessible" + heapsText(heaps) + " " + exprs + ";", clause);
                 addHeapClause(specCase, ACCESSIBLE, heaps, ctx,
@@ -427,6 +440,23 @@ public final class JmlToTextual {
             default -> throw new IllegalArgumentException(
                 "Unsupported clause kind: " + clause.getKind() + " " + clause);
         }
+    }
+
+    /**
+     * Computes the location of the colon after the name in a named {@code accessible} clause
+     * ({@code accessible \inv : \everything;}). The colon follows the name in the re-serialized
+     * text, so its column is derived from the clause start and the name identifier.
+     */
+    private static Location colonLocation(JmlMultiExprClause clause, SimpleName label) {
+        Location start = JmlFacade.positionedString(clause, "").getLocation();
+        Position startPos = start.getPosition();
+        if (startPos == Position.UNDEFINED) {
+            return start;
+        }
+        int colonColumn = startPos.column() + "accessible".length() + 1
+                + label.getIdentifier().length() + 1;
+        return new Location(start.getFileUri(),
+            Position.newOneBased(startPos.line(), colonColumn));
     }
 
     private static void handleLabeledClause(TextualJMLSpecCase specCase, JmlLabeledClause clause) {
