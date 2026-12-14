@@ -70,8 +70,8 @@ public final class PathConfig {
     public static final String KEY_DIRECTORY_NAME = ".key";
 
     public static final Comparator<Path> VERSION_COMPARATOR = (v1, v2) -> {
-        String s1 = v1.getFileName().toString().substring(1);
-        String s2 = v2.getFileName().toString().substring(1);
+        String s1 = Objects.requireNonNull(v1.getFileName(), "file name").toString().substring(1);
+        String s2 = Objects.requireNonNull(v2.getFileName(), "file name").toString().substring(1);
         int[] parts1 = Arrays.stream(s1.split("\\.")).mapToInt(Integer::parseInt).toArray();
         int[] parts2 = Arrays.stream(s2.split("\\.")).mapToInt(Integer::parseInt).toArray();
         return Arrays.compare(parts1, parts2);
@@ -205,7 +205,8 @@ public final class PathConfig {
         try (Stream<Path> stream = Files.list(base)) {
             prev = stream
                     .filter(Objects::nonNull)
-                    .filter(it -> it.getFileName().toString().matches("v\\d+\\.\\d+"))
+                    .filter(it -> Objects.requireNonNull(it.getFileName(), "file name").toString()
+                            .matches("v\\d+\\.\\d+"))
                     .filter(Files::isDirectory)
                     .filter(it -> !Objects.equals(it, current.keyConfigDir))
                     .filter(it -> {

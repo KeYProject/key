@@ -484,8 +484,12 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
     private ProgramTransformer instantiate(Class<? extends ProgramTransformer> transformer,
             List<?> args, Node n) {
         final Constructor<?> ctor = getMatchingConstructor(transformer, args, n);
+        final Object[] arguments = new Object[args.size()];
+        for (int i = 0; i < arguments.length; i++) {
+            arguments[i] = Objects.requireNonNull(args.get(i), "transformer argument");
+        }
         try {
-            return (ProgramTransformer) ctor.newInstance(args.toArray());
+            return (ProgramTransformer) ctor.newInstance(arguments);
         } catch (IllegalAccessException | InstantiationException e) {
             return reportError(n, "Cannot instantiate " + transformer.getSimpleName() + ": " + e);
         } catch (InvocationTargetException e) {
@@ -1832,9 +1836,8 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
     }
 
     @Override
-    @SuppressWarnings({ "NullAway", "return.type.incompatible" }) // javaparser
-                                                                           // GenericVisitor
-                                                                           // contract:
+    // javaparser GenericVisitor contract:
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     // may return null for missing dimensions
     public Object visit(ArrayCreationLevel n, Void arg) {
         return this.<Expression>accepto(n.getDimension());
@@ -1972,8 +1975,9 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
             }
         }
         ReferencePrefix prefix = null;
-        if (n.typeName() != null) {
-            final String qualifier = n.typeName().asString();
+        var typeName = n.typeName();
+        if (typeName != null) {
+            final String qualifier = typeName.asString();
             if (qualifier.startsWith("#")) {
                 prefix = (ReferencePrefix) lookupSchemaVariable(qualifier, n);
             } else {
@@ -2229,9 +2233,8 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
     }
 
     @Override
-    @SuppressWarnings({ "NullAway", "return.type.incompatible" }) // javaparser
-                                                                           // GenericVisitor
-                                                                           // contract:
+    // javaparser GenericVisitor contract:
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     // unsupported modifiers yield null
     public Object visit(Modifier n, Void arg) {
         PositionInfo pi = createPositionInfo(n);
@@ -2491,10 +2494,10 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
 
     @Override
     @SuppressWarnings({ "return.type.incompatible", // new MethodBodyStatement(...) is
-                                                             // @UnderInitialization until fully
-                                                             // initialized; returning it is fine
+                                                    // @UnderInitialization until fully
+                                                    // initialized; returning it is fine
         "argument.type.incompatible" }) // the optional name may be absent, leaving the
-                                                 // result variable legitimately unknown
+                                        // result variable legitimately unknown
     public Object visit(KeyMethodBodyStatement n, Void arg) {
         PositionInfo pi = createPositionInfo(n);
         List<Comment> c = createComments(n);
@@ -2534,7 +2537,10 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
             KeYJavaType context) {
         final String name = sig.getName().asString();
         final ImmutableList<TypeReference> params = map(sig.getParamTypes());
-        List<KeYJavaType> paramTypes = params.stream().map(TypeReference::getKeYJavaType).toList();
+        List<KeYJavaType> paramTypes = params.stream()
+                .map(t -> Objects.requireNonNull(t.getKeYJavaType(),
+                    "type of a signature parameter"))
+                .toList();
         return services.getJavaInfo().getProgramMethod(type, name, paramTypes, context);
     }
 

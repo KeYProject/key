@@ -72,7 +72,9 @@ public class BuiltInRuleAppContainer extends RuleAppContainer {
             // position; declaring the parameter non-null, the tag manager look-up tolerates null
             // (it would answer "no such formula"), which main relies on only for the impossibility
             // rejected by the constructor assertion
-            @SuppressWarnings("NullAway") // positionTag is non-null when applicationPosition is not
+            // positionTag is non-null when applicationPosition is not
+            @SuppressWarnings({ "NullAway", "return.type.incompatible",
+                "argument.type.incompatible" })
             final PosInOccurrence topPos =
                 goal.getFormulaTagManager().getPosForTag(positionTag);
             if (topPos == null) {
@@ -116,7 +118,8 @@ public class BuiltInRuleAppContainer extends RuleAppContainer {
         // a null position (a rule app without a find section) is legitimately handed to the
         // strategy's cost computation, which tolerates it; the parameter is still declared @NonNull
         // there.
-        @SuppressWarnings("NullAway")
+        @SuppressWarnings({ "NullAway", "return.type.incompatible",
+            "argument.type.incompatible" })
         final RuleAppCost cost =
             withAge(goal.getGoalStrategy().computeCost(bir, pio, goal), goal);
         return new BuiltInRuleAppContainer(bir, pio, cost, goal);

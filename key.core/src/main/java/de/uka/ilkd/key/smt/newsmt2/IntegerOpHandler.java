@@ -47,7 +47,9 @@ public class IntegerOpHandler implements SMTHandler {
     public void init(MasterHandler masterHandler, Services services,
             @Nullable Properties handlerSnippets, String[] handlerOptions) {
         supportedOperators.clear();
-        this.integerLDT = services.getTypeConverter().getIntegerLDT();
+        // the local keeps the LDT reference non-null for the rest of this method
+        final IntegerLDT integerLDT = services.getTypeConverter().getIntegerLDT();
+        this.integerLDT = integerLDT;
 
         supportedOperators.put(integerLDT.getAdd(), "+");
         mul = integerLDT.getMul();
@@ -102,8 +104,8 @@ public class IntegerOpHandler implements SMTHandler {
     }
 
     private boolean isIntLiteral(Term term) {
-        return term.op() == java.util.Objects.requireNonNull(integerLDT).getNumberSymbol()
-                && integerLDT.isNumberLiteral(term.sub(0));
+        final IntegerLDT integerLDT = Objects.requireNonNull(this.integerLDT, "integer LDT");
+        return term.op() == integerLDT.getNumberSymbol() && integerLDT.isNumberLiteral(term.sub(0));
     }
 
     @Override

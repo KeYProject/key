@@ -35,6 +35,10 @@ public class MapProperties extends AbstractProperties {
      * @see jatc.util.Properties#put(jatc.util.MapProperties.Property, T)
      */
     @Override
+    // key.util's Properties declares a nullable value although Property's type variable is
+    // non-null bounded, which EISOP cannot reconcile
+    @SuppressWarnings({ "type.argument.type.incompatible", "type.arguments.not.inferred",
+        "argument.type.incompatible" })
     public <T> void put(Property<T> property, @Nullable T value) {
         T oldValue = get(property);
         // double check typing

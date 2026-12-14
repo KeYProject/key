@@ -422,8 +422,10 @@ public class RuleCommand extends AbstractCommand {
                             || userInst.equalsModProperty(ptaInst, IRRELEVANT_TERM_LABELS_PROPERTY);
                 }
 
-                if (tacletApp.assumesFormulaInstantiations() != null) {
-                    add &= checkAssumes(p, tacletApp.assumesFormulaInstantiations(), services);
+                final ImmutableList<AssumesFormulaInstantiation> ifFormulaInstantiations =
+                    tacletApp.assumesFormulaInstantiations();
+                if (ifFormulaInstantiations != null) {
+                    add &= checkAssumes(p, ifFormulaInstantiations, services);
                 }
 
                 if (add) {

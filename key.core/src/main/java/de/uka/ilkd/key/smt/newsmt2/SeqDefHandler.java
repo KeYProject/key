@@ -78,7 +78,7 @@ public class SeqDefHandler implements SMTHandler {
     public SExpr handle(MasterHandler trans, Term term) throws SMTTranslationException {
         var op = term.op();
 
-        assert (op == seqLDT.getSeqDef());
+        assert (op == Objects.requireNonNull(seqLDT, "seq LDT").getSeqDef());
 
         Map<String, Object> state = trans.getTranslationState();
         Map<Term, SExpr> seqDefMap =

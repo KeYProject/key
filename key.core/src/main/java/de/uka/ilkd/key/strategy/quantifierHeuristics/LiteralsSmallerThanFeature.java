@@ -200,25 +200,32 @@ public class LiteralsSmallerThanFeature extends SmallerThanFeature {
         private @Nullable Term polynomial;
         private @Nullable Term nextMonomial = null;
 
+        // the constructor only calls helper methods that fill its own caches; the EISOP
+        // initialization check cannot model them, so the calls are suppressed
+        @SuppressWarnings({ "method.invocation.invalid" })
         private MonomialIterator(Term polynomial) {
             this.polynomial = polynomial;
             findNextMonomial();
         }
 
         private void findNextMonomial() {
-            while (nextMonomial == null && polynomial != null) {
-                if (polynomial.op() == numbers.getAdd()) {
-                    nextMonomial = polynomial.sub(1);
-                    polynomial = polynomial.sub(0);
+            var monomial = nextMonomial;
+            var rest = polynomial;
+            while (monomial == null && rest != null) {
+                if (rest.op() == numbers.getAdd()) {
+                    monomial = rest.sub(1);
+                    rest = rest.sub(0);
                 } else {
-                    nextMonomial = polynomial;
-                    polynomial = null;
+                    monomial = rest;
+                    rest = null;
                 }
 
-                if (nextMonomial.op() == numbers.getNumberSymbol()) {
-                    nextMonomial = null;
+                if (monomial.op() == numbers.getNumberSymbol()) {
+                    monomial = null;
                 }
             }
+            nextMonomial = monomial;
+            polynomial = rest;
         }
 
         @Override

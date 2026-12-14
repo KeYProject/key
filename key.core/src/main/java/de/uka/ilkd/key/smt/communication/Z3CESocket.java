@@ -69,9 +69,10 @@ public class Z3CESocket extends AbstractSolverSocket {
             }
             case WAIT_FOR_MODEL -> {
                 if (msg.equals("endmodel")) {
-                    if (getQuery() != null && getQuery().getState() == ModelExtractor.DEFAULT) {
-                        getQuery().getModel().setEmpty(false);
-                        getQuery().start(pipe);
+                    final var query = getQuery();
+                    if (query != null && query.getState() == ModelExtractor.DEFAULT) {
+                        query.getModel().setEmpty(false);
+                        query.start(pipe);
                         sc.setState(WAIT_FOR_QUERY);
                     } else {
                         pipe.sendMessage("(exit)\n");

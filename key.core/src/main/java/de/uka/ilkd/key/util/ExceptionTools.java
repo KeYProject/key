@@ -178,7 +178,8 @@ public final class ExceptionTools {
      * the file URI component of {@link Location} tolerates null at runtime (cf.
      * {@link Location#UNDEFINED} and {@link Location#fromToken}).
      */
-    @SuppressWarnings("NullAway") // see javadoc: Location.fileUri is null-tolerant at runtime
+    // see javadoc: Location.fileUri is null-tolerant at runtime
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     private static Location buildingIssueLocation(JavaBuildingIssue issue) {
         return new Location(issue.getPath(), issue.getPosition());
     }
@@ -351,7 +352,8 @@ public final class ExceptionTools {
      * @param ime the input mismatch exception
      * @return the location to report
      */
-    @SuppressWarnings("NullAway") // Location.fileUri tolerates null (cf. UNDEFINED/fromToken)
+    // Location.fileUri tolerates null (cf. UNDEFINED/fromToken)
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     private static @Nullable Location reportLocationFor(InputMismatchException ime) {
         Token offending = ime.getOffendingToken();
         // Single-error path: only redirect to the insertion point when the closing token is the

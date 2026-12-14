@@ -170,7 +170,7 @@ public final class StoredEnclosingInstances {
         if (constructor == null) {
             return null;
         }
-        final List<JTerm> values = new ArrayList<>();
+        final List<@Nullable JTerm> values = new ArrayList<>();
         for (Expression argument : arguments) {
             values.add(value(argument, caller));
         }
@@ -241,12 +241,13 @@ public final class StoredEnclosingInstances {
             Predicate<KeYJavaType> target) {
         final EnclosingClasses enclosing = services.getJavaInfo().enclosingClasses();
         final KeYJavaType first = enclosing.enclosingClass(caller.type());
-        if (caller.instance() == null || first == null) {
+        final JTerm instance = caller.instance();
+        if (instance == null || first == null) {
             return null;
         }
         final EnclosingClasses.Found<KeYJavaType> found =
             enclosing.innermost(first, c -> target.test(c) ? c : null);
-        return found == null ? null : enclosing.instance(caller.instance(), first, found.owner());
+        return found == null ? null : enclosing.instance(instance, first, found.owner());
     }
 
     /** Returns the static types of the arguments of a constructor call in {@code type}. */
@@ -289,7 +290,7 @@ public final class StoredEnclosingInstances {
      * @param arguments the values of the arguments by position. An unknown value is null.
      */
     private static Map<ProgramVariable, JTerm> bind(IProgramMethod constructor,
-            List<JTerm> arguments) {
+            List<? extends @Nullable JTerm> arguments) {
         final Map<ProgramVariable, JTerm> values = new LinkedHashMap<>();
         for (int i = 0; i < constructor.getParameterDeclarationCount()
                 && i < arguments.size(); i++) {

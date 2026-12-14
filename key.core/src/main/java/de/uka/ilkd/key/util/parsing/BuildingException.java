@@ -148,7 +148,7 @@ public class BuildingException extends RuntimeException implements HasLocation {
     // NullAway: the source file of a token may legitimately be unknown (e.g. standard input), in
     // which case Location carries a null file URI (see Location.UNDEFINED/fromToken); the record's
     // component stays non-null typed, so this deliberate flow is suppressed with a scoped key
-    @SuppressWarnings("NullAway")
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public Location getLocation() {
         if (explicitLocation != null) {
             return explicitLocation;

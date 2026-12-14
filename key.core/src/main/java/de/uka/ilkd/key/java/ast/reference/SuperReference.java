@@ -190,7 +190,8 @@ public class SuperReference extends JavaNonTerminalProgramElement implements Ref
      * {@code T.super} it is T if T is an interface, and the superclass of T otherwise. For
      * {@code super} it is the superclass of the class of {@code ec}.
      */
-    @SuppressWarnings("NullAway") // legacy AST node may be uninitialised; null means absent
+    // legacy AST node may be uninitialised; null means absent
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public KeYJavaType getKeYJavaType(Services javaServ, @Nullable ExecutionContext ec) {
         final KeYJavaType type =
             (prefix instanceof TypeReference t ? t

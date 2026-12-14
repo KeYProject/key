@@ -72,6 +72,9 @@ public class SMTHandlerServices {
     private final Object handlerModificationLock = new Object();
 
     /** A collection of the properties */
+    // the builtin properties are created during construction; the factory only touches its own
+    // cache, which the EISOP initialization check cannot model
+    @SuppressWarnings("initialization.method.invocation.invalid")
     private final List<SMTHandlerProperty<?>> smtProperties = makeBuiltinProperties();
 
     /**
@@ -111,8 +114,8 @@ public class SMTHandlerServices {
         // If handlerNames is empty, use default handlerNames list.
         if (handlerNames.length == 0) {
             InputStream stream = SolverPropertiesLoader.class.getResourceAsStream(DEFAULT_HANDLERS);
-            BufferedReader reader =
-                new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8));
+            BufferedReader reader = new BufferedReader(new InputStreamReader(
+                Objects.requireNonNull(stream, "no default handler list"), StandardCharsets.UTF_8));
             handlerNames = reader.lines().toArray(String[]::new);
         }
         Collection<SMTHandler> result = new LinkedList<>();
@@ -245,8 +248,9 @@ public class SMTHandlerServices {
                     if (preamble == null) {
                         // make sure this is only ever read once and everyone
                         // waits for it.
-                        preamble = Streams.toString(
-                            SMTHandlerServices.class.getResourceAsStream("preamble.smt2"));
+                        preamble = Streams.toString(Objects.requireNonNull(
+                            SMTHandlerServices.class.getResourceAsStream("preamble.smt2"),
+                            "no SMT preamble"));
                     }
                 }
             }

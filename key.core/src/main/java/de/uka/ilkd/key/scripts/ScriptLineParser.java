@@ -146,7 +146,8 @@ class ScriptLineParser {
                         case IN_QUOTE -> sb.append((char) c);
                         case IN_UNQUOTE -> {
                             state = State.INIT;
-                            result.put(key, sb.toString());
+                            result.put(Objects.requireNonNull(key, "no parameter name"),
+                                sb.toString());
                             sb.setLength(0);
                         }
                         case IN_COMMENT -> {
@@ -179,7 +180,8 @@ class ScriptLineParser {
                         case IN_QUOTE -> {
                             if (stringInitChar == c) {
                                 state = State.INIT;
-                                result.put(key, sb.toString());
+                                result.put(Objects.requireNonNull(key, "no parameter name"),
+                                    sb.toString());
                                 sb.setLength(0);
                             } else {
                                 sb.append((char) c);
@@ -207,7 +209,9 @@ class ScriptLineParser {
                         case IN_COMMENT, INIT -> {
                         }
                         case IN_ID -> result.put("#" + (impCounter++), sb.toString());
-                        case IN_UNQUOTE -> result.put(key, sb.toString());
+                        case IN_UNQUOTE ->
+                            result.put(Objects.requireNonNull(key, "no parameter name"),
+                                sb.toString());
                         default -> exc(c);
                     }
                     if (state != State.IN_COMMENT && state != State.IN_QUOTE) {
@@ -260,7 +264,7 @@ class ScriptLineParser {
         Position pos = line >= 1 ? Position.newOneBased(line, col) : Position.UNDEFINED;
         // fileURI may be null if the source is unknown; Location supports that but does not
         // annotate the component, so a scoped suppression keeps the constructor call honest.
-        @SuppressWarnings("NullAway")
+        @SuppressWarnings({ "NullAway", "return.type.incompatible" })
         Location result = new Location(fileURI, pos);
         return result;
     }

@@ -92,6 +92,7 @@ public class Exec extends BranchStatement implements StatementContainer, Program
      * @param branches
      *        a branch array.
      */
+    @SuppressWarnings("argument.type.incompatible")
     public Exec(StatementBlock body, ImmutableList<Branch> branches) {
         super(null, null);
         this.body = body;
@@ -215,7 +216,8 @@ public class Exec extends BranchStatement implements StatementContainer, Program
      *
      * @return the statement block.
      */
-    @SuppressWarnings("NullAway") // legacy AST node may be uninitialised; null means absent
+    // legacy AST node may be uninitialised; null means absent
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public StatementBlock getBody() {
         return body;
     }

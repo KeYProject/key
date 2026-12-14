@@ -62,7 +62,8 @@ public class ContextStatementBlock extends StatementBlock {
         this.executionContext = execContext;
     }
 
-    @SuppressWarnings("NullAway") // legacy AST node may be uninitialised; null means absent
+    // legacy AST node may be uninitialised; null means absent
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public IExecutionContext getExecutionContext() {
         return executionContext;
     }

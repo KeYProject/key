@@ -111,6 +111,8 @@ class ExprEvaluator extends JavaKeYParserBaseVisitor<Object> {
         return t;
     }
 
+    // the ANTLR visitor declares a non-null aggregate, but a subtree may evaluate to nothing
+    @SuppressWarnings("override.return.invalid")
     @Override
     protected @Nullable Object aggregateResult(@Nullable Object aggregate,
             @Nullable Object nextResult) {

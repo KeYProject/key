@@ -42,6 +42,9 @@ public class LocSetStrategy extends AbstractFeatureStrategy<Goal>
     private final LocSetTermFeatures lsf;
     private final Proof proof;
 
+    // the constructor only calls helper methods that fill its own caches; the EISOP
+    // initialization check cannot model them, so the calls are suppressed
+    @SuppressWarnings({ "method.invocation.invalid" })
     public LocSetStrategy(Proof proof, StrategyProperties strategyProperties) {
         this.proof = proof;
         TypeConverter typeConverter = proof.getServices().getTypeConverter();
@@ -137,7 +140,8 @@ public class LocSetStrategy extends AbstractFeatureStrategy<Goal>
 
 
     @Override
-    @SuppressWarnings("NullAway") // legacy AST node may be uninitialised; null means absent
+    // legacy AST node may be uninitialised; null means absent
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     protected RuleSet getHeuristic(String p_name) {
         final NamespaceSet nss = proof.getNamespaces();
         final Namespace<@NonNull RuleSet> ns = nss.ruleSets();

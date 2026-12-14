@@ -585,13 +585,13 @@ public abstract class AbstractSMTTranslator implements SMTTranslator {
         // add the function declarations for each used function
         for (Operator op : this.functionDecls.keySet()) {
             ArrayList<StringBuilder> element = new ArrayList<>();
-            element.add(usedFunctionNames.get(op));
+            element.add(Objects.requireNonNull(usedFunctionNames.get(op)));
             for (Sort s : functionDecls.get(op)) {
                 if (s == JavaDLTheory.FORMULA) {
                     // This function was used with a formula as argument. Treat like a boolean sort
                     element.add(this.getBoolSort());
                 } else {
-                    element.add(usedDisplaySort.get(s));
+                    element.add(Objects.requireNonNull(usedDisplaySort.get(s)));
                 }
             }
             toReturn.add(element);
@@ -603,9 +603,9 @@ public abstract class AbstractSMTTranslator implements SMTTranslator {
         for (StringBuilder sb : usedBsumTerms.values()) {
             ArrayList<StringBuilder> element = new ArrayList<>();
             element.add(sb);
-            element.add(usedDisplaySort.get(integerSort));
-            element.add(usedDisplaySort.get(integerSort));
-            element.add(usedDisplaySort.get(integerSort));
+            element.add(Objects.requireNonNull(usedDisplaySort.get(integerSort)));
+            element.add(Objects.requireNonNull(usedDisplaySort.get(integerSort)));
+            element.add(Objects.requireNonNull(usedDisplaySort.get(integerSort)));
             toReturn.add(element);
         }
 
@@ -613,20 +613,20 @@ public abstract class AbstractSMTTranslator implements SMTTranslator {
         for (StringBuilder sb : usedBprodTerms.values()) {
             ArrayList<StringBuilder> element = new ArrayList<>();
             element.add(sb);
-            element.add(usedDisplaySort.get(integerSort));
-            element.add(usedDisplaySort.get(integerSort));
-            element.add(usedDisplaySort.get(integerSort));
+            element.add(Objects.requireNonNull(usedDisplaySort.get(integerSort)));
+            element.add(Objects.requireNonNull(usedDisplaySort.get(integerSort)));
+            element.add(Objects.requireNonNull(usedDisplaySort.get(integerSort)));
             toReturn.add(element);
         }
 
         // add the type definition for uninterpreted binding functions
         for (JTerm t : uninterpretedBindingFunctionNames.keySet()) {
             ArrayList<StringBuilder> element = new ArrayList<>();
-            element.add(uninterpretedBindingFunctionNames.get(t));
+            element.add(Objects.requireNonNull(uninterpretedBindingFunctionNames.get(t)));
             Function f = (Function) t.op();
             for (int i = 0; i < f.arity(); i++) {
                 if (!f.bindVarsAt(i)) {
-                    element.add(usedDisplaySort.get(f.argSort(i)));
+                    element.add(Objects.requireNonNull(usedDisplaySort.get(f.argSort(i))));
                 }
             }
             // add the sort definitions for the free variables of the bound terms
@@ -642,13 +642,13 @@ public abstract class AbstractSMTTranslator implements SMTTranslator {
                         }
                         if (!isBound) {
                             // add on position 1, since position 0 is used for the function name
-                            element.add(1, usedDisplaySort.get(q.sort()));
+                            element.add(1, Objects.requireNonNull(usedDisplaySort.get(q.sort())));
                         }
                     }
                 }
             }
 
-            element.add(usedDisplaySort.get(f.sort()));
+            element.add(Objects.requireNonNull(usedDisplaySort.get(f.sort())));
             toReturn.add(element);
         }
 
@@ -686,9 +686,9 @@ public abstract class AbstractSMTTranslator implements SMTTranslator {
 
         for (Operator op : this.predicateDecls.keySet()) {
             ArrayList<StringBuilder> element = new ArrayList<>();
-            element.add(usedPredicateNames.get(op));
+            element.add(Objects.requireNonNull(usedPredicateNames.get(op)));
             for (Sort s : predicateDecls.get(op)) {
-                element.add(usedDisplaySort.get(s));
+                element.add(Objects.requireNonNull(usedDisplaySort.get(s)));
             }
             toReturn.add(element);
         }
@@ -699,7 +699,7 @@ public abstract class AbstractSMTTranslator implements SMTTranslator {
             element.add(uninterpretedBindingPredicateNames.get(t));
             for (int i = 0; i < t.op().arity(); i++) {
                 if (!t.op().bindVarsAt(i)) {
-                    element.add(usedDisplaySort.get(t.sub(i).sort()));
+                    element.add(Objects.requireNonNull(usedDisplaySort.get(t.sub(i).sort())));
                 }
             }
 
@@ -716,7 +716,7 @@ public abstract class AbstractSMTTranslator implements SMTTranslator {
                         }
                         if (!isBound) {
                             // add on position 1, because position 0 is ised for the predicate name
-                            element.add(1, usedDisplaySort.get(q.sort()));
+                            element.add(1, Objects.requireNonNull(usedDisplaySort.get(q.sort())));
                         }
                     }
                 }
@@ -737,7 +737,7 @@ public abstract class AbstractSMTTranslator implements SMTTranslator {
             ArrayList<StringBuilder> element = new ArrayList<>();
             element.add(typePredicates.get(s));
             if (!this.isMultiSorted()) {
-                element.add(this.usedDisplaySort.get(s));
+                element.add(Objects.requireNonNull(this.usedDisplaySort.get(s)));
             } else {
                 // type predicates can only be used for
                 // standardSort, never for integer sorts.
@@ -2108,12 +2108,14 @@ public abstract class AbstractSMTTranslator implements SMTTranslator {
      * @return the casted formula.
      */
     private StringBuilder cast(StringBuilder formula) {
-        if (this.castPredicate == null) {
-            this.castPredicate = this.translateFunctionName(new StringBuilder("castInt2U"));
+        StringBuilder castPredicate = this.castPredicate;
+        if (castPredicate == null) {
+            castPredicate = this.translateFunctionName(new StringBuilder("castInt2U"));
+            this.castPredicate = castPredicate;
         }
         ArrayList<StringBuilder> args = new ArrayList<>();
         args.add(formula);
-        return this.translatePredicate(this.castPredicate, args);
+        return this.translatePredicate(castPredicate, args);
     }
 
     /**
@@ -2532,8 +2534,9 @@ public abstract class AbstractSMTTranslator implements SMTTranslator {
                 }
             }
             if (op instanceof LocationVariable lv) {
-                if (lv.getContainerType() != null) {
-                    tempSorts.add(lv.getContainerType().getSort());
+                var containerType = lv.getContainerType();
+                if (containerType != null) {
+                    tempSorts.add(Objects.requireNonNull(containerType.getSort(), "sort"));
                 }
 
             }
@@ -2547,7 +2550,9 @@ public abstract class AbstractSMTTranslator implements SMTTranslator {
                 sorts = sorts.add(sort);
             }
         }
-        for (TacletFormula tf : tacletSetTranslation.getTranslation(sorts)) {
+        for (TacletFormula tf : Objects
+                .requireNonNull(tacletSetTranslation, "taclet set translation")
+                .getTranslation(sorts)) {
 
             for (JTerm subterm : tf.getInstantiations()) {
                 try {

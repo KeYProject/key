@@ -57,7 +57,7 @@ public class TacletFindModel extends AbstractTableModel {
     // NullAway: the value is the printable instantiation or proposal, which may legitimately be
     // absent for an uninstantiated row; a @Nullable second type argument cannot be expressed on
     // Pair (its type variable has no @Nullable upper bound)
-    @SuppressWarnings("NullAway")
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     private final ArrayList<Pair<SchemaVariable, @Nullable String>> entries;
     /** the related rule application */
     private final TacletApp originalApp;
@@ -128,7 +128,7 @@ public class TacletFindModel extends AbstractTableModel {
         "argument.type.incompatible", "NullAway" })
     private ArrayList<Pair<SchemaVariable, @Nullable String>> createEntryArray(
             TacletApp tacletApp) {
-        ArrayList<Pair<SchemaVariable, String>> rowVec =
+        ArrayList<Pair<SchemaVariable, @Nullable String>> rowVec =
             new ArrayList<>();
         int count = 0;
 
@@ -510,6 +510,8 @@ public class TacletFindModel extends AbstractTableModel {
      *
      * @return the value
      */
+    // a cell may hold an absent proposal, which the table renders as an empty value
+    @SuppressWarnings("return.type.incompatible")
     @Override
     public Object getValueAt(int row, int col) {
         return col == 0 ? entries.get(row).first : entries.get(row).second;
@@ -522,7 +524,7 @@ public class TacletFindModel extends AbstractTableModel {
      */
     private int getSVRow(SchemaVariable sv) {
         int rowIndex = 0;
-        for (final var pair : entries) {
+        for (final Pair<SchemaVariable, @Nullable String> pair : entries) {
             if (pair.first.equals(sv)) {
                 return rowIndex;
             }

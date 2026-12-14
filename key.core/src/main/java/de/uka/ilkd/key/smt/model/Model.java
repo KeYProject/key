@@ -455,8 +455,9 @@ public class Model {
     /**
      * Transforms values of sequences from binary/hexadecimal to human readable form
      */
-    @SuppressWarnings("NullAway") // sequence entries may be null when unset, and Sequence.set
-                                  // tolerates null at runtime
+    // sequence entries may be null when unset, and Sequence.set
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
+    // tolerates null at runtime
     public void processSeqValues() {
         for (Sequence s : sequences) {
             for (int i = 0; i < s.getLength(); ++i) {

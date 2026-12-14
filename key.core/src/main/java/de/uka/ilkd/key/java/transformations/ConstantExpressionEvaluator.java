@@ -450,6 +450,9 @@ public class ConstantExpressionEvaluator {
             };
         }
 
+        // javaparser's visitor declares a non-null result; a boolean literal is never null but
+        // the other visit methods below return nullable values with the same erasure
+        @SuppressWarnings("override.return.invalid")
         @Override
         public @Nullable Object visit(BooleanLiteralExpr n, Void arg) {
             return n.getValue();
@@ -480,6 +483,7 @@ public class ConstantExpressionEvaluator {
             return Double.parseDouble(value);
         }
 
+        @SuppressWarnings("override.return.invalid")
         @Override
         public @Nullable Object visit(StringLiteralExpr n, Void arg) {
             return n.asString();

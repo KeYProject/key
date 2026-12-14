@@ -255,9 +255,12 @@ public abstract class AbstractPO implements IPersistablePO {
      * @param services The services instance.
      * @return The term representing the assumption.
      */
-    @SuppressWarnings("NullAway") // legacy AST node may be uninitialised; null means absent
+    // legacy AST node may be uninitialised; null means absent
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     private JTerm generateCreated(List<LocationVariable> heaps, ProgramVariable var,
             Services services) {
+        // the term builder is assigned by postInit() before this helper is invoked
+        final TermBuilder tb = java.util.Objects.requireNonNull(this.tb, "term builder");
         JTerm created = null;
         for (LocationVariable heap : heaps) {
             if (heap == java.util.Objects.requireNonNull(services.getTypeConverter().getHeapLDT())

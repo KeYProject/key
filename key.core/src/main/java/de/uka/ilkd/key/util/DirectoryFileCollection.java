@@ -54,7 +54,8 @@ public class DirectoryFileCollection implements FileCollection {
     private static void addAllFiles(Path dir, String extension, List<Path> files) {
         try (var walker = Files.walk(dir)) {
             List<Path> listFiles = walker
-                    .filter(it -> it.getFileName().toString().toLowerCase().endsWith(extension))
+                    .filter(it -> Objects.requireNonNull(it.getFileName(), "file name").toString()
+                            .toLowerCase().endsWith(extension))
                     .toList();
             files.addAll(listFiles);
         } catch (IOException e) {
@@ -119,8 +120,8 @@ public class DirectoryFileCollection implements FileCollection {
         try (var stream = Files.walk(directory)) {
             stream.forEach(p -> {
                 for (String extension : extensions) {
-                    if (extension == null
-                            || p.getFileName().toString().toLowerCase().endsWith(extension)) {
+                    if (extension == null || Objects.requireNonNull(p.getFileName(), "file name")
+                            .toString().toLowerCase().endsWith(extension)) {
                         files.add(p);
                     }
                 }
@@ -187,7 +188,8 @@ public class DirectoryFileCollection implements FileCollection {
 
         @Override
         public String getRelativeLocation() {
-            return directory.relativize(currentFile).toString();
+            return directory.relativize(Objects.requireNonNull(currentFile, "no current file"))
+                    .toString();
         }
     }
 

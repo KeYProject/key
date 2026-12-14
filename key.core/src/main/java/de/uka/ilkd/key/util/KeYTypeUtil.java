@@ -126,8 +126,9 @@ public final class KeYTypeUtil {
      * @return {@code true} is library class, {@code false} is no library class.
      */
     public static boolean isLibraryClass(@Nullable KeYJavaType kjt) {
-        return kjt != null && kjt.getJavaType() instanceof TypeDeclaration
-                && ((TypeDeclaration) kjt.getJavaType()).isLibraryClass();
+        final TypeDeclaration typeDeclaration =
+            kjt != null && kjt.getJavaType() instanceof TypeDeclaration td ? td : null;
+        return typeDeclaration != null && typeDeclaration.isLibraryClass();
     }
 
     /**

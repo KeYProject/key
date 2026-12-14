@@ -175,7 +175,7 @@ public class ProofIndependentSettings {
             }
 
             if (!filename.exists()) {
-                filename.getParentFile().mkdirs();
+                Objects.requireNonNull(filename.getParentFile(), "no parent directory").mkdirs();
             }
 
             try (var out = new FileOutputStream(filename)) {
@@ -193,7 +193,7 @@ public class ProofIndependentSettings {
         for (var settings : settings)
             settings.writeSettings(config);
         if (!filename.exists()) {
-            filename.getParentFile().mkdirs();
+            Objects.requireNonNull(filename.getParentFile(), "no parent directory").mkdirs();
         }
 
         try (var out = new BufferedWriter(new FileWriter(

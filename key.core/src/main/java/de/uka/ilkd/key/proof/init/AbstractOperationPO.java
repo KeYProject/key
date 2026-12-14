@@ -688,6 +688,8 @@ public abstract class AbstractOperationPO extends AbstractPO {
     protected JTerm buildFreePre(LocationVariable selfVar, LocationVariable enclosingThisVar,
             KeYJavaType selfKJT, ImmutableList<LocationVariable> paramVars,
             List<LocationVariable> heaps, Services services) {
+        // the term builder is assigned by postInit() before this helper is invoked
+        final var tb = java.util.Objects.requireNonNull(this.tb, "term builder");
         // "self != null"
         final JTerm selfNotNull = generateSelfNotNull(getProgramMethod(), selfVar);
 

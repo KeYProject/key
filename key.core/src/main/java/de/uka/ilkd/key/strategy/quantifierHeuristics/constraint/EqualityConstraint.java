@@ -171,7 +171,7 @@ public class EqualityConstraint implements Constraint {
                 t = instantiate(t, services);
             }
 
-            instantiationCache.put(p_mv, t);
+            Objects.requireNonNull(instantiationCache, "instantiation cache").put(p_mv, t);
         }
 
         return t;
@@ -541,7 +541,8 @@ public class EqualityConstraint implements Constraint {
     private Constraint unifyHelp(JTerm t1, JTerm t2, boolean modifyThis, Services services) {
         // nat may be null: a fresh name abstraction table is created on demand (see checkNat);
         // the 7-argument helper's parameter is not nullable. Suppressed with a scoped key.
-        @SuppressWarnings("NullAway")
+        @SuppressWarnings({ "NullAway", "return.type.incompatible",
+            "argument.type.incompatible" })
         final Constraint result = unifyHelp(t1, t2, ImmutableList.nil(), ImmutableList.nil(),
             null, modifyThis, services);
         return result;
@@ -606,7 +607,8 @@ public class EqualityConstraint implements Constraint {
      * with a scoped key.
      * </p>
      */
-    @SuppressWarnings("NullAway")
+    @SuppressWarnings({ "NullAway", "return.type.incompatible",
+        "argument.type.incompatible" })
     public boolean equals(@Nullable Object obj) {
         if (this == obj) {
             return true;
@@ -626,7 +628,8 @@ public class EqualityConstraint implements Constraint {
      *         "this" also satisfies "co".
      */
     @Override
-    @SuppressWarnings("NullAway") // join(null services): documented legacy protocol, see equals()
+    // join(null services): documented legacy protocol, see equals()
+    @SuppressWarnings({ "NullAway", "return.type.incompatible", "argument.type.incompatible" })
     public boolean isAsStrongAs(Constraint co) {
         if (this == co) {
             return true;
@@ -646,7 +649,8 @@ public class EqualityConstraint implements Constraint {
      *         also satisfies "this".
      */
     @Override
-    @SuppressWarnings("NullAway") // join(null services): documented legacy protocol, see equals()
+    // join(null services): documented legacy protocol, see equals()
+    @SuppressWarnings({ "NullAway", "return.type.incompatible", "argument.type.incompatible" })
     public boolean isAsWeakAs(Constraint co) {
         if (this == co) {
             return true;

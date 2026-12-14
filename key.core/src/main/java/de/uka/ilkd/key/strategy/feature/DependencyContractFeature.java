@@ -34,8 +34,9 @@ public final class DependencyContractFeature extends BinaryFeature {
 
         final var goal = (de.uka.ilkd.key.proof.Goal) p_goal;
         final Services services = goal.proof().getServices();
-        List<LocationVariable> heapContext = bapp.getHeapContext() != null ? bapp.getHeapContext()
-                : HeapContext.getModifiableHeaps(services, false);
+        final List<LocationVariable> context = bapp.getHeapContext();
+        List<LocationVariable> heapContext =
+            context != null ? context : HeapContext.getModifiableHeaps(services, false);
 
         // the rule's step policy, shared with the completion of the application, see chooseStep
         final PosInOccurrence step =

@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 
 import de.uka.ilkd.key.nparser.ParsingFacade;
 import de.uka.ilkd.key.settings.Configuration;
@@ -329,7 +330,8 @@ public class SolverPropertiesLoader {
             }
         }
 
-        var loader = SolverPropertiesLoader.class.getClassLoader();
+        var loader = Objects.requireNonNull(SolverPropertiesLoader.class.getClassLoader(),
+            "no class loader");
         var stream = loader.getResourceAsStream(preambleFile);
         if (stream != null) {
             try {
@@ -348,7 +350,9 @@ public class SolverPropertiesLoader {
     static Configuration loadSolvers() {
         try {
             var filesInClasspath =
-                Streams.fromEnumerator(SolverPropertiesLoader.class.getClassLoader()
+                Streams.fromEnumerator(Objects
+                        .requireNonNull(SolverPropertiesLoader.class.getClassLoader(),
+                            "no class loader")
                         .getResources(PACKAGE_PATH + SOLVER_LIST_FILE)).toList();
             var solverFiles = new ArrayList<>(filesInClasspath);
 

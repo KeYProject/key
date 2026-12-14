@@ -496,7 +496,7 @@ public class KeYFile implements EnvInput {
      *         The init config is set before rules are read; the dereferences of the (nullable)
      *         init-config field are suppressed with a scoped key.
      */
-    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable", "argument.type.incompatible" })
     public List<BuildingIssue> readRules() {
         KeyAst.File ctx = getParseContext();
         TacletPBuilder visitor = new TacletPBuilder(initConfig.getServices(),

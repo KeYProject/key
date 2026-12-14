@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.JTerm;
@@ -36,7 +37,8 @@ public class SMTTacletTranslator {
         @Override
         protected JTerm getFindFromTaclet(FindTaclet findTaclet) {
             JTerm org = super.getFindFromTaclet(findTaclet);
-            return services.getTermBuilder().label(org, DefinedSymbolsHandler.TRIGGER_LABEL);
+            return Objects.requireNonNull(services, "services").getTermBuilder().label(org,
+                DefinedSymbolsHandler.TRIGGER_LABEL);
         }
     };
 

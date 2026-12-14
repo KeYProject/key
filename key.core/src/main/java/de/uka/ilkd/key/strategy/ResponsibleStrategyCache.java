@@ -47,6 +47,9 @@ public class ResponsibleStrategyCache {
     private final Map<Name, ComponentStrategy<Goal>> nameToStrategyMap =
         new HashMap<>();
 
+    // the constructor only calls helper methods that fill its own caches; the EISOP
+    // initialization check cannot model them, so the calls are suppressed
+    @SuppressWarnings({ "method.invocation.invalid" })
     public ResponsibleStrategyCache(List<ComponentStrategy<Goal>> strategies) {
         initialize(StrategyAspect.Cost, strategies);
         initialize(StrategyAspect.Instantiation, strategies);
@@ -123,7 +126,8 @@ public class ResponsibleStrategyCache {
     }
 
     /// Returns the strategy with the given [Name]
-    @SuppressWarnings("NullAway") // legacy AST node may be uninitialised; null means absent
+    // legacy AST node may be uninitialised; null means absent
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public ComponentStrategy<Goal> getStrategyByName(Name name) {
         return nameToStrategyMap.get(name);
     }
