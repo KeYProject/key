@@ -109,13 +109,13 @@ public final class TypeComparisonCondition extends VariableConditionAdapter {
      * Checks the given sort pair against this condition's comparator mode, treating proxy sorts
      * per their placeholder semantics.
      * <p>
-     * Both parameters are declared {@code @Nullable} because the compared terms resolve to the
-     * {@code null} type when the corresponding term is of type {@code null}; the dereferences of
-     * the (nullable) first sort are suppressed with a scoped key. Well-formed rule applications
-     * always supply non-null sorts, so the {@code extendsTrans} arguments are guarded with
-     * {@link Objects#requireNonNull}.
+     * Both parameters are declared {@code @Nullable} because a {@link TypeResolver} only promises a
+     * sort when it is complete, and {@code \containerType} may resolve to no sort at all. A null
+     * sort therefore means "unresolvable type": the subtype queries are passed on as-is and
+     * {@code extendsTrans} answers {@code false} for it, as it always did. The dereferences of the
+     * (nullable) first sort are suppressed with a scoped key.
      */
-    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable", "argument.type.incompatible" })
     private boolean checkSorts(final @Nullable Sort fstSort, final @Nullable Sort sndSort,
             final Services services) {
 
@@ -127,10 +127,9 @@ public final class TypeComparisonCondition extends VariableConditionAdapter {
             return switch (mode) {
                 case SAME -> fstSort == sndSort;
                 case NOT_SAME -> fstSort != sndSort;
-                case IS_SUBTYPE -> fstSort.extendsTrans(Objects.requireNonNull(sndSort));
-                case STRICT_SUBTYPE -> fstSort != sndSort
-                        && fstSort.extendsTrans(Objects.requireNonNull(sndSort));
-                case NOT_IS_SUBTYPE -> !fstSort.extendsTrans(Objects.requireNonNull(sndSort));
+                case IS_SUBTYPE -> fstSort.extendsTrans(sndSort);
+                case STRICT_SUBTYPE -> fstSort != sndSort && fstSort.extendsTrans(sndSort);
+                case NOT_IS_SUBTYPE -> !fstSort.extendsTrans(sndSort);
                 case DISJOINTMODULONULL -> checkDisjointness(fstSort, sndSort, services);
             };
         } else {
@@ -146,7 +145,7 @@ public final class TypeComparisonCondition extends VariableConditionAdapter {
                     // is the proxy sort.
                     assert proxy1;
                     for (Sort extSort : fstSort.extendsSorts()) {
-                        if (extSort.extendsTrans(Objects.requireNonNull(sndSort))) {
+                        if (extSort.extendsTrans(sndSort)) {
                             return true;
                         }
                     }
@@ -160,8 +159,7 @@ public final class TypeComparisonCondition extends VariableConditionAdapter {
                     // is the proxy sort.
                     assert proxy1;
                     for (Sort extSort : fstSort.extendsSorts()) {
-                        if (extSort != sndSort
-                                && extSort.extendsTrans(Objects.requireNonNull(sndSort))) {
+                        if (extSort != sndSort && extSort.extendsTrans(sndSort)) {
                             return true;
                         }
                     }

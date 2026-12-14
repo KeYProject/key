@@ -36,23 +36,20 @@ public class UseDependencyContractApp<T extends UseDependencyContractRule>
 
     public UseDependencyContractApp(UseDependencyContractRule builtInRule, PosInOccurrence pio,
             @Nullable Contract instantiation, @Nullable PosInOccurrence step) {
-        this(builtInRule, pio, ImmutableList.nil(), java.util.Objects.requireNonNull(instantiation),
-            java.util.Objects.requireNonNull(step));
+        this(builtInRule, pio, ImmutableList.nil(), instantiation, step);
     }
 
     @SuppressWarnings("unchecked") // the type parameter T is only used for the raw super call
     public UseDependencyContractApp(UseDependencyContractRule rule, PosInOccurrence pio,
-            ImmutableList<PosInOccurrence> ifInsts, Contract contract,
-            PosInOccurrence step) {
+            ImmutableList<PosInOccurrence> ifInsts, @Nullable Contract contract,
+            @Nullable PosInOccurrence step) {
         // weigl: why is this unchecked cast needed?
         super((T) rule, pio, ifInsts, contract);
         this.step = step;
     }
 
     public UseDependencyContractApp<T> replacePos(PosInOccurrence newPos) {
-        return new UseDependencyContractApp<>(rule(), newPos, ifInsts,
-            java.util.Objects.requireNonNull(instantiation),
-            java.util.Objects.requireNonNull(step));
+        return new UseDependencyContractApp<>(rule(), newPos, ifInsts, instantiation, step);
     }
 
     public boolean isSufficientlyComplete() {
@@ -130,9 +127,7 @@ public class UseDependencyContractApp<T extends UseDependencyContractRule>
     @Override
     public UseDependencyContractApp<T> setContract(@Nullable Contract contract) {
         return new UseDependencyContractApp<>(rule(),
-            java.util.Objects.requireNonNull(posInOccurrence()), ifInsts,
-            java.util.Objects.requireNonNull(contract),
-            java.util.Objects.requireNonNull(step));
+            Objects.requireNonNull(posInOccurrence()), ifInsts, contract, step);
     }
 
     public UseDependencyContractApp<T> tryToInstantiate(Goal goal) {

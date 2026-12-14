@@ -139,7 +139,7 @@ public abstract class KeYJavaASTFactory {
      */
     public static LocalVariableDeclaration declare(IProgramVariable var,
             @Nullable Expression init, TypeReference typeRef) {
-        return declare(new Modifier[0], var, java.util.Objects.requireNonNull(init), typeRef);
+        return declare(new Modifier[0], var, init, typeRef);
     }
 
     /**
@@ -1402,7 +1402,8 @@ public abstract class KeYJavaASTFactory {
      *         <code>type</code> and initial value <code>init</code>
      */
     public static LocalVariableDeclaration declare(final Modifier modifier,
-            final IProgramVariable variable, final Expression init, final TypeReference typeRef) {
+            final IProgramVariable variable, final @Nullable Expression init,
+            final TypeReference typeRef) {
         final ImmutableList<Modifier> modifiers = ImmutableList.of(modifier);
 
         return declare(modifiers, variable, init, typeRef);
@@ -1423,7 +1424,8 @@ public abstract class KeYJavaASTFactory {
      *         <code>type</code> and initial value <code>init</code>
      */
     public static LocalVariableDeclaration declare(final Modifier[] modifiers,
-            final IProgramVariable variable, final Expression init, final TypeReference typeRef) {
+            final IProgramVariable variable, final @Nullable Expression init,
+            final TypeReference typeRef) {
         final ImmutableList<Modifier> m = ImmutableList.of(modifiers);
 
         return declare(m, variable, init, typeRef);
@@ -1444,7 +1446,8 @@ public abstract class KeYJavaASTFactory {
      *         <code>type</code> and initial value <code>init</code>
      */
     public static LocalVariableDeclaration declare(final ImmutableList<Modifier> modifiers,
-            final IProgramVariable variable, final Expression init, final KeYJavaType type) {
+            final IProgramVariable variable, final @Nullable Expression init,
+            final KeYJavaType type) {
         final TypeRef typeRef = new TypeRef(type);
 
         return declare(modifiers, variable, init, typeRef);
@@ -1465,7 +1468,8 @@ public abstract class KeYJavaASTFactory {
      *         <code>typeRef</code> and initial value <code>init</code>
      */
     public static LocalVariableDeclaration declare(final ImmutableList<Modifier> modifiers,
-            final IProgramVariable variable, final Expression init, final TypeReference typeRef) {
+            final IProgramVariable variable, final @Nullable Expression init,
+            final TypeReference typeRef) {
         final VariableSpecification varSpec =
             variableSpecification(variable, init,
                 java.util.Objects.requireNonNull(typeRef.getKeYJavaType()));
