@@ -13,6 +13,8 @@ dependencies {
 }
 
 tasks.withType(JavaCompile).configureEach {
+    // Retain constructor parameter names for reflection-based documentation lookups.
+    options.compilerArgs << "-parameters"
     // The Javadocs of the conditions implemented in this module are read by the varcond
     // documentation generator in key.core (see de.uka.ilkd.key.doc.VarcondDoc).
     options.compilerArgs << "-Ajavadoc.packages=org.key_project.prover.rules.conditions"

@@ -80,7 +80,7 @@ public abstract class AbstractDocGenerator {
     /// heading with its trigger name, followed by its general documentation and a signature list;
     /// each signature lists its formal parameters, its documentation, and (for variable
     /// conditions) the negated form.
-    private static String renderMarkdown(List<DocItem> items) {
+    static String renderMarkdown(List<DocItem> items) {
         var sb = new StringBuilder();
         for (DocItem item : items) {
             sb.append("\n\n### `").append(item.name()).append("`\n\n");
@@ -95,7 +95,7 @@ public abstract class AbstractDocGenerator {
             for (DocSignature signature : item.signatures()) {
                 String arguments = signature.parameters().stream()
                         .filter(parameter -> parameter.type() != null)
-                        .map(parameter -> parameter.name() + ": " + parameter.type())
+                        .map(AbstractDocGenerator::formatParameter)
                         .collect(Collectors.joining(", "));
                 sb.append("* `").append(item.name()).append('(').append(arguments).append(")`\n");
                 if (signature.negated()) {
@@ -107,7 +107,10 @@ public abstract class AbstractDocGenerator {
                 sb.append('\n');
                 for (DocParameter parameter : signature.parameters()) {
                     if (parameter.description() != null && !parameter.description().isBlank()) {
-                        sb.append("   * `").append(parameter.name()).append("` ")
+                        String label = parameter.name() == null || parameter.name().isBlank()
+                                ? parameter.type()
+                                : parameter.name();
+                        sb.append("   * `").append(label == null ? "" : label).append("` ")
                                 .append(parameter.description()).append('\n');
                     }
                 }
@@ -115,6 +118,16 @@ public abstract class AbstractDocGenerator {
             }
         }
         return sb.toString();
+    }
+
+    /// Formats a typed parameter of a signature, e.g. `name: TYPE`. If no parameter name is known
+    /// (no constructor matched the declared argument types), only the type is rendered.
+    private static String formatParameter(DocParameter parameter) {
+        String type = parameter.type();
+        if (parameter.name() == null || parameter.name().isBlank()) {
+            return type == null ? "" : type;
+        }
+        return parameter.name() + ": " + type;
     }
 
     /// Converts a javadoc comment into markdown by replacing common HTML tags and entities and

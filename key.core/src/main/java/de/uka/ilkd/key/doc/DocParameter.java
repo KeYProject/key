@@ -9,7 +9,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * A formal parameter of a documented construct's signature.
  *
- * @param name the name of the parameter
+ * @param name the name of the parameter, or an empty string if no name could be determined
  * @param type the canonical type name of the parameter, or {@code null} for parameters that
  *        only contribute documentation (e.g. javadoc parameters beyond the declared arguments)
  * @param description the documentation of the parameter in markdown, or {@code null}

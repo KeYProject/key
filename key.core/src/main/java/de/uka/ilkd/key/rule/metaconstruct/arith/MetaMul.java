@@ -15,7 +15,9 @@ import de.uka.ilkd.key.rule.metaconstruct.TransformerMeta;
 
 import org.key_project.logic.Name;
 
-
+/**
+ * Metaoperator for multiplying two integer literals.
+ */
 @TransformerMeta(name = "#mul")
 public class MetaMul extends AbstractTermTransformer {
 

@@ -19,6 +19,11 @@ public class ConstructorBasedBuilder extends AbstractConditionBuilder {
         this(TacletBuilderCommandInfo.createVarcondInfo(name, clazz, types), clazz);
     }
 
+    public ConstructorBasedBuilder(String name, Class<? extends VariableCondition> clazz,
+            String documentation, ArgumentType... types) {
+        this(TacletBuilderCommandInfo.createVarcondInfo(name, clazz, documentation, types), clazz);
+    }
+
     public ConstructorBasedBuilder(TacletBuilderCommandInfo info,
             Class<? extends VariableCondition> clazz) {
         super(info);
@@ -45,10 +50,5 @@ public class ConstructorBasedBuilder extends AbstractConditionBuilder {
             }
         }
         throw new RuntimeException();
-    }
-
-    @Override
-    public TacletBuilderCommandInfoImpl getInformation() {
-        return (TacletBuilderCommandInfoImpl) super.getInformation();
     }
 }

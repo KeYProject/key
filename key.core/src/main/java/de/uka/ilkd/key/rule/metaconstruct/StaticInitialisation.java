@@ -21,9 +21,18 @@ import de.uka.ilkd.key.util.Debug;
 
 import org.key_project.util.collection.ImmutableList;
 
+/**
+ * Metaoperator that inserts a call to the implicit class initialiser when the program element
+ * accesses a static field or method, or creates an instance of a class that has to be initialised.
+ */
 @TransformerMeta(name = "#staticInitialisation")
 public class StaticInitialisation extends ProgramTransformer {
 
+    /**
+     * Creates the static-initialisation metaoperator.
+     *
+     * @param expr the program element that may need static initialisation
+     */
     public StaticInitialisation(Expression expr) {
         super("#staticInitialisation", expr);
 

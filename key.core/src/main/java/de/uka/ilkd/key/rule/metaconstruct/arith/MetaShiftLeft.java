@@ -10,6 +10,9 @@ import de.uka.ilkd.key.rule.metaconstruct.TransformerMeta;
 
 import org.key_project.logic.Name;
 
+/**
+ * Metaoperator for shifting the first integer literal to the left by the second.
+ */
 @TransformerMeta(name = "#ShiftLeft")
 public class MetaShiftLeft extends MetaShift {
 

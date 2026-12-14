@@ -15,6 +15,9 @@ import de.uka.ilkd.key.rule.metaconstruct.TransformerMeta;
 
 import org.key_project.logic.Name;
 
+/**
+ * Metaoperator for adding two integer literals.
+ */
 @TransformerMeta(name = "#add")
 public final class MetaAdd extends AbstractTermTransformer {
 

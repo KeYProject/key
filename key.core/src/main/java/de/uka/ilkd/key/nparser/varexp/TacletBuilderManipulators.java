@@ -61,7 +61,11 @@ public class TacletBuilderManipulators {
         new ConstructorBasedBuilder("isFinal", FinalTypeVarCond.class, TR);
 
     public static final AbstractConditionBuilder SAME =
-        new AbstractConditionBuilder("same", TypeComparisonCondition.class, true, TR, TR) {
+        new AbstractConditionBuilder("same", TypeComparisonCondition.class,
+            "Checks that the declaration types of the schema variable instantiations resolved by "
+                + "the two type resolvers are the same. The negated form `\\not\\same` checks "
+                + "that the types are different.",
+            true, TR, TR) {
             @Override
             public TypeComparisonCondition build(Object[] arguments, List<String> parameters,
                     boolean negated) {
@@ -72,7 +76,11 @@ public class TacletBuilderManipulators {
         };
 
     public static final AbstractConditionBuilder IS_SUBTYPE =
-        new AbstractConditionBuilder("sub", TypeComparisonCondition.class, true, TR, TR) {
+        new AbstractConditionBuilder("sub", TypeComparisonCondition.class,
+            "Checks that the declaration type resolved by the first type resolver is a subtype of "
+                + "the declaration type resolved by the second type resolver. The negated form "
+                + "`\\not\\sub` checks that it is not a subtype.",
+            true, TR, TR) {
             @Override
             public TypeComparisonCondition build(Object[] arguments, List<String> parameters,
                     boolean negated) {
@@ -86,7 +94,12 @@ public class TacletBuilderManipulators {
      *
      */
     public static final AbstractConditionBuilder STRICT =
-        new AbstractConditionBuilder("scrictSub", TypeComparisonCondition.class, false, TR, TR) {
+        new AbstractConditionBuilder("scrictSub", TypeComparisonCondition.class,
+            "Checks that the declaration type resolved by the first type resolver is a strict "
+                + "subtype of the declaration type resolved by the second type resolver, i.e. a "
+                + "subtype that is not the same type. The trigger can also be written as "
+                + "`\\strict\\sub`.",
+            false, TR, TR) {
             @Override
             public boolean isSuitableFor(String name) {
                 if (super.isSuitableFor(name)) {
@@ -111,8 +124,10 @@ public class TacletBuilderManipulators {
      *
      */
     public static final AbstractConditionBuilder DISJOINT_MODULO_NULL =
-        new AbstractConditionBuilder("disjointModuloNull", TypeComparisonCondition.class, false, TR,
-            TR) {
+        new AbstractConditionBuilder("disjointModuloNull", TypeComparisonCondition.class,
+            "Checks that the two declaration types resolved by the type resolvers are disjoint "
+                + "modulo the `null` type, i.e. no non-null value can have both types.",
+            false, TR, TR) {
             @Override
             public TypeComparisonCondition build(Object[] arguments, List<String> parameters,
                     boolean negated) {
@@ -135,7 +150,10 @@ public class TacletBuilderManipulators {
      */
     public static final AbstractTacletBuilderCommand NEW_JAVATYPE =
         new AbstractTacletBuilderCommand(
-            createVarcondInfo("new", NewVarcond.class, false, SV, KJT)) {
+            createVarcondInfo("new", NewVarcond.class,
+                "Introduces a new schema variable into the taclet whose type is given either by an "
+                    + "explicit Java type (`\\new(sv, T)`) or by a sort (`\\new(sv, S)`).",
+                false, SV, KJT)) {
             @Override
             public void apply(TacletBuilder<?> tacletBuilder, Object[] arguments,
                     List<String> parameters, boolean negated) {
@@ -149,7 +167,10 @@ public class TacletBuilderManipulators {
 
     public static final AbstractTacletBuilderCommand NEW_VAR =
         new AbstractTacletBuilderCommand(
-            createVarcondInfo("new", NewVarcond.class, false, SV, SORT)) {
+            createVarcondInfo("new", NewVarcond.class,
+                "Introduces a new schema variable into the taclet whose type is given either by an "
+                    + "explicit Java type (`\\new(sv, T)`) or by a sort (`\\new(sv, S)`).",
+                false, SV, SORT)) {
             @Override
             public void apply(TacletBuilder<?> tacletBuilder, Object[] arguments,
                     List<String> parameters, boolean negated) {
@@ -197,7 +218,10 @@ public class TacletBuilderManipulators {
     private static final List<TacletBuilderCommand> tacletBuilderCommands = new ArrayList<>(32);
     public static final AbstractTacletBuilderCommand NEW_TYPE_OF =
         new AbstractTacletBuilderCommand(
-            createVarcondInfo("newTypeOf", NewVarcond.class, false, SV, SV)) {
+            createVarcondInfo("newTypeOf", NewVarcond.class,
+                "Introduces a new schema variable into the taclet that has the same type as the "
+                    + "given schema variable.",
+                false, SV, SV)) {
 
             @Override
             public void apply(TacletBuilder<?> tacletBuilder, Object[] arguments,
@@ -295,13 +319,20 @@ public class TacletBuilderManipulators {
         new ConstructorBasedBuilder("simplifyIfThenElseUpdate",
             SimplifyIfThenElseUpdateCondition.class, FSV, USV, USV, FSV, SV);
     public static final AbstractConditionBuilder SUBFORMULAS =
-        new ConstructorBasedBuilder("subFormulas", SubFormulaCondition.class, FSV);
+        new ConstructorBasedBuilder("subFormulas", SubFormulaCondition.class,
+            "Checks whether the instantiation of the formula schema variable has sub-terms that "
+                + "are formulas. This is the legacy trigger name for `\\hasSubFormulas`.",
+            FSV);
     public static final AbstractConditionBuilder STATIC_FIELD =
         new ConstructorBasedBuilder("isStaticField", StaticFieldCondition.class, FSV);
     public static final AbstractConditionBuilder MODEL_FIELD =
         new ConstructorBasedBuilder("isModelField", ModelFieldCondition.class, FSV);
     public static final AbstractConditionBuilder SUBFORMULA =
-        new ConstructorBasedBuilder("hasSubFormulas", SubFormulaCondition.class, FSV);
+        new ConstructorBasedBuilder("hasSubFormulas", SubFormulaCondition.class,
+            "Checks whether the instantiation of the formula schema variable has sub-terms that "
+                + "are formulas. It returns false for a formula of arity zero. The negated form "
+                + "`\\not\\hasSubFormulas` checks that no sub-term is a formula.",
+            FSV);
     public static final TacletBuilderCommand DROP_EFFECTLESS_STORES = new ConstructorBasedBuilder(
         "dropEffectlessStores", DropEffectlessStoresCondition.class, TSV, TSV, TSV, TSV, TSV);
     public static final AbstractConditionBuilder EQUAL_UNIQUE =
@@ -316,8 +347,9 @@ public class TacletBuilderManipulators {
     static class JavaTypeToSortConditionBuilder extends AbstractConditionBuilder {
         private final boolean elmen;
 
-        public JavaTypeToSortConditionBuilder(String triggerName, boolean forceElmentary) {
-            super(triggerName, JavaTypeToSortCondition.class, false, SV, SORT);
+        public JavaTypeToSortConditionBuilder(String triggerName, String documentation,
+                boolean forceElmentary) {
+            super(triggerName, JavaTypeToSortCondition.class, documentation, false, SV, SORT);
             this.elmen = forceElmentary;
         }
 
@@ -338,9 +370,16 @@ public class TacletBuilderManipulators {
     }
 
     public static final AbstractConditionBuilder HAS_SORT =
-        new JavaTypeToSortConditionBuilder("hasSort", false);
+        new JavaTypeToSortConditionBuilder("hasSort",
+            "Enforces a generic sort to be instantiated with the sort of the program expression or "
+                + "type that the schema variable is instantiated with.",
+            false);
     public static final AbstractConditionBuilder HAS_ELEM_SORT =
-        new JavaTypeToSortConditionBuilder("hasElementarySort", true);
+        new JavaTypeToSortConditionBuilder("hasElementarySort",
+            "Enforces a generic sort to be instantiated with the element sort of the array type "
+                + "that the schema variable is instantiated with. The instantiation must be an "
+                + "array type.",
+            true);
 
     public static final AbstractConditionBuilder LABEL =
         new ConstructorBasedBuilder("hasLabel", TermLabelCondition.class, TSV, S);

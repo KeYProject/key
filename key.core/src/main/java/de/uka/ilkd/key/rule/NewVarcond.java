@@ -12,8 +12,8 @@ import org.key_project.logic.op.sv.SchemaVariable;
 /**
  * Variable condition that introduces a new variable into a taclet. The sort of the new variable
  * is defined by the second argument: either an explicit Java type ({@code \new(sv, T)}), a sort
- * ({@code \new(sv, S)}), or the type of another schema variable
- * ({@code \new(sv, \typeof(otherSV))}); the latter form is also used for {@code \newTypeOf}.
+ * ({@code \new(sv, S)}), or another schema variable whose type is reused
+ * ({@code \newTypeOf(sv, otherSV)}).
  */
 public class NewVarcond implements org.key_project.prover.rules.conditions.NewVarcond {
 

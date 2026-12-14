@@ -18,10 +18,9 @@ import org.key_project.logic.Name;
 import org.key_project.util.collection.ImmutableList;
 
 /**
- * The constructor call meta construct is used to handle a allocation expression like
- * <code>new Class(...)</code>. Thereby it replaces the allocation expression by a method reference
- * to an implict method called <code>&lt;init&gt;</code> that is mainly the constructor but in its
- * normalform.
+ * Metaoperator for a special constructor invocation ({@code this(...)} or {@code super(...)}). It
+ * replaces the invocation by a call to the implicit normal-form constructor with an explicit
+ * {@code this} or {@code super} prefix.
  */
 @TransformerMeta(name = "#specialConstructorCall")
 public class SpecialConstructorCall extends ProgramTransformer {

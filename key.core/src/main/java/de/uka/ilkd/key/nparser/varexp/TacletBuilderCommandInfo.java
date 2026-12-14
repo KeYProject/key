@@ -48,7 +48,8 @@ public interface TacletBuilderCommandInfo {
     ArgumentType[] argumentTypes();
 
     /// Returns the names of the arguments as declared in the backing implementation's
-    /// constructor (or as documented via Javadoc, if available).
+    /// constructor (or as documented via Javadoc, if available). An entry is the empty string if
+    /// no constructor matching the declared argument types could be found.
     ///
     /// Resolving the argument names requires reflecting on the implementation class and is
     /// performed lazily on first access.
@@ -63,6 +64,16 @@ public interface TacletBuilderCommandInfo {
     ///
     /// @return `true` if negation is supported, `false` otherwise
     boolean isNegationSupported();
+
+    /// Returns an optional documentation override for this command. If present, it takes
+    /// precedence over the class-level Javadoc of the backing implementation class when the
+    /// documentation is generated. This is used when several triggers share one implementation
+    /// class but need distinct descriptions.
+    ///
+    /// @return the documentation override, or `null` if the class-level Javadoc is used
+    default @Nullable String documentationOverride() {
+        return null;
+    }
 
     /// Returns the class-level Javadoc documentation extracted from the backing
     /// implementation class. This is typically used as the general description of what the
@@ -88,7 +99,21 @@ public interface TacletBuilderCommandInfo {
     /// @return a new [TacletBuilderCommandInfo] instance
     static TacletBuilderCommandInfo createVarcondInfo(String name, Class<?> clazz,
             ArgumentType... types) {
-        return new TacletBuilderCommandInfoImpl(name, types, clazz, null);
+        return new TacletBuilderCommandInfoImpl(name, types, clazz, null, null);
+    }
+
+    /// Creates a [TacletBuilderCommandInfo] for a command with an explicit documentation
+    /// override, whose negation support is determined automatically by inspecting the
+    /// constructors of `clazz`.
+    ///
+    /// @param name the name of the command as used in taclet source files
+    /// @param clazz the implementation class backing this command
+    /// @param documentation the user-facing documentation overriding the class-level Javadoc
+    /// @param types the expected argument types, in declaration order
+    /// @return a new [TacletBuilderCommandInfo] instance
+    static TacletBuilderCommandInfo createVarcondInfo(String name, Class<?> clazz,
+            String documentation, ArgumentType... types) {
+        return new TacletBuilderCommandInfoImpl(name, types, clazz, null, documentation);
     }
 
     /// Creates a [TacletBuilderCommandInfo] for a command with an explicitly specified
@@ -101,7 +126,22 @@ public interface TacletBuilderCommandInfo {
     /// @return a new [TacletBuilderCommandInfo] instance
     static TacletBuilderCommandInfo createVarcondInfo(String name, Class<?> clazz,
             Boolean negationSupported, ArgumentType... types) {
-        return new TacletBuilderCommandInfoImpl(name, types, clazz, negationSupported);
+        return new TacletBuilderCommandInfoImpl(name, types, clazz, negationSupported, null);
+    }
+
+    /// Creates a [TacletBuilderCommandInfo] for a command with an explicit documentation
+    /// override and an explicitly specified negation support flag.
+    ///
+    /// @param name the name of the command as used in taclet source files
+    /// @param clazz the implementation class backing this command
+    /// @param documentation the user-facing documentation overriding the class-level Javadoc
+    /// @param negationSupported whether the command supports a trailing negation argument
+    /// @param types the expected argument types, in declaration order
+    /// @return a new [TacletBuilderCommandInfo] instance
+    static TacletBuilderCommandInfo createVarcondInfo(String name, Class<?> clazz,
+            String documentation, Boolean negationSupported, ArgumentType... types) {
+        return new TacletBuilderCommandInfoImpl(name, types, clazz, negationSupported,
+            documentation);
     }
 }
 
@@ -118,6 +158,8 @@ class TacletBuilderCommandInfoImpl implements TacletBuilderCommandInfo {
     private final ArgumentType[] argTypes;
     /// The implementation class backing this command, used for reflection-based lookups.
     private final Class<?> clazz;
+    /// Optional user-facing documentation overriding the class-level Javadoc.
+    private final @Nullable String documentationOverride;
     /// Whether this command supports a trailing negation argument. `null` until
     /// lazily resolved via [#isNegationSupported()].
     private @Nullable Boolean isNegationSupported;
@@ -135,12 +177,15 @@ class TacletBuilderCommandInfoImpl implements TacletBuilderCommandInfo {
     /// @param clazz the implementation class backing this command
     /// @param negationSupported whether the command supports a trailing negation argument,
     /// or `null` to determine this lazily via reflection
+    /// @param documentationOverride optional user-facing documentation overriding the
+    /// class-level Javadoc, or `null` to use the class-level Javadoc
     public TacletBuilderCommandInfoImpl(String name, ArgumentType[] types, Class<?> clazz,
-            @Nullable Boolean negationSupported) {
+            @Nullable Boolean negationSupported, @Nullable String documentationOverride) {
         this.name = name;
         argTypes = types;
         this.clazz = clazz;
         isNegationSupported = negationSupported;
+        this.documentationOverride = documentationOverride;
     }
 
     @Override
@@ -159,6 +204,11 @@ class TacletBuilderCommandInfoImpl implements TacletBuilderCommandInfo {
             findDocumentation();
         }
         return argNames;
+    }
+
+    @Override
+    public @Nullable String documentationOverride() {
+        return documentationOverride;
     }
 
     @Override

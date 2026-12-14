@@ -12,13 +12,17 @@ import de.uka.ilkd.key.rule.inst.SVInstantiations;
 
 import org.key_project.util.collection.ImmutableList;
 
+/**
+ * Metaoperator that replaces an array expression by a field reference to its implicit
+ * {@code length} attribute.
+ */
 @TransformerMeta(name = "#lengthReference")
 public class ArrayLength extends ProgramTransformer {
 
     /**
-     * creates a typeof ProgramTransformer
+     * Creates the array-length metaoperator.
      *
-     * @param expr the instance of expression contained by the meta construct
+     * @param expr the array expression contained by the meta construct
      */
     public ArrayLength(Expression expr) {
         super("#lengthReference", expr);
