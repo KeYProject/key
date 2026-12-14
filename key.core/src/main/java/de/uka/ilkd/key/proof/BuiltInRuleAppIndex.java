@@ -45,7 +45,7 @@ public class BuiltInRuleAppIndex {
         while (!rules.isEmpty()) {
             final BuiltInRule bir = rules.head();
             rules = rules.tail();
-            if (bir.isApplicable(goal, java.util.Objects.requireNonNull(pos))) {
+            if (bir.isApplicable(goal, pos)) {
                 IBuiltInRuleApp app = bir.createApp(pos, goal.proof().getServices());
                 result = result.prepend(app);
             }
