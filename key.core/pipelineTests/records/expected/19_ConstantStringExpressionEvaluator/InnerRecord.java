@@ -21,7 +21,7 @@ public class OuterClass {
           @*/
         @javax.annotation.processing.Generated("RecordClassBuilder")
         public MyRecord(String test) {
-            //Created by RecordClassBuilder.java:129
+            //Created by RecordClassBuilder.java:132
             this.test = test;
         }
 
@@ -75,7 +75,7 @@ public class OuterClass {
 
         public void $init(String test) {
             super.$init();
-            //Created by RecordClassBuilder.java:129
+            //Created by RecordClassBuilder.java:132
             this.test = test;
         }
 
@@ -86,35 +86,35 @@ public class OuterClass {
             if (!@($classInitialized)) {
                 if (!@($classInitializationInProgress)) {
                     if (!@($classPrepared)) {
-                        //Created by ClassInitializeMethodBuilder.java:196
+                        //Created by ClassInitializeMethodBuilder.java:200
                         @($clprepare());
                     }
                     if (@($classErroneous)) {
                         throw new java.lang.NoClassDefFoundError();
                     }
-                    //Created by ClassInitializeMethodBuilder.java:220
+                    //Created by ClassInitializeMethodBuilder.java:226
                     @($classInitializationInProgress) = true;
                     try {
                         @(java.lang.Record.$clinit());
-                    }//Created by ClassInitializeMethodBuilder.java:171
+                    }//Created by ClassInitializeMethodBuilder.java:173
                      catch (java.lang.Error err) {
-                        //Created by ClassInitializeMethodBuilder.java:131
+                        //Created by ClassInitializeMethodBuilder.java:133
                         @($classInitializationInProgress) = false;
-                        //Created by ClassInitializeMethodBuilder.java:132
+                        //Created by ClassInitializeMethodBuilder.java:134
                         @($classErroneous) = true;
                         throw err;
                     } catch (java.lang.Throwable twa) {
-                        //Created by ClassInitializeMethodBuilder.java:131
+                        //Created by ClassInitializeMethodBuilder.java:133
                         @($classInitializationInProgress) = false;
-                        //Created by ClassInitializeMethodBuilder.java:132
+                        //Created by ClassInitializeMethodBuilder.java:134
                         @($classErroneous) = true;
                         throw new java.lang.ExceptionInInitializerError(twa);
                     }
-                    //Created by ClassInitializeMethodBuilder.java:226
+                    //Created by ClassInitializeMethodBuilder.java:232
                     @($classInitializationInProgress) = false;
-                    //Created by ClassInitializeMethodBuilder.java:228
+                    //Created by ClassInitializeMethodBuilder.java:234
                     @($classErroneous) = false;
-                    //Created by ClassInitializeMethodBuilder.java:230
+                    //Created by ClassInitializeMethodBuilder.java:236
                     @($classInitialized) = true;
                 }
             }
@@ -122,18 +122,18 @@ public class OuterClass {
 
         protected void $prepare() {
             super.$prepare();
-            //Created by PrepareObjectBuilder.java:95
+            //Created by PrepareObjectBuilder.java:97
             this.test = null;
         }
 
         private void $prepareEnter() {
             super.$prepare();
-            //Created by PrepareObjectBuilder.java:95
+            //Created by PrepareObjectBuilder.java:97
             this.test = null;
         }
 
         public MyRecord $create() {
-            //Created by CreateBuilder.java:58
+            //Created by CreateBuilder.java:60
             this.$initialized = false;
             $prepareEnter();
             return this;
@@ -141,7 +141,7 @@ public class OuterClass {
 
         public static MyRecord $createObject() {
             MyRecord __NEW__;
-            //Created by CreateObjectBuilder.java:71
+            //Created by CreateObjectBuilder.java:78
             __NEW__ = MyRecord.$allocate();
             __NEW__.$create()@MyRecord
             return __NEW__;
@@ -182,35 +182,35 @@ public class OuterClass {
         if (!@($classInitialized)) {
             if (!@($classInitializationInProgress)) {
                 if (!@($classPrepared)) {
-                    //Created by ClassInitializeMethodBuilder.java:196
+                    //Created by ClassInitializeMethodBuilder.java:200
                     @($clprepare());
                 }
                 if (@($classErroneous)) {
                     throw new java.lang.NoClassDefFoundError();
                 }
-                //Created by ClassInitializeMethodBuilder.java:220
+                //Created by ClassInitializeMethodBuilder.java:226
                 @($classInitializationInProgress) = true;
                 try {
                     @(java.lang.Object.$clinit());
-                }//Created by ClassInitializeMethodBuilder.java:171
+                }//Created by ClassInitializeMethodBuilder.java:173
                  catch (java.lang.Error err) {
-                    //Created by ClassInitializeMethodBuilder.java:131
+                    //Created by ClassInitializeMethodBuilder.java:133
                     @($classInitializationInProgress) = false;
-                    //Created by ClassInitializeMethodBuilder.java:132
+                    //Created by ClassInitializeMethodBuilder.java:134
                     @($classErroneous) = true;
                     throw err;
                 } catch (java.lang.Throwable twa) {
-                    //Created by ClassInitializeMethodBuilder.java:131
+                    //Created by ClassInitializeMethodBuilder.java:133
                     @($classInitializationInProgress) = false;
-                    //Created by ClassInitializeMethodBuilder.java:132
+                    //Created by ClassInitializeMethodBuilder.java:134
                     @($classErroneous) = true;
                     throw new java.lang.ExceptionInInitializerError(twa);
                 }
-                //Created by ClassInitializeMethodBuilder.java:226
+                //Created by ClassInitializeMethodBuilder.java:232
                 @($classInitializationInProgress) = false;
-                //Created by ClassInitializeMethodBuilder.java:228
+                //Created by ClassInitializeMethodBuilder.java:234
                 @($classErroneous) = false;
-                //Created by ClassInitializeMethodBuilder.java:230
+                //Created by ClassInitializeMethodBuilder.java:236
                 @($classInitialized) = true;
             }
         }
@@ -225,7 +225,7 @@ public class OuterClass {
     }
 
     public OuterClass $create() {
-        //Created by CreateBuilder.java:58
+        //Created by CreateBuilder.java:60
         this.$initialized = false;
         $prepareEnter();
         return this;
@@ -233,7 +233,7 @@ public class OuterClass {
 
     public static OuterClass $createObject() {
         OuterClass __NEW__;
-        //Created by CreateObjectBuilder.java:71
+        //Created by CreateObjectBuilder.java:78
         __NEW__ = OuterClass.$allocate();
         __NEW__.$create()@OuterClass
         return __NEW__;
