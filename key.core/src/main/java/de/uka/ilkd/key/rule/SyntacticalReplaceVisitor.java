@@ -115,10 +115,11 @@ public class SyntacticalReplaceVisitor implements DefaultVisitor {
      * @param ruleApp the rule application
      * @param useTermCache the TermBuilder to use (allows to use the non cached version)
      */
-    public SyntacticalReplaceVisitor(TermLabelState termLabelState, TacletLabelHint labelHint,
-            PosInOccurrence applicationPosInOccurrence,
+    public SyntacticalReplaceVisitor(TermLabelState termLabelState,
+            @Nullable TacletLabelHint labelHint,
+            @Nullable PosInOccurrence applicationPosInOccurrence,
             Services services,
-            Rule rule, RuleApp ruleApp, boolean useTermCache) {
+            @Nullable Rule rule, @Nullable RuleApp ruleApp, boolean useTermCache) {
         this.termLabelState = termLabelState;
         this.services = services;
         this.tb = this.services.getTermBuilder(useTermCache);
@@ -411,9 +412,8 @@ public class SyntacticalReplaceVisitor implements DefaultVisitor {
             ImmutableList<QuantifiableVariable> newTermBoundVars,
             ImmutableList<TermLabel> newTermOriginalLabels) {
         return TermLabelManager.instantiateLabels(termLabelState, services,
-            java.util.Objects.requireNonNull(applicationPosInOccurrence),
-            java.util.Objects.requireNonNull(rule), java.util.Objects.requireNonNull(ruleApp),
-            java.util.Objects.requireNonNull(goal), java.util.Objects.requireNonNull(labelHint),
+            applicationPosInOccurrence, rule, ruleApp, java.util.Objects.requireNonNull(goal),
+            labelHint,
             tacletTerm,
             tb.tf().createTerm(newTermOp, newTermSubs, newTermBoundVars, newTermOriginalLabels));
     }

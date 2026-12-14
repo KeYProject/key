@@ -78,7 +78,7 @@ public class SMTObjTranslator implements SMTTranslator {
     /**
      * Info regarding the selected proof.
      */
-    private final KeYJavaType typeOfClassUnderTest;
+    private final @Nullable KeYJavaType typeOfClassUnderTest;
     /**
      * Assertions regarding Any2Object, Any2BInt, Object2Any, etc. functions.
      */
@@ -203,7 +203,7 @@ public class SMTObjTranslator implements SMTTranslator {
     @SuppressWarnings({ "initialization.method.invocation.invalid",
         "initialization.fields.uninitialized" })
     public SMTObjTranslator(SMTSettings settings, Services services,
-            KeYJavaType typeOfClassUnderTest) {
+            @Nullable KeYJavaType typeOfClassUnderTest) {
         super();
         this.settings = settings;
         this.services = services;
@@ -1021,11 +1021,11 @@ public class SMTObjTranslator implements SMTTranslator {
      * @param problem The KeY proof obligation.
      */
     private SMTFile translateProblem(Term problem) throws IllegalFormulaException {
-        Map<String, SMTSort> sorts = Objects.requireNonNull(this.sorts, "sorts");
         SMTFile file = new SMTFile();
         // initialize smt sorts
         cc.countConstants(problem);
         initSMTSorts();
+        Map<String, SMTSort> sorts = Objects.requireNonNull(this.sorts, "sorts");
         findSorts(javaSorts, problem);
         // create special functions and constants
         createSpecialFunctions();

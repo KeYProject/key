@@ -342,8 +342,7 @@ public final class SMTSolverImplementation implements SMTSolver, Runnable {
             ProofOblInput proofOblInput = Objects.requireNonNull(
                 specrep.getProofOblInput(Objects.requireNonNull(originalProof, "original proof")),
                 "proof obligation input");
-            KeYJavaType typeOfClassUnderTest =
-                Objects.requireNonNull(proofOblInput.getContainerType(), "container type");
+            KeYJavaType typeOfClassUnderTest = proofOblInput.getContainerType();
 
             SMTObjTranslator objTrans =
                 new SMTObjTranslator(settings, services, typeOfClassUnderTest);
