@@ -166,8 +166,8 @@ public class ContextStatementBlock extends StatementBlock {
      *         Both the transitory assignments and the deliberate {@code null} arguments are
      *         suppressed scoped on this method.
      */
-    @SuppressWarnings({ "nullness:assignment.type.incompatible",
-        "nullness:argument.type.incompatible" })
+    @SuppressWarnings({ "assignment.type.incompatible",
+        "argument.type.incompatible" })
     public @Nullable MatchConditions match(SourceData source, MatchConditions matchCond,
             @Nullable ProgramChildrenMatcher activeStatements) {
         assert getPrefixLength() > 0;
@@ -329,8 +329,8 @@ public class ContextStatementBlock extends StatementBlock {
     // position leaks to a consumer. The result of {@code executionContext.match} may be null and
     // is null-checked below; its transitory assignment to the non-null parameter is suppressed
     // with a scoped key.
-    @SuppressWarnings({ "NullAway", "nullness:assignment.type.incompatible",
-        "nullness:argument.type.incompatible" })
+    @SuppressWarnings({ "NullAway", "assignment.type.incompatible",
+        "argument.type.incompatible" })
     private @Nullable MatchConditions matchInnerExecutionContext(MatchConditions matchCond,
             final Services services, @Nullable ExecutionContext lastExecutionContext,
             final @Nullable ProgramPrefix prefix, int pos, final ProgramElement src) {

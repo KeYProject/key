@@ -114,7 +114,7 @@ public abstract class AbstractProofReplayer {
      *         are
      *         suppressed with a scoped key.
      */
-    @SuppressWarnings({ "NullAway", "nullness:dereference.of.nullable" })
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private IBuiltInRuleApp constructBuiltinApp(Node originalStep, Goal currGoal)
             throws IntermediateProofReplayer.BuiltInConstructionException {
         final RuleApp ruleApp = Objects.requireNonNull(originalStep.getAppliedRuleApp());
@@ -248,7 +248,7 @@ public abstract class AbstractProofReplayer {
      *         used; the dereferences of the (nullable) taclet app, init config and local app are
      *         suppressed with a scoped key.
      */
-    @SuppressWarnings({ "NullAway", "nullness:dereference.of.nullable" })
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private TacletApp constructTacletApp(Node originalStep, Goal currGoal) {
         TacletApp originalTacletApp = null;
         if (originalStep.getAppliedRuleApp() instanceof TacletApp tacletApp) {

@@ -96,7 +96,7 @@ public class TriggersSet {
      * populate are assigned in sequence and only read after construction, suppressed with a
      * scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     private TriggersSet(JTerm allTerm, Services services, boolean classic) {
         this.allTerm = allTerm;
         this.classic = classic;

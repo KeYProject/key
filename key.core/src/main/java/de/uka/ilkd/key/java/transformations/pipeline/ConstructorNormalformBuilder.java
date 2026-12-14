@@ -83,7 +83,7 @@ public class ConstructorNormalformBuilder extends JavaTransformerAbstract {
      *        suppressed
      *        with a scoped key.
      */
-    @SuppressWarnings("nullness:dereference.of.nullable")
+    @SuppressWarnings("dereference.of.nullable")
     private void normalform(ClassOrInterfaceDeclaration cd, ConstructorDeclaration cons) {
         final var enclosingClass = getEnclosingClass(cd);
         NodeList<Modifier> mods = new NodeList<>();

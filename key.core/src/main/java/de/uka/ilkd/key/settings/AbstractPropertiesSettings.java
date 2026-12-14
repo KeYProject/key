@@ -300,7 +300,7 @@ public abstract class AbstractPropertiesSettings extends AbstractSettings {
          * fatal error).
          */
         @Override
-        @SuppressWarnings({ "NullAway", "nullness:argument.type.incompatible" })
+        @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
         public T fromObject(@Nullable Object o) {
             return fromObject.apply(o);
         }

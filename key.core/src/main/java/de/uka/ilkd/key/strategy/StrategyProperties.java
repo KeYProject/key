@@ -251,7 +251,7 @@ public final class StrategyProperties extends Properties {
      * idiom as {@link java.util.Objects#requireNonNull}: a {@code null} would abort with
      * {@link NullPointerException} right there on the put.
      */
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     public StrategyProperties() {
         put(SPLITTING_OPTIONS_KEY, DEFAULT_MAP.get(SPLITTING_OPTIONS_KEY));
         put(LOOP_OPTIONS_KEY, DEFAULT_MAP.get(LOOP_OPTIONS_KEY));
@@ -465,7 +465,7 @@ public final class StrategyProperties extends Properties {
      * {@link java.util.Objects#requireNonNull}: a {@code null} would abort with
      * {@link NullPointerException} right there on the put.
      */
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     public void write(Properties p) {
         p.put(STRATEGY_PROPERTY + SPLITTING_OPTIONS_KEY, get(SPLITTING_OPTIONS_KEY));
         p.put(STRATEGY_PROPERTY + LOOP_OPTIONS_KEY, get(LOOP_OPTIONS_KEY));
@@ -517,7 +517,7 @@ public final class StrategyProperties extends Properties {
      * plain local variable declared without the qualifier is immaterial here -- every entry comes
      * from the defaults and has a non-null key, so generic-key refinements do not apply.
      */
-    @SuppressWarnings("nullness:assignment.type.incompatible")
+    @SuppressWarnings("assignment.type.incompatible")
     public boolean isDefault() {
         boolean result = true;
         Set<Map.Entry<Object, Object>> defaults = DEFAULT_MAP.entrySet();

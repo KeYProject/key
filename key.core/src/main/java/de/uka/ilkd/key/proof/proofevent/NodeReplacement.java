@@ -210,7 +210,7 @@ public class NodeReplacement {
      *         The change list is initialized with an empty list below before it is filled; the
      *         dereference of the (nullable) change list field is suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:dereference.of.nullable")
+    @SuppressWarnings("dereference.of.nullable")
     public Iterator<NodeChange> getNodeChanges() {
         if (changes == null) {
             changes = ImmutableList.nil();

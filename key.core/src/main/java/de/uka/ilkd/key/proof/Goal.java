@@ -127,8 +127,8 @@ public final class Goal implements ProofGoal<Goal> {
      * manager only reacts to later events and the fields are not read during construction,
      * suppressed with a scoped key.
      */
-    @SuppressWarnings({ "nullness:method.invocation.invalid", "nullness:argument.type.incompatible",
-        "nullness:assignment.type.incompatible" })
+    @SuppressWarnings({ "method.invocation.invalid", "argument.type.incompatible",
+        "assignment.type.incompatible" })
     private Goal(Node node, RuleAppIndex ruleAppIndex,
             ImmutableList<RuleApp> appliedRuleApps,
             @Nullable FormulaTagManager tagManager, RuleApplicationManager<Goal> ruleAppManager,
@@ -153,8 +153,8 @@ public final class Goal implements ProofGoal<Goal> {
      * manager only reacts to later events and the fields are not read during construction,
      * suppressed with a scoped key.
      */
-    @SuppressWarnings({ "nullness:method.invocation.invalid", "nullness:argument.type.incompatible",
-        "nullness:assignment.type.incompatible" })
+    @SuppressWarnings({ "method.invocation.invalid", "argument.type.incompatible",
+        "assignment.type.incompatible" })
     public Goal(Node node, TacletIndex tacletIndex, BuiltInRuleAppIndex builtInRuleAppIndex,
             Services services) {
         this.node = node;
@@ -217,8 +217,8 @@ public final class Goal implements ProofGoal<Goal> {
      * the intervening index updates; the dereferences of the (nullable) manager field are
      * suppressed with a scoped key.
      */
-    @SuppressWarnings({ "NullAway", "nullness:dereference.of.nullable",
-        "nullness:argument.type.incompatible" })
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable",
+        "argument.type.incompatible" })
     public void setRuleAppManager(@Nullable RuleApplicationManager<Goal> manager) {
         if (ruleAppManager != null) {
             ruleAppIndex.setNewRuleListener(null);
@@ -657,7 +657,7 @@ public final class Goal implements ProofGoal<Goal> {
      *         suppressed
      *         with a scoped key.
      */
-    @SuppressWarnings("nullness:dereference.of.nullable")
+    @SuppressWarnings("dereference.of.nullable")
     public ImmutableList<Goal> splitAndTransform(List<@Nullable Consumer<Goal>> funcs) {
         final var nonNullFuncs = funcs.stream().filter(Objects::nonNull).toList();
         var n = nonNullFuncs.size();

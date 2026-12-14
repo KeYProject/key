@@ -65,7 +65,7 @@ public class CreateObjectBuilder extends JavaTransformerAbstract {
      * {@code null} here: the wrapped call's result is discarded, and the parser-generated
      * constructor as well as the printer treat a missing name as "no result variable".
      */
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     private BlockStmt createBody(ClassOrInterfaceDeclaration recoderClass) {
         var result = new BlockStmt();
         final var thisType = services.getType(recoderClass);

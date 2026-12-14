@@ -95,7 +95,7 @@ public class DefaultProofControl extends AbstractProofControl {
      * dereference of the (nullable) thread field is suppressed with a scoped key.
      */
     @Override
-    @SuppressWarnings({ "NullAway", "nullness:dereference.of.nullable" })
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public synchronized void stopAutoMode() {
         if (isInAutoMode()) {
             autoModeThread.interrupt();
@@ -196,7 +196,7 @@ public class DefaultProofControl extends AbstractProofControl {
          * is suppressed with a scoped key.
          */
         @Override
-        @SuppressWarnings({ "NullAway", "nullness:argument.type.incompatible" })
+        @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
         public void run() {
             Proof proof = node.proof();
             ProverTaskListener ptl = getDefaultProverTaskListener();

@@ -57,7 +57,7 @@ public abstract class AbstractUserInterfaceControl
      * initialization (EISOP initialization check); safe here because the listener only ever
      * reacts to later events, suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     protected AbstractUserInterfaceControl() {
         addProverTaskListener(new ProofMacroListenerAdapter());
     }
@@ -232,8 +232,8 @@ public abstract class AbstractUserInterfaceControl
      * suppressed with a scoped key.
      */
     @Override
-    @SuppressWarnings({ "NullAway", "nullness:argument.type.incompatible",
-        "nullness:dereference.of.nullable" })
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible",
+        "dereference.of.nullable" })
     public AbstractProblemLoader load(@Nullable Profile profile, Path file,
             @Nullable List<Path> classPath,
             @Nullable Path bootClassPath, @Nullable List<Path> includes,
@@ -291,7 +291,7 @@ public abstract class AbstractUserInterfaceControl
      * suppressed with a scoped key.
      */
     @Override
-    @SuppressWarnings({ "NullAway", "nullness:dereference.of.nullable" })
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public void loadingFinished(AbstractProblemLoader loader,
             @Nullable LoadedPOContainer poContainer,
             @Nullable ProofAggregate proofList, @Nullable ReplayResult result)

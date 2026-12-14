@@ -53,7 +53,7 @@ public class Try extends BranchStatement implements StatementContainer, ProgramP
      *        a statement block.
      */
 
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     public Try(StatementBlock body) {
         super(null, null);
         this.body = body;
@@ -77,7 +77,7 @@ public class Try extends BranchStatement implements StatementContainer, ProgramP
      *        a branch array.
      */
 
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     public Try(StatementBlock body, Branch[] branches) {
         super(null, null);
         this.body = body;
@@ -121,7 +121,7 @@ public class Try extends BranchStatement implements StatementContainer, ProgramP
      *        a list with all children
      */
 
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     public Try(ExtList children) {
         super(children);
         this.body = children.get(StatementBlock.class);

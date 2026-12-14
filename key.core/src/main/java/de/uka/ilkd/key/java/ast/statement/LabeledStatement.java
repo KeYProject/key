@@ -53,7 +53,7 @@ public class LabeledStatement extends JavaStatement
      *        the children of this AST element as KeY classes. May contain: a Label (as
      *        name of the label) a Statement (as body of the labeled statement) Comments
      */
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     public LabeledStatement(ExtList children, Label label, PositionInfo pos) {
         super(children, pos);
         name = label;
@@ -83,7 +83,7 @@ public class LabeledStatement extends JavaStatement
      * @param name
      *        an identifier.
      */
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     public LabeledStatement(Label name) {
         this.name = name;
         body = new EmptyStatement();
@@ -107,7 +107,7 @@ public class LabeledStatement extends JavaStatement
      * @param statement
      *        a statement.
      */
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     public LabeledStatement(Label id, Statement statement, PositionInfo pos) {
         super(pos);
         this.name = id;

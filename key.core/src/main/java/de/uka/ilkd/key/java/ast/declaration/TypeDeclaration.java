@@ -69,7 +69,7 @@ public abstract class TypeDeclaration extends JavaDeclaration
      * only depend on the fields assigned in the previous lines of this constructor, suppressed
      * with a scoped key.
      */
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     public TypeDeclaration(
             @Nullable PositionInfo pi, @Nullable List<Comment> comments,
             @NonNull ImmutableList<Modifier> modArray,
@@ -93,8 +93,8 @@ public abstract class TypeDeclaration extends JavaDeclaration
     // null assignments violate the @NonNull field contracts, and the JMLInfoExtractor.parseClass
     // call operates on {@code this} while the receiver is still under initialization, so both
     // are checked with scoped keys here.
-    @SuppressWarnings({ "NullAway", "nullness:assignment.type.incompatible",
-        "nullness:argument.type.incompatible" })
+    @SuppressWarnings({ "NullAway", "assignment.type.incompatible",
+        "argument.type.incompatible" })
     public TypeDeclaration() {
         this.name = null;
         this.fullName = null;
@@ -116,7 +116,7 @@ public abstract class TypeDeclaration extends JavaDeclaration
      *        because the JML modifiers only depend on the fields assigned in the previous lines
      *        of this constructor, suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     public TypeDeclaration(Modifier[] mods, ProgramElementName name, ProgramElementName fullName,
             MemberDeclaration[] members, boolean parentIsInterfaceDeclaration, boolean isLibrary) {
         super(mods);
@@ -139,7 +139,7 @@ public abstract class TypeDeclaration extends JavaDeclaration
      *        because the JML modifiers only depend on the children set up in the previous lines
      *        of this constructor, suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     public TypeDeclaration(ExtList children, ProgramElementName name, ProgramElementName fullName,
             boolean isLibrary) {
         super(children);
@@ -167,7 +167,7 @@ public abstract class TypeDeclaration extends JavaDeclaration
     // declarations created directly by njml (see JP2KeYConverter), where the name is deliberately
     // left unset; the resulting declaration is only used through null-guarded accessors, so the
     // @NonNull parameter contract is intentionally not met at the delegation site.
-    @SuppressWarnings({ "NullAway", "nullness:argument.type.incompatible" })
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     public TypeDeclaration(ExtList children, ProgramElementName fullName, boolean isLibrary) {
         this(children, children.get(ProgramElementName.class), fullName, isLibrary);
     }
@@ -194,7 +194,7 @@ public abstract class TypeDeclaration extends JavaDeclaration
     // deprecated no-arg constructor's stub declarations (see the constructor above);
     // returning null here collides with the @NonNull contract of
     // NamedModelElement.getName(), which cannot be widened without ripple.
-    @SuppressWarnings({ "NullAway", "nullness:return.type.incompatible" })
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public final String getName() {
         return (name == null) ? ((fullName == null) ? null : fullName.toString())
                 : name.toString();

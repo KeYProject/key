@@ -47,8 +47,8 @@ public class DefaultUserInterfaceControl extends AbstractUserInterfaceControl {
      * constructor while still {@code @UnderInitialization}, but that constructor only stores the
      * received references and never invokes methods on them.
      */
-    @SuppressWarnings({ "nullness:assignment.type.incompatible",
-        "nullness:argument.type.incompatible" })
+    @SuppressWarnings({ "assignment.type.incompatible",
+        "argument.type.incompatible" })
     public DefaultUserInterfaceControl() {
         proofControl = new DefaultProofControl(this, this);
     }
@@ -62,8 +62,8 @@ public class DefaultUserInterfaceControl extends AbstractUserInterfaceControl {
      *
      * @param customization An optional {@link RuleCompletionHandler}.
      */
-    @SuppressWarnings({ "nullness:assignment.type.incompatible",
-        "nullness:argument.type.incompatible" })
+    @SuppressWarnings({ "assignment.type.incompatible",
+        "argument.type.incompatible" })
     public DefaultUserInterfaceControl(@Nullable RuleCompletionHandler customization) {
         proofControl = new DefaultProofControl(this, this, customization);
     }

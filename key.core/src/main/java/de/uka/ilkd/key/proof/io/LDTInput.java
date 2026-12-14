@@ -123,7 +123,7 @@ public class LDTInput implements EnvInput {
      *         dereference of the (nullable) init config is suppressed with a scoped key.
      */
     @Override
-    @SuppressWarnings("nullness:dereference.of.nullable")
+    @SuppressWarnings("dereference.of.nullable")
     public ImmutableSet<PositionedString> read() {
         var warnings = new ArrayList<PositionedString>();
 

@@ -60,8 +60,8 @@ public class MethodFrame extends JavaStatement
      * check); safe here because {@link #body} was assigned just above and the prefix analysis
      * only walks the freshly-built children, suppressed with a scoped key.
      */
-    @SuppressWarnings({ "nullness:method.invocation.invalid",
-        "nullness:argument.type.incompatible" })
+    @SuppressWarnings({ "method.invocation.invalid",
+        "argument.type.incompatible" })
     public MethodFrame(@Nullable IProgramVariable resultVar, IExecutionContext execContext,
             StatementBlock body) {
         this.resultVar = resultVar;
@@ -116,8 +116,8 @@ public class MethodFrame extends JavaStatement
      * check); safe here because {@link #body} was assigned just above and the prefix analysis
      * only walks the freshly-built children, suppressed with a scoped key.
      */
-    @SuppressWarnings({ "nullness:method.invocation.invalid",
-        "nullness:argument.type.incompatible" })
+    @SuppressWarnings({ "method.invocation.invalid",
+        "argument.type.incompatible" })
     public MethodFrame(@Nullable IProgramVariable resultVar, IExecutionContext execContext,
             StatementBlock body, PositionInfo pi, List<Comment> c) {
         super(pi, c);

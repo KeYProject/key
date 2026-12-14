@@ -51,7 +51,7 @@ public class NodeChangeJournal implements GoalListener {
      * initialization (EISOP initialization check); safe here because {@link #node} was assigned
      * just above, suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     public NodeChangeJournal(Proof p_proof, Goal p_goal) {
         proof = p_proof;
         node = p_goal.node();

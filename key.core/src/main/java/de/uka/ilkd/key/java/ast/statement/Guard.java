@@ -51,7 +51,7 @@ public class Guard extends JavaNonTerminalProgramElement implements IGuard {
     // which conflicts with the @NonNull contract of NonTerminalProgramElement.getChildAt(int), but
     // the base contract is over-narrow; honest @Nullable override per SuperArrayDeclaration
     // precedent (wave 7).
-    @SuppressWarnings({ "nullness:override.return.invalid", "NullAway" })
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     public @Nullable ProgramElement getChildAt(int index) {
         if (index == 0) {
             return expr;

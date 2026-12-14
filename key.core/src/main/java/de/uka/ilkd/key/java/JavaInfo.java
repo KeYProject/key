@@ -1502,7 +1502,7 @@ public final class JavaInfo {
      * The lazy-initialised backing field is {@code @Nullable} (it is only guaranteed non-null
      * after this method returns); the difference is suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:return.type.incompatible")
+    @SuppressWarnings("return.type.incompatible")
     public IObserverFunction getInv() {
         // TODO: Create function when source code is parsed and register it in namespace. Return
         // only function from namespace here. No lazy creation to ensure that all proofs of the same
@@ -1533,7 +1533,7 @@ public final class JavaInfo {
      * The lazy-initialised backing field is {@code @Nullable} (it is only guaranteed non-null
      * after this method returns); the difference is suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:return.type.incompatible")
+    @SuppressWarnings("return.type.incompatible")
     public IObserverFunction getInvFree() {
         if (invFree == null || invFree.getHeapCount(services) != HeapContext
                 .getModifiableHeaps(services, false).size()) {

@@ -53,7 +53,7 @@ public class OuterBreakContinueAndReturnReplacer extends JavaASTVisitor {
      * construction; no meaningful initial value exists, so the difference is suppressed with a
      * scoped key.
      */
-    @SuppressWarnings({ "NullAway", "nullness:initialization.fields.uninitialized" })
+    @SuppressWarnings({ "NullAway", "initialization.fields.uninitialized" })
     public OuterBreakContinueAndReturnReplacer(final StatementBlock block,
             final Iterable<Label> alwaysInnerLabels, final Label breakOutLabel,
             final Map<Label, LocationVariable> breakFlags,
@@ -466,8 +466,8 @@ public class OuterBreakContinueAndReturnReplacer extends JavaASTVisitor {
      * and the derived default values are suppressed with a scoped key.
      */
     @Override
-    @SuppressWarnings({ "NullAway", "nullness:dereference.of.nullable",
-        "nullness:argument.type.incompatible" })
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable",
+        "argument.type.incompatible" })
     public void performActionOnFinally(final Finally x) {
         final ExtList statements;
         final ExtList changeList = stack.getFirst();

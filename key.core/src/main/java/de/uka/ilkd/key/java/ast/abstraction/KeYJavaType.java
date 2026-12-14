@@ -56,7 +56,7 @@ public class KeYJavaType implements Type {
      * check), safe here because it only assigns the freshly-constructed {@code sort} instance
      * field, suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     public KeYJavaType(Sort sort) {
         setSort(Objects.requireNonNull(sort));
     }
@@ -67,7 +67,7 @@ public class KeYJavaType implements Type {
      * check), safe here because it only assigns the freshly-constructed {@code type} instance
      * field, suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     public KeYJavaType(Type type) {
         setJavaType(Objects.requireNonNull(type));
     }

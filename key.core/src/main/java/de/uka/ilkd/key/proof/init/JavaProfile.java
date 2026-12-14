@@ -113,7 +113,7 @@ public class JavaProfile extends AbstractProfile {
      * only selects among the factories set up by {@code super(...)}, suppressed with a scoped
      * key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     protected JavaProfile(String standardRules) {
         super(standardRules);
         setSelectedGoalChooserBuilder(DepthFirstGoalChooserFactory.NAME);

@@ -76,8 +76,8 @@ public class Services implements TermServices, LogicServices, ProofServices {
      * {@code this} as possibly uninitialized and is suppressed scoped on the field and on the
      * constructors that finish the wiring.
      */
-    @SuppressWarnings({ "nullness:argument.type.incompatible",
-        "nullness:assignment.type.incompatible" })
+    @SuppressWarnings({ "argument.type.incompatible",
+        "assignment.type.incompatible" })
     private final VariableNamer innerVarNamer = new InnerVariableNamer(this);
 
     /**
@@ -108,7 +108,7 @@ public class Services implements TermServices, LogicServices, ProofServices {
      * {@code ThreadLocal<@Nullable T>}, which only admits nullable type arguments; this value is
      * never null in practice, so the difference is suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:type.argument.type.incompatible")
+    @SuppressWarnings("type.argument.type.incompatible")
     private ThreadLocal<NameRecorder> nameRecorder =
         ThreadLocal.withInitial(NameRecorder::new);
 
@@ -146,8 +146,8 @@ public class Services implements TermServices, LogicServices, ProofServices {
      * the mid-construction passes and assignments to the collaborators' (uninitialized-typed)
      * results; both error families are suppressed scoped on this constructor.
      */
-    @SuppressWarnings({ "nullness:argument.type.incompatible",
-        "nullness:assignment.type.incompatible" })
+    @SuppressWarnings({ "argument.type.incompatible",
+        "assignment.type.incompatible" })
     private Services(Profile profile, @Nullable JavaService javaService,
             HashMap<String, Counter> counters,
             ServiceCaches caches) {
@@ -182,8 +182,8 @@ public class Services implements TermServices, LogicServices, ProofServices {
      * constructed services). The EISOP initialization check rejects the mid-construction pass and
      * the assignment of the (uninitialized-typed) builder result; suppressed scoped.
      */
-    @SuppressWarnings({ "nullness:argument.type.incompatible",
-        "nullness:assignment.type.incompatible" })
+    @SuppressWarnings({ "argument.type.incompatible",
+        "assignment.type.incompatible" })
     private Services(Services s) {
         this.profile = s.profile;
         this.proof = s.proof;

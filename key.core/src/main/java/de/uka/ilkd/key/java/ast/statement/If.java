@@ -54,7 +54,7 @@ public class If extends BranchStatement implements ExpressionContainer {
      * still under initialization (EISOP initialization check); safe here because the fields it
      * reads are assigned just above, suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     public If(ExtList children) {
         super(children);
         thenBranch = Objects.requireNonNull(children.get(Then.class),
@@ -114,7 +114,7 @@ public class If extends BranchStatement implements ExpressionContainer {
      *        it
      *        reads are assigned just above, suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     public If(Expression e, Then thenBranch, @Nullable Else elseBranch) {
         this.expression = e;
         this.thenBranch = thenBranch;

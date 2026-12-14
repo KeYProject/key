@@ -236,7 +236,7 @@ public class SpecificationRepository {
      *         with a
      *         scoped key.)
      */
-    @SuppressWarnings("nullness:dereference.of.nullable")
+    @SuppressWarnings("dereference.of.nullable")
     protected @Nullable IObserverFunction getCanonicalFormForKJT(IObserverFunction obs,
             KeYJavaType kjt) {
         assert obs != null;
@@ -346,7 +346,7 @@ public class SpecificationRepository {
      * Every KeY Java type carries a Java type; the dereference of the (nullable) Java type is
      * suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:dereference.of.nullable")
+    @SuppressWarnings("dereference.of.nullable")
     private @Nullable KeYJavaType getEnclosingKJT(KeYJavaType kjt) {
         // HACK, this should be easier
         if (kjt.getJavaType() instanceof ClassDeclaration) {
@@ -403,7 +403,7 @@ public class SpecificationRepository {
      *         The canonical form of a contract target is asserted present; the dereference of the
      *         (nullable) canonical form is suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:dereference.of.nullable")
+    @SuppressWarnings("dereference.of.nullable")
     private Contract prepareContract(Contract contract) {
         // sanity check
         assert getCanonicalFormForKJT(contract.getTarget(), contract.getKJT())
@@ -496,7 +496,7 @@ public class SpecificationRepository {
      *         registered (asserted present on access); the dereference of the (nullable) list is
      *         suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:dereference.of.nullable")
+    @SuppressWarnings("dereference.of.nullable")
     private void createContractsFromInitiallyClause(InitiallyClause inv, KeYJavaType kjt)
             throws SLTranslationException {
         if (!kjt.equals(inv.getKJT())) {
@@ -1551,7 +1551,7 @@ public class SpecificationRepository {
      *        of the
      *        (nullable) set passed to the remapping function is suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:dereference.of.nullable")
+    @SuppressWarnings("dereference.of.nullable")
     public synchronized void removeBlockContract(final BlockContract contract) {
         final StatementBlock block = contract.getBlock();
         var b =
@@ -1614,7 +1614,7 @@ public class SpecificationRepository {
      *        of the
      *        (nullable) sets passed to the remapping functions are suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:dereference.of.nullable")
+    @SuppressWarnings("dereference.of.nullable")
     public synchronized void removeLoopContract(final LoopContract contract) {
         if (contract.isOnBlock()) {
             final StatementBlock block = contract.getBlock();

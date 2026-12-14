@@ -71,8 +71,8 @@ public abstract class AbstractProfile implements Profile {
      * while the receiver is still under initialization (EISOP initialization check); safe here
      * because each result is only assigned to its final field, suppressed with a scoped key.
      */
-    @SuppressWarnings({ "NullAway", "nullness:initialization.fields.uninitialized",
-        "nullness:method.invocation.invalid" })
+    @SuppressWarnings({ "NullAway", "initialization.fields.uninitialized",
+        "method.invocation.invalid" })
     protected AbstractProfile(String standardRuleFilename) {
         final var ruleSource = RuleSourceFactory.fromDefaultLocation(standardRuleFilename);
         standardRules = new RuleCollection(ImmutableList.of(ruleSource), initBuiltInRules());

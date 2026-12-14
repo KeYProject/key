@@ -90,7 +90,7 @@ public class TacletFindModel extends AbstractTableModel {
      * initialization (EISOP initialization check); safe here since it only reads parameters and
      * fields assigned earlier in this constructor, suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     public TacletFindModel(TacletApp app, Services services, NamespaceSet nss, AbbrevMap scm,
             Goal goal) {
         this.originalApp = app;
@@ -124,8 +124,8 @@ public class TacletFindModel extends AbstractTableModel {
      * the proposal for an uninstantiated row may legitimately be absent when no proposer has a
      * suggestion, in which case the row holds a null string that callers treat as "no input".
      */
-    @SuppressWarnings({ "nullness:type.arguments.not.inferred",
-        "nullness:argument.type.incompatible", "NullAway" })
+    @SuppressWarnings({ "type.arguments.not.inferred",
+        "argument.type.incompatible", "NullAway" })
     private ArrayList<Pair<SchemaVariable, @Nullable String>> createEntryArray(
             TacletApp tacletApp) {
         ArrayList<Pair<SchemaVariable, String>> rowVec =
@@ -206,7 +206,7 @@ public class TacletFindModel extends AbstractTableModel {
      * @param varNS the variable namespace
      * @param functNS the function namespace
      */
-    @SuppressWarnings({ "NullAway", "nullness:argument.type.incompatible" })
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     private JTerm parseTerm(String s, Namespace<@NonNull QuantifiableVariable> varNS,
             Namespace<@NonNull Function> functNS) throws ParserException {
         NamespaceSet copy = nss.copy();
@@ -389,8 +389,8 @@ public class TacletFindModel extends AbstractTableModel {
      *         the model is built; by construction it is non-null here, so the difference and the
      *         dereferences of the accumulator are suppressed with scoped keys.
      */
-    @SuppressWarnings({ "NullAway", "nullness:return.type.incompatible",
-        "nullness:dereference.of.nullable" })
+    @SuppressWarnings({ "NullAway", "return.type.incompatible",
+        "dereference.of.nullable" })
     public TacletApp createTacletAppFromVarInsts() throws SVInstantiationException {
 
         final TermBuilder tb = services.getTermBuilder();

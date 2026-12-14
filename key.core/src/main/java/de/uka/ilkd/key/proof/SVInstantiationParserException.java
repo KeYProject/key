@@ -73,7 +73,7 @@ public class SVInstantiationParserException extends SVInstantiationExceptionWith
      * receiver does not match this override's implicit {@code @Initialized} receiver. Both
      * differences are suppressed with scoped keys.
      */
-    @SuppressWarnings({ "nullness:override.return.invalid", "nullness:override.receiver.invalid" })
+    @SuppressWarnings({ "override.return.invalid", "override.receiver.invalid" })
     @Override
     public SVInstantiationParserException initCause(@Nullable Throwable cause) {
         super.initCause(cause);

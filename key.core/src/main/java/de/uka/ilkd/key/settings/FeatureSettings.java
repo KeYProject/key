@@ -44,7 +44,7 @@ public class FeatureSettings extends AbstractSettings {
      * properties and writes the {@link #activatedFeatures} set initialized inline, suppressed
      * with a scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     public FeatureSettings() {
         readFromSystemProperties();
     }
@@ -218,7 +218,7 @@ public class FeatureSettings extends AbstractSettings {
          * the list is only read after construction completes, so the
          * {@code nullness:argument.type.incompatible} warning is suppressed.
          */
-        @SuppressWarnings("nullness:argument.type.incompatible")
+        @SuppressWarnings("argument.type.incompatible")
         public Feature {
             FEATURES.add(this);
         }

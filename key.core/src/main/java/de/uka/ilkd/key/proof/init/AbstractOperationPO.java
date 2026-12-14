@@ -310,7 +310,7 @@ public abstract class AbstractOperationPO extends AbstractPO {
      * the environment configuration, sharing its LDT instances), so the dereference is suppressed
      * with a scoped key.
      */
-    @SuppressWarnings({ "NullAway", "nullness:dereference.of.nullable" })
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private static JTerm createPermsFor(final IProgramMethod pm, final List<LocationVariable> heaps,
             final Services proofServices, final TermBuilder tb) {
         JTerm permsFor = tb.tt();
@@ -346,7 +346,7 @@ public abstract class AbstractOperationPO extends AbstractPO {
      * The accumulator is {@code @Nullable} during the build; the invariants of the method guarantee
      * a non-null result, so the difference is suppressed with a scoped key.
      */
-    @SuppressWarnings({ "NullAway", "nullness:return.type.incompatible" })
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     private static JTerm saveBeforeHeaps(final Map<JTerm, JTerm> heapToBefore,
             final TermBuilder tb) {
         JTerm saveBeforeHeaps = null;
@@ -437,8 +437,8 @@ public abstract class AbstractOperationPO extends AbstractPO {
     @Override
     @SuppressWarnings({
         "NullAway",
-        "nullness:dereference.of.nullable",
-        "nullness:argument.type.incompatible" })
+        "dereference.of.nullable",
+        "argument.type.incompatible" })
     public void readProblem() throws ProofInputException {
         assert proofConfig == null;
         final Services proofServices = postInit();
@@ -740,7 +740,7 @@ public abstract class AbstractOperationPO extends AbstractPO {
      * @param paramVars The parameters {@link ProgramVariable}s.
      * @return The term representing the general assumption.
      */
-    @SuppressWarnings({ "NullAway", "nullness:dereference.of.nullable" })
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     protected JTerm generateParamsOK(ImmutableList<LocationVariable> paramVars) {
         JTerm paramsOK = tb.tt();
         for (LocationVariable paramVar : paramVars) {
@@ -760,7 +760,7 @@ public abstract class AbstractOperationPO extends AbstractPO {
      * is set up by {@code postInit()} before this method is invoked (see the invariant
      * documented in the superclass), so the dereferences are suppressed with a scoped key.
      */
-    @SuppressWarnings({ "NullAway", "nullness:dereference.of.nullable" })
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     protected JTerm generateParamsOK2(ImmutableList<JTerm> paramVars) {
         JTerm paramsOK = tb.tt();
         for (JTerm paramVar : paramVars) {
@@ -840,7 +840,7 @@ public abstract class AbstractOperationPO extends AbstractPO {
      * is set up by {@code postInit()} before this method is invoked (see the invariant
      * documented in the superclass), so the dereferences are suppressed with a scoped key.
      */
-    @SuppressWarnings({ "NullAway", "nullness:dereference.of.nullable" })
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     protected JTerm ensureUninterpretedPredicateExists(ImmutableList<LocationVariable> paramVars,
             ImmutableList<LocationVariable> formalParamVars, LocationVariable exceptionVar,
             String name, Services services) {
@@ -886,7 +886,7 @@ public abstract class AbstractOperationPO extends AbstractPO {
      * is set up by {@code postInit()} before this method is invoked (see the invariant
      * documented in the superclass), so the dereferences are suppressed with a scoped key.
      */
-    @SuppressWarnings({ "NullAway", "nullness:dereference.of.nullable" })
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     protected JTerm createUninterpretedPredicate(ImmutableList<LocationVariable> formalParamVars,
             JTerm exceptionVar, String name, Services services) {
         // Create parameters for predicate
@@ -945,7 +945,7 @@ public abstract class AbstractOperationPO extends AbstractPO {
      * is set up by {@code postInit()} before this method is invoked (see the invariant
      * documented in the superclass), so the dereferences are suppressed with a scoped key.
      */
-    @SuppressWarnings({ "NullAway", "nullness:dereference.of.nullable" })
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     protected JTerm buildProgramTerm(ImmutableList<LocationVariable> paramVars,
             ImmutableList<LocationVariable> formalParamVars, LocationVariable selfVar,
             LocationVariable resultVar, LocationVariable exceptionVar,
@@ -983,7 +983,7 @@ public abstract class AbstractOperationPO extends AbstractPO {
      * is set up by {@code postInit()} before this method is invoked (see the invariant
      * documented in the superclass), so the dereferences are suppressed with a scoped key.
      */
-    @SuppressWarnings({ "NullAway", "nullness:dereference.of.nullable" })
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     protected LocationVariable getBaseHeap(Services services) {
         return services.getTypeConverter().getHeapLDT().getHeap();
     }
@@ -999,7 +999,7 @@ public abstract class AbstractOperationPO extends AbstractPO {
      * is set up by {@code postInit()} before this method is invoked (see the invariant
      * documented in the superclass), so the dereferences are suppressed with a scoped key.
      */
-    @SuppressWarnings({ "NullAway", "nullness:dereference.of.nullable" })
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     protected LocationVariable getSavedHeap(Services services) {
         return services.getTypeConverter().getHeapLDT().getSavedHeap();
     }
@@ -1105,9 +1105,9 @@ public abstract class AbstractOperationPO extends AbstractPO {
      */
     @SuppressWarnings({
         "NullAway",
-        "nullness:return.type.incompatible",
-        "nullness:dereference.of.nullable",
-        "nullness:argument.type.incompatible" })
+        "return.type.incompatible",
+        "dereference.of.nullable",
+        "argument.type.incompatible" })
     protected JTerm buildUpdate(ImmutableList<LocationVariable> paramVars,
             ImmutableList<LocationVariable> formalParamVars,
             Map<LocationVariable, LocationVariable> atPreVars, Services services) {
@@ -1228,7 +1228,7 @@ public abstract class AbstractOperationPO extends AbstractPO {
      * is set up by {@code postInit()} before this method is invoked (see the invariant
      * documented in the superclass), so the dereferences are suppressed with a scoped key.
      */
-    @SuppressWarnings({ "NullAway", "nullness:dereference.of.nullable" })
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private JTerm createApplyGlobalUpdateTerm(final @Nullable LocationVariable selfVar,
             final ImmutableList<LocationVariable> paramVars, final JTerm preImpliesProgPost,
             final Services proofServices) {
@@ -1246,7 +1246,7 @@ public abstract class AbstractOperationPO extends AbstractPO {
      * is set up by {@code postInit()} before this method is invoked (see the invariant
      * documented in the superclass), so the dereferences are suppressed with a scoped key.
      */
-    @SuppressWarnings({ "NullAway", "nullness:dereference.of.nullable" })
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private JTerm createPost(final LocationVariable selfVar,
             final ImmutableList<LocationVariable> paramVars,
             final ImmutableList<LocationVariable> formalParamVars, final LocationVariable resultVar,
@@ -1280,8 +1280,8 @@ public abstract class AbstractOperationPO extends AbstractPO {
      */
     @SuppressWarnings({
         "NullAway",
-        "nullness:dereference.of.nullable",
-        "nullness:argument.type.incompatible" })
+        "dereference.of.nullable",
+        "argument.type.incompatible" })
     private JTerm createNonModelPOTerm(final IProgramMethod pm, final LocationVariable selfVar,
             final LocationVariable enclosingThisVar,
             final ImmutableList<LocationVariable> paramVars, final LocationVariable resultVar,
@@ -1340,8 +1340,8 @@ public abstract class AbstractOperationPO extends AbstractPO {
      */
     @SuppressWarnings({
         "NullAway",
-        "nullness:dereference.of.nullable",
-        "nullness:argument.type.incompatible" })
+        "dereference.of.nullable",
+        "argument.type.incompatible" })
     private JTerm createModelPOTerm(final IProgramMethod pm, final LocationVariable selfVar,
             final ImmutableList<LocationVariable> paramVars, final LocationVariable resultVar,
             final List<LocationVariable> modifiableHeaps,

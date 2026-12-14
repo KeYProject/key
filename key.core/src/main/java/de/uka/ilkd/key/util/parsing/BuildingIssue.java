@@ -69,7 +69,7 @@ public record BuildingIssue(String message, @Nullable Throwable cause, boolean i
         // on the file. Location's fileUri component is declared non-null but tolerates null at
         // runtime (see the suppressions on UNDEFINED and fromToken); main constructs the location
         // with a null file directly.
-        @SuppressWarnings({ "NullAway", "nullness:argument.type.incompatible" })
+        @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
         Location result = new Location(uri, position);
         return result;
     }

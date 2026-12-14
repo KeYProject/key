@@ -414,7 +414,7 @@ public class KeYProgModelInfo {
      * method cannot return {@code null} for it. The {@code @Nullable} return type only reflects
      * the fall-through for non-Java types.
      */
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     public @Nullable Type getType(ResolvedType type) {
         if (type.isArray()) {
             // TODO weigl type.arrayLevel()

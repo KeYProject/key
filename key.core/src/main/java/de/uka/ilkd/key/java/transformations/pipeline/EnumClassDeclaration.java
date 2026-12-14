@@ -70,7 +70,7 @@ public class EnumClassDeclaration extends ClassOrInterfaceDeclaration {
      * stage the cloned {@link EnumDeclaration} contents into mutable {@link NodeList} fields of
      * the javaparser super type, suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     public EnumClassDeclaration(EnumDeclaration ed) {
         this();
 

@@ -139,8 +139,8 @@ public class Node implements Iterable<Node> {
      * initialized by its field initializer before this point. No other {@code Node} state is read
      * during this construction, so the leak is suppressed scoped on this constructor.
      */
-    @SuppressWarnings({ "nullness:argument.type.incompatible",
-        "nullness:assignment.type.incompatible" })
+    @SuppressWarnings({ "argument.type.incompatible",
+        "assignment.type.incompatible" })
     public Node(Proof proof) {
         this.proof = proof;
         serialNr = proof.getNextNodeSerialNr();

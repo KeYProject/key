@@ -191,8 +191,8 @@ public class KeYFile implements EnvInput {
      *         as-is, so
      *         the {@code setSettings} argument type mismatch is suppressed as well.
      */
-    @SuppressWarnings({ "NullAway", "nullness:dereference.of.nullable",
-        "nullness:argument.type.incompatible" })
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable",
+        "argument.type.incompatible" })
     protected @Nullable ProofSettings getPreferences() {
         if (initConfig.getSettings() == null) {
             var settings = readPreferences();
@@ -266,7 +266,7 @@ public class KeYFile implements EnvInput {
      * with a scoped key.
      */
     @Override
-    @SuppressWarnings({ "NullAway", "nullness:dereference.of.nullable" })
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public @Nullable Path readBootClassPath() {
         ProblemInformation pi = getProblemInformation();
         String bootClassPath = pi.getBootClassPath();
@@ -315,8 +315,8 @@ public class KeYFile implements EnvInput {
      * to that case.
      */
     @Override
-    @SuppressWarnings({ "NullAway", "nullness:dereference.of.nullable",
-        "nullness:argument.type.incompatible" })
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable",
+        "argument.type.incompatible" })
     public @NonNull List<Path> readClassPath() {
         ProblemInformation pi = getProblemInformation();
         Path parentDirectory = file.file().getParent();
@@ -389,7 +389,7 @@ public class KeYFile implements EnvInput {
      *         scoped
      *         key.
      */
-    @SuppressWarnings({ "NullAway", "nullness:dereference.of.nullable" })
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public ImmutableSet<PositionedString> readExtendedSignature() {
         if (initConfig == null) {
             throw new IllegalStateException("KeYFile: InitConfig not set.");
@@ -413,7 +413,7 @@ public class KeYFile implements EnvInput {
      *         The init config is set before contracts are read; the dereferences of the (nullable)
      *         init-config field are suppressed with a scoped key.
      */
-    @SuppressWarnings({ "NullAway", "nullness:dereference.of.nullable" })
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public ImmutableSet<PositionedString> readContracts() {
         SpecificationRepository specRepos = initConfig.getServices().getSpecificationRepository();
         ContractsAndInvariantsFinder cinvs =
@@ -433,7 +433,7 @@ public class KeYFile implements EnvInput {
      *         The init config is set before the problem finder is created; the dereferences of the
      *         (nullable) init-config field are suppressed with a scoped key.
      */
-    @SuppressWarnings({ "NullAway", "nullness:dereference.of.nullable" })
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     protected @NonNull ProblemFinder getProblemFinder() {
         if (problemFinder == null) {
             ProblemFinder finder =
@@ -452,7 +452,7 @@ public class KeYFile implements EnvInput {
      * The init config is set before sorts are read; the dereferences of the (nullable)
      * init-config field are suppressed with a scoped key.
      */
-    @SuppressWarnings({ "NullAway", "nullness:dereference.of.nullable" })
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public Collection<PositionedString> readSorts() {
         KeyAst.File ctx = getParseContext();
         KeyIO io = new KeyIO(initConfig.getServices(), initConfig.namespaces());
@@ -475,7 +475,7 @@ public class KeYFile implements EnvInput {
      *         the
      *         (nullable) init-config field are suppressed with a scoped key.
      */
-    @SuppressWarnings({ "NullAway", "nullness:dereference.of.nullable" })
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public List<PositionedString> readFuncAndPred() {
         if (file == null) {
             return Collections.emptyList();
@@ -496,7 +496,7 @@ public class KeYFile implements EnvInput {
      *         The init config is set before rules are read; the dereferences of the (nullable)
      *         init-config field are suppressed with a scoped key.
      */
-    @SuppressWarnings({ "NullAway", "nullness:dereference.of.nullable" })
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public List<BuildingIssue> readRules() {
         KeyAst.File ctx = getParseContext();
         TacletPBuilder visitor = new TacletPBuilder(initConfig.getServices(),

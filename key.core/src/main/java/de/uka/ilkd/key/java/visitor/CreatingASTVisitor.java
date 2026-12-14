@@ -159,7 +159,7 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
     // the change list (the guard is explicitly null-tolerated above); such missing children are
     // stored as-is by LoopStatement and remain traversable via getChildCount(). The position, by
     // contrast, is never null here (refilled with PositionInfo.UNDEFINED when not preserved).
-    @SuppressWarnings({ "NullAway", "nullness:argument.type.incompatible" })
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     @Override
     public void performActionOnWhile(While x) {
         ExtList changeList = stack.getFirst();
@@ -190,7 +190,7 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
     // (without fully understanding the former)
     // guard, updates and body may legitimately be absent when a sub-transformation removed them
     // from the change list; missing loop parts are stored as null children by LoopStatement.
-    @SuppressWarnings({ "NullAway", "nullness:argument.type.incompatible" })
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     @Override
     public void performActionOnFor(final For x) {
         ExtList changeList = stack.getFirst();
@@ -222,7 +222,7 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
     // the change list (the guard is explicitly null-tolerated above); such missing children are
     // stored as-is by LoopStatement. The position is never null here (refilled with
     // PositionInfo.UNDEFINED when position info is not preserved).
-    @SuppressWarnings({ "NullAway", "nullness:argument.type.incompatible" })
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     @Override
     public void performActionOnDo(Do x) {
         ExtList changeList = stack.getFirst();
@@ -274,7 +274,7 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
     // eee
     // A schema program variable (ProgramSV) has no KeYJavaType, so getKeYJavaType() may be null;
     // VariableSpecification deliberately stores such a null type (see its constructor javadoc).
-    @SuppressWarnings({ "NullAway", "nullness:argument.type.incompatible" })
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     @Override
     public void performActionOnVariableSpecification(VariableSpecification x) {
         ExtList changeList = stack.getFirst();
@@ -397,7 +397,7 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
     // The case expression may legitimately be absent (an expression-less case, or the label
     // expression removed by a sub-transformation, see the null-tolerance above); the position is
     // never null here (refilled with PositionInfo.UNDEFINED when position info is not preserved).
-    @SuppressWarnings({ "NullAway", "nullness:argument.type.incompatible" })
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     @Override
     public void performActionOnCase(Case x) {
         Expression e = null;
@@ -547,7 +547,7 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
     // The label may legitimately be absent when a sub-transformation removed it (see the
     // null-tolerance above); the position is never null here (refilled with
     // PositionInfo.UNDEFINED when position info is not preserved).
-    @SuppressWarnings({ "NullAway", "nullness:argument.type.incompatible" })
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     @Override
     public void performActionOnLabeledStatement(LabeledStatement x) {
         Label l = null;

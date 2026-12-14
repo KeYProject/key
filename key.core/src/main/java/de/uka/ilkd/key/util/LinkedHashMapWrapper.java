@@ -64,7 +64,7 @@ public class LinkedHashMapWrapper<K extends EqualsModProperty<K>, V> {
      *        (EISOP initialization check); safe here because the map was just constructed empty and
      *        {@link #put} only stores into it, suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     public LinkedHashMapWrapper(K key, V value, Property<? super K> property) {
         this(property);
         put(key, value);
@@ -88,7 +88,7 @@ public class LinkedHashMapWrapper<K extends EqualsModProperty<K>, V> {
      *        (EISOP initialization check); safe here because the map was just constructed empty and
      *        {@link #putAll} only stores into it, suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     public LinkedHashMapWrapper(K[] keys, V[] values, Property<? super K> property) {
         this(property);
         putAll(keys, values);
@@ -112,7 +112,7 @@ public class LinkedHashMapWrapper<K extends EqualsModProperty<K>, V> {
      *        (EISOP initialization check); safe here because the map was just constructed empty and
      *        {@link #putAll} only stores into it, suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     public LinkedHashMapWrapper(Iterable<K> keys, Iterable<V> values,
             Property<? super K> property) {
         this(property);
@@ -176,7 +176,7 @@ public class LinkedHashMapWrapper<K extends EqualsModProperty<K>, V> {
      * @return the previous value associated with {@code key}, or {@code null} if there was no
      *         mapping for {@code key}
      */
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     public @Nullable V put(K key, @Nullable V value) {
         return map.put(wrapKey(key), value);
     }
@@ -373,7 +373,7 @@ public class LinkedHashMapWrapper<K extends EqualsModProperty<K>, V> {
          * {@code null} value is part of this wrapper's documented contract (the key argument
          * is a freshly read, provably non-null local).
          */
-        @SuppressWarnings({ "NullAway", "nullness:argument.type.incompatible" })
+        @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
         @Override
         public Pair<K, V> next() {
             last = keyIt.next();

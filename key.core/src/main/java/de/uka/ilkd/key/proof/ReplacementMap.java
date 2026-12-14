@@ -151,7 +151,7 @@ public interface ReplacementMap<S extends SyntaxElement, T> extends Map<S, T> {
          * {@code @KeyFor("this")}) cannot be established; the contract difference is suppressed
          * with a scoped key.
          */
-        @SuppressWarnings("nullness:contracts.conditional.postcondition.not.satisfied")
+        @SuppressWarnings("contracts.conditional.postcondition.not.satisfied")
         @Override
         public boolean containsKey(Object key) {
             return map.containsKey(wrap(key));
@@ -172,7 +172,7 @@ public interface ReplacementMap<S extends SyntaxElement, T> extends Map<S, T> {
          * {@code @KeyFor("this")} postcondition of {@link java.util.Map#put} cannot be
          * established; the contract difference is suppressed with a scoped key.
          */
-        @SuppressWarnings("nullness:contracts.postcondition.not.satisfied")
+        @SuppressWarnings("contracts.postcondition.not.satisfied")
         @Override
         public @Nullable T put(S key, T value) {
             return map.put(wrap(key), value);
@@ -198,8 +198,8 @@ public interface ReplacementMap<S extends SyntaxElement, T> extends Map<S, T> {
          * return type does not (and the supertype declaration cannot); both the override-level and
          * the return-level check for that difference are suppressed with scoped keys.
          */
-        @SuppressWarnings({ "nullness:override.return.invalid",
-            "nullness:return.type.incompatible" })
+        @SuppressWarnings({ "override.return.invalid",
+            "return.type.incompatible" })
         @Override
         public Set<S> keySet() {
             return map.keySet();
@@ -215,8 +215,8 @@ public interface ReplacementMap<S extends SyntaxElement, T> extends Map<S, T> {
          * return type does not (and the supertype declaration cannot); both the override-level and
          * the return-level check for that difference are suppressed with scoped keys.
          */
-        @SuppressWarnings({ "nullness:override.return.invalid",
-            "nullness:return.type.incompatible" })
+        @SuppressWarnings({ "override.return.invalid",
+            "return.type.incompatible" })
         @Override
         public Set<Entry<S, T>> entrySet() {
             return map.entrySet();

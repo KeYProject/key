@@ -36,7 +36,7 @@ public class SMTTermCall extends SMTTerm {
      * children is inherent to the design; the checker cannot express the circular link, so it is
      * suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:initialization.invalid.field.write.initialized")
+    @SuppressWarnings("initialization.invalid.field.write.initialized")
     public SMTTermCall(SMTFunction func, List<SMTTerm> args) {
 
         if (func == null) {
@@ -55,7 +55,7 @@ public class SMTTermCall extends SMTTerm {
      * children is inherent to the design; the checker cannot express the circular link, so it is
      * suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:initialization.invalid.field.write.initialized")
+    @SuppressWarnings("initialization.invalid.field.write.initialized")
     public SMTTermCall(SMTFunction func, SMTTerm arg) {
 
         if (func == null) {
@@ -159,7 +159,7 @@ public class SMTTermCall extends SMTTerm {
      * of the (nullable) function id is suppressed with a scoped key.
      */
     @Override
-    @SuppressWarnings({ "NullAway", "nullness:dereference.of.nullable" })
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public boolean occurs(String id) {
         if (func.getId().equals(id)) {
             return true;
@@ -325,7 +325,7 @@ public class SMTTermCall extends SMTTerm {
      * of the (nullable) function id is suppressed with a scoped key.
      */
     @Override
-    @SuppressWarnings({ "NullAway", "nullness:dereference.of.nullable" })
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public int hashCode() {
         int ret = func.getId().hashCode();
         int base = 10;

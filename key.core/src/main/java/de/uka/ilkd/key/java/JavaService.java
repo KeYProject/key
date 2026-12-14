@@ -265,7 +265,7 @@ public class JavaService {
      * which the caller guards; the dereference of the (nullable) group is suppressed with a scoped
      * key.
      */
-    @SuppressWarnings("nullness:dereference.of.nullable")
+    @SuppressWarnings("dereference.of.nullable")
     private static String cleanFoundToken(String message) {
         // JavaParser writes the offending token as {@code unexpected "..."} (note: it can use more
         // than one space); match one-or-more spaces so the token is found and collapsed.
@@ -425,7 +425,7 @@ public class JavaService {
      *         with a
      *         scoped key.
      */
-    @SuppressWarnings("nullness:dereference.of.nullable")
+    @SuppressWarnings("dereference.of.nullable")
     private List<CompilationUnit> parseBootClasses(@Nullable FileRepo fileRepo) throws IOException {
         if (!Files.isDirectory(bootClassPath)) {
             throw new FileNotFoundException(String.format(
@@ -748,7 +748,7 @@ public class JavaService {
      *
      * @return the new CompilationUnit
      */
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     public JPContext createEmptyContext() {
         var classContext = interactClassDecl();
         var cu = new CompilationUnit(null, new NodeList<>(), new NodeList<>(classContext), null);
@@ -768,7 +768,7 @@ public class JavaService {
      * @param vars a list of variables
      * @return a newly created context.
      */
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     protected JPContext createContext(Iterable<IProgramVariable> vars) {
         var classContext = interactClassDecl();
         addProgramVariablesToClassContext(classContext, vars);

@@ -176,7 +176,7 @@ public final class IntegerLDT extends LDT implements IIntLdt {
      * initialization check); safe here since they only use {@code services} and the function
      * caches that were populated earlier in this constructor, suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     public IntegerLDT(Services services) {
         super(NAME, services);
 

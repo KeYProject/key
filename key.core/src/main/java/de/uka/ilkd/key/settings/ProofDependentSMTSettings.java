@@ -52,7 +52,7 @@ public class ProofDependentSMTSettings extends AbstractSettings {
      * under initialization (EISOP initialization check); safe here because the field it writes
      * is only read after construction, suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     private ProofDependentSMTSettings() {
         setSupportedTaclets(SupportedTaclets.REFERENCE);
     }
@@ -62,7 +62,7 @@ public class ProofDependentSMTSettings extends AbstractSettings {
      * initialization (EISOP initialization check); safe here because {@link #copy} only
      * assigns fields from the fully-constructed {@code data}, suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     private ProofDependentSMTSettings(ProofDependentSMTSettings data) {
         copy(data);
     }

@@ -112,7 +112,7 @@ public class InitConfig {
      * The choice settings of this init config are present whenever the defaults are computed; the
      * dereference of the (nullable) settings is suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:dereference.of.nullable")
+    @SuppressWarnings("dereference.of.nullable")
     public void computeDefaults(ChoiceInformation ci) {
         if (defaultsComputed) {
             return;

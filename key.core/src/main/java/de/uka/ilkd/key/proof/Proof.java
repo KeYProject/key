@@ -213,8 +213,8 @@ public class Proof implements ProofObject<Goal>, Named {
      * dereferences of the (nullable) init config field and (nullable) services and Java model are
      * suppressed with a scoped key.
      */
-    @SuppressWarnings({ "nullness:method.invocation.invalid", "nullness:dereference.of.nullable",
-        "nullness:argument.type.incompatible", "nullness:assignment.type.incompatible" })
+    @SuppressWarnings({ "method.invocation.invalid", "dereference.of.nullable",
+        "argument.type.incompatible", "assignment.type.incompatible" })
     private Proof(Name name, InitConfig initConfig) {
         this.name = name;
         assert initConfig != null : "Tried to create proof without valid services.";
@@ -289,8 +289,8 @@ public class Proof implements ProofObject<Goal>, Named {
      * construction-time services and root node are set up in the previous lines of this
      * constructor, suppressed with a scoped key.
      */
-    @SuppressWarnings({ "nullness:method.invocation.invalid", "nullness:argument.type.incompatible",
-        "nullness:assignment.type.incompatible" })
+    @SuppressWarnings({ "method.invocation.invalid", "argument.type.incompatible",
+        "assignment.type.incompatible" })
     private Proof(String name, Sequent problem, TacletIndex rules, BuiltInRuleIndex builtInRules,
             InitConfig initConfig) {
         this(new Name(name), initConfig);
@@ -1638,7 +1638,7 @@ public class Proof implements ProofObject<Goal>, Named {
      *      for
      *      its name is suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:dereference.of.nullable")
+    @SuppressWarnings("dereference.of.nullable")
     public StrategyFactory getActiveStrategyFactory() {
         Name activeStrategyName = getActiveStrategy() != null ? getActiveStrategy().name() : null;
         return Objects.requireNonNull(activeStrategyName != null

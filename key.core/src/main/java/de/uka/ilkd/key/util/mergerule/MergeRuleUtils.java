@@ -843,7 +843,7 @@ public class MergeRuleUtils {
      *         when no renaming applies); the dereference of one result and the use of the other
      *         result as the equality argument are suppressed with a scoped key.
      */
-    @SuppressWarnings({ "nullness:dereference.of.nullable", "nullness:argument.type.incompatible" })
+    @SuppressWarnings({ "dereference.of.nullable", "argument.type.incompatible" })
     public static boolean equalsModBranchUniqueRenaming(SourceElement se1, SourceElement se2,
             Node node, Services services) {
 
@@ -1030,7 +1030,7 @@ public class MergeRuleUtils {
      *        the
      *        dereference of the (nullable) init config is suppressed with a scoped key.
      */
-    @SuppressWarnings({ "NullAway", "nullness:dereference.of.nullable" })
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public static void closeMergePartnerGoal(Node mergeNodeParent, Goal mergePartner,
             PosInOccurrence pio, SymbolicExecutionState mergeState,
             SymbolicExecutionState mergePartnerState, JTerm pc, Set<Name> newNames) {
@@ -1097,7 +1097,7 @@ public class MergeRuleUtils {
      *         an update application (the program-counter form produced by symbolic execution); the
      *         possibly-null locals passed to the constructor are suppressed with a scoped key.
      */
-    @SuppressWarnings({ "NullAway", "nullness:argument.type.incompatible" })
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     public static SymbolicExecutionStateWithProgCnt sequentToSETriple(Node node,
             PosInOccurrence pio, Services services) {
 
@@ -1174,8 +1174,8 @@ public class MergeRuleUtils {
      *         the (nullable) corresponding nodes passed to them as arguments are suppressed with a
      *         scoped key.
      */
-    @SuppressWarnings({ "NullAway", "nullness:dereference.of.nullable",
-        "nullness:argument.type.incompatible" })
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable",
+        "argument.type.incompatible" })
     public static Pair<SymbolicExecutionState, SymbolicExecutionState> handleNameClashes(
             SymbolicExecutionState mergeState, SymbolicExecutionState mergePartnerState,
             Services services) {
@@ -1351,7 +1351,7 @@ public class MergeRuleUtils {
      *         with a
      *         scoped key.
      */
-    @SuppressWarnings({ "NullAway", "nullness:dereference.of.nullable" })
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public static AbstractionPredicate parsePredicate(String input,
             ArrayList<Pair<Sort, Name>> registeredPlaceholders, NamespaceSet localNamespaces,
             Services services) throws ParserException {
@@ -1914,7 +1914,7 @@ public class MergeRuleUtils {
          * {@code @KeyFor("this")}) cannot be established; the contract difference is suppressed
          * with a scoped key.
          */
-        @SuppressWarnings("nullness:contracts.conditional.postcondition.not.satisfied")
+        @SuppressWarnings("contracts.conditional.postcondition.not.satisfied")
         @Override
         public boolean containsKey(@Nullable Object key) {
             return key instanceof LocationVariable;
@@ -1951,7 +1951,7 @@ public class MergeRuleUtils {
          * {@code @KeyFor("this")} postcondition of {@link java.util.Map#put} cannot be
          * established; the contract difference is suppressed with a scoped key.
          */
-        @SuppressWarnings("nullness:contracts.postcondition.not.satisfied")
+        @SuppressWarnings("contracts.postcondition.not.satisfied")
         @Override
         public @Nullable LocationVariable put(LocationVariable key, LocationVariable value) {
             return null;
@@ -1966,7 +1966,7 @@ public class MergeRuleUtils {
          * The overridden declaration requires a non-null return type, but this implementation may
          * legitimately return {@code null}; the difference is suppressed with a scoped key.
          */
-        @SuppressWarnings("nullness:override.return.invalid")
+        @SuppressWarnings("override.return.invalid")
         @Override
         public @Nullable Set<LocationVariable> keySet() {
             return null;
@@ -1976,7 +1976,7 @@ public class MergeRuleUtils {
          * The overridden declaration requires a non-null return type, but this implementation may
          * legitimately return {@code null}; the difference is suppressed with a scoped key.
          */
-        @SuppressWarnings("nullness:override.return.invalid")
+        @SuppressWarnings("override.return.invalid")
         @Override
         public @Nullable Collection<LocationVariable> values() {
             return null;
@@ -1986,7 +1986,7 @@ public class MergeRuleUtils {
          * The overridden declaration requires a non-null return type, but this implementation may
          * legitimately return {@code null}; the difference is suppressed with a scoped key.
          */
-        @SuppressWarnings("nullness:override.return.invalid")
+        @SuppressWarnings("override.return.invalid")
         @Override
         public @Nullable Set<Map.Entry<LocationVariable, LocationVariable>> entrySet() {
             return null;
