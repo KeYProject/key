@@ -33,7 +33,7 @@ public class SMTTermUnaryOp extends SMTTerm {
      *        inherent to the design; the checker cannot express the circular link, so it is
      *        suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:initialization.invalid.field.write.initialized")
+    @SuppressWarnings("initialization.invalid.field.write.initialized")
     public SMTTermUnaryOp(Op operator, SMTTerm sub) {
         super();
         this.operator = operator;

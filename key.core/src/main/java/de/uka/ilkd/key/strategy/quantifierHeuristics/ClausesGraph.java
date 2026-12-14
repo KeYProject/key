@@ -58,7 +58,7 @@ public class ClausesGraph {
      * populate are assigned in sequence and only read after construction, suppressed with a
      * scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     private ClausesGraph(Term quantifiedFormula) {
         exVars = existentialVars(quantifiedFormula);
         clauses = computeClauses(TriggerUtils.discardQuantifiers(quantifiedFormula));

@@ -60,7 +60,7 @@ public class SynchronizedBlock extends JavaStatement
      *        a statement block.
      */
 
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     public SynchronizedBlock(StatementBlock body) {
         this.body = body;
         this.expression = null;
@@ -83,7 +83,7 @@ public class SynchronizedBlock extends JavaStatement
      *        a statement block.
      */
 
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     public SynchronizedBlock(@Nullable Expression e, StatementBlock body) {
         expression = e;
         this.body = body;
@@ -104,7 +104,7 @@ public class SynchronizedBlock extends JavaStatement
      *        a list with all children
      */
 
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     public SynchronizedBlock(ExtList children) {
         super(children);
         expression = children.get(Expression.class);

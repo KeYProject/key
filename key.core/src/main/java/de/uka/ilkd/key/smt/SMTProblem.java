@@ -70,7 +70,7 @@ public class SMTProblem {
      * initialization (EISOP initialization check); safe here because it only reads the
      * {@link #goal} assigned just above, suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     public SMTProblem(Goal goal) {
         this.goal = goal;
         this.node = goal.node();

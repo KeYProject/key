@@ -34,7 +34,7 @@ public class UrlRuleSource extends RuleSource {
      * the {@link #url} assigned just above and never read instance state, suppressed with a
      * scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     UrlRuleSource(final URL url) {
         this.url = url;
         if ("file".equals(url.getProtocol())) {

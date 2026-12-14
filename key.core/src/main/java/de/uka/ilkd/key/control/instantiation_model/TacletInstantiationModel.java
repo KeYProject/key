@@ -56,8 +56,8 @@ public class TacletInstantiationModel {
      * EISOP initialization check treats the pass of {@code this} as possibly uninitialized and is
      * suppressed scoped on the field.
      */
-    @SuppressWarnings({ "nullness:assignment.type.incompatible",
-        "nullness:argument.type.incompatible" })
+    @SuppressWarnings({ "assignment.type.incompatible",
+        "argument.type.incompatible" })
     private final ModelEvent changeEvent = new ModelEvent(this);
 
     /** namespace of variables */
@@ -86,8 +86,8 @@ public class TacletInstantiationModel {
      *        initialization check cannot verify either; both differences are suppressed with
      *        scoped keys.
      */
-    @SuppressWarnings({ "nullness:method.invocation.invalid",
-        "nullness:initialization.fields.uninitialized" })
+    @SuppressWarnings({ "method.invocation.invalid",
+        "initialization.fields.uninitialized" })
     public TacletInstantiationModel(TacletApp app, Sequent seq, NamespaceSet nss, AbbrevMap scm,
             Goal goal) {
         this.app = app;
@@ -148,7 +148,7 @@ public class TacletInstantiationModel {
      * The matcher of the underlying taclet is present for a closed model; the dereference of the
      * (nullable) matcher is suppressed with a scoped key.
      */
-    @SuppressWarnings({ "NullAway", "nullness:dereference.of.nullable" })
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private void initIfChoiceModels() {
         Sequent ifseq = taclet().assumesSequent();
         int asize = ifseq.antecedent().size();
@@ -190,7 +190,7 @@ public class TacletInstantiationModel {
      * {@code null} never reaches a non-null position. The re-assignment and the {@code null}
      * {@code givenSort} of the sort-mismatch report are suppressed scoped on this method.
      */
-    @SuppressWarnings("nullness:assignment.type.incompatible")
+    @SuppressWarnings("assignment.type.incompatible")
     private TacletApp createTacletAppFromIfs(TacletApp tacletApp) throws IfMismatchException,
             SVInstantiationParserException, MissingInstantiationException, SortMismatchException {
 
@@ -265,7 +265,7 @@ public class TacletInstantiationModel {
      * the user rather than dereferencing. Assigning the (nullable-typed) resolution result to the
      * non-null field is suppressed scoped on this method, preserving the pre-analysis behavior.
      */
-    @SuppressWarnings({ "NullAway", "nullness:assignment.type.incompatible" })
+    @SuppressWarnings({ "NullAway", "assignment.type.incompatible" })
     public void prepareUnmatchedInstantiation() {
         app = app.prepareUserInstantiation(services);
     }

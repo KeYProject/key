@@ -83,7 +83,7 @@ public class ProspectivePartner {
      * hiding is derivable; the dereferences of the (nullable) applied rule app and its (nullable)
      * position are suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:dereference.of.nullable")
+    @SuppressWarnings("dereference.of.nullable")
     public void setCommonParent(Node commonParent) {
         this.commonParent = commonParent;
         if (commonParent.getAppliedRuleApp() != null

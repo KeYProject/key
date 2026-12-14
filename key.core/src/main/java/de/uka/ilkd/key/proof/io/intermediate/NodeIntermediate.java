@@ -41,7 +41,7 @@ public abstract class NodeIntermediate {
      * The assignment of the (nullable) argument to the non-null field is suppressed with a scoped
      * key.
      */
-    @SuppressWarnings({ "NullAway", "nullness:assignment.type.incompatible" })
+    @SuppressWarnings({ "NullAway", "assignment.type.incompatible" })
     public void setChildren(@Nullable LinkedList<NodeIntermediate> children) {
         this.children = children;
         this.subtreeSize = -1;
@@ -61,7 +61,7 @@ public abstract class NodeIntermediate {
      *         scoped
      *         key.
      */
-    @SuppressWarnings("nullness:dereference.of.nullable")
+    @SuppressWarnings("dereference.of.nullable")
     public int countAllChildren() {
         if (subtreeSize != -1) {
             return subtreeSize;

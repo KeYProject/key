@@ -81,7 +81,7 @@ public class ProofIndependentSettings {
      * still being constructed (EISOP initialization check); safe here because the listener only
      * fires on later property-change events, suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     private final PropertyChangeListener settingsListener = e -> saveSettings();
     private @Nullable Properties lastReadProperties;
     private @Nullable Configuration lastReadConfiguration;
@@ -91,7 +91,7 @@ public class ProofIndependentSettings {
      * initialization (EISOP initialization check); safe here because each settings object is
      * fully constructed before registration, suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     private ProofIndependentSettings() {
         addSettings(smtSettings);
         addSettings(lemmaGeneratorSettings);
@@ -106,7 +106,7 @@ public class ProofIndependentSettings {
      * (EISOP initialization check); the registered settings objects are all complete, so the
      * difference is suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     private ProofIndependentSettings(File filename) {
         this();
         this.filename = filename;

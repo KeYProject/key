@@ -216,7 +216,7 @@ public class SyntaxErrorReporter extends BaseErrorListener {
             // constructs the Location with a null file directly, which preserves the position:
             // error mapping anchors on the position, not on the file (Location tolerates a null
             // fileUri at runtime, cf. UNDEFINED and fromToken).
-            @SuppressWarnings({ "NullAway", "nullness:argument.type.incompatible" })
+            @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
             Location result =
                 new Location(source, Position.fromOneZeroBased(line, charPositionInLine));
             return result;
@@ -237,7 +237,7 @@ public class SyntaxErrorReporter extends BaseErrorListener {
                 // e.charPositionInLine is 0 based!
                 // Preserve the position even when the source has no file URI (see getLocation
                 // above); main constructs the Location with a null file directly.
-                @SuppressWarnings({ "NullAway", "nullness:argument.type.incompatible" })
+                @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
                 Location firstError =
                     new Location(e.source, Position.fromOneZeroBased(e.line, e.charPositionInLine));
                 location = firstError;

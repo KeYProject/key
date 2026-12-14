@@ -53,7 +53,7 @@ public class ArrayDeclaration extends TypeDeclaration implements ArrayType {
      * initialization (EISOP initialization check); safe here since it only reads the
      * {@link #children} provided by {@code super(...)}, suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     private ArrayDeclaration(ExtList children, TypeReference baseType, ProgramElementName name,
             KeYJavaType superType) {
         super(addLength(children, superType), name, name, false);

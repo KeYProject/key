@@ -24,7 +24,7 @@ import org.jspecify.annotations.Nullable;
  * scoped key at class level.
  */
 @NullMarked
-@SuppressWarnings("nullness:type.argument.type.incompatible")
+@SuppressWarnings("type.argument.type.incompatible")
 public class LinkedHashMap<K, V> extends java.util.LinkedHashMap<K, V>
         implements Iterable<Pair<K, V>> {
 
@@ -46,7 +46,7 @@ public class LinkedHashMap<K, V> extends java.util.LinkedHashMap<K, V>
      * initialization (EISOP initialization check); safe here because the map is empty at this
      * point and {@link #put} only stores into it, suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     public LinkedHashMap(K key, V value) {
         super();
         put(key, value);
@@ -58,7 +58,7 @@ public class LinkedHashMap<K, V> extends java.util.LinkedHashMap<K, V>
      * initialization (EISOP initialization check); safe here because the map is empty at this
      * point and {@link #putAll} only stores into it, suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     public LinkedHashMap(K[] keys, V[] values) {
         super();
         putAll(keys, values);
@@ -70,7 +70,7 @@ public class LinkedHashMap<K, V> extends java.util.LinkedHashMap<K, V>
      * initialization (EISOP initialization check); safe here because the map is empty at this
      * point and {@link #putAll} only stores into it, suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     public LinkedHashMap(Iterable<K> keys, Iterable<V> values) {
         super();
         putAll(keys, values);
@@ -84,7 +84,7 @@ public class LinkedHashMap<K, V> extends java.util.LinkedHashMap<K, V>
      * though the generic type {@code V} is non-null; the {@code put(..., null)} below is
      * suppressed because the {@code null} is an intentional value, not an error.
      */
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     public void putAll(K[] keys, V[] vals) {
         for (int i = 0; i < keys.length; i++) {
             if (i < vals.length) {
@@ -103,7 +103,7 @@ public class LinkedHashMap<K, V> extends java.util.LinkedHashMap<K, V>
      * {@code null} values even though the generic type {@code V} is non-null; the
      * {@code put(..., null)} below is suppressed because the {@code null} is intentional.
      */
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     public void putAll(Iterable<K> keys, Iterable<V> vals) {
         Iterator<V> itVals = vals.iterator();
         for (K key : keys) {
@@ -144,7 +144,7 @@ public class LinkedHashMap<K, V> extends java.util.LinkedHashMap<K, V>
          * suppressed because a {@code null} value is part of the map's documented contract
          * (the key argument is a freshly read, provably non-null local).
          */
-        @SuppressWarnings({ "NullAway", "nullness:argument.type.incompatible" })
+        @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
         @Override
         public Pair<K, V> next() {
             K nextKey = keyIt.next();

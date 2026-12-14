@@ -188,7 +188,7 @@ public class FunctionalOperationContractPO extends AbstractOperationPO implement
      * scoped key.
      */
     @Override
-    @SuppressWarnings({ "NullAway", "nullness:dereference.of.nullable" })
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     protected JTerm generateMbyAtPreDef(LocationVariable selfVar,
             ImmutableList<LocationVariable> paramVars, Services services) {
         final JTerm mbyAtPreDef;
@@ -221,8 +221,8 @@ public class FunctionalOperationContractPO extends AbstractOperationPO implement
      */
     @SuppressWarnings({
         "NullAway",
-        "nullness:return.type.incompatible",
-        "nullness:argument.type.incompatible" })
+        "return.type.incompatible",
+        "argument.type.incompatible" })
     @Override
     protected JTerm getPre(List<LocationVariable> modifiableHeaps, LocationVariable selfVar,
             ImmutableList<LocationVariable> paramVars,
@@ -238,7 +238,7 @@ public class FunctionalOperationContractPO extends AbstractOperationPO implement
      * The contract may yield {@code null} post terms for trivial cases, but the overridden
      * declaration requires a non-null term; the difference is suppressed with a scoped key.
      */
-    @SuppressWarnings({ "NullAway", "nullness:return.type.incompatible" })
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     @Override
     protected JTerm getPost(List<LocationVariable> modifiableHeaps, LocationVariable selfVar,
             ImmutableList<LocationVariable> paramVars, LocationVariable resultVar,
@@ -263,8 +263,8 @@ public class FunctionalOperationContractPO extends AbstractOperationPO implement
      * the field declaration in {@link AbstractPO}); its dereferences are suppressed with a scoped
      * key too.
      */
-    @SuppressWarnings({ "NullAway", "nullness:override.return.invalid",
-        "nullness:dereference.of.nullable" })
+    @SuppressWarnings({ "NullAway", "override.return.invalid",
+        "dereference.of.nullable" })
     @Override
     protected @Nullable JTerm buildFrameClause(List<LocationVariable> modifiableHeaps,
             Map<JTerm, JTerm> heapToAtPre, LocationVariable selfVar,
@@ -330,9 +330,9 @@ public class FunctionalOperationContractPO extends AbstractOperationPO implement
      */
     @SuppressWarnings({
         "NullAway",
-        "nullness:return.type.incompatible",
-        "nullness:dereference.of.nullable",
-        "nullness:argument.type.incompatible" })
+        "return.type.incompatible",
+        "dereference.of.nullable",
+        "argument.type.incompatible" })
     @Override
     protected JTerm buildUpdate(ImmutableList<LocationVariable> paramVars,
             ImmutableList<LocationVariable> formalParamVars,

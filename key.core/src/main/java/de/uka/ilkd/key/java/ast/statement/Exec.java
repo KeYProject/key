@@ -46,7 +46,7 @@ public class Exec extends BranchStatement implements StatementContainer, Program
      * @param body
      *        a statement block.
      */
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     public Exec(StatementBlock body) {
         super(null, null);
         this.body = body;
@@ -69,7 +69,7 @@ public class Exec extends BranchStatement implements StatementContainer, Program
      * @param branches
      *        a branch array.
      */
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     public Exec(StatementBlock body, Branch[] branches) {
         super(null, null);
         this.body = body;
@@ -112,7 +112,7 @@ public class Exec extends BranchStatement implements StatementContainer, Program
      * @param children
      *        a list with all children
      */
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     public Exec(ExtList children) {
         super(children);
         this.body = children.get(StatementBlock.class);

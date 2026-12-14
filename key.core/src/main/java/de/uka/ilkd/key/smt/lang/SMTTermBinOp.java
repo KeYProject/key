@@ -56,7 +56,7 @@ public class SMTTermBinOp extends SMTTerm {
      * {@code this} and the {@code upp} back-pointers of the arguments must be preserved as they
      * are, which the initialization check cannot verify.
      */
-    @SuppressWarnings({ "NullAway", "nullness:initialization.invalid.field.write.initialized" })
+    @SuppressWarnings({ "NullAway", "initialization.invalid.field.write.initialized" })
     public SMTTermBinOp(Op operator, SMTTerm left, SMTTerm right) {
 
         this.operator = operator;

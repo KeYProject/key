@@ -125,7 +125,7 @@ public class MethodDeclaration extends JavaDeclaration
      * @param attachedJml
      *        the attached JML constructs
      */
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     public MethodDeclaration(
             PositionInfo pi, List<Comment> comments,
             @NonNull ImmutableList<Modifier> modArray,
@@ -167,7 +167,7 @@ public class MethodDeclaration extends JavaDeclaration
      * @param voidComments
      *        in case of void return type: comments associated with the method
      */
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     public MethodDeclaration(ExtList children, boolean parentIsInterfaceDeclaration,
             Comment @Nullable [] voidComments) {
         super(children);
@@ -247,7 +247,7 @@ public class MethodDeclaration extends JavaDeclaration
      *        a boolean set true iff
      *        parent is an InterfaceDeclaration
      */
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     public MethodDeclaration(
             Modifier[] modifiers,
             @Nullable TypeReference returnType,

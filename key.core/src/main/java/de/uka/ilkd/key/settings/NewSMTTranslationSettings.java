@@ -65,7 +65,7 @@ public class NewSMTTranslationSettings extends AbstractSettings {
 
     // Legacy Properties-based Settings API: kept for loading .key/.props settings sections.
     @Override
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     public void readSettings(Properties props) {
         for (Object k : props.keySet()) {
             String key = k.toString();

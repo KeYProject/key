@@ -59,7 +59,7 @@ public final class JavaSourceLocations {
         var pos = n.getRange().map(it -> it.begin).orElse(null);
         // The position is meaningful even when the node is not attached to a stored compilation
         // unit; Location's fileUri tolerates null at runtime (cf. UNDEFINED and fromToken).
-        @SuppressWarnings({ "NullAway", "nullness:argument.type.incompatible" })
+        @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
         Location result = new Location(fileUri, positionFromJP(pos));
         return result;
     }

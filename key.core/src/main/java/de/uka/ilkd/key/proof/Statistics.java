@@ -83,7 +83,7 @@ public class Statistics {
      * initialization (EISOP initialization check); safe here because all statistics fields were
      * assigned just above, suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     public Statistics(List<Node> startNodes) {
         if (startNodes.isEmpty()) {
             throw new IllegalArgumentException("can't generate statistics on zero nodes");
@@ -161,7 +161,7 @@ public class Statistics {
      * initialization (EISOP initialization check); safe here because all statistics fields were
      * assigned just above, suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     Statistics(Node startNode) {
         final Iterator<Node> it = startNode.subtreeIterator();
 

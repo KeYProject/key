@@ -193,7 +193,7 @@ public class NodeInfo {
      *         suppressed
      *         with a scoped key.
      */
-    @SuppressWarnings("nullness:dereference.of.nullable")
+    @SuppressWarnings("dereference.of.nullable")
     public static @Nullable SourceElement computeFirstStatement(
             RuleApp ruleApp) {
         SourceElement firstStatement = null;

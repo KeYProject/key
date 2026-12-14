@@ -59,7 +59,7 @@ public class ConstantStringExpressionEvaluator extends JavaTransformerAbstract {
      * its argument, which is why {@code null} is passed deliberately; the argument nullness check
      * of the visitor's {@code accept} is suppressed for this traversal.
      */
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     private void evaluateConstantStringExpressions(Node td) {
         td.accept(new ConstantStringEvaluator(), null);
     }

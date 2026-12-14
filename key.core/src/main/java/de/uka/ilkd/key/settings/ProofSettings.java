@@ -86,7 +86,7 @@ public class ProofSettings {
      * still being constructed (EISOP initialization check); safe here because the listener only
      * fires on later property-change events, suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     private final PropertyChangeListener listener = e -> saveSettings();
 
     private final StrategySettings strategySettings = new StrategySettings();
@@ -108,7 +108,7 @@ public class ProofSettings {
      * initialization (EISOP initialization check); safe here because each settings object is
      * fully constructed at its declaration, suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     private ProofSettings() {
         addSettings(strategySettings);
         addSettings(choiceSettings);

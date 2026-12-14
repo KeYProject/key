@@ -57,7 +57,7 @@ public class SMTTermQuant extends SMTTerm {
      *        already-constructed children is inherent to the design; the checker cannot express the
      *        circular link, so it is suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:initialization.invalid.field.write.initialized")
+    @SuppressWarnings("initialization.invalid.field.write.initialized")
     public SMTTermQuant(Quant quant, List<SMTTermVariable> bindVars, SMTTerm sub,
             @Nullable List<List<SMTTerm>> pats) {
         this.quant = quant;
@@ -80,7 +80,7 @@ public class SMTTermQuant extends SMTTerm {
      *        already-constructed children is inherent to the design; the checker cannot express the
      *        circular link, so it is suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:initialization.invalid.field.write.initialized")
+    @SuppressWarnings("initialization.invalid.field.write.initialized")
     public SMTTermQuant(Quant quant, List<SMTTermVariable> bindVars, SMTTerm sub, SMTTerm pat) {
         this.quant = quant;
         this.bindVars = bindVars;

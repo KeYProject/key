@@ -237,7 +237,7 @@ public final class TypeConverter {
      * and deliberately logged as "null" (slf4j renders null arguments) instead of being
      * dereferenced, so the null-valued class argument of that call is suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     private JTerm convertReferencePrefix(ReferencePrefix prefix, @Nullable ExecutionContext ec) {
         if (prefix instanceof FieldReference) {
             return convertVariableReference((FieldReference) prefix, ec);

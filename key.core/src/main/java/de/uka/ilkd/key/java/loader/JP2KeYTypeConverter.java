@@ -92,7 +92,7 @@ public class JP2KeYTypeConverter {
      * only writes the {@code __*} type fields from the lookup result, suppressed with a scoped
      * key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     public JP2KeYTypeConverter(Services services, TypeSolver typeSolver, KeYJPMapping jp2KeY) {
         this.jp2KeY = jp2KeY;
         this.typeSolver = typeSolver;

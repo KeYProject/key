@@ -60,7 +60,7 @@ public final class DependencyContractPO extends AbstractPO implements ContractPO
      * {@link #postInit()} before this helper is invoked (see the field declaration); the
      * dereferences are suppressed with a scoped key.
      */
-    @SuppressWarnings({ "NullAway", "nullness:dereference.of.nullable" })
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private JTerm buildFreePre(List<LocationVariable> heaps, @Nullable LocationVariable selfVar,
             KeYJavaType selfKJT, ImmutableList<LocationVariable> paramVars, JTerm wellFormedHeaps,
             Services services) throws ProofInputException {
@@ -137,8 +137,8 @@ public final class DependencyContractPO extends AbstractPO implements ContractPO
     @Override
     @SuppressWarnings({
         "NullAway",
-        "nullness:dereference.of.nullable",
-        "nullness:argument.type.incompatible" })
+        "dereference.of.nullable",
+        "argument.type.incompatible" })
     public void readProblem() throws ProofInputException {
         assert proofConfig == null;
         IObserverFunction target = contract.getTarget();

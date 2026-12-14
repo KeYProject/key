@@ -43,7 +43,7 @@ public class NameAbstractionTable {
      *        field is
      *        suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:dereference.of.nullable")
+    @SuppressWarnings("dereference.of.nullable")
     public void add(SourceElement pe1, SourceElement pe2) {
         if (declarations0 == null || declarations1 == null) {
             // the two lists are maintained together; if either is unset, (re)initialize both

@@ -76,7 +76,7 @@ public class TacletAssumesModel extends DefaultComboBoxModel<AssumesFormulaInsta
      * fully-constructed named object and the super-class model is fully set up by
      * {@code super(...)}, suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     public TacletAssumesModel(Term ifFma, ImmutableList<AssumesFormulaInstantiation> candidates,
             TacletApp app, Goal goal, Services services, NamespaceSet nss, AbbrevMap scm) {
         super(createIfInsts(candidates));

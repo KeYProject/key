@@ -67,7 +67,7 @@ public class LongLiteral extends AbstractIntegerLiteral {
      * {@code this} while the receiver is still under initialization (EISOP initialization
      * check), safe here because it only writes {@code value}, suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     public LongLiteral(@Nullable PositionInfo pi, @Nullable List<Comment> comments,
             String valueStr) {
         super(pi, comments);
@@ -132,7 +132,7 @@ public class LongLiteral extends AbstractIntegerLiteral {
      * because it only reads its parameter and writes the return value, suppressed with a scoped
      * key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     public LongLiteral(ExtList children, String valStr) {
         super(children);
         this.value = parseFromString(valStr);

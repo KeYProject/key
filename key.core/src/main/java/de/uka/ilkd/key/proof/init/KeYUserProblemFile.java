@@ -106,7 +106,7 @@ public final class KeYUserProblemFile extends KeYFile implements ProofOblInput {
      * config are suppressed with a scoped key.
      */
     @Override
-    @SuppressWarnings("nullness:dereference.of.nullable")
+    @SuppressWarnings("dereference.of.nullable")
     public ImmutableSet<PositionedString> read() throws ProofInputException {
         if (initConfig == null) {
             throw new IllegalStateException("InitConfig not set.");
@@ -190,7 +190,7 @@ public final class KeYUserProblemFile extends KeYFile implements ProofOblInput {
      * key.
      */
     @Override
-    @SuppressWarnings({ "NullAway", "nullness:dereference.of.nullable" })
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public ProofAggregate getPO() {
         assert problem != null;
         String name = name();

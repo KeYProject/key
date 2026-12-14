@@ -41,7 +41,7 @@ public class SMTSort {
      *
      * @param name the sort's name
      */
-    @SuppressWarnings("nullness:assignment.type.incompatible")
+    @SuppressWarnings("assignment.type.incompatible")
     public SMTSort(String name) {
         this.id = name;
         this.topLevel = this;

@@ -1844,7 +1844,7 @@ public class SMTObjTranslator implements SMTTranslator {
      * The static {@link SMTTerm#forall} is used instead of the instance method to avoid flattening
      * nested quantifiers.
      */
-    @SuppressWarnings({ "NullAway", "nullness:argument.type.incompatible" })
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     private static SMTTerm forallWithoutPatterns(SMTTermVariable bindVar, SMTTerm subForm) {
         return SMTTerm.forall(bindVar, subForm, null);
     }
@@ -1855,7 +1855,7 @@ public class SMTObjTranslator implements SMTTranslator {
      * The static {@link SMTTerm#forall} is used instead of the instance method to avoid flattening
      * nested quantifiers.
      */
-    @SuppressWarnings({ "NullAway", "nullness:argument.type.incompatible" })
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     private static SMTTerm forallWithoutPatterns(List<SMTTermVariable> bindVars,
             SMTTerm subForm) {
         return SMTTerm.forall(bindVars, subForm, null);
@@ -1867,7 +1867,7 @@ public class SMTObjTranslator implements SMTTranslator {
      * The static {@link SMTTerm#exists} is used instead of the instance method to avoid flattening
      * nested quantifiers.
      */
-    @SuppressWarnings({ "NullAway", "nullness:argument.type.incompatible" })
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     private static SMTTerm existsWithoutPatterns(List<SMTTermVariable> bindVars,
             SMTTerm subForm) {
         return SMTTerm.exists(bindVars, subForm, null);
@@ -1878,7 +1878,7 @@ public class SMTObjTranslator implements SMTTranslator {
      * <p>
      * The hierarchy treats a {@code null} sort as the root and returns an empty set in that case.
      */
-    @SuppressWarnings({ "NullAway", "nullness:argument.type.incompatible" })
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     private Set<SortNode> getChildrenOf(@Nullable Sort sort) {
         return concreteHierarchy.getChildren(sort);
     }

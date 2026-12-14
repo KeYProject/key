@@ -24,7 +24,7 @@ public class ProgramElementReplacer extends CreatingASTVisitor {
      * ProgramElement)}; the constructor cannot assign them, so the difference is suppressed with a
      * scoped key.
      */
-    @SuppressWarnings({ "NullAway", "nullness:initialization.fields.uninitialized" })
+    @SuppressWarnings({ "NullAway", "initialization.fields.uninitialized" })
     public ProgramElementReplacer(JavaProgramElement program, Services services) {
         super(program, false, services);
     }
@@ -35,7 +35,7 @@ public class ProgramElementReplacer extends CreatingASTVisitor {
      * The element to replace is present whenever a replacement is requested; the dereference of
      * the (nullable) element is suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:dereference.of.nullable")
+    @SuppressWarnings("dereference.of.nullable")
     public ProgramElement replace(ProgramElement oldElement, ProgramElement newElement) {
         this.oldElement = oldElement;
         this.newElement = newElement;

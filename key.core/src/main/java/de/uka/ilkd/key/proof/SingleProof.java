@@ -29,7 +29,7 @@ public class SingleProof extends ProofAggregate {
      * dereference of the (nullable) proof is suppressed with a scoped key.
      */
     @Override
-    @SuppressWarnings({ "NullAway", "nullness:dereference.of.nullable" })
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public ProofStatus getStatus() {
         return proof.mgt().getStatus();
     }

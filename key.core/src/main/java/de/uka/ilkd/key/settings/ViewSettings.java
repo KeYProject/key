@@ -260,7 +260,7 @@ public class ViewSettings extends AbstractPropertiesSettings {
      * under initialization (EISOP initialization check); safe here because the look-and-feel
      * property entry is initialized as a field above, suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     public ViewSettings() {
         super("View");
         updateIsDarkMode();

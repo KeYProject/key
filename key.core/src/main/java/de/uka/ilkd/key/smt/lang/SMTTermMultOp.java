@@ -155,7 +155,7 @@ public class SMTTermMultOp extends SMTTerm {
      * children is inherent to the design; the checker cannot express the circular link, so it is
      * suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:initialization.invalid.field.write.initialized")
+    @SuppressWarnings("initialization.invalid.field.write.initialized")
     public SMTTermMultOp(Op operator, List<SMTTerm> subs) {
         this.operator = operator;
         this.subs = subs;

@@ -103,7 +103,7 @@ public class JavaParserFactory {
      * through the field assignment, hence the dereference of the (nullable) configuration is
      * suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:dereference.of.nullable")
+    @SuppressWarnings("dereference.of.nullable")
     private ParserConfiguration getConfiguration() {
         if (config == null) {
             config = new ParserConfiguration();
@@ -217,7 +217,7 @@ public class JavaParserFactory {
          * The overridden declaration requires a non-null return type, but this implementation may
          * legitimately return {@code null}; the difference is suppressed with a scoped key.
          */
-        @SuppressWarnings("nullness:override.return.invalid")
+        @SuppressWarnings("override.return.invalid")
         @Override
         public @Nullable TypeSolver getParent() {
             return parent;
@@ -268,7 +268,7 @@ public class JavaParserFactory {
          * The overridden declaration requires a non-null return type, but this implementation may
          * legitimately return {@code null}; the difference is suppressed with a scoped key.
          */
-        @SuppressWarnings("nullness:override.return.invalid")
+        @SuppressWarnings("override.return.invalid")
         @Override
         public @Nullable TypeSolver getParent() {
             return parent;
@@ -346,7 +346,7 @@ public class JavaParserFactory {
          * The overridden declaration requires a non-null return type, but this implementation may
          * legitimately return {@code null}; the difference is suppressed with a scoped key.
          */
-        @SuppressWarnings("nullness:override.return.invalid")
+        @SuppressWarnings("override.return.invalid")
         @Override
         public @Nullable TypeSolver getParent() {
             return parent;

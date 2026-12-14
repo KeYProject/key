@@ -379,7 +379,7 @@ public class Configuration {
      * {@code null} value like a missing entry. The map's value type stays non-null for those
      * accessors, hence the scoped suppression on the {@link Map#put} call.
      */
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     public @Nullable Object set(String name, @Nullable Object obj) {
         return data.put(name, obj);
     }
@@ -420,7 +420,7 @@ public class Configuration {
      * The map view carries {@code @KeyFor} annotations on its keys which the declared return
      * type does not; the difference is suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:return.type.incompatible")
+    @SuppressWarnings("return.type.incompatible")
     public Set<Map.Entry<String, Object>> getEntries() {
         return data.entrySet();
     }
@@ -470,7 +470,7 @@ public class Configuration {
      * The key view carries {@code @KeyFor} annotations on its elements which the declared return
      * type does not; the difference is suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:return.type.incompatible")
+    @SuppressWarnings("return.type.incompatible")
     public Set<String> keys() {
         return this.data.keySet();
     }
