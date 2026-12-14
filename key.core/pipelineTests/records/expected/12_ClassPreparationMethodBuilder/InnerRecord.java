@@ -9,7 +9,7 @@ public class OuterClass {
         private final String test;
 
         @javax.annotation.processing.Generated("RecordClassBuilder")
-        public final String test() {
+        public final /*@ pure */ String test() {
             return test;
         }
 

@@ -61,9 +61,9 @@ public class RecordClassBuilder extends JavaTransformerAbstract {
             // only create a getter public final <type> <name>() { return <name>;}
             // unless there is no declaration in the record.
             if (recordDeclaration.getMethodsByName(parameter.getNameAsString()).isEmpty()) {
-                MethodDeclaration getter = clazz.addMethod(parameter.getNameAsString());
+                MethodDeclaration getter =
+                    clazz.addMethod(parameter.getNameAsString(), PUBLIC, FINAL, JML_PURE);
                 getter.setType(parameter.type());
-                getter.addModifier(PUBLIC, FINAL);
                 for (var mod : parameter.getModifiers()) {
                     if (mod.getKeyword() instanceof JmlDocModifier) {
                         getter.getModifiers().add(mod.clone());
