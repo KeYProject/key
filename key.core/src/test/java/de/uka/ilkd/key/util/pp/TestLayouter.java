@@ -14,23 +14,26 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * Unit-Test the {@link Layouter} class.
  */
 
+// JUnit initializes these fields per test (@BeforeEach); the Initialization Checker
+// cannot see that lifecycle.
+@SuppressWarnings("initialization.field.uninitialized")
 public class TestLayouter {
     /**
      * A layouter which breaks everything
      */
-    Layouter<Void> narrow;
+    Layouter<Object> narrow;
     /**
      * A layouter which breaks nothing
      */
-    Layouter<Void> wide;
+    Layouter<Object> wide;
     /**
      * A layouter which breaks nothing
      */
-    Layouter<Void> six;
+    Layouter<Object> six;
     /**
      * A layouter which breaks nothing
      */
-    Layouter<Void> marking;
+    Layouter<Object> marking;
 
     int[] marks;
     int markPtr;
@@ -46,9 +49,9 @@ public class TestLayouter {
     }
 
 
-    class MarkingBackend extends StringBackend<Void> {
+    class MarkingBackend extends StringBackend<Object> {
         @Override
-        public void mark(@Nullable Void o) {
+        public void mark(@Nullable Object o) {
             marks[markPtr++] = count();
         }
     }

@@ -34,24 +34,21 @@ class TestEqualsModProofIrrelevancy {
         KeYEnvironment<DefaultUserInterfaceControl> env =
             KeYEnvironment.load(testCaseDirectory.resolve(
                 "../../../../../key.ui/examples/heap/verifyThis15_1_RelaxedPrefix/relax.proof"));
-        Assertions.assertNotNull(env.getLoadedProof());
-        Assertions.assertTrue(env.getLoadedProof().closed());
+        Proof proof1 = Objects.requireNonNull(env.getLoadedProof(),
+            "the proof file must yield a loaded proof");
+        Assertions.assertTrue(proof1.closed());
         KeYEnvironment<DefaultUserInterfaceControl> env2 =
             KeYEnvironment.load(testCaseDirectory.resolve(
                 "../../../../../key.ui/examples/heap/verifyThis15_1_RelaxedPrefix/relax.proof"));
-        Assertions.assertNotNull(env2.getLoadedProof());
-        Assertions.assertTrue(env2.getLoadedProof().closed());
-
-        Proof proof1 = env.getLoadedProof();
-        Proof proof2 = env.getLoadedProof();
+        Proof proof2 = Objects.requireNonNull(env2.getLoadedProof(),
+            "the proof file must yield a loaded proof");
+        Assertions.assertTrue(proof2.closed());
 
         // compare some proof nodes
         for (int i = 0; i < proof1.countNodes(); i += 15) {
             int serialNr = i;
-            Node node1 = proof1.findAny(n -> n.serialNr() == serialNr);
-            Node node2 = proof2.findAny(n -> n.serialNr() == serialNr);
-            Assertions.assertNotNull(node1);
-            Assertions.assertNotNull(node2);
+            Node node1 = Objects.requireNonNull(proof1.findAny(n -> n.serialNr() == serialNr));
+            Node node2 = Objects.requireNonNull(proof2.findAny(n -> n.serialNr() == serialNr));
             for (int j = 1; j <= node1.sequent().size(); j++) {
                 Sequent sequentFormulas1 = node1.sequent();
                 SequentFormula sf1 =

@@ -6,6 +6,7 @@ package de.uka.ilkd.key.java.visitor;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.KeYJavaASTFactory;
 import de.uka.ilkd.key.java.Services;
@@ -32,7 +33,9 @@ import static org.junit.jupiter.api.Assertions.assertSame;
  * the node. The prefix {@code q} is replaced by {@code r} and the argument {@code a} by {@code b}.
  */
 // The test assumes the loaded Java model is fully initialised (non-null lookups).
-@SuppressWarnings("NullAway")
+// JUnit initializes these fields per test (@BeforeEach); the Initialization Checker
+// cannot see that lifecycle.
+@SuppressWarnings({ "NullAway", "initialization.field.uninitialized" })
 public class TestProgVarReplaceVisitor {
     private Services services;
     private KeYJavaType object;
@@ -46,7 +49,8 @@ public class TestProgVarReplaceVisitor {
     public void setUp() {
         services = TacletForTests.services();
         object = services.getJavaInfo().getJavaLangObject();
-        final KeYJavaType intType = services.getJavaInfo().getKeYJavaType("int");
+        final KeYJavaType intType = Objects.requireNonNull(
+            services.getJavaInfo().getKeYJavaType("int"), "the primitive type int must be known");
         q = variable("q", object);
         r = variable("r", object);
         a = variable("a", intType);
@@ -64,14 +68,14 @@ public class TestProgVarReplaceVisitor {
         final ProgVarReplaceVisitor visitor =
             new ProgVarReplaceVisitor(element, replacement, services);
         visitor.start();
-        return visitor.result();
+        return Objects.requireNonNull(visitor.result(), "the visitor must have built a result");
     }
 
     @Test
     public void qualifierOfSuperConstructorCallIsKept() {
         final SuperConstructorReference result = (SuperConstructorReference) replaced(
             new SuperConstructorReference(q, new Expression[] { a }));
-        assertSame(r, result.getReferencePrefix());
+        assertSame(r, Objects.requireNonNull(result.getReferencePrefix()));
         assertEquals(1, result.getArguments().size());
         assertSame(b, result.getArguments().get(0));
     }
@@ -88,7 +92,7 @@ public class TestProgVarReplaceVisitor {
     public void qualifierOfInstanceCreationIsKept() {
         final New result =
             (New) replaced(new New(new Expression[] { a }, new TypeRef(object), q));
-        assertSame(r, result.getReferencePrefix());
+        assertSame(r, Objects.requireNonNull(result.getReferencePrefix()));
         assertSame(b, result.getArguments().get(0));
     }
 
@@ -96,7 +100,7 @@ public class TestProgVarReplaceVisitor {
     public void receiverOfMethodCallIsKept() {
         final MethodReference result =
             (MethodReference) replaced(KeYJavaASTFactory.methodCall(q, "hashCode", a));
-        assertSame(r, result.getReferencePrefix());
+        assertSame(r, Objects.requireNonNull(result.getReferencePrefix()));
         assertSame(b, result.getArguments().get(0));
     }
 }

@@ -86,10 +86,11 @@ public class TestDeclarationProgramVariableCollector {
 
     @Test
     public void testVisitor() {
-        Objects.requireNonNull(test_block, "set up in @BeforeEach setUp()");
+        final JavaBlock[] blocks =
+            Objects.requireNonNull(test_block, "set up in @BeforeEach setUp()");
         DeclarationProgramVariableCollector dpvc;
         for (int i = 0; i < jblocks.length; i++) {
-            dpvc = new DeclarationProgramVariableCollector(test_block[i].program(),
+            dpvc = new DeclarationProgramVariableCollector(blocks[i].program(),
                 TacletForTests.services());
             dpvc.start();
             HashSet<String> names = toNames(dpvc.result());

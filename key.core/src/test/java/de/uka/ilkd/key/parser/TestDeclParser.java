@@ -38,6 +38,9 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * Test cases for validating the correct handling of declarations inside KeY files.
  */
+// JUnit initializes these fields per test (@BeforeEach); the Initialization Checker
+// cannot see that lifecycle.
+@SuppressWarnings("initialization.field.uninitialized")
 public class TestDeclParser {
     // lazily created in setUp(); null until then
     private static @Nullable Services SERVICES = null;
@@ -49,19 +52,21 @@ public class TestDeclParser {
 
     @BeforeEach
     public void setUp() {
-        if (SERVICES == null) {
-            SERVICES = new Services(AbstractProfile.getDefaultProfile());
-            var nss = SERVICES.getNamespaces();
+        Services services = SERVICES;
+        if (services == null) {
+            services = new Services(AbstractProfile.getDefaultProfile());
+            var nss = services.getNamespaces();
             NamespaceBuilder nb = new NamespaceBuilder(nss);
             nb.addSort("boolean").addSort("int").addSort("Seq").addSort("LocSet").addSort("double")
                     .addSort("float");
-            assertNotNull(nss.sorts().lookup("boolean"));
-            assertNotNull(nss.sorts().lookup("int"));
-            assertNotNull(nss.sorts().lookup("boolean"));
-            SERVICES.activateJava(null);
-            SERVICES.getJavaService().parseSpecialClasses();
+            assertNotNull(Objects.requireNonNull(nss.sorts().lookup("boolean")));
+            assertNotNull(Objects.requireNonNull(nss.sorts().lookup("int")));
+            assertNotNull(Objects.requireNonNull(nss.sorts().lookup("boolean")));
+            services.activateJava(null);
+            services.getJavaService().parseSpecialClasses();
+            SERVICES = services;
         }
-        serv = SERVICES.copy(false);
+        serv = services.copy(false);
         nss = serv.getNamespaces();
         io = new KeyIO(serv, nss);
     }
@@ -89,7 +94,7 @@ public class TestDeclParser {
 
     private GenericSort checkGenericSort(@Nullable Named name, ImmutableSet<Sort> pExt,
             ImmutableSet<Sort> pOneOf) {
-        assertNotNull(name, "Generic sort does not exist");
+        assertNotNull(Objects.requireNonNull(name, "Generic sort does not exist"));
         assertTrue(name instanceof GenericSort,
             "Generic sort does not have type GenericSort, but " + name.getClass());
         GenericSort gs = (GenericSort) name;
@@ -102,7 +107,7 @@ public class TestDeclParser {
     }
 
     private Sort checkSort(@Nullable Named name) {
-        assertNotNull(name, "Sort does not exist");
+        assertNotNull(Objects.requireNonNull(name, "Sort does not exist"));
         assertTrue(name instanceof Sort, "Sort does not have type Sort, but " + name.getClass());
         return (Sort) name;
     }
@@ -112,15 +117,14 @@ public class TestDeclParser {
         evaluateDeclarations(
             "\\sorts { A; B; \\proxy P; \\proxy Q \\extends A,B; \\proxy R \\extends Q; }");
 
-        Sort P = nss.sorts().lookup(new Name("P"));
-        assertNotNull(P);
+        Sort P = Objects.requireNonNull(nss.sorts().lookup(new Name("P")), "sort P must exist");
         assertTrue(P instanceof ProxySort);
         assertEquals("P", P.name().toString());
         assertEquals(DefaultImmutableSet.nil().add(JavaDLTheory.ANY), P.extendsSorts());
 
         Sort A = Objects.requireNonNull(nss.sorts().lookup(new Name("A")), "sort A must exist");
         Sort B = Objects.requireNonNull(nss.sorts().lookup(new Name("B")), "sort B must exist");
-        Sort Q = nss.sorts().lookup(new Name("Q"));
+        Sort Q = Objects.requireNonNull(nss.sorts().lookup(new Name("Q")), "sort Q must exist");
         assertTrue(Q instanceof ProxySort);
         assertEquals("Q", Q.name().toString());
         assertEquals(DefaultImmutableSet.nil().add(A).add(B), Q.extendsSorts());

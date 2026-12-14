@@ -35,6 +35,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 
 
+// JUnit initializes these fields per test (@BeforeEach); the Initialization Checker
+// cannot see that lifecycle.
+@SuppressWarnings("initialization.field.uninitialized")
 public class TestProofTree {
     Proof p;
     Node n1;
@@ -104,7 +107,8 @@ public class TestProofTree {
     }
 
     @AfterEach
-    @SuppressWarnings("NullAway") // deliberate null reset of all fields between tests
+    @SuppressWarnings({ "NullAway", "assignment.type.incompatible" }) // deliberate null reset of
+                                                                      // all fields between tests
     public void tearDown() {
         p = null;
         n1 = null;

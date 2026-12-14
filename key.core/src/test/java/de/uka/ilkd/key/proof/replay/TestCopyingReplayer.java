@@ -23,7 +23,6 @@ import org.key_project.util.helper.FindResources;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -66,14 +65,12 @@ class TestCopyingReplayer {
 
         try (var env = KeYEnvironment.load(file);
                 var env2 = KeYEnvironment.load(file)) {
-            assertNotNull(env.getLoadedProof());
-            assertTrue(env.getLoadedProof().closed());
-
-            assertNotNull(env2.getLoadedProof());
-            assertTrue(env2.getLoadedProof().closed());
-
-            Proof proof1 = env.getLoadedProof();
-            Proof proof2 = env2.getLoadedProof();
+            Proof proof1 = Objects.requireNonNull(env.getLoadedProof(),
+                "the proof file must yield a loaded proof");
+            Proof proof2 = Objects.requireNonNull(env2.getLoadedProof(),
+                "the proof file must yield a loaded proof");
+            assertTrue(proof1.closed());
+            assertTrue(proof2.closed());
 
             // clear proof2, replay proof1 on top
             final Node root1 = Objects.requireNonNull(proof1.root(), "the proof has a root node");

@@ -141,7 +141,8 @@ public class GenerateUnitTests {
 
         for (TestFile file : unit.getTestFiles()) {
             Path keyFile = file.getKeYFile();
-            String testName = keyFile.getFileName().toString()
+            String testName = Objects.requireNonNull(keyFile.getFileName(),
+                "a key file always has a name").toString()
                     .replaceAll("\\.java", "")
                     .replaceAll("\\.key", "")
                     .replaceAll("[^a-zA-Z0-9]+", "_");
@@ -182,7 +183,9 @@ public class GenerateUnitTests {
         StringBuilder sb = new StringBuilder();
         while (m.find()) {
             String key = m.group(1);
-            m.appendReplacement(sb, vars.getOrDefault(key, "/*not-found*/"));
+            m.appendReplacement(sb,
+                Objects.requireNonNull(vars.getOrDefault(Objects.requireNonNull(key),
+                    "/*not-found*/")));
         }
         m.appendTail(sb);
         var folder = outputFolder.resolve(packageName.replace('.', '/'));

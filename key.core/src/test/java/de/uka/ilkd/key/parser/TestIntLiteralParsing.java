@@ -154,6 +154,8 @@ public class TestIntLiteralParsing extends AbstractTestTermParser {
     private KeYJavaType containerType;
     private LocationVariable self;
 
+    // getServices() only reads shared test services, no subclass state
+    @SuppressWarnings("initialization.method.invocation.invalid")
     public TestIntLiteralParsing() {
         containerType = Objects
                 .requireNonNull(services.getJavaInfo().getKeYJavaType("testTermParserHeap.A"),

@@ -27,6 +27,9 @@ import org.slf4j.LoggerFactory;
 import static de.uka.ilkd.key.logic.equality.RenamingTermProperty.RENAMING_TERM_PROPERTY;
 import static org.junit.jupiter.api.Assertions.*;
 
+// JUnit initializes these fields per test (@BeforeEach); the Initialization Checker
+// cannot see that lifecycle.
+@SuppressWarnings("initialization.fields.uninitialized")
 public class TestTermParser extends AbstractTestTermParser {
     private static final Logger LOGGER = LoggerFactory.getLogger(TestTermParser.class);
 
@@ -493,39 +496,25 @@ public class TestTermParser extends AbstractTestTermParser {
 
     @Test
     public void testIfThenElse() throws Exception {
-        JTerm t = null, t2 = null;
-
         String s1 = "\\if (3=4) \\then (1) \\else (2)";
-        try {
-            t = parseTerm(s1);
-        } catch (Exception e) {
-            fail();
-        }
+        JTerm t = parseTerm(s1);
         assertTrue(
             t.op() == IfThenElse.IF_THEN_ELSE && t.sub(0).equals(parseTerm("3=4"))
                     && t.sub(1).equals(parseTerm("1")) && t.sub(2).equals(parseTerm("2")),
             "Failed parsing integer if-then-else term");
 
         String s2 = "\\if (3=4 & 1=1) \\then (\\if (3=4) \\then (1) \\else (2)) \\else (2)";
-        try {
-            t2 = parseTerm(s2);
-        } catch (Exception e) {
-            fail();
-        }
+        JTerm t2 = parseTerm(s2);
         assertTrue(
             t2.op() == IfThenElse.IF_THEN_ELSE && t2.sub(0).equals(parseTerm("3=4 & 1=1"))
                     && t2.sub(1).equals(t) && t2.sub(2).equals(parseTerm("2")),
             "Failed parsing nested integer if-then-else term");
 
         String s3 = "\\if (3=4) \\then (1=2) \\else (2=3)";
-        try {
-            t = parseTerm(s3);
-        } catch (Exception e) {
-            fail();
-        }
+        JTerm t3 = parseTerm(s3);
         assertTrue(
-            t.op() == IfThenElse.IF_THEN_ELSE && t.sub(0).equals(parseTerm("3=4"))
-                    && t.sub(1).equals(parseTerm("1=2")) && t.sub(2).equals(parseTerm("2=3")),
+            t3.op() == IfThenElse.IF_THEN_ELSE && t3.sub(0).equals(parseTerm("3=4"))
+                    && t3.sub(1).equals(parseTerm("1=2")) && t3.sub(2).equals(parseTerm("2=3")),
             "Failed parsing propositional if-then-else term");
 
     }

@@ -28,6 +28,7 @@ import org.key_project.logic.op.Function;
 import org.key_project.prover.sequent.PosInOccurrence;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -111,8 +112,9 @@ public class TestNamingInvariants {
                     siblingGoal = g;
                 }
             }
-            assertNotNull(hideGoal, "one goal must carry the introduced insert_hidden taclet");
-            assertNotNull(siblingGoal, "the sibling goal must exist");
+            assertNotNull(Objects.requireNonNull(hideGoal,
+                "one goal must carry the introduced insert_hidden taclet"));
+            assertNotNull(Objects.requireNonNull(siblingGoal, "the sibling goal must exist"));
 
             final String introducedName = localRules(hideGoal).get(0).taclet().name().toString();
             assertTrue(introducedName.startsWith("insert_hidden"),
@@ -138,7 +140,7 @@ public class TestNamingInvariants {
                     redoneGoal = g;
                 }
             }
-            assertNotNull(redoneGoal);
+            assertNotNull(Objects.requireNonNull(redoneGoal, "the hide must be redoable"));
             assertEquals(introducedName,
                 localRules(redoneGoal).get(0).taclet().name().toString(),
                 "redoing the hide after pruning must reproduce the same taclet name");
@@ -174,7 +176,8 @@ public class TestNamingInvariants {
                     "int type must be registered in the services")));
             goal.addProgramVariable(pv);
 
-            assertNotNull(goal.getLocalNamespaces().programVariables().lookup(pvName),
+            assertNotNull(Objects.requireNonNull(
+                goal.getLocalNamespaces().programVariables().lookup(pvName)),
                 "added program variable must be in the goal-local namespace");
             assertNull(sibling.getLocalNamespaces().programVariables().lookup(pvName),
                 "added program variable must not leak to the sibling goal");
@@ -231,7 +234,8 @@ public class TestNamingInvariants {
             final var it = root.subtreeIterator();
             while (it.hasNext()) {
                 final var node = it.next();
-                if (node.getAppliedRuleApp() != null && node.getAppliedRuleApp().rule().name()
+                final var appliedApp = node.getAppliedRuleApp();
+                if (appliedApp != null && appliedApp.rule().name()
                         .toString().startsWith("insert_hidden")) {
                     hiddenApplied = true;
                 }
@@ -344,7 +348,9 @@ public class TestNamingInvariants {
         }
     }
 
-    private static void restore(String key, String value) {
+    // clearing a property is exactly what restoring an unset property means here
+    @SuppressWarnings("clear.system.property")
+    private static void restore(String key, @Nullable String value) {
         if (value == null) {
             System.clearProperty(key);
         } else {
@@ -373,8 +379,8 @@ public class TestNamingInvariants {
                 "expected exactly one '" + originStem + "' skolem per goal, got " + perGoal);
             names.add(perGoal.get(0));
             // and it must be resolvable through the goal-local namespaces
-            assertNotNull(
-                g.getLocalNamespaces().functions().lookup(new Name(perGoal.get(0))),
+            assertNotNull(Objects.requireNonNull(
+                g.getLocalNamespaces().functions().lookup(new Name(perGoal.get(0)))),
                 "skolem must be visible through the goal-local namespace: " + perGoal.get(0));
         }
         return names;
@@ -415,7 +421,7 @@ public class TestNamingInvariants {
                 impGoal = g;
             }
         }
-        assertNotNull(impGoal, "expected the (b -> b) branch");
+        assertNotNull(Objects.requireNonNull(impGoal, "expected the (b -> b) branch"));
         applyOnFormula(proof, impGoal, "impRight", 1, false);
         // after impRight the goal has antecedent [b], succedent [b]; hide the antecedent b
         applyOnFormula(proof, impGoal, "hide_left", 1, true);
@@ -430,19 +436,20 @@ public class TestNamingInvariants {
         final var taclet = Objects.requireNonNull(
             proof.getInitConfig(), "init config must be present on the proof")
                 .lookupActiveTaclet(new Name(tacletName));
-        assertNotNull(taclet, "taclet not found: " + tacletName);
+        assertNotNull(Objects.requireNonNull(taclet, "taclet not found: " + tacletName));
         final int nr = inAntec ? formulaNr
                 : goal.sequent().antecedent().size() + formulaNr;
         final PosInOccurrence pio = new PosInOccurrence(
             goal.sequent().getFormulaByNr(nr), PosInTerm.getTopLevel(), inAntec);
         TacletApp app = NoPosTacletApp.createNoPosTacletApp(taclet)
                 .matchFind(pio, proof.getServices());
-        assertNotNull(app, tacletName + " must match at the given position");
+        assertNotNull(
+            Objects.requireNonNull(app, tacletName + " must match at the given position"));
         app = Objects.requireNonNull(app.setPosInOccurrence(pio, proof.getServices()),
             tacletName + " must be applicable at the given position");
         app = app.tryToInstantiate(
             proof.getServices().getOverlay(goal.getLocalNamespaces()));
-        assertNotNull(app, tacletName + " must be instantiable");
+        assertNotNull(Objects.requireNonNull(app, tacletName + " must be instantiable"));
         goal.apply(app);
     }
 

@@ -53,8 +53,7 @@ class BuildingExceptionsTest {
 
         // ExceptionTools must also be able to extract that location now.
         assertDoesNotThrow(() -> {
-            Location viaTools = ExceptionTools.getLocation(ex);
-            assertNotNull(viaTools);
+            Location viaTools = Objects.requireNonNull(ExceptionTools.getLocation(ex));
             assertEquals(12, viaTools.getPosition().line());
         });
     }
@@ -67,7 +66,7 @@ class BuildingExceptionsTest {
         String message = Objects.requireNonNull(ex.getMessage(), "the exception has a message");
         assertTrue(message.contains("2 errors occurred"),
             "message should count the issues, but was: " + message);
-        assertTrue(ex.getMessage().contains("first") && ex.getMessage().contains("second"));
+        assertTrue(message.contains("first") && message.contains("second"));
     }
 
     @Test

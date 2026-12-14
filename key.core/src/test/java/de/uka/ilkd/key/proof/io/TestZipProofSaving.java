@@ -24,7 +24,8 @@ public class TestZipProofSaving {
 
         Path file = Files.createTempFile("keyZipTest", ".key");
         Path fileTarget = Files.createTempFile("keyZipTest", ".proof.gz");
-        drain(getClass().getResourceAsStream("keyZipTest.key"), Files.newOutputStream(file));
+        drain(Objects.requireNonNull(getClass().getResourceAsStream("keyZipTest.key"),
+            "the test resource must be on the class path"), Files.newOutputStream(file));
         proveAndSaveZip(file, fileTarget);
 
         loadZip(fileTarget);

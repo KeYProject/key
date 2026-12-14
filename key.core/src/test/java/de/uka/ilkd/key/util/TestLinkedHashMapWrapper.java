@@ -35,6 +35,9 @@ import static de.uka.ilkd.key.logic.equality.RenamingTermProperty.RENAMING_TERM_
 import static de.uka.ilkd.key.logic.equality.TermLabelsProperty.TERM_LABELS_PROPERTY;
 import static org.junit.jupiter.api.Assertions.*;
 
+// JUnit initializes these fields per test (@BeforeEach); the Initialization Checker
+// cannot see that lifecycle.
+@SuppressWarnings("initialization.field.uninitialized")
 public class TestLinkedHashMapWrapper {
     private TermBuilder tb;
 
@@ -42,8 +45,8 @@ public class TestLinkedHashMapWrapper {
 
     final private TermLabel relevantLabel = ParameterlessTermLabel.UNDEFINED_VALUE_LABEL;
     // assigned in setIrrelevantLabel() (@BeforeAll) before any test runs; the JUnit lifecycle
-    // assignment is invisible to NullAway's field initialization analysis
-    @SuppressWarnings("NullAway")
+    // assignment is invisible to the initialization checker
+    @SuppressWarnings({ "NullAway", "assignment.type.incompatible" })
     private static TermLabel irrelevantLabel = null;
     final private static OriginTermLabelFactory factory = new OriginTermLabelFactory();
 
@@ -80,7 +83,7 @@ public class TestLinkedHashMapWrapper {
         assertEquals(1, wrappedMap.size());
         assertFalse(wrappedMap.isEmpty());
         assertTrue(wrappedMap.containsKey(t1));
-        assertEquals(1, wrappedMap.get(t1));
+        assertEquals(1, Objects.requireNonNull(wrappedMap.get(t1)));
         assertTrue(wrappedMap.containsValue(1));
         assertFalse(wrappedMap.containsValue(2));
 
@@ -89,7 +92,7 @@ public class TestLinkedHashMapWrapper {
         assertEquals(2, wrappedMap.size());
         assertFalse(wrappedMap.isEmpty());
         assertTrue(wrappedMap.containsKey(t2));
-        assertEquals(2, wrappedMap.get(t2));
+        assertEquals(2, Objects.requireNonNull(wrappedMap.get(t2)));
         assertTrue(wrappedMap.containsValue(2));
         assertFalse(wrappedMap.containsValue(3));
 
@@ -137,18 +140,18 @@ public class TestLinkedHashMapWrapper {
             "Nothing should be returned as basicMap should not contain the key");
         assertEquals(2, basicMap.size());
 
-        assertEquals(1, termLabelsMap.put(irrelevantLabelTT, 2),
+        assertEquals(1, Objects.requireNonNull(termLabelsMap.put(irrelevantLabelTT, 2)),
             "Old value should be returned as termLabelsMap should already contain the key");
         assertEquals(1, termLabelsMap.size(),
             "Size should not increase as the key is already in the map");
-        assertEquals(2, termLabelsMap.get(noLabelTT),
+        assertEquals(2, Objects.requireNonNull(termLabelsMap.get(noLabelTT)),
             "Checking key without label should return new value");
 
-        assertEquals(1, irrelevantTermLabelsMap.put(irrelevantLabelTT, 2),
+        assertEquals(1, Objects.requireNonNull(irrelevantTermLabelsMap.put(irrelevantLabelTT, 2)),
             "Old value should be returned as irrelevantTermLabelsMap should already contain the key");
         assertEquals(1, irrelevantTermLabelsMap.size(),
             "Size should not increase as the key is already in the map");
-        assertEquals(2, irrelevantTermLabelsMap.get(irrelevantLabelTT),
+        assertEquals(2, Objects.requireNonNull(irrelevantTermLabelsMap.get(irrelevantLabelTT)),
             "Checking key without label should return new value");
 
         // add mappings with relevant labels to all maps
@@ -157,24 +160,24 @@ public class TestLinkedHashMapWrapper {
             "Nothing should be returned as basicMap should not contain the key");
         assertEquals(3, basicMap.size());
 
-        assertEquals(2, termLabelsMap.put(relevantLabelTT, 3),
+        assertEquals(2, Objects.requireNonNull(termLabelsMap.put(relevantLabelTT, 3)),
             "Value 3 should be returned as termLabelsMap was previously updated with irrelevantLabelTT");
         assertEquals(1, termLabelsMap.size(),
             "Size should not increase as the key is already in the map");
-        assertEquals(3, termLabelsMap.get(noLabelTT),
+        assertEquals(3, Objects.requireNonNull(termLabelsMap.get(noLabelTT)),
             "Checking key without label should return new value");
-        assertEquals(3, termLabelsMap.get(irrelevantLabelTT),
+        assertEquals(3, Objects.requireNonNull(termLabelsMap.get(irrelevantLabelTT)),
             "Checking key with irrelevant label should return new value");
 
         assertNull(irrelevantTermLabelsMap.put(relevantLabelTT, 3),
             "Nothing should be returned as irrelevantTermLabelsMap should not contain the key");
         assertEquals(2, irrelevantTermLabelsMap.size(),
             "Size should increase as the key is not in the map");
-        assertEquals(2, irrelevantTermLabelsMap.get(irrelevantLabelTT),
+        assertEquals(2, Objects.requireNonNull(irrelevantTermLabelsMap.get(irrelevantLabelTT)),
             "Checking key with irrelevant label should return old value");
-        assertEquals(2, irrelevantTermLabelsMap.get(noLabelTT),
+        assertEquals(2, Objects.requireNonNull(irrelevantTermLabelsMap.get(noLabelTT)),
             "Checking key without label should return old value");
-        assertEquals(3, irrelevantTermLabelsMap.get(relevantLabelTT),
+        assertEquals(3, Objects.requireNonNull(irrelevantTermLabelsMap.get(relevantLabelTT)),
             "Checking key with relevant label should return new value");
     }
 
@@ -194,11 +197,11 @@ public class TestLinkedHashMapWrapper {
         assertEquals(1, proofIrrelevancyMap.size());
 
         // add mapping with irrelevant label
-        assertEquals(1, proofIrrelevancyMap.put(irrelevantLabelTT, 2),
+        assertEquals(1, Objects.requireNonNull(proofIrrelevancyMap.put(irrelevantLabelTT, 2)),
             "Old value should be returned as irrelevantTermLabelsMap should already contain the key");
         assertEquals(1, proofIrrelevancyMap.size(),
             "Size should not increase as the key is already in the map");
-        assertEquals(2, proofIrrelevancyMap.get(irrelevantLabelTT),
+        assertEquals(2, Objects.requireNonNull(proofIrrelevancyMap.get(irrelevantLabelTT)),
             "Checking key without label should return new value");
 
         // add mapping with relevant label
@@ -206,11 +209,11 @@ public class TestLinkedHashMapWrapper {
             "Nothing should be returned as irrelevantTermLabelsMap should not contain the key");
         assertEquals(2, proofIrrelevancyMap.size(),
             "Size should increase as the key is not in the map");
-        assertEquals(2, proofIrrelevancyMap.get(irrelevantLabelTT),
+        assertEquals(2, Objects.requireNonNull(proofIrrelevancyMap.get(irrelevantLabelTT)),
             "Checking key with irrelevant label should return old value");
-        assertEquals(2, proofIrrelevancyMap.get(noLabelTT),
+        assertEquals(2, Objects.requireNonNull(proofIrrelevancyMap.get(noLabelTT)),
             "Checking key without label should return old value");
-        assertEquals(3, proofIrrelevancyMap.get(relevantLabelTT),
+        assertEquals(3, Objects.requireNonNull(proofIrrelevancyMap.get(relevantLabelTT)),
             "Checking key with relevant label should return new value");;
     }
 
@@ -233,12 +236,15 @@ public class TestLinkedHashMapWrapper {
         assertEquals(2, renamingSourceElementMap.size(), "Map should contain two elements");
 
         // adding { int i; /*Another test*/ int k; }
-        assertEquals(1, renamingSourceElementMap.put(match2, 3), "Old value should be returned");
+        assertEquals(1, Objects.requireNonNull(renamingSourceElementMap.put(match2, 3)),
+            "Old value should be returned");
         assertEquals(2, renamingSourceElementMap.size(), "Map should still contain two elements");
-        assertEquals(3, renamingSourceElementMap.get(match1),
+        assertEquals(3, Objects.requireNonNull(renamingSourceElementMap.get(match1)),
             "Value for match1 should be new value 3");
-        assertEquals(2, renamingSourceElementMap.get(match3), "Value for match3 should be 2");
-        assertEquals(3, renamingSourceElementMap.get(match2), "Value for match2 should be 3");
+        assertEquals(2, Objects.requireNonNull(renamingSourceElementMap.get(match3)),
+            "Value for match3 should be 2");
+        assertEquals(3, Objects.requireNonNull(renamingSourceElementMap.get(match2)),
+            "Value for match2 should be 3");
 
     }
 
@@ -262,7 +268,8 @@ public class TestLinkedHashMapWrapper {
         assertEquals(1, renamingTermMap.size(), "Map should contain one element");
 
         // adding \forall y. y && y
-        assertEquals(1, renamingTermMap.put(t2, 2), "Old value should be returned");
+        assertEquals(1, Objects.requireNonNull(renamingTermMap.put(t2, 2)),
+            "Old value should be returned");
         assertEquals(1, renamingTermMap.size(), "Map should still contain one element");
         assertTrue(renamingTermMap.containsKey(t1),
             "As renaming is ignored, t1 should be in the map");
@@ -273,9 +280,12 @@ public class TestLinkedHashMapWrapper {
         assertNull(renamingTermMap.put(t3, 3),
             "Nothing should be returned as the key is not in the map");
         assertEquals(2, renamingTermMap.size(), "Map should contain two elements");
-        assertEquals(2, renamingTermMap.get(t1), "Value for t1 should be 2");
-        assertEquals(2, renamingTermMap.get(t2), "Value for t2 should be 2");
-        assertEquals(3, renamingTermMap.get(t3), "Value for t3 should be 3");
+        assertEquals(2, Objects.requireNonNull(renamingTermMap.get(t1)),
+            "Value for t1 should be 2");
+        assertEquals(2, Objects.requireNonNull(renamingTermMap.get(t2)),
+            "Value for t2 should be 2");
+        assertEquals(3, Objects.requireNonNull(renamingTermMap.get(t3)),
+            "Value for t3 should be 3");
     }
 
     @Test
