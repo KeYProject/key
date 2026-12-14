@@ -438,10 +438,32 @@ public final class JMLSpecExtractor implements SpecExtractor {
                     } catch (final SLWarningException exception) {
                         warnings = warnings.append(exception.getWarning());
                     }
+                } else if (contract.getType() != ContractType.LOOP_INV) {
+                    // A method-level clause (e.g. `accessible \everything;`) is misplaced in a
+                    // loop specification; JMLtk attaches it to the loop as its own contract. Reject
+                    // it with a diagnostic instead of silently dropping the whole loop
+                    // specification, which would silently lose the loop invariant (issue #1565).
+                    String keyword = firstClauseKeyword(contract);
+                    throw new SLTranslationException("Unknown keyword \"" + keyword
+                        + "\" in loop specification. A loop specification accepts loop_invariant, "
+                        + "decreases, determines, separates and assignable; did you mean "
+                        + "\"assignable\"?",
+                        JmlFacade.positionedString(contract, "").getLocation());
                 }
             }
         }
         return result;
+    }
+
+    /**
+     * Extracts the first clause keyword of a misplaced contract (e.g. {@code accessible} of an
+     * `accessible \everything;` clause) for use in a diagnostic about the enclosing construct.
+     */
+    private static String firstClauseKeyword(JmlContract contract) {
+        if (contract.getClauses().isEmpty() || contract.getClauses().get(0).getKind() == null) {
+            return contract.getType().toString();
+        }
+        return contract.getClauses().get(0).getKind().toString();
     }
 
     private ImmutableSet<LoopContract> createLoopContracts(final IProgramMethod method,
