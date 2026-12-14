@@ -10,7 +10,11 @@ class LambdaSideEffect {
 
     interface Counter {
 
-        //@ model \locset footprint;//@ model \locset accessibleFields;//@ model boolean preCondition(int i);//@ model two_state boolean postCondition(int i, int __result);//@ model two_state boolean invariantMethod(int i, int __result);
+        //@ model \locset footprint;
+        //@ model \locset accessibleFields;
+        //@ model boolean preCondition(int i);
+        //@ model two_state boolean postCondition(int i, int __result);
+        //@ model two_state boolean invariantMethod(int i, int __result);
 
         int apply(int i);
     }
@@ -18,7 +22,11 @@ class LambdaSideEffect {
     Counter makeCounter() {
         final int[] values = new int[1];
         return (i) -> {
-            //@ requires values[0] + i >= 0;//@ ensures \result == values[0];//@ invariant \result >= 0;//@ assignable values[0];//@ accessible values[0];
+            //@ requires values[0] + i >= 0;
+            //@ ensures \result == values[0];
+            //@ invariant \result >= 0;
+            //@ assignable values[0];
+            //@ accessible values[0];
             values[0] = values[0] + i;
             return values[0];
         };
