@@ -227,6 +227,15 @@ public final class ProgramMethod extends ObserverFunction
     }
 
     /**
+     * Returns whether the underlying method is the signature of a JML {@code \lemma} declaration.
+     *
+     * @return {@code true} for a lemma pseudo-method
+     */
+    public boolean isLemma() {
+        return method.isLemma();
+    }
+
+    /**
      * Test whether the declaration is strictfp.
      */
     @Override

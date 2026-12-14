@@ -58,4 +58,13 @@ public class MarkerStatementHelper {
      */
     public static final DataKey<JmlRefiningStmt> KEY_REFINING_BLOCK = new DataKey<>() {
     };
+
+    /** Marks the synthesized KeY method of a JML {@code \lemma} declaration. */
+    public static final DataKey<Boolean> KEY_LEMMA = new DataKey<>() {
+    };
+
+    /** The proof script ({@code \by …}) of a JML {@code \lemma} declaration. */
+    public static final DataKey<de.uka.ilkd.key.nparser.KeyAst.JMLProofScript> KEY_LEMMA_SCRIPT =
+        new DataKey<>() {
+        };
 }
