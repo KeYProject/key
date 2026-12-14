@@ -161,6 +161,14 @@ public class LambdaReplacer extends JavaTransformerAbstract {
         // The lambda parameters bind (positionally) to the SAM parameters.
         bindLambdaParameters(samMethod, lambda);
         BlockStmt body = lambdaBody(lambda, sam);
+        // Forbid leading JML contract clauses immediately followed by a nested block: whether
+        // the clauses describe the lambda or the block is ambiguous (Csiky, Def. 6).
+        if (LambdaContractSpec.hasContractBeforeNestedBlock(body)) {
+            throw reportError(lambda,
+                "Ambiguous JML contract in lambda body: leading specification clauses are "
+                    + "followed by a block statement and cannot be unambiguously attributed "
+                    + "to the lambda or to the block");
+        }
         // Phase 2: extract the explicit JML contract from the (cloned) body and remove the
         // consumed JML statements; the generated class carries the contract for the
         // subsequent model-method conversion (Csiky, Def. 7).
