@@ -99,6 +99,9 @@ public final class HTMLReport {
         // (needed to access some KeY properties, e.g. Proof.name()
         group.registerModelAdaptor(Object.class, new ObjectModelAdaptor<>() {
             @Override
+            // a reflective getter may legitimately return {@code null}, but StringTemplate's
+            // adaptor contract declares the result as non-null
+            @SuppressWarnings("return.type.incompatible")
             public synchronized Object getProperty(Interpreter interp, ST self, Object o,
                     Object property, String propertyName)
                     throws STNoSuchPropertyException {
@@ -139,6 +142,9 @@ public final class HTMLReport {
         Class<Map.Entry<?, ?>> mapEntryClass = (Class<Map.Entry<?, ?>>) (Class) Map.Entry.class;
         group.registerModelAdaptor(mapEntryClass, new ObjectModelAdaptor<>() {
             @Override
+            // map entries may hold {@code null} values or keys, but StringTemplate's adaptor
+            // contract declares the result as non-null
+            @SuppressWarnings("return.type.incompatible")
             public synchronized Object getProperty(Interpreter interp, ST self,
                     Map.Entry<?, ?> entry, Object property,
                     String propertyName)

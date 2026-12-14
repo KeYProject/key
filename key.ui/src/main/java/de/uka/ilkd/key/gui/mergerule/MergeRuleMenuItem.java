@@ -93,6 +93,9 @@ public class MergeRuleMenuItem extends JMenuItem {
                             }
 
                             @Override
+                            // the worker runs only after this menu item is constructed, which
+                            // the EISOP initialization check cannot see here
+                            @SuppressWarnings("argument.type.incompatible")
                             protected void done() {
                                 completedApp.clearProgressListeners();
                                 mediator.getUI().taskFinished(

@@ -692,7 +692,8 @@ public final class IssueDialog extends JDialog {
             fTextField.setVisible(false);
             txtSource.setText("[SOURCE COULD NOT BE LOADED]");
         } else {
-            URI uri = location.getFileUri();
+            // the null case is handled above, which the checker cannot infer across accessor calls
+            URI uri = Objects.requireNonNull(location.getFileUri(), "file URI");
             if (uri.getScheme() == null) {
                 uri = URI.create("file:" + uri.getPath());
             }

@@ -6,6 +6,7 @@ package de.uka.ilkd.key.gui.settings;
 
 import java.awt.*;
 import java.text.Format;
+import java.util.Objects;
 import javax.swing.*;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
@@ -179,7 +180,9 @@ public class SimpleSettingsPanel extends JPanel {
         // create a new spinner that delegates background color changes/requests to its TextField
         JSpinner spinner = new JSpinner(model) {
             @Override
-            public void setBackground(Color bg) {
+            // Swing resets the background to the look-and-feel default when {@code null} is
+            // passed
+            public void setBackground(@Nullable Color bg) {
                 JSpinner.DefaultEditor editor = (JSpinner.DefaultEditor) getEditor();
                 editor.getTextField().setBackground(bg);
             }
@@ -187,7 +190,8 @@ public class SimpleSettingsPanel extends JPanel {
             @Override
             public Color getBackground() {
                 JSpinner.DefaultEditor editor = (JSpinner.DefaultEditor) getEditor();
-                return editor.getTextField().getBackground();
+                return Objects.requireNonNull(editor.getTextField().getBackground(),
+                    "text field background");
             }
         };
         // spinner.setBackground(Color.WHITE); // without this, the background would be gray ...

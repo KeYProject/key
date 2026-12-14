@@ -87,7 +87,8 @@ public class ProofMacroMenu extends JMenu {
      *        takes effect once the menu is constructed, also under initialization.
      */
     // Workaround API for the proof-macro menu (KeYMediator doc: no replacement solution found yet).
-    @SuppressWarnings("deprecation")
+    @SuppressWarnings({ "deprecation", "method.invocation.invalid",
+        "argument.type.incompatible" })
     public ProofMacroMenu(KeYMediator mediator,
             @Nullable PosInOccurrence posInOcc) {
         super("Strategy Macros");

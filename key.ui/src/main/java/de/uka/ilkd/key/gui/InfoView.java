@@ -79,6 +79,11 @@ public class InfoView extends JSplitPane implements TabPanel {
 
     private LexerHighlighter lexerHighlighter = new LexerHighlighter.KeYLexerHighlighter();
 
+    /**
+     * The listener only fires after construction, while the EISOP initialization check cannot see
+     * that the constructor binds the mediator, suppressed with scoped keys.
+     */
+    @SuppressWarnings({ "method.invocation.invalid", "dereference.of.nullable" })
     private final KeYSelectionListener selectionListener = new KeYSelectionListener() {
         @Override
         public void selectedNodeChanged(KeYSelectionEvent<Node> e) {
@@ -90,16 +95,20 @@ public class InfoView extends JSplitPane implements TabPanel {
                 Goal goal = mediator.getSelectedGoal();
                 if (goal != null) {
                     updateModel(goal);
-                } else if (mediator.getSelectedProof() != null) {
-                    try {
-                        updateModel(mediator.getSelectedProof().openGoals().head());
-                    } catch (NoSuchElementException ex) {
-                        // nothing possible to do
-                    }
                 } else {
-                    // No proof loaded (e.g. the last proof was just closed): clear the info tree
-                    // instead of leaving stale content behind.
-                    updateModel(null);
+                    // bind the proof to a local: method calls are not refined by the checker
+                    Proof selectedProof = mediator.getSelectedProof();
+                    if (selectedProof != null) {
+                        try {
+                            updateModel(selectedProof.openGoals().head());
+                        } catch (NoSuchElementException ex) {
+                            // nothing possible to do
+                        }
+                    } else {
+                        // No proof loaded (e.g. the last proof was just closed): clear the info
+                        // tree instead of leaving stale content behind.
+                        updateModel(null);
+                    }
                 }
             });
         }

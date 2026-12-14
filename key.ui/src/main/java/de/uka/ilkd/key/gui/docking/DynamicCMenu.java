@@ -102,7 +102,7 @@ public class DynamicCMenu extends CDecorateableAction<DynamicCMenu.Action> {
          * scoped key.
          */
         @Override
-        @SuppressWarnings("nullness:override.param.invalid")
+        @SuppressWarnings("override.typaram.invalid")
         public <V> V createView(ViewTarget<V> target, ActionViewConverter converter,
                 Dockable dockable) {
             return converter.createView(ActionType.MENU, this, target, dockable);

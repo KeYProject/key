@@ -46,6 +46,9 @@ public class ExitMainAction extends MainWindowAction {
         setTooltip("Leave KeY.");
     }
 
+    // the listener only fires once the application is running, which the EISOP initialization
+    // check cannot see from this field initializer
+    @SuppressWarnings("method.invocation.invalid")
     public final WindowListener windowListener = new WindowAdapter() {
         @Override
         public void windowClosing(java.awt.event.WindowEvent e) {

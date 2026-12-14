@@ -243,7 +243,9 @@ public class TacletOptionsSettings extends SimpleSettingsPanel implements Settin
     protected JComponent mkExplanation(String explanation) {
         JTextArea explanationArea = new JTextArea() {
             @Override
-            public void setBackground(Color bg) {
+            // Swing resets the background to the look-and-feel default when {@code null} is
+            // passed
+            public void setBackground(@Nullable Color bg) {
                 super.setBackground(bg);
             }
         };

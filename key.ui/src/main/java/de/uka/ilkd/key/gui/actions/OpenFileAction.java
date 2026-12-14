@@ -6,6 +6,7 @@ package de.uka.ilkd.key.gui.actions;
 
 import java.awt.event.ActionEvent;
 import java.nio.file.Path;
+import java.util.Objects;
 import javax.swing.*;
 
 import de.uka.ilkd.key.gui.KeYFileChooser;
@@ -46,7 +47,7 @@ public class OpenFileAction extends MainWindowAction {
         int result = fc.showOpenDialog(mainWindow);
 
         if (result == JFileChooser.APPROVE_OPTION) {
-            Path file = fc.getSelectedFile().toPath();
+            Path file = Objects.requireNonNull(fc.getSelectedFile(), "selected file").toPath();
 
             // special case proof bundles -> allow to select the proof to load
             if (ProofSelectionDialog.isProofBundle(file)) {

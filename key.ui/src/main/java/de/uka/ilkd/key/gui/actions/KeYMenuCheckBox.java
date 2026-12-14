@@ -49,6 +49,9 @@ public abstract class KeYMenuCheckBox extends JCheckBoxMenuItem {
             private static final long serialVersionUID = -8553172978879292800L;
 
             @Override
+            // the action only fires after the menu item is fully constructed, which the EISOP
+            // initialization check cannot see from this constructor
+            @SuppressWarnings("argument.type.incompatible")
             public void actionPerformed(ActionEvent ae) {
                 handleClickEvent();
                 mainWindow.savePreferences(checkBox);

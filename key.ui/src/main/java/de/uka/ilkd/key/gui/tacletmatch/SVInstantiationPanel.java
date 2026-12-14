@@ -298,7 +298,10 @@ public class SVInstantiationPanel extends JPanel {
                 // empty/unfocused
                 if (getText().isEmpty() && !isFocusOwner()) {
                     g.setColor(TmStyle.muted());
-                    g.setFont(getFont());
+                    Font font = getFont();
+                    if (font != null) {
+                        g.setFont(font);
+                    }
                     Insets in = getInsets();
                     g.drawString("drop a term or type…", in.left + 1,
                         in.top + g.getFontMetrics().getAscent());

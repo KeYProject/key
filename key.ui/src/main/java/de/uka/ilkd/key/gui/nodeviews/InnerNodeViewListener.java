@@ -26,6 +26,9 @@ public class InnerNodeViewListener extends SequentViewListener<InnerNodeView> {
      * "copy to clipboard" functionality.
      */
     private static class InnerNodeViewMenu extends SequentViewMenu<InnerNodeView> {
+        // the menu items are added to the freshly created menu, which the EISOP initialization
+        // check cannot see from this constructor
+        @SuppressWarnings("method.invocation.invalid")
         InnerNodeViewMenu(InnerNodeView sequentView, PosInSequent pos) {
             super(sequentView, pos);
             addExtensionMenu();

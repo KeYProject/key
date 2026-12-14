@@ -72,6 +72,7 @@ public class CachingSettingsProvider extends SettingsPanel implements SettingsPr
      * these calls, suppressed with a scoped key.
      */
     // Swing glue: builds the settings panel during construction; benign.
+    @SuppressWarnings("initialization.method.invocation.invalid")
     public CachingSettingsProvider() {
         setHeaderText("Proof Caching Options");
 

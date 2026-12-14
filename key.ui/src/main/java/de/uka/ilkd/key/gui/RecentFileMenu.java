@@ -320,15 +320,17 @@ public class RecentFileMenu {
      * @return the existing, unique directories of the recent files
      */
     public List<File> getRecentFolders() {
-        return recentFiles.stream()
-                .map(entry -> {
-                    File file = new File(entry.getAbsolutePath());
-                    return file.isDirectory() ? file : file.getParentFile();
-                })
-                .filter(Objects::nonNull)
-                .filter(File::isDirectory)
-                .distinct()
-                .toList();
+        // a plain loop keeps the stream element type non-null: a method reference cannot refine
+        // the parent directory lookup to non-null for the downstream filter
+        List<File> folders = new ArrayList<>();
+        for (RecentFileEntry entry : recentFiles) {
+            File file = new File(entry.getAbsolutePath());
+            File folder = file.isDirectory() ? file : file.getParentFile();
+            if (folder != null && folder.isDirectory() && !folders.contains(folder)) {
+                folders.add(folder);
+            }
+        }
+        return folders;
     }
 
     public class RecentFileEntry {

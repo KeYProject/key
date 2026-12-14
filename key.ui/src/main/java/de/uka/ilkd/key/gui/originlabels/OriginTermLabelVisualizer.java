@@ -108,6 +108,10 @@ public final class OriginTermLabelVisualizer extends NodeInfoVisualizer {
      *
      * @see #updateNodeLink()
      */
+    // the action body only runs after construction, but the EISOP initialization check treats the
+    // enclosing instance and the still-unassigned fields as uninitialized; the null option array
+    // asks Swing for the default Yes/No buttons, suppressed with scoped keys
+    @SuppressWarnings({ "method.invocation.invalid", "argument.type.incompatible" })
     private final Action nodeLinkAction = new AbstractAction() {
         private static final long serialVersionUID = -5322782759362752086L;
 
@@ -149,12 +153,15 @@ public final class OriginTermLabelVisualizer extends NodeInfoVisualizer {
      * completes, suppressed with a scoped key. The field is nulled in {@link #dispose()} to
      * release the reference.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     private @Nullable RuleAppListener ruleAppListener = event -> updateNodeLink();
 
     /**
      * Listens to changes to the proof to call {@link #updateNodeLink()}.
      */
+    // the listener only fires after construction, which the EISOP initialization check cannot see
+    // from this field initializer
+    @SuppressWarnings("method.invocation.invalid")
     private @Nullable ProofTreeListener proofTreeListener = new ProofTreeAdapter() {
 
         @Override
@@ -181,6 +188,9 @@ public final class OriginTermLabelVisualizer extends NodeInfoVisualizer {
     /**
      * Listens to changes to the proof to call {@link #updateNodeLink()}.
      */
+    // the listener only fires after construction, which the EISOP initialization check cannot see
+    // from this field initializer
+    @SuppressWarnings("method.invocation.invalid")
     private @Nullable ProofDisposedListener proofDisposedListener = new ProofDisposedListener() {
 
         @Override
@@ -220,8 +230,7 @@ public final class OriginTermLabelVisualizer extends NodeInfoVisualizer {
      *        the private init methods run and configures visible components while the receiver is
      *        still under initialization (EISOP initialization check), suppressed with scoped keys.
      */
-    @SuppressWarnings({ "nullness:initialization.fields.uninitialized",
-        "nullness:method.invocation.invalid" })
+    @SuppressWarnings({ "initialization.fields.uninitialized", "method.invocation.invalid" })
     public OriginTermLabelVisualizer(@Nullable PosInOccurrence pos, Node node,
             Services services) {
         super(node,
@@ -254,13 +263,17 @@ public final class OriginTermLabelVisualizer extends NodeInfoVisualizer {
 
         add(bodyPane, BorderLayout.CENTER);
 
+        // the listener only fires after construction; bind the fields it uses to locals because
+        // the EISOP initialization check cannot see that the init methods assign them
+        final TermView ancestorView = Objects.requireNonNull(view, "term view");
+        final JTree ancestorTree = Objects.requireNonNull(tree, "tree view");
         addAncestorListener(new AncestorListener() {
 
             private boolean setup = false;
 
             @Override
             public void ancestorRemoved(AncestorEvent event) {
-                view.removeUserSelectionHighlight();
+                ancestorView.removeUserSelectionHighlight();
             }
 
             @Override
@@ -279,8 +292,8 @@ public final class OriginTermLabelVisualizer extends NodeInfoVisualizer {
                 }
 
                 // Repaint tree so that it conforms to the new size.
-                tree.revalidate();
-                tree.repaint();
+                ancestorTree.revalidate();
+                ancestorTree.repaint();
             }
 
             @Override

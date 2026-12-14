@@ -103,12 +103,15 @@ public class ContractSelectionPanel extends JPanel {
              *
              */
             private static final long serialVersionUID = 9066658130231994408L;
-            private final Font PLAINFONT = getFont().deriveFont(Font.PLAIN);
+            // the look-and-feel font is inherited from the renderer's super state, which the
+            // EISOP initialization check cannot see from this field initializer
+            @SuppressWarnings("initialization.method.invocation.invalid")
+            private final Font PLAINFONT = plainFont(getFont());
 
-            public Component getListCellRendererComponent(JList<?> list, Object value, int index,
-                    boolean isSelected, boolean cellHasFocus) {
+            public Component getListCellRendererComponent(JList<?> list, @Nullable Object value,
+                    int index, boolean isSelected, boolean cellHasFocus) {
                 assert value != null;
-                Contract contract = (Contract) value;
+                Contract contract = (Contract) Objects.requireNonNull(value, "contract entry");
                 Component supComp = super.getListCellRendererComponent(list, value, index,
                     isSelected, cellHasFocus);
 
@@ -208,6 +211,18 @@ public class ContractSelectionPanel extends JPanel {
     // -------------------------------------------------------------------------
     // internal methods
     // -------------------------------------------------------------------------
+
+    /**
+     * Derives the plain variant of the given font, falling back to a regular dialog font when the
+     * look and feel has not assigned one yet.
+     *
+     * @param font the base font, may be {@code null}
+     * @return the plain font to use for the contract list entries
+     */
+    private static Font plainFont(@Nullable Font font) {
+        Font base = font == null ? new Font(Font.DIALOG, Font.PLAIN, 12) : font;
+        return base.deriveFont(Font.PLAIN);
+    }
 
     private @Nullable Proof getClosedProof(Contract c) {
         ImmutableSet<Proof> proofs = services.getSpecificationRepository().getProofs(c);

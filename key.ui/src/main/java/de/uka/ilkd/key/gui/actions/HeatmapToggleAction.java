@@ -62,10 +62,11 @@ public class HeatmapToggleAction extends MainWindowAction {
             }
 
             @Override
-            @SuppressWarnings("NullAway") // deliberate null event: the listener re-queries the
-                                          // selection model and ignores the event itself
+            // the listener ignores the event and re-queries the selection model, so a
+            // fresh event is passed instead of a placeholder null
             public void selectedProofChanged(KeYSelectionEvent<Proof> e) {
-                selectedNodeChanged(null);
+                selectedNodeChanged(
+                    new KeYSelectionEvent<>(getMediator().getSelectionModel()));
             }
         };
         getMediator().addKeYSelectionListener(selListener);

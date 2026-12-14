@@ -51,7 +51,9 @@ public class HeapStatusExt implements KeYGuiExtension, KeYGuiExtension.StatusLin
             progressBar.addMouseListener(new MouseAdapter() {
                 @Override
                 public void mouseClicked(MouseEvent e) {
-                    actionRunGc.actionPerformed(null);
+                    // the action ignores the event, but the listener contract requires one
+                    actionRunGc.actionPerformed(
+                        new ActionEvent(progressBar, ActionEvent.ACTION_PERFORMED, ""));
                 }
             });
             j.add(actionShowMonitoring);

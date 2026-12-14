@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.ui;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.ExecutionException;
 import java.util.stream.Collectors;
@@ -279,11 +280,13 @@ public class MediatorProofControl extends AbstractProofControl {
             try {
                 // STOPMODE_OPTIONS_KEY is registered in StrategyProperties' DEFAULT_MAP and copied
                 // into every instance, so getProperty can never return null here
-                @SuppressWarnings("NullAway")
-                boolean stopMode =
-                    proof.getSettings().getStrategySettings().getActiveStrategyProperties()
-                            .getProperty(StrategyProperties.STOPMODE_OPTIONS_KEY)
-                            .equals(StrategyProperties.STOPMODE_NONCLOSE);
+                boolean stopMode = Objects
+                        .requireNonNull(
+                            proof.getSettings().getStrategySettings()
+                                    .getActiveStrategyProperties()
+                                    .getProperty(StrategyProperties.STOPMODE_OPTIONS_KEY),
+                            StrategyProperties.STOPMODE_OPTIONS_KEY)
+                        .equals(StrategyProperties.STOPMODE_NONCLOSE);
 
                 info = applyStrategy.start(proof, goals, ui.getMediator().getMaxAutomaticSteps(),
                     ui.getMediator().getAutomaticApplicationTimeout(), stopMode);

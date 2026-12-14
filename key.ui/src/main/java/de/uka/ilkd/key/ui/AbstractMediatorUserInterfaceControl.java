@@ -231,8 +231,10 @@ public abstract class AbstractMediatorUserInterfaceControl extends AbstractUserI
         proofName = MiscTools.removeFileExtension(proofName);
         final String filename = MiscTools.toValidFileName(proofName) + ".proof";
         final Path proofFolder;
-        if (proof.getProofFile() != null) {
-            proofFolder = proof.getProofFile().getParent();
+        // bind the location to a local: the refinement is lost at the second accessor call
+        final Path proofFileLocation = proof.getProofFile();
+        if (proofFileLocation != null) {
+            proofFolder = proofFileLocation.getParent();
         } else { // happens when a Java file is loaded
             proofFolder = ProofIndependentSettings.DEFAULT_INSTANCE.getGeneralSettings()
                     .getLastUsedPathEnsureFolder().toPath();

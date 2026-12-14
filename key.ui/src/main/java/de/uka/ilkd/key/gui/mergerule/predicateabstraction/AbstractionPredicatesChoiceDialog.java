@@ -300,7 +300,8 @@ public class AbstractionPredicatesChoiceDialog extends JDialog {
                     placeholdersProblemsListData.clear();
                 } catch (Exception e) {
                     placeholdersProblemsListData.clear();
-                    placeholdersProblemsListData.add(e.getMessage());
+                    placeholdersProblemsListData.add(
+                        Objects.requireNonNullElse(e.getMessage(), e.toString()));
                     LOGGER.error("Exception!", e);
                 }
             }
@@ -420,7 +421,8 @@ public class AbstractionPredicatesChoiceDialog extends JDialog {
                     }
                 } catch (Exception e) {
                     abstrPredProblemsListData.clear();
-                    abstrPredProblemsListData.add(e.getMessage());
+                    abstrPredProblemsListData.add(
+                        Objects.requireNonNullElse(e.getMessage(), e.toString()));
                     LOGGER.error("Exception!", e);
                 }
             }
@@ -750,13 +752,15 @@ public class AbstractionPredicatesChoiceDialog extends JDialog {
 
                 @SuppressWarnings("unchecked")
                 @Override
-                public Component getListCellRendererComponent(JList<?> list, Object value,
-                        int index, boolean isSelected, boolean cellHasFocus) {
+                public Component getListCellRendererComponent(JList<?> list,
+                        @Nullable Object value, int index, boolean isSelected,
+                        boolean cellHasFocus) {
                     final DefaultListCellRenderer result = //
                         (DefaultListCellRenderer) super.getListCellRendererComponent(list, value,
                             index, isSelected, cellHasFocus);
                     result.setText(abstrPredToStringRepr(
-                        (Optional<AbstractPredicateAbstractionDomainElement>) value));
+                        (Optional<AbstractPredicateAbstractionDomainElement>) Objects
+                                .requireNonNull(value, "domain element")));
                     return result;
                 }
             });
@@ -784,14 +788,16 @@ public class AbstractionPredicatesChoiceDialog extends JDialog {
                 private static final long serialVersionUID = 1L;
 
                 @Override
-                public Component getTableCellRendererComponent(JTable table, Object value,
-                        boolean isSelected, boolean hasFocus, int row, int column) {
+                public Component getTableCellRendererComponent(JTable table,
+                        @Nullable Object value, boolean isSelected, boolean hasFocus, int row,
+                        int column) {
                     final DefaultTableCellRenderer result = //
                         (DefaultTableCellRenderer) super.getTableCellRendererComponent(table, value,
                             isSelected, hasFocus, row, column);
                     @SuppressWarnings("unchecked")
                     final Optional<AbstractPredicateAbstractionDomainElement> maybeDomElem = //
-                        (Optional<AbstractPredicateAbstractionDomainElement>) value;
+                        (Optional<AbstractPredicateAbstractionDomainElement>) Objects
+                                .requireNonNull(value, "domain element");
                     result.setText(abstrPredToStringRepr(maybeDomElem));
                     return result;
                 }

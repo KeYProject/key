@@ -37,6 +37,9 @@ public class AutoModeAction extends MainWindowAction {
 
     private @Nullable Proof associatedProof;
 
+    // the listener only fires after construction completes, which the EISOP initialization check
+    // cannot see from this field initializer
+    @SuppressWarnings("method.invocation.invalid")
     private final ProofTreeListener ptl = new ProofTreeAdapter() {
 
         @Override
@@ -137,9 +140,11 @@ public class AutoModeAction extends MainWindowAction {
              * invoked if automatic execution has stopped
              */
             public void autoModeStopped(ProofEvent e) {
-                if (associatedProof != null && associatedProof == e.getSource()
-                        && !associatedProof.containsProofTreeListener(ptl)) {
-                    associatedProof.addProofTreeListener(ptl);
+                // bind the field to a local: the refinement is lost at {@code getSource()}
+                Proof currentProof = associatedProof;
+                if (currentProof != null && currentProof == e.getSource()
+                        && !currentProof.containsProofTreeListener(ptl)) {
+                    currentProof.addProofTreeListener(ptl);
                 }
                 putValue(NAME, getStartCommand());
                 putValue(SMALL_ICON, startIcon);

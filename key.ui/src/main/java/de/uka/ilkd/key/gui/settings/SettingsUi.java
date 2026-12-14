@@ -12,6 +12,7 @@ import java.util.Collections;
 import java.util.Enumeration;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 import javax.swing.*;
 import javax.swing.tree.DefaultTreeCellRenderer;
@@ -75,9 +76,10 @@ public class SettingsUi extends JPanel {
             private static final long serialVersionUID = 1770380144400699946L;
 
             @Override
-            public Component getTreeCellRendererComponent(JTree tree, Object value, boolean sel,
-                    boolean expanded, boolean leaf, int row, boolean hasFocus) {
-                SettingsTreeNode node = (SettingsTreeNode) value;
+            public Component getTreeCellRendererComponent(JTree tree, @Nullable Object value,
+                    boolean sel, boolean expanded, boolean leaf, int row, boolean hasFocus) {
+                SettingsTreeNode node =
+                    (SettingsTreeNode) Objects.requireNonNull(value, "settings node");
                 SettingsProvider panel = node.provider;
                 JLabel lbl;
                 if (panel == null) {
@@ -88,8 +90,9 @@ public class SettingsUi extends JPanel {
                     lbl = (JLabel) super.getTreeCellRendererComponent(tree, panel.getDescription(),
                         sel, expanded, leaf, row, hasFocus);
 
-                    if (node.isLeaf()) {
-                        lbl.setIcon(panel.getIcon());
+                    Icon icon = panel.getIcon();
+                    if (node.isLeaf() && icon != null) {
+                        lbl.setIcon(icon);
                     }
                     lbl.setBorder(BorderFactory.createEmptyBorder(2, 2, 2, 2));
                     if (!txtSearch.getText().isEmpty() && panel.contains(txtSearch.getText())) {

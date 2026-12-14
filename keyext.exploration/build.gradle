@@ -7,6 +7,7 @@ checkerFramework {
         ]
         extraJavacArgs = [
                 "-AonlyDefs=^org\\.key_project\\.exploration",
+                "-Astubs=$rootDir/key.util/src/main/checkerframework",
                 "-Xmaxerrs", "10000",
                 "-AstubNoWarnIfNotFound",
                 "-Aversion",

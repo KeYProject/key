@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Deque;
 import java.util.HashSet;
+import java.util.LinkedList;
 import java.util.Set;
 
 import de.uka.ilkd.key.core.KeYMediator;
@@ -49,8 +50,9 @@ public class SelectionHistory implements KeYSelectionListener, ProofDisposedList
      * This deque stores possibly {@code null} selections (a weakly referenced node may have
      * been collected), hence the {@code @Nullable} element type.
      */
+    // a LinkedList, because the annotated JDK's ArrayDeque rejects null elements
     private final Deque<@Nullable Node> selectionHistoryForward =
-        new ArrayDeque<@Nullable Node>();
+        new LinkedList<@Nullable Node>();
 
     /**
      * Listeners watching this object for changes.

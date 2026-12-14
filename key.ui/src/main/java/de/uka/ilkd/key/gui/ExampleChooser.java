@@ -105,7 +105,10 @@ public final class ExampleChooser extends JDialog {
         exampleList.setModel(model);
         exampleList.getSelectionModel().setSelectionMode(TreeSelectionModel.SINGLE_TREE_SELECTION);
         exampleList.addTreeSelectionListener(e -> updateDescription());
-        exampleList.addMouseListener(new MouseAdapter() {
+        // loadButton is assigned later in this constructor, but the listener only fires once the
+        // dialog is shown
+        @SuppressWarnings("dereference.of.nullable")
+        MouseAdapter loadOnDoubleClick = new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
                 // row is -1 when the user does not click on an entry but on the background
@@ -117,7 +120,8 @@ public final class ExampleChooser extends JDialog {
                 }
                 loadButton.doClick();
             }
-        });
+        };
+        exampleList.addMouseListener(loadOnDoubleClick);
         final JScrollPane exampleScrollPane = new JScrollPane(exampleList);
         exampleScrollPane.setBorder(new TitledBorder("Examples"));
 

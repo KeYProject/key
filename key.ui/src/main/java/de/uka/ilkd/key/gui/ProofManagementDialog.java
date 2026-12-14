@@ -104,18 +104,29 @@ public final class ProofManagementDialog extends JDialog {
                 if (e.getClickCount() != 2) {
                     return;
                 }
+                // the component fields are only nulled in dispose(), which removes the
+                // components from the window so no event can fire afterwards
+                ClassTree currentTree = Objects.requireNonNull(classTree, "class tree");
                 // row is -1 when the user does not click on an entry but on the background
-                int row = classTree.getRowForLocation(e.getX(), e.getY());
+                int row = currentTree.getRowForLocation(e.getX(), e.getY());
                 if (row == -1) {
                     return;
                 }
-                final ClassTree.Entry entry = classTree.getSelectedEntry();
-                if (entry.kjt != null && entry.target != null) {
+                // the double-clicked row (row != -1) is selected, hence an entry exists
+                final ClassTree.Entry entry =
+                    Objects.requireNonNull(currentTree.getSelectedEntry(), "no selected entry");
+                // bind the fields to locals: the refinement would be lost at the service lookup
+                final KeYJavaType kjt = entry.kjt;
+                final IObserverFunction target = entry.target;
+                if (kjt != null && target != null) {
                     final ImmutableSet<Contract> contracts = initConfig.getServices()
-                            .getSpecificationRepository().getContracts(entry.kjt, entry.target);
+                            .getSpecificationRepository().getContracts(kjt, target);
                     final Contract c = contracts.iterator().next();
-                    if (contracts.size() == 1 && c == contractPanelByMethod.getContract()) {
-                        startButton.doClick();
+                    final ContractSelectionPanel panel = contractPanelByMethod;
+                    final JButton button = startButton;
+                    if (contracts.size() == 1 && panel != null && button != null
+                            && c == panel.getContract()) {
+                        button.doClick();
                     }
                 }
             }
@@ -129,13 +140,14 @@ public final class ProofManagementDialog extends JDialog {
             private static final long serialVersionUID = -7810888250050777877L;
 
             @Override
-            public Component getListCellRendererComponent(JList<?> list, Object value, int index,
-                    boolean isSelected, boolean cellHasFocus) {
+            public Component getListCellRendererComponent(JList<?> list, @Nullable Object value,
+                    int index, boolean isSelected, boolean cellHasFocus) {
                 Component result = super.getListCellRendererComponent(list, value, index,
                     isSelected, cellHasFocus);
 
                 if (result instanceof JLabel label) {
-                    ProofWrapper wrapper = (ProofWrapper) value;
+                    ProofWrapper wrapper =
+                        (ProofWrapper) Objects.requireNonNull(value, "proof entry");
                     ProofCorrectnessMgt mgt = Objects.requireNonNull(wrapper.proof.mgt(),
                         "proof has no correctness management");
                     ProofStatus ps = mgt.getStatus();
@@ -185,8 +197,10 @@ public final class ProofManagementDialog extends JDialog {
             // from the window so no event can fire after the nulling
             @Override
             public void mouseClicked(MouseEvent e) {
-                if (e.getClickCount() == 2) {
-                    startButton.doClick();
+                // startButton is nulled in dispose(), which detaches this listener
+                JButton button = startButton;
+                if (e.getClickCount() == 2 && button != null) {
+                    button.doClick();
                 }
             }
         });
@@ -202,8 +216,10 @@ public final class ProofManagementDialog extends JDialog {
             @Override
             public void mouseClicked(MouseEvent e) {
                 updateStartButton();
-                if (e.getClickCount() == 2) {
-                    startButton.doClick();
+                // startButton is nulled in dispose(), which detaches this listener
+                JButton button = startButton;
+                if (e.getClickCount() == 2 && button != null) {
+                    button.doClick();
                 }
             }
         });

@@ -62,9 +62,10 @@ public class ClassTree extends JTree {
              */
             private static final long serialVersionUID = -6609972972532204432L;
 
-            public Component getTreeCellRendererComponent(JTree tree, Object value, boolean sel,
-                    boolean expanded, boolean leaf, int row, boolean hasFocus) {
-                DefaultMutableTreeNode node = (DefaultMutableTreeNode) value;
+            public Component getTreeCellRendererComponent(JTree tree, @Nullable Object value,
+                    boolean sel, boolean expanded, boolean leaf, int row, boolean hasFocus) {
+                DefaultMutableTreeNode node = (DefaultMutableTreeNode) Objects
+                        .requireNonNull(value, "tree node");
                 Entry entry = (Entry) node.getUserObject();
 
                 Component result;

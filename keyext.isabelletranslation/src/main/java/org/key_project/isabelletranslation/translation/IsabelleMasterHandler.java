@@ -183,8 +183,10 @@ public class IsabelleMasterHandler {
      * @return a generic translation as unknown value
      */
     private StringBuilder handleAsUnknownValue(Term problem) {
-        if (notPredefinedFunctions.containsKey(problem.op())) {
-            return notPredefinedFunctions.get(problem.op());
+        // a previously translated operator is reused; the containment check guarantees a value
+        StringBuilder translation = notPredefinedFunctions.get(problem.op());
+        if (translation != null) {
+            return translation;
         }
         StringBuilder abbr = new StringBuilder("unknown_" + problem.op().name());
         notPredefinedFunctions.put(problem.op(), abbr);

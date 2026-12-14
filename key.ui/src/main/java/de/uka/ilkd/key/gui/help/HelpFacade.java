@@ -143,6 +143,9 @@ public class HelpFacade {
 
     public static KeyAction createHelpAction(String path) {
         class HelpAction extends KeyAction {
+            // the action configuration only has an effect once the action is created, which the
+            // EISOP initialization check cannot see from this constructor
+            @SuppressWarnings("method.invocation.invalid")
             private HelpAction() {
                 setName("");
                 setIcon(IconFactory.HELP.get());

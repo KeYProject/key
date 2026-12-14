@@ -86,9 +86,11 @@ public class JavaCompilerCheckFacade {
                         "line", it.location.getPosition().line(),
                         "column", it.location.getPosition().column(),
                         "additionalInfo", it.getAdditionalInfo());
-                    if (it.location.fileUri() != null) {
+                    // bind the URI to a local: the refinement is lost at the map creation
+                    var fileUri = it.location.fileUri();
+                    if (fileUri != null) {
                         map = new TreeMap<>(map);
-                        map.put("fileUri", it.location.fileUri().toString());
+                        map.put("fileUri", fileUri.toString());
                     }
                     return map;
                 }).toList());

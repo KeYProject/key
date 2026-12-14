@@ -75,6 +75,7 @@ public class KeYFileChooserBookmarkPanel extends JPanel {
      * @param chooser non null {@link JFileChooser}
      * @param recentFiles recent files whose folders should be offered, or {@code null}
      */
+    @SuppressWarnings("method.invocation.invalid")
     public KeYFileChooserBookmarkPanel(@NonNull JFileChooser chooser,
             @Nullable List<File> recentFiles) {
         this.chooser = chooser;
@@ -234,7 +235,9 @@ public class KeYFileChooserBookmarkPanel extends JPanel {
     private static class BookmarkRenderer implements ListCellRenderer<BookmarkEntry> {
         private static final int LIMIT = 50;
         private final DefaultListCellRenderer renderer = new DefaultListCellRenderer();
-        private final Font baseFont = renderer.getFont();
+        // the renderer derives its font from the look and feel; fall back to a dialog font
+        private final Font baseFont = Objects.requireNonNullElse(renderer.getFont(),
+            new Font(Font.DIALOG, Font.PLAIN, 12));
 
         private String toString(File file) {
             StringBuilder sb = new StringBuilder();
@@ -328,7 +331,7 @@ public class KeYFileChooserBookmarkPanel extends JPanel {
             fc.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
             int res = fc.showOpenDialog(null);
             if (res == JFileChooser.APPROVE_OPTION) {
-                addBookmark(fc.getSelectedFile());
+                addBookmark(Objects.requireNonNull(fc.getSelectedFile(), "selected directory"));
             }
         }
     }

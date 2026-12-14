@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.gui.docking;
 
+import java.awt.event.ActionEvent;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.stream.Stream;
@@ -229,7 +230,8 @@ public class DockingHelper {
             @Override
             protected void changed() {
                 action.putValue(Action.SELECTED_KEY, this.isSelected());
-                action.actionPerformed(null);
+                // the delegation target ignores the event, but the listener contract requires one
+                action.actionPerformed(new ActionEvent(this, ActionEvent.ACTION_PERFORMED, ""));
             }
         };
 

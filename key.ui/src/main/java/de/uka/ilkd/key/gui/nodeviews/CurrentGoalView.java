@@ -11,6 +11,7 @@ import java.awt.dnd.DragSource;
 import java.awt.dnd.DropTarget;
 import java.util.EventObject;
 import java.util.LinkedList;
+import java.util.Objects;
 import javax.swing.*;
 
 import de.uka.ilkd.key.core.KeYMediator;
@@ -95,7 +96,7 @@ public final class CurrentGoalView extends SequentView implements Autoscroll {
                 refreshHighlightning = enableDnD;
 
                 // disable drag and drop instantiation of taclets
-                getDropTarget().setActive(false);
+                Objects.requireNonNull(getDropTarget(), "drop target").setActive(false);
             }
 
             /**
@@ -111,7 +112,7 @@ public final class CurrentGoalView extends SequentView implements Autoscroll {
                 refreshHighlightning = true;
 
                 // enable drag and drop instantiation of taclets
-                getDropTarget().setActive(true);
+                Objects.requireNonNull(getDropTarget(), "drop target").setActive(true);
             }
 
             /**

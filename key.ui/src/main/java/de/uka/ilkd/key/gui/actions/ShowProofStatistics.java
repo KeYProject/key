@@ -365,8 +365,9 @@ public class ShowProofStatistics extends MainWindowAction {
 
                 @Override
                 public void keyTyped(KeyEvent e) {
-                    if (e.getKeyCode() == KeyEvent.VK_ENTER) {
-                        getRootPane().getDefaultButton().doClick();
+                    JButton defaultButton = getRootPane().getDefaultButton();
+                    if (e.getKeyCode() == KeyEvent.VK_ENTER && defaultButton != null) {
+                        defaultButton.doClick();
                     }
                 }
             });

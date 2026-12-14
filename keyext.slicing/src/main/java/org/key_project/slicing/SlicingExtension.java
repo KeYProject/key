@@ -86,19 +86,23 @@ public class SlicingExtension implements KeYGuiExtension,
                 return Collections.emptyList();
             }
             PosInSequent pos = (PosInSequent) object;
-
-            DependencyTracker tracker = trackers.get(mediator.getSelectedProof());
-            if (tracker == null
-                    || pos == null
-                    || pos.getPosInOccurrence() == null
-                    || pos.getPosInOccurrence().topLevel() == null
-                    || mediator.getSelectedNode() == null) {
+            // read the mediator state once: accessor calls are not refined by the checker
+            Proof selectedProof = mediator.getSelectedProof();
+            if (pos == null || selectedProof == null) {
                 return List.of();
             }
-            Node currentNode = mediator.getSelectedNode();
+            DependencyTracker tracker = trackers.get(selectedProof);
+            PosInOccurrence pio = pos.getPosInOccurrence();
+            Node selectedNode = mediator.getSelectedNode();
+            if (tracker == null || pio == null || selectedNode == null) {
+                return List.of();
+            }
+            PosInOccurrence topLevel = pio.topLevel();
+            if (topLevel == null) {
+                return List.of();
+            }
+            Node currentNode = selectedNode;
             Proof currentProof = currentNode.proof();
-
-            PosInOccurrence topLevel = pos.getPosInOccurrence().topLevel();
             Node node = tracker.getNodeThatProduced(currentNode, topLevel);
             if (node == null) {
                 return List.of();

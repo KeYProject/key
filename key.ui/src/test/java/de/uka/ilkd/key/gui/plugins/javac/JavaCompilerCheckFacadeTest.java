@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.gui.plugins.javac;
 
 import java.io.File;
+import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collections;
@@ -56,8 +57,8 @@ class JavaCompilerCheckFacadeTest {
                 .orElseThrow();
         assertEquals(3, dup.location.getPosition().line(),
             "the duplicate is on line 3, but location was: " + dup.location);
-        assertTrue(dup.location.fileUri() != null
-                && dup.location.fileUri().toString().endsWith("Dup.java"));
+        URI fileUri = dup.location.fileUri();
+        assertTrue(fileUri != null && fileUri.toString().endsWith("Dup.java"));
     }
 
     @Test

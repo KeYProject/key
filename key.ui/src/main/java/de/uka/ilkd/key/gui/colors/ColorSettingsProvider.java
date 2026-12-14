@@ -8,6 +8,7 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 import javax.swing.*;
 import javax.swing.event.DocumentEvent;
@@ -21,6 +22,7 @@ import de.uka.ilkd.key.gui.settings.SettingsProvider;
 import de.uka.ilkd.key.gui.settings.SimpleSettingsPanel;
 
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  * @author Alexander Weigl
@@ -77,13 +79,14 @@ public class ColorSettingsProvider extends SimpleSettingsPanel implements Settin
 
         tblColors.setDefaultRenderer(Color.class, new DefaultTableCellRenderer() {
             @Override
-            public Component getTableCellRendererComponent(JTable table, Object value,
+            public Component getTableCellRendererComponent(JTable table, @Nullable Object value,
                     boolean isSelected, boolean hasFocus, int row, int column) {
-                Color c = (Color) value;
+                Color c = (Color) Objects.requireNonNull(value, "color entry");
                 String s = ColorSettings.toHex(c);
                 JLabel lbl = (JLabel) super.getTableCellRendererComponent(table, s, isSelected,
                     hasFocus, row, column);
-                lbl.setIcon(drawRect(c, lbl.getFont().getSize()));
+                lbl.setIcon(drawRect(c,
+                    Objects.requireNonNull(lbl.getFont(), "label font").getSize()));
                 return lbl;
             }
 

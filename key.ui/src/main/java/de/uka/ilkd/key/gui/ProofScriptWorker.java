@@ -147,11 +147,13 @@ public class ProofScriptWorker extends SwingWorker<@Nullable Object, ProofScript
                 if (exec.command().startsWith("'echo ")) {
                     continue;
                 }
-                URI fileUri = java.util.Objects.requireNonNull(exec.location()).getFileUri();
+                // bind the location to a local: accessor calls are not refined by the checker
+                var location = java.util.Objects.requireNonNull(exec.location());
+                URI fileUri = location.getFileUri();
                 if (fileUri != null) {
                     message.append(fileUri).append(":");
                 }
-                message.append(exec.location().getPosition().line())
+                message.append(location.getPosition().line())
                         .append(": Executing on goal ").append(exec.nodeSerial()).append('\n')
                         .append(exec.command());
             }

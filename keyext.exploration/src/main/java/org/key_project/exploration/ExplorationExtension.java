@@ -9,6 +9,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import javax.swing.*;
 
 import de.uka.ilkd.key.core.KeYMediator;
@@ -61,9 +62,6 @@ public class ExplorationExtension implements KeYGuiExtension, KeYGuiExtension.Co
 
     private final ContextMenuAdapter adapter = new ContextMenuAdapter() {
         @Override
-        // the sequent view menu is only opened on a selected position, so the object is
-        // non-null whenever this branch is reached
-        @SuppressWarnings("NullAway")
         public <T> List<Action> getContextActions(KeYMediator mediator, ContextMenuKind<T> kind,
                 @Nullable T object) {
             if (!model.isExplorationModeSelected() ||
@@ -71,7 +69,8 @@ public class ExplorationExtension implements KeYGuiExtension, KeYGuiExtension.Co
                 return Collections.emptyList();
             }
 
-            var pos = (PosInSequent) object;
+            // the sequent view menu is only opened on a selected position
+            var pos = (PosInSequent) Objects.requireNonNull(object, "selected sequent position");
             return Arrays.asList(new AddFormulaToAntecedentAction(),
                 new AddFormulaToSuccedentAction(), new EditFormulaAction(pos),
                 new DeleteFormulaAction(pos));
@@ -81,11 +80,16 @@ public class ExplorationExtension implements KeYGuiExtension, KeYGuiExtension.Co
     private final ProofTreeListener proofTreeListener = new ProofTreeAdapter() {
 
         @Override
-        // a pruned node without exploration data just yields a no-op deregistration
-        @SuppressWarnings("NullAway")
         public void proofPruned(de.uka.ilkd.key.proof.ProofTreeEvent e) {
-            e.getNode().deregister(e.getNode().lookup(ExplorationNodeData.class),
-                ExplorationNodeData.class);
+            // a pruned node without exploration data has nothing to deregister
+            Node node = e.getNode();
+            if (node == null) {
+                return;
+            }
+            ExplorationNodeData data = node.lookup(ExplorationNodeData.class);
+            if (data != null) {
+                node.deregister(data, ExplorationNodeData.class);
+            }
         }
     };
 

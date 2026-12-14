@@ -52,6 +52,7 @@ public class CloseAllByReference extends KeyAction {
      *        before the calls, suppressed with a scoped key.
      */
     // Swing glue: configures the action during construction; benign.
+    @SuppressWarnings("method.invocation.invalid")
     public CloseAllByReference(CachingExtension cachingExtension, KeYMediator mediator,
             Proof proof) {
         this.cachingExtension = cachingExtension;

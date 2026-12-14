@@ -108,6 +108,9 @@ class CheckConfigDialog extends JDialog {
         BlockingGlassPane() {
             addMouseListener(new MouseInputAdapter() {
                 @Override
+                // the pane is only displayed after construction, which the EISOP initialization
+                // check cannot see from this listener registered in the constructor
+                @SuppressWarnings("argument.type.incompatible")
                 public void mouseClicked(MouseEvent e) {
                     // This is not optimal, e.g., it does not update the GUI (i.e. pressed state of
                     // the button). A proper forwarding of the events to the underlying stop button

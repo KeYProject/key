@@ -169,6 +169,9 @@ public final class StrategySelectionView extends JPanel implements TabPanel {
     /**
      * Observe changes on {@link #mediator}.
      */
+    // the listener only fires after the view is attached to a mediator, which the EISOP
+    // initialization check cannot see from this field initializer
+    @SuppressWarnings("method.invocation.invalid")
     private final KeYSelectionListener mediatorListener = new KeYSelectionListener() {
 
         public void selectedProofChanged(KeYSelectionEvent<Proof> e) {
@@ -185,7 +188,8 @@ public final class StrategySelectionView extends JPanel implements TabPanel {
      * suppressed with scoped keys.
      */
     @SuppressWarnings({ "nullness:method.invocation.invalid",
-        "nullness:initialization.fields.uninitialized", "nullness:argument.type.incompatible" })
+        "nullness:initialization.fields.uninitialized", "nullness:argument.type.incompatible",
+        "nullness:dereference.of.nullable" })
     public StrategySelectionView() {
         layoutPane();
         // Keep the merge-point option in sync with the prover mode (merge is single-core only).
@@ -654,7 +658,8 @@ public final class StrategySelectionView extends JPanel implements TabPanel {
                 .getActiveStrategyProperties();
         StrategyProperties displayed = getProperties();
         for (String key : displayed.stringPropertyNames()) {
-            base.setProperty(key, displayed.getProperty(key));
+            // the key stems from the property set itself, hence a value exists
+            base.setProperty(key, Objects.requireNonNull(displayed.getProperty(key), key));
         }
         return base;
     }
@@ -1037,8 +1042,10 @@ public final class StrategySelectionView extends JPanel implements TabPanel {
             if (selected != null) {
                 p.setProperty(entry.getKey(), selected.getActionCommand());
             } else {
-                p.setProperty(entry.getKey(), DEFINITION.getDefaultPropertiesFactory()
-                        .createDefaultStrategyProperties().getProperty(entry.getKey()));
+                p.setProperty(entry.getKey(),
+                    Objects.requireNonNull(DEFINITION.getDefaultPropertiesFactory()
+                            .createDefaultStrategyProperties().getProperty(entry.getKey()),
+                        entry.getKey()));
             }
         }
 
@@ -1047,9 +1054,10 @@ public final class StrategySelectionView extends JPanel implements TabPanel {
         // into the persisted settings: keep the user's stored MPS choice instead.
         Proof proof = mediator == null ? null : mediator.getSelectedProof();
         if (SingleCoreFeatureGate.isActive() && proof != null) {
-            p.setProperty(StrategyProperties.MPS_OPTIONS_KEY,
+            p.setProperty(StrategyProperties.MPS_OPTIONS_KEY, Objects.requireNonNull(
                 proof.getSettings().getStrategySettings().getActiveStrategyProperties()
-                        .getProperty(StrategyProperties.MPS_OPTIONS_KEY));
+                        .getProperty(StrategyProperties.MPS_OPTIONS_KEY),
+                StrategyProperties.MPS_OPTIONS_KEY));
         }
 
         return p;

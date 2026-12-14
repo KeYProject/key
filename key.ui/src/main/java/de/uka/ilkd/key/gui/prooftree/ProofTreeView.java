@@ -221,12 +221,17 @@ public class ProofTreeView extends JPanel implements TabPanel {
      */
     // InputEvent.CTRL_MASK is deprecated in favour of CTRL_DOWN_MASK, but switching the modifier
     // set changes KeyStroke matching for these pre-existing bindings.
-    @SuppressWarnings("deprecation")
+    @SuppressWarnings({ "deprecation", "initialization.fields.uninitialized",
+        "initialization.method.invocation.invalid", "argument.type.incompatible",
+        "assignment.type.incompatible" })
     public ProofTreeView(KeYMediator m) {
         proofListener = new GUIProofTreeProofListener();
         guiListener = new GUIProofTreeGUIListener();
         delegateView = new JTree(new DefaultMutableTreeNode("No proof loaded")) {
             @Override
+            // the annotated JDK declares the inherited return type as non-null although every
+            // Swing tooltip lookup may legitimately yield "no tooltip"
+            @SuppressWarnings("override.return.invalid")
             public @Nullable String getToolTipText(MouseEvent mouseEvent) {
                 /*
                  * For performance reasons, we want to make sure that the tooltips are only rendered
@@ -237,8 +242,7 @@ public class ProofTreeView extends JPanel implements TabPanel {
                         .isShowProofTreeTooltips()) {
                     return null;
                 }
-                TreePath path = delegateView.getPathForLocation(mouseEvent.getX(),
-                    mouseEvent.getY());
+                TreePath path = getPathForLocation(mouseEvent.getX(), mouseEvent.getY());
                 if (path == null) {
                     return null;
                 }
@@ -247,10 +251,13 @@ public class ProofTreeView extends JPanel implements TabPanel {
                 if (last instanceof GUIAbstractTreeNode node) {
 
                     Style style = renderer.initStyleForNode(node);
-                    if (style.tooltip != null) {
+                    // read the mutable field into a local so the non-null refinement below
+                    // survives the following method calls
+                    Style.Tooltip tooltip = style.tooltip;
+                    if (tooltip != null) {
                         Node proofNode = Objects.requireNonNull(node.getNode(),
                             "No proof node available.");
-                        return renderTooltip(style.tooltip, proofNode.proof().getServices());
+                        return renderTooltip(tooltip, proofNode.proof().getServices());
                     }
                 }
 
@@ -258,8 +265,11 @@ public class ProofTreeView extends JPanel implements TabPanel {
             }
 
             @Override
-            public void setFont(Font font) {
-                iconHeight = font.getSize();
+            public void setFont(@Nullable Font font) {
+                // Swing resets the font to the look-and-feel default when {@code null} is passed
+                if (font != null) {
+                    iconHeight = font.getSize();
+                }
                 super.setFont(font);
             }
 
@@ -1041,7 +1051,7 @@ public class ProofTreeView extends JPanel implements TabPanel {
             // Custom renderer: "<serial>: <ruleName>" on first line, first line of note below
             notedList.setCellRenderer(new DefaultListCellRenderer() {
                 @Override
-                public Component getListCellRendererComponent(JList<?> list, Object value,
+                public Component getListCellRendererComponent(JList<?> list, @Nullable Object value,
                         int index, boolean isSelected, boolean cellHasFocus) {
                     final Component c = super.getListCellRendererComponent(list, value, index,
                         isSelected, cellHasFocus);

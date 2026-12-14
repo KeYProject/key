@@ -41,6 +41,9 @@ public class SourceHighlightDocument extends DefaultStyledDocument {
     /**
      * The listener that triggers the re-parsing of the text.
      */
+    // the listener only fires once the document is in use, which the EISOP initialization check
+    // cannot see from this field initializer
+    @SuppressWarnings("method.invocation.invalid")
     private final DocumentListener docListener = new DocumentListener() {
         @Override
         public void insertUpdate(DocumentEvent documentEvent) {

@@ -71,6 +71,9 @@ public class GUIProofTreeModel implements TreeModel, java.io.Serializable {
             }
         }
 
+        // the listener only fires once the model is attached, which the EISOP initialization
+        // check cannot see from this constructor
+        @SuppressWarnings("method.invocation.invalid")
         GoalListener goalListener = new GoalListener() {
 
             @Override

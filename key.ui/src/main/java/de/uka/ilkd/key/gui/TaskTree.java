@@ -61,6 +61,9 @@ public class TaskTree extends JPanel {
     /** listener to the prof tree events */
     private final ProofTreeListener proofTreeListener = new TaskTreeProofTreeListener();
 
+    // the listener only fires after the tree is attached, which the EISOP initialization check
+    // cannot see from this field initializer
+    @SuppressWarnings("method.invocation.invalid")
     private final TreeSelectionListener selectionListener = new TreeSelectionListener() {
         /**
          * listen to changes in the delegateView {@link JTree} selections and initiate switch

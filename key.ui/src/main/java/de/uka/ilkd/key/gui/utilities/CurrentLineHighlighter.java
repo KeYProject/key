@@ -66,7 +66,7 @@ public class CurrentLineHighlighter implements Highlighter {
                                     .getDefaultRootElement().getElement(currentRow)
                                     .getStartOffset());
                 graphics.setColor(color);
-                graphics.fillRect(0, (int) modelToView.getY(), component.getWidth(),
+                graphics.fillRect(0, (int) modelToView.getY(), comp.getWidth(),
                     (int) modelToView.getHeight());
             } catch (BadLocationException e) {
                 e.printStackTrace();

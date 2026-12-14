@@ -152,8 +152,10 @@ public final class ProblemLoader extends AbstractProblemLoader {
                     } finally {
                         mediator.startInterface(true);
                         if (message != null) {
+                            // read the input once: it is null while no problem is loaded yet
+                            EnvInput envInput = getEnvInput();
                             final String errorMessage = "Failed to load "
-                                + (getEnvInput() == null ? "problem/proof" : getEnvInput().name());
+                                + (envInput == null ? "problem/proof" : envInput.name());
                             mediator.notify(new ExceptionFailureEvent(errorMessage, message));
                             mediator.getUI().reportStatus(this, errorMessage);
                         }
