@@ -44,7 +44,9 @@ public class GenerateHiddenProofResource {
             final NoPosTacletApp hidden =
                 hiddenGoal.node().getLocalIntroducedRules().iterator().next();
             hiddenGoal.apply(hidden);
-            final Path out = Path.of(System.getProperty("key.naming.generate.out"));
+            final Path out = Path.of(Objects.requireNonNull(
+                System.getProperty("key.naming.generate.out"),
+                "set -Dkey.naming.generate.out=<file> to write the proof"));
             new ProofSaver(proof, out).save();
             System.out.println("GEN saved to " + out + " hiddenName=" + hidden.taclet().name());
         } finally {

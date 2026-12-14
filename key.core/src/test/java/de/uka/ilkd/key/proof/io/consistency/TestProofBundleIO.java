@@ -36,6 +36,9 @@ import static org.junit.jupiter.api.Assertions.*;
  *
  * @author Wolfram Pfeifer
  */
+// JUnit initializes this field once per class (@BeforeAll); the Initialization Checker
+// cannot see that lifecycle.
+@SuppressWarnings("initialization.static.field.uninitialized")
 public class TestProofBundleIO {
     private static final Logger LOGGER = LoggerFactory.getLogger(ProveTest.class);
     /** the resources path for this test */
@@ -179,8 +182,8 @@ public class TestProofBundleIO {
         }
         assertNotNull(env);
 
-        Proof proof = env.getLoadedProof();
-        assertNotNull(proof);
+        Proof proof = Objects.requireNonNull(env.getLoadedProof(),
+            "the proof bundle must yield a loaded proof");
         return proof;
     }
 
@@ -208,8 +211,8 @@ public class TestProofBundleIO {
         KeYEnvironment<DefaultUserInterfaceControl> env = KeYEnvironment.load(path);
         assertNotNull(env);
 
-        Proof proof = env.getLoadedProof();
-        assertNotNull(proof);
+        Proof proof = Objects.requireNonNull(env.getLoadedProof(),
+            "the proof bundle must yield a loaded proof");
 
         // start auto mode (proof is closable by auto mode)
         ProofControl control =

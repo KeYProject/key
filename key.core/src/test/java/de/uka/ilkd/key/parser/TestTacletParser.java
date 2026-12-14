@@ -49,6 +49,9 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 
 
+// JUnit initializes this field in @BeforeEach; the Initialization Checker cannot see
+// that lifecycle.
+@SuppressWarnings("initialization.field.uninitialized")
 public class TestTacletParser {
     private static final String DECLS =
         ("""
@@ -503,7 +506,7 @@ public class TestTacletParser {
             "badIsStatic {\\find(\\<{.. #v0 = #isstatic(); ...}\\>true) \\replacewith(true)}"));
         JavaBuildingExceptions jbe =
             (JavaBuildingExceptions) causeOf(e, JavaBuildingExceptions.class);
-        assertNotNull(jbe);
+        assertNotNull(Objects.requireNonNull(jbe));
         JavaBuildingIssue issue = jbe.getIssues().get(0);
         assertNotEquals(-1, issue.getLine(), "error must carry a real line number");
         assertNotEquals(-1, issue.getColumn(), "error must carry a real column number");

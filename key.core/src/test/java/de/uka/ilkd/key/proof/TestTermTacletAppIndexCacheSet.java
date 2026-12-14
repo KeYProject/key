@@ -26,6 +26,9 @@ import static org.junit.jupiter.api.Assertions.*;
  * app sets depend on which occurrence of a term was indexed first — across all goals of the proof
  * — and thereby made proof search depend on the goal scheduling order.)
  */
+// JUnit initializes these fields once per class (@BeforeAll); the Initialization Checker
+// cannot see that lifecycle.
+@SuppressWarnings("initialization.static.field.uninitialized")
 public class TestTermTacletAppIndexCacheSet {
 
     private static JTerm and;

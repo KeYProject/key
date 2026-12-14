@@ -31,9 +31,10 @@ import org.junit.jupiter.api.*;
 @Tag("slow")
 public class RunAllProofsTestWithComputeCostProfiling {
     // assigned by the @TestFactory before any test runs; JUnit lifecycle assignments are
-    // invisible to NullAway's field initialization analysis
-    @SuppressWarnings("NullAway")
+    // invisible to the field initialization analysis
+    @SuppressWarnings({ "NullAway", "initialization.static.field.uninitialized" })
     private static ProfilingDirectories directories;
+    @SuppressWarnings("initialization.static.field.uninitialized")
     static File plotScript;
 
     /**

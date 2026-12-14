@@ -143,14 +143,15 @@ public class TestJP2KeY {
 
     @Test
     public void testReadBlockWithContext() {
-        Objects.requireNonNull(c2k, "initialized in @BeforeEach setUp()");
+        final JavaService service = Objects.requireNonNull(c2k,
+            "initialized in @BeforeEach setUp()");
         final KeYJavaType intType = Objects.requireNonNull(
             TacletForTests.services().getJavaInfo().getKeYJavaType(PrimitiveType.JAVA_INT),
             "the primitive type int must be known");
         IProgramVariable pv = new LocationVariable(new ProgramElementName("i"),
             new TypeRef(intType));
-        var list = Collections.singletonList(pv);
-        JavaBlock block = c2k.readBlock("{ i = 2; }", c2k.createContext(list), null);
+        var list = Collections.<IProgramVariable>singletonList(pv);
+        JavaBlock block = service.readBlock("{ i = 2; }", service.createContext(list), null);
         ProgramVariable prgVarCmp =
             (ProgramVariable) ((Operator) ((StatementBlock) block.program()).getStatementAt(0))
                     .getChildAt(0);
@@ -159,12 +160,15 @@ public class TestJP2KeY {
 
     @Test
     public void testReferenceToEarlierVariableInSameDeclaration() {
-        JavaBlock block = c2k.readBlockWithEmptyContext("{ int a = 3, b = a; }", null);
+        final JavaService service = Objects.requireNonNull(c2k,
+            "initialized in @BeforeEach setUp()");
+        JavaBlock block = service.readBlockWithEmptyContext("{ int a = 3, b = a; }", null);
         LocalVariableDeclaration decl =
             (LocalVariableDeclaration) ((StatementBlock) block.program()).getStatementAt(0);
         VariableSpecification a = decl.getVariables().get(0);
         VariableSpecification b = decl.getVariables().get(1);
-        assertSame(a.getProgramVariable(), b.getInitializer());
+        assertSame(a.getProgramVariable(),
+            Objects.requireNonNull(b.getInitializer(), "the initializer must be resolved"));
     }
 
     /**
@@ -173,10 +177,11 @@ public class TestJP2KeY {
     @TestFactory
     public Stream<DynamicTest> testJBlocks() {
         return Arrays.stream(JAVA_BLOCKS).map(it -> DynamicTest.dynamicTest(it, () -> {
-            Objects.requireNonNull(c2k, "initialized in @BeforeEach setUp()");
-            String keyProg = removeBlanks(c2k.readBlockWithEmptyContext(it, null).toString());
+            final JavaService service = Objects.requireNonNull(c2k,
+                "initialized in @BeforeEach setUp()");
+            String keyProg = removeBlanks(service.readBlockWithEmptyContext(it, null).toString());
             String recoderProg =
-                removeBlanks(c2k.parseBlock(it, c2k.createEmptyContext()).toString());
+                removeBlanks(service.parseBlock(it, service.createEmptyContext()).toString());
             assertEquals(recoderProg, keyProg);
         }));
     }

@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.java;
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.java.ast.JPContext;
 import de.uka.ilkd.key.java.ast.ProgramElement;
 import de.uka.ilkd.key.java.ast.SourceData;
@@ -96,35 +98,35 @@ public class JavaMatchingTests {
     void testAddition() {
         var scheme = parse("#a + #b");
         var concrete = parse("x + y");
-        assertNotNull(match(scheme, concrete));
+        assertNotNull(Objects.requireNonNull(match(scheme, concrete)));
     }
 
     @Test
     void testSubtraction() {
         var scheme = parse("#a - #b");
         var concrete = parse("x - y");
-        assertNotNull(match(scheme, concrete));
+        assertNotNull(Objects.requireNonNull(match(scheme, concrete)));
     }
 
     @Test
     void testMultiplication() {
         var scheme = parse("#a * #b");
         var concrete = parse("x * y");
-        assertNotNull(match(scheme, concrete));
+        assertNotNull(Objects.requireNonNull(match(scheme, concrete)));
     }
 
     @Test
     void testDivision() {
         var scheme = parse("#a / #b");
         var concrete = parse("x / y");
-        assertNotNull(match(scheme, concrete));
+        assertNotNull(Objects.requireNonNull(match(scheme, concrete)));
     }
 
     @Test
     void testModulo() {
         var scheme = parse("#a % #b");
         var concrete = parse("x % y");
-        assertNotNull(match(scheme, concrete));
+        assertNotNull(Objects.requireNonNull(match(scheme, concrete)));
     }
 
     // ==================== BINARY OPERATORS: LOGICAL ====================
@@ -133,14 +135,14 @@ public class JavaMatchingTests {
     void testLogicalAnd() {
         var scheme = parse("#a && #b");
         var concrete = parse("x > 0 && y < 10");
-        assertNotNull(match(scheme, concrete));
+        assertNotNull(Objects.requireNonNull(match(scheme, concrete)));
     }
 
     @Test
     void testLogicalOr() {
         var scheme = parse("#a || #b");
         var concrete = parse("x == 0 || y == 0");
-        assertNotNull(match(scheme, concrete));
+        assertNotNull(Objects.requireNonNull(match(scheme, concrete)));
     }
 
     // ==================== BINARY OPERATORS: BITWISE ====================
@@ -149,42 +151,42 @@ public class JavaMatchingTests {
     void testBitwiseAnd() {
         var scheme = parse("#a & #b");
         var concrete = parse("x & y");
-        assertNotNull(match(scheme, concrete));
+        assertNotNull(Objects.requireNonNull(match(scheme, concrete)));
     }
 
     @Test
     void testBitwiseOr() {
         var scheme = parse("#a | #b");
         var concrete = parse("x | y");
-        assertNotNull(match(scheme, concrete));
+        assertNotNull(Objects.requireNonNull(match(scheme, concrete)));
     }
 
     @Test
     void testBitwiseXor() {
         var scheme = parse("#a ^ #b");
         var concrete = parse("x ^ y");
-        assertNotNull(match(scheme, concrete));
+        assertNotNull(Objects.requireNonNull(match(scheme, concrete)));
     }
 
     @Test
     void testLeftShift() {
         var scheme = parse("#a << #b");
         var concrete = parse("x << 2");
-        assertNotNull(match(scheme, concrete));
+        assertNotNull(Objects.requireNonNull(match(scheme, concrete)));
     }
 
     @Test
     void testRightShift() {
         var scheme = parse("#a >> #b");
         var concrete = parse("x >> 1");
-        assertNotNull(match(scheme, concrete));
+        assertNotNull(Objects.requireNonNull(match(scheme, concrete)));
     }
 
     @Test
     void testUnsignedRightShift() {
         var scheme = parse("#a >>> #b");
         var concrete = parse("x >>> 2");
-        assertNotNull(match(scheme, concrete));
+        assertNotNull(Objects.requireNonNull(match(scheme, concrete)));
     }
 
     // ==================== BINARY OPERATORS: COMPARISON ====================
@@ -193,42 +195,42 @@ public class JavaMatchingTests {
     void testLessThan() {
         var scheme = parse("#a < #b");
         var concrete = parse("x < y");
-        assertNotNull(match(scheme, concrete));
+        assertNotNull(Objects.requireNonNull(match(scheme, concrete)));
     }
 
     @Test
     void testGreaterThan() {
         var scheme = parse("#a > #b");
         var concrete = parse("x > y");
-        assertNotNull(match(scheme, concrete));
+        assertNotNull(Objects.requireNonNull(match(scheme, concrete)));
     }
 
     @Test
     void testLessThanOrEqual() {
         var scheme = parse("#a <= #b");
         var concrete = parse("x <= 10");
-        assertNotNull(match(scheme, concrete));
+        assertNotNull(Objects.requireNonNull(match(scheme, concrete)));
     }
 
     @Test
     void testGreaterThanOrEqual() {
         var scheme = parse("#a >= #b");
         var concrete = parse("y >= 5");
-        assertNotNull(match(scheme, concrete));
+        assertNotNull(Objects.requireNonNull(match(scheme, concrete)));
     }
 
     @Test
     void testEquality() {
         var scheme = parse("#a == #b");
         var concrete = parse("x == y");
-        assertNotNull(match(scheme, concrete));
+        assertNotNull(Objects.requireNonNull(match(scheme, concrete)));
     }
 
     @Test
     void testInequality() {
         var scheme = parse("#a != #b");
         var concrete = parse("x != 0");
-        assertNotNull(match(scheme, concrete));
+        assertNotNull(Objects.requireNonNull(match(scheme, concrete)));
     }
 
     // ==================== ASSIGNMENTS ====================
@@ -237,84 +239,84 @@ public class JavaMatchingTests {
     void testSimpleAssignment() {
         var scheme = parse("#a = #b");
         var concrete = parse("x = y");
-        assertNotNull(match(scheme, concrete));
+        assertNotNull(Objects.requireNonNull(match(scheme, concrete)));
     }
 
     @Test
     void testAddAssignment() {
         var scheme = parse("#a += #b");
         var concrete = parse("x += y");
-        assertNotNull(match(scheme, concrete));
+        assertNotNull(Objects.requireNonNull(match(scheme, concrete)));
     }
 
     @Test
     void testSubtractAssignment() {
         var scheme = parse("#a -= #b");
         var concrete = parse("x -= 5");
-        assertNotNull(match(scheme, concrete));
+        assertNotNull(Objects.requireNonNull(match(scheme, concrete)));
     }
 
     @Test
     void testMultiplyAssignment() {
         var scheme = parse("#a *= #b");
         var concrete = parse("z *= x");
-        assertNotNull(match(scheme, concrete));
+        assertNotNull(Objects.requireNonNull(match(scheme, concrete)));
     }
 
     @Test
     void testDivideAssignment() {
         var scheme = parse("#a /= #b");
         var concrete = parse("x /= 2");
-        assertNotNull(match(scheme, concrete));
+        assertNotNull(Objects.requireNonNull(match(scheme, concrete)));
     }
 
     @Test
     void testModuloAssignment() {
         var scheme = parse("#a %= #b");
         var concrete = parse("x %= 3");
-        assertNotNull(match(scheme, concrete));
+        assertNotNull(Objects.requireNonNull(match(scheme, concrete)));
     }
 
     @Test
     void testBitwiseAndAssignment() {
         var scheme = parse("#a &= #b");
         var concrete = parse("x &= y");
-        assertNotNull(match(scheme, concrete));
+        assertNotNull(Objects.requireNonNull(match(scheme, concrete)));
     }
 
     @Test
     void testBitwiseOrAssignment() {
         var scheme = parse("#a |= #b");
         var concrete = parse("x |= 0xFF");
-        assertNotNull(match(scheme, concrete));
+        assertNotNull(Objects.requireNonNull(match(scheme, concrete)));
     }
 
     @Test
     void testBitwiseXorAssignment() {
         var scheme = parse("#a ^= #b");
         var concrete = parse("x ^= y");
-        assertNotNull(match(scheme, concrete));
+        assertNotNull(Objects.requireNonNull(match(scheme, concrete)));
     }
 
     @Test
     void testLeftShiftAssignment() {
         var scheme = parse("#a <<= #b");
         var concrete = parse("x <<= 2");
-        assertNotNull(match(scheme, concrete));
+        assertNotNull(Objects.requireNonNull(match(scheme, concrete)));
     }
 
     @Test
     void testRightShiftAssignment() {
         var scheme = parse("#a >>= #b");
         var concrete = parse("x >>= 1");
-        assertNotNull(match(scheme, concrete));
+        assertNotNull(Objects.requireNonNull(match(scheme, concrete)));
     }
 
     @Test
     void testUnsignedRightShiftAssignment() {
         var scheme = parse("#a >>>= #b");
         var concrete = parse("x >>>= 2");
-        assertNotNull(match(scheme, concrete));
+        assertNotNull(Objects.requireNonNull(match(scheme, concrete)));
     }
 
     // ==================== INCREMENT AND DECREMENT ====================
@@ -323,28 +325,28 @@ public class JavaMatchingTests {
     void testPrefixIncrement() {
         var scheme = parse("++#a");
         var concrete = parse("++x");
-        assertNotNull(match(scheme, concrete));
+        assertNotNull(Objects.requireNonNull(match(scheme, concrete)));
     }
 
     @Test
     void testPostfixIncrement() {
         var scheme = parse("#a++");
         var concrete = parse("x++");
-        assertNotNull(match(scheme, concrete));
+        assertNotNull(Objects.requireNonNull(match(scheme, concrete)));
     }
 
     @Test
     void testPrefixDecrement() {
         var scheme = parse("--#a");
         var concrete = parse("--x");
-        assertNotNull(match(scheme, concrete));
+        assertNotNull(Objects.requireNonNull(match(scheme, concrete)));
     }
 
     @Test
     void testPostfixDecrement() {
         var scheme = parse("#a--");
         var concrete = parse("x--");
-        assertNotNull(match(scheme, concrete));
+        assertNotNull(Objects.requireNonNull(match(scheme, concrete)));
     }
 
     // ==================== COMBINATIONS ====================
@@ -353,77 +355,77 @@ public class JavaMatchingTests {
     void testChainedAddition() {
         var scheme = parse("#a + #b + #c");
         var concrete = parse("x + y + z");
-        assertNotNull(match(scheme, concrete));
+        assertNotNull(Objects.requireNonNull(match(scheme, concrete)));
     }
 
     @Test
     void testMixedArithmetic() {
         var scheme = parse("#a * #b + #c");
         var concrete = parse("x * y + z");
-        assertNotNull(match(scheme, concrete));
+        assertNotNull(Objects.requireNonNull(match(scheme, concrete)));
     }
 
     @Test
     void testParenthesizedExpression() {
         var scheme = parse("(#a + #b) * #c");
         var concrete = parse("(x + y) * z");
-        assertNotNull(match(scheme, concrete));
+        assertNotNull(Objects.requireNonNull(match(scheme, concrete)));
     }
 
     @Test
     void testAssignmentWithBinaryOp() {
         var scheme = parse("#a = #b + #c");
         var concrete = parse("x = y + z");
-        assertNotNull(match(scheme, concrete));
+        assertNotNull(Objects.requireNonNull(match(scheme, concrete)));
     }
 
     @Test
     void testComplexAssignment() {
         var scheme = parse("#a = #b * #c + #a");
         var concrete = parse("x = y * z + x");
-        assertNotNull(match(scheme, concrete));
+        assertNotNull(Objects.requireNonNull(match(scheme, concrete)));
     }
 
     @Test
     void testIncrementInExpression() {
         var scheme = parse("#a = #b++ + ++#c");
         var concrete = parse("x = y++ + ++z");
-        assertNotNull(match(scheme, concrete));
+        assertNotNull(Objects.requireNonNull(match(scheme, concrete)));
     }
 
     @Test
     void testCompoundAssignmentWithIncrement() {
         var scheme = parse("#a += ++#b");
         var concrete = parse("x += ++y");
-        assertNotNull(match(scheme, concrete));
+        assertNotNull(Objects.requireNonNull(match(scheme, concrete)));
     }
 
     @Test
     void testComplexMixedExpression() {
         var scheme = parse("#a = (#b++ + --#c) * #a");
         var concrete = parse("x = (y++ + --z) * x");
-        assertNotNull(match(scheme, concrete));
+        assertNotNull(Objects.requireNonNull(match(scheme, concrete)));
     }
 
     @Test
     void testMultipleComparisons() {
         var scheme = parse("#a < #b && #b < #c");
         var concrete = parse("x < y && y < z");
-        assertNotNull(match(scheme, concrete));
+        assertNotNull(Objects.requireNonNull(match(scheme, concrete)));
     }
 
     @Test
     void testBitwiseCombination() {
         var scheme = parse("(#a & #b) | #c");
         var concrete = parse("(x & y) | z");
-        assertNotNull(match(scheme, concrete));
+        assertNotNull(Objects.requireNonNull(match(scheme, concrete)));
     }
 
     @Test
     void testShiftAndAdd() {
         var scheme = parse("(#a << #b) + #c");
         var concrete = parse("(x << 2) + y");
-        assertNotNull(match(scheme, concrete));
+        assertNotNull(Objects.requireNonNull(match(scheme, concrete)));
     }
 
     @Test
@@ -438,6 +440,6 @@ public class JavaMatchingTests {
         var scheme = parse("x = #a + #b");
         var concrete = parse("x = x+y");
         final var result = match(scheme, concrete);
-        assertNotNull(result);
+        assertNotNull(Objects.requireNonNull(result));
     }
 }

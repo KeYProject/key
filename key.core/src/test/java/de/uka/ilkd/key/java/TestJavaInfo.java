@@ -28,6 +28,9 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * This class tests several methods of the JavaInfo class
  */
+// JUnit initializes these fields once per class (@BeforeAll); the Initialization Checker
+// cannot see that lifecycle.
+@SuppressWarnings("initialization.static.field.uninitialized")
 public class TestJavaInfo {
 
     public static final String testfile = HelperClassForTests.TESTCASE_DIRECTORY + File.separator
@@ -52,17 +55,18 @@ public class TestJavaInfo {
 
     @Test
     public void testRetrieveArrayTypeByJLSName() {
-        assertNotNull(javaInfo.getKeYJavaType("[I"), "Did not find [I");
+        assertNotNull(Objects.requireNonNull(javaInfo.getKeYJavaType("[I")), "Did not find [I");
 
-        assertNotNull(javaInfo.getKeYJavaType("[Ljava.lang.Object"),
+        assertNotNull(Objects.requireNonNull(javaInfo.getKeYJavaType("[Ljava.lang.Object")),
             "Did not find [java.lang.Object");
     }
 
     @Test
     public void testRetrieveArrayTypeByAlternativeName() {
-        assertNotNull(javaInfo.getKeYJavaType("int[]"), "Did not find int[]");
+        assertNotNull(Objects.requireNonNull(javaInfo.getKeYJavaType("int[]")),
+            "Did not find int[]");
 
-        assertNotNull(javaInfo.getKeYJavaType("java.lang.Object[]"),
+        assertNotNull(Objects.requireNonNull(javaInfo.getKeYJavaType("java.lang.Object[]")),
             "Did not find java.lang.Object[]");
     }
 
@@ -81,7 +85,7 @@ public class TestJavaInfo {
     @Test
     public void testGetAllSupertypes() {
         KeYJavaType rte = javaInfo.getKeYJavaType("java.lang.RuntimeException");
-        assertNotNull(rte, "Did not find class java.lang.RuntimeException");
+        assertNotNull(Objects.requireNonNull(rte), "Did not find class java.lang.RuntimeException");
         final List<KeYJavaType> allSupertypes = javaInfo.getAllSupertypes(rte);
 
         assertNotNull(allSupertypes, "No supertypes of java.lang.RuntimeException?");
@@ -93,7 +97,7 @@ public class TestJavaInfo {
     @Test
     public void testFindArrayLength() {
         KeYJavaType intarray = javaInfo.getKeYJavaType("int[]");
-        assertNotNull(javaInfo.getAttribute("length", intarray),
+        assertNotNull(Objects.requireNonNull(javaInfo.getAttribute("length", intarray)),
             "Could not find length attribute for arrays: ");
 
     }
@@ -112,11 +116,14 @@ public class TestJavaInfo {
         KeYJavaType obj = Objects.requireNonNull(javaInfo.getKeYJavaType("java.lang.Object"),
             "type java.lang.Object must be known");
         for (String generalImplicitField : generalImplicitFields) {
-            assertNotNull(javaInfo.lookupVisibleAttribute(generalImplicitField, obj),
+            assertNotNull(
+                Objects.requireNonNull(javaInfo.lookupVisibleAttribute(generalImplicitField, obj)),
                 "Could not find " + generalImplicitField + "attribute for arrays.");
         }
         for (String anImplictFieldsClassOnly : implictFieldsClassOnly) {
-            assertNotNull(javaInfo.lookupVisibleAttribute(anImplictFieldsClassOnly, obj),
+            assertNotNull(
+                Objects.requireNonNull(
+                    javaInfo.lookupVisibleAttribute(anImplictFieldsClassOnly, obj)),
                 "Could not find " + anImplictFieldsClassOnly + "attribute for arrays.");
         }
     }
@@ -131,7 +138,8 @@ public class TestJavaInfo {
         KeYJavaType rte = javaInfo.getKeYJavaType("java.lang.RuntimeException");
 
 
-        assertNotNull(javaInfo.getAttribute(PipelineConstants.IMPLICIT_CREATED, obj),
+        assertNotNull(
+            Objects.requireNonNull(javaInfo.getAttribute(PipelineConstants.IMPLICIT_CREATED, obj)),
             "Did not find locally declared attribute " + PipelineConstants.IMPLICIT_CREATED);
 
         assertNull(javaInfo.getAttribute(PipelineConstants.IMPLICIT_CREATED, rte),
@@ -195,7 +203,8 @@ public class TestJavaInfo {
             { "long", "int", "short", "byte", "char", "boolean" };
 
         for (String primitiveTypeName : primitiveTypeNames) {
-            assertNotNull(javaInfo.getPrimitiveKeYJavaType(primitiveTypeName),
+            assertNotNull(
+                Objects.requireNonNull(javaInfo.getPrimitiveKeYJavaType(primitiveTypeName)),
                 "Type" + primitiveTypeName + " not found");
         }
 
@@ -216,7 +225,8 @@ public class TestJavaInfo {
         javaInfo.getDefaultExecutionContext();
         final KeYJavaType def =
             javaInfo.getTypeByClassName(JavaInfo.DEFAULT_EXECUTION_CONTEXT_CLASS);
-        assertNotNull(def, "__Default__ should be registered by getDefaultExecutionContext()");
+        assertNotNull(Objects.requireNonNull(def),
+            "__Default__ should be registered by getDefaultExecutionContext()");
         assertTrue(def.isInternal(), "__Default__ must be marked internal");
 
         final Collection<KeYJavaType> userTypes = javaInfo.getAllKeYJavaTypes(); // == (false)

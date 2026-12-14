@@ -56,8 +56,8 @@ public class ProveRulesTest {
 
     public void loadTacletProof(String tacletName, Taclet taclet, @Nullable Path proofFile)
             throws Exception {
-        assertNotNull(proofFile,
-            "Taclet " + tacletName + " was annotated with \\lemma but no taclet proof was found.");
+        assertNotNull(Objects.requireNonNull(proofFile,
+            "Taclet " + tacletName + " was annotated with \\lemma but no taclet proof was found."));
         assertNotNull(taclet, "Proof file " + proofFile
             + " claims that it contains a proof for taclet " + tacletName
             + " but corresponding taclet seems to be unavailable (maybe it is not annotated with \\lemma?).");
@@ -86,7 +86,8 @@ public class ProveRulesTest {
         List<Path> list = new LinkedList<>();
         for (Path file : Files.walk(directory).toList()) {
             if (Files.isRegularFile(file)) {
-                String fileName = file.getFileName().toString();
+                String fileName = Objects.requireNonNull(file.getFileName(),
+                    "a regular file always has a name").toString();
                 if (fileName.startsWith("Taclet_") && fileName.endsWith(".proof")) {
                     list.add(file);
                 }
@@ -130,7 +131,8 @@ public class ProveRulesTest {
         Map<String, Path> proofFileByTacletName = new LinkedHashMap<>();
         List<Path> proofFiles = getFilesRecursive(PROOF_DIRECTORY);
         for (Path proofFile : proofFiles) {
-            String fileName = proofFile.getFileName().toString();
+            String fileName = Objects.requireNonNull(proofFile.getFileName(),
+                "a proof file always has a name").toString();
             // Remove Taclet_* beginning and *.proof ending from fileName.
             String tacletName = fileName.substring(7, fileName.length() - 6);
             proofFileByTacletName.put(tacletName, proofFile);

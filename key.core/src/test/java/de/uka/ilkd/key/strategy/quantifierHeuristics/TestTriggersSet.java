@@ -105,6 +105,9 @@ public class TestTriggersSet {
     // private Function pi;//ints->Formula
     private Goal g;
 
+    // JUnit initializes these fields per test (@BeforeEach); the Initialization Checker
+    // cannot see that lifecycle.
+    @SuppressWarnings("initialization.fields.uninitialized")
     public TestTriggersSet() {
         super();
     }

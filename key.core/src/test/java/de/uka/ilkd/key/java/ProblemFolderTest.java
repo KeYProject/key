@@ -47,11 +47,13 @@ public abstract class ProblemFolderTest extends ProveTest {
             ProblemFolderTest.class.getResource(root + "/" + folder)).toURI());
         List<Path> files;
         try (Stream<Path> list = Files.list(dir)) {
-            files = list.filter(p -> p.getFileName().toString().endsWith(".key")).sorted()
-                    .toList();
+            files = list
+                    .filter(p -> Objects.requireNonNull(p.getFileName()).toString()
+                            .endsWith(".key"))
+                    .sorted().toList();
         }
         return files.stream().map(file -> {
-            String name = file.getFileName().toString();
+            String name = Objects.requireNonNull(file.getFileName()).toString();
             boolean provable = !name.endsWith("Wrong.key");
             return DynamicTest.dynamicTest(name, () -> {
                 if (provable) {

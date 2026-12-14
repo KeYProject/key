@@ -45,9 +45,9 @@ public class TestProofUserManager {
         Object thirdUser = new Object();
         DefaultUserInterfaceControl ui = new DefaultUserInterfaceControl();
         // headless test environments that are never asked for their init config
-        @SuppressWarnings("NullAway")
+        @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
         KeYEnvironment<?> firstEnv = new KeYEnvironment<>(ui, null);
-        @SuppressWarnings("NullAway")
+        @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
         KeYEnvironment<?> secondEnv = new KeYEnvironment<>(ui, null);
         // Add firstProof with firstEnv
         ProofUserManager.getInstance().addUser(firstProof, firstEnv, firstUser);
@@ -154,7 +154,7 @@ public class TestProofUserManager {
     @Disabled("weigl: Unknown why it fails. Seems to be a strange GC test.")
     // nulls are deliberately passed to exercise the user manager's null-rejection paths and
     // its no-environment semantics
-    @SuppressWarnings("NullAway")
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     public void testUserManagement_NoEnvironment() throws Exception {
         Proof firstProof = new Proof("TestProofUserManager NoEnv 1",
             new InitConfig(new Services(AbstractProfile.getDefaultProfile())));

@@ -14,7 +14,7 @@ import org.key_project.util.collection.ImmutableList;
 final class StubRuleAppContainer extends RuleAppContainer {
 
     // the stub deliberately carries no rule application
-    @SuppressWarnings("NullAway")
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     StubRuleAppContainer() {
         super(null, NumberRuleAppCost.getZeroCost());
     }

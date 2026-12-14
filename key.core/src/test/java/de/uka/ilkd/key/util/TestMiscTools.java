@@ -127,7 +127,7 @@ public class TestMiscTools {
         // test null string -> MalformedURLException
         try {
             // deliberately passing null to assert that parseURL rejects it
-            @SuppressWarnings("NullAway")
+            @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
             URL uNull = MiscTools.parseURL(null);
             fail("Expected a MalformedURLException!");
         } catch (NullPointerException e) {

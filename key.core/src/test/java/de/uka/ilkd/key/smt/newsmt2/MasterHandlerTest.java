@@ -81,13 +81,16 @@ public class MasterHandlerTest {
             throws IOException, URISyntaxException, ProblemLoaderException {
         if (data != null)
             return data;
+        final List<LoadedTestData> result;
 
         var om = new ObjectMapper(new YAMLFactory());
         var path = Paths.get("src/test/resources/de/uka/ilkd/key/smt/newsmt2/cases/");
         try (var walker = Files.walk(path)) {
-            List<Path> files =
-                walker.filter(it -> it.getFileName().toString().endsWith(".yml")).toList();
-            data = new ArrayList<>(files.size());
+            List<Path> files = walker
+                    .filter(it -> Objects.requireNonNull(it.getFileName()).toString()
+                            .endsWith(".yml"))
+                    .toList();
+            result = new ArrayList<>(files.size());
 
             for (Path pFile : files) {
                 try {
@@ -102,7 +105,7 @@ public class MasterHandlerTest {
 
                     System.err.println(pFile);
                     final var testData = value.load(file.getName().replace(".yml", ""));
-                    data.add(testData);
+                    result.add(testData);
 
                 } catch (Exception e) {
                     System.err.println("Error while handling input file " + pFile);
@@ -110,8 +113,9 @@ public class MasterHandlerTest {
                     throw e;
                 }
             }
-            System.out.println(data);
-            return data;
+            System.out.println(result);
+            data = result;
+            return result;
         }
     }
 

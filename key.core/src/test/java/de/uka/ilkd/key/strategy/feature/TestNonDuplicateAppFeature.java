@@ -66,7 +66,7 @@ public class TestNonDuplicateAppFeature {
 
     // the null services argument is deliberate: the indexed taclets are no-find taclets over
     // pure formulas, so the services argument is never dereferenced
-    @SuppressWarnings("NullAway")
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     private static TacletApp appAt(Goal goal, PosInOccurrence pos) {
         return goal.ruleAppIndex().getTacletAppAt(TacletFilter.TRUE, pos, null).head();
     }

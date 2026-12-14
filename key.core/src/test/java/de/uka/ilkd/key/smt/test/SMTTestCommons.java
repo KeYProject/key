@@ -7,6 +7,7 @@ package de.uka.ilkd.key.smt.test;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.logic.TermServices;
@@ -74,8 +75,8 @@ public abstract class SMTTestCommons {
             throws ProblemLoaderException {
         KeYEnvironment<?> p = loadProof(filepath);
         try {
-            Proof proof = p.getLoadedProof();
-            assertNotNull(proof);
+            Proof proof = Objects.requireNonNull(p.getLoadedProof(),
+                "the proof file must yield a loaded proof");
             assertEquals(1, proof.openGoals().size());
             Goal g = proof.openGoals().iterator().next();
             return checkGoal(expected, g);
@@ -128,21 +129,23 @@ public abstract class SMTTestCommons {
      */
     protected ProofAggregate parse(Path file, Profile pro) {
         assertTrue(Files.exists(file));
-        ProofAggregate result = null;
         try {
-            KeYUserProblemFile po =
-                new KeYUserProblemFile(file.getFileName().toString(), file, null, pro);
+            KeYUserProblemFile po = new KeYUserProblemFile(
+                Objects.requireNonNull(file.getFileName(), "a problem file always has a name")
+                        .toString(),
+                file, null, pro);
             if (initializer == null) {
                 initializer = new ProblemInitializer(po.getProfile());
             }
             ProblemInitializer init = initializer;
             InitConfig initConfig = init.prepare(po);
-            result = init.startProver(initConfig, po);
+            ProofAggregate result = init.startProver(initConfig, po);
             services = initConfig.getServices();
             // po.close();
+            return result;
         } catch (Exception e) {
-            fail("Error while loading problem file " + file + ":\n\n" + e.getMessage());
+            throw new IllegalStateException(
+                "Error while loading problem file " + file + ":\n\n" + e.getMessage(), e);
         }
-        return result;
     }
 }

@@ -28,6 +28,9 @@ import static org.junit.jupiter.api.Assertions.*;
  * class tests the goal, especially the split and set back mechanism.
  */
 
+// JUnit initializes these fields per test (@BeforeEach); the Initialization Checker
+// cannot see that lifecycle.
+@SuppressWarnings("initialization.field.uninitialized")
 public class TestGoal {
 
     private Proof proof;
@@ -39,7 +42,8 @@ public class TestGoal {
     }
 
     @AfterEach
-    @SuppressWarnings("NullAway") // deliberate null reset after each test
+    @SuppressWarnings({ "NullAway", "assignment.type.incompatible" }) // deliberate null reset after
+                                                                      // each test
     public void tearDown() {
         proof.dispose();
         proof = null;
@@ -66,7 +70,7 @@ public class TestGoal {
         lg.tail().tail().head().addNoPosTacletApp(TacletForTests.lookupTaclet("or_right"));
         // just check if the test is trivially correct because of rules
         // not found
-        assertNotNull(lg.head().indexOfTaclets().lookup("imp_right"));
+        assertNotNull(Objects.requireNonNull(lg.head().indexOfTaclets().lookup("imp_right")));
 
         ImmutableList<Goal> lg0 = lg.head().split(3);
         ImmutableList<Goal> lg00 = lg0.tail().head().split(8);
@@ -123,8 +127,9 @@ public class TestGoal {
         firstGoal.addTaclet(onFirst, SVInstantiations.EMPTY_SVINSTANTIATIONS, true);
         residualGoal.addTaclet(onResidual, SVInstantiations.EMPTY_SVINSTANTIATIONS, true);
 
-        assertNotNull(initConfig.getJustifInfo().getJustification(onFirst));
-        assertNotNull(initConfig.getJustifInfo().getJustification(onResidual));
+        assertNotNull(Objects.requireNonNull(initConfig.getJustifInfo().getJustification(onFirst)));
+        assertNotNull(
+            Objects.requireNonNull(initConfig.getJustifInfo().getJustification(onResidual)));
 
         proof.pruneProof(Objects.requireNonNull(proof.root(), "the proof has a root node"));
 
@@ -148,7 +153,7 @@ public class TestGoal {
         lg.tail().tail().head().addNoPosTacletApp(TacletForTests.lookupTaclet("or_right"));
         // just check if the test is trivially correct because of rules
         // not found
-        assertNotNull(lg.head().indexOfTaclets().lookup("imp_right"));
+        assertNotNull(Objects.requireNonNull(lg.head().indexOfTaclets().lookup("imp_right")));
 
         ImmutableList<Goal> lg0 = lg.head().split(4);
         lg0.head().addNoPosTacletApp(TacletForTests.lookupTaclet("or_left"));
@@ -160,7 +165,7 @@ public class TestGoal {
         assertEquals(4, proof.openGoals().size());
 
         assertTrue(proof.openGoals().contains(lg1.head()));
-        assertNotNull(lg1.head().indexOfTaclets().lookup("or_right"));
+        assertNotNull(Objects.requireNonNull(lg1.head().indexOfTaclets().lookup("or_right")));
         //
 
         // use reflection as method has private access
@@ -172,14 +177,16 @@ public class TestGoal {
 
 
         assertTrue(proof.openGoals().contains(lg1.tail().head()));
-        assertNotNull(lg1.tail().head().indexOfTaclets().lookup("or_right"));
+        assertNotNull(
+            Objects.requireNonNull(lg1.tail().head().indexOfTaclets().lookup("or_right")));
         //
         assertNull(lg1.tail().head().indexOfTaclets().lookup("or_left"));
         // use reflection as method has private access
         remove.invoke(proof, lg1.tail().head());
 
         if (proof.openGoals().head().indexOfTaclets().lookup("imp_right") != null) {
-            assertNotNull(proof.openGoals().tail().head().indexOfTaclets().lookup("imp_left"));
+            assertNotNull(Objects.requireNonNull(
+                proof.openGoals().tail().head().indexOfTaclets().lookup("imp_left")));
         } else {
             assertNull(proof.openGoals().head().indexOfTaclets().lookup("imp_left"));
             assertNull(proof.openGoals().tail().head().indexOfTaclets().lookup("imp_right"));

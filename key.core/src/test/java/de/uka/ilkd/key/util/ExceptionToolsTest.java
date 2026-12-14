@@ -29,7 +29,11 @@ class ExceptionToolsTest {
     public static final Path testCaseDirectory =
         Objects.requireNonNull(FindResources.getTestCasesDirectory());
 
-    /** Token type 1 displays as ';', token type 2 as 'int'. */
+    /**
+     * Token type 1 displays as ';', token type 2 as 'int'.
+     */
+    // the ANTLR vocabulary names token type 0 with null entries
+    @SuppressWarnings("argument.type.incompatible")
     private static final Vocabulary VOCAB =
         new VocabularyImpl(new String[] { null, "';'", "'int'" },
             new String[] { null, "SEMI", "INT" }, new String[] { null, "';'", "'int'" });
@@ -90,7 +94,8 @@ class ExceptionToolsTest {
     }
 
     @Test
-    @SuppressWarnings("NullAway") // deliberate: no loader origin for a standalone test exception
+    // deliberate: no loader origin for a standalone test exception
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     void getMessagesExpandsBundledProblemLoaderException() {
         // e.g. a partial proof replay where several rule applications could not be replayed: every
         // failure must be reported, not just the first.

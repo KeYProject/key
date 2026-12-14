@@ -31,7 +31,6 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -46,6 +45,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * {@link QueueRuleApplicationManagerWakeKeyTest} and
  * {@link QueueRuleApplicationManagerSelfWakeTest}.
  */
+// JUnit initializes these fields once per class (@BeforeAll); the Initialization Checker
+// cannot see that lifecycle.
+@SuppressWarnings("initialization.static.field.uninitialized")
 public class ParkedBasesRuntimeTest {
 
     private static KeYEnvironment<DefaultUserInterfaceControl> env;
@@ -127,14 +129,14 @@ public class ParkedBasesRuntimeTest {
         final Iterator<RuleAppContainer> it = woken.iterator();
         assertSame(argHashBase, it.next(), "the ARG_HASH kind is collected first");
         assertSame(wholeHashBase, it.next(), "the WHOLE_HASH kind is collected last");
-        assertNotNull(parking.parkedMapForTests());
-        assertTrue(parking.parkedMapForTests().isEmpty(), "both bases left the map");
+        assertTrue(Objects.requireNonNull(parking.parkedMapForTests()).isEmpty(),
+            "both bases left the map");
     }
 
     /** Parks the container under its single derived key and returns that key. */
     private static WakeKey park(ParkedBases parking, TacletAppContainer base) {
-        final List<WakeKey> keys = ParkedBases.parkKeys(base.getTacletApp());
-        assertNotNull(keys, "expected the application to be parkable");
+        final List<WakeKey> keys = Objects.requireNonNull(ParkedBases.parkKeys(base.getTacletApp()),
+            "expected the application to be parkable");
         assertEquals(1, keys.size(), "expected one precise park key");
         parking.parkForTests(keys.get(0), base);
         return keys.get(0);
@@ -142,8 +144,9 @@ public class ParkedBasesRuntimeTest {
 
     /** A container over the shipped taclet with one schema variable bound to the given term. */
     private static TacletAppContainer container(String tacletName, String svName, JTerm term) {
-        final Taclet taclet = env.getInitConfig().lookupActiveTaclet(new Name(tacletName));
-        assertNotNull(taclet, "shipped taclet " + tacletName + " not found");
+        final Taclet taclet = Objects.requireNonNull(
+            env.getInitConfig().lookupActiveTaclet(new Name(tacletName)),
+            "shipped taclet " + tacletName + " not found");
         NoPosTacletApp app = NoPosTacletApp.createNoPosTacletApp(taclet);
         SchemaVariable sv = null;
         for (SchemaVariable v : app.uninstantiatedVars()) {
@@ -151,9 +154,10 @@ public class ParkedBasesRuntimeTest {
                 sv = v;
             }
         }
-        assertNotNull(sv, "schema variable " + svName + " not found in " + tacletName);
+        final SchemaVariable svFinal = Objects.requireNonNull(sv,
+            "schema variable " + svName + " not found in " + tacletName);
         final NoPosTacletApp bound = (NoPosTacletApp) Objects
-                .requireNonNull(app.addCheckedInstantiation(sv, term, services, true),
+                .requireNonNull(app.addCheckedInstantiation(svFinal, term, services, true),
                     "the checked instantiation must succeed");
         return new NoFindTacletAppContainer(bound, NumberRuleAppCost.getZeroCost(), true,
             NumberRuleAppCost.getZeroCost(), -1);

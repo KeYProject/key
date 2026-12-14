@@ -12,6 +12,7 @@ import de.uka.ilkd.key.prover.impl.ParallelProver;
 import de.uka.ilkd.key.prover.mt.MtFailureAdvice;
 import de.uka.ilkd.key.settings.ProofSettings;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DynamicTest;
@@ -38,9 +39,10 @@ public final class RunSmallProofsMt2wTest {
 
     static final int WORKERS = 2;
 
-    private static String prevEnabled;
-    private static String prevThreads;
-    private static String settingsSnapshot;
+    // the system properties are unset by default, so the saved values are nullable
+    private static @Nullable String prevEnabled;
+    private static @Nullable String prevThreads;
+    private static @Nullable String settingsSnapshot;
 
     @BeforeAll
     static void enableParallelProver() {
@@ -86,7 +88,9 @@ public final class RunSmallProofsMt2wTest {
                 }));
     }
 
-    private static void restore(String key, String value) {
+    // restoring an unset property means clearing it
+    @SuppressWarnings("clear.system.property")
+    private static void restore(String key, @Nullable String value) {
         if (value == null) {
             System.clearProperty(key);
         } else {

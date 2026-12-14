@@ -23,12 +23,12 @@ public class DocumentationGenerator {
 
         printHeader();
 
-        Set<Map.Entry<String, ProofScriptCommand>> commands =
-            ProofScriptEngine.loadCommands().entrySet();
+        Map<String, ProofScriptCommand> loadedCommands =
+            Objects.requireNonNull(ProofScriptEngine.loadCommands(), "the commands are loadable");
         Map<String, List<Map.Entry<String, ProofScriptCommand>>> commandsByCategory =
             new TreeMap<>();
 
-        for (Map.Entry<String, ProofScriptCommand> entry : commands) {
+        for (Map.Entry<String, ProofScriptCommand> entry : loadedCommands.entrySet()) {
             String category = entry.getValue().getCategory();
             if (category == null) {
                 category = "Uncategorized";

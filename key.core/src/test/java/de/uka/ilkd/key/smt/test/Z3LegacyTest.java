@@ -29,7 +29,7 @@ public class Z3LegacyTest extends SMTSolverTest {
     private static final Logger LOGGER = LoggerFactory.getLogger(Z3LegacyTest.class);
     private static final String SOLVER_NAME = "Z3 (Legacy Translation)";
     // orElse(null): the registry always contains this solver type
-    @SuppressWarnings("NullAway")
+    @SuppressWarnings({ "NullAway", "assignment.type.incompatible" })
     private static final SolverType Z3_SOLVER = SolverTypes.getSolverTypes().stream()
             .filter(it -> it.getClass().equals(SolverTypeImplementation.class)
                     && it.getName().equals(SOLVER_NAME))

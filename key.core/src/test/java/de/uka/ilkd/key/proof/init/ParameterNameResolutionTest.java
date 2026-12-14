@@ -6,6 +6,7 @@ package de.uka.ilkd.key.proof.init;
 
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.DefaultUserInterfaceControl;
 import de.uka.ilkd.key.control.KeYEnvironment;
@@ -20,8 +21,8 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 class ParameterNameResolutionTest {
 
     private static void load(String dir) throws Exception {
-        Path p = Paths.get(
-            ParameterNameResolutionTest.class.getResource(dir).toURI());
+        Path p = Paths.get(Objects.requireNonNull(
+            ParameterNameResolutionTest.class.getResource(dir), dir + " not found").toURI());
         KeYEnvironment<DefaultUserInterfaceControl> env =
             KeYEnvironment.load(p, null, null, null);
         env.dispose();

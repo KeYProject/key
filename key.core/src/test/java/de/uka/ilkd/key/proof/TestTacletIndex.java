@@ -35,6 +35,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 
+// JUnit initializes these fields per test (@BeforeEach); the Initialization Checker
+// cannot see that lifecycle.
+@SuppressWarnings("initialization.field.uninitialized")
 public class TestTacletIndex {
 
     NoPosTacletApp ruleRewriteNonH1H2;
@@ -90,7 +93,8 @@ public class TestTacletIndex {
 
 
     @AfterEach
-    @SuppressWarnings("NullAway") // deliberate null reset of all fields between tests
+    @SuppressWarnings({ "NullAway", "assignment.type.incompatible" }) // deliberate null reset of
+                                                                      // all fields between tests
     public void tearDown() {
         ruleRewriteNonH1H2 = null;
         ruleNoFindNonH1H2H3 = null;
@@ -122,8 +126,9 @@ public class TestTacletIndex {
      */
     @Test
     @Disabled
-    @SuppressWarnings("NullAway") // deliberately passes null Services; test is @Disabled and never
-                                  // runs
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" }) // deliberately passes null
+                                                                    // Services; test is @Disabled
+                                                                    // and never runs
     public void disabled_testNonInteractiveIsShownOnlyIfHeuristicIsMissed() {
         JTerm term_p1 = TacletForTests.parseTerm("p(one, zero)");
         ImmutableList<RuleSet> listofHeuristic = ImmutableList.nil();
@@ -241,7 +246,9 @@ public class TestTacletIndex {
     }
 
     @Test
-    @SuppressWarnings("NullAway") // deliberately passes null Services; the matched rules need none
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" }) // deliberately passes null
+                                                                    // Services; the matched rules
+                                                                    // need none
     public void testNotFreeInYConflict() {
         TacletIndex ruleIdx = TacletIndexKit.getKit().createTacletIndex();
         ruleIdx.add(notfreeconflict);

@@ -24,6 +24,9 @@ import static org.junit.jupiter.api.Assertions.*;
  *
  * @author Kai Wallisch <kai.wallisch@ira.uka.de>
  */
+// JUnit initializes these fields per test (@BeforeEach); the Initialization Checker
+// cannot see that lifecycle.
+@SuppressWarnings("initialization.field.uninitialized")
 public class TestTermParserHeap extends AbstractTestTermParser {
     private static final Logger LOGGER = LoggerFactory.getLogger(TestTermParserHeap.class);
     private JTerm h, a, f, next;
@@ -36,11 +39,11 @@ public class TestTermParserHeap extends AbstractTestTermParser {
         parseDecls("\\programVariables {testTermParserHeap.A1 a1;}");
         parseDecls("\\programVariables {testTermParserHeap.A[] array;}");
 
-        assertNotNull(nss.programVariables().lookup("a"));
-        assertNotNull(nss.programVariables().lookup("a1"));
-        assertNotNull(nss.programVariables().lookup("array"));
-        assertNotNull(nss.programVariables().lookup("h"));
-        assertNotNull(nss.programVariables().lookup("h2"));
+        assertNotNull(Objects.requireNonNull(nss.programVariables().lookup("a")));
+        assertNotNull(Objects.requireNonNull(nss.programVariables().lookup("a1")));
+        assertNotNull(Objects.requireNonNull(nss.programVariables().lookup("array")));
+        assertNotNull(Objects.requireNonNull(nss.programVariables().lookup("h")));
+        assertNotNull(Objects.requireNonNull(nss.programVariables().lookup("h2")));
 
         this.h = parseTerm("h");
         this.a = parseTerm("a");

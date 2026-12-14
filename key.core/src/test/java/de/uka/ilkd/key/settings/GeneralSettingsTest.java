@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.settings;
 
 import java.nio.file.Path;
+import java.util.Objects;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -17,6 +18,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class GeneralSettingsTest {
 
+    // JUnit injects the temporary directory; the Initialization Checker cannot see that.
+    @SuppressWarnings("initialization.field.uninitialized")
     @TempDir
     Path tempDir;
 
@@ -29,7 +32,7 @@ class GeneralSettingsTest {
         var configuration = new Configuration();
         settings.writeSettings(configuration);
 
-        assertThat(configuration.getString(GeneralSettings.LAST_USED_PATH))
+        assertThat(Objects.requireNonNull(configuration.getString(GeneralSettings.LAST_USED_PATH)))
                 .isEqualTo(selectedFile.getAbsolutePath());
 
         var reloaded = new GeneralSettings();
