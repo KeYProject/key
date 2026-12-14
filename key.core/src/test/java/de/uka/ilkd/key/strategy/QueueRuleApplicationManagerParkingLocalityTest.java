@@ -66,10 +66,11 @@ public class QueueRuleApplicationManagerParkingLocalityTest {
         // the other. This is what keeps the round in which a candidate enters each branch's queue,
         // and with it that branch's proof, independent of the other branch.
         orig.parkForTests(key, new StubRuleAppContainer());
-        origPending.add(new WakeKey(WakeKind.OP, true, Junctor.IMP, null));
+        Objects.requireNonNull(orig.pendingWakeKeys)
+                .add(new WakeKey(WakeKind.OP, true, Junctor.IMP, null));
         assertEquals(1, copyBucket.size(),
             "a sibling's parked bucket must not see a park added to the other sibling");
-        assertEquals(1, copyPending.size(),
+        assertEquals(1, Objects.requireNonNull(copy.pendingWakeKeys).size(),
             "a sibling's wake set must not see a key recorded on the other sibling");
 
         // The per-head counts must be sibling-local as well: they gate which wake keys a
@@ -84,7 +85,8 @@ public class QueueRuleApplicationManagerParkingLocalityTest {
         assertEquals(1, copyPending.size(),
             "a sibling must not record keys for heads only the other sibling parked under");
         orig.recordWakeKeysOf(orFormula, true);
-        assertTrue(origPending.stream().anyMatch(k -> k.head() == Junctor.OR),
+        assertTrue(Objects.requireNonNull(orig.pendingWakeKeys).stream()
+                .anyMatch(k -> k.head() == Junctor.OR),
             "the parking sibling must record the key for its own parked head");
 
         // The manager-level clone must route through the same deep copy.

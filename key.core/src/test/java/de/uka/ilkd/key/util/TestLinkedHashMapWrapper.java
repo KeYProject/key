@@ -24,6 +24,7 @@ import org.key_project.logic.sort.Sort;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.Pair;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -35,8 +36,7 @@ import static de.uka.ilkd.key.logic.equality.RenamingTermProperty.RENAMING_TERM_
 import static de.uka.ilkd.key.logic.equality.TermLabelsProperty.TERM_LABELS_PROPERTY;
 import static org.junit.jupiter.api.Assertions.*;
 
-// JUnit initializes these fields per test (@BeforeEach); the Initialization Checker
-// cannot see that lifecycle.
+// The fixtures are assigned in @BeforeEach; the Initialization Checker cannot see that lifecycle.
 @SuppressWarnings("initialization.field.uninitialized")
 public class TestLinkedHashMapWrapper {
     private TermBuilder tb;
@@ -44,10 +44,8 @@ public class TestLinkedHashMapWrapper {
     private TermFactory tf;
 
     final private TermLabel relevantLabel = ParameterlessTermLabel.UNDEFINED_VALUE_LABEL;
-    // assigned in setIrrelevantLabel() (@BeforeAll) before any test runs; the JUnit lifecycle
-    // assignment is invisible to the initialization checker
-    @SuppressWarnings({ "NullAway", "assignment.type.incompatible" })
-    private static TermLabel irrelevantLabel = null;
+    // assigned in setIrrelevantLabel() (@BeforeAll) before any test runs
+    private static @Nullable TermLabel irrelevantLabel = null;
     final private static OriginTermLabelFactory factory = new OriginTermLabelFactory();
 
     @BeforeAll
@@ -122,7 +120,8 @@ public class TestLinkedHashMapWrapper {
 
         JTerm noLabelTT = tb.tt();
 
-        JTerm irrelevantLabelTT = tb.label(noLabelTT, irrelevantLabel);
+        JTerm irrelevantLabelTT = tb.label(noLabelTT,
+            Objects.requireNonNull(irrelevantLabel, "set in @BeforeAll"));
         JTerm relevantLabelTT = tb.label(noLabelTT, relevantLabel);
 
         // add mappings without labels to all maps

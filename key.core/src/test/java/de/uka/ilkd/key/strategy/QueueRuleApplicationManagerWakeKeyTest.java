@@ -46,8 +46,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * {@code select} instance with a generic sort argument, which is a different operator than every
  * concrete {@code select} instance a sequent can contain.
  */
-// JUnit initializes this field once per class (@BeforeAll); the Initialization Checker
-// cannot see that lifecycle.
+// The fixtures are assigned in @BeforeAll; the Initialization Checker cannot see that lifecycle.
 @SuppressWarnings("initialization.static.field.uninitialized")
 public class QueueRuleApplicationManagerWakeKeyTest {
 
@@ -90,7 +89,8 @@ public class QueueRuleApplicationManagerWakeKeyTest {
             }
             parkable++;
             for (Object key : keys) {
-                assertKeyInDescriptorSpace(taclet, Objects.requireNonNull(key));
+                assertKeyInDescriptorSpace(taclet,
+                    Objects.requireNonNull(key, "a park key is never null"));
             }
         }
         // guard against silently testing nothing, for example after a rule-base loading change
@@ -114,8 +114,8 @@ public class QueueRuleApplicationManagerWakeKeyTest {
             ParkedBases.parkKeys(NoPosTacletApp.createNoPosTacletApp(taclet)),
             "expected the taclet to be parkable");
         assertEquals(1, keys.size(), "expected one precise park key");
-        final ParkedBases.WakeKey key =
-            (ParkedBases.WakeKey) Objects.requireNonNull(keys.get(0));
+        final ParkedBases.WakeKey key = Objects.requireNonNull(
+            (ParkedBases.WakeKey) keys.get(0), "one park key was asserted above");
         assertEquals("ARG_OP", key.kind().toString());
         final Object datum = Objects.requireNonNull(key.datum(),
             "the ARG_OP key must hold the base function as datum");

@@ -21,8 +21,9 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 class ParameterNameResolutionTest {
 
     private static void load(String dir) throws Exception {
-        Path p = Paths.get(Objects.requireNonNull(
-            ParameterNameResolutionTest.class.getResource(dir), dir + " not found").toURI());
+        Path p = Paths.get(
+            Objects.requireNonNull(ParameterNameResolutionTest.class.getResource(dir),
+                "the test directory " + dir + " must exist").toURI());
         KeYEnvironment<DefaultUserInterfaceControl> env =
             KeYEnvironment.load(p, null, null, null);
         env.dispose();

@@ -53,7 +53,8 @@ public class JavaFeatureCoverageTest {
     @TestFactory
     public Stream<DynamicTest> supportedFeaturesStayParseable() throws Exception {
         return featureDirs("supported")
-                .map(dir -> DynamicTest.dynamicTest(dirName(dir),
+                .map(dir -> DynamicTest.dynamicTest(Objects.requireNonNull(dir.getFileName(),
+                    "a feature directory always has a name").toString(),
                     () -> {
                         Throwable error = tryLoad(dir);
                         if (error != null) {
@@ -73,7 +74,8 @@ public class JavaFeatureCoverageTest {
     @TestFactory
     public Stream<DynamicTest> unsupportedFeaturesStayRejected() throws Exception {
         return featureDirs("rejected")
-                .map(dir -> DynamicTest.dynamicTest(dirName(dir),
+                .map(dir -> DynamicTest.dynamicTest(Objects.requireNonNull(dir.getFileName(),
+                    "a feature directory always has a name").toString(),
                     () -> {
                         Throwable error = tryLoad(dir);
                         if (error == null) {

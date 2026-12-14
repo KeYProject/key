@@ -14,6 +14,7 @@ import de.uka.ilkd.key.proof.init.InitConfig;
 
 import org.key_project.util.java.ArrayUtil;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
@@ -282,14 +283,18 @@ public class TestProofUserManager {
      * @param expectedFirstDisposed Is first {@link Proof} disposed?
      * @param expectedSecondDisposed Is second {@link Proof} disposed?
      * @param expectedThirdDisposed Is third {@link Proof} disposed?
-     * @param expectedFirstProofUsers Expected user of the first {@link Proof}.
-     * @param expectedSecondProofUsers Expected user of the second {@link Proof}.
-     * @param expectedThirdProofUsers Expected user of the third {@link Proof}.
+     * @param expectedFirstProofUsers Expected user of the first {@link Proof}, or {@code null}
+     *        for none.
+     * @param expectedSecondProofUsers Expected user of the second {@link Proof}, or {@code null}
+     *        for none.
+     * @param expectedThirdProofUsers Expected user of the third {@link Proof}, or {@code null}
+     *        for none.
      */
     protected void assertProofs(Proof firstProof, Proof secondProof, Proof thirdProof,
             boolean expectedFirstDisposed, boolean expectedSecondDisposed,
-            boolean expectedThirdDisposed, Object[] expectedFirstProofUsers,
-            Object[] expectedSecondProofUsers, Object[] expectedThirdProofUsers) {
+            boolean expectedThirdDisposed, Object @Nullable [] expectedFirstProofUsers,
+            Object @Nullable [] expectedSecondProofUsers,
+            Object @Nullable [] expectedThirdProofUsers) {
         // Test existing proofs
         assertEquals(expectedFirstDisposed, firstProof.isDisposed());
         assertEquals(expectedSecondDisposed, secondProof.isDisposed());
@@ -298,17 +303,17 @@ public class TestProofUserManager {
         Proof[] registeredProofs = ProofUserManager.getInstance().getProofs();
         assertNotNull(registeredProofs);
         int expectedCount = 0;
-        if (!ArrayUtil.isEmpty(expectedFirstProofUsers)) {
+        if (expectedFirstProofUsers != null && !ArrayUtil.isEmpty(expectedFirstProofUsers)) {
             expectedCount++;
             assertTrue(ArrayUtil.contains(registeredProofs, firstProof));
             assertUser(firstProof, expectedFirstProofUsers);
         }
-        if (!ArrayUtil.isEmpty(expectedSecondProofUsers)) {
+        if (expectedSecondProofUsers != null && !ArrayUtil.isEmpty(expectedSecondProofUsers)) {
             expectedCount++;
             assertTrue(ArrayUtil.contains(registeredProofs, secondProof));
             assertUser(secondProof, expectedSecondProofUsers);
         }
-        if (!ArrayUtil.isEmpty(expectedThirdProofUsers)) {
+        if (expectedThirdProofUsers != null && !ArrayUtil.isEmpty(expectedThirdProofUsers)) {
             expectedCount++;
             assertTrue(ArrayUtil.contains(registeredProofs, thirdProof));
             assertUser(thirdProof, expectedThirdProofUsers);

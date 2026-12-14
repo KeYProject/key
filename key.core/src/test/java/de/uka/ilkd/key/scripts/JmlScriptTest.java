@@ -38,9 +38,7 @@ public class JmlScriptTest {
     private static final Logger LOGGER = LoggerFactory.getLogger(JmlScriptTest.class);
 
     // Set this to a specific case to only run that case for debugging
-    // unset unless the developer narrows the run: -Dkey.testJmlScript.only=...
-    private static final @Nullable String ONLY_CASE =
-        System.getProperty("key.testJmlScript.only");
+    private static final @Nullable String ONLY_CASE = System.getProperty("key.testJmlScript.only");
     // Set this to true to save the proof after running the script
     private static final boolean SAVE_PROOF = false;
 
@@ -148,7 +146,7 @@ public class JmlScriptTest {
 
     public static Stream<Arguments> filesProvider() throws URISyntaxException, IOException {
         URL jmlUrl = Objects.requireNonNull(JmlScriptTest.class.getResource("jml"),
-            "the JML test cases are a resource");
+            "the jml test directory must be on the class path");
         if (ONLY_CASE != null) {
             return Stream.of(Arguments.of(Paths.get(jmlUrl.toURI()).resolve(ONLY_CASE),
                 "single specified case: " + ONLY_CASE));
@@ -156,7 +154,8 @@ public class JmlScriptTest {
             return Files.list(Paths.get(jmlUrl.toURI()))
                     .filter(p -> p.toString().endsWith(".java"))
                     .sorted()
-                    .map(p -> Arguments.of(p, Objects.requireNonNull(p.getFileName()).toString()));
+                    .map(p -> Arguments.of(p, Objects.requireNonNull(p.getFileName(),
+                        "a listed case always has a name").toString()));
         }
     }
 

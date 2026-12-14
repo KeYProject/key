@@ -14,8 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * Unit-Test the {@link Layouter} class.
  */
 
-// JUnit initializes these fields per test (@BeforeEach); the Initialization Checker
-// cannot see that lifecycle.
+// The fixtures are assigned in @BeforeEach; the Initialization Checker cannot see that lifecycle.
 @SuppressWarnings("initialization.field.uninitialized")
 public class TestLayouter {
     /**

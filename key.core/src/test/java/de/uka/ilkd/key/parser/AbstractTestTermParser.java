@@ -44,9 +44,9 @@ public class AbstractTestTermParser {
     protected final Services services;
     protected KeyIO io;
 
-    // the template method only reads the shared test services; the subclass state it needs is
-    // already initialized when the constructor runs
     @SuppressWarnings("initialization.method.invocation.invalid")
+    // the constructor deliberately calls the overridable getServices() so that each test class
+    // supplies its own fixture; the implementations only read static test resources
     public AbstractTestTermParser() {
         services = getServices();
         tb = services.getTermBuilder();

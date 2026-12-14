@@ -38,8 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 
-// JUnit initializes these fields per test (@BeforeEach); the Initialization Checker
-// cannot see that lifecycle.
+// The fixtures are assigned in @BeforeEach; the Initialization Checker cannot see that lifecycle.
 @SuppressWarnings("initialization.field.uninitialized")
 public class TestTermTacletAppIndex {
 
@@ -78,8 +77,8 @@ public class TestTermTacletAppIndex {
     }
 
     @AfterEach
-    @SuppressWarnings({ "NullAway", "assignment.type.incompatible" }) // deliberate null reset after
-                                                                      // each test
+    @SuppressWarnings({ "NullAway", "assignment.type.incompatible" })
+    // deliberate null reset after each test
     public void tearDown() {
         ruleRewriteNonH1H2 = null;
         ruleNoFindNonH1H2H3 = null;

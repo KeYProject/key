@@ -32,6 +32,8 @@ import org.slf4j.LoggerFactory;
 /**
  * This class tests, if design principles have been hurt. Therefore, it makes use of reflection.
  */
+// The fixture is assigned in @BeforeEach; the Initialization Checker cannot see that lifecycle.
+@SuppressWarnings("initialization.fields.uninitialized")
 public class DesignTests {
 
     private static final Path BINARY_PATH;
@@ -44,8 +46,13 @@ public class DesignTests {
         if ("org.key_project.core".equals(projectRoot.getName())) {
             projectRoot = new File(projectRoot, "bin");
         } else if (projectRoot.isFile()) {
-            projectRoot = new File(parentDirectory(projectRoot, 3),
-                "key.core" + File.separator + "bin");
+            File parent = Objects.requireNonNull(projectRoot.getParentFile(),
+                "a class file always has a parent directory");
+            parent = Objects.requireNonNull(parent.getParentFile(),
+                "a class file directory always has a parent directory");
+            parent = Objects.requireNonNull(parent.getParentFile(),
+                "the build directory always has a parent directory");
+            projectRoot = new File(parent, "key.core" + File.separator + "bin");
         }
 
         PROJECT_ROOT = projectRoot.toPath();
@@ -108,7 +115,7 @@ public class DesignTests {
 
                 try {
                     acc.add(Objects.requireNonNull(JTerm.class.getClassLoader(),
-                        "the test class loader must be available").loadClass(name));
+                        "the test class loader is available").loadClass(name));
                 } catch (ClassNotFoundException cnfe) {
                     LOGGER.error("That's weird. Cannot find class {} ", name, cnfe);
                 } catch (NoClassDefFoundError ncdfe) {
@@ -166,16 +173,18 @@ public class DesignTests {
     public void testGuiSep() {
         LinkedList<Class<?>> badClasses = new LinkedList<>();
         for (Class<?> allClass : allClasses) {
+            final Package pkg =
+                Objects.requireNonNull(allClass.getPackage(), "a loaded class has a package");
             if (de.uka.ilkd.key.rule.Rule.class.isAssignableFrom(allClass)
-                    || packageNameOf(allClass).contains("key.rule")
-                    || packageNameOf(allClass).contains("key.logic")
-                    || packageNameOf(allClass).contains("key.proof")
-                    || packageNameOf(allClass).contains("de.uka.ilkd.key.smt.counterexample")
-                    || packageNameOf(allClass).contains("de.uka.ilkd.key.smt.testgen")
-                    || packageNameOf(allClass).contains("key.java")
-                    || packageNameOf(allClass).contains("key.core")
-                    || packageNameOf(allClass).contains("key.settings")
-                    || packageNameOf(allClass).contains("key.strategy")) {
+                    || pkg.getName().contains("key.rule")
+                    || pkg.getName().contains("key.logic")
+                    || pkg.getName().contains("key.proof")
+                    || pkg.getName().contains("de.uka.ilkd.key.smt.counterexample")
+                    || pkg.getName().contains("de.uka.ilkd.key.smt.testgen")
+                    || pkg.getName().contains("key.java")
+                    || pkg.getName().contains("key.core")
+                    || pkg.getName().contains("key.settings")
+                    || pkg.getName().contains("key.strategy")) {
 
                 // exclude KeYMediator for the moment (contains some workarounds)
                 if (allClass.getName().contains("KeYMediator")) {

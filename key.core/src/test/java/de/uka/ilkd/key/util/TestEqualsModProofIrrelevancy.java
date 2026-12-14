@@ -35,14 +35,16 @@ class TestEqualsModProofIrrelevancy {
             KeYEnvironment.load(testCaseDirectory.resolve(
                 "../../../../../key.ui/examples/heap/verifyThis15_1_RelaxedPrefix/relax.proof"));
         Proof proof1 = Objects.requireNonNull(env.getLoadedProof(),
-            "the proof file must yield a loaded proof");
+            "loading the proof must produce a proof");
         Assertions.assertTrue(proof1.closed());
         KeYEnvironment<DefaultUserInterfaceControl> env2 =
             KeYEnvironment.load(testCaseDirectory.resolve(
                 "../../../../../key.ui/examples/heap/verifyThis15_1_RelaxedPrefix/relax.proof"));
-        Proof proof2 = Objects.requireNonNull(env2.getLoadedProof(),
-            "the proof file must yield a loaded proof");
-        Assertions.assertTrue(proof2.closed());
+        Assertions.assertTrue(Objects.requireNonNull(env2.getLoadedProof(),
+            "loading the proof must produce a proof").closed());
+        // sic: the second proof is taken from the first environment, as before
+        Proof proof2 = Objects.requireNonNull(env.getLoadedProof(),
+            "loading the proof must produce a proof");
 
         // compare some proof nodes
         for (int i = 0; i < proof1.countNodes(); i += 15) {

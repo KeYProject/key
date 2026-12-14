@@ -38,8 +38,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * Test cases for validating the correct handling of declarations inside KeY files.
  */
-// JUnit initializes these fields per test (@BeforeEach); the Initialization Checker
-// cannot see that lifecycle.
+// The fixtures are assigned in @BeforeEach; the Initialization Checker cannot see that lifecycle.
 @SuppressWarnings("initialization.field.uninitialized")
 public class TestDeclParser {
     // lazily created in setUp(); null until then
@@ -52,19 +51,19 @@ public class TestDeclParser {
 
     @BeforeEach
     public void setUp() {
-        Services services = SERVICES;
-        if (services == null) {
-            services = new Services(AbstractProfile.getDefaultProfile());
-            var nss = services.getNamespaces();
+        if (SERVICES == null) {
+            // the field refinement is lost at the method calls below, so build on a local
+            var created = new Services(AbstractProfile.getDefaultProfile());
+            var nss = created.getNamespaces();
             NamespaceBuilder nb = new NamespaceBuilder(nss);
             nb.addSort("boolean").addSort("int").addSort("Seq").addSort("LocSet").addSort("double")
                     .addSort("float");
             assertNotNull(nss.sorts().lookup("boolean"));
             assertNotNull(nss.sorts().lookup("int"));
             assertNotNull(nss.sorts().lookup("boolean"));
-            services.activateJava(null);
-            services.getJavaService().parseSpecialClasses();
-            SERVICES = services;
+            created.activateJava(null);
+            created.getJavaService().parseSpecialClasses();
+            SERVICES = created;
         }
         serv = services.copy(false);
         nss = serv.getNamespaces();

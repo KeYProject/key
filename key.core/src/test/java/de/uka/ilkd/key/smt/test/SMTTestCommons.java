@@ -130,10 +130,11 @@ public abstract class SMTTestCommons {
     protected ProofAggregate parse(Path file, Profile pro) {
         assertTrue(Files.exists(file));
         try {
-            KeYUserProblemFile po = new KeYUserProblemFile(
-                Objects.requireNonNull(file.getFileName(), "a problem file always has a name")
-                        .toString(),
-                file, null, pro);
+            KeYUserProblemFile po =
+                new KeYUserProblemFile(
+                    Objects.requireNonNull(file.getFileName(), "a problem file has a name")
+                            .toString(),
+                    file, null, pro);
             if (initializer == null) {
                 initializer = new ProblemInitializer(po.getProfile());
             }
@@ -144,8 +145,10 @@ public abstract class SMTTestCommons {
             // po.close();
             return result;
         } catch (Exception e) {
-            throw new IllegalStateException(
+            throw new AssertionError(
                 "Error while loading problem file " + file + ":\n\n" + e.getMessage(), e);
         }
+        return Objects.requireNonNull(result, "a successfully loaded proof aggregate");
+
     }
 }

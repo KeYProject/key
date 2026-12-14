@@ -23,17 +23,18 @@ public class DocumentationGenerator {
 
         printHeader();
 
-        Map<String, ProofScriptCommand> loadedCommands =
-            Objects.requireNonNull(ProofScriptEngine.loadCommands(), "the commands are loadable");
         Map<String, List<Map.Entry<String, ProofScriptCommand>>> commandsByCategory =
             new TreeMap<>();
 
-        for (Map.Entry<String, ProofScriptCommand> entry : loadedCommands.entrySet()) {
+        for (var entry : ProofScriptEngine.loadCommands().entrySet()) {
             String category = entry.getValue().getCategory();
             if (category == null) {
                 category = "Uncategorized";
             }
-            commandsByCategory.computeIfAbsent(category, k -> new ArrayList<>()).add(entry);
+            final String categoryKey = category;
+            // the checker's JDK stub tags map keys with @KeyFor, which is irrelevant here
+            commandsByCategory.computeIfAbsent(categoryKey, k -> new ArrayList<>())
+                    .add(new AbstractMap.SimpleImmutableEntry<>(entry.getKey(), entry.getValue()));
         }
 
         List<String> categories = new ArrayList<>(commandsByCategory.keySet());

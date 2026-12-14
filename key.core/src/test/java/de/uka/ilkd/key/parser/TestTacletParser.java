@@ -49,8 +49,7 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 
 
-// JUnit initializes this field in @BeforeEach; the Initialization Checker cannot see
-// that lifecycle.
+// The fixtures are assigned in @BeforeEach; the Initialization Checker cannot see that lifecycle.
 @SuppressWarnings("initialization.field.uninitialized")
 public class TestTacletParser {
     private static final String DECLS =

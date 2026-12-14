@@ -24,8 +24,7 @@ import static org.junit.jupiter.api.Assertions.*;
  *
  * @author Kai Wallisch <kai.wallisch@ira.uka.de>
  */
-// JUnit initializes these fields per test (@BeforeEach); the Initialization Checker
-// cannot see that lifecycle.
+// The fixtures are assigned in @BeforeEach; the Initialization Checker cannot see that lifecycle.
 @SuppressWarnings("initialization.field.uninitialized")
 public class TestTermParserHeap extends AbstractTestTermParser {
     private static final Logger LOGGER = LoggerFactory.getLogger(TestTermParserHeap.class);

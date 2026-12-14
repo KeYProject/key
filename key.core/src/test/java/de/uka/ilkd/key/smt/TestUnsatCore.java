@@ -37,12 +37,11 @@ class TestUnsatCore {
         KeYEnvironment<DefaultUserInterfaceControl> env =
             KeYEnvironment.load(testCaseDirectory.resolve("smt/unsatCore.proof"));
         // find the SMT rule app
-        Proof p = Objects.requireNonNull(env.getLoadedProof(),
-            "the proof file must yield a loaded proof");
+        Proof p = Objects.requireNonNull(env.getLoadedProof(), "loading must produce a proof");
         assertTrue(p.closed());
         Node n = Objects.requireNonNull(
             p.findAny(node -> node.getAppliedRuleApp() instanceof SMTRuleApp),
-            "the proof must contain an SMT rule application");
+            "the proof contains an SMT rule application");
         SMTRuleApp app =
             Objects.requireNonNull((SMTRuleApp) n.getAppliedRuleApp(), "expected an SMTRuleApp");
         System.out.println(app);

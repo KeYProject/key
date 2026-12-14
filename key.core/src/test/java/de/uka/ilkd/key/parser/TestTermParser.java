@@ -27,8 +27,7 @@ import org.slf4j.LoggerFactory;
 import static de.uka.ilkd.key.logic.equality.RenamingTermProperty.RENAMING_TERM_PROPERTY;
 import static org.junit.jupiter.api.Assertions.*;
 
-// JUnit initializes these fields per test (@BeforeEach); the Initialization Checker
-// cannot see that lifecycle.
+// The fixtures are assigned in @BeforeEach; the Initialization Checker cannot see that lifecycle.
 @SuppressWarnings("initialization.fields.uninitialized")
 public class TestTermParser extends AbstractTestTermParser {
     private static final Logger LOGGER = LoggerFactory.getLogger(TestTermParser.class);
@@ -496,22 +495,20 @@ public class TestTermParser extends AbstractTestTermParser {
 
     @Test
     public void testIfThenElse() throws Exception {
-        String s1 = "\\if (3=4) \\then (1) \\else (2)";
-        JTerm t = parseTerm(s1);
+        JTerm t = parseTerm("\\if (3=4) \\then (1) \\else (2)");
         assertTrue(
             t.op() == IfThenElse.IF_THEN_ELSE && t.sub(0).equals(parseTerm("3=4"))
                     && t.sub(1).equals(parseTerm("1")) && t.sub(2).equals(parseTerm("2")),
             "Failed parsing integer if-then-else term");
 
-        String s2 = "\\if (3=4 & 1=1) \\then (\\if (3=4) \\then (1) \\else (2)) \\else (2)";
-        JTerm t2 = parseTerm(s2);
+        JTerm t2 = parseTerm(
+            "\\if (3=4 & 1=1) \\then (\\if (3=4) \\then (1) \\else (2)) \\else (2)");
         assertTrue(
             t2.op() == IfThenElse.IF_THEN_ELSE && t2.sub(0).equals(parseTerm("3=4 & 1=1"))
                     && t2.sub(1).equals(t) && t2.sub(2).equals(parseTerm("2")),
             "Failed parsing nested integer if-then-else term");
 
-        String s3 = "\\if (3=4) \\then (1=2) \\else (2=3)";
-        JTerm t3 = parseTerm(s3);
+        t = parseTerm("\\if (3=4) \\then (1=2) \\else (2=3)");
         assertTrue(
             t3.op() == IfThenElse.IF_THEN_ELSE && t3.sub(0).equals(parseTerm("3=4"))
                     && t3.sub(1).equals(parseTerm("1=2")) && t3.sub(2).equals(parseTerm("2=3")),

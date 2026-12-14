@@ -16,6 +16,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Tests for {@link GeneralSettings}, in particular the persistence of the last used file chooser
  * path.
  */
+// The fixtures are assigned in @BeforeEach; the Initialization Checker cannot see that lifecycle.
+@SuppressWarnings("initialization.field.uninitialized")
 class GeneralSettingsTest {
 
     // JUnit injects the temporary directory; the Initialization Checker cannot see that.
@@ -32,8 +34,8 @@ class GeneralSettingsTest {
         var configuration = new Configuration();
         settings.writeSettings(configuration);
 
-        assertThat(Objects.requireNonNull(configuration.getString(GeneralSettings.LAST_USED_PATH)))
-                .isEqualTo(selectedFile.getAbsolutePath());
+        assertThat(Objects.requireNonNull(configuration.getString(GeneralSettings.LAST_USED_PATH),
+            "the last used path must be stored")).isEqualTo(selectedFile.getAbsolutePath());
 
         var reloaded = new GeneralSettings();
         reloaded.readSettings(configuration);

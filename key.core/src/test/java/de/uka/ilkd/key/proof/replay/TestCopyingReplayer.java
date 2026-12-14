@@ -66,9 +66,9 @@ class TestCopyingReplayer {
         try (var env = KeYEnvironment.load(file);
                 var env2 = KeYEnvironment.load(file)) {
             Proof proof1 = Objects.requireNonNull(env.getLoadedProof(),
-                "the proof file must yield a loaded proof");
+                "loading the proof must produce a proof");
             Proof proof2 = Objects.requireNonNull(env2.getLoadedProof(),
-                "the proof file must yield a loaded proof");
+                "loading the proof must produce a proof");
             assertTrue(proof1.closed());
             assertTrue(proof2.closed());
 

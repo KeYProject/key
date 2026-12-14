@@ -35,14 +35,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @Tag("slow")
 @Tag("owntest")
 @Tag("testRunAllProofs")
+// The fixtures are assigned in @BeforeAll; the Initialization Checker cannot see that lifecycle.
+@SuppressWarnings("initialization.static.field.uninitialized")
 public final class RunSmallProofsMt4wTest {
 
     static final int WORKERS = 4;
 
-    // the system properties are unset by default, so the saved values are nullable
     private static @Nullable String prevEnabled;
     private static @Nullable String prevThreads;
-    private static @Nullable String settingsSnapshot;
+    private static String settingsSnapshot;
 
     @BeforeAll
     static void enableParallelProver() {
@@ -88,8 +89,8 @@ public final class RunSmallProofsMt4wTest {
                 }));
     }
 
-    // restoring an unset property means clearing it
     @SuppressWarnings("clear.system.property")
+    // restoring a property that was read before the suite is exactly the point here
     private static void restore(String key, @Nullable String value) {
         if (value == null) {
             System.clearProperty(key);

@@ -48,12 +48,13 @@ public abstract class ProblemFolderTest extends ProveTest {
         List<Path> files;
         try (Stream<Path> list = Files.list(dir)) {
             files = list
-                    .filter(p -> Objects.requireNonNull(p.getFileName()).toString()
-                            .endsWith(".key"))
+                    .filter(p -> Objects.requireNonNull(p.getFileName(),
+                        "a listed problem file always has a name").toString().endsWith(".key"))
                     .sorted().toList();
         }
         return files.stream().map(file -> {
-            String name = Objects.requireNonNull(file.getFileName()).toString();
+            String name = Objects.requireNonNull(file.getFileName(),
+                "a listed problem file always has a name").toString();
             boolean provable = !name.endsWith("Wrong.key");
             return DynamicTest.dynamicTest(name, () -> {
                 if (provable) {

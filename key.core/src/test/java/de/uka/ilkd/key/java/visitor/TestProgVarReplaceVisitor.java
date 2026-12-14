@@ -32,9 +32,8 @@ import static org.junit.jupiter.api.Assertions.assertSame;
  * Tests that {@link ProgVarReplaceVisitor} keeps and renames the prefix of a node when it rebuilds
  * the node. The prefix {@code q} is replaced by {@code r} and the argument {@code a} by {@code b}.
  */
-// The test assumes the loaded Java model is fully initialised (non-null lookups).
-// JUnit initializes these fields per test (@BeforeEach); the Initialization Checker
-// cannot see that lifecycle.
+// The test assumes the loaded Java model is fully initialised (non-null lookups), and the
+// fixtures are assigned in @BeforeEach, which the Initialization Checker cannot see.
 @SuppressWarnings({ "NullAway", "initialization.field.uninitialized" })
 public class TestProgVarReplaceVisitor {
     private Services services;
@@ -48,7 +47,8 @@ public class TestProgVarReplaceVisitor {
     @BeforeEach
     public void setUp() {
         services = TacletForTests.services();
-        object = services.getJavaInfo().getJavaLangObject();
+        object = Objects.requireNonNull(services.getJavaInfo().getJavaLangObject(),
+            "java.lang.Object must be part of the loaded Java model");
         final KeYJavaType intType = Objects.requireNonNull(
             services.getJavaInfo().getKeYJavaType("int"), "the primitive type int must be known");
         q = variable("q", object);
@@ -68,7 +68,8 @@ public class TestProgVarReplaceVisitor {
         final ProgVarReplaceVisitor visitor =
             new ProgVarReplaceVisitor(element, replacement, services);
         visitor.start();
-        return Objects.requireNonNull(visitor.result(), "the visitor must have built a result");
+        return Objects.requireNonNull(visitor.result(),
+            "the visitor must have rebuilt the given element");
     }
 
     @Test

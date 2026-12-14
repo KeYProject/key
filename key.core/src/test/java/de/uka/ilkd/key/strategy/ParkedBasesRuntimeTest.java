@@ -45,8 +45,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * {@link QueueRuleApplicationManagerWakeKeyTest} and
  * {@link QueueRuleApplicationManagerSelfWakeTest}.
  */
-// JUnit initializes these fields once per class (@BeforeAll); the Initialization Checker
-// cannot see that lifecycle.
+// The fixtures are assigned in @BeforeAll; the Initialization Checker cannot see that lifecycle.
 @SuppressWarnings("initialization.static.field.uninitialized")
 public class ParkedBasesRuntimeTest {
 
@@ -129,8 +128,8 @@ public class ParkedBasesRuntimeTest {
         final Iterator<RuleAppContainer> it = woken.iterator();
         assertSame(argHashBase, it.next(), "the ARG_HASH kind is collected first");
         assertSame(wholeHashBase, it.next(), "the WHOLE_HASH kind is collected last");
-        assertTrue(Objects.requireNonNull(parking.parkedMapForTests()).isEmpty(),
-            "both bases left the map");
+        assertTrue(Objects.requireNonNull(parking.parkedMapForTests(),
+            "the parking map exists after a split").isEmpty(), "both bases left the map");
     }
 
     /** Parks the container under its single derived key and returns that key. */

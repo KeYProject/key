@@ -21,8 +21,7 @@ import org.junit.jupiter.api.io.TempDir;
 import static org.junit.jupiter.api.Assertions.*;
 
 /** Regression test for #4068: compare JavaRedux floating-point min/max with the JDK. */
-// JUnit injects the temporary directory and loads the model in @BeforeAll; the
-// Initialization Checker cannot see that lifecycle.
+// directory and model are set up in @BeforeAll; the Initialization Checker cannot see that.
 @SuppressWarnings("initialization.static.field.uninitialized")
 class JavaReduxMathTest {
     @TempDir
@@ -77,6 +76,9 @@ class JavaReduxMathTest {
         compareWithJdk(float.class, values);
     }
 
+    @SuppressWarnings("argument.type.incompatible")
+    // A reflective static invocation passes null as the receiver, which the JDK declares
+    // non-null; there is no way to satisfy that signature.
     private static <T extends @NonNull Object> void compareWithJdk(Class<?> type, T[] values)
             throws Exception {
         for (String operation : new String[] { "min", "max" }) {

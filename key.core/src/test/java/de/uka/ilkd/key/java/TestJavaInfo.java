@@ -28,8 +28,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * This class tests several methods of the JavaInfo class
  */
-// JUnit initializes these fields once per class (@BeforeAll); the Initialization Checker
-// cannot see that lifecycle.
+// The fixtures are assigned in @BeforeAll; the Initialization Checker cannot see that lifecycle.
 @SuppressWarnings("initialization.static.field.uninitialized")
 public class TestJavaInfo {
 

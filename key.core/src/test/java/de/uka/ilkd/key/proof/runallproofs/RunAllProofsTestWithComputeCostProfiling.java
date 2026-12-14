@@ -29,6 +29,8 @@ import org.junit.jupiter.api.*;
 @Tag("performance")
 @Tag("owntest")
 @Tag("slow")
+// The fixtures are assigned in @BeforeAll; the Initialization Checker cannot see that lifecycle.
+@SuppressWarnings("initialization.static.field.uninitialized")
 public class RunAllProofsTestWithComputeCostProfiling {
     // assigned by the @TestFactory before any test runs; JUnit lifecycle assignments are
     // invisible to the field initialization analysis

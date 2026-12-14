@@ -84,9 +84,11 @@ public abstract class ParserExceptionTest {
             return list.stream();
         }
         return Files.walk(dir)
-                .filter(it -> Objects.requireNonNull(it.getFileName()).toString()
+                .filter(it -> Objects.requireNonNull(it.getFileName(),
+                    "a path below the test directory always has a file name").toString()
                         .endsWith(extension))
-                .map(it -> Arguments.of(it, Objects.requireNonNull(it.getFileName())));
+                .map(it -> Arguments.of(it, Objects.requireNonNull(it.getFileName(),
+                    "a path below the test directory always has a file name")));
     }
 
     protected abstract void tryLoadFile(Path file) throws Exception;
@@ -100,7 +102,8 @@ public abstract class ParserExceptionTest {
         for (String line : lines) {
             Matcher m = PROP_LINE.matcher(line);
             if (m.matches()) {
-                props.put(Objects.requireNonNull(m.group(1)), Objects.requireNonNull(m.group(2)));
+                props.put(Objects.requireNonNull(m.group(1)),
+                    Objects.requireNonNull(m.group(2)));
             } else {
                 break;
             }

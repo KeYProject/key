@@ -28,9 +28,8 @@ public class TestOneStepSimplifier {
         // old proofs still load)
         KeYEnvironment<DefaultUserInterfaceControl> env =
             KeYEnvironment.load(testCaseDirectory.resolve("ossRestriction.proof"));
-        final Proof proof = Objects.requireNonNull(env.getLoadedProof(),
-            "the proof file must yield a loaded proof");
-        Assertions.assertTrue(proof.closed());
+        Assertions.assertTrue(
+            Objects.requireNonNull(env.getLoadedProof(), "loading must produce a proof").closed());
         env.dispose();
     }
 }

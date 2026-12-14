@@ -36,8 +36,7 @@ import static org.junit.jupiter.api.Assertions.*;
  *
  * @author Wolfram Pfeifer
  */
-// JUnit initializes this field once per class (@BeforeAll); the Initialization Checker
-// cannot see that lifecycle.
+// The fixtures are assigned in @BeforeAll; the Initialization Checker cannot see that lifecycle.
 @SuppressWarnings("initialization.static.field.uninitialized")
 public class TestProofBundleIO {
     private static final Logger LOGGER = LoggerFactory.getLogger(ProveTest.class);

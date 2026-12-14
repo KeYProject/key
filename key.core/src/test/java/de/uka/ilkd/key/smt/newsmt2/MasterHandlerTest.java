@@ -86,11 +86,9 @@ public class MasterHandlerTest {
         var om = new ObjectMapper(new YAMLFactory());
         var path = Paths.get("src/test/resources/de/uka/ilkd/key/smt/newsmt2/cases/");
         try (var walker = Files.walk(path)) {
-            List<Path> files = walker
-                    .filter(it -> Objects.requireNonNull(it.getFileName()).toString()
-                            .endsWith(".yml"))
-                    .toList();
-            result = new ArrayList<>(files.size());
+            List<Path> files = walker.filter(it -> Objects.requireNonNull(it.getFileName(),
+                "a walked case always has a name").toString().endsWith(".yml")).toList();
+            final List<LoadedTestData> collected = new ArrayList<>(files.size());
 
             for (Path pFile : files) {
                 try {
@@ -105,7 +103,7 @@ public class MasterHandlerTest {
 
                     System.err.println(pFile);
                     final var testData = value.load(file.getName().replace(".yml", ""));
-                    result.add(testData);
+                    collected.add(testData);
 
                 } catch (Exception e) {
                     System.err.println("Error while handling input file " + pFile);
@@ -113,9 +111,9 @@ public class MasterHandlerTest {
                     throw e;
                 }
             }
-            System.out.println(result);
-            data = result;
-            return result;
+            data = collected;
+            System.out.println(data);
+            return collected;
         }
     }
 

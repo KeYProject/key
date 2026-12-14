@@ -45,8 +45,7 @@ import static de.uka.ilkd.key.logic.equality.RenamingTermProperty.RENAMING_TERM_
  * @author Mattias Ulbrich
  */
 @Tag("slow")
-// JUnit initializes this field once per class (@BeforeAll); the Initialization Checker
-// cannot see that lifecycle.
+// HEADER is assigned in @BeforeAll; the Initialization Checker cannot see that lifecycle.
 @SuppressWarnings("initialization.static.field.uninitialized")
 public class ProveSMTLemmasTest {
     private static final Logger LOGGER = LoggerFactory.getLogger(ProveSMTLemmasTest.class);
@@ -54,15 +53,14 @@ public class ProveSMTLemmasTest {
 
     @BeforeAll
     public static void setUpPreamble() throws IOException {
-        HEADER =
-            Streams.toString(Objects.requireNonNull(
-                ProveSMTLemmasTest.class.getResourceAsStream("smt-lemma-header.key"),
-                "the SMT lemma header must be a resource"));
+        HEADER = Streams.toString(Objects.requireNonNull(
+            ProveSMTLemmasTest.class.getResourceAsStream("smt-lemma-header.key"),
+            "the lemma header resource must be on the class path"));
     }
 
     @AfterAll
-    @SuppressWarnings({ "NullAway", "assignment.type.incompatible" }) // deliberate null reset of
-                                                                      // HEADER after all tests
+    @SuppressWarnings({ "NullAway", "assignment.type.incompatible" })
+    // deliberate null reset of HEADER after all tests
     public static void tearDownClass() {
         HEADER = null;
     }

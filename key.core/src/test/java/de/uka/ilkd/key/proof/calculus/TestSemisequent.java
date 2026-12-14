@@ -26,8 +26,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-// JUnit initializes these fields per test (@BeforeEach); the Initialization Checker
-// cannot see that lifecycle.
+// The fixtures are assigned in @BeforeEach; the Initialization Checker cannot see that lifecycle.
 @SuppressWarnings("initialization.field.uninitialized")
 public class TestSemisequent {
 
@@ -68,8 +67,8 @@ public class TestSemisequent {
     }
 
     @AfterEach
-    @SuppressWarnings({ "NullAway", "assignment.type.incompatible" }) // deliberate null reset after
-                                                                      // each test
+    @SuppressWarnings({ "NullAway", "assignment.type.incompatible" })
+    // deliberate null reset after each test
     public void tearDown() {
         con = null;
     }

@@ -55,8 +55,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * match has fixed a schema variable to a concrete term. Here real taclets are instantiated by
  * hand and the two sides are compared directly.
  */
-// JUnit initializes these fields once per class (@BeforeAll); the Initialization Checker
-// cannot see that lifecycle.
+// The fixtures are assigned in @BeforeAll; the Initialization Checker cannot see that lifecycle.
 @SuppressWarnings("initialization.static.field.uninitialized")
 public class QueueRuleApplicationManagerSelfWakeTest {
 

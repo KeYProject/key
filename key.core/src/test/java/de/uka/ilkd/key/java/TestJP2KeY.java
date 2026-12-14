@@ -143,8 +143,8 @@ public class TestJP2KeY {
 
     @Test
     public void testReadBlockWithContext() {
-        final JavaService service = Objects.requireNonNull(c2k,
-            "initialized in @BeforeEach setUp()");
+        final JavaService service =
+            Objects.requireNonNull(c2k, "initialized in @BeforeEach setUp()");
         final KeYJavaType intType = Objects.requireNonNull(
             TacletForTests.services().getJavaInfo().getKeYJavaType(PrimitiveType.JAVA_INT),
             "the primitive type int must be known");
@@ -160,8 +160,8 @@ public class TestJP2KeY {
 
     @Test
     public void testReferenceToEarlierVariableInSameDeclaration() {
-        final JavaService service = Objects.requireNonNull(c2k,
-            "initialized in @BeforeEach setUp()");
+        final JavaService service =
+            Objects.requireNonNull(c2k, "initialized in @BeforeEach setUp()");
         JavaBlock block = service.readBlockWithEmptyContext("{ int a = 3, b = a; }", null);
         LocalVariableDeclaration decl =
             (LocalVariableDeclaration) ((StatementBlock) block.program()).getStatementAt(0);
@@ -177,8 +177,8 @@ public class TestJP2KeY {
     @TestFactory
     public Stream<DynamicTest> testJBlocks() {
         return Arrays.stream(JAVA_BLOCKS).map(it -> DynamicTest.dynamicTest(it, () -> {
-            final JavaService service = Objects.requireNonNull(c2k,
-                "initialized in @BeforeEach setUp()");
+            final JavaService service =
+                Objects.requireNonNull(c2k, "initialized in @BeforeEach setUp()");
             String keyProg = removeBlanks(service.readBlockWithEmptyContext(it, null).toString());
             String recoderProg =
                 removeBlanks(service.parseBlock(it, service.createEmptyContext()).toString());
@@ -187,9 +187,10 @@ public class TestJP2KeY {
     }
 
     private void testClass(String is) {
-        Objects.requireNonNull(c2k, "initialized in @BeforeEach setUp()");
+        final JavaService service =
+            Objects.requireNonNull(c2k, "initialized in @BeforeEach setUp()");
         try {
-            c2k.readCompilationUnit(is);
+            service.readCompilationUnit(is);
         } catch (RuntimeException e) {
             LOGGER.error("An error occurred while parsing:", e);
             throw e;

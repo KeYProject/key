@@ -83,15 +83,13 @@ public class MethodResolutionTest {
 
     @Test
     public void testShadowingPrivateMethodFromOutsideClass() {
-        final JavaParserFactory parserFactory =
+        final JavaParserFactory parser =
             Objects.requireNonNull(factory, "initialized in @BeforeAll init()");
         var cuA =
-            parserFactory.parseCompilationUnit(new StringReader(CLASSES_A)).getResult()
-                    .orElseThrow();
+            parser.parseCompilationUnit(new StringReader(CLASSES_A)).getResult().orElseThrow();
         var cuB =
-            parserFactory.parseCompilationUnit(new StringReader(CLASSES_B)).getResult()
-                    .orElseThrow();
-        parserFactory.addUserClasses(List.of(cuA, cuB));
+            parser.parseCompilationUnit(new StringReader(CLASSES_B)).getResult().orElseThrow();
+        parser.addUserClasses(List.of(cuA, cuB));
         var superClass = cuA.getClassByName("Super").orElseThrow();
         var derivedClass = cuA.getClassByName("Derived").orElseThrow();
         var callerClass = cuB.getClassByName("Caller").orElseThrow();

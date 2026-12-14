@@ -42,7 +42,6 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 public class TestProofScriptCommand {
 
-    // unset unless the developer narrows the run: -Dkey.testProofScript.only=...
     private static final @Nullable String ONLY_CASES =
         System.getProperty("key.testProofScript.only");
     private static final Logger LOGGER = LoggerFactory.getLogger(TestProofScriptCommand.class);
@@ -65,17 +64,17 @@ public class TestProofScriptCommand {
             // if ONLY_CASES is set, only run those cases (comma separated)
             Set<String> only = Set.of(ONLY_CASES.split(" *, *"));
             filter = p -> {
-                final String name = Objects.requireNonNull(p.getFileName()).toString();
-                return only.contains(name.substring(0, name.length() - 4));
+                final String fileName = Objects.requireNonNull(p.getFileName(),
+                    "a listed case always has a name").toString();
+                return only.contains(fileName.substring(0, fileName.length() - 4));
             };
         } else {
             filter = p -> true;
         }
 
         try (var walker = Files.walk(folder)) {
-            List<Path> files =
-                walker.filter(it -> Objects.requireNonNull(it.getFileName()).toString()
-                        .endsWith(".yml")).toList();
+            List<Path> files = walker.filter(it -> Objects.requireNonNull(it.getFileName(),
+                "a walked case always has a name").toString().endsWith(".yml")).toList();
             var objectMapper = new ObjectMapper(new YAMLFactory());
             objectMapper.findAndRegisterModules();
 
@@ -87,7 +86,8 @@ public class TestProofScriptCommand {
                 try {
                     TestInstance instance =
                         objectMapper.readValue(path.toFile(), TestInstance.class);
-                    final String fileName = Objects.requireNonNull(path.getFileName()).toString();
+                    final String fileName = Objects.requireNonNull(path.getFileName(),
+                        "a listed case always has a name").toString();
                     var name = instance.name == null ? fileName.substring(0, fileName.length() - 4)
                             : instance.name;
                     args.add(Arguments.of(instance, name));
@@ -120,9 +120,9 @@ public class TestProofScriptCommand {
             pse.execute(env.getUi(), script);
         } catch (ScriptException ex) {
             ex.printStackTrace();
-            final String expectedException =
-                Objects.requireNonNull(data.exception, "an exception was not expected");
-            Assertions.assertFalse(expectedException.isEmpty(),
+            final String expectedException = Objects.requireNonNull(data.exception,
+                "an exception was not expected, but got " + ex.getMessage());
+            assertTrue(!expectedException.isEmpty(),
                 "An exception was not expected, but got " + ex.getMessage());
             // weigl: fix spurious error on Windows machine due to different file endings.
             String message =

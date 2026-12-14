@@ -232,9 +232,9 @@ public class TestNamingInvariants {
             final var it = root.subtreeIterator();
             while (it.hasNext()) {
                 final var node = it.next();
-                final var appliedApp = node.getAppliedRuleApp();
-                if (appliedApp != null && appliedApp.rule().name()
-                        .toString().startsWith("insert_hidden")) {
+                final var applied = node.getAppliedRuleApp();
+                if (applied != null && applied.rule().name().toString()
+                        .startsWith("insert_hidden")) {
                     hiddenApplied = true;
                 }
             }
@@ -346,8 +346,8 @@ public class TestNamingInvariants {
         }
     }
 
-    // clearing a property is exactly what restoring an unset property means here
     @SuppressWarnings("clear.system.property")
+    // restoring a property that was read before the test is exactly the point here
     private static void restore(String key, @Nullable String value) {
         if (value == null) {
             System.clearProperty(key);

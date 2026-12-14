@@ -28,8 +28,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * class tests the goal, especially the split and set back mechanism.
  */
 
-// JUnit initializes these fields per test (@BeforeEach); the Initialization Checker
-// cannot see that lifecycle.
+// The fixture is assigned in @BeforeEach; the Initialization Checker cannot see that lifecycle.
 @SuppressWarnings("initialization.field.uninitialized")
 public class TestGoal {
 
@@ -42,8 +41,8 @@ public class TestGoal {
     }
 
     @AfterEach
-    @SuppressWarnings({ "NullAway", "assignment.type.incompatible" }) // deliberate null reset after
-                                                                      // each test
+    @SuppressWarnings({ "NullAway", "assignment.type.incompatible" })
+    // deliberate null reset after each test
     public void tearDown() {
         proof.dispose();
         proof = null;
