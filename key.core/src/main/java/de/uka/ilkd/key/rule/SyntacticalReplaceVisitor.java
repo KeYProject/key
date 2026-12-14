@@ -412,9 +412,7 @@ public class SyntacticalReplaceVisitor implements DefaultVisitor {
             ImmutableList<QuantifiableVariable> newTermBoundVars,
             ImmutableList<TermLabel> newTermOriginalLabels) {
         return TermLabelManager.instantiateLabels(termLabelState, services,
-            applicationPosInOccurrence, rule, ruleApp, java.util.Objects.requireNonNull(goal),
-            labelHint,
-            tacletTerm,
+            applicationPosInOccurrence, rule, ruleApp, goal, labelHint, tacletTerm,
             tb.tf().createTerm(newTermOp, newTermSubs, newTermBoundVars, newTermOriginalLabels));
     }
 
