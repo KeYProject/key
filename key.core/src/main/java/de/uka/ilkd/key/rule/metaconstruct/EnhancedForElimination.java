@@ -172,15 +172,14 @@ public class EnhancedForElimination extends ProgramTransformer {
         final Expression expression = Objects.requireNonNull(enhancedFor.getGuardExpression(),
             "no guard expression in " + enhancedFor);
 
-        final ExecutionContext execContext;
+        // the execution context may be absent, and the transformation tolerates that (main
+        // reached this code with no instantiation for a schematic enhanced-for)
+        final @Nullable ExecutionContext execContext;
         if (execContextSV == null) {
-            execContext = Objects.requireNonNull(
-                Objects.requireNonNull(svInst.getContextInstantiation(),
-                    "no context instantiation").activeStatementContext(),
-                "no active statement context");
+            execContext = Objects.requireNonNull(svInst.getContextInstantiation(),
+                "no context instantiation").activeStatementContext();
         } else {
-            execContext = (ExecutionContext) Objects.requireNonNull(
-                svInst.getInstantiation(execContextSV), "no instantiation of " + execContextSV);
+            execContext = (ExecutionContext) svInst.getInstantiation(execContextSV);
         }
 
         TransformationData data = new TransformationData(execContext);
@@ -202,7 +201,7 @@ public class EnhancedForElimination extends ProgramTransformer {
      * @param services the services for lookups
      * @return true, if expression's type is a subtype of Iterable
      */
-    private boolean isArrayType(Expression expression, ExecutionContext execContext,
+    private boolean isArrayType(Expression expression, @Nullable ExecutionContext execContext,
             Services services) {
         return Objects.requireNonNull(expression.getKeYJavaType(services, execContext),
             "no KeYJavaType for " + expression).getSort() instanceof ArraySort;
@@ -277,9 +276,10 @@ public class EnhancedForElimination extends ProgramTransformer {
         final KeYJavaType iterableType = Objects.requireNonNull(
             iterableExpr.getKeYJavaType(services, data.execContext()),
             "no KeYJavaType for " + iterableExpr);
-        final TypeReference contextRef = Objects.requireNonNull(data.execContext()
-                .getTypeReference(),
-            "no type reference in " + data.execContext());
+        final ExecutionContext execContext = Objects.requireNonNull(data.execContext(),
+            "no execution context for the enhanced-for transformation");
+        final TypeReference contextRef = Objects.requireNonNull(execContext.getTypeReference(),
+            "no type reference in " + execContext);
         final IProgramMethod iteratorMethod = Objects.requireNonNull(services.getJavaInfo()
                 .getProgramMethod(iterableType, ITERATOR_METHOD_NAME, ImmutableList.nil(),
                     Objects.requireNonNull(contextRef.getKeYJavaType(),
@@ -448,13 +448,13 @@ public class EnhancedForElimination extends ProgramTransformer {
         private ProgramVariable valuesVariable;
         private StatementBlock head;
         private LoopStatement loop;
-        private final ExecutionContext execContext;
+        private final @Nullable ExecutionContext execContext;
         private ProgramElement transformationResult;
 
         // all other fields are set via the setters of this class before any getter is called
         // (see makeArrayForLoop, makeIterableForLoop and doTransform)
         @SuppressWarnings({ "NullAway", "initialization.fields.uninitialized" })
-        public TransformationData(ExecutionContext execContext) {
+        public TransformationData(@Nullable ExecutionContext execContext) {
             this.execContext = execContext;
         }
 
@@ -474,7 +474,7 @@ public class EnhancedForElimination extends ProgramTransformer {
             return loop;
         }
 
-        public ExecutionContext execContext() {
+        public @Nullable ExecutionContext execContext() {
             return execContext;
         }
 

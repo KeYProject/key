@@ -2795,7 +2795,10 @@ class Translator extends JmlParserBaseVisitor<@Nullable Object> {
         return accept(ctx.expression());
     }
 
+    // main stored the (possibly null) heap of an unregistered name here; failing the load
+    // instead was a behaviour change that the permission-heap examples expose
     @Override
+    @SuppressWarnings({ "NullAway", "assignment.type.incompatible" })
     public LocationVariable[] visitTargetHeap(JmlParser.@Nullable TargetHeapContext ctx) {
         if (ctx == null || ctx.SPECIAL_IDENT().isEmpty()) {
             return new LocationVariable[] { getBaseHeap() };
@@ -2809,8 +2812,7 @@ class Translator extends JmlParserBaseVisitor<@Nullable Object> {
                     heaps[i] = requireNonNull(getPermissionHeap(), "permission heap not available");
                 case "<savedHeap>", "<saved>" -> heaps[i] = getSavedHeap();
                 case "<heap>" -> heaps[i] = getBaseHeap();
-                default -> heaps[i] =
-                    requireNonNull(heapLDT.getHeapForName(new Name(heapName)), "unregistered heap");
+                default -> heaps[i] = heapLDT.getHeapForName(new Name(heapName));
             }
         }
         return heaps;
