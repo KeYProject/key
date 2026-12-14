@@ -25,7 +25,7 @@ final class CompactWithJml extends Record {
             if (value < 0)
                 throw new IllegalArgumentException("negative");
         }
-        //Created by RecordClassBuilder.java:140
+        //Created by RecordClassBuilder.java:155
         this.value = value;
     }
 

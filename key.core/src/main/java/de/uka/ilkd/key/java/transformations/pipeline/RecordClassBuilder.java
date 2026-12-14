@@ -7,9 +7,12 @@ package de.uka.ilkd.key.java.transformations.pipeline;
 import java.lang.annotation.ElementType;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import com.github.javaparser.StaticJavaParser;
 import com.github.javaparser.ast.CompilationUnit;
@@ -21,6 +24,7 @@ import com.github.javaparser.ast.jml.doc.JmlDocDeclaration;
 import com.github.javaparser.ast.jml.doc.JmlDocModifier;
 import com.github.javaparser.ast.nodeTypes.NodeWithSimpleName;
 import com.github.javaparser.ast.stmt.ReturnStmt;
+import com.github.javaparser.ast.stmt.Statement;
 import com.github.javaparser.ast.type.ArrayType;
 import com.github.javaparser.ast.type.PrimitiveType;
 import com.github.javaparser.ast.type.Type;
@@ -37,6 +41,10 @@ import static de.uka.ilkd.key.java.transformations.AstFactory.attributeThis;
 /// @see [Java SE 25](https://docs.oracle.com/en/java/javase/25/language/records.html)
 /// @since 2026-03-11
 public class RecordClassBuilder extends JavaTransformerAbstract {
+    private static final Set<UnaryExpr.Operator> INCREMENTS = EnumSet.of(
+        UnaryExpr.Operator.PREFIX_INCREMENT, UnaryExpr.Operator.PREFIX_DECREMENT,
+        UnaryExpr.Operator.POSTFIX_INCREMENT, UnaryExpr.Operator.POSTFIX_DECREMENT);
+
     public RecordClassBuilder(TransformationPipelineServices pipelineServices) {
         super(pipelineServices);
     }
@@ -105,12 +113,18 @@ public class RecordClassBuilder extends JavaTransformerAbstract {
 
     private void createConstructor(RecordDeclaration recordDeclaration,
             ClassOrInterfaceDeclaration clazz) {
-        String[] paramTypes = recordDeclaration.getParameters().stream()
-                .map(it -> it.getType().asString())
-                .toArray(String[]::new);
-        var optConstructor = recordDeclaration.getConstructorByParameterTypes(paramTypes);
+        // Every other constructor of a record starts with an alternate constructor invocation, and
+        // the canonical constructor contains none (JLS 8.10.4, 8.10.4.1).
+        var optConstructor = recordDeclaration.getConstructors().stream()
+                .filter(it -> !hasExplicitConstructorInvocation(it))
+                .findFirst();
         var compactConstructors = recordDeclaration.getCompactConstructors();
-        boolean hasCompactConstructor = !compactConstructors.isEmpty();
+        var componentNames = recordDeclaration.getParameters().stream()
+                .map(NodeWithSimpleName::getNameAsString)
+                .toList();
+        // Checked before the bodies of the compact constructors are moved below.
+        boolean assignsParameter = compactConstructors.stream()
+                .anyMatch(it -> assignsAny(it, componentNames));
 
         // JML comments written directly before the canonical or compact constructor.
         List<BodyDeclaration<?>> userSpecs = new ArrayList<>();
@@ -148,19 +162,15 @@ public class RecordClassBuilder extends JavaTransformerAbstract {
         clazz.getMembers().addAll(userSpecs);
         clazz.addMember(fullConstructor);
 
-        // Synthesize a contract only when the fields are assigned by generated code and the user
-        // did not write a specification. An explicit constructor is left alone because we cannot
-        // know whether it assigns every field or terminates normally.
-        if (optConstructor.isEmpty() && userSpecs.isEmpty()) {
-            var fieldParamEqual = recordDeclaration.getParameters()
-                    .stream()
-                    .map(NodeWithSimpleName::getNameAsString)
-                    .map(it -> "%s == this.%s".formatted(it, it))
-                    .collect(Collectors.joining(" && "));
-
-            // A compact constructor may throw, e.g. when it validates its arguments. Hence it
-            // must not be specified as normal_behavior, which would require normal termination.
-            var behavior = hasCompactConstructor ? "behavior" : "normal_behavior";
+        // Synthesize a contract only when the fields are assigned by generated code from unchanged
+        // parameters. A compact constructor assigns the final values of its parameters to the
+        // fields (JLS 8.10.4.2), while a parameter in a postcondition denotes its value in the
+        // pre-state. A compact constructor may also throw, so its contract is behavior instead of
+        // normal_behavior. An explicit constructor and a user specification are left alone.
+        if (optConstructor.isEmpty() && userSpecs.isEmpty() && !assignsParameter) {
+            var fieldParamEqual = conjunction(componentNames.stream()
+                    .map(it -> "%s == this.%s".formatted(it, it)));
+            var behavior = compactConstructors.isEmpty() ? "normal_behavior" : "behavior";
             services.attachSpec(fullConstructor, """
                     public %s
                     requires true;
@@ -271,6 +281,37 @@ public class RecordClassBuilder extends JavaTransformerAbstract {
     }
 
     /**
+     * Returns whether the compact constructor contains an assignment, increment or decrement of a
+     * simple name from the given list.
+     */
+    private static boolean assignsAny(CompactConstructorDeclaration constructor,
+            List<String> names) {
+        Predicate<Expression> isNamed =
+            it -> it instanceof NameExpr name && names.contains(name.getNameAsString());
+        return constructor.findFirst(AssignExpr.class, it -> isNamed.test(it.getTarget()))
+                .isPresent()
+                || constructor.findFirst(UnaryExpr.class,
+                    it -> INCREMENTS.contains(it.getOperator()) && isNamed.test(it.getExpression()))
+                        .isPresent();
+    }
+
+    /**
+     * Returns whether a statement of the constructor body is an explicit constructor invocation.
+     */
+    private static boolean hasExplicitConstructorInvocation(ConstructorDeclaration constructor) {
+        return constructor.getBody()
+                .map(body -> body.getStatements().stream()
+                        .anyMatch(Statement::isExplicitConstructorInvocationStmt))
+                .orElse(false);
+    }
+
+    /** Returns the JML conjunction of the formulas, or {@code true} if there are none. */
+    private static String conjunction(Stream<String> formulas) {
+        String result = formulas.collect(Collectors.joining(" && "));
+        return result.isEmpty() ? "true" : result;
+    }
+
+    /**
      * Removes and returns the JML documentation comments that directly precede the given member.
      *
      * @param recordDeclaration the record whose members are searched
@@ -370,24 +411,23 @@ public class RecordClassBuilder extends JavaTransformerAbstract {
                     assignable \\strictly_nothing;
                     """.formatted(
                 recordDeclaration.getNameAsString(),
-                recordDeclaration.getParameters().stream()
+                conjunction(recordDeclaration.getParameters().stream()
                         .map(NodeWithSimpleName::getNameAsString)
                         .map(it -> "this.%s==((%s)o).%s".formatted(it,
-                            recordDeclaration.getNameAsString(), it))
-                        .collect(Collectors.joining(" && ")),
+                            recordDeclaration.getNameAsString(), it))),
                 recordDeclaration.getNameAsString(),
-                recordDeclaration.getParameters().stream()
+                conjunction(recordDeclaration.getParameters().stream()
                         .map(it -> {
                             String pname = it.getNameAsString();
                             if (it.getType() instanceof PrimitiveType)
                                 return "(%s == ((%s)o).%s)".formatted(pname,
                                     recordDeclaration.getNameAsString(), pname);
                             else
-                                return "( this.%s != null ? (this.%s.equals(((%s)o).%s)) : (o.%s == null))"
+                                return "( this.%s != null ? (this.%s.equals(((%s)o).%s)) : (((%s)o).%s == null))"
                                         .formatted(pname, pname,
-                                            recordDeclaration.getNameAsString(), pname, pname);
-                        })
-                        .collect(Collectors.joining(" && "))));
+                                            recordDeclaration.getNameAsString(), pname,
+                                            recordDeclaration.getNameAsString(), pname);
+                        }))));
 
             /*
              * Nobody only contract:

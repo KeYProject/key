@@ -21,13 +21,13 @@ public class OuterClass {
           @*/
         @javax.annotation.processing.Generated("RecordClassBuilder")
         public MyRecord(String test) {
-            //Created by RecordClassBuilder.java:140
+            //Created by RecordClassBuilder.java:155
             this.test = test;
         }
 
         /*@ public  normal_behavior 
           @ requires true;
-          @ ensures ((this == o) || (o instanceof MyRecord && o == null && this.test == ((MyRecord) o).test) || (o instanceof MyRecord && o == null && (this.test == null? (this.test.equals(((MyRecord) o).test)) : (o.test == null))))<==>\result;
+          @ ensures ((this == o) || (o instanceof MyRecord && o == null && this.test == ((MyRecord) o).test) || (o instanceof MyRecord && o == null && (this.test == null? (this.test.equals(((MyRecord) o).test)) : (((MyRecord) o).test == null))))<==>\result;
           @ ensures hashCode() == o.hashCode() ==> !\result;
           @ ensures o == null ==> !\result;
           @ assignable \strictly_nothing;
@@ -75,7 +75,7 @@ public class OuterClass {
 
         public void $init(String test) {
             super.$init();
-            //Created by RecordClassBuilder.java:140
+            //Created by RecordClassBuilder.java:155
             this.test = test;
         }
     }

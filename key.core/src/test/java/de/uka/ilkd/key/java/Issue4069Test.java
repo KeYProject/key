@@ -37,9 +37,12 @@ class Issue4069Test {
     }
 
     private static List<Contract> constructorContracts(KeYEnvironment<?> env, String className) {
-        var constructorName = className + "::" + className;
+        return targetContracts(env, className + "::" + className);
+    }
+
+    private static List<Contract> targetContracts(KeYEnvironment<?> env, String targetName) {
         return env.getSpecificationRepository().getAllContracts().stream()
-                .filter(it -> it.getTarget().name().toString().equals(constructorName))
+                .filter(it -> it.getTarget().name().toString().equals(targetName))
                 .toList();
     }
 
@@ -104,6 +107,44 @@ class Issue4069Test {
         try (KeYEnvironment<?> env = load("explicit-constructor")) {
             assertEquals(2, constructorContracts(env, "Explicit").size(),
                 "an explicit canonical constructor must keep exactly its two user cases");
+        }
+    }
+
+    @Test
+    void explicitConstructorWithOtherSpellingOfTheTypeIsNotDuplicated() {
+        // R(P p) is the canonical constructor of record R(Outer.P p) (JLS 8.10.4.1).
+        try (KeYEnvironment<?> env = load("explicit-spelling")) {
+            assertEquals(2, targetContracts(env, "Outer.R::R").size(),
+                "the canonical constructor must keep exactly its two user cases");
+        }
+    }
+
+    @Test
+    void compactConstructorAssigningAParameterGetsNoFalseContract() throws Exception {
+        // The field gets the final value of the parameter (JLS 8.10.4.2): new Abs(-5).value() is 5.
+        try (KeYEnvironment<?> env = load("compact-normalizing")) {
+            List<Contract> contracts = methodContracts(env, "wrong");
+            assertEquals(1, contracts.size());
+            assertFalse(proves(env, contracts.get(0)),
+                "new Abs(-5).value() is 5, so \\result == -5 must not be provable");
+        }
+    }
+
+    @Test
+    void recordWithReferenceComponentLoads() throws Exception {
+        try (KeYEnvironment<?> env = load("reference-component")) {
+            List<Contract> constructors = constructorContracts(env, "Named");
+            assertEquals(1, constructors.size());
+            assertTrue(proves(env, constructors.get(0)));
+        }
+    }
+
+    @Test
+    void recordWithoutComponentsLoads() throws Exception {
+        try (KeYEnvironment<?> env = load("no-components")) {
+            List<Contract> constructors = constructorContracts(env, "Empty");
+            assertEquals(1, constructors.size());
+            assertTrue(proves(env, constructors.get(0)));
         }
     }
 }
