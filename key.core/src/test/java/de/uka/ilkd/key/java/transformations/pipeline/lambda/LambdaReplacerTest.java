@@ -28,6 +28,7 @@ import com.github.javaparser.ast.stmt.LocalClassDeclarationStmt;
 import org.junit.jupiter.api.Test;
 
 import static com.google.common.truth.Truth.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Unit tests for the standalone {@link LambdaReplacer} desugaring step, driven by the fixtures in
@@ -38,7 +39,9 @@ import static com.google.common.truth.Truth.assertThat;
  * (the type parameter is reified to the used type argument on the generated class),</li>
  * <li>{@code TestPredicateInline.java} — lambdas inside {@code default}/{@code static} methods of
  * a functional interface declared inline (including {@code this}/{@code super} escaping to the
- * enclosing interface).</li>
+ * enclosing interface),</li>
+ * <li>{@code AmbiguousContractBlock.java} — a lambda contract immediately followed by a nested
+ * block, which is rejected as ambiguous.</li>
  * </ul>
  * <p>
  * The whole {@code pipelineTests/lambda} snapshot tests additionally cover the subsequent pipeline
@@ -179,5 +182,12 @@ class LambdaReplacerTest {
                 .anyMatch(te -> te.getTypeName().isPresent()
                         && te.getTypeName().get().asString().equals("Predicate")))
                 .isTrue();
+    }
+
+    @Test
+    void ambiguousContractBeforeNestedBlockIsRejected() {
+        IllegalStateException ex = assertThrows(IllegalStateException.class,
+            () -> transform("AmbiguousContractBlock.java"));
+        assertThat(ex.getMessage()).contains("Ambiguous JML contract");
     }
 }
