@@ -7,7 +7,7 @@ Name extends Record {
     private final String name;
 
     @javax.annotation.processing.Generated("RecordClassBuilder")
-    public final String name() {
+    public final /*@ pure */ String name() {
         return name;
     }
 
@@ -56,7 +56,7 @@ final class Point extends Record {
     private final int x;
 
     @javax.annotation.processing.Generated("RecordClassBuilder")
-    public final int x() {
+    public final /*@ pure */ int x() {
         return x;
     }
 
@@ -64,7 +64,7 @@ final class Point extends Record {
     private final int y;
 
     @javax.annotation.processing.Generated("RecordClassBuilder")
-    public final int y() {
+    public final /*@ pure */ int y() {
         return y;
     }
 
