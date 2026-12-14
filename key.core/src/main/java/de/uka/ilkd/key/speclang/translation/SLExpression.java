@@ -26,8 +26,11 @@ public final class SLExpression {
     private final boolean isTerm;
 
 
-    public SLExpression(@NonNull JTerm term, @NonNull KeYJavaType type, boolean isTerm) {
-        if (term.sort() != JavaDLTheory.ANY && term.sort() != type.getSort()) {
+    public SLExpression(@NonNull JTerm term, @Nullable KeYJavaType type, boolean isTerm) {
+        // the sort check short-circuits on ANY, so a type is only required when the term has a
+        // concrete sort -- exactly the contract main had before the annotations were added
+        if (term.sort() != JavaDLTheory.ANY
+                && term.sort() != Objects.requireNonNull(type, "no operand type").getSort()) {
             throw new IllegalArgumentException(
                 String.format("term has sort: %s; type has sort: %s", term.sort(), type.getSort()));
         }
@@ -36,7 +39,7 @@ public final class SLExpression {
         this.isTerm = isTerm;
     }
 
-    public SLExpression(@NonNull JTerm term, @NonNull KeYJavaType type) {
+    public SLExpression(@NonNull JTerm term, @Nullable KeYJavaType type) {
         this(term, type, true);
     }
 

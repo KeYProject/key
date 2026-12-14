@@ -1611,7 +1611,7 @@ class Translator extends JmlParserBaseVisitor<@Nullable Object> {
         SLExpression result = accept(ctx.expression());
         assert result != null;
         return new SLExpression(requireNonNull(result.getTerm(), "operand is no term"),
-            requireNonNull(result.getType(), "no operand type"), false);
+            result.getType(), false);
     }
 
     @Override
