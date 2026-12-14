@@ -2185,8 +2185,8 @@ public abstract class KeYJavaASTFactory {
      * @param args the {@link Expression} arguments to be passed to constructor
      * @return a new {@link SuperConstructorReference} parameterized with <code>args</code>
      */
-    public static SuperConstructorReference superConstructor(final ReferencePrefix referencePrefix,
-            final Expression[] args) {
+    public static SuperConstructorReference superConstructor(
+            final @Nullable ReferencePrefix referencePrefix, final Expression[] args) {
 
         return new SuperConstructorReference(referencePrefix, args);
     }

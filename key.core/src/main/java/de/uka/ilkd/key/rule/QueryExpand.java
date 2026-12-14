@@ -168,7 +168,7 @@ public class QueryExpand implements BuiltInRule {
             Objects.requireNonNull(method.getReturnType(), "query method has no return type");
 
 
-        final ProgramVariable callee;
+        final @Nullable ProgramVariable callee;
         final int offset;
         if (method.isStatic()) {
             callee = null;
@@ -185,8 +185,7 @@ public class QueryExpand implements BuiltInRule {
 
 
         final MethodReference mr =
-            new MethodReference(args, method.getProgramElementName(),
-                java.util.Objects.requireNonNull(callee));
+            new MethodReference(args, method.getProgramElementName(), callee);
 
         final Function placeHolderResult;
         final JTerm placeHolderResultTrm;

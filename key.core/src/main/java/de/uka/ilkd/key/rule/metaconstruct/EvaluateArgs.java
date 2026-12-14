@@ -106,7 +106,7 @@ public class EvaluateArgs extends ProgramTransformer {
 
         List<Statement> evalstat = new LinkedList<>();
 
-        final ReferencePrefix newCalled;
+        final @Nullable ReferencePrefix newCalled;
         final ReferencePrefix invocationTarget = mr.getReferencePrefix();
 
         if (invocationTarget instanceof Expression && !(invocationTarget instanceof ThisReference
@@ -131,14 +131,12 @@ public class EvaluateArgs extends ProgramTransformer {
         final MethodOrConstructorReference resMR;
         if (mr instanceof MethodReference) {
             resMR = new MethodReference(ImmutableList.asArray(newArgs),
-                ((MethodReference) mr).getMethodName(),
-                java.util.Objects.requireNonNull(newCalled));
+                ((MethodReference) mr).getMethodName(), newCalled);
         } else if (mr instanceof New) {
             resMR = KeYJavaASTFactory.newOperator(newCalled, ((New) mr).getTypeReference(),
                 newArgs);
         } else if (mr instanceof SuperConstructorReference) {
-            resMR = KeYJavaASTFactory.superConstructor(java.util.Objects.requireNonNull(newCalled),
-                newArgs);
+            resMR = KeYJavaASTFactory.superConstructor(newCalled, newArgs);
         } else if (mr instanceof ThisConstructorReference) {
             resMR = KeYJavaASTFactory.thisConstructor(newArgs);
         } else {

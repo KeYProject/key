@@ -60,7 +60,7 @@ public class SuperConstructorReference extends SpecialConstructorReference
      * @param arguments
      *        an expression mutable list.
      */
-    public SuperConstructorReference(ReferencePrefix accessPath, Expression[] arguments) {
+    public SuperConstructorReference(@Nullable ReferencePrefix accessPath, Expression[] arguments) {
         super(arguments);
         this.prefix = accessPath;
     }
