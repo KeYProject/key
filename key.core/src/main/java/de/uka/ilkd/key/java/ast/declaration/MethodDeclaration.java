@@ -253,8 +253,8 @@ public class MethodDeclaration extends JavaDeclaration
             @Nullable TypeReference returnType,
             ProgramElementName name,
             ImmutableList<ParameterDeclaration> parameters,
-            Throws exceptions,
-            StatementBlock body,
+            @Nullable Throws exceptions,
+            @Nullable StatementBlock body,
             boolean parentIsInterfaceDeclaration) {
         super(modifiers);
         this.returnType = returnType;
