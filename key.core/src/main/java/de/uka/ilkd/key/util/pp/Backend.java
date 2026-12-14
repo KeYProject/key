@@ -21,7 +21,10 @@ import org.jspecify.annotations.Nullable;
  */
 
 @NullMarked
-public interface Backend<M> {
+/**
+ * @param <M> the type of marks; may be {@code null} (e.g. {@code Void} for unmarked backends)
+ */
+public interface Backend<M extends @Nullable Object> {
     /**
      * Append a String <code>s</code> to the output. <code>s</code> contains no newlines.
      */

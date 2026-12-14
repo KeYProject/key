@@ -14,7 +14,7 @@ import org.jspecify.annotations.Nullable;
  * far.
  */
 @NullMarked
-public class StringBackend<M> {
+public class StringBackend<M extends @Nullable Object> {
     protected final StringBuilder out;
 
     /**

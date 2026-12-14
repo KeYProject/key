@@ -1,0 +1,139 @@
+/* This file is part of KeY - https://key-project.org
+ * KeY is licensed under the GNU General Public License Version 2,
+ * or (at your option) any later version.
+ * SPDX-License-Identifier: GPL-2.0-or-later */
+
+package org.junit.jupiter.api;
+
+import java.util.function.Supplier;
+
+import org.checkerframework.checker.nullness.qual.EnsuresNonNull;
+import org.checkerframework.checker.nullness.qual.Nullable;
+import org.checkerframework.framework.qual.AnnotatedFor;
+
+/**
+ * JUnit's assertions accept any value, including null: a null argument is a legal input and
+ * simply fails the assertion. The unannotated JUnit API therefore looks non-null to the
+ * nullness checker, which rejects the common test idiom {@code assertNotNull(mayBeNull)}.
+ * This stub restores the real contract:
+ * <ul>
+ * <li>every compared or checked value may be null ({@code @Nullable} on the value parameters,
+ * including the message variants), and</li>
+ * <li>{@code assertNotNull} narrows its argument to non-null after the call
+ * ({@code @EnsuresNonNull}), so a following dereference is accepted.</li>
+ * </ul>
+ * It is a re-specification of a third-party API, not a suppression: the test code keeps its
+ * assertions and their failure messages.
+ */
+@AnnotatedFor("nullness")
+public class Assertions {
+
+    @EnsuresNonNull("#1")
+    public static void assertNotNull(@Nullable Object actual);
+
+    @EnsuresNonNull("#1")
+    public static void assertNotNull(@Nullable Object actual, String message);
+
+    @EnsuresNonNull("#1")
+    public static void assertNotNull(@Nullable Object actual, Supplier<String> messageSupplier);
+
+    public static void assertEquals(short expected, short actual);
+    public static void assertEquals(short expected, @Nullable Short actual);
+    public static void assertEquals(@Nullable Short expected, short actual);
+    public static void assertEquals(@Nullable Short expected, @Nullable Short actual);
+    public static void assertEquals(short expected, short actual, @Nullable String message);
+    public static void assertEquals(short expected, @Nullable Short actual, @Nullable String message);
+    public static void assertEquals(@Nullable Short expected, short actual, @Nullable String message);
+    public static void assertEquals(@Nullable Short expected, @Nullable Short actual, @Nullable String message);
+    public static void assertEquals(short expected, short actual, @Nullable Supplier<String> messageSupplier);
+    public static void assertEquals(short expected, @Nullable Short actual, @Nullable Supplier<String> messageSupplier);
+    public static void assertEquals(@Nullable Short expected, short actual, @Nullable Supplier<String> messageSupplier);
+    public static void assertEquals(@Nullable Short expected, @Nullable Short actual, @Nullable Supplier<String> messageSupplier);
+    public static void assertEquals(byte expected, byte actual);
+    public static void assertEquals(byte expected, @Nullable Byte actual);
+    public static void assertEquals(@Nullable Byte expected, byte actual);
+    public static void assertEquals(@Nullable Byte expected, @Nullable Byte actual);
+    public static void assertEquals(byte expected, byte actual, @Nullable String message);
+    public static void assertEquals(byte expected, @Nullable Byte actual, @Nullable String message);
+    public static void assertEquals(@Nullable Byte expected, byte actual, @Nullable String message);
+    public static void assertEquals(@Nullable Byte expected, @Nullable Byte actual, @Nullable String message);
+    public static void assertEquals(byte expected, byte actual, @Nullable Supplier<String> messageSupplier);
+    public static void assertEquals(byte expected, @Nullable Byte actual, @Nullable Supplier<String> messageSupplier);
+    public static void assertEquals(@Nullable Byte expected, byte actual, @Nullable Supplier<String> messageSupplier);
+    public static void assertEquals(@Nullable Byte expected, @Nullable Byte actual, @Nullable Supplier<String> messageSupplier);
+    public static void assertEquals(int expected, int actual);
+    public static void assertEquals(int expected, @Nullable Integer actual);
+    public static void assertEquals(@Nullable Integer expected, int actual);
+    public static void assertEquals(@Nullable Integer expected, @Nullable Integer actual);
+    public static void assertEquals(int expected, int actual, @Nullable String message);
+    public static void assertEquals(int expected, @Nullable Integer actual, @Nullable String message);
+    public static void assertEquals(@Nullable Integer expected, int actual, @Nullable String message);
+    public static void assertEquals(@Nullable Integer expected, @Nullable Integer actual, @Nullable String message);
+    public static void assertEquals(int expected, int actual, @Nullable Supplier<String> messageSupplier);
+    public static void assertEquals(int expected, @Nullable Integer actual, @Nullable Supplier<String> messageSupplier);
+    public static void assertEquals(@Nullable Integer expected, int actual, @Nullable Supplier<String> messageSupplier);
+    public static void assertEquals(@Nullable Integer expected, @Nullable Integer actual, @Nullable Supplier<String> messageSupplier);
+    public static void assertEquals(long expected, long actual);
+    public static void assertEquals(long expected, @Nullable Long actual);
+    public static void assertEquals(@Nullable Long expected, long actual);
+    public static void assertEquals(@Nullable Long expected, @Nullable Long actual);
+    public static void assertEquals(long expected, long actual, @Nullable String message);
+    public static void assertEquals(long expected, @Nullable Long actual, @Nullable String message);
+    public static void assertEquals(@Nullable Long expected, long actual, @Nullable String message);
+    public static void assertEquals(@Nullable Long expected, @Nullable Long actual, @Nullable String message);
+    public static void assertEquals(long expected, long actual, @Nullable Supplier<String> messageSupplier);
+    public static void assertEquals(long expected, @Nullable Long actual, @Nullable Supplier<String> messageSupplier);
+    public static void assertEquals(@Nullable Long expected, long actual, @Nullable Supplier<String> messageSupplier);
+    public static void assertEquals(@Nullable Long expected, @Nullable Long actual, @Nullable Supplier<String> messageSupplier);
+    public static void assertEquals(float expected, float actual);
+    public static void assertEquals(float expected, @Nullable Float actual);
+    public static void assertEquals(@Nullable Float expected, float actual);
+    public static void assertEquals(@Nullable Float expected, @Nullable Float actual);
+    public static void assertEquals(float expected, float actual, @Nullable String message);
+    public static void assertEquals(float expected, @Nullable Float actual, @Nullable String message);
+    public static void assertEquals(@Nullable Float expected, float actual, @Nullable String message);
+    public static void assertEquals(@Nullable Float expected, @Nullable Float actual, @Nullable String message);
+    public static void assertEquals(float expected, float actual, @Nullable Supplier<String> messageSupplier);
+    public static void assertEquals(float expected, @Nullable Float actual, @Nullable Supplier<String> messageSupplier);
+    public static void assertEquals(@Nullable Float expected, float actual, @Nullable Supplier<String> messageSupplier);
+    public static void assertEquals(@Nullable Float expected, @Nullable Float actual, @Nullable Supplier<String> messageSupplier);
+    public static void assertEquals(float expected, float actual, float messageSupplier);
+    public static void assertEquals(float expected, float actual, float delta, @Nullable String message);
+    public static void assertEquals(float expected, float actual, float delta, @Nullable Supplier<String> message);
+    public static void assertEquals(double expected, double actual);
+    public static void assertEquals(double expected, @Nullable Double actual);
+    public static void assertEquals(@Nullable Double expected, double actual);
+    public static void assertEquals(@Nullable Double expected, @Nullable Double actual);
+    public static void assertEquals(double expected, double actual, @Nullable String message);
+    public static void assertEquals(double expected, @Nullable Double actual, @Nullable String message);
+    public static void assertEquals(@Nullable Double expected, double actual, @Nullable String message);
+    public static void assertEquals(@Nullable Double expected, @Nullable Double actual, @Nullable String message);
+    public static void assertEquals(double expected, double actual, @Nullable Supplier<String> messageSupplier);
+    public static void assertEquals(double expected, @Nullable Double actual, @Nullable Supplier<String> messageSupplier);
+    public static void assertEquals(@Nullable Double expected, double actual, @Nullable Supplier<String> messageSupplier);
+    public static void assertEquals(@Nullable Double expected, @Nullable Double actual, @Nullable Supplier<String> messageSupplier);
+    public static void assertEquals(double expected, double actual, double messageSupplier);
+    public static void assertEquals(double expected, double actual, double delta, @Nullable String message);
+    public static void assertEquals(double expected, double actual, double delta, @Nullable Supplier<String> message);
+    public static void assertEquals(char expected, char actual);
+    public static void assertEquals(char expected, @Nullable Character actual);
+    public static void assertEquals(@Nullable Character expected, char actual);
+    public static void assertEquals(@Nullable Character expected, @Nullable Character actual);
+    public static void assertEquals(char expected, char actual, @Nullable String message);
+    public static void assertEquals(char expected, @Nullable Character actual, @Nullable String message);
+    public static void assertEquals(@Nullable Character expected, char actual, @Nullable String message);
+    public static void assertEquals(@Nullable Character expected, @Nullable Character actual, @Nullable String message);
+    public static void assertEquals(char expected, char actual, @Nullable Supplier<String> messageSupplier);
+    public static void assertEquals(char expected, @Nullable Character actual, @Nullable Supplier<String> messageSupplier);
+    public static void assertEquals(@Nullable Character expected, char actual, @Nullable Supplier<String> messageSupplier);
+    public static void assertEquals(@Nullable Character expected, @Nullable Character actual, @Nullable Supplier<String> messageSupplier);
+    public static void assertEquals(@Nullable Object expected, @Nullable Object actual);
+    public static void assertEquals(@Nullable Object expected, @Nullable Object actual, @Nullable String message);
+    public static void assertEquals(@Nullable Object expected, @Nullable Object actual, @Nullable Supplier<String> messageSupplier);
+    public static void assertSame(@Nullable Object expected, @Nullable Object actual);
+    public static void assertSame(@Nullable Object expected, @Nullable Object actual, @Nullable String message);
+    public static void assertSame(@Nullable Object expected, @Nullable Object actual, @Nullable Supplier<String> messageSupplier);
+    public static void assertNotSame(@Nullable Object unexpected, @Nullable Object actual);
+    public static void assertNotSame(@Nullable Object unexpected, @Nullable Object actual, @Nullable String message);
+    public static void assertNotSame(@Nullable Object unexpected, @Nullable Object actual, @Nullable Supplier<String> messageSupplier);
+}

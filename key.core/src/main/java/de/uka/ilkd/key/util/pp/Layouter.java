@@ -162,7 +162,7 @@ import org.jspecify.annotations.Nullable;
  */
 
 @NullMarked
-public class Layouter<M> {
+public class Layouter<M extends @Nullable Object> {
 
     /** The Printer used for output. */
     private final Printer<M> out;
@@ -648,7 +648,7 @@ public class Layouter<M> {
     /**
      * A stream token.
      */
-    private static abstract class StreamToken<M> {
+    private static abstract class StreamToken<M extends @Nullable Object> {
         /** Send this token to the Printer {@link #out}. */
         abstract void print(Printer<M> out);
 
@@ -682,7 +682,7 @@ public class Layouter<M> {
     }
 
     /** A token corresponding to a <code>print</code> call. */
-    private static class StringToken<M> extends StreamToken<M> {
+    private static class StringToken<M extends @Nullable Object> extends StreamToken<M> {
         final String s;
 
         StringToken(String s) {
@@ -699,7 +699,8 @@ public class Layouter<M> {
     }
 
     /** A token corresponding to an <code>ind</code> call. */
-    private static class IndentationToken<M> extends StreamToken<M> {
+    private static class IndentationToken<M extends @Nullable Object>
+            extends StreamToken<M> {
         protected final int width;
         protected final int offset;
 
@@ -718,7 +719,8 @@ public class Layouter<M> {
     }
 
     /** Superclass of tokens which calculate their followingSize. */
-    private static abstract class SizeCalculatingToken<M> extends StreamToken<M> {
+    private static abstract class SizeCalculatingToken<M extends @Nullable Object>
+            extends StreamToken<M> {
         protected final int begin;
         /** negative means that end has not been set yet. */
         protected int end = -1;
@@ -748,7 +750,8 @@ public class Layouter<M> {
     }
 
     /** A token corresponding to a <code>brk</code> call. */
-    private static class BreakToken<M> extends SizeCalculatingToken<M> {
+    private static class BreakToken<M extends @Nullable Object>
+            extends SizeCalculatingToken<M> {
         protected final int width;
         protected final int offset;
 
@@ -768,7 +771,8 @@ public class Layouter<M> {
     }
 
     /** A token corresponding to a <code>begin</code> call. */
-    private static class OpenBlockToken<M> extends SizeCalculatingToken<M> {
+    private static class OpenBlockToken<M extends @Nullable Object>
+            extends SizeCalculatingToken<M> {
         protected final boolean consistent;
         protected final boolean relative;
         protected final int indent;
@@ -790,7 +794,8 @@ public class Layouter<M> {
     }
 
     /** A token corresponding to an <code>end</code> call. */
-    private static class CloseBlockToken<M> extends StreamToken<M> {
+    private static class CloseBlockToken<M extends @Nullable Object>
+            extends StreamToken<M> {
         CloseBlockToken() {}
 
         void print(Printer<M> out) {
@@ -804,7 +809,8 @@ public class Layouter<M> {
     }
 
     /** A token corresponding to a <code>mark</code> call. */
-    private static class MarkToken<M> extends StreamToken<M> {
+    private static class MarkToken<M extends @Nullable Object>
+            extends StreamToken<M> {
         protected final @Nullable M o;
 
         MarkToken(@Nullable M o) {
