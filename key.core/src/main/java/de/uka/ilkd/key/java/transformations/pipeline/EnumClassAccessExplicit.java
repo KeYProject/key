@@ -10,10 +10,10 @@ import com.github.javaparser.ast.expr.*;
 import com.github.javaparser.ast.stmt.SwitchEntry;
 import com.github.javaparser.symbolsolver.javaparsermodel.declarations.JavaParserEnumConstantDeclaration;
 
-import static com.github.javaparser.ast.Modifier.DefaultKeyword.*;
-
-/// This transformation is made to transform any found [EnumDeclaration] into a corresponding
-/// [EnumClassDeclaration].
+/// Qualifies bare enum constant references in `switch` case labels with their enum type, e.g.
+/// `case A:` becomes `case SimpleEnum.A:`. This has to happen before [EnumClassBuilder] rewrites
+/// the enum declaration into a plain class, because afterwards the constant would no longer be in
+/// scope at the case label.
 ///
 /// @author mulbrich, drodt
 /// @version 2026-03-03
@@ -28,9 +28,16 @@ public class EnumClassAccessExplicit extends JavaTransformerAbstract {
         cu.walk(NameExpr.class, it -> {
             if (it.getParentNode().isPresent() && it.getParentNode().get() instanceof SwitchEntry
                     && it.resolve() instanceof JavaParserEnumConstantDeclaration ed) {
-                it.replace(
-                    new FieldAccessExpr(new NameExpr(ed.getType().toString()), ed.getName()));
+                it.replace(new FieldAccessExpr(new NameExpr(enumName(ed)), ed.getName()));
             }
         });
+    }
+
+    private static String enumName(JavaParserEnumConstantDeclaration constant) {
+        return constant.getWrappedNode().getParentNode()
+                .filter(EnumDeclaration.class::isInstance)
+                .map(node -> ((EnumDeclaration) node).getNameAsString())
+                .orElseThrow(() -> new IllegalStateException(
+                    "Enum constant " + constant.getName() + " is not declared inside an enum"));
     }
 }

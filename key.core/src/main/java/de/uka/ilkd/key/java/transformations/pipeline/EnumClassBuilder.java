@@ -19,11 +19,9 @@ import com.github.javaparser.ast.nodeTypes.NodeWithSimpleName;
 import com.github.javaparser.ast.stmt.BlockStmt;
 import com.github.javaparser.ast.stmt.IfStmt;
 import com.github.javaparser.ast.stmt.ReturnStmt;
-import com.github.javaparser.ast.stmt.SwitchEntry;
 import com.github.javaparser.ast.type.ArrayType;
 import com.github.javaparser.ast.type.ClassOrInterfaceType;
 import com.github.javaparser.ast.type.PrimitiveType;
-import com.github.javaparser.symbolsolver.javaparsermodel.declarations.JavaParserEnumConstantDeclaration;
 
 import static com.github.javaparser.ast.Modifier.DefaultKeyword.*;
 
@@ -43,20 +41,12 @@ public class EnumClassBuilder extends JavaTransformerAbstract {
 
     @Override
     public void apply(CompilationUnit cu) {
+        substitutes.clear();
         cu.walk(EnumDeclaration.class, it -> {
-            it.replace(createEnumClassEquivalent(it));
-            substitutes.put(it, createEnumClassEquivalent(it));
+            var equivalent = createEnumClassEquivalent(it);
+            substitutes.put(it, equivalent);
+            it.replace(equivalent);
         });
-        cu.walk(NameExpr.class, it -> {
-            if (it.getParentNode().isPresent() && it.getParentNode().get() instanceof SwitchEntry
-                    && it.resolve() instanceof JavaParserEnumConstantDeclaration ed) {
-                it.replace(
-                    new FieldAccessExpr(new NameExpr(ed.getType().toString()), ed.getName()));
-            }
-        });
-        for (var e : substitutes.entrySet()) {
-            e.getKey().replace(e.getValue());
-        }
     }
 
     /// name of the static variable of the array holding the names of the constants.
