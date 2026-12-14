@@ -141,8 +141,8 @@ public class StatisticsFile implements Serializable {
         boolean printHeader = !statisticsFile.exists();
 
         // Create parent directory if it does not exist yet.
-        if (!statisticsFile.getParentFile().exists()) {
-            statisticsFile.getParentFile().mkdirs();
+        if (!java.util.Objects.requireNonNull(statisticsFile.getParentFile()).exists()) {
+            java.util.Objects.requireNonNull(statisticsFile.getParentFile()).mkdirs();
         }
 
         // Delete old statistics file if it exists already.

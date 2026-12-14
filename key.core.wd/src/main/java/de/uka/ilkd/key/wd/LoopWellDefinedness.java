@@ -69,7 +69,7 @@ public class LoopWellDefinedness extends StatementWellDefinedness {
      *        they
      *        are safe since all involved methods are final, suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     public LoopWellDefinedness(LoopSpecification inv, ImmutableSet<LocationVariable> params,
             Services services) {
         super(inv.getName(), inv.getLoop().getStartPosition().line(), requireTarget(inv),

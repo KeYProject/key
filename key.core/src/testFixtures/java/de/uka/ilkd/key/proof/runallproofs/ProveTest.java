@@ -254,7 +254,8 @@ public class ProveTest {
     // Pair's type parameters cannot be @Nullable, but getProofScript() is @Nullable (auto-mode
     // runs have no proof script); callers null-check the second component.
     @SuppressWarnings("NullAway")
-    private Pair<KeYEnvironment<DefaultUserInterfaceControl>, ProofScript> load(Path keyFile)
+    private Pair<KeYEnvironment<DefaultUserInterfaceControl>, @Nullable ProofScript> load(
+            Path keyFile)
             throws ProblemLoaderException {
         KeYEnvironment<DefaultUserInterfaceControl> env = KeYEnvironment.load(keyFile);
         return new Pair<>(env, env.getProofScript());

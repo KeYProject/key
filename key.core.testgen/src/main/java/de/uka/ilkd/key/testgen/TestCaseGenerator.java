@@ -118,7 +118,7 @@ public class TestCaseGenerator {
      * still under initialization (EISOP initialization check); safe here since all fields are
      * assigned before the call, suppressed with a scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     public TestCaseGenerator(Proof proof, TestGenerationSettings settings, TGReporter log) {
         this.reporter = log;
         this.settings = settings;
@@ -262,7 +262,7 @@ public class TestCaseGenerator {
             }
 
             @Override
-            public FileVisitResult postVisitDirectory(Path dir, IOException exc) {
+            public FileVisitResult postVisitDirectory(Path dir, @Nullable IOException exc) {
                 if (dir.equals(outputDontCopy))
                     return FileVisitResult.SKIP_SUBTREE;
                 return FileVisitResult.CONTINUE;
@@ -546,9 +546,13 @@ public class TestCaseGenerator {
                 }
 
                 ms.addComment("Generated in getRemainingConstants");
-                ms.addStatement("$T $L = $L", getSafeType(c.sort()), c, init);
-                ms.addStatement("$T $L = $L", getSafeType(c.sort()), getPreName(c.toString()),
+                ms.addStatement("$T $L = $L",
+                    java.util.Objects.requireNonNull(getSafeType(c.sort()), "type for " + c.sort()),
+                    c,
                     init);
+                ms.addStatement("$T $L = $L",
+                    java.util.Objects.requireNonNull(getSafeType(c.sort()), "type for " + c.sort()),
+                    getPreName(c.toString()), init);
             }
         }
     }

@@ -11,6 +11,7 @@ import de.uka.ilkd.key.macros.SequentialProofMacro;
 import de.uka.ilkd.key.macros.TryCloseMacro;
 
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 
 /**
@@ -52,7 +53,7 @@ public class AuxiliaryComputationAutoPilotMacro extends ExhaustiveProofMacro {
 
             @Override
             @SuppressWarnings("NullAway") // uncategorized macro: null is deliberate
-            public String getCategory() { return null; }
+            public @Nullable String getCategory() { return null; }
 
             @Override
             public String getDescription() { return "Anonymous Macro"; }
@@ -74,7 +75,7 @@ public class AuxiliaryComputationAutoPilotMacro extends ExhaustiveProofMacro {
 
                     @Override
                     @SuppressWarnings("NullAway") // uncategorized macro: null is deliberate
-                    public String getCategory() { return null; }
+                    public @Nullable String getCategory() { return null; }
 
                     @Override
                     public String getDescription() { return "Anonymous Macro"; }

@@ -85,7 +85,7 @@ public class FullUseInformationFlowContractMacro extends SequentialProofMacro {
      * macro; the base signature is not nullness-annotated and cannot be
      * widened from this module.
      */
-    @SuppressWarnings("nullness:argument.type.incompatible")
+    @SuppressWarnings("argument.type.incompatible")
     private boolean canApplyToSuper(Proof proof, ImmutableList<Goal> goals,
             @Nullable PosInOccurrence posInOcc) {
         return super.canApplyTo(proof, goals, posInOcc);

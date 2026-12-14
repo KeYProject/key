@@ -80,7 +80,7 @@ public class BasicSnippetData {
          * deliberately denotes an absent clause; the map is never read
          * without a preceding null check for the corresponding key.
          */
-        @SuppressWarnings("nullness:argument.type.incompatible")
+        @SuppressWarnings("argument.type.incompatible")
         void putNullable(Key key, @Nullable Object value) {
             assert value == null || key.getType().isInstance(value);
             super.put(key, value);

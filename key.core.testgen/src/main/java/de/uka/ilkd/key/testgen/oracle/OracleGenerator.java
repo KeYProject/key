@@ -77,7 +77,7 @@ public class OracleGenerator {
      * check); safe here since the methods only assign the fields declared above, suppressed
      * with a scoped key.
      */
-    @SuppressWarnings("nullness:method.invocation.invalid")
+    @SuppressWarnings("method.invocation.invalid")
     public OracleGenerator(Services services, ReflectionClassCreator rflCreator, boolean useRFL) {
         this.services = services;
         initOps();
