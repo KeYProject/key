@@ -64,7 +64,6 @@ REMOVE_ANNOTATION : '\\removeAnnotation';
 NOTFREEIN : '\\notFreeIn';
 ISBINDINGEXPR : '\\isBindingExpr';
 PATTERN_INSTANCEOF : '\\isPatternInstanceof';
-ALWAYS_ABNORMALLY_TERMINATES: '\\alwaysAbnormallyTerminates';
 STATIC : '\\static';
 STATICMETHODREFERENCE : '\\staticMethodReference';
 MAXEXPANDMETHOD : '\\mayExpandMethod';

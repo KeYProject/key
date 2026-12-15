@@ -76,9 +76,9 @@ public class RecordClassBuilder extends JavaTransformerAbstract {
                 MethodDeclaration getter = JavaTransformer.implicitlyDeclared(accessor(parameter));
                 clazz.addMember(getter);
                 addGenerated(getter);
+                getter.setData(GENERATED_ACCESSOR, Boolean.TRUE);
                 // only generated accessors are guaranteed not to throw; record patterns over a
                 // record with an explicit accessor need MatchException handling and are rejected.
-                // The @Generated annotation on the accessor records that it was generated here.
             }
         }
 

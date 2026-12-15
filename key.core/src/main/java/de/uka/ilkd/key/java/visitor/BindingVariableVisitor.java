@@ -7,9 +7,6 @@ package de.uka.ilkd.key.java.visitor;
 import java.util.*;
 
 import de.uka.ilkd.key.java.KeYJavaASTFactory;
-import de.uka.ilkd.key.java.Services;
-import de.uka.ilkd.key.java.ast.Statement;
-import de.uka.ilkd.key.java.ast.declaration.LocalVariableDeclaration;
 import de.uka.ilkd.key.java.ast.declaration.VariableSpecification;
 import de.uka.ilkd.key.java.ast.expression.Expression;
 import de.uka.ilkd.key.java.ast.expression.ParenthesizedExpression;
@@ -19,18 +16,8 @@ import de.uka.ilkd.key.java.ast.pattern.Pattern;
 import de.uka.ilkd.key.java.ast.pattern.RecordPattern;
 import de.uka.ilkd.key.java.ast.pattern.RecordPatternComponent;
 import de.uka.ilkd.key.java.ast.pattern.TypePattern;
-import de.uka.ilkd.key.java.ast.reference.TypeRef;
-import de.uka.ilkd.key.java.ast.statement.JmlAssert;
-import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.op.LocationVariable;
-import de.uka.ilkd.key.nparser.KeyAst;
-import de.uka.ilkd.key.proof.mgt.SpecificationRepository;
-import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLAssertStatement;
-import de.uka.ilkd.key.speclang.jml.translation.ProgramVariableCollection;
-import de.uka.ilkd.key.speclang.njml.JmlFacade;
-import de.uka.ilkd.key.speclang.njml.JmlParser;
 
-import org.key_project.util.collection.ImmutableList;
 
 /**
  * Analyses the pattern variables declared by a binding expression and expands them into the local
@@ -42,10 +29,9 @@ import org.key_project.util.collection.ImmutableList;
  * value of a component is read by invoking the record's accessor method, exactly as specified by
  * JLS 14.30.2.
  * <p>
- * The result is consumed by the pattern-aware taclets: {@code #posBinding} and
- * {@code #negBinding} turn the bindings into local-variable declarations (with the tested
- * expression cast to the pattern type), so that a pattern variable is usable exactly in those
- * branches in which the corresponding check has succeeded.
+ * The result is used by the JML translation and the pattern taclet conditions to decide where a
+ * pattern variable is definitely matched, for example after an {@code if} statement whose then
+ * branch cannot complete normally.
  *
  * @author Alexander Weigl
  */
@@ -250,96 +236,6 @@ public class BindingVariableVisitor {
         return Bindings.empty();
     }
 
-    /**
-     * Rewrites {@code e} so that it can be evaluated by the program calculus: the record patterns
-     * contained in it are replaced by the equivalent plain boolean expressions.
-     *
-     * <p>
-     * A record pattern cannot simply be erased to {@code e instanceof R}: a component type pattern
-     * that is not unconditional does not match {@code null}, and nested record patterns need their
-     * own tests (JLS 14.30.2). Type patterns are left untouched; they are decomposed by the
-     * existing pattern rules.
-     *
-     * @param e the expression to rewrite
-     * @return an expression equivalent to {@code e} that contains no record pattern
-     */
-    public static Expression toTest(Expression e) {
-        if (e instanceof InstanceofPattern io && io.getPattern() instanceof RecordPattern rp) {
-            List<Expression> tests = new ArrayList<>();
-            Expression subject = io.getExpressionAt(0);
-            tests.add(new Instanceof(subject, io.getTypeReference()));
-            addComponentTests(rp, subject, tests);
-            return conjunction(tests);
-        } else if (e instanceof BinaryOperator bo
-                && (bo.getKind() == BinaryOperatorKind.LOGICAL_AND
-                        || bo.getKind() == BinaryOperatorKind.LOGICAL_OR)) {
-            Expression left = toTest(bo.getExpressionAt(0));
-            Expression right = toTest(bo.getExpressionAt(1));
-            if (left == bo.getExpressionAt(0) && right == bo.getExpressionAt(1)) {
-                return bo;
-            }
-            return new BinaryOperator(bo.getPositionInfo(), List.of(bo.getComments()), bo.getKind(),
-                left, right);
-        } else if (e instanceof UnaryOperator not && not.kind == UnaryOperatorKind.LOGICAL_NOT) {
-            Expression child = toTest(not.getExpressionAt(0));
-            if (child == not.getExpressionAt(0)) {
-                return not;
-            }
-            return new UnaryOperator(not.getPositionInfo(), List.of(not.getComments()), not.kind,
-                child);
-        } else if (e instanceof Conditional cond) {
-            Expression condition = toTest(cond.getExpressionAt(0));
-            Expression thenBranch = toTest(cond.getExpressionAt(1));
-            Expression elseBranch = toTest(cond.getExpressionAt(2));
-            if (condition == cond.getExpressionAt(0) && thenBranch == cond.getExpressionAt(1)
-                    && elseBranch == cond.getExpressionAt(2)) {
-                return cond;
-            }
-            return new Conditional(cond.getPositionInfo(), List.of(cond.getComments()), condition,
-                thenBranch, elseBranch);
-        } else if (e instanceof ParenthesizedExpression p) {
-            Expression child = toTest(p.getExpressionAt(0));
-            if (child == p.getExpressionAt(0)) {
-                return p;
-            }
-            return new ParenthesizedExpression(p.getPositionInfo(), List.of(p.getComments()),
-                child);
-        }
-        return e;
-    }
-
-    /**
-     * Adds the tests for the components of a record pattern.
-     *
-     * @param pattern the record pattern whose components are tested
-     * @param subject the expression that is known to be an instance of the record type
-     * @param tests the list the generated tests are appended to
-     */
-    private static void addComponentTests(RecordPattern pattern, Expression subject,
-            List<Expression> tests) {
-        Expression receiver =
-            new ParenthesizedExpression(new TypeCast(subject, pattern.getTypeReference()));
-        for (RecordPatternComponent component : pattern.getComponents()) {
-            Expression value = methodCall(receiver, component);
-            Pattern nested = component.getPattern();
-            if (nested instanceof TypePattern typePattern) {
-                tests.add(new Instanceof(value, typePattern.getTypeReference()));
-            } else if (nested instanceof RecordPattern recordPattern) {
-                tests.add(new Instanceof(value, recordPattern.getTypeReference()));
-                addComponentTests(recordPattern, value, tests);
-            }
-            // An AnyPattern matches every value (including null): no test.
-        }
-    }
-
-    private static Expression conjunction(List<Expression> tests) {
-        Expression result = tests.get(0);
-        for (int i = 1; i < tests.size(); i++) {
-            result = KeYJavaASTFactory.logicalAndOperator(result, tests.get(i));
-        }
-        return result;
-    }
-
     private static Expression methodCall(Expression receiver, RecordPatternComponent component) {
         return KeYJavaASTFactory.methodCall(
             (de.uka.ilkd.key.java.ast.reference.ReferencePrefix) receiver,
@@ -375,63 +271,6 @@ public class BindingVariableVisitor {
         var result = new LinkedHashMap<>(a);
         result.putAll(b);
         return result;
-    }
-
-    /**
-     * Turns a binding (a map from pattern variables to their cast expressions) into a sequence of
-     * local variable declarations of the form {@code Type var = (Type) expr;}.
-     * <p>
-     * The declarations introduce the pattern variables of an {@code instanceof} pattern so that
-     * they are usable in the branch of a conditional in which the analyzed expression is known to
-     * evaluate to the corresponding truth value, see {@link #analyze(Expression)}.
-     *
-     * @param bindings a binding according to {@link Bindings#whenTrue()} or
-     *        {@link Bindings#whenFalse()}
-     * @param services the services used to convert the bound expression for the identity
-     *        assumption
-     * @return one fresh {@link LocalVariableDeclaration} per bound pattern variable, each
-     *         followed by the assumption {@code expr == var} when it can be built
-     */
-    public static Statement[] toStatements(Map<LocationVariable, Expression> bindings,
-            Services services) {
-        var result = new ArrayList<Statement>();
-        for (var entry : bindings.entrySet()) {
-            var variable = entry.getKey();
-            result.add(new LocalVariableDeclaration(
-                new TypeRef(variable.getKeYJavaType()),
-                new VariableSpecification(variable, entry.getValue(),
-                    variable.getKeYJavaType())));
-            var assumption = equalityAssumption(variable, entry.getValue(), services);
-            if (assumption != null) {
-                result.add(assumption);
-            }
-        }
-        return result.toArray(Statement[]::new);
-    }
-
-    private static JmlAssert equalityAssumption(LocationVariable variable,
-            Expression boundExpression,
-            Services services) {
-        var value = boundExpression instanceof TypeCast cast ? cast.getExpressionAt(0)
-                : boundExpression;
-        final JTerm valueTerm;
-        try {
-            valueTerm = services.getTypeConverter().convertToLogicElement(value, null);
-        } catch (RuntimeException e) {
-            return null;
-        }
-        var termBuilder = services.getTermBuilder();
-        var equality = termBuilder.equals(valueTerm, termBuilder.var(variable));
-
-        var condition = (JmlParser.ExpressionContext) JmlFacade.parseExpr("true");
-        var construct = new TextualJMLAssertStatement(TextualJMLAssertStatement.Kind.ASSUME,
-            new KeyAst.Expression(condition));
-        var assumption = new JmlAssert(TextualJMLAssertStatement.Kind.ASSUME, construct, null);
-        var variables = new ProgramVariableCollection(null, ImmutableList.nil(), null, null,
-            Map.of(), Map.of(), Map.of(), Map.of());
-        services.getSpecificationRepository().addStatementSpec(assumption,
-            new SpecificationRepository.JmlStatementSpec(variables, ImmutableList.of(equality)));
-        return assumption;
     }
 
     private static void requireDisjoint(Map<LocationVariable, Expression> a,

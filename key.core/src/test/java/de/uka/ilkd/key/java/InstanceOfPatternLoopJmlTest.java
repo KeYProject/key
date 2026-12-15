@@ -21,6 +21,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class InstanceOfPatternLoopJmlTest {
 
     private void prove(Path tempDir, String className, String source) throws Exception {
+        prove(tempDir, className, source, StrategyProperties.LOOP_SCOPE_EXPAND);
+    }
+
+    private void prove(Path tempDir, String className, String source, String loopOption)
+            throws Exception {
         Path file = tempDir.resolve(className + ".java");
         Files.writeString(file, source);
         KeYEnvironment<?> environment = KeYEnvironment.load(file);
@@ -29,8 +34,7 @@ class InstanceOfPatternLoopJmlTest {
             Proof proof =
                 environment.createProof(contract.createProofObl(environment.getInitConfig()));
             var props = proof.getSettings().getStrategySettings().getActiveStrategyProperties();
-            props.setProperty(StrategyProperties.LOOP_OPTIONS_KEY,
-                StrategyProperties.LOOP_SCOPE_EXPAND);
+            props.setProperty(StrategyProperties.LOOP_OPTIONS_KEY, loopOption);
             proof.setActiveStrategy(proof.getActiveStrategyFactory().create(proof, props));
             ProofStarter starter = new ProofStarter(false);
             starter.init(proof);
@@ -129,5 +133,28 @@ class InstanceOfPatternLoopJmlTest {
                     }
                 }
                 """);
+    }
+
+    @Test
+    void whileLoopInvariantIsPreserved(@TempDir Path tempDir) throws Exception {
+        prove(tempDir, "WhileInvariant", """
+                public class WhileInvariant {
+                    /*@ normal_behavior
+                      @ requires k >= 0 && o instanceof String;
+                      @ ensures \\result == k;
+                      @*/
+                    public static int m(Object o, int k) {
+                        int n = 0;
+                        /*@ loop_invariant 0 <= n && n <= k;
+                          @ decreases k - n;
+                          @ assignable \\strictly_nothing;
+                          @*/
+                        while (o instanceof String s && n < k) {
+                            n++;
+                        }
+                        return n;
+                    }
+                }
+                """, StrategyProperties.LOOP_SCOPE_INV_TACLET);
     }
 }

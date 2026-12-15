@@ -10,6 +10,7 @@ import java.nio.file.Path;
 import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.settings.ProofIndependentSettings;
+import de.uka.ilkd.key.strategy.StrategyProperties;
 import de.uka.ilkd.key.util.ProofStarter;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -17,6 +18,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -151,6 +153,364 @@ class PatternSoundnessTest {
                 obs = i;
                 """;
         assertOpen(program, "obs != 1", true);
+    }
+
+    @Test
+    void u01_ifAbortThenReevaluates() throws Exception {
+        String template = """
+                public class Demos {
+                    public static class A { public int g; public A next; }
+                    /*@ public normal_behavior
+                      @   ensures %s;
+                      @*/
+                    public static int u01() {
+                        Object[] arr = new Object[2];
+                        arr[0] = new A();
+                        arr[1] = new A();
+                        int i = 0;
+                        if (arr[i++] instanceof A a) {
+                            return i;
+                        }
+                        return 0;
+                    }
+                }
+                """;
+        assertOpenContract(template.formatted("\\result != 1"), "u01");
+        assertClosingContract(template.formatted("\\result == 1"), "u01-true");
+    }
+
+    @Test
+    void u02_ifAbortAfterReevaluates() throws Exception {
+        String template = """
+                public class Demos {
+                    public static class A { public int g; public A next; }
+                    /*@ public normal_behavior
+                      @   ensures %s;
+                      @*/
+                    public static int u02() {
+                        Object[] arr = new Object[2];
+                        arr[0] = new A();
+                        arr[1] = new A();
+                        int i = 0;
+                        if (!(arr[i++] instanceof A a)) {
+                            return 0;
+                        }
+                        return i;
+                    }
+                }
+                """;
+        assertOpenContract(template.formatted("\\result != 1"), "u02");
+        assertClosingContract(template.formatted("\\result == 1"), "u02-true");
+    }
+
+    @Test
+    void u03_ifAbortStaleBinding() throws Exception {
+        String template = """
+                public class Demos {
+                    public static class A { public int g; public A next; }
+                    /*@ public normal_behavior
+                      @   ensures %s;
+                      @*/
+                    public static boolean u03() {
+                        Object o = new A();
+                        if (o instanceof A a && (o = null) == null) {
+                            return a == null;
+                        }
+                        return false;
+                    }
+                }
+                """;
+        assertOpenContract(template.formatted("\\result"), "u03");
+        assertClosingContract(template.formatted("!\\result"), "u03-true");
+    }
+
+    @Test
+    void u04_ifAbortSpuriousClassCast() throws Exception {
+        String open = """
+                public class Demos {
+                    public static class A { public int g; public A next; }
+                    /*@ public behavior
+                      @   ensures false;
+                      @   signals (Throwable t) true;
+                      @*/
+                    public static void u04() {
+                        Object o = new A();
+                        if (o instanceof A a && (o = new Object()) != null) {
+                            return;
+                        }
+                    }
+                }
+                """;
+        assertOpenContract(open, "u04");
+        String closing = """
+                public class Demos {
+                    public static class A { public int g; public A next; }
+                    /*@ public normal_behavior
+                      @   ensures true;
+                      @*/
+                    public static void u04() {
+                        Object o = new A();
+                        if (o instanceof A a && (o = new Object()) != null) {
+                            return;
+                        }
+                    }
+                }
+                """;
+        assertClosingContract(closing, "u04-true");
+    }
+
+    @Test
+    void u05_whileReevaluates() throws Exception {
+        String template = """
+                public class Demos {
+                    public static class A { public int g; public A next; }
+                    /*@ public normal_behavior
+                      @   ensures %s;
+                      @*/
+                    public static int u05() {
+                        Object[] arr = new Object[3];
+                        arr[0] = new A();
+                        arr[1] = new A();
+                        arr[2] = new Object();
+                        int i = 0;
+                        int n = 0;
+                        while (arr[i++] instanceof A a) {
+                            n++;
+                        }
+                        return n;
+                    }
+                }
+                """;
+        assertOpenContract(template.formatted("\\result != 2"), "u05");
+        assertClosingContract(template.formatted("\\result == 2"), "u05-true");
+    }
+
+    @Test
+    void u06_whileStaleBinding() throws Exception {
+        String template = """
+                public class Demos {
+                    public static class A { public int g; public A next; }
+                    /*@ public normal_behavior
+                      @   ensures %s;
+                      @*/
+                    public static boolean u06() {
+                        Object o = new A();
+                        A r = new A();
+                        while (o instanceof A a && (o = null) == null) {
+                            r = a;
+                        }
+                        return r == null;
+                    }
+                }
+                """;
+        assertOpenContract(template.formatted("\\result"), "u06");
+        assertClosingContract(template.formatted("!\\result"), "u06-true");
+    }
+
+    @Test
+    void u07_recordIfAbortReevaluates() throws Exception {
+        String source = """
+                public class Demos {
+                    public static class A { public int g; public A next; }
+                    public static record R(Object c) { }
+                    /*@ public normal_behavior
+                      @   ensures \\result != 1;
+                      @*/
+                    public static int u07() {
+                        R r = new R(new A());
+                        Object[] arr = new Object[4];
+                        arr[0] = r;
+                        arr[1] = r;
+                        arr[2] = r;
+                        arr[3] = r;
+                        int i = 0;
+                        if (arr[i++] instanceof R(A x)) {
+                            return i;
+                        }
+                        return 0;
+                    }
+                }
+                """;
+        assertOpenContract(source, "u07");
+    }
+
+    @Test
+    void u08_recordIfAbortNoMatchException() throws Exception {
+        String source = """
+                public class Demos {
+                    public static class A { public int g; public A next; }
+                    public static record T(A c) {
+                        public A c() {
+                            A z = null;
+                            return z.next;
+                        }
+                    }
+                    /*@ public exceptional_behavior
+                      @   signals_only NullPointerException;
+                      @*/
+                    public static void u08() {
+                        Object o = new T(new A());
+                        if (o instanceof T(A x)) {
+                            return;
+                        }
+                    }
+                }
+                """;
+        assertLoadRejected(source, "explicit accessor");
+    }
+
+    @Test
+    void u13_generatedNamedAccessorDoesNotCount() throws Exception {
+        String source = """
+                public class Demos {
+                    public static class A { public int g; public A next; }
+                    @interface Generated { }
+                    public static record G(A c) {
+                        @Generated
+                        public A c() {
+                            A z = null;
+                            return z.next;
+                        }
+                    }
+                    /*@ public exceptional_behavior
+                      @   signals_only NullPointerException;
+                      @*/
+                    public static void m() {
+                        Object o = new G(new A());
+                        if (o instanceof G(A x)) { }
+                    }
+                }
+                """;
+        assertLoadRejected(source, "explicit accessor");
+    }
+
+    @Test
+    void u11_forReevaluates() throws Exception {
+        String template = """
+                public class Demos {
+                    public static class A { public int g; public A next; }
+                    /*@ public normal_behavior
+                      @   ensures %s;
+                      @*/
+                    public static int u11() {
+                        Object[] arr = new Object[3];
+                        arr[0] = new A();
+                        arr[1] = new A();
+                        arr[2] = new Object();
+                        int i = 0;
+                        int n = 0;
+                        for (int k = 0; arr[i++] instanceof A a; k++) {
+                            n++;
+                        }
+                        return n;
+                    }
+                }
+                """;
+        assertOpenContract(template.formatted("\\result != 2"), "u11");
+        assertClosingContract(template.formatted("\\result == 2"), "u11-true");
+    }
+
+    @Test
+    void u12_doReevaluates() throws Exception {
+        String template = """
+                public class Demos {
+                    public static class A { public int g; public A next; }
+                    /*@ public normal_behavior
+                      @   ensures %s;
+                      @*/
+                    public static int u12() {
+                        Object[] arr = new Object[3];
+                        arr[0] = new A();
+                        arr[1] = new A();
+                        arr[2] = new Object();
+                        int i = 0;
+                        int n = 0;
+                        do {
+                            n++;
+                        } while (arr[i++] instanceof A a);
+                        return n;
+                    }
+                }
+                """;
+        assertOpenContract(template.formatted("\\result != 3"), "u12");
+        assertClosingContract(template.formatted("\\result == 3"), "u12-true");
+    }
+
+    @Test
+    void u14_recordWithOwnAccessorIsRejectedAtLoadTime() throws Exception {
+        String source = """
+                public class Demos {
+                    public static class A { public int g; public A next; }
+                    public static record T(A c) {
+                        public A c() {
+                            A z = null;
+                            return z.next;
+                        }
+                    }
+                    /*@ public exceptional_behavior
+                      @   signals_only NullPointerException;
+                      @*/
+                    public static void u14() {
+                        Object o = new T(new A());
+                        if (o instanceof T(A x)) { }
+                    }
+                }
+                """;
+        assertLoadRejected(source, "explicit accessor");
+    }
+
+    private void assertOpenContract(String source, String label) throws Exception {
+        assertFalse(proveContract(source), () -> "The contract must stay open for " + label
+            + ":\n" + source);
+    }
+
+    private void assertClosingContract(String source, String label) throws Exception {
+        assertTrue(proveContract(source), () -> "The contract must close for " + label + ":\n"
+            + source);
+    }
+
+    private void assertLoadRejected(String source, String expectedMessage) throws Exception {
+        ProofIndependentSettings.DEFAULT_INSTANCE.getGeneralSettings().setUseJML(true);
+        Path dir = Files.createTempDirectory(tempDir, "reject");
+        Path file = dir.resolve("Demos.java");
+        Files.writeString(file, source);
+        Throwable thrown = assertThrows(Throwable.class, () -> {
+            KeYEnvironment<?> environment = KeYEnvironment.load(file);
+            environment.dispose();
+        });
+        StringBuilder messages = new StringBuilder();
+        for (Throwable t = thrown; t != null; t = t.getCause()) {
+            messages.append(t.getMessage()).append('\n');
+        }
+        assertTrue(messages.toString().contains(expectedMessage),
+            () -> "Expected load failure containing '" + expectedMessage + "' but was:\n"
+                + messages);
+    }
+
+    private boolean proveContract(String source) throws Exception {
+        ProofIndependentSettings.DEFAULT_INSTANCE.getGeneralSettings().setUseJML(true);
+        Path dir = Files.createTempDirectory(tempDir, "contract");
+        Path file = dir.resolve("Demos.java");
+        Files.writeString(file, source);
+        KeYEnvironment<?> environment = KeYEnvironment.load(file);
+        try {
+            var contract = environment.getProofContracts().getFirst();
+            Proof proof =
+                environment.createProof(contract.createProofObl(environment.getInitConfig()));
+            var props = proof.getSettings().getStrategySettings().getActiveStrategyProperties();
+            props.setProperty(StrategyProperties.LOOP_OPTIONS_KEY,
+                StrategyProperties.LOOP_SCOPE_EXPAND);
+            props.setProperty(StrategyProperties.METHOD_OPTIONS_KEY,
+                StrategyProperties.METHOD_EXPAND);
+            proof.setActiveStrategy(proof.getActiveStrategyFactory().create(proof, props));
+            ProofStarter starter = new ProofStarter(false);
+            starter.setMaxRuleApplications(50_000);
+            starter.init(proof);
+            starter.start();
+            return proof.closed();
+        } finally {
+            environment.dispose();
+        }
     }
 
     private void assertProvable(String program, String formula, boolean assertions)
