@@ -273,15 +273,15 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
             Services services, IProgramMethod pm, KeYJavaType kjt,
             JModality.JavaModalityKind modalityKind) {
         ImmutableSet<FunctionalOperationContract> result =
-            services.getContractRegistry().getOperationContracts(kjt, pm, modalityKind);
+            services.getJavaInfo().getOperationContracts(kjt, pm, modalityKind);
 
         // in box modalities, diamond contracts may be applied as well
         if (modalityKind == JModality.JavaModalityKind.BOX) {
             result = result.union(
-                services.getContractRegistry().getOperationContracts(kjt, pm,
+                services.getJavaInfo().getOperationContracts(kjt, pm,
                     JModality.JavaModalityKind.DIA));
         } else if (modalityKind == JModality.JavaModalityKind.BOX_TRANSACTION) {
-            result = result.union(services.getContractRegistry().getOperationContracts(kjt,
+            result = result.union(services.getJavaInfo().getOperationContracts(kjt,
                 pm, JModality.JavaModalityKind.DIA_TRANSACTION));
         }
 
@@ -863,7 +863,7 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
          */
         private List<KeYJavaType> specifyingClasses() {
             final List<KeYJavaType> result = new ArrayList<>();
-            for (Contract atomic : services.getContractRegistry().splitContract(contract)) {
+            for (Contract atomic : services.getJavaInfo().splitContract(contract)) {
                 final KeYJavaType specifiedIn =
                     ((FunctionalOperationContract) atomic).getSpecifiedIn();
                 if (!result.contains(specifiedIn)) {

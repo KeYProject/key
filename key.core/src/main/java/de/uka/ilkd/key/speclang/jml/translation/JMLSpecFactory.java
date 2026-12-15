@@ -10,6 +10,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import de.uka.ilkd.key.axiom_abstraction.predicateabstraction.AbstractionPredicate;
+import de.uka.ilkd.key.java.JavaInfo;
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.*;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
@@ -2317,7 +2318,7 @@ public class JMLSpecFactory {
      * @throws SLTranslationException may be thrown during contract extraction
      */
     public void createContractsFromInitiallyClauses() throws SLTranslationException {
-        final var registry = services.getContractRegistry();
+        final var registry = services.getJavaInfo();
         for (KeYJavaType kjt : initiallyClauses.keySet()) {
             for (InitiallyClause inv : initiallyClauses.get(kjt)) {
                 createContractsFromInitiallyClause(inv, kjt, registry);
@@ -2342,7 +2343,7 @@ public class JMLSpecFactory {
      * @throws SLTranslationException during contract construction from history constraint
      */
     private void createContractsFromInitiallyClause(InitiallyClause inv, KeYJavaType kjt,
-            ContractRegistry registry) throws SLTranslationException {
+            de.uka.ilkd.key.java.JavaInfo registry) throws SLTranslationException {
         if (!kjt.equals(inv.getKJT())) {
             inv = inv.setKJT(kjt);
         }

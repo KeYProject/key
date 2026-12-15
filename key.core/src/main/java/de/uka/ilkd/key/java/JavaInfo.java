@@ -23,13 +23,19 @@ import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.JavaBlock;
 import de.uka.ilkd.key.logic.JavaDLFieldNames;
 import de.uka.ilkd.key.logic.op.*;
+import de.uka.ilkd.key.speclang.Contract;
+import de.uka.ilkd.key.speclang.ContractFactory;
+import de.uka.ilkd.key.speclang.FunctionalOperationContract;
 import de.uka.ilkd.key.speclang.HeapContext;
 import de.uka.ilkd.key.speclang.SpecificationElement;
+import de.uka.ilkd.key.util.LimitedObservers;
 
 import org.key_project.logic.Name;
 import org.key_project.logic.sort.Sort;
 import org.key_project.util.ConcurrentLruCache;
+import org.key_project.util.collection.DefaultImmutableSet;
 import org.key_project.util.collection.ImmutableList;
+import org.key_project.util.collection.ImmutableSet;
 import org.key_project.util.collection.Pair;
 
 import org.jspecify.annotations.Nullable;
@@ -1540,6 +1546,454 @@ public final class JavaInfo {
             }
         }
         return method.equals(canonicalMethod);
+    }
+
+    // -------------------------------------------------------------------------
+    // Contracts stored on the Java AST
+    // -------------------------------------------------------------------------
+
+    private @Nullable ContractFactory contractFactory;
+
+    private ContractFactory contractFactory() {
+        if (contractFactory == null) {
+            contractFactory = new ContractFactory(services);
+        }
+        return contractFactory;
+    }
+
+    /**
+     * Returns the Java AST declaration that owns the given contract target. Method contracts live
+     * on the target method declaration; class-level (observer) contracts live on the type
+     * declaration.
+     */
+    private @Nullable JavaDeclaration contractDeclaration(KeYJavaType kjt, IObserverFunction target) {
+        if (target instanceof IProgramMethod pm) {
+            return pm.getMethodDeclaration();
+        }
+        if (kjt.getJavaType() instanceof JavaDeclaration declaration) {
+            return declaration;
+        }
+        return null;
+    }
+
+    private void collectAttachedContracts(JavaDeclaration declaration,
+            Collection<Contract> result, Set<JavaDeclaration> visited) {
+        if (declaration == null || !visited.add(declaration)) {
+            return;
+        }
+        result.addAll(declaration.getContracts());
+        if (declaration instanceof TypeDeclaration td) {
+            for (MemberDeclaration member : td.getMembers()) {
+                if (member instanceof IProgramMethod pm) {
+                    collectAttachedContracts(pm.getMethodDeclaration(), result, visited);
+                } else if (member instanceof JavaDeclaration memberDeclaration) {
+                    collectAttachedContracts(memberDeclaration, result, visited);
+                }
+            }
+        }
+    }
+
+    /**
+     * Returns all contracts attached to Java AST declarations of the loaded types.
+     *
+     * @return all attached contracts, including inherited copies
+     */
+    public ImmutableSet<Contract> getAllContracts() {
+        Set<JavaDeclaration> visited =
+            Collections.newSetFromMap(new IdentityHashMap<>());
+        List<Contract> result = new ArrayList<>();
+        for (KeYJavaType kjt : getAllKeYJavaTypes(true)) {
+            if (kjt.getJavaType() instanceof JavaDeclaration declaration) {
+                collectAttachedContracts(declaration, result, visited);
+            }
+        }
+        return DefaultImmutableSet.fromCollection(result);
+    }
+
+    /**
+     * Returns all (atomic) contracts for the passed target.
+     */
+    public ImmutableSet<Contract> getContracts(KeYJavaType kjt, IObserverFunction target) {
+        target = getCanonicalFormForKJT(Objects.requireNonNull(target),
+            Objects.requireNonNull(kjt));
+        final IObserverFunction canonicalTarget = target;
+        final JavaDeclaration declaration = contractDeclaration(kjt, canonicalTarget);
+        if (declaration == null) {
+            return DefaultImmutableSet.nil();
+        }
+        ImmutableSet<Contract> result = DefaultImmutableSet.nil();
+        for (Contract contract : declaration.getContracts()) {
+            if (contract.getKJT().equals(kjt)
+                    && contract.getTarget().equals(canonicalTarget)) {
+                result = result.add(contract);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Returns all (atomic) operation contracts for the passed operation.
+     */
+    public ImmutableSet<FunctionalOperationContract> getOperationContracts(KeYJavaType kjt,
+            IProgramMethod pm) {
+        ImmutableSet<FunctionalOperationContract> result = DefaultImmutableSet.nil();
+        for (Contract contract : getContracts(kjt, pm)) {
+            if (contract instanceof FunctionalOperationContract operationContract) {
+                result = result.add(operationContract);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Returns all (atomic) operation contracts for the passed operation which refer to the passed
+     * modality.
+     */
+    public ImmutableSet<FunctionalOperationContract> getOperationContracts(KeYJavaType kjt,
+            IProgramMethod pm, JModality.JavaModalityKind modalityKind) {
+        ImmutableSet<FunctionalOperationContract> result = getOperationContracts(kjt, pm);
+        final boolean transactionModality = modalityKind.transaction();
+        final JModality.JavaModalityKind matchModality = transactionModality
+                ? ((modalityKind == JModality.JavaModalityKind.DIA_TRANSACTION)
+                        ? JModality.JavaModalityKind.DIA
+                        : JModality.JavaModalityKind.BOX)
+                : modalityKind;
+        for (FunctionalOperationContract contract : result) {
+            if (!contract.getModalityKind().equals(matchModality)
+                    || (transactionModality && !contract.transactionApplicableContract())) {
+                result = result.remove(contract);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Returns all contracts registered for the passed type name, or the combination of the atomic
+     * contracts named by a combination name.
+     */
+    public @Nullable Contract getContractByName(String name) {
+        if (name == null || name.isEmpty()) {
+            return null;
+        }
+        String[] baseNames = name.split(ContractFactory.CONTRACT_COMBINATION_MARKER);
+        if (baseNames.length == 1) {
+            for (Contract contract : getAllContracts()) {
+                if (contract.getName().equals(baseNames[0])) {
+                    return contract;
+                }
+            }
+            return null;
+        }
+        ImmutableSet<FunctionalOperationContract> baseContracts = DefaultImmutableSet.nil();
+        for (String baseName : baseNames) {
+            Contract found = getContractByName(baseName);
+            if (!(found instanceof FunctionalOperationContract baseContract)) {
+                return null;
+            }
+            baseContracts = baseContracts.add(baseContract);
+        }
+        return combineOperationContracts(baseContracts);
+    }
+
+    /**
+     * Returns a set encompassing the passed contract and all its versions inherited to overriding
+     * methods.
+     */
+    public ImmutableSet<Contract> getInheritedContracts(Contract contract) {
+        ImmutableSet<Contract> result = DefaultImmutableSet.<Contract>nil().add(contract);
+        final ImmutableSet<Pair<KeYJavaType, IObserverFunction>> subs =
+            getOverridingTargets(contract.getKJT(), contract.getTarget());
+        for (Pair<KeYJavaType, IObserverFunction> sub : subs) {
+            for (Contract subContract : getContracts(sub.first, sub.second)) {
+                if (subContract.id() == contract.id()) {
+                    result = result.add(subContract);
+                    break;
+                }
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Returns a set encompassing the passed contracts and all their versions inherited to
+     * overriding methods.
+     */
+    public ImmutableSet<Contract> getInheritedContracts(ImmutableSet<Contract> contractSet) {
+        ImmutableSet<Contract> result = DefaultImmutableSet.nil();
+        for (Contract c : contractSet) {
+            result = result.union(getInheritedContracts(c));
+        }
+        return result;
+    }
+
+    /**
+     * Returns all functions for which contracts are registered in the passed type.
+     */
+    public ImmutableSet<IObserverFunction> getContractTargets(KeYJavaType kjt) {
+        ImmutableSet<IObserverFunction> result = DefaultImmutableSet.nil();
+        for (Contract contract : getAllContracts()) {
+            if (contract.getKJT().equals(kjt)) {
+                result = result.add(contract.getTarget());
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Returns the canonical form of the passed observer function for the passed type: the locally
+     * declared {@link IProgramMethod} that corresponds to {@code obs} by name and parameter types
+     * (so contracts of inherited methods are reachable from the subtype), or the unlimited
+     * observer otherwise.
+     */
+    public IObserverFunction getCanonicalFormForKJT(IObserverFunction obs, KeYJavaType kjt) {
+        assert obs != null;
+        assert kjt != null;
+        if (!(obs instanceof IProgramMethod pm) || obs.getContainerType().equals(kjt)) {
+            return LimitedObservers.unlimitObs(obs);
+        }
+        if (pm.isConstructor()) {
+            assert pm.getContainerType().equals(kjt);
+            return pm;
+        }
+
+        final String name = pm.getMethodDeclaration().getName();
+        final int numParams = pm.getParameterDeclarationCount();
+        final List<IProgramMethod> candidatePMs = getAllProgramMethods(kjt);
+        outer: for (IProgramMethod candidatePM : candidatePMs) {
+            if (candidatePM.getMethodDeclaration().getName().equals(name)
+                    && candidatePM.getParameterDeclarationCount() == numParams) {
+                for (int i = 0; i < numParams; i++) {
+                    if (!candidatePM.getParameterType(i).equals(pm.getParameterType(i))) {
+                        continue outer;
+                    }
+                }
+                return candidatePM;
+            }
+        }
+
+        final var allSupertypes = getAllSupertypes(kjt);
+        allSupertypes.remove(kjt);
+        for (KeYJavaType sup : allSupertypes) {
+            final IProgramMethod result =
+                (IProgramMethod) getCanonicalFormForKJT(obs, sup);
+            if (result != null) {
+                return result;
+            }
+        }
+
+        assert false : "Could not find method " + pm.getName() + " in type " + kjt;
+        return null;
+    }
+
+    private ImmutableSet<Pair<KeYJavaType, IObserverFunction>> getOverridingMethods(KeYJavaType kjt,
+            IProgramMethod pm) {
+        ImmutableList<Pair<KeYJavaType, IObserverFunction>> result = ImmutableList.nil();
+
+        if (pm.isConstructor() || pm.isStatic()) {
+            return DefaultImmutableSet.fromImmutableList(result);
+        }
+
+        assert kjt != null;
+        for (KeYJavaType sub : getAllSubtypes(kjt)) {
+            assert sub != null;
+            final IProgramMethod subPM = (IProgramMethod) getCanonicalFormForKJT(pm, sub);
+            result = result.prepend(new Pair<>(sub, subPM));
+        }
+
+        return DefaultImmutableSet.fromImmutableList(result);
+    }
+
+    /**
+     * Returns all (type, method) pairs that override the passed target: the canonical forms of the
+     * target in all subtypes of the target's type.
+     */
+    public ImmutableSet<Pair<KeYJavaType, IObserverFunction>> getOverridingTargets(
+            KeYJavaType kjt, IObserverFunction target) {
+        if (target instanceof IProgramMethod) {
+            return getOverridingMethods(kjt, (IProgramMethod) target);
+        } else {
+            ImmutableSet<Pair<KeYJavaType, IObserverFunction>> result =
+                DefaultImmutableSet.nil();
+            for (KeYJavaType sub : getAllSubtypes(kjt)) {
+                result = result.add(new Pair<>(sub, target));
+            }
+            return result;
+        }
+    }
+
+    private Contract prepareContract(Contract contract) {
+        assert getCanonicalFormForKJT(contract.getTarget(), contract.getKJT())
+                .equals(contract.getTarget());
+        JavaDeclaration declaration =
+            contractDeclaration(contract.getKJT(), contract.getTarget());
+        int nextId = declaration == null ? 0
+                : declaration.nextContractId(contract.getTypeName());
+        return contract.setID(nextId);
+    }
+
+    private void attachContract(Contract contract, KeYJavaType kjt, IObserverFunction target) {
+        JavaDeclaration declaration = contractDeclaration(kjt, target);
+        if (declaration == null) {
+            throw new IllegalArgumentException(
+                "No Java AST declaration for contract target " + target + " in " + kjt);
+        }
+        declaration.addContract(contract);
+    }
+
+    /**
+     * Attaches the contract directly (no id allocation, inheritance or profile hook). Used by
+     * profile-specific derived contracts such as well-definedness checks.
+     */
+    public void attachContractDirect(Contract contract, KeYJavaType kjt,
+            IObserverFunction target) {
+        attachContract(contract.setTarget(kjt, target), kjt, target);
+    }
+
+    /**
+     * Removes the contract directly from its declaration without notifying profile hooks.
+     */
+    public void detachContractDirect(Contract contract) {
+        final JavaDeclaration declaration =
+            contractDeclaration(contract.getKJT(), contract.getTarget());
+        if (declaration != null) {
+            declaration.removeContract(contract);
+        }
+    }
+
+    /**
+     * Registers the passed (atomic) contract for the given target pair.
+     */
+    public Contract registerContract(Contract contract,
+            Pair<KeYJavaType, IObserverFunction> targetPair) {
+        final KeYJavaType targetKJT = targetPair.first;
+        final IObserverFunction targetMethod = targetPair.second;
+        contract = contract.setTarget(targetKJT, targetMethod);
+        final String name = contract.getName();
+        for (Contract existing : getAllContracts()) {
+            if (existing.getName().equals(name)) {
+                LOGGER.error("Tried to add a contract with a non-unique name: {}", name);
+                return contract;
+            }
+        }
+        assert !name.contains(ContractFactory.CONTRACT_COMBINATION_MARKER)
+                : "Tried to add a contract with a name containing the reserved character "
+                    + ContractFactory.CONTRACT_COMBINATION_MARKER + ": " + name;
+        assert contract.id() != Contract.INVALID_ID
+                : "Tried to add a contract with an invalid id!";
+        attachContract(contract, targetKJT, targetMethod);
+        services.getProfile().contractRegistered(services, contract, targetPair);
+        return contract;
+    }
+
+    /**
+     * Registers the passed contract for all given target pairs.
+     */
+    public void registerContract(Contract contract,
+            ImmutableSet<Pair<KeYJavaType, IObserverFunction>> targets) {
+        for (Pair<KeYJavaType, IObserverFunction> impl : targets) {
+            registerContract(contract, impl);
+        }
+    }
+
+    /**
+     * Removes the contract from its declaration, but keeps its target.
+     */
+    public void unregisterContract(Contract contract) {
+        final JavaDeclaration declaration =
+            contractDeclaration(contract.getKJT(), contract.getTarget());
+        if (declaration != null) {
+            declaration.removeContract(contract);
+        }
+        services.getProfile().contractUnregistered(services, contract);
+    }
+
+    /**
+     * Registers the passed (atomic) contract, and inherits it to all overriding methods.
+     */
+    public void addContract(Contract contract) {
+        contract = prepareContract(contract);
+        final ImmutableSet<Pair<KeYJavaType, IObserverFunction>> impls =
+            getOverridingTargets(contract.getKJT(), contract.getTarget())
+                    .add(new Pair<>(contract.getKJT(), contract.getTarget()));
+        registerContract(contract, impls);
+    }
+
+    /**
+     * Registers the passed (atomic) contract without inheriting it.
+     */
+    public void addContractNoInheritance(Contract contract) {
+        final Contract prepared = prepareContract(contract);
+        registerContract(prepared, new Pair<>(prepared.getKJT(), prepared.getTarget()));
+    }
+
+    /**
+     * Registers the passed contracts.
+     */
+    public void addContracts(ImmutableSet<Contract> toAdd) {
+        for (Contract contract : toAdd) {
+            addContract(contract);
+        }
+    }
+
+    /**
+     * Creates a combined contract out of the passed atomic contracts.
+     */
+    public FunctionalOperationContract combineOperationContracts(
+            ImmutableSet<FunctionalOperationContract> toCombine) {
+        assert toCombine != null && !toCombine.isEmpty();
+        for (Contract contract : toCombine) {
+            assert !contract.getName().contains(ContractFactory.CONTRACT_COMBINATION_MARKER)
+                    : "Please combine only atomic contracts!";
+        }
+        FunctionalOperationContract[] contractsArray =
+            toCombine.toArray(new FunctionalOperationContract[toCombine.size()]);
+        Arrays.sort(contractsArray, Comparator.comparing(SpecificationElement::getName));
+        return contractFactory().union(contractsArray);
+    }
+
+    /**
+     * Splits the passed contract into its atomic components.
+     */
+    public ImmutableSet<Contract> splitContract(Contract contract) {
+        ImmutableSet<Contract> result = DefaultImmutableSet.nil();
+        String[] atomicNames =
+            contract.getName().split(ContractFactory.CONTRACT_COMBINATION_MARKER);
+        for (String atomicName : atomicNames) {
+            Contract atomicContract = getContractByName(atomicName);
+            if (atomicContract == null) {
+                return DefaultImmutableSet.nil();
+            }
+            assert atomicContract.getTarget().equals(contract.getTarget());
+            result = result.add(atomicContract);
+        }
+        return result;
+    }
+
+    /**
+     * Adds a new functional (auxiliary) contract derived from the given {@code BlockContract}.
+     */
+    public void addFunctionalBlockContract(
+            de.uka.ilkd.key.speclang.BlockContract contract) {
+        addContract(contractFactory().funcBlock(contract));
+    }
+
+    /**
+     * Adds a new functional (auxiliary) contract derived from the given {@code LoopContract}.
+     */
+    public void addFunctionalLoopContract(de.uka.ilkd.key.speclang.LoopContract contract) {
+        if (contract.isInternalOnly()) {
+            addContract(contractFactory().funcBlock(contract.toBlockContract()));
+        } else {
+            addContract(contractFactory().funcLoop(contract));
+        }
+    }
+
+    /**
+     * Per-type post-processing hook called by the load pipeline after all specifications of a type
+     * have been registered.
+     */
+    public void processJavaType(KeYJavaType kjt) {
+        services.getProfile().processJavaType(services, kjt);
     }
 
     /**

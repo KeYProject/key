@@ -375,7 +375,7 @@ public class KeYFile implements EnvInput {
         ContractsAndInvariantsFinder cinvs =
             new ContractsAndInvariantsFinder(initConfig.getServices(), initConfig.namespaces());
         getParseContext().accept(cinvs);
-        initConfig.getServices().getContractRegistry()
+        initConfig.getServices().getJavaInfo()
                 .addContracts(Immutables.createSetFrom(cinvs.getContracts()));
         initConfig.getServices().getClassAxiomComputer()
                 .addClassInvariants(Immutables.createSetFrom(cinvs.getInvariants()));

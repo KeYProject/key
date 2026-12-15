@@ -29,23 +29,21 @@ public class ClassAxiomComputerWD extends ClassAxiomComputer {
     public void addClassInvariant(ClassInvariant inv) {
         super.addClassInvariant(inv);
 
-        final ContractRegistryWD specRepo =
-            (ContractRegistryWD) services.getContractRegistry();
         final KeYJavaType kjt = inv.getKJT();
         final IObserverFunction target = inv.isStatic() ? services.getJavaInfo().getStaticInv(kjt)
                 : services.getJavaInfo().getInv();
 
-        final ImmutableSet<ClassWellDefinedness> cwds = specRepo.getWdClassChecks(kjt);
+        final ImmutableSet<ClassWellDefinedness> cwds = ContractRegistryWD.getWdClassChecks(services, kjt);
         if (cwds.isEmpty()) {
-            specRepo.registerContractForClassAxioms(
+            ContractRegistryWD.registerContractForClassAxioms(services, 
                 new ClassWellDefinedness(inv, target, null, null, services));
         } else {
             assert cwds.size() == 1;
             ClassWellDefinedness cwd = cwds.iterator().next();
-            specRepo.unregisterContractForClassAxioms(cwd);
+            ContractRegistryWD.unregisterContractForClassAxioms(services, cwd);
             cwd = cwd.combine(new ClassWellDefinedness(inv, cwd.getTarget(), null, null, services),
                 services);
-            specRepo.registerContractForClassAxioms(cwd);
+            ContractRegistryWD.registerContractForClassAxioms(services, cwd);
         }
 
         // inherit non-private, non-static invariants
@@ -56,15 +54,15 @@ public class ClassAxiomComputerWD extends ClassAxiomComputer {
                 final IObserverFunction subTarget =
                     subInv.isStatic() ? services.getJavaInfo().getStaticInv(sub)
                             : services.getJavaInfo().getInv();
-                final ImmutableSet<ClassWellDefinedness> subCwds = specRepo.getWdClassChecks(sub);
+                final ImmutableSet<ClassWellDefinedness> subCwds = ContractRegistryWD.getWdClassChecks(services, sub);
                 if (subCwds.isEmpty()) {
-                    specRepo.registerContractForClassAxioms(
+                    ContractRegistryWD.registerContractForClassAxioms(services, 
                         new ClassWellDefinedness(subInv, subTarget, null, null, services));
                 } else {
                     for (ClassWellDefinedness cwd : subCwds) {
-                        specRepo.unregisterContractForClassAxioms(cwd);
+                        ContractRegistryWD.unregisterContractForClassAxioms(services, cwd);
                         cwd.addInv(subInv.getInv(cwd.getOrigVars().self, services));
-                        specRepo.registerContractForClassAxioms(cwd);
+                        ContractRegistryWD.registerContractForClassAxioms(services, cwd);
                     }
                 }
             }

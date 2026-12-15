@@ -1054,7 +1054,7 @@ public abstract class AbstractOperationPO extends AbstractPO {
             final IProgramMethod pm, final Services proofServices) {
         ImmutableList<FunctionalOperationContract> lookupContracts =
             ImmutableList.nil();
-        ImmutableSet<FunctionalOperationContract> cs = proofServices.getContractRegistry()
+        ImmutableSet<FunctionalOperationContract> cs = proofServices.getJavaInfo()
                 .getOperationContracts(getCalleeKeYJavaType(), pm);
         for (KeYJavaType superType : proofServices.getJavaInfo()
                 .getAllSupertypes(getCalleeKeYJavaType())) {

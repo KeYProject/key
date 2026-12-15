@@ -17,12 +17,16 @@
 
 package de.uka.ilkd.key.java.ast.declaration;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import de.uka.ilkd.key.java.ast.Comment;
 import de.uka.ilkd.key.java.ast.Declaration;
 import de.uka.ilkd.key.java.ast.JavaNonTerminalProgramElement;
 import de.uka.ilkd.key.java.ast.PositionInfo;
+import de.uka.ilkd.key.speclang.Contract;
 
 import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
@@ -46,6 +50,54 @@ public abstract class JavaDeclaration extends JavaNonTerminalProgramElement impl
      */
     @NonNull
     protected final ImmutableListArray<Modifier> modArray;
+
+    /**
+     * Contracts derived for this AST declaration. Contracts are stored on the Java AST node they
+     * belong to; the list also contains inherited copies carrying the target subtype.
+     */
+    private final List<Contract> contracts = new ArrayList<>();
+
+    /** Per-declaration contract id counters, keyed by {@link Contract#getTypeName()}. */
+    private final Map<String, Integer> contractCounters = new HashMap<>();
+
+    /**
+     * Returns the contracts attached to this declaration.
+     *
+     * @return an immutable snapshot of the attached contracts
+     */
+    public synchronized List<Contract> getContracts() {
+        return List.copyOf(contracts);
+    }
+
+    /**
+     * Attaches a contract to this declaration.
+     *
+     * @param contract the contract to attach
+     */
+    public synchronized void addContract(Contract contract) {
+        contracts.add(contract);
+    }
+
+    /**
+     * Removes a contract from this declaration.
+     *
+     * @param contract the contract to remove
+     */
+    public synchronized void removeContract(Contract contract) {
+        contracts.remove(contract);
+    }
+
+    /**
+     * Allocates the next contract id for the given contract type name on this declaration.
+     *
+     * @param typeName the contract type name
+     * @return the next free id
+     */
+    public synchronized int nextContractId(String typeName) {
+        int nextId = contractCounters.getOrDefault(typeName, 0);
+        contractCounters.put(typeName, nextId + 1);
+        return nextId;
+    }
 
     public JavaDeclaration(PositionInfo pi, List<Comment> comments,
             @NonNull ImmutableList<Modifier> modArray) {
