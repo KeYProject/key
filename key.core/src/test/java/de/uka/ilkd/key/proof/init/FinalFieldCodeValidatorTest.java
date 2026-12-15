@@ -12,13 +12,13 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Stream;
 
+import de.uka.ilkd.key.java.JavaInfo;
 import de.uka.ilkd.key.control.DefaultUserInterfaceControl;
 import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.logic.op.ProgramMethod;
 import de.uka.ilkd.key.proof.io.ProblemLoaderException;
 import de.uka.ilkd.key.speclang.Contract;
-import de.uka.ilkd.key.speclang.ContractRegistry;
 import de.uka.ilkd.key.util.KeYTypeUtil;
 
 import org.junit.jupiter.api.Assertions;
@@ -52,7 +52,7 @@ class FinalFieldCodeValidatorTest {
         Set<Contract> contracts = new HashSet<>();
         for (KeYJavaType type : kjts) {
             if (!KeYTypeUtil.isLibraryClass(type)) {
-                ContractRegistry specRepo = env.getServices().getContractRegistry();
+                JavaInfo specRepo = env.getServices().getJavaInfo();
                 for (Contract c : specRepo.getAllContracts()) {
                     var target = c.getTarget();
                     if (target instanceof ProgramMethod pm &&

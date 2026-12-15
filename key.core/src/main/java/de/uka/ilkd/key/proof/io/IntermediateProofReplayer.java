@@ -596,7 +596,7 @@ public class IntermediateProofReplayer {
 
         // Load contracts, if applicable
         if (currInterm.getContract() != null) {
-            currContract = proof.getServices().getContractRegistry()
+            currContract = proof.getServices().getJavaInfo()
                     .getContractByName(currInterm.getContract());
             if (currContract == null) {
                 final ProblemLoaderException e =

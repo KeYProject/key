@@ -86,7 +86,7 @@ public class ContractLoadingTests {
             HelperClassForTests.TESTCASE_DIRECTORY.resolve("issues/3937/DependsClause.java");
         KeYEnvironment<?> file = KeYEnvironment.load(javaFile);
         long operationContracts =
-            file.getServices().getContractRegistry().getAllContracts().stream()
+            file.getServices().getJavaInfo().getAllContracts().stream()
                     .filter(FunctionalOperationContract.class::isInstance)
                     .filter(c -> c.getTarget().name().toString().equals("DependsClause::get"))
                     .count();

@@ -116,7 +116,7 @@ public abstract class AbstractProofReplayer {
                 || ruleApp.rule() instanceof UseDependencyContractRule) {
             RuleJustification justification = originalProof.getInitConfig().getJustifInfo()
                     .getJustification(ruleApp, originalProof.getServices());
-            currContract = proof.getServices().getContractRegistry()
+            currContract = proof.getServices().getJavaInfo()
                     .getContractByName(
                         ((RuleJustificationBySpec) justification).spec().getName());
         }

@@ -149,7 +149,7 @@ public final class SLEnvInput extends AbstractEnvInput {
     }
 
     private void addLoopContracts(SpecExtractor specExtractor,
-            final ContractRegistry specRepos, final IProgramMethod pm)
+            final de.uka.ilkd.key.java.JavaInfo specRepos, final IProgramMethod pm)
             throws ProofInputException {
         // Loop contracts on loops.
         // For loop contracts on blocks, see addBlockAndLoopContracts.
@@ -197,7 +197,7 @@ public final class SLEnvInput extends AbstractEnvInput {
     }
 
     private void addBlockAndLoopContracts(SpecExtractor specExtractor,
-            final ContractRegistry specRepos, final IProgramMethod pm)
+            final de.uka.ilkd.key.java.JavaInfo specRepos, final IProgramMethod pm)
             throws ProofInputException {
         // Block and loop contracts.
         final Set<StatementBlock> labeledBlocks = directlyLabeledBlocks(pm);
@@ -243,7 +243,7 @@ public final class SLEnvInput extends AbstractEnvInput {
     }
 
     private void addLabeledBlockContracts(SpecExtractor specExtractor,
-            final ContractRegistry specRepos, final IProgramMethod pm)
+            final de.uka.ilkd.key.java.JavaInfo specRepos, final IProgramMethod pm)
             throws ProofInputException {
         final JavaASTCollector labeledCollector =
             new JavaASTCollector(pm.getBody(), LabeledStatement.class);
@@ -259,7 +259,7 @@ public final class SLEnvInput extends AbstractEnvInput {
     }
 
     private void addLabeledLoopContracts(SpecExtractor specExtractor,
-            final ContractRegistry specRepos, final IProgramMethod pm)
+            final de.uka.ilkd.key.java.JavaInfo specRepos, final IProgramMethod pm)
             throws ProofInputException {
         final JavaASTCollector labeledCollector =
             new JavaASTCollector(pm.getBody(), LabeledStatement.class);
@@ -317,8 +317,8 @@ public final class SLEnvInput extends AbstractEnvInput {
     private ImmutableSet<PositionedString> createSpecs(SpecExtractor specExtractor)
             throws ProofInputException {
         final JavaInfo javaInfo = initConfig.getServices().getJavaInfo();
-        final ContractRegistry contractRegistry =
-            initConfig.getServices().getContractRegistry();
+        final de.uka.ilkd.key.java.JavaInfo contractRegistry =
+            initConfig.getServices().getJavaInfo();
         final JMLSpecFactory jsf = new JMLSpecFactory(initConfig.getServices());
 
         // read DL library specs before any other specs
@@ -438,7 +438,7 @@ public final class SLEnvInput extends AbstractEnvInput {
             Services services) {
         for (SpecificationElement spec : specs) {
             if (spec instanceof Contract) {
-                services.getContractRegistry().addContract((Contract) spec);
+                services.getJavaInfo().addContract((Contract) spec);
             } else if (spec instanceof ClassInvariant) {
                 services.getClassAxiomComputer().addClassInvariant((ClassInvariant) spec);
             } else if (spec instanceof ClassAxiom) {

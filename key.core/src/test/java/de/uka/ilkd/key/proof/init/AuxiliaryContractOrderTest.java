@@ -41,7 +41,7 @@ class AuxiliaryContractOrderTest {
         final KeYEnvironment<?> env = KeYEnvironment.load(source);
         try {
             final Contract contract =
-                env.getSpecificationRepository().getContractByName(contractName);
+                env.getJavaInfo().getContractByName(contractName);
             return env.createProof(contract.createProofObl(env.getInitConfig())).root().sequent()
                     .toString();
         } finally {

@@ -4,11 +4,11 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.rule;
 
+import de.uka.ilkd.key.java.JavaInfo;
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.op.IObserverFunction;
 import de.uka.ilkd.key.proof.Goal;
 import de.uka.ilkd.key.speclang.Contract;
-import de.uka.ilkd.key.speclang.ContractRegistry;
 import de.uka.ilkd.key.util.LimitedObservers;
 
 import org.key_project.prover.sequent.PosInOccurrence;
@@ -49,7 +49,7 @@ public abstract class AbstractContractRuleApp<T extends BuiltInRule>
         if (instantiation != null && posInOccurrence() != null) {
             IObserverFunction target = instantiation.getTarget();
             IObserverFunction observerFunctionAtPos = getObserverFunction(services);
-            final ContractRegistry specRepo = services.getContractRegistry();
+            final JavaInfo specRepo = services.getJavaInfo();
 
             target = LimitedObservers.unlimitObs(target);
             observerFunctionAtPos = LimitedObservers.unlimitObs(observerFunctionAtPos);

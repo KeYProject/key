@@ -33,7 +33,7 @@ public class InfFlowContractPOLoader implements ProofObligationLoader {
             Configuration properties) {
         final String contractName = properties.getString("contract");
         final Contract contract =
-            initConfig.getServices().getContractRegistry().getContractByName(contractName);
+            initConfig.getServices().getJavaInfo().getContractByName(contractName);
         if (contract == null) {
             throw new RuntimeException("Contract not found: " + contractName);
         } else {
