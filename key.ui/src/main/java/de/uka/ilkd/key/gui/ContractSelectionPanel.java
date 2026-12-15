@@ -322,7 +322,7 @@ public class ContractSelectionPanel extends JPanel {
                             + "Contract:\n" + contract.getPlainText(services));
                 }
             }
-            return services.getContractRegistry().combineOperationContracts(contracts);
+            return services.getJavaInfo().combineOperationContracts(contracts);
         }
     }
 }

@@ -58,7 +58,7 @@ public class ContractFactory {
     /**
      * The characters separating the names of atomic contracts inside a combined contract's name.
      * Contract names must never contain this marker (see
-     * {@link ContractRegistry#registerContract(Contract, Pair)}).
+     * {@link de.uka.ilkd.key.java.JavaInfo#registerContract(Contract, Pair)}).
      */
     public static final String CONTRACT_COMBINATION_MARKER = "§";
 

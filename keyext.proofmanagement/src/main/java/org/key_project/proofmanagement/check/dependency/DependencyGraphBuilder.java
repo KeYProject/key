@@ -7,11 +7,11 @@ package org.key_project.proofmanagement.check.dependency;
 import java.util.List;
 import java.util.Map;
 
+import de.uka.ilkd.key.java.JavaInfo;
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.proof.io.intermediate.BranchNodeIntermediate;
 import de.uka.ilkd.key.speclang.Contract;
-import de.uka.ilkd.key.speclang.ContractRegistry;
 
 import org.key_project.proofmanagement.check.CheckerData;
 import org.key_project.proofmanagement.io.Logger;
@@ -40,7 +40,7 @@ public abstract class DependencyGraphBuilder {
             Proof proof = line.proof;
             String contractName = proof.name().toString();
             Services services = proof.getServices();
-            ContractRegistry specRepo = services.getContractRegistry();
+            JavaInfo specRepo = services.getJavaInfo();
             Contract contract = specRepo.getContractByName(contractName);
 
             // create fresh node for current contract
@@ -57,7 +57,7 @@ public abstract class DependencyGraphBuilder {
 
             // collect all contracts the current proof refers to
             Services services = proof.getServices();
-            ContractRegistry specRepo = services.getContractRegistry();
+            JavaInfo specRepo = services.getJavaInfo();
             ContractAppCollector collector = new ContractAppCollector(node, proof, logger);
             collector.start();
             Map<String, DependencyGraph.EdgeType> dependentContracts = collector.getResult();

@@ -118,10 +118,10 @@ public class Main {
         for (KeYJavaType type : kjts) {
             if (!KeYTypeUtil.isLibraryClass(type)) {
                 ImmutableSet<IObserverFunction> targets =
-                    env.getServices().getContractRegistry().getContractTargets(type);
+                    env.getServices().getJavaInfo().getContractTargets(type);
                 for (IObserverFunction target : targets) {
                     ImmutableSet<Contract> contracts =
-                        env.getServices().getContractRegistry().getContracts(type, target);
+                        env.getServices().getJavaInfo().getContracts(type, target);
                     for (Contract contract : contracts) {
                         proofContracts.add(contract);
                     }

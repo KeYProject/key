@@ -49,7 +49,7 @@ public class FunctionOperationContractPOLoader implements ProofObligationLoader 
         } else {
             baseContractName = contractName.substring(0, ind);
         }
-        final Contract contract = initConfig.getServices().getContractRegistry()
+        final Contract contract = initConfig.getServices().getJavaInfo()
                 .getContractByName(baseContractName);
         if (contract == null) {
             throw new IllegalStateException("Contract not found: " + baseContractName);

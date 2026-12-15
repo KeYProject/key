@@ -403,7 +403,7 @@ public final class UseDependencyContractRule implements BuiltInRule, ComplexJust
     public static ImmutableSet<Contract> getApplicableContracts(Services services, KeYJavaType kjt,
             IObserverFunction target) {
         ImmutableSet<Contract> result =
-            services.getContractRegistry().getContracts(kjt, target);
+            services.getJavaInfo().getContracts(kjt, target);
         for (Contract contract : result) {
             if (!(contract instanceof DependencyContract)) {
                 result = result.remove(contract);

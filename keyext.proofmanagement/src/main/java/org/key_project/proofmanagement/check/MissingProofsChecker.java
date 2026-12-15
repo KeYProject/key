@@ -7,6 +7,7 @@ package org.key_project.proofmanagement.check;
 import java.net.URI;
 import java.util.*;
 
+import de.uka.ilkd.key.java.JavaInfo;
 import de.uka.ilkd.key.control.DefaultUserInterfaceControl;
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.PositionInfo;
@@ -16,7 +17,6 @@ import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.proof.init.*;
 import de.uka.ilkd.key.proof.io.consistency.TrivialFileRepo;
 import de.uka.ilkd.key.speclang.Contract;
-import de.uka.ilkd.key.speclang.ContractRegistry;
 import de.uka.ilkd.key.speclang.SLEnvInput;
 import de.uka.ilkd.key.util.ProgressMonitor;
 
@@ -54,7 +54,7 @@ public class MissingProofsChecker implements Checker {
          */
         try {
             InitConfig ic = pi.prepare(slenv);
-            ContractRegistry specRepo = ic.getServices().getContractRegistry();
+            JavaInfo specRepo = ic.getServices().getJavaInfo();
             Set<Contract> contracts = specRepo.getAllContracts().toSet();
 
             // Remove all contracts that have a corresponding proof file from set.

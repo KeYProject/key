@@ -152,7 +152,7 @@ public class HelperClassForTests {
             try {
                 // Start proof
                 ImmutableSet<Contract> contracts =
-                    environment.getServices().getContractRegistry().getAllContracts();
+                    environment.getServices().getJavaInfo().getAllContracts();
                 // Assert.assertFalse(contracts.isEmpty());
                 Contract contract = contracts.iterator().next();
                 ContractPO po = contract.createProofObl(environment.getInitConfig());
@@ -189,7 +189,7 @@ public class HelperClassForTests {
                 // Assert.assertNotNull(containerKJT);
                 // Search observer function
                 ImmutableSet<IObserverFunction> targets =
-                    environment.getServices().getContractRegistry()
+                    environment.getServices().getJavaInfo()
                             .getContractTargets(containerKJT);
                 IObserverFunction target =
                     CollectionUtil.search(targets,
@@ -197,7 +197,7 @@ public class HelperClassForTests {
                 // Assert.assertNotNull(target);
                 // Find first contract.
                 ImmutableSet<Contract> contracts =
-                    environment.getServices().getContractRegistry().getContracts(containerKJT,
+                    environment.getServices().getJavaInfo().getContracts(containerKJT,
                         target);
                 // Assert.assertFalse(contracts.isEmpty());
                 Contract contract = contracts.iterator().next();

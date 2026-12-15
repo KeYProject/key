@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import de.uka.ilkd.key.java.JavaInfo;
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.logic.op.IObserverFunction;
@@ -20,7 +21,6 @@ import de.uka.ilkd.key.proof.io.intermediate.*;
 import de.uka.ilkd.key.speclang.ClassAxiom;
 import de.uka.ilkd.key.speclang.Contract;
 import de.uka.ilkd.key.speclang.ContractAxiom;
-import de.uka.ilkd.key.speclang.ContractRegistry;
 
 import org.key_project.proofmanagement.io.LogLevel;
 import org.key_project.proofmanagement.io.Logger;
@@ -145,7 +145,7 @@ public class ContractAppCollector extends NodeIntermediateWalker {
         }
 
         // get all class axioms of the class, filter for name
-        ContractRegistry specRepo = proof.getServices().getContractRegistry();
+        JavaInfo specRepo = proof.getServices().getJavaInfo();
         String axiomName = tacletApp.getRuleName().replace('_', ' ');
         Set<ClassAxiom> axioms =
             proof.getServices().getClassAxiomComputer().getClassAxioms(classType).toSet();
@@ -189,7 +189,7 @@ public class ContractAppCollector extends NodeIntermediateWalker {
     private void extractContractsFromBuiltin(BuiltInAppIntermediate biApp) {
         // The string may still contain multiple contracts, syntax: contract1#contract2#...
         // split and add all
-        ContractRegistry specRepo = proof.getServices().getContractRegistry();
+        JavaInfo specRepo = proof.getServices().getJavaInfo();
         Contract c = specRepo.getContractByName(biApp.getContract());
         ImmutableSet<Contract> contracts = specRepo.splitContract(c);
 

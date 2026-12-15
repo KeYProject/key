@@ -37,8 +37,7 @@ public class WDTacletGenerator implements TacletPOGenerator {
         ImmutableSet<RewriteTaclet> res = DefaultImmutableSet.nil();
         ImmutableSet<String> names = DefaultImmutableSet.nil();
 
-        var repo = (ContractRegistryWD) services.getContractRegistry();
-        for (WellDefinednessCheck ch : repo.getAllWdChecks()) {
+        for (WellDefinednessCheck ch : ContractRegistryWD.getAllWdChecks(services)) {
             if (ch instanceof MethodWellDefinedness mwd) {
                 // WD(callee.m(...))
                 RewriteTaclet mwdTaclet = mwd.createOperationTaclet(proofConfig.getServices());

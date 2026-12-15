@@ -333,10 +333,10 @@ public class KeYEnvironment<U extends UserInterfaceControl> implements AutoClose
         for (KeYJavaType type : kjts) {
             if (!KeYTypeUtil.isLibraryClass(type)) {
                 ImmutableSet<IObserverFunction> targets =
-                    getServices().getContractRegistry().getContractTargets(type);
+                    getServices().getJavaInfo().getContractTargets(type);
                 for (IObserverFunction target : targets) {
                     ImmutableSet<Contract> contracts =
-                        getServices().getContractRegistry().getContracts(type, target);
+                        getServices().getJavaInfo().getContracts(type, target);
                     for (Contract contract : contracts) {
                         proofContracts.add(contract);
                     }
