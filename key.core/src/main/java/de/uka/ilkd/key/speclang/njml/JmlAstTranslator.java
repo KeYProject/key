@@ -1130,45 +1130,35 @@ class JmlAstTranslator {
 
     private SLExpression visitBinary(BinaryExpr e) {
         BinaryExpr.Operator op = e.getOperator();
+        if (op == BinaryExpr.Operator.IMPLICATION) {
+            List<SLExpression> operands = new ArrayList<>();
+            collectImplicationOperands(e, operands);
+            return applyImplicationOperands(operands);
+        }
+        SLExpression left = acceptExpression(e.getLeft());
+        SLExpression right = acceptExpression(e.getRight());
+        return applyBinaryOperator(op, e, left, right);
+    }
+
+    private SLExpression applyBinaryOperator(BinaryExpr.Operator op, Node node,
+            SLExpression left, SLExpression right) {
         switch (op) {
             case EQUIVALENCE:
-                return termFactory.equivalence(acceptExpression(e.getLeft()),
-                    acceptExpression(e.getRight()));
+                return termFactory.equivalence(left, right);
             case ANTIVALENCE:
-                return termFactory.antivalence(acceptExpression(e.getLeft()),
-                    acceptExpression(e.getRight()));
-            case IMPLICATION: {
-                List<SLExpression> operands = new ArrayList<>();
-                collectImplicationOperands(e, operands);
-                SLExpression result = operands.get(operands.size() - 1);
-                for (int i = operands.size() - 2; i >= 0; i--) {
-                    result = new SLExpression(tb.imp(
-                        tb.convertToFormula(operands.get(i).getTerm()),
-                        tb.convertToFormula(result.getTerm())));
-                }
-                return result;
-            }
-            case RIMPLICATION: {
-                SLExpression left = acceptExpression(e.getLeft());
-                SLExpression right = acceptExpression(e.getRight());
+                return termFactory.antivalence(left, right);
+            case IMPLICATION:
+                return applyImplicationOperands(List.of(left, right));
+            case RIMPLICATION:
                 return new SLExpression(tb.imp(tb.convertToFormula(right.getTerm()),
                     tb.convertToFormula(left.getTerm())));
-            }
-            case AND: {
-                SLExpression left = acceptExpression(e.getLeft());
-                SLExpression right = acceptExpression(e.getRight());
+            case AND:
                 return new SLExpression(tb.andSC(tb.convertToFormula(left.getTerm()),
                     tb.convertToFormula(right.getTerm())));
-            }
-            case OR: {
-                SLExpression left = acceptExpression(e.getLeft());
-                SLExpression right = acceptExpression(e.getRight());
+            case OR:
                 return new SLExpression(tb.orSC(tb.convertToFormula(left.getTerm()),
                     tb.convertToFormula(right.getTerm())));
-            }
             case EQUALS, NOT_EQUALS: {
-                SLExpression left = acceptExpression(e.getLeft());
-                SLExpression right = acceptExpression(e.getRight());
                 String img = op == BinaryExpr.Operator.EQUALS ? "==" : "!=";
                 SLExpression floatResult = floatEqualityExpr(img, left, right);
                 if (floatResult != null) {
@@ -1189,8 +1179,7 @@ class JmlAstTranslator {
                     case GREATER_EQUALS -> GTE;
                     default -> throw new IllegalStateException();
                 };
-                return binary(jop, e, acceptExpression(e.getLeft()),
-                    acceptExpression(e.getRight()));
+                return binary(jop, node, left, right);
             }
             case PLUS, MINUS, MULTIPLY, DIVIDE, REMAINDER: {
                 JMLOperator jop = switch (op) {
@@ -1201,8 +1190,7 @@ class JmlAstTranslator {
                     case REMAINDER -> MODULO;
                     default -> throw new IllegalStateException();
                 };
-                return binary(jop, e, acceptExpression(e.getLeft()),
-                    acceptExpression(e.getRight()));
+                return binary(jop, node, left, right);
             }
             case BINARY_AND, BINARY_OR, XOR: {
                 JMLOperator jop = switch (op) {
@@ -1211,8 +1199,7 @@ class JmlAstTranslator {
                     case XOR -> BITWISE_XOR;
                     default -> throw new IllegalStateException();
                 };
-                return binary(jop, e, acceptExpression(e.getLeft()),
-                    acceptExpression(e.getRight()));
+                return binary(jop, node, left, right);
             }
             case LEFT_SHIFT, SIGNED_RIGHT_SHIFT, UNSIGNED_RIGHT_SHIFT: {
                 JMLOperator jop = switch (op) {
@@ -1221,16 +1208,25 @@ class JmlAstTranslator {
                     case UNSIGNED_RIGHT_SHIFT -> UNSIGNED_SHIFT_RIGHT;
                     default -> throw new IllegalStateException();
                 };
-                return binary(jop, e, acceptExpression(e.getLeft()),
-                    acceptExpression(e.getRight()));
+                return binary(jop, node, left, right);
             }
             case RANGE:
-                raiseError(e,
+                raiseError(node,
                     "A range expression is only allowed as an array index or quantifier domain.");
                 return null;
             default:
                 throw new IllegalArgumentException("Unsupported binary operator: " + op);
         }
+    }
+
+    private SLExpression applyImplicationOperands(List<SLExpression> operands) {
+        SLExpression result = operands.get(operands.size() - 1);
+        for (int i = operands.size() - 2; i >= 0; i--) {
+            result = new SLExpression(tb.imp(
+                tb.convertToFormula(operands.get(i).getTerm()),
+                tb.convertToFormula(result.getTerm())));
+        }
+        return result;
     }
 
     private void collectImplicationOperands(Expression expr, List<SLExpression> out) {
@@ -1255,27 +1251,7 @@ class JmlAstTranslator {
         String op = e.getOperator().asString();
         if ("<:".equals(op)) {
             SLExpression left = acceptExpression(e.getLeft());
-            SLExpression right = acceptExpression(e.getRight());
-            if (left.isType() && left.getTerm() != null && right.isType()) {
-                Sort os = right.getType().getSort();
-                Function ioFunc = services.getJavaDLTheory().getInstanceofSymbol(os, services);
-                return new SLExpression(tb.equals(tb.func(ioFunc, left.getTerm()), tb.TRUE()));
-            }
-            JTerm leftSort;
-            if (left.isTerm()) {
-                leftSort = left.getTerm();
-            } else {
-                Function ssortFunc = sortLDT.getSsort(left.getType().getSort(), services);
-                leftSort = tb.func(ssortFunc);
-            }
-            JTerm rightSort;
-            if (right.isTerm()) {
-                rightSort = right.getTerm();
-            } else {
-                Function ssortFunc = sortLDT.getSsort(right.getType().getSort(), services);
-                rightSort = tb.func(ssortFunc);
-            }
-            return new SLExpression(tb.func(sortLDT.getSsubsort(), leftSort, rightSort));
+            return visitSubtypeRight(e, left, e.getRight());
         }
         if ("\\subset".equals(op)) {
             JTerm t = termFactory.createStoreRef(acceptExpression(e.getLeft()));
@@ -1305,6 +1281,81 @@ class JmlAstTranslator {
         }
         raiseError(e, "Unknown binary operator: " + op);
         return null;
+    }
+
+    /**
+     * Translates {@code (left <: right)}. JMLtk's grammar lets the right operand of {@code <:}
+     * swallow lower-precedence operators (for example {@code a <: \type(T) ==> p} becomes
+     * {@code a <: (\type(T) ==> p)}). Rebuild the parse grouping so that {@code <:} binds at
+     * relational precedence as in JML.
+     */
+    private SLExpression visitSubtypeRight(Node node, SLExpression left, Expression right) {
+        if (right instanceof BinaryExpr binary
+                && isBelowOrAtSubtypePrecedence(binary.getOperator())) {
+            if (binary.getOperator() == BinaryExpr.Operator.IMPLICATION) {
+                List<Expression> expressions = new ArrayList<>();
+                collectImplicationExpressions(right, expressions);
+                List<SLExpression> values = new ArrayList<>();
+                values.add(visitSubtypeRight(node, left, expressions.get(0)));
+                for (int i = 1; i < expressions.size(); i++) {
+                    values.add(acceptExpression(expressions.get(i)));
+                }
+                return applyImplicationOperands(values);
+            }
+            SLExpression newLeft = visitSubtypeRight(node, left, binary.getLeft());
+            SLExpression rightValue = acceptExpression(binary.getRight());
+            return applyBinaryOperator(binary.getOperator(), binary, newLeft, rightValue);
+        }
+        if (right instanceof ConditionalExpr conditional) {
+            SLExpression condition = visitSubtypeRight(node, left, conditional.getCondition());
+            SLExpression then = acceptExpression(conditional.getThenExpr());
+            SLExpression else_ = acceptExpression(conditional.getElseExpr());
+            return termFactory.ite(condition, then, else_);
+        }
+        SLExpression rightValue = acceptExpression(right);
+        return makeSubtype(node, left, rightValue);
+    }
+
+    private static boolean isBelowOrAtSubtypePrecedence(BinaryExpr.Operator op) {
+        return switch (op) {
+            case EQUIVALENCE, ANTIVALENCE, IMPLICATION, RIMPLICATION, OR, AND, XOR, BINARY_OR,
+                    BINARY_AND, EQUALS, NOT_EQUALS, LESS, LESS_EQUALS, GREATER, GREATER_EQUALS ->
+                true;
+            default -> false;
+        };
+    }
+
+    private void collectImplicationExpressions(Expression expr, List<Expression> out) {
+        if (expr instanceof BinaryExpr binary
+                && binary.getOperator() == BinaryExpr.Operator.IMPLICATION) {
+            collectImplicationExpressions(binary.getLeft(), out);
+            collectImplicationExpressions(binary.getRight(), out);
+        } else {
+            out.add(expr);
+        }
+    }
+
+    private SLExpression makeSubtype(Node node, SLExpression left, SLExpression right) {
+        if (left.isType() && left.getTerm() != null && right.isType()) {
+            Sort os = right.getType().getSort();
+            Function ioFunc = services.getJavaDLTheory().getInstanceofSymbol(os, services);
+            return new SLExpression(tb.equals(tb.func(ioFunc, left.getTerm()), tb.TRUE()));
+        }
+        JTerm leftSort;
+        if (left.isTerm()) {
+            leftSort = left.getTerm();
+        } else {
+            Function ssortFunc = sortLDT.getSsort(left.getType().getSort(), services);
+            leftSort = tb.func(ssortFunc);
+        }
+        JTerm rightSort;
+        if (right.isTerm()) {
+            rightSort = right.getTerm();
+        } else {
+            Function ssortFunc = sortLDT.getSsort(right.getType().getSort(), services);
+            rightSort = tb.func(ssortFunc);
+        }
+        return new SLExpression(tb.func(sortLDT.getSsubsort(), leftSort, rightSort));
     }
 
     private SLExpression visitMultiCompare(JmlMultiCompareExpr e) {
