@@ -33,7 +33,7 @@ class Issue1044Test {
         try (KeYEnvironment<DefaultUserInterfaceControl> env =
             KeYEnvironment.load(problem, null, null, null)) {
             KeYJavaType type = env.getJavaInfo().getTypeByClassName("InnerClasses.Innerst");
-            Contract contract = env.getServices().getContractRegistry().getAllContracts().stream()
+            Contract contract = env.getServices().getJavaInfo().getAllContracts().stream()
                     .filter(c -> c.getTarget() instanceof IProgramMethod pm
                             && pm.isConstructor() && pm.getContainerType().equals(type))
                     .findFirst().orElseThrow(

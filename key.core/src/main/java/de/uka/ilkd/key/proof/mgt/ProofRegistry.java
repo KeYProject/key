@@ -46,7 +46,7 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>
  * The contract-splitting and overriding-target resolution used by the contract-based lookups is
- * performed by the {@link de.uka.ilkd.key.speclang.ContractRegistry}; once the repository is
+ * performed by the {@link de.uka.ilkd.key.java.JavaInfo}; once the repository is
  * deleted, these helpers are already registry-owned.
  * </p>
  */
@@ -98,7 +98,7 @@ public class ProofRegistry {
             final ProofOblInput po = entry.getKey();
             if (po instanceof ContractPO) {
                 final Contract poContract = ((ContractPO) po).getContract();
-                if (services.getContractRegistry().splitContract(poContract)
+                if (services.getJavaInfo().splitContract(poContract)
                         .contains(atomicContract)) {
                     result = result.union(entry.getValue());
                 }
@@ -116,7 +116,7 @@ public class ProofRegistry {
      */
     public ImmutableSet<Proof> getProofs(KeYJavaType kjt, IObserverFunction target) {
         final ImmutableSet<Pair<KeYJavaType, IObserverFunction>> targets =
-            services.getContractRegistry().getOverridingTargets(kjt, target)
+            services.getJavaInfo().getOverridingTargets(kjt, target)
                     .add(new Pair<>(kjt, target));
         ImmutableSet<Proof> result = DefaultImmutableSet.nil();
         for (Map.Entry<ProofOblInput, ImmutableSet<Proof>> entry : proofs.entrySet()) {

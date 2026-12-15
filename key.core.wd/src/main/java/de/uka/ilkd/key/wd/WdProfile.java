@@ -20,7 +20,6 @@ import de.uka.ilkd.key.proof.io.RuleSourceFactory;
 import de.uka.ilkd.key.rule.*;
 import de.uka.ilkd.key.settings.Configuration;
 import de.uka.ilkd.key.speclang.ClassAxiomComputer;
-import de.uka.ilkd.key.speclang.ContractRegistry;
 import de.uka.ilkd.key.util.KeYResourceManager;
 
 import org.key_project.logic.Choice;
@@ -93,8 +92,21 @@ public class WdProfile extends JavaProfile {
     }
 
     @Override
-    public ContractRegistry createContractRegistry(Services services) {
-        return new ContractRegistryWD(services);
+    public void contractRegistered(Services services, de.uka.ilkd.key.speclang.Contract contract,
+            org.key_project.util.collection.Pair<de.uka.ilkd.key.java.ast.abstraction.KeYJavaType, de.uka.ilkd.key.logic.op.IObserverFunction> targetPair) {
+        ContractRegistryWD.contractRegistered(services, contract, targetPair);
+    }
+
+    @Override
+    public void contractUnregistered(Services services,
+            de.uka.ilkd.key.speclang.Contract contract) {
+        ContractRegistryWD.contractUnregistered(services, contract);
+    }
+
+    @Override
+    public void processJavaType(Services services,
+            de.uka.ilkd.key.java.ast.abstraction.KeYJavaType kjt) {
+        ContractRegistryWD.processJavaType(services, kjt);
     }
 
     @Override

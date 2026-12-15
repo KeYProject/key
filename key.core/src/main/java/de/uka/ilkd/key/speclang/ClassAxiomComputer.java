@@ -462,6 +462,6 @@ public class ClassAxiomComputer {
      */
     private ImmutableSet<FunctionalOperationContract> getOperationContracts(KeYJavaType kjt,
             IProgramMethod pm) {
-        return services.getContractRegistry().getOperationContracts(kjt, pm);
+        return services.getJavaInfo().getOperationContracts(kjt, pm);
     }
 }
