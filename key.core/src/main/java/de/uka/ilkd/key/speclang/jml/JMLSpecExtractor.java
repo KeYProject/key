@@ -26,7 +26,6 @@ import de.uka.ilkd.key.java.ast.declaration.ModifierKind;
 import de.uka.ilkd.key.java.ast.statement.LabeledStatement;
 import de.uka.ilkd.key.java.ast.statement.LoopStatement;
 import de.uka.ilkd.key.java.ast.statement.MergePointStatement;
-import de.uka.ilkd.key.java.transformations.MarkerStatementHelper;
 import de.uka.ilkd.key.ldt.FinalHeapResolution;
 import de.uka.ilkd.key.logic.label.ParameterlessTermLabel;
 import de.uka.ilkd.key.logic.label.TermLabel;
@@ -35,10 +34,9 @@ import de.uka.ilkd.key.logic.op.LocationVariable;
 import de.uka.ilkd.key.proof.init.InitConfig;
 import de.uka.ilkd.key.speclang.*;
 import de.uka.ilkd.key.speclang.jml.translation.JMLSpecFactory;
-import de.uka.ilkd.key.speclang.jml.translation.JmlToTextual;
+import de.uka.ilkd.key.speclang.jml.translation.JmlAstAdapter;
+import de.uka.ilkd.key.speclang.njml.JmlAst;
 import de.uka.ilkd.key.speclang.njml.JmlFacade;
-import de.uka.ilkd.key.speclang.njml.JmlParser;
-import de.uka.ilkd.key.speclang.njml.LabeledParserRuleContext;
 import de.uka.ilkd.key.speclang.translation.SLTranslationException;
 import de.uka.ilkd.key.speclang.translation.SLWarningException;
 
@@ -54,9 +52,7 @@ import com.github.javaparser.ast.jml.body.JmlMethodDeclaration;
 import com.github.javaparser.ast.jml.body.JmlRepresentsDeclaration;
 import com.github.javaparser.ast.jml.clauses.ContractType;
 import com.github.javaparser.ast.jml.clauses.JmlContract;
-import com.github.javaparser.ast.jml.doc.JmlDocStmt;
 import com.github.javaparser.ast.jml.stmt.JmlMergePointStmt;
-import org.antlr.v4.runtime.ParserRuleContext;
 import org.jspecify.annotations.Nullable;
 
 import static java.lang.String.format;
@@ -112,10 +108,10 @@ public final class JMLSpecExtractor implements SpecExtractor {
      * @param services the services object
      * @return set of formulas specifying non-nullity for field/variables
      */
-    public static ImmutableSet<LabeledParserRuleContext> createNonNullPositionedString(
+    public static ImmutableSet<JmlAst> createNonNullPositionedString(
             String varName, KeYJavaType kjt, boolean isImplicitVar, Location location,
             Services services) {
-        ImmutableSet<LabeledParserRuleContext> result = DefaultImmutableSet.nil();
+        ImmutableSet<JmlAst> result = DefaultImmutableSet.nil();
         final Type varType = kjt.getJavaType();
 
         final TypeConverter typeConverter = services.getTypeConverter();
@@ -128,7 +124,7 @@ public final class JMLSpecExtractor implements SpecExtractor {
                 arrayDepth > 0 ? format("\\dl_nonNull(\\dl_heap(),%s,%d)", varName, arrayDepth)
                         : format("%s != null", varName);
             final var ps = JmlFacade.parseExpr(new PositionedString(nonNullString, location));
-            result = result.add(new LabeledParserRuleContext(ps, IMPL_TERM_LABEL));
+            result = result.add(new JmlAst(ps, IMPL_TERM_LABEL));
         }
         return result;
     }
@@ -197,12 +193,12 @@ public final class JMLSpecExtractor implements SpecExtractor {
                     // add invariant only for fields of reference types
                     // and not for implicit fields.
                     if (!JMLInfoExtractor.isNullable((FieldDeclaration) member, td)) {
-                        ImmutableSet<LabeledParserRuleContext> nonNullInvs =
+                        ImmutableSet<JmlAst> nonNullInvs =
                             createNonNullPositionedString(field.getProgramName(),
                                 field.getProgramVariable().getKeYJavaType(),
                                 field.isImplicit(),
                                 new Location(fileName, member.getEndPosition()), services);
-                        for (LabeledParserRuleContext classInv : nonNullInvs) {
+                        for (JmlAst classInv : nonNullInvs) {
                             final ClassInvariant jmlClassInvariant =
                                 jsf.createJMLClassInvariant(kjt, visibility, isStatic, classInv);
                             result = result.add(jmlClassInvariant);
@@ -272,11 +268,11 @@ public final class JMLSpecExtractor implements SpecExtractor {
         Node node = mapping().nodeFromKeY(pm.getMethodDeclaration());
         if (node instanceof JmlMethodDeclaration wrapper) {
             // Model method: the method definition is a specification (a source of an AXIOMS
-            // clause), so it is re-serialized for the translation.
-            ParserRuleContext modelMethodDefinition = null;
+            // clause), translated directly from the JMLtk AST.
+            JmlAst modelMethodDefinition = null;
             if (wrapper.getMethodDeclaration()
                     .hasModifier(com.github.javaparser.ast.Modifier.DefaultKeyword.JML_MODEL)) {
-                modelMethodDefinition = JmlToTextual.toMethodDecl(wrapper).getMethodDefinition();
+                modelMethodDefinition = JmlAstAdapter.toMethodDecl(wrapper).getMethodDefinition();
             }
             // JMLtk attaches the specification either to the wrapper (single optional contract)
             // or to the inner method declaration (the usual attachment point, e.g. for model
@@ -315,7 +311,7 @@ public final class JMLSpecExtractor implements SpecExtractor {
      *        clause, or {@code null} for regular methods
      */
     private void addOperationContracts(List<SpecificationElement> result, IProgramMethod pm,
-            JmlContract contract, @Nullable ParserRuleContext modelMethodDefinition,
+            JmlContract contract, @Nullable JmlAst modelMethodDefinition,
             boolean addInvariant) throws SLTranslationException {
         try {
             ImmutableSet<Contract> contracts = jsf.createJMLOperationContracts(pm, contract,
@@ -388,18 +384,11 @@ public final class JMLSpecExtractor implements SpecExtractor {
             throws SLTranslationException {
         // Resolve the JMLtk JmlMergePointStmt through the mapping: it carries the merge point
         // metadata from which the textual merge contract is re-derived. For merge points that
-        // JMLtk left unparsed, the JMLTransformer fallback re-parsed the comment with KeY's own
-        // JML grammar and attached the parse tree to the leftover JmlDocStmt.
+        // JMLtk left unparsed, the JMLTransformer parsed KeY's legacy merge-point syntax locally
+        // and synthesized the JmlMergePointStmt.
         Node jmlNode = mapping().nodeFromKeY(mps);
         if (jmlNode instanceof JmlMergePointStmt jms) {
             return jsf.createJMLMergeContracts(method, mps, jms);
-        } else if (jmlNode instanceof JmlDocStmt jds
-                && jds.containsData(MarkerStatementHelper.KEY_JML_FALLBACK)) {
-            if (jds.getData(
-                MarkerStatementHelper.KEY_JML_FALLBACK) instanceof JmlParser.Merge_point_statementContext ctx) {
-                return jsf.createJMLMergeContracts(method, mps, ctx);
-            }
-            return DefaultImmutableSet.nil();
         }
         return ImmutableSet.empty();
     }

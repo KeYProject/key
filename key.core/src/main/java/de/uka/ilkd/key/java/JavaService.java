@@ -18,6 +18,7 @@ import de.uka.ilkd.key.java.ast.StatementBlock;
 import de.uka.ilkd.key.java.ast.abstraction.ArrayType;
 import de.uka.ilkd.key.java.ast.abstraction.Type;
 import de.uka.ilkd.key.java.ast.declaration.FieldSpecification;
+import de.uka.ilkd.key.java.ast.declaration.JavaDeclaration;
 import de.uka.ilkd.key.java.ast.declaration.Modifier;
 import de.uka.ilkd.key.java.ast.declaration.VariableSpecification;
 import de.uka.ilkd.key.java.ast.reference.TypeRef;
@@ -151,6 +152,23 @@ public class JavaService {
 
     public JavaService copy(Services services) {
         return new JavaService(this, services);
+    }
+
+    /**
+     * Returns the contract domain of this service.
+     *
+     * @return the contract domain
+     */
+    public JavaDeclaration.ContractDomain getContractDomain() {
+        return mapping.getContractDomain();
+    }
+
+    /**
+     * Detaches all contracts attached through this service's contract domain from the shared Java
+     * AST declarations.
+     */
+    public void disposeContractDomain() {
+        mapping.getContractDomain().dispose();
     }
 
     /**
@@ -291,8 +309,8 @@ public class JavaService {
         if (problems.stream().anyMatch(JavaService::isJmltkMethodLevelGap)) {
             // JMLtk reports hard problems for method level JML comments its grammar cannot
             // parse (KeY extension statements like merge points, proof scripts, obtain
-            // clauses, ...). The JMLTransformer re-parses exactly those leftovers with KeY's
-            // own JML grammar, so they do not constitute errors here.
+            // clauses, ...). The JMLTransformer handles these KeY-specific leftovers locally,
+            // so they do not constitute errors here.
             problems = problems.stream()
                     .filter(p -> !isJmltkMethodLevelGap(p) && !isJmltkInternalParseProblem(p))
                     .toList();
@@ -320,7 +338,7 @@ public class JavaService {
      * The problem JMLtk reports for a method level JML comment that its own grammar could not
      * parse at all (message prefix "Could not handle the JML comment.", see
      * {@code JmlProcessor.handleJmlStatementLevel}). The comment group stays in the AST as a
-     * {@code JmlDocStmt} leftover that the {@code JMLTransformer} re-parses with KeY's grammar.
+     * {@code JmlDocStmt} leftover that the {@code JMLTransformer} handles locally.
      */
     private static boolean isJmltkMethodLevelGap(Problem problem) {
         return problem.getMessage().startsWith("Could not handle the JML comment.");

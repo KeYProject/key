@@ -16,8 +16,6 @@ import de.uka.ilkd.key.logic.UserInputValidator;
 import de.uka.ilkd.key.logic.label.OriginTermLabel;
 import de.uka.ilkd.key.logic.op.IObserverFunction;
 import de.uka.ilkd.key.logic.op.LocationVariable;
-import de.uka.ilkd.key.nparser.KeyAst;
-import de.uka.ilkd.key.nparser.ParsingFacade;
 import de.uka.ilkd.key.speclang.PositionedString;
 import de.uka.ilkd.key.speclang.jml.translation.Context;
 import de.uka.ilkd.key.speclang.translation.SLExpression;
@@ -29,26 +27,16 @@ import de.uka.ilkd.key.util.parsing.BuildingIssue;
 import org.key_project.logic.sort.Sort;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.Pair;
+import org.key_project.util.parsing.Location;
 
-import org.antlr.v4.runtime.ParserRuleContext;
+import com.github.javaparser.ast.Node;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Stateful service for translating JML into KeY entities.
- * <p>
- * This facade stores the parsing context of JML constructs, e.g., the return or self variable, the
- * parameters. You can set these values via the builder methods. The {@code translate*} methods
- * translate a given {@link ParserRuleContext} into a KeY-entity.
- * <p>
- * It also maintains the list of translation warnings, see {@link #getWarnings()}.
- * <p>
- * Internally, this is a type-safe wrapper around the visitor {@link Translator}.
- *
- * @author Alexander Weigl
- * @version 1 (7/1/20)
- * @see Translator
+ * Stateful service for translating JMLtk AST nodes into KeY entities. Internally a type-safe
+ * wrapper around {@link JmlAstTranslator}.
  */
 @NullMarked
 public class JmlIO {
@@ -66,27 +54,10 @@ public class JmlIO {
     private @Nullable Map<LocationVariable, JTerm> atPres;
     private @Nullable Map<LocationVariable, JTerm> atBefores;
 
-    /**
-     * Generate an empty jml i/o instance.
-     *
-     * @param services a service object used for constructing the terms
-     */
     public JmlIO(Services services) {
         this.services = services;
     }
 
-    /**
-     * Full constructor of this class. Prefer the use via builder methods.
-     *
-     * @param services a service object used for constructing the terms
-     * @param specInClass the class in which the expression and contracts should be evaluated
-     * @param selfVar the self variable considered for {@code this}-references
-     * @param paramVars a list of parameter variables
-     * @param resultVar the {@code \return}-variable
-     * @param excVar the variable to store exception
-     * @param atPres i do not know
-     * @param atBefores i do not know
-     */
     public JmlIO(Services services, @Nullable KeYJavaType specInClass,
             @Nullable LocationVariable selfVar, @Nullable ImmutableList<LocationVariable> paramVars,
             @Nullable LocationVariable resultVar, @Nullable LocationVariable excVar,
@@ -98,105 +69,62 @@ public class JmlIO {
         this.paramVars = paramVars;
         this.resultVar = resultVar;
         this.excVar = excVar;
-        this.atBefores = atBefores;
         this.atPres = atPres;
+        this.atBefores = atBefores;
     }
 
-    // region translations
-
-    /**
-     * Interpret the given parse tree as a represents clause
-     *
-     * @throws ClassCastException if unsuitable parser rule context is given
-     */
     @SuppressWarnings("unchecked")
-    public Pair<IObserverFunction, JTerm> translateRepresents(ParserRuleContext clause) {
-        Object interpret = interpret(clause);
-        return (Pair<IObserverFunction, JTerm>) interpret;
+    public Pair<IObserverFunction, JTerm> translateRepresents(JmlAst clause) {
+        return (Pair<IObserverFunction, JTerm>) interpret(clause);
     }
 
-    /**
-     * Interpret a given represents clause.
-     * <p>
-     * Note weigl: This method does not add the given term label to the returned objects. I am not
-     * if this is currently wanted/needed.
-     *
-     * @throws ClassCastException if unsuitable parser rule context is given@param clause
-     */
-    public @NonNull Pair<IObserverFunction, JTerm> translateRepresents(
-            @NonNull LabeledParserRuleContext clause) {
-        Pair<IObserverFunction, JTerm> p = translateRepresents(clause.first);
-        return new Pair<>(p.first, p.second);
+    @SuppressWarnings("unchecked")
+    public Pair<IObserverFunction, JTerm> translateRepresents(JTerm clause) {
+        throw new IllegalArgumentException("translateRepresents expects a JMLtk AST node");
     }
 
-    /**
-     * Checks whether the given {@code functionName} is a known JML function for KeY.
-     *
-     * @param functionName a string
-     * @return true if the function is known
-     * @see JmlTermFactory#jml2jdl
-     */
+    public Services getServices() {
+        return services;
+    }
+
     public static boolean isKnownFunction(String functionName) {
         return JmlTermFactory.jml2jdl.containsKey(functionName);
     }
 
-    private JTerm attachTermLabel(JTerm term, OriginTermLabel.SpecType type) {
-        return services.getTermBuilder().addLabel(term, new OriginTermLabel.Origin(type));
-    }
-
-
-    /**
-     * Interpret a labeled term (breaks clauses, continue clauses).
-     */
     @SuppressWarnings("unchecked")
-    public Pair<Label, JTerm> translateLabeledClause(LabeledParserRuleContext parserRuleContext,
+    public Pair<Label, JTerm> translateLabeledClause(JmlAst ast,
             OriginTermLabel.SpecType type) {
-        Pair<Label, JTerm> t = (Pair<Label, JTerm>) interpret(parserRuleContext.first);
-        return new Pair<>(t.first, attachTermLabel(t.second, type));
+        Pair<Label, JTerm> t = (Pair<Label, JTerm>) interpret(ast);
+        return new Pair<>(t.first, services.getTermBuilder().addLabel(t.second,
+            new OriginTermLabel.Origin(type)));
     }
 
-
-    /**
-     * Interpret a merge params.
-     */
-    public MergeParamsSpec translateMergeParams(JmlParser.MergeparamsspecContext ctx) {
-        return (MergeParamsSpec) interpret(ctx);
+    public MergeParamsSpec translateMergeParams(JmlAst ast) {
+        return (MergeParamsSpec) interpret(ast);
     }
 
-
-
-    /**
-     * Parse and interpret the given string as an JML expression in the current context.
-     */
     public JTerm parseExpression(PositionedString p) {
-        ParserRuleContext ctx = JmlFacade.parseExpr(p);
-        SLExpression expr = (SLExpression) interpret(ctx);
+        Node node = JmlFacade.parseExpr(p);
+        SLExpression expr = (SLExpression) interpret(new JmlAst(node));
         return expr.getTerm();
     }
 
-    /**
-     * Interpret the given parse tree as an JML expression in the current context.
-     */
-    private Object interpret(ParserRuleContext ctx) {
-        Translator visitor = new Translator(services, specInClass, selfVar, specMathMode, paramVars,
-            resultVar, excVar, atPres, atBefores);
-        Object obj = ctx.accept(visitor);
-        ImmutableList<PositionedString> newWarnings = ImmutableList.fromList(visitor.getWarnings());
-        warnings = warnings.prepend(newWarnings);
-        // Validate the user-supplied JML term (e.g. reject generic sorts, see issue #3409). The set
-        // of checks lives in UserInputValidator.
+    private Object interpret(JmlAst ast) {
+        JmlAstTranslator visitor = new JmlAstTranslator(services, specInClass, selfVar,
+            specMathMode, paramVars, resultVar, excVar, atPres, atBefores);
+        Object obj = visitor.interpret(ast);
+        warnings = warnings.prepend(ImmutableList.fromList(visitor.getWarnings()));
         List<String> issues = UserInputValidator.validate(termOf(obj), "a JML expression");
         if (!issues.isEmpty()) {
-            // Bundle into a BuildingExceptions so that every rejected sort is reported separately
-            // (ExceptionTools#getMessages, used by the GUI IssueDialog and the console).
+            Location loc = ast.getLocation();
+            String sourceName = loc.getFileUri() == null ? null : loc.getFileUri().toString();
             throw new BuildingExceptions(issues.stream()
-                    .map(msg -> BuildingIssue.createError(msg, ctx, null))
+                    .map(msg -> new BuildingIssue(msg, null, false, loc.getPosition(), sourceName))
                     .toList());
         }
         return obj;
     }
 
-    /** Extracts the {@link JTerm} carried by a JML interpretation result, if any. */
     private static @Nullable JTerm termOf(Object obj) {
         if (obj instanceof SLExpression e && e.isTerm()) {
             return e.getTerm();
@@ -210,17 +138,7 @@ public class JmlIO {
         return null;
     }
 
-    /**
-     * Interpret the given parse tree as an JML expression in the current context.
-     */
-    public JTerm translateTerm(KeyAst.Expression expr) {
-        return translateTerm(ParsingFacade.getParseRuleContext(expr));
-    }
-
-    /**
-     * Interpret the given parse tree as an JML expression in the current context.
-     */
-    public JTerm translateTerm(ParserRuleContext expr) {
+    public JTerm translateTerm(JmlAst expr) {
         Object interpret = interpret(expr);
         if (interpret instanceof SLExpression) {
             return ((SLExpression) interpret).getTerm();
@@ -229,12 +147,8 @@ public class JmlIO {
         }
     }
 
-    /**
-     * Interpret the given parse tree as an KeYJavaType in the current context.
-     * May return null if the KJT cannot be resolved.
-     */
-    public @Nullable KeYJavaType translateType(JmlParser.TypespecContext ctx) {
-        Object interpreted = interpret(ctx);
+    public @Nullable KeYJavaType translateType(JmlAst expr) {
+        Object interpreted = interpret(expr);
         return switch (interpreted) {
             case SLExpression slExpression -> slExpression.getType();
             case Sort sort -> services.getJavaInfo().getKeYJavaType(sort);
@@ -245,148 +159,61 @@ public class JmlIO {
         };
     }
 
-    /**
-     * Interpret the given parse tree as an JML expression in the current context. Label is
-     * attached.
-     */
-    public JTerm translateTerm(LabeledParserRuleContext expr) {
-        JTerm term = translateTerm(expr.first);
+    public @Nullable KeYJavaType translateType(Node node) {
+        return translateType(new JmlAst(node));
+    }
+
+    public JTerm translateTerm(JmlAst expr, OriginTermLabel.SpecType type) {
+        JTerm term = translateTerm(expr);
         if (expr.second != null) {
             return services.getTermBuilder().addLabel(term, expr.second);
         } else {
-            return term;
+            return services.getTermBuilder().addLabel(term, new OriginTermLabel.Origin(type));
         }
     }
 
-    /**
-     * Interpret the given parse tree as an JML expression in the current context. Attach both given
-     * labels {@code type} and in labeled parse tree.
-     */
-    public JTerm translateTerm(LabeledParserRuleContext expr, OriginTermLabel.SpecType type) {
-        JTerm term = translateTerm(expr.first);
-        OriginTermLabel.Origin origin = new OriginTermLabel.Origin(type);
-        if (expr.second != null) {
-            return services.getTermBuilder().addLabel(term, expr.second);
-        } else {
-            return services.getTermBuilder().addLabel(term, origin);
-        }
+    public JTerm translateTerm(Node node, OriginTermLabel.SpecType type) {
+        return translateTerm(new JmlAst(node), type);
     }
 
-
-    /**
-     * Interpret the given parse tree as an JML expression in the current context. Given label is
-     * attached.
-     */
-    public JTerm translateTerm(ParserRuleContext expr, OriginTermLabel.SpecType type) {
-        JTerm t = translateTerm(expr);
-        return attachTermLabel(t, type);
-    }
-
-    /**
-     * Interpret the given parse tree as a boolean JML expression in the current context. This is
-     * for cases where {@link #translateTerm(LabeledParserRuleContext)} would in some cases give a
-     * Term of sort formula and in some cases of sort boolean. Label is attached.
-     *
-     * @param condition a parse tree of a boolean JML expression
-     * @return a formula of the given parse tree
-     * @see #translateTerm(LabeledParserRuleContext)
-     */
-    public JTerm translateTermAsFormula(final LabeledParserRuleContext condition) {
-        JTerm term = services.getTermBuilder().convertToFormula(translateTerm(condition.first));
+    public JTerm translateTermAsFormula(final JmlAst condition) {
+        JTerm term = services.getTermBuilder().convertToFormula(translateTerm(condition));
         if (condition.second != null) {
             return services.getTermBuilder().addLabel(term, condition.second);
         }
         return term;
     }
 
-    /**
-     * Parses and interpret the given input as an JML expression in the current context.
-     */
     public JTerm parseExpression(String input) {
-        ParserRuleContext ctx = JmlFacade.parseExpr(input);
-        SLExpression expr = (SLExpression) interpret(ctx);
-        return expr.getTerm();
+        return parseExpression(new PositionedString(input));
     }
 
-    /**
-     * Translate the given context into an information flow specification.
-     *
-     * @param expr should be a {@link JmlParser.Separates_clauseContext} or
-     *        {@link JmlParser.Determines_clauseContext}, or
-     *        {@link JmlParser.Loop_separates_clauseContext} or
-     *        {@link JmlParser.Loop_determines_clauseContext}.
-     * @return a information flow specification from the given context.
-     * @throws ClassCastException if the {@code expr} is not suitable
-     */
-    public @NonNull InfFlowSpec translateInfFlow(@NonNull ParserRuleContext expr) {
+    public @NonNull InfFlowSpec translateInfFlow(@NonNull JmlAst expr) {
         return (InfFlowSpec) this.interpret(expr);
     }
 
-    /**
-     * Translate the given context into an information flow specification. Like
-     * {@link #translateInfFlow(ParserRuleContext)} but this method can also handles the given
-     * label.
-     */
-    public InfFlowSpec translateInfFlow(LabeledParserRuleContext expr) {
-        return translateInfFlow(expr.first);
-    }
-
-    /**
-     * Translates the given context into a dependency contract, aka, accessible-clause or
-     * depends-clause.
-     *
-     * @param ctx should a {@link JmlParser.Depends_clauseContext}
-     * @return a dependency contract
-     * @throws ClassCastException if the {@code ctx} is not suitable
-     */
     @SuppressWarnings("unchecked")
-    public TranslatedDependencyContract translateDependencyContract(ParserRuleContext ctx) {
-        return (TranslatedDependencyContract) interpret(ctx);
+    public TranslatedDependencyContract translateDependencyContract(JmlAst ast) {
+        return (TranslatedDependencyContract) interpret(ast);
     }
-
-    /**
-     * Translates a dependency contract.
-     * <p>
-     * Note (weigl): No label is currently attached.
-     *
-     * @param ctx a context
-     * @return {@link #translateDependencyContract(ParserRuleContext)}
-     * @throws ClassCastException if the {@code ctx} is not suitable
-     */
-    public TranslatedDependencyContract translateDependencyContract(LabeledParserRuleContext ctx) {
-        return translateDependencyContract(ctx.first);
-    }
-    // endregion
 
     // region builder methods
 
-    /**
-     * Sets the variable representing the {@code this} reference.
-     */
     public JmlIO selfVar(@Nullable LocationVariable selfVar) {
         this.selfVar = selfVar;
         return this;
     }
 
-    /**
-     * Sets the spec math mode.
-     */
     public JmlIO specMathMode(@NonNull SpecMathMode specMathMode) {
         this.specMathMode = specMathMode;
         return this;
     }
 
-    /**
-     * Sets the current list of known parameter. Can also be used to give additionally variables.
-     */
     public JmlIO parameters(ImmutableList<LocationVariable> params) {
         this.paramVars = params;
         return this;
     }
 
-    /**
-     * Sets the variable that is used to store exceptions.
-     */
     public JmlIO exceptionVariable(@Nullable LocationVariable excVar) {
         this.excVar = excVar;
         return this;
@@ -397,17 +224,11 @@ public class JmlIO {
         return this;
     }
 
-    /**
-     * Sets the variable representing {@code \result}.
-     */
     public JmlIO resultVariable(@Nullable LocationVariable resultVar) {
         this.resultVar = resultVar;
         return this;
     }
 
-    /**
-     * Sets the sort/type of the class containing the interpreted JML.
-     */
     public JmlIO classType(@Nullable KeYJavaType classType) {
         this.specInClass = classType;
         return this;
@@ -418,9 +239,6 @@ public class JmlIO {
         return this;
     }
 
-    /**
-     * Sets class type, spec math mode and selfVar.
-     */
     public JmlIO context(Context context) {
         this.classType(context.classType());
         this.specMathMode(context.specMathMode());
@@ -428,9 +246,6 @@ public class JmlIO {
         return this;
     }
 
-    /**
-     * Clears the internal fields.
-     */
     public JmlIO clear() {
         resultVariable(null);
         atBefore(null);
@@ -446,9 +261,6 @@ public class JmlIO {
 
     // endregion
 
-    /**
-     * returns the gathered interpretation warnings, e.g., deprecated constructs.
-     */
     public ImmutableList<PositionedString> getWarnings() {
         return warnings;
     }
@@ -456,5 +268,4 @@ public class JmlIO {
     public void clearWarnings() {
         warnings = ImmutableList.nil();
     }
-
 }

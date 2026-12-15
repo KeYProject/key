@@ -1554,6 +1554,10 @@ public final class JavaInfo {
 
     private @Nullable ContractFactory contractFactory;
 
+    private JavaDeclaration.ContractDomain contractDomain() {
+        return services.getJavaService().getContractDomain();
+    }
+
     private ContractFactory contractFactory() {
         if (contractFactory == null) {
             contractFactory = new ContractFactory(services);
@@ -1566,7 +1570,8 @@ public final class JavaInfo {
      * on the target method declaration; class-level (observer) contracts live on the type
      * declaration.
      */
-    private @Nullable JavaDeclaration contractDeclaration(KeYJavaType kjt, IObserverFunction target) {
+    private @Nullable JavaDeclaration contractDeclaration(KeYJavaType kjt,
+            IObserverFunction target) {
         if (target instanceof IProgramMethod pm) {
             return pm.getMethodDeclaration();
         }
@@ -1581,7 +1586,7 @@ public final class JavaInfo {
         if (declaration == null || !visited.add(declaration)) {
             return;
         }
-        result.addAll(declaration.getContracts());
+        result.addAll(declaration.getContracts(contractDomain()));
         if (declaration instanceof TypeDeclaration td) {
             for (MemberDeclaration member : td.getMembers()) {
                 if (member instanceof IProgramMethod pm) {
@@ -1607,7 +1612,7 @@ public final class JavaInfo {
                 collectAttachedContracts(declaration, result, visited);
             }
         }
-        return DefaultImmutableSet.fromCollection(result);
+        return DefaultImmutableSet.fromSet(new LinkedHashSet<>(result));
     }
 
     /**
@@ -1622,7 +1627,7 @@ public final class JavaInfo {
             return DefaultImmutableSet.nil();
         }
         ImmutableSet<Contract> result = DefaultImmutableSet.nil();
-        for (Contract contract : declaration.getContracts()) {
+        for (Contract contract : declaration.getContracts(contractDomain())) {
             if (contract.getKJT().equals(kjt)
                     && contract.getTarget().equals(canonicalTarget)) {
                 result = result.add(contract);
@@ -1827,7 +1832,7 @@ public final class JavaInfo {
         JavaDeclaration declaration =
             contractDeclaration(contract.getKJT(), contract.getTarget());
         int nextId = declaration == null ? 0
-                : declaration.nextContractId(contract.getTypeName());
+                : declaration.nextContractId(contractDomain(), contract.getTypeName());
         return contract.setID(nextId);
     }
 
@@ -1837,7 +1842,7 @@ public final class JavaInfo {
             throw new IllegalArgumentException(
                 "No Java AST declaration for contract target " + target + " in " + kjt);
         }
-        declaration.addContract(contract);
+        declaration.addContract(contractDomain(), contract);
     }
 
     /**
@@ -1856,7 +1861,7 @@ public final class JavaInfo {
         final JavaDeclaration declaration =
             contractDeclaration(contract.getKJT(), contract.getTarget());
         if (declaration != null) {
-            declaration.removeContract(contract);
+            declaration.removeContract(contractDomain(), contract);
         }
     }
 
@@ -1869,10 +1874,13 @@ public final class JavaInfo {
         final IObserverFunction targetMethod = targetPair.second;
         contract = contract.setTarget(targetKJT, targetMethod);
         final String name = contract.getName();
-        for (Contract existing : getAllContracts()) {
-            if (existing.getName().equals(name)) {
-                LOGGER.error("Tried to add a contract with a non-unique name: {}", name);
-                return contract;
+        final JavaDeclaration declaration = contractDeclaration(targetKJT, targetMethod);
+        if (declaration != null) {
+            for (Contract existing : declaration.getContracts(contractDomain())) {
+                if (existing.getName().equals(name)) {
+                    LOGGER.error("Tried to add a contract with a non-unique name: {}", name);
+                    return contract;
+                }
             }
         }
         assert !name.contains(ContractFactory.CONTRACT_COMBINATION_MARKER)
@@ -1902,7 +1910,7 @@ public final class JavaInfo {
         final JavaDeclaration declaration =
             contractDeclaration(contract.getKJT(), contract.getTarget());
         if (declaration != null) {
-            declaration.removeContract(contract);
+            declaration.removeContract(contractDomain(), contract);
         }
         services.getProfile().contractUnregistered(services, contract);
     }

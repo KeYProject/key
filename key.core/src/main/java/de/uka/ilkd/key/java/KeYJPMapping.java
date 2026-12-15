@@ -8,6 +8,7 @@ import java.util.*;
 
 import de.uka.ilkd.key.java.ast.ProgramElement;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
+import de.uka.ilkd.key.java.ast.declaration.JavaDeclaration;
 import de.uka.ilkd.key.util.Debug;
 
 import com.github.javaparser.ast.Node;
@@ -61,8 +62,16 @@ public class KeYJPMapping {
 
     private final Set<String> packageNames;
 
-    public KeYJPMapping() {
+    /**
+     * Identifies the proof environment whose contracts are attached to the Java AST declarations.
+     * A copy gets its own domain (with a copy of the source contracts) so that attaching or
+     * disposing contracts in one environment does not affect another, even though the AST nodes
+     * themselves are shared across copies.
+     */
+    private final JavaDeclaration.ContractDomain contractDomain;
 
+    public KeYJPMapping() {
+        this.contractDomain = new JavaDeclaration.ContractDomain();
         this.map = new IdentityHashMap<>(4096);
         this.revMap = new IdentityHashMap<>(4096);
         this.typeMap = new LinkedHashMap<>(4096);
@@ -78,6 +87,8 @@ public class KeYJPMapping {
      * @param o what to clone
      */
     KeYJPMapping(KeYJPMapping o) {
+        this.contractDomain = new JavaDeclaration.ContractDomain();
+        this.contractDomain.copyFrom(o.contractDomain);
         this.map = new IdentityHashMap<>(o.map);
         this.revMap = new IdentityHashMap<>(o.revMap);
         this.typeMap = new LinkedHashMap<>(o.typeMap);
@@ -213,6 +224,15 @@ public class KeYJPMapping {
 
     public KeYJPMapping copy() {
         return new KeYJPMapping(this);
+    }
+
+    /**
+     * Returns the contract domain for this mapping.
+     *
+     * @return the contract domain
+     */
+    public JavaDeclaration.ContractDomain getContractDomain() {
+        return contractDomain;
     }
 
     /**

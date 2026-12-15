@@ -7,10 +7,8 @@ package de.uka.ilkd.key.speclang.jml.translation;
 import java.net.URI;
 import java.util.*;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import de.uka.ilkd.key.axiom_abstraction.predicateabstraction.AbstractionPredicate;
-import de.uka.ilkd.key.java.JavaInfo;
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.*;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
@@ -64,8 +62,6 @@ import com.github.javaparser.ast.jml.body.JmlRepresentsDeclaration;
 import com.github.javaparser.ast.jml.clauses.ContractType;
 import com.github.javaparser.ast.jml.clauses.JmlContract;
 import com.github.javaparser.ast.jml.stmt.JmlMergePointStmt;
-import org.antlr.v4.runtime.ParserRuleContext;
-import org.antlr.v4.runtime.Token;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -135,20 +131,20 @@ public class JMLSpecFactory {
     }
 
     private static Map<LocationVariable, JTerm> translateToTermInvariants(Context context,
-            Map<String, ImmutableList<LabeledParserRuleContext>> originalInvariants,
+            Map<String, ImmutableList<JmlAst>> originalInvariants,
             ImmutableList<LocationVariable> allVars, final ImmutableList<LocationVariable> allHeaps,
             final Map<LocationVariable, JTerm> atPres, final Services services,
             final TermBuilder tb) {
         Map<LocationVariable, JTerm> invariants = new LinkedHashMap<>();
         for (LocationVariable heap : allHeaps) {
             JTerm invariant;
-            ImmutableList<LabeledParserRuleContext> originalInvariant =
+            ImmutableList<JmlAst> originalInvariant =
                 originalInvariants.get(heap.name().toString());
             if (originalInvariant == null || originalInvariant.isEmpty()) {
                 invariant = null;
             } else {
                 invariant = tb.tt();
-                for (LabeledParserRuleContext expr : originalInvariant) {
+                for (JmlAst expr : originalInvariant) {
                     JTerm translated =
                         new JmlIO(services).context(context).parameters(allVars).atPres(atPres)
                                 .atBefore(atPres).translateTerm(expr, SpecType.LOOP_INVARIANT);
@@ -161,20 +157,20 @@ public class JMLSpecFactory {
     }
 
     private static Map<LocationVariable, JTerm> translateToTermFreeInvariants(Context context,
-            Map<String, ImmutableList<LabeledParserRuleContext>> originalFreeInvariants,
+            Map<String, ImmutableList<JmlAst>> originalFreeInvariants,
             ImmutableList<LocationVariable> allVars, final ImmutableList<LocationVariable> allHeaps,
             final Map<LocationVariable, JTerm> atPres, final Services services,
             final TermBuilder tb) {
         Map<LocationVariable, JTerm> freeInvariants = new LinkedHashMap<>();
         for (LocationVariable heap : allHeaps) {
             JTerm freeInvariant;
-            ImmutableList<LabeledParserRuleContext> originalFreeInvariant =
+            ImmutableList<JmlAst> originalFreeInvariant =
                 originalFreeInvariants.get(heap.name().toString());
             if (originalFreeInvariant == null || originalFreeInvariant.isEmpty()) {
                 freeInvariant = null;
             } else {
                 freeInvariant = tb.tt();
-                for (LabeledParserRuleContext expr : originalFreeInvariant) {
+                for (JmlAst expr : originalFreeInvariant) {
                     JTerm translated = new JmlIO(services).context(context)
                             .parameters(allVars).atPres(atPres).atBefore(atPres)
                             .translateTerm(expr, SpecType.LOOP_INVARIANT_FREE);
@@ -498,8 +494,8 @@ public class JMLSpecFactory {
 
     private void translateAccessible(Context context, ProgramVariableCollection progVars,
             LocationVariable heap, LocationVariable heapAtPre, final LocationVariable savedHeap,
-            ImmutableList<LabeledParserRuleContext> accessible,
-            ImmutableList<LabeledParserRuleContext> accessiblePre, ContractClauses clauses)
+            ImmutableList<JmlAst> accessible,
+            ImmutableList<JmlAst> accessiblePre, ContractClauses clauses)
             throws SLTranslationException {
         if (heap == savedHeap && accessible.isEmpty()) {
             clauses.accessibles.put(heap, null);
@@ -513,13 +509,13 @@ public class JMLSpecFactory {
     }
 
     private void translateAxioms(Context context, ProgramVariableCollection progVars,
-            LocationVariable heap, ImmutableList<LabeledParserRuleContext> axioms,
+            LocationVariable heap, ImmutableList<JmlAst> axioms,
             ContractClauses clauses, Behavior originalBehavior) {
         boolean empty = axioms.isEmpty() // either the list is empty
-                || (axioms.size() == 1 // or the first element is an empty method_decl
-                        && axioms.head().first instanceof JmlParser.Method_declarationContext
-                        && ((JmlParser.Method_declarationContext) axioms
-                                .head().first).method_body == null);
+                || (axioms.size() == 1 // or the first element is an empty model method decl
+                        && axioms.head()
+                                .node() instanceof com.github.javaparser.ast.body.MethodDeclaration m
+                        && m.getBody().isEmpty());
         if (empty) {
             clauses.axioms.put(heap, null);
         } else {
@@ -531,8 +527,8 @@ public class JMLSpecFactory {
 
     private void translateEnsures(Context context, ProgramVariableCollection progVars,
             LocationVariable heap, final LocationVariable savedHeap,
-            ImmutableList<LabeledParserRuleContext> ensures,
-            ImmutableList<LabeledParserRuleContext> ensuresFree, ContractClauses clauses,
+            ImmutableList<JmlAst> ensures,
+            ImmutableList<JmlAst> ensuresFree, ContractClauses clauses,
             Behavior originalBehavior) {
         if (heap == savedHeap && ensures.isEmpty()) {
             clauses.ensures.put(heap, null);
@@ -554,8 +550,8 @@ public class JMLSpecFactory {
 
     private void translateRequires(Context context, ProgramVariableCollection progVars,
             LocationVariable heap, final LocationVariable savedHeap,
-            final ImmutableList<LabeledParserRuleContext> requires,
-            final ImmutableList<LabeledParserRuleContext> requiresFree, ContractClauses clauses) {
+            final ImmutableList<JmlAst> requires,
+            final ImmutableList<JmlAst> requiresFree, ContractClauses clauses) {
         if (heap == savedHeap && requires.isEmpty()) {
             clauses.requires.put(heap, null);
         } else {
@@ -572,8 +568,8 @@ public class JMLSpecFactory {
 
     private void translateAssignable(Context context, ProgramVariableCollection progVars,
             LocationVariable heap, final LocationVariable savedHeap,
-            final ImmutableList<LabeledParserRuleContext> assignable,
-            final ImmutableList<LabeledParserRuleContext> assignableFree, ContractClauses clauses)
+            final ImmutableList<JmlAst> assignable,
+            final ImmutableList<JmlAst> assignableFree, ContractClauses clauses)
             throws SLTranslationException {
         clauses.hasAssignable.put(heap,
             !translateStrictlyPure(context, progVars.paramVars, assignable));
@@ -588,8 +584,8 @@ public class JMLSpecFactory {
         } else {
             final Boolean hasAssignable = clauses.hasAssignable.get(heap);
             if (hasAssignable == null || !hasAssignable) {
-                final ImmutableList<LabeledParserRuleContext> assignableNothing =
-                    ImmutableList.<LabeledParserRuleContext>nil().append(getAssignableNothing());
+                final ImmutableList<JmlAst> assignableNothing =
+                    ImmutableList.<JmlAst>nil().append(getAssignableNothing());
                 clauses.assignables.put(heap, translateAssignable(context, progVars.paramVars,
                     progVars.atPres, progVars.atBefores, assignableNothing));
             } else {
@@ -603,9 +599,9 @@ public class JMLSpecFactory {
         } else {
             final Boolean hasFreeAssignable = clauses.hasFreeAssignable.get(heap);
             if (hasFreeAssignable == null || !hasFreeAssignable) {
-                final ImmutableList<LabeledParserRuleContext> assignableFreeNothing =
+                final ImmutableList<JmlAst> assignableFreeNothing =
                     ImmutableList
-                            .<LabeledParserRuleContext>nil().append(getAssignableFreeNothing());
+                            .<JmlAst>nil().append(getAssignableFreeNothing());
                 clauses.assignablesFree.put(heap,
                     translateAssignableFree(context, progVars.paramVars,
                         progVars.atPres, progVars.atBefores, assignableFreeNothing));
@@ -622,8 +618,8 @@ public class JMLSpecFactory {
      * The name 'assignable' is kept here for legacy reasons.
      * Note that KeY does only verify what can be modified (i.e., what is 'modifiable').
      */
-    private @NonNull LabeledParserRuleContext getAssignableNothing() {
-        return new LabeledParserRuleContext(JmlFacade.parseClause("assignable \\nothing;"),
+    private @NonNull JmlAst getAssignableNothing() {
+        return new JmlAst(JmlFacade.parseClause("assignable \\nothing;"),
             ParameterlessTermLabel.IMPLICIT_SPECIFICATION_LABEL);
     }
 
@@ -631,8 +627,8 @@ public class JMLSpecFactory {
      * The name 'assignable' is kept here for legacy reasons.
      * Note that KeY does only verify what can be modified (i.e., what is 'modifiable').
      */
-    private @NonNull LabeledParserRuleContext getAssignableFreeNothing() {
-        return new LabeledParserRuleContext(JmlFacade.parseClause("assignable_free \\nothing;"),
+    private @NonNull JmlAst getAssignableFreeNothing() {
+        return new JmlAst(JmlFacade.parseClause("assignable_free \\nothing;"),
             ParameterlessTermLabel.IMPLICIT_SPECIFICATION_LABEL);
     }
 
@@ -643,9 +639,9 @@ public class JMLSpecFactory {
             Context context, ProgramVariableCollection progVars, ContractClauses clauses) {
         for (TextualJMLSpecCase.Abbreviation abbrv : textualSpecCase.getAbbreviations()) {
             final KeYJavaType abbrKJT =
-                services.getJavaInfo().getKeYJavaType(abbrv.typeName().first.getText());
+                services.getJavaInfo().getKeYJavaType(abbrv.typeName().toString());
             final ProgramElementName abbrVarName =
-                new ProgramElementName(abbrv.abbrevName().first.getText());
+                new ProgramElementName(abbrv.abbrevName().toString());
             final LocationVariable abbrVar =
                 new LocationVariable(abbrVarName, new TypeRef(abbrKJT), true, true);
             assert abbrVar.isGhost() : "specification parameter not ghost";
@@ -664,12 +660,12 @@ public class JMLSpecFactory {
 
     private ImmutableList<InfFlowSpec> translateInfFlowSpecClauses(Context context,
             ImmutableList<LocationVariable> paramVars, LocationVariable resultVar,
-            LocationVariable excVar, ImmutableList<LabeledParserRuleContext> originalClauses) {
+            LocationVariable excVar, ImmutableList<JmlAst> originalClauses) {
         if (originalClauses.isEmpty()) {
             return ImmutableList.nil();
         } else {
             ImmutableList<InfFlowSpec> result = ImmutableList.nil();
-            for (LabeledParserRuleContext expr : originalClauses) {
+            for (JmlAst expr : originalClauses) {
                 InfFlowSpec translated = new JmlIO(services).context(context).parameters(paramVars)
                         .resultVariable(resultVar).exceptionVariable(excVar).translateInfFlow(expr);
                 if (translated != null) {
@@ -689,9 +685,9 @@ public class JMLSpecFactory {
             LocationVariable resultVar, LocationVariable excVar,
             Map<LocationVariable, JTerm> atPres,
             Map<LocationVariable, JTerm> atBefores,
-            ImmutableList<LabeledParserRuleContext> originalClauses, SpecType specType) {
+            ImmutableList<JmlAst> originalClauses, SpecType specType) {
         // The array is used to invert the order in which the elements are read.
-        LabeledParserRuleContext[] array = new LabeledParserRuleContext[originalClauses.size()];
+        JmlAst[] array = new JmlAst[originalClauses.size()];
         originalClauses.toArray(array);
 
         var io =
@@ -708,9 +704,9 @@ public class JMLSpecFactory {
     }
 
     private JTerm translateOrClauses(Context context, ImmutableList<LocationVariable> paramVars,
-            ImmutableList<LabeledParserRuleContext> originalClauses) {
+            ImmutableList<JmlAst> originalClauses) {
         JTerm result = tb.ff();
-        for (LabeledParserRuleContext expr : originalClauses) {
+        for (JmlAst expr : originalClauses) {
             JTerm translated =
                 new JmlIO(services).context(context).parameters(paramVars).translateTerm(expr);
             result = tb.orSC(result, tb.convertToFormula(translated));
@@ -720,10 +716,10 @@ public class JMLSpecFactory {
 
     private JTerm translateUnionClauses(Context context, ImmutableList<LocationVariable> paramVars,
             Map<LocationVariable, JTerm> atPres, Map<LocationVariable, JTerm> atBefores,
-            ImmutableList<LabeledParserRuleContext> originalClauses, SpecType specType)
+            ImmutableList<JmlAst> originalClauses, SpecType specType)
             throws SLTranslationException {
         JTerm result = tb.empty();
-        for (LabeledParserRuleContext expr : originalClauses) {
+        for (JmlAst expr : originalClauses) {
             JTerm translated = new JmlIO(services).context(context).parameters(paramVars)
                     .atPres(atPres).atBefore(atBefores).translateTerm(expr, specType);
 
@@ -734,7 +730,7 @@ public class JMLSpecFactory {
                     throw new SLTranslationException(
                         "\"assignable \\strictly_nothing\" cannot be joined with other "
                             + "\"assignable\" clauses (even if they declare the same).",
-                        Location.fromToken(expr.first.start));
+                        expr.getLocation());
                 }
                 return tb.empty();
             }
@@ -749,8 +745,8 @@ public class JMLSpecFactory {
             ImmutableList<LocationVariable> paramVars, LocationVariable resultVar,
             LocationVariable excVar, Map<LocationVariable, JTerm> atPres,
             Map<LocationVariable, JTerm> atBefores, Behavior originalBehavior,
-            ImmutableList<LabeledParserRuleContext> originalClauses) {
-        LabeledParserRuleContext[] array = new LabeledParserRuleContext[originalClauses.size()];
+            ImmutableList<JmlAst> originalClauses) {
+        JmlAst[] array = new JmlAst[originalClauses.size()];
         originalClauses.toArray(array);
         Map<Label, JTerm> result = new LinkedHashMap<>();
         for (int i = array.length - 1; i >= 0; i--) {
@@ -767,8 +763,8 @@ public class JMLSpecFactory {
             ImmutableList<LocationVariable> paramVars, LocationVariable resultVar,
             LocationVariable excVar, Map<LocationVariable, JTerm> atPres,
             Map<LocationVariable, JTerm> atBefores, Behavior originalBehavior,
-            ImmutableList<LabeledParserRuleContext> originalClauses) {
-        LabeledParserRuleContext[] array = new LabeledParserRuleContext[originalClauses.size()];
+            ImmutableList<JmlAst> originalClauses) {
+        JmlAst[] array = new JmlAst[originalClauses.size()];
         originalClauses.toArray(array);
         Map<Label, JTerm> result = new LinkedHashMap<>();
         for (int i = array.length - 1; i >= 0; i--) {
@@ -785,7 +781,7 @@ public class JMLSpecFactory {
             LocationVariable resultVar, LocationVariable excVar,
             Map<LocationVariable, JTerm> atPres,
             Map<LocationVariable, JTerm> atBefores, Behavior originalBehavior,
-            ImmutableList<LabeledParserRuleContext> originalClauses) {
+            ImmutableList<JmlAst> originalClauses) {
         if (originalBehavior == Behavior.NORMAL_BEHAVIOR) {
             assert originalClauses.isEmpty();
             return tb.ff();
@@ -799,7 +795,7 @@ public class JMLSpecFactory {
             LocationVariable resultVar, LocationVariable excVar,
             Map<LocationVariable, JTerm> atPres,
             Map<LocationVariable, JTerm> atBefores, Behavior originalBehavior,
-            ImmutableList<LabeledParserRuleContext> originalClauses) {
+            ImmutableList<JmlAst> originalClauses) {
         if (originalBehavior == Behavior.NORMAL_BEHAVIOR) {
             assert originalClauses.isEmpty();
             return tb.ff();
@@ -810,7 +806,7 @@ public class JMLSpecFactory {
     }
 
     private JTerm translateSignalsOnly(Context context, LocationVariable excVar,
-            Behavior originalBehavior, ImmutableList<LabeledParserRuleContext> originalClauses) {
+            Behavior originalBehavior, ImmutableList<JmlAst> originalClauses) {
         return translateSignals(context, null, null, excVar, null, null, originalBehavior,
             originalClauses);
     }
@@ -819,7 +815,7 @@ public class JMLSpecFactory {
             LocationVariable resultVar, LocationVariable excVar,
             Map<LocationVariable, JTerm> atPres,
             Map<LocationVariable, JTerm> atBefores, Behavior originalBehavior,
-            ImmutableList<LabeledParserRuleContext> originalClauses) {
+            ImmutableList<JmlAst> originalClauses) {
         if (originalBehavior == Behavior.EXCEPTIONAL_BEHAVIOR) {
             if (!originalClauses.isEmpty()) {
                 throw new IllegalArgumentException(
@@ -835,7 +831,7 @@ public class JMLSpecFactory {
     @SuppressWarnings("unused")
     private JTerm translateAccessible(Context context, ImmutableList<LocationVariable> paramVars,
             Map<LocationVariable, JTerm> atPres, Map<LocationVariable, JTerm> atBefores,
-            ImmutableList<LabeledParserRuleContext> originalClauses) throws SLTranslationException {
+            ImmutableList<JmlAst> originalClauses) throws SLTranslationException {
         if (originalClauses.isEmpty()) {
             return tb.allLocs();
         } else {
@@ -850,7 +846,7 @@ public class JMLSpecFactory {
      */
     private JTerm translateAssignable(Context context, ImmutableList<LocationVariable> paramVars,
             Map<LocationVariable, JTerm> atPres, Map<LocationVariable, JTerm> atBefores,
-            ImmutableList<LabeledParserRuleContext> originalClauses) throws SLTranslationException {
+            ImmutableList<JmlAst> originalClauses) throws SLTranslationException {
 
         if (originalClauses.isEmpty()) {
             return tb.allLocs();
@@ -867,7 +863,7 @@ public class JMLSpecFactory {
     private JTerm translateAssignableFree(Context context,
             ImmutableList<LocationVariable> paramVars,
             Map<LocationVariable, JTerm> atPres, Map<LocationVariable, JTerm> atBefores,
-            ImmutableList<LabeledParserRuleContext> originalClauses) throws SLTranslationException {
+            ImmutableList<JmlAst> originalClauses) throws SLTranslationException {
         // If originalClauses.isEmpty, the default value for _free is strictly_nothing,
         // which cannot be represented by a LocSet term.
         assert !originalClauses.isEmpty();
@@ -881,9 +877,9 @@ public class JMLSpecFactory {
      */
     private boolean translateStrictlyPure(Context context,
             ImmutableList<LocationVariable> paramVars,
-            ImmutableList<LabeledParserRuleContext> assignableClauses) {
+            ImmutableList<JmlAst> assignableClauses) {
 
-        for (LabeledParserRuleContext expr : assignableClauses) {
+        for (JmlAst expr : assignableClauses) {
             JTerm translated =
                 new JmlIO(services).context(context).parameters(paramVars).translateTerm(expr);
 
@@ -898,10 +894,10 @@ public class JMLSpecFactory {
     }
 
     private JTerm translateMeasuredBy(Context context, ImmutableList<LocationVariable> paramVars,
-            ImmutableList<LabeledParserRuleContext> originalMeasuredBy) {
+            ImmutableList<JmlAst> originalMeasuredBy) {
         JTerm measuredBy = null;
         if (!originalMeasuredBy.isEmpty()) {
-            for (LabeledParserRuleContext expr : originalMeasuredBy) {
+            for (JmlAst expr : originalMeasuredBy) {
                 JTerm translated =
                     new JmlIO(services).context(context).parameters(paramVars).translateTerm(expr);
                 if (measuredBy == null) {
@@ -916,10 +912,10 @@ public class JMLSpecFactory {
 
     private JTerm translateDecreases(Context context, ImmutableList<LocationVariable> paramVars,
             Map<LocationVariable, JTerm> atPres, Map<LocationVariable, JTerm> atBefores,
-            ImmutableList<LabeledParserRuleContext> originalDecreases) {
+            ImmutableList<JmlAst> originalDecreases) {
         JTerm decreases = null;
         if (!originalDecreases.isEmpty()) {
-            for (LabeledParserRuleContext expr : originalDecreases) {
+            for (JmlAst expr : originalDecreases) {
                 JTerm translated = new JmlIO(services).context(context).parameters(paramVars)
                         .atPres(atPres).atBefore(atBefores).translateTerm(expr, SpecType.DECREASES);
                 if (decreases == null) {
@@ -1134,7 +1130,7 @@ public class JMLSpecFactory {
     // -------------------------------------------------------------------------
     public ClassInvariant createJMLClassInvariant(@NonNull KeYJavaType kjt,
             ModifierKind visibility, boolean isStatic,
-            @NonNull LabeledParserRuleContext originalInv) {
+            @NonNull JmlAst originalInv) {
         var context = Context.inClass(kjt, isStatic, tb);
 
         // translateToTerm expression
@@ -1170,11 +1166,11 @@ public class JMLSpecFactory {
 
     public ClassInvariant createJMLClassInvariant(@NonNull KeYJavaType kjt,
             JmlClassExprDeclaration specification) {
-        return createJMLClassInvariant(kjt, JmlToTextual.toClassInv(specification));
+        return createJMLClassInvariant(kjt, JmlAstAdapter.toClassInv(specification));
     }
 
     public InitiallyClause createJMLInitiallyClause(@NonNull KeYJavaType kjt,
-            ModifierKind visibility, @NonNull LabeledParserRuleContext original) {
+            ModifierKind visibility, @NonNull JmlAst original) {
         var context = Context.inClass(kjt, false, tb);
 
         // translateToTerm expression
@@ -1196,11 +1192,11 @@ public class JMLSpecFactory {
 
     public InitiallyClause createJMLInitiallyClause(@NonNull KeYJavaType kjt,
             JmlClassExprDeclaration specification) {
-        return createJMLInitiallyClause(kjt, JmlToTextual.toInitially(specification));
+        return createJMLInitiallyClause(kjt, JmlAstAdapter.toInitially(specification));
     }
 
     public ClassAxiom createJMLRepresents(@NonNull KeYJavaType kjt, ModifierKind visibility,
-            @NonNull LabeledParserRuleContext originalRep, boolean isStatic)
+            @NonNull JmlAst originalRep, boolean isStatic)
             throws SLTranslationException {
 
         var context = Context.inClass(kjt, isStatic, tb);
@@ -1213,7 +1209,7 @@ public class JMLSpecFactory {
             if (p.first.equals(kjt) && p.second.equals(rep.first)) {
                 throw new SLTranslationException(
                     "JML represents clauses must occur uniquely per type and target.",
-                    Location.fromToken(originalRep.first.start));
+                    originalRep.getLocation());
             }
         }
         modelFields.add(new Pair<>(kjt, rep.first));
@@ -1230,17 +1226,16 @@ public class JMLSpecFactory {
         var context = Context.inClass(kjt, isStatic, tb);
 
         // translateToTerm expression
-        final LabeledParserRuleContext clause = textualRep.getRepresents();
+        final JmlAst clause = textualRep.getRepresents();
         final Pair<IObserverFunction, JTerm> rep =
             new JmlIO(services).context(context).translateRepresents(clause);
 
         // check whether there already is a represents clause
         if (!modelFields.add(new Pair<>(kjt, rep.first))) {
-            Token start = clause.first.start;
             throw new SLWarningException(
                 "JML represents clauses must occur uniquely per " + "type and target."
                     + "\nAll but one are ignored.",
-                Location.fromToken(start));
+                clause.getLocation());
         }
         // create class axiom
         String name = "JML represents clause for " + rep.first.name();
@@ -1253,7 +1248,7 @@ public class JMLSpecFactory {
 
     public ClassAxiom createJMLRepresents(@NonNull KeYJavaType kjt,
             JmlRepresentsDeclaration specification) throws SLTranslationException {
-        return createJMLRepresents(kjt, JmlToTextual.toRepresents(specification));
+        return createJMLRepresents(kjt, JmlAstAdapter.toRepresents(specification));
     }
 
     /**
@@ -1265,7 +1260,7 @@ public class JMLSpecFactory {
      * @return created {@link ClassAxiom}
      */
     public ClassAxiom createJMLClassAxiom(@NonNull KeYJavaType kjt, TextualJMLClassAxiom textual) {
-        LabeledParserRuleContext originalRep = textual.getAxiom();
+        JmlAst originalRep = textual.getAxiom();
         if (originalRep == null) {
             throw new NullPointerException();
         }
@@ -1286,7 +1281,7 @@ public class JMLSpecFactory {
 
     public ClassAxiom createJMLClassAxiom(@NonNull KeYJavaType kjt,
             JmlClassExprDeclaration specification) {
-        TextualJMLClassAxiom textual = JmlToTextual.toClassAxiom(specification);
+        TextualJMLClassAxiom textual = JmlAstAdapter.toClassAxiom(specification);
         if (textual == null) {
             return null;
         }
@@ -1294,7 +1289,7 @@ public class JMLSpecFactory {
     }
 
     public Contract createJMLDependencyContract(KeYJavaType kjt, LocationVariable targetHeap,
-            LabeledParserRuleContext originalDep) {
+            JmlAst originalDep) {
         if (kjt == null) {
             throw new NullPointerException();
         }
@@ -1312,10 +1307,10 @@ public class JMLSpecFactory {
     }
 
     public Contract createJMLDependencyContract(KeYJavaType kjt, TextualJMLDepends textualDep) {
-        LabeledParserRuleContext dep = null;
+        JmlAst dep = null;
         LocationVariable targetHeap = null;
         for (LocationVariable heap : HeapContext.getModifiableHeaps(services, false)) {
-            ImmutableList<LabeledParserRuleContext> depends = textualDep.getDepends(heap.name());
+            ImmutableList<JmlAst> depends = textualDep.getDepends(heap.name());
             if (!depends.isEmpty()) {
                 dep = textualDep.getDepends(heap.name()).head();
                 targetHeap = heap;
@@ -1327,7 +1322,7 @@ public class JMLSpecFactory {
 
     public Contract createJMLDependencyContract(@NonNull KeYJavaType kjt,
             JmlClassAccessibleDeclaration specification) {
-        return createJMLDependencyContract(kjt, JmlToTextual.toDepends(specification));
+        return createJMLDependencyContract(kjt, JmlAstAdapter.toDepends(specification));
     }
 
     /**
@@ -1393,15 +1388,15 @@ public class JMLSpecFactory {
 
     // includes unchecked exceptions (instances of Error or RuntimeException)
     // (see resolution to issue #1379)
-    private ParserRuleContext getDefaultSignalsOnly(IProgramMethod pm) {
+    private JmlAst getDefaultSignalsOnly(IProgramMethod pm) {
         if (pm.getThrown() == null) {
-            return JmlFacade.parseClause(DEFAULT_SIGNALS_ONLY);
+            return new JmlAst(JmlFacade.parseClause(DEFAULT_SIGNALS_ONLY));
         }
 
         ImmutableList<TypeReference> exceptions = pm.getThrown().getExceptions();
 
         if (exceptions == null) {
-            return JmlFacade.parseClause(DEFAULT_SIGNALS_ONLY);
+            return new JmlAst(JmlFacade.parseClause(DEFAULT_SIGNALS_ONLY));
         }
 
         StringBuilder b = new StringBuilder();
@@ -1417,7 +1412,7 @@ public class JMLSpecFactory {
         if (b.isEmpty()) {
             b.append("\\nothing");
         }
-        return JmlFacade.parseClause("signals_only " + b + ";");
+        return new JmlAst(JmlFacade.parseClause("signals_only " + b + ";"));
     }
 
     /**
@@ -1436,14 +1431,14 @@ public class JMLSpecFactory {
      */
     public ImmutableSet<Contract> createJMLOperationContracts(IProgramMethod pm,
             @NonNull JmlContract specification,
-            @Nullable ParserRuleContext modelMethodDefinition, boolean addInvariant)
+            @Nullable JmlAst modelMethodDefinition, boolean addInvariant)
             throws SLTranslationException {
         if (pm == null || specification == null) {
             throw new NullPointerException();
         }
 
         ImmutableSet<Contract> result = DefaultImmutableSet.nil();
-        for (TextualJMLSpecCase specCase : JmlToTextual.toSpecCases(specification)) {
+        for (TextualJMLSpecCase specCase : JmlAstAdapter.toSpecCases(specification)) {
             if (modelMethodDefinition != null) {
                 specCase.addClause(TextualJMLSpecCase.ClauseHd.AXIOMS, modelMethodDefinition);
             }
@@ -1463,7 +1458,7 @@ public class JMLSpecFactory {
      * @throws SLTranslationException a translation exception
      */
     public ImmutableSet<Contract> createJMLModelMethodContracts(IProgramMethod pm,
-            @NonNull ParserRuleContext modelMethodDefinition, boolean addInvariant)
+            @NonNull JmlAst modelMethodDefinition, boolean addInvariant)
             throws SLTranslationException {
         TextualJMLSpecCase specCase =
             new TextualJMLSpecCase(ImmutableList.of(), Behavior.MODEL_BEHAVIOR);
@@ -1486,12 +1481,12 @@ public class JMLSpecFactory {
         if (isStrictlyPure || pm.isModel()) {
             for (LocationVariable heap : HeapContext.getModifiableHeaps(services, false)) {
                 specCase.addClause(TextualJMLSpecCase.ClauseHd.ASSIGNABLE, heap.name(),
-                    JmlFacade.parseExpr("\\strictly_nothing"));
+                    new JmlAst(JmlFacade.parseExpr("\\strictly_nothing")));
             }
         } else if (isPure) {
             for (LocationVariable heap : HeapContext.getModifiableHeaps(services, false)) {
                 specCase.addClause(TextualJMLSpecCase.ClauseHd.ASSIGNABLE, heap.name(),
-                    JmlFacade.parseExpr("\\nothing"));
+                    new JmlAst(JmlFacade.parseExpr("\\nothing")));
             }
         }
 
@@ -1510,36 +1505,36 @@ public class JMLSpecFactory {
                     .anyMatch(ClassInvariant::isFree);
 
             if (!pm.isConstructor()) {
-                specCase.addClause(REQUIRES, new LabeledParserRuleContext(
+                specCase.addClause(REQUIRES, new JmlAst(
                     JmlFacade.parseExpr(invString), IMPL_TERM_LABEL));
                 if (hasFreeInvariant) {
                     specCase.addClause(TextualJMLSpecCase.ClauseHd.REQUIRES_FREE,
-                        new LabeledParserRuleContext(
+                        new JmlAst(
                             JmlFacade.parseExpr(invFreeString), IMPL_TERM_LABEL));
                 }
             } else if (addInvariant) {
                 // add static invariant to constructor's precondition
-                specCase.addClause(REQUIRES, new LabeledParserRuleContext(
+                specCase.addClause(REQUIRES, new JmlAst(
                     JmlFacade.parseExpr(format("%s.\\inv", pm.getName())),
                     IMPL_TERM_LABEL));
                 if (hasFreeInvariant) {
                     specCase.addClause(TextualJMLSpecCase.ClauseHd.REQUIRES_FREE,
-                        new LabeledParserRuleContext(
+                        new JmlAst(
                             JmlFacade.parseExpr(format("%s.\\inv_free", pm.getName())),
                             IMPL_TERM_LABEL));
                 }
             }
             if (specCase.getBehavior() != Behavior.EXCEPTIONAL_BEHAVIOR) {
-                specCase.addClause(ENSURES, new LabeledParserRuleContext(
+                specCase.addClause(ENSURES, new JmlAst(
                     JmlFacade.parseExpr(invString), IMPL_TERM_LABEL));
                 if (hasFreeInvariant) {
                     specCase.addClause(TextualJMLSpecCase.ClauseHd.ENSURES_FREE,
-                        new LabeledParserRuleContext(
+                        new JmlAst(
                             JmlFacade.parseExpr(invFreeString), IMPL_TERM_LABEL));
                 }
             }
             if (specCase.getBehavior() != Behavior.NORMAL_BEHAVIOR && !pm.isModel()) {
-                specCase.addClause(SIGNALS, new LabeledParserRuleContext(
+                specCase.addClause(SIGNALS, new JmlAst(
                     JmlFacade.parseClause(format("signals (Throwable e) %s;", invString)),
                     IMPL_TERM_LABEL));
             }
@@ -1557,10 +1552,10 @@ public class JMLSpecFactory {
             if (!JMLInfoExtractor.parameterIsNullable(pm, j)) {
                 // no additional precondition for primitive types!
                 // createNonNullPos... takes care of that
-                final ImmutableSet<LabeledParserRuleContext> nonNullParams =
+                final ImmutableSet<JmlAst> nonNullParams =
                     JMLSpecExtractor.createNonNullPositionedString(paramDecl.getName(),
                         paramDecl.getProgramVariable().getKeYJavaType(), false, location, services);
-                for (LabeledParserRuleContext nonNull : nonNullParams) {
+                for (JmlAst nonNull : nonNullParams) {
                     specCase.addClause(REQUIRES, nonNull);
                 }
             }
@@ -1570,10 +1565,10 @@ public class JMLSpecFactory {
         KeYJavaType resultType = pm.getReturnType();
         if (!pm.isVoid() && !pm.isConstructor() && !JMLInfoExtractor.resultIsNullable(pm)
                 && specCase.getBehavior() != Behavior.EXCEPTIONAL_BEHAVIOR) {
-            final ImmutableSet<LabeledParserRuleContext> resultNonNull =
+            final ImmutableSet<JmlAst> resultNonNull =
                 JMLSpecExtractor.createNonNullPositionedString("\\result", resultType, false,
                     location, services);
-            for (LabeledParserRuleContext nonNull : resultNonNull) {
+            for (JmlAst nonNull : resultNonNull) {
                 specCase.addClause(ENSURES, nonNull);
             }
         }
@@ -1589,88 +1584,31 @@ public class JMLSpecFactory {
     }
 
     /**
-     * Creates the merge contracts for a JMLtk typed merge point statement (the comment
-     * form {@code //@ merge_point ...}). The node's optional merge procedure, lattice and
-     * predicate metadata are re-serialized to the textual merge point statement and re-parsed
-     * with KeY's own JML grammar, reusing the shared translation below.
+     * Creates the merge contracts for a JMLtk typed merge point statement directly from its AST.
      */
     public ImmutableSet<MergeContract> createJMLMergeContracts(final IProgramMethod method,
             final MergePointStatement mps, final JmlMergePointStmt mergePointStmt)
             throws SLTranslationException {
-        final JmlParser.Merge_point_statementContext ctx =
-            JmlFacade.createParser(JmlFacade.createLexer(
-                JmlFacade.positionedString(mergePointStmt, mergePointText(mergePointStmt))))
-                    .merge_point_statement();
-        return createJMLMergeContracts(method, mps, ctx, Location.UNDEFINED);
-    }
-
-    /**
-     * Re-serializes the given JMLtk typed merge point to the textual form understood by KeY's JML
-     * grammar ({@code merge_point [merge_proc "X"] [merge_params {L: (T v) -> {p1, p2}}];}).
-     */
-    private static String mergePointText(JmlMergePointStmt jms) {
-        StringBuilder sb = new StringBuilder("merge_point");
-        jms.getBy().ifPresent(by -> sb.append(" merge_proc ").append(by));
-        if (jms.getLattice().isPresent() && jms.getPredicateVariable().isPresent()
-                && jms.getPredicates().isPresent()) {
-            String lattice = jms.getLattice().get().toString().replaceAll("\"", "");
-            sb.append(" merge_params {").append(lattice).append(": (")
-                    .append(jms.getPredicateVariable().get()).append(") -> {")
-                    .append(String.join(", ", jms.getPredicates().get().stream()
-                            .map(Object::toString).toList()))
-                    .append("}}");
-        }
-        sb.append(";");
-        return sb.toString();
-    }
-
-    /**
-     * Creates the merge contracts for a merge point statement whose text was re-parsed with KeY's
-     * own JML grammar (the JMLtk front-end leaves {@code merge_point} comments unparsed; the
-     * {@code JMLTransformer} fallback parses them with {@link JmlParser}).
-     */
-    public ImmutableSet<MergeContract> createJMLMergeContracts(final IProgramMethod method,
-            final MergePointStatement mps, final JmlParser.Merge_point_statementContext ctx)
-            throws SLTranslationException {
-        return createJMLMergeContracts(method, mps, ctx, Location.UNDEFINED);
-    }
-
-    private ImmutableSet<MergeContract> createJMLMergeContracts(final IProgramMethod method,
-            final MergePointStatement mps, final JmlParser.Merge_point_statementContext ctx,
-            final Location location) throws SLTranslationException {
-
-        // default merge procedure is MergeByIfThenElse
-        final String mergeProcStr = ctx.proc == null ? MergeByIfThenElse.instance().toString()
-                : ctx.proc.getText().replaceAll("\"", "");
+        final String mergeProcStr = mergePointStmt.getBy()
+                .map(com.github.javaparser.ast.expr.StringLiteralExpr::asString)
+                .orElse(MergeByIfThenElse.instance().toString());
 
         MergeProcedure mergeProc = MergeProcedure.getProcedureByName(mergeProcStr);
         if (mergeProc == null) {
             throw new SLTranslationException(
-                format("Unknown merge procedure: \"%s\"", mergeProcStr), location);
+                format("Unknown merge procedure: \"%s\"", mergeProcStr), Location.UNDEFINED);
         }
         ImmutableSet<MergeContract> result = DefaultImmutableSet.nil();
-
         KeYJavaType kjt = method.getContainerType();
         if (mergeProc instanceof UnparametricMergeProcedure) {
-            final UnparameterizedMergeContract unparameterizedMergeContract =
-                new UnparameterizedMergeContract(mergeProc, mps, kjt);
-            result = result.add(unparameterizedMergeContract);
-        } else if (mergeProc instanceof ParametricMergeProcedure) { // arguments expected looking
-            // for params
+            result = result.add(new UnparameterizedMergeContract(mergeProc, mps, kjt));
+        } else if (mergeProc instanceof ParametricMergeProcedure) {
             if (!(mergeProc instanceof MergeWithPredicateAbstraction)) {
                 throw new IllegalStateException("Currently, MergeWithPredicateAbstraction(Factory) "
                     + "is the only supported ParametricMergeProcedure");
             }
-
-            // @formatter:off
-            // Expected merge params structure:
-            // merge_params <LATTICE-TYPE>: (<TYPE> <PLACHOLDER>) -> {<JML-FORMULA>}
-            // @formatter:on
             final ProgramVariableCollection progVars = createProgramVariables(method);
             var context = Context.inMethodWithSelfVar(method, progVars.selfVar);
-
-            // Determine the variables in "\old(...)" expressions and register
-            // remembrance variables for them
             final ImmutableList<LocationVariable> params = method.collectParameters();
             final Map<LocationVariable, JTerm> atPres = new LinkedHashMap<>();
             final ImmutableList<LocationVariable> allHeaps =
@@ -1679,17 +1617,13 @@ public class JMLSpecFactory {
                 heap -> atPres.put(heap, tb.var(tb.atPreVar(heap.toString(), heap.sort(), false))));
             params.forEach(param -> atPres.put(param,
                 tb.var(tb.atPreVar(param.toString(), param.sort(), false))));
-
             final MergeParamsSpec specs = new JmlIO(services).context(context)
                     .parameters(append(ImmutableList.nil(), params))
                     .resultVariable(progVars.resultVar).exceptionVariable(progVars.excVar)
-                    .atPres(atPres).translateMergeParams(ctx.mergeparamsspec());
-
-            final Stream<JTerm> stream = specs.predicates().stream();
-            final List<AbstractionPredicate> abstractionPredicates =
-                stream.map(t -> AbstractionPredicate.create(t, specs.placeholder(), services))
-                        .collect(Collectors.toList());
-
+                    .atPres(atPres).translateMergeParams(new JmlAst(mergePointStmt));
+            final List<AbstractionPredicate> abstractionPredicates = specs.predicates().stream()
+                    .map(t -> AbstractionPredicate.create(t, specs.placeholder(), services))
+                    .collect(Collectors.toList());
             result = result.add(new PredicateAbstractionMergeContract(mps, atPres, kjt,
                 specs.latticeType(), abstractionPredicates));
         } else {
@@ -1752,7 +1686,7 @@ public class JMLSpecFactory {
             return DefaultImmutableSet.nil();
         }
         ImmutableSet<BlockContract> result = DefaultImmutableSet.nil();
-        for (TextualJMLSpecCase specificationCase : JmlToTextual.toSpecCases(specification)) {
+        for (TextualJMLSpecCase specificationCase : JmlAstAdapter.toSpecCases(specification)) {
             result =
                 result.union(createJMLBlockContracts(method, labels, block, specificationCase));
         }
@@ -1810,7 +1744,7 @@ public class JMLSpecFactory {
             return DefaultImmutableSet.nil();
         }
         ImmutableSet<LoopContract> result = DefaultImmutableSet.nil();
-        for (TextualJMLSpecCase specificationCase : JmlToTextual.toSpecCases(specification)) {
+        for (TextualJMLSpecCase specificationCase : JmlAstAdapter.toSpecCases(specification)) {
             result = result.union(createJMLLoopContracts(method, labels, loop, specificationCase));
         }
         return result;
@@ -1869,7 +1803,7 @@ public class JMLSpecFactory {
             return DefaultImmutableSet.nil();
         }
         ImmutableSet<LoopContract> result = DefaultImmutableSet.nil();
-        for (TextualJMLSpecCase specificationCase : JmlToTextual.toSpecCases(specification)) {
+        for (TextualJMLSpecCase specificationCase : JmlAstAdapter.toSpecCases(specification)) {
             result = result.union(createJMLLoopContracts(method, labels, block, specificationCase));
         }
         return result;
@@ -1960,9 +1894,9 @@ public class JMLSpecFactory {
                 .parameters(pv.paramVars)
                 .resultVariable(pv.resultVar).exceptionVariable(pv.excVar).atPres(pv.atPres)
                 .atBefore(pv.atBefores);
-        JTerm assignee = io.translateTerm(setStatementContext.getAssignee());
+        JTerm assignee = io.translateTerm(new JmlAst(setStatementContext.getAssignee().getNode()));
         assignee = resolveFinalAssignee(assignee);
-        JTerm value = io.translateTerm(setStatementContext.getValue());
+        JTerm value = io.translateTerm(new JmlAst(setStatementContext.getValue().getNode()));
         if (value.sort() == JavaDLTheory.FORMULA) {
             value = tb.convertToBoolean(value);
         }
@@ -2093,12 +2027,12 @@ public class JMLSpecFactory {
     }
 
     private LoopSpecification createJMLLoopInvariant(IProgramMethod pm, LoopStatement loop,
-            Map<String, ImmutableList<LabeledParserRuleContext>> originalInvariants,
-            Map<String, ImmutableList<LabeledParserRuleContext>> originalFreeInvariants,
-            Map<String, ImmutableList<LabeledParserRuleContext>> originalModifiables,
-            Map<String, ImmutableList<LabeledParserRuleContext>> originalFreeModifiables,
-            ImmutableList<LabeledParserRuleContext> originalInfFlowSpecs,
-            LabeledParserRuleContext originalVariant) {
+            Map<String, ImmutableList<JmlAst>> originalInvariants,
+            Map<String, ImmutableList<JmlAst>> originalFreeInvariants,
+            Map<String, ImmutableList<JmlAst>> originalModifiables,
+            Map<String, ImmutableList<JmlAst>> originalFreeModifiables,
+            ImmutableList<JmlAst> originalInfFlowSpecs,
+            JmlAst originalVariant) {
         assert pm != null;
         assert loop != null;
         assert originalInvariants != null;
@@ -2156,7 +2090,7 @@ public class JMLSpecFactory {
     }
 
     private JTerm translateToTermVariant(Context context, Map<LocationVariable, JTerm> atPres,
-            ImmutableList<LocationVariable> allVars, LabeledParserRuleContext originalVariant) {
+            ImmutableList<LocationVariable> allVars, JmlAst originalVariant) {
         final JTerm variant;
         if (originalVariant == null) {
             variant = null;
@@ -2170,7 +2104,7 @@ public class JMLSpecFactory {
     private Map<LocationVariable, ImmutableList<InfFlowSpec>> translateToTermInfFlowSpecs(
             Context context, LocationVariable resultVar, LocationVariable excVar,
             ImmutableList<LocationVariable> allVars, final ImmutableList<LocationVariable> allHeaps,
-            ImmutableList<LabeledParserRuleContext> originalInfFlowSpecs) {
+            ImmutableList<JmlAst> originalInfFlowSpecs) {
         Map<LocationVariable, ImmutableList<InfFlowSpec>> infFlowSpecs = new LinkedHashMap<>();
         ImmutableList<InfFlowSpec> infFlowSpecTermList;
         final LocationVariable baseHeap = services.getTypeConverter().getHeapLDT().getHeap();
@@ -2188,7 +2122,7 @@ public class JMLSpecFactory {
 
     private Map<LocationVariable, JTerm> translateToTermModifiable(Context context,
             Map<LocationVariable, JTerm> atPres, ImmutableList<LocationVariable> allVars,
-            Map<String, ImmutableList<LabeledParserRuleContext>> originalModifiables,
+            Map<String, ImmutableList<JmlAst>> originalModifiables,
             boolean free) {
         Map<LocationVariable, JTerm> modifiables = new LinkedHashMap<>();
         for (String h : originalModifiables.keySet()) {
@@ -2198,7 +2132,7 @@ public class JMLSpecFactory {
                 continue;
             }
             JTerm a;
-            ImmutableList<LabeledParserRuleContext> as = originalModifiables.get(h);
+            ImmutableList<JmlAst> as = originalModifiables.get(h);
             if (as.isEmpty()) {
                 if (free) {
                     a = tb.strictlyNothing();
@@ -2207,7 +2141,7 @@ public class JMLSpecFactory {
                 }
             } else {
                 a = tb.empty();
-                for (LabeledParserRuleContext expr : as) {
+                for (JmlAst expr : as) {
                     JTerm translated =
                         new JmlIO(services).context(context).parameters(allVars).atPres(atPres)
                                 .atBefore(atPres).translateTerm(expr,
@@ -2242,7 +2176,7 @@ public class JMLSpecFactory {
 
     public LoopSpecification createJMLLoopInvariant(IProgramMethod pm, LoopStatement loop,
             JmlContract specification) {
-        return createJMLLoopInvariant(pm, loop, JmlToTextual.toLoopSpec(specification));
+        return createJMLLoopInvariant(pm, loop, JmlAstAdapter.toLoopSpec(specification));
     }
 
     /**
@@ -2262,12 +2196,12 @@ public class JMLSpecFactory {
             ImmutableList.<JMLModifier>singleton(JMLModifier.PRIVATE);
         final TextualJMLSpecCase specCase = new TextualJMLSpecCase(modifiers, Behavior.NONE);
         specCase.addName(ini.getName());
-        for (LabeledParserRuleContext context : createPrecond(pm, ini.getOriginalSpec())) {
+        for (JmlAst context : createPrecond(pm, ini.getOriginalSpec())) {
             specCase.addClause(REQUIRES, context);
         }
 
         final String invariantFor = "\\invariant_for(this)";
-        final LabeledParserRuleContext ctxFor = new LabeledParserRuleContext(
+        final JmlAst ctxFor = new JmlAst(
             JmlFacade.parseExpr(invariantFor), ParameterlessTermLabel.IMPLICIT_SPECIFICATION_LABEL);
 
         specCase.addClause(ENSURES, ctxFor);
@@ -2276,7 +2210,7 @@ public class JMLSpecFactory {
         specCase.addClause(SIGNALS, ctxFor);
         specCase.addClause(SIGNALS, ini.getOriginalSpec());
 
-        specCase.addClause(DIVERGES, JmlFacade.parseExpr("true"));
+        specCase.addClause(DIVERGES, new JmlAst(JmlFacade.parseExpr("true")));
 
         ImmutableSet<Contract> resultList = createJMLOperationContracts(pm, specCase);
         assert resultList.size() == 1;
@@ -2372,17 +2306,17 @@ public class JMLSpecFactory {
         }
     }
 
-    private ImmutableList<LabeledParserRuleContext> createPrecond(IProgramMethod pm,
-            LabeledParserRuleContext originalSpec) {
-        ImmutableList<LabeledParserRuleContext> res = ImmutableList.nil();
+    private ImmutableList<JmlAst> createPrecond(IProgramMethod pm,
+            JmlAst originalSpec) {
+        ImmutableList<JmlAst> res = ImmutableList.nil();
         // TODO: add static invariant
         for (ParameterDeclaration p : pm.getMethodDeclaration().getParameters()) {
             if (!JMLInfoExtractor.parameterIsNullable(pm, p)) {
-                final ImmutableSet<LabeledParserRuleContext> nonNullPositionedString =
+                final ImmutableSet<JmlAst> nonNullPositionedString =
                     JMLSpecExtractor.createNonNullPositionedString(
                         p.getVariableSpecification().getName(),
                         p.getVariableSpecification().getProgramVariable().getKeYJavaType(), false,
-                        Location.fromToken(originalSpec.first.start),
+                        originalSpec.getLocation(),
                         services);
                 res = res.append(nonNullPositionedString);
             }

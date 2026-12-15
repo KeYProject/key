@@ -28,7 +28,6 @@ import de.uka.ilkd.key.java.ast.expression.operator.*;
 import de.uka.ilkd.key.java.ast.reference.*;
 import de.uka.ilkd.key.java.ast.statement.*;
 import de.uka.ilkd.key.java.transformations.ConstantExpressionEvaluator;
-import de.uka.ilkd.key.java.transformations.MarkerStatementHelper;
 import de.uka.ilkd.key.java.transformations.pipeline.JMLTransformer;
 import de.uka.ilkd.key.java.transformations.pipeline.TransformationPipelineServices;
 import de.uka.ilkd.key.ldt.HeapLDT;
@@ -41,9 +40,6 @@ import de.uka.ilkd.key.parser.ParserException;
 import de.uka.ilkd.key.rule.metaconstruct.*;
 import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLAssertStatement;
 import de.uka.ilkd.key.speclang.jml.translation.JmlSideEffectChecker;
-import de.uka.ilkd.key.speclang.njml.JmlFacade;
-import de.uka.ilkd.key.speclang.njml.JmlLexer;
-import de.uka.ilkd.key.speclang.njml.JmlParser;
 
 import org.key_project.logic.MetaSpace;
 import org.key_project.logic.Namespace;
@@ -67,11 +63,6 @@ import com.github.javaparser.ast.jml.body.JmlClassLevelDeclaration;
 import com.github.javaparser.ast.jml.body.JmlFieldDeclaration;
 import com.github.javaparser.ast.jml.body.JmlMethodDeclaration;
 import com.github.javaparser.ast.jml.doc.JmlDocStmt;
-import com.github.javaparser.ast.jml.proof.JmlProofArg;
-import com.github.javaparser.ast.jml.proof.JmlProofCaseStmt;
-import com.github.javaparser.ast.jml.proof.JmlProofCmdStmt;
-import com.github.javaparser.ast.jml.proof.JmlProofObtainStmt;
-import com.github.javaparser.ast.jml.proof.JmlProofStmt;
 import com.github.javaparser.ast.jml.stmt.JmlExpressionStmt;
 import com.github.javaparser.ast.jml.stmt.JmlExpressionStmt.JmlStmtKind;
 import com.github.javaparser.ast.jml.stmt.JmlMergePointStmt;
@@ -1315,163 +1306,34 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         PositionInfo pi = createPositionInfo(n);
         return switch (n.getKind()) {
             case JmlStmtKind.ASSERT, JmlStmtKind.ASSUME -> {
-                // Assertion conditions must be side-effect free; reject assignments,
-                // increments/decrements and object/array creation structurally instead of
-                // relying on the re-parse (which would fail late or, worse, silently).
                 JmlSideEffectChecker.check(n.getExpression());
-                // Re-parse the JML expression text against KeY's own JML grammar so that the
-                // JML term translation (JMLSpecFactory) can process it.
-                JmlLexer lexer = JmlFacade
-                        .createLexer(JmlFacade.positionedString(n, n.getExpression().toString()));
-                lexer._mode = JmlLexer.expr;
-                JmlParser parser = JmlFacade.createParser(lexer);
-                var exprCtx = parser.expressionEOF();
-                parser.getErrorReporter().throwException();
-                KeyAst.Expression condition = new KeyAst.Expression(exprCtx.expression());
+                KeyAst.Expression condition = new KeyAst.Expression(n.getExpression());
                 TextualJMLAssertStatement.Kind kind = n.getKind() == JmlStmtKind.ASSERT
                         ? TextualJMLAssertStatement.Kind.ASSERT
                         : TextualJMLAssertStatement.Kind.ASSUME;
-                yield new JmlAssert(kind, null, condition, toProofScript(n), pi);
+                String label = n.getLabel().map(com.github.javaparser.ast.expr.SimpleName::asString)
+                        .orElse(null);
+                yield new JmlAssert(kind, label, condition,
+                    KeyAst.JMLProofScript.fromScript(n.getScript().orElse(null)), pi);
             }
             case JmlStmtKind.SET -> {
-                JmlParser parser = JmlFacade.createParser(JmlFacade.createLexer(
-                    JmlFacade.positionedString(n, "set " + n.getExpression() + ";")));
-                var ctx = parser.set_statement();
-                parser.getErrorReporter().throwException();
-                yield new SetStatement(new KeyAst.SetStatementContext(ctx), pi);
+                if (!(n.getExpression() instanceof com.github.javaparser.ast.expr.AssignExpr assign)) {
+                    throw new IllegalStateException("JML set statement without assignment: " + n);
+                }
+                yield new SetStatement(new KeyAst.SetStatementContext(assign), pi);
             }
             default -> throw new IllegalStateException("Unexpected value: " + n.getKind());
         };
     }
 
     /**
-     * Re-parses the proof script of a JML assertion (`assert e \by { ... }`) from the JMLtk AST
-     * against KeY's own JML grammar, or returns {@code null} if the statement carries no script.
-     * <p>
-     * JMLtk stores the script as a {@link NodeList} of {@link JmlProofStmt}s; the text is
-     * reconstructed from the AST by {@link #appendProofStatement} so that the downstream
-     * proof-script machinery ({@link de.uka.ilkd.key.macros.ApplyScriptsMacro}) can process it. A
-     * script JMLtk was able to parse but KeY cannot is rejected loudly instead of being silently
-     * dropped.
-     */
-    private static KeyAst.@Nullable JMLProofScript toProofScript(JmlExpressionStmt stmt) {
-        var script = stmt.getScript();
-        if (script.isEmpty() || script.get().isEmpty()) {
-            return null;
-        }
-        StringBuilder text = new StringBuilder("\\by { ");
-        for (JmlProofStmt proofStmt : script.get()) {
-            appendProofStatement(text, proofStmt);
-            text.append(' ');
-        }
-        text.append('}');
-        JmlLexer lexer = JmlFacade.createLexer(JmlFacade.positionedString(stmt, text.toString()));
-        lexer._mode = JmlLexer.expr;
-        JmlParser parser = JmlFacade.createParser(lexer);
-        var ctx = parser.assertionProof();
-        parser.getErrorReporter().throwException();
-        return KeyAst.JMLProofScript.fromContext(ctx);
-    }
-
-    /**
-     * Serializes one JMLtk proof-script statement into KeY's proof-script syntax. We do not use
-     * {@code Node.toString()} here: JMLtk's pretty printer wraps the commands of a
-     * {@code case}/{@code default} branch in braces when there is more than one, which KeY's
-     * grammar does not accept (the original {@code Quicksort.java} has no such braces either).
-     */
-    private static void appendProofStatement(StringBuilder text, JmlProofStmt stmt) {
-        if (stmt instanceof JmlProofCmdStmt cmd) {
-            text.append(cmd.getName());
-            for (JmlProofArg arg : cmd.getArgs()) {
-                text.append(' ');
-                arg.getLabel().ifPresent(label -> text.append(label).append(": "));
-                text.append(arg.getExpr());
-            }
-            appendProofSuffix(text, cmd.getSuffix());
-        } else if (stmt instanceof JmlProofObtainStmt obtain) {
-            text.append("obtain ").append(obtain.getType()).append(' ').append(obtain.getVar());
-            if (obtain.getKind() != null) {
-                text.append(' ').append(obtain.getKind().jmlSymbol());
-                obtain.getValue().ifPresent(value -> text.append(' ').append(value));
-            }
-            appendProofSuffix(text, obtain.getSuffix());
-        } else if (stmt instanceof JmlProofCaseStmt caseStmt) {
-            caseStmt.getLabel().ifPresentOrElse(
-                label -> text.append("case ").append(label).append(": "),
-                () -> text.append("case: "));
-            for (JmlProofStmt command : caseStmt.getCommands()) {
-                appendProofStatement(text, command);
-                text.append(' ');
-            }
-        } else {
-            throw new IllegalArgumentException("Unsupported JML proof statement: " + stmt);
-        }
-    }
-
-    /**
-     * Serializes the {@code ;}/{@code \by …} suffix of a proof command. A single case branch is
-     * always wrapped in braces, because {@code \by case …} is not valid proof-script syntax.
-     */
-    private static void appendProofSuffix(StringBuilder text, List<JmlProofStmt> suffix) {
-        boolean hasCase = suffix.stream().anyMatch(JmlProofCaseStmt.class::isInstance);
-        if (suffix.isEmpty()) {
-            text.append(';');
-        } else if (suffix.size() == 1 && !hasCase) {
-            text.append("\\by ");
-            appendProofStatement(text, suffix.getFirst());
-        } else {
-            text.append("\\by { ");
-            for (JmlProofStmt proofStmt : suffix) {
-                appendProofStatement(text, proofStmt);
-                text.append(' ');
-            }
-            text.append('}');
-        }
-    }
-
-    /**
-     * Translates a leftover raw JML comment block that the {@code JMLTransformer} re-parsed
-     * against KeY's own JML grammar ({@link MarkerStatementHelper#KEY_JML_FALLBACK}): merge
-     * point statements, {@code set} statements and {@code assert}/{@code assume} statements with
-     * KeY proof scripts or obtain clauses, which JMLtk cannot parse.
+     * Rejects leftover raw JML comments; the removal pipeline is expected to run before the
+     * converter.
      */
     @Override
     public Object visit(JmlDocStmt n, Void arg) {
-        var element = n.getData(MarkerStatementHelper.KEY_JML_FALLBACK);
-        if (element == null) {
-            // Unmarked leftovers are removed by the JmlDocRemoval pipeline step; reaching this
-            // point indicates a pipeline ordering problem.
-            throw new IllegalArgumentException("JmlDocStmt without a re-parsed method level "
-                + "element reached the converter: " + n);
-        }
-        PositionInfo pi = createPositionInfo(n);
-        List<Comment> c = createComments(n);
-        if (element instanceof JmlParser.Merge_point_statementContext) {
-            // The concrete merge procedure and parameters are re-derived by the
-            // JMLSpecExtractor from the parse tree.
-            var loc = new LocationVariable(
-                services.getVariableNamer().getTemporaryNameProposal("x"),
-                services.getNamespaces().sorts().lookup("boolean"));
-            return addToMapping(n, new MergePointStatement(pi, c, loc));
-        } else if (element instanceof JmlParser.Set_statementContext set) {
-            return addToMapping(n, new SetStatement(new KeyAst.SetStatementContext(set), pi));
-        } else if (element instanceof JmlParser.Assert_statementContext asrt) {
-            KeyAst.Expression condition;
-            if (asrt.UNREACHABLE() != null) {
-                condition = new KeyAst.Expression(
-                    (JmlParser.ExpressionContext) JmlFacade.parseExpr("false"));
-            } else {
-                condition = new KeyAst.Expression(asrt.expression());
-            }
-            String label = asrt.label != null ? asrt.label.getText() : null;
-            return addToMapping(n, new JmlAssert(TextualJMLAssertStatement.Kind.ASSERT, label,
-                condition, KeyAst.JMLProofScript.fromContext(asrt.assertionProof()), pi));
-        } else if (element instanceof JmlParser.Assume_statementContext assume) {
-            return addToMapping(n, new JmlAssert(TextualJMLAssertStatement.Kind.ASSUME, null,
-                new KeyAst.Expression(assume.expression()), null, pi));
-        }
-        throw new IllegalStateException(
-            "Unsupported re-parsed method level element: " + element.getClass());
+        throw new IllegalArgumentException(
+            "Unprocessed JmlDocStmt reached the converter: " + n);
     }
 
     @Override
@@ -1675,7 +1537,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         // A model/ghost method unwrapped from a JmlMethodDeclaration: its body is a JML
         // definition (specification text, e.g. containing \old), not executable Java. The
         // pre-JMLtk front-end produced signature-only KeY methods for it; the definition
-        // itself is translated via the JML grammar (JmlToTextual.toMethodDecl, AXIOMS).
+        // itself is translated directly from the JMLtk AST (JmlAstAdapter.toMethodDecl, AXIOMS).
         final Optional<BlockStmt> body = jmlWrapper == null ? n.getBody() : Optional.empty();
 
         de.uka.ilkd.key.java.ast.declaration.MethodDeclaration md =

@@ -1,9 +1,8 @@
 // noException: true
 // verbose: true
 
-// Positive control for the `\sum` quantifier round-trip: JMLtk parses the ensures clause and
-// JmlToTextual must re-emit `\sum` verbatim so KeY's own grammar can re-parse it (no silent
-// spec weakening).
+// Positive control for the `\sum` quantifier: JMLtk parses the ensures clause and the direct
+// AST translation must translate `\sum` verbatim (no silent spec weakening).
 
 class SumClause {
 
