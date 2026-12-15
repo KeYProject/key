@@ -35,6 +35,7 @@ import de.uka.ilkd.key.java.ast.statement.*;
 import de.uka.ilkd.key.java.transformations.ConstantExpressionEvaluator;
 import de.uka.ilkd.key.java.transformations.MarkerStatementHelper;
 import de.uka.ilkd.key.java.transformations.pipeline.JMLTransformer;
+import de.uka.ilkd.key.java.transformations.pipeline.JavaTransformer;
 import de.uka.ilkd.key.java.transformations.pipeline.PipelineConstants;
 import de.uka.ilkd.key.java.transformations.pipeline.TransformationPipelineServices;
 import de.uka.ilkd.key.ldt.HeapLDT;
@@ -1057,6 +1058,24 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
                 if (pattern != null) {
                     return pattern;
                 }
+            } else if (parent instanceof BlockStmt block
+                    && current instanceof com.github.javaparser.ast.stmt.Statement stmt) {
+                // JLS 6.3.2.2/6.3.2.3: a pattern variable introduced by a preceding if or loop is
+                // in scope after it when the continuation is only reachable with that binding.
+                var statements = block.getStatements();
+                int index = -1;
+                for (int i = 0; i < statements.size(); i++) {
+                    if (statements.get(i) == stmt) {
+                        index = i;
+                        break;
+                    }
+                }
+                for (int i = index - 1; i >= 0; i--) {
+                    TypePatternExpr pattern = patternMatchedAfter(statements.get(i), identifier);
+                    if (pattern != null) {
+                        return pattern;
+                    }
+                }
             } else if (parent instanceof MethodDeclaration
                     || parent instanceof ClassOrInterfaceDeclaration) {
                 // do not leak a pattern from an enclosing declaration into a nested method/class;
@@ -1072,6 +1091,121 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         return expression.findAll(TypePatternExpr.class).stream()
                 .filter(pattern -> pattern.getName().asString().equals(identifier))
                 .findFirst().orElse(null);
+    }
+
+    /**
+     * Returns the type pattern that is definitely matched after {@code stmt} completed normally
+     * (JLS 6.3.2.2, 6.3.2.3).
+     */
+    private static @Nullable TypePatternExpr patternMatchedAfter(
+            com.github.javaparser.ast.stmt.Statement stmt, String identifier) {
+        if (stmt instanceof IfStmt ifStmt) {
+            if (cannotCompleteNormally(ifStmt.getThenStmt())) {
+                TypePatternExpr pattern =
+                    findPatternWhen(ifStmt.getCondition(), identifier, false);
+                if (pattern != null) {
+                    return pattern;
+                }
+            }
+            if (ifStmt.getElseStmt().isPresent()
+                    && cannotCompleteNormally(ifStmt.getElseStmt().get())) {
+                return findPatternWhen(ifStmt.getCondition(), identifier, true);
+            }
+        } else if (stmt instanceof WhileStmt whileStmt) {
+            if (hasUnlabeledBreak(whileStmt.getBody())) {
+                return null;
+            }
+            return findPatternWhen(whileStmt.getCondition(), identifier, false);
+        } else if (stmt instanceof DoStmt doStmt) {
+            if (hasUnlabeledBreak(doStmt.getBody())) {
+                return null;
+            }
+            return findPatternWhen(doStmt.getCondition(), identifier, false);
+        } else if (stmt instanceof ForStmt forStmt && forStmt.getCompare().isPresent()) {
+            if (hasUnlabeledBreak(forStmt.getBody())) {
+                return null;
+            }
+            return findPatternWhen(forStmt.getCompare().get(), identifier, false);
+        }
+        return null;
+    }
+
+    /**
+     * Searches {@code expression} for a type pattern named {@code identifier} that is definitely
+     * matched when the expression evaluates to {@code whenTrue}.
+     */
+    private static @Nullable TypePatternExpr findPatternWhen(
+            com.github.javaparser.ast.expr.Expression expression, String identifier,
+            boolean whenTrue) {
+        if (expression instanceof EnclosedExpr enclosed) {
+            return findPatternWhen(enclosed.getInner(), identifier, whenTrue);
+        }
+        if (expression instanceof UnaryExpr unary
+                && unary.getOperator() == UnaryExpr.Operator.LOGICAL_COMPLEMENT) {
+            return findPatternWhen(unary.getExpression(), identifier, !whenTrue);
+        }
+        if (expression instanceof InstanceOfExpr instanceofExpr) {
+            if (!whenTrue) {
+                return null;
+            }
+            return instanceofExpr.getPattern()
+                    .filter(TypePatternExpr.class::isInstance)
+                    .map(TypePatternExpr.class::cast)
+                    .filter(pattern -> pattern.getNameAsString().equals(identifier))
+                    .orElse(null);
+        }
+        if (expression instanceof BinaryExpr binary) {
+            if (binary.getOperator() == BinaryExpr.Operator.AND) {
+                if (whenTrue) {
+                    TypePatternExpr left = findPatternWhen(binary.getLeft(), identifier, true);
+                    return left != null ? left
+                            : findPatternWhen(binary.getRight(), identifier, true);
+                }
+                return findPatternWhen(binary.getLeft(), identifier, false);
+            }
+            if (binary.getOperator() == BinaryExpr.Operator.OR) {
+                if (!whenTrue) {
+                    TypePatternExpr left = findPatternWhen(binary.getLeft(), identifier, false);
+                    return left != null ? left
+                            : findPatternWhen(binary.getRight(), identifier, false);
+                }
+                return findPatternWhen(binary.getLeft(), identifier, true);
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Conservative check whether the statement cannot complete normally (JLS 14.22), mirroring
+     * the KeY AST analysis for statements of the Java parser AST.
+     */
+    private static boolean cannotCompleteNormally(
+            com.github.javaparser.ast.stmt.Statement stmt) {
+        if (stmt instanceof ReturnStmt || stmt instanceof ThrowStmt
+                || stmt instanceof BreakStmt || stmt instanceof ContinueStmt) {
+            return true;
+        }
+        if (stmt instanceof BlockStmt block) {
+            return block.getStatements().stream()
+                    .anyMatch(JP2KeYVisitor::cannotCompleteNormally);
+        }
+        if (stmt instanceof IfStmt ifStmt) {
+            return ifStmt.getElseStmt().isPresent()
+                    && cannotCompleteNormally(ifStmt.getThenStmt())
+                    && cannotCompleteNormally(ifStmt.getElseStmt().get());
+        }
+        if (stmt instanceof SynchronizedStmt synchronizedStmt) {
+            return cannotCompleteNormally(synchronizedStmt.getBody());
+        }
+        if (stmt instanceof LabeledStmt labeledStmt) {
+            return cannotCompleteNormally(labeledStmt.getStatement());
+        }
+        return false;
+    }
+
+    private static boolean hasUnlabeledBreak(com.github.javaparser.ast.stmt.Statement body) {
+        return body.findAll(BreakStmt.class).stream()
+                .anyMatch(breakStmt -> breakStmt.getLabel().isEmpty());
     }
 
     private static boolean contains(Node ancestor, Node node) {
@@ -1765,10 +1899,16 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
             } else {
                 return reportUnsupportedElement(componentPattern);
             }
+            boolean generatedAccessor = hasGeneratedAccessor(component);
+            if (!generatedAccessor) {
+                return reportError(recordPattern,
+                    "Record patterns over records with an explicit accessor are not supported "
+                        + "yet: JLS 14.30.2 requires wrapping accessor failures in MatchException "
+                        + "(component '" + component.getName() + "')");
+            }
             converted.add(new RecordPatternComponent(componentPi, componentComments,
                 new ProgramElementName(component.getName()),
-                new TypeRef(getKeYJavaType(component.getType())), pattern,
-                hasGeneratedAccessor(component)));
+                new TypeRef(getKeYJavaType(component.getType())), pattern, generatedAccessor));
         }
         return new RecordPattern(pi, c, type, ImmutableList.fromList(converted));
     }
@@ -1777,16 +1917,18 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
      * Returns whether the accessor for the given record component was generated by the
      * transformation pipeline and therefore cannot throw. A record may declare its own accessor;
      * such an accessor can complete abruptly, and JLS 14.30.2 then requires a MatchException.
-     * Until that is modelled, record patterns over such records are rejected.
+     * Until that is modelled, record patterns over such records are rejected at load time.
+     *
+     * <p>
+     * Only the in-memory marker set by the pipeline counts; an annotation named {@code Generated}
+     * is not trusted because user code can declare and write one as well.
      */
     private boolean hasGeneratedAccessor(ResolvedFieldDeclaration component) {
         var ast = component.toAst().orElse(null);
         var enclosing = ast == null ? null
                 : ast.findAncestor(ClassOrInterfaceDeclaration.class).orElse(null);
         return enclosing != null && enclosing.getMethodsByName(component.getName()).stream()
-                .anyMatch(method -> method.getAnnotations().stream()
-                        .anyMatch(
-                            annotation -> annotation.getNameAsString().endsWith("Generated")));
+                .anyMatch(method -> method.containsData(JavaTransformer.GENERATED_ACCESSOR));
     }
 
     /**

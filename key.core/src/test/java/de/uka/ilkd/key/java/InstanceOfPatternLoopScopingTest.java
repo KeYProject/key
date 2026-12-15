@@ -221,4 +221,24 @@ class InstanceOfPatternLoopScopingTest {
                 }
                 """, StrategyProperties.LOOP_SCOPE_EXPAND);
     }
+
+    @Test
+    void fieldAccessAfterWhileGuard(@TempDir Path tempDir) throws Exception {
+        prove(tempDir, "FieldAfterWhile", """
+                public class FieldAfterWhile {
+                    static class A { int g; }
+
+                    /*@ normal_behavior
+                      @ requires o instanceof A && ((A) o).g == 5;
+                      @ ensures \\result == 5;
+                      @*/
+                    public static int m(Object o) {
+                        while (!(o instanceof A a)) {
+                            o = new A();
+                        }
+                        return a.g;
+                    }
+                }
+                """, StrategyProperties.LOOP_SCOPE_EXPAND);
+    }
 }

@@ -33,6 +33,7 @@ import de.uka.ilkd.key.logic.label.ParameterlessTermLabel;
 import de.uka.ilkd.key.logic.op.*;
 import de.uka.ilkd.key.nparser.KeyAst;
 import de.uka.ilkd.key.proof.mgt.SpecificationRepository;
+import de.uka.ilkd.key.rule.conditions.AlwaysAbnormallyTerminatingAnalysis;
 import de.uka.ilkd.key.rule.merge.MergeProcedure;
 import de.uka.ilkd.key.rule.merge.procedures.MergeByIfThenElse;
 import de.uka.ilkd.key.rule.merge.procedures.MergeWithPredicateAbstraction;
@@ -1748,6 +1749,18 @@ public class JMLSpecFactory {
                         result = result.prepend(collectPatternVariables(false, condition));
                         return result;
                     }
+                }
+
+                // JLS 6.3.2.2: if the then branch cannot complete normally, the continuation is
+                // only reachable when the condition was false, so variables introduced by the
+                // condition when false are definitely matched there.
+                var abrupt = new AlwaysAbnormallyTerminatingAnalysis(services);
+                if (abrupt.isAlwaysAbnormallyTerminating(ifStmt.getThen().getBody())) {
+                    result = result.prepend(collectPatternVariables(false, condition));
+                }
+                if (ifStmt.getBranchCount() == 2
+                        && abrupt.isAlwaysAbnormallyTerminating(ifStmt.getElse().getBody())) {
+                    result = result.prepend(collectPatternVariables(true, condition));
                 }
             } else if (s instanceof BranchStatement branch) {
                 final int branchCount = branch.getBranchCount();

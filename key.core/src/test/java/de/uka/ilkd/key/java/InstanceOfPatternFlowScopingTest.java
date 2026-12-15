@@ -188,6 +188,61 @@ class InstanceOfPatternFlowScopingTest {
     }
 
     @Test
+    void fieldAccessAfterAbortingThenBranch(@TempDir Path tempDir) throws Exception {
+        Path source = tempDir.resolve("FieldAfterIf.java");
+        Files.writeString(source, """
+                public class FieldAfterIf {
+                    static class A { int g; }
+
+                    /*@ normal_behavior
+                      @ requires o instanceof A && ((A) o).g == 5;
+                      @ ensures \\result == 5;
+                      @*/
+                    public static int m(Object o) {
+                        if (!(o instanceof A a)) {
+                            return -1;
+                        }
+                        return a.g;
+                    }
+                }
+                """);
+
+        prove(source);
+    }
+
+    @Test
+    void jmlAssertAfterAbortingThenBranchLoads(@TempDir Path tempDir) throws Exception {
+        Path source = tempDir.resolve("JmlAfterIf.java");
+        Files.writeString(source, """
+                public class JmlAfterIf {
+                    static class A {
+                        int g;
+                        int get() { return g; }
+                    }
+
+                    /*@ normal_behavior
+                      @ requires o instanceof A && ((A) o).g == 5;
+                      @ ensures \\result == 5;
+                      @*/
+                    public static int m(Object o) {
+                        if (!(o instanceof A a)) {
+                            return -1;
+                        }
+                        //@ assert a != null;
+                        return a.get();
+                    }
+                }
+                """);
+
+        KeYEnvironment<?> environment = KeYEnvironment.load(source);
+        try {
+            assertNotNull(environment.getProofContracts().getFirst());
+        } finally {
+            environment.dispose();
+        }
+    }
+
+    @Test
     void reviewConditionalSourceIsAccepted(@TempDir Path tempDir) throws Exception {
         Path source = tempDir.resolve("ReviewConditional.java");
         Files.writeString(source, """

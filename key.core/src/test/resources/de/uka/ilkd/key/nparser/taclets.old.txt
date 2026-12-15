@@ -1,6 +1,6 @@
 # This files contains representation of taclets, which are accepted and revised.
 # Each taclet is printed in parseable KeY rule syntax.
-# Date: Mon Dec 14 06:09:52 CET 2026
+# Date: Tue Dec 15 12:02:37 CET 2026
 
 == abortJavaCardTransactionAPI (abortJavaCardTransactionAPI) =========================================
 \rules (programRules:Java & JavaCard:on) {
@@ -27483,59 +27483,13 @@ ifExthenelse1_unused_var_for {
          ... }\endmodality post
     )
 
-    \varcond(
-      \new(#boolv, boolean),
-      \isBindingExpr(#nse),
-      \not \alwaysAbnormallyTerminates(#s0)
-    )
+    \varcond(\new(#boolv, boolean), \isBindingExpr(#nse))
     \replacewith(
       \modality{#allmodal}{ ..
           #declarePatternVars(#nse)
           boolean #boolv = false;
           #boolv = #nse;
           if (#boolv) #s0
-        ... }\endmodality post
-    )
-    \heuristics(simplify_autoname)
-  };
-}
------------------------------------------------------
-== ifUnfoldPatternUnreachable (ifUnfoldPatternUnreachable) =========================================
-\rules (programRules:Java) {
-  ifUnfoldPatternUnreachable {
-    \schemaVar \modalOperator {
-      box,
-      box_transaction,
-      diamond,
-      diamond_transaction
-    } #allmodal;
-    \schemaVar \program Variable #boolv;
-    \schemaVar \program NonSimpleExpression #nse;
-    \schemaVar \program Statement #s0;
-    \schemaVar \formula  post;
-
-    \find(
-       \modality{#allmodal}{ ..
-           if (#nse) #s0
-         ... }\endmodality post
-    )
-
-    \varcond(
-      \new(#boolv, boolean),
-      \alwaysAbnormallyTerminates(#s0),
-      \isBindingExpr(#nse)
-    )
-    \replacewith(
-      \modality{#allmodal}{ ..
-          boolean #boolv;
-          {
-            #boolv = #patternTest(#nse);
-          }
-          if (#boolv) {
-            #posBinding(#nse)
-            #spliceStatements(#s0)
-          }
-          #negBinding(#nse)
         ... }\endmodality post
     )
     \heuristics(simplify_autoname)
@@ -52525,12 +52479,12 @@ unsignedShiftRightJlongDef {
     \varcond(\isBindingExpr(#nse))
     \replacewith(
       \modality{#allmodal}{ ..
-          while (true) {
+          #reattachLoopInvariant(while (true) {
             if (!(#nse)) {
               break;
             }
             #s0
-          }
+          })
         ... }\endmodality post
     )
     \heuristics(pattern_loop_binding)
