@@ -18,14 +18,16 @@ import de.uka.ilkd.key.logic.op.ProgramVariable;
 import de.uka.ilkd.key.proof.io.ProblemLoaderException;
 import de.uka.ilkd.key.speclang.jml.translation.Context;
 import de.uka.ilkd.key.speclang.jml.translation.JMLSpecFactory;
-import de.uka.ilkd.key.speclang.njml.JmlFacade;
+import de.uka.ilkd.key.speclang.njml.JmlAst;
 import de.uka.ilkd.key.speclang.njml.JmlIO;
-import de.uka.ilkd.key.speclang.njml.JmlLexer;
-import de.uka.ilkd.key.speclang.njml.JmlParser;
 import de.uka.ilkd.key.util.HelperClassForTests;
 
 import org.key_project.util.collection.ImmutableList;
 
+import com.github.javaparser.JavaParser;
+import com.github.javaparser.ParserConfiguration;
+import com.github.javaparser.ast.expr.AssignExpr;
+import com.github.javaparser.ast.jml.stmt.JmlExpressionStmt;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -112,11 +114,13 @@ public class SetStatementTest {
 
     private String parseAndCheck(String statementText) {
         JMLSpecFactory jsf = new JMLSpecFactory(services);
-        JmlLexer lexer = JmlFacade.createLexer(statementText);
-        JmlParser parser = JmlFacade.createParser(lexer);
-        JmlParser.Set_statementContext context = parser.set_statement();
-        parser.getErrorReporter().throwException();
-        JTerm assignee = jmlIO.translateTerm(context.assignee);
+        var result = new JavaParser(new ParserConfiguration().setProcessJml(true))
+                .parse("class C { void m() { /*@ " + statementText + " @*/ } }");
+        assertTrue(result.isSuccessful(), () -> result.getProblems().toString());
+        JmlExpressionStmt stmt = result.getResult().get()
+                .findAll(JmlExpressionStmt.class).get(0);
+        AssignExpr assign = (AssignExpr) stmt.getExpression();
+        JTerm assignee = jmlIO.translateTerm(new JmlAst(assign.getTarget()));
         return jsf.checkSetStatementAssignee(assignee);
     }
 

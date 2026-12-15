@@ -6,7 +6,7 @@ package de.uka.ilkd.key.speclang.jml.pretranslation;
 
 import java.util.Objects;
 
-import de.uka.ilkd.key.speclang.njml.LabeledParserRuleContext;
+import de.uka.ilkd.key.speclang.njml.JmlAst;
 
 import org.key_project.util.collection.ImmutableList;
 
@@ -16,7 +16,7 @@ import org.key_project.util.collection.ImmutableList;
  * may not have any modifiers.
  */
 public final class TextualJMLClassAxiom extends TextualJMLConstruct {
-    private final LabeledParserRuleContext inv;
+    private final JmlAst inv;
 
     /**
      * new textual representation.
@@ -25,7 +25,7 @@ public final class TextualJMLClassAxiom extends TextualJMLConstruct {
      * @param inv the expression in this clause
      */
     public TextualJMLClassAxiom(ImmutableList<JMLModifier> modifiers,
-            LabeledParserRuleContext inv) {
+            JmlAst inv) {
         super(ImmutableList.nil()); // no modifiers allowed in axiom clause (see
                                     // Sect. 8 of reference manual)
         assert inv != null;
@@ -33,14 +33,14 @@ public final class TextualJMLClassAxiom extends TextualJMLConstruct {
         setPosition(inv);
     }
 
-    public TextualJMLClassAxiom(ImmutableList<JMLModifier> modifiers, LabeledParserRuleContext inv,
+    public TextualJMLClassAxiom(ImmutableList<JMLModifier> modifiers, JmlAst inv,
             String name) {
         this(modifiers, inv);
         this.name = name;
     }
 
 
-    public LabeledParserRuleContext getAxiom() {
+    public JmlAst getAxiom() {
         return inv;
     }
 

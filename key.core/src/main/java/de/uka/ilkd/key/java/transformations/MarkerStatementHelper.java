@@ -7,7 +7,6 @@ package de.uka.ilkd.key.java.transformations;
 
 import com.github.javaparser.ast.DataKey;
 import com.github.javaparser.ast.jml.stmt.JmlExpressionStmt;
-import org.antlr.v4.runtime.ParserRuleContext;
 
 /**
  * Helper class for marking {@code assert}/{@code assume}/{@code set} statements
@@ -40,12 +39,4 @@ public class MarkerStatementHelper {
     public static final DataKey<JmlExpressionStmt> KEY_ASSERT = new DataKey<>() {
     };
 
-    /**
-     * Marks a {@link com.github.javaparser.ast.jml.doc.JmlDocStmt} whose raw JML comment content
-     * was re-parsed with KeY's own JML grammar because JMLtk could not parse it. The value is the
-     * single {@code methodlevel_element} parse tree of that comment. Upstream statements that
-     * JMLtk already converted produce no such marker (the leftover is then simply removed).
-     */
-    public static final DataKey<ParserRuleContext> KEY_JML_FALLBACK = new DataKey<>() {
-    };
 }

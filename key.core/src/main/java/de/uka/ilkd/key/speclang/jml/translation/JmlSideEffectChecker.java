@@ -23,11 +23,11 @@ import com.github.javaparser.ast.visitor.VoidVisitorAdapter;
  * <p>
  * JMLtk's expression grammar is a superset of Java's, so assignments ({@code =}, {@code +=},
  * ...), increments/decrements ({@code ++}/{@code --} in prefix and postfix form) and object or
- * array creation ({@code new ...}) parse *inside JML specifications*, even though KeY's JML
- * grammar cannot represent them. A spec clause is required to be side-effect free; instead of
- * guessing whether the clause eventually fails to re-serialize (and silently skipping it in the
- * process), this guard rejects such constructs upfront with a diagnostic that carries the
- * offending operator and its source line.
+ * array creation ({@code new ...}) parse *inside JML specifications*, even though KeY cannot
+ * translate them. A spec clause is required to be side-effect free; instead of letting the
+ * translation fail late (and silently skipping the clause in the process), this guard rejects
+ * such constructs upfront with a diagnostic that carries the offending operator and its source
+ * line.
  * <p>
  * The guard is deliberately a <em>structural</em> check, not a text scan: it walks the parsed
  * JMLtk AST and forbids the concrete node kinds listed below, exactly once, wherever they occur.

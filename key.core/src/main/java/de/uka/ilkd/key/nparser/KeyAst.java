@@ -26,17 +26,16 @@ import de.uka.ilkd.key.scripts.ScriptBlock;
 import de.uka.ilkd.key.scripts.ScriptCommandAst;
 import de.uka.ilkd.key.settings.Configuration;
 import de.uka.ilkd.key.settings.ProofSettings;
-import de.uka.ilkd.key.speclang.PositionedString;
-import de.uka.ilkd.key.speclang.njml.JmlFacade;
+import de.uka.ilkd.key.speclang.njml.JmlAst;
 import de.uka.ilkd.key.speclang.njml.JmlIO;
-import de.uka.ilkd.key.speclang.njml.JmlParser;
-import de.uka.ilkd.key.speclang.njml.JmlParserBaseVisitor;
 
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.java.StringUtil;
 import org.key_project.util.parsing.Location;
 import org.key_project.util.parsing.Position;
 
+import com.github.javaparser.ast.NodeList;
+import com.github.javaparser.ast.jml.proof.*;
 import org.antlr.v4.runtime.CharStream;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.ParserRuleContext;
@@ -84,8 +83,7 @@ public abstract class KeyAst<T extends ParserRuleContext> {
     /// Get the text of the parse tree as a cut out of the original input stream.
     /// Hence, Spaces and comments should be preserved.
     public String getText() {
-        // both ends of an interval are inclusive
-        var interval = new Interval(ctx.start.getStartIndex(), ctx.stop.getStopIndex());
+        var interval = new Interval(ctx.start.getStartIndex(), ctx.stop.getStopIndex() + 1);
         return ctx.start.getInputStream().getText(interval);
     }
 
@@ -217,108 +215,139 @@ public abstract class KeyAst<T extends ParserRuleContext> {
         }
     }
 
-    /// An assignment of a JML expression to a ghost variable: a set statement (JML RM §11.7) or the
-    /// initializer of a ghost field (JML RM §7.5).
-    public static class SetStatementContext extends KeyAst<ParserRuleContext> {
-        private final Expression assignee;
-        private final Expression value;
+    public static class SetStatementContext {
+        private final com.github.javaparser.ast.expr.AssignExpr assign;
 
-        public SetStatementContext(JmlParser.@NonNull Set_statementContext ctx) {
-            super(ctx);
-            this.assignee = new Expression(ctx.assignee);
-            this.value = new Expression(ctx.value);
-        }
-
-        /// Creates the assignment of an initializer to its ghost field.
-        ///
-        /// @param ctx the declarator of the ghost field, with an initializer
-        public SetStatementContext(JmlParser.@NonNull DeclaratorContext ctx) {
-            super(ctx);
-            this.assignee = new Expression((JmlParser.ExpressionContext) JmlFacade
-                    .parseExpr(new PositionedString(ctx.IDENT().getText(),
-                        Location.fromToken(ctx.start))));
-            this.value = new Expression(ctx.initialiser().expression());
+        public SetStatementContext(com.github.javaparser.ast.expr.AssignExpr assign) {
+            this.assign = assign;
         }
 
         public Expression getAssignee() {
-            return assignee;
+            return new Expression(assign.getTarget());
         }
 
         public Expression getValue() {
-            return value;
+            return new Expression(assign.getValue());
+        }
+
+        public Location getStartLocation() {
+            return new JmlAst(assign).getLocation();
+        }
+
+        public String getText() {
+            return "set " + assign + ";";
         }
     }
 
-    public static class Expression extends KeyAst<JmlParser.ExpressionContext> {
-        public Expression(JmlParser.@NonNull ExpressionContext ctx) {
-            super(ctx);
+    public static class Expression {
+        private final com.github.javaparser.ast.expr.Expression node;
+
+        public Expression(com.github.javaparser.ast.expr.Expression node) {
+            this.node = node;
+        }
+
+        public com.github.javaparser.ast.expr.Expression getNode() {
+            return node;
+        }
+
+        public String getText() {
+            return node.toString();
+        }
+
+        @Override
+        public String toString() {
+            return node.toString();
         }
     }
 
-    public static class JMLProofScript extends KeyAst<JmlParser.AssertionProofContext> {
-
-        private static class ObtainedVarsVisitor extends JmlParserBaseVisitor<Void> {
-            private ImmutableList<LocationVariable> collectedVars = ImmutableList.of();
-            private final JmlIO io;
-
-            private ObtainedVarsVisitor(JmlIO io) {
-                this.io = io;
-            }
-
-            @Override
-            public Void visitProofCmd(JmlParser.ProofCmdContext ctx) {
-                if (ctx.obtain != null) {
-                    KeYJavaType type = io.translateType(ctx.typespec());
-                    ProgramElementName name = new ProgramElementName(ctx.var.getText());
-                    collectedVars =
-                        collectedVars.prepend(new LocationVariable(name, new TypeRef(type), true));
-                }
-                return null;
-            }
-        }
-
-        private static class TermCollectionVisitor extends JmlParserBaseVisitor<Void> {
-            private ImmutableList<JmlParser.ExpressionContext> collectedTerms = ImmutableList.of();
-
-            @Override
-            public Void visitExpression(JmlParser.ExpressionContext ctx) {
-                collectedTerms = collectedTerms.prepend(ctx);
-                return null;
-            }
-        }
-
+    public static class JMLProofScript {
+        private final NodeList<JmlProofStmt> statements;
         private ImmutableList<LocationVariable> obtainedProgramVars;
+        private ImmutableList<KeyAst.Expression> collectedTerms;
 
-        public JMLProofScript(JmlParser.@NonNull AssertionProofContext ctx) {
-            super(ctx);
+        public JMLProofScript(NodeList<JmlProofStmt> statements) {
+            this.statements = statements;
         }
 
-        public static JMLProofScript fromContext(JmlParser.AssertionProofContext ctx) {
-            if (ctx == null) {
+        public static JMLProofScript fromScript(NodeList<JmlProofStmt> statements) {
+            if (statements == null || statements.isEmpty()) {
                 return null;
-            } else {
-                return new JMLProofScript(ctx);
+            }
+            return new JMLProofScript(statements);
+        }
+
+        public NodeList<JmlProofStmt> getStatements() {
+            return statements;
+        }
+
+        private void collectObtained(JmlIO io, JmlProofStmt stmt,
+                java.util.List<LocationVariable> collected) {
+            if (stmt instanceof JmlProofObtainStmt obtain) {
+                KeYJavaType type = io.translateType(new JmlAst(obtain.getType()));
+                ProgramElementName name = new ProgramElementName(obtain.getVar().getIdentifier());
+                collected.add(new LocationVariable(name, new TypeRef(type), true));
+                for (JmlProofStmt suffix : obtain.getSuffix()) {
+                    collectObtained(io, suffix, collected);
+                }
+            } else if (stmt instanceof JmlProofCmdStmt cmd) {
+                for (JmlProofStmt suffix : cmd.getSuffix()) {
+                    collectObtained(io, suffix, collected);
+                }
+            } else if (stmt instanceof JmlProofCaseStmt proofCase) {
+                for (JmlProofStmt child : proofCase.getCommands()) {
+                    collectObtained(io, child, collected);
+                }
             }
         }
 
         public ImmutableList<LocationVariable> getObtainedProgramVars(JmlIO io) {
             if (obtainedProgramVars == null) {
-                var visitor = new ObtainedVarsVisitor(io);
-                ctx.accept(visitor);
-                obtainedProgramVars = visitor.collectedVars;
+                ImmutableList<LocationVariable> result = ImmutableList.of();
+                java.util.List<LocationVariable> collected = new java.util.ArrayList<>();
+                for (JmlProofStmt stmt : statements) {
+                    collectObtained(io, stmt, collected);
+                }
+                for (LocationVariable v : collected) {
+                    result = result.prepend(v);
+                }
+                obtainedProgramVars = result;
             }
             return obtainedProgramVars;
         }
 
-        /**
-         * returns a list of all term parse trees in this proof script.
-         *
-         * Todo: Consider caching the result if this is called very often.
-         */
-        public @NonNull ImmutableList<JmlParser.ExpressionContext> collectTerms() {
-            TermCollectionVisitor visitor = new TermCollectionVisitor();
-            ctx.accept(visitor);
-            return visitor.collectedTerms.reverse();
+        public @NonNull ImmutableList<KeyAst.Expression> collectTerms() {
+            if (collectedTerms == null) {
+                ImmutableList<KeyAst.Expression> result = ImmutableList.of();
+                for (JmlProofStmt stmt : statements) {
+                    result = collectTermsInto(stmt, result);
+                }
+                collectedTerms = result;
+            }
+            return collectedTerms;
+        }
+
+        private ImmutableList<KeyAst.Expression> collectTermsInto(JmlProofStmt stmt,
+                ImmutableList<KeyAst.Expression> acc) {
+            if (stmt instanceof JmlProofObtainStmt obtain) {
+                if (obtain.getValue().isPresent()) {
+                    acc = acc.append(new KeyAst.Expression(obtain.getValue().get()));
+                }
+                for (JmlProofStmt suffix : obtain.getSuffix()) {
+                    acc = collectTermsInto(suffix, acc);
+                }
+            } else if (stmt instanceof JmlProofCmdStmt cmd) {
+                for (JmlProofArg arg : cmd.getArgs()) {
+                    acc = acc.append(new KeyAst.Expression(arg.getExpr()));
+                }
+                for (JmlProofStmt suffix : cmd.getSuffix()) {
+                    acc = collectTermsInto(suffix, acc);
+                }
+            } else if (stmt instanceof JmlProofCaseStmt proofCase) {
+                for (JmlProofStmt child : proofCase.getCommands()) {
+                    acc = collectTermsInto(child, acc);
+                }
+            }
+            return acc;
         }
     }
 

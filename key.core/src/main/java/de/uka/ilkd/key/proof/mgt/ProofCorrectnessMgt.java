@@ -34,7 +34,6 @@ public final class ProofCorrectnessMgt {
     private static final Logger LOGGER = LoggerFactory.getLogger(ProofCorrectnessMgt.class);
 
     private final Proof proof;
-    private final de.uka.ilkd.key.java.JavaInfo specRepos;
     private final ProofRegistry proofRegistry;
     private final DefaultMgtProofListener proofListener = new DefaultMgtProofListener();
     private final DefaultMgtProofTreeListener proofTreeListener = new DefaultMgtProofTreeListener();
@@ -43,13 +42,16 @@ public final class ProofCorrectnessMgt {
     private ProofStatus proofStatus = ProofStatus.OPEN;
 
 
+    private de.uka.ilkd.key.java.JavaInfo specRepos() {
+        return proof.getServices().getJavaInfo();
+    }
+
     // -------------------------------------------------------------------------
     // constructors
     // -------------------------------------------------------------------------
 
     public ProofCorrectnessMgt(Proof p) {
         this.proof = p;
-        this.specRepos = p.getServices().getJavaInfo();
         this.proofRegistry = p.getServices().getProofRegistry();
         proof.addProofTreeListener(proofTreeListener);
         proof.addRuleAppListener(proofListener);
@@ -95,9 +97,9 @@ public final class ProofCorrectnessMgt {
         final Contract originalContract = po.getContract();
 
         // get initial contracts
-        ImmutableSet<Contract> contractsToBeApplied = specRepos.splitContract(contract);
+        ImmutableSet<Contract> contractsToBeApplied = specRepos().splitContract(contract);
         assert contractsToBeApplied != null;
-        contractsToBeApplied = specRepos.getInheritedContracts(contractsToBeApplied);
+        contractsToBeApplied = specRepos().getInheritedContracts(contractsToBeApplied);
 
         // initial paths
         ImmutableSet<ImmutableList<Contract>> newPaths = DefaultImmutableSet.nil();
@@ -252,9 +254,9 @@ public final class ProofCorrectnessMgt {
             RuleJustification ruleJusti = getJustification(ruleApp);
             if (ruleJusti instanceof RuleJustificationBySpec) {
                 Contract contract = ((RuleJustificationBySpec) ruleJusti).spec();
-                ImmutableSet<Contract> atomicContracts = specRepos.splitContract(contract);
+                ImmutableSet<Contract> atomicContracts = specRepos().splitContract(contract);
                 assert atomicContracts != null;
-                atomicContracts = specRepos.getInheritedContracts(atomicContracts);
+                atomicContracts = specRepos().getInheritedContracts(atomicContracts);
                 result = result.union(atomicContracts);
             }
         }
