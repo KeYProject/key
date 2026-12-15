@@ -10,9 +10,9 @@ import de.uka.ilkd.key.proof.init.InitConfig;
 import de.uka.ilkd.key.proof.init.TacletPOGenerator;
 import de.uka.ilkd.key.rule.RewriteTaclet;
 import de.uka.ilkd.key.wd.ClassWellDefinedness;
-import de.uka.ilkd.key.wd.ContractRegistryWD;
 import de.uka.ilkd.key.wd.MethodWellDefinedness;
 import de.uka.ilkd.key.wd.WellDefinednessCheck;
+import de.uka.ilkd.key.wd.WellDefinednessContractSupport;
 
 import org.key_project.util.collection.DefaultImmutableSet;
 import org.key_project.util.collection.ImmutableSet;
@@ -37,7 +37,7 @@ public class WDTacletGenerator implements TacletPOGenerator {
         ImmutableSet<RewriteTaclet> res = DefaultImmutableSet.nil();
         ImmutableSet<String> names = DefaultImmutableSet.nil();
 
-        for (WellDefinednessCheck ch : ContractRegistryWD.getAllWdChecks(services)) {
+        for (WellDefinednessCheck ch : WellDefinednessContractSupport.getAllWdChecks(services)) {
             if (ch instanceof MethodWellDefinedness mwd) {
                 // WD(callee.m(...))
                 RewriteTaclet mwdTaclet = mwd.createOperationTaclet(proofConfig.getServices());

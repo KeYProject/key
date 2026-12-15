@@ -21,7 +21,8 @@ import de.uka.ilkd.key.logic.ProgramElementName;
 import de.uka.ilkd.key.logic.op.LocationVariable;
 import de.uka.ilkd.key.logic.op.ProgramVariable;
 
-import org.antlr.v4.runtime.CommonTokenStream;
+import com.github.javaparser.JavaParser;
+import com.github.javaparser.ParserConfiguration;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
@@ -74,18 +75,10 @@ public class ClasslevelTranslatorTest {
         ProgramVariable self = new LocationVariable(new ProgramElementName("self"), tRef);
         ProgramVariable result = new LocationVariable(new ProgramElementName("result"), tRef);
         ProgramVariable exc = new LocationVariable(new ProgramElementName("exc"), tRef);
-        JmlLexer lexer = JmlFacade.createLexer(expr);
-        JmlParser parser = new JmlParser(new CommonTokenStream(lexer));
-        JmlParser.Classlevel_commentsContext ctx = parser.classlevel_comments();
-        if (parser.getNumberOfSyntaxErrors() != 0) {
-            System.out.println(expr);
-            debugLexer(expr);
-        }
-        Assertions.assertEquals(0, parser.getNumberOfSyntaxErrors());
+        var parseResult = new JavaParser(new ParserConfiguration().setProcessJml(true))
+                .parseJmlClassLevel(expr);
+        Assertions.assertTrue(parseResult.isSuccessful(),
+            () -> expr + "\n" + parseResult.getProblems());
     }
 
-    private void debugLexer(String expr) {
-        JmlLexer lexer = JmlFacade.createLexer(expr);
-        DebugJmlLexer.debug(lexer);
-    }
 }

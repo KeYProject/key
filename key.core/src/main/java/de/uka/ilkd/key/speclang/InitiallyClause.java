@@ -11,7 +11,7 @@ import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.TermServices;
 import de.uka.ilkd.key.logic.op.LocationVariable;
-import de.uka.ilkd.key.speclang.njml.LabeledParserRuleContext;
+import de.uka.ilkd.key.speclang.njml.JmlAst;
 
 
 public interface InitiallyClause extends SpecificationElement {
@@ -24,7 +24,7 @@ public interface InitiallyClause extends SpecificationElement {
      */
     JTerm getClause(LocationVariable selfVar, TermServices services);
 
-    LabeledParserRuleContext getOriginalSpec();
+    JmlAst getOriginalSpec();
 
     InitiallyClause setKJT(KeYJavaType newKjt);
 

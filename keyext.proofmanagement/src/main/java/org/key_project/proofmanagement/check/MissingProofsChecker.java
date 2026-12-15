@@ -7,8 +7,8 @@ package org.key_project.proofmanagement.check;
 import java.net.URI;
 import java.util.*;
 
-import de.uka.ilkd.key.java.JavaInfo;
 import de.uka.ilkd.key.control.DefaultUserInterfaceControl;
+import de.uka.ilkd.key.java.JavaInfo;
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.PositionInfo;
 import de.uka.ilkd.key.java.ast.abstraction.Type;

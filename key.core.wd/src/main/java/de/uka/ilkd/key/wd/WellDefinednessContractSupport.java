@@ -1,5 +1,5 @@
 /* This file is part of KeY - https://key-project.org
- * KeY is licensed under the GNU General Public License Version 2,
+ * KeY is licensed under the GNU General Public License Version 2, 
  * or (at your option) any later version.
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.wd;
@@ -23,9 +23,9 @@ import org.jspecify.annotations.NullMarked;
  * filters them.
  */
 @NullMarked
-public final class ContractRegistryWD {
+public final class WellDefinednessContractSupport {
 
-    private ContractRegistryWD() {
+    private WellDefinednessContractSupport() {
     }
 
     private static void attachWdCheck(Services services, WellDefinednessCheck check) {

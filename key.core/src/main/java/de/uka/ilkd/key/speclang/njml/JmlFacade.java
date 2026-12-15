@@ -4,97 +4,39 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.speclang.njml;
 
-import java.io.IOException;
 import java.net.URI;
 import java.nio.file.Path;
 
 import de.uka.ilkd.key.speclang.PositionedString;
-import de.uka.ilkd.key.util.parsing.SyntaxErrorReporter;
+import de.uka.ilkd.key.util.parsing.BuildingException;
 
 import org.key_project.util.parsing.Location;
 import org.key_project.util.parsing.Position;
 
+import com.github.javaparser.JavaParser;
+import com.github.javaparser.ParseResult;
+import com.github.javaparser.ParserConfiguration;
 import com.github.javaparser.ast.CompilationUnit;
 import com.github.javaparser.ast.Node;
-import org.antlr.v4.runtime.CharStream;
-import org.antlr.v4.runtime.CharStreams;
-import org.antlr.v4.runtime.CommonTokenStream;
-import org.antlr.v4.runtime.ParserRuleContext;
-import org.antlr.v4.runtime.Token;
+import com.github.javaparser.ast.expr.Expression;
+import com.github.javaparser.ast.jml.clauses.JmlClause;
 import org.jspecify.annotations.NonNull;
 
 /**
- * This facade provides facilities for the creation of lexer and parser of JML. It is the
- * programatically frontend for the {@code JMLLexer.g4} and {@code JMLParser.g4}. This class is
- * rather a thin layer upon ANTLR4.
- * <p>
- * As a normal KeY developer you should rather {@link JmlIO}. {@link JmlIO} provides a translation
- * from strings into KeY constructs.
- *
- * @author Alexander Weigl
- * @version 1 (5/10/20)
- * @see JmlIO
+ * Parses JML fragments with JMLtk and provides the thin helpers used by the KeY front-end.
  */
 public final class JmlFacade {
+
+    private static final ParserConfiguration CONFIGURATION =
+        new ParserConfiguration().setProcessJml(true).setStoreTokens(true);
 
     private JmlFacade() {
     }
 
-    /**
-     * Creates an JML lexer for the give stream.
-     */
-    public static @NonNull JmlLexer createLexer(@NonNull CharStream stream) {
-        return new JmlLexer(stream);
-    }
-
-    /**
-     * Releases the ANTLR prediction (DFA) cache of the JML parser. It is a pure, lazily-built cache
-     * held on the generated parser's static fields, only needed while parsing, not during proof
-     * search; ANTLR rebuilds it transparently on the next parse. See
-     * {@code ParsingFacade.clearParserCaches}.
-     */
     public static void clearCaches() {
-        try {
-            new JmlParser(new CommonTokenStream(createLexer(CharStreams.fromString(""))))
-                    .getInterpreter().clearDFA();
-        } catch (RuntimeException ignored) {
-            // best-effort cache release; a failure here only forgoes the memory saving
-        }
+        // JMLtk's JavaParser does not keep a static ANTLR DFA cache.
     }
 
-    /**
-     * Creates a JML lexer for the given string with position. The position information of the lexer
-     * is changed accordingly.
-     */
-    public static @NonNull JmlLexer createLexer(@NonNull PositionedString ps) {
-        URI fileUri = ps.getLocation().getFileUri();
-        CharStream result = CharStreams.fromString(ps.text,
-            fileUri != null ? fileUri.toString() : null);
-        JmlLexer lexer = createLexer(result);
-        Position pos = ps.getLocation().getPosition();
-        if (!pos.isNegative()) {
-            lexer.getInterpreter().setCharPositionInLine(pos.column() - 1);
-            lexer.getInterpreter().setLine(pos.line());
-        }
-        return lexer;
-    }
-
-    /**
-     * Creates a JML lexer for a given string.
-     */
-    public static @NonNull JmlLexer createLexer(@NonNull String content) {
-        return createLexer(CharStreams.fromString(content));
-    }
-
-    /**
-     * Creates a {@link PositionedString} for a JML text derived from the given AST node. The
-     * node's source file and start position are preserved so that origin term labels produced by
-     * the re-parse point at the real file/line instead of rendering as {@code [no file]}.
-     *
-     * @param node the node the text was derived from.
-     * @param text the JML text to re-parse.
-     * @return the positioned text.
-     */
     public static @NonNull PositionedString positionedString(@NonNull Node node,
             @NonNull String text) {
         URI uri = node.findCompilationUnit()
@@ -108,69 +50,114 @@ public final class JmlFacade {
         return new PositionedString(text, new Location(uri, position));
     }
 
-    /**
-     * Parse the given string as an JML expr. Position information are updated accordingly to the
-     * position given with the string.
-     */
-    public static @NonNull ParserRuleContext parseExpr(@NonNull PositionedString expr) {
-        return getExpressionContext(createLexer(expr));
+    public static @NonNull Expression parseExpr(@NonNull PositionedString expr) {
+        Expression result = parseExpression(expr.text, expr.getLocation());
+        return result;
     }
 
-    /**
-     * Parse the given string as an JML expr.
-     */
-    public static ParserRuleContext parseExpr(String expr) {
-        return getExpressionContext(createLexer(expr));
+    public static @NonNull Expression parseExpr(String expr) {
+        return parseExpression(expr, null);
     }
 
-    private static ParserRuleContext getExpressionContext(JmlLexer lexer) {
-        lexer._mode = JmlLexer.expr;
-        JmlParser parser = createParser(lexer);
-        JmlParser.ExpressionEOFContext ctx = parser.expressionEOF();
-        ParserRuleContext c;
-        if (ctx.expression() != null) {
-            c = ctx.expression();
-        } else {
-            c = ctx.storeref();
+    private static Expression parseExpression(String text, Location location) {
+        text = stripComments(text);
+        ParserConfiguration config = new ParserConfiguration().setProcessJml(true)
+                .setStoreTokens(true);
+        JavaParser parser = new JavaParser(config);
+        ParseResult<Expression> result = parser.parseJmlExpression(text);
+        if (!result.isSuccessful() || result.getResult().isEmpty()) {
+            throw error(text, result, location);
         }
-        if (c == null) {
-            throw new NullPointerException();
+        Expression expression = result.getResult().get();
+        if (location != null) {
+            expression.setData(JmlAst.LOCATION_KEY, location);
         }
-        return c;
+        return expression;
     }
 
-    /**
-     * Create a JML parser for a given lexer. This method adds a exception-throwing error listeners
-     * to the parser.
-     *
-     * @see SyntaxErrorReporter
-     */
-    public static @NonNull JmlParser createParser(@NonNull JmlLexer lexer) {
-        JmlParser p = new JmlParser(new CommonTokenStream(lexer));
-        p.addErrorListener(p.getErrorReporter());
-        return p;
-    }
-
-    /**
-     * Parses a given clause, like {@code ensures} or {@code requires} and returns a parse tree.
-     */
-    public static @NonNull ParserRuleContext parseClause(@NonNull String content) {
-        JmlParser p = createParser(createLexer(content));
-        JmlParser.ClauseContext ctx = p.clauseEOF().clause();
-        p.getErrorReporter().throwException();
-        return ctx;
-    }
-
-    // FIXME Make sure this is removed. For testing only!
-    public static void main(String[] args) throws IOException {
-        String input = new String(System.in.readAllBytes());
-        JmlLexer lexer = createLexer(input);
-        for (Token t : lexer.getAllTokens()) {
-            System.out.println(t.getText() + " " + t);
+    private static String stripComments(String text) {
+        StringBuilder out = new StringBuilder(text.length());
+        boolean line = false;
+        boolean block = false;
+        boolean string = false;
+        boolean ch = false;
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            char next = i + 1 < text.length() ? text.charAt(i + 1) : '\0';
+            if (line) {
+                if (c == '\n') {
+                    line = false;
+                    out.append(c);
+                }
+                continue;
+            }
+            if (block) {
+                if (c == '*' && next == '/') {
+                    block = false;
+                    i++;
+                }
+                continue;
+            }
+            if (string) {
+                out.append(c);
+                if (c == '\\' && i + 1 < text.length()) {
+                    out.append(text.charAt(++i));
+                } else if (c == '"') {
+                    string = false;
+                }
+                continue;
+            }
+            if (ch) {
+                out.append(c);
+                if (c == '\\' && i + 1 < text.length()) {
+                    out.append(text.charAt(++i));
+                } else if (c == '\'') {
+                    ch = false;
+                }
+                continue;
+            }
+            if (c == '"') {
+                string = true;
+                out.append(c);
+            } else if (c == '\'') {
+                ch = true;
+                out.append(c);
+            } else if (c == '/' && next == '/') {
+                line = true;
+                i++;
+            } else if (c == '/' && next == '*') {
+                block = true;
+                i++;
+            } else {
+                out.append(c);
+            }
         }
-        lexer = createLexer(input);
-        var parser = createParser(lexer);
-        var tree = parser.methodlevel_comment();
-        System.out.println(tree.toStringTree(parser));
+        return out.toString().strip();
+    }
+
+    public static @NonNull JmlClause parseClause(@NonNull String content) {
+        return parseClause(new PositionedString(content));
+    }
+
+    public static @NonNull JmlClause parseClause(@NonNull PositionedString content) {
+        ParserConfiguration config = new ParserConfiguration().setProcessJml(true)
+                .setStoreTokens(true);
+        JavaParser parser = new JavaParser(config);
+        ParseResult<JmlClause> result = parser.parseJmlClause(content.text);
+        if (!result.isSuccessful() || result.getResult().isEmpty()) {
+            throw error(content.text, result, content.getLocation());
+        }
+        JmlClause clause = result.getResult().get();
+        clause.setData(JmlAst.LOCATION_KEY, content.getLocation());
+        return clause;
+    }
+
+    private static BuildingException error(String text, ParseResult<?> result,
+            Location location) {
+        String message = result.getProblems().isEmpty() ? "Cannot parse JML: " + text
+                : result.getProblems().stream().map(Object::toString)
+                        .reduce("", (a, b) -> a + (a.isEmpty() ? "" : "\n") + b);
+        Location loc = location == null ? new Location(null, Position.UNDEFINED) : location;
+        return new BuildingException(loc, message);
     }
 }

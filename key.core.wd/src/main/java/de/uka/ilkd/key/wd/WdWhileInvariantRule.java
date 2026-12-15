@@ -61,7 +61,7 @@ public class WdWhileInvariantRule extends WhileInvariantRule {
             } else {
                 self = null;
             }
-            ContractRegistryWD.addWdStatement(services, lwd);
+            WellDefinednessContractSupport.addWdStatement(services, lwd);
             LocationVariable heap = heapContext.getFirst();
             final SequentFormula wdInv = lwd.generateSequent(self, heap, anonHeap, localIns,
                 inst.u(), localAnonUpdate, services);

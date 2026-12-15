@@ -16,7 +16,7 @@ public class JmlMarkerDecisionTest {
 
     @Test
     public void testIsActiveJmlSpec() {
-        JmlMarkerDecision dec = new JmlMarkerDecision(null);
+        JmlMarkerDecision dec = new JmlMarkerDecision();
         assertFalse(dec.isActiveJmlSpec("+ESC"));
         assertFalse(dec.isActiveJmlSpec("+a+b+c"));
         assertFalse(dec.isActiveJmlSpec("+a"));

@@ -72,6 +72,49 @@ public class SLExceptionFactory {
         return this;
     }
 
+    public SLExceptionFactory updatePosition(com.github.javaparser.ast.Node node) {
+        fileName = de.uka.ilkd.key.speclang.njml.JmlAst.getFileUri(node);
+        var range = node.getRange();
+        if (range.isPresent()) {
+            line = range.get().begin.line;
+            column = range.get().begin.column - 1;
+        }
+        return this;
+    }
+
+    private PositionedString createPositionedStringFromNode(String msg,
+            com.github.javaparser.ast.Node node) {
+        var range = node.getRange();
+        int l = range.map(r -> r.begin.line).orElse(0);
+        int c = range.map(r -> r.begin.column - 1).orElse(0);
+        return new PositionedString(msg,
+            new Location(de.uka.ilkd.key.speclang.njml.JmlAst.getFileUri(node),
+                Position.newOneBased(l, c + 1)));
+    }
+
+    public void addIgnoreWarning(String feature, com.github.javaparser.ast.Node node) {
+        addWarning(feature + " is not supported and has been silently ignored.", node);
+    }
+
+    public void addWarning(String msg, com.github.javaparser.ast.Node node) {
+        LOGGER.debug("JML translator warning: " + msg);
+        warnings.add(createPositionedStringFromNode(msg, node));
+    }
+
+    public SLTranslationException createException(String message,
+            com.github.javaparser.ast.Node node) {
+        var range = node.getRange();
+        int l = range.map(r -> r.begin.line).orElse(0);
+        int c = range.map(r -> r.begin.column - 1).orElse(0);
+        return new SLTranslationException(message,
+            new Location(de.uka.ilkd.key.speclang.njml.JmlAst.getFileUri(node),
+                Position.newOneBased(l, c + 1)));
+    }
+
+    public RuntimeException createException0(String s, com.github.javaparser.ast.Node node) {
+        return new RuntimeException(createException(s, node));
+    }
+
     // -------------------------------------------------------------------------
     // internal methods
     // -------------------------------------------------------------------------

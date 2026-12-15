@@ -33,17 +33,18 @@ public class ClassAxiomComputerWD extends ClassAxiomComputer {
         final IObserverFunction target = inv.isStatic() ? services.getJavaInfo().getStaticInv(kjt)
                 : services.getJavaInfo().getInv();
 
-        final ImmutableSet<ClassWellDefinedness> cwds = ContractRegistryWD.getWdClassChecks(services, kjt);
+        final ImmutableSet<ClassWellDefinedness> cwds =
+            WellDefinednessContractSupport.getWdClassChecks(services, kjt);
         if (cwds.isEmpty()) {
-            ContractRegistryWD.registerContractForClassAxioms(services, 
+            WellDefinednessContractSupport.registerContractForClassAxioms(services,
                 new ClassWellDefinedness(inv, target, null, null, services));
         } else {
             assert cwds.size() == 1;
             ClassWellDefinedness cwd = cwds.iterator().next();
-            ContractRegistryWD.unregisterContractForClassAxioms(services, cwd);
+            WellDefinednessContractSupport.unregisterContractForClassAxioms(services, cwd);
             cwd = cwd.combine(new ClassWellDefinedness(inv, cwd.getTarget(), null, null, services),
                 services);
-            ContractRegistryWD.registerContractForClassAxioms(services, cwd);
+            WellDefinednessContractSupport.registerContractForClassAxioms(services, cwd);
         }
 
         // inherit non-private, non-static invariants
@@ -54,15 +55,18 @@ public class ClassAxiomComputerWD extends ClassAxiomComputer {
                 final IObserverFunction subTarget =
                     subInv.isStatic() ? services.getJavaInfo().getStaticInv(sub)
                             : services.getJavaInfo().getInv();
-                final ImmutableSet<ClassWellDefinedness> subCwds = ContractRegistryWD.getWdClassChecks(services, sub);
+                final ImmutableSet<ClassWellDefinedness> subCwds =
+                    WellDefinednessContractSupport.getWdClassChecks(services, sub);
                 if (subCwds.isEmpty()) {
-                    ContractRegistryWD.registerContractForClassAxioms(services, 
+                    WellDefinednessContractSupport.registerContractForClassAxioms(services,
                         new ClassWellDefinedness(subInv, subTarget, null, null, services));
                 } else {
                     for (ClassWellDefinedness cwd : subCwds) {
-                        ContractRegistryWD.unregisterContractForClassAxioms(services, cwd);
+                        WellDefinednessContractSupport.unregisterContractForClassAxioms(services,
+                            cwd);
                         cwd.addInv(subInv.getInv(cwd.getOrigVars().self, services));
-                        ContractRegistryWD.registerContractForClassAxioms(services, cwd);
+                        WellDefinednessContractSupport.registerContractForClassAxioms(services,
+                            cwd);
                     }
                 }
             }

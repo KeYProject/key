@@ -19,6 +19,7 @@ import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLSpecCase;
 import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLSpecCase.Clause;
 import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLSpecCase.ClauseHd;
 import de.uka.ilkd.key.speclang.jml.translation.JMLSpecFactory;
+import de.uka.ilkd.key.speclang.njml.JmlAst;
 import de.uka.ilkd.key.speclang.njml.JmlFacade;
 import de.uka.ilkd.key.speclang.translation.SLTranslationException;
 import de.uka.ilkd.key.util.HelperClassForTests;
@@ -124,6 +125,10 @@ public class ContractFactoryTest {
      * @throws SLTranslationException
      *         should not be thrown
      */
+    private static JmlAst parseClause(String text) {
+        return new JmlAst(JmlFacade.parseClause(text));
+    }
+
     private JTerm calculateCombinedModifiableWOLabels(String normalAssignable,
             String exceptionalAssignable) throws SLTranslationException {
         JMLSpecFactory jsf = new JMLSpecFactory(services);
@@ -134,20 +139,20 @@ public class ContractFactoryTest {
 
         TextualJMLSpecCase normal =
             new TextualJMLSpecCase(ImmutableList.nil(), Behavior.NORMAL_BEHAVIOR);
-        normal.addClause(ClauseHd.REQUIRES, JmlFacade.parseClause("requires a != 5;"));
-        normal.addClause(ClauseHd.ENSURES, JmlFacade.parseClause("ensures \\result == 3;"));
+        normal.addClause(ClauseHd.REQUIRES, parseClause("requires a != 5;"));
+        normal.addClause(ClauseHd.ENSURES, parseClause("ensures \\result == 3;"));
         normal.addClause(ClauseHd.ASSIGNABLE,
-            JmlFacade.parseClause("assignable " + normalAssignable + ";"));
+            parseClause("assignable " + normalAssignable + ";"));
 
         TextualJMLSpecCase exceptional =
             new TextualJMLSpecCase(ImmutableList.nil(), Behavior.EXCEPTIONAL_BEHAVIOR);
-        exceptional.addClause(ClauseHd.REQUIRES, JmlFacade.parseClause("requires a == 5;"));
+        exceptional.addClause(ClauseHd.REQUIRES, parseClause("requires a == 5;"));
         exceptional.addClause(ClauseHd.ASSIGNABLE,
-            JmlFacade.parseClause("assignable " + exceptionalAssignable + ";"));
+            parseClause("assignable " + exceptionalAssignable + ";"));
         exceptional.addClause(Clause.SIGNALS,
-            JmlFacade.parseClause("signals (RuntimeException e) true;"));
+            parseClause("signals (RuntimeException e) true;"));
         exceptional.addClause(Clause.SIGNALS_ONLY,
-            JmlFacade.parseClause("signals_only RuntimeException;"));
+            parseClause("signals_only RuntimeException;"));
 
         ImmutableSet<Contract> contractSet = ImmutableSet.empty();
         contractSet = contractSet.union(jsf.createJMLOperationContracts(pm, normal));

@@ -8,7 +8,6 @@ import de.uka.ilkd.key.nparser.KeyAst;
 
 import org.key_project.util.collection.ImmutableList;
 
-import org.antlr.v4.runtime.RuleContext;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -37,37 +36,8 @@ public class TextualJMLAssertStatement extends TextualJMLConstruct {
         return context;
     }
 
-    /**
-     * Transforms a rule context to a text representation. Does the same as `context.getText` but
-     * inserts a space between all children of RuleContexts.
-     * <p>
-     * This assumes the following tree layout: `RuleContext (-> RuleContext)* -> Some leaf`
-     *
-     * @param builder The StringBuilder to insert the text into
-     * @param context The RuleContext to transform
-     */
-    public static void ruleContextToText(StringBuilder builder, RuleContext context) {
-        for (int i = 0; i < context.getChildCount(); i++) {
-            if (i > 0) {
-                builder.append(' ');
-            }
-
-            var child = context.getChild(i);
-            if (child instanceof RuleContext) {
-                ruleContextToText(builder, (RuleContext) child);
-            } else {
-                builder.append(child.getText());
-            }
-        }
-    }
-
     public String getClauseText() {
         return context.getText();
-        /*
-         * var builder = new StringBuilder();
-         * ruleContextToText(builder, context);
-         * return builder.substring(kind.toString().length());
-         */
     }
 
     public Kind getKind() {

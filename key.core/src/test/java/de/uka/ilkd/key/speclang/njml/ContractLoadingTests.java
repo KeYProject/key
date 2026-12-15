@@ -160,7 +160,7 @@ public class ContractLoadingTests {
 
     /**
      * A named spec case in the JMLtk-native form {@code [behavior] <name>:} must carry its name
-     * through to the operation contract: JmlToTextual maps {@code JmlContract.name} to the
+     * through to the operation contract: JmlAstAdapter maps {@code JmlContract.name} to the
      * TextualJMLSpecCase name, and JMLSpecFactory.generateName uses it as the contract's base
      * name instead of the generated default.
      */

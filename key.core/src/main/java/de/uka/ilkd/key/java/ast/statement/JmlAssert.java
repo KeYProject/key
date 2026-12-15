@@ -13,8 +13,8 @@ import de.uka.ilkd.key.logic.op.LocationVariable;
 import de.uka.ilkd.key.nparser.KeyAst;
 import de.uka.ilkd.key.speclang.JmlStatementSpec;
 import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLAssertStatement;
+import de.uka.ilkd.key.speclang.njml.JmlAst;
 import de.uka.ilkd.key.speclang.njml.JmlIO;
-import de.uka.ilkd.key.speclang.njml.JmlParser;
 
 import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
@@ -226,12 +226,14 @@ public class JmlAssert extends JavaStatement implements JmlSpecCarrier {
      *
      * @return a freshly created list of at least one term
      */
-    public @NonNull ImmutableList<JmlParser.ExpressionContext> collectTerms() {
-        ImmutableList<JmlParser.ExpressionContext> result = ImmutableList.of();
+    public @NonNull ImmutableList<JmlAst> collectTerms() {
+        ImmutableList<JmlAst> result = ImmutableList.of();
         if (assertionProof != null) {
-            result = result.prepend(assertionProof.collectTerms());
+            for (var e : assertionProof.collectTerms()) {
+                result = result.append(new JmlAst(e.getNode()));
+            }
         }
-        result = result.prepend(condition.ctx);
+        result = result.prepend(new JmlAst(condition.getNode()));
         return result;
     }
 
