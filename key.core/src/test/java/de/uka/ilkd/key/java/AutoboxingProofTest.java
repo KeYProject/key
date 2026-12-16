@@ -673,6 +673,148 @@ class AutoboxingProofTest {
     }
 
     @Test
+    void shiftPromotion(@TempDir Path dir) throws Exception {
+        prove("ShiftPromotion", clazz("ShiftPromotion", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer a = 42;
+                    long v = a << 2;
+                    //@ assert v == 168L;
+                }
+                """), dir);
+    }
+
+    @Test
+    void bothWrappedArithmeticPromotion(@TempDir Path dir) throws Exception {
+        prove("BothWrappedArithmeticPromotion", clazz("BothWrappedArithmeticPromotion", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer a = 42;
+                    Integer b = 8;
+                    int i = a + b;
+                    //@ assert i == 50;
+                    Long wide = 1L;
+                    long v = a + wide;
+                    //@ assert v == 43L;
+                }
+                """), dir);
+    }
+
+    @Test
+    void unaryOperators(@TempDir Path dir) throws Exception {
+        prove("UnaryOperators", clazz("UnaryOperators", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer a = 42;
+                    int neg = -a;
+                    //@ assert neg == -42;
+                    int plus = +a;
+                    //@ assert plus == 42;
+                    int inv = ~a;
+                    //@ assert inv == -43;
+                    Boolean t = Boolean.valueOf(true);
+                    boolean not = !t;
+                    //@ assert !not;
+                }
+                """), dir);
+    }
+
+    @Test
+    void booleanOperandsOfOr(@TempDir Path dir) throws Exception {
+        prove("BooleanOr", clazz("BooleanOr", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Boolean b = Boolean.valueOf(false);
+                    boolean c = false;
+                    boolean r = b | c;
+                    //@ assert !r;
+                }
+                """), dir);
+    }
+
+    @Test
+    void boxedBooleanResult(@TempDir Path dir) throws Exception {
+        prove("BoxedBooleanResult", clazz("BoxedBooleanResult", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Boolean b = Boolean.valueOf(true);
+                    Boolean c = Boolean.valueOf(false);
+                    Boolean r = b & c;
+                    boolean out = r;
+                    //@ assert !out;
+                }
+                """), dir);
+    }
+
+    @Test
+    void boxedArithmeticResult(@TempDir Path dir) throws Exception {
+        prove("BoxedArithmeticResult", clazz("BoxedArithmeticResult", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer a = 42;
+                    Integer r = a + 1;
+                    //@ assert r != null;
+                    //@ assert r.value == 43;
+                }
+                """), dir);
+    }
+
+    @Test
+    void comparisonAndLogicalOperators(@TempDir Path dir) throws Exception {
+        prove("ComparisonAndLogicalOperators", clazz("ComparisonAndLogicalOperators", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer a = 2;
+                    long b = 3L;
+                    boolean lt = a < b;
+                    //@ assert lt;
+                    boolean ge = a >= b;
+                    //@ assert !ge;
+                    boolean ne = a != 2;
+                    //@ assert !ne;
+                    Boolean t = Boolean.valueOf(true);
+                    Boolean f = Boolean.valueOf(false);
+                    boolean and = t && !f;
+                    //@ assert and;
+                }
+                """), dir);
+    }
+
+    @Test
+    void returnBinaryOperator(@TempDir Path dir) throws Exception {
+        prove("ReturnBinaryOperator", clazz("ReturnBinaryOperator", """
+                /*@ normal_behavior
+                  @ ensures \\result == 43;
+                  @*/
+                public static int m() {
+                    Integer a = 42;
+                    return a + 1;
+                }
+                """), dir);
+    }
+
+    @Test
     void booleanCondition(@TempDir Path dir) throws Exception {
         prove("BooleanCondition", clazz("BooleanCondition", """
                 /*@ normal_behavior

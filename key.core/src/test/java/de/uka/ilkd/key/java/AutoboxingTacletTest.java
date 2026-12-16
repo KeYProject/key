@@ -101,6 +101,14 @@ class AutoboxingTacletTest {
                 () -> "missing autoboxing_static_assignment_unbox");
             assertTrue(names.contains("autoboxing_static_assignment_box"),
                 () -> "missing autoboxing_static_assignment_box");
+            assertTrue(names.contains("autoboxing_binary_add_left_wrapper"),
+                () -> "missing autoboxing_binary_add_left_wrapper");
+            assertTrue(names.contains("autoboxing_binary_equal_left_wrapper"),
+                () -> "missing autoboxing_binary_equal_left_wrapper");
+            assertTrue(names.contains("autoboxing_unary_minus"),
+                () -> "missing autoboxing_unary_minus");
+            assertTrue(names.contains("autoboxing_assignment_expression_box"),
+                () -> "missing autoboxing_assignment_expression_box");
         } finally {
             env.dispose();
         }
@@ -231,6 +239,36 @@ class AutoboxingTacletTest {
             assertNull(javaInfo.getProgramMethod(cls, "c", List.of(integerType), cls));
         } finally {
             env.dispose();
+        }
+    }
+
+    @Test
+    void wrapperEqualityStaysReferenceEquality(@TempDir Path dir) throws Exception {
+        Proof proof = proof("WrapperEqualityReference", clazz("WrapperEqualityReference", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer a = 42;
+                    Integer b = 42;
+                    boolean r = a == b;
+                    //@ assert r;
+                }
+                """), dir);
+        assertFalse(proof.closed(),
+            "wrapper/wrapper equality must stay reference equality, so r is not provable");
+        for (var it = proof.root().subtreeIterator(); it.hasNext();) {
+            Node node = it.next();
+            if (node.getAppliedRuleApp() != null) {
+                String rule = node.getAppliedRuleApp().rule().name().toString();
+                assertFalse(rule.startsWith("autoboxing_binary_eq"),
+                    () -> "mixed equality autoboxing rule must not apply to wrapper/wrapper: "
+                        + rule);
+                assertFalse(rule.startsWith("autoboxing_binary_ne"),
+                    () -> "mixed equality autoboxing rule must not apply to wrapper/wrapper: "
+                        + rule);
+            }
         }
     }
 

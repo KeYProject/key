@@ -396,6 +396,15 @@ public class TacletBuilderManipulators {
     public static final AbstractConditionBuilder ARRAY_ELEMENT_TYPE =
         new ConstructorBasedBuilder("arrayElementType", ArrayElementTypeCondition.class, SV, SV);
 
+    public static final AbstractConditionBuilder PROMOTED_TYPE_UNARY =
+        new ConstructorBasedBuilder("promotedType", PromotedTypeCondition.class, SV, SV);
+
+    public static final AbstractConditionBuilder PROMOTED_TYPE_BINARY =
+        new ConstructorBasedBuilder("promotedType", PromotedTypeCondition.class, SV, SV, SV);
+
+    public static final AbstractConditionBuilder IS_PRIMITIVE =
+        new ConstructorBasedBuilder("isPrimitive", PrimitiveExpressionCondition.class, SV);
+
     // region Registry
     static {
         register(NUMBER_LITERAL, SAME_OBSERVER, SIMPLIFY_ITE_UPDATE, ABSTRACT_OR_INTERFACE, SAME,
@@ -412,7 +421,8 @@ public class TacletBuilderManipulators {
             META_DISJOINT,
             IS_OBSERVER, CONSTANT, HAS_SORT, LABEL, NEW_LABEL, HAS_ELEM_SORT, IS_IN_STRICTFP,
             BOXING_CONVERSION, UNBOXING_CONVERSION, UNBOXING_CONVERSION_WITH_FIELD,
-            ARRAY_ELEMENT_TYPE, HAS_ANNOTATION, ADD_ANNOTATION, REMOVE_ANNOTATION);
+            ARRAY_ELEMENT_TYPE, PROMOTED_TYPE_UNARY, PROMOTED_TYPE_BINARY, IS_PRIMITIVE,
+            HAS_ANNOTATION, ADD_ANNOTATION, REMOVE_ANNOTATION);
         register(STORE_TERM_IN, STORE_STMT_IN, HAS_INVARIANT, GET_INVARIANT, GET_FREE_INVARIANT,
             GET_VARIANT, IS_LABELED);
         loadWithServiceLoader();
