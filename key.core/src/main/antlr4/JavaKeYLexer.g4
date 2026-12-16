@@ -62,6 +62,7 @@ CAST_BOXING_CONVERSION : '\\castBoxingConversion';
 CONDITIONAL_PRIMITIVE_TYPE : '\\conditionalPrimitiveType';
 CONDITIONAL_REFERENCE_WRAPPER : '\\conditionalReferenceWrapper';
 PRIMITIVE_BOXING_TYPE : '\\primitiveBoxingType';
+UNBOXED_TYPE : '\\unboxedType';
 NEW_DEPENDING_ON: '\\newDependingOn';
 NEW_LOCAL_VARS: '\\newLocalVars';
 NEWLABEL : '\\newLabel';
