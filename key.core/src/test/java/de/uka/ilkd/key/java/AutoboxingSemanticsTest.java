@@ -676,6 +676,53 @@ class AutoboxingSemanticsTest {
                     }
                 }
                 """),
+        new SemanticCase("foreach-unbox-label", "ForeachUnboxLabel", PROVABLE, "r=4", """
+                public class ForeachUnboxLabel {
+                    /*@ normal_behavior
+                      @ requires true;
+                      @ ensures \\result == 4;
+                      @*/
+                    public static int m() {
+                        Integer[] a = { 1, 2, 3 };
+                        int s = 0;
+                        outer: for (int x : a) {
+                            if (x == 2) {
+                                continue outer;
+                            }
+                            s += x;
+                        }
+                        return s;
+                    }
+
+                    public static void main(String[] args) {
+                        System.out.println("r=" + m());
+                    }
+                }
+                """),
+        new SemanticCase("foreach-unbox-label-wrong", "ForeachUnboxLabelWrong", UNPROVABLE, "r=4",
+            """
+                    public class ForeachUnboxLabelWrong {
+                        /*@ normal_behavior
+                          @ requires true;
+                          @ ensures \\result == 1;
+                          @*/
+                        public static int m() {
+                            Integer[] a = { 1, 2, 3 };
+                            int s = 0;
+                            outer: for (int x : a) {
+                                if (x == 2) {
+                                    continue outer;
+                                }
+                                s += x;
+                            }
+                            return s;
+                        }
+
+                        public static void main(String[] args) {
+                            System.out.println("r=" + m());
+                        }
+                    }
+                    """),
         new SemanticCase("conditional-byte", "ConditionalByte", PROVABLE, "Byte", """
                 public class ConditionalByte {
                     /*@ normal_behavior

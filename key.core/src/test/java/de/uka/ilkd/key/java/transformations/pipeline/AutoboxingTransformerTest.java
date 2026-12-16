@@ -888,7 +888,7 @@ class AutoboxingTransformerTest {
     }
 
     @Test
-    void wrapsEnhancedForInLabeledStatement() {
+    void keepsLabelOnConvertedEnhancedFor() {
         String out = rewrite("""
                 void m(int[] a) {
                     label: for (Integer x : a) {
@@ -896,9 +896,26 @@ class AutoboxingTransformerTest {
                     }
                 }
                 """);
-        assertTrue(out.contains("label: {"), out);
         assertTrue(out.contains("var $keYArray1 = a;"), out);
-        assertTrue(out.contains("$keYArray1[$keYIndex1]"), out);
+        assertTrue(out.contains("label: for (int $keYIndex1 = 0;"), out);
+        assertTrue(out.indexOf("var $keYArray1 = a;") < out.indexOf("label: for"), out);
+        assertFalse(out.contains("label: {"), out);
+    }
+
+    @Test
+    void keepsLabelsOnConvertedEnhancedForWithoutSurroundingBlock() {
+        String out = rewrite("""
+                void m(boolean f, Integer[] a) {
+                    if (f)
+                        outer: inner: for (int x : a) {
+                            continue outer;
+                        }
+                }
+                """);
+        assertTrue(out.contains("if (f) {"), out);
+        assertTrue(out.contains("var $keYArray1 = a;"), out);
+        assertTrue(out.contains("outer: inner: for (int $keYIndex1 = 0;"), out);
+        assertTrue(out.indexOf("var $keYArray1 = a;") < out.indexOf("outer: inner: for"), out);
     }
 
     @Test

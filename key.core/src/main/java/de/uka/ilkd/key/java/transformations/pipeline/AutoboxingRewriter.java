@@ -47,6 +47,7 @@ import com.github.javaparser.ast.stmt.ExpressionStmt;
 import com.github.javaparser.ast.stmt.ForEachStmt;
 import com.github.javaparser.ast.stmt.ForStmt;
 import com.github.javaparser.ast.stmt.IfStmt;
+import com.github.javaparser.ast.stmt.LabeledStmt;
 import com.github.javaparser.ast.stmt.ReturnStmt;
 import com.github.javaparser.ast.stmt.Statement;
 import com.github.javaparser.ast.stmt.SwitchStmt;
@@ -911,12 +912,7 @@ final class AutoboxingRewriter {
             // loop contracts and \index/\values support) remains intact.
             return;
         }
-        Node parent = forEach.getParentNode().orElse(null);
-        BlockStmt block = parent instanceof BlockStmt b ? b : null;
-        Node scope = block;
-        if (scope == null) {
-            scope = forEach.findAncestor(BlockStmt.class).orElse(null);
-        }
+        Node scope = forEach.findAncestor(BlockStmt.class).orElse(null);
         if (scope == null) {
             scope = forEach.findCompilationUnit().map(it -> (Node) it).orElse(forEach);
         }
@@ -954,15 +950,23 @@ final class AutoboxingRewriter {
             NodeList.nodeList(update), bodyBlock);
 
         copyRange(forEach, loop);
-        if (block != null) {
-            block.getStatements().add(block.getStatements().indexOf(forEach), arrayStatement);
-            forEach.replace(loop);
+        forEach.replace(loop);
+        // The labels of the enhanced for stay on the generated loop, because the target of a
+        // labeled continue must be a loop (JLS 14.16). The array declaration goes before them.
+        Statement statement = loop;
+        while (statement.getParentNode().orElse(null) instanceof LabeledStmt labeled) {
+            statement = labeled;
+        }
+        if (statement.getParentNode().orElse(null) instanceof BlockStmt block) {
+            block.getStatements().add(block.getStatements().indexOf(statement), arrayStatement);
         } else {
-            // A block is a valid statement wherever the loop itself is valid, so a loop that is
-            // the body of an if/while/label still gets its iterable evaluated exactly once.
-            BlockStmt wrapper = new BlockStmt(NodeList.nodeList(arrayStatement, loop));
-            copyRange(forEach, wrapper);
-            forEach.replace(wrapper);
+            // A block is a valid statement wherever the loop is valid, so a loop that is the body
+            // of an if or while still gets its iterable evaluated exactly once.
+            BlockStmt wrapper = new BlockStmt();
+            copyRange(statement, wrapper);
+            statement.replace(wrapper);
+            wrapper.addStatement(arrayStatement);
+            wrapper.addStatement(statement);
         }
         rewriteNode(arrayStatement);
         rewriteNode(loop);
