@@ -56,6 +56,8 @@ ISINSTRICTFP : '\\isInStrictFp';
 BOXING_CONVERSION : '\\boxingConversion';
 UNBOXING_CONVERSION : '\\unboxingConversion';
 ARRAY_ELEMENT_TYPE : '\\arrayElementType';
+PROMOTED_TYPE : '\\promotedType';
+IS_PRIMITIVE : '\\isPrimitive';
 NEW_DEPENDING_ON: '\\newDependingOn';
 NEW_LOCAL_VARS: '\\newLocalVars';
 NEWLABEL : '\\newLabel';

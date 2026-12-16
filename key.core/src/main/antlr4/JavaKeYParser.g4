@@ -264,6 +264,8 @@ varexpId: // weigl, 2021-03-12: This will be later just an arbitrary identifier.
   | BOXING_CONVERSION
   | UNBOXING_CONVERSION
   | ARRAY_ELEMENT_TYPE
+  | PROMOTED_TYPE
+  | IS_PRIMITIVE
   | HAS_ANNOTATION
   | ADD_ANNOTATION 
   | REMOVE_ANNOTATION 
