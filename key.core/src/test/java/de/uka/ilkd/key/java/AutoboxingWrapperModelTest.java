@@ -9,11 +9,13 @@ import java.nio.file.Path;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.proof.Proof;
+import de.uka.ilkd.key.settings.Configuration;
 import de.uka.ilkd.key.settings.ProofIndependentSettings;
 import de.uka.ilkd.key.settings.ProofSettings;
 import de.uka.ilkd.key.strategy.StrategyProperties;
 import de.uka.ilkd.key.util.ProofStarter;
 
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -27,11 +29,22 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AutoboxingWrapperModelTest {
 
+    private static Configuration proofSettings;
+    private static boolean useJml;
+
     @BeforeAll
     static void enableJml() {
+        proofSettings = ProofSettings.DEFAULT_SETTINGS.asConfiguration();
+        useJml = ProofIndependentSettings.DEFAULT_INSTANCE.getGeneralSettings().isUseJML();
         ProofSettings.DEFAULT_SETTINGS.getStrategySettings()
                 .setActiveStrategyProperties(new StrategyProperties());
         ProofIndependentSettings.DEFAULT_INSTANCE.getGeneralSettings().setUseJML(true);
+    }
+
+    @AfterAll
+    static void restoreSettings() {
+        ProofSettings.DEFAULT_SETTINGS.readSettings(proofSettings);
+        ProofIndependentSettings.DEFAULT_INSTANCE.getGeneralSettings().setUseJML(useJml);
     }
 
     private static void prove(String className, String source, Path dir) throws Exception {

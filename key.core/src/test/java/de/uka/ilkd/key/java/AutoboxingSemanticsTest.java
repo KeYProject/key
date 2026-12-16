@@ -21,12 +21,14 @@ import javax.tools.ToolProvider;
 import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.logic.op.IProgramMethod;
 import de.uka.ilkd.key.proof.Proof;
+import de.uka.ilkd.key.settings.Configuration;
 import de.uka.ilkd.key.settings.ProofIndependentSettings;
 import de.uka.ilkd.key.settings.ProofSettings;
 import de.uka.ilkd.key.speclang.Contract;
 import de.uka.ilkd.key.strategy.StrategyProperties;
 import de.uka.ilkd.key.util.ProofStarter;
 
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
@@ -49,14 +51,25 @@ class AutoboxingSemanticsTest {
     /** The contract is false in Java, so its proof must not close. */
     private static final String UNPROVABLE = "UNPROVABLE";
 
+    private static Configuration proofSettings;
+    private static boolean useJml;
+
     @BeforeAll
     static void enableJml() {
+        proofSettings = ProofSettings.DEFAULT_SETTINGS.asConfiguration();
+        useJml = ProofIndependentSettings.DEFAULT_INSTANCE.getGeneralSettings().isUseJML();
         var properties = new StrategyProperties();
         properties.setProperty(StrategyProperties.LOOP_OPTIONS_KEY,
             StrategyProperties.LOOP_SCOPE_EXPAND);
         ProofSettings.DEFAULT_SETTINGS.getStrategySettings()
                 .setActiveStrategyProperties(properties);
         ProofIndependentSettings.DEFAULT_INSTANCE.getGeneralSettings().setUseJML(true);
+    }
+
+    @AfterAll
+    static void restoreSettings() {
+        ProofSettings.DEFAULT_SETTINGS.readSettings(proofSettings);
+        ProofIndependentSettings.DEFAULT_INSTANCE.getGeneralSettings().setUseJML(useJml);
     }
 
     private record SemanticCase(String name, String className, String kind,
