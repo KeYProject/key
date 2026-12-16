@@ -18,6 +18,7 @@
 package de.uka.ilkd.key.java.transformations.pipeline;
 
 import java.util.ArrayList;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -139,12 +140,13 @@ public class LocalClassTransformation extends JavaTransformerAbstract {
         TypeDeclaration<?> enclosing = ancestorOf(decl).orElseThrow(
             () -> new IllegalStateException(
                 "Local class '" + decl.getName() + "' without an enclosing type"));
-        // Hoisted classes become members of a CLASS: Java does not permit private static
-        // nested classes inside interfaces (their members are implicitly public), while
-        // local classes may be declared inside interface methods.
+        // Prefer an enclosing class as hoist target: Java does not permit private static
+        // nested classes inside interfaces (their members are implicitly public). Only if
+        // there is no enclosing class (a top-level interface) is the interface itself used
+        // as the target, with the class made public.
         TypeDeclaration<?> hoistTarget = hoistTargetOf(enclosing);
         if (hoistTarget == null) {
-            throw reportError(decl, "No enclosing class to hoist local class %s into",
+            throw reportError(decl, "No enclosing type to hoist local class %s into",
                 decl.getNameAsString());
         }
 
@@ -154,9 +156,11 @@ public class LocalClassTransformation extends JavaTransformerAbstract {
         // already hoisted as members), so that variables only referenced through a
         // nested instance creation argument are captured here as well.
         Map<String, Type> captured = new LinkedHashMap<>();
-        boolean hasOuterThis = false;
-        boolean hasOuterSuper = false;
-        TypeDeclaration<?> outerOwner = null;
+        // The enclosing instances the class needs, in order of first occurrence. A nested
+        // class may refer to members of more than one enclosing type (e.g. both the inner and
+        // the outer enclosing class); each gets its own captured instance field.
+        Map<TypeDeclaration<?>, Boolean> outerInstances = new IdentityHashMap<>();
+        List<TypeDeclaration<?>> outerOrder = new ArrayList<>();
 
         for (NameExpr ne : decl.findAll(NameExpr.class)) {
             if (!insideDecl(ne, decl)) {
@@ -183,8 +187,7 @@ public class LocalClassTransformation extends JavaTransformerAbstract {
                 }
                 TypeDeclaration<?> owner = outerOwnerOf(fd.declaringType(), enclosing);
                 if (owner != null) {
-                    hasOuterThis = true;
-                    outerOwner = mergeOwner(outerOwner, owner, decl);
+                    addOuter(outerInstances, outerOrder, owner, false);
                 }
             }
         }
@@ -198,40 +201,52 @@ public class LocalClassTransformation extends JavaTransformerAbstract {
             }
             TypeDeclaration<?> owner = outerOwnerOf(m.declaringType(), enclosing);
             if (owner != null) {
-                hasOuterThis = true;
-                outerOwner = mergeOwner(outerOwner, owner, decl);
+                addOuter(outerInstances, outerOrder, owner, false);
             }
         }
         for (ThisExpr te : decl.findAll(ThisExpr.class)) {
             if (!insideDecl(te, decl) || te.getTypeName().isEmpty()) {
                 continue;
             }
-            hasOuterThis = true;
             TypeDeclaration<?> owner =
                 ancestorNamed(enclosing, te.getTypeName().get().getIdentifier());
             if (owner == null) {
                 owner = enclosing;
             }
-            outerOwner = mergeOwner(outerOwner, owner, decl);
+            addOuter(outerInstances, outerOrder, owner, false);
         }
         for (SuperExpr se : decl.findAll(SuperExpr.class)) {
             if (!insideDecl(se, decl) || se.getTypeName().isEmpty()) {
                 continue;
             }
-            hasOuterSuper = true;
             TypeDeclaration<?> owner =
                 ancestorNamed(enclosing, se.getTypeName().get().getIdentifier());
             if (owner == null) {
                 owner = enclosing;
             }
-            outerOwner = mergeOwner(outerOwner, owner, decl);
+            addOuter(outerInstances, outerOrder, owner, true);
         }
 
         // 2) Rewrite references in the moved bodies --------------------------------
-        String outerThis = names.freshName(OUTER_THIS);
-        String outerSuper = hasOuterSuper ? names.freshName(OUTER_SUPER) : null;
+        // Keep consuming the `outer_this` name even if no enclosing instance is captured so
+        // that the numbering of generated names is stable across classes.
+        String firstOuterThis = names.freshName(OUTER_THIS);
+        Map<TypeDeclaration<?>, String> outerThisFields = new IdentityHashMap<>();
+        boolean firstOuter = true;
+        for (TypeDeclaration<?> owner : outerOrder) {
+            outerThisFields.put(owner,
+                firstOuter ? firstOuterThis : names.freshName(OUTER_THIS));
+            firstOuter = false;
+        }
+        Map<TypeDeclaration<?>, String> outerSuperFields = new IdentityHashMap<>();
+        for (TypeDeclaration<?> owner : outerOrder) {
+            if (outerInstances.get(owner)) {
+                outerSuperFields.put(owner, names.freshName(OUTER_SUPER));
+            }
+        }
         for (BodyDeclaration<?> member : decl.getMembers()) {
-            rewrite(member, decl, captured.keySet(), outerThis, outerSuper, false);
+            rewrite(member, decl, captured.keySet(), enclosing, outerThisFields, outerSuperFields,
+                false);
         }
 
         // 3) Fields and constructor ------------------------------------------------
@@ -248,8 +263,9 @@ public class LocalClassTransformation extends JavaTransformerAbstract {
                 new FieldAccessExpr(new ThisExpr(), fieldName),
                 new NameExpr(c.getKey()), AssignExpr.Operator.ASSIGN)));
         }
-        if (outerOwner != null && (hasOuterThis || hasOuterSuper)) {
-            Type enclosingType = services.getType(outerOwner);
+        for (TypeDeclaration<?> owner : outerOrder) {
+            String outerThis = outerThisFields.get(owner);
+            Type enclosingType = services.getType(owner);
             decl.addMember(new FieldDeclaration(
                 new NodeList<>(Modifier.privateModifier(), Modifier.finalModifier()),
                 enclosingType, outerThis));
@@ -257,7 +273,8 @@ public class LocalClassTransformation extends JavaTransformerAbstract {
             ctorAssignments.add(new ExpressionStmt(new AssignExpr(
                 new FieldAccessExpr(new ThisExpr(), outerThis),
                 new NameExpr(outerThis), AssignExpr.Operator.ASSIGN)));
-            if (hasOuterSuper) {
+            String outerSuper = outerSuperFields.get(owner);
+            if (outerSuper != null) {
                 decl.addMember(new FieldDeclaration(
                     new NodeList<>(Modifier.privateModifier(), Modifier.finalModifier()),
                     enclosingType, outerSuper));
@@ -291,9 +308,13 @@ public class LocalClassTransformation extends JavaTransformerAbstract {
             hoistedName = names.fresh(hoistedName);
         }
         decl.setName(hoistedName);
-        decl.setModifiers(
-            new NodeList<>(Modifier.privateModifier(), Modifier.staticModifier(),
-                Modifier.finalModifier()));
+        boolean hoistIntoInterface = hoistTarget instanceof ClassOrInterfaceDeclaration cid
+                && cid.isInterface();
+        decl.setModifiers(hoistIntoInterface
+                ? new NodeList<>(Modifier.publicModifier(), Modifier.staticModifier(),
+                    Modifier.finalModifier())
+                : new NodeList<>(Modifier.privateModifier(), Modifier.staticModifier(),
+                    Modifier.finalModifier()));
 
         // 5) Update the instantiation sites ----------------------------------------
         // Argument order corresponds to the constructor parameter order.
@@ -307,10 +328,10 @@ public class LocalClassTransformation extends JavaTransformerAbstract {
             oce.setType(hoistedName);
             var args = new NodeList<Expression>();
             captured.keySet().forEach(n -> args.add(new NameExpr(n)));
-            if (outerOwner != null) {
-                Expression outerArg = outerInstanceExpr(outerOwner, enclosing);
+            for (TypeDeclaration<?> owner : outerOrder) {
+                Expression outerArg = outerInstanceExpr(owner, enclosing);
                 args.add(outerArg.clone());
-                if (hasOuterSuper) {
+                if (outerSuperFields.containsKey(owner)) {
                     args.add(outerArg.clone());
                 }
             }
@@ -340,7 +361,8 @@ public class LocalClassTransformation extends JavaTransformerAbstract {
     // --------------------------------------------------------------------------------
 
     private void rewrite(Node node, ClassOrInterfaceDeclaration decl, Set<String> captured,
-            String outerThis, @Nullable String outerSuper, boolean inAnonymous) {
+            TypeDeclaration<?> enclosing, Map<TypeDeclaration<?>, String> outerThisFields,
+            Map<TypeDeclaration<?>, String> outerSuperFields, boolean inAnonymous) {
         if (node instanceof TypeDeclaration<?>) {
             // Nested classes have their own `this` and scope; they were hoisted
             // separately (innermost first).
@@ -348,35 +370,57 @@ public class LocalClassTransformation extends JavaTransformerAbstract {
         }
         if (node instanceof ObjectCreationExpr oce && oce.getAnonymousClassBody().isPresent()) {
             for (Expression arg : new ArrayList<>(oce.getArguments())) {
-                rewrite(arg, decl, captured, outerThis, outerSuper, inAnonymous);
+                rewrite(arg, decl, captured, enclosing, outerThisFields, outerSuperFields,
+                    inAnonymous);
             }
             for (BodyDeclaration<?> member : new ArrayList<>(oce.getAnonymousClassBody().get())) {
-                rewrite(member, decl, captured, outerThis, outerSuper, true);
+                rewrite(member, decl, captured, enclosing, outerThisFields, outerSuperFields, true);
             }
             return;
         }
         if (node instanceof NameExpr ne) {
-            rewriteName(ne, decl, captured, outerThis);
+            rewriteName(ne, decl, captured, enclosing, outerThisFields);
         } else if (node instanceof MethodCallExpr mc && mc.getScope().isEmpty()) {
             ResolvedMethodDeclaration m = resolve(mc);
-            if (m != null && !m.isStatic()
-                    && outerOwnerOf(m.declaringType(), ancestorOf(decl).orElse(decl)) != null) {
-                mc.setScope(new NameExpr(outerThis));
+            if (m != null && !m.isStatic()) {
+                TypeDeclaration<?> owner = outerOwnerOf(m.declaringType(), enclosing);
+                String outerThis = owner == null ? null : outerThisFields.get(owner);
+                if (outerThis != null) {
+                    mc.setScope(new NameExpr(outerThis));
+                }
             }
         } else if (node instanceof ThisExpr te
                 && te.getTypeName().isPresent() && !inAnonymous) {
-            te.replace(new NameExpr(outerThis));
+            TypeDeclaration<?> owner =
+                ancestorNamed(enclosing, te.getTypeName().get().getIdentifier());
+            if (owner == null) {
+                owner = enclosing;
+            }
+            String outerThis = outerThisFields.get(owner);
+            if (outerThis != null) {
+                te.replace(new NameExpr(outerThis));
+            }
         } else if (node instanceof SuperExpr se
-                && se.getTypeName().isPresent() && !inAnonymous && outerSuper != null) {
-            se.replace(new NameExpr(outerSuper));
+                && se.getTypeName().isPresent() && !inAnonymous) {
+            TypeDeclaration<?> owner =
+                ancestorNamed(enclosing, se.getTypeName().get().getIdentifier());
+            if (owner == null) {
+                owner = enclosing;
+            }
+            String outerSuper = outerSuperFields.get(owner);
+            if (outerSuper != null) {
+                se.replace(new NameExpr(outerSuper));
+            }
         }
         for (Node child : new ArrayList<>(node.getChildNodes())) {
-            rewrite(child, decl, captured, outerThis, outerSuper, inAnonymous);
+            rewrite(child, decl, captured, enclosing, outerThisFields, outerSuperFields,
+                inAnonymous);
         }
     }
 
     private void rewriteName(NameExpr ne, ClassOrInterfaceDeclaration decl,
-            Set<String> captured, String outerThis) {
+            Set<String> captured, TypeDeclaration<?> enclosing,
+            Map<TypeDeclaration<?>, String> outerThisFields) {
         // References to the class' own fields and parameters resolve naturally within
         // the class and must not be rewritten.
         boolean shadowed = declaresField(decl, ne.getNameAsString())
@@ -392,9 +436,13 @@ public class LocalClassTransformation extends JavaTransformerAbstract {
         ResolvedValueDeclaration resolved = resolve(ne);
         if (resolved != null && resolved.isField()) {
             ResolvedFieldDeclaration fd = resolved.asField();
-            if (!fd.isStatic()
-                    && outerOwnerOf(fd.declaringType(), ancestorOf(decl).orElse(decl)) != null) {
-                ne.replace(new FieldAccessExpr(new NameExpr(outerThis), ne.getNameAsString()));
+            if (!fd.isStatic()) {
+                TypeDeclaration<?> owner = outerOwnerOf(fd.declaringType(), enclosing);
+                String outerThis = owner == null ? null : outerThisFields.get(owner);
+                if (outerThis != null) {
+                    ne.replace(
+                        new FieldAccessExpr(new NameExpr(outerThis), ne.getNameAsString()));
+                }
             }
         }
     }
@@ -415,6 +463,16 @@ public class LocalClassTransformation extends JavaTransformerAbstract {
     // --------------------------------------------------------------------------------
     // Outer instance detection
     // --------------------------------------------------------------------------------
+
+    private static void addOuter(Map<TypeDeclaration<?>, Boolean> outerInstances,
+            List<TypeDeclaration<?>> outerOrder, TypeDeclaration<?> owner, boolean needsSuper) {
+        if (!outerInstances.containsKey(owner)) {
+            outerInstances.put(owner, needsSuper);
+            outerOrder.add(owner);
+        } else if (needsSuper) {
+            outerInstances.put(owner, true);
+        }
+    }
 
     /**
      * If {@code owner} is the declaring type of a member that is referenced from within
@@ -450,28 +508,6 @@ public class LocalClassTransformation extends JavaTransformerAbstract {
         return null;
     }
 
-    private @Nullable TypeDeclaration<?> mergeOwner(@Nullable TypeDeclaration<?> a,
-            TypeDeclaration<?> b, Node where) {
-        if (a == null || a == b) {
-            return b;
-        }
-        for (TypeDeclaration<?> t = ancestorOf(a).orElse(null); t != null; t =
-            ancestorOf(t).orElse(null)) {
-            if (t == b) {
-                return b; // b is an ancestor of a: the outermost instance
-            }
-        }
-        for (TypeDeclaration<?> t = ancestorOf(b).orElse(null); t != null; t =
-            ancestorOf(t).orElse(null)) {
-            if (t == a) {
-                return a; // a is an ancestor of b
-            }
-        }
-        throw reportError(where,
-            "Multiple distinct enclosing instances are required: %s and %s",
-            a.getNameAsString(), b.getNameAsString());
-    }
-
     @SuppressWarnings({ "rawtypes", "unchecked" })
     private static Optional<TypeDeclaration<?>> ancestorOf(TypeDeclaration<?> t) {
         return (Optional) t.findAncestor(TypeDeclaration.class);
@@ -479,16 +515,22 @@ public class LocalClassTransformation extends JavaTransformerAbstract {
 
     /**
      * The nearest enclosing class (skipping interfaces) of {@code enclosing}, walking up
-     * the type-declaration chain. See the comment in {@link #hoist}.
+     * the type-declaration chain. See the comment in {@link #hoist}. If there is no
+     * enclosing class, the innermost enclosing interface is used as the target (a nested
+     * class of an interface is implicitly public static).
      */
     private static @Nullable TypeDeclaration<?> hoistTargetOf(TypeDeclaration<?> enclosing) {
+        TypeDeclaration<?> interfaceTarget = null;
         for (TypeDeclaration<?> t = enclosing; t != null; t = ancestorOf(t).orElse(null)) {
-            if (t.isClassOrInterfaceDeclaration()
-                    && !t.asClassOrInterfaceDeclaration().isInterface()) {
-                return t;
+            if (t instanceof ClassOrInterfaceDeclaration cid && cid.isInterface()) {
+                if (interfaceTarget == null) {
+                    interfaceTarget = t;
+                }
+                continue;
             }
+            return t;
         }
-        return null;
+        return interfaceTarget;
     }
 
     // --------------------------------------------------------------------------------
@@ -559,7 +601,11 @@ public class LocalClassTransformation extends JavaTransformerAbstract {
             if (isWithin(decl, vd)) {
                 return null;
             }
-            return erasedTypeVars(vd.getType().clone(), decl);
+            if (!vd.getType().isVarType()) {
+                return erasedTypeVars(vd.getType().clone(), decl);
+            }
+            // A `var` local has no usable type syntax for the generated field: fall back
+            // to the resolved (inferred) type of the variable below.
         }
         try {
             Type t = services.getType(resolved.getType());
