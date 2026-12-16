@@ -121,6 +121,12 @@ class AutoboxingTacletTest {
                 () -> "missing autoboxing_conditional_reference_unbox");
             assertTrue(names.contains("autoboxing_conditional_null_primitive_box_then_null"),
                 () -> "missing autoboxing_conditional_null_primitive_box_then_null");
+            assertTrue(names.contains("autoboxing_compound_plus_var_wrapper_rhs_primitive"),
+                () -> "missing autoboxing_compound_plus_var_wrapper_rhs_primitive");
+            assertTrue(names.contains("autoboxing_compound_plus_field_wrapper_rhs_primitive"),
+                () -> "missing autoboxing_compound_plus_field_wrapper_rhs_primitive");
+            assertTrue(names.contains("autoboxing_postinc_array"),
+                () -> "missing autoboxing_postinc_array");
         } finally {
             env.dispose();
         }
@@ -308,6 +314,26 @@ class AutoboxingTacletTest {
                 assertFalse(rule.contains("valueOf"), () -> "unexpected rule: " + rule);
             }
         }
+    }
+
+    @Test
+    void primitiveCompoundAndIncrementAreNotRewritten(@TempDir Path dir) throws Exception {
+        Proof proof = prove("PrimitiveCompoundAndIncrement",
+            clazz("PrimitiveCompoundAndIncrement", """
+                    /*@ normal_behavior
+                      @ requires true;
+                      @ ensures true;
+                      @*/
+                    public static void m() {
+                        int a = 1;
+                        int b = a + 1;
+                        a += 1;
+                        a++;
+                        //@ assert b == 2;
+                        //@ assert a == 3;
+                    }
+                    """), dir);
+        assertNoAutoboxingRuleApplied(proof, 1);
     }
 
     private static Proof proofToleratingFailure(String className, String source, Path dir)

@@ -1455,6 +1455,189 @@ class AutoboxingProofTest {
     }
 
     @Test
+    void forInitIncrement(@TempDir Path dir) throws Exception {
+        prove("ForInitIncrement", clazz("ForInitIncrement", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures \\result == 2;
+                  @*/
+                public static int m() {
+                    int s = 0;
+                    Integer i = 0;
+                    for (i++; i < 3; i++) {
+                        s++;
+                    }
+                    return s;
+                }
+                """), dir, true);
+    }
+
+    @Test
+    void arrayElementIncrementEvaluatesIndexOnce(@TempDir Path dir) throws Exception {
+        prove("ArrayElementIncrementIndexOnce", clazz("ArrayElementIncrementIndexOnce", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer[] arr = new Integer[] { 1, 2 };
+                    int i = 0;
+                    arr[i++]++;
+                    int first = arr[0];
+                    int second = arr[1];
+                    //@ assert i == 1;
+                    //@ assert first == 2;
+                    //@ assert second == 2;
+                    i = 0;
+                    arr[i++] += 1;
+                    int third = arr[0];
+                    //@ assert i == 1;
+                    //@ assert third == 3;
+                    //@ assert second == 2;
+                }
+                """), dir);
+    }
+
+    @Test
+    void compoundAndIncrementUsedAsValues(@TempDir Path dir) throws Exception {
+        prove("CompoundAndIncrementUsedValues", clazz("CompoundAndIncrementUsedValues", """
+                Integer f;
+                int primitiveField;
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public void m() {
+                    f = 1;
+                    int raised = (f += 1);
+                    Integer old = f++;
+                    int oldValue = old;
+                    int[] arr = new int[] { 1 };
+                    Integer one = 1;
+                    int stored = (arr[0] += one);
+                    primitiveField = 1;
+                    primitiveField += one;
+                    boolean flag = true;
+                    Boolean boxedFalse = false;
+                    flag &= boxedFalse;
+                    //@ assert raised == 2;
+                    //@ assert oldValue == 2;
+                    //@ assert stored == 2;
+                    //@ assert arr[0] == 2;
+                    //@ assert primitiveField == 2;
+                    //@ assert !flag;
+                }
+                """), dir);
+    }
+
+    @Test
+    void fieldCompoundAssignmentAndIncrement(@TempDir Path dir) throws Exception {
+        prove("FieldCompoundAndIncrement", clazz("FieldCompoundAndIncrement", """
+                Integer f;
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public void m() {
+                    f = 1;
+                    f += 1;
+                    f++;
+                    int i = ++f;
+                    int j = f;
+                    //@ assert i == 4;
+                    //@ assert j == 4;
+                }
+                """), dir);
+    }
+
+    @Test
+    void compoundAssignmentWithBoxedRightOperand(@TempDir Path dir) throws Exception {
+        prove("CompoundBoxedRight", clazz("CompoundBoxedRight", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    int s = 1;
+                    Integer x = 41;
+                    s += x;
+                    //@ assert s == 42;
+                }
+                """), dir);
+    }
+
+    @Test
+    void compoundAssignmentUsedAsValue(@TempDir Path dir) throws Exception {
+        prove("CompoundUsedAsValue", clazz("CompoundUsedAsValue", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer a = 42;
+                    int i = (a += 1);
+                    int j = a;
+                    //@ assert i == 43;
+                    //@ assert j == 43;
+                }
+                """), dir);
+    }
+
+    @Test
+    void byteCompoundAssignmentNarrows(@TempDir Path dir) throws Exception {
+        prove("ByteCompoundNarrows", clazz("ByteCompoundNarrows", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Byte b = (byte) 1;
+                    b += 1;
+                    byte y = b;
+                    //@ assert y == 2;
+                }
+                """), dir);
+    }
+
+    @Test
+    void postIncrementKeepsOldReference(@TempDir Path dir) throws Exception {
+        prove("PostIncrementOldReference", clazz("PostIncrementOldReference", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer a = 42;
+                    Integer old = a++;
+                    int oldValue = old;
+                    int newValue = a;
+                    //@ assert oldValue == 42;
+                    //@ assert newValue == 43;
+                }
+                """), dir);
+    }
+
+    @Test
+    void staticFieldCompoundAssignment(@TempDir Path dir) throws Exception {
+        prove("StaticFieldCompound", clazz("StaticFieldCompound", """
+                static Integer s;
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    s = 1;
+                    s += 1;
+                    int i = s;
+                    //@ assert i == 2;
+                }
+                """), dir);
+    }
+
+    @Test
     void nullUnboxingSplits(@TempDir Path dir) throws Exception {
         Proof proof = proof("NullUnboxing", clazz("NullUnboxing", """
                 /*@ normal_behavior
