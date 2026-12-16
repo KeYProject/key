@@ -134,7 +134,7 @@ public class SymExStrategy extends JavaAbstractFeatureStrategy implements Compon
 
         bindRuleSet(d, "simplify_prog_subset", CostBand.EXECUTE.cost());
 
-        bindRuleSet(d, "autoboxing", longConst(AUTOBOXING));
+        bindRuleSet(d, "autoboxing", add(longConst(AUTOBOXING), CostBand.EXECUTE.cost()));
 
         bindRuleSet(d, "simplify_expression", PROGRAM_STEP);
 
