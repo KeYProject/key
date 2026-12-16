@@ -1,0 +1,8 @@
+package pk;
+
+public class Q {
+    /*@ public normal_behavior
+      @ requires v >= 0;
+      @ ensures this.x == v; @*/
+    public Q(int v);
+}

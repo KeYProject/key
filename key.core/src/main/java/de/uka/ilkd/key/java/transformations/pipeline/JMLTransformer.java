@@ -679,10 +679,31 @@ record JmlDocSanitizer(Set<String> enabledKeys) {
     }
 
     public String asString(NodeList<JmlDoc> jmlDocs, boolean emulateGlobalPosition) {
-        final var tokenList = jmlDocs.stream().map(JmlDoc::getTokenRange)
-                .map(it -> it.get().getBegin())
-                .toList();
-        return asStringJT(tokenList, emulateGlobalPosition);
+        if (jmlDocs.isEmpty()) {
+            return "";
+        }
+        if (hasTokenRanges(jmlDocs)) {
+            final var tokenList = jmlDocs.stream().map(JmlDoc::getTokenRange)
+                    .map(it -> it.get().getBegin())
+                    .toList();
+            return asStringJT(tokenList, emulateGlobalPosition);
+        }
+        // Content-constructed JmlDocs (e.g. a specification whose parameter references were
+        // rewritten by the compilation-unit merger) carry no token range and are emitted flatly.
+        StringConstructor s = new StringConstructor();
+        for (JmlDoc doc : jmlDocs) {
+            s.append("\n");
+            s.append(doc.getContent());
+        }
+        return toSanitizedString(s.getBuffer());
+    }
+
+    /**
+     * Whether every doc carries a token range, i.e. stems from the parser and can be emitted at
+     * its original source position.
+     */
+    private static boolean hasTokenRanges(NodeList<JmlDoc> jmlDocs) {
+        return jmlDocs.stream().allMatch(it -> it.getTokenRange().isPresent());
     }
 
     public String toSanitizedString(StringBuilder s) {

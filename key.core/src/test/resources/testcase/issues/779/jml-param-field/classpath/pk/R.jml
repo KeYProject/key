@@ -1,0 +1,7 @@
+package pk;
+
+public class R {
+    /*@ public normal_behavior
+      @ ensures true; @*/
+    public R(int y);
+}

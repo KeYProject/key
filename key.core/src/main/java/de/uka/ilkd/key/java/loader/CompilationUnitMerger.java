@@ -6,6 +6,7 @@ package de.uka.ilkd.key.java.loader;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
@@ -18,19 +19,21 @@ import java.util.stream.Collectors;
 import de.uka.ilkd.key.util.parsing.BuildingExceptions;
 import de.uka.ilkd.key.util.parsing.BuildingIssue;
 
+import org.key_project.util.parsing.Position;
+
 import com.github.javaparser.ast.CompilationUnit;
 import com.github.javaparser.ast.Modifier;
 import com.github.javaparser.ast.Node;
 import com.github.javaparser.ast.NodeList;
 import com.github.javaparser.ast.body.*;
 import com.github.javaparser.ast.expr.AnnotationExpr;
-import com.github.javaparser.ast.expr.NameExpr;
+import com.github.javaparser.ast.jml.doc.JmlDoc;
 import com.github.javaparser.ast.jml.doc.JmlDocDeclaration;
+import com.github.javaparser.ast.jml.doc.JmlDocModifier;
 import com.github.javaparser.ast.nodeTypes.NodeWithAnnotations;
 import com.github.javaparser.ast.nodeTypes.NodeWithModifiers;
 import com.github.javaparser.ast.nodeTypes.NodeWithOptionalBlockStmt;
 import com.github.javaparser.ast.nodeTypes.NodeWithParameters;
-import com.github.javaparser.ast.stmt.BlockStmt;
 import com.github.javaparser.ast.type.ArrayType;
 import com.github.javaparser.ast.type.ClassOrInterfaceType;
 import com.github.javaparser.ast.type.Type;
@@ -46,13 +49,19 @@ import static org.key_project.util.parsing.Position.UNDEFINED;
  * one of two implementations would verify the wrong code.
  * <p>
  * A {@code .jml} file is not a second declaration but a specification overlay on the Java
- * declaration: its members are merged into the Java declaration by signature, Java method bodies
- * and field initializers are kept. If several JML files target the same type, the last one wins
- * for a member specified more than once. Class-level specifications (invariants, represents
- * clauses, ...) are never replaced, so a Java file's own invariants always survive.
+ * declaration (JML Reference Manual, chapter 17): its members are merged into the Java
+ * declaration by signature, Java method bodies and field initializers are kept. If a {@code .jml}
+ * file exists for a class, it replaces all JML specifications of the {@code .java} file except JML
+ * statements inside method bodies (JML RM §17.3); there is no merging of the files' contents.
+ * Java parameter names are kept in the merged member and the specification is rewritten to refer
+ * to them, so the copied Java body keeps its meaning.
  * <p>
- * If a type is only declared in JML files, the first JML declaration is used as the base and later
- * JML declarations overlay it.
+ * A {@code .jml} declaration must correspond to a Java declaration, with the same Java modifiers
+ * and annotations (JML RM §17.2); non-model declarations without a Java counterpart and
+ * modifier/annotation differences are reported as errors. At most one {@code .jml} file per class
+ * is allowed (JML RM §17.1).
+ * <p>
+ * If a type is only declared in a single JML file, that declaration is used as-is.
  */
 public final class CompilationUnitMerger {
 
@@ -61,11 +70,12 @@ public final class CompilationUnitMerger {
 
     /**
      * Merges the given compilation units and removes the declarations that are overlaid by a
-     * later unit.
+     * JML file.
      *
      * @param units compilation units in classpath order
      * @return the units that still declare at least one type, in their original order
-     * @throws BuildingExceptions if two Java units declare the same type
+     * @throws BuildingExceptions if the units contain duplicate Java declarations, several JML
+     *         files for one type, or an invalid JML overlay
      */
     public static List<CompilationUnit> merge(List<CompilationUnit> units) {
         if (units.size() < 2) {
@@ -82,40 +92,45 @@ public final class CompilationUnitMerger {
             }
         }
 
-        List<BuildingIssue> duplicateJavaDeclarations = new ArrayList<>();
-        // JML documents that were inserted by this merger; only these may be replaced again.
-        Set<BodyDeclaration<?>> overlayDocs = Collections.newSetFromMap(new IdentityHashMap<>());
+        List<BuildingIssue> issues = new ArrayList<>();
         Set<TypeDeclaration<?>> removed = Collections.newSetFromMap(new IdentityHashMap<>());
 
         for (Map.Entry<String, List<Declaration>> entry : declarationsByName.entrySet()) {
             List<Declaration> declarations = entry.getValue();
             List<Declaration> javaDeclarations =
                 declarations.stream().filter(it -> !it.jml).toList();
+            List<Declaration> jmlDeclarations =
+                declarations.stream().filter(it -> it.jml).toList();
+
+            boolean hasError = false;
             if (javaDeclarations.size() > 1) {
                 Declaration first = javaDeclarations.getFirst();
                 for (Declaration duplicate : javaDeclarations.subList(1, javaDeclarations.size())) {
-                    duplicateJavaDeclarations
-                            .add(duplicateJavaDeclaration(entry.getKey(), first, duplicate));
+                    issues.add(duplicateJavaDeclaration(entry.getKey(), first, duplicate));
                 }
-                continue;
+                hasError = true;
             }
-            if (declarations.size() < 2) {
+            if (jmlDeclarations.size() > 1) {
+                Declaration first = jmlDeclarations.getFirst();
+                for (Declaration duplicate : jmlDeclarations.subList(1, jmlDeclarations.size())) {
+                    issues.add(duplicateJmlDeclaration(entry.getKey(), first, duplicate));
+                }
+                hasError = true;
+            }
+            if (hasError || declarations.size() < 2) {
                 continue;
             }
 
-            Declaration base = javaDeclarations.isEmpty() ? declarations.getFirst()
-                    : javaDeclarations.getFirst();
-            for (Declaration duplicate : declarations) {
-                if (duplicate == base) {
-                    continue;
-                }
-                mergeJml(base.declaration, duplicate.declaration, overlayDocs);
-                removed.add(duplicate.declaration);
-            }
+            // One Java declaration and one JML overlay; the Java declaration is the base.
+            Declaration base = javaDeclarations.getFirst();
+            Declaration overlay = jmlDeclarations.getFirst();
+            stripJavaSpecifications(base.declaration);
+            mergeJml(base, overlay, issues);
+            removed.add(overlay.declaration);
         }
 
-        if (!duplicateJavaDeclarations.isEmpty()) {
-            throw new BuildingExceptions(duplicateJavaDeclarations);
+        if (!issues.isEmpty()) {
+            throw new BuildingExceptions(issues);
         }
 
         if (removed.isEmpty()) {
@@ -140,6 +155,21 @@ public final class CompilationUnitMerger {
         return new BuildingIssue(message, null, false, UNDEFINED, source(duplicate.unit));
     }
 
+    private static BuildingIssue duplicateJmlDeclaration(String typeName, Declaration first,
+            Declaration duplicate) {
+        String message = "Class '" + typeName + "' has more than one JML specification file: '"
+            + source(first.unit) + "' and '" + source(duplicate.unit)
+            + "'. JML allows at most one .jml file per class.";
+        return new BuildingIssue(message, null, false, UNDEFINED, source(duplicate.unit));
+    }
+
+    private static BuildingIssue issue(CompilationUnit unit, Node node, String message) {
+        Position position = node.getRange()
+                .map(range -> Position.newOneBased(range.begin.line, range.begin.column))
+                .orElse(UNDEFINED);
+        return new BuildingIssue(message, null, false, position, source(unit));
+    }
+
     private static boolean isJml(CompilationUnit unit) {
         return unit.getStorage()
                 .map(storage -> storage.getPath().getFileName().toString()
@@ -152,77 +182,184 @@ public final class CompilationUnitMerger {
     }
 
     /**
+     * Drops all JML specifications of a Java declaration when a {@code .jml} overlay exists for the
+     * type (JML RM §17.3). JML is stored either as {@link JmlDocDeclaration} members (class-level
+     * and member-level comments) or as JML modifiers of a member. JML statements inside method
+     * bodies are kept.
+     */
+    private static void stripJavaSpecifications(TypeDeclaration<?> type) {
+        type.getMembers().removeIf(member -> member instanceof JmlDocDeclaration);
+        for (BodyDeclaration<?> member : type.getMembers()) {
+            if (member instanceof NodeWithModifiers<?> modifiers) {
+                modifiers.getModifiers().removeIf(CompilationUnitMerger::isJmlModifier);
+            }
+            if (member instanceof CallableDeclaration<?> callable) {
+                for (Parameter parameter : callable.getParameters()) {
+                    parameter.getModifiers().removeIf(CompilationUnitMerger::isJmlModifier);
+                }
+            }
+            if (member instanceof TypeDeclaration<?> nested) {
+                stripJavaSpecifications(nested);
+            }
+        }
+    }
+
+    /**
+     * Whether the modifier is a JML modifier rather than a Java modifier. JML comments inside a
+     * declaration are represented as {@link JmlDocModifier}; expanded JML keywords use names
+     * starting with {@code JML_}.
+     */
+    private static boolean isJmlModifier(Modifier modifier) {
+        return !(modifier.getKeyword() instanceof Modifier.DefaultKeyword keyword)
+                || keyword.name().startsWith("JML_");
+    }
+
+    /**
      * Merges a JML overlay into a type declaration, matching members by signature.
      */
-    private static void mergeJml(TypeDeclaration<?> base, TypeDeclaration<?> overlay,
-            Set<BodyDeclaration<?>> overlayDocs) {
+    private static void mergeJml(Declaration base, Declaration overlay,
+            List<BuildingIssue> issues) {
+        TypeDeclaration<?> baseType = base.declaration;
+        TypeDeclaration<?> overlayType = overlay.declaration;
         // keep the Java documentation, the overlay only supplies specifications
-        if (base.getComment().isEmpty()) {
-            overlay.getComment().ifPresent(base::setComment);
+        if (baseType.getComment().isEmpty()) {
+            overlayType.getComment().ifPresent(baseType::setComment);
         }
-        flattenFields(base);
-        flattenFields(overlay);
+        flattenFields(baseType);
+        flattenFields(overlayType);
 
         List<BodyDeclaration<?>> pendingDocs = new ArrayList<>();
-        for (BodyDeclaration<?> member : overlay.getMembers()) {
+        for (BodyDeclaration<?> member : overlayType.getMembers()) {
             if (member instanceof JmlDocDeclaration) {
                 pendingDocs.add(member);
                 continue;
             }
 
-            BodyDeclaration<?> existing = findMember(base, member);
+            BodyDeclaration<?> existing = findMember(baseType, member);
             if (existing == null) {
-                insertJmlDocs(base, null, pendingDocs, overlayDocs);
-                base.addMember(member.clone());
-            } else {
-                mergeMember(base, existing, member, pendingDocs, overlayDocs);
+                if (isModelOrGhostDeclaration(member)) {
+                    insertJmlDocs(baseType, null, pendingDocs);
+                    baseType.addMember(member.clone());
+                } else {
+                    issues.add(missingJavaCounterpart(base, overlay, member));
+                }
+                pendingDocs.clear();
+                continue;
             }
+            mergeMember(baseType, existing, member, pendingDocs, overlay, issues);
             pendingDocs.clear();
         }
         // documents without a following member are class-level specifications
-        insertJmlDocs(base, null, pendingDocs, overlayDocs);
+        insertJmlDocs(baseType, null, pendingDocs);
+    }
+
+    private static boolean isModelOrGhostDeclaration(BodyDeclaration<?> member) {
+        if (!(member instanceof NodeWithModifiers<?> withModifiers)) {
+            return false;
+        }
+        for (Modifier modifier : withModifiers.getModifiers()) {
+            var keyword = modifier.getKeyword();
+            if (keyword == Modifier.DefaultKeyword.JML_MODEL
+                    || keyword == Modifier.DefaultKeyword.JML_GHOST) {
+                return true;
+            }
+            if (keyword instanceof JmlDocModifier jmlModifier) {
+                String text = jmlModifier.getJmlComments().toString();
+                if (text.matches("(?s).*\\b(model|ghost)\\b.*")) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static BuildingIssue missingJavaCounterpart(Declaration base, Declaration overlay,
+            BodyDeclaration<?> member) {
+        String message = "JML declaration of " + describeMember(member) + " in '"
+            + source(overlay.unit) + "' has no matching Java declaration in '"
+            + source(base.unit)
+            + "'. Only model declarations inside JML comments may be added by a .jml file.";
+        return issue(overlay.unit, member, message);
+    }
+
+    private static String describeMember(BodyDeclaration<?> member) {
+        if (member instanceof MethodDeclaration method) {
+            return "method '" + method.getNameAsString() + "(" + parameterTypes(method) + ")'";
+        }
+        if (member instanceof ConstructorDeclaration constructor) {
+            return "constructor '" + constructor.getNameAsString() + "("
+                + parameterTypes(constructor) + ")'";
+        }
+        if (member instanceof FieldDeclaration field && !field.getVariables().isEmpty()) {
+            return "field '" + field.getVariable(0).getNameAsString() + "'";
+        }
+        if (member instanceof TypeDeclaration<?> type) {
+            return "type '" + type.getNameAsString() + "'";
+        }
+        return member.getClass().getSimpleName();
+    }
+
+    private static String parameterTypes(NodeWithParameters<?> member) {
+        return member.getParameters().stream().map(it -> it.getType().asString())
+                .collect(Collectors.joining(", "));
     }
 
     private static void mergeMember(TypeDeclaration<?> owner, BodyDeclaration<?> existing,
             BodyDeclaration<?> overlayMember, List<BodyDeclaration<?>> pendingDocs,
-            Set<BodyDeclaration<?>> overlayDocs) {
+            Declaration overlay, List<BuildingIssue> issues) {
         if (existing instanceof TypeDeclaration<?> baseType
                 && overlayMember instanceof TypeDeclaration<?> overlayType) {
             // nested types keep their Java members; only their specifications are overlaid
-            insertJmlDocs(owner, existing, pendingDocs, overlayDocs);
-            mergeJml(baseType, overlayType, overlayDocs);
+            insertJmlDocs(owner, existing, pendingDocs);
+            checkJavaModifiersAndAnnotations(existing, overlayMember, overlay, issues);
+            mergeJml(new Declaration(overlay.unit, baseType, false),
+                new Declaration(overlay.unit, overlayType, true), issues);
             return;
+        }
+
+        // Keep the Java parameter names in the merged declaration and rewrite the JML
+        // specification to refer to them. This leaves the copied Java body (including JML
+        // statements in it) untouched and avoids changing the meaning of the body through a
+        // shadowing parameter name.
+        if (existing instanceof CallableDeclaration<?> javaCallable
+                && overlayMember instanceof CallableDeclaration<?> jmlCallable) {
+            Map<String, String> rename = new HashMap<>();
+            int count = Math.min(javaCallable.getParameters().size(),
+                jmlCallable.getParameters().size());
+            for (int i = 0; i < count; i++) {
+                String jmlName = jmlCallable.getParameter(i).getNameAsString();
+                String javaName = javaCallable.getParameter(i).getNameAsString();
+                if (!jmlName.equals(javaName)) {
+                    rename.put(jmlName, javaName);
+                    jmlCallable.getParameter(i).setName(javaName);
+                }
+            }
+            renameIdentifiersInDocs(pendingDocs, rename);
         }
 
         BodyDeclaration<?> merged = overlayMember.clone();
         copyJavaContent(existing, merged);
-        keepJavaModifiers(existing, merged);
+        mergeModifiersAndAnnotations(existing, merged, overlay, issues);
         existing.replace(merged);
-        insertJmlDocs(owner, merged, pendingDocs, overlayDocs);
+        insertJmlDocs(owner, merged, pendingDocs);
     }
 
     /**
      * Inserts the pending JML documents before the given member (or at the end of the type body
-     * for class-level specifications). Documents inserted by an earlier JML file for the same
-     * member are replaced, so that the last JML file wins; documents from the Java file are kept.
+     * for class-level specifications).
      */
-    private static void insertJmlDocs(TypeDeclaration<?> owner, @Nullable BodyDeclaration<?> before,
-            List<BodyDeclaration<?>> docs, Set<BodyDeclaration<?>> overlayDocs) {
+    private static void insertJmlDocs(TypeDeclaration<?> owner,
+            @Nullable BodyDeclaration<?> before, List<BodyDeclaration<?>> docs) {
         if (docs.isEmpty()) {
             return;
         }
         var members = owner.getMembers();
         int index = before == null ? members.size() : members.indexOf(before);
-        if (before != null) {
-            while (index > 0 && overlayDocs.contains(members.get(index - 1))) {
-                members.remove(index - 1);
-                index--;
-            }
+        if (index < 0) {
+            index = members.size();
         }
         for (BodyDeclaration<?> doc : docs) {
-            BodyDeclaration<?> clone = doc.clone();
-            members.add(index++, clone);
-            overlayDocs.add(clone);
+            members.add(index++, doc.clone());
         }
     }
 
@@ -234,13 +371,11 @@ public final class CompilationUnitMerger {
             BodyDeclaration<?> jmlMember) {
         if (javaMember instanceof MethodDeclaration javaMethod
                 && jmlMember instanceof MethodDeclaration jmlMethod) {
-            copyBody(javaMethod, jmlMethod, javaMethod.getParameters(),
-                jmlMethod.getParameters());
+            copyBody(javaMethod, jmlMethod);
             copyThrownExceptions(javaMethod, jmlMethod);
         } else if (javaMember instanceof ConstructorDeclaration javaConstructor
                 && jmlMember instanceof ConstructorDeclaration jmlConstructor) {
-            copyBody(javaConstructor, jmlConstructor, javaConstructor.getParameters(),
-                jmlConstructor.getParameters());
+            copyBody(javaConstructor, jmlConstructor);
             copyThrownExceptions(javaConstructor, jmlConstructor);
         } else if (javaMember instanceof FieldDeclaration javaField
                 && jmlMember instanceof FieldDeclaration jmlField) {
@@ -255,13 +390,8 @@ public final class CompilationUnitMerger {
     }
 
     private static void copyBody(NodeWithOptionalBlockStmt<?> javaDeclaration,
-            NodeWithOptionalBlockStmt<?> jmlDeclaration, NodeList<Parameter> javaParameters,
-            NodeList<Parameter> jmlParameters) {
-        javaDeclaration.getBody().ifPresent(body -> {
-            BlockStmt copy = body.clone();
-            renameParameters(copy, javaParameters, jmlParameters);
-            jmlDeclaration.setBody(copy);
-        });
+            NodeWithOptionalBlockStmt<?> jmlDeclaration) {
+        javaDeclaration.getBody().ifPresent(body -> jmlDeclaration.setBody(body.clone()));
     }
 
     private static void copyThrownExceptions(CallableDeclaration<?> javaDeclaration,
@@ -271,65 +401,157 @@ public final class CompilationUnitMerger {
         }
     }
 
-    /**
-     * A JML overlay may use different parameter names than the Java declaration. The Java body is
-     * copied over, so its references to the parameters have to be renamed accordingly.
-     */
-    private static void renameParameters(BlockStmt body, NodeList<Parameter> javaParameters,
-            NodeList<Parameter> jmlParameters) {
-        int count = Math.min(javaParameters.size(), jmlParameters.size());
-        String[] temporaryNames = new String[count];
-        for (int i = 0; i < count; i++) {
-            String javaName = javaParameters.get(i).getNameAsString();
-            String jmlName = jmlParameters.get(i).getNameAsString();
-            if (!javaName.equals(jmlName)) {
-                // a unique intermediate name avoids clashes when names are swapped
-                temporaryNames[i] = "$key$parameter$" + i;
-                renameReferences(body, javaName, temporaryNames[i]);
-            }
+    private static void renameIdentifiersInDocs(List<BodyDeclaration<?>> docs,
+            Map<String, String> rename) {
+        if (rename.isEmpty()) {
+            return;
         }
-        for (int i = 0; i < count; i++) {
-            if (temporaryNames[i] != null) {
-                renameReferences(body, temporaryNames[i],
-                    jmlParameters.get(i).getNameAsString());
-            }
-        }
-    }
-
-    private static void renameReferences(BlockStmt body, String from, String to) {
-        for (NameExpr name : body.findAll(NameExpr.class)) {
-            if (name.getNameAsString().equals(from)) {
-                name.setName(to);
+        for (BodyDeclaration<?> doc : docs) {
+            if (doc instanceof JmlDocDeclaration declaration) {
+                NodeList<JmlDoc> comments = declaration.getJmlComments();
+                for (int i = 0; i < comments.size(); i++) {
+                    JmlDoc jmlDoc = comments.get(i);
+                    String content = jmlDoc.getContent();
+                    String renamed = renameIdentifiers(content, rename);
+                    if (!renamed.equals(content)) {
+                        // A fresh content-constructed doc has no stale token range that would
+                        // make the JML transformer re-read the unrenamed original tokens.
+                        comments.set(i, new JmlDoc(renamed));
+                    }
+                }
             }
         }
     }
 
     /**
-     * The Java declaration carries code-level modifiers (for example {@code final} or
-     * {@code static}) that a JML overlay usually does not repeat. Conversely, the overlay may add
-     * JML-only modifiers such as {@code nullable} or {@code spec_public}.
+     * Renames unqualified identifier references in JML comment text. String and character
+     * literals are skipped; a token preceded by a dot (qualified name) or backslash (JML escape)
+     * and a token followed by an opening parenthesis (method name) are not renamed.
      */
-    private static void keepJavaModifiers(BodyDeclaration<?> javaMember,
-            BodyDeclaration<?> jmlMember) {
+    private static String renameIdentifiers(String text, Map<String, String> rename) {
+        StringBuilder result = new StringBuilder(text.length());
+        int index = 0;
+        int length = text.length();
+        while (index < length) {
+            char c = text.charAt(index);
+            if (c == '"' || c == '\'') {
+                int start = index;
+                char quote = c;
+                index++;
+                while (index < length) {
+                    char d = text.charAt(index++);
+                    if (d == '\\' && index < length) {
+                        index++;
+                    } else if (d == quote) {
+                        break;
+                    }
+                }
+                result.append(text, start, index);
+                continue;
+            }
+            if (Character.isJavaIdentifierStart(c)) {
+                int start = index;
+                index++;
+                while (index < length && Character.isJavaIdentifierPart(text.charAt(index))) {
+                    index++;
+                }
+                String identifier = text.substring(start, index);
+                String replacement = rename.get(identifier);
+                char previous = previousNonWhitespace(text, start);
+                if (replacement != null && previous != '.' && previous != '\\'
+                        && nextNonWhitespace(text, index) != '(') {
+                    result.append(replacement);
+                } else {
+                    result.append(identifier);
+                }
+                continue;
+            }
+            result.append(c);
+            index++;
+        }
+        return result.toString();
+    }
+
+    private static char previousNonWhitespace(String text, int index) {
+        for (int i = index - 1; i >= 0; i--) {
+            char c = text.charAt(i);
+            if (!Character.isWhitespace(c)) {
+                return c;
+            }
+        }
+        return 0;
+    }
+
+    private static char nextNonWhitespace(String text, int index) {
+        for (int i = index; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (!Character.isWhitespace(c)) {
+                return c;
+            }
+        }
+        return 0;
+    }
+
+    /**
+     * The JML declaration must have the same Java modifiers and annotations as the Java
+     * declaration; it may only add JML modifiers (JML RM §17.2).
+     */
+    private static void checkJavaModifiersAndAnnotations(BodyDeclaration<?> javaMember,
+            BodyDeclaration<?> jmlMember, Declaration overlay, List<BuildingIssue> issues) {
         if (javaMember instanceof NodeWithModifiers<?> javaMods
                 && jmlMember instanceof NodeWithModifiers<?> jmlMods) {
-            // the Java declaration determines visibility and code-level modifiers; the overlay
-            // contributes the JML-only modifiers it adds (nullable, spec_public, model, ...)
-            boolean javaVisibility = javaMods.getModifiers().stream()
-                    .anyMatch(it -> modifierCategory(it).equals("visibility"));
+            Set<String> javaKeywords = javaModifierKeywords(javaMods);
+            Set<String> jmlKeywords = javaModifierKeywords(jmlMods);
+            if (!javaKeywords.equals(jmlKeywords)) {
+                issues.add(issue(overlay.unit, jmlMember,
+                    "The JML declaration of " + describeMember(jmlMember)
+                        + " has different Java modifiers than its Java counterpart: Java has "
+                        + javaKeywords + ", JML has " + jmlKeywords + "."));
+            }
+        }
+        if (javaMember instanceof NodeWithAnnotations<?> javaAnnotations
+                && jmlMember instanceof NodeWithAnnotations<?> jmlAnnotations) {
+            Set<String> javaAnns = javaAnnotations.getAnnotations().stream()
+                    .map(Object::toString).collect(Collectors.toSet());
+            Set<String> jmlAnns = jmlAnnotations.getAnnotations().stream()
+                    .map(Object::toString).collect(Collectors.toSet());
+            if (!javaAnns.equals(jmlAnns)) {
+                issues.add(issue(overlay.unit, jmlMember,
+                    "The JML declaration of " + describeMember(jmlMember)
+                        + " has different Java annotations than its Java counterpart: Java has "
+                        + javaAnns + ", JML has " + jmlAnns + "."));
+            }
+        }
+    }
+
+    private static Set<String> javaModifierKeywords(NodeWithModifiers<?> declaration) {
+        Set<String> result = new HashSet<>();
+        for (Modifier modifier : declaration.getModifiers()) {
+            if (!isJmlModifier(modifier)) {
+                result.add(modifier.getKeyword().name());
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Combines the merged Java declaration with the JML modifiers of the overlay (for example
+     * {@code nullable} or {@code spec_public}); the Java modifiers are taken from the Java
+     * declaration.
+     */
+    private static void mergeModifiersAndAnnotations(BodyDeclaration<?> javaMember,
+            BodyDeclaration<?> jmlMember, Declaration overlay, List<BuildingIssue> issues) {
+        checkJavaModifiersAndAnnotations(javaMember, jmlMember, overlay, issues);
+        if (javaMember instanceof NodeWithModifiers<?> javaMods
+                && jmlMember instanceof NodeWithModifiers<?> jmlMods) {
             NodeList<Modifier> merged = new NodeList<>();
-            Set<String> categories = new HashSet<>();
-            for (Modifier modifier : jmlMods.getModifiers()) {
-                String category = modifierCategory(modifier);
-                if (category.equals("visibility") && javaVisibility) {
-                    continue;
-                }
-                if (category.equals("jml") || categories.add(category)) {
+            for (Modifier modifier : javaMods.getModifiers()) {
+                if (!isJmlModifier(modifier)) {
                     merged.add(modifier.clone());
                 }
             }
-            for (Modifier modifier : javaMods.getModifiers()) {
-                if (categories.add(modifierCategory(modifier))) {
+            for (Modifier modifier : jmlMods.getModifiers()) {
+                if (isJmlModifier(modifier)) {
                     merged.add(modifier.clone());
                 }
             }
@@ -337,30 +559,13 @@ public final class CompilationUnitMerger {
         }
         if (javaMember instanceof NodeWithAnnotations<?> javaAnnotations
                 && jmlMember instanceof NodeWithAnnotations<?> jmlAnnotations) {
-            Set<String> present = jmlAnnotations.getAnnotations().stream().map(Object::toString)
-                    .collect(Collectors.toSet());
+            // validated above to be equal; keep the Java annotation nodes
+            NodeList<AnnotationExpr> merged = new NodeList<>();
             for (AnnotationExpr annotation : javaAnnotations.getAnnotations()) {
-                if (present.add(annotation.toString())) {
-                    jmlAnnotations.getAnnotations().add(annotation.clone());
-                }
+                merged.add(annotation.clone());
             }
+            jmlAnnotations.setAnnotations(merged);
         }
-    }
-
-    /**
-     * Groups modifiers that exclude each other, such as the four visibility modifiers. Raw JML
-     * modifiers are kept in their own category because they are specifications, not Java
-     * modifiers.
-     */
-    private static String modifierCategory(Modifier modifier) {
-        String name = modifier.getKeyword().name();
-        if (name.startsWith("[[")) {
-            return "jml";
-        }
-        return switch (name) {
-            case "PUBLIC", "PROTECTED", "PRIVATE", "PACKAGE" -> "visibility";
-            default -> name;
-        };
     }
 
     /**
@@ -398,7 +603,8 @@ public final class CompilationUnitMerger {
         if (left instanceof MethodDeclaration leftMethod
                 && right instanceof MethodDeclaration rightMethod) {
             return leftMethod.getNameAsString().equals(rightMethod.getNameAsString())
-                    && sameParameters(leftMethod, rightMethod);
+                    && sameParameters(leftMethod, rightMethod)
+                    && sameType(leftMethod.getType(), rightMethod.getType());
         }
         if (left instanceof ConstructorDeclaration leftConstructor
                 && right instanceof ConstructorDeclaration rightConstructor) {
