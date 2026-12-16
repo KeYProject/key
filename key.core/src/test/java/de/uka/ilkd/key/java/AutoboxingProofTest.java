@@ -1666,6 +1666,152 @@ class AutoboxingProofTest {
     }
 
     @Test
+    void shiftCompoundAssignment(@TempDir Path dir) throws Exception {
+        prove("ShiftCompound", clazz("ShiftCompound", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer a = 1;
+                    a <<= 3;
+                    int shiftedLeft = a;
+                    Integer b = 16;
+                    b >>= 2;
+                    int shiftedRight = b;
+                    Long wide = 16L;
+                    wide >>= 2;
+                    long wideShifted = wide;
+                    Integer d = 1;
+                    Integer bits = 2;
+                    d <<= bits;
+                    int shiftedByWrapper = d;
+                    int e = 1;
+                    Integer distance = 3;
+                    e <<= distance;
+                    //@ assert shiftedLeft == 8;
+                    //@ assert shiftedRight == 4;
+                    //@ assert wideShifted == 4L;
+                    //@ assert shiftedByWrapper == 4;
+                    //@ assert e == 8;
+                }
+                """), dir);
+    }
+
+    @Test
+    void unsignedShiftCompoundAssignment(@TempDir Path dir) throws Exception {
+        prove("UnsignedShiftCompound", clazz("UnsignedShiftCompound", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer c = 8;
+                    c >>>= 1;
+                    //@ assert c != null;
+                }
+                """), dir);
+    }
+
+    @Test
+    void divisionAndModuloCompoundNarrowing(@TempDir Path dir) throws Exception {
+        prove("DivisionModuloCompound", clazz("DivisionModuloCompound", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Byte b = (byte) 100;
+                    b /= 7;
+                    byte quotient = b;
+                    Short s = (short) 100;
+                    s %= 7;
+                    short remainder = s;
+                    //@ assert quotient == 14;
+                    //@ assert remainder == 2;
+                }
+                """), dir);
+    }
+
+    @Test
+    void bitwiseCompoundAssignment(@TempDir Path dir) throws Exception {
+        prove("BitwiseCompound", clazz("BitwiseCompound", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer a = 6;
+                    a &= 3;
+                    int and = a;
+                    a |= 8;
+                    int or = a;
+                    a ^= 1;
+                    int xor = a;
+                    Integer mask = 3;
+                    Integer b = 5;
+                    b |= mask;
+                    int wrapperOr = b;
+                    b ^= mask;
+                    int wrapperXor = b;
+                    b &= mask;
+                    int wrapperAnd = b;
+                    Byte c = (byte) 6;
+                    c |= 1;
+                    byte byteOr = c;
+                    Boolean flag = true;
+                    Boolean no = false;
+                    flag &= no;
+                    boolean flagAnd = flag;
+                    flag |= true;
+                    boolean flagOr = flag;
+                    flag ^= Boolean.valueOf(true);
+                    boolean flagXor = flag;
+                    //@ assert and == 2;
+                    //@ assert or == 10;
+                    //@ assert xor == 11;
+                    //@ assert wrapperOr == 7;
+                    //@ assert wrapperXor == 4;
+                    //@ assert wrapperAnd == 0;
+                    //@ assert byteOr == 7;
+                    //@ assert !flagAnd;
+                    //@ assert flagOr;
+                    //@ assert !flagXor;
+                }
+                """), dir);
+    }
+
+    @Test
+    void wrapperCompoundAssignmentCombinations(@TempDir Path dir) throws Exception {
+        prove("WrapperCompoundCombinations", clazz("WrapperCompoundCombinations", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer a = 10;
+                    Integer b = 3;
+                    a += b;
+                    a -= b;
+                    a *= b;
+                    a /= b;
+                    a %= b;
+                    int result = a;
+                    Byte p = (byte) 10;
+                    Byte q = (byte) 3;
+                    p += q;
+                    p -= q;
+                    p *= q;
+                    p /= q;
+                    p %= q;
+                    byte byteResult = p;
+                    //@ assert result == 1;
+                    //@ assert byteResult == 1;
+                }
+                """), dir);
+    }
+
+    @Test
     void nullUnboxingSplits(@TempDir Path dir) throws Exception {
         Proof proof = proof("NullUnboxing", clazz("NullUnboxing", """
                 /*@ normal_behavior
