@@ -616,6 +616,27 @@ class AutoboxingTransformerTest {
     }
 
     @Test
+    void unboxesAndWidensCharacterCast() {
+        String out = rewrite("void m(Character c) { int i = (int) c; }");
+        assertTrue(out.contains("int i = (int) c.value;"), out);
+    }
+
+    @Test
+    void refusesIllegalUnboxingCast() {
+        String out = rewrite("""
+                void m(Integer a, Long b, Character c) {
+                    char x = (char) a;
+                    int y = (int) b;
+                    short z = (short) c;
+                }
+                """);
+        assertTrue(out.contains("char x = (char) a;"), out);
+        assertTrue(out.contains("int y = (int) b;"), out);
+        assertTrue(out.contains("short z = (short) c;"), out);
+        assertFalse(out.contains(".value"), out);
+    }
+
+    @Test
     void boxesCastToReference() {
         String out = rewrite("void m() { Object o = (Object) 42; }");
         assertTrue(out.contains("(Object) java.lang.Integer.valueOf(42)"), out);

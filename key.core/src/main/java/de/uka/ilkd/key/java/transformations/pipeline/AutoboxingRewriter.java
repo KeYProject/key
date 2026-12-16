@@ -220,6 +220,11 @@ final class AutoboxingRewriter {
         } else if (actual.isReferenceType()) {
             WrapperType wrapper = wrapperOf(actual);
             if (wrapper != null && target.kind() == Kind.PRIMITIVE) {
+                if (!WrapperType.isWidening(wrapper.primitiveName(), target.primitive())) {
+                    // A cast only allows an unboxing conversion followed by a widening primitive
+                    // conversion (JLS 5.5). Leave illegal casts alone.
+                    return;
+                }
                 Expression unboxed = unboxForCast(operand, wrapper, target.primitive());
                 cast.replace(unboxed);
                 rewriteNode(unboxed);
