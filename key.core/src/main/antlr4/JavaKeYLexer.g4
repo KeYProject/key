@@ -53,6 +53,8 @@ ISREFERENCEARRAY:'\\isReferenceArray';
 ISSTATICFIELD : '\\isStaticField';
 ISMODELFIELD : '\\isModelField';
 ISINSTRICTFP : '\\isInStrictFp';
+BOXING_CONVERSION : '\\boxingConversion';
+UNBOXING_CONVERSION : '\\unboxingConversion';
 NEW_DEPENDING_ON: '\\newDependingOn';
 NEW_LOCAL_VARS: '\\newLocalVars';
 NEWLABEL : '\\newLabel';

@@ -261,6 +261,8 @@ varexpId: // weigl, 2021-03-12: This will be later just an arbitrary identifier.
   | GET_VARIANT
   | IS_LABELED
   | ISINSTRICTFP
+  | BOXING_CONVERSION
+  | UNBOXING_CONVERSION
   | HAS_ANNOTATION
   | ADD_ANNOTATION 
   | REMOVE_ANNOTATION 

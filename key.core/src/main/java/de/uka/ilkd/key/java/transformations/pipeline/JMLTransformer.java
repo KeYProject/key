@@ -789,7 +789,7 @@ public final class JMLTransformer extends JavaTransformerAbstract {
                         case TextualJMLAssertStatement assertStatement ->
                             statement = transformAssertStatement(assertStatement);
                         case TextualJMLSpecCase spec -> {
-                            var specifiedStmt = specifiedStatementAfter(stmts, i);
+                            var specifiedStmt = stmts.get(i + 1);
                             // A method-level clause such as "accessible \\everything;" is not part
                             // of a loop specification (see JmlParser.g4 loop_specification), but
                             // the parser accepts it as a block specification. Attaching it to the
@@ -816,7 +816,7 @@ public final class JMLTransformer extends JavaTransformerAbstract {
                             }
                         }
                         case TextualJMLLoopSpec spec -> {
-                            var specifiedStmt = specifiedStatementAfter(stmts, i);
+                            var specifiedStmt = stmts.get(i + 1);
                             // go into labled statements
                             while (specifiedStmt instanceof LabeledStmt labeledStmt) {
                                 specifiedStmt = labeledStmt.getStatement();
@@ -850,21 +850,6 @@ public final class JMLTransformer extends JavaTransformerAbstract {
 
         blockStmt.getStatements().clear();
         blockStmt.getStatements().addAll(newStmts);
-    }
-
-    /**
-     * Returns the statement a JML annotation at {@code index} belongs to. Temporary declarations
-     * inserted by {@link AutoboxingRewriter} for a converted enhanced-for are skipped so the
-     * following loop still receives its specification; the declaration remains before the loop
-     * and therefore keeps its evaluation order.
-     */
-    private static @Nullable Statement specifiedStatementAfter(List<Statement> stmts, int index) {
-        int next = index + 1;
-        while (next < stmts.size()
-                && stmts.get(next).containsData(AutoboxingRewriter.GENERATED_FOR_EACH_TEMP)) {
-            next++;
-        }
-        return next < stmts.size() ? stmts.get(next) : null;
     }
 
     /**
