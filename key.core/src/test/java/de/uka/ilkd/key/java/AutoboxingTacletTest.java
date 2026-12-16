@@ -109,6 +109,16 @@ class AutoboxingTacletTest {
                 () -> "missing autoboxing_unary_minus");
             assertTrue(names.contains("autoboxing_assignment_expression_box"),
                 () -> "missing autoboxing_assignment_expression_box");
+            assertTrue(names.contains("autoboxing_cast_boxing"),
+                () -> "missing autoboxing_cast_boxing");
+            assertTrue(names.contains("autoboxing_cast_unboxing_simple"),
+                () -> "missing autoboxing_cast_unboxing_simple");
+            assertTrue(names.contains("autoboxing_conditional_primitive_both_wrappers"),
+                () -> "missing autoboxing_conditional_primitive_both_wrappers");
+            assertTrue(names.contains("autoboxing_conditional_reference_unbox"),
+                () -> "missing autoboxing_conditional_reference_unbox");
+            assertTrue(names.contains("autoboxing_conditional_null_primitive_box_then_null"),
+                () -> "missing autoboxing_conditional_null_primitive_box_then_null");
         } finally {
             env.dispose();
         }
@@ -297,4 +307,114 @@ class AutoboxingTacletTest {
             }
         }
     }
+
+    private static Proof proofToleratingFailure(String className, String source, Path dir)
+            throws Exception {
+        KeYEnvironment<?> env = environment(className, source, dir);
+        try {
+            var contract = env.getProofContracts().stream()
+                    .filter(c -> c.getTarget() instanceof IProgramMethod pm
+                            && pm.getMethodDeclaration().getName().equals("m"))
+                    .findFirst()
+                    .orElseThrow(() -> new AssertionError("no contract for m"));
+            Proof proof = env.createProof(contract.createProofObl(env.getInitConfig()));
+            ProofStarter starter = new ProofStarter(false);
+            starter.init(proof);
+            try {
+                starter.start();
+            } catch (RuntimeException e) {
+                // Illegal Java source may fail later in generic rules; only rule applications
+                // before that point are relevant here.
+            }
+            return proof;
+        } finally {
+            env.dispose();
+        }
+    }
+
+    private static void assertNoAutoboxingRuleApplied(Proof proof) {
+        for (var it = proof.root().subtreeIterator(); it.hasNext();) {
+            Node node = it.next();
+            if (node.getAppliedRuleApp() != null) {
+                String rule = node.getAppliedRuleApp().rule().name().toString();
+                assertFalse(rule.startsWith("autoboxing"),
+                    () -> "unexpected autoboxing rule application: " + rule);
+            }
+        }
+    }
+
+    @Test
+    void illegalCastBoxingIsNotConverted(@TempDir Path dir) throws Exception {
+        Proof proof = proofToleratingFailure("IllegalCastBoxing", clazz("IllegalCastBoxing", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Object o = (Long) 1;
+                }
+                """), dir);
+        assertNoAutoboxingRuleApplied(proof);
+    }
+
+    @Test
+    void illegalCastUnboxingNarrowingIsNotConverted(@TempDir Path dir) throws Exception {
+        Proof proof = proofToleratingFailure("IllegalCastUnboxingNarrowing",
+            clazz("IllegalCastUnboxingNarrowing", """
+                    /*@ normal_behavior
+                      @ requires true;
+                      @ ensures true;
+                      @*/
+                    public static void m() {
+                        Integer a = Integer.valueOf(1);
+                        byte b = (byte) a;
+                    }
+                    """), dir);
+        assertNoAutoboxingRuleApplied(proof);
+    }
+
+    @Test
+    void compatiblePrimitiveConditionalAndCastAreNotRewritten(@TempDir Path dir) throws Exception {
+        Proof proof =
+            prove("CompatibleConditionalAndCast", clazz("CompatibleConditionalAndCast", """
+                    /*@ normal_behavior
+                      @ requires true;
+                      @ ensures true;
+                      @*/
+                    public static void m() {
+                        boolean f = true;
+                        int a = f ? 1 : 2;
+                        int b = (int) a;
+                        //@ assert b == 1;
+                    }
+                    """), dir);
+        assertNoAutoboxingRuleApplied(proof);
+    }
+
+    @Test
+    void sameWrapperConditionalKeepsReferenceWithoutConversion(@TempDir Path dir) throws Exception {
+        Proof proof = prove("SameWrapperConditionalReference",
+            clazz("SameWrapperConditionalReference", """
+                    /*@ normal_behavior
+                      @ requires true;
+                      @ ensures true;
+                      @*/
+                    public static void m() {
+                        Integer a = Integer.valueOf(1);
+                        Integer b = Integer.valueOf(2);
+                        boolean f = true;
+                        Integer c = f ? a : b;
+                        //@ assert c == a;
+                    }
+                    """), dir);
+        for (var it = proof.root().subtreeIterator(); it.hasNext();) {
+            Node node = it.next();
+            if (node.getAppliedRuleApp() != null) {
+                String rule = node.getAppliedRuleApp().rule().name().toString();
+                assertFalse(rule.startsWith("autoboxing_conditional"),
+                    () -> "unexpected conditional conversion rule: " + rule);
+            }
+        }
+    }
+
 }

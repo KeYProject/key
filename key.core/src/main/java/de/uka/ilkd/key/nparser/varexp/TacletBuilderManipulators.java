@@ -405,6 +405,46 @@ public class TacletBuilderManipulators {
     public static final AbstractConditionBuilder IS_PRIMITIVE =
         new ConstructorBasedBuilder("isPrimitive", PrimitiveExpressionCondition.class, SV);
 
+    public static final AbstractConditionBuilder CAST_BOXING_CONVERSION =
+        new ConstructorBasedBuilder("castBoxingConversion", CastBoxingConversionCondition.class, SV,
+            SV, SV, SV);
+
+    public static final AbstractConditionBuilder CONDITIONAL_PRIMITIVE_TYPE =
+        new AbstractConditionBuilder("conditionalPrimitiveType", SV, SV, SV) {
+            @Override
+            public VariableCondition build(Object[] arguments, List<String> parameters,
+                    boolean negated) {
+                if (negated) {
+                    throw new IllegalArgumentException("Negation is not supported");
+                }
+                return new ConditionalTypeCondition((SchemaVariable) arguments[0],
+                    (SchemaVariable) arguments[1], (SchemaVariable) arguments[2],
+                    ConditionalTypeCondition.Mode.PRIMITIVE);
+            }
+        };
+
+    public static final AbstractConditionBuilder CONDITIONAL_REFERENCE_WRAPPER =
+        new AbstractConditionBuilder("conditionalReferenceWrapper", SV, SV, SV) {
+            @Override
+            public VariableCondition build(Object[] arguments, List<String> parameters,
+                    boolean negated) {
+                if (negated) {
+                    throw new IllegalArgumentException("Negation is not supported");
+                }
+                return new ConditionalTypeCondition((SchemaVariable) arguments[0],
+                    (SchemaVariable) arguments[1], (SchemaVariable) arguments[2],
+                    ConditionalTypeCondition.Mode.REFERENCE_WRAPPER);
+            }
+        };
+
+    public static final AbstractConditionBuilder PRIMITIVE_BOXING_TYPE_3 =
+        new ConstructorBasedBuilder("primitiveBoxingType", PrimitiveBoxingTypeCondition.class, SV,
+            SV, SV);
+
+    public static final AbstractConditionBuilder PRIMITIVE_BOXING_TYPE_4 =
+        new ConstructorBasedBuilder("primitiveBoxingType", PrimitiveBoxingTypeCondition.class, SV,
+            SV, SV, SV);
+
     // region Registry
     static {
         register(NUMBER_LITERAL, SAME_OBSERVER, SIMPLIFY_ITE_UPDATE, ABSTRACT_OR_INTERFACE, SAME,
@@ -422,6 +462,8 @@ public class TacletBuilderManipulators {
             IS_OBSERVER, CONSTANT, HAS_SORT, LABEL, NEW_LABEL, HAS_ELEM_SORT, IS_IN_STRICTFP,
             BOXING_CONVERSION, UNBOXING_CONVERSION, UNBOXING_CONVERSION_WITH_FIELD,
             ARRAY_ELEMENT_TYPE, PROMOTED_TYPE_UNARY, PROMOTED_TYPE_BINARY, IS_PRIMITIVE,
+            CAST_BOXING_CONVERSION, CONDITIONAL_PRIMITIVE_TYPE, CONDITIONAL_REFERENCE_WRAPPER,
+            PRIMITIVE_BOXING_TYPE_3, PRIMITIVE_BOXING_TYPE_4,
             HAS_ANNOTATION, ADD_ANNOTATION, REMOVE_ANNOTATION);
         register(STORE_TERM_IN, STORE_STMT_IN, HAS_INVARIANT, GET_INVARIANT, GET_FREE_INVARIANT,
             GET_VARIANT, IS_LABELED);
