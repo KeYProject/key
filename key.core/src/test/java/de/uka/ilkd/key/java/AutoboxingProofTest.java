@@ -134,6 +134,85 @@ class AutoboxingProofTest {
     }
 
     @Test
+    void fieldUnboxingRead(@TempDir Path dir) throws Exception {
+        prove("FieldUnboxingRead", clazz("FieldUnboxingRead", """
+                Integer f;
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public void m() {
+                    f = Integer.valueOf(42);
+                    int i = f;
+                    //@ assert i == 42;
+                }
+                """), dir);
+    }
+
+    @Test
+    void primitiveFieldWriteFromWrapper(@TempDir Path dir) throws Exception {
+        prove("PrimitiveFieldWriteFromWrapper", clazz("PrimitiveFieldWriteFromWrapper", """
+                int f;
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public void m() {
+                    Integer x = Integer.valueOf(42);
+                    f = x;
+                    //@ assert f == 42;
+                }
+                """), dir);
+    }
+
+    @Test
+    void fieldUnboxingNullSplits(@TempDir Path dir) throws Exception {
+        Proof proof = proof("FieldUnboxingNullSplits", clazz("FieldUnboxingNullSplits", """
+                /*@ nullable @*/ Integer f;
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public void m() {
+                    int i = f;
+                }
+                """), "m", dir);
+        assertFalse(proof.closed(), "null field unboxing must not silently verify");
+        boolean nullBranch = false;
+        for (var it = proof.root().subtreeIterator(); it.hasNext();) {
+            String label = it.next().getNodeInfo().getBranchLabel();
+            if (label != null && label.contains("Null")) {
+                nullBranch = true;
+                break;
+            }
+        }
+        assertTrue(nullBranch, () -> "expected a null branch, open goals: " + proof.openGoals());
+    }
+
+    @Test
+    void staticFieldWrapperReadWrite(@TempDir Path dir) throws Exception {
+        prove("StaticFieldWrapperReadWrite", clazz("StaticFieldWrapperReadWrite", """
+                static Integer boxed;
+                static int primitive;
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    boxed = 42;
+                    int i = boxed;
+                    primitive = boxed;
+                    //@ assert i == 42;
+                    //@ assert primitive == 42;
+                }
+                """), dir);
+    }
+
+    @Test
     void returnValue(@TempDir Path dir) throws Exception {
         prove("ReturnValue", clazz("ReturnValue", """
                 static Integer box() {
@@ -509,6 +588,42 @@ class AutoboxingProofTest {
                     Integer x = 42;
                     a[0] = x;
                     //@ assert a[0] == 42;
+                }
+                """), dir);
+    }
+
+    @Test
+    void arrayReadBoxing(@TempDir Path dir) throws Exception {
+        prove("ArrayReadBoxing", clazz("ArrayReadBoxing", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    int[] a = new int[1];
+                    a[0] = 42;
+                    Integer i = a[0];
+                    //@ assert i != null && i.value == 42;
+                }
+                """), dir);
+    }
+
+    @Test
+    void arrayIndexEvaluationOrder(@TempDir Path dir) throws Exception {
+        prove("ArrayIndexEvaluationOrder", clazz("ArrayIndexEvaluationOrder", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer[] a = new Integer[2];
+                    int storeIdx = 0;
+                    a[storeIdx++] = 42;
+                    //@ assert storeIdx == 1;
+                    int readIdx = 0;
+                    int i = a[readIdx++];
+                    //@ assert readIdx == 1;
+                    //@ assert i == 42;
                 }
                 """), dir);
     }
