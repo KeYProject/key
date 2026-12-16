@@ -11,6 +11,7 @@ import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.abstraction.PrimitiveType;
 import de.uka.ilkd.key.java.ast.expression.Expression;
+import de.uka.ilkd.key.java.ast.reference.FieldReference;
 import de.uka.ilkd.key.java.ast.reference.TypeReference;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.op.ProgramVariable;
@@ -137,6 +138,9 @@ public final class UnboxingConversionCondition implements VariableCondition {
         try {
             if (instantiation instanceof TypeReference typeReference) {
                 return typeReference.getKeYJavaType();
+            }
+            if (instantiation instanceof FieldReference fieldReference) {
+                return fieldReference.getProgramVariable().getKeYJavaType();
             }
             if (instantiation instanceof ProgramVariable programVariable) {
                 return programVariable.getKeYJavaType();
