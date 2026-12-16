@@ -336,6 +336,70 @@ class AutoboxingTacletTest {
         assertNoAutoboxingRuleApplied(proof, 1);
     }
 
+    @Test
+    void illegalBooleanIncrementIsNotConverted(@TempDir Path dir) throws Exception {
+        Proof proof = proofToleratingFailure("IllegalBooleanIncrement",
+            clazz("IllegalBooleanIncrement", """
+                    /*@ normal_behavior
+                      @ requires true;
+                      @ ensures true;
+                      @*/
+                    public static void m() {
+                        Boolean b = Boolean.valueOf(true);
+                        b++;
+                    }
+                    """), dir);
+        assertNoAutoboxingRuleApplied(proof, 1);
+    }
+
+    @Test
+    void illegalBooleanArithmeticCompoundIsNotConverted(@TempDir Path dir) throws Exception {
+        Proof proof = proofToleratingFailure("IllegalBooleanArithmeticCompound",
+            clazz("IllegalBooleanArithmeticCompound", """
+                    /*@ normal_behavior
+                      @ requires true;
+                      @ ensures true;
+                      @*/
+                    public static void m() {
+                        Boolean b = Boolean.valueOf(true);
+                        b += true;
+                    }
+                    """), dir);
+        assertNoAutoboxingRuleApplied(proof, 1);
+    }
+
+    @Test
+    void illegalBooleanShiftOperandIsNotConverted(@TempDir Path dir) throws Exception {
+        Proof proof = proofToleratingFailure("IllegalBooleanShiftOperand",
+            clazz("IllegalBooleanShiftOperand", """
+                    /*@ normal_behavior
+                      @ requires true;
+                      @ ensures true;
+                      @*/
+                    public static void m() {
+                        Integer a = Integer.valueOf(1);
+                        a <<= true;
+                    }
+                    """), dir);
+        assertNoAutoboxingRuleApplied(proof, 1);
+    }
+
+    @Test
+    void illegalBooleanShiftTargetIsNotConverted(@TempDir Path dir) throws Exception {
+        Proof proof = proofToleratingFailure("IllegalBooleanShiftTarget",
+            clazz("IllegalBooleanShiftTarget", """
+                    /*@ normal_behavior
+                      @ requires true;
+                      @ ensures true;
+                      @*/
+                    public static void m() {
+                        Boolean b = Boolean.valueOf(true);
+                        b <<= 1;
+                    }
+                    """), dir);
+        assertNoAutoboxingRuleApplied(proof, 1);
+    }
+
     private static Proof proofToleratingFailure(String className, String source, Path dir)
             throws Exception {
         KeYEnvironment<?> env = environment(className, source, dir);

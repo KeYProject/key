@@ -448,6 +448,28 @@ public class TacletBuilderManipulators {
     public static final AbstractConditionBuilder UNBOXED_TYPE =
         new ConstructorBasedBuilder("unboxedType", UnboxedTypeCondition.class, SV, SV, SV, SV);
 
+    private static AbstractConditionBuilder primitiveTypeCategory(String triggerName,
+            PrimitiveTypeCategoryCondition.Kind kind) {
+        return new AbstractConditionBuilder(triggerName, SV) {
+            @Override
+            public VariableCondition build(Object[] arguments, List<String> parameters,
+                    boolean negated) {
+                if (negated) {
+                    throw new IllegalArgumentException("Negation is not supported");
+                }
+                return new PrimitiveTypeCategoryCondition((SchemaVariable) arguments[0], kind);
+            }
+        };
+    }
+
+    public static final AbstractConditionBuilder IS_NUMERIC_TYPE =
+        primitiveTypeCategory("isNumericType", PrimitiveTypeCategoryCondition.Kind.NUMERIC);
+    public static final AbstractConditionBuilder IS_INTEGRAL_TYPE =
+        primitiveTypeCategory("isIntegralType", PrimitiveTypeCategoryCondition.Kind.INTEGRAL);
+    public static final AbstractConditionBuilder IS_INTEGRAL_OR_BOOLEAN_TYPE =
+        primitiveTypeCategory("isIntegralOrBooleanType",
+            PrimitiveTypeCategoryCondition.Kind.INTEGRAL_OR_BOOLEAN);
+
     // region Registry
     static {
         register(NUMBER_LITERAL, SAME_OBSERVER, SIMPLIFY_ITE_UPDATE, ABSTRACT_OR_INTERFACE, SAME,
@@ -467,6 +489,7 @@ public class TacletBuilderManipulators {
             ARRAY_ELEMENT_TYPE, PROMOTED_TYPE_UNARY, PROMOTED_TYPE_BINARY, IS_PRIMITIVE,
             CAST_BOXING_CONVERSION, CONDITIONAL_PRIMITIVE_TYPE, CONDITIONAL_REFERENCE_WRAPPER,
             PRIMITIVE_BOXING_TYPE_3, PRIMITIVE_BOXING_TYPE_4, UNBOXED_TYPE,
+            IS_NUMERIC_TYPE, IS_INTEGRAL_TYPE, IS_INTEGRAL_OR_BOOLEAN_TYPE,
             HAS_ANNOTATION, ADD_ANNOTATION, REMOVE_ANNOTATION);
         register(STORE_TERM_IN, STORE_STMT_IN, HAS_INVARIANT, GET_INVARIANT, GET_FREE_INVARIANT,
             GET_VARIANT, IS_LABELED);
