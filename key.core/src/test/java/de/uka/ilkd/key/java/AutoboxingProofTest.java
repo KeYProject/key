@@ -1596,4 +1596,40 @@ class AutoboxingProofTest {
         });
         assertTrue(falseGoal, () -> "expected the null/false branch, got: " + proof.openGoals());
     }
+
+    @Test
+    void mixedWrapperConditionalBoxesToLong(@TempDir Path dir) throws Exception {
+        prove("MixedWrapperConditionalLong", clazz("MixedWrapperConditionalLong", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer x = Integer.valueOf(1);
+                    Long y = Long.valueOf(2L);
+                    boolean f = false;
+                    Object o = f ? x : y;
+                    //@ assert o instanceof java.lang.Long;
+                }
+                """), dir);
+    }
+
+    @Test
+    void nullPrimitiveConditionalAssignedToPrimitive(@TempDir Path dir) throws Exception {
+        prove("NullPrimitiveConditionalAssignment", clazz("NullPrimitiveConditionalAssignment", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    boolean t = true;
+                    boolean f = false;
+                    int a = f ? null : 1;
+                    int b = t ? 2 : null;
+                    //@ assert a == 1;
+                    //@ assert b == 2;
+                }
+                """), dir);
+    }
+
 }

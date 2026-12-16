@@ -8,6 +8,7 @@ import de.uka.ilkd.key.java.ast.abstraction.ClassType;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.abstraction.PrimitiveType;
 import de.uka.ilkd.key.java.ast.expression.Expression;
+import de.uka.ilkd.key.java.ast.reference.ExecutionContext;
 
 import org.jspecify.annotations.Nullable;
 
@@ -194,4 +195,183 @@ public final class AutoboxingTypeUtils {
         return type == PrimitiveType.JAVA_BYTE || type == PrimitiveType.JAVA_SHORT
                 || type == PrimitiveType.JAVA_CHAR || type == PrimitiveType.JAVA_INT;
     }
+
+    /**
+     * Classification of a conditional expression according to JLS 15.25.
+     */
+    public enum ConditionalKind {
+        /** Boolean conditional with primitive {@code boolean} result. */
+        BOOLEAN,
+        /** Numeric conditional with primitive result. */
+        NUMERIC,
+        /** One branch is {@code null} and the other is primitive; result is the wrapper. */
+        NULL_PRIMITIVE,
+        /** Reference conditional. */
+        REFERENCE
+    }
+
+    /**
+     * Result of classifying a conditional expression.
+     *
+     * @param kind the JLS 15.25 classification
+     * @param type the resulting Java type
+     */
+    public record ConditionalType(ConditionalKind kind, KeYJavaType type) {
+    }
+
+    /**
+     * Classifies a conditional expression according to JLS 15.25 and returns its resulting Java
+     * type, or {@code null} if the operands are missing or not a valid conditional pair.
+     */
+    public static @Nullable ConditionalType conditionalType(Expression thenExpr,
+            Expression elseExpr, Services services, @Nullable ExecutionContext ec) {
+        if (thenExpr == null || elseExpr == null) {
+            return null;
+        }
+        JavaInfo javaInfo = services.getJavaInfo();
+        TypeConverter tc = services.getTypeConverter();
+        KeYJavaType thenType = expressionType(thenExpr, services, ec);
+        KeYJavaType elseType = expressionType(elseExpr, services, ec);
+        if (thenType == null || elseType == null) {
+            return null;
+        }
+        boolean thenNull = tc.isNullType(thenType);
+        boolean elseNull = tc.isNullType(elseType);
+        if (thenNull && elseNull) {
+            return new ConditionalType(ConditionalKind.REFERENCE, thenType);
+        }
+        if (thenNull) {
+            return conditionalWithNull(elseType, services, tc);
+        }
+        if (elseNull) {
+            return conditionalWithNull(thenType, services, tc);
+        }
+
+        PrimitiveType thenPrimitive = effectivePrimitive(thenType, javaInfo);
+        PrimitiveType elsePrimitive = effectivePrimitive(elseType, javaInfo);
+        boolean thenIsPrimitive = thenType.getJavaType() instanceof PrimitiveType;
+        boolean elseIsPrimitive = elseType.getJavaType() instanceof PrimitiveType;
+
+        if (thenPrimitive != null && elsePrimitive != null) {
+            boolean thenBoolean = thenPrimitive == PrimitiveType.JAVA_BOOLEAN;
+            boolean elseBoolean = elsePrimitive == PrimitiveType.JAVA_BOOLEAN;
+            if (thenBoolean || elseBoolean) {
+                if (!thenBoolean || !elseBoolean) {
+                    return null;
+                }
+                if (!thenIsPrimitive && !elseIsPrimitive && thenType.equals(elseType)) {
+                    return new ConditionalType(ConditionalKind.REFERENCE, thenType);
+                }
+                return numericOrBoolean(ConditionalKind.BOOLEAN, PrimitiveType.JAVA_BOOLEAN,
+                    javaInfo);
+            }
+
+            if (!thenIsPrimitive && !elseIsPrimitive && thenType.equals(elseType)) {
+                // Rule 1: two operands of the same wrapper type stay a reference conditional.
+                return new ConditionalType(ConditionalKind.REFERENCE, thenType);
+            }
+            if (thenPrimitive.equals(elsePrimitive)
+                    && (thenIsPrimitive || elseIsPrimitive)) {
+                // Rule 1 for two primitives or rule 2 for T versus wrapping(T).
+                return numericOrBoolean(ConditionalKind.NUMERIC, thenPrimitive, javaInfo);
+            }
+            if (isByte(thenPrimitive) && isShort(elsePrimitive)
+                    || isShort(thenPrimitive) && isByte(elsePrimitive)) {
+                // Rule 3.
+                return numericOrBoolean(ConditionalKind.NUMERIC, PrimitiveType.JAVA_SHORT,
+                    javaInfo);
+            }
+            if (isSmall(thenPrimitive) && isIntConstant(elseExpr, services, ec)
+                    && tc.isImplicitNarrowing(elseExpr, thenPrimitive)) {
+                // Rules 4 and 5 with the small-type branch first.
+                return numericOrBoolean(ConditionalKind.NUMERIC, thenPrimitive, javaInfo);
+            }
+            if (isSmall(elsePrimitive) && isIntConstant(thenExpr, services, ec)
+                    && tc.isImplicitNarrowing(thenExpr, elsePrimitive)) {
+                return numericOrBoolean(ConditionalKind.NUMERIC, elsePrimitive, javaInfo);
+            }
+            PrimitiveType promoted = numericPromotion(thenPrimitive, elsePrimitive);
+            if (promoted != null) {
+                // Rule 6: binary numeric promotion.
+                return numericOrBoolean(ConditionalKind.NUMERIC, promoted, javaInfo);
+            }
+            return null;
+        }
+
+        if (thenPrimitive != null || elsePrimitive != null) {
+            // One primitive and one non-wrapper reference operand: boxing followed by widening.
+            PrimitiveType primitive = thenPrimitive != null ? thenPrimitive : elsePrimitive;
+            KeYJavaType referenceType = thenPrimitive != null ? elseType : thenType;
+            KeYJavaType wrapper = wrapperFor(primitive, javaInfo);
+            if (wrapper != null && tc.isAssignableTo(wrapper, referenceType)) {
+                return new ConditionalType(ConditionalKind.REFERENCE, referenceType);
+            }
+            return null;
+        }
+
+        if (thenType.equals(elseType) || tc.isIdentical(thenType, elseType)) {
+            return new ConditionalType(ConditionalKind.REFERENCE, thenType);
+        }
+        if (tc.isAssignableTo(thenType, elseType)) {
+            return new ConditionalType(ConditionalKind.REFERENCE, elseType);
+        }
+        if (tc.isAssignableTo(elseType, thenType)) {
+            return new ConditionalType(ConditionalKind.REFERENCE, thenType);
+        }
+        return null;
+    }
+
+    private static @Nullable ConditionalType conditionalWithNull(KeYJavaType otherType,
+            Services services, TypeConverter tc) {
+        if (otherType.getJavaType() instanceof PrimitiveType primitive) {
+            KeYJavaType wrapper = wrapperFor(primitive, services.getJavaInfo());
+            return wrapper == null ? null
+                    : new ConditionalType(ConditionalKind.NULL_PRIMITIVE, wrapper);
+        }
+        if (tc.isReferenceType(otherType)) {
+            return new ConditionalType(ConditionalKind.REFERENCE, otherType);
+        }
+        return null;
+    }
+
+    private static ConditionalType numericOrBoolean(ConditionalKind kind, PrimitiveType primitive,
+            JavaInfo javaInfo) {
+        return new ConditionalType(kind, javaInfo.getKeYJavaType(primitive));
+    }
+
+    private static @Nullable PrimitiveType effectivePrimitive(KeYJavaType type, JavaInfo javaInfo) {
+        if (type.getJavaType() instanceof PrimitiveType primitive) {
+            return primitive;
+        }
+        return primitiveFor(type, javaInfo);
+    }
+
+    private static boolean isIntConstant(Expression expression, Services services,
+            @Nullable ExecutionContext ec) {
+        KeYJavaType type = expressionType(expression, services, ec);
+        return type != null && type.getJavaType() == PrimitiveType.JAVA_INT;
+    }
+
+    private static boolean isSmall(PrimitiveType primitive) {
+        return primitive == PrimitiveType.JAVA_BYTE || primitive == PrimitiveType.JAVA_SHORT
+                || primitive == PrimitiveType.JAVA_CHAR;
+    }
+
+    private static boolean isByte(PrimitiveType primitive) {
+        return primitive == PrimitiveType.JAVA_BYTE;
+    }
+
+    private static boolean isShort(PrimitiveType primitive) {
+        return primitive == PrimitiveType.JAVA_SHORT;
+    }
+
+    private static @Nullable KeYJavaType expressionType(Expression expression, Services services,
+            @Nullable ExecutionContext ec) {
+        try {
+            return expression.getKeYJavaType(services, ec);
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
 }
