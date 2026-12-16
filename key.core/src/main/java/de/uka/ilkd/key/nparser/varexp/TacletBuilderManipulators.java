@@ -381,6 +381,18 @@ public class TacletBuilderManipulators {
     public static final AbstractConditionBuilder IS_IN_STRICTFP =
         new ConstructorBasedBuilder("isInStrictFp", InStrictFp.class);
 
+    public static final AbstractConditionBuilder BOXING_CONVERSION =
+        new ConstructorBasedBuilder("boxingConversion", BoxingConversionCondition.class, SV, SV, SV,
+            SV);
+
+    public static final AbstractConditionBuilder UNBOXING_CONVERSION =
+        new ConstructorBasedBuilder("unboxingConversion", UnboxingConversionCondition.class, SV, SV,
+            SV);
+
+    public static final AbstractConditionBuilder UNBOXING_CONVERSION_WITH_FIELD =
+        new ConstructorBasedBuilder("unboxingConversion", UnboxingConversionCondition.class, SV, SV,
+            SV, SV);
+
     // region Registry
     static {
         register(NUMBER_LITERAL, SAME_OBSERVER, SIMPLIFY_ITE_UPDATE, ABSTRACT_OR_INTERFACE, SAME,
@@ -396,6 +408,7 @@ public class TacletBuilderManipulators {
             STATIC_FIELD, MODEL_FIELD, SUBFORMULA, DROP_EFFECTLESS_STORES, EQUAL_UNIQUE,
             META_DISJOINT,
             IS_OBSERVER, CONSTANT, HAS_SORT, LABEL, NEW_LABEL, HAS_ELEM_SORT, IS_IN_STRICTFP,
+            BOXING_CONVERSION, UNBOXING_CONVERSION, UNBOXING_CONVERSION_WITH_FIELD,
             HAS_ANNOTATION, ADD_ANNOTATION, REMOVE_ANNOTATION);
         register(STORE_TERM_IN, STORE_STMT_IN, HAS_INVARIANT, GET_INVARIANT, GET_FREE_INVARIANT,
             GET_VARIANT, IS_LABELED);
