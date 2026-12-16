@@ -15,6 +15,7 @@ import de.uka.ilkd.key.java.ast.expression.Expression;
 import de.uka.ilkd.key.java.ast.expression.Operator;
 import de.uka.ilkd.key.java.ast.expression.ParenthesizedExpression;
 import de.uka.ilkd.key.java.ast.expression.literal.Literal;
+import de.uka.ilkd.key.java.ast.expression.literal.LongLiteral;
 import de.uka.ilkd.key.java.ast.expression.literal.NullLiteral;
 import de.uka.ilkd.key.java.ast.expression.operator.*;
 import de.uka.ilkd.key.java.ast.reference.*;
@@ -806,8 +807,7 @@ public final class TypeConverter {
 
         final int value;
         if (constant instanceof IntegerLiteralExpr literal) {
-            String text = literal.getValue();
-            if (text.endsWith("L") || text.endsWith("l")) {
+            if (LongLiteral.isLongLiteral(literal.getValue())) {
                 // The evaluator writes a constant of type long as an integer literal with suffix.
                 return false;
             }
