@@ -286,6 +286,341 @@ class AutoboxingProofTest {
     }
 
     @Test
+    void overloadSelectionPrefersExactMatch(@TempDir Path dir) throws Exception {
+        prove("OverloadExactMatch", clazz("OverloadExactMatch", """
+                static int id(int x) {
+                    return 1;
+                }
+
+                static int id(Integer x) {
+                    return 2;
+                }
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    int primitive = id(42);
+                    Integer boxedArg = Integer.valueOf(7);
+                    int boxed = id(boxedArg);
+                    //@ assert primitive == 1;
+                    //@ assert boxed == 2;
+                }
+                """), dir);
+    }
+
+    @Test
+    void overloadSelectionPrefersWideningOverBoxing(@TempDir Path dir) throws Exception {
+        prove("OverloadWideningOverBoxing", clazz("OverloadWideningOverBoxing", """
+                static int id(long x) {
+                    return 1;
+                }
+
+                static int id(Integer x) {
+                    return 2;
+                }
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    int i = id(42);
+                    //@ assert i == 1;
+                }
+                """), dir);
+    }
+
+    @Test
+    void constructorBoxesArgument(@TempDir Path dir) throws Exception {
+        prove("ConstructorBoxing", clazz("ConstructorBoxing", """
+                static class C {
+                    int value;
+
+                    C(Integer x) {
+                        value = x;
+                    }
+                }
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    C c = new C(42);
+                    //@ assert c.value == 42;
+                }
+                """), dir);
+    }
+
+    @Test
+    void unboxesVarargsElements(@TempDir Path dir) throws Exception {
+        prove("VarargsUnboxing", clazz("VarargsUnboxing", """
+                static int sum(int... xs) {
+                    return xs[0] + xs[1];
+                }
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer a = Integer.valueOf(40);
+                    Integer b = Integer.valueOf(2);
+                    int s = sum(a, b);
+                    //@ assert s == 42;
+                }
+                """), dir);
+    }
+
+    @Test
+    void unboxingWideningMethodArgument(@TempDir Path dir) throws Exception {
+        prove("UnboxingWideningArgument", clazz("UnboxingWideningArgument", """
+                static int id(long x) {
+                    return (int) x;
+                }
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer a = Integer.valueOf(42);
+                    int i = id(a);
+                    //@ assert i == 42;
+                }
+                """), dir);
+    }
+
+    @Test
+    void boxingReferenceWideningMethodArgument(@TempDir Path dir) throws Exception {
+        prove("BoxingReferenceWideningArgument", clazz("BoxingReferenceWideningArgument", """
+                static Object id(Object x) {
+                    return x;
+                }
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Object o = id(42);
+                    //@ assert o != null;
+                }
+                """), dir);
+    }
+
+    @Test
+    void overloadSelectionPrefersReferenceWideningOverUnboxingWidening(@TempDir Path dir)
+            throws Exception {
+        prove("OverloadReferenceWideningOverUnboxing",
+            clazz("OverloadReferenceWideningOverUnboxing", """
+                    static int id(Object x) {
+                        return 1;
+                    }
+
+                    static int id(long x) {
+                        return 2;
+                    }
+
+                    /*@ normal_behavior
+                      @ requires true;
+                      @ ensures true;
+                      @*/
+                    public static void m() {
+                        Integer a = Integer.valueOf(42);
+                        int i = id(a);
+                        //@ assert i == 1;
+                    }
+                    """), dir);
+    }
+
+    @Test
+    void overloadSelectionPrefersFixedArityUnboxingOverVarargs(@TempDir Path dir) throws Exception {
+        prove("OverloadFixedArityOverVarargs", clazz("OverloadFixedArityOverVarargs", """
+                static int id(int x) {
+                    return 1;
+                }
+
+                static int id(int... xs) {
+                    return 2;
+                }
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer a = Integer.valueOf(42);
+                    int i = id(a);
+                    //@ assert i == 1;
+                }
+                """), dir);
+    }
+
+    @Test
+    void constructorUnboxesWidening(@TempDir Path dir) throws Exception {
+        prove("ConstructorUnboxingWidening", clazz("ConstructorUnboxingWidening", """
+                static class C {
+                    long stored;
+
+                    C(long x) {
+                        stored = x;
+                    }
+                }
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer a = Integer.valueOf(42);
+                    C c = new C(a);
+                    //@ assert c.stored == 42L;
+                }
+                """), dir);
+    }
+
+    @Test
+    void unboxesVarargsElementsWithWidening(@TempDir Path dir) throws Exception {
+        prove("VarargsUnboxingWidening", clazz("VarargsUnboxingWidening", """
+                static int sum(long... xs) {
+                    return (int) (xs[0] + xs[1]);
+                }
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer a = Integer.valueOf(40);
+                    Integer b = Integer.valueOf(2);
+                    int s = sum(a, b);
+                    //@ assert s == 42;
+                }
+                """), dir);
+    }
+
+    @Test
+    void overloadSelectionPrefersBoxingOverVarargs(@TempDir Path dir) throws Exception {
+        prove("OverloadBoxingOverVarargs", clazz("OverloadBoxingOverVarargs", """
+                static int id(Object x) {
+                    return 1;
+                }
+
+                static int id(int... xs) {
+                    return 2;
+                }
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    int i = id(42);
+                    //@ assert i == 1;
+                }
+                """), dir);
+    }
+
+    @Test
+    void overloadSelectionPrefersMoreSpecificVarargs(@TempDir Path dir) throws Exception {
+        prove("OverloadVarargsSpecificity", clazz("OverloadVarargsSpecificity", """
+                static int id(long... xs) {
+                    return 1;
+                }
+
+                static int id(double... xs) {
+                    return 2;
+                }
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer a = Integer.valueOf(42);
+                    int i = id(a);
+                    //@ assert i == 1;
+                }
+                """), dir);
+    }
+
+    @Test
+    void overloadSelectionPrefersFixedArityUnboxingWideningOverVarargs(@TempDir Path dir)
+            throws Exception {
+        prove("OverloadFixedUnboxingOverVarargs", clazz("OverloadFixedUnboxingOverVarargs", """
+                static int id(long x) {
+                    return 1;
+                }
+
+                static int id(long... xs) {
+                    return 2;
+                }
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer a = Integer.valueOf(42);
+                    int i = id(a);
+                    //@ assert i == 1;
+                }
+                """), dir);
+    }
+
+    @Test
+    void constructorBoxesVarargsArgument(@TempDir Path dir) throws Exception {
+        prove("ConstructorVarargsBoxing", clazz("ConstructorVarargsBoxing", """
+                static class C {
+                    int value;
+
+                    C(Integer... xs) {
+                        value = xs[0];
+                    }
+                }
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    C c = new C(42);
+                    //@ assert c.value == 42;
+                }
+                """), dir);
+    }
+
+    @Test
+    void constructorNormalFormBoxesExplicitConstructorArgument(@TempDir Path dir)
+            throws Exception {
+        prove("ConstructorNormalFormBoxing", clazz("ConstructorNormalFormBoxing", """
+                static class C {
+                    int value;
+
+                    C(Integer x) {
+                        value = x;
+                    }
+
+                    C() {
+                        this(42);
+                    }
+                }
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    C c = new C();
+                    //@ assert c.value == 42;
+                }
+                """), dir);
+    }
+
+    @Test
     void arithmeticPromotion(@TempDir Path dir) throws Exception {
         prove("ArithmeticPromotion", clazz("ArithmeticPromotion", """
                 /*@ normal_behavior
