@@ -1607,9 +1607,12 @@ class AutoboxingProofTest {
                 public static void m() {
                     Integer x = Integer.valueOf(1);
                     Long y = Long.valueOf(2L);
-                    boolean f = false;
+                    boolean f = true;
                     Object o = f ? x : y;
                     //@ assert o instanceof java.lang.Long;
+                    Long l = (Long) o;
+                    long v = l;
+                    //@ assert v == 1L;
                 }
                 """), dir);
     }
@@ -1630,6 +1633,153 @@ class AutoboxingProofTest {
                     //@ assert b == 2;
                 }
                 """), dir);
+    }
+
+
+    @Test
+    void returnCastConversions(@TempDir Path dir) throws Exception {
+        prove("ReturnCastConversions", clazz("ReturnCastConversions", """
+                static Integer boxedReturn() {
+                    return (Integer) 42;
+                }
+
+                static int unboxedReturn() {
+                    Integer a = Integer.valueOf(42);
+                    return (int) a;
+                }
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer boxed = boxedReturn();
+                    int unboxed = unboxedReturn();
+                    //@ assert boxed != null;
+                    //@ assert unboxed == 42;
+                }
+                """), dir);
+    }
+
+    @Test
+    void returnConditionalConversions(@TempDir Path dir) throws Exception {
+        prove("ReturnConditionalConversions", clazz("ReturnConditionalConversions", """
+                static int primitiveReturn(boolean f) {
+                    return f ? 1 : Integer.valueOf(42);
+                }
+
+                static Integer boxedReturn(boolean f) {
+                    return f ? 1 : Integer.valueOf(42);
+                }
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    int a = primitiveReturn(false);
+                    Integer b = boxedReturn(true);
+                    int c = b;
+                    //@ assert a == 42;
+                    //@ assert c == 1;
+                }
+                """), dir);
+    }
+
+    @Test
+    void instanceFieldWriteCastAndConditionalConversions(@TempDir Path dir) throws Exception {
+        prove("InstanceFieldWriteConversions",
+            clazz("InstanceFieldWriteConversions", """
+                    Integer wrapper;
+                    int primitive;
+
+                    /*@ normal_behavior
+                      @ requires true;
+                      @ ensures true;
+                      @*/
+                    public void m() {
+                        wrapper = (Integer) 42;
+                        primitive = (int) Integer.valueOf(7);
+                        boolean f = false;
+                        wrapper = f ? 1 : Integer.valueOf(42);
+                        primitive = f ? Integer.valueOf(9) : 0;
+                        int a = wrapper;
+                        int b = primitive;
+                        //@ assert a == 42;
+                        //@ assert b == 0;
+                    }
+                    """), dir);
+    }
+
+    @Test
+    void arrayStoreCastAndConditionalConversions(@TempDir Path dir) throws Exception {
+        prove("ArrayStoreConversions", clazz("ArrayStoreConversions", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer[] wrappers = new Integer[4];
+                    int[] primitives = new int[4];
+                    wrappers[0] = (Integer) 42;
+                    primitives[0] = (int) Integer.valueOf(7);
+                    boolean f = false;
+                    wrappers[1] = f ? 1 : Integer.valueOf(42);
+                    primitives[1] = f ? Integer.valueOf(9) : 0;
+                    int a = wrappers[0];
+                    int b = wrappers[1];
+                    int c = primitives[0];
+                    int d = primitives[1];
+                    //@ assert a == 42;
+                    //@ assert b == 42;
+                    //@ assert c == 7;
+                    //@ assert d == 0;
+                }
+                """), dir);
+    }
+
+    @Test
+    void nullPrimitiveConditionalUnboxSplits(@TempDir Path dir) throws Exception {
+        Proof proof = proof("NullPrimitiveConditionalUnboxSplit",
+            clazz("NullPrimitiveConditionalUnboxSplit", """
+                    /*@ normal_behavior
+                      @ requires true;
+                      @ ensures true;
+                      @*/
+                    public static void m() {
+                        boolean t = true;
+                        int i = t ? null : 1;
+                    }
+                    """), "m", dir);
+        assertFalse(proof.closed(), "the null branch must not silently verify");
+        boolean falseGoal = proof.openGoals().stream().anyMatch(goal -> {
+            String label = goal.node().getNodeInfo().getBranchLabel();
+            boolean nullLabel = label != null && label.contains("Null");
+            return nullLabel || goal.sequent().succedent().isEmpty();
+        });
+        assertTrue(falseGoal, () -> "expected null/false branch, got: " + proof.openGoals());
+    }
+
+    @Test
+    void nullPrimitiveConditionalElseNullUnboxSplits(@TempDir Path dir) throws Exception {
+        Proof proof = proof("NullPrimitiveConditionalElseNullUnboxSplit",
+            clazz("NullPrimitiveConditionalElseNullUnboxSplit", """
+                    /*@ normal_behavior
+                      @ requires true;
+                      @ ensures true;
+                      @*/
+                    public static void m() {
+                        boolean f = false;
+                        int i = f ? 1 : null;
+                    }
+                    """), "m", dir);
+        assertFalse(proof.closed(), "the null branch must not silently verify");
+        boolean falseGoal = proof.openGoals().stream().anyMatch(goal -> {
+            String label = goal.node().getNodeInfo().getBranchLabel();
+            boolean nullLabel = label != null && label.contains("Null");
+            return nullLabel || goal.sequent().succedent().isEmpty();
+        });
+        assertTrue(falseGoal, () -> "expected null/false branch, got: " + proof.openGoals());
     }
 
 }

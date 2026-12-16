@@ -6,7 +6,9 @@ package de.uka.ilkd.key.java;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
@@ -332,15 +334,21 @@ class AutoboxingTacletTest {
         }
     }
 
-    private static void assertNoAutoboxingRuleApplied(Proof proof) {
+    private static void assertNoAutoboxingRuleApplied(Proof proof, int minimumApplied) {
+        int applied = 0;
         for (var it = proof.root().subtreeIterator(); it.hasNext();) {
             Node node = it.next();
             if (node.getAppliedRuleApp() != null) {
+                applied++;
                 String rule = node.getAppliedRuleApp().rule().name().toString();
                 assertFalse(rule.startsWith("autoboxing"),
                     () -> "unexpected autoboxing rule application: " + rule);
             }
         }
+        final int appliedCount = applied;
+        assertTrue(appliedCount >= minimumApplied,
+            () -> "proof aborted before reaching the case under test: applied rules="
+                + appliedCount);
     }
 
     @Test
@@ -354,7 +362,7 @@ class AutoboxingTacletTest {
                     Object o = (Long) 1;
                 }
                 """), dir);
-        assertNoAutoboxingRuleApplied(proof);
+        assertNoAutoboxingRuleApplied(proof, 1);
     }
 
     @Test
@@ -370,7 +378,22 @@ class AutoboxingTacletTest {
                         byte b = (byte) a;
                     }
                     """), dir);
-        assertNoAutoboxingRuleApplied(proof);
+        assertNoAutoboxingRuleApplied(proof, 1);
+    }
+
+    @Test
+    void illegalCastConstantNarrowingIsNotConverted(@TempDir Path dir) throws Exception {
+        Proof proof = proofToleratingFailure("IllegalCastConstantNarrowing",
+            clazz("IllegalCastConstantNarrowing", """
+                    /*@ normal_behavior
+                      @ requires true;
+                      @ ensures true;
+                      @*/
+                    public static void m() {
+                        Object o = (Byte) 42;
+                    }
+                    """), dir);
+        assertNoAutoboxingRuleApplied(proof, 1);
     }
 
     @Test
@@ -388,7 +411,7 @@ class AutoboxingTacletTest {
                         //@ assert b == 1;
                     }
                     """), dir);
-        assertNoAutoboxingRuleApplied(proof);
+        assertNoAutoboxingRuleApplied(proof, 1);
     }
 
     @Test
@@ -414,6 +437,112 @@ class AutoboxingTacletTest {
                 assertFalse(rule.startsWith("autoboxing_conditional"),
                     () -> "unexpected conditional conversion rule: " + rule);
             }
+        }
+    }
+
+
+    @Test
+    void contextConversionRulesApply(@TempDir Path dir) throws Exception {
+        Proof proof = prove("ContextConversionRules", clazz("ContextConversionRules", """
+                Integer wrapper;
+                int primitive;
+
+                static Integer boxedReturn() {
+                    return (Integer) 42;
+                }
+
+                static int unboxedReturn() {
+                    Integer a = Integer.valueOf(42);
+                    return (int) a;
+                }
+
+                static int conditionalReturn(boolean f) {
+                    return f ? 1 : Integer.valueOf(42);
+                }
+
+                static int referenceConditionalReturn(boolean f) {
+                    Integer a = Integer.valueOf(1);
+                    Integer b = Integer.valueOf(2);
+                    return f ? a : b;
+                }
+
+                static int nullPrimitiveReturn(boolean f) {
+                    return f ? null : 1;
+                }
+
+                static Integer boxedNullReturn(boolean f) {
+                    return f ? null : 1;
+                }
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public void m() {
+                    wrapper = (Integer) 42;
+                    Integer a = Integer.valueOf(7);
+                    primitive = (int) a;
+                    Integer[] wrappers = new Integer[4];
+                    int[] primitives = new int[4];
+                    Integer b = Integer.valueOf(8);
+                    wrappers[0] = (Integer) 42;
+                    primitives[0] = (int) b;
+                    boolean f = false;
+                    boolean t = true;
+                    wrapper = f ? 1 : Integer.valueOf(42);
+                    primitive = t ? a : 0;
+                    wrappers[1] = f ? 1 : Integer.valueOf(42);
+                    primitives[1] = f ? Integer.valueOf(9) : 0;
+                    primitive = t ? a : b;
+                    primitives[2] = t ? a : b;
+                    primitive = f ? null : 1;
+                    primitives[3] = f ? null : 1;
+                    wrapper = f ? null : 1;
+                    wrappers[2] = f ? null : 1;
+                    int r1 = unboxedReturn();
+                    Integer r2 = boxedReturn();
+                    int r3 = conditionalReturn(false);
+                    int r4 = referenceConditionalReturn(true);
+                    int r5 = nullPrimitiveReturn(false);
+                    Integer r6 = boxedNullReturn(false);
+                    //@ assert r1 == 42;
+                    //@ assert r2 != null;
+                    //@ assert r3 == 42;
+                    //@ assert r4 == 1;
+                    //@ assert r5 == 1;
+                    //@ assert r6 != null;
+                }
+                """), dir);
+        Set<String> applied = new HashSet<>();
+        for (var it = proof.root().subtreeIterator(); it.hasNext();) {
+            Node node = it.next();
+            if (node.getAppliedRuleApp() != null) {
+                applied.add(node.getAppliedRuleApp().rule().name().toString());
+            }
+        }
+        for (String expected : List.of(
+            "autoboxing_cast_boxing_return",
+            "autoboxing_cast_unboxing_simple_return",
+            "autoboxing_conditional_primitive_right_wrapper_return",
+            "autoboxing_conditional_reference_unbox_return",
+            "autoboxing_conditional_null_primitive_box_then_null_return",
+            "autoboxing_conditional_null_primitive_unbox_then_null_return",
+            "autoboxing_cast_boxing_field",
+            "autoboxing_cast_unboxing_simple_field",
+            "autoboxing_conditional_primitive_right_wrapper_field",
+            "autoboxing_conditional_primitive_left_wrapper_field",
+            "autoboxing_conditional_reference_unbox_field",
+            "autoboxing_conditional_null_primitive_box_then_null_field",
+            "autoboxing_conditional_null_primitive_unbox_then_null_field",
+            "autoboxing_cast_boxing_array",
+            "autoboxing_cast_unboxing_simple_array",
+            "autoboxing_conditional_primitive_right_wrapper_array",
+            "autoboxing_conditional_primitive_left_wrapper_array",
+            "autoboxing_conditional_reference_unbox_array",
+            "autoboxing_conditional_null_primitive_box_then_null_array",
+            "autoboxing_conditional_null_primitive_unbox_then_null_array")) {
+            assertTrue(applied.contains(expected),
+                () -> "missing applied rule " + expected + " in " + applied);
         }
     }
 
