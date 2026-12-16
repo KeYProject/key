@@ -503,6 +503,28 @@ class AutoboxingProofTest {
     }
 
     @Test
+    void genericSiblingDoesNotBlockConcreteBoxingOverload(@TempDir Path dir) throws Exception {
+        prove("GenericSiblingBoxing", clazz("GenericSiblingBoxing", """
+                static <T> int id(Object x) {
+                    return 1;
+                }
+
+                static int id(Integer x) {
+                    return 2;
+                }
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    int i = id(42);
+                    //@ assert i == 2;
+                }
+                """), dir);
+    }
+
+    @Test
     void overloadSelectionPrefersBoxingOverVarargs(@TempDir Path dir) throws Exception {
         prove("OverloadBoxingOverVarargs", clazz("OverloadBoxingOverVarargs", """
                 static int id(Object x) {

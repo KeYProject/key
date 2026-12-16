@@ -328,12 +328,17 @@ public class KeYProgModelInfo {
                 resolutionFailure = e;
             }
 
-            if (resolvedConstructor == null || requiresBoxing(resolvedConstructor, sig)) {
-                ResolvedMethodLikeDeclaration boxingAware =
-                    resolveBoxingAware(constructors, sig);
-                if (boxingAware instanceof ResolvedConstructorDeclaration c) {
-                    resolvedConstructor = c;
-                }
+            if (resolvedConstructor == null
+                    || needsBoxingAwareResolution(resolvedConstructor, sig)) {
+                BoxingResolution boxingResolution = resolveBoxingAware(constructors, sig);
+                resolvedConstructor = switch (boxingResolution.status()) {
+                    case RESOLVED ->
+                        boxingResolution.declaration() instanceof ResolvedConstructorDeclaration c
+                                ? c
+                                : null;
+                    case AMBIGUOUS, NOT_APPLICABLE -> null;
+                    case UNSUPPORTED -> resolvedConstructor;
+                };
             }
 
             if (resolvedConstructor != null) {
@@ -488,15 +493,20 @@ public class KeYProgModelInfo {
             resolutionFailure = e;
         }
 
-        if (resolved == null || requiresBoxing(resolved, jpSignature)) {
+        if (resolved == null || needsBoxingAwareResolution(resolved, jpSignature)) {
             if (!PipelineConstants.CONSTRUCTOR_NORMALFORM_IDENTIFIER.equals(name)) {
                 List<ResolvedMethodDeclaration> candidates =
                     accessibleMethodCandidates(ct, name, contextDecl);
-                ResolvedMethodLikeDeclaration boxingAware =
+                BoxingResolution boxingResolution =
                     resolveBoxingAware(candidates, jpSignature);
-                if (boxingAware instanceof ResolvedMethodDeclaration m) {
-                    resolved = m;
-                }
+                resolved = switch (boxingResolution.status()) {
+                    case RESOLVED ->
+                        boxingResolution.declaration() instanceof ResolvedMethodDeclaration m
+                                ? m
+                                : null;
+                    case AMBIGUOUS, NOT_APPLICABLE -> null;
+                    case UNSUPPORTED -> resolved;
+                };
             }
         }
 
@@ -545,12 +555,17 @@ public class KeYProgModelInfo {
         } catch (RuntimeException e) {
             resolutionFailure = e;
         }
-        if (resolved == null || requiresBoxing(resolved, argumentTypes)) {
-            ResolvedMethodLikeDeclaration boxingAware =
+        if (resolved == null || needsBoxingAwareResolution(resolved, argumentTypes)) {
+            BoxingResolution boxingResolution =
                 resolveBoxingAware(candidates, argumentTypes);
-            if (boxingAware instanceof ResolvedMethodDeclaration m) {
-                resolved = m;
-            }
+            resolved = switch (boxingResolution.status()) {
+                case RESOLVED ->
+                    boxingResolution.declaration() instanceof ResolvedMethodDeclaration m
+                            ? m
+                            : null;
+                case AMBIGUOUS, NOT_APPLICABLE -> null;
+                case UNSUPPORTED -> resolved;
+            };
         }
         if (resolved != null) {
             return SymbolReference.solved(resolved);
@@ -983,23 +998,42 @@ public class KeYProgModelInfo {
                 .orElse(List.of());
     }
 
+    private enum BoxingResolutionStatus {
+        RESOLVED, AMBIGUOUS, NOT_APPLICABLE, UNSUPPORTED
+    }
+
+    private record BoxingResolution(BoxingResolutionStatus status,
+            @Nullable ResolvedMethodLikeDeclaration declaration) {
+        static BoxingResolution resolved(ResolvedMethodLikeDeclaration declaration) {
+            return new BoxingResolution(BoxingResolutionStatus.RESOLVED, declaration);
+        }
+
+        static BoxingResolution of(BoxingResolutionStatus status) {
+            return new BoxingResolution(status, null);
+        }
+    }
+
     /**
      * Resolves a method or constructor invocation using the boxing, unboxing and varargs
      * applicability rules of JLS 15.12.2, selecting the most specific applicable candidate in
      * phases 1 (strict invocation), 2 (loose invocation, allowing boxing and unboxing) and 3
-     * (variable arity invocation). Candidates with type variables are left to JavaParser.
+     * (variable arity invocation). Generic and unsupported candidates are skipped while concrete
+     * candidates are resolved; if no concrete candidate is applicable and such a candidate was
+     * skipped, resolution is reported as unsupported so the caller can keep JavaParser's result.
      */
-    private @Nullable ResolvedMethodLikeDeclaration resolveBoxingAware(
+    private BoxingResolution resolveBoxingAware(
             List<? extends ResolvedMethodLikeDeclaration> candidates,
             List<ResolvedType> argumentTypes) {
         if (containsUnsupportedType(argumentTypes)) {
-            return null;
+            return BoxingResolution.of(BoxingResolutionStatus.UNSUPPORTED);
         }
         final List<ResolvedMethodLikeDeclaration> concreteCandidates = new ArrayList<>();
+        boolean skippedUnsupported = false;
         for (ResolvedMethodLikeDeclaration candidate : candidates) {
             if (candidate.isGeneric()
                     || containsUnsupportedType(candidate.formalParameterTypes())) {
-                return null;
+                skippedUnsupported = true;
+                continue;
             }
             concreteCandidates.add(candidate);
         }
@@ -1011,10 +1045,14 @@ public class KeYProgModelInfo {
                 }
             }
             if (!applicable.isEmpty()) {
-                return mostSpecific(applicable, argumentTypes, phase);
+                ResolvedMethodLikeDeclaration chosen =
+                    mostSpecific(applicable, argumentTypes, phase);
+                return chosen == null ? BoxingResolution.of(BoxingResolutionStatus.AMBIGUOUS)
+                        : BoxingResolution.resolved(chosen);
             }
         }
-        return null;
+        return BoxingResolution.of(skippedUnsupported ? BoxingResolutionStatus.UNSUPPORTED
+                : BoxingResolutionStatus.NOT_APPLICABLE);
     }
 
     private static boolean containsUnsupportedType(List<ResolvedType> types) {
@@ -1176,25 +1214,24 @@ public class KeYProgModelInfo {
         if (best.isEmpty()) {
             return null;
         }
-        final List<ResolvedMethodLikeDeclaration> exact = new ArrayList<>();
-        for (ResolvedMethodLikeDeclaration candidate : best) {
-            if (isExactMatch(candidate, argumentTypes, phase)) {
-                exact.add(candidate);
-            }
-        }
-        final List<ResolvedMethodLikeDeclaration> pool = exact.size() == 1 ? exact : best;
         final List<ResolvedType> referenceParams =
-            effectiveParameterTypes(pool.get(0), argumentTypes, phase);
-        for (ResolvedMethodLikeDeclaration candidate : pool) {
+            effectiveParameterTypes(best.get(0), argumentTypes, phase);
+        for (ResolvedMethodLikeDeclaration candidate : best) {
             if (!effectiveParameterTypes(candidate, argumentTypes, phase)
                     .equals(referenceParams)) {
                 return null;
             }
         }
+        final List<ResolvedType> referenceFormalParams = best.get(0).formalParameterTypes();
+        for (ResolvedMethodLikeDeclaration candidate : best) {
+            if (!candidate.formalParameterTypes().equals(referenceFormalParams)) {
+                return null;
+            }
+        }
         ResolvedMethodLikeDeclaration chosen = null;
-        for (ResolvedMethodLikeDeclaration candidate : pool) {
+        for (ResolvedMethodLikeDeclaration candidate : best) {
             boolean atLeastAsSpecificAsAll = true;
-            for (ResolvedMethodLikeDeclaration other : pool) {
+            for (ResolvedMethodLikeDeclaration other : best) {
                 if (other != candidate && !isDeclaringSubtype(candidate, other)) {
                     atLeastAsSpecificAsAll = false;
                     break;
@@ -1202,8 +1239,11 @@ public class KeYProgModelInfo {
             }
             if (atLeastAsSpecificAsAll) {
                 if (chosen != null) {
-                    return candidate.declaringType().getQualifiedName()
-                            .equals(chosen.declaringType().getQualifiedName()) ? chosen : null;
+                    if (!candidate.declaringType().getQualifiedName()
+                            .equals(chosen.declaringType().getQualifiedName())) {
+                        return null;
+                    }
+                    continue;
                 }
                 chosen = candidate;
             }
@@ -1221,7 +1261,7 @@ public class KeYProgModelInfo {
         boolean strictlyBetterSomewhere = false;
         for (int i = 0; i < aParams.size(); i++) {
             final Specificity specificity =
-                compareParameterSpecificity(aParams.get(i), bParams.get(i), argumentTypes.get(i));
+                compareParameterSpecificity(aParams.get(i), bParams.get(i));
             if (specificity == Specificity.LESS || specificity == Specificity.INCOMPARABLE) {
                 return false;
             }
@@ -1231,13 +1271,6 @@ public class KeYProgModelInfo {
         }
         if (strictlyBetterSomewhere) {
             return true;
-        }
-        if (phase == 3) {
-            final int aDeclared = a.getNumberOfParams();
-            final int bDeclared = b.getNumberOfParams();
-            if (aDeclared != bDeclared) {
-                return aDeclared > bDeclared;
-            }
         }
         if (!a.declaringType().getQualifiedName().equals(b.declaringType().getQualifiedName())) {
             return isDeclaringSubtype(a, b);
@@ -1249,8 +1282,7 @@ public class KeYProgModelInfo {
         MORE, LESS, EQUAL, INCOMPARABLE
     }
 
-    private Specificity compareParameterSpecificity(ResolvedType a, ResolvedType b,
-            ResolvedType arg) {
+    private Specificity compareParameterSpecificity(ResolvedType a, ResolvedType b) {
         if (a.equals(b)) {
             return Specificity.EQUAL;
         }
@@ -1260,26 +1292,6 @@ public class KeYProgModelInfo {
         if ((a.isReferenceType() || a.isArray())
                 && (b.isReferenceType() || b.isArray())) {
             return strictSpecificity(a, b);
-        }
-        if (a.isPrimitive() != b.isPrimitive() && arg != null) {
-            if (arg.isPrimitive()) {
-                if (a.isPrimitive() && isStrictlyCompatible(arg, a)) {
-                    return Specificity.MORE;
-                }
-                if (b.isPrimitive() && isStrictlyCompatible(arg, b)) {
-                    return Specificity.LESS;
-                }
-                return Specificity.INCOMPARABLE;
-            }
-            if (arg.isReferenceType() || arg.isArray() || arg.isNull()) {
-                if (!a.isPrimitive() && isStrictlyCompatible(arg, a)) {
-                    return Specificity.MORE;
-                }
-                if (!b.isPrimitive() && isStrictlyCompatible(arg, b)) {
-                    return Specificity.LESS;
-                }
-                return Specificity.INCOMPARABLE;
-            }
         }
         return Specificity.INCOMPARABLE;
     }
@@ -1320,20 +1332,6 @@ public class KeYProgModelInfo {
         return result;
     }
 
-    private boolean isExactMatch(ResolvedMethodLikeDeclaration candidate,
-            List<ResolvedType> argumentTypes, int phase) {
-        final List<ResolvedType> params = effectiveParameterTypes(candidate, argumentTypes, phase);
-        if (params.size() != argumentTypes.size()) {
-            return false;
-        }
-        for (int i = 0; i < params.size(); i++) {
-            if (!params.get(i).equals(argumentTypes.get(i))) {
-                return false;
-            }
-        }
-        return true;
-    }
-
     private boolean isDeclaringSubtype(ResolvedMethodLikeDeclaration a,
             ResolvedMethodLikeDeclaration b) {
         try {
@@ -1341,6 +1339,11 @@ public class KeYProgModelInfo {
         } catch (RuntimeException e) {
             return false;
         }
+    }
+
+    private boolean needsBoxingAwareResolution(ResolvedMethodLikeDeclaration candidate,
+            List<ResolvedType> argumentTypes) {
+        return candidate.hasVariadicParameter() || requiresBoxing(candidate, argumentTypes);
     }
 
     private boolean requiresBoxing(ResolvedMethodLikeDeclaration candidate,
