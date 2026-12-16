@@ -9,6 +9,8 @@ import java.nio.file.Path;
 import java.util.List;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
+import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
+import de.uka.ilkd.key.java.ast.abstraction.PrimitiveType;
 import de.uka.ilkd.key.logic.op.IProgramMethod;
 import de.uka.ilkd.key.proof.Node;
 import de.uka.ilkd.key.proof.Proof;
@@ -22,6 +24,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -186,6 +190,48 @@ class AutoboxingTacletTest {
             return nullLabel || goal.sequent().succedent().isEmpty();
         });
         assertTrue(falseGoal, () -> "expected the null/false branch, got: " + proof.openGoals());
+    }
+
+    @Test
+    void ambiguousVarargsOverloadsRemainUnresolved(@TempDir Path dir) throws Exception {
+        KeYEnvironment<?> env = environment("AmbiguousVarargs", clazz("AmbiguousVarargs", """
+                static int a(int... xs) {
+                    return 1;
+                }
+
+                static int a(Integer... xs) {
+                    return 2;
+                }
+
+                static int b(int... xs) {
+                    return 3;
+                }
+
+                static int b(int x, int... xs) {
+                    return 4;
+                }
+
+                static int c(long... xs) {
+                    return 5;
+                }
+
+                static int c(Object... xs) {
+                    return 6;
+                }
+                """), dir);
+        try {
+            JavaInfo javaInfo = env.getServices().getJavaInfo();
+            KeYJavaType cls = javaInfo.getKeYJavaType("AmbiguousVarargs");
+            assertNotNull(cls);
+            KeYJavaType intType = javaInfo.getKeYJavaType(PrimitiveType.JAVA_INT);
+            KeYJavaType integerType = javaInfo.getKeYJavaType("java.lang.Integer");
+
+            assertNull(javaInfo.getProgramMethod(cls, "a", List.of(intType), cls));
+            assertNull(javaInfo.getProgramMethod(cls, "b", List.of(intType, intType), cls));
+            assertNull(javaInfo.getProgramMethod(cls, "c", List.of(integerType), cls));
+        } finally {
+            env.dispose();
+        }
     }
 
     @Test
