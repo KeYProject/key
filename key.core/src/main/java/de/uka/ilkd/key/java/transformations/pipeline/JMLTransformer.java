@@ -6,6 +6,7 @@ package de.uka.ilkd.key.java.transformations.pipeline;
 
 import java.net.URI;
 import java.util.*;
+import java.util.function.Function;
 import java.util.regex.Pattern;
 
 import de.uka.ilkd.key.java.ConvertException;
@@ -21,11 +22,13 @@ import de.uka.ilkd.key.speclang.translation.SLTranslationException;
 import de.uka.ilkd.key.util.parsing.BuildingException;
 
 import org.key_project.util.collection.ImmutableList;
+import org.key_project.util.parsing.Location;
 
 import com.github.javaparser.*;
 import com.github.javaparser.ast.CompilationUnit;
 import com.github.javaparser.ast.DataKey;
 import com.github.javaparser.ast.Modifier;
+import com.github.javaparser.ast.Node;
 import com.github.javaparser.ast.NodeList;
 import com.github.javaparser.ast.body.*;
 import com.github.javaparser.ast.expr.BooleanLiteralExpr;
@@ -39,7 +42,10 @@ import com.github.javaparser.ast.nodeTypes.NodeWithModifiers;
 import com.github.javaparser.ast.nodeTypes.NodeWithOptionalBlockStmt;
 import com.github.javaparser.ast.nodeTypes.NodeWithParameters;
 import com.github.javaparser.ast.stmt.*;
+import com.github.javaparser.ast.type.ArrayType;
+import com.github.javaparser.ast.type.ClassOrInterfaceType;
 import com.github.javaparser.ast.type.Type;
+import com.github.javaparser.resolution.UnsolvedSymbolException;
 import com.google.common.base.Strings;
 import org.antlr.v4.runtime.ParserRuleContext;
 import org.jspecify.annotations.NonNull;
@@ -379,6 +385,7 @@ public final class JMLTransformer extends JavaTransformerAbstract {
                         // ghost/model field decl.: transform into "real" field decl.
                         FieldDeclaration field = transformClassFieldDecl(fd);
                         qualifyTypes(field, td, sourceFile(bd, fileName), c);
+                        checkNoFieldOfSameName(td, field, c.getLocation());
                         td.addMember(field);
                     } else if (c instanceof TextualJMLMethodDecl md) {
                         // model method decl.:
@@ -390,6 +397,7 @@ public final class JMLTransformer extends JavaTransformerAbstract {
                             TransformationPipelineServices.addSpec(decl, specCase);
                         }
                         td.addMember(decl);
+                        checkNoMethodOfSameErasure(td, decl, c.getLocation());
                         specCases.clear();
                     } else if (c instanceof TextualJMLClassAxiom
                             || c instanceof TextualJMLRepresents
@@ -439,9 +447,8 @@ public final class JMLTransformer extends JavaTransformerAbstract {
                         jmlModifiers.getLocation());
                 }
                 if (member instanceof NodeWithModifiers<?> hasMods) {
-                    for (var jmlMod : jmlModifiers.getModifiers()) {
-                        hasMods.addModifier(jmlMod.getParserKeyword());
-                    }
+                    addJmlModifiers(hasMods, jmlModifiers.getModifiers(),
+                        jmlModifiers::getLocation);
                 } else {
                     throw new SLTranslationException(
                         "Modifiers before node that cannot have modifiers: " + member.getClass(),
@@ -489,6 +496,95 @@ public final class JMLTransformer extends JavaTransformerAbstract {
                     + "declaration cannot be resolved with the package declaration and the "
                     + "imports of the .jml file (JLS 7.5).", construct.getLocation());
             }
+        }
+    }
+
+    /**
+     * Checks that a type declares no field with the name of a ghost or model field that JML adds
+     * to it. Java forbids two fields of one name in a type (JLS 8.3); JML forbids a JML
+     * declaration that Java would forbid (JML RM §4.4).
+     *
+     * @param td the type the field is added to
+     * @param field the ghost or model field
+     * @param location the location of the JML declaration
+     * @throws SLTranslationException if the type declares a field with the name of the field
+     */
+    private static void checkNoFieldOfSameName(TypeDeclaration<?> td, FieldDeclaration field,
+            Location location) throws SLTranslationException {
+        String name = field.getVariable(0).getNameAsString();
+        if (td.getFieldByName(name).isPresent()) {
+            throw new SLTranslationException("The type " + td.getNameAsString()
+                + " already declares a field " + name + ". A ghost or model field needs a name "
+                + "that no other field of its type has.", location);
+        }
+    }
+
+    /**
+     * Checks that a model method that JML adds to a type has no other method of the type with the
+     * same name and the same erasures of the parameter types. Java forbids two such methods in a
+     * type (JLS 8.4.2, 8.4.8.3); JML forbids a JML declaration that Java would forbid (JML RM
+     * §4.4).
+     *
+     * @param td the type the method is added to
+     * @param method the model method, a member of the type
+     * @param location the location of the JML declaration
+     * @throws SLTranslationException if the type declares another method with the same name and
+     *         the same erasures of the parameter types
+     */
+    private static void checkNoMethodOfSameErasure(TypeDeclaration<?> td,
+            MethodDeclaration method, Location location) throws SLTranslationException {
+        List<String> erasures = parameterErasures(method);
+        if (erasures == null) {
+            return;
+        }
+        for (MethodDeclaration other : td.getMethodsByName(method.getNameAsString())) {
+            if (other != method && erasures.equals(parameterErasures(other))) {
+                throw new SLTranslationException("The type " + td.getNameAsString()
+                    + " already declares a method " + method.getNameAsString() + " with the "
+                    + "parameter types " + erasures + ". A model method needs a signature that "
+                    + "no other method of its type has.", location);
+            }
+        }
+    }
+
+    /**
+     * Returns the erasures of the parameter types of a method as by {@link #erasure(Type)}. The
+     * type of a variable arity parameter {@code T...} is the array type {@code T[]} (JLS 8.4.1).
+     *
+     * @return the erasures, or {@code null} if a parameter type cannot be resolved
+     */
+    private static @Nullable List<String> parameterErasures(MethodDeclaration method) {
+        List<String> result = new ArrayList<>();
+        for (Parameter parameter : method.getParameters()) {
+            String erasure = erasure(parameter.getType());
+            if (erasure == null) {
+                return null;
+            }
+            result.add(parameter.isVarArgs() ? erasure + "[]" : erasure);
+        }
+        return result;
+    }
+
+    /**
+     * Returns the erasure of a type (JLS 4.6): the qualified name of a Java class or interface
+     * without type arguments, a primitive type, or an array type of an erasure. A JML type such
+     * as {@code \bigint} is a built-in type with a keyword as name; its erasure is its name.
+     *
+     * @return the erasure, or {@code null} if the type cannot be resolved
+     */
+    private static @Nullable String erasure(Type type) {
+        if (type instanceof ArrayType array) {
+            String component = erasure(array.getComponentType());
+            return component == null ? null : component + "[]";
+        }
+        if (type instanceof ClassOrInterfaceType named
+                && named.getNameAsString().startsWith("\\")) {
+            return named.getNameAsString();
+        }
+        try {
+            return type.resolve().erasure().describe();
+        } catch (UnsolvedSymbolException e) {
+            return null;
         }
     }
 
@@ -691,6 +787,7 @@ public final class JMLTransformer extends JavaTransformerAbstract {
             // iterate through all classes/interfaces/... in this compilation unit
             final var types = new ArrayList<>(cu.getTypes());
             ImmutableList<JMLModifier> modifiers = null;
+            Location modifiersLocation = Location.UNDEFINED;
             for (TypeDeclaration<?> td : types) {
                 if (td instanceof JmlDocType jdtd) {
                     // Currently, we only support modifier at type declaration level.
@@ -698,11 +795,11 @@ public final class JMLTransformer extends JavaTransformerAbstract {
                     var input = sanitizer.asString(jdtd.getJmlComments());
                     PreParser pp = TransformationPipelineServices.getPreParser();
                     modifiers = pp.parseModifiers(input);
+                    modifiersLocation = location(jdtd);
                 } else {
-                    if (modifiers != null && !modifiers.isEmpty()) {
-                        for (var jmlMod : modifiers) {
-                            td.addModifier(jmlMod.getParserKeyword());
-                        }
+                    if (modifiers != null) {
+                        final Location location = modifiersLocation;
+                        addJmlModifiers(td, modifiers, it -> location);
                         modifiers = null;
                     }
                     transformModifiers(td);
@@ -726,8 +823,9 @@ public final class JMLTransformer extends JavaTransformerAbstract {
      * (modifiers are registered in JavaParser fork already).
      *
      * @param hasMods the node the modifiers should be attached to
+     * @throws SLTranslationException if a modifier is ghost or model
      */
-    private void transformModifiers(NodeWithModifiers<?> hasMods) {
+    private void transformModifiers(NodeWithModifiers<?> hasMods) throws SLTranslationException {
         PreParser pp = TransformationPipelineServices.getPreParser();
         services.addWarnings(pp.getWarnings());
 
@@ -735,12 +833,88 @@ public final class JMLTransformer extends JavaTransformerAbstract {
             var kw = mod.getKeyword();
             if (kw instanceof JmlDocModifier jdm) {
                 var modifiers = sanitizer.asString(jdm.getJmlComments());
-                var jmlMods = pp.parseModifiers(modifiers);
-                for (var jmlMod : jmlMods) {
-                    hasMods.addModifier(jmlMod.getParserKeyword());
-                }
+                addJmlModifiers(hasMods, pp.parseModifiers(modifiers), it -> location(mod));
             }
         }
+    }
+
+    /**
+     * Adds the JML modifiers of a JML comment to a Java declaration. A JML comment does not
+     * change the Java declaration:
+     * <ul>
+     * <li>a Java declaration is neither ghost nor model: ghost and model declarations are written
+     * inside JML annotations (JML RM §3.5);</li>
+     * <li>the Java modifiers {@code static}, {@code abstract}, {@code public}, {@code protected}
+     * and {@code private} are written in Java (JML RM §17.2, Appendix A);</li>
+     * <li>{@code instance} designates a non-static JML field (JML RM §9.1.7);</li>
+     * <li>{@code final} in JML forbids the assignment of the field outside its initializers and
+     * constructors (JML RM §9.1.1), which KeY does not check.</li>
+     * </ul>
+     *
+     * @param declaration the Java declaration
+     * @param modifiers the JML modifiers of the comment
+     * @param location the location of a modifier of the comment
+     * @throws SLTranslationException if a modifier changes the Java declaration
+     */
+    private static void addJmlModifiers(NodeWithModifiers<?> declaration,
+            ImmutableList<JMLModifier> modifiers, Function<JMLModifier, Location> location)
+            throws SLTranslationException {
+        for (JMLModifier modifier : modifiers) {
+            String reason = switch (modifier) {
+                case GHOST, MODEL -> "The JML modifier " + modifier + " is not allowed on the Java"
+                    + " declaration of " + describe(declaration) + ". Ghost and model declarations"
+                    + " are written inside JML annotations (JML RM §3.5).";
+                case STATIC, ABSTRACT, PUBLIC, PROTECTED, PRIVATE -> "The Java modifier " + modifier
+                    + " is not allowed in a JML annotation on the Java declaration of "
+                    + describe(declaration) + ". A JML annotation does not change the Java"
+                    + " modifiers of a declaration (JML RM §17.2).";
+                case INSTANCE ->
+                    "The JML modifier instance is not allowed on the Java declaration of "
+                        + describe(declaration) + ". It designates a non-static JML field (JML RM"
+                        + " §9.1.7).";
+                case FINAL -> "The JML modifier final is not supported on the Java declaration of "
+                    + describe(declaration) + ". KeY does not check that it is assigned only in"
+                    + " initializers and constructors (JML RM §9.1.1).";
+                default -> null;
+            };
+            if (reason != null) {
+                throw new SLTranslationException(reason, location.apply(modifier));
+            }
+            declaration.addModifier(modifier.getParserKeyword());
+        }
+    }
+
+    /**
+     * Names a Java declaration in an error message, for example {@code field x}.
+     */
+    private static String describe(NodeWithModifiers<?> declaration) {
+        return switch (declaration) {
+            case FieldDeclaration field -> "field " + String.join(", ",
+                field.getVariables().stream().map(VariableDeclarator::getNameAsString).toList());
+            case MethodDeclaration method -> "method " + method.getNameAsString();
+            case ConstructorDeclaration constructor -> "constructor "
+                + constructor.getNameAsString();
+            case TypeDeclaration<?> type -> "type " + type.getNameAsString();
+            case Parameter parameter -> "parameter " + parameter.getNameAsString();
+            default -> declaration.getClass().getSimpleName();
+        };
+    }
+
+    /**
+     * The location of a node: its begin in the file under {@link #KEY_SOURCE_FILE} if the node
+     * carries one, otherwise in the file of its compilation unit. A JML comment node without a
+     * range begins where its first JML text begins.
+     */
+    private static Location location(Node node) {
+        Node begin = node;
+        if (node.getRange().isEmpty() && node instanceof JmlDocContainer comment
+                && !comment.getJmlComments().isEmpty()) {
+            begin = comment.getJmlComments().get(0);
+        }
+        Location location = JavaSourceLocations.locationFromNode(begin);
+        return node.containsData(KEY_SOURCE_FILE)
+                ? new Location(node.getData(KEY_SOURCE_FILE), location.position())
+                : location;
     }
 }
 

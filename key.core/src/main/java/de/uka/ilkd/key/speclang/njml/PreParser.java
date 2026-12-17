@@ -51,7 +51,8 @@ public class PreParser {
         // appropriate element
         if (!translator.mods.isEmpty()) {
             translator.constructs =
-                translator.constructs.append(new TextualJMLModifierList(translator.mods));
+                translator.constructs.append(
+                    new TextualJMLModifierList(translator.mods, translator.modContexts));
         }
 
         return translator.constructs;

@@ -274,6 +274,49 @@ class Issue779JmlOverlayTest {
     }
 
     @Test
+    void ghostOnAJavaFieldFailsTheLoad() throws Exception {
+        // javac compiles x as a field; a JML comment before it does not make it ghost
+        String messages = loadFailure("jml-ghost-on-java-field");
+        assertTrue(messages.contains(
+            "The JML modifier ghost is not allowed on the Java declaration of field x"),
+            "G.java marks the Java field x ghost, but got " + messages);
+        assertTrue(messages.contains("G.java:4:"),
+            "expected the error at line 4 of G.java, but got " + messages);
+    }
+
+    @Test
+    void modelOnAJavaMethodFailsTheLoad() throws Exception {
+        // javac compiles m as a method whose body runs; a JML comment before it does not make it
+        // model
+        String messages = loadFailure("jml-model-on-java-method");
+        assertTrue(messages.contains(
+            "The JML modifier model is not allowed on the Java declaration of method m"),
+            "M.java marks the Java method m model, but got " + messages);
+        assertTrue(messages.contains("M.java:6:"),
+            "expected the error at line 6 of M.java, but got " + messages);
+    }
+
+    @Test
+    void modelOnAJavaTypeFailsTheLoad() throws Exception {
+        String messages = loadFailure("jml-model-on-java-type");
+        assertTrue(messages.contains(
+            "The JML modifier model is not allowed on the Java declaration of type T"),
+            "T.java marks the Java type T model, but got " + messages);
+        assertTrue(messages.contains("T.java:3:"),
+            "expected the error at line 3 of T.java, but got " + messages);
+    }
+
+    @Test
+    void ghostOnAJavaParameterFailsTheLoad() throws Exception {
+        String messages = loadFailure("jml-ghost-on-java-parameter");
+        assertTrue(messages.contains(
+            "The JML modifier ghost is not allowed on the Java declaration of parameter p"),
+            "P.java marks the Java parameter p ghost, but got " + messages);
+        assertTrue(messages.contains("P.java:4:"),
+            "expected the error at line 4 of P.java, but got " + messages);
+    }
+
+    @Test
     void recordHeaderOfJmlFileMustEqualTheJavaHeader() throws Exception {
         String names = loadFailure("jml-record-components");
         assertTrue(names.contains(
@@ -530,6 +573,77 @@ class Issue779JmlOverlayTest {
     }
 
     @Test
+    void modifiersBeforeAnInitializerAreReportedAtTheirComment() throws Exception {
+        String messages = loadFailure("jml-modifiers-before-initializer");
+        assertTrue(messages.contains("Modifiers before node that cannot have modifiers"),
+            "I.java writes the modifier helper before an initializer, but got " + messages);
+        assertTrue(messages.contains("I.java:4:"),
+            "expected the error at line 4 of I.java, but got " + messages);
+    }
+
+    @Test
+    void modelOrGhostDeclarationOfAJavaMemberFailsTheLoad() throws Exception {
+        String messages = loadFailure("jml-model-on-java-member");
+        assertTrue(messages.contains(
+            "The JML modifier ghost is not allowed on the Java declaration of field x"),
+            "M.jml declares the Java field x ghost, but got " + messages);
+        assertTrue(messages.contains("M.jml:4:"),
+            "expected the error at line 4 of M.jml, but got " + messages);
+    }
+
+    @Test
+    void javaModifierInAJmlAnnotationOnAJavaDeclarationFailsTheLoad() throws Exception {
+        // JML RM §17.2: the .jml declaration of a Java field has the Java modifiers of the field
+        String messages = loadFailure("jml-java-modifier-in-annotation");
+        assertTrue(messages.contains("The Java modifier static is not allowed in a JML annotation"
+            + " on the Java declaration of field f"),
+            "S.jml declares the instance field f static, but got " + messages);
+        assertTrue(messages.contains("S.jml:4:"),
+            "expected the error at line 4 of S.jml, but got " + messages);
+    }
+
+    @Test
+    void errorAboutAJavaModifierInAJmlAnnotationIsLocatedAtTheModifier() throws Exception {
+        String messages = loadFailure("jml-java-modifier-after-jml-modifier");
+        assertTrue(messages.contains("The Java modifier static is not allowed in a JML annotation")
+                && messages.contains("D.java:3:9"),
+            "expected the error at the modifier static in line 3, but got " + messages);
+    }
+
+    @Test
+    void jmlModifierFinalOnAJavaFieldFailsTheLoad() throws Exception {
+        // JML RM §9.1.1: final in JML forbids the assignment of the field outside its initializers
+        // and constructors, which KeY does not check
+        String messages = loadFailure("jml-final-on-java-field");
+        assertTrue(messages.contains(
+            "The JML modifier final is not supported on the Java declaration of field x"),
+            "C.java declares the field x final in JML, but got " + messages);
+        assertTrue(messages.contains("C.java:4:"),
+            "expected the error at line 4 of C.java, but got " + messages);
+    }
+
+    @Test
+    void jmlModifierInstanceOnAJavaFieldFailsTheLoad() throws Exception {
+        // JML RM §9.1.7: instance designates a non-static JML field
+        String messages = loadFailure("jml-instance-on-java-field");
+        assertTrue(messages.contains(
+            "The JML modifier instance is not allowed on the Java declaration of field X"),
+            "I.jml declares the field X of an interface instance, but got " + messages);
+        assertTrue(messages.contains("I.jml:4:"),
+            "expected the error at line 4 of I.jml, but got " + messages);
+    }
+
+    @Test
+    void modelBeforeTheTypeOfAJmlFileFailsTheLoad() throws Exception {
+        String messages = loadFailure("jml-model-before-jml-type");
+        assertTrue(messages.contains(
+            "The JML modifier model is not allowed on the Java declaration of type A"),
+            "A.jml marks the Java type A model, but got " + messages);
+        assertTrue(messages.contains("A.jml:3:"),
+            "expected the error at line 3 of A.jml, but got " + messages);
+    }
+
+    @Test
     void modelMemberOfAJmlFileWithoutJavaCounterpartFailsTheLoad() throws Exception {
         // a model method is declared inside a JML comment (JML RM §3.5)
         String messages = loadFailure("jml-model-without-java-member");
@@ -628,6 +742,39 @@ class Issue779JmlOverlayTest {
             List<String> specified = contractTexts(env, "pk.U[pk.U::u(");
             assertTrue(specified.stream().anyMatch(it -> it.contains("= 2")),
                 "the contract of U.jml must be attached to u, but got " + specified);
+        }
+    }
+
+    @Test
+    void ghostFieldNamedLikeAJavaFieldFailsTheLoad() throws Exception {
+        String inJava = loadFailure("jml-ghost-duplicate-java");
+        assertTrue(inJava.contains("already declares a field x"),
+            "G.java declares a ghost field x next to the field x, but got " + inJava);
+        String inJml = loadFailure("jml-ghost-duplicate");
+        assertTrue(inJml.contains("already declares a field x"),
+            "G.jml declares a ghost field x next to the field x, but got " + inJml);
+    }
+
+    @Test
+    void modelMethodWithTheSignatureOfAJavaMethodFailsTheLoad() throws Exception {
+        String messages = loadFailure("jml-model-duplicate");
+        assertTrue(messages.contains(
+            "already declares a method m with the parameter types [java.lang.Object]"),
+            "M.jml declares a model method m(java.lang.Object) next to m(Object), but got "
+                + messages);
+    }
+
+    @Test
+    void modelMethodWithAJmlParameterTypeOverloadsAJavaMethod() throws Exception {
+        try (KeYEnvironment<?> env =
+            KeYEnvironment.load(problem("jml-model-overload"), null, null, null)) {
+            KeYJavaType type = env.getJavaInfo().getKeYJavaType("pk.M");
+            List<String> methods = env.getJavaInfo().getAllProgramMethods(type).stream()
+                    .filter(it -> it.getName().equals("m")).map(it -> it.getParameterType(0)
+                            .getName())
+                    .toList();
+            assertEquals(2, methods.size(),
+                "M declares m(int) and the model method m(\\bigint), but got " + methods);
         }
     }
 
