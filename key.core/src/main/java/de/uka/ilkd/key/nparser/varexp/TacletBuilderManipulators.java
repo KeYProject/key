@@ -469,6 +469,14 @@ public class TacletBuilderManipulators {
     public static final AbstractConditionBuilder IS_INTEGRAL_OR_BOOLEAN_TYPE =
         primitiveTypeCategory("isIntegralOrBooleanType",
             PrimitiveTypeCategoryCondition.Kind.INTEGRAL_OR_BOOLEAN);
+    public static final AbstractConditionBuilder IS_BOOLEAN_TYPE =
+        primitiveTypeCategory("isBooleanType", PrimitiveTypeCategoryCondition.Kind.BOOLEAN);
+    public static final AbstractConditionBuilder IS_SMALL_INTEGRAL_TYPE =
+        primitiveTypeCategory("isSmallIntegralType",
+            PrimitiveTypeCategoryCondition.Kind.SMALL_INTEGRAL);
+    public static final AbstractConditionBuilder HAS_BOXED_ARRAY_DIMENSION =
+        new ConstructorBasedBuilder("hasBoxedArrayDimension",
+            ArrayDimensionConversionCondition.class, SV);
 
     // region Registry
     static {
@@ -490,6 +498,7 @@ public class TacletBuilderManipulators {
             CAST_BOXING_CONVERSION, CONDITIONAL_PRIMITIVE_TYPE, CONDITIONAL_REFERENCE_WRAPPER,
             PRIMITIVE_BOXING_TYPE_3, PRIMITIVE_BOXING_TYPE_4, UNBOXED_TYPE,
             IS_NUMERIC_TYPE, IS_INTEGRAL_TYPE, IS_INTEGRAL_OR_BOOLEAN_TYPE,
+            IS_BOOLEAN_TYPE, IS_SMALL_INTEGRAL_TYPE, HAS_BOXED_ARRAY_DIMENSION,
             HAS_ANNOTATION, ADD_ANNOTATION, REMOVE_ANNOTATION);
         register(STORE_TERM_IN, STORE_STMT_IN, HAS_INVARIANT, GET_INVARIANT, GET_FREE_INVARIANT,
             GET_VARIANT, IS_LABELED);

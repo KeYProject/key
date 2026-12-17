@@ -13,6 +13,8 @@ import de.uka.ilkd.key.java.ast.abstraction.PrimitiveType;
 import de.uka.ilkd.key.java.ast.expression.Expression;
 import de.uka.ilkd.key.java.ast.reference.FieldReference;
 import de.uka.ilkd.key.java.ast.reference.TypeReference;
+import de.uka.ilkd.key.java.ast.statement.For;
+import de.uka.ilkd.key.java.ast.statement.Switch;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.op.ProgramVariable;
 import de.uka.ilkd.key.rule.inst.SVInstantiations;
@@ -29,8 +31,10 @@ import org.jspecify.annotations.Nullable;
 /**
  * Variable condition that checks whether a source is one of Java's wrapper types and binds its
  * wrapper type, unboxed primitive type and {@code value} field. The source may be an expression,
- * variable, field or type reference. This is used by compound assignment and increment rules whose
- * target keeps its wrapper type while the operation is computed on the unboxed primitive.
+ * variable, field, type reference, switch statement (whose selector is inspected) or for loop
+ * (whose condition is inspected). This is used by compound assignment and increment rules whose
+ * target keeps its wrapper type while the operation is computed on the unboxed primitive, as well
+ * as by context rules such as switch selector and loop condition unboxing.
  */
 public final class UnboxedTypeCondition implements VariableCondition {
 
@@ -136,6 +140,18 @@ public final class UnboxedTypeCondition implements VariableCondition {
             }
             if (instantiation instanceof Expression expression) {
                 return expression.getKeYJavaType(services, instantiations.getExecutionContext());
+            }
+            if (instantiation instanceof Switch switchStatement) {
+                Expression selector = switchStatement.getExpression();
+                return selector == null ? null
+                        : selector.getKeYJavaType(services,
+                            instantiations.getExecutionContext());
+            }
+            if (instantiation instanceof For forLoop) {
+                Expression condition = forLoop.getGuardExpression();
+                return condition == null ? null
+                        : condition.getKeYJavaType(services,
+                            instantiations.getExecutionContext());
             }
             if (instantiation instanceof JTerm term) {
                 if (term.op() instanceof ProgramVariable programVariable) {

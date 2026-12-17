@@ -2139,4 +2139,245 @@ class AutoboxingProofTest {
         assertTrue(falseGoal, () -> "expected null/false branch, got: " + proof.openGoals());
     }
 
+    @Test
+    void nestedArrayInitializerBoxing(@TempDir Path dir) throws Exception {
+        prove("NestedArrayInitializerBoxing",
+            clazz("NestedArrayInitializerBoxing", """
+                    /*@ normal_behavior
+                      @ requires true;
+                      @ ensures true;
+                      @*/
+                    public static void m() {
+                        Integer[][] a = { { 1 }, { 2, 3 } };
+                        int x = a[1][1];
+                        //@ assert x == 3;
+                    }
+                    """), dir);
+    }
+
+    @Test
+    void nestedArrayInitializerUnboxing(@TempDir Path dir) throws Exception {
+        prove("NestedArrayInitializerUnboxing",
+            clazz("NestedArrayInitializerUnboxing", """
+                    /*@ normal_behavior
+                      @ requires true;
+                      @ ensures true;
+                      @*/
+                    public static void m() {
+                        Integer x = 3;
+                        int[][] a = { { 1 }, { 2, x } };
+                        int y = a[1][1];
+                        //@ assert y == 3;
+                    }
+                    """), dir);
+    }
+
+    @Test
+    void topLevelArrayInitializerUnboxing(@TempDir Path dir) throws Exception {
+        prove("TopLevelArrayInitializerUnboxing",
+            clazz("TopLevelArrayInitializerUnboxing", """
+                    /*@ normal_behavior
+                      @ requires true;
+                      @ ensures true;
+                      @*/
+                    public static void m() {
+                        Integer x = 3;
+                        int[] a = { 1, x };
+                        Integer[] b = { 2, x };
+                        //@ assert a[1] == 3;
+                        //@ assert b[1].value == 3;
+                    }
+                    """), dir);
+    }
+
+    @Test
+    void arrayCreationDimension(@TempDir Path dir) throws Exception {
+        prove("ArrayCreationDimension", clazz("ArrayCreationDimension", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer n = 2;
+                    int[] a = new int[n];
+                    Integer m = 3;
+                    Integer[] b = new Integer[m];
+                    //@ assert a.length == 2;
+                    //@ assert b.length == 3;
+                }
+                """), dir);
+    }
+
+    @Test
+    void arrayCreationDimensionReturn(@TempDir Path dir) throws Exception {
+        prove("ArrayCreationDimensionReturn", clazz("ArrayCreationDimensionReturn", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures \\result == 5;
+                  @*/
+                public static int m() {
+                    Integer n = 2;
+                    int[] a = new int[n];
+                    Integer m = 3;
+                    Integer[] b = new Integer[m];
+                    return a.length + b.length;
+                }
+                """), dir);
+    }
+
+    @Test
+    void arrayCreationDimensionContexts(@TempDir Path dir) throws Exception {
+        prove("ArrayCreationDimensionContexts", clazz("ArrayCreationDimensionContexts", """
+                int[] field;
+
+                static int[] make(Integer n) {
+                    return new int[n];
+                }
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public void m() {
+                    Integer n = 2;
+                    field = new int[n];
+                    int[] returned = make(Integer.valueOf(3));
+                    //@ assert field.length == 2;
+                    //@ assert returned.length == 3;
+                }
+                """), dir);
+    }
+
+    @Test
+    void assertConditionUnboxing(@TempDir Path dir) throws Exception {
+        prove("AssertConditionUnboxing", clazz("AssertConditionUnboxing", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Boolean b = true;
+                    assert b;
+                    //@ assert true;
+                }
+                """), dir);
+    }
+
+    @Test
+    void whileConditionUnboxing(@TempDir Path dir) throws Exception {
+        prove("WhileConditionUnboxing", clazz("WhileConditionUnboxing", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Boolean z = false;
+                    int i = 0;
+                    while (z) {
+                        i++;
+                    }
+                    //@ assert i == 0;
+                }
+                """), dir, true);
+    }
+
+    @Test
+    void doWhileConditionUnboxing(@TempDir Path dir) throws Exception {
+        prove("DoWhileConditionUnboxing", clazz("DoWhileConditionUnboxing", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Boolean z = false;
+                    int i = 0;
+                    do {
+                        i++;
+                    } while (z);
+                    //@ assert i == 1;
+                }
+                """), dir, true);
+    }
+
+    @Test
+    void forConditionUnboxing(@TempDir Path dir) throws Exception {
+        prove("ForConditionUnboxing", clazz("ForConditionUnboxing", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Boolean z = false;
+                    int i = 0;
+                    for (; z; ) {
+                        i++;
+                    }
+                    //@ assert i == 0;
+                }
+                """), dir, true);
+    }
+
+    @Test
+    void annotatedArrayDimension(@TempDir Path dir) throws Exception {
+        prove("AnnotatedArrayDimension", clazz("AnnotatedArrayDimension", """
+                @java.lang.annotation.Target(java.lang.annotation.ElementType.TYPE_USE)
+                @interface A { }
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    java.lang.Integer @A [] a = { 1 };
+                    int x = a[0];
+                    //@ assert x == 1;
+                }
+                """), dir);
+    }
+
+    @Test
+    void arrayIndexWidensSmallWrappers(@TempDir Path dir) throws Exception {
+        prove("ArrayIndexWidensSmallWrappers", clazz("ArrayIndexWidensSmallWrappers", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Byte b = Byte.valueOf((byte) 0);
+                    Short s = Short.valueOf((short) 1);
+                    Character c = Character.valueOf((char) 2);
+                    int[] values = new int[] { 5, 6, 7 };
+                    int x = values[b];
+                    int y = values[s];
+                    int z = values[c];
+                    //@ assert x == 5;
+                    //@ assert y == 6;
+                    //@ assert z == 7;
+                }
+                """), dir);
+    }
+
+    @Test
+    void conditionUnboxingNullSplits(@TempDir Path dir) throws Exception {
+        Proof proof = proof("ConditionUnboxingNullSplits",
+            clazz("ConditionUnboxingNullSplits", """
+                    /*@ normal_behavior
+                      @ requires true;
+                      @ ensures true;
+                      @*/
+                    public static void m() {
+                        Boolean z = null;
+                        if (z) {
+                        }
+                    }
+                    """), "m", dir);
+        assertFalse(proof.closed(), "null condition unboxing must not silently verify");
+        boolean falseGoal = proof.openGoals().stream().anyMatch(goal -> {
+            String label = goal.node().getNodeInfo().getBranchLabel();
+            boolean nullLabel = label != null && label.contains("Null");
+            return nullLabel || goal.sequent().succedent().isEmpty();
+        });
+        assertTrue(falseGoal, () -> "expected null/false branch, got: " + proof.openGoals());
+    }
+
 }

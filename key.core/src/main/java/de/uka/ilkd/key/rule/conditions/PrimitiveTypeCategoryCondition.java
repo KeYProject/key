@@ -38,7 +38,13 @@ public final class PrimitiveTypeCategoryCondition implements VariableCondition {
         /** Integral primitive types: byte, short, char, int and long. */
         INTEGRAL,
         /** Integral primitive types or boolean. */
-        INTEGRAL_OR_BOOLEAN
+        INTEGRAL_OR_BOOLEAN,
+        /** The boolean primitive type. */
+        BOOLEAN,
+        /**
+         * Integral primitive types that widen to {@code int}: byte, short, char and int.
+         */
+        SMALL_INTEGRAL
     }
 
     private final SchemaVariable type;
@@ -78,6 +84,8 @@ public final class PrimitiveTypeCategoryCondition implements VariableCondition {
             case INTEGRAL -> isIntegral(primitive);
             case INTEGRAL_OR_BOOLEAN -> primitive == PrimitiveType.JAVA_BOOLEAN
                     || isIntegral(primitive);
+            case BOOLEAN -> primitive == PrimitiveType.JAVA_BOOLEAN;
+            case SMALL_INTEGRAL -> isSmallIntegral(primitive);
         };
     }
 
@@ -92,6 +100,11 @@ public final class PrimitiveTypeCategoryCondition implements VariableCondition {
         return primitive == PrimitiveType.JAVA_BYTE || primitive == PrimitiveType.JAVA_SHORT
                 || primitive == PrimitiveType.JAVA_CHAR || primitive == PrimitiveType.JAVA_INT
                 || primitive == PrimitiveType.JAVA_LONG;
+    }
+
+    private static boolean isSmallIntegral(PrimitiveType primitive) {
+        return primitive == PrimitiveType.JAVA_BYTE || primitive == PrimitiveType.JAVA_SHORT
+                || primitive == PrimitiveType.JAVA_CHAR || primitive == PrimitiveType.JAVA_INT;
     }
 
     private static @Nullable KeYJavaType typeOf(Object instantiation,
@@ -128,6 +141,8 @@ public final class PrimitiveTypeCategoryCondition implements VariableCondition {
             case NUMERIC -> "\\isNumericType";
             case INTEGRAL -> "\\isIntegralType";
             case INTEGRAL_OR_BOOLEAN -> "\\isIntegralOrBooleanType";
+            case BOOLEAN -> "\\isBooleanType";
+            case SMALL_INTEGRAL -> "\\isSmallIntegralType";
         };
         return name + "(" + type + ")";
     }
