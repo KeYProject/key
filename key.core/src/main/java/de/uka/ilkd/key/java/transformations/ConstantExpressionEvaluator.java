@@ -8,6 +8,18 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.Optional;
 
+import de.uka.ilkd.key.java.ast.expression.ParenthesizedExpression;
+import de.uka.ilkd.key.java.ast.expression.literal.*;
+import de.uka.ilkd.key.java.ast.expression.operator.BinaryOperator;
+import de.uka.ilkd.key.java.ast.expression.operator.BinaryOperatorKind;
+import de.uka.ilkd.key.java.ast.expression.operator.Conditional;
+import de.uka.ilkd.key.java.ast.expression.operator.TypeCast;
+import de.uka.ilkd.key.java.ast.expression.operator.UnaryOperator;
+import de.uka.ilkd.key.java.ast.expression.operator.UnaryOperatorKind;
+import de.uka.ilkd.key.java.ast.reference.FieldReference;
+import de.uka.ilkd.key.java.ast.reference.TypeReference;
+import de.uka.ilkd.key.logic.op.ProgramVariable;
+
 import com.github.javaparser.StaticJavaParser;
 import com.github.javaparser.ast.Modifier.DefaultKeyword;
 import com.github.javaparser.ast.Node;
@@ -77,6 +89,23 @@ public class ConstantExpressionEvaluator {
     private Optional<Object> valueOf(Expression expr) {
         try {
             return Optional.of(expr.accept(new ConstantExpressionEvaluatorVisitor(), null));
+        } catch (RuntimeException e) {
+            return Optional.empty();
+        }
+    }
+
+    /**
+     * Returns the value of a constant expression in KeY's Java AST, including references to
+     * constant variables whose literal value is known. The value is an instance of {@link String}
+     * or of the wrapper class of its primitive type.
+     *
+     * @param expression the KeY Java AST expression
+     * @return the value, or empty if the expression is not a constant expression
+     */
+    public Optional<Object> valueOf(
+            de.uka.ilkd.key.java.ast.expression.Expression expression) {
+        try {
+            return Optional.of(new KeyExpressionEvaluator().evaluate(expression));
         } catch (RuntimeException e) {
             return Optional.empty();
         }
@@ -485,6 +514,346 @@ public class ConstantExpressionEvaluator {
         @Override
         public Object visit(TextBlockLiteralExpr n, Void arg) {
             return n.asString();
+        }
+    }
+
+    /**
+     * Evaluates constant expressions in KeY's Java AST with the same Java semantics as
+     * {@link ConstantExpressionEvaluatorVisitor}.
+     */
+    private static final class KeyExpressionEvaluator {
+
+        Object evaluate(de.uka.ilkd.key.java.ast.expression.Expression expression) {
+            return switch (expression) {
+                case IntLiteral i -> (int) i.getValue();
+                case LongLiteral l -> l.getValue();
+                case CharLiteral c -> (char) c.getValue();
+                case BooleanLiteral b -> b.getValue();
+                case StringLiteral s -> s.getContent();
+                case FloatLiteral f -> parseFloat(f.getValue());
+                case DoubleLiteral d -> parseDouble(d.getValue());
+                case ParenthesizedExpression p -> evaluate(p.getExpressionAt(0));
+                case UnaryOperator u -> unary(u);
+                case BinaryOperator b -> binary(b);
+                case TypeCast t -> cast(evaluate(t.getExpressionAt(0)), t.getTypeReference());
+                case Conditional c -> conditional(c);
+                case ProgramVariable v -> evaluateConstant(v);
+                case FieldReference f -> evaluateConstant(f.getProgramVariable());
+                default -> throw new IllegalArgumentException(
+                    "Not a constant expression: " + expression);
+            };
+        }
+
+        private static float parseFloat(String value) {
+            String text = value.replace("_", "");
+            if (text.endsWith("f") || text.endsWith("F")) {
+                text = text.substring(0, text.length() - 1);
+            }
+            return Float.parseFloat(text);
+        }
+
+        private static double parseDouble(String value) {
+            String text = value.replace("_", "");
+            if (text.endsWith("f") || text.endsWith("F")) {
+                text = text.substring(0, text.length() - 1);
+                return Float.parseFloat(text);
+            }
+            if (text.endsWith("d") || text.endsWith("D")) {
+                text = text.substring(0, text.length() - 1);
+            }
+            return Double.parseDouble(text);
+        }
+
+        private Object evaluateConstant(ProgramVariable variable) {
+            Literal value = variable.getCompileTimeConstant();
+            if (value == null) {
+                throw new IllegalArgumentException("Not a constant variable: " + variable);
+            }
+            return evaluate(value);
+        }
+
+        private Object unary(UnaryOperator operator) {
+            final Object value = evaluate(operator.getExpressionAt(0));
+            if (operator.getKind() == UnaryOperatorKind.LOGICAL_NOT) {
+                return !(Boolean) value;
+            }
+            final Number number = promote(value);
+            return switch (operator.getKind()) {
+                case POSITIVE -> number;
+                case NEGATIVE -> switch (number) {
+                    case Integer i -> -i;
+                    case Long l -> -l;
+                    case Float f -> -f;
+                    default -> -number.doubleValue();
+                };
+                case BINARY_NOT -> switch (number) {
+                    case Integer i -> ~i;
+                    case Long l -> ~l;
+                    default -> throw new IllegalArgumentException(
+                        "Not an integral constant: " + operator);
+                };
+                default -> throw new IllegalArgumentException(
+                    "Not a constant expression: " + operator);
+            };
+        }
+
+        private Object binary(BinaryOperator operator) {
+            final Object left = evaluate(operator.getExpressionAt(0));
+            final Object right = evaluate(operator.getExpressionAt(1));
+            if (left instanceof String || right instanceof String) {
+                return switch (operator.getKind()) {
+                    case PLUS -> left.toString() + right;
+                    case EQUALS -> left.equals(right);
+                    case NOT_EQUALS -> !left.equals(right);
+                    default -> throw new IllegalArgumentException(
+                        "Not a constant expression: " + operator);
+                };
+            }
+            if (left instanceof Boolean a && right instanceof Boolean b) {
+                return switch (operator.getKind()) {
+                    case LOGICAL_AND, BINARY_AND -> a && b;
+                    case LOGICAL_OR, BINARY_OR -> a || b;
+                    case BINARY_XOR, NOT_EQUALS -> !a.equals(b);
+                    case EQUALS -> a.equals(b);
+                    default -> throw new IllegalArgumentException(
+                        "Not a constant expression: " + operator);
+                };
+            }
+            return switch (operator.getKind()) {
+                case SHIFT_LEFT, SHIFT_RIGHT, UNSIGNED_SHIFT_RIGHT ->
+                    shift(operator.getKind(), promote(left), promote(right));
+                default -> {
+                    final Number type = promote(left, right);
+                    yield switch (type) {
+                        case Integer i -> compute(operator.getKind(), toInt(left), toInt(right));
+                        case Long l -> compute(operator.getKind(), promote(left).longValue(),
+                            promote(right).longValue());
+                        case Float f -> compute(operator.getKind(), promote(left).floatValue(),
+                            promote(right).floatValue());
+                        default -> compute(operator.getKind(), promote(left).doubleValue(),
+                            promote(right).doubleValue());
+                    };
+                }
+            };
+        }
+
+        private static int toInt(Object value) {
+            return promote(value).intValue();
+        }
+
+        private static Object shift(BinaryOperatorKind kind, Number left, Number right) {
+            if (!isIntegral(left) || !isIntegral(right)) {
+                throw new IllegalArgumentException("Not an integral shift");
+            }
+            final long distance = right.longValue();
+            if (left instanceof Integer i) {
+                return switch (kind) {
+                    case SHIFT_LEFT -> i << distance;
+                    case SHIFT_RIGHT -> i >> distance;
+                    default -> i >>> distance;
+                };
+            }
+            final long l = left.longValue();
+            return switch (kind) {
+                case SHIFT_LEFT -> l << distance;
+                case SHIFT_RIGHT -> l >> distance;
+                default -> l >>> distance;
+            };
+        }
+
+        private static boolean isIntegral(Number n) {
+            return n instanceof Integer || n instanceof Long;
+        }
+
+        private static Object compute(BinaryOperatorKind kind, int a, int b) {
+            return switch (kind) {
+                case PLUS -> a + b;
+                case MINUS -> a - b;
+                case TIMES -> a * b;
+                case DIVIDE -> a / b;
+                case MODULO -> a % b;
+                case BINARY_AND -> a & b;
+                case BINARY_OR -> a | b;
+                case BINARY_XOR -> a ^ b;
+                case LESS_THAN -> a < b;
+                case LESS_OR_EQUALS -> a <= b;
+                case GREATER_THAN -> a > b;
+                case GREATER_OR_EQUALS -> a >= b;
+                case EQUALS -> a == b;
+                case NOT_EQUALS -> a != b;
+                default -> throw new IllegalArgumentException("Not a constant operation: " + kind);
+            };
+        }
+
+        private static Object compute(BinaryOperatorKind kind, long a, long b) {
+            return switch (kind) {
+                case PLUS -> a + b;
+                case MINUS -> a - b;
+                case TIMES -> a * b;
+                case DIVIDE -> a / b;
+                case MODULO -> a % b;
+                case BINARY_AND -> a & b;
+                case BINARY_OR -> a | b;
+                case BINARY_XOR -> a ^ b;
+                case LESS_THAN -> a < b;
+                case LESS_OR_EQUALS -> a <= b;
+                case GREATER_THAN -> a > b;
+                case GREATER_OR_EQUALS -> a >= b;
+                case EQUALS -> a == b;
+                case NOT_EQUALS -> a != b;
+                default -> throw new IllegalArgumentException("Not a constant operation: " + kind);
+            };
+        }
+
+        private static Object compute(BinaryOperatorKind kind, float a, float b) {
+            return switch (kind) {
+                case PLUS -> a + b;
+                case MINUS -> a - b;
+                case TIMES -> a * b;
+                case DIVIDE -> a / b;
+                case MODULO -> a % b;
+                default -> compare(kind, a, b);
+            };
+        }
+
+        private static Object compute(BinaryOperatorKind kind, double a, double b) {
+            return switch (kind) {
+                case PLUS -> a + b;
+                case MINUS -> a - b;
+                case TIMES -> a * b;
+                case DIVIDE -> a / b;
+                case MODULO -> a % b;
+                default -> compare(kind, a, b);
+            };
+        }
+
+        private static Object compare(BinaryOperatorKind kind, double a, double b) {
+            return switch (kind) {
+                case LESS_THAN -> a < b;
+                case LESS_OR_EQUALS -> a <= b;
+                case GREATER_THAN -> a > b;
+                case GREATER_OR_EQUALS -> a >= b;
+                case EQUALS -> a == b;
+                case NOT_EQUALS -> a != b;
+                default -> throw new IllegalArgumentException("Not a constant comparison: " + kind);
+            };
+        }
+
+        private static Number promote(Object value) {
+            return switch (value) {
+                case Character c -> (int) c;
+                case Byte b -> b.intValue();
+                case Short s -> s.intValue();
+                default -> (Number) value;
+            };
+        }
+
+        private static Number promote(Object a, Object b) {
+            final Number x = promote(a);
+            final Number y = promote(b);
+            if (x instanceof Double || y instanceof Double) {
+                return 0.0;
+            }
+            if (x instanceof Float || y instanceof Float) {
+                return 0.0f;
+            }
+            if (x instanceof Long || y instanceof Long) {
+                return 0L;
+            }
+            return 0;
+        }
+
+        private static Object cast(Object value, TypeReference type) {
+            final de.uka.ilkd.key.java.ast.abstraction.Type javaType =
+                type.getKeYJavaType().getJavaType();
+            if (javaType instanceof de.uka.ilkd.key.java.ast.abstraction.PrimitiveType primitive) {
+                return cast(value, primitive);
+            }
+            if (value instanceof String
+                    && "java.lang.String".equals(type.getKeYJavaType().getFullName())) {
+                return value;
+            }
+            throw new IllegalArgumentException("Not a type of a constant: " + type);
+        }
+
+        private static Object cast(Object value,
+                de.uka.ilkd.key.java.ast.abstraction.PrimitiveType type) {
+            switch (type.getName()) {
+                case "boolean" -> {
+                    return (Boolean) value;
+                }
+                case "byte", "short", "char", "int", "long", "float", "double" -> {
+                    final Number n = promote(value);
+                    return switch (type.getName()) {
+                        case "byte" -> (byte) (n instanceof Long ? n.longValue() : n.intValue());
+                        case "short" -> (short) (n instanceof Long ? n.longValue() : n.intValue());
+                        case "char" -> (char) (n instanceof Long ? n.longValue() : n.intValue());
+                        case "int" -> n.intValue();
+                        case "long" -> n.longValue();
+                        case "float" -> n.floatValue();
+                        case "double" -> n.doubleValue();
+                        default -> throw new IllegalArgumentException(
+                            "Not a type of a constant: " + type);
+                    };
+                }
+                default -> throw new IllegalArgumentException("Not a type of a constant: " + type);
+            }
+        }
+
+        private Object conditional(Conditional conditional) {
+            final boolean condition = (Boolean) evaluate(conditional.getExpressionAt(0));
+            final Object then = evaluate(conditional.getExpressionAt(1));
+            final Object otherwise = evaluate(conditional.getExpressionAt(2));
+            final Object value = condition ? then : otherwise;
+            if (then.getClass() == otherwise.getClass()) {
+                return value;
+            }
+            return cast(value, typeOfConditional(then, otherwise));
+        }
+
+        private static de.uka.ilkd.key.java.ast.abstraction.PrimitiveType typeOfConditional(
+                Object a, Object b) {
+            if (a instanceof Byte && b instanceof Short
+                    || a instanceof Short && b instanceof Byte) {
+                return de.uka.ilkd.key.java.ast.abstraction.PrimitiveType.JAVA_SHORT;
+            }
+            if (a instanceof Integer i && isRepresentable(i, b)) {
+                return typeOf(b);
+            }
+            if (b instanceof Integer i && isRepresentable(i, a)) {
+                return typeOf(a);
+            }
+            return typeOf(promote(a, b));
+        }
+
+        private static boolean isRepresentable(int i, Object o) {
+            return o instanceof Byte && i == (byte) i || o instanceof Short && i == (short) i
+                    || o instanceof Character && i == (char) i;
+        }
+
+        private static de.uka.ilkd.key.java.ast.abstraction.PrimitiveType typeOf(Object value) {
+            if (value instanceof Boolean) {
+                return de.uka.ilkd.key.java.ast.abstraction.PrimitiveType.JAVA_BOOLEAN;
+            }
+            if (value instanceof Character) {
+                return de.uka.ilkd.key.java.ast.abstraction.PrimitiveType.JAVA_CHAR;
+            }
+            if (value instanceof Byte) {
+                return de.uka.ilkd.key.java.ast.abstraction.PrimitiveType.JAVA_BYTE;
+            }
+            if (value instanceof Short) {
+                return de.uka.ilkd.key.java.ast.abstraction.PrimitiveType.JAVA_SHORT;
+            }
+            if (value instanceof Long) {
+                return de.uka.ilkd.key.java.ast.abstraction.PrimitiveType.JAVA_LONG;
+            }
+            if (value instanceof Float) {
+                return de.uka.ilkd.key.java.ast.abstraction.PrimitiveType.JAVA_FLOAT;
+            }
+            if (value instanceof Double) {
+                return de.uka.ilkd.key.java.ast.abstraction.PrimitiveType.JAVA_DOUBLE;
+            }
+            return de.uka.ilkd.key.java.ast.abstraction.PrimitiveType.JAVA_INT;
         }
     }
 }
