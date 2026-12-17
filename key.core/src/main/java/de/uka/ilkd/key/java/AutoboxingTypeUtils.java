@@ -295,6 +295,17 @@ public final class AutoboxingTypeUtils {
                 // Rule 6: binary numeric promotion.
                 return numericOrBoolean(ConditionalKind.NUMERIC, promoted, javaInfo);
             }
+            // Fall back to KeY's extended numeric promotion for \bigint and \real, matching
+            // PromotedTypeCondition.binaryPromotion.
+            try {
+                KeYJavaType promotedKjt = tc.getPromotedType(javaInfo.getKeYJavaType(thenPrimitive),
+                    javaInfo.getKeYJavaType(elsePrimitive));
+                if (promotedKjt != null && promotedKjt.getJavaType() instanceof PrimitiveType p) {
+                    return numericOrBoolean(ConditionalKind.NUMERIC, p, javaInfo);
+                }
+            } catch (RuntimeException e) {
+                // Unsupported primitive pair: not a valid conditional.
+            }
             return null;
         }
 

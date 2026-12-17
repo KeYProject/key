@@ -2027,11 +2027,11 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
     }
 
     /**
-     * Returns the value of a static constant variable (JLS 4.12.4) as a literal of its type, or
-     * null for any other variable.
+     * Returns the value of a constant variable (JLS 4.12.4) as a literal of its type, or null for
+     * any other variable.
      */
     private @Nullable Literal getCompileTimeConstantInitializer(FullVariableDeclarator spec) {
-        if (!spec.isFinal || !spec.isStatic) {
+        if (!spec.isFinal) {
             return null;
         }
         return evaluator.valueOf(spec.decl).map(JP2KeYVisitor::toLiteral).orElse(null);
@@ -2041,11 +2041,15 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         return switch (value) {
             case Boolean b -> BooleanLiteral.getBooleanLiteral(b);
             case Character c -> new CharLiteral(c);
+            case Byte b -> new IntLiteral(b.intValue());
+            case Short s -> new IntLiteral(s.intValue());
+            case Integer i -> new IntLiteral(i);
             case Long l -> new LongLiteral(l);
             case Float f -> new FloatLiteral(f);
             case Double d -> new DoubleLiteral(d);
             case String s -> new StringLiteral(StringLiteral.quote(s));
-            default -> new IntLiteral(((Number) value).intValue());
+            default -> throw new IllegalArgumentException(
+                "Unsupported constant value of type " + value.getClass().getName());
         };
     }
 
@@ -2074,14 +2078,15 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
 
             final Literal compileTimeConstant = getCompileTimeConstantInitializer(decl);
 
-            if (compileTimeConstant == null) {
+            if (decl.isStatic && compileTimeConstant != null) {
+                pv = new ProgramConstant(pen, requireTypeReference(t),
+                    getKeYJavaType(refType), decl.isStatic, compileTimeConstant);
+            } else {
+                // Final instance fields that are constant variables keep their heap/field
+                // location and only carry the value for constant expression evaluation.
                 pv = new LocationVariable(pen, requireTypeReference(t),
                     getKeYJavaType(refType), decl.isStatic, decl.isModel,
-                    decl.isGhost, decl.isFinal);
-            } else {
-                pv = new ProgramConstant(pen, requireTypeReference(t),
-                    getKeYJavaType(refType), decl.isStatic,
-                    compileTimeConstant);
+                    decl.isGhost, decl.isFinal, compileTimeConstant);
             }
         } else {
             pv = (ProgramVariable) ((VariableSpecification) varSpec).getProgramVariable();

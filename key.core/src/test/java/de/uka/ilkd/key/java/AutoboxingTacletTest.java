@@ -13,9 +13,13 @@ import java.util.Set;
 import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.abstraction.PrimitiveType;
+import de.uka.ilkd.key.java.ast.expression.literal.IntLiteral;
 import de.uka.ilkd.key.logic.op.IProgramMethod;
+import de.uka.ilkd.key.logic.op.ProgramConstant;
+import de.uka.ilkd.key.logic.op.ProgramVariable;
 import de.uka.ilkd.key.proof.Node;
 import de.uka.ilkd.key.proof.Proof;
+import de.uka.ilkd.key.settings.Configuration;
 import de.uka.ilkd.key.settings.ProofIndependentSettings;
 import de.uka.ilkd.key.settings.ProofSettings;
 import de.uka.ilkd.key.strategy.StrategyProperties;
@@ -23,10 +27,12 @@ import de.uka.ilkd.key.util.ProofStarter;
 
 import org.key_project.logic.TermCreationException;
 
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -37,11 +43,22 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AutoboxingTacletTest {
 
+    private static Configuration proofSettings;
+    private static boolean useJml;
+
     @BeforeAll
     static void enableJml() {
+        proofSettings = ProofSettings.DEFAULT_SETTINGS.asConfiguration();
+        useJml = ProofIndependentSettings.DEFAULT_INSTANCE.getGeneralSettings().isUseJML();
         ProofSettings.DEFAULT_SETTINGS.getStrategySettings()
                 .setActiveStrategyProperties(new StrategyProperties());
         ProofIndependentSettings.DEFAULT_INSTANCE.getGeneralSettings().setUseJML(true);
+    }
+
+    @AfterAll
+    static void restoreSettings() {
+        ProofSettings.DEFAULT_SETTINGS.readSettings(proofSettings);
+        ProofIndependentSettings.DEFAULT_INSTANCE.getGeneralSettings().setUseJML(useJml);
     }
 
     private static KeYEnvironment<?> environment(String className, String source, Path dir)
@@ -235,6 +252,41 @@ class AutoboxingTacletTest {
     }
 
     @Test
+    void constantFieldsCarryCompileTimeLiteral(@TempDir Path dir) throws Exception {
+        KeYEnvironment<?> env = environment("ConstantFields", clazz("ConstantFields", """
+                final int INSTANCE_INT = 5;
+                final byte INSTANCE_BYTE = (byte) 3;
+                final short INSTANCE_SHORT = 7;
+                static final byte STATIC_BYTE = 9;
+                """), dir);
+        try {
+            JavaInfo javaInfo = env.getServices().getJavaInfo();
+            KeYJavaType cls = javaInfo.getKeYJavaType("ConstantFields");
+            ProgramVariable instanceInt = javaInfo.getAttribute("INSTANCE_INT", cls);
+            assertNotNull(instanceInt);
+            assertFalse(instanceInt.isStatic());
+            assertTrue(instanceInt.getCompileTimeConstant() instanceof IntLiteral);
+            assertEquals(5, ((IntLiteral) instanceInt.getCompileTimeConstant()).getValue());
+
+            ProgramVariable instanceByte = javaInfo.getAttribute("INSTANCE_BYTE", cls);
+            assertNotNull(instanceByte);
+            assertFalse(instanceByte.isStatic());
+            assertEquals(3, ((IntLiteral) instanceByte.getCompileTimeConstant()).getValue());
+
+            ProgramVariable instanceShort = javaInfo.getAttribute("INSTANCE_SHORT", cls);
+            assertNotNull(instanceShort);
+            assertEquals(7, ((IntLiteral) instanceShort.getCompileTimeConstant()).getValue());
+
+            ProgramVariable staticByte = javaInfo.getAttribute("STATIC_BYTE", cls);
+            assertNotNull(staticByte);
+            assertTrue(staticByte instanceof ProgramConstant);
+            assertEquals(9, ((IntLiteral) staticByte.getCompileTimeConstant()).getValue());
+        } finally {
+            env.dispose();
+        }
+    }
+
+    @Test
     void nullUnboxingSplits(@TempDir Path dir) throws Exception {
         Proof proof = proof("NullUnboxingSplits", clazz("NullUnboxingSplits", """
                 /*@ normal_behavior
@@ -317,10 +369,10 @@ class AutoboxingTacletTest {
             Node node = it.next();
             if (node.getAppliedRuleApp() != null) {
                 String rule = node.getAppliedRuleApp().rule().name().toString();
-                assertFalse(rule.startsWith("autoboxing_binary_eq"),
+                assertFalse(rule.startsWith("autoboxing_binary_equal"),
                     () -> "mixed equality autoboxing rule must not apply to wrapper/wrapper: "
                         + rule);
-                assertFalse(rule.startsWith("autoboxing_binary_ne"),
+                assertFalse(rule.startsWith("autoboxing_binary_not_equal"),
                     () -> "mixed equality autoboxing rule must not apply to wrapper/wrapper: "
                         + rule);
             }
@@ -435,6 +487,202 @@ class AutoboxingTacletTest {
                     }
                     """), dir);
         assertNoAutoboxingRuleApplied(proof, 1);
+    }
+
+    @Test
+    void illegalBooleanArithmeticIsNotConverted(@TempDir Path dir) throws Exception {
+        Proof proof = proofToleratingFailure("IllegalBooleanArithmetic",
+            clazz("IllegalBooleanArithmetic", """
+                    /*@ normal_behavior
+                      @ requires true;
+                      @ ensures true;
+                      @*/
+                    public static void m() {
+                        Boolean a = Boolean.valueOf(true);
+                        Boolean b = Boolean.valueOf(false);
+                        int r = a + b;
+                    }
+                    """), dir);
+        assertNoAutoboxingRuleApplied(proof, 1);
+    }
+
+    @Test
+    void illegalBooleanRelationalIsNotConverted(@TempDir Path dir) throws Exception {
+        Proof proof = proofToleratingFailure("IllegalBooleanRelational",
+            clazz("IllegalBooleanRelational", """
+                    /*@ normal_behavior
+                      @ requires true;
+                      @ ensures true;
+                      @*/
+                    public static void m() {
+                        Boolean a = Boolean.valueOf(true);
+                        Boolean b = Boolean.valueOf(false);
+                        boolean r = a < b;
+                    }
+                    """), dir);
+        assertNoAutoboxingRuleApplied(proof, 1);
+    }
+
+    @Test
+    void illegalIntegerLogicalOperatorIsNotConverted(@TempDir Path dir) throws Exception {
+        Proof proof = proofToleratingFailure("IllegalIntegerLogical",
+            clazz("IllegalIntegerLogical", """
+                    /*@ normal_behavior
+                      @ requires true;
+                      @ ensures true;
+                      @*/
+                    public static void m() {
+                        Integer a = Integer.valueOf(1);
+                        Integer b = Integer.valueOf(2);
+                        boolean r = a && b;
+                    }
+                    """), dir);
+        assertNoAutoboxingRuleApplied(proof, 1);
+    }
+
+    @Test
+    void illegalBooleanShiftOperandsAreNotConverted(@TempDir Path dir) throws Exception {
+        Proof left = proofToleratingFailure("IllegalBooleanShiftLeft",
+            clazz("IllegalBooleanShiftLeft", """
+                    /*@ normal_behavior
+                      @ requires true;
+                      @ ensures true;
+                      @*/
+                    public static void m() {
+                        Boolean a = Boolean.valueOf(true);
+                        int r = a << 1;
+                    }
+                    """), dir);
+        assertNoAutoboxingRuleApplied(left, 1);
+
+        Proof right = proofToleratingFailure("IllegalBooleanShiftRight",
+            clazz("IllegalBooleanShiftRight", """
+                    /*@ normal_behavior
+                      @ requires true;
+                      @ ensures true;
+                      @*/
+                    public static void m() {
+                        Integer a = Integer.valueOf(1);
+                        Boolean b = Boolean.valueOf(true);
+                        int r = a << b;
+                    }
+                    """), dir);
+        assertNoAutoboxingRuleApplied(right, 1);
+
+        Proof primitiveLeft = proofToleratingFailure("IllegalBooleanShiftPrimitiveLeft",
+            clazz("IllegalBooleanShiftPrimitiveLeft", """
+                    /*@ normal_behavior
+                      @ requires true;
+                      @ ensures true;
+                      @*/
+                    public static void m() {
+                        Boolean b = Boolean.valueOf(true);
+                        int r = 1 << b;
+                    }
+                    """), dir);
+        assertNoAutoboxingRuleApplied(primitiveLeft, 1);
+    }
+
+    @Test
+    void illegalUnaryOperatorsAreNotConverted(@TempDir Path dir) throws Exception {
+        Proof minus = proofToleratingFailure("IllegalUnaryMinusBoolean",
+            clazz("IllegalUnaryMinusBoolean", """
+                    /*@ normal_behavior
+                      @ requires true;
+                      @ ensures true;
+                      @*/
+                    public static void m() {
+                        Boolean b = Boolean.valueOf(true);
+                        int r = -b;
+                    }
+                    """), dir);
+        assertNoAutoboxingRuleApplied(minus, 1);
+
+        Proof plus = proofToleratingFailure("IllegalUnaryPlusBoolean",
+            clazz("IllegalUnaryPlusBoolean", """
+                    /*@ normal_behavior
+                      @ requires true;
+                      @ ensures true;
+                      @*/
+                    public static void m() {
+                        Boolean b = Boolean.valueOf(true);
+                        int r = +b;
+                    }
+                    """), dir);
+        assertNoAutoboxingRuleApplied(plus, 1);
+
+        Proof bitnot = proofToleratingFailure("IllegalBitNotDouble",
+            clazz("IllegalBitNotDouble", """
+                    /*@ normal_behavior
+                      @ requires true;
+                      @ ensures true;
+                      @*/
+                    public static void m() {
+                        Double d = Double.valueOf(1.0);
+                        long r = ~d;
+                    }
+                    """), dir);
+        assertNoAutoboxingRuleApplied(bitnot, 1);
+
+        Proof not = proofToleratingFailure("IllegalNotInteger",
+            clazz("IllegalNotInteger", """
+                    /*@ normal_behavior
+                      @ requires true;
+                      @ ensures true;
+                      @*/
+                    public static void m() {
+                        Integer i = Integer.valueOf(1);
+                        boolean r = !i;
+                    }
+                    """), dir);
+        assertNoAutoboxingRuleApplied(not, 1);
+    }
+
+    @Test
+    void illegalBitwiseOperatorsAreNotConverted(@TempDir Path dir) throws Exception {
+        Proof proof = proofToleratingFailure("IllegalBitwiseDouble",
+            clazz("IllegalBitwiseDouble", """
+                    /*@ normal_behavior
+                      @ requires true;
+                      @ ensures true;
+                      @*/
+                    public static void m() {
+                        Double a = Double.valueOf(1.0);
+                        Double b = Double.valueOf(2.0);
+                        double r = a & b;
+                    }
+                    """), dir);
+        assertNoAutoboxingRuleApplied(proof, 1);
+    }
+
+    @Test
+    void illegalReturnOperatorsAreNotConverted(@TempDir Path dir) throws Exception {
+        Proof addition = proofToleratingFailure("IllegalReturnAddition",
+            clazz("IllegalReturnAddition", """
+                    /*@ normal_behavior
+                      @ requires true;
+                      @ ensures true;
+                      @*/
+                    public static int m() {
+                        Boolean a = Boolean.valueOf(true);
+                        Boolean b = Boolean.valueOf(false);
+                        return a + b;
+                    }
+                    """), dir);
+        assertNoAutoboxingRuleApplied(addition, 1);
+
+        Proof unary = proofToleratingFailure("IllegalReturnUnaryMinus",
+            clazz("IllegalReturnUnaryMinus", """
+                    /*@ normal_behavior
+                      @ requires true;
+                      @ ensures true;
+                      @*/
+                    public static int m() {
+                        Boolean b = Boolean.valueOf(true);
+                        return -b;
+                    }
+                    """), dir);
+        assertNoAutoboxingRuleApplied(unary, 1);
     }
 
     private static Proof proofToleratingFailure(String className, String source, Path dir)

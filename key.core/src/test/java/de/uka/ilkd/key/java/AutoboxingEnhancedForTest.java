@@ -10,11 +10,13 @@ import java.nio.file.Path;
 import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.logic.op.IProgramMethod;
 import de.uka.ilkd.key.proof.Proof;
+import de.uka.ilkd.key.settings.Configuration;
 import de.uka.ilkd.key.settings.ProofIndependentSettings;
 import de.uka.ilkd.key.settings.ProofSettings;
 import de.uka.ilkd.key.strategy.StrategyProperties;
 import de.uka.ilkd.key.util.ProofStarter;
 
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -26,8 +28,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AutoboxingEnhancedForTest {
 
+    private static Configuration proofSettings;
+    private static boolean useJml;
+
     @BeforeAll
     static void enableJml() {
+        proofSettings = ProofSettings.DEFAULT_SETTINGS.asConfiguration();
+        useJml = ProofIndependentSettings.DEFAULT_INSTANCE.getGeneralSettings().isUseJML();
         var properties = new StrategyProperties();
         properties.setProperty(StrategyProperties.LOOP_OPTIONS_KEY,
             StrategyProperties.LOOP_SCOPE_EXPAND);
@@ -36,7 +43,18 @@ class AutoboxingEnhancedForTest {
         ProofIndependentSettings.DEFAULT_INSTANCE.getGeneralSettings().setUseJML(true);
     }
 
+    @AfterAll
+    static void restoreSettings() {
+        ProofSettings.DEFAULT_SETTINGS.readSettings(proofSettings);
+        ProofIndependentSettings.DEFAULT_INSTANCE.getGeneralSettings().setUseJML(useJml);
+    }
+
     private static Proof proof(String className, String source, Path dir) throws Exception {
+        return proof(className, source, dir, null);
+    }
+
+    private static Proof proof(String className, String source, Path dir, String loopTreatment)
+            throws Exception {
         Path sub = Files.createDirectories(dir.resolve(className));
         Path file = sub.resolve(className + ".java");
         Files.writeString(file, source);
@@ -48,6 +66,13 @@ class AutoboxingEnhancedForTest {
                     .findFirst()
                     .orElseThrow(() -> new AssertionError("no contract for m"));
             Proof proof = env.createProof(contract.createProofObl(env.getInitConfig()));
+            if (loopTreatment != null) {
+                var properties =
+                    proof.getSettings().getStrategySettings().getActiveStrategyProperties();
+                properties.setProperty(StrategyProperties.LOOP_OPTIONS_KEY, loopTreatment);
+                proof.setActiveStrategy(
+                    proof.getActiveStrategyFactory().create(proof, properties));
+            }
             ProofStarter starter = new ProofStarter(false);
             starter.init(proof);
             starter.start();
@@ -58,7 +83,12 @@ class AutoboxingEnhancedForTest {
     }
 
     private static void prove(String className, String source, Path dir) throws Exception {
-        Proof proof = proof(className, source, dir);
+        prove(className, source, dir, null);
+    }
+
+    private static void prove(String className, String source, Path dir, String loopTreatment)
+            throws Exception {
+        Proof proof = proof(className, source, dir, loopTreatment);
         assertTrue(proof.closed(), () -> "Proof did not close. Open goals: " + proof.openGoals());
     }
 
@@ -241,6 +271,129 @@ class AutoboxingEnhancedForTest {
                     }
 
                     return sum;
+                }
+                """), dir);
+    }
+
+    @Test
+    void enhancedForBoxingLoopInvariant(@TempDir Path dir) throws Exception {
+        prove("EnhancedForBoxingInvariant", clazz("EnhancedForBoxingInvariant", """
+                /*@ normal_behavior
+                  @ requires arr != null;
+                  @ ensures \\result == arr.length;
+                  @ assignable \\nothing;
+                  @*/
+                public static int m(int[] arr) {
+                    int count = 0;
+
+                    /*@ loop_invariant
+                      @   arr != null && 0 <= \\index && \\index <= arr.length
+                      @   && count == \\index;
+                      @ assignable count;
+                      @ decreases arr.length - \\index;
+                      @*/
+                    for (Integer el : arr) {
+                        count++;
+                    }
+
+                    return count;
+                }
+                """), dir, StrategyProperties.LOOP_SCOPE_INV_TACLET);
+    }
+
+    @Test
+    void enhancedForUnboxingLoopInvariant(@TempDir Path dir) throws Exception {
+        prove("EnhancedForUnboxingInvariant", clazz("EnhancedForUnboxingInvariant", """
+                /*@ normal_behavior
+                  @ requires arr != null
+                  @   && (\\forall int i; 0 <= i && i < arr.length; arr[i] != null);
+                  @ ensures \\result == arr.length;
+                  @ assignable \\nothing;
+                  @*/
+                public static int m(Integer[] arr) {
+                    int count = 0;
+
+                    /*@ loop_invariant
+                      @   arr != null && 0 <= \\index && \\index <= arr.length
+                      @   && count == \\index;
+                      @ assignable count;
+                      @ decreases arr.length - \\index;
+                      @*/
+                    for (int el : arr) {
+                        count++;
+                    }
+
+                    return count;
+                }
+                """), dir, StrategyProperties.LOOP_SCOPE_INV_TACLET);
+    }
+
+    @Test
+    void enhancedForUnboxingLoopContract(@TempDir Path dir) throws Exception {
+        prove("EnhancedForUnboxingContract", clazz("EnhancedForUnboxingContract", """
+                /*@ normal_behavior
+                  @ requires arr != null;
+                  @ ensures \\result == arr.length;
+                  @ assignable \\nothing;
+                  @*/
+                public static int m(Integer[] arr) {
+                    int count = 0;
+
+                    /*@ loop_contract normal_behavior
+                      @ requires arr != null && 0 <= \\index && \\index <= arr.length;
+                      @ requires (\\forall int i; 0 <= i && i < arr.length; arr[i] != null);
+                      @ requires count == \\index;
+                      @ ensures count == arr.length;
+                      @ assignable \\nothing;
+                      @ decreases arr.length - \\index;
+                      @*/
+                    for (int el : arr) {
+                        count++;
+                    }
+
+                    return count;
+                }
+                """), dir);
+    }
+
+    @Test
+    void enhancedForBoxingLabeledContinue(@TempDir Path dir) throws Exception {
+        prove("EnhancedForBoxingLabel", clazz("EnhancedForBoxingLabel", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    int[] a = { 1, 2, 3 };
+                    int s = 0;
+                    outer: for (Integer x : a) {
+                        if (x == 2) {
+                            continue outer;
+                        }
+                        s += x;
+                    }
+                    //@ assert s == 4;
+                }
+                """), dir);
+    }
+
+    @Test
+    void enhancedForUnboxingLabeledContinue(@TempDir Path dir) throws Exception {
+        prove("EnhancedForUnboxingLabel", clazz("EnhancedForUnboxingLabel", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer[] a = { 1, 2, 3 };
+                    int s = 0;
+                    outer: for (int x : a) {
+                        if (x == 2) {
+                            continue outer;
+                        }
+                        s += x;
+                    }
+                    //@ assert s == 4;
                 }
                 """), dir);
     }
