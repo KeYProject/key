@@ -26,6 +26,8 @@ import de.uka.ilkd.key.scripts.ScriptBlock;
 import de.uka.ilkd.key.scripts.ScriptCommandAst;
 import de.uka.ilkd.key.settings.Configuration;
 import de.uka.ilkd.key.settings.ProofSettings;
+import de.uka.ilkd.key.speclang.PositionedString;
+import de.uka.ilkd.key.speclang.njml.JmlFacade;
 import de.uka.ilkd.key.speclang.njml.JmlIO;
 import de.uka.ilkd.key.speclang.njml.JmlParser;
 import de.uka.ilkd.key.speclang.njml.JmlParserBaseVisitor;
@@ -82,7 +84,8 @@ public abstract class KeyAst<T extends ParserRuleContext> {
     /// Get the text of the parse tree as a cut out of the original input stream.
     /// Hence, Spaces and comments should be preserved.
     public String getText() {
-        var interval = new Interval(ctx.start.getStartIndex(), ctx.stop.getStopIndex() + 1);
+        // both ends of an interval are inclusive
+        var interval = new Interval(ctx.start.getStartIndex(), ctx.stop.getStopIndex());
         return ctx.start.getInputStream().getText(interval);
     }
 
@@ -214,17 +217,35 @@ public abstract class KeyAst<T extends ParserRuleContext> {
         }
     }
 
-    public static class SetStatementContext extends KeyAst<JmlParser.Set_statementContext> {
+    /// An assignment of a JML expression to a ghost variable: a set statement (JML RM §11.7) or the
+    /// initializer of a ghost field (JML RM §7.5).
+    public static class SetStatementContext extends KeyAst<ParserRuleContext> {
+        private final Expression assignee;
+        private final Expression value;
+
         public SetStatementContext(JmlParser.@NonNull Set_statementContext ctx) {
             super(ctx);
+            this.assignee = new Expression(ctx.assignee);
+            this.value = new Expression(ctx.value);
+        }
+
+        /// Creates the assignment of an initializer to its ghost field.
+        ///
+        /// @param ctx the declarator of the ghost field, with an initializer
+        public SetStatementContext(JmlParser.@NonNull DeclaratorContext ctx) {
+            super(ctx);
+            this.assignee = new Expression((JmlParser.ExpressionContext) JmlFacade
+                    .parseExpr(new PositionedString(ctx.IDENT().getText(),
+                        Location.fromToken(ctx.start))));
+            this.value = new Expression(ctx.initialiser().expression());
         }
 
         public Expression getAssignee() {
-            return new Expression(ctx.assignee);
+            return assignee;
         }
 
         public Expression getValue() {
-            return new Expression(ctx.value);
+            return value;
         }
     }
 

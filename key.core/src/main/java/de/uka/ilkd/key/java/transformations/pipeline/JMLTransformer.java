@@ -146,18 +146,24 @@ public final class JMLTransformer extends JavaTransformerAbstract {
 
     /**
      * Transform the given ghost or model field declaration into a "real" field declaration, and
-     * attach modifiers.
+     * attach modifiers. The field declaration has no initializer, see {@link #initialize}.
      *
      * @param decl the given textual model/ghost field declaration
      * @return the newly created FieldDeclaration
      * @throws SLTranslationException
      */
-    private @NonNull FieldDeclaration transformClassFieldDecl(TextualJMLFieldDecl decl)
-            throws SLTranslationException {
+    private @NonNull FieldDeclaration transformClassFieldDecl(TextualJMLFieldDecl decl,
+            TypeDeclaration<?> td) throws SLTranslationException {
         NodeList<Modifier> modifiers = new NodeList<>();
         for (JMLModifier m : decl.getModifiers()) {
             Modifier mod = new Modifier(m.getParserKeyword());
             modifiers.add(mod);
+        }
+        // a JML field of an interface is static unless it is declared instance (JML RM §9.1.7)
+        if (td instanceof ClassOrInterfaceDeclaration type && type.isInterface()
+                && !decl.getModifiers().contains(JMLModifier.INSTANCE)
+                && !decl.getModifiers().contains(JMLModifier.STATIC)) {
+            modifiers.add(new Modifier(Modifier.DefaultKeyword.STATIC));
         }
 
         final var dims = decl.getDecl().typespec().dims();
@@ -170,8 +176,14 @@ public final class JMLTransformer extends JavaTransformerAbstract {
         String name = decl.getDeclarator().IDENT().getText();
 
         // TODO Copy position from textual jml field decl
-        FieldDeclaration fieldDecl = new FieldDeclaration(
-            modifiers, new VariableDeclarator(type, name));
+        if (decl.getModifiers().contains(JMLModifier.MODEL)
+                && decl.getDeclarator().initialiser() != null) {
+            throw new SLTranslationException("The model field " + name
+                + " has an initializer. A model field has no initializer (JML RM §17.2).",
+                decl.getLocation());
+        }
+        FieldDeclaration fieldDecl =
+            new FieldDeclaration(modifiers, new VariableDeclarator(type, name));
 
         if (decl.getModifiers().contains(JMLModifier.INSTANCE)
                 && decl.getModifiers().contains(JMLModifier.STATIC)) {
@@ -213,10 +225,120 @@ public final class JMLTransformer extends JavaTransformerAbstract {
         var expr = new VariableDeclarationExpr(type, name);
         expr.setModifiers(modifiers);
         if (decl.getDeclarator().initialiser() != null) {
-            var init = decl.getDeclarator().initialiser().expression().getText();
-            expr.getVariables().getFirst().setInitializer(StaticJavaParser.parseExpression(init));
+            // the text as written: ParserRuleContext.getText() leaves out the spaces
+            String initializer =
+                new KeyAst.Expression(decl.getDeclarator().initialiser().expression()).getText();
+            expr.getVariables().getFirst()
+                    .setInitializer(StaticJavaParser.parseExpression(initializer));
         }
         return new ExpressionStmt(expr);
+    }
+
+    /**
+     * Adds the ghost or model field of a JML comment to a type. The field has the textual position
+     * of its declaration, which orders its initializer among the others (JLS 12.4.2, 12.5).
+     *
+     * @param td the type
+     * @param decl the declaration of the field
+     * @param source the file of the declaration
+     * @param previous the member after which the field is added
+     * @return the field
+     */
+    private FieldDeclaration addJmlField(TypeDeclaration<?> td, TextualJMLFieldDecl decl,
+            @Nullable URI source, BodyDeclaration<?> previous) throws SLTranslationException {
+        FieldDeclaration field = transformClassFieldDecl(decl, td);
+        qualifyTypes(field, td, source, decl);
+        checkNoFieldOfSameName(td, field, decl.getLocation());
+        insertAfter(td, field, previous);
+        if (decl.getDeclarator().initialiser() != null) {
+            initialize(td, field, decl);
+        }
+        return field;
+    }
+
+    /**
+     * Adds the execution of the initializer of a ghost field (JML RM §7.5). The initializer is a
+     * JML expression, like that of a ghost variable (JML RM §11.3). A set statement assigns it to
+     * the field. The class initialization executes the statement of a static field, see
+     * {@link TransformationPipelineServices#KEY_GHOST_INITIALIZER}. The constructors execute the
+     * statement of an instance field, see {@link TransformationPipelineServices#objectInitializer}.
+     *
+     * @param td the type
+     * @param field the ghost field, a member of the type
+     * @param decl the declaration of the field, with an initializer
+     */
+    private static void initialize(TypeDeclaration<?> td, FieldDeclaration field,
+            TextualJMLFieldDecl decl) throws SLTranslationException {
+        final Statement assignment =
+            setStatement(new KeyAst.SetStatementContext(decl.getDeclarator()));
+        // JavaParser counts every field of an interface as static
+        if (field.hasModifier(Modifier.DefaultKeyword.STATIC)) {
+            field.setData(TransformationPipelineServices.KEY_GHOST_INITIALIZER, assignment);
+        } else if (td instanceof ClassOrInterfaceDeclaration type && type.isInterface()) {
+            throw new SLTranslationException("KeY does not support the initializer of the"
+                + " instance ghost field " + field.getVariable(0).getNameAsString()
+                + " of an interface.", decl.getLocation());
+        } else {
+            addToNormalForms(td, field, TransformationPipelineServices.objectInitializer(td,
+                field, new BlockStmt(new NodeList<>(assignment))));
+        }
+    }
+
+    /**
+     * Inserts a member after another member of a type, or at its end if the other one is no
+     * member of it.
+     */
+    private static void insertAfter(TypeDeclaration<?> td, BodyDeclaration<?> member,
+            BodyDeclaration<?> previous) {
+        int index = indexOf(td, previous);
+        if (index < 0) {
+            td.addMember(member);
+        } else {
+            td.getMembers().add(index + 1, member);
+        }
+    }
+
+    /** Returns the index of a member of a type, compared by identity, or -1. */
+    private static int indexOf(TypeDeclaration<?> td, Node member) {
+        for (int index = 0; index < td.getMembers().size(); index++) {
+            if (td.getMembers().get(index) == member) {
+                return index;
+            }
+        }
+        return -1;
+    }
+
+    /**
+     * Adds the statement that executes the initializer of an instance ghost field to the normal
+     * forms {@code $init} of the constructors of its class. The statement follows the initializers
+     * of the members that precede the field (JLS 12.5). The JML transformation adds the ghost
+     * fields after the normal forms exist.
+     *
+     * @param td the class
+     * @param field the ghost field, a member of the class
+     * @param initializer the statement, marked with
+     *        {@link TransformationPipelineServices#KEY_INITIALIZER_OF}
+     */
+    private static void addToNormalForms(TypeDeclaration<?> td, FieldDeclaration field,
+            Statement initializer) {
+        int position = indexOf(td, field);
+        for (MethodDeclaration normalForm : td
+                .getMethodsByName(PipelineConstants.CONSTRUCTOR_NORMALFORM_IDENTIFIER)) {
+            BlockStmt body = normalForm.getBody().orElse(null);
+            if (body == null
+                    || !body.containsData(TransformationPipelineServices.KEY_INITIALIZERS_AT)) {
+                continue;
+            }
+            int index = body.getData(TransformationPipelineServices.KEY_INITIALIZERS_AT);
+            for (Statement statement : body.getStatements()) {
+                if (statement.containsData(TransformationPipelineServices.KEY_INITIALIZER_OF)
+                        && indexOf(td, statement.getData(
+                            TransformationPipelineServices.KEY_INITIALIZER_OF)) < position) {
+                    index++;
+                }
+            }
+            body.addStatement(index, initializer.clone());
+        }
     }
 
     /**
@@ -277,12 +399,15 @@ public final class JMLTransformer extends JavaTransformerAbstract {
     }
 
     private Statement transformSetStatement(TextualJMLSetStatement stat) {
-        KeyAst.SetStatementContext ctx = new KeyAst.SetStatementContext(stat.getAssignment());
+        return setStatement(new KeyAst.SetStatementContext(stat.getAssignment()));
+    }
+
+    private static Statement setStatement(KeyAst.SetStatementContext assignment) {
         // org.key_project.util.parsing.Position pos = ctx.getStartLocation().getPosition();
         JmlExpressionStmt stmt =
             new JmlExpressionStmt(new NodeList<>(), JmlStmtKind.SET, new BooleanLiteralExpr(true));
         // TODO simulate/ copy token range.
-        stmt.setData(KEY_ASSIGN, ctx);
+        stmt.setData(KEY_ASSIGN, assignment);
         return stmt;
     }
 
@@ -307,10 +432,14 @@ public final class JMLTransformer extends JavaTransformerAbstract {
             throws SLTranslationException {
         List<CompilationUnitMerger.ImplicitMemberJml> implicitMemberJml =
             CompilationUnitMerger.attachPendingJml(td);
+        Set<BodyDeclaration<?>> docsOfImplicitMembers =
+            Collections.newSetFromMap(new IdentityHashMap<>());
+        implicitMemberJml.forEach(it -> docsOfImplicitMembers.addAll(it.docs()));
         // A declaration that KeY adds has no source position. It follows the JML comments at the
         // end of the type, which belong to no declaration.
         transformJmlComments(td, td.getMembers().stream()
-                .filter(it -> it instanceof JmlDocDeclaration || it.getRange().isPresent())
+                .filter(it -> it instanceof JmlDocDeclaration ? !docsOfImplicitMembers.contains(it)
+                        : it.getRange().isPresent())
                 .toList(),
             fileName);
         // The JML comments of a .jml declaration of an implicitly declared member belong to it.
@@ -379,14 +508,13 @@ public final class JMLTransformer extends JavaTransformerAbstract {
                     pp.parseClassLevel(concatenatedComment, sourceFile(bd, fileName), pos);
                 services.addWarnings(pp.getWarnings());
 
+                // the member after which the next field of this comment is added
+                BodyDeclaration<?> previous = bd;
                 // handle model and ghost declarations in textual constructs
                 for (TextualJMLConstruct c : constructs) {
                     if (c instanceof TextualJMLFieldDecl fd) {
                         // ghost/model field decl.: transform into "real" field decl.
-                        FieldDeclaration field = transformClassFieldDecl(fd);
-                        qualifyTypes(field, td, sourceFile(bd, fileName), c);
-                        checkNoFieldOfSameName(td, field, c.getLocation());
-                        td.addMember(field);
+                        previous = addJmlField(td, fd, sourceFile(bd, fileName), previous);
                     } else if (c instanceof TextualJMLMethodDecl md) {
                         // model method decl.:
                         final MethodDeclaration decl = transformMethodDecl(md, jmlModifiers);

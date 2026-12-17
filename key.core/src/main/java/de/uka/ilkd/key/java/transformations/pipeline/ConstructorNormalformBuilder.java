@@ -235,6 +235,11 @@ public class ConstructorNormalformBuilder extends JavaTransformerAbstract {
                         AssignExpr.Operator.ASSIGN);
                     body.addStatement(1, assign);
                 }
+                if (body.containsData(TransformationPipelineServices.KEY_INITIALIZERS_AT)) {
+                    body.setData(TransformationPipelineServices.KEY_INITIALIZERS_AT,
+                        body.getData(TransformationPipelineServices.KEY_INITIALIZERS_AT)
+                                + outerVars.size());
+                }
             }
         }
     }
@@ -251,6 +256,7 @@ public class ConstructorNormalformBuilder extends JavaTransformerAbstract {
             BlockStmt body, int offset) {
         var initializers = services.getInitializers(cd);
         int i = offset + 1; // + 1 as initialisation happens after super(..) call
+        body.setData(TransformationPipelineServices.KEY_INITIALIZERS_AT, i);
         for (Statement initializer : initializers) {
             body.addStatement(i++, initializer.clone());
         }

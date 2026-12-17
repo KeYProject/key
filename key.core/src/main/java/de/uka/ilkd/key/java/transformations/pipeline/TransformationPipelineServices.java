@@ -29,6 +29,7 @@ import com.github.javaparser.ast.NodeList;
 import com.github.javaparser.ast.body.*;
 import com.github.javaparser.ast.expr.*;
 import com.github.javaparser.ast.nodeTypes.NodeWithModifiers;
+import com.github.javaparser.ast.stmt.BlockStmt;
 import com.github.javaparser.ast.stmt.ExpressionStmt;
 import com.github.javaparser.ast.stmt.Statement;
 import com.github.javaparser.ast.type.*;
@@ -237,6 +238,76 @@ public class TransformationPipelineServices {
         return Collections.emptyList();
     }
 
+    /**
+     * KEY for a statement of a normal form {@code $init} that executes an instance initializer or
+     * the initializer of an instance variable: the member that it executes (JLS 12.5).
+     */
+    public static final DataKey<BodyDeclaration<?>> KEY_INITIALIZER_OF = new DataKey<>() {
+    };
+
+    /**
+     * KEY for the body of a normal form {@code $init} that executes the instance initializers and
+     * the initializers of the instance variables: the index of the first of these statements.
+     */
+    public static final DataKey<Integer> KEY_INITIALIZERS_AT = new DataKey<>() {
+    };
+
+    /**
+     * KEY for a static ghost field: the statement that executes its initializer, which is a JML
+     * expression. The class initialization executes the statement at the place of the field (JLS
+     * 12.4.2).
+     */
+    public static final DataKey<Statement> KEY_GHOST_INITIALIZER = new DataKey<>() {
+    };
+
+    /**
+     * Returns the statement of a normal form {@code $init} that assigns the initializer of an
+     * instance variable to it, marked with {@link #KEY_INITIALIZER_OF}.
+     *
+     * @param field the field declaration
+     * @param variable the variable of the field declaration, with an initializer
+     * @return the statement
+     */
+    private static Statement fieldInitializer(FieldDeclaration field,
+            VariableDeclarator variable) {
+        final var access =
+            new FieldAccessExpr(new ThisExpr(), new NodeList<>(), variable.getName().clone());
+        final Statement statement = new ExpressionStmt(new AssignExpr(access,
+            variable.getInitializer().orElseThrow().clone(), AssignExpr.Operator.ASSIGN));
+        statement.setData(KEY_INITIALIZER_OF, field);
+        return statement;
+    }
+
+    /**
+     * Adds a method {@code $objectInitializer<i>} that executes a member of a class when an object
+     * is created: an instance initializer or the initializer of an instance ghost field. The
+     * method has no parameters. A name in its body therefore never denotes a parameter of the
+     * constructor that calls the method (JLS 6.3).
+     *
+     * @param type the class
+     * @param member the member that the method executes
+     * @param body the body of the method
+     * @return the call of the method in a normal form {@code $init}, marked with
+     *         {@link #KEY_INITIALIZER_OF}
+     */
+    public static Statement objectInitializer(TypeDeclaration<?> type, BodyDeclaration<?> member,
+            BlockStmt body) {
+        final long number = type.getMethods().stream().filter(it -> it.getNameAsString()
+                .startsWith(PipelineConstants.OBJECT_INITIALIZER_IDENTIFIER)).count();
+        return objectInitializer(type, member, body, (int) number);
+    }
+
+    private static Statement objectInitializer(TypeDeclaration<?> type, BodyDeclaration<?> member,
+            BlockStmt body, int number) {
+        final String name = PipelineConstants.OBJECT_INITIALIZER_IDENTIFIER + number;
+        final var method = type.addMethod(name, Modifier.DefaultKeyword.PRIVATE);
+        method.setBody(body);
+        method.setParentNode(type);
+        final Statement call = new ExpressionStmt(new MethodCallExpr(name));
+        call.setData(KEY_INITIALIZER_OF, member);
+        return call;
+    }
+
     /// The list of statements is the smallest list that contains a copy
     /// assignment for each instance field initializer of class cd,
     /// e.g. ` i = 0; ` for ` public int i = 0; ` or
@@ -274,23 +345,14 @@ public class TransformationPipelineServices {
         for (BodyDeclaration<?> member : cd.getMembers().toArray(new BodyDeclaration<?>[0])) {
             if (member instanceof InitializerDeclaration init &&
                     !init.isStatic()) {
-                String name =
-                    PipelineConstants.OBJECT_INITIALIZER_IDENTIFIER + objectInitializerCount;
-                var initializerMethod = cd.addMethod(name, Modifier.DefaultKeyword.PRIVATE);
-                initializerMethod.setBody(init.getBody().clone());
-                initializerMethod.setParentNode(cd);
-                result.add(new ExpressionStmt(new MethodCallExpr(name)));
+                result.add(objectInitializer(cd, init, init.getBody().clone(),
+                    objectInitializerCount));
                 objectInitializerCount += 1;
             } else if (member instanceof FieldDeclaration field &&
                     !field.isStatic()) {
                 for (VariableDeclarator variable : field.getVariables()) {
                     if (variable.getInitializer().isPresent()) {
-                        Expression fieldInit = variable.getInitializer().get();
-                        final var access = new FieldAccessExpr(
-                            new ThisExpr(), new NodeList<>(), variable.getName());
-                        var fieldCopy =
-                            new AssignExpr(access, fieldInit.clone(), AssignExpr.Operator.ASSIGN);
-                        result.add(new ExpressionStmt(fieldCopy));
+                        result.add(fieldInitializer(field, variable));
                     }
                 }
             }

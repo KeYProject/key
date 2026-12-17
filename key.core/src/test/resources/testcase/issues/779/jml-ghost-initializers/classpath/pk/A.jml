@@ -1,0 +1,19 @@
+package pk;
+
+public class A {
+    //@ public static final ghost int MAX = 10;
+
+    //@ public static ghost int t = 4;
+
+    public static int s;
+
+    //@ public ghost int g = x;
+
+    public int x;
+
+    public A();
+
+    //@ public ghost int h = g + x;
+
+    public A(int x);
+}

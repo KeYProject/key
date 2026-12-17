@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.stream.Stream;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
+import de.uka.ilkd.key.java.ast.StatementBlock;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.declaration.FieldDeclaration;
 import de.uka.ilkd.key.java.ast.declaration.FieldSpecification;
@@ -97,10 +98,17 @@ class JmlFileModelInvarianceTest {
 
     private static String describe(String name, TypeDeclaration declaration) {
         List<String> ghosts = new ArrayList<>();
+        // the methods that execute the initializer of a ghost field
+        List<String> ghostInitializers = new ArrayList<>();
         for (MemberDeclaration member : declaration.getMembers()) {
             if (member instanceof FieldDeclaration field && (field.isGhost() || field.isModel())) {
-                field.getFieldSpecifications()
-                        .forEach(it -> ghosts.add(it.getProgramName()));
+                field.getFieldSpecifications().forEach(it -> ghosts.add(it.getProgramName()));
+            } else if (member instanceof IProgramMethod method) {
+                StatementBlock body = method.getMethodDeclaration().getBody();
+                String text = body == null ? "none" : body.toString().replaceAll("\\s+", " ");
+                if (text.matches("\\{ //@ set [^;]*; }")) {
+                    ghostInitializers.add(method.getName());
+                }
             }
         }
         StringBuilder out = new StringBuilder("type " + name + access(declaration));
@@ -111,12 +119,17 @@ class JmlFileModelInvarianceTest {
                         .append(" : ").append(field.getTypeReference().getName())
                         .append(access(field));
             } else if (member instanceof IProgramMethod method
-                    && !method.getMethodDeclaration().isModel()) {
+                    && !method.getMethodDeclaration().isModel()
+                    && !ghostInitializers.contains(method.getName())) {
                 MethodDeclaration body = method.getMethodDeclaration();
                 String text = body.getBody() == null ? "none"
-                        : body.getBody().toString().replaceAll("\\s+", " ");
+                        : body.getBody().toString().replaceAll("\\s+", " ")
+                                .replaceAll("//@ set [^;]*; ", "");
                 for (String ghost : ghosts) {
                     text = text.replaceAll("this\\." + ghost + " = [^;]*; ", "");
+                }
+                for (String initializer : ghostInitializers) {
+                    text = text.replace(initializer + "(); ", "");
                 }
                 out.append("\n  method ").append(method.getName()).append(method.getParamTypes())
                         .append(access(body)).append(body.isFinal() ? " final" : "")

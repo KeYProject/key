@@ -1,0 +1,11 @@
+public class A {
+    //@ public ghost int g1 = 1;
+
+    public A();
+
+    //@ public ghost int g2 = g1 + 1;
+
+    public int x;
+
+    //@ public ghost int g3 = x;
+}

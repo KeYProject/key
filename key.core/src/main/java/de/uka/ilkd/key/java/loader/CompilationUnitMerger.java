@@ -415,6 +415,7 @@ public final class CompilationUnitMerger {
                 }
             }
         }
+        // the JML comments before the next member that the Java file declares
         List<BodyDeclaration<?>> docs = new ArrayList<>();
         for (BodyDeclaration<?> member : jml.getMembers()) {
             if (member instanceof JmlDocDeclaration) {
@@ -465,9 +466,13 @@ public final class CompilationUnitMerger {
                     jmlUnit)));
                 if (counterpart == null) {
                     // a declaration that the Java type declares implicitly exists only after the
-                    // transformation of the Java declaration
-                    pendingJml(java).add(new PendingJml(member, List.copyOf(docs), jmlUnit,
+                    // transformation of the Java declaration; its JML comments keep their place
+                    // in the class body, which orders the initializers of ghost fields
+                    pendingJml(java).add(new PendingJml(member, jmlUnit,
                         JmlCorrespondence.key(member), JmlCorrespondence.describe(member)));
+                    docs.stream().filter(it -> !it.containsData(SPECIFIES))
+                            .forEach(it -> it.setData(SPECIFIES, member));
+                    continue;
                 } else {
                     if (member instanceof FieldDeclaration field
                             && counterpart instanceof FieldDeclaration javaField
@@ -512,13 +517,21 @@ public final class CompilationUnitMerger {
     }
 
     /**
-     * The JML of a {@code .jml} declaration without written Java declaration, with the JML
-     * comments before it. Its key and its description are those of the {@code .jml} declaration,
-     * see {@link JmlCorrespondence}; they are taken while the merge resolves names.
+     * The JML of a {@code .jml} declaration without written Java declaration. The JML comments
+     * before it are members of the Java declaration, marked with {@link #SPECIFIES}. The key and
+     * the description are those of the {@code .jml} declaration, see {@link JmlCorrespondence};
+     * they are taken while the merge resolves names.
      */
-    private record PendingJml(BodyDeclaration<?> declaration, List<BodyDeclaration<?>> docs,
-            CompilationUnit jmlUnit, @Nullable String key, String description) {
+    private record PendingJml(BodyDeclaration<?> declaration, CompilationUnit jmlUnit,
+            @Nullable String key, String description) {
     }
+
+    /**
+     * The {@code .jml} declaration without written Java declaration before which a JML comment
+     * stands.
+     */
+    private static final DataKey<BodyDeclaration<?>> SPECIFIES = new DataKey<>() {
+    };
 
     private static final DataKey<List<PendingJml>> PENDING_JML = new DataKey<>() {
     };
@@ -535,7 +548,7 @@ public final class CompilationUnitMerger {
      * implicitly and that they specify, see {@link #attachPendingJml(TypeDeclaration)}.
      *
      * @param member the member that the type declares implicitly
-     * @param docs the JML comments before the {@code .jml} declaration
+     * @param docs the JML comments before the {@code .jml} declaration, members of the type
      */
     public record ImplicitMemberJml(BodyDeclaration<?> member, List<BodyDeclaration<?>> docs) {
     }
@@ -578,11 +591,10 @@ public final class CompilationUnitMerger {
                 continue;
             }
             transferJml(pending.declaration(), target, pending.jmlUnit(), issues);
-            List<BodyDeclaration<?>> docs = new ArrayList<>();
-            for (BodyDeclaration<?> doc : pending.docs()) {
-                docs.add(fromJmlFile(doc.clone(), pending.jmlUnit()));
-            }
-            result.add(new ImplicitMemberJml(target, docs));
+            result.add(new ImplicitMemberJml(target, type.getMembers().stream()
+                    .filter(it -> it.containsData(SPECIFIES)
+                            && it.getData(SPECIFIES) == pending.declaration())
+                    .toList()));
         }
         type.removeData(PENDING_JML);
         if (!issues.isEmpty()) {

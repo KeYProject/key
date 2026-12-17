@@ -1,0 +1,9 @@
+package pk;
+
+import pb.Helper;
+
+public class K {
+    //@ public ghost int g = Helper.C;
+
+    public int f();
+}
