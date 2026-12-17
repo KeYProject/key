@@ -1,0 +1,5 @@
+package pk;
+
+public class T {
+    public /*@ nullable @*/ pk.Outer.Inner e;
+}

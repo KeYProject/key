@@ -144,12 +144,12 @@ public class EnumClassDeclaration extends ClassOrInterfaceDeclaration {
     }
 
     private void addImplicitMethods() {
-        // public static #E[] values() { return new #E[] { #consts }; }
+        // public static #E[] values() { return new #E[] { #consts }; } (JLS 8.9.3)
         var consts = new NodeList<Expression>();
         for (var ec : getEnumConstantDeclarations()) {
             consts.add(new NameExpr(ec.getNameAsString()));
         }
-        addMember(new MethodDeclaration(
+        addMember(JavaTransformer.implicitlyDeclared(new MethodDeclaration(
             new NodeList<>(new Modifier(PUBLIC),
                 new Modifier(STATIC)),
             new NodeList<>(), new NodeList<>(),
@@ -158,11 +158,11 @@ public class EnumClassDeclaration extends ClassOrInterfaceDeclaration {
                 new NodeList<>(new ReturnStmt(
                     new ArrayCreationExpr(new ClassOrInterfaceType(null, getNameAsString()),
                         new NodeList<>(new ArrayCreationLevel()),
-                        new ArrayInitializerExpr(consts)))))));
+                        new ArrayInitializerExpr(consts))))))));
 
         // public static #E valueOf(String string) { for (#E e : values()) { if
-        // (e.name().equals(string)) return e; } throw new IllegalArgumentException(); }
-        addMember(new MethodDeclaration(
+        // (e.name().equals(string)) return e; } throw new IllegalArgumentException(); } (JLS 8.9.3)
+        addMember(JavaTransformer.implicitlyDeclared(new MethodDeclaration(
             new NodeList<>(new Modifier(PUBLIC),
                 new Modifier(STATIC)),
             new NodeList<>(), new NodeList<>(), new ClassOrInterfaceType(null, getNameAsString()),
@@ -180,7 +180,7 @@ public class EnumClassDeclaration extends ClassOrInterfaceDeclaration {
                                 new ReturnStmt(new NameExpr("e")), null)))),
                     new ThrowStmt(new ObjectCreationExpr(null,
                         new ClassOrInterfaceType(null, "IllegalArgumentException"),
-                        new NodeList<>()))))));
+                        new NodeList<>())))))));
 
         // public String name() { return $enumConstantNames[ordinal()]; }
         addMember(new MethodDeclaration(new NodeList<>(new Modifier(PUBLIC)),

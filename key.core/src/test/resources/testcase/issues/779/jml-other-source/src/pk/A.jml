@@ -1,0 +1,5 @@
+package pk;
+
+public class A {
+    public static int get() { return 2; }
+}

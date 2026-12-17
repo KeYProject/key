@@ -29,10 +29,22 @@ import static de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLSpecCase.Cla
 public final class TextualJMLSpecCase extends TextualJMLConstruct {
     private final Behavior behavior;
     private ArrayList<Entry> clauses = new ArrayList<>(16);
+    /**
+     * The names under which the clauses refer to the parameters of the method, in parameter order.
+     * The value {@code null} stands for the names in the method declaration.
+     */
+    private @Nullable ImmutableList<String> parameterNames;
 
+    /**
+     * Creates a copy of a specification case with its name, clauses and parameter names.
+     *
+     * @param specCase the specification case to copy
+     */
     public TextualJMLSpecCase(TextualJMLSpecCase specCase) {
         this(specCase.modifiers, specCase.behavior);
+        name = specCase.name;
         clauses.addAll(specCase.clauses);
+        parameterNames = specCase.parameterNames;
     }
 
     public TextualJMLSpecCase(ImmutableList<JMLModifier> modifiers, @NonNull Behavior behavior) {
@@ -192,10 +204,26 @@ public final class TextualJMLSpecCase extends TextualJMLConstruct {
     }
 
     public @NonNull TextualJMLSpecCase copy() {
-        TextualJMLSpecCase res = new TextualJMLSpecCase(getModifiers(), getBehavior());
-        res.name = name;
-        res.clauses = new ArrayList<>(clauses);
-        return res;
+        return new TextualJMLSpecCase(this);
+    }
+
+    /**
+     * Returns the names under which the clauses refer to the parameters of the method.
+     *
+     * @return the names in parameter order, or {@code null} for the names in the method
+     *         declaration
+     */
+    public @Nullable ImmutableList<String> getParameterNames() {
+        return parameterNames;
+    }
+
+    /**
+     * Sets the names under which the clauses refer to the parameters of the method.
+     *
+     * @param parameterNames the names in parameter order
+     */
+    public void setParameterNames(ImmutableList<String> parameterNames) {
+        this.parameterNames = parameterNames;
     }
 
     public void addName(String n) {
@@ -305,11 +333,12 @@ public final class TextualJMLSpecCase extends TextualJMLConstruct {
         if (!(o instanceof TextualJMLSpecCase that)) {
             return false;
         }
-        return getBehavior() == that.getBehavior() && clauses.equals(that.clauses);
+        return getBehavior() == that.getBehavior() && clauses.equals(that.clauses)
+                && Objects.equals(parameterNames, that.parameterNames);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getBehavior(), clauses);
+        return Objects.hash(getBehavior(), clauses, parameterNames);
     }
 }

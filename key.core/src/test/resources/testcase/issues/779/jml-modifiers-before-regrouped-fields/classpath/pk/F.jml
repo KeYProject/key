@@ -1,0 +1,8 @@
+package pk;
+
+public class F {
+    //@ spec_public
+    private int a;
+
+    private int b;
+}

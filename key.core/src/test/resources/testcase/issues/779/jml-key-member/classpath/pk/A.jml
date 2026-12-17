@@ -1,0 +1,9 @@
+package pk;
+
+public class A {
+    public int f;
+
+    /*@ public normal_behavior
+      @ ensures \result == null; @*/
+    public static A $allocate();
+}

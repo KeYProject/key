@@ -7,8 +7,11 @@ package de.uka.ilkd.key.java.loader;
 import java.io.Reader;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.ResolvedLogicalType;
@@ -93,6 +96,37 @@ public class JavaParserFactory {
     public void addUserClasses(Collection<CompilationUnit> classes) {
         userClasses.addAll(classes);
         typeSolver.lazyRebuild();
+    }
+
+    /**
+     * Removes compilation units from the user classes. The type solver no longer finds their
+     * types.
+     *
+     * @param classes the units, compared by identity
+     */
+    public void removeUserClasses(Collection<CompilationUnit> classes) {
+        Set<CompilationUnit> removed = Collections.newSetFromMap(new IdentityHashMap<>());
+        removed.addAll(classes);
+        userClasses.removeIf(removed::contains);
+        typeSolver.lazyRebuild();
+    }
+
+    /**
+     * Returns the compilation units of the boot class path.
+     *
+     * @return an unmodifiable view of the units
+     */
+    public List<CompilationUnit> getBootClasses() {
+        return Collections.unmodifiableList(bootClasses);
+    }
+
+    /**
+     * Returns the compilation units of the class path.
+     *
+     * @return an unmodifiable view of the units
+     */
+    public List<CompilationUnit> getLibraryClasses() {
+        return Collections.unmodifiableList(libraryClasses);
     }
 
     private ParserConfiguration getConfiguration() {
@@ -236,7 +270,10 @@ public class JavaParserFactory {
         }
     }
 
-    private static class ListTypeSolver implements TypeSolver {
+    /**
+     * A type solver for the types declared in a collection of compilation units.
+     */
+    static class ListTypeSolver implements TypeSolver {
         private TypeSolver parent;
         private final Collection<CompilationUnit> units;
 

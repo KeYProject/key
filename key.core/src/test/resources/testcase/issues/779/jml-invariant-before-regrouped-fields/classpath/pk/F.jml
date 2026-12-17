@@ -1,0 +1,8 @@
+package pk;
+
+public class F {
+    //@ private invariant a >= 0;
+    private int a;
+
+    private int b;
+}

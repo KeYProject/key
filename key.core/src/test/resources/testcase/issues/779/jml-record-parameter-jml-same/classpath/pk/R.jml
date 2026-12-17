@@ -1,0 +1,5 @@
+package pk;
+
+public record R(/*@ nullable @*/ String s) {
+    public R(/*@ nullable @*/ String s);
+}

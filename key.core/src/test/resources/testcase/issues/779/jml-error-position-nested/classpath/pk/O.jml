@@ -1,0 +1,8 @@
+package pk;
+
+public class O {
+    public static class In {
+        //@ public invariant a >= unknownName;
+        public int a;
+    }
+}

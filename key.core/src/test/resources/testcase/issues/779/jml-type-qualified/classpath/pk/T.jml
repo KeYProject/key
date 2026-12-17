@@ -1,0 +1,9 @@
+package pk;
+
+public class T {
+    public /*@ nullable @*/ pk.Outer.Inner e;
+
+    /*@ public normal_behavior
+      @ ensures \result == 1; @*/
+    public int m(/*@ nullable @*/ pk.Outer.Inner p);
+}

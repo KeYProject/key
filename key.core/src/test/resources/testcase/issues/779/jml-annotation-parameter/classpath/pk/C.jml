@@ -1,0 +1,10 @@
+package pk;
+
+import uq.Peer;
+import uq.Rep;
+
+public class C {
+    /*@ public normal_behavior
+      @ ensures \result == 1; @*/
+    public int m(@Rep Node n);
+}

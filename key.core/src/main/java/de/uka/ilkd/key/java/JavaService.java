@@ -337,7 +337,14 @@ public class JavaService {
             }
             cus.add(cu);
         }
-        var merged = CompilationUnitMerger.merge(cus);
+        // the merger resolves type names in the units, so the type solver has to know them
+        programFactory.addUserClasses(cus);
+        List<CompilationUnit> otherSources = new ArrayList<>(programFactory.getBootClasses());
+        otherSources.addAll(programFactory.getLibraryClasses());
+        var merged = CompilationUnitMerger.merge(cus, otherSources);
+        CompilationUnitMerger.checkJavaFiles(merged);
+        // the merge drops the .jml units, so the type solver has to know the merged units instead
+        programFactory.removeUserClasses(cus);
         programFactory.addUserClasses(merged);
         transformModel(Collections.unmodifiableList(merged));
         var result = new ArrayList<de.uka.ilkd.key.java.ast.CompilationUnit>(merged.size());
@@ -377,6 +384,16 @@ public class JavaService {
 
     // ----- parsing libraries
 
+    /**
+     * Sets the package declaration of a compilation unit without one to the folder of its file
+     * relative to the source root, and marks the unit with
+     * {@link CompilationUnitMerger#PACKAGE_OF_FOLDER}. A file directly in the source root stays in
+     * the unnamed package. The file name and its extension ({@code .java} or {@code .jml}) do not
+     * matter.
+     *
+     * @param cu the compilation unit
+     * @param relativePath the path of its file relative to the source root
+     */
     private static void fixupPackageDeclaration(CompilationUnit cu, String relativePath) {
         if (cu.getPackageDeclaration().isPresent()) {
             return;
@@ -384,20 +401,17 @@ public class JavaService {
         if (relativePath == null) {
             throw new NullPointerException();
         }
-        var pkg = relativePath;
-        if (pkg.endsWith(".java")) {
-            pkg = pkg.substring(0, pkg.length() - 5);
-        }
-        pkg = pkg.replace('\\', '.').replace('/', '.');
-        var lastDot = pkg.lastIndexOf('.');
-        if (lastDot == -1) {
+        int lastSeparator =
+            Math.max(relativePath.lastIndexOf('/'), relativePath.lastIndexOf('\\'));
+        if (lastSeparator == -1) {
             return;
         }
-        pkg = pkg.substring(0, lastDot);
+        var pkg = relativePath.substring(0, lastSeparator).replace('\\', '.').replace('/', '.');
         try {
             cu.setPackageDeclaration(pkg);
+            cu.setData(CompilationUnitMerger.PACKAGE_OF_FOLDER, true);
         } catch (ParseProblemException ignored) {
-            LOGGER.warn("Failed to construct a package name for the java file " + relativePath
+            LOGGER.warn("Failed to construct a package name for the file " + relativePath
                 + ", it might contain invalid characters. "
                 + "Add a package declaration to the file or rename its folder");
         }
@@ -450,7 +464,9 @@ public class JavaService {
                         return cu;
                     })
                     .collect(Collectors.toList());
-            return CompilationUnitMerger.merge(units);
+            // the merger resolves type names in the units, so the type solver has to know them
+            programFactory.setBootClasses(units);
+            return CompilationUnitMerger.merge(units, List.of());
         }
 
         // Collect the problems from the compilation units that failed to parse.
@@ -517,14 +533,19 @@ public class JavaService {
                     var cu = unwrapParseResult(name, programFactory.parseCompilationUnit(f));
                     fixupPackageDeclaration(cu, relativeLocation);
                     cu.setStorage(currentDataLocation);
-                    removeCodeFromClasses(cu, false);
                     unitsOfSource.add(new Pair<>(relativeLocation, cu));
                 }
             }
             unitsOfSource.sort(Comparator.comparing(it -> it.first));
             unitsOfSource.forEach(it -> rcuList.add(it.second));
         }
-        return CompilationUnitMerger.merge(rcuList);
+        // the merger resolves type names in the units, so the type solver has to know them
+        programFactory.setLibraryClasses(rcuList);
+        List<CompilationUnit> merged =
+            CompilationUnitMerger.merge(rcuList, programFactory.getBootClasses());
+        // after the merge, which reports a method body in a .jml file (JML RM §17.2)
+        merged.forEach(cu -> removeCodeFromClasses(cu, false));
+        return merged;
     }
 
     /*

@@ -22,6 +22,7 @@ import org.key_project.util.parsing.Position;
 import com.github.javaparser.JavaParser;
 import com.github.javaparser.ast.AccessSpecifier;
 import com.github.javaparser.ast.CompilationUnit;
+import com.github.javaparser.ast.DataKey;
 import com.github.javaparser.ast.Modifier;
 import com.github.javaparser.ast.Node;
 import com.github.javaparser.ast.NodeList;
@@ -347,6 +348,28 @@ public class TransformationPipelineServices {
             // JavaParser casts the type that the name denotes, which may be no annotation interface
             return Optional.empty();
         }
+    }
+
+    /**
+     * Returns a node that replaces another node, with the node data and the source position of the
+     * replaced node: for example, the scope of the {@code .jml} file of a record or an enum, or the
+     * parameter names of the specification of a compact constructor. JML comments apply to a
+     * declaration with a source position.
+     *
+     * @param replaced the node that is replaced
+     * @param replacement the node that replaces it
+     * @return the replacement
+     */
+    public static <N extends Node> N withData(Node replaced, N replacement) {
+        for (DataKey<?> key : replaced.getDataKeys()) {
+            copyData(key, replaced, replacement);
+        }
+        replaced.getTokenRange().ifPresent(replacement::setTokenRange);
+        return replacement;
+    }
+
+    private static <T> void copyData(DataKey<T> key, Node from, Node to) {
+        to.setData(key, from.getData(key));
     }
 
     @SuppressWarnings("unchecked") // Node.clone() erases the element type; N is the caller-chosen

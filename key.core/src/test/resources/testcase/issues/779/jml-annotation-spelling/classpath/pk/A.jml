@@ -1,0 +1,9 @@
+package pk;
+
+@pk.Ann(value = 1)
+public class A {
+    /*@ public normal_behavior
+      @ ensures \result == 1; @*/
+    @pk.Mark
+    public int get();
+}

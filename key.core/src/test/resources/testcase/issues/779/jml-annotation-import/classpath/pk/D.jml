@@ -1,0 +1,10 @@
+package pk;
+
+import pb.Mark;
+
+public class D {
+    /*@ public normal_behavior
+      @ ensures \result == 1; @*/
+    @Mark
+    public int m();
+}

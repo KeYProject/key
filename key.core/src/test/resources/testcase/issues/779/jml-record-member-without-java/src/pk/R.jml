@@ -1,0 +1,9 @@
+package pk;
+
+public record R(String s) {
+    /*@ normal_behavior
+      @ ensures true; @*/
+    R(String s);
+
+    public void foo(String t);
+}

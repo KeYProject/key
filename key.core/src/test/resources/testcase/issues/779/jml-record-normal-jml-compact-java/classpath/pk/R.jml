@@ -1,0 +1,7 @@
+package pk;
+
+public record R(String s) {
+    /*@ public normal_behavior
+      @ ensures true; @*/
+    public R(/*@ nullable @*/ String s);
+}

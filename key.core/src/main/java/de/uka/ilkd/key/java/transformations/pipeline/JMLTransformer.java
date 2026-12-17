@@ -10,6 +10,7 @@ import java.util.regex.Pattern;
 
 import de.uka.ilkd.key.java.ConvertException;
 import de.uka.ilkd.key.java.JavaSourceLocations;
+import de.uka.ilkd.key.java.loader.CompilationUnitMerger;
 import de.uka.ilkd.key.nparser.KeyAst;
 import de.uka.ilkd.key.settings.ProofIndependentSettings;
 import de.uka.ilkd.key.speclang.PositionedString;
@@ -103,6 +104,25 @@ public final class JMLTransformer extends JavaTransformerAbstract {
 
     /// KEY for loop specifications
     public static final DataKey<List<TextualJMLLoopSpec>> KEY_LOOP_SPEC = new DataKey<>() {
+    };
+
+    /// KEY for the parameter names that the specification cases of a method or constructor refer
+    /// to. The merger of a Java file and a `.jml` file stores the names of the `.jml` declaration
+    /// here. The merged declaration has the parameter names of the Java file.
+    public static final DataKey<ImmutableList<String>> KEY_SPEC_PARAMETER_NAMES =
+        new DataKey<>() {
+        };
+
+    /// KEY for the file that a JML comment or a JML modifier was read from, if it differs from
+    /// the file of its compilation unit. The merger of a Java file and a `.jml` file stores the
+    /// `.jml` file here for the JML comments and JML modifiers it inserts.
+    public static final DataKey<URI> KEY_SOURCE_FILE = new DataKey<>() {
+    };
+
+    /// KEY for the fields of the `.jml` field declaration before which a JML comment stands, if
+    /// the Java file declares these fields in another field declaration. The JML modifiers of the
+    /// comment then do not apply to the Java field declaration.
+    public static final DataKey<List<String>> KEY_FIELD_GROUP = new DataKey<>() {
     };
 
 
@@ -272,16 +292,68 @@ public final class JMLTransformer extends JavaTransformerAbstract {
      * (directly) subsequent callable declaration (method contracts).
      *
      * @param td the given type declaration (typically a class declaration)
+     * @param fileName the file that the type declaration was read from; a member that carries
+     *        {@link #KEY_SOURCE_FILE} was read from that file instead
      * @throws SLTranslationException
      */
-    private void transformClassLevelComments(TypeDeclaration<?> td) throws SLTranslationException {
-        URI fileName = td.findCompilationUnit().flatMap(CompilationUnit::getStorage)
-                .map(it -> it.getPath().toUri())
-                .orElse(null);
+    private void transformClassLevelComments(TypeDeclaration<?> td, URI fileName)
+            throws SLTranslationException {
+        List<CompilationUnitMerger.ImplicitMemberJml> implicitMemberJml =
+            CompilationUnitMerger.attachPendingJml(td);
+        // A declaration that KeY adds has no source position. It follows the JML comments at the
+        // end of the type, which belong to no declaration.
+        transformJmlComments(td, td.getMembers().stream()
+                .filter(it -> it instanceof JmlDocDeclaration || it.getRange().isPresent())
+                .toList(),
+            fileName);
+        // The JML comments of a .jml declaration of an implicitly declared member belong to it.
+        for (CompilationUnitMerger.ImplicitMemberJml it : implicitMemberJml) {
+            List<BodyDeclaration<?>> members = new ArrayList<>(it.docs());
+            members.add(it.member());
+            transformJmlComments(td, members, fileName);
+        }
 
-        ArrayList<BodyDeclaration<?>> members = new ArrayList<>(td.getMembers());
+        for (BodyDeclaration<?> member : td.members()) {
+            // attach anything that should be inside a method
+            if (member instanceof NodeWithOptionalBlockStmt<?> call
+                    && call.getBody().isPresent()) {
+                transformMethodLevelCommentsAt(call.getBody().get(),
+                    sourceFile(member, fileName));
+            }
+
+            // modifiers (such as pure, spec_public, model, ghost, ...)
+            if (member instanceof NodeWithModifiers<?> hasMods) {
+                transformModifiers(hasMods);
+            }
+
+            if (member instanceof NodeWithParameters<?> nwp) {
+                for (var param : nwp.getParameters()) {
+                    transformModifiers(param);
+                }
+            }
+
+            if (member instanceof TypeDeclaration<?> inner) {
+                transformClassLevelComments(inner, sourceFile(inner, fileName));
+            }
+        }
+    }
+
+    /**
+     * Parses the JML comments among the given members of a type and attaches what they declare:
+     * ghost and model declarations and class-level specifications to the type, JML modifiers and
+     * specification cases to the next member.
+     *
+     * @param td the type
+     * @param members members of the type in their order, JML comments included
+     * @param fileName the file that the type declaration was read from
+     */
+    private void transformJmlComments(TypeDeclaration<?> td, List<BodyDeclaration<?>> members,
+            URI fileName) throws SLTranslationException {
         ArrayList<TextualJMLSpecCase> specCases = new ArrayList<>();
         TextualJMLModifierList jmlModifiers = null;
+        // the JML comment of jmlModifiers
+        @Nullable
+        JmlDocDeclaration modifierComment = null;
 
         for (BodyDeclaration<?> member : members) {
             // JMLDocsBodyDeclaration: JML comments inside a class/interface/... body
@@ -297,7 +369,7 @@ public final class JMLTransformer extends JavaTransformerAbstract {
                 org.key_project.util.parsing.Position pos =
                     org.key_project.util.parsing.Position.fromOneZeroBased(1, 0);
                 ImmutableList<TextualJMLConstruct> constructs =
-                    pp.parseClassLevel(concatenatedComment, fileName, pos);
+                    pp.parseClassLevel(concatenatedComment, sourceFile(bd, fileName), pos);
                 services.addWarnings(pp.getWarnings());
 
                 // handle model and ghost declarations in textual constructs
@@ -332,6 +404,7 @@ public final class JMLTransformer extends JavaTransformerAbstract {
                                 c.getLocation());
                         }
                         jmlModifiers = newModifiers;
+                        modifierComment = bd;
                     } else {
                         String errorMessage = switch (c) {
                             case TextualJMLSetStatement a ->
@@ -349,6 +422,18 @@ public final class JMLTransformer extends JavaTransformerAbstract {
                 }
             } else if (jmlModifiers != null) {
                 // Attach any dangling modifiers from the preceding JML comment to the current node.
+                if (member instanceof FieldDeclaration field && modifierComment != null
+                        && modifierComment.containsData(KEY_FIELD_GROUP)) {
+                    throw new SLTranslationException("The JML modifiers before the .jml"
+                        + " declaration of the fields "
+                        + String.join(", ", modifierComment.getData(KEY_FIELD_GROUP))
+                        + " would apply to the field declaration of the .java file, which declares "
+                        + String.join(", ", field.getVariables().stream()
+                                .map(VariableDeclarator::getNameAsString).toList())
+                        + ". The JML modifiers of a field declaration apply to all its fields;"
+                        + " declare these fields as the .java file does.",
+                        jmlModifiers.getLocation());
+                }
                 if (member instanceof NodeWithModifiers<?> hasMods) {
                     for (var jmlMod : jmlModifiers.getModifiers()) {
                         hasMods.addModifier(jmlMod.getParserKeyword());
@@ -364,37 +449,26 @@ public final class JMLTransformer extends JavaTransformerAbstract {
             // add specifications to (Java) method and constructor declarations
             if (member instanceof CallableDeclaration<?> c) {
                 for (var specCase : specCases) {
+                    if (c.containsData(KEY_SPEC_PARAMETER_NAMES)) {
+                        specCase.setParameterNames(c.getData(KEY_SPEC_PARAMETER_NAMES));
+                    }
                     TransformationPipelineServices.addSpec(c, specCase);
                 }
                 specCases.clear();
             }
-
-            // on methods, constructor, ... also process the parameters.
-            if (member instanceof NodeWithParameters<?> nwp) {
-                NodeList<Parameter> params = nwp.getParameters();
-                for (var param : params) {
-                    transformModifiers(param);
-                }
-            }
         }
+    }
 
-
-        for (BodyDeclaration<?> member : td.members()) {
-            // attach anything that should be inside a method
-            if (member instanceof NodeWithOptionalBlockStmt<?> call
-                    && call.getBody().isPresent()) {
-                transformMethodLevelCommentsAt(call.getBody().get(), fileName);
-            }
-
-            // modifiers (such as pure, spec_public, model, ghost, ...)
-            if (member instanceof NodeWithModifiers<?> hasMods) {
-                transformModifiers(hasMods);
-            }
-
-            if (member instanceof TypeDeclaration<?> inner) {
-                transformClassLevelComments(inner);
-            }
-        }
+    /**
+     * Returns the file that a member of a type was read from.
+     *
+     * @param member the member
+     * @param fileName the file that the enclosing type was read from
+     * @return the file under {@link #KEY_SOURCE_FILE} if the member carries one, otherwise
+     *         {@code fileName}
+     */
+    private static URI sourceFile(BodyDeclaration<?> member, URI fileName) {
+        return member.containsData(KEY_SOURCE_FILE) ? member.getData(KEY_SOURCE_FILE) : fileName;
     }
 
     private void transformMethodLevelCommentsAt(BlockStmt blockStmt, URI fileName)
@@ -604,7 +678,7 @@ public final class JMLTransformer extends JavaTransformerAbstract {
                      * contracts,
                      * model methods, class invariants, ghost field declarations, ...).
                      */
-                    transformClassLevelComments(td);
+                    transformClassLevelComments(td, resource);
                 }
             }
         } catch (SLTranslationException e) {
@@ -679,31 +753,10 @@ record JmlDocSanitizer(Set<String> enabledKeys) {
     }
 
     public String asString(NodeList<JmlDoc> jmlDocs, boolean emulateGlobalPosition) {
-        if (jmlDocs.isEmpty()) {
-            return "";
-        }
-        if (hasTokenRanges(jmlDocs)) {
-            final var tokenList = jmlDocs.stream().map(JmlDoc::getTokenRange)
-                    .map(it -> it.get().getBegin())
-                    .toList();
-            return asStringJT(tokenList, emulateGlobalPosition);
-        }
-        // Content-constructed JmlDocs (e.g. a specification whose parameter references were
-        // rewritten by the compilation-unit merger) carry no token range and are emitted flatly.
-        StringConstructor s = new StringConstructor();
-        for (JmlDoc doc : jmlDocs) {
-            s.append("\n");
-            s.append(doc.getContent());
-        }
-        return toSanitizedString(s.getBuffer());
-    }
-
-    /**
-     * Whether every doc carries a token range, i.e. stems from the parser and can be emitted at
-     * its original source position.
-     */
-    private static boolean hasTokenRanges(NodeList<JmlDoc> jmlDocs) {
-        return jmlDocs.stream().allMatch(it -> it.getTokenRange().isPresent());
+        final var tokenList = jmlDocs.stream().map(JmlDoc::getTokenRange)
+                .map(it -> it.get().getBegin())
+                .toList();
+        return asStringJT(tokenList, emulateGlobalPosition);
     }
 
     public String toSanitizedString(StringBuilder s) {

@@ -7,16 +7,35 @@ package de.uka.ilkd.key.proof.init;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Properties;
 
+import de.uka.ilkd.key.control.DefaultUserInterfaceControl;
 import de.uka.ilkd.key.control.KeYEnvironment;
+import de.uka.ilkd.key.java.JavaInfo;
+import de.uka.ilkd.key.java.Services;
+import de.uka.ilkd.key.java.ast.PositionInfo;
 import de.uka.ilkd.key.java.ast.abstraction.Field;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
+import de.uka.ilkd.key.java.ast.declaration.FieldDeclaration;
+import de.uka.ilkd.key.java.ast.declaration.MemberDeclaration;
+import de.uka.ilkd.key.java.ast.declaration.Modifier;
 import de.uka.ilkd.key.java.ast.declaration.TypeDeclaration;
+import de.uka.ilkd.key.logic.op.IProgramMethod;
+import de.uka.ilkd.key.logic.op.ProgramVariable;
+import de.uka.ilkd.key.proof.Proof;
+import de.uka.ilkd.key.proof.io.AbstractProblemLoader;
 import de.uka.ilkd.key.proof.io.ProblemLoaderException;
+import de.uka.ilkd.key.proof.io.SingleThreadProblemLoader;
 import de.uka.ilkd.key.speclang.Contract;
+import de.uka.ilkd.key.speclang.jml.JMLInfoExtractor;
+
+import org.key_project.util.collection.ImmutableList;
+import org.key_project.util.parsing.HasLocation;
+import org.key_project.util.parsing.Location;
 
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -62,7 +81,7 @@ class Issue779JmlOverlayTest {
     }
 
     @Test
-    void jmlParameterRenameDoesNotShadowField() throws Exception {
+    void constructorWithJmlParameterNamedLikeAFieldLoads() throws Exception {
         try (KeYEnvironment<?> env =
             KeYEnvironment.load(problem("jml-param-field"), null, null, null)) {
             assertNotNull(env.getJavaInfo().getKeYJavaType("pk.R"), "class pk.R must be loaded");
@@ -70,7 +89,7 @@ class Issue779JmlOverlayTest {
     }
 
     @Test
-    void jmlParameterRenameDoesNotClashWithLocalVariable() throws Exception {
+    void constructorWithJmlParameterNamedLikeALocalVariableLoads() throws Exception {
         try (KeYEnvironment<?> env =
             KeYEnvironment.load(problem("jml-param-local"), null, null, null)) {
             assertNotNull(env.getJavaInfo().getKeYJavaType("pk.L"), "class pk.L must be loaded");
@@ -78,16 +97,676 @@ class Issue779JmlOverlayTest {
     }
 
     @Test
-    void jmlStatementInConstructorBodyKeepsParameterName() throws Exception {
+    void contractOfConstructorWithRenamedParameterBindsTheParameter() throws Exception {
+        assertTrue(proves("jml-param-stmt"), "Q.jml requires v >= 0 and ensures this.x == v");
+    }
+
+    @Test
+    void jmlParameterNameDoesNotCaptureFieldInMethodContract() throws Exception {
+        assertTrue(proves("jml-param-name-of-field-method"),
+            "W.jml ensures result == y + d with y the field, so w.add(1) is 11 if w.y is 10");
+    }
+
+    @Test
+    void jmlParameterNameDoesNotCaptureFieldInConstructorContract() throws Exception {
+        assertTrue(proves("jml-param-name-of-field-constructor"),
+            "P.jml ensures x == v with x the field, so new P(5).x is 5");
+    }
+
+    @Test
+    void classInvariantBeforeMethodWithRenamedParameterKeepsItsField() throws Exception {
         try (KeYEnvironment<?> env =
-            KeYEnvironment.load(problem("jml-param-stmt"), null, null, null)) {
-            assertNotNull(env.getJavaInfo().getKeYJavaType("pk.Q"), "class pk.Q must be loaded");
-            List<String> contracts = contractTexts(env, "pk.Q");
-            assertTrue(contracts.stream()
-                    .anyMatch(it -> it.contains("x >= 0") && it.contains("self.x = x")),
-                "the Q.jml parameter v must be renamed to the Java parameter x, but got "
+            KeYEnvironment.load(problem("jml-param-class-invariant"), null, null, null)) {
+            KeYJavaType type = env.getJavaInfo().getKeYJavaType("pk.V");
+            List<String> invariants = env.getSpecificationRepository().getClassInvariants(type)
+                    .stream().map(it -> it.getOriginalInv().toString()).toList();
+            assertTrue(invariants.stream().anyMatch(it -> it.contains("pk.V::#y")),
+                "the invariant y >= 0 of V.jml must constrain the field y, but got "
+                    + invariants);
+
+            Proof proof = env.getLoadedProof();
+            env.getProofControl().startAndWaitForAutoMode(proof);
+            assertTrue(proof.closed(),
+                "V.jml ensures result == y with y the parameter, so v.f(7) is 7");
+        }
+    }
+
+    @Test
+    void nonNullPreconditionUsesJmlParameterName() throws Exception {
+        try (KeYEnvironment<?> env =
+            KeYEnvironment.load(problem("jml-param-non-null"), null, null, null)) {
+            List<String> contracts = contractTexts(env, "pk.N::len");
+            assertTrue(contracts.stream().anyMatch(it -> it.contains("!t = null")),
+                "the precondition must require the parameter t of N.jml to be non-null, but got "
+                    + contracts);
+
+            Proof proof = env.getLoadedProof();
+            env.getProofControl().startAndWaitForAutoMode(proof);
+            assertTrue(proof.closed(), "N.jml ensures result == 1 for a non-null argument");
+        }
+    }
+
+    @Test
+    void errorInJmlFileIsReportedAtTheJmlFile() throws Exception {
+        ProblemLoaderException exception = assertThrows(ProblemLoaderException.class,
+            () -> KeYEnvironment.load(problem("jml-error-position"), null, null, null));
+        String messages = messageChain(exception);
+        assertTrue(messages.contains("E.jml:6:"),
+            "expected the error at line 6 of E.jml, but got " + messages);
+    }
+
+    @Test
+    void errorInNestedTypeOfJmlFileIsReportedAtTheJmlFile() throws Exception {
+        ProblemLoaderException exception = assertThrows(ProblemLoaderException.class,
+            () -> KeYEnvironment.load(problem("jml-error-position-nested"), null, null, null));
+        String messages = messageChain(exception);
+        assertTrue(messages.contains("O.jml:5:"),
+            "expected the error at line 5 of O.jml, but got " + messages);
+    }
+
+    @Test
+    void mergedMethodKeepsThePositionOfTheJavaDeclaration() throws Exception {
+        try (KeYEnvironment<?> env =
+            KeYEnvironment.load(problem("jml-member-position"), null, null, null)) {
+            KeYJavaType type = env.getJavaInfo().getKeYJavaType("pk.B");
+            IProgramMethod getX = env.getJavaInfo().getProgramMethod(type, "getX",
+                List.<KeYJavaType>of(), type);
+            PositionInfo position = getX.getMethodDeclaration().getPositionInfo();
+            assertTrue(position.getURI().orElseThrow().toString().endsWith("B.java"),
+                "expected the declaration in B.java, but got " + position);
+            assertEquals(6, position.getStartPosition().line(),
+                "getX is declared in line 6 of B.java, but got " + position);
+        }
+    }
+
+    @Test
+    void mergedFieldKeepsTheTypeOfTheJavaDeclaration() throws Exception {
+        try (KeYEnvironment<?> env =
+            KeYEnvironment.load(problem("jml-member-java-type"), null, null, null)) {
+            KeYJavaType type = env.getJavaInfo().getKeYJavaType("pk.U");
+            ProgramVariable field = env.getJavaInfo().getAttribute("f", type);
+            assertEquals("b.Box", field.getKeYJavaType().getFullName(),
+                "U.java declares f as b.Box, but got " + field.getKeYJavaType());
+        }
+    }
+
+    @Test
+    void jmlTypeIsResolvedWithTheImportsOfTheJmlFile() throws Exception {
+        String messages = loadFailure("jml-type-other-import");
+        assertTrue(
+            messages.contains(
+                "Java declares 'public a.Box f', the .jml file declares 'public b.Box f'"),
+            "V.java imports a.Box and V.jml imports b.Box, but got " + messages);
+    }
+
+    @Test
+    void javaTypeIsResolvedWithTheImportsOfTheJavaFile() throws Exception {
+        String messages = loadFailure("jml-type-shadowed-by-import");
+        assertTrue(messages.contains(
+            "Java declares 'public a.Outer.Inner e', the .jml file declares 'public pk.Outer.Inner e'"),
+            "the import a.Outer of T.java shadows pk.Outer, but got " + messages);
+    }
+
+    @Test
+    void jmlTypesOfAnotherPackageFailTheLoad() throws Exception {
+        String messages = loadFailure("jml-type-other-package");
+        assertTrue(
+            messages.contains(
+                "Java declares 'public a.Box f', the .jml file declares 'public b.Box f'"),
+            "expected a field type mismatch, but got " + messages);
+    }
+
+    @Test
+    void differentlyQualifiedNamesOfOneTypeMatch() throws Exception {
+        try (KeYEnvironment<?> env =
+            KeYEnvironment.load(problem("jml-type-qualified"), null, null, null)) {
+            KeYJavaType type = env.getJavaInfo().getKeYJavaType("pk.T");
+            ProgramVariable field = env.getJavaInfo().getAttribute("e", type);
+            assertEquals("pk.Outer.Inner", field.getKeYJavaType().getFullName());
+            List<String> contracts = contractTexts(env, "pk.T::m");
+            assertTrue(contracts.stream().anyMatch(it -> it.contains("= 1")),
+                "the contract of T.jml must be attached to m, but got " + contracts);
+        }
+    }
+
+    @Test
+    void unresolvableTypeInJmlFileFailsTheLoad() throws Exception {
+        String messages = loadFailure("jml-type-unresolvable");
+        assertTrue(messages.contains("method m(Unknwn (cannot be resolved))"),
+            "expected an unresolvable type error, but got " + messages);
+    }
+
+    @Test
+    void missingJavaMemberOfNestedClassNamesTheJavaFile() throws Exception {
+        String messages = loadFailure("jml-nested-missing-member");
+        assertTrue(messages.contains("field b in") && messages.contains("O.java'"),
+            "the field b of O.jml has no Java declaration in O.java, but got " + messages);
+    }
+
+    @Test
+    void jmlFileWithoutThePackageDeclarationOfItsJavaFileFailsTheLoad() throws Exception {
+        // JML RM §17.2: the .jml file has the same package declaration as the .java file
+        String messages = loadFailure("jml-no-package-declaration");
+        assertTrue(messages.contains("F.jml' has no package declaration, its .java file '")
+                && messages.contains("F.java' declares package pk"),
+            "F.java declares package pk, F.jml has no package declaration, but got " + messages);
+    }
+
+    @Test
+    void filesWithoutPackageDeclarationAreInThePackageOfTheirFolder() throws Exception {
+        try (KeYEnvironment<?> env = KeYEnvironment.load(
+            problem("jml-no-package-declaration-both"), null, null, null)) {
+            List<String> contracts = contractTexts(env, "pk.F[pk.F::get(");
+            assertTrue(contracts.stream().anyMatch(it -> it.contains("= 1")),
+                "pk/F.java and pk/F.jml have no package declaration, F.jml specifies pk.F, but got "
                     + contracts);
         }
+    }
+
+    @Test
+    void jmlFileInTheSourceRootIsInTheUnnamedPackage() throws Exception {
+        try (KeYEnvironment<?> env =
+            KeYEnvironment.load(problem("jml-default-package"), null, null, null)) {
+            List<String> contracts = contractTexts(env, "D[D::get(");
+            assertTrue(contracts.stream().anyMatch(it -> it.contains("= 1")),
+                "D.jml specifies the class D of the unnamed package, but got " + contracts);
+        }
+    }
+
+    @Test
+    void recordHeaderOfJmlFileMustEqualTheJavaHeader() throws Exception {
+        String names = loadFailure("jml-record-components");
+        assertTrue(names.contains(
+            "Java declares 'public record R(int x)', the .jml file declares 'public record R(long y, boolean z)'"),
+            "R.jml declares the components y and z for the record R(int x), but got " + names);
+        String annotation = loadFailure("jml-record-component-annotation");
+        assertTrue(annotation.contains(
+            "Java declares 'public record R(@java.lang.Deprecated int x)', the .jml file declares 'public record R(int x)'"),
+            "R.jml leaves out the annotation of the component x, but got " + annotation);
+    }
+
+    @Test
+    void jmlModifiersOfRecordComponentsComeFromTheJmlFile() throws Exception {
+        List<String> inJml = recordFieldModifiers("jml-record-component-jml");
+        assertTrue(inJml.contains("/*@spec_public*/"),
+            "R.jml declares the component x spec_public, but got " + inJml);
+        // JML RM §17.3: the JML of R.jml replaces the JML of R.java
+        assertEquals(recordFieldModifiers("jml-record-plain-overlay"),
+            recordFieldModifiers("jml-record-component-jml-java"),
+            "R.java declares the component x spec_public, R.jml does not");
+    }
+
+    @Test
+    void jmlFileSpecifiesTheImplicitlyDeclaredMembersOfARecord() throws Exception {
+        // JML RM §5.1.2: the .jml file specifies the accessor method x() and the canonical
+        // constructor that the record R declares implicitly (JLS 8.10.3, 8.10.4)
+        try (KeYEnvironment<?> env =
+            KeYEnvironment.load(problem("jml-record-implicit-members"), null, null, null)) {
+            List<String> names = new ArrayList<>();
+            for (Contract contract : env.getSpecificationRepository().getAllContracts()) {
+                names.add(contract.getName());
+            }
+            assertTrue(names.contains("pk.R[pk.R::x()].JML normal_behavior operation contract.0"),
+                "R.jml specifies the accessor method x(), but got " + names);
+            List<String> constructor = contractTexts(env, "pk.R[pk.R::R(int)]");
+            assertTrue(constructor.stream()
+                    .anyMatch(it -> it.replaceAll("\\s+", " ").contains("self.x = y")),
+                "R.jml specifies the canonical constructor with the parameter y, but got "
+                    + constructor);
+        }
+    }
+
+    @Test
+    void implicitlyDeclaredRecordMembersHaveTheTypesAndAnnotationsOfTheirComponents()
+            throws Exception {
+        // JLS 8.10.1, 8.10.3, 8.10.4: the accessor of the variable arity component ys returns
+        // int[]; the accessor of x has the annotation @M, which applies to methods, the canonical
+        // constructor neither @M nor @F, which applies to fields
+        try (KeYEnvironment<?> env =
+            KeYEnvironment.load(problem("jml-record-implicit-annotations"), null, null, null)) {
+            assertTrue(contractTexts(env, "pk.R[pk.R::x()]").stream()
+                    .anyMatch(it -> it.contains("result_x = self.x")));
+            assertTrue(contractTexts(env, "pk.R[pk.R::ys()]").stream()
+                    .anyMatch(it -> it.contains("result_ys = self.ys")));
+            assertTrue(contractTexts(env, "pk.R[pk.R::R(").stream()
+                    .anyMatch(it -> it.contains("self.x = x")));
+        }
+        String messages = loadFailure("jml-record-implicit-annotation-omitted");
+        assertTrue(messages.contains(
+            "Java declares '@pk.M public int x()', the .jml file declares 'public int x()'"),
+            "R.jml omits the annotation @M of the accessor x(), but got " + messages);
+    }
+
+    @Test
+    void jmlFileSpecifiesTheCompactCanonicalConstructorOfARecord() throws Exception {
+        try (KeYEnvironment<?> env =
+            KeYEnvironment.load(problem("jml-record-compact-constructor"), null, null, null)) {
+            List<String> constructor = contractTexts(env, "pk.R[pk.R::R(int)]");
+            assertTrue(constructor.stream()
+                    .anyMatch(it -> it.replaceAll("\\s+", " ").contains("self.x >= 0")),
+                "R.jml specifies the canonical constructor, which R.java declares in compact "
+                    + "form, but got " + constructor);
+        }
+    }
+
+    @Test
+    void implicitlyDeclaredAccessorMethodIsPublic() throws Exception {
+        String messages = loadFailure("jml-record-accessor-private");
+        assertTrue(messages.contains(
+            "Java declares 'public int x()', the .jml file declares 'private int x()'"),
+            "R.jml declares the accessor method x() private, but got " + messages);
+    }
+
+    @Test
+    void jmlFileSpecifiesTheImplicitlyDeclaredEqualsHashCodeAndToStringOfARecord()
+            throws Exception {
+        // JLS 8.10.3: a record class declares public final equals, hashCode and toString
+        // implicitly; the .jml file declares them as the JLS does
+        try (KeYEnvironment<?> env = KeYEnvironment
+                .load(problem("jml-record-equals-hashcode-tostring"), null, null, null)) {
+            List<String> contracts = contractTexts(env, "pk.R[pk.R::hashCode()]");
+            assertTrue(contracts.stream().anyMatch(it -> it.contains("result_hashCode = 7")),
+                "R.jml specifies hashCode(), but got " + contracts);
+            assertFalse(contractTexts(env, "pk.R[pk.R::toString()]").isEmpty(),
+                "R.jml specifies toString()");
+            assertFalse(contractTexts(env, "pk.R[pk.R::equals(java.lang.Object)]").isEmpty(),
+                "R.jml specifies equals(Object)");
+        }
+    }
+
+    @Test
+    void parametersOfACompactConstructorOfAJmlFileHaveTheJmlOfTheRecordComponents()
+            throws Exception {
+        // JLS 8.10.4.2: the parameters of a compact constructor are the record components
+        try (KeYEnvironment<?> env = KeYEnvironment
+                .load(problem("jml-record-compact-jml-normal-java"), null, null, null)) {
+            KeYJavaType type = env.getJavaInfo().getKeYJavaType("pk.R");
+            IProgramMethod constructor = env.getJavaInfo().getConstructor(type,
+                ImmutableList.of(env.getJavaInfo().getKeYJavaType("java.lang.String")), type);
+            assertTrue(JMLInfoExtractor.parameterIsNullable(constructor, 0),
+                "R.jml declares the record component s nullable");
+        }
+    }
+
+    @Test
+    void parameterJmlOfACanonicalConstructorThatJavaDeclaresInCompactFormFailsTheLoad()
+            throws Exception {
+        // JLS 8.10.4.2: the parameters of the compact constructor of R.java are its record
+        // components, whose JML is that of the record components of R.jml
+        String messages = loadFailure("jml-record-normal-jml-compact-java");
+        assertTrue(messages.contains("The JML of the parameter s of the canonical constructor of R"
+            + " differs from the JML of its record component"),
+            "R.jml declares the parameter s nullable, but not the record component s, but got "
+                + messages);
+    }
+
+    @Test
+    void parameterJmlOfACanonicalConstructorThatDiffersFromItsRecordComponentFailsTheLoad()
+            throws Exception {
+        String messages = loadFailure("jml-record-parameter-jml-differs");
+        assertTrue(messages.contains("The JML of the parameter s of the canonical constructor of R"
+            + " differs from the JML of its record component"),
+            "R.jml declares the parameter s non_null and the record component s nullable, but got "
+                + messages);
+    }
+
+    @Test
+    void parameterJmlOfACanonicalConstructorIsThatOfItsRecordComponent() throws Exception {
+        try (KeYEnvironment<?> env = KeYEnvironment
+                .load(problem("jml-record-parameter-jml-same"), null, null, null)) {
+            KeYJavaType type = env.getJavaInfo().getKeYJavaType("pk.R");
+            IProgramMethod constructor = env.getJavaInfo().getConstructor(type,
+                ImmutableList.of(env.getJavaInfo().getKeYJavaType("java.lang.String")), type);
+            assertTrue(JMLInfoExtractor.parameterIsNullable(constructor, 0),
+                "R.jml declares the record component s nullable");
+        }
+    }
+
+    @Test
+    void jmlFileSpecifiesTheParametersOfImplicitlyDeclaredMethods() throws Exception {
+        // JLS 8.10.3, 8.9.3: the record class R declares equals(Object) and the enum class E
+        // declares valueOf(String) implicitly
+        try (KeYEnvironment<?> env = KeYEnvironment
+                .load(problem("jml-implicit-method-parameter-jml"), null, null, null)) {
+            JavaInfo javaInfo = env.getJavaInfo();
+            KeYJavaType record = javaInfo.getKeYJavaType("pk.R");
+            assertTrue(JMLInfoExtractor.parameterIsNullable(javaInfo.getProgramMethod(record,
+                "equals", ImmutableList.of(javaInfo.getJavaLangObject()), record), 0),
+                "R.jml declares the parameter of equals nullable");
+            KeYJavaType enumType = javaInfo.getKeYJavaType("pk.E");
+            assertTrue(JMLInfoExtractor.parameterIsNullable(javaInfo.getProgramMethod(enumType,
+                "valueOf", ImmutableList.of(javaInfo.getKeYJavaType("java.lang.String")),
+                enumType), 0),
+                "E.jml declares the parameter of valueOf nullable");
+        }
+    }
+
+    @Test
+    void jmlModifiersBeforeFieldsThatTheJavaFileGroupsDifferentlyFailTheLoad() throws Exception {
+        String messages = loadFailure("jml-modifiers-before-regrouped-fields");
+        assertTrue(messages.contains("The JML modifiers before the .jml declaration of the fields a"
+            + " would apply to the field declaration of the .java file, which declares a, b."),
+            "F.jml writes spec_public before the field a only, but got " + messages);
+    }
+
+    @Test
+    void classInvariantBeforeFieldsThatTheJavaFileGroupsDifferentlyLoads() throws Exception {
+        try (KeYEnvironment<?> env = KeYEnvironment
+                .load(problem("jml-invariant-before-regrouped-fields"), null, null, null)) {
+            KeYJavaType type = env.getJavaInfo().getKeYJavaType("pk.F");
+            assertFalse(env.getSpecificationRepository().getClassInvariants(type).isEmpty(),
+                "F.jml declares a class invariant before the field a");
+        }
+    }
+
+    @Test
+    void jmlFileSpecifiesTheDefaultConstructor() throws Exception {
+        // JML RM §10.6.1: the .jml file specifies the default constructor that the class A
+        // declares implicitly (JLS 8.8.9)
+        try (KeYEnvironment<?> env =
+            KeYEnvironment.load(problem("jml-default-constructor"), null, null, null)) {
+            List<String> contracts = contractTexts(env, "pk.A[pk.A::A()]");
+            assertTrue(contracts.stream().anyMatch(it -> it.contains("self.f = 0")),
+                "A.jml specifies the default constructor of A, but got " + contracts);
+        }
+    }
+
+    @Test
+    void jmlDeclarationOfAMemberThatKeYAddsFailsTheLoad() throws Exception {
+        // JML RM §17.2: $allocate is a method that KeY adds to A; Java declares no such method
+        String messages = loadFailure("jml-key-member");
+        assertTrue(messages.contains("The JML declaration of method $allocate() in")
+                && messages.contains("has no corresponding Java declaration"),
+            "A.jml declares the method $allocate(), but got " + messages);
+    }
+
+    @Test
+    void jmlDeclarationWithoutJavaDeclarationInAnEnumFailsTheLoad() throws Exception {
+        String messages = loadFailure("jml-enum-member-without-java");
+        assertTrue(messages.contains("The JML declaration of method foo() in")
+                && messages.contains("has no corresponding Java declaration"),
+            "E.jml declares a method foo() that E.java does not declare, but got " + messages);
+    }
+
+    @Test
+    void specificationAfterTheLastDeclarationOfAJmlFileDoesNotSpecifyTheDefaultConstructor()
+            throws Exception {
+        try (KeYEnvironment<?> env = KeYEnvironment
+                .load(problem("jml-default-constructor-trailing-spec"), null, null, null)) {
+            List<String> contracts = contractTexts(env, "pk.A[pk.A::A()]");
+            assertEquals(1, contracts.size(),
+                "A.jml specifies the default constructor of A once, but got " + contracts);
+            assertTrue(contracts.getFirst().contains("self.f = 0"),
+                "A.jml specifies the default constructor of A, but got " + contracts);
+        }
+    }
+
+    @Test
+    void jmlModifierBeforeANestedEnumModifiesTheEnum() throws Exception {
+        // JML RM §4.3: a JML modifier is part of the declaration that follows it
+        try (KeYEnvironment<?> env =
+            KeYEnvironment.load(problem("jml-pure-before-nested-enum"), null, null, null)) {
+            KeYJavaType outer = env.getJavaInfo().getKeYJavaType("pk.O");
+            KeYJavaType nested = env.getJavaInfo().getKeYJavaType("pk.O.K");
+            assertTrue(JMLInfoExtractor.isPureByDefault(nested),
+                "O.java writes pure before the enum K");
+            IProgramMethod inc = env.getJavaInfo().getProgramMethod(outer, "inc",
+                List.<KeYJavaType>of(), outer);
+            assertFalse(JMLInfoExtractor.isPure(inc),
+                "O.java writes pure before the enum K, not before the method inc()");
+        }
+    }
+
+    @Test
+    void jmlDeclarationOfARecordWithoutJavaDeclarationIsReported() throws Exception {
+        String messages = loadFailure("jml-record-member-without-java");
+        assertTrue(messages.contains("does not correspond to its Java declaration"),
+            "R.jml declares the canonical constructor of R without public (JLS 8.10.4), but got "
+                + messages);
+        assertTrue(messages.contains("The JML declaration of method foo(java.lang.String) in")
+                && messages.contains("has no corresponding Java declaration"),
+            "R.jml declares a method foo(String) that R.java does not declare, but got "
+                + messages);
+    }
+
+    @Test
+    void modelMemberOfAJmlFileWithoutJavaCounterpartFailsTheLoad() throws Exception {
+        // a model method is declared inside a JML comment (JML RM §3.5)
+        String messages = loadFailure("jml-model-without-java-member");
+        assertTrue(messages.contains("method q() in")
+                && messages.contains("has no corresponding Java declaration"),
+            "Q.jml declares q() outside a JML comment, but got " + messages);
+    }
+
+    @Test
+    void methodBodyInAClassPathJmlFileFailsTheLoad() throws Exception {
+        // KeY removes the method bodies of class path files after the merge
+        String messages = loadFailure("jml-classpath-method-body");
+        assertTrue(messages.contains("The JML declaration of method get() has a body"),
+            "P.jml in the class path declares a body for the Java method get, but got "
+                + messages);
+    }
+
+    @Test
+    void constructorBodyInJmlFileFailsTheLoad() throws Exception {
+        String messages = loadFailure("jml-constructor-body");
+        assertTrue(messages.contains("constructor P(int) has a body"),
+            "P.jml declares a body for the Java constructor, but got " + messages);
+    }
+
+    @Test
+    void otherExceptionsInJmlFileFailTheLoad() throws Exception {
+        String messages = loadFailure("jml-throws");
+        assertTrue(messages.contains(
+            "Java declares 'public int get(int) throws java.io.IOException', the .jml file declares 'public int get(int) throws java.lang.Exception'"),
+            "X.jml declares Exception for get, but got " + messages);
+    }
+
+    @Test
+    void sameExceptionsInOtherOrderAndSpellingMatch() throws Exception {
+        try (KeYEnvironment<?> env =
+            KeYEnvironment.load(problem("jml-throws-same"), null, null, null)) {
+            List<String> contracts = contractTexts(env, "pk.Y[pk.Y::put(");
+            assertTrue(contracts.stream().anyMatch(it -> it.contains("= b")),
+                "the contract of Y.jml must be attached to put, but got " + contracts);
+        }
+    }
+
+    @Test
+    void jmlDocumentsBeforeTypesInSeveralJavaFilesLoad() throws Exception {
+        try (KeYEnvironment<?> env =
+            KeYEnvironment.load(problem("jml-docs-before-types"), null, null, null)) {
+            for (String type : List.of("pk.A", "pk.B")) {
+                assertTrue(
+                    JMLInfoExtractor
+                            .isNullableByDefault(env.getJavaInfo().getKeYJavaType(type)),
+                    "the JML comment before " + type + " declares it nullable_by_default");
+            }
+        }
+    }
+
+    @Test
+    void jmlModifiersOfATypeComeFromTheJmlFile() throws Exception {
+        try (KeYEnvironment<?> env =
+            KeYEnvironment.load(problem("jml-type-modifiers"), null, null, null)) {
+            for (String type : List.of("pk.N", "pk.N.In", "pk.E")) {
+                assertTrue(
+                    JMLInfoExtractor
+                            .isNullableByDefault(env.getJavaInfo().getKeYJavaType(type)),
+                    "the .jml file declares " + type + " nullable_by_default");
+            }
+        }
+    }
+
+    @Test
+    void jmlModifiersOfATypeInTheJavaFileAreIgnored() throws Exception {
+        try (KeYEnvironment<?> env =
+            KeYEnvironment.load(problem("jml-type-modifiers"), null, null, null)) {
+            for (String method : List.of("pk.D[pk.D::len(", "pk.F[pk.F::len(")) {
+                List<String> contracts = contractTexts(env, method);
+                assertTrue(contracts.stream().anyMatch(it -> it.contains("!x = null")),
+                    "the .jml file of " + method + " does not declare the type "
+                        + "nullable_by_default, but got " + contracts);
+            }
+        }
+    }
+
+    @Test
+    void typeWithoutJavaDeclarationInAJmlFileOfAJavaTypeFailsTheLoad() throws Exception {
+        String messages = loadFailure("jml-extra-type");
+        assertTrue(messages.contains("Type 'pk.Extra'") && messages.contains("A.jml"),
+            "A.jml declares the type Extra without Java declaration, but got " + messages);
+    }
+
+    @Test
+    void jmlFileSupersedesTheJmlOfAllTypesOfItsJavaFile() throws Exception {
+        try (KeYEnvironment<?> env =
+            KeYEnvironment.load(problem("jml-other-type-of-java-file"), null, null, null)) {
+            List<String> contracts = contractTexts(env, "pk.H[pk.H::h(");
+            assertFalse(contracts.stream().anyMatch(it -> it.contains("= 5")),
+                "U.jml supersedes the contract of H in U.java, but got " + contracts);
+            List<String> specified = contractTexts(env, "pk.U[pk.U::u(");
+            assertTrue(specified.stream().anyMatch(it -> it.contains("= 2")),
+                "the contract of U.jml must be attached to u, but got " + specified);
+        }
+    }
+
+    @Test
+    void jmlFileInTheJavaSourceSpecifiesItsClass() throws Exception {
+        try (KeYEnvironment<?> env =
+            KeYEnvironment.load(problem("jml-java-source"), null, null, null)) {
+            List<String> contracts = contractTexts(env, "pk.A[pk.A::get(");
+            assertTrue(contracts.stream().anyMatch(it -> it.contains("result_get = 1")),
+                "the contract of A.jml must be attached to get, but got " + contracts);
+        }
+    }
+
+    @Test
+    void jmlFileWithoutJavaFileInTheJavaSourceFailsTheLoad() throws Exception {
+        // JML RM §17.2: a .jml file has a corresponding .java or .class file; KeY reads no
+        // .class files, so it would read X.jml as the implementation of X
+        String messages = loadFailure("jml-java-source-without-java");
+        assertTrue(messages.contains("X.jml' specifies types that no .java file of the Java "
+            + "source declares (JML RM §17.2).") && messages.contains("X.jml:3:1"),
+            "src contains X.jml without X.java, but got " + messages);
+    }
+
+    @Test
+    void loadingASingleJavaFileReadsItsJmlFile() throws Exception {
+        Path javaFile = problem("jml-java-source").resolveSibling("src").resolve("pk")
+                .resolve("A.java");
+        AbstractProblemLoader loader = new SingleThreadProblemLoader(javaFile, null, null, null,
+            AbstractProfile.getDefaultProfile(), false, new DefaultUserInterfaceControl(null),
+            false, new Properties());
+        loader.setLoadSingleJavaFile(true);
+        loader.load();
+        Services services = loader.getInitConfig().getServices();
+        List<String> contracts = new ArrayList<>();
+        for (Contract contract : services.getSpecificationRepository().getAllContracts()) {
+            if (contract.getName().contains("pk.A[pk.A::get(")) {
+                contracts.add(contract.getPlainText(services));
+            }
+        }
+        assertTrue(contracts.stream().anyMatch(it -> it.contains("result_get = 1")),
+            "the contract of A.jml must be attached to get, but got " + contracts);
+    }
+
+    @Test
+    void jmlFileBeforeItsJavaFileInTheJavaSourceSpecifiesTheJavaType() throws Exception {
+        // H.jml comes before U.java, which declares H; V names H (JLS 6.4.1)
+        try (KeYEnvironment<?> env =
+            KeYEnvironment.load(problem("jml-java-source-jml-before-java"), null, null, null)) {
+            KeYJavaType h = env.getJavaInfo().getKeYJavaType("pk.H");
+            KeYJavaType v = env.getJavaInfo().getKeYJavaType("pk.V");
+            List<KeYJavaType> parameters = env.getJavaInfo().getAllProgramMethods(v).stream()
+                    .filter(it -> it.getName().equals("v"))
+                    .map(it -> it.getParameterType(0)).toList();
+            assertEquals(List.of(h), parameters,
+                "V.v takes the type pk.H that U.java declares and H.jml specifies");
+        }
+    }
+
+    @Test
+    void jmlFileOfAClassOfAnotherSourceFailsTheLoad() throws Exception {
+        String classPathClass = loadFailure("jml-other-source");
+        assertTrue(classPathClass.contains("specifies type 'pk.A', which is declared in")
+                && classPathClass.contains("A.java"),
+            "src/pk/A.jml specifies the class pk.A of the class path, but got " + classPathClass);
+        String bootClass = loadFailure("jml-other-source-boot");
+        assertTrue(bootClass.contains("specifies type 'java.lang.Integer', which is declared in"),
+            "src/java/lang/Integer.jml specifies a boot class, but got " + bootClass);
+        String bootClassFromClassPath = loadFailure("jml-classpath-boot");
+        assertTrue(
+            bootClassFromClassPath
+                    .contains("specifies type 'java.lang.Integer', which is declared in"),
+            "lib/java/lang/Integer.jml specifies a boot class, but got " + bootClassFromClassPath);
+        String sourceClass = loadFailure("jml-classpath-java-source");
+        assertTrue(sourceClass.contains("specifies type 'pk.A', which is declared in")
+                && sourceClass.contains("A.jml"),
+            "specs/pk/A.jml specifies the class pk.A of the Java source, but got " + sourceClass);
+    }
+
+    @Test
+    void jmlFileOfAnotherTypeKeepsTheJmlOfTheJavaFile() throws Exception {
+        try (KeYEnvironment<?> env =
+            KeYEnvironment.load(problem("jml-file-of-other-type"), null, null, null)) {
+            List<String> u = contractTexts(env, "pk.U[pk.U::u(");
+            assertTrue(u.stream().anyMatch(it -> it.contains("result_u = 1")),
+                "H.jml is not the .jml file of U.java, so U keeps its contract, but got " + u);
+            List<String> h = contractTexts(env, "pk.H[pk.H::h(");
+            assertTrue(h.stream().anyMatch(it -> it.contains("result_h = 5")),
+                "the contract of H.jml must be attached to h, but got " + h);
+        }
+    }
+
+    @Test
+    void memberTypesThatTheJmlFileOmitsAreInScope() throws Exception {
+        try (KeYEnvironment<?> env =
+            KeYEnvironment.load(problem("jml-omitted-member-types"), null, null, null)) {
+            List<String> contracts =
+                contractTexts(env, "pk.Outer.Inner[pk.Outer.Inner::get(pk.Outer.Base)]");
+            assertTrue(contracts.stream().anyMatch(it -> it.contains("result_get = 1")),
+                "Outer.jml names the member types Base, Ex and Shape of Outer.java, but got "
+                    + contracts);
+        }
+    }
+
+    @Test
+    void annotationsAreComparedByTheirAnnotationInterfaces() throws Exception {
+        // JLS 9.7.1, 9.7.3: @Ann(1) and @pk.Ann(value = 1) are the same annotation
+        try (KeYEnvironment<?> env =
+            KeYEnvironment.load(problem("jml-annotation-spelling"), null, null, null)) {
+            List<String> contracts = contractTexts(env, "pk.A[pk.A::get(");
+            assertTrue(contracts.stream().anyMatch(it -> it.contains("result_get = 1")),
+                "the contract of A.jml must be attached to get, but got " + contracts);
+        }
+        String otherInterface = loadFailure("jml-annotation-import");
+        assertTrue(otherInterface.contains(
+            "Java declares '@pa.Mark public int m()', the .jml file declares '@pb.Mark public int m()'"),
+            "@Mark of D.java is pa.Mark, @Mark of D.jml is pb.Mark, but got " + otherInterface);
+    }
+
+    @Test
+    void annotationOfTheJdkIsTheSameInSimpleAndQualifiedForm() throws Exception {
+        // JLS 7.3: java.lang is imported on demand, so @Deprecated is @java.lang.Deprecated
+        try (KeYEnvironment<?> env =
+            KeYEnvironment.load(problem("jml-annotation-jdk"), null, null, null)) {
+            List<String> contracts = contractTexts(env, "pk.D[pk.D::m(");
+            assertTrue(contracts.stream().anyMatch(it -> it.contains("result_m = 1")),
+                "the contract of D.jml must be attached to m, but got " + contracts);
+        }
+    }
+
+    @Test
+    void annotationsInParametersAndTypesAreCompared() throws Exception {
+        String parameter = loadFailure("jml-annotation-parameter");
+        assertTrue(parameter.contains(
+            "Java declares 'public int m(@uq.Peer pk.Node)', the .jml file declares 'public int m(@uq.Rep pk.Node)'"),
+            "C.java has m(@Peer Node n), C.jml has m(@Rep Node n), but got " + parameter);
+        String array = loadFailure("jml-annotation-array");
+        assertTrue(array.contains(
+            "Java declares 'public [[], [@uq.Peer]] pk.Node[] a', the .jml file declares 'public [[], [@uq.Rep]] pk.Node[] a'"),
+            "C.java has Node @Peer [] a, C.jml has Node @Rep [] a, but got " + array);
     }
 
     @Test
@@ -103,7 +782,7 @@ class Issue779JmlOverlayTest {
         ProblemLoaderException exception = assertThrows(ProblemLoaderException.class,
             () -> KeYEnvironment.load(problem("jml-unknown-method"), null, null, null));
         String messages = messageChain(exception);
-        assertTrue(messages.contains("no matching Java declaration"),
+        assertTrue(messages.contains("has no corresponding Java declaration"),
             "expected missing Java counterpart error, but got " + messages);
         assertTrue(messages.contains("m(long)"),
             "expected the offending signature in the error, but got " + messages);
@@ -114,10 +793,23 @@ class Issue779JmlOverlayTest {
         ProblemLoaderException exception = assertThrows(ProblemLoaderException.class,
             () -> KeYEnvironment.load(problem("jml-modifier-mismatch"), null, null, null));
         String messages = messageChain(exception);
-        assertTrue(messages.contains("different Java modifiers"),
+        assertTrue(
+            messages.contains(
+                "Java declares 'public int m()', the .jml file declares 'public static int m()'"),
             "expected modifier mismatch error, but got " + messages);
-        assertTrue(messages.contains("STATIC"),
-            "expected the differing modifier in the error, but got " + messages);
+    }
+
+    @Test
+    void jmlFieldWithDifferentTypeFailsTheLoad() throws Exception {
+        ProblemLoaderException exception = assertThrows(ProblemLoaderException.class,
+            () -> KeYEnvironment.load(problem("jml-field-type"), null, null, null));
+        String messages = messageChain(exception);
+        assertTrue(
+            messages.contains(
+                "Java declares 'public int x', the .jml file declares 'public long x'"),
+            "expected a field type mismatch error, but got " + messages);
+        assertTrue(messages.contains("T.jml"),
+            "expected the error at T.jml, but got " + messages);
     }
 
     @Test
@@ -131,15 +823,48 @@ class Issue779JmlOverlayTest {
             "expected both JML files in the error, but got " + messages);
     }
 
+    /**
+     * Loads the problem of the given folder and runs the automatic strategy on it.
+     *
+     * @param folder the folder below {@code testcase/issues/779}
+     * @return whether the proof is closed
+     */
+    private static boolean proves(String folder) throws Exception {
+        try (KeYEnvironment<?> env = KeYEnvironment.load(problem(folder), null, null, null)) {
+            Proof proof = env.getLoadedProof();
+            env.getProofControl().startAndWaitForAutoMode(proof);
+            return proof.closed();
+        }
+    }
+
+    private static String loadFailure(String folder) {
+        ProblemLoaderException exception = assertThrows(ProblemLoaderException.class,
+            () -> KeYEnvironment.load(problem(folder), null, null, null));
+        return messageChain(exception);
+    }
+
     private static Path problem(String folder) throws Exception {
         return Path.of(Issue779JmlOverlayTest.class
                 .getResource("/testcase/issues/779/" + folder + "/problem.key").toURI());
     }
 
+    /**
+     * The messages of an exception and its causes, each followed by its location as
+     * {@code file:line:column} if it has one.
+     */
     private static String messageChain(Throwable throwable) {
         StringBuilder messages = new StringBuilder();
         for (Throwable current = throwable; current != null; current = current.getCause()) {
             messages.append(current.getMessage()).append('\n');
+            if (current instanceof HasLocation located && located.getLocation() != null
+                    && located.getLocation().getFileUri() != null
+                    && located.getLocation().getFileUri().getPath() != null) {
+                Location location = located.getLocation();
+                String path = location.getFileUri().getPath();
+                messages.append(path.substring(path.lastIndexOf('/') + 1)).append(':')
+                        .append(location.getPosition().line()).append(':')
+                        .append(location.getPosition().column()).append('\n');
+            }
         }
         return messages.toString();
     }
@@ -150,6 +875,26 @@ class Issue779JmlOverlayTest {
             fields.add(field.getName());
         }
         return fields;
+    }
+
+    /**
+     * The modifiers of the field x of the record pk.R, as KeY's program model has them.
+     */
+    private static List<String> recordFieldModifiers(String folder) throws Exception {
+        List<String> modifiers = new ArrayList<>();
+        try (KeYEnvironment<?> env = KeYEnvironment.load(problem(folder), null, null, null)) {
+            TypeDeclaration record =
+                (TypeDeclaration) env.getJavaInfo().getKeYJavaType("pk.R").getJavaType();
+            for (MemberDeclaration member : record.getMembers()) {
+                if (member instanceof FieldDeclaration field
+                        && field.getFieldSpecifications().head().getProgramName().equals("x")) {
+                    for (Modifier modifier : field.getModifiers()) {
+                        modifiers.add(modifier.getText());
+                    }
+                }
+            }
+        }
+        return modifiers;
     }
 
     private static List<String> contractTexts(KeYEnvironment<?> env, String methodName) {

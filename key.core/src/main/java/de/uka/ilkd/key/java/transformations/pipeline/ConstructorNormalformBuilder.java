@@ -57,7 +57,7 @@ public class ConstructorNormalformBuilder extends JavaTransformerAbstract {
     private ConstructorDeclaration attachEmptyDefaultConstructor(ClassOrInterfaceDeclaration cd) {
         // attach Java original
         if (!cd.isInterface() && cd.getConstructors().isEmpty()) {
-            cd.addConstructor(Modifier.DefaultKeyword.PUBLIC);
+            JavaTransformer.implicitlyDeclared(cd.addConstructor(Modifier.DefaultKeyword.PUBLIC));
         }
         // create empty default constructor template for normalform()
         final ConstructorDeclaration constructor = new ConstructorDeclaration();

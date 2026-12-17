@@ -1,0 +1,7 @@
+package pk;
+
+class H {
+    /*@ normal_behavior
+      @ ensures \result == 5; @*/
+    int h();
+}

@@ -12,9 +12,7 @@ import java.util.stream.Collectors;
 
 import com.github.javaparser.StaticJavaParser;
 import com.github.javaparser.ast.CompilationUnit;
-import com.github.javaparser.ast.DataKey;
 import com.github.javaparser.ast.Modifier;
-import com.github.javaparser.ast.Node;
 import com.github.javaparser.ast.NodeList;
 import com.github.javaparser.ast.body.*;
 import com.github.javaparser.ast.expr.*;
@@ -45,7 +43,7 @@ public class RecordClassBuilder extends JavaTransformerAbstract {
     public void apply(CompilationUnit cu) {
         cu.walk(RecordDeclaration.class, it -> {
             ClassOrInterfaceDeclaration clazz = transform(it);
-            it.replace(withData(it, clazz));
+            it.replace(TransformationPipelineServices.withData(it, clazz));
         });
     }
 
@@ -65,7 +63,7 @@ public class RecordClassBuilder extends JavaTransformerAbstract {
             // only create a getter public final <type> <name>() { return <name>;}
             // unless there is no declaration in the record.
             if (recordDeclaration.getMethodsByName(parameter.getNameAsString()).isEmpty()) {
-                MethodDeclaration getter = accessor(parameter);
+                MethodDeclaration getter = JavaTransformer.implicitlyDeclared(accessor(parameter));
                 clazz.addMember(getter);
                 addGenerated(getter);
             }
@@ -116,6 +114,7 @@ public class RecordClassBuilder extends JavaTransformerAbstract {
         } else {
             fullConstructor = canonicalConstructor(recordDeclaration);
             if (compactConstructors.isEmpty()) {
+                JavaTransformer.implicitlyDeclared(fullConstructor);
                 addGenerated(fullConstructor);
             } else {
                 // JLS 8.10.4.2: a compact constructor declares the canonical constructor with its
@@ -124,7 +123,7 @@ public class RecordClassBuilder extends JavaTransformerAbstract {
                 var compact = compactConstructors.getFirst();
                 fullConstructor.setModifiers(compact.getModifiers());
                 fullConstructor.setAnnotations(compact.getAnnotations());
-                compact.replace(withData(compact, fullConstructor));
+                compact.replace(TransformationPipelineServices.withData(compact, fullConstructor));
             }
         }
 
@@ -189,7 +188,8 @@ public class RecordClassBuilder extends JavaTransformerAbstract {
     static MethodDeclaration accessor(Parameter component) {
         MethodDeclaration accessor = new MethodDeclaration(new NodeList<>(),
             declaredType(component), component.getNameAsString());
-        accessor.addModifier(PUBLIC, FINAL);
+        accessor.addModifier(PUBLIC);
+        accessor.getModifiers().add(JavaTransformer.addedByKey(new Modifier(FINAL)));
         accessor.setAnnotations(propagatedAnnotations(component, ElementType.METHOD));
         for (var modifier : component.getModifiers()) {
             if (modifier.getKeyword() instanceof JmlDocModifier) {
@@ -269,7 +269,7 @@ public class RecordClassBuilder extends JavaTransformerAbstract {
         boolean hasNoToString = recordDeclaration.getMethodsBySignature("toString").isEmpty();
         if (hasNoToString) {
             MethodDeclaration toString = clazz.addMethod("toString", PUBLIC, FINAL, JML_NON_NULL);
-            toString.addAnnotation(Override.class);
+            JavaTransformer.addedByKey(toString.addAndGetAnnotation(Override.class));
             toString.setType(String.class);
             ConcatBuilder concatBuilder = new ConcatBuilder();
             concatBuilder.addStr(clazz.getNameAsString() + "[");
@@ -284,7 +284,7 @@ public class RecordClassBuilder extends JavaTransformerAbstract {
             }
             concatBuilder.addStr("]");
             toString.getBody().get().addStatement(new ReturnStmt(concatBuilder.expr));
-            addGenerated(toString);
+            addGenerated(JavaTransformer.implicitlyDeclared(toString));
         }
     }
 
@@ -293,14 +293,14 @@ public class RecordClassBuilder extends JavaTransformerAbstract {
         boolean hasNoHashcode = recordDeclaration.getMethodsBySignature("hashCode").isEmpty();
         if (hasNoHashcode) {
             MethodDeclaration hashCode = clazz.addMethod("hashCode", PUBLIC, FINAL);
-            hashCode.addAnnotation(Override.class);
+            JavaTransformer.addedByKey(hashCode.addAndGetAnnotation(Override.class));
             hashCode.setType(Integer.TYPE);
             List<Expression> args = recordDeclaration.getParameters()
                     .stream().map(NodeWithSimpleName::getNameAsExpression)
                     .map(it -> (Expression) it)
                     .toList();
             hashCode.setBody(null);
-            addGenerated(hashCode);
+            addGenerated(JavaTransformer.implicitlyDeclared(hashCode));
 
             services.attachSpec(hashCode, """
                     public normal_behavior
@@ -318,7 +318,7 @@ public class RecordClassBuilder extends JavaTransformerAbstract {
                     && recordDeclaration.getMethodsBySignature("equals", "Object").isEmpty();
         if (hasNoEquals) {
             MethodDeclaration equals = clazz.addMethod("equals", PUBLIC, FINAL);
-            equals.addAnnotation(Override.class);
+            JavaTransformer.addedByKey(equals.addAndGetAnnotation(Override.class));
             equals.setType(Boolean.TYPE);
             Type tObject = StaticJavaParser.parseType("java.lang.Object");
             var mods = new NodeList<Modifier>(/* new Modifier(JML_NULLABLE) */);
@@ -380,7 +380,7 @@ public class RecordClassBuilder extends JavaTransformerAbstract {
              *
              * body.addStatement(mark(new ReturnStmt(new BooleanLiteralExpr(true))));
              */
-            addGenerated(equals);
+            addGenerated(JavaTransformer.implicitlyDeclared(equals));
         }
         return hasNoEquals;
     }
@@ -430,23 +430,5 @@ public class RecordClassBuilder extends JavaTransformerAbstract {
         public ConcatBuilder addVar(String s) {
             return concat(new NameExpr(s));
         }
-    }
-
-    /**
-     * Returns a node that replaces another node, with the node data and the source position of the
-     * replaced node: for example, the scope of the {@code .jml} file of a record or the parameter
-     * names of the specification of a compact constructor. JML comments apply to a declaration
-     * with a source position.
-     */
-    private static <N extends Node> N withData(Node replaced, N replacement) {
-        for (DataKey<?> key : replaced.getDataKeys()) {
-            copyData(key, replaced, replacement);
-        }
-        replaced.getTokenRange().ifPresent(replacement::setTokenRange);
-        return replacement;
-    }
-
-    private static <T> void copyData(DataKey<T> key, Node from, Node to) {
-        to.setData(key, from.getData(key));
     }
 }

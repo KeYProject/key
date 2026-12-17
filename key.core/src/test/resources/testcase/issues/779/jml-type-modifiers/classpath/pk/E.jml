@@ -1,0 +1,6 @@
+package pk;
+
+/*@ nullable_by_default @*/
+public class E {
+    public int len(Object x);
+}

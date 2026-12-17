@@ -1,0 +1,9 @@
+package pk;
+
+public /*@ nullable_by_default @*/ class N {
+    public int len(Object x);
+
+    public static /*@ nullable_by_default @*/ class In {
+        public int len(Object x);
+    }
+}

@@ -1,0 +1,15 @@
+package pk;
+
+public record R(int x) {
+    /*@ public normal_behavior
+      @ ensures \result == 7; @*/
+    public final int hashCode();
+
+    /*@ public normal_behavior
+      @ ensures \result != null; @*/
+    public final String toString();
+
+    /*@ public normal_behavior
+      @ ensures \result == (o == this); @*/
+    public final boolean equals(Object o);
+}

@@ -1,0 +1,7 @@
+package pk;
+
+import b.Box;
+
+public class U {
+    public /*@ nullable @*/ Box f;
+}

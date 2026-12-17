@@ -1,0 +1,11 @@
+package pk;
+
+public record R(int x) {
+    /*@ public normal_behavior
+      @ ensures \result == x; @*/
+    public int x();
+
+    /*@ public normal_behavior
+      @ ensures this.x == y; @*/
+    public R(int y);
+}

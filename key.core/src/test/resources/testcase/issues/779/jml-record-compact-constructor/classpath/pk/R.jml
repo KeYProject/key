@@ -1,0 +1,7 @@
+package pk;
+
+public record R(int x) {
+    /*@ public normal_behavior
+      @ ensures this.x >= 0; @*/
+    public R(int x);
+}
