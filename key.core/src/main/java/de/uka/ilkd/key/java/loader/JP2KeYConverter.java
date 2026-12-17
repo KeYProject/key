@@ -2013,8 +2013,13 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
             pv = (IProgramVariable) lookupSchemaVariable(v.getNameAsString(), v);
         } else {
             ProgramElementName name = VariableNamer.parseName(v.getNameAsString());
+            boolean isFinal = modifiers.hasModifier(FINAL);
+            @Nullable
+            Literal compileTimeConstant = isFinal
+                    ? evaluator.valueOf(v).map(JP2KeYVisitor::toLiteral).orElse(null)
+                    : null;
             pv = new LocationVariable(name, type, modifiers.hasModifier(JML_GHOST),
-                modifiers.hasModifier(FINAL));
+                isFinal, compileTimeConstant);
         }
 
         return addToMapping(v,
