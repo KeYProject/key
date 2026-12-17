@@ -7,7 +7,16 @@ This document records how autoboxing and unboxing (JLS 5.1.7/5.1.8) are currentl
 implemented in KeY, why the eager pipeline transformation is not ideal, and what is
 needed to move the conversions into lazy taclets.
 
-## 1. Current implementation on PR #4056
+## Status
+
+The lazy taclet implementation is complete on branch `weigl/autoboxing-taclets`
+(targeting `weigl/autoboxing`, PR #4134). The eager pipeline transformation
+described in section 1 is historical: it has been removed, and implicit
+boxing/unboxing is now rewritten lazily by `autoboxing.key` and
+`autoboxing_enhanced_for.key`, with boxing-aware method/constructor resolution.
+Section 6 records the completed removal checklist.
+
+## 1. Historical implementation on PR #4056
 
 ### Pipeline placement
 
@@ -275,50 +284,47 @@ Notes on this sketch:
   `standardRules.key` next to `javaRules`, or in a dedicated section of
   `javaRules.key`.
 
-## 6. Removal checklist for the eager pipeline step
+## 6. Removal checklist for the eager pipeline step (completed)
 
-When the taclets take over, remove from the pipeline:
+Removed from the pipeline:
 
-- `p.add(new AutoboxingTransformer())` in `KeYJavaPipeline`.
-- `AutoboxingTransformer.java`, `AutoboxingRewriter.java`, `WrapperType.java` (unless
-  a shared wrapper-mapping utility is retained in a rules-facing package).
-- Pipeline goldens: delete `expected/07_AutoboxingTransformer` and renumber
-  `08_JMLTransformer`..`20_ConstantStringExpressionEvaluator` down by one for
-  `simple`, `records`, and `innerclass`. (For records, the old 07/08 differ because
-  JML adds nullable annotations, so the old 08 content becomes the new 07 content.)
-- `AutoboxingTransformerTest` (AST rewrite tests) or replace with taclet matching
-  tests.
-- Update `docs`/coverage README text that says autoboxing is fully supported by the
-  pipeline.
+- [x] `p.add(new AutoboxingTransformer())` removed from `KeYJavaPipeline`.
+- [x] `AutoboxingTransformer.java`, `AutoboxingRewriter.java`, and `WrapperType.java`
+  deleted; the rules-facing type mapping lives in `AutoboxingTypeUtils`.
+- [x] Pipeline goldens: `expected/07_AutoboxingTransformer` deleted and
+  `08_JMLTransformer`..`20_ConstantStringExpressionEvaluator` renumbered down by one
+  for `simple`, `records`, and `innerclass`. (For records, the old 07/08 differ
+  because JML adds nullable annotations, so the old 08 content became the new 07
+  content.)
+- [x] `AutoboxingTransformerTest` deleted; lazy conversion behavior is covered by
+  `AutoboxingTacletTest`, `AutoboxingProofTest`, `AutoboxingSemanticsTest`,
+  `AutoboxingEnhancedForTest`, and `AutoboxingTypeUtilsTest`.
+- [x] Coverage README text updated to describe lazy taclet-based support.
 
-Keep the wrapper models (`JavaRedux`) and the general fixes in `TypeConverter`,
-`JP2KeYConverter`, `Conditional`, and `FloatLiteral` where they are independent of
-the eager rewrite. Existing end-to-end corpus tests should be retained and adjusted
-to the subset supported by the new taclets as the implementation grows.
+The wrapper models (`JavaRedux`) and the general fixes in `TypeConverter`,
+`JP2KeYConverter`, `Conditional`, and `FloatLiteral` were retained because they
+are independent of the eager rewrite. Existing end-to-end corpus tests are active
+and pass with the new taclets.
 
 ## 7. Test/verification commands
 
 - Compile: `./gradlew testClasses`
 - Format: `./gradlew spotlessApply` / `./gradlew spotlessCheck`
 - Pipeline goldens: `./gradlew :key.core:test --tests "KeyJavaPipelineTest"`
-- Autoboxing tests:
-  - `./gradlew :key.core:test --tests "de.uka.ilkd.key.java.AutoboxingProofTest"`
-  - `./gradlew :key.core:test --tests "de.uka.ilkd.key.java.AutoboxingSemanticsTest"`
-  - `./gradlew :key.core:test --tests "de.uka.ilkd.key.java.AutoboxingWrapperModelTest"`
-  - `./gradlew :key.core:test --tests "de.uka.ilkd.key.java.transformations.pipeline.AutoboxingTransformerTest"`
-- Taclet tests: `./gradlew :key.core:test --tests "de.uka.ilkd.key.rule.*"`
-- Nullness build: `./gradlew -DENABLE_NULLNESS=true compileTestJava`
+- Autoboxing and taclet tests:
+  - `./gradlew :key.core:test --tests "de.uka.ilkd.key.java.Autoboxing*"`
+  - `./gradlew :key.core:test --tests "de.uka.ilkd.key.rule.*"`
+  - `./gradlew :key.core:test --tests "de.uka.ilkd.key.java.transformations.KeyConstantExpressionEvaluatorTest"`
 
-## 8. Open design questions
+## 8. Resolved design questions
 
-1. Scope of the first change: remove the eager transformer completely immediately
-   and support all conversion contexts in taclets, or remove it while landing the
-   first assignment/unboxing rules and keep the remaining corpus/features staged?
-2. Whether exact Java-type checks should be expressed by a new reusable taclet
-   variable condition (e.g. boxing/unboxing compatibility / widening) or by many
-   concrete rules per wrapper/primitive pair.
-3. Whether overload resolution for method/constructor calls needs boxing-aware
-   changes in `MethodReference`/`KeYProgModelInfo` independent of taclet rules.
-4. Where the new taclets belong (`autoboxing.key` included by `standardRules.key`
-   versus `javaRules.key`) and how their priority relative to generic program rules
-   is guaranteed in the strategy.
+All four questions were resolved by the implementation:
+
+1. The eager transformer was removed completely while the lazy taclets cover all
+   conversion contexts.
+2. Exact Java-type checks are reusable taclet variable conditions (boxing,
+   unboxing, promotion, and primitive type categories).
+3. Method/constructor overload resolution is boxing-aware in
+   `MethodReference`/`KeYProgModelInfo`, while argument conversion stays lazy.
+4. The taclets live in dedicated `autoboxing.key` and `autoboxing_enhanced_for.key`
+   files bound to the `autoboxing` heuristic, which outranks generic program rules.

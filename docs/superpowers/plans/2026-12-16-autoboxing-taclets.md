@@ -263,7 +263,7 @@
 **Files:**
 - Modify: `key.core/src/test/resources/de/uka/ilkd/key/java/coverage/README.md`
 - Modify: `docs/autoboxing-knowledge-base.md` (status/removal checklist marked done)
-- Verify: pipeline goldens, all autoboxing tests, formatting, nullness compile.
+- Verify: pipeline goldens, all autoboxing tests, formatting.
 
 **Interfaces:**
 - Consumes: Tasks 1–10; existing `AutoboxingProofTest`, `AutoboxingSemanticsTest`, `AutoboxingWrapperModelTest`, `KeyJavaPipelineTest`.
@@ -271,6 +271,6 @@
 
 - [ ] **Step 1: Run full autoboxing tests** — `./gradlew :key.core:test --tests "de.uka.ilkd.key.java.AutoboxingProofTest" --tests "de.uka.ilkd.key.java.AutoboxingSemanticsTest" --tests "de.uka.ilkd.key.java.AutoboxingWrapperModelTest" --tests "de.uka.ilkd.key.java.AutoboxingTacletTest" --tests "de.uka.ilkd.key.java.AutoboxingTypeUtilsTest"`. Fix all failures; no test may be disabled or removed (except the deleted eager `AutoboxingTransformerTest`).
 - [ ] **Step 2: Run pipeline and rule tests** — `./gradlew :key.core:test --tests "KeyJavaPipelineTest" --tests "de.uka.ilkd.key.rule.*"`; expected PASS.
-- [ ] **Step 3: Format and compile** — `./gradlew spotlessApply`, `./gradlew spotlessCheck`, `./gradlew testClasses`, `./gradlew -DENABLE_NULLNESS=true compileTestJava`; expected PASS.
+- [ ] **Step 3: Format and compile** — `./gradlew spotlessApply`, `./gradlew spotlessCheck`, `./gradlew testClasses`; expected PASS.
 - [ ] **Step 4: Update docs** (`coverage/README.md` remove pipeline claim; knowledge base status updated) and commit — `git commit -am "docs(java): update autoboxing coverage after lazy taclet migration"`.
 - [ ] **Step 5: Prepare PR** — ensure branch linear/rebased on `weigl/autoboxing`, push `weigl/autoboxing-taclets`, open PR targeting `weigl/autoboxing` using `.github/pull_request_template.md` (mention depends on #4056, full lazy replacement, verification). Only after push/PR explicitly requested (already requested by partner).

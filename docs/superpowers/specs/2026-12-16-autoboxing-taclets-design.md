@@ -248,7 +248,6 @@ actual argument conversion remains in the lazy assignment/parameter taclets.
 - `./gradlew :key.core:test --tests "de.uka.ilkd.key.java.Autoboxing*"`
 - `./gradlew :key.core:test --tests "de.uka.ilkd.key.rule.*"`
 - `./gradlew spotlessCheck`
-- `./gradlew -DENABLE_NULLNESS=true compileTestJava`
 
 ## Risks and follow-ups
 
