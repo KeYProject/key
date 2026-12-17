@@ -9,11 +9,14 @@ import java.nio.file.Path;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.logic.op.IProgramMethod;
+import de.uka.ilkd.key.proof.Node;
 import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.settings.ProofIndependentSettings;
 import de.uka.ilkd.key.settings.ProofSettings;
 import de.uka.ilkd.key.strategy.StrategyProperties;
 import de.uka.ilkd.key.util.ProofStarter;
+
+import org.key_project.logic.TermCreationException;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -62,15 +65,55 @@ class AutoboxingNarrowingTest {
         assertTrue(proof.closed(), () -> "Proof did not close. Open goals: " + proof.openGoals());
     }
 
-    private static void assertNotProvable(String className, String source, Path dir)
-            throws Exception {
+    private static void assertInvalidConversionRejected(String className, String source,
+            Path dir) throws Exception {
+        Path sub = Files.createDirectories(dir.resolve(className));
+        Path file = sub.resolve(className + ".java");
+        Files.writeString(file, source);
+
+        KeYEnvironment<?> env = KeYEnvironment.load(file);
         try {
-            Proof proof = proof(className, source, dir);
+            var contract = env.getProofContracts().stream()
+                    .filter(c -> c.getTarget() instanceof IProgramMethod pm
+                            && pm.getMethodDeclaration().getName().equals("m"))
+                    .findFirst()
+                    .orElseThrow(() -> new AssertionError("no contract for m"));
+            Proof proof = env.createProof(contract.createProofObl(env.getInitConfig()));
+            ProofStarter starter = new ProofStarter(false);
+            starter.init(proof);
+            try {
+                starter.start();
+            } catch (RuntimeException failure) {
+                assertTrue(hasCause(failure, TermCreationException.class),
+                    () -> className + " failed for an unexpected reason: " + failure);
+            }
             assertFalse(proof.closed(),
                 () -> className + " is invalid Java and must not verify");
-        } catch (RuntimeException expected) {
-            // An invalid conversion must not be accepted by a taclet; it remains malformed.
+            int applied = 0;
+            for (var it = proof.root().subtreeIterator(); it.hasNext();) {
+                Node node = it.next();
+                if (node.getAppliedRuleApp() != null) {
+                    applied++;
+                    String rule = node.getAppliedRuleApp().rule().name().toString();
+                    assertFalse(rule.startsWith("autoboxing"),
+                        () -> "unexpected autoboxing rule application: " + rule);
+                }
+            }
+            final int appliedCount = applied;
+            assertTrue(appliedCount >= 1,
+                () -> "proof aborted before reaching the invalid conversion");
+        } finally {
+            env.dispose();
         }
+    }
+
+    private static boolean hasCause(Throwable throwable, Class<? extends Throwable> type) {
+        for (Throwable current = throwable; current != null; current = current.getCause()) {
+            if (type.isInstance(current)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static String clazz(String className, String body) {
@@ -184,7 +227,7 @@ class AutoboxingNarrowingTest {
 
     @Test
     void longConstantDoesNotBox(@TempDir Path dir) throws Exception {
-        assertNotProvable("InvalidLongBox", clazz("InvalidLongBox", """
+        assertInvalidConversionRejected("InvalidLongBox", clazz("InvalidLongBox", """
                 /*@ normal_behavior
                   @ requires true;
                   @ ensures true;
@@ -197,7 +240,7 @@ class AutoboxingNarrowingTest {
 
     @Test
     void outOfRangeByteConstantDoesNotBox(@TempDir Path dir) throws Exception {
-        assertNotProvable("InvalidByteRange", clazz("InvalidByteRange", """
+        assertInvalidConversionRejected("InvalidByteRange", clazz("InvalidByteRange", """
                 /*@ normal_behavior
                   @ requires true;
                   @ ensures true;
@@ -210,7 +253,7 @@ class AutoboxingNarrowingTest {
 
     @Test
     void negativeCharacterConstantDoesNotBox(@TempDir Path dir) throws Exception {
-        assertNotProvable("InvalidCharacterRange", clazz("InvalidCharacterRange", """
+        assertInvalidConversionRejected("InvalidCharacterRange", clazz("InvalidCharacterRange", """
                 /*@ normal_behavior
                   @ requires true;
                   @ ensures true;
@@ -223,7 +266,7 @@ class AutoboxingNarrowingTest {
 
     @Test
     void longLiteralDoesNotNarrowToByte(@TempDir Path dir) throws Exception {
-        assertNotProvable("InvalidLongLiteral", clazz("InvalidLongLiteral", """
+        assertInvalidConversionRejected("InvalidLongLiteral", clazz("InvalidLongLiteral", """
                 /*@ normal_behavior
                   @ requires true;
                   @ ensures true;
