@@ -5,7 +5,6 @@
 package de.uka.ilkd.key.proof.init;
 
 import java.io.IOException;
-import java.nio.ByteBuffer;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
@@ -79,11 +78,7 @@ public class BaseConfigCache {
                     LOGGER.warn("Failed to read file: {}", path, e);
                 }
             } else {
-                try (var channel = Files.newByteChannel(path)) {
-                    ByteBuffer bytes = ByteBuffer.allocate((int) channel.size());
-                    channel.read(bytes);
-                    md.update(bytes);
-                }
+                md.update(Files.readAllBytes(path));
             }
         } catch (IOException e) {
             LOGGER.warn("Failed to read file: {}", path, e);
