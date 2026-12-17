@@ -165,7 +165,7 @@ public class KeYProgModelInfo {
         } catch (UnsolvedSymbolException e) {
             return null;
         } finally {
-            contextTypeDeclaration.remove(type);
+            type.setParentNode(null);
         }
     }
 
