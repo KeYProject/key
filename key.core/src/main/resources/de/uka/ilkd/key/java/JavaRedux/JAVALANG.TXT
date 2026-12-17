@@ -4,6 +4,11 @@ java.lang.annotation.ElementType
 java.lang.annotation.Retention
 java.lang.annotation.RetentionPolicy
 java.lang.annotation.Target
+java.lang.Deprecated
+java.lang.FunctionalInterface
+java.lang.Override
+java.lang.SafeVarargs
+java.lang.SuppressWarnings
 java.lang.ArithmeticException
 java.lang.ArrayIndexOutOfBoundsException
 java.lang.ArrayStoreException
