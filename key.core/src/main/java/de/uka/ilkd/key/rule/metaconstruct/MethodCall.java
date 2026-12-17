@@ -7,6 +7,7 @@ package de.uka.ilkd.key.rule.metaconstruct;
 import java.util.ArrayList;
 import java.util.List;
 
+import de.uka.ilkd.key.java.AutoboxingTypeUtils;
 import de.uka.ilkd.key.java.JavaInfo;
 import de.uka.ilkd.key.java.KeYJavaASTFactory;
 import de.uka.ilkd.key.java.Services;
@@ -46,7 +47,6 @@ import de.uka.ilkd.key.util.Debug;
 
 import org.key_project.logic.Name;
 import org.key_project.logic.op.sv.SchemaVariable;
-import org.key_project.logic.sort.Sort;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
@@ -584,16 +584,20 @@ public final class MethodCall extends ProgramTransformer {
      * "if m is being invoked with k=n actual argument expressions and the type of the kth argument
      * expression is not assignment compatible with T[], then the argument list"
      *
-     * In the absence of autoboxing this is the case if the type is a subtype.
+     * Boxing and unboxing conversions are assignment compatible as well.
      *
      * @param exp expression to check
      * @param type type to check for
      * @return true iff exp is assign compatible with type
      */
     private boolean assignmentCompatible(Expression exp, Type type, Services services) {
-        Sort expSort = exp.getKeYJavaType(services, execContext).getSort();
-        Sort typeSort = ((KeYJavaType) type).getSort();
-        /* was: services.getJavaInfo().getKeYJavaType(type); */
-        return expSort.extendsTrans(typeSort);
+        KeYJavaType expType = exp.getKeYJavaType(services, execContext);
+        KeYJavaType targetType = (KeYJavaType) type;
+        if (expType.getSort().extendsTrans(targetType.getSort())) {
+            return true;
+        }
+        JavaInfo javaInfo = services.getJavaInfo();
+        return AutoboxingTypeUtils.boxingWrapper(expType, targetType, javaInfo) != null
+                || AutoboxingTypeUtils.isUnboxingConversion(expType, targetType, javaInfo);
     }
 }

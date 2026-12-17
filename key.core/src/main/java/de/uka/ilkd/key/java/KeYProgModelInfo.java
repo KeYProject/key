@@ -41,6 +41,7 @@ import com.github.javaparser.resolution.logic.MethodResolutionCapability;
 import com.github.javaparser.resolution.logic.MethodResolutionLogic;
 import com.github.javaparser.resolution.model.SymbolReference;
 import com.github.javaparser.resolution.model.typesystem.ReferenceTypeImpl;
+import com.github.javaparser.resolution.types.ResolvedPrimitiveType;
 import com.github.javaparser.resolution.types.ResolvedReferenceType;
 import com.github.javaparser.resolution.types.ResolvedType;
 import com.github.javaparser.symbolsolver.javaparsermodel.declarations.DefaultConstructorDeclaration;
@@ -331,20 +332,38 @@ public class KeYProgModelInfo {
         if (rt.isPresent()) {
             List<ResolvedType> sig = signature.stream().map(this::getJavaParserType).toList();
 
-            List<ResolvedConstructorDeclaration> constructors = rt.get().getConstructors();
+            List<ResolvedConstructorDeclaration> constructors =
+                filterVisible(rt.get().getConstructors(), context);
+            ResolvedConstructorDeclaration resolvedConstructor = null;
+            RuntimeException resolutionFailure = null;
+            try {
+                SymbolReference<ResolvedConstructorDeclaration> constructor =
+                    ConstructorResolutionLogic.findMostApplicable(constructors, sig, typeSolver);
+                resolvedConstructor = constructor.getDeclaration().orElse(null);
+            } catch (RuntimeException e) {
+                resolutionFailure = e;
+            }
 
-            SymbolReference<ResolvedConstructorDeclaration> constructor =
-                ConstructorResolutionLogic.findMostApplicable(filterVisible(constructors, context),
-                    sig, typeSolver);
-            Optional<ResolvedConstructorDeclaration> resolvedConstructorDeclaration =
-                constructor.getDeclaration();
+            if (resolvedConstructor == null
+                    || needsBoxingAwareResolution(resolvedConstructor, sig)) {
+                BoxingResolution boxingResolution = resolveBoxingAware(constructors, sig);
+                resolvedConstructor = switch (boxingResolution.status()) {
+                    case RESOLVED ->
+                        boxingResolution.declaration() instanceof ResolvedConstructorDeclaration c
+                                ? c
+                                : null;
+                    case AMBIGUOUS, NOT_APPLICABLE -> null;
+                    case UNSUPPORTED -> resolvedConstructor;
+                };
+            }
 
-
-
-            if (resolvedConstructorDeclaration.isPresent()) {
-                return (IProgramMethod) mapping
-                        .nodeToKeY(resolvedConstructorDeclaration.get().toAst().get());
+            if (resolvedConstructor != null) {
+                return (IProgramMethod) mapping.nodeToKeY(resolvedConstructor.toAst().get());
             } else {
+                if (resolutionFailure != null) {
+                    LOGGER.debug("JavaParser constructor resolution failed for {}", ct,
+                        resolutionFailure);
+                }
                 return null;
             }
         }
@@ -469,15 +488,45 @@ public class KeYProgModelInfo {
         if (contextTypeDeclaration.isEmpty()) {
             return null;
         }
-        final SymbolReference<ResolvedMethodDeclaration> method =
-            PipelineConstants.CONSTRUCTOR_NORMALFORM_IDENTIFIER.equals(name)
-                    ? solveNormalForm(rct, jpSignature, contextTypeDeclaration.get())
-                    : MethodResolutionLogic.solveMethodInType(rct, name, jpSignature,
-                        contextTypeDeclaration.get());
-        return method.getDeclaration()
-                .map(d -> (IProgramMethod) Objects
-                        .requireNonNull(mapping.resolvedDeclarationToKeY(d)))
-                .orElse(null);
+        final ResolvedReferenceTypeDeclaration contextDecl = contextTypeDeclaration.get();
+        ResolvedMethodDeclaration resolved = null;
+        RuntimeException resolutionFailure = null;
+        try {
+            final SymbolReference<ResolvedMethodDeclaration> method =
+                PipelineConstants.CONSTRUCTOR_NORMALFORM_IDENTIFIER.equals(name)
+                        ? solveNormalForm(rct, jpSignature, contextDecl)
+                        : MethodResolutionLogic.solveMethodInType(rct, name, jpSignature,
+                            contextDecl);
+            resolved = method.getDeclaration().orElse(null);
+        } catch (RuntimeException e) {
+            resolutionFailure = e;
+        }
+
+        if (resolved == null || needsBoxingAwareResolution(resolved, jpSignature)) {
+            if (!PipelineConstants.CONSTRUCTOR_NORMALFORM_IDENTIFIER.equals(name)) {
+                List<ResolvedMethodDeclaration> candidates =
+                    accessibleMethodCandidates(ct, name, contextDecl);
+                BoxingResolution boxingResolution =
+                    resolveBoxingAware(candidates, jpSignature);
+                resolved = switch (boxingResolution.status()) {
+                    case RESOLVED ->
+                        boxingResolution.declaration() instanceof ResolvedMethodDeclaration m
+                                ? m
+                                : null;
+                    case AMBIGUOUS, NOT_APPLICABLE -> null;
+                    case UNSUPPORTED -> resolved;
+                };
+            }
+        }
+
+        if (resolved == null) {
+            if (resolutionFailure != null) {
+                LOGGER.debug("JavaParser method resolution failed for {} in {}", name, ct,
+                    resolutionFailure);
+            }
+            return null;
+        }
+        return (IProgramMethod) Objects.requireNonNull(mapping.resolvedDeclarationToKeY(resolved));
     }
 
     /**
@@ -500,10 +549,39 @@ public class KeYProgModelInfo {
                 candidates.add(m);
             }
         }
-        return MethodResolutionLogic.findMostApplicable(candidates,
-            PipelineConstants.CONSTRUCTOR_NORMALFORM_IDENTIFIER, argumentTypes,
-            typeConverter.getServices().getJavaService().getProgramFactory().getTypeSolver(),
-            (ResolvedReferenceTypeDeclaration) null);
+        final TypeSolver typeSolver =
+            typeConverter.getServices().getJavaService().getProgramFactory().getTypeSolver();
+        ResolvedMethodDeclaration resolved = null;
+        RuntimeException resolutionFailure = null;
+        try {
+            SymbolReference<ResolvedMethodDeclaration> result =
+                MethodResolutionLogic.findMostApplicable(candidates,
+                    PipelineConstants.CONSTRUCTOR_NORMALFORM_IDENTIFIER, argumentTypes,
+                    typeSolver, (ResolvedReferenceTypeDeclaration) null);
+            resolved = result.getDeclaration().orElse(null);
+        } catch (RuntimeException e) {
+            resolutionFailure = e;
+        }
+        if (resolved == null || needsBoxingAwareResolution(resolved, argumentTypes)) {
+            BoxingResolution boxingResolution =
+                resolveBoxingAware(candidates, argumentTypes);
+            resolved = switch (boxingResolution.status()) {
+                case RESOLVED ->
+                    boxingResolution.declaration() instanceof ResolvedMethodDeclaration m
+                            ? m
+                            : null;
+                case AMBIGUOUS, NOT_APPLICABLE -> null;
+                case UNSUPPORTED -> resolved;
+            };
+        }
+        if (resolved != null) {
+            return SymbolReference.solved(resolved);
+        }
+        if (resolutionFailure != null) {
+            LOGGER.debug("JavaParser constructor normal form resolution failed for {}",
+                type.getQualifiedName(), resolutionFailure);
+        }
+        return SymbolReference.unsolved();
     }
 
     /**
@@ -892,5 +970,398 @@ public class KeYProgModelInfo {
                 return false;
         }
         return true;
+    }
+
+    private List<ResolvedMethodDeclaration> accessibleMethodCandidates(KeYJavaType ct, String name,
+            ResolvedReferenceTypeDeclaration context) {
+        final List<ResolvedMethodDeclaration> result = new ArrayList<>();
+        final Set<String> seen = new HashSet<>();
+        for (ResolvedMethodDeclaration m : getAllMethods(ct)) {
+            if (!m.getName().equals(name)
+                    || !isAccessible(m.accessSpecifier(), m.declaringType(), context)) {
+                continue;
+            }
+            if (seen.add(m.getQualifiedSignature())) {
+                result.add(m);
+            }
+        }
+        return result;
+    }
+
+    private enum BoxingResolutionStatus {
+        RESOLVED, AMBIGUOUS, NOT_APPLICABLE, UNSUPPORTED
+    }
+
+    private record BoxingResolution(BoxingResolutionStatus status,
+            @Nullable ResolvedMethodLikeDeclaration declaration) {
+        static BoxingResolution resolved(ResolvedMethodLikeDeclaration declaration) {
+            return new BoxingResolution(BoxingResolutionStatus.RESOLVED, declaration);
+        }
+
+        static BoxingResolution of(BoxingResolutionStatus status) {
+            return new BoxingResolution(status, null);
+        }
+    }
+
+    /**
+     * Resolves a method or constructor invocation using the boxing, unboxing and varargs
+     * applicability rules of JLS 15.12.2, selecting the most specific applicable candidate in
+     * phases 1 (strict invocation), 2 (loose invocation, allowing boxing and unboxing) and 3
+     * (variable arity invocation). Generic and unsupported candidates are skipped while concrete
+     * candidates are resolved; if no concrete candidate is applicable and such a candidate was
+     * skipped, resolution is reported as unsupported so the caller can keep JavaParser's result.
+     */
+    private BoxingResolution resolveBoxingAware(
+            List<? extends ResolvedMethodLikeDeclaration> candidates,
+            List<ResolvedType> argumentTypes) {
+        if (containsUnsupportedType(argumentTypes)) {
+            return BoxingResolution.of(BoxingResolutionStatus.UNSUPPORTED);
+        }
+        final List<ResolvedMethodLikeDeclaration> concreteCandidates = new ArrayList<>();
+        boolean skippedUnsupported = false;
+        for (ResolvedMethodLikeDeclaration candidate : candidates) {
+            if (candidate.isGeneric()
+                    || containsUnsupportedType(candidate.formalParameterTypes())) {
+                skippedUnsupported = true;
+                continue;
+            }
+            concreteCandidates.add(candidate);
+        }
+        for (int phase = 1; phase <= 3; phase++) {
+            final List<ResolvedMethodLikeDeclaration> applicable = new ArrayList<>();
+            for (ResolvedMethodLikeDeclaration candidate : concreteCandidates) {
+                if (isApplicable(candidate, argumentTypes, phase)) {
+                    applicable.add(candidate);
+                }
+            }
+            if (!applicable.isEmpty()) {
+                ResolvedMethodLikeDeclaration chosen =
+                    mostSpecific(applicable, argumentTypes, phase);
+                return chosen == null ? BoxingResolution.of(BoxingResolutionStatus.AMBIGUOUS)
+                        : BoxingResolution.resolved(chosen);
+            }
+        }
+        return BoxingResolution.of(skippedUnsupported ? BoxingResolutionStatus.UNSUPPORTED
+                : BoxingResolutionStatus.NOT_APPLICABLE);
+    }
+
+    private static boolean containsUnsupportedType(List<ResolvedType> types) {
+        for (ResolvedType type : types) {
+            if (hasUnsupportedType(type)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean hasUnsupportedType(ResolvedType type) {
+        if (type == null || type.isTypeVariable() || type.isWildcard() || type.isConstraint()
+                || type.isInferenceVariable()) {
+            return true;
+        }
+        if (type.isArray()) {
+            return hasUnsupportedType(type.asArrayType().getComponentType());
+        }
+        if (type.isReferenceType()) {
+            for (ResolvedType typeArgument : type.asReferenceType().typeParametersValues()) {
+                if (hasUnsupportedType(typeArgument)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private boolean isApplicable(ResolvedMethodLikeDeclaration candidate,
+            List<ResolvedType> argumentTypes, int phase) {
+        if (phase <= 2) {
+            return isApplicableFixedArity(candidate, argumentTypes, phase == 2);
+        }
+        return isApplicableVariableArity(candidate, argumentTypes, true);
+    }
+
+    private boolean isApplicableFixedArity(ResolvedMethodLikeDeclaration candidate,
+            List<ResolvedType> argumentTypes, boolean allowBoxing) {
+        if (candidate.getNumberOfParams() != argumentTypes.size()) {
+            return false;
+        }
+        for (int i = 0; i < argumentTypes.size(); i++) {
+            if (!isCompatible(argumentTypes.get(i), candidate.getParam(i).getType(),
+                allowBoxing)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private boolean isApplicableVariableArity(ResolvedMethodLikeDeclaration candidate,
+            List<ResolvedType> argumentTypes, boolean allowBoxing) {
+        if (!candidate.hasVariadicParameter()) {
+            return false;
+        }
+        final int parameterCount = candidate.getNumberOfParams();
+        if (argumentTypes.size() < parameterCount - 1) {
+            return false;
+        }
+        for (int i = 0; i < parameterCount - 1; i++) {
+            if (!isCompatible(argumentTypes.get(i), candidate.getParam(i).getType(),
+                allowBoxing)) {
+                return false;
+            }
+        }
+        final ResolvedType componentType = variadicComponentType(candidate);
+        for (int i = parameterCount - 1; i < argumentTypes.size(); i++) {
+            if (!isCompatible(argumentTypes.get(i), componentType, allowBoxing)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private boolean isCompatible(ResolvedType from, ResolvedType to, boolean allowBoxing) {
+        if (isStrictlyCompatible(from, to)) {
+            return true;
+        }
+        return allowBoxing && isLooselyBoxingCompatible(from, to);
+    }
+
+    private boolean isStrictlyCompatible(ResolvedType from, ResolvedType to) {
+        if (from == null || to == null) {
+            return false;
+        }
+        if (from.isNull()) {
+            return to.isReferenceType() || to.isArray();
+        }
+        if (from.isPrimitive() && to.isPrimitive()) {
+            return to.asPrimitive().isAssignableBy(from);
+        }
+        if ((from.isReferenceType() || from.isArray())
+                && (to.isReferenceType() || to.isArray())) {
+            try {
+                return to.isAssignableBy(from);
+            } catch (RuntimeException e) {
+                return false;
+            }
+        }
+        return false;
+    }
+
+    private boolean isLooselyBoxingCompatible(ResolvedType from, ResolvedType to) {
+        if (from == null || to == null) {
+            return false;
+        }
+        try {
+            if (from.isPrimitive() && to.isReferenceType()) {
+                ResolvedReferenceTypeDeclaration wrapperDeclaration = typeConverter.getServices()
+                        .getJavaService().getProgramFactory().getTypeSolver()
+                        .solveType(from.asPrimitive().getBoxTypeQName());
+                ResolvedType wrapper = new ReferenceTypeImpl(wrapperDeclaration);
+                return to.isAssignableBy(wrapper);
+            }
+            if (from.isReferenceType() && to.isPrimitive()) {
+                final String qualifiedName = from.asReferenceType().getQualifiedName();
+                for (ResolvedPrimitiveType primitive : ResolvedPrimitiveType.values()) {
+                    if (primitive.getBoxTypeQName().equals(qualifiedName)) {
+                        return to.asPrimitive().isAssignableBy(primitive);
+                    }
+                }
+            }
+        } catch (RuntimeException e) {
+            return false;
+        }
+        return false;
+    }
+
+    private static ResolvedType variadicComponentType(ResolvedMethodLikeDeclaration candidate) {
+        final ResolvedType last =
+            candidate.getParam(candidate.getNumberOfParams() - 1).getType();
+        return last.isArray() ? last.asArrayType().getComponentType() : last;
+    }
+
+    private @Nullable ResolvedMethodLikeDeclaration mostSpecific(
+            List<ResolvedMethodLikeDeclaration> applicable,
+            List<ResolvedType> argumentTypes, int phase) {
+        if (applicable.size() == 1) {
+            return applicable.get(0);
+        }
+        final List<ResolvedMethodLikeDeclaration> best = new ArrayList<>();
+        for (ResolvedMethodLikeDeclaration candidate : applicable) {
+            boolean dominated = false;
+            for (ResolvedMethodLikeDeclaration other : applicable) {
+                if (other != candidate
+                        && isMoreSpecific(other, candidate, argumentTypes, phase)) {
+                    dominated = true;
+                    break;
+                }
+            }
+            if (!dominated) {
+                best.add(candidate);
+            }
+        }
+        if (best.size() == 1) {
+            return best.get(0);
+        }
+        if (best.isEmpty()) {
+            return null;
+        }
+        final List<ResolvedType> referenceParams =
+            effectiveParameterTypes(best.get(0), argumentTypes, phase);
+        for (ResolvedMethodLikeDeclaration candidate : best) {
+            if (!effectiveParameterTypes(candidate, argumentTypes, phase)
+                    .equals(referenceParams)) {
+                return null;
+            }
+        }
+        final List<ResolvedType> referenceFormalParams = best.get(0).formalParameterTypes();
+        for (ResolvedMethodLikeDeclaration candidate : best) {
+            if (!candidate.formalParameterTypes().equals(referenceFormalParams)) {
+                return null;
+            }
+        }
+        ResolvedMethodLikeDeclaration chosen = null;
+        for (ResolvedMethodLikeDeclaration candidate : best) {
+            boolean atLeastAsSpecificAsAll = true;
+            for (ResolvedMethodLikeDeclaration other : best) {
+                if (other != candidate && !isDeclaringSubtype(candidate, other)) {
+                    atLeastAsSpecificAsAll = false;
+                    break;
+                }
+            }
+            if (atLeastAsSpecificAsAll) {
+                if (chosen != null) {
+                    if (!candidate.declaringType().getQualifiedName()
+                            .equals(chosen.declaringType().getQualifiedName())) {
+                        return null;
+                    }
+                    continue;
+                }
+                chosen = candidate;
+            }
+        }
+        return chosen;
+    }
+
+    private boolean isMoreSpecific(ResolvedMethodLikeDeclaration a,
+            ResolvedMethodLikeDeclaration b, List<ResolvedType> argumentTypes, int phase) {
+        final List<ResolvedType> aParams = effectiveParameterTypes(a, argumentTypes, phase);
+        final List<ResolvedType> bParams = effectiveParameterTypes(b, argumentTypes, phase);
+        if (aParams.size() != bParams.size()) {
+            return false;
+        }
+        boolean strictlyBetterSomewhere = false;
+        for (int i = 0; i < aParams.size(); i++) {
+            final Specificity specificity =
+                compareParameterSpecificity(aParams.get(i), bParams.get(i));
+            if (specificity == Specificity.LESS || specificity == Specificity.INCOMPARABLE) {
+                return false;
+            }
+            if (specificity == Specificity.MORE) {
+                strictlyBetterSomewhere = true;
+            }
+        }
+        if (strictlyBetterSomewhere) {
+            return true;
+        }
+        if (!a.declaringType().getQualifiedName().equals(b.declaringType().getQualifiedName())) {
+            return isDeclaringSubtype(a, b);
+        }
+        return false;
+    }
+
+    private enum Specificity {
+        MORE, LESS, EQUAL, INCOMPARABLE
+    }
+
+    private Specificity compareParameterSpecificity(ResolvedType a, ResolvedType b) {
+        if (a.equals(b)) {
+            return Specificity.EQUAL;
+        }
+        if (a.isPrimitive() && b.isPrimitive()) {
+            return strictSpecificity(a, b);
+        }
+        if ((a.isReferenceType() || a.isArray())
+                && (b.isReferenceType() || b.isArray())) {
+            return strictSpecificity(a, b);
+        }
+        return Specificity.INCOMPARABLE;
+    }
+
+    private Specificity strictSpecificity(ResolvedType a, ResolvedType b) {
+        final boolean aToB = isStrictlyCompatible(a, b);
+        final boolean bToA = isStrictlyCompatible(b, a);
+        if (aToB && !bToA) {
+            return Specificity.MORE;
+        }
+        if (bToA && !aToB) {
+            return Specificity.LESS;
+        }
+        return aToB ? Specificity.EQUAL : Specificity.INCOMPARABLE;
+    }
+
+    private List<ResolvedType> effectiveParameterTypes(ResolvedMethodLikeDeclaration candidate,
+            List<ResolvedType> argumentTypes, int phase) {
+        final List<ResolvedType> result = new ArrayList<>(argumentTypes.size());
+        final int parameterCount = candidate.getNumberOfParams();
+        if (phase == 3 && candidate.hasVariadicParameter()) {
+            final ResolvedType componentType = variadicComponentType(candidate);
+            for (int i = 0; i < argumentTypes.size(); i++) {
+                result.add(i < parameterCount - 1 ? candidate.getParam(i).getType()
+                        : componentType);
+            }
+        } else {
+            for (int i = 0; i < argumentTypes.size(); i++) {
+                if (i < parameterCount) {
+                    result.add(candidate.getParam(i).getType());
+                } else if (candidate.hasVariadicParameter()) {
+                    result.add(variadicComponentType(candidate));
+                } else {
+                    return List.of();
+                }
+            }
+        }
+        return result;
+    }
+
+    private boolean isDeclaringSubtype(ResolvedMethodLikeDeclaration a,
+            ResolvedMethodLikeDeclaration b) {
+        try {
+            return b.declaringType().isAssignableBy(a.declaringType());
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    private boolean needsBoxingAwareResolution(ResolvedMethodLikeDeclaration candidate,
+            List<ResolvedType> argumentTypes) {
+        return candidate.hasVariadicParameter() || requiresBoxing(candidate, argumentTypes);
+    }
+
+    private boolean requiresBoxing(ResolvedMethodLikeDeclaration candidate,
+            List<ResolvedType> argumentTypes) {
+        final int parameterCount = candidate.getNumberOfParams();
+        if (parameterCount == argumentTypes.size()) {
+            boolean strict = true;
+            boolean loose = true;
+            for (int i = 0; i < parameterCount; i++) {
+                final ResolvedType parameter = candidate.getParam(i).getType();
+                if (!isStrictlyCompatible(argumentTypes.get(i), parameter)) {
+                    strict = false;
+                }
+                if (!isCompatible(argumentTypes.get(i), parameter, true)) {
+                    loose = false;
+                }
+            }
+            if (strict) {
+                return false;
+            }
+            if (loose) {
+                return true;
+            }
+        }
+        if (candidate.hasVariadicParameter()
+                && isApplicableVariableArity(candidate, argumentTypes, true)) {
+            return !isApplicableVariableArity(candidate, argumentTypes, false);
+        }
+        return false;
     }
 }

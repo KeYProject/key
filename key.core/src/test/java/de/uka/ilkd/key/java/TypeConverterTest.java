@@ -181,4 +181,20 @@ class TypeConverterTest {
         assertEquals(PrimitiveType.JAVA_SHORT, conditionalType(
             variable("b", PrimitiveType.JAVA_BYTE), variable("s", PrimitiveType.JAVA_SHORT)));
     }
+
+    @Test
+    void conditionalOfBigintAndIntPromotesToBigint() {
+        Expression bigint = variable("b", PrimitiveType.JAVA_BIGINT);
+        Expression i = variable("i", PrimitiveType.JAVA_INT);
+        assertEquals(PrimitiveType.JAVA_BIGINT, conditionalType(bigint, i));
+        assertEquals(PrimitiveType.JAVA_BIGINT, conditionalType(i, bigint));
+    }
+
+    @Test
+    void conditionalOfRealAndIntPromotesToReal() {
+        Expression real = variable("r", PrimitiveType.JAVA_REAL);
+        Expression i = variable("i", PrimitiveType.JAVA_INT);
+        assertEquals(PrimitiveType.JAVA_REAL, conditionalType(real, i));
+        assertEquals(PrimitiveType.JAVA_REAL, conditionalType(i, real));
+    }
 }

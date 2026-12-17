@@ -32,6 +32,7 @@ public final class ProgramConstant extends ProgramVariable {
      * @return the value of the initializer as a literal, if this variable is a compile-time
      *         constant, </code>null</code> otherwise
      */
+    @Override
     public Literal getCompileTimeConstant() {
         return compileTimeConstant;
     }

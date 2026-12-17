@@ -381,6 +381,103 @@ public class TacletBuilderManipulators {
     public static final AbstractConditionBuilder IS_IN_STRICTFP =
         new ConstructorBasedBuilder("isInStrictFp", InStrictFp.class);
 
+    public static final AbstractConditionBuilder BOXING_CONVERSION =
+        new ConstructorBasedBuilder("boxingConversion", BoxingConversionCondition.class, SV, SV, SV,
+            SV);
+
+    public static final AbstractConditionBuilder UNBOXING_CONVERSION =
+        new ConstructorBasedBuilder("unboxingConversion", UnboxingConversionCondition.class, SV, SV,
+            SV);
+
+    public static final AbstractConditionBuilder UNBOXING_CONVERSION_WITH_FIELD =
+        new ConstructorBasedBuilder("unboxingConversion", UnboxingConversionCondition.class, SV, SV,
+            SV, SV);
+
+    public static final AbstractConditionBuilder ARRAY_ELEMENT_TYPE =
+        new ConstructorBasedBuilder("arrayElementType", ArrayElementTypeCondition.class, SV, SV);
+
+    public static final AbstractConditionBuilder PROMOTED_TYPE_UNARY =
+        new ConstructorBasedBuilder("promotedType", PromotedTypeCondition.class, SV, SV);
+
+    public static final AbstractConditionBuilder PROMOTED_TYPE_BINARY =
+        new ConstructorBasedBuilder("promotedType", PromotedTypeCondition.class, SV, SV, SV);
+
+    public static final AbstractConditionBuilder IS_PRIMITIVE =
+        new ConstructorBasedBuilder("isPrimitive", PrimitiveExpressionCondition.class, SV);
+
+    public static final AbstractConditionBuilder CAST_BOXING_CONVERSION =
+        new ConstructorBasedBuilder("castBoxingConversion", CastBoxingConversionCondition.class, SV,
+            SV, SV, SV);
+
+    public static final AbstractConditionBuilder CONDITIONAL_PRIMITIVE_TYPE =
+        new AbstractConditionBuilder("conditionalPrimitiveType", SV, SV, SV) {
+            @Override
+            public VariableCondition build(Object[] arguments, List<String> parameters,
+                    boolean negated) {
+                if (negated) {
+                    throw new IllegalArgumentException("Negation is not supported");
+                }
+                return new ConditionalTypeCondition((SchemaVariable) arguments[0],
+                    (SchemaVariable) arguments[1], (SchemaVariable) arguments[2],
+                    ConditionalTypeCondition.Mode.PRIMITIVE);
+            }
+        };
+
+    public static final AbstractConditionBuilder CONDITIONAL_REFERENCE_WRAPPER =
+        new AbstractConditionBuilder("conditionalReferenceWrapper", SV, SV, SV) {
+            @Override
+            public VariableCondition build(Object[] arguments, List<String> parameters,
+                    boolean negated) {
+                if (negated) {
+                    throw new IllegalArgumentException("Negation is not supported");
+                }
+                return new ConditionalTypeCondition((SchemaVariable) arguments[0],
+                    (SchemaVariable) arguments[1], (SchemaVariable) arguments[2],
+                    ConditionalTypeCondition.Mode.REFERENCE_WRAPPER);
+            }
+        };
+
+    public static final AbstractConditionBuilder PRIMITIVE_BOXING_TYPE_3 =
+        new ConstructorBasedBuilder("primitiveBoxingType", PrimitiveBoxingTypeCondition.class, SV,
+            SV, SV);
+
+    public static final AbstractConditionBuilder PRIMITIVE_BOXING_TYPE_4 =
+        new ConstructorBasedBuilder("primitiveBoxingType", PrimitiveBoxingTypeCondition.class, SV,
+            SV, SV, SV);
+
+    public static final AbstractConditionBuilder UNBOXED_TYPE =
+        new ConstructorBasedBuilder("unboxedType", UnboxedTypeCondition.class, SV, SV, SV, SV);
+
+    private static AbstractConditionBuilder primitiveTypeCategory(String triggerName,
+            PrimitiveTypeCategoryCondition.Kind kind) {
+        return new AbstractConditionBuilder(triggerName, SV) {
+            @Override
+            public VariableCondition build(Object[] arguments, List<String> parameters,
+                    boolean negated) {
+                if (negated) {
+                    throw new IllegalArgumentException("Negation is not supported");
+                }
+                return new PrimitiveTypeCategoryCondition((SchemaVariable) arguments[0], kind);
+            }
+        };
+    }
+
+    public static final AbstractConditionBuilder IS_NUMERIC_TYPE =
+        primitiveTypeCategory("isNumericType", PrimitiveTypeCategoryCondition.Kind.NUMERIC);
+    public static final AbstractConditionBuilder IS_INTEGRAL_TYPE =
+        primitiveTypeCategory("isIntegralType", PrimitiveTypeCategoryCondition.Kind.INTEGRAL);
+    public static final AbstractConditionBuilder IS_INTEGRAL_OR_BOOLEAN_TYPE =
+        primitiveTypeCategory("isIntegralOrBooleanType",
+            PrimitiveTypeCategoryCondition.Kind.INTEGRAL_OR_BOOLEAN);
+    public static final AbstractConditionBuilder IS_BOOLEAN_TYPE =
+        primitiveTypeCategory("isBooleanType", PrimitiveTypeCategoryCondition.Kind.BOOLEAN);
+    public static final AbstractConditionBuilder IS_SMALL_INTEGRAL_TYPE =
+        primitiveTypeCategory("isSmallIntegralType",
+            PrimitiveTypeCategoryCondition.Kind.SMALL_INTEGRAL);
+    public static final AbstractConditionBuilder HAS_BOXED_ARRAY_DIMENSION =
+        new ConstructorBasedBuilder("hasBoxedArrayDimension",
+            ArrayDimensionConversionCondition.class, SV);
+
     // region Registry
     static {
         register(NUMBER_LITERAL, SAME_OBSERVER, SIMPLIFY_ITE_UPDATE, ABSTRACT_OR_INTERFACE, SAME,
@@ -396,6 +493,12 @@ public class TacletBuilderManipulators {
             STATIC_FIELD, MODEL_FIELD, SUBFORMULA, DROP_EFFECTLESS_STORES, EQUAL_UNIQUE,
             META_DISJOINT,
             IS_OBSERVER, CONSTANT, HAS_SORT, LABEL, NEW_LABEL, HAS_ELEM_SORT, IS_IN_STRICTFP,
+            BOXING_CONVERSION, UNBOXING_CONVERSION, UNBOXING_CONVERSION_WITH_FIELD,
+            ARRAY_ELEMENT_TYPE, PROMOTED_TYPE_UNARY, PROMOTED_TYPE_BINARY, IS_PRIMITIVE,
+            CAST_BOXING_CONVERSION, CONDITIONAL_PRIMITIVE_TYPE, CONDITIONAL_REFERENCE_WRAPPER,
+            PRIMITIVE_BOXING_TYPE_3, PRIMITIVE_BOXING_TYPE_4, UNBOXED_TYPE,
+            IS_NUMERIC_TYPE, IS_INTEGRAL_TYPE, IS_INTEGRAL_OR_BOOLEAN_TYPE,
+            IS_BOOLEAN_TYPE, IS_SMALL_INTEGRAL_TYPE, HAS_BOXED_ARRAY_DIMENSION,
             HAS_ANNOTATION, ADD_ANNOTATION, REMOVE_ANNOTATION);
         register(STORE_TERM_IN, STORE_STMT_IN, HAS_INVARIANT, GET_INVARIANT, GET_FREE_INVARIANT,
             GET_VARIANT, IS_LABELED);
