@@ -77,6 +77,8 @@ class Translator extends JmlParserBaseVisitor<Object> {
     private final TermBuilder tb;
     private final JavaInfo javaInfo;
     private final KeYJavaType containerType;
+    /** The source name of the JML text: the URI of its file, or {@code null}. */
+    private final @Nullable String sourceName;
     private final HeapLDT heapLDT;
     private final LocSetLDT locSetLDT;
     private final BooleanLDT booleanLDT;
@@ -93,9 +95,10 @@ class Translator extends JmlParserBaseVisitor<Object> {
     // Helper objects
     private final JMLResolverManager resolverManager;
 
-    Translator(Services services, KeYJavaType specInClass, LocationVariable self,
-            SpecMathMode specMathMode, ImmutableList<LocationVariable> paramVars,
-            LocationVariable result, LocationVariable exc, Map<LocationVariable, JTerm> atPres,
+    Translator(Services services, KeYJavaType specInClass, @Nullable String sourceName,
+            LocationVariable self, SpecMathMode specMathMode,
+            ImmutableList<LocationVariable> paramVars, LocationVariable result,
+            LocationVariable exc, Map<LocationVariable, JTerm> atPres,
             Map<LocationVariable, JTerm> atBefores) {
         assert self == null || specInClass != null;
 
@@ -104,6 +107,7 @@ class Translator extends JmlParserBaseVisitor<Object> {
         this.tb = services.getTermBuilder();
         this.javaInfo = services.getJavaInfo();
         containerType = specInClass;
+        this.sourceName = sourceName;
         this.heapLDT = services.getTypeConverter().getHeapLDT();
         this.locSetLDT = services.getTypeConverter().getLocSetLDT();
         this.booleanLDT = services.getTypeConverter().getBooleanLDT();
@@ -120,7 +124,7 @@ class Translator extends JmlParserBaseVisitor<Object> {
         this.termFactory = new JmlTermFactory(this.exc, services, specMathMode);
         // initialize helper objects
         this.resolverManager =
-            new JMLResolverManager(this.javaInfo, specInClass, selfVar, this.exc);
+            new JMLResolverManager(this.javaInfo, specInClass, sourceName, selfVar, this.exc);
 
         // initialize namespaces
         resolverManager.pushLocalVariablesNamespace();
@@ -1128,7 +1132,7 @@ class Translator extends JmlParserBaseVisitor<Object> {
             raiseError(ctx, "%s.this is used in a static context.", name);
         }
         final KeYJavaType self = javaInfo.getKeYJavaType(selfVar.sort());
-        final KeYJavaType type = javaInfo.getTypeByClassName(name, containerType);
+        final KeYJavaType type = javaInfo.getTypeByClassName(name, containerType, sourceName);
         final JTerm instance = type == null ? null
                 : javaInfo.enclosingClasses().instance(tb.var(selfVar), self, type);
         if (instance == null) {

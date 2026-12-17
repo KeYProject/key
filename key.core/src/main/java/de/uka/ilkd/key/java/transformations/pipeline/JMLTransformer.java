@@ -11,6 +11,7 @@ import java.util.regex.Pattern;
 import de.uka.ilkd.key.java.ConvertException;
 import de.uka.ilkd.key.java.JavaSourceLocations;
 import de.uka.ilkd.key.java.loader.CompilationUnitMerger;
+import de.uka.ilkd.key.java.loader.JmlScope;
 import de.uka.ilkd.key.nparser.KeyAst;
 import de.uka.ilkd.key.settings.ProofIndependentSettings;
 import de.uka.ilkd.key.speclang.PositionedString;
@@ -376,10 +377,13 @@ public final class JMLTransformer extends JavaTransformerAbstract {
                 for (TextualJMLConstruct c : constructs) {
                     if (c instanceof TextualJMLFieldDecl fd) {
                         // ghost/model field decl.: transform into "real" field decl.
-                        td.addMember(transformClassFieldDecl(fd));
+                        FieldDeclaration field = transformClassFieldDecl(fd);
+                        qualifyTypes(field, td, sourceFile(bd, fileName), c);
+                        td.addMember(field);
                     } else if (c instanceof TextualJMLMethodDecl md) {
                         // model method decl.:
                         final MethodDeclaration decl = transformMethodDecl(md, jmlModifiers);
+                        qualifyTypes(decl, td, sourceFile(bd, fileName), c);
                         jmlModifiers = null; // these are used now
                         // attach all specification cases accumulated so far
                         for (TextualJMLSpecCase specCase : specCases) {
@@ -455,6 +459,35 @@ public final class JMLTransformer extends JavaTransformerAbstract {
                     TransformationPipelineServices.addSpec(c, specCase);
                 }
                 specCases.clear();
+            }
+        }
+    }
+
+    /**
+     * Qualifies the class and interface types of a ghost or model declaration that the
+     * {@code .jml} file of a type writes, as by {@link JmlScope#qualifyTypes}: their names are
+     * resolved in the scope of the {@code .jml} file. As a member of the Java declaration, the
+     * declaration would have the imports of the {@code .java} file, which do not apply to the
+     * {@code .jml} file (JLS 7.5).
+     *
+     * @param declaration the ghost or model declaration
+     * @param td the Java declaration of the type
+     * @param source the file of the JML text of the declaration
+     * @param construct the JML text of the declaration
+     * @throws SLTranslationException if a type name denotes no type in the scope of the
+     *         {@code .jml} file
+     */
+    private static void qualifyTypes(BodyDeclaration<?> declaration, TypeDeclaration<?> td,
+            @Nullable URI source, TextualJMLConstruct construct) throws SLTranslationException {
+        if (source != null && td.containsData(JmlScope.KEY)
+                && td.getData(JmlScope.KEY).isScopeOf(source.toString())) {
+            JmlScope scope = td.getData(JmlScope.KEY);
+            scope.qualifyTypes(declaration, td);
+            String type = scope.unresolvableType(declaration);
+            if (type != null) {
+                throw new SLTranslationException("The type " + type + " of a ghost or model "
+                    + "declaration cannot be resolved with the package declaration and the "
+                    + "imports of the .jml file (JLS 7.5).", construct.getLocation());
             }
         }
     }

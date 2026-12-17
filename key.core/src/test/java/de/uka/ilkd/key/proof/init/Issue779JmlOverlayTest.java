@@ -732,6 +732,97 @@ class Issue779JmlOverlayTest {
     }
 
     @Test
+    void jmlTextUsesTheImportsOfTheJmlFile() throws Exception {
+        try (KeYEnvironment<?> env =
+            KeYEnvironment.load(problem("jml-import-only-in-jml"), null, null, null)) {
+            List<String> contracts = contractTexts(env, "pk.K[pk.K::get(");
+            assertTrue(
+                contracts.stream().anyMatch(it -> it.contains("result_get = pk2.Helper.ONE")),
+                "K.jml imports pk2.Helper, but got " + contracts);
+        }
+        try (KeYEnvironment<?> env =
+            KeYEnvironment.load(problem("jml-import-differs"), null, null, null)) {
+            List<String> contracts = contractTexts(env, "pk.K[pk.K::get(");
+            assertTrue(contracts.stream().anyMatch(it -> it.contains("result_get = pb.Helper.ONE")),
+                "K.jml imports pb.Helper, K.java imports pa.Helper, but got " + contracts);
+        }
+    }
+
+    @Test
+    void ghostAndModelDeclarationsUseTheImportsOfTheJmlFile() throws Exception {
+        try (KeYEnvironment<?> env =
+            KeYEnvironment.load(problem("jml-ghost-type-import"), null, null, null)) {
+            KeYJavaType k = env.getJavaInfo().getKeYJavaType("pk.K");
+            List<String> fields = new ArrayList<>();
+            for (Field field : env.getJavaInfo().getAllFields((TypeDeclaration) k.getJavaType())) {
+                fields.add(field.getProgramName() + ":" + field.getType().getFullName());
+            }
+            assertTrue(fields.contains("h:pk2.Helper"),
+                "K.jml declares the ghost field Helper h with import pk2.Helper, but got "
+                    + fields);
+            List<String> parameters = env.getJavaInfo().getAllProgramMethods(k).stream()
+                    .filter(it -> it.getName().equals("one"))
+                    .map(it -> it.getParameterType(0).getFullName()).toList();
+            assertEquals(List.of("pk2.Helper"), parameters,
+                "K.jml declares the model method one(Helper) with import pk2.Helper");
+        }
+    }
+
+    @Test
+    void jmlTextOfARecordUsesTheImportsOfTheJmlFile() throws Exception {
+        // R.java imports pa.Helper, R.jml imports pb.Helper
+        try (KeYEnvironment<?> env =
+            KeYEnvironment.load(problem("jml-record-imports"), null, null, null)) {
+            List<String> contracts = contractTexts(env, "pk.R[pk.R::get()]");
+            assertTrue(contracts.stream().anyMatch(it -> it.contains("result_get = pb.Helper.ONE")),
+                "R.jml specifies get() with pb.Helper.ONE, but got " + contracts);
+            KeYJavaType r = env.getJavaInfo().getKeYJavaType("pk.R");
+            List<String> fields = new ArrayList<>();
+            for (Field field : env.getJavaInfo().getAllFields((TypeDeclaration) r.getJavaType())) {
+                fields.add(field.getProgramName() + ":" + field.getType().getFullName());
+            }
+            assertTrue(fields.contains("h:pb.Helper"),
+                "R.jml declares the ghost field Helper h with import pb.Helper, but got " + fields);
+        }
+    }
+
+    @Test
+    void namesThatOnlyTheJavaFileImportsAreNotResolvedInTheJmlFile() throws Exception {
+        // JLS 7.5: the import pa.Helper of K.java does not apply to K.jml
+        String ghost = loadFailure("jml-ghost-type-not-imported");
+        assertTrue(ghost.contains("The type Helper of a ghost or model declaration cannot be "
+            + "resolved with the package declaration and the imports of the .jml file (JLS 7.5).")
+                && ghost.contains("K.jml:4:22"),
+            "K.jml declares the ghost field Helper h without importing Helper, but got " + ghost);
+        String text = loadFailure("jml-text-type-not-imported");
+        assertTrue(text.contains("Cannot resolve 'Helper.ONE'") && text.contains("K.jml:5:28"),
+            "K.jml specifies get() with Helper.ONE without importing Helper, but got " + text);
+    }
+
+    @Test
+    void jmlInMethodBodiesUsesTheImportsOfTheJavaFile() throws Exception {
+        // K.java imports pa.Helper for the assert in the body of get; K.jml imports nothing
+        try (KeYEnvironment<?> env =
+            KeYEnvironment.load(problem("jml-body-keeps-java-imports"), null, null, null)) {
+            List<String> contracts = contractTexts(env, "pk.K[pk.K::get(");
+            assertTrue(contracts.stream().anyMatch(it -> it.contains("result_get = 1")),
+                "the contract of K.jml must be attached to get, but got " + contracts);
+        }
+    }
+
+    @Test
+    void memberTypeShadowsAnImportOfTheJmlFile() throws Exception {
+        // JLS 6.4.1: the member type Outer.Helper shadows the import pb.Helper of Outer.jml
+        try (KeYEnvironment<?> env =
+            KeYEnvironment.load(problem("jml-member-type-shadows-import"), null, null, null)) {
+            List<String> contracts = contractTexts(env, "pk.Outer[pk.Outer::get(");
+            assertTrue(
+                contracts.stream().anyMatch(it -> it.contains("result_get = pk.Outer.Helper.ONE")),
+                "the member type Outer.Helper shadows the import pb.Helper, but got " + contracts);
+        }
+    }
+
+    @Test
     void annotationsAreComparedByTheirAnnotationInterfaces() throws Exception {
         // JLS 9.7.1, 9.7.3: @Ann(1) and @pk.Ann(value = 1) are the same annotation
         try (KeYEnvironment<?> env =

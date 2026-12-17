@@ -57,7 +57,7 @@ public class ExpressionTranslatorTest {
         JmlParser parser = new JmlParser(new CommonTokenStream(lexer));
         JmlParser.ExpressionContext ctx = parser.expressionEOF().expression();
         Assertions.assertEquals(0, parser.getNumberOfSyntaxErrors());
-        Translator et = new Translator(services, kjt, self, SpecMathMode.defaultMode(),
+        Translator et = new Translator(services, kjt, null, self, SpecMathMode.defaultMode(),
             ImmutableList.nil(), result, exc, new HashMap<>(), new HashMap<>());
         LOGGER.debug("{}", ctx.accept(et));
     }

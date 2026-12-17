@@ -29,7 +29,7 @@ public final class SLTypeResolver extends SLExpressionResolver {
             throws SLTranslationException {
         KeYJavaType type = null;
         try {
-            type = javaInfo.getTypeByClassName(name, specInClass);
+            type = javaInfo.getTypeByClassName(name, specInClass, manager.getSourceName());
         } catch (RuntimeException e) {
             // the name denotes no type
         }

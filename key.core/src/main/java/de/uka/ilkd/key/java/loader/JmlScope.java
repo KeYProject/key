@@ -48,10 +48,14 @@ public final class JmlScope {
     private static final DataKey<TypeDeclaration<?>> JAVA_DECLARATION = new DataKey<>() {
     };
 
+    /** The source name of the {@code .jml} file: the URI of the file. */
+    private final @Nullable String jmlFile;
+
     /** A compilation unit with the package declaration and the imports of the {@code .jml} file. */
     private final CompilationUnit imports;
 
-    private JmlScope(CompilationUnit imports) {
+    private JmlScope(@Nullable String jmlFile, CompilationUnit imports) {
+        this.jmlFile = jmlFile;
         this.imports = imports;
     }
 
@@ -73,7 +77,9 @@ public final class JmlScope {
         if (javaUnit.containsData(Node.SYMBOL_RESOLVER_KEY)) {
             imports.setData(Node.SYMBOL_RESOLVER_KEY, javaUnit.getData(Node.SYMBOL_RESOLVER_KEY));
         }
-        return new JmlScope(imports);
+        String jmlFile =
+            jmlUnit.getStorage().map(storage -> storage.getPath().toUri().toString()).orElse(null);
+        return new JmlScope(jmlFile, imports);
     }
 
     /**
@@ -162,10 +168,75 @@ public final class JmlScope {
     }
 
     /**
+     * Whether the names of a JML text are resolved in this scope: the text is written in the
+     * {@code .jml} file.
+     *
+     * @param sourceName the source name of the JML text: the URI of its file, or {@code null}
+     */
+    public boolean isScopeOf(@Nullable String sourceName) {
+        return jmlFile != null && jmlFile.equals(sourceName);
+    }
+
+    /**
+     * Returns a type name of the {@code .jml} file with its first identifier replaced by the
+     * qualified name of the type that the identifier denotes in this scope. A first identifier that
+     * denotes no type, such as a package name, is kept.
+     *
+     * @param name the type name as written, such as {@code Helper} or {@code Outer.Base}
+     * @param declaration the Java declaration in whose class body the name is written, or
+     *        {@code null} if the name is written in the header of a top-level type
+     * @return the name with a qualified first identifier
+     */
+    private String qualify(String name, @Nullable TypeDeclaration<?> declaration) {
+        int dot = name.indexOf('.');
+        String first = dot < 0 ? name : name.substring(0, dot);
+        ResolvedType type = resolveIdentifier(first, declaration);
+        if (type == null || !type.isReferenceType()) {
+            return name;
+        }
+        return type.asReferenceType().getQualifiedName() + (dot < 0 ? "" : name.substring(dot));
+    }
+
+    /**
+     * Resolves a type name of a JML text of the {@code .jml} file: its first identifier as by
+     * {@link #qualify(String, TypeDeclaration)}, then the name in the compilation unit of the
+     * package declaration and the imports of the {@code .jml} file. The imports of the
+     * {@code .java} file do not apply to the {@code .jml} file (JLS 7.5).
+     *
+     * @param name the type name as written
+     * @param declaration the Java declaration in whose class body the name is written
+     * @return the type, or {@code null} if the name denotes no type in this scope
+     */
+    public @Nullable ResolvedType resolveName(String name, TypeDeclaration<?> declaration) {
+        return resolveAt(qualify(name, declaration), imports);
+    }
+
+    /**
+     * Returns a class or interface type in a node that denotes no type in this scope, as by
+     * {@link #resolveName(String, TypeDeclaration)}, after
+     * {@link #qualifyTypes(Node, TypeDeclaration)} has qualified the types of the node. A JML type
+     * such as {@code \bigint} denotes a type.
+     *
+     * @param node the node, such as a ghost or model declaration of the {@code .jml} file
+     * @return the type as written, or {@code null} if each type of the node denotes a type
+     */
+    public @Nullable String unresolvableType(Node node) {
+        for (ClassOrInterfaceType type : node.findAll(ClassOrInterfaceType.class)) {
+            boolean qualifier =
+                type.getParentNode().orElse(null) instanceof ClassOrInterfaceType outer
+                        && outer.getScope().orElse(null) == type;
+            if (!qualifier && !type.getNameAsString().startsWith("\\")
+                    && resolveAt(type.getNameWithScope(), imports) == null) {
+                return type.getNameWithScope();
+            }
+        }
+        return null;
+    }
+
+    /**
      * Replaces the first identifier of each class or interface type in a node by the qualified
-     * name of the type that the identifier denotes in this scope. A first identifier that denotes
-     * no type, such as a package name, is kept. A JML type such as {@code \bigint} is kept. Each
-     * type in the node has a parent.
+     * name of the type that it denotes, as by {@link #qualify(String, TypeDeclaration)}. A JML
+     * type such as {@code \bigint} is kept. Each type in the node has a parent.
      *
      * @param node the node, such as a ghost or model declaration of the {@code .jml} file
      * @param declaration the Java declaration in whose class body the node is written, or
@@ -222,8 +293,12 @@ public final class JmlScope {
 
     /**
      * Resolves a type name at a node: a temporary type is attached to the node for the resolution.
+     *
+     * @param name the type name as written
+     * @param node the node in whose scope the name is resolved
+     * @return the type, or {@code null} if the name denotes no type at the node
      */
-    private static @Nullable ResolvedType resolveAt(String name, Node node) {
+    public static @Nullable ResolvedType resolveAt(String name, Node node) {
         ClassOrInterfaceType type = new ClassOrInterfaceType(null, name);
         type.setParentNode(node);
         try {

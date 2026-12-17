@@ -1,0 +1,9 @@
+package pk;
+
+import pb.Helper;
+
+public class Outer {
+    /*@ public normal_behavior
+      @ ensures \result == Helper.ONE; @*/
+    public int get();
+}

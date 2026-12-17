@@ -1576,8 +1576,24 @@ public final class JavaInfo {
      * @return the KeYJavaType of the given type or <code>null</code> if type name is unknown
      */
     public KeYJavaType getTypeByClassName(String name, KeYJavaType containerType) {
+        return getTypeByClassName(name, containerType, null);
+    }
+
+    /**
+     * Retrieves the KeYJavaType of a type name of a JML text, as by
+     * {@link #getTypeByClassName(String, KeYJavaType)}. A name that the {@code .jml} file of the
+     * container type writes is resolved with the imports of the {@code .jml} file (see
+     * {@link KeYProgModelInfo#resolveType(String, KeYJavaType, String)}).
+     *
+     * @param name the name of the type (if possible fully qualified)
+     * @param containerType the KeYJavaType of the context in which the type should be resolved
+     * @param sourceName the source name of the JML text: the URI of its file, or {@code null}
+     * @return the KeYJavaType of the given type or <code>null</code> if type name is unknown
+     */
+    public KeYJavaType getTypeByClassName(String name, KeYJavaType containerType,
+            @Nullable String sourceName) {
         KeYJavaType result =
-            containerType == null ? null : kpmi.resolveType(name, containerType);
+            containerType == null ? null : kpmi.resolveType(name, containerType, sourceName);
         if (result == null) {
             result = getTypeByName(name);
 

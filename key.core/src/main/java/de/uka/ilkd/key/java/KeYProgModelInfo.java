@@ -16,6 +16,7 @@ import de.uka.ilkd.key.java.ast.abstraction.Field;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.declaration.*;
 import de.uka.ilkd.key.java.loader.JP2KeYTypeConverter;
+import de.uka.ilkd.key.java.loader.JmlScope;
 import de.uka.ilkd.key.java.transformations.pipeline.PipelineConstants;
 import de.uka.ilkd.key.logic.op.IProgramMethod;
 import de.uka.ilkd.key.logic.op.ProgramMethod;
@@ -34,7 +35,6 @@ import com.github.javaparser.ast.type.PrimitiveType;
 import com.github.javaparser.ast.type.Type;
 import com.github.javaparser.resolution.MethodUsage;
 import com.github.javaparser.resolution.TypeSolver;
-import com.github.javaparser.resolution.UnsolvedSymbolException;
 import com.github.javaparser.resolution.declarations.*;
 import com.github.javaparser.resolution.logic.ConstructorResolutionLogic;
 import com.github.javaparser.resolution.logic.MethodResolutionCapability;
@@ -154,19 +154,33 @@ public class KeYProgModelInfo {
      * @return the type, or null if no type with this name is in scope
      */
     public @Nullable KeYJavaType resolveType(String shortName, KeYJavaType context) {
-        final ClassOrInterfaceType type = new ClassOrInterfaceType(null, shortName);
+        return resolveType(shortName, context, null);
+    }
+
+    /**
+     * Returns the type that a name of a JML text denotes in the body of a class, as by
+     * {@link #resolveType(String, KeYJavaType)}. A name that the {@code .jml} file of the class
+     * writes is resolved in the scope of the {@code .jml} file (see
+     * {@link JmlScope#resolveName(String, com.github.javaparser.ast.body.TypeDeclaration)}): with
+     * the imports of the {@code .jml} file; those of the {@code .java} file do not apply.
+     *
+     * @param shortName the name
+     * @param context the class
+     * @param sourceName the source name of the JML text: the URI of its file, or {@code null}
+     * @return the type, or null if no type with this name is in scope
+     */
+    public @Nullable KeYJavaType resolveType(String shortName, KeYJavaType context,
+            @Nullable String sourceName) {
         Node contextTypeDeclaration = getReferenceType(context)
                 .flatMap(ResolvedReferenceType::getTypeDeclaration).orElseThrow().toAst()
                 .orElseThrow();
-        try {
-            type.setParentNode(contextTypeDeclaration);
-            var rtype = type.resolve();
-            return typeConverter.getKeYJavaType(rtype);
-        } catch (UnsolvedSymbolException e) {
-            return null;
-        } finally {
-            type.setParentNode(null);
-        }
+        final ResolvedType resolved =
+            contextTypeDeclaration instanceof com.github.javaparser.ast.body.TypeDeclaration<?> declaration
+                    && declaration.containsData(JmlScope.KEY)
+                    && declaration.getData(JmlScope.KEY).isScopeOf(sourceName)
+                            ? declaration.getData(JmlScope.KEY).resolveName(shortName, declaration)
+                            : JmlScope.resolveAt(shortName, contextTypeDeclaration);
+        return resolved == null ? null : typeConverter.getKeYJavaType(resolved);
     }
 
     private Optional<CompilationUnit> getCompilationUnit(KeYJavaType kjt) {
