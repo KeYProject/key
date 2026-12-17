@@ -549,6 +549,34 @@ class AutoboxingProofTest {
                 """), dir, true);
     }
 
+    @Test
+    void unboxingWithLoopInvariantLoads(@TempDir Path dir) throws Exception {
+        Path sub = Files.createDirectories(dir.resolve("UnboxingWithInvariant"));
+        Path file = sub.resolve("UnboxingWithInvariant.java");
+        Files.writeString(file, clazz("UnboxingWithInvariant", """
+                /*@ public normal_behavior
+                  @ requires (\\forall int j; 0 <= j && j < a.length; a[j] != null);
+                  @ ensures true;
+                  @*/
+                public int sum(Integer[] a) {
+                    int n = 0;
+                    /*@ loop_invariant true; assignable n; @*/
+                    for (int x : a) {
+                        n += x;
+                    }
+                    return n;
+                }
+                """));
+        KeYEnvironment<?> env = KeYEnvironment.load(file);
+        try {
+            assertTrue(env.getProofContracts().stream()
+                    .anyMatch(c -> c.getTarget() instanceof IProgramMethod pm
+                            && pm.getMethodDeclaration().getName().equals("sum")));
+        } finally {
+            env.dispose();
+        }
+    }
+
     private record WrapperCase(String name, String primitive, String wrapper, String literal,
             String assignmentAssertion, String argumentAssertion) {
     }

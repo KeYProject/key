@@ -13,6 +13,7 @@ import de.uka.ilkd.key.java.transformations.EvaluationException;
 
 import com.github.javaparser.ast.ArrayCreationLevel;
 import com.github.javaparser.ast.CompilationUnit;
+import com.github.javaparser.ast.DataKey;
 import com.github.javaparser.ast.Node;
 import com.github.javaparser.ast.NodeList;
 import com.github.javaparser.ast.body.MethodDeclaration;
@@ -84,6 +85,14 @@ import org.slf4j.LoggerFactory;
 final class AutoboxingRewriter {
     private static final Logger LOGGER = LoggerFactory.getLogger(AutoboxingRewriter.class);
     private static final ConstantExpressionEvaluator CONSTANTS = new ConstantExpressionEvaluator();
+
+    /**
+     * Marks the temporary declaration that binds an enhanced-for iterable. JMLTransformer uses
+     * this marker to keep a directly preceding loop specification attached to the generated loop
+     * even though the temporary declaration is emitted between them.
+     */
+    static final DataKey<Boolean> GENERATED_FOR_EACH_TEMP = new DataKey<>() {
+    };
 
     private int freshId;
 
@@ -933,6 +942,7 @@ final class AutoboxingRewriter {
             new VariableDeclarator(new VarType(), arrayName, iterable.clone());
         ExpressionStmt arrayStatement = new ExpressionStmt(
             new VariableDeclarationExpr(arrayDeclarator));
+        arrayStatement.setData(GENERATED_FOR_EACH_TEMP, true);
         copyRange(forEach, arrayStatement);
 
         ArrayAccessExpr element =
