@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.java.transformations.pipeline;
 
+import java.lang.annotation.ElementType;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -30,6 +31,8 @@ import com.github.javaparser.ast.stmt.ExpressionStmt;
 import com.github.javaparser.ast.stmt.Statement;
 import com.github.javaparser.ast.type.*;
 import com.github.javaparser.ast.visitor.VoidVisitorAdapter;
+import com.github.javaparser.resolution.UnsolvedSymbolException;
+import com.github.javaparser.resolution.declarations.ResolvedAnnotationDeclaration;
 import com.github.javaparser.resolution.declarations.ResolvedFieldDeclaration;
 import com.github.javaparser.resolution.declarations.ResolvedReferenceTypeDeclaration;
 import com.github.javaparser.resolution.declarations.ResolvedValueDeclaration;
@@ -292,6 +295,58 @@ public class TransformationPipelineServices {
         }
 
         return result;
+    }
+
+    /**
+     * Returns the contexts in which the annotation interface of an annotation is applicable: the
+     * element values of the {@code @Target} annotation of its declaration. An annotation interface
+     * without {@code @Target} annotation is applicable in all declaration contexts and in no type
+     * context (JLS 9.6.4.1). An annotation interface whose declaration cannot be resolved or has
+     * no source counts as one without {@code @Target} annotation.
+     */
+    public static Set<ElementType> applicableContexts(AnnotationExpr annotation) {
+        Optional<AnnotationExpr> target = annotationInterface(annotation)
+                .flatMap(it -> it.toAst(AnnotationDeclaration.class))
+                .flatMap(it -> it.getAnnotations().stream()
+                        .filter(TransformationPipelineServices::isTarget).findFirst());
+        if (target.isEmpty()) {
+            return EnumSet.complementOf(EnumSet.of(ElementType.TYPE_USE));
+        }
+        Expression value = target.get() instanceof SingleMemberAnnotationExpr single
+                ? single.getMemberValue()
+                : target.get() instanceof NormalAnnotationExpr normal
+                        ? normal.getPairs().stream()
+                                .filter(it -> it.getNameAsString().equals("value"))
+                                .map(MemberValuePair::getValue).findFirst().orElse(null)
+                        : null;
+        List<Expression> values = value instanceof ArrayInitializerExpr array ? array.getValues()
+                : value == null ? List.of() : List.of(value);
+        Set<ElementType> result = EnumSet.noneOf(ElementType.class);
+        for (Expression element : values) {
+            // ElementType.FIELD, java.lang.annotation.ElementType.FIELD or a statically imported
+            // FIELD
+            String name = element instanceof FieldAccessExpr access ? access.getNameAsString()
+                    : element instanceof NameExpr simple ? simple.getNameAsString() : "";
+            Arrays.stream(ElementType.values()).filter(it -> it.name().equals(name))
+                    .forEach(result::add);
+        }
+        return result;
+    }
+
+    private static boolean isTarget(AnnotationExpr annotation) {
+        return annotationInterface(annotation).map(ResolvedAnnotationDeclaration::getQualifiedName)
+                .filter(java.lang.annotation.Target.class.getName()::equals).isPresent();
+    }
+
+    /** Returns the annotation interface of an annotation, or empty if it cannot be resolved. */
+    private static Optional<ResolvedAnnotationDeclaration> annotationInterface(
+            AnnotationExpr annotation) {
+        try {
+            return Optional.of(annotation.resolve());
+        } catch (UnsolvedSymbolException | ClassCastException e) {
+            // JavaParser casts the type that the name denotes, which may be no annotation interface
+            return Optional.empty();
+        }
     }
 
     @SuppressWarnings("unchecked") // Node.clone() erases the element type; N is the caller-chosen

@@ -13,17 +13,6 @@ Name extends Record {
 
     /*@ public  normal_behavior 
       @ requires true;
-      @ ensures name == this.name;
-      @ assignable this.*;
-
-      @*/
-    //              was package)'
-    private Name(String name) {
-        this.name = name;
-    }
-
-    /*@ public  normal_behavior 
-      @ requires true;
       @ ensures ((this == o) || (o instanceof Name && o == null && this.name == ((Name) o).name) || (o instanceof Name && o == null && (this.name == null? (this.name.equals(((Name) o).name)) : (o.name == null))))<==>\result;
       @ ensures hashCode() == o.hashCode() ==> !\result;
       @ ensures o == null ==> !\result;
@@ -85,11 +74,6 @@ Name extends Record {
 
     public static // package-private
     Name $allocate();
-
-    private void $init(String name) {
-        super.$init();
-        this.name = name;
-    }
 
     private void $init(String name) {
         super.$init();
@@ -178,18 +162,6 @@ final class Point extends Record {
 
     /*@ public  normal_behavior 
       @ requires true;
-      @ ensures x == this.x && y == this.y;
-      @ assignable this.*;
-
-      @*/
-    Point(int x, int y) {
-        // boring!
-        this.x = x;
-        this.y = y;
-    }
-
-    /*@ public  normal_behavior 
-      @ requires true;
       @ ensures ((this == o) || (o instanceof Point && o == null && this.x == ((Point) o).x && this.y == ((Point) o).y) || (o instanceof Point && o == null && (x == ((Point) o).x) && (y == ((Point) o).y)))<==>\result;
       @ ensures hashCode() == o.hashCode() ==> !\result;
       @ ensures o == null ==> !\result;
@@ -258,13 +230,6 @@ final class Point extends Record {
     static public /*@ model */ boolean $staticInv_free;
 
     public static Point $allocate();
-
-    void $init(int x, int y) {
-        super.$init();
-        // boring!
-        this.x = x;
-        this.y = y;
-    }
 
     void $init(int x, int y) {
         super.$init();

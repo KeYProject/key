@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.java.transformations.pipeline;
 
+import java.lang.annotation.ElementType;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -11,16 +12,13 @@ import java.util.Map;
 import com.github.javaparser.ast.CompilationUnit;
 import com.github.javaparser.ast.Node;
 import com.github.javaparser.ast.NodeList;
-import com.github.javaparser.ast.body.AnnotationDeclaration;
 import com.github.javaparser.ast.body.FieldDeclaration;
 import com.github.javaparser.ast.body.MethodDeclaration;
 import com.github.javaparser.ast.body.Parameter;
 import com.github.javaparser.ast.body.VariableDeclarator;
 import com.github.javaparser.ast.expr.AnnotationExpr;
-import com.github.javaparser.ast.expr.SingleMemberAnnotationExpr;
 import com.github.javaparser.ast.expr.VariableDeclarationExpr;
 import com.github.javaparser.ast.type.Type;
-import com.github.javaparser.resolution.declarations.ResolvedAnnotationDeclaration;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -99,42 +97,8 @@ public class AnnotationMover extends JavaTransformerAbstract {
     }
 
     private boolean isTypeAnnotation(AnnotationExpr annot) {
-        String name = annot.getNameAsString(); //
-        if (typeAnnotationMap.containsKey(name)) {
-            return typeAnnotationMap.get(name);
-        }
-
-        boolean result = isTypeAnnotationSlow(annot);
-        typeAnnotationMap.put(name, result);
-        return result;
-    }
-
-    private boolean isTypeAnnotationSlow(AnnotationExpr annot) {
-        ResolvedAnnotationDeclaration resolved;
-        try {
-            resolved = annot.resolve();
-        } catch (Exception ex) {
-            return false;
-        }
-
-        var decl = (AnnotationDeclaration) resolved.toAst().get();
-        for (AnnotationExpr subAnnot : decl.annotations()) {
-            if (!subAnnot.getNameAsString().equals("Target")) {
-                continue;
-            }
-
-            if (!(subAnnot instanceof SingleMemberAnnotationExpr)) {
-                return false;
-            }
-
-            var value = ((SingleMemberAnnotationExpr) subAnnot).getMemberValue();
-            if (value.toString().contains("TYPE_USE")) {
-                return true;
-            }
-
-            break;
-        }
-
-        return false;
+        return typeAnnotationMap.computeIfAbsent(annot.getNameAsString(),
+            name -> TransformationPipelineServices.applicableContexts(annot)
+                    .contains(ElementType.TYPE_USE));
     }
 }

@@ -19,25 +19,6 @@ final class Mapping extends Record {
 
     /*@ public  normal_behavior 
       @ requires true;
-      @ ensures from == this.from && to == this.to;
-      @ assignable this.*;
-
-      @*/
-    @javax.annotation.processing.Generated("RecordClassBuilder")
-    public Mapping(String from, String to) {
-        {
-            // compact constructor!
-            from = "abc";
-            to = "def";
-        }
-        //Created by RecordClassBuilder.java:129
-        this.from = from;
-        //Created by RecordClassBuilder.java:129
-        this.to = to;
-    }
-
-    /*@ public  normal_behavior 
-      @ requires true;
       @ ensures ((this == o) || (o instanceof Mapping && o == null && this.from == ((Mapping) o).from && this.to == ((Mapping) o).to) || (o instanceof Mapping && o == null && (this.from == null? (this.from.equals(((Mapping) o).from)) : (o.from == null)) && (this.to == null? (this.to.equals(((Mapping) o).to)) : (o.to == null))))<==>\result;
       @ ensures hashCode() == o.hashCode() ==> !\result;
       @ ensures o == null ==> !\result;
@@ -62,6 +43,24 @@ final class Mapping extends Record {
     @javax.annotation.processing.Generated("RecordClassBuilder")
     public final /*@ non_null */ String toString() {
         return "Mapping[" + "from=" + from + "," + "to=" + to + "]";
+    }
+
+    /*@ public  normal_behavior 
+      @ requires true;
+      @ ensures from == this.from && to == this.to;
+      @ assignable this.*;
+
+      @*/
+    Mapping(String from, String to) {
+        {
+            // compact constructor!
+            from = "abc";
+            to = "def";
+        }
+        //Created by RecordClassBuilder.java:226
+        this.from = from;
+        //Created by RecordClassBuilder.java:226
+        this.to = to;
     }
 
     @javax.annotation.processing.Generated()
