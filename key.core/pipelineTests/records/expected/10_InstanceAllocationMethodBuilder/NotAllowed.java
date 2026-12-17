@@ -7,7 +7,7 @@ Name extends Record {
     private final String name;
 
     @javax.annotation.processing.Generated("RecordClassBuilder")
-    public final String name() {
+    public final /*@ pure */ String name() {
         return name;
     }
 
@@ -24,7 +24,7 @@ Name extends Record {
 
     /*@ public  normal_behavior 
       @ requires true;
-      @ ensures ((this == o) || (o instanceof Name && o == null && this.name == ((Name) o).name) || (o instanceof Name && o == null && (this.name == null? (this.name.equals(((Name) o).name)) : (o.name == null))))<==>\result;
+      @ ensures ((this == o) || (o instanceof Name && o == null && this.name == ((Name) o).name) || (o instanceof Name && o == null && (this.name == null? (this.name.equals(((Name) o).name)) : (((Name) o).name == null))))<==>\result;
       @ ensures hashCode() == o.hashCode() ==> !\result;
       @ ensures o == null ==> !\result;
       @ assignable \strictly_nothing;
@@ -94,7 +94,7 @@ final class Point extends Record {
     private final int x;
 
     @javax.annotation.processing.Generated("RecordClassBuilder")
-    public final int x() {
+    public final /*@ pure */ int x() {
         return x;
     }
 
@@ -102,7 +102,7 @@ final class Point extends Record {
     private final int y;
 
     @javax.annotation.processing.Generated("RecordClassBuilder")
-    public final int y() {
+    public final /*@ pure */ int y() {
         return y;
     }
 

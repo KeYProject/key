@@ -5,7 +5,7 @@ final class Point3d extends Record {
     private final int x;
 
     @javax.annotation.processing.Generated("RecordClassBuilder")
-    public final int x() {
+    public final /*@ pure */ int x() {
         return x;
     }
 
@@ -13,7 +13,7 @@ final class Point3d extends Record {
     private final int y;
 
     @javax.annotation.processing.Generated("RecordClassBuilder")
-    public final int y() {
+    public final /*@ pure */ int y() {
         return y;
     }
 
@@ -21,7 +21,7 @@ final class Point3d extends Record {
     private final int z;
 
     @javax.annotation.processing.Generated("RecordClassBuilder")
-    public final int z() {
+    public final /*@ pure */ int z() {
         return z;
     }
 
@@ -33,11 +33,11 @@ final class Point3d extends Record {
       @*/
     @javax.annotation.processing.Generated("RecordClassBuilder")
     public Point3d(int x, int y, int z) {
-        //Created by RecordClassBuilder.java:129
+        //Created by RecordClassBuilder.java:132
         this.x = x;
-        //Created by RecordClassBuilder.java:129
+        //Created by RecordClassBuilder.java:132
         this.y = y;
-        //Created by RecordClassBuilder.java:129
+        //Created by RecordClassBuilder.java:132
         this.z = z;
     }
 
@@ -91,11 +91,11 @@ final class Point3d extends Record {
 
     public void $init(int x, int y, int z) {
         super.$init();
-        //Created by RecordClassBuilder.java:129
+        //Created by RecordClassBuilder.java:132
         this.x = x;
-        //Created by RecordClassBuilder.java:129
+        //Created by RecordClassBuilder.java:132
         this.y = y;
-        //Created by RecordClassBuilder.java:129
+        //Created by RecordClassBuilder.java:132
         this.z = z;
     }
 

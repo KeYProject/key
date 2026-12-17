@@ -61,9 +61,9 @@ public class RecordClassBuilder extends JavaTransformerAbstract {
             // only create a getter public final <type> <name>() { return <name>;}
             // unless there is no declaration in the record.
             if (recordDeclaration.getMethodsByName(parameter.getNameAsString()).isEmpty()) {
-                MethodDeclaration getter = clazz.addMethod(parameter.getNameAsString());
+                MethodDeclaration getter =
+                    clazz.addMethod(parameter.getNameAsString(), PUBLIC, FINAL, JML_PURE);
                 getter.setType(parameter.type());
-                getter.addModifier(PUBLIC, FINAL);
                 for (var mod : parameter.getModifiers()) {
                     if (mod.getKeyword() instanceof JmlDocModifier) {
                         getter.getModifiers().add(mod.clone());
@@ -72,6 +72,9 @@ public class RecordClassBuilder extends JavaTransformerAbstract {
                 getter.getBody().get()
                         .addStatement(new ReturnStmt(parameter.getNameAsExpression()));
                 addGenerated(getter);
+                getter.setData(GENERATED_ACCESSOR, Boolean.TRUE);
+                // only generated accessors are guaranteed not to throw; record patterns over a
+                // record with an explicit accessor need MatchException handling and are rejected.
             }
         }
 
@@ -246,9 +249,10 @@ public class RecordClassBuilder extends JavaTransformerAbstract {
                                 return "(%s == ((%s)o).%s)".formatted(pname,
                                     recordDeclaration.getNameAsString(), pname);
                             else
-                                return "( this.%s != null ? (this.%s.equals(((%s)o).%s)) : (o.%s == null))"
+                                return "( this.%s != null ? (this.%s.equals(((%s)o).%s)) : (((%s)o).%s == null))"
                                         .formatted(pname, pname,
-                                            recordDeclaration.getNameAsString(), pname, pname);
+                                            recordDeclaration.getNameAsString(), pname,
+                                            recordDeclaration.getNameAsString(), pname);
                         })
                         .collect(Collectors.joining(" && "))));
 

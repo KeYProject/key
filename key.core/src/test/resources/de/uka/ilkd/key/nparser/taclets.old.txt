@@ -1,6 +1,6 @@
 # This files contains representation of taclets, which are accepted and revised.
 # Each taclet is printed in parseable KeY rule syntax.
-# Date: Wed Dec 09 00:50:46 CET 2026
+# Date: Tue Dec 15 12:02:37 CET 2026
 
 == abortJavaCardTransactionAPI (abortJavaCardTransactionAPI) =========================================
 \rules (programRules:Java & JavaCard:on) {
@@ -1617,6 +1617,80 @@ andLeft {
   \find(b & c ==>)
   \replacewith(b, c ==>)
   \heuristics(alpha)
+}
+-----------------------------------------------------
+== andPatternAssignment (andPatternAssignment) =========================================
+\rules (programRules:Java) {
+  andPatternAssignment {
+    \schemaVar \modalOperator {
+      box,
+      box_transaction,
+      diamond,
+      diamond_transaction
+    } #allmodal;
+    \schemaVar \program Variable #b1;
+    \schemaVar \program Variable #boolv;
+    \schemaVar \program NonSimpleExpression #nse1;
+    \schemaVar \program NonSimpleExpression #nse2;
+    \schemaVar \formula  post;
+
+    \find(
+       \modality{#allmodal}{ ..
+           #boolv = #nse1 && #nse2;
+         ... }\endmodality post
+    )
+
+    \varcond(\new(#b1, boolean), \isBindingExpr(#nse2))
+    \replacewith(
+      \modality{#allmodal}{ ..
+          boolean #b1;
+          #b1 = #nse1;
+          if (#b1) {
+            #boolv = #nse2;
+          } else {
+            #boolv = false;
+          }
+        ... }\endmodality post
+    )
+    \heuristics(simplify_autoname)
+  };
+}
+-----------------------------------------------------
+== andPatternAssignmentLeft (andPatternAssignmentLeft) =========================================
+\rules (programRules:Java) {
+  andPatternAssignmentLeft {
+    \schemaVar \modalOperator {
+      box,
+      box_transaction,
+      diamond,
+      diamond_transaction
+    } #allmodal;
+    \schemaVar \program Variable #b1;
+    \schemaVar \program Variable #boolv;
+    \schemaVar \program NonSimpleExpression #nse1;
+    \schemaVar \program NonSimpleExpression #nse2;
+    \schemaVar \formula  post;
+
+    \find(
+       \modality{#allmodal}{ ..
+           #boolv = #nse1 && #nse2;
+         ... }\endmodality post
+    )
+
+    \varcond(\new(#b1, boolean), \isBindingExpr(#nse1))
+    \replacewith(
+      \modality{#allmodal}{ ..
+          boolean #b1;
+          #b1 = #nse1;
+          if (#b1) {
+            #boolv = #nse2;
+          } else {
+            #boolv = false;
+          }
+        ... }\endmodality post
+    )
+    \heuristics(simplify_autoname)
+  };
 }
 -----------------------------------------------------
 == andRight (andRight) =========================================
@@ -13273,6 +13347,44 @@ concrete_or_5 {
     )
     \heuristics(simplify_prog)
     \displayname "condition"
+  };
+}
+-----------------------------------------------------
+== conditionalPatternAssignment (conditionalPatternAssignment) =========================================
+\rules (programRules:Java) {
+  conditionalPatternAssignment {
+    \schemaVar \modalOperator {
+      box,
+      box_transaction,
+      diamond,
+      diamond_transaction
+    } #allmodal;
+    \schemaVar \program Variable #b0;
+    \schemaVar \program Variable #boolv;
+    \schemaVar \program NonSimpleExpression #nse0;
+    \schemaVar \program NonSimpleExpression #nse1;
+    \schemaVar \program NonSimpleExpression #nse2;
+    \schemaVar \formula  post;
+
+    \find(
+       \modality{#allmodal}{ ..
+           #boolv = #nse0 ? #nse1 : #nse2;
+         ... }\endmodality post
+    )
+
+    \varcond(\new(#b0, boolean), \isBindingExpr(#nse0))
+    \replacewith(
+      \modality{#allmodal}{ ..
+          boolean #b0;
+          #b0 = #nse0;
+          if (#b0) {
+            #boolv = #nse1;
+          } else {
+            #boolv = #nse2;
+          }
+        ... }\endmodality post
+    )
+    \heuristics(simplify_autoname)
   };
 }
 -----------------------------------------------------
@@ -26592,7 +26704,10 @@ i_minus_i_is_zero {
          ... }\endmodality post
     )
 
-    \varcond(\new(#boolv, boolean))
+    \varcond(
+      \new(#boolv, boolean),
+      \not \isBindingExpr(#nse)
+    )
     \replacewith(
       \modality{#allmodal}{ ..
           boolean #boolv;
@@ -26601,6 +26716,42 @@ i_minus_i_is_zero {
           else {
             #s1
           }
+        ... }\endmodality post
+    )
+    \heuristics(simplify_autoname)
+  };
+}
+-----------------------------------------------------
+== ifElseUnfoldPattern (ifElseUnfoldPattern) =========================================
+\rules (programRules:Java) {
+  ifElseUnfoldPattern {
+    \schemaVar \modalOperator {
+      box,
+      box_transaction,
+      diamond,
+      diamond_transaction
+    } #allmodal;
+    \schemaVar \program Variable #boolv;
+    \schemaVar \program NonSimpleExpression #nse;
+    \schemaVar \program Statement #s0;
+    \schemaVar \program Statement #s1;
+    \schemaVar \formula  post;
+
+    \find(
+       \modality{#allmodal}{ ..
+           if (#nse) #s0
+           else #s1
+         ... }\endmodality post
+    )
+
+    \varcond(\new(#boolv, boolean), \isBindingExpr(#nse))
+    \replacewith(
+      \modality{#allmodal}{ ..
+          #declarePatternVars(#nse)
+          boolean #boolv = false;
+          #boolv = #nse;
+          if (#boolv) #s0
+          else #s1
         ... }\endmodality post
     )
     \heuristics(simplify_autoname)
@@ -27296,7 +27447,10 @@ ifExthenelse1_unused_var_for {
          ... }\endmodality post
     )
 
-    \varcond(\new(#boolv, boolean))
+    \varcond(
+      \new(#boolv, boolean),
+      \not \isBindingExpr(#nse)
+    )
     \replacewith(
       \modality{#allmodal}{ ..
           boolean #boolv;
@@ -27306,6 +27460,39 @@ ifExthenelse1_unused_var_for {
     )
     \heuristics(simplify_autoname)
     \displayname "ifElseUnfold"
+  };
+}
+-----------------------------------------------------
+== ifUnfoldPattern (ifUnfoldPattern) =========================================
+\rules (programRules:Java) {
+  ifUnfoldPattern {
+    \schemaVar \modalOperator {
+      box,
+      box_transaction,
+      diamond,
+      diamond_transaction
+    } #allmodal;
+    \schemaVar \program Variable #boolv;
+    \schemaVar \program NonSimpleExpression #nse;
+    \schemaVar \program Statement #s0;
+    \schemaVar \formula  post;
+
+    \find(
+       \modality{#allmodal}{ ..
+           if (#nse) #s0
+         ... }\endmodality post
+    )
+
+    \varcond(\new(#boolv, boolean), \isBindingExpr(#nse))
+    \replacewith(
+      \modality{#allmodal}{ ..
+          #declarePatternVars(#nse)
+          boolean #boolv = false;
+          #boolv = #nse;
+          if (#boolv) #s0
+        ... }\endmodality post
+    )
+    \heuristics(simplify_autoname)
   };
 }
 -----------------------------------------------------
@@ -30445,6 +30632,35 @@ instEx {
     \varcond(\isFinal (J))
     \replacewith(a = null ==>)
     \heuristics(simplify)
+  };
+}
+-----------------------------------------------------
+== instanceofPatternAssignment (instanceofPatternAssignment) =========================================
+\rules (programRules:Java) {
+  instanceofPatternAssignment {
+    \schemaVar \modalOperator {
+      box,
+      box_transaction,
+      diamond,
+      diamond_transaction
+    } #allmodal;
+    \schemaVar \program Variable #b;
+    \schemaVar \program Expression #e;
+    \schemaVar \formula  post;
+
+    \find(
+       \modality{#allmodal}{ ..
+           #b = #e;
+         ... }\endmodality post
+    )
+
+    \varcond(\isPatternInstanceof(#e))
+    \replacewith(
+      \modality{#allmodal}{ ..
+          #unfoldPattern(#b, #e)
+        ... }\endmodality post
+    )
+    \heuristics(simplify_autoname)
   };
 }
 -----------------------------------------------------
@@ -37210,6 +37426,38 @@ notLeft {
   \heuristics(alpha)
 }
 -----------------------------------------------------
+== notPatternAssignment (notPatternAssignment) =========================================
+\rules (programRules:Java) {
+  notPatternAssignment {
+    \schemaVar \modalOperator {
+      box,
+      box_transaction,
+      diamond,
+      diamond_transaction
+    } #allmodal;
+    \schemaVar \program Variable #b1;
+    \schemaVar \program Variable #boolv;
+    \schemaVar \program NonSimpleExpression #nse;
+    \schemaVar \formula  post;
+
+    \find(
+       \modality{#allmodal}{ ..
+           #boolv = !#nse;
+         ... }\endmodality post
+    )
+
+    \varcond(\new(#b1, boolean), \isBindingExpr(#nse))
+    \replacewith(
+      \modality{#allmodal}{ ..
+          boolean #b1;
+          #b1 = #nse;
+          #boolv = !#b1;
+        ... }\endmodality post
+    )
+    \heuristics(simplify_autoname)
+  };
+}
+-----------------------------------------------------
 == notRight (notRight) =========================================
 notRight {
   \schemaVar \formula  b;
@@ -37692,6 +37940,80 @@ orLeft {
   \heuristics(beta)
 }
 -----------------------------------------------------
+== orPatternAssignment (orPatternAssignment) =========================================
+\rules (programRules:Java) {
+  orPatternAssignment {
+    \schemaVar \modalOperator {
+      box,
+      box_transaction,
+      diamond,
+      diamond_transaction
+    } #allmodal;
+    \schemaVar \program Variable #b1;
+    \schemaVar \program Variable #boolv;
+    \schemaVar \program NonSimpleExpression #nse1;
+    \schemaVar \program NonSimpleExpression #nse2;
+    \schemaVar \formula  post;
+
+    \find(
+       \modality{#allmodal}{ ..
+           #boolv = #nse1 || #nse2;
+         ... }\endmodality post
+    )
+
+    \varcond(\new(#b1, boolean), \isBindingExpr(#nse2))
+    \replacewith(
+      \modality{#allmodal}{ ..
+          boolean #b1;
+          #b1 = #nse1;
+          if (#b1) {
+            #boolv = true;
+          } else {
+            #boolv = #nse2;
+          }
+        ... }\endmodality post
+    )
+    \heuristics(simplify_autoname)
+  };
+}
+-----------------------------------------------------
+== orPatternAssignmentLeft (orPatternAssignmentLeft) =========================================
+\rules (programRules:Java) {
+  orPatternAssignmentLeft {
+    \schemaVar \modalOperator {
+      box,
+      box_transaction,
+      diamond,
+      diamond_transaction
+    } #allmodal;
+    \schemaVar \program Variable #b1;
+    \schemaVar \program Variable #boolv;
+    \schemaVar \program NonSimpleExpression #nse1;
+    \schemaVar \program NonSimpleExpression #nse2;
+    \schemaVar \formula  post;
+
+    \find(
+       \modality{#allmodal}{ ..
+           #boolv = #nse1 || #nse2;
+         ... }\endmodality post
+    )
+
+    \varcond(\new(#b1, boolean), \isBindingExpr(#nse1))
+    \replacewith(
+      \modality{#allmodal}{ ..
+          boolean #b1;
+          #b1 = #nse1;
+          if (#b1) {
+            #boolv = true;
+          } else {
+            #boolv = #nse2;
+          }
+        ... }\endmodality post
+    )
+    \heuristics(simplify_autoname)
+  };
+}
+-----------------------------------------------------
 == orRight (orRight) =========================================
 orRight {
   \schemaVar \formula  b;
@@ -37746,6 +38068,36 @@ partition_inequation {
   \assumes(==> lt(i, i0))
   \find(lt(i, i1) ==>)
   \add(==> lt(i1, i0))
+}
+-----------------------------------------------------
+== patternDeclaration (patternDeclaration) =========================================
+\rules (programRules:Java) {
+  patternDeclaration {
+    \schemaVar \modalOperator {
+      box,
+      box_transaction,
+      diamond,
+      diamond_transaction
+    } #allmodal;
+    \schemaVar \program Variable #b;
+    \schemaVar \program Expression #e;
+    \schemaVar \formula  post;
+
+    \find(
+       \modality{#allmodal}{ ..
+           boolean #b = #e;
+         ... }\endmodality post
+    )
+
+    \varcond(\isPatternInstanceof(#e))
+    \replacewith(
+      \modality{#allmodal}{ ..
+          boolean #b;
+          #unfoldPattern(#b, #e)
+        ... }\endmodality post
+    )
+    \heuristics(simplify_autoname)
+  };
 }
 -----------------------------------------------------
 == permissionDefaultValue (permissionDefaultValue) =========================================
@@ -52102,6 +52454,40 @@ unsignedShiftRightJlongDef {
     )
     \replacewith(wellFormed(h))
     \heuristics(concrete)
+  };
+}
+-----------------------------------------------------
+== whilePatternUnfold (whilePatternUnfold) =========================================
+\rules (programRules:Java) {
+  whilePatternUnfold {
+    \schemaVar \modalOperator {
+      box,
+      box_transaction,
+      diamond,
+      diamond_transaction
+    } #allmodal;
+    \schemaVar \program NonSimpleExpression #nse;
+    \schemaVar \program Statement #s0;
+    \schemaVar \formula  post;
+
+    \find(
+       \modality{#allmodal}{ ..
+           while (#nse) #s0
+         ... }\endmodality post
+    )
+
+    \varcond(\isBindingExpr(#nse))
+    \replacewith(
+      \modality{#allmodal}{ ..
+          #reattachLoopInvariant(while (true) {
+            if (!(#nse)) {
+              break;
+            }
+            #s0
+          })
+        ... }\endmodality post
+    )
+    \heuristics(pattern_loop_binding)
   };
 }
 -----------------------------------------------------
