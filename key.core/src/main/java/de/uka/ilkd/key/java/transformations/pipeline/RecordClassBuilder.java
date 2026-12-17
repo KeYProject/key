@@ -212,12 +212,7 @@ public class RecordClassBuilder extends JavaTransformerAbstract {
     static ConstructorDeclaration canonicalConstructor(RecordDeclaration record) {
         ConstructorDeclaration constructor = new ConstructorDeclaration();
         constructor.setName(record.getNameAsString());
-        for (Modifier modifier : record.getModifiers()) {
-            if (modifier.getKeyword() == PUBLIC || modifier.getKeyword() == PROTECTED
-                    || modifier.getKeyword() == PRIVATE) {
-                constructor.getModifiers().add(modifier.clone());
-            }
-        }
+        constructor.setModifiers(TransformationPipelineServices.accessModifiers(record));
         var body = constructor.getBody().get();
         for (var component : record.getParameters()) {
             final var parameter = component.clone();

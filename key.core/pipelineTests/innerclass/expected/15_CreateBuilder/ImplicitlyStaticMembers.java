@@ -6,6 +6,9 @@ public class ImplicitlyStaticMembers {
 
         int a = 1;
 
+        private Kind() {
+        }
+
         private static String[] $enumConstantNames = { "A" };
 
         public static Kind[] values() {
@@ -44,10 +47,7 @@ public class ImplicitlyStaticMembers {
 
         public static Kind $allocate();
 
-        public Kind() {
-        }
-
-        public void $init() {
+        private void $init() {
             super.$init();
             this.a = 1;
         }
@@ -207,7 +207,7 @@ public class ImplicitlyStaticMembers {
 
 interface Holder {
 
-    static class Member {
+    public static class Member {
 
         int a = 1;
 

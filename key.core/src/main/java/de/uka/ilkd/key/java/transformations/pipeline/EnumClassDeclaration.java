@@ -6,6 +6,7 @@ package de.uka.ilkd.key.java.transformations.pipeline;
 
 import java.util.List;
 
+import com.github.javaparser.ast.AccessSpecifier;
 import com.github.javaparser.ast.ArrayCreationLevel;
 import com.github.javaparser.ast.Modifier;
 import com.github.javaparser.ast.NodeList;
@@ -101,6 +102,16 @@ public class EnumClassDeclaration extends ClassOrInterfaceDeclaration {
 
         for (var m : ed.members()) {
             addMember(m.clone());
+        }
+        // A constructor declaration without access modifier in an enum declaration is private
+        // (JLS 8.9.2). The default constructor of an enum class is private (JLS 8.9.2).
+        if (getConstructors().isEmpty()) {
+            JavaTransformer.implicitlyDeclared(addConstructor(PRIVATE));
+        }
+        for (ConstructorDeclaration constructor : getConstructors()) {
+            if (constructor.getAccessSpecifier() == AccessSpecifier.NONE) {
+                constructor.addModifier(PRIVATE);
+            }
         }
 
         addInternalFields();

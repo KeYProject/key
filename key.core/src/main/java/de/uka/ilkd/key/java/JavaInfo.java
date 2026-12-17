@@ -674,10 +674,71 @@ public final class JavaInfo {
         return kpmi.getConstructors(kjt);
     }
 
+    /**
+     * Returns the most specific constructor of a class that is applicable to the given argument
+     * types and accessible from the invocation context (JLS 15.9.3).
+     *
+     * @param kjt the class
+     * @param signature the types of the arguments
+     * @param invocationContext the class that contains the call
+     * @param instanceCreation whether a class instance creation expression without class body
+     *        calls the constructor; it accesses a protected constructor only in the package of
+     *        the constructor (JLS 6.6.2.2)
+     * @return the constructor, or null if there is none
+     */
     public IProgramMethod getConstructor(KeYJavaType kjt, ImmutableList<KeYJavaType> signature,
-            KeYJavaType invocationContext) {
+            KeYJavaType invocationContext, boolean instanceCreation) {
         return kpmi.getConstructor(kjt, signature, invocationContext,
-            services.getJavaService().getProgramFactory().getTypeSolver());
+            services.getJavaService().getProgramFactory().getTypeSolver(), instanceCreation);
+    }
+
+    /**
+     * Returns the class that contains the code of an execution context. The code accesses members
+     * and constructors from this class (JLS 6.6.1). Code without execution context, as the program
+     * of a problem, is executed in the {@link #getDefaultExecutionContext() default execution
+     * context}.
+     *
+     * @param ec the execution context, or null
+     * @return the class
+     */
+    public KeYJavaType getContainingClass(@Nullable ExecutionContext ec) {
+        return (ec == null || ec.getTypeReference() == null ? getDefaultExecutionContext() : ec)
+                .getTypeReference().getKeYJavaType();
+    }
+
+    /**
+     * Returns the normal form {@code $init} of a constructor. It has the parameters of the
+     * constructor. In an inner class the enclosing instance is an additional first parameter.
+     *
+     * @param constructor the constructor
+     * @return the normal form
+     */
+    public IProgramMethod getNormalForm(IProgramMethod constructor) {
+        final KeYJavaType type = constructor.getContainerType();
+        final int additional =
+            getAttribute(PipelineConstants.IMPLICIT_ENCLOSING_THIS, type) == null ? 0 : 1;
+        for (IProgramMethod method : getAllProgramMethodsLocallyDeclared(type)) {
+            if (method.getName().equals(PipelineConstants.CONSTRUCTOR_NORMALFORM_IDENTIFIER)
+                    && method.getParamTypes().skip(additional)
+                            .equals(constructor.getParamTypes())) {
+                return method;
+            }
+        }
+        throw new IllegalArgumentException("No normal form of the constructor " + constructor);
+    }
+
+    /**
+     * Returns the normal form {@code $init} of the constructor that a class instance creation
+     * expression without class body calls (JLS 15.9.3, 6.6.2.2).
+     *
+     * @param classType the class of the created object
+     * @param signature the types of the arguments of the normal form
+     * @param context the class that contains the class instance creation expression
+     * @return the normal form, or null if no accessible constructor is applicable
+     */
+    public IProgramMethod getNormalFormOfInstanceCreation(KeYJavaType classType,
+            Iterable<KeYJavaType> signature, KeYJavaType context) {
+        return kpmi.getNormalFormOfInstanceCreation(classType, signature, context);
     }
 
     /**
@@ -1272,7 +1333,7 @@ public final class JavaInfo {
 
 
     /**
-     * returns the default execution context. This is equiavlent to executing the program in a
+     * returns the default execution context. This is equivalent to executing the program in a
      * static method of a class placed in the default package
      *
      * @return the default execution context

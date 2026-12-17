@@ -10,7 +10,7 @@ public class ImplicitlyStaticMembers {
 
 interface Holder {
 
-    static class Member {
+    public static class Member {
 
         int a = 1;
 

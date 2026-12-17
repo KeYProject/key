@@ -28,6 +28,7 @@ import com.github.javaparser.ast.Node;
 import com.github.javaparser.ast.NodeList;
 import com.github.javaparser.ast.body.*;
 import com.github.javaparser.ast.expr.*;
+import com.github.javaparser.ast.nodeTypes.NodeWithModifiers;
 import com.github.javaparser.ast.stmt.ExpressionStmt;
 import com.github.javaparser.ast.stmt.Statement;
 import com.github.javaparser.ast.type.*;
@@ -295,6 +296,25 @@ public class TransformationPipelineServices {
             }
         }
 
+        return result;
+    }
+
+    /**
+     * Returns copies of the access modifiers of a declaration: {@code public}, {@code protected}
+     * or {@code private}. The list is empty for a declaration with package access (JLS 6.6.1).
+     *
+     * @param declaration a declaration
+     * @return the access modifiers
+     */
+    public static NodeList<Modifier> accessModifiers(NodeWithModifiers<?> declaration) {
+        final NodeList<Modifier> result = new NodeList<>();
+        for (Modifier modifier : declaration.getModifiers()) {
+            if (modifier.getKeyword() == Modifier.DefaultKeyword.PUBLIC
+                    || modifier.getKeyword() == Modifier.DefaultKeyword.PROTECTED
+                    || modifier.getKeyword() == Modifier.DefaultKeyword.PRIVATE) {
+                result.add(modifier.clone());
+            }
+        }
         return result;
     }
 

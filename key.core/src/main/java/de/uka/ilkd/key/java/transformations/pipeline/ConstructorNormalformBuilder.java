@@ -55,13 +55,16 @@ public class ConstructorNormalformBuilder extends JavaTransformerAbstract {
     }
 
     private ConstructorDeclaration attachEmptyDefaultConstructor(ClassOrInterfaceDeclaration cd) {
+        // The default constructor has the access modifier of its class (JLS 8.8.9).
+        final NodeList<Modifier> access = TransformationPipelineServices.accessModifiers(cd);
         // attach Java original
         if (!cd.isInterface() && cd.getConstructors().isEmpty()) {
-            JavaTransformer.implicitlyDeclared(cd.addConstructor(Modifier.DefaultKeyword.PUBLIC));
+            JavaTransformer.implicitlyDeclared(cd.addConstructor())
+                    .setModifiers(TransformationPipelineServices.cloneList(access));
         }
         // create empty default constructor template for normalform()
         final ConstructorDeclaration constructor = new ConstructorDeclaration();
-        constructor.setModifiers(Modifier.DefaultKeyword.PUBLIC);
+        constructor.setModifiers(access);
         constructor.setBody(new BlockStmt());
         return constructor;
     }

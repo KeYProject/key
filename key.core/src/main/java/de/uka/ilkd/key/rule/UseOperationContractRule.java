@@ -204,14 +204,8 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
                 sig = sig.append(e.getKeYJavaType(services, ec));
             }
 
-            // null should only happen for .key files with a problem section or tests
-            final TypeReference invocationContext = ec == null || ec.getTypeReference() == null
-                    ? services.getJavaInfo().getDefaultExecutionContext().getTypeReference()
-                    : ec.getTypeReference();
-
             result = services.getJavaInfo().getConstructor(staticType, sig,
-                invocationContext.getKeYJavaType());
-            assert result != null;
+                services.getJavaInfo().getContainingClass(ec), true);
         }
         return result;
     }
@@ -464,6 +458,10 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
         final TypeReference staticType = getStaticPrefixType(mr, services, ec);
         assert staticType != null;
         final IProgramMethod pm = getProgramMethod(mr, staticType.getKeYJavaType(), ec, services);
+        if (pm == null && mr instanceof New) {
+            // no applicable constructor is accessible; the method expansion reports the error
+            return null;
+        }
         assert pm != null : "Getting program method failed.\nReference: " + mr + ", static type: "
             + staticType + ", execution context: " + ec;
         final JTerm actualSelf = getActualSelf(mr, pm, ec, services);

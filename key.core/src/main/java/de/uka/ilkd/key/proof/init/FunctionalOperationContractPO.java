@@ -26,7 +26,6 @@ import de.uka.ilkd.key.logic.op.ProgramVariable;
 import de.uka.ilkd.key.rule.inst.SVInstantiations;
 import de.uka.ilkd.key.rule.metaconstruct.ConstructorCall;
 import de.uka.ilkd.key.rule.metaconstruct.CreateObject;
-import de.uka.ilkd.key.rule.metaconstruct.PostWork;
 import de.uka.ilkd.key.settings.Configuration;
 import de.uka.ilkd.key.speclang.FunctionalOperationContract;
 
@@ -155,20 +154,16 @@ public class FunctionalOperationContractPO extends AbstractOperationPO implement
             final Expression[] formalArray2 =
                 formalArray.toArray(new Expression[formalArray.size()]);
             final New n = new New(formalArray2, new TypeRef(type), enclosingThisVar);
-            final SVInstantiations svInst = SVInstantiations.EMPTY_SVINSTANTIATIONS;
 
             // construct what would be produced from rule instanceCreationAssignment
-            final Expression init =
-                (Expression) (new CreateObject(n)).transform(n, services, svInst)[0];
+            final Expression init = (Expression) (new CreateObject(n)).transform(n, services,
+                SVInstantiations.EMPTY_SVINSTANTIATIONS)[0];
             final Statement assignTmp = declare(selfVar, init, new TypeRef(type));
             result[0] = new StatementBlock(assignTmp);
 
             // try block
-            final Statement constructorCall =
-                (Statement) (new ConstructorCall(selfVar, n)).transform(n, services, svInst)[0];
-            final Statement setInitialized =
-                (Statement) (new PostWork(selfVar)).transform(selfVar, services, svInst)[0];
-            result[1] = new StatementBlock(constructorCall, setInitialized);
+            result[1] =
+                ConstructorCall.execute(selfVar, n, getContract().getTarget(), services);
         } else {
             final MethodBodyStatement call =
                 new MethodBodyStatement(getContract().getTarget(), selfVar, resultVar, formalArray);

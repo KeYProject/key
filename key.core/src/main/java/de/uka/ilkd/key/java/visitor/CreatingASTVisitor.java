@@ -567,7 +567,7 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
         DefaultAction def = new DefaultAction(x) {
             @Override
             ProgramElement createNewElement(ExtList changeList) {
-                return new MethodBodyStatement(changeList);
+                return new MethodBodyStatement(changeList, x);
             }
         };
         def.doAction(x);

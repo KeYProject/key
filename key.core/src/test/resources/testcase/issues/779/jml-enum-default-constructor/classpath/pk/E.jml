@@ -1,0 +1,9 @@
+package pk;
+
+public enum E {
+    A;
+
+    public int f;
+
+    /*@ helper @*/ private E();
+}

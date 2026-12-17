@@ -425,7 +425,8 @@ class Issue779JmlOverlayTest {
                 .load(problem("jml-record-compact-jml-normal-java"), null, null, null)) {
             KeYJavaType type = env.getJavaInfo().getKeYJavaType("pk.R");
             IProgramMethod constructor = env.getJavaInfo().getConstructor(type,
-                ImmutableList.of(env.getJavaInfo().getKeYJavaType("java.lang.String")), type);
+                ImmutableList.of(env.getJavaInfo().getKeYJavaType("java.lang.String")), type,
+                true);
             assertTrue(JMLInfoExtractor.parameterIsNullable(constructor, 0),
                 "R.jml declares the record component s nullable");
         }
@@ -459,7 +460,8 @@ class Issue779JmlOverlayTest {
                 .load(problem("jml-record-parameter-jml-same"), null, null, null)) {
             KeYJavaType type = env.getJavaInfo().getKeYJavaType("pk.R");
             IProgramMethod constructor = env.getJavaInfo().getConstructor(type,
-                ImmutableList.of(env.getJavaInfo().getKeYJavaType("java.lang.String")), type);
+                ImmutableList.of(env.getJavaInfo().getKeYJavaType("java.lang.String")), type,
+                true);
             assertTrue(JMLInfoExtractor.parameterIsNullable(constructor, 0),
                 "R.jml declares the record component s nullable");
         }
@@ -515,6 +517,17 @@ class Issue779JmlOverlayTest {
     }
 
     @Test
+    void jmlFileSpecifiesTheDefaultConstructorOfAMemberClassOfAnInterface() throws Exception {
+        // The class N is implicitly public (JLS 9.5), so is its default constructor (JLS 8.8.9)
+        try (KeYEnvironment<?> env = KeYEnvironment
+                .load(problem("jml-interface-member-default-constructor"), null, null, null)) {
+            List<String> contracts = contractTexts(env, "pk.I.N[pk.I.N::N()]");
+            assertTrue(contracts.stream().anyMatch(it -> it.contains("self.f = 1")),
+                "I.jml specifies the default constructor of N, but got " + contracts);
+        }
+    }
+
+    @Test
     void jmlDeclarationOfAMemberThatKeYAddsFailsTheLoad() throws Exception {
         // JML RM §17.2: $allocate is a method that KeY adds to A; Java declares no such method
         String messages = loadFailure("jml-key-member");
@@ -529,6 +542,27 @@ class Issue779JmlOverlayTest {
         assertTrue(messages.contains("The JML declaration of method foo() in")
                 && messages.contains("has no corresponding Java declaration"),
             "E.jml declares a method foo() that E.java does not declare, but got " + messages);
+    }
+
+    @Test
+    void jmlFileSpecifiesTheDefaultConstructorOfAnEnum() throws Exception {
+        // JML RM §10.6.1: the .jml file specifies the default constructor that the enum class E
+        // declares implicitly, which is private (JLS 8.9.2)
+        try (KeYEnvironment<?> env =
+            KeYEnvironment.load(problem("jml-enum-default-constructor"), null, null, null)) {
+            KeYJavaType type = env.getJavaInfo().getKeYJavaType("pk.E");
+            IProgramMethod constructor =
+                env.getJavaInfo().getConstructor(type, ImmutableList.nil(), type, true);
+            assertTrue(JMLInfoExtractor.isHelper(constructor),
+                "E.jml declares the default constructor of E helper");
+        }
+    }
+
+    @Test
+    void defaultConstructorOfAnEnumIsPrivateWithoutAccessModifier() throws Exception {
+        // JLS 8.9.2: a constructor of an enum class without access modifier is private
+        KeYEnvironment.load(problem("jml-enum-default-constructor-without-modifier"), null, null,
+            null).dispose();
     }
 
     @Test

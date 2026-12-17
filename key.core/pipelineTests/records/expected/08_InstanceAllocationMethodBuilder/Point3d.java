@@ -33,11 +33,11 @@ final class Point3d extends Record {
       @*/
     @javax.annotation.processing.Generated("RecordClassBuilder")
     Point3d(int x, int y, int z) {
-        //Created by RecordClassBuilder.java:226
+        //Created by RecordClassBuilder.java:221
         this.x = x;
-        //Created by RecordClassBuilder.java:226
+        //Created by RecordClassBuilder.java:221
         this.y = y;
-        //Created by RecordClassBuilder.java:226
+        //Created by RecordClassBuilder.java:221
         this.z = z;
     }
 

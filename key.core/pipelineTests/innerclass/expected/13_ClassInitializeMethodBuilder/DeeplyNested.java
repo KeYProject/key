@@ -155,7 +155,7 @@ public class DeeplyNested {
 
     interface Holder {
 
-        static class Member {
+        public static class Member {
 
             int a = 1;
 

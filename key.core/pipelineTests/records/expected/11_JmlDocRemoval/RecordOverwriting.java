@@ -12,7 +12,7 @@ final /*@ nullable */ class MyRecord extends Record {
       @*/
     @javax.annotation.processing.Generated("RecordClassBuilder")
     MyRecord(String test) {
-        //Created by RecordClassBuilder.java:226
+        //Created by RecordClassBuilder.java:221
         this.test = test;
     }
 
@@ -56,7 +56,7 @@ final /*@ nullable */ class MyRecord extends Record {
 
     void $init(String test) {
         super.$init();
-        //Created by RecordClassBuilder.java:226
+        //Created by RecordClassBuilder.java:221
         this.test = test;
     }
 }

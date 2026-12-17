@@ -50,4 +50,10 @@ public class JavaSemanticsTest extends ProblemFolderTest {
     Stream<DynamicTest> methodFrame() throws Exception {
         return problems("methodFrame");
     }
+
+    /** The constructor that a class instance creation expression calls is accessible (JLS 6.6). */
+    @TestFactory
+    Stream<DynamicTest> constructorAccess() throws Exception {
+        return problems("constructorAccess");
+    }
 }
