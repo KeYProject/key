@@ -59,6 +59,7 @@ public final class ProgramTransformerRegistry {
         register(byName, ForInitUnfoldTransformer.class);
         register(byName, ForToWhile.class);
         register(byName, EnhancedForElimination.class);
+        register(byName, AutoboxingEnhancedForElimination.class);
         register(byName, DoBreak.class);
         register(byName, ExpandMethodBody.class);
         register(byName, MethodCall.class);

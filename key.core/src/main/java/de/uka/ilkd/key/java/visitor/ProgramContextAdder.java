@@ -14,6 +14,7 @@ import de.uka.ilkd.key.java.ast.declaration.LocalVariableDeclaration;
 import de.uka.ilkd.key.java.ast.statement.Exec;
 import de.uka.ilkd.key.java.ast.statement.LabeledStatement;
 import de.uka.ilkd.key.java.ast.statement.LoopScopeBlock;
+import de.uka.ilkd.key.java.ast.statement.LoopStatement;
 import de.uka.ilkd.key.java.ast.statement.MethodFrame;
 import de.uka.ilkd.key.java.ast.statement.SynchronizedBlock;
 import de.uka.ilkd.key.java.ast.statement.Try;
@@ -189,14 +190,41 @@ public class ProgramContextAdder {
             old.getPositionInfo());
     }
 
-    protected LabeledStatement createLabeledStatementWrapper(LabeledStatement old,
+    protected JavaNonTerminalProgramElement createLabeledStatementWrapper(LabeledStatement old,
             JavaNonTerminalProgramElement body) {
+        if (body instanceof StatementBlock block && block.getChildCount() > 1) {
+            // Some transformations replace a labeled loop by a block of fresh local declarations
+            // followed by a loop. Keep the label on the loop so labeled continue/break still
+            // target the loop, and put the declarations before the label.
+            int declarations = 0;
+            while (declarations < block.getChildCount() - 1
+                    && block.getChildAt(declarations) instanceof LocalVariableDeclaration) {
+                declarations++;
+            }
+            if (declarations > 0 && declarations == block.getChildCount() - 1
+                    && endsWithLoop(block.getChildAt(declarations))) {
+                Statement[] statements = new Statement[declarations + 1];
+                for (int i = 0; i < declarations; i++) {
+                    statements[i] = (Statement) block.getChildAt(i);
+                }
+                statements[declarations] = new LabeledStatement(old.getLabel(),
+                    (Statement) block.getChildAt(declarations), old.getPositionInfo());
+                return new StatementBlock(ImmutableList.of(statements));
+            }
+        }
         return new LabeledStatement(old.getLabel(),
             body instanceof StatementBlock && body.getChildCount() == 1
                     && !(body.getChildAt(0) instanceof LocalVariableDeclaration)
                             ? (Statement) body.getChildAt(0)
                             : (Statement) body,
             old.getPositionInfo());
+    }
+
+    private static boolean endsWithLoop(ProgramElement element) {
+        while (element instanceof LabeledStatement labeled) {
+            element = labeled.getBody();
+        }
+        return element instanceof LoopStatement;
     }
 
     protected LoopScopeBlock createLoopScopeBlockWrapper(LoopScopeBlock old, StatementBlock body) {

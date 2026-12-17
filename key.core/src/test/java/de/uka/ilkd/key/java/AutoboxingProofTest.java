@@ -1452,6 +1452,26 @@ class AutoboxingProofTest {
     }
 
     @Test
+    void finalInstanceFieldConstantVariableNarrowing(@TempDir Path dir) throws Exception {
+        prove("InstanceConstantVariable", clazz("InstanceConstantVariable", """
+                final int INSTANCE_K = 5;
+                final short INSTANCE_SHORT = 7;
+                final byte INSTANCE_BYTE = (byte) 3;
+
+                /*@ normal_behavior
+                  @ ensures \\result != null;
+                  @*/
+                public Byte m() {
+                    Byte r = INSTANCE_K;
+                    Short s = INSTANCE_SHORT;
+                    Byte b = INSTANCE_BYTE;
+                    //@ assert r != null && s != null && b != null;
+                    return r;
+                }
+                """), dir);
+    }
+
+    @Test
     void bitwiseComplement(@TempDir Path dir) throws Exception {
         prove("BitwiseComplement", clazz("BitwiseComplement", """
                 /*@ normal_behavior
