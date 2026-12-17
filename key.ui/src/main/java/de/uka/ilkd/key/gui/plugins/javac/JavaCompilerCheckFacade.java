@@ -17,7 +17,10 @@ import java.util.stream.Collectors;
 import javax.tools.*;
 
 import de.uka.ilkd.key.gui.PositionedIssueString;
+import de.uka.ilkd.key.java.JavaService;
+import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.settings.Configuration;
+import de.uka.ilkd.key.util.KeYResourceManager;
 
 import org.key_project.util.Streams;
 import org.key_project.util.parsing.Location;
@@ -203,7 +206,6 @@ public class JavaCompilerCheckFacade {
                     diagnostics, Locale.ENGLISH, Charset.defaultCharset()));
 
         StringWriter output = new StringWriter();
-        List<String> classes = new ArrayList<>();
 
         // gather configured bootstrap classpath and regular classpath
         List<String> options = new ArrayList<>();
@@ -261,15 +263,34 @@ public class JavaCompilerCheckFacade {
             files.add(javaPath);
         }
 
+        URI jarUri = null;
+        try {
+            jarUri = KeYResourceManager.getManager()
+                    .getResourceFile(JavaService.class, Services.getReduxPath().toString())
+                    .toURI();
+        } catch (URISyntaxException e) {
+            LOGGER.info("{}", e);
+        }
+
+        // Here we link the universe annotations to the java compiler. This is required
+        // since it would otherwise not be able to find the annotations and would error
+        // out.
+        if (jarUri != null) {
+            Path path = Path.of(jarUri).resolve("universe/qual");
+            List<String> universeFiles =
+                List.of("Rep.java", "Peer.java", "RepOnly.java", "Dom.java", "Payload.java");
+            universeFiles.forEach(f -> files.add(path.resolve(f)));
+        }
+
         Iterable<? extends JavaFileObject> compilationUnits =
             fileManager.getJavaFileObjects(files.toArray(new Path[0]));
 
         LOGGER.info(
-            "running Javac check with following\n\toptions: {},\n\tclasses: {},\n\tcompilation units: {},",
-            options, classes, compilationUnits);
+            "running Javac check with following\n\toptions: {},\n\tcompilation units: {},",
+            options, compilationUnits);
 
         JavaCompiler.CompilationTask task = compiler.getTask(output, fileManager, diagnostics,
-            options, classes, compilationUnits);
+            options, new ArrayList<>(), compilationUnits);
 
         return CompletableFuture.supplyAsync(() -> {
             long start = System.currentTimeMillis();

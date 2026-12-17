@@ -113,3 +113,7 @@ InformationFlow/ToyBanking/README2.txt
 InformationFlow/NewObjects/README.txt
 InformationFlow/LoopInvariants/README.txt
 InformationFlow/BlockContracts/README.txt
+
+# Universe Types
+universe/tree/README.txt
+universe/cell/README.txt

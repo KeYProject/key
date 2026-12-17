@@ -177,7 +177,19 @@ public final class UseDependencyContractRule implements BuiltInRule, ComplexJust
     }
 
 
-    private static Pair<JTerm, ImmutableList<PosInOccurrence>> getChangedLocsForStep(
+    /**
+     * Returns the locations that can differ between a heap and an earlier heap, the step heap.
+     * A heap constant is replaced by its definition, if the antecedent contains an equation
+     * for it.
+     *
+     * @param heapTerm the heap
+     * @param stepHeap the step heap
+     * @param seq the sequent with the equations for heap constants
+     * @param services the services
+     * @return the changed locations and the positions of the equations that were used, or
+     *         {@code null} if the step heap is not reached from the heap
+     */
+    public static @Nullable Pair<JTerm, ImmutableList<PosInOccurrence>> getChangedLocsForStep(
             JTerm heapTerm,
             JTerm stepHeap, Sequent seq, Services services) {
         final HeapLDT heapLDT = services.getTypeConverter().getHeapLDT();
