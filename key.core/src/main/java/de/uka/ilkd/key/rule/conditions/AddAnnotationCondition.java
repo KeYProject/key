@@ -158,7 +158,8 @@ public final class AddAnnotationCondition implements VariableCondition {
             Arrays.asList(n.getComments()),
             n.getArguments(),
             tRef,
-            n.getClassDeclaration());
+            n.getClassDeclaration(),
+            n.getReferencePrefix());
     }
 
     @Override

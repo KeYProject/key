@@ -20,7 +20,7 @@ classlevel_comments: classlevel_comment* EOF;
 classlevel_comment: classlevel_element | modifiers;
 classlevel_element0: modifiers? (classlevel_element modifiers?);
 classlevel_element
-  : class_invariant     | accessible_clause  | method_specification
+  : class_invariant     | depends_clause     | method_specification
   | method_declaration  | field_declaration  | represents_clause
   | history_constraint  | initially_clause   | class_axiom
   | monitors_for_clause | readable_if_clause | writable_if_clause
@@ -85,10 +85,11 @@ diverges_clause: DIVERGES predornot SEMI_TOPLEVEL;
 working_space_clause: WORKING_SPACE predornot SEMI_TOPLEVEL;
 duration_clause: DURATION predornot SEMI_TOPLEVEL;
 when_clause: WHEN predornot SEMI_TOPLEVEL;
-accessible_clause
+accessible_clause: ACCESSIBLE targetHeap? rhs=storeRefUnion SEMI_TOPLEVEL;
+depends_clause
 :
   ACCESSIBLE targetHeap?
-                    (lhs=expression COLON)? rhs=storeRefUnion
+                    lhs=expression COLON rhs=storeRefUnion
                     (MEASURED_BY mby=expression)?
     SEMI_TOPLEVEL;
 /**
@@ -96,7 +97,6 @@ accessible_clause
  * Note that KeY does only verify what can be modified (i.e., what is 'modifiable').
  */
 assignable_clause: ASSIGNABLE targetHeap? (storeRefUnion | STRICTLY_NOTHING) SEMI_TOPLEVEL;
-//depends_clause: DEPENDS expression COLON storeRefUnion (MEASURED_BY expression)? ;
 //decreases_clause: DECREASES termexpression (COMMA termexpression)*;
 represents_clause
   : REPRESENTS lhs=expression
@@ -155,7 +155,8 @@ returns_clause: RETURNS predornot? SEMI_TOPLEVEL;
 name_clause: SPEC_NAME STRING_LITERAL SEMICOLON ;
 //old_clause: OLD modifiers type IDENT INITIALISER ;
 
-field_declaration: typespec IDENT (LBRACKET RBRACKET)* initialiser? SEMI_TOPLEVEL;
+field_declaration: typespec declarator (COMMA declarator)* SEMI_TOPLEVEL;
+declarator: IDENT (LBRACKET RBRACKET)* initialiser?;
 method_declaration: typespec IDENT param_list (method_body=mbody_block | SEMI_TOPLEVEL);
 mbody_block: LBRACE mbody_var* mbody_statement RBRACE;
 mbody_statement:

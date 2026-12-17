@@ -11,20 +11,23 @@ import de.uka.ilkd.key.java.KeYJavaASTFactory;
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.ProgramElement;
 import de.uka.ilkd.key.java.ast.Statement;
+import de.uka.ilkd.key.java.ast.abstraction.ArrayType;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.declaration.ClassDeclaration;
+import de.uka.ilkd.key.java.ast.declaration.MethodDeclaration;
 import de.uka.ilkd.key.java.ast.expression.Expression;
 import de.uka.ilkd.key.java.ast.expression.operator.New;
+import de.uka.ilkd.key.java.ast.expression.operator.NewArray;
 import de.uka.ilkd.key.java.ast.reference.ExecutionContext;
 import de.uka.ilkd.key.java.ast.statement.MethodBodyStatement;
 import de.uka.ilkd.key.java.transformations.pipeline.PipelineConstants;
+import de.uka.ilkd.key.logic.op.IProgramMethod;
 import de.uka.ilkd.key.logic.op.ProgramVariable;
 import de.uka.ilkd.key.rule.inst.SVInstantiations;
 import de.uka.ilkd.key.util.Debug;
 
 import org.key_project.logic.Name;
 import org.key_project.logic.op.sv.SchemaVariable;
-import org.key_project.logic.sort.Sort;
 import org.key_project.util.collection.ImmutableList;
 
 /**
@@ -121,42 +124,33 @@ public class ConstructorCall extends ProgramTransformer {
                 : (ProgramVariable) svInst.getInstantiation(newObjectSV);
         final ExecutionContext ec = svInst.getExecutionContext();
         final ImmutableList<Expression> arguments = constructorReference.getArguments();
-
         final ArrayList<Statement> evaluatedArgs = new ArrayList<>();
-
-        int j = 0;
-        if (services.getJavaInfo().getAttribute(PipelineConstants.IMPLICIT_ENCLOSING_THIS,
-            classType) != null) {
-            j = 1;
-        }
-        final ProgramVariable[] argumentVariables = new ProgramVariable[arguments.size() + j];
-
-        for (int i = 0, sz = arguments.size(); i < sz; i++) {
-            argumentVariables[i] =
-                EvaluateArgs.evaluate(arguments.get(i), evaluatedArgs, services, ec);
-        }
-
-        if (j == 1) {
-            Sort s = services.getJavaInfo()
-                    .getAttribute(PipelineConstants.IMPLICIT_ENCLOSING_THIS, classType).sort();
+        final ArrayList<ProgramVariable> argumentVariables = new ArrayList<>();
+        final ProgramVariable enclosingThisField = services.getJavaInfo()
+                .getAttribute(PipelineConstants.IMPLICIT_ENCLOSING_THIS, classType);
+        if (enclosingThisField != null) {
             Expression enclosingThis =
                 (Expression) (constructorReference.getReferencePrefix() instanceof Expression
                         ? constructorReference.getReferencePrefix()
                         : services.getTypeConverter().convertToProgramElement(
-                            services.getTypeConverter().findThisForSort(s, ec)));
-            argumentVariables[argumentVariables.length - 1] =
-                EvaluateArgs.evaluate(enclosingThis, evaluatedArgs, services, ec);
+                            services.getTypeConverter().findThisForMemberClass(classType, ec)));
+            argumentVariables
+                    .add(EvaluateArgs.evaluate(enclosingThis, evaluatedArgs, services, ec));
         }
-
+        for (Expression argument : arguments) {
+            argumentVariables.add(EvaluateArgs.evaluate(argument, evaluatedArgs, services, ec));
+        }
         // get init method
         // (deliberately using classType itself as the "context type", in order
         // to allow public calls to private init methods)
-        final MethodBodyStatement mbs = KeYJavaASTFactory.methodBody(services.getJavaInfo(), null,
-            newObject, classType, PipelineConstants.CONSTRUCTOR_NORMALFORM_IDENTIFIER,
-            argumentVariables);
-
-        Debug.assertTrue(mbs != null, "Call to non-existent constructor.");
-
+        final IProgramMethod init = services.getJavaInfo().getProgramMethod(classType,
+            PipelineConstants.CONSTRUCTOR_NORMALFORM_IDENTIFIER,
+            argumentVariables.stream().map(ProgramVariable::getKeYJavaType).toList(), classType);
+        Debug.assertTrue(init != null, "Call to non-existent constructor.");
+        final List<ProgramVariable> initArguments =
+            variableArityArguments(init, argumentVariables, evaluatedArgs, services, ec);
+        final MethodBodyStatement mbs = KeYJavaASTFactory.methodBody(null, newObject, init,
+            initArguments.toArray(new ProgramVariable[0]));
         // the assignment statements + the method body statement +
         // <allocateArea> for memory areas
 
@@ -167,4 +161,42 @@ public class ConstructorCall extends ProgramTransformer {
         return stmnts;
     }
 
+
+    /**
+     * Returns the arguments of a call of {@code init}. For a variable arity method the trailing
+     * arguments are collected in an array (JLS 15.12.4.2). The array is evaluated into a new
+     * variable, whose declaration is appended to {@code evaluated}.
+     *
+     * @param init the called normal form of a constructor
+     * @param arguments the variables that hold the evaluated arguments
+     * @param evaluated the statements that evaluate the arguments
+     * @param services the services
+     * @param ec the execution context
+     * @return the arguments of the call
+     */
+    private static List<ProgramVariable> variableArityArguments(IProgramMethod init,
+            List<ProgramVariable> arguments, List<Statement> evaluated, Services services,
+            ExecutionContext ec) {
+        final MethodDeclaration declaration = init.getMethodDeclaration();
+        final int params = declaration.getParameterDeclarationCount();
+        if (!declaration.isVarArgMethod()) {
+            return arguments;
+        }
+        final KeYJavaType arrayType =
+            (KeYJavaType) declaration.getParameterDeclarationAt(params - 1)
+                    .getVariableSpecification()
+                    .getType();
+        if (arguments.size() == params && arguments.get(params - 1).getKeYJavaType().getSort()
+                .extendsTrans(arrayType.getSort())) {
+            return arguments;
+        }
+        final Expression[] elements =
+            arguments.subList(params - 1, arguments.size()).toArray(new Expression[0]);
+        final NewArray array = KeYJavaASTFactory.newArray(
+            ((ArrayType) arrayType.getJavaType()).getBaseType(), 1,
+            KeYJavaASTFactory.arrayInitializer(elements, arrayType), arrayType);
+        final List<ProgramVariable> result = new ArrayList<>(arguments.subList(0, params - 1));
+        result.add(EvaluateArgs.evaluate(array, evaluated, services, ec));
+        return result;
+    }
 }

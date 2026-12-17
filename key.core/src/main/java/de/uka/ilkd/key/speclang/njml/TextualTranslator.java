@@ -131,7 +131,7 @@ class TextualTranslator extends JmlParserBaseVisitor<Object> {
         methodContract = new TextualJMLSpecCase(mods, behaviour);
         loopContract = null;
         constructs = constructs.append(methodContract);
-        super.visitSpec_body(ctx.spec_body());
+        accept(ctx.spec_body());
         methodContract = null;
         mods = ImmutableList.nil();
         return null;
@@ -153,20 +153,33 @@ class TextualTranslator extends JmlParserBaseVisitor<Object> {
         };
     }
 
+    /**
+     * Translates a (possibly nested) specification body.
+     * <p>
+     * JML allows a specification case to be nested: the clauses before the nesting are shared by
+     * all nested cases, and the bare outer case is not a specification case of its own. Each
+     * nested body therefore gets a copy of the clauses collected so far and the outer construct is
+     * dropped again (see issue #220).
+     */
     @Override
     public Object visitSpec_body(JmlParser.Spec_bodyContext ctx) {
         acceptAll(ctx.a);
         if (ctx.NEST_START() != null) {
             final TextualJMLSpecCase base = methodContract;
-            if (ctx.inner != null) {
-                assert base != null;
+            assert base != null;
+
+            // the bare outer case is not a contract, its clauses go to the nested cases
+            if (!constructs.isEmpty() && constructs.skip(constructs.size() - 1).head() == base) {
+                constructs = constructs.take(constructs.size() - 1);
+            }
+
+            if (!ctx.inner.isEmpty()) {
                 methodContract = base.copy();
                 constructs = constructs.append(methodContract);
                 acceptAll(ctx.inner);
             }
 
             for (JmlParser.Spec_bodyContext it : ctx.spec_body()) {
-                assert base != null;
                 methodContract = base.copy();
                 constructs = constructs.append(methodContract);
                 accept(it);
@@ -263,20 +276,26 @@ class TextualTranslator extends JmlParserBaseVisitor<Object> {
 
     @Override
     public Object visitAccessible_clause(JmlParser.Accessible_clauseContext ctx) {
-        boolean depends = ctx.MEASURED_BY() != null || ctx.COLON() != null;
+        assert methodContract != null;
         Name[] heaps = visitTargetHeap(ctx.targetHeap());
         final LabeledParserRuleContext ctx2 =
             LabeledParserRuleContext.createLabeledParserRuleContext(ctx,
                 OriginTermLabel.SpecType.ACCESSIBLE, attachOriginLabel);
         for (Name heap : heaps) {
-            if (depends) {
-                TextualJMLDepends d = new TextualJMLDepends(mods, heaps, ctx2);
-                finishConstruct(d);
-            } else if (methodContract != null) {
-                methodContract.addClause(ACCESSIBLE, heap, ctx2);
-            } else {
-                assert false;
-            }
+            methodContract.addClause(ACCESSIBLE, heap, ctx2);
+        }
+        return null;
+    }
+
+    @Override
+    public Object visitDepends_clause(JmlParser.Depends_clauseContext ctx) {
+        Name[] heaps = visitTargetHeap(ctx.targetHeap());
+        final LabeledParserRuleContext ctx2 =
+            LabeledParserRuleContext.createLabeledParserRuleContext(ctx,
+                OriginTermLabel.SpecType.ACCESSIBLE, attachOriginLabel);
+        for (Name heap : heaps) {
+            TextualJMLDepends d = new TextualJMLDepends(mods, heaps, ctx2);
+            finishConstruct(d);
         }
         return null;
     }
@@ -484,8 +503,13 @@ class TextualTranslator extends JmlParserBaseVisitor<Object> {
     @Override
     public Object visitField_declaration(JmlParser.Field_declarationContext ctx) {
         assert !mods.isEmpty();
-        TextualJMLFieldDecl inv = new TextualJMLFieldDecl(mods, ctx);
-        finishConstruct(inv);
+        // one declaration may declare several fields: `model int a, b;`
+        for (JmlParser.DeclaratorContext declarator : ctx.declarator()) {
+            constructs = constructs.append(new TextualJMLFieldDecl(mods, ctx, declarator));
+        }
+        mods = ImmutableList.nil();
+        methodContract = null;
+        loopContract = null;
         return null;
     }
 

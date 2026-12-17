@@ -2149,17 +2149,17 @@ public abstract class KeYJavaASTFactory {
      * Create a call to the super constructor.
      *
      * <pre>
-     * super(args)
+     * referencePrefix.super(args)
      * </pre>
      *
-     * @param referencePrefix the enclosing class type
+     * @param referencePrefix the qualifier of the call, or null for {@code super(args)}
      * @param args the {@link Expression} arguments to be passed to constructor
      * @return a new {@link SuperConstructorReference} parameterized with <code>args</code>
      */
     public static SuperConstructorReference superConstructor(final ReferencePrefix referencePrefix,
             final Expression[] args) {
 
-        return new SuperConstructorReference(args);
+        return new SuperConstructorReference(referencePrefix, args);
     }
 
     /**

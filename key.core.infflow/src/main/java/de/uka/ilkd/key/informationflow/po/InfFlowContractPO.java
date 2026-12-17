@@ -240,7 +240,7 @@ public class InfFlowContractPO extends AbstractInfFlowPO implements ContractPO, 
     @Deprecated
     protected ImmutableList<StatementBlock> buildOperationBlocks(
             ImmutableList<LocationVariable> formalParVars, ProgramVariable selfVar,
-            ProgramVariable resultVar, Services services) {
+            ProgramVariable enclosingThisVar, ProgramVariable resultVar, Services services) {
         throw new UnsupportedOperationException(
             "Not supported any more. " + "Please use the POSnippetFactory instead.");
     }

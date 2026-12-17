@@ -16,14 +16,17 @@ import org.key_project.util.collection.ImmutableList;
 public final class TextualJMLFieldDecl extends TextualJMLConstruct {
 
     private final JmlParser.Field_declarationContext decl;
+    private final JmlParser.DeclaratorContext declarator;
 
 
     public TextualJMLFieldDecl(ImmutableList<JMLModifier> modifiers,
-            JmlParser.Field_declarationContext decl) {
+            JmlParser.Field_declarationContext decl, JmlParser.DeclaratorContext declarator) {
         super(modifiers);
         assert decl != null;
+        assert declarator != null;
         this.decl = decl;
-        setPosition(decl);
+        this.declarator = declarator;
+        setPosition(declarator);
     }
 
 
@@ -32,9 +35,17 @@ public final class TextualJMLFieldDecl extends TextualJMLConstruct {
     }
 
 
+    /**
+     * @return the declarator this construct stands for; a declaration may declare several fields
+     */
+    public JmlParser.DeclaratorContext getDeclarator() {
+        return declarator;
+    }
+
+
     @Override
     public String toString() {
-        return decl.toString();
+        return declarator.toString();
     }
 
 
@@ -43,12 +54,12 @@ public final class TextualJMLFieldDecl extends TextualJMLConstruct {
         if (!(o instanceof TextualJMLFieldDecl fd)) {
             return false;
         }
-        return modifiers.equals(fd.modifiers) && decl.equals(fd.decl);
+        return modifiers.equals(fd.modifiers) && declarator.equals(fd.declarator);
     }
 
 
     @Override
     public int hashCode() {
-        return modifiers.hashCode() + decl.hashCode();
+        return modifiers.hashCode() + declarator.hashCode();
     }
 }

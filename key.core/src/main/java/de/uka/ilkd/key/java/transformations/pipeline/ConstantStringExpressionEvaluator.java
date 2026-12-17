@@ -61,6 +61,15 @@ public class ConstantStringExpressionEvaluator extends JavaTransformerAbstract {
         evaluateConstantStringExpressions(td);
     }
 
+    /// Evaluates the constant string expressions of every top-level type. The evaluation of a
+    /// type covers its member types, so member types are not visited a second time.
+    @Override
+    public void apply(CompilationUnit cu) {
+        for (TypeDeclaration<?> type : cu.getTypes()) {
+            evaluateConstantStringExpressions(type);
+        }
+    }
+
     private class ConstantStringEvaluator extends VoidVisitorAdapter<Object> {
         public ConstantStringEvaluator() {
             super();

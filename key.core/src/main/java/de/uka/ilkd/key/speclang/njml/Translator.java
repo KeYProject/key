@@ -43,6 +43,7 @@ import de.uka.ilkd.key.util.parsing.BuildingException;
 
 import org.key_project.logic.Name;
 import org.key_project.logic.op.Function;
+import org.key_project.logic.op.QuantifiableVariable;
 import org.key_project.logic.sort.Sort;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.Pair;
@@ -897,7 +898,19 @@ class Translator extends JmlParserBaseVisitor<Object> {
         fullyQualifiedName = "";
         SLExpression expr = accept(ctx.primaryexpr());
 
-        for (JmlParser.PrimarysuffixContext c : ctx.primarysuffix()) {
+        List<JmlParser.PrimarysuffixContext> suffixes = ctx.primarysuffix();
+        for (int i = 0; i < suffixes.size(); i++) {
+            JmlParser.PrimarysuffixContext c = suffixes.get(i);
+            if (c instanceof JmlParser.PrimarySuffixArrayContext arraySuffix
+                    && arraySuffix.MULT() != null
+                    && i + 1 < suffixes.size()
+                    && suffixes.get(i + 1) instanceof JmlParser.PrimarySuffixAccessContext access
+                    && access.LPAREN() == null
+                    && (access.IDENT() != null || access.MULT() != null)) {
+                expr = translateArrayStarField(expr, access, ctx);
+                i++;
+                continue;
+            }
             receiver = expr;
             expr = accept(c);
         }
@@ -910,6 +923,45 @@ class Translator extends JmlParserBaseVisitor<Object> {
         }
         fullyQualifiedName = oldFqName;
         return expr;
+    }
+
+    /**
+     * Translates {@code array[*].field} and {@code array[*].*} into the infinite union of the
+     * locations of the array elements. The simple {@code array[*]} case is handled by
+     * {@link #visitPrimarySuffixArray} as a location set of the array itself.
+     */
+    private SLExpression translateArrayStarField(SLExpression array,
+            JmlParser.PrimarySuffixAccessContext access, ParserRuleContext ctx) {
+        if (array == null || array.getType() == null
+                || !(array.getType().getJavaType() instanceof ArrayType arrayType)) {
+            raiseError(ctx, "The [*] suffix can only be applied to arrays");
+            return null;
+        }
+        KeYJavaType elementType = arrayType.getBaseType().getKeYJavaType();
+        LogicVariable index = new LogicVariable(new Name(tb.newName("i")),
+            javaInfo.getKeYJavaType(PrimitiveType.JAVA_INT).getSort());
+        JTerm arrayTerm = array.getTerm();
+        JTerm guard = tb.and(tb.leq(tb.zero(), tb.var(index)),
+            tb.lt(tb.var(index), tb.dotLength(arrayTerm)));
+        JTerm element = tb.dotArr(arrayTerm, tb.var(index));
+        JTerm locations;
+        if (access.MULT() != null) {
+            locations = tb.allFields(element);
+        } else {
+            String fieldName = access.IDENT().getText();
+            ProgramVariable attribute = javaInfo.getAttribute(fieldName, elementType);
+            if (!(attribute instanceof LocationVariable fieldVariable)) {
+                raiseError(ctx, "Cannot resolve field '" + fieldName + "' in " + elementType);
+                return null;
+            }
+            Function fieldSymbol =
+                services.getTypeConverter().getHeapLDT().getFieldSymbolForPV(fieldVariable,
+                    services);
+            locations = tb.singleton(element, tb.func(fieldSymbol));
+        }
+        JTerm result = tb.infiniteUnion(new QuantifiableVariable[] { index }, guard, locations);
+        return new SLExpression(result,
+            javaInfo.getPrimitiveKeYJavaType(PrimitiveType.JAVA_LOCSET));
     }
 
     @Override
@@ -1018,6 +1070,10 @@ class Translator extends JmlParserBaseVisitor<Object> {
             try {
                 return lookupIdentifier(lookupName, receiver, params, ctx);
             } catch (Exception e) {
+                if (receiver != null && receiver.isTerm()) {
+                    // the receiver is an object, so the name denotes a member of its class only
+                    throw e;
+                }
                 return lookupIdentifier(fullyQualifiedName, null, null, ctx);
             }
         }
@@ -1030,13 +1086,7 @@ class Translator extends JmlParserBaseVisitor<Object> {
         }
         if (ctx.THIS() != null) {
             assert !methodCall;
-            if (receiver == null) {
-                raiseError("Unknown reference to " + fullyQualifiedName, ctx);
-            }
-            return new SLExpression(
-                services.getTypeConverter().findThisForSort(receiver.getType().getSort(),
-                    tb.var(selfVar), javaInfo.getKeYJavaType(selfVar.sort()), true),
-                receiver.getType());
+            return qualifiedThis(ctx);
         }
         if (ctx.INV() != null) {
             assert !methodCall;
@@ -1064,9 +1114,48 @@ class Translator extends JmlParserBaseVisitor<Object> {
         return null;
     }
 
+    /**
+     * Returns the object that a qualified this {@code T.this} denotes (JLS 15.8.4). The name
+     * {@code T} is a type name. It is resolved as a type from the class of the specification. A
+     * variable or a field with the same name is not considered.
+     *
+     * @param ctx the suffix {@code .this}
+     * @return the enclosing instance of the class {@code T}
+     */
+    private SLExpression qualifiedThis(JmlParser.PrimarySuffixAccessContext ctx) {
+        final String name = textBefore(ctx);
+        if (selfVar == null) {
+            raiseError(ctx, "%s.this is used in a static context.", name);
+        }
+        final KeYJavaType self = javaInfo.getKeYJavaType(selfVar.sort());
+        final KeYJavaType type = javaInfo.getTypeByClassName(name, containerType);
+        final JTerm instance = type == null ? null
+                : javaInfo.enclosingClasses().instance(tb.var(selfVar), self, type);
+        if (instance == null) {
+            raiseError(ctx, "%s.this: %s is neither the class %s nor a class that encloses it.",
+                name, name, self.getFullName());
+        }
+        return new SLExpression(instance, type);
+    }
+
+    /** Returns the text of a postfix expression before one of its suffixes. */
+    private static String textBefore(JmlParser.PrimarysuffixContext suffix) {
+        final var expression = (JmlParser.PostfixexprContext) suffix.getParent();
+        final StringBuilder text = new StringBuilder(expression.primaryexpr().getText());
+        for (JmlParser.PrimarysuffixContext previous : expression.primarysuffix()) {
+            if (previous == suffix) {
+                break;
+            }
+            text.append(previous.getText());
+        }
+        return text.toString();
+    }
+
     @Override
     public Object visitPrimarySuffixCall(JmlParser.PrimarySuffixCallContext ctx) {
-        final SLExpression receiver = this.receiver;
+        // A call without receiver is looked up as a method. The variable, field or type that
+        // the name alone denotes is no receiver (JLS 6.5.7.1).
+        final SLExpression receiver = fullyQualifiedName.indexOf('.') < 0 ? null : this.receiver;
         String lookupName = fullyQualifiedName;
 
         if (fullyQualifiedName.startsWith("\\dl_")) {
@@ -1096,14 +1185,8 @@ class Translator extends JmlParserBaseVisitor<Object> {
 
         SLExpression result = lookupIdentifier(lookupName, receiver, params, ctx);
         if (result == null) {
-            if (fullyQualifiedName.indexOf('.') < 0 && selfVar != null) {
-                // resolve by prefixing an `this.`
-                result = lookupIdentifier(lookupName, getThisReceiver(), params, ctx);
-            }
-            if (result == null) {
-                raiseError(format("Method %s(%s) not found!", lookupName,
-                    createSignatureString(params.parameters())), ctx);
-            }
+            raiseError(format("Method %s(%s) not found!", lookupName,
+                createSignatureString(params.parameters())), ctx);
         }
         if (((IProgramMethod) result.getTerm().op()).getStateCount() > 1
                 && (atPres == null || atPres.get(getBaseHeap()) == null)) {
@@ -1967,21 +2050,22 @@ class Translator extends JmlParserBaseVisitor<Object> {
     private ContractClauses contractClauses = new ContractClauses();
 
     @Override
-    public Object visitAccessible_clause(JmlParser.Accessible_clauseContext ctx) {
-        if (ctx.COLON() != null || ctx.MEASURED_BY() != null) {// depends clause
-            // depends clause
-            SLExpression lhs = accept(ctx.lhs);
-            JTerm rhs = accept(ctx.rhs);
-            SLExpression mby = accept(ctx.mby);
-            assert lhs != null;
-            assert rhs != null;
-            try {
-                return termFactory.depends(lhs, rhs, mby);
-            } catch (Exception e) {
-                // weigl: seems strange maybe someone missed switched the values
-                return termFactory.depends(new SLExpression(rhs), lhs.getTerm(), mby);
-            }
+    public Object visitDepends_clause(JmlParser.Depends_clauseContext ctx) {
+        SLExpression lhs = accept(ctx.lhs);
+        JTerm rhs = accept(ctx.rhs);
+        SLExpression mby = accept(ctx.mby);
+        assert lhs != null;
+        assert rhs != null;
+        try {
+            return termFactory.depends(lhs, rhs, mby);
+        } catch (Exception e) {
+            // weigl: seems strange maybe someone missed switched the values
+            return termFactory.depends(new SLExpression(rhs), lhs.getTerm(), mby);
         }
+    }
+
+    @Override
+    public Object visitAccessible_clause(JmlParser.Accessible_clauseContext ctx) {
         final JTerm term = requireNonNull(accept(ctx.storeRefUnion()));
         JTerm t = termFactory.accessible(term);
         LocationVariable[] heaps = visitTargetHeap(ctx.targetHeap());

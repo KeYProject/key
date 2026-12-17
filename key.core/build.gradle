@@ -121,6 +121,15 @@ tasks.register('testProveRules', Test) {
     //useJUnitPlatform() {includeTags "testProveRules"    }
 }
 
+tasks.register('testJavaSemantics', Test) {
+    description = 'Proves the problems in testcase/nestedTypes and testcase/javaSemantics'
+    group = "verification"
+    filter {
+        includeTestsMatching "NestedTypesTest"
+        includeTestsMatching "JavaSemanticsTest"
+    }
+}
+
 tasks.register('testRunAllFunProofs', Test) {
     description = 'Prove/reload all keyfiles tagged for regression testing'
     group = "verification"

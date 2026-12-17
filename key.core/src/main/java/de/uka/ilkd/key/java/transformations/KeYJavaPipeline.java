@@ -42,6 +42,7 @@ public class KeYJavaPipeline {
         p.add(new TextblockTransformer());
         p.add(new MultiCatchReducer());
         p.add(new TryWithResourceReducer());
+        p.add(new ImplicitStaticModifierAdder(pipelineServices));
         p.add(new EnumClassBuilder(pipelineServices));
         p.add(new RecordClassBuilder(pipelineServices));
         p.add(new JMLTransformer(pipelineServices));

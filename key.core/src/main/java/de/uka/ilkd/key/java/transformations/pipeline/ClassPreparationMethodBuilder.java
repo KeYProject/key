@@ -85,9 +85,9 @@ public class ClassPreparationMethodBuilder extends JavaTransformerAbstract {
         NodeList<Statement> result = new NodeList<>();
         List<FieldDeclaration> fields = typeDeclaration.getFields();
         for (FieldDeclaration spec : fields) {
-            if (spec.isStatic() && spec.isFinal()) {
+            if (spec.isStatic()) {
                 for (VariableDeclarator variable : spec.getVariables()) {
-                    if (services.isConstant(variable.getInitializer())) {
+                    if (!services.isConstantField(spec, variable)) {
                         SimpleName ident = variable.getName();
                         result.add(
                             new ExpressionStmt(

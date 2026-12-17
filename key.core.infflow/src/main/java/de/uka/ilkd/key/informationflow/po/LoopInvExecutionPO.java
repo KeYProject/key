@@ -251,7 +251,7 @@ public class LoopInvExecutionPO extends AbstractInfFlowPO implements InfFlowComp
     @Deprecated
     protected ImmutableList<StatementBlock> buildOperationBlocks(
             ImmutableList<LocationVariable> formalParVars, ProgramVariable selfVar,
-            ProgramVariable resultVar, Services services) {
+            ProgramVariable enclosingThisVar, ProgramVariable resultVar, Services services) {
         throw new UnsupportedOperationException(
             "Not supported any more. " + "Please use the POSnippetFactory instead.");
     }

@@ -4,12 +4,14 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.speclang.translation;
 
+import de.uka.ilkd.key.java.EnclosingClasses;
 import de.uka.ilkd.key.java.JavaInfo;
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.declaration.MemberDeclaration;
 import de.uka.ilkd.key.java.ast.declaration.ModifierKind;
-import de.uka.ilkd.key.java.ast.reference.PackageReference;
+
+import org.jspecify.annotations.Nullable;
 
 /**
  * Expression resolvers are used by specification parsers (e.g. for JML or OCL) to translate complex
@@ -37,96 +39,66 @@ public abstract class SLExpressionResolver {
 
 
     /**
-     * Cuts off names of enclosing classes from a "package reference". Helper for
-     * areInSamePackage().
+     * Returns the access of a member in specifications. It is the visibility that the
+     * specification language gives the member, or else its Java access.
+     *
+     * @param md a member
+     * @return {@code PUBLIC}, {@code PROTECTED} or {@code PRIVATE}, or null for package access
      */
-    private String trimPackageRef(String ref) {
-        if (ref == null || javaInfo.isPackage(ref)) {
-            return ref;
-        }
-
-        int i = ref.lastIndexOf('.');
-        if (i < 0) {
-            return null;
-        } else {
-            return trimPackageRef(ref.substring(0, i));
-        }
-    }
-
-
-    /**
-     * Helper for isVisible().
-     */
-    private boolean areInSamePackage(KeYJavaType kjt1, KeYJavaType kjt2) {
-        final PackageReference p1 = kjt1.createPackagePrefix();
-        final PackageReference p2 = kjt2.createPackagePrefix();
-        final String ps1 = trimPackageRef(p1 == null ? null : p1.toString());
-        final String ps2 = trimPackageRef(p2 == null ? null : p2.toString());
-
-        if (ps1 == null) {
-            return ps2 == null;
-        } else if (ps2 == null) {
-            return false;
-        } else {
-            return ps1.equals(ps2);
-        }
-    }
-
-
-    /**
-     * Helper for isVisible().
-     */
-    private boolean isVisibleHelper(MemberDeclaration md, KeYJavaType containingType,
-            KeYJavaType inType) {
-        // use spec visibility
+    protected final @Nullable ModifierKind visibility(MemberDeclaration md) {
         final var specVisibility = manager.getSpecVisibility(md);
-        ModifierKind mod = specVisibility == null ? null : specVisibility.getKind();
-
-        // no spec visibility? -> use ordinary Java visibility
-        if (mod == null) {
-            if (md.isPublic()) {
-                mod = ModifierKind.PUBLIC;
-            } else if (md.isProtected()) {
-                mod = ModifierKind.PROTECTED;
-            } else if (md.isPrivate()) {
-                mod = ModifierKind.PRIVATE;
-            }
+        if (specVisibility != null) {
+            return specVisibility.getKind();
         }
-
-        // check according to visibility rules
-        if (mod == ModifierKind.PUBLIC) {
-            return true;
-        } else if (mod == ModifierKind.PROTECTED) {
-            return inType.getSort().extendsTrans(containingType.getSort())
-                    || areInSamePackage(inType, containingType);
-        } else if (mod == ModifierKind.PRIVATE) {
-            return inType.equals(containingType);
-        } else {
-            return areInSamePackage(inType, containingType);
-        }
+        return md.isPublic() ? ModifierKind.PUBLIC
+                : md.isProtected() ? ModifierKind.PROTECTED
+                        : md.isPrivate() ? ModifierKind.PRIVATE : null;
     }
 
+    /**
+     * Returns whether a member is accessible in the class of the specification (JLS 6.6.1). A
+     * private member is accessible in the whole top-level class that contains its declaration. A
+     * member with package access is accessible in its package. A protected member is accessible
+     * in its package and by the rule of {@link #isAccessibleInSubclass}.
+     *
+     * @param md the member
+     * @param containingType the class that declares the member
+     * @param receiverType the class of the receiver on which the member is accessed
+     * @return true if the member is accessible
+     */
+    protected final boolean isVisible(MemberDeclaration md, KeYJavaType containingType,
+            KeYJavaType receiverType) {
+        final ModifierKind access = visibility(md);
+        if (access == ModifierKind.PUBLIC) {
+            return true;
+        } else if (access == ModifierKind.PRIVATE) {
+            final EnclosingClasses enclosing = javaInfo.enclosingClasses();
+            return enclosing.outermostClass(specInClass)
+                    .equals(enclosing.outermostClass(containingType));
+        }
+        return javaInfo.samePackage(specInClass, containingType)
+                || access == ModifierKind.PROTECTED
+                        && isAccessibleInSubclass(md, containingType, receiverType);
+    }
 
     /**
-     * Checks whether the passed member, contained in the passed type, is visible in specInClass.
+     * Returns whether a protected member is accessible outside its package (JLS 6.6.2.1). The
+     * access must occur in the body of a subclass of the class that declares the member, which
+     * includes the classes nested in the subclass. An instance member is accessible there only
+     * on a receiver whose class is this subclass or a subclass of it.
+     *
+     * @param md the protected member
+     * @param containingType the class that declares the member
+     * @param receiverType the class of the receiver on which the member is accessed
+     * @return true if the member is accessible
      */
-    protected final boolean isVisible(MemberDeclaration md, KeYJavaType containingType) {
-        // visible in specInClass directly?
-        KeYJavaType inType = specInClass;
-        boolean result = isVisibleHelper(md, containingType, inType);
-
-        // visible in enclosing classes of specInClass?
-        while (!result) {
-            final PackageReference p = inType.createPackagePrefix();
-            if (p == null || javaInfo.isPackage(p.toString())) {
-                break;
-            }
-            inType = javaInfo.getTypeByClassName(p.toString());
-            assert inType != null;
-            result = isVisibleHelper(md, containingType, inType);
-        }
-
-        return result;
+    private boolean isAccessibleInSubclass(MemberDeclaration md, KeYJavaType containingType,
+            KeYJavaType receiverType) {
+        return javaInfo.enclosingClasses().innermost(specInClass,
+            subclass -> subclass.getSort().extendsTrans(containingType.getSort())
+                    && (md.isStatic()
+                            || receiverType.getSort().extendsTrans(subclass.getSort())) ? subclass
+                                    : null) != null;
     }
 
 

@@ -17,10 +17,7 @@
 
 package de.uka.ilkd.key.java.transformations.pipeline;
 
-import java.util.Optional;
 
-import de.uka.ilkd.key.java.transformations.ConstantExpressionEvaluator;
-import de.uka.ilkd.key.java.transformations.EvaluationException;
 
 import com.github.javaparser.ast.Modifier;
 import com.github.javaparser.ast.Node;
@@ -44,6 +41,7 @@ import static de.uka.ilkd.key.java.transformations.pipeline.ClassPreparationMeth
  */
 public class ClassInitializeMethodBuilder extends JavaTransformerAbstract {
     public static final String CLASS_INITIALIZE_IDENTIFIER = "$clinit";
+    private static final String INITIAL_VALUE = "$initialValue";
 
     /**
      * Creates an instance of the class preparation method model
@@ -61,55 +59,33 @@ public class ClassInitializeMethodBuilder extends JavaTransformerAbstract {
     }
 
     /**
-     * returns true if the given fieldspecification denotes a constant
-     * field. A constant field is declared as final and static and
-     * initialised with a time constant, which is not prepared or
-     * initialised here. ATTENTION: this is a derivation from the JLS
-     * but the obtained behaviour is equivalent as we only consider
-     * completely compiled programs and not partial compilations. The
-     * reason for preparation and initialisation of comnpile time
-     * constant fields is due to binary compatibility reasons.
-     */
-    private boolean isConstantField(FieldDeclaration spec, VariableDeclarator decl) {
-        boolean result = spec.isStatic() && spec.isFinal();
-        if (!result) {
-            return false;
-        }
-        ConstantExpressionEvaluator ce = services.getConstantEvaluator();
-        try {
-            Optional<Expression> init = decl.getInitializer();
-            if (init.isPresent()) {
-                return ce.isCompileTimeConstant(init.get());
-            } else {
-                return false;
-            }
-        } catch (NumberFormatException | ArithmeticException | EvaluationException e) {
-            return false;
-        }
-    }
-
-    /**
-     * iterates through the given field declaration and creates for each
-     * specification that contains an initializer a corresponding copy
-     * assignment. Thereby, only non-constant fields are considered.
+     * Returns the statements that initialize the static fields of a declaration, except for
+     * constant fields. The initializer is evaluated into a local variable, as the right-hand side
+     * of a passive assignment must be a simple expression:
+     *
+     * <pre>
+     * {
+     *     T $value = initializer;
+     *     &#64;(field) = $value;
+     * }
+     * </pre>
      */
     private NodeList<Statement> fieldInitializersToAssignments(FieldDeclaration fd) {
-        NodeList<VariableDeclarator> specs = fd.getVariables();
         NodeList<Statement> result = new NodeList<>();
-        for (VariableDeclarator fs : specs) {
-            if (fd.isStatic() && fs.getInitializer().isPresent() && !isConstantField(fd, fs)) {
-                result.add(
-                    new ExpressionStmt(
-                        new AssignExpr(
-                            new KeyPassiveExpression(new NameExpr(fs.getName())),
-                            fs.getInitializer().get().clone(),
-                            AssignExpr.Operator.ASSIGN
-
-                        )));
+        for (VariableDeclarator field : fd.getVariables()) {
+            if (fd.isStatic() && field.getInitializer().isPresent()
+                    && !services.isConstantField(fd, field)) {
+                final var value = new VariableDeclarator(field.getType().clone(), INITIAL_VALUE,
+                    field.getInitializer().get().clone());
+                final var assignment =
+                    new AssignExpr(new KeyPassiveExpression(new NameExpr(field.getName())),
+                        new NameExpr(INITIAL_VALUE), AssignExpr.Operator.ASSIGN);
+                result.add(new BlockStmt(new NodeList<>(
+                    new ExpressionStmt(new VariableDeclarationExpr(value)),
+                    new ExpressionStmt(assignment))));
             }
         }
         return result;
-
     }
 
 

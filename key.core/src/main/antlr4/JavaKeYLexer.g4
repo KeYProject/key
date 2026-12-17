@@ -46,6 +46,7 @@ ISLOCALVARIABLE : '\\isLocalVariable';
 ISOBSERVER : '\\isObserver';
 METADISJOINT : '\\metaDisjoint';
 ISTHISREFERENCE:'\\isThisReference';
+ISINTERFACE:'\\isInterface';
 DIFFERENTFIELDS:'\\differentFields';
 ISREFERENCE:'\\isReference';
 ISREFERENCEARRAY:'\\isReferenceArray';

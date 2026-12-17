@@ -13,6 +13,7 @@ import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.proof.init.ProofInputException;
 import de.uka.ilkd.key.proof.io.ProblemLoaderException;
 import de.uka.ilkd.key.speclang.Contract;
+import de.uka.ilkd.key.speclang.FunctionalOperationContract;
 import de.uka.ilkd.key.util.HelperClassForTests;
 
 import org.junit.jupiter.api.Assertions;
@@ -75,6 +76,23 @@ public class ContractLoadingTests {
         Assertions.assertNotNull(proof);
     }
 
+    /**
+     * Issue 3937: a depends clause with a visibility modifier adds no contract to the method
+     * that follows it.
+     */
+    @Test
+    void issue3937() throws ProblemLoaderException {
+        Path javaFile =
+            HelperClassForTests.TESTCASE_DIRECTORY.resolve("issues/3937/DependsClause.java");
+        KeYEnvironment<?> file = KeYEnvironment.load(javaFile);
+        long operationContracts =
+            file.getServices().getSpecificationRepository().getAllContracts().stream()
+                    .filter(FunctionalOperationContract.class::isInstance)
+                    .filter(c -> c.getTarget().name().toString().equals("DependsClause::get"))
+                    .count();
+        Assertions.assertEquals(1, operationContracts);
+    }
+
     @Test
     public void specMathJavaMathTest() throws ProblemLoaderException {
         final Path javaFile =
@@ -91,5 +109,52 @@ public class ContractLoadingTests {
         Assumptions.assumeTrue(Files.exists(javaFile));
         KeYEnvironment<?> file = KeYEnvironment.load(javaFile);
         Assertions.assertFalse(file.getProofContracts().isEmpty());
+    }
+
+    /**
+     * Loads the sources of a folder below {@code testcase/specAccess}.
+     *
+     * @param folder the name of the folder
+     * @return the number of contracts in the loaded sources
+     * @throws ProblemLoaderException if a specification is rejected
+     */
+    private static int loadSpecAccess(String folder) throws ProblemLoaderException {
+        final Path sources =
+            HelperClassForTests.TESTCASE_DIRECTORY.resolve("specAccess").resolve(folder);
+        final KeYEnvironment<?> env = KeYEnvironment.load(sources);
+        try {
+            return env.getProofContracts().size();
+        } finally {
+            env.dispose();
+        }
+    }
+
+    /**
+     * A protected field is accessible outside its package on a receiver of the accessing subclass
+     * or of a subclass of it, by its simple name, and as a static field (JLS 6.6.2.1).
+     */
+    @Test
+    void protectedFieldAccessesOfSubclassLoad() throws ProblemLoaderException {
+        Assertions.assertTrue(loadSpecAccess("protectedAllowed") > 0);
+    }
+
+    /**
+     * A protected field is not accessible outside its package on a receiver that has the class
+     * declaring the field (JLS 6.6.2.1).
+     */
+    @Test
+    void protectedFieldOnReceiverOfDeclaringClassIsRejected() {
+        Assertions.assertThrows(ProblemLoaderException.class,
+            () -> loadSpecAccess("protectedOnDeclaringClass"));
+    }
+
+    /**
+     * The rule for the receiver also holds in a class nested in the accessing subclass
+     * (JLS 6.6.2.1).
+     */
+    @Test
+    void protectedFieldOnReceiverOfDeclaringClassIsRejectedInInnerClass() {
+        Assertions.assertThrows(ProblemLoaderException.class,
+            () -> loadSpecAccess("protectedInInnerClass"));
     }
 }
