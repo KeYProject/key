@@ -13,6 +13,7 @@ package de.uka.ilkd.key.strategy;
  */
 
 import org.key_project.prover.strategy.costbased.CombinationCost;
+import org.key_project.prover.strategy.costbased.CostBand;
 
 /**
  * JavaCardDL-theory-internal ordering costs, used by {@link JavaCardDLStrategy} (the axiom /
@@ -44,12 +45,29 @@ final class JavaCardDLCost {
     static final long IN_REACHABLE_STATE = 100;
 
     /**
-     * Limit an observer symbol ({@code limitObserver}); must have better priority than classAxiom.
+     * Limit an observer symbol ({@code limitObserver}). The cost is lower than
+     * {@link #CLASS_AXIOM}. The limited and the unlimited term are therefore related before a
+     * class axiom replaces the unlimited term by its definition.
      */
-    static final long LIMIT_OBSERVER = -200;
+    static final long LIMIT_OBSERVER = CLASS_AXIOM - 50;
+
+    /**
+     * Replace a limited observer term by the unlimited one ({@code unlimitObserver}) if its
+     * definition is relevant for the sequent. The cost is that of the partial invariant
+     * axioms, which unfold the unlimited term.
+     */
+    static final long UNLIMIT_OBSERVER = CostBand.DEFER_STRONG.value();
 
     /** Dependency-contract application ({@code UseDependencyContractRule} / dependency feature). */
     static final long DEPENDENCY_CONTRACT = 250;
+
+    /**
+     * Cost offset of the query expand rule ({@code QueryExpand}) for a query with succedent
+     * polarity whose contracts specify the result and are not recursive. The offset is added to
+     * the cost of the query treatment setting. The query is then expanded before the rules that
+     * enlarge the sequent are applied.
+     */
+    static final long QUERY_BY_CONTRACT_OFFSET = CostBand.SOLVE.value();
 
     // Comprehensions form a simplify/enlarge-style pair (cf. simplify / simplify_ENLARGING). The
     // ENLARGE band doc even names "comprehension / map unfolding" — a step-3 candidate to normalize
