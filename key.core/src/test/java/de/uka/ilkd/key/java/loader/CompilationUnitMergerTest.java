@@ -98,8 +98,9 @@ class CompilationUnitMergerTest {
             () -> CompilationUnitMerger.merge(source, classPath));
 
         assertThat(exception.getMessage())
-                .contains("src/A.jml' specifies type 'A', which is declared in '")
-                .contains("lib/A.java'");
+                .contains(
+                    Paths.get("src", "A.jml") + "' specifies type 'A', which is declared in '")
+                .contains(Paths.get("lib", "A.java") + "'");
     }
 
     @Test
@@ -114,8 +115,9 @@ class CompilationUnitMergerTest {
             () -> CompilationUnitMerger.merge(source, classPath));
 
         assertThat(exception.getMessage())
-                .contains("specs/A.jml' specifies type 'A', which is declared in '")
-                .contains("src/A.java'");
+                .contains(
+                    Paths.get("specs", "A.jml") + "' specifies type 'A', which is declared in '")
+                .contains(Paths.get("src", "A.java") + "'");
     }
 
     @Test
