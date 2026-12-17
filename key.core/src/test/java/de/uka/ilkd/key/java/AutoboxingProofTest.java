@@ -1402,6 +1402,18 @@ class AutoboxingProofTest {
                     Short s = (byte) 2;
                     short ss = s;
                     //@ assert ss == 2;
+                    Byte min = -128;
+                    byte minByte = min;
+                    //@ assert minByte == -128;
+                    Character max = 65535;
+                    char maxChar = max;
+                    //@ assert maxChar == 65535;
+                    Short minShort = -32768;
+                    short minShortValue = minShort;
+                    //@ assert minShortValue == -32768;
+                    Character letter = 'a';
+                    char letterChar = letter;
+                    //@ assert letterChar == 'a';
                 }
                 """), dir);
     }
@@ -1420,6 +1432,10 @@ class AutoboxingProofTest {
                     b += 1;
                     byte y = b;
                     //@ assert y == 4;
+                    Short s = (short) 7;
+                    s -= 2;
+                    short z = s;
+                    //@ assert z == 5;
                 }
                 """), dir);
     }
@@ -1442,12 +1458,22 @@ class AutoboxingProofTest {
     @Test
     void constantVariableNarrowing(@TempDir Path dir) throws Exception {
         prove("ConstantVariable", clazz("ConstantVariable", """
+                static final int FIELD_K = 5;
+
                 /*@ normal_behavior
                   @ ensures \\result.value == 5;
                   @*/
                 public static Byte m() {
                     final int K = 5;
                     Byte r = K;
+                    final int SUM = 1 + 2;
+                    Byte s = SUM;
+                    Byte computed = K + SUM;
+                    Byte field = FIELD_K;
+                    byte computedValue = computed;
+                    byte fieldValue = field;
+                    //@ assert computedValue == 8;
+                    //@ assert fieldValue == 5;
                     return r;
                 }
                 """), dir);
