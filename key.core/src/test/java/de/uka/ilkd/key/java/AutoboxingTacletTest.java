@@ -21,6 +21,8 @@ import de.uka.ilkd.key.settings.ProofSettings;
 import de.uka.ilkd.key.strategy.StrategyProperties;
 import de.uka.ilkd.key.util.ProofStarter;
 
+import org.key_project.logic.TermCreationException;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -72,6 +74,41 @@ class AutoboxingTacletTest {
         Proof proof = proof(className, source, dir);
         assertTrue(proof.closed(), () -> "Proof did not close. Open goals: " + proof.openGoals());
         return proof;
+    }
+
+    private static void assertInvalidConversionRejected(String className, String source, Path dir)
+            throws Exception {
+        KeYEnvironment<?> env = environment(className, source, dir);
+        try {
+            var contract = env.getProofContracts().stream()
+                    .filter(c -> c.getTarget() instanceof IProgramMethod pm
+                            && pm.getMethodDeclaration().getName().equals("m"))
+                    .findFirst()
+                    .orElseThrow(() -> new AssertionError("no contract for m"));
+            Proof proof = env.createProof(contract.createProofObl(env.getInitConfig()));
+            ProofStarter starter = new ProofStarter(false);
+            starter.init(proof);
+            try {
+                starter.start();
+            } catch (RuntimeException failure) {
+                assertTrue(hasCause(failure, TermCreationException.class),
+                    () -> className + " failed for an unexpected reason: " + failure);
+            }
+            assertFalse(proof.closed(),
+                () -> className + " is invalid Java and must not verify");
+            assertNoAutoboxingRuleApplied(proof, 1);
+        } finally {
+            env.dispose();
+        }
+    }
+
+    private static boolean hasCause(Throwable throwable, Class<? extends Throwable> type) {
+        for (Throwable current = throwable; current != null; current = current.getCause()) {
+            if (type.isInstance(current)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static String clazz(String className, String body) {
@@ -743,6 +780,80 @@ class AutoboxingTacletTest {
             assertTrue(applied.contains(expected),
                 () -> "missing applied rule " + expected + " in " + applied);
         }
+    }
+
+    @Test
+    void shadowedWrapperName(@TempDir Path dir) throws Exception {
+        prove("ShadowedWrapperName", clazz("ShadowedWrapperName", """
+                static class Integer {
+                }
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    java.lang.Integer a = 42;
+                    java.lang.Integer b = 1 + 2;
+                    a++;
+                    int i = a;
+                    int j = b;
+                    //@ assert i == 43;
+                    //@ assert j == 3;
+                }
+                """), dir);
+    }
+
+    @Test
+    void longConstantDoesNotBox(@TempDir Path dir) throws Exception {
+        assertInvalidConversionRejected("InvalidLongBox", clazz("InvalidLongBox", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Long l = 1;
+                }
+                """), dir);
+    }
+
+    @Test
+    void outOfRangeByteConstantDoesNotBox(@TempDir Path dir) throws Exception {
+        assertInvalidConversionRejected("InvalidByteRange", clazz("InvalidByteRange", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Byte b = 128;
+                }
+                """), dir);
+    }
+
+    @Test
+    void negativeCharacterConstantDoesNotBox(@TempDir Path dir) throws Exception {
+        assertInvalidConversionRejected("InvalidCharacterRange", clazz("InvalidCharacterRange", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Character c = -1;
+                }
+                """), dir);
+    }
+
+    @Test
+    void longLiteralDoesNotNarrowToByte(@TempDir Path dir) throws Exception {
+        assertInvalidConversionRejected("InvalidLongLiteral", clazz("InvalidLongLiteral", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Byte b = 1L;
+                }
+                """), dir);
     }
 
     @Test
