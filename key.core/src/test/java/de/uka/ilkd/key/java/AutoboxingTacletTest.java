@@ -636,4 +636,165 @@ class AutoboxingTacletTest {
         }
     }
 
+    @Test
+    void task8ConversionRulesApply(@TempDir Path dir) throws Exception {
+        Proof proof = prove("Task8ConversionRules", clazz("Task8ConversionRules", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer idx = 0;
+                    int[] a = new int[] { 1 };
+                    int x = a[idx];
+                    Integer n = 2;
+                    int[] b = new int[n];
+                    Integer sel = 1;
+                    switch (sel) {
+                        case 1: break;
+                        default: break;
+                    }
+                    Boolean flag = true;
+                    assert flag;
+                    if (flag) {
+                        x = b[0];
+                    }
+                    if (flag) {
+                        x = 1;
+                    } else {
+                        x = 2;
+                    }
+                    //@ assert x == 1;
+                }
+                """), dir);
+        assertAppliedRulesContain(proof, "autoboxing_array_index_read",
+            "autoboxing_array_creation_dimension", "autoboxing_switch_selector",
+            "autoboxing_assert_unbox", "autoboxing_if_unbox", "autoboxing_if_else_unbox");
+    }
+
+    @Test
+    void task8LoopConditionRulesApply(@TempDir Path dir) throws Exception {
+        Proof whileProof = proofToleratingFailure("Task8WhileConditionRule",
+            clazz("Task8WhileConditionRule", """
+                    /*@ normal_behavior
+                      @ requires true;
+                      @ ensures true;
+                      @*/
+                    public static void m() {
+                        Boolean z = false;
+                        while (z) {
+                        }
+                    }
+                    """), dir);
+        assertAppliedRulesContain(whileProof, "autoboxing_while_unbox");
+
+        Proof doProof = proofToleratingFailure("Task8DoWhileConditionRule",
+            clazz("Task8DoWhileConditionRule", """
+                    /*@ normal_behavior
+                      @ requires true;
+                      @ ensures true;
+                      @*/
+                    public static void m() {
+                        Boolean z = false;
+                        do {
+                        } while (z);
+                    }
+                    """), dir);
+        assertAppliedRulesContain(doProof, "autoboxing_do_while_unbox");
+
+        Proof forProof = proofToleratingFailure("Task8ForConditionRule",
+            clazz("Task8ForConditionRule", """
+                    /*@ normal_behavior
+                      @ requires true;
+                      @ ensures true;
+                      @*/
+                    public static void m() {
+                        Boolean z = false;
+                        for (; z; ) {
+                        }
+                    }
+                    """), dir);
+        assertAppliedRulesContain(forProof, "autoboxing_for_unbox");
+
+        Proof fullForProof = proofToleratingFailure("Task8FullForConditionRule",
+            clazz("Task8FullForConditionRule", """
+                    /*@ normal_behavior
+                      @ requires true;
+                      @ ensures true;
+                      @*/
+                    public static void m() {
+                        Boolean z = false;
+                        for (int j = 0; z; j++) {
+                        }
+                    }
+                    """), dir);
+        assertAppliedRulesContain(fullForProof, "autoboxing_for_unbox");
+    }
+
+    private static void assertAppliedRulesContain(Proof proof, String... expectedRules) {
+        Set<String> applied = new HashSet<>();
+        for (var it = proof.root().subtreeIterator(); it.hasNext();) {
+            Node node = it.next();
+            if (node.getAppliedRuleApp() != null) {
+                applied.add(node.getAppliedRuleApp().rule().name().toString());
+            }
+        }
+        for (String expected : expectedRules) {
+            assertTrue(applied.contains(expected),
+                () -> "missing applied rule " + expected + " in " + applied);
+        }
+    }
+
+    @Test
+    void illegalLongArrayIndexIsNotConverted(@TempDir Path dir) throws Exception {
+        Proof proof = proofToleratingFailure("IllegalLongArrayIndex",
+            clazz("IllegalLongArrayIndex", """
+                    /*@ normal_behavior
+                      @ requires true;
+                      @ ensures true;
+                      @*/
+                    public static void m() {
+                        Long idx = Long.valueOf(0L);
+                        int[] a = new int[] { 1 };
+                        int x = a[idx];
+                    }
+                    """), dir);
+        assertNoAutoboxingRuleApplied(proof, 1);
+    }
+
+    @Test
+    void illegalLongArrayDimensionIsNotConverted(@TempDir Path dir) throws Exception {
+        Proof proof = proofToleratingFailure("IllegalLongArrayDimension",
+            clazz("IllegalLongArrayDimension", """
+                    /*@ normal_behavior
+                      @ requires true;
+                      @ ensures true;
+                      @*/
+                    public static void m() {
+                        Long n = Long.valueOf(2L);
+                        int[] a = new int[n];
+                    }
+                    """), dir);
+        assertNoAutoboxingRuleApplied(proof, 1);
+    }
+
+    @Test
+    void illegalBooleanSwitchSelectorIsNotConverted(@TempDir Path dir) throws Exception {
+        Proof proof = proofToleratingFailure("IllegalBooleanSwitchSelector",
+            clazz("IllegalBooleanSwitchSelector", """
+                    /*@ normal_behavior
+                      @ requires true;
+                      @ ensures true;
+                      @*/
+                    public static void m() {
+                        Boolean b = Boolean.valueOf(true);
+                        switch (b) {
+                            case 1: break;
+                            default: break;
+                        }
+                    }
+                    """), dir);
+        assertNoAutoboxingRuleApplied(proof, 1);
+    }
+
 }
