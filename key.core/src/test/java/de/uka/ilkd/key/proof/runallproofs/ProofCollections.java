@@ -1239,19 +1239,19 @@ public class ProofCollections {
         g.provable("case-studies/stipula/behavior_run_loanForUse.key");
 
         g = c.group("Universe");
-        g.provable("universe/domField.key");
-        g.provable("universe/peerArg.key");
-        g.provable("universe/domArg.key");
-        g.provable("universe/repArg.key");
-        g.provable("universe/peerCreate.key");
-        g.provable("universe/domCreate.key");
-        g.provable("universe/repCreate.key");
-        g.provable("universe/peerReturn.key");
-        g.provable("universe/domReturn.key");
-        g.provable("universe/repReturn.key");
-        g.provable("universe/peerField.key");
-        g.provable("universe/repField.key");
-        g.provable("universe/repOnly.key");
+        g.provable("universe/features/domField.key");
+        g.provable("universe/features/peerArg.key");
+        g.provable("universe/features/domArg.key");
+        g.provable("universe/features/repArg.key");
+        g.provable("universe/features/peerCreate.key");
+        g.provable("universe/features/domCreate.key");
+        g.provable("universe/features/repCreate.key");
+        g.provable("universe/features/peerReturn.key");
+        g.provable("universe/features/domReturn.key");
+        g.provable("universe/features/repReturn.key");
+        g.provable("universe/features/peerField.key");
+        g.provable("universe/features/repField.key");
+        g.provable("universe/features/repOnly.key");
 
         g = c.group("regression"); // proof files that fixed regressions
         // must not be provable
