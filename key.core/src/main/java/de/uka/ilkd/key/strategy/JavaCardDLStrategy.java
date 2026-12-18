@@ -237,6 +237,9 @@ public class JavaCardDLStrategy extends JavaAbstractFeatureStrategy
             add(NonDuplicateAppModPositionFeature.INSTANCE,
                 CostBand.DEFER_STRONG.cost()));
 
+        // contract axioms of recursive model methods only add a formula
+        bindRuleSet(d, "cyclicContractAxiom", NonDuplicateAppModPositionFeature.INSTANCE);
+
         // inReachableState
         bindRuleSet(d, "inReachableStateImplication",
             add(NonDuplicateAppModPositionFeature.INSTANCE,
@@ -552,6 +555,7 @@ public class JavaCardDLStrategy extends JavaAbstractFeatureStrategy
             add(NonDuplicateAppModPositionFeature.INSTANCE,
                 ObserverDefinitionRelevantFeature.INSTANCE));
         bindRuleSet(d, "partialInvAxiom", NonDuplicateAppModPositionFeature.INSTANCE);
+        bindRuleSet(d, "cyclicContractAxiom", NonDuplicateAppModPositionFeature.INSTANCE);
 
         final int pullOutHeapBound = getHeapSizeBound();
         if (pullOutHeapBound > 0) {

@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.proof.init;
 
 import java.util.*;
+import java.util.function.Predicate;
 
 import de.uka.ilkd.key.java.JavaInfo;
 import de.uka.ilkd.key.java.Services;
@@ -55,7 +56,7 @@ public abstract class AbstractPO implements IPersistablePO {
 
 
     // fields used by Tarjan Algorithm
-    private final HashMap<Vertex, ImmutableList<Pair<Sort, IObserverFunction>>> allSCCs =
+    private final HashMap<Pair<Sort, IObserverFunction>, ImmutableSet<Pair<Sort, IObserverFunction>>> allSCCs =
         new HashMap<>();
     private final HashMap<Pair<Sort, IObserverFunction>, Vertex> vertices = new HashMap<>();
     private final ArrayDeque<Vertex> stack = new ArrayDeque<>();
@@ -335,23 +336,62 @@ public abstract class AbstractPO implements IPersistablePO {
 
 
     /**
-     * adds all taclets for the class axioms accessible and needed by this PO
+     * adds all taclets for the class axioms accessible and needed by this PO.
+     * <p>
+     * Axioms that depend on each other could be applied forever. In each cycle of axioms, some
+     * observers are therefore replaced by their limited counterparts:
+     * <ul>
+     * <li>The cycle consists of definitions and contains an invariant: the invariants are
+     * limited.</li>
+     * <li>The cycle consists of definitions without an invariant: all its observers are
+     * limited.</li>
+     * <li>The cycle contains the contract of a model method: the contract axiom limits all
+     * observers of the cycle. This is not necessary if no axiom of the cycle changes the
+     * arguments, because a contract axiom only adds a formula.</li>
+     * </ul>
      *
      * @param selfKJT the {@link KeYJavaType} for which to collect all accessible class axioms
      * @param proofConfig the {@link InitConfig} of the proof for this PO
      */
     private void registerClassAxiomTaclets(KeYJavaType selfKJT, InitConfig proofConfig) {
+        final Services services = proofConfig.getServices();
         final ImmutableSet<ClassAxiom> axioms = selectClassAxioms(selfKJT);
+        final Set<IObserverFunction> invariants = new HashSet<>();
+        ImmutableSet<ClassAxiom> definitions = axioms;
         for (ClassAxiom axiom : axioms) {
-            final Vertex node = getVertexFor(axiom.getKJT().getSort(), axiom.getTarget(), axiom);
-            if (node.index == -1) {
-                getSCCForNode(node, axioms, proofConfig);
+            if (axiom instanceof PartialInvAxiom) {
+                invariants.add(axiom.getTarget());
+            } else if (axiom instanceof ContractAxiom) {
+                definitions = definitions.remove(axiom);
             }
-            ImmutableList<Pair<Sort, IObserverFunction>> scc = allSCCs.get(node);
-            for (Taclet axiomTaclet : axiom.getTaclets(
-                DefaultImmutableSet.fromImmutableList(
-                    scc == null ? ImmutableList.nil() : scc),
-                proofConfig.getServices())) {
+        }
+        ImmutableSet<ClassAxiom> otherDefinitions = definitions;
+        for (ClassAxiom axiom : definitions) {
+            if (invariants.contains(axiom.getTarget())) {
+                otherDefinitions = otherDefinitions.remove(axiom);
+            }
+        }
+
+        final var components = computeSCCs(axioms, axioms, services);
+        final var componentsOfDefinitions = computeSCCs(axioms, definitions, services);
+        final var componentsWithoutInvariants = computeSCCs(axioms, otherDefinitions, services);
+        for (ClassAxiom axiom : axioms) {
+            final Pair<Sort, IObserverFunction> target = targetOf(axiom);
+            ImmutableSet<Pair<Sort, IObserverFunction>> toLimit;
+            if (axiom instanceof ContractAxiom) {
+                toLimit = components.get(target);
+                if (!changesArguments(toLimit, axioms, services)) {
+                    toLimit = DefaultImmutableSet.nil();
+                }
+            } else {
+                toLimit = componentsWithoutInvariants.get(target);
+                for (var observer : componentsOfDefinitions.get(target)) {
+                    if (invariants.contains(observer.second)) {
+                        toLimit = toLimit.add(observer);
+                    }
+                }
+            }
+            for (Taclet axiomTaclet : axiom.getTaclets(toLimit, services)) {
                 assert axiomTaclet != null : "class axiom returned null taclet: " + axiom.getName();
                 // only include if choices are appropriate
                 // weigl: register always! choices are evaluated as late as possible.
@@ -359,24 +399,56 @@ public abstract class AbstractPO implements IPersistablePO {
                 register(axiomTaclet, proofConfig);
             }
         }
+    }
 
+    private static Pair<Sort, IObserverFunction> targetOf(ClassAxiom axiom) {
+        return new Pair<>(axiom.getKJT().getSort(), axiom.getTarget());
+    }
+
+    /**
+     * Returns true if an axiom of the component contains an observer of the component with an
+     * argument that is not a variable of the axiom.
+     */
+    private static boolean changesArguments(ImmutableSet<Pair<Sort, IObserverFunction>> component,
+            ImmutableSet<ClassAxiom> axioms, Services services) {
+        final Predicate<JTerm> changed = observer -> !observer.subs().stream()
+                .allMatch(argument -> argument.op() instanceof LocationVariable);
+        return axioms.exists(axiom -> component.contains(targetOf(axiom))
+                && axiom.getUsedObservers(services, changed).exists(component::contains));
+    }
+
+    /**
+     * Returns the strongly connected component of each observer.
+     *
+     * @param axioms the axioms whose targets are the start vertices
+     * @param edges the axioms that define the edges
+     */
+    private Map<Pair<Sort, IObserverFunction>, ImmutableSet<Pair<Sort, IObserverFunction>>> computeSCCs(
+            ImmutableSet<ClassAxiom> axioms, ImmutableSet<ClassAxiom> edges, Services services) {
+        for (ClassAxiom axiom : axioms) {
+            final Vertex node = getVertexFor(axiom.getKJT().getSort(), axiom.getTarget(), axiom);
+            if (node.index == -1) {
+                getSCCForNode(node, edges, services);
+            }
+        }
+        final var result = new HashMap<>(allSCCs);
         index = 0;
         stack.clear();
         vertices.clear();
         allSCCs.clear();
+        return result;
     }
 
     /**
      * computes all strongly connected components reachable by the given node and adds them to
-     * {@link AbstractPO#allSCCs}
+     * {@link AbstractPO#allSCCs}. Each observer of a component is mapped to the component.
      *
      * @param node the starting {@link Vertex}
      * @param axioms set of {@link ClassAxiom} used to compute the outgoing edges of the nodes
-     * @param proofConfig the {@link InitConfig} of the proof for this PO
+     * @param services the services of the proof for this PO
      */
     private void getSCCForNode(final Vertex node, ImmutableSet<ClassAxiom> axioms,
-            InitConfig proofConfig) {
-        final Services services = proofConfig.getServices();
+            Services services) {
         node.index = index;
         node.lowLink = index;
         index++;
@@ -385,11 +457,11 @@ public abstract class AbstractPO implements IPersistablePO {
 
         for (final ClassAxiom nodeAxiom : getAxiomsForObserver(node.core, axioms)) {
             final ImmutableSet<Pair<Sort, IObserverFunction>> nextNodes =
-                nodeAxiom.getUsedObservers(services);
+                nodeAxiom.getUsedObservers(services, observer -> true);
             for (Pair<Sort, IObserverFunction> nextNodeCore : nextNodes) {
                 final Vertex nextNode = getVertexFor(nextNodeCore, nodeAxiom);
                 if (nextNode.index == -1) {
-                    getSCCForNode(nextNode, axioms, proofConfig);
+                    getSCCForNode(nextNode, axioms, services);
                     if (node.lowLink > nextNode.lowLink) {
                         node.lowLink = nextNode.lowLink;
                     }
@@ -402,15 +474,16 @@ public abstract class AbstractPO implements IPersistablePO {
         }
 
         if (node.index == node.lowLink) {
-            ImmutableList<Pair<Sort, IObserverFunction>> scc =
-                ImmutableList.nil();
+            ImmutableSet<Pair<Sort, IObserverFunction>> scc = DefaultImmutableSet.nil();
             Vertex sccMember;
             do {
                 sccMember = stack.pop();
                 sccMember.onStack = false;
-                scc = scc.prepend(sccMember.core);
+                scc = scc.add(sccMember.core);
             } while (!sccMember.equals(node));
-            allSCCs.put(node, scc);
+            for (var observer : scc) {
+                allSCCs.put(observer, scc);
+            }
         }
     }
 

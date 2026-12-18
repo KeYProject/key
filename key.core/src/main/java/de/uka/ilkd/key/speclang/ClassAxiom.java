@@ -5,7 +5,10 @@
 package de.uka.ilkd.key.speclang;
 
 
+import java.util.function.Predicate;
+
 import de.uka.ilkd.key.java.Services;
+import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.op.IObserverFunction;
 import de.uka.ilkd.key.rule.Taclet;
 
@@ -33,8 +36,11 @@ public abstract class ClassAxiom implements SpecificationElement {
     /**
      * Returns the pairs (kjt, obs) for which there is an occurrence of o.obs in the axiom, where
      * kjt is the type of o (excluding the defining occurrence of the axiom target).
+     *
+     * @param occurrences the occurrences to consider
      */
-    public abstract ImmutableSet<Pair<Sort, IObserverFunction>> getUsedObservers(Services services);
+    public abstract ImmutableSet<Pair<Sort, IObserverFunction>> getUsedObservers(Services services,
+            Predicate<JTerm> occurrences);
 
     /**
      * The axiom as one or many taclets, where the non-defining occurrences of the passed observers
