@@ -6,6 +6,7 @@ package de.uka.ilkd.key.speclang;
 
 import java.util.LinkedList;
 import java.util.List;
+import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 
 import de.uka.ilkd.key.java.Services;
@@ -161,10 +162,11 @@ public final class PartialInvAxiom extends ClassAxiom {
 
 
     @Override
-    public ImmutableSet<Pair<Sort, IObserverFunction>> getUsedObservers(Services services) {
+    public ImmutableSet<Pair<Sort, IObserverFunction>> getUsedObservers(Services services,
+            Predicate<JTerm> occurrences) {
         final LocationVariable dummySelfVar =
             services.getTermBuilder().selfVar(new TypeRef(inv.getKJT()), false);
-        return MiscTools.collectObservers(inv.getInv(dummySelfVar, services));
+        return MiscTools.collectObservers(inv.getInv(dummySelfVar, services), occurrences);
     }
 
     @Override

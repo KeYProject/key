@@ -237,8 +237,7 @@ public class JavaCardDLStrategy extends JavaAbstractFeatureStrategy
             add(NonDuplicateAppModPositionFeature.INSTANCE,
                 CostBand.DEFER_STRONG.cost()));
 
-        // a contract axiom adds a formula; in a cycle of axioms, the formula leads to the same
-        // find term again
+        // contract axioms of recursive model methods only add a formula
         bindRuleSet(d, "cyclicContractAxiom", NonDuplicateAppModPositionFeature.INSTANCE);
 
         // inReachableState

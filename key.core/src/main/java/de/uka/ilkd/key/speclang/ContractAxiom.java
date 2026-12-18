@@ -6,6 +6,7 @@ package de.uka.ilkd.key.speclang;
 
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 
 import de.uka.ilkd.key.java.Services;
@@ -124,11 +125,12 @@ public final class ContractAxiom extends ClassAxiom {
     }
 
     @Override
-    public ImmutableSet<Pair<Sort, IObserverFunction>> getUsedObservers(Services services) {
-        return MiscTools.collectObservers(originalPre)
-                .union(MiscTools.collectObservers(originalPost))
-                .union(MiscTools.collectObservers(originalFreePre))
-                .union(MiscTools.collectObservers(originalFreePost));
+    public ImmutableSet<Pair<Sort, IObserverFunction>> getUsedObservers(Services services,
+            Predicate<JTerm> occurrences) {
+        return MiscTools.collectObservers(originalPre, occurrences)
+                .union(MiscTools.collectObservers(originalPost, occurrences))
+                .union(MiscTools.collectObservers(originalFreePre, occurrences))
+                .union(MiscTools.collectObservers(originalFreePost, occurrences));
     }
 
     @Override

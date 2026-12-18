@@ -6,89 +6,33 @@ package de.uka.ilkd.key.proof.init;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Set;
-import java.util.TreeSet;
+import java.util.Map;
+import java.util.TreeMap;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
-import de.uka.ilkd.key.logic.JTerm;
-import de.uka.ilkd.key.logic.OpCollector;
-import de.uka.ilkd.key.logic.op.IObserverFunction;
 import de.uka.ilkd.key.logic.op.IProgramMethod;
 import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.rule.NoPosTacletApp;
 import de.uka.ilkd.key.settings.ProofIndependentSettings;
 import de.uka.ilkd.key.util.ProofStarter;
 
-import org.key_project.logic.op.Operator;
-import org.key_project.prover.rules.tacletbuilder.TacletGoalTemplate;
-import org.key_project.prover.sequent.SequentFormula;
-
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Tests which observers are limited in the class axioms. An observer is limited if it belongs
- * to a cycle of definitions and contracts and if its arguments are not all arguments of the find
- * term.
+ * Tests class axioms that depend on each other: the proof search stops, and the axioms do not
+ * depend on the order of the methods.
  */
 class ClassAxiomLimitTest {
-    private static final int MAX_STEPS = 5000;
-
-    /** The model method is declared before the invariant. */
-    private static final String MODEL_METHOD_FIRST = """
-            class ModelMethodFirst {
-                /*@ nullable @*/ ModelMethodFirst next;
-
-                //@ model boolean nextOk() { return next != null ==> \\invariant_for(next); }
-
-                //@ invariant nextOk();
-
-                //@ ensures true;
-                void m() {}
-            }
-            """;
-
-    /** The first model method is not part of the cycle, but its definition contains it. */
-    private static final String INVARIANT_FIRST = """
-            class InvariantFirst {
-                /*@ nullable @*/ InvariantFirst next;
-
-                //@ model boolean unrelated() { return \\invariant_for(this); }
-
-                //@ model boolean nextOk() { return next != null ==> \\invariant_for(next); }
-
-                //@ invariant nextOk();
-
-                //@ ensures true;
-                void m() {}
-            }
-            """;
-
-    /** The cycle contains a contract. The precondition contains the invariant of the next node. */
-    private static final String CONTRACT = """
-            final class Contract {
-                /*@ nullable @*/ Contract next;
-                int x;
-
-                /*@ public model_behavior
-                  @   requires next != null ==> \\invariant_for(next);
-                  @   ensures \\result ==> x > 0;
-                  @ model boolean ok() { return x > 0 && (next != null ==> next.x > 0); }
-                  @*/
-
-                //@ invariant ok();
-
-                //@ requires n != null;
-                //@ ensures true;
-                void m(Contract n) { next = n; }
-            }
-            """;
+    private static final int MAX_STEPS = 1000;
 
     private static boolean useJml;
 
@@ -103,87 +47,112 @@ class ClassAxiomLimitTest {
         ProofIndependentSettings.DEFAULT_INSTANCE.getGeneralSettings().setUseJML(useJml);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {
+        // the definition of a model method contains the invariant of another object
+        """
+                C next;
+                //@ model boolean nextOk() { return next != null ==> \\invariant_for(next); }
+                //@ invariant nextOk();
+                //@ requires next != null; ensures \\invariant_for(next);
+                void m() {}
+                """,
+        // the invariant contains a model method of another object, whose contract contains the
+        // invariant
+        """
+                C next; int x;
+                /*@ public model_behavior requires true; ensures \\result ==> x >= 0;
+                  @ model boolean positive() { return x > 0; } @*/
+                //@ invariant next != null ==> next.positive();
+                //@ requires next != null; ensures next.x > 0;
+                void m() {}
+                """ })
+    void provableContractIsProven(String members, @TempDir Path dir) throws Exception {
+        assertTrue(prove(members, dir).closed());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+        // a cycle of definitions with the invariant of the same object
+        """
+                int x;
+                //@ model boolean ok() { return \\invariant_for(this) && x > 0; }
+                //@ invariant ok();
+                //@ ensures x > 5;
+                void m() {}
+                """,
+        // a cycle of represents clauses
+        """
+                int x;
+                //@ model boolean empty; represents empty = !filled;
+                //@ model boolean filled; represents filled = !empty && x > 0;
+                //@ requires filled; ensures x > 5;
+                void m() {}
+                """,
+        // a recursive definition that swaps the arguments
+        """
+                /*@ public model_behavior requires true;
+                  @ helper static model boolean eq(int a, int b) { return a == b || eq(b, a); } @*/
+                //@ requires eq(a, b); ensures a == 7;
+                static void m(int a, int b) {}
+                """,
+        // a cycle with a contract that contains the invariant of another object
+        """
+                C next; int x;
+                /*@ public model_behavior
+                  @   requires next != null ==> \\invariant_for(next);
+                  @   ensures \\result ==> x > 0;
+                  @ model boolean ok() { return x > 0 && (next != null ==> next.x > 0); } @*/
+                //@ invariant ok();
+                //@ requires next != null && \\invariant_for(next); ensures next.x > 5;
+                void m() {}
+                """ })
+    void proofSearchStops(String members, @TempDir Path dir) throws Exception {
+        final Proof proof = prove(members, dir);
+        assertFalse(proof.closed());
+        assertTrue(proof.countNodes() < MAX_STEPS, () -> proof.countNodes() + " nodes");
+    }
+
     @Test
-    void cycleOfDefinitionsIsLimitedWhereArgumentsChange(@TempDir Path dir) throws Exception {
-        for (String name : new String[] { "ModelMethodFirst", "InvariantFirst" }) {
-            final String source =
-                name.equals("ModelMethodFirst") ? MODEL_METHOD_FIRST : INVARIANT_FIRST;
-            assertEquals(Set.of(name + "::nextOk"),
-                observersOfAxiom("Class_invariant_axiom_for_" + name, name, source, dir));
-            assertEquals(Set.of("java.lang.Object::$inv$lmtd"),
-                observersOfAxiom("Definition_axiom_for_nextOk_in_" + name, name, source, dir));
+    void axiomsDoNotDependOnOrderOfMethods(@TempDir Path dir) throws Exception {
+        final String even =
+            "//@ helper static model boolean even(\\bigint n) { return n == 0 || odd(n - 1); }\n";
+        final String odd =
+            "//@ helper static model boolean odd(\\bigint n) { return n != 0 && even(n - 1); }\n";
+        final String m = "//@ ensures false;\nvoid m() {}\n";
+        assertEquals(axioms(prove(even + odd + m, dir)), axioms(prove(odd + even + m, dir)));
+    }
+
+    /** Returns the definition axioms of the class C by name. */
+    private static Map<String, String> axioms(Proof proof) {
+        final Map<String, String> result = new TreeMap<>();
+        for (NoPosTacletApp app : proof.openGoals().head().indexOfTaclets().allNoPosTacletApps()) {
+            final String name = app.taclet().name().toString();
+            if (name.startsWith("Definition_axiom_for_") && name.endsWith("_in_C")) {
+                result.put(name, app.taclet().toString());
+            }
         }
+        assertEquals(2, result.size());
+        return result;
     }
 
-    @Test
-    void cycleWithContractIsLimitedWhereArgumentsChange(@TempDir Path dir) throws Exception {
-        assertEquals(Set.of("Contract::ok"), observersOfAxiom("Class_invariant_axiom_for_Contract",
-            "Contract", CONTRACT, dir));
-        assertEquals(
-            Set.of("Contract::ok", "java.lang.Object::$inv", "java.lang.Object::$inv$lmtd"),
-            observersOfAxiom("Contract_axiom_for_ok_in_Contract", "Contract", CONTRACT, dir));
-    }
-
-    /** The contract of {@code m} cannot be proven. */
-    @Test
-    void proofSearchStopsForCycleWithContract(@TempDir Path dir) throws Exception {
-        try (KeYEnvironment<?> env = load("Contract", CONTRACT, dir)) {
-            final Proof proof = createProof(env);
+    /** Tries to prove the contract of the method {@code m} of a class C. */
+    private static Proof prove(String members, Path dir) throws Exception {
+        final Path file = dir.resolve("C.java");
+        Files.writeString(file, "final class C {\n" + members
+                .replace("C next;", "/*@ nullable @*/ C next;")
+            + "}\n");
+        try (KeYEnvironment<?> env = KeYEnvironment.load(file)) {
+            final var contract = env.getProofContracts().stream()
+                    .filter(c -> c.getTarget() instanceof IProgramMethod pm
+                            && pm.getName().equals("m"))
+                    .findFirst().orElseThrow();
+            final Proof proof = env.createProof(contract.createProofObl(env.getInitConfig()));
             final ProofStarter starter = new ProofStarter(false);
             starter.init(proof);
             starter.setMaxRuleApplications(MAX_STEPS);
             starter.start();
-            assertFalse(proof.closed());
-            assertTrue(proof.countNodes() < MAX_STEPS, () -> proof.countNodes() + " nodes");
-        }
-    }
-
-    private static KeYEnvironment<?> load(String className, String source, Path dir)
-            throws Exception {
-        final Path file = Files.createDirectories(dir.resolve(className))
-                .resolve(className + ".java");
-        Files.writeString(file, source);
-        return KeYEnvironment.load(file);
-    }
-
-    private static Proof createProof(KeYEnvironment<?> env) throws Exception {
-        final var contract = env.getProofContracts().stream()
-                .filter(c -> c.getTarget() instanceof IProgramMethod pm
-                        && pm.getName().equals("m"))
-                .findFirst().orElseThrow();
-        return env.createProof(contract.createProofObl(env.getInitConfig()));
-    }
-
-    /**
-     * Returns the names of the observers in the replacewith and add parts of the taclet with the
-     * given name.
-     */
-    private static Set<String> observersOfAxiom(String tacletName, String className,
-            String source, Path dir) throws Exception {
-        try (KeYEnvironment<?> env = load(className, source, dir)) {
-            final Proof proof = createProof(env);
-            final Set<String> result = new TreeSet<>();
-            for (NoPosTacletApp app : proof.openGoals().head().ruleAppIndex().tacletIndex()
-                    .allNoPosTacletApps()) {
-                if (!app.taclet().name().toString().equals(tacletName)) {
-                    continue;
-                }
-                for (TacletGoalTemplate template : app.taclet().goalTemplates()) {
-                    final OpCollector collector = new OpCollector();
-                    for (SequentFormula added : template.sequent()) {
-                        added.formula().execPostOrder(collector);
-                    }
-                    if (template.replaceWithExpressionAsObject() instanceof JTerm replacewith) {
-                        replacewith.execPostOrder(collector);
-                    }
-                    for (Operator op : collector.ops()) {
-                        if (op instanceof IObserverFunction) {
-                            result.add(op.name().toString());
-                        }
-                    }
-                }
-            }
-            return result;
+            return proof;
         }
     }
 }
