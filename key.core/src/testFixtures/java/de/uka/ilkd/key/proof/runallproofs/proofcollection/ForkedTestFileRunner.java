@@ -16,6 +16,8 @@ import de.uka.ilkd.key.proof.runallproofs.TestResult;
 import de.uka.ilkd.key.settings.PathConfig;
 import de.uka.ilkd.key.util.IOForwarder;
 
+import org.key_project.util.java.JavaLauncher;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -95,7 +97,8 @@ public abstract class ForkedTestFileRunner implements Serializable {
             testFiles.toArray(new TestFile[0]));
 
         ProcessBuilder pb =
-            new ProcessBuilder("java", "-classpath", System.getProperty("java.class.path"),
+            new ProcessBuilder(JavaLauncher.javaExecutable(), "-classpath",
+                System.getProperty("java.class.path"),
                 // pass through the value of key.disregardSettings
                 "-D" + PathConfig.DISREGARD_SETTINGS_PROPERTY + "="
                     + Boolean.getBoolean(PathConfig.DISREGARD_SETTINGS_PROPERTY),
