@@ -10,11 +10,14 @@ import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Objects;
 import javax.swing.tree.TreeNode;
 
 import de.uka.ilkd.key.proof.Node;
+import de.uka.ilkd.key.rule.Taclet;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 public abstract class GUIAbstractTreeNode implements TreeNode {
 
@@ -47,7 +50,11 @@ public abstract class GUIAbstractTreeNode implements TreeNode {
             if (n != null && n.proof().root() == n) {
                 return null; // TODO: why can there be another instance of the root node?
             }
-            throw new IllegalStateException("abstract tree node without parent: " + this);
+            if (n == null || n.parent() == null) {
+                throw new IllegalStateException("abstract tree node without parent: " + this);
+            }
+            // the children of the parent have not been requested yet
+            return findBranch(findBranchStart(n.parent()));
         }
         return parent;
     }
@@ -160,6 +167,42 @@ public abstract class GUIAbstractTreeNode implements TreeNode {
         }
 
         return nextN;
+    }
+
+    /**
+     * @param n a node with more than one displayed child
+     * @return whether the first displayed child of {@code n} continues the branch of {@code n}
+     */
+    protected boolean continuesMainBranch(Node n) {
+        return getProofTreeModel().linearizedModeActive()
+                && n.getAppliedRuleApp().rule() instanceof Taclet taclet
+                && Objects.equals(taclet.goalTemplates().last().tag(), "main");
+    }
+
+    /**
+     * @param n a node
+     * @return the child of {@code n} displayed in the same branch as {@code n}, {@code null} if
+     *         the branch ends at {@code n}
+     */
+    protected @Nullable Node findInlinedChild(Node n) {
+        final List<Node> next = findChild(n);
+        if (next.size() == 1 || (next.size() > 1 && continuesMainBranch(n))) {
+            return next.get(0);
+        }
+        return null;
+    }
+
+    /**
+     * @param n a node
+     * @return the first node of the branch that displays {@code n}
+     */
+    protected Node findBranchStart(Node n) {
+        Node p = n.parent();
+        while (p != null && findInlinedChild(p) == n) {
+            n = p;
+            p = n.parent();
+        }
+        return n;
     }
 
     protected void setParent(TreeNode parent) {

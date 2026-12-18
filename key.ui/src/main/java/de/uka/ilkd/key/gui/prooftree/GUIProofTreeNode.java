@@ -43,10 +43,7 @@ class GUIProofTreeNode extends GUIAbstractTreeNode {
         if (n == null) {
             return null;
         }
-        while (n.parent() != null && findChild(n.parent()) != null) {
-            n = n.parent();
-        }
-        return findBranch(n);
+        return findBranch(findBranchStart(n));
     }
 
     @Override

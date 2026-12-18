@@ -344,7 +344,9 @@ class ProofTreeExpansionState extends AbstractSet<TreePath> {
             }
         }
         // inform the listeners for drawing
-        tree.fireTreeExpanded(path);
+        if (tree.isExpanded(path)) {
+            tree.fireTreeExpanded(path);
+        }
     }
 
 

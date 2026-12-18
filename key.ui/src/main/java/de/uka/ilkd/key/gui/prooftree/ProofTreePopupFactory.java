@@ -6,10 +6,10 @@ package de.uka.ilkd.key.gui.prooftree;
 
 import java.awt.event.ActionEvent;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import java.util.function.Predicate;
 import javax.swing.*;
+import javax.swing.tree.TreeModel;
 import javax.swing.tree.TreeNode;
 import javax.swing.tree.TreePath;
 
@@ -172,6 +172,31 @@ public final class ProofTreePopupFactory {
      * (branch.isDescendant(tp)) { delegateView.makeVisible(tp); } } }
      */
 
+    /**
+     * Returns the paths that display the subtree of the invoked node. A branch node displays the
+     * subtree itself. The subtree of a proof node continues in the siblings that follow it.
+     *
+     * @param context the context of the invoked action
+     * @return the paths of the inner tree nodes below the invoked node
+     */
+    static List<TreePath> pathsBelow(ProofTreeContext context) {
+        if (context.path == context.branch) {
+            return List.of(context.path);
+        }
+        final TreeModel model = context.delegateView.getModel();
+        final Object parent = context.branch.getLastPathComponent();
+        final int first =
+            Math.max(0, model.getIndexOfChild(parent, context.path.getLastPathComponent()));
+        final List<TreePath> result = new ArrayList<>();
+        for (int i = first, count = model.getChildCount(parent); i < count; i++) {
+            final Object child = model.getChild(parent, i);
+            if (!model.isLeaf(child)) {
+                result.add(context.branch.pathByAddingChild(child));
+            }
+        }
+        return result;
+    }
+
     public static class ProofTreeContext {
         GUIProofTreeModel delegateModel;
         ProofTreeView proofTreeView;
@@ -226,24 +251,14 @@ public final class ProofTreePopupFactory {
         @Override
         public void actionPerformed(ActionEvent e) {
             // collapse all below
-            ProofTreeExpansionState.collapseAllBelow(context.delegateView, context.branch);
-
-            // expand goals below
-            Iterator<Goal> it = context.proof.openGoals().iterator();
-            Node n;
-            while (it.hasNext()) {
-                n = it.next().node();
-                GUIAbstractTreeNode node = context.delegateModel.getProofTreeNode(n);
-                if (node == null) {
-                    break;
-                }
-                TreeNode[] obs = node.getPath();
-                TreePath tp = new TreePath(obs);
-                if (context.branch.isDescendant(tp)) {
-                    context.delegateView.makeVisible(tp);
-                }
+            for (TreePath path : pathsBelow(context)) {
+                ProofTreeExpansionState.collapseAllBelow(context.delegateView, path);
             }
 
+            // expand goals below
+            for (Goal goal : context.proof.getSubtreeGoals(context.invokedNode)) {
+                context.proofTreeView.makeNodeExpanded(goal.node());
+            }
         }
     }
 
@@ -256,9 +271,12 @@ public final class ProofTreePopupFactory {
 
         @Override
         public void actionPerformed(ActionEvent e) {
-            // expands everything below the given path except for OSS nodes
-            ProofTreeExpansionState.expandAllBelow(context.delegateView, context.path,
-                ossPathFilter(context.proofTreeView.isExpandOSSNodes()));
+            // expands everything below the invoked node except for OSS nodes
+            final Predicate<TreePath> filter =
+                ossPathFilter(context.proofTreeView.isExpandOSSNodes());
+            for (TreePath path : pathsBelow(context)) {
+                ProofTreeExpansionState.expandAllBelow(context.delegateView, path, filter);
+            }
         }
     }
 
@@ -271,7 +289,9 @@ public final class ProofTreePopupFactory {
 
         @Override
         public void actionPerformed(ActionEvent e) {
-            ProofTreeExpansionState.collapseAllBelow(context.delegateView, context.path);
+            for (TreePath path : pathsBelow(context)) {
+                ProofTreeExpansionState.collapseAllBelow(context.delegateView, path);
+            }
         }
     }
 

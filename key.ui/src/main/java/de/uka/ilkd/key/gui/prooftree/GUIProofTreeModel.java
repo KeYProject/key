@@ -479,16 +479,8 @@ public class GUIProofTreeModel implements TreeModel, java.io.Serializable {
     }
 
     private void flushCaches(TreeNode trn) {
-        Node n = ((GUIAbstractTreeNode) trn).getNode();
-        while (true) {
-            final Node p = n.parent();
-            if (p == null || ((GUIAbstractTreeNode) trn).findChild(p) == null) {
-                break;
-            }
-            n = p;
-        }
-
-        flushCaches(n);
+        final GUIAbstractTreeNode node = (GUIAbstractTreeNode) trn;
+        flushCaches(node.findBranchStart(node.getNode()));
     }
 
     private void flushCaches(Node n) {

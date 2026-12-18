@@ -666,9 +666,10 @@ public class ProofTreeView extends JPanel implements TabPanel {
             delegateModel.restoreFilters();
 
             // restore selection
-            if (memorizedState.selectionPath != null) {
-                delegateView.setSelectionPath(memorizedState.selectionPath);
-                delegateView.scrollPathToVisible(memorizedState.selectionPath);
+            final TreePath selectionPath = currentPath(memorizedState.selectionPath);
+            if (selectionPath != null) {
+                delegateView.setSelectionPath(selectionPath);
+                delegateView.scrollPathToVisible(selectionPath);
             } else {
                 if (mediator.getSelectedProof() == p && mediator.getSelectedNode() != null) {
                     makeNodeVisible(mediator.getSelectedNode());
@@ -697,6 +698,26 @@ public class ProofTreeView extends JPanel implements TabPanel {
             expansionState = null;
         }
         proofTreeSearchPanel.reset();
+    }
+
+    /**
+     * @param path a path of an earlier state of the tree model, may be {@code null}
+     * @return the path to the same proof node in the current state of the tree model,
+     *         {@code null} if there is none
+     */
+    private @Nullable TreePath currentPath(@Nullable TreePath path) {
+        if (path == null || !(path.getLastPathComponent() instanceof GUIAbstractTreeNode old)) {
+            return null;
+        }
+        final Node n = old.getNode();
+        if (n == null) {
+            return null;
+        }
+        final GUIAbstractTreeNode node = delegateModel.getProofTreeNode(n);
+        if (old instanceof GUIBranchNode && node.findBranchStart(n) == n) {
+            return new TreePath(node.findBranch(n).getPath());
+        }
+        return new TreePath(node.getPath());
     }
 
     /**
@@ -1077,7 +1098,7 @@ public class ProofTreeView extends JPanel implements TabPanel {
                 (!selected || invokedNode.parent() == null ||
                         delegateModel
                                 .getProofTreeNode(invokedNode.parent())
-                                .findChild(invokedNode.parent()) == null)) {
+                                .findInlinedChild(invokedNode.parent()) != invokedNode)) {
             selectedPath = getPathForBranchNode(invokedNode, selectedPath);
         } else {
             selectedPath = new TreePath(delegateModel.getProofTreeNode(invokedNode).getPath());
