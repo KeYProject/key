@@ -356,6 +356,7 @@ public final class MainWindow extends JFrame {
         SwingUtilities.updateComponentTreeUI(this);
         ToolTipManager.sharedInstance().setDismissDelay(30000);
         addWindowListener(exitMainAction.windowListener);
+        exitMainAction.installQuitHandler();
         MacroKeyBinding.registerMacroKeyBindings(mediator, currentGoalView, getRootPane());
 
         KeYGuiExtensionFacade.installKeyboardShortcuts(mediator, (JComponent) getContentPane(),
