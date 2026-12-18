@@ -110,7 +110,7 @@ public class CachingSettingsProvider extends SettingsPanel implements SettingsPr
     @Override
     public void applySettings(MainWindow window) {
         ProofCachingSettings ss = getCachingSettings();
-        ss.setEnabled(strategySearch.isEnabled());
+        ss.setEnabled(strategySearch.isSelected());
         ss.setDispose(disposeOption.getSelectedItem().toString());
         ss.setPrune(pruneOption.getSelectedItem().toString());
     }
