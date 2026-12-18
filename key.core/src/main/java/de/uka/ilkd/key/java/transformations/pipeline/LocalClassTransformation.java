@@ -55,6 +55,7 @@ import com.github.javaparser.ast.stmt.BlockStmt;
 import com.github.javaparser.ast.stmt.ExplicitConstructorInvocationStmt;
 import com.github.javaparser.ast.stmt.ExpressionStmt;
 import com.github.javaparser.ast.stmt.LocalClassDeclarationStmt;
+import com.github.javaparser.ast.stmt.Statement;
 import com.github.javaparser.ast.type.ClassOrInterfaceType;
 import com.github.javaparser.ast.type.Type;
 import com.github.javaparser.resolution.declarations.ResolvedFieldDeclaration;
@@ -394,15 +395,23 @@ public class LocalClassTransformation extends JavaTransformerAbstract {
                     Modifier.finalModifier()));
 
         // 5) Update the instantiation sites ----------------------------------------
+        // Only the lexical scope of this local class declaration resolves the simple
+        // name to this class; another local class with the same name in a different
+        // method or block is a different declaration (JLS 6.3) and must keep its own
+        // allocation sites.
         // Argument order corresponds to the constructor parameter order.
         boolean explicitConstructors = !existingConstructors.isEmpty();
-        for (ObjectCreationExpr oce : hoistTarget.findAll(ObjectCreationExpr.class)) {
-            boolean matches = oce.getType().isClassOrInterfaceType()
-                    && originalName.equals(
-                        oce.getType().asClassOrInterfaceType().getNameAsString());
-            if (!matches) {
-                continue;
-            }
+        List<ObjectCreationExpr> sites = new ArrayList<>();
+        // Recursive references inside the class body itself also name this class.
+        collectCreationSites(decl, originalName, sites);
+        Node parentNode = stmt.getParentNode().orElse(null);
+        if (parentNode instanceof BlockStmt block) {
+            int index = block.getStatements().indexOf(stmt);
+            collectCreationSites(block.getStatements(), index + 1, originalName, sites);
+        } else if (parentNode != null) {
+            collectCreationSites(parentNode, originalName, sites);
+        }
+        for (ObjectCreationExpr oce : sites) {
             oce.setType(hoistedName);
             var args = new NodeList<Expression>();
             if (explicitConstructors) {
@@ -437,6 +446,47 @@ public class LocalClassTransformation extends JavaTransformerAbstract {
         // 6) Move the class into the enclosing type --------------------------------
         stmt.remove();
         hoistTarget.addMember(decl);
+    }
+
+    /**
+     * Collects the instantiation expressions of the local class named {@code name} in the
+     * statements starting at {@code from}. A later local class declaration with the same name
+     * shadows the outer one for the rest of the block and owns its own instantiation sites.
+     */
+    private static void collectCreationSites(List<Statement> statements, int from, String name,
+            List<ObjectCreationExpr> sites) {
+        for (int i = from; i < statements.size(); i++) {
+            Statement statement = statements.get(i);
+            if (statement instanceof LocalClassDeclarationStmt local
+                    && local.getClassDeclaration().getNameAsString().equals(name)) {
+                return;
+            }
+            collectCreationSites(statement, name, sites);
+        }
+    }
+
+    /**
+     * Collects the instantiation expressions of the local class named {@code name} in
+     * {@code node}, descending into nested blocks and statements but not into a nested local
+     * class declaration with the same name.
+     */
+    private static void collectCreationSites(Node node, String name,
+            List<ObjectCreationExpr> sites) {
+        if (node instanceof LocalClassDeclarationStmt local
+                && local.getClassDeclaration().getNameAsString().equals(name)) {
+            return;
+        }
+        if (node instanceof ObjectCreationExpr oce && oce.getType().isClassOrInterfaceType()
+                && name.equals(oce.getType().asClassOrInterfaceType().getNameAsString())) {
+            sites.add(oce);
+        }
+        if (node instanceof BlockStmt block) {
+            collectCreationSites(block.getStatements(), 0, name, sites);
+            return;
+        }
+        for (Node child : new ArrayList<>(node.getChildNodes())) {
+            collectCreationSites(child, name, sites);
+        }
     }
 
     /**
