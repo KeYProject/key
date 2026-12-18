@@ -19,13 +19,12 @@ final class CompactWithJml extends Record {
       @ signals_only IllegalArgumentException;
 
       @*/
-    @javax.annotation.processing.Generated("RecordClassBuilder")
     public CompactWithJml(int value) {
         {
             if (value < 0)
                 throw new IllegalArgumentException("negative");
         }
-        //Created by RecordClassBuilder.java:155
+        //Created by RecordClassBuilder.java:242
         this.value = value;
     }
 
@@ -83,7 +82,7 @@ final class CompactWithJml extends Record {
             if (value < 0)
                 throw new IllegalArgumentException("negative");
         }
-        //Created by RecordClassBuilder.java:155
+        //Created by RecordClassBuilder.java:242
         this.value = value;
     }
 

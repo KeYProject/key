@@ -20,8 +20,8 @@ public class OuterClass {
 
           @*/
         @javax.annotation.processing.Generated("RecordClassBuilder")
-        public MyRecord(String test) {
-            //Created by RecordClassBuilder.java:155
+        MyRecord(String test) {
+            //Created by RecordClassBuilder.java:242
             this.test = test;
         }
 

@@ -17,16 +17,15 @@ final class Mapping extends Record {
         return to;
     }
 
-    @javax.annotation.processing.Generated("RecordClassBuilder")
-    public Mapping(String from, String to) {
+    Mapping(String from, String to) {
         {
             // compact constructor!
             from = "abc";
             to = "def";
         }
-        //Created by RecordClassBuilder.java:155
+        //Created by RecordClassBuilder.java:242
         this.from = from;
-        //Created by RecordClassBuilder.java:155
+        //Created by RecordClassBuilder.java:242
         this.to = to;
     }
 
@@ -78,16 +77,16 @@ final class Mapping extends Record {
 
     public static Mapping $allocate();
 
-    public void $init(String from, String to) {
+    void $init(String from, String to) {
         super.$init();
         {
             // compact constructor!
             from = "abc";
             to = "def";
         }
-        //Created by RecordClassBuilder.java:155
+        //Created by RecordClassBuilder.java:242
         this.from = from;
-        //Created by RecordClassBuilder.java:155
+        //Created by RecordClassBuilder.java:242
         this.to = to;
     }
 
