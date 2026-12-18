@@ -48,7 +48,6 @@ The following taclets in javaRules.key handle pattern matching:
 
 - ifUnfoldPattern: Splits if-statements and binds the pattern variable
 - ifElseUnfoldPattern: Handles if/else statements and binds pattern variables in both branches
-- ifUnfoldPatternUnreachable: Declares pattern variables after an if whose then branch cannot complete normally
 - instanceofPatternAssignmentSE/NSE: Removes the binding from a plain instanceof assignment
 - patternLoopUnfold / patternLoopUnfoldNested: Rewrites a binding loop before loop treatment
 
