@@ -29,7 +29,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class RecordClassBuilderTest {
     @Test
-    void writtenCanonicalConstructorHasEachSpecificationOnce() throws Exception {
+    void writtenCanonicalConstructorHasItsSpecificationOnly() throws Exception {
         Path problem = Path.of(RecordClassBuilderTest.class
                 .getResource("/testcase/records/canonical-constructor/problem.key").toURI());
         try (KeYEnvironment<?> env = KeYEnvironment.load(problem, null, null, null)) {
@@ -41,8 +41,8 @@ class RecordClassBuilderTest {
             }
             // the specification written before the constructor in R.java
             assertThat(contracts).filteredOn(it -> it.contains("post: (self.x = x")).hasSize(1);
-            // the specification that RecordClassBuilder gives every canonical constructor
-            assertThat(contracts).filteredOn(it -> it.contains("post: (x = self.x")).hasSize(1);
+            // an explicitly written canonical constructor does not get a generated contract
+            assertThat(contracts).filteredOn(it -> it.contains("post: (x = self.x")).isEmpty();
         }
     }
 
