@@ -277,6 +277,31 @@ public class GUIProofTreeModelTest {
     }
 
     /**
+     * The expansion after a change of the model is deferred. It is skipped if the option has
+     * been switched off meanwhile.
+     */
+    @Test
+    void ossNodesStayCollapsedIfTheOptionIsSwitchedOffAfterAChange() throws Exception {
+        VIEW_SETTINGS.setProofTreeExpandOSSNodes(true);
+        final GUIProofTreeModel model = new GUIProofTreeModel(proof);
+        final List<TreePath> ossNodes = new ArrayList<>();
+        final JTree[] tree = new JTree[1];
+        onEdt(() -> {
+            tree[0] = new JTree(model);
+            final ProofTreeExpansionState expansionState = new ProofTreeExpansionState(tree[0]);
+            final TreePath root = new TreePath(model.getRoot());
+            ProofTreeExpansionState.expandAllBelow(tree[0], root, path -> true);
+            collectOSSNodes(model, root, ossNodes);
+            final TreePath changed = ossNodes.get(ossNodes.size() - 1);
+
+            model.updateTree(((GUIProofTreeNode) changed.getLastPathComponent()).getNode());
+            VIEW_SETTINGS.setProofTreeExpandOSSNodes(false);
+            expansionState.collapseOSSNodes();
+        });
+        onEdt(() -> assertTrue(ossNodes.stream().noneMatch(tree[0]::isExpanded)));
+    }
+
+    /**
      * A change of the model below a branch must not make the expansion state forget that the
      * ancestors of the branch are expanded.
      */

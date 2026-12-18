@@ -686,10 +686,10 @@ class ProofTreeExpansionState extends AbstractSet<TreePath> {
 
     /**
      * Expands the One Step Simplifier nodes below a changed part of the tree and keeps the
-     * selected node in view.
+     * selected node in view. The option may have been switched off since the change.
      */
     private void expandOSSNodesAfterChange(TreePath path) {
-        if (expandOSSNodesBelow(tree, path)) {
+        if (isExpandOSSNodes() && expandOSSNodesBelow(tree, path)) {
             final TreePath selection = tree.getSelectionPath();
             if (selection != null) {
                 tree.scrollPathToVisible(selection);
