@@ -61,9 +61,12 @@ public class ExitMainAction extends MainWindowAction {
         }
         Desktop.getDesktop().setQuitHandler((event, response) -> {
             final Runnable exit = () -> {
-                exitMain();
-                // the application is still alive: the user did not confirm the exit
-                response.cancelQuit();
+                try {
+                    exitMain();
+                } finally {
+                    // the application is still alive: the exit was not confirmed or failed
+                    response.cancelQuit();
+                }
             };
             if (SwingUtilities.isEventDispatchThread()) {
                 exit.run();
