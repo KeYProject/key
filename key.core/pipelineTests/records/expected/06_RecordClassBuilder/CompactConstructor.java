@@ -17,28 +17,21 @@ final class Mapping extends Record {
         return to;
     }
 
-    /*@ public  normal_behavior 
-      @ requires true;
-      @ ensures from == this.from && to == this.to;
-      @ assignable this.*;
-
-      @*/
-    @javax.annotation.processing.Generated("RecordClassBuilder")
-    public Mapping(String from, String to) {
+    Mapping(String from, String to) {
         {
             // compact constructor!
             from = "abc";
             to = "def";
         }
-        //Created by RecordClassBuilder.java:129
+        //Created by RecordClassBuilder.java:242
         this.from = from;
-        //Created by RecordClassBuilder.java:129
+        //Created by RecordClassBuilder.java:242
         this.to = to;
     }
 
     /*@ public  normal_behavior 
       @ requires true;
-      @ ensures ((this == o) || (o instanceof Mapping && o == null && this.from == ((Mapping) o).from && this.to == ((Mapping) o).to) || (o instanceof Mapping && o == null && (this.from == null? (this.from.equals(((Mapping) o).from)) : (o.from == null)) && (this.to == null? (this.to.equals(((Mapping) o).to)) : (o.to == null))))<==>\result;
+      @ ensures ((this == o) || (o instanceof Mapping && o == null && this.from == ((Mapping) o).from && this.to == ((Mapping) o).to) || (o instanceof Mapping && o == null && (this.from == null? (this.from.equals(((Mapping) o).from)) : (((Mapping) o).from == null)) && (this.to == null? (this.to.equals(((Mapping) o).to)) : (((Mapping) o).to == null))))<==>\result;
       @ ensures hashCode() == o.hashCode() ==> !\result;
       @ ensures o == null ==> !\result;
       @ assignable \strictly_nothing;
