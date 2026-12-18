@@ -60,10 +60,38 @@ public class ProofSettings {
 
 
     private static ProofSettings loadedSettings() {
-        ProofSettings ps = new ProofSettings();
+        ProofSettings ps = new ProofSettings(PROVER_CONFIG_FILE, PathConfig.DISREGARD_SETTINGS);
         ps.loadSettings();
         return ps;
     }
+
+    /**
+     * Creates settings stored in the given file and reads them.
+     *
+     * @param configFile the file the settings are read from and written to
+     * @return the settings stored in the file
+     */
+    static ProofSettings loadFrom(Path configFile) {
+        ProofSettings ps = new ProofSettings(configFile, false);
+        ps.loadSettings(configFile);
+        return ps;
+    }
+
+    /**
+     * The file the settings are written to.
+     */
+    private final Path configFile;
+
+    /**
+     * Whether the stored settings are neither read nor written.
+     */
+    private final boolean disregardSettings;
+
+    /**
+     * Whether the stored settings are being read. Reading a setting may report a change. Such a
+     * change is not saved: the settings that are read later still hold their defaults.
+     */
+    private boolean loading;
 
     /**
      * all setting objects in the following order: heuristicSettings
@@ -73,7 +101,11 @@ public class ProofSettings {
     /**
      * the default listener to settings
      */
-    private final PropertyChangeListener listener = e -> saveSettings();
+    private final PropertyChangeListener listener = e -> {
+        if (!loading) {
+            saveSettings();
+        }
+    };
 
     private final StrategySettings strategySettings = new StrategySettings();
     private final ChoiceSettings choiceSettings = new ChoiceSettings();
@@ -89,7 +121,9 @@ public class ProofSettings {
      * create a proof settings object. When you add a new settings object, PLEASE UPDATE THE LIST
      * ABOVE AND USE THOSE CONSTANTS INSTEAD OF USING INTEGERS DIRECTLY
      */
-    private ProofSettings() {
+    private ProofSettings(Path configFile, boolean disregardSettings) {
+        this.configFile = configFile;
+        this.disregardSettings = disregardSettings;
         addSettings(strategySettings);
         addSettings(choiceSettings);
         addSettings(smtSettings);
@@ -101,7 +135,7 @@ public class ProofSettings {
      * copy constructor - substitutes .clone() in classes implementing Settings
      */
     public ProofSettings(ProofSettings toCopy) {
-        this();
+        this(toCopy.configFile, toCopy.disregardSettings);
         Configuration result = new Configuration();
         lastLoadedProperties = toCopy.lastLoadedProperties;
         lastLoadedConfiguration = toCopy.lastLoadedConfiguration;
@@ -157,15 +191,15 @@ public class ProofSettings {
      * Saves the current settings in this dialog into a configuration file.
      */
     public void saveSettings() {
-        if (PathConfig.DISREGARD_SETTINGS) {
+        if (disregardSettings) {
             // the stored settings were not read, saving would overwrite them with defaults
             return;
         }
         try {
-            if (!Files.exists(PROVER_CONFIG_FILE)) {
-                Files.createDirectories(PROVER_CONFIG_FILE.getParent());
+            if (!Files.exists(configFile)) {
+                Files.createDirectories(configFile.getParent());
             }
-            try (Writer out = Files.newBufferedWriter(PROVER_CONFIG_FILE, StandardCharsets.UTF_8)) {
+            try (Writer out = Files.newBufferedWriter(configFile, StandardCharsets.UTF_8)) {
                 settingsToStream(out);
             }
         } catch (IOException e) {
@@ -221,23 +255,29 @@ public class ProofSettings {
      * Loads the former settings from configuration file.
      */
     public void loadSettings() {
-        if (PathConfig.DISREGARD_SETTINGS) {
+        if (disregardSettings) {
             LOGGER.warn("The settings in {} are *not* read by system property flag {}.",
-                PROVER_CONFIG_FILE, PathConfig.DISREGARD_SETTINGS_PROPERTY);
+                configFile, PathConfig.DISREGARD_SETTINGS_PROPERTY);
         } else {
-            var readPath = getProofSettingsReadPath();
-            var isOldFormat = readPath.getFileName().toString().endsWith(".props");
-            try (var in = Files.newBufferedReader(readPath, StandardCharsets.UTF_8)) {
-                LOGGER.info("Load proof dependent settings from file {}", readPath);
-                loadDefaultJSONSettings();
-                if (isOldFormat) {
-                    loadSettingsFromPropertyStream(in);
-                } else {
-                    loadSettingsFromJSONStream(in);
-                }
-            } catch (Exception e) {
-                LOGGER.warn("No proof settings could be loaded, using defaults");
+            loadSettings(getProofSettingsReadPath());
+        }
+    }
+
+    private void loadSettings(Path readPath) {
+        var isOldFormat = readPath.getFileName().toString().endsWith(".props");
+        loading = true;
+        try (var in = Files.newBufferedReader(readPath, StandardCharsets.UTF_8)) {
+            LOGGER.info("Load proof dependent settings from file {}", readPath);
+            loadDefaultJSONSettings();
+            if (isOldFormat) {
+                loadSettingsFromPropertyStream(in);
+            } else {
+                loadSettingsFromJSONStream(in);
             }
+        } catch (Exception e) {
+            LOGGER.warn("No proof settings could be loaded, using defaults");
+        } finally {
+            loading = false;
         }
     }
 
