@@ -142,8 +142,14 @@ public class ProofSettings {
         for (Settings s : toCopy.settings) {
             s.writeSettings(result);
         }
-        for (Settings s : settings) {
-            s.readSettings(result);
+        // a copy holds the settings of its origin: there is nothing to save
+        loading = true;
+        try {
+            for (Settings s : settings) {
+                s.readSettings(result);
+            }
+        } finally {
+            loading = false;
         }
     }
 
