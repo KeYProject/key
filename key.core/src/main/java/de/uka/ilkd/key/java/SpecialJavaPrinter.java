@@ -21,6 +21,8 @@ import com.github.javaparser.ast.body.BodyDeclaration;
 import com.github.javaparser.ast.body.ConstructorDeclaration;
 import com.github.javaparser.ast.body.MethodDeclaration;
 import com.github.javaparser.ast.jml.doc.JmlDoc;
+import com.github.javaparser.ast.jml.doc.JmlDocDeclaration;
+import com.github.javaparser.ast.jml.doc.JmlDocStmt;
 import com.github.javaparser.printer.DefaultPrettyPrinterVisitor;
 import com.github.javaparser.printer.configuration.PrinterConfiguration;
 import com.google.common.base.Strings;
@@ -47,6 +49,29 @@ public class SpecialJavaPrinter extends DefaultPrettyPrinterVisitor {
         // `//@ ...` delimiters. The default visitor wraps it in another JML comment, which
         // produces doubled markers such as `//@ /*@ ... */` or `//@ //@ ...`.
         printer.print(n.getContent());
+    }
+
+    @Override
+    public void visit(JmlDocStmt n, Void arg) {
+        printJmlDocs(n.getJmlComments());
+    }
+
+    @Override
+    public void visit(JmlDocDeclaration n, Void arg) {
+        printJmlDocs(n.getJmlComments());
+    }
+
+    /**
+     * Prints the JML comments of a container one per line. The default visitor emits them
+     * back-to-back, which concatenates consecutive comments into a single line.
+     */
+    private void printJmlDocs(NodeList<JmlDoc> docs) {
+        for (int i = 0; i < docs.size(); i++) {
+            if (i > 0) {
+                printer.println();
+            }
+            printer.print(docs.get(i).getContent());
+        }
     }
 
     @Override
