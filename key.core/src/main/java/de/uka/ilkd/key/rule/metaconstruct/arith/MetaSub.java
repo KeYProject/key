@@ -15,7 +15,9 @@ import de.uka.ilkd.key.rule.metaconstruct.TransformerMeta;
 
 import org.key_project.logic.Name;
 
-
+/**
+ * Metaoperator for subtracting the second integer literal from the first.
+ */
 @TransformerMeta(name = "#sub")
 public class MetaSub extends AbstractTermTransformer {
 

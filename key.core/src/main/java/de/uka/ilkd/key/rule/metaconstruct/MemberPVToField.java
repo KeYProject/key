@@ -15,6 +15,10 @@ import org.key_project.logic.op.Function;
 import org.key_project.logic.op.Operator;
 
 
+/**
+ * Metaoperator that translates a member program variable into the corresponding field function
+ * symbol. If the argument is already a field access, its field sub-term is returned.
+ */
 @TransformerMeta(name = "#memberPVToField")
 public final class MemberPVToField extends AbstractTermTransformer {
 

@@ -14,14 +14,18 @@ import de.uka.ilkd.key.util.Debug;
 
 import org.key_project.util.collection.ImmutableList;
 
+/**
+ * Metaoperator that splits a for-loop into a block with the initialiser statements followed by a
+ * for-loop with the same guard, updates, and body.
+ */
 @TransformerMeta(name = "#unpack")
 public class Unpack extends ProgramTransformer {
 
     /**
-     * creates a typeof ProgramTransformer
+     * Creates the unpack metaoperator.
      *
      * @param loop
-     *        the instance of expression contained by the meta construct
+     *        the for-loop contained by the meta construct
      */
     public Unpack(For loop) {
         super("#unpack", loop);

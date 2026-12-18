@@ -15,7 +15,10 @@ import de.uka.ilkd.key.rule.metaconstruct.TransformerMeta;
 
 import org.key_project.logic.Name;
 
-
+/**
+ * Metaoperator for checking whether the first integer literal is greater than or equal to the
+ * second.
+ */
 @TransformerMeta(name = "#geq")
 public final class MetaGeq extends AbstractTermTransformer {
 

@@ -14,7 +14,9 @@ import org.key_project.logic.Name;
 import org.key_project.prover.strategy.costbased.feature.helper.arith.Monomial;
 
 /**
- * Metaoperator for computing the result of dividing one monomial by another
+ * Metaoperator for dividing the least common reducible (LCR) of two monomials by the first one: it
+ * keeps the variables of the second monomial that are missing in the first and divides its
+ * coefficient by the gcd of both coefficients.
  */
 @TransformerMeta(name = "#divideLCRMonomials")
 public final class DivideLCRMonomials extends AbstractTermTransformer {

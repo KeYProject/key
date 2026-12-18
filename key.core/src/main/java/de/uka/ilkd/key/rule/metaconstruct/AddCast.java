@@ -12,7 +12,10 @@ import de.uka.ilkd.key.rule.inst.SVInstantiations;
 import org.key_project.logic.Name;
 import org.key_project.logic.sort.Sort;
 
-
+/**
+ * Metaoperator that casts the first sub-term to the sort of the second sub-term if it is not
+ * already a subtype of that sort.
+ */
 @TransformerMeta(name = "#addCast")
 public final class AddCast extends AbstractTermTransformer {
 
