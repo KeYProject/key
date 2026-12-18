@@ -46,7 +46,6 @@ import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLMergePointDecl;
 
 import org.key_project.logic.MetaSpace;
 import org.key_project.logic.Namespace;
-import org.key_project.logic.op.Function;
 import org.key_project.logic.op.sv.SchemaVariable;
 import org.key_project.logic.sort.Sort;
 import org.key_project.util.collection.ImmutableList;
@@ -2339,14 +2338,20 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
             name = name.substring(4);
         }
 
-        Function named =
-            services.getNamespaces().functions()
-                    .lookup(new org.key_project.logic.Name(name));
+        org.key_project.logic.Name dlName = new org.key_project.logic.Name(name);
+        org.key_project.logic.op.SortedOperator named =
+            services.getNamespaces().functions().lookup(dlName);
+        if (named == null) {
+            // Program variables are not functions since the `key.ncore` refactoring, but they are
+            // still valid embedded DL operators (e.g. the `heap` program variable). The legacy
+            // Recoder front end accepted them, too.
+            named = services.getNamespaces().programVariables().lookup(dlName);
+        }
         if (named == null) {
             return reportError(n, format(
                 "In an embedded DL expression, %s is not a known DL function name.", name));
         }
-        return new DLEmbeddedExpression(pi, c, (JFunction) named, args);
+        return new DLEmbeddedExpression(pi, c, named, args);
     }
 
     private ImmutableList<Expression> map(
