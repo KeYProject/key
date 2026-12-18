@@ -29,11 +29,12 @@ import com.github.javaparser.ast.CompilationUnit;
 import com.github.javaparser.ast.Modifier;
 import com.github.javaparser.ast.Node;
 import com.github.javaparser.ast.body.ClassOrInterfaceDeclaration;
+import com.github.javaparser.ast.expr.ObjectCreationExpr;
+import com.github.javaparser.ast.nodeTypes.NodeWithMembers;
 import com.github.javaparser.ast.nodeTypes.NodeWithModifiers;
 import com.github.javaparser.ast.type.ClassOrInterfaceType;
 import com.github.javaparser.ast.type.PrimitiveType;
 import com.github.javaparser.ast.type.Type;
-import com.github.javaparser.resolution.MethodUsage;
 import com.github.javaparser.resolution.TypeSolver;
 import com.github.javaparser.resolution.declarations.*;
 import com.github.javaparser.resolution.logic.ConstructorResolutionLogic;
@@ -119,16 +120,77 @@ public class KeYProgModelInfo {
             var tr = type.asReferenceType();
 
             if (!tr.getTypeDeclaration().orElseThrow().isAnnotation()) {
-                return tr.getAllMethods();
+                final List<ResolvedMethodDeclaration> result = new ArrayList<>();
+                collectAllMethods(tr, result);
+                return result;
             }
         }
         return Collections.emptyList();
     }
 
     /**
+     * Adds the methods declared in the given type and in its supertypes to the list. The methods
+     * of a type precede the methods of its supertypes.
+     *
+     * @param type a reference type
+     * @param result the list to which the methods are added
+     */
+    private static void collectAllMethods(ResolvedReferenceType type,
+            List<ResolvedMethodDeclaration> result) {
+        final Optional<ResolvedReferenceTypeDeclaration> declaration = type.getTypeDeclaration();
+        if (declaration.isEmpty()) {
+            return;
+        }
+        result.addAll(getDeclaredMethods(declaration.get()));
+        for (ResolvedReferenceType ancestor : type.getDirectAncestors()) {
+            collectAllMethods(ancestor, result);
+        }
+    }
+
+    /**
+     * Returns the methods declared in the given type. Methods that are declared in source code
+     * are in source code order.
+     *
+     * @param type a type declaration
+     * @return the methods declared in the type
+     */
+    private static List<ResolvedMethodDeclaration> getDeclaredMethods(
+            ResolvedReferenceTypeDeclaration type) {
+        final Map<Node, Integer> positions = new IdentityHashMap<>();
+        for (Node member : getMembers(type)) {
+            positions.put(member, positions.size());
+        }
+        final List<ResolvedMethodDeclaration> result = new ArrayList<>(type.getDeclaredMethods());
+        result.sort(Comparator
+                .comparingInt((ResolvedMethodDeclaration method) -> method.toAst()
+                        .map(positions::get).orElse(Integer.MAX_VALUE))
+                .thenComparing(ResolvedMethodDeclaration::getName));
+        return result;
+    }
+
+    /**
+     * Returns the members of a type declaration in source code order.
+     *
+     * @param type a type declaration
+     * @return the members, or the empty list if the type is not declared in source code
+     */
+    private static List<? extends Node> getMembers(ResolvedReferenceTypeDeclaration type) {
+        final Node declaration = type.toAst().orElse(null);
+        if (declaration instanceof NodeWithMembers<?> typeDeclaration) {
+            return typeDeclaration.getMembers();
+        }
+        if (declaration instanceof ObjectCreationExpr anonymousClass) {
+            return anonymousClass.getAnonymousClassBody()
+                    .<List<? extends Node>>map(body -> body).orElse(List.of());
+        }
+        return List.of();
+    }
+
+    /**
      * Returns all visible methods that are defined in this
      * class type or any of its supertypes. The methods are
      * in topological order with respect to the inheritance hierarchy.
+     * The methods of a type are in source code order.
      *
      * @return the list of visible methods of this type and its supertypes.
      */
@@ -268,7 +330,7 @@ public class KeYProgModelInfo {
 
     /**
      * Returns the ProgramMethods locally defined within the given
-     * class type.
+     * class type. The methods are in source code order.
      *
      * @param ct a class type.
      */
@@ -289,11 +351,12 @@ public class KeYProgModelInfo {
             return result;
         }
 
-        var rml = refType.getDeclaredMethods();
+        var rml = refType.getTypeDeclaration().map(KeYProgModelInfo::getDeclaredMethods)
+                .orElse(List.of());
         result.ensureCapacity(rml.size());
-        for (MethodUsage methodUsage : rml) {
-            if (methodUsage.getDeclaration() instanceof JavaParserMethodDeclaration) {
-                var element = mapping.resolvedDeclarationToKeY(methodUsage.getDeclaration());
+        for (ResolvedMethodDeclaration method : rml) {
+            if (method instanceof JavaParserMethodDeclaration) {
+                var element = mapping.resolvedDeclarationToKeY(method);
                 if (element != null) {
                     result.add((ProgramMethod) element);
                 }
@@ -522,7 +585,7 @@ public class KeYProgModelInfo {
             ResolvedReferenceTypeDeclaration type, List<ResolvedType> argumentTypes,
             ResolvedReferenceTypeDeclaration context, boolean instanceCreation) {
         final List<ResolvedMethodDeclaration> candidates = new ArrayList<>();
-        for (ResolvedMethodDeclaration m : type.getDeclaredMethods()) {
+        for (ResolvedMethodDeclaration m : getDeclaredMethods(type)) {
             if (m.getName().equals(PipelineConstants.CONSTRUCTOR_NORMALFORM_IDENTIFIER)
                     && isAccessible(m.accessSpecifier(), type, context, instanceCreation)) {
                 candidates.add(m);
