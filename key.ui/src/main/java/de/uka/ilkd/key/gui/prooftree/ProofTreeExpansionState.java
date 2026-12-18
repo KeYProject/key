@@ -351,14 +351,21 @@ class ProofTreeExpansionState extends AbstractSet<TreePath> {
 
 
     /**
-     * Expands or collapses the One Step Simplifier nodes displayed below the given path. Only the
-     * expanded branches below the path are visited.
+     * @param path a path of the proof tree
+     * @return whether the path leads to a One Step Simplifier node with children
+     */
+    static boolean isOSSNode(TreePath path) {
+        return path.getLastPathComponent() instanceof GUIProofTreeNode node && !node.isLeaf();
+    }
+
+    /**
+     * Expands the One Step Simplifier nodes displayed below the given path. Only the expanded
+     * branches below the path are visited.
      *
      * @param tree the JTree of the ProofTreeView
-     * @param path the path below which the nodes are expanded or collapsed
-     * @param expanded whether the nodes are expanded
+     * @param path the path below which the nodes are expanded
      */
-    static void setOSSNodesExpandedBelow(JTree tree, TreePath path, boolean expanded) {
+    static void expandOSSNodesBelow(JTree tree, TreePath path) {
         if (!tree.isExpanded(path)) {
             return;
         }
@@ -370,13 +377,41 @@ class ProofTreeExpansionState extends AbstractSet<TreePath> {
                 continue;
             }
             final TreePath childPath = path.pathByAddingChild(child);
-            if (!(child instanceof GUIProofTreeNode)) {
-                setOSSNodesExpandedBelow(tree, childPath, expanded);
-            } else if (expanded) {
+            if (isOSSNode(childPath)) {
                 tree.expandPath(childPath);
             } else {
-                tree.collapsePath(childPath);
+                expandOSSNodesBelow(tree, childPath);
             }
+        }
+    }
+
+    /**
+     * Collapses all One Step Simplifier nodes. This includes the nodes below collapsed branches:
+     * the tree keeps their expansion state and restores it when the branch is expanded.
+     */
+    void collapseOSSNodes() {
+        for (TreePath path : new ArrayList<>(paths)) {
+            if (isOSSNode(path)) {
+                collapseKeepingAncestors(path);
+            }
+        }
+    }
+
+    /**
+     * Collapses the given path. Its collapsed ancestors stay collapsed.
+     */
+    private void collapseKeepingAncestors(TreePath path) {
+        // the collapsed ancestors, the lowest one first
+        final List<TreePath> collapsed = new ArrayList<>();
+        for (TreePath p = path.getParentPath(); p != null; p = p.getParentPath()) {
+            if (!paths.contains(p)) {
+                collapsed.add(p);
+            }
+        }
+        // the tree expands the ancestors of a path that it collapses
+        tree.collapsePath(path);
+        for (TreePath ancestor : collapsed) {
+            tree.collapsePath(ancestor);
         }
     }
 

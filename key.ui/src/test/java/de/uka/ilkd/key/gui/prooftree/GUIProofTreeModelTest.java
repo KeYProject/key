@@ -184,7 +184,7 @@ public class GUIProofTreeModelTest {
     }
 
     @Test
-    void ossNodesOfDisplayedBranchesAreExpandedAndCollapsed() {
+    void ossNodesOfDisplayedBranchesAreExpanded() {
         final GUIProofTreeModel model = new GUIProofTreeModel(proof);
         final JTree tree = new JTree(model);
         final TreePath root = new TreePath(model.getRoot());
@@ -197,13 +197,40 @@ public class GUIProofTreeModelTest {
         final TreePath collapsedBranch = ossNodes.get(ossNodes.size() - 1).getParentPath();
         tree.collapsePath(collapsedBranch);
 
-        ProofTreeExpansionState.setOSSNodesExpandedBelow(tree, root, true);
+        ProofTreeExpansionState.expandOSSNodesBelow(tree, root);
         assertFalse(tree.isExpanded(collapsedBranch));
         for (TreePath ossNode : ossNodes) {
             assertEquals(!collapsedBranch.isDescendant(ossNode), tree.isExpanded(ossNode));
         }
+    }
 
-        ProofTreeExpansionState.setOSSNodesExpandedBelow(tree, root, false);
+    /**
+     * The tree keeps the expansion state of the nodes below a collapsed branch. Collapsing the
+     * One Step Simplifier nodes has to reach them as well.
+     */
+    @Test
+    void collapsingOSSNodesReachesCollapsedBranches() {
+        final GUIProofTreeModel model = new GUIProofTreeModel(proof);
+        final JTree tree = new JTree(model);
+        final ProofTreeExpansionState expansionState = new ProofTreeExpansionState(tree);
+        final TreePath root = new TreePath(model.getRoot());
+        ProofTreeExpansionState.expandAllBelow(tree, root, path -> true);
+        final List<TreePath> ossNodes = new ArrayList<>();
+        collectOSSNodes(model, root, ossNodes);
+        assertFalse(ossNodes.isEmpty());
+        assertTrue(ossNodes.stream().allMatch(tree::isExpanded));
+        final TreePath collapsedBranch = ossNodes.get(ossNodes.size() - 1).getParentPath();
+        final TreePath collapsedAncestor = collapsedBranch.getParentPath();
+        tree.collapsePath(collapsedBranch);
+        tree.collapsePath(collapsedAncestor);
+
+        expansionState.collapseOSSNodes();
+
+        assertFalse(tree.isExpanded(collapsedAncestor));
+        assertTrue(ossNodes.stream().noneMatch(tree::isExpanded));
+        tree.expandPath(collapsedAncestor);
+        assertFalse(tree.isExpanded(collapsedBranch));
+        tree.expandPath(collapsedBranch);
         assertTrue(ossNodes.stream().noneMatch(tree::isExpanded));
     }
 

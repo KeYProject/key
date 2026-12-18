@@ -467,17 +467,28 @@ public class ProofTreeView extends JPanel implements TabPanel {
     }
 
     /**
-     * Sets whether One Step Simplifier nodes are displayed expanded. The displayed nodes are
-     * expanded or collapsed accordingly.
+     * Sets whether One Step Simplifier nodes are displayed expanded. The nodes of the displayed
+     * branches are expanded, or all nodes are collapsed.
      *
      * @param expandOSSNodes whether One Step Simplifier nodes are displayed expanded
      */
     public void setExpandOSSNodes(boolean expandOSSNodes) {
         ProofIndependentSettings.DEFAULT_INSTANCE.getViewSettings()
                 .setProofTreeExpandOSSNodes(expandOSSNodes);
-        if (delegateModel != null && delegateModel.getRoot() != null) {
-            ProofTreeExpansionState.setOSSNodesExpandedBelow(delegateView,
-                new TreePath(delegateModel.getRoot()), expandOSSNodes);
+        if (!expandOSSNodes) {
+            // the proofs that are not displayed forget their expanded nodes as well
+            for (ProofTreeViewState state : viewStates.values()) {
+                state.expansionState().removeIf(ProofTreeExpansionState::isOSSNode);
+            }
+        }
+        if (delegateModel == null || delegateModel.getRoot() == null || expansionState == null) {
+            return;
+        }
+        if (expandOSSNodes) {
+            ProofTreeExpansionState.expandOSSNodesBelow(delegateView,
+                new TreePath(delegateModel.getRoot()));
+        } else {
+            expansionState.collapseOSSNodes();
         }
     }
 
@@ -487,7 +498,7 @@ public class ProofTreeView extends JPanel implements TabPanel {
      */
     private void expandDisplayedOSSNodes(@Nullable TreePath path) {
         if (path != null && isExpandOSSNodes()) {
-            ProofTreeExpansionState.setOSSNodesExpandedBelow(delegateView, path, true);
+            ProofTreeExpansionState.expandOSSNodesBelow(delegateView, path);
         }
     }
 
@@ -777,7 +788,17 @@ public class ProofTreeView extends JPanel implements TabPanel {
         if (old instanceof GUIBranchNode && node.findBranchStart(n) == n) {
             return new TreePath(node.findBranch(n).getPath());
         }
-        return new TreePath(node.getPath());
+        final TreePath nodePath = new TreePath(node.getPath());
+        if (old instanceof GUIOneStepChildTreeNode oldChild) {
+            // the step of the One Step Simplifier is a child of the node
+            for (int i = 0; i < node.getChildCount(); i++) {
+                if (node.getChildAt(i) instanceof GUIOneStepChildTreeNode child
+                        && child.getRuleApp() == oldChild.getRuleApp()) {
+                    return nodePath.pathByAddingChild(child);
+                }
+            }
+        }
+        return nodePath;
     }
 
     /**
