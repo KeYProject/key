@@ -334,7 +334,7 @@ public class TriggersSet {
         /**
          * Registers the maximal uni-triggers in the term: the triggers of its subterms if they
          * cover the term's universal variables, otherwise the term itself.
-         *
+         * <p>
          * A subterm's SATISFIED counts only if the subterm carries every universal variable of
          * this term. Each level checks this against its own variables, so a deep trigger
          * satisfies every term above it exactly as far as the variables reach.
@@ -347,7 +347,7 @@ public class TriggersSet {
          */
         private Search searchTriggers(JTerm term, JTerm enclosing, Collected found,
                 Services services) {
-            if (!mightContainTriggers(term)) {
+            if (!mightContainTriggers(term, services)) {
                 return Search.OPEN;
             }
 
@@ -422,7 +422,7 @@ public class TriggersSet {
         /**
          * Check whether a given term (or a subterm of the term) might be a trigger candidate
          */
-        private boolean mightContainTriggers(Term term) {
+        private boolean mightContainTriggers(Term term, Services services) {
             if (term.freeVars().isEmpty()) {
                 return false;
             }
@@ -431,7 +431,7 @@ public class TriggersSet {
                     || op instanceof QuantifiableVariable) {
                 return false;
             }
-            return UniTrigger.passedLoopTest(term, allTerm);
+            return UniTrigger.passedLoopTest(term, allTerm, services);
         }
 
         /**
