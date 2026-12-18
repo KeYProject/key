@@ -60,6 +60,18 @@ public class LongLiteral extends AbstractIntegerLiteral {
      */
     private final long value;
 
+    /**
+     * Returns true if the text of an integral literal denotes a long.
+     *
+     * @param literal
+     *        the text of an integral literal
+     * @return true if the literal has the suffix l or L
+     */
+    public static boolean isLongLiteral(String literal) {
+        return literal.endsWith("l") || literal.endsWith("L");
+    }
+
+
     public LongLiteral(@Nullable PositionInfo pi, @Nullable List<Comment> comments,
             String valueStr) {
         super(pi, comments);
