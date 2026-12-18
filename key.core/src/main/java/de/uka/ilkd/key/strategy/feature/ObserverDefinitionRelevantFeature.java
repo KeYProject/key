@@ -29,8 +29,6 @@ import org.key_project.prover.strategy.costbased.feature.VolatileCost;
 import org.key_project.prover.strategy.costbased.termfeature.TermFeature;
 import org.key_project.util.GenerationalCache;
 
-import org.jspecify.annotations.Nullable;
-
 import static de.uka.ilkd.key.logic.equality.RenamingTermProperty.RENAMING_TERM_PROPERTY;
 
 /**
@@ -58,16 +56,24 @@ public final class ObserverDefinitionRelevantFeature extends BinaryTacletAppFeat
         final Goal goal = (Goal) p_goal;
         final Services services = goal.proof().getServices();
         final JTerm focus = (JTerm) pos.subTerm();
-        final ObserverDefinition definition = definitionOfLimited(focus, goal);
-        if (definition == null) {
+        if (!(focus.op() instanceof IObserverFunction limited)) {
             return false;
         }
-        final List<TermFeature> selectTermFeatures =
-            definition.selectTermFeatures(focus, mState);
-        if (selectTermFeatures.isEmpty()) {
+        final IObserverFunction unlimited =
+            services.getSpecificationRepository().unlimitObs(limited);
+        if (unlimited == limited) {
             return false;
         }
         final ServiceCaches caches = services.getCaches();
+        final ObserverDefinition definition = caches.getObserverDefinitionCache()
+                .computeIfAbsent(unlimited,
+                    observer -> ObserverDefinition.create(observer, limited, goal));
+        final List<TermFeature> selectTermFeatures =
+            definition.selectTermFeatures(focus, mState);
+        if (selectTermFeatures.isEmpty()
+                || isLimitTacletApplied(definition, unlimited, focus, goal)) {
+            return false;
+        }
         final HeapLDT heapLDT = services.getTypeConverter().getHeapLDT();
         for (SequentFormula formula : goal.sequent()) {
             if (formula == pos.sequentFormula()) {
@@ -83,26 +89,6 @@ public final class ObserverDefinitionRelevantFeature extends BinaryTacletAppFeat
             }
         }
         return false;
-    }
-
-    /**
-     * Returns the definition of a limited observer. Returns null if the term is not a limited
-     * observer or if a taclet has limited the unlimited observer on the branch.
-     */
-    static @Nullable ObserverDefinition definitionOfLimited(JTerm term, Goal goal) {
-        if (!(term.op() instanceof IObserverFunction limited)) {
-            return null;
-        }
-        final Services services = goal.proof().getServices();
-        final IObserverFunction unlimited =
-            services.getSpecificationRepository().unlimitObs(limited);
-        if (unlimited == limited) {
-            return null;
-        }
-        final ObserverDefinition definition = services.getCaches().getObserverDefinitionCache()
-                .computeIfAbsent(unlimited,
-                    observer -> ObserverDefinition.create(observer, limited, goal));
-        return isLimitTacletApplied(definition, unlimited, term, goal) ? null : definition;
     }
 
     /** Returns the select terms of a formula. They are collected once per formula. */

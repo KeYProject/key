@@ -21,6 +21,7 @@ import de.uka.ilkd.key.proof.calculus.JavaDLSequentKit;
 import de.uka.ilkd.key.rule.RewriteTaclet;
 import de.uka.ilkd.key.rule.Taclet;
 import de.uka.ilkd.key.speclang.HeapContext;
+import de.uka.ilkd.key.util.MiscTools;
 
 import org.key_project.logic.ChoiceExpr;
 import org.key_project.logic.Name;
@@ -444,7 +445,7 @@ public class TacletGenerator {
             Map<LocationVariable, LocationVariable> atPreVars,
             ImmutableList<LocationVariable> originalParamVars,
             ImmutableSet<Pair<Sort, IObserverFunction>> toLimit, boolean satisfiabilityGuard,
-            TermServices services) {
+            Services services) {
 
         ImmutableList<LocationVariable> pvs = ImmutableList.nil();
         ImmutableList<JOperatorSV> svs = ImmutableList.nil();
@@ -538,7 +539,10 @@ public class TacletGenerator {
                     TB.and(originalPost, originalFreePost), services.getTermFactory())),
             pvs, svs, services);
 
-        final JTerm addedFormula = schemaAdd.term;
+        // limit observers
+        final Pair<JTerm, ImmutableSet<Taclet>> limited =
+            limitTerm(schemaAdd.term, toLimit, services);
+        final JTerm addedFormula = limited.second.isEmpty() ? schemaAdd.term : limited.first;
         final SequentFormula addedCf = new SequentFormula(addedFormula);
         final Sequent addedSeq = JavaDLSequentKit.createAnteSequent(
             ImmutableList.singleton(addedCf));
@@ -563,8 +567,13 @@ public class TacletGenerator {
             new TacletGoalTemplate(addedSeq, ImmutableList.nil()));
         tacletBuilder.setName(name);
         tacletBuilder.addRuleSet(new RuleSet(new Name("classAxiom")));
+        final JTerm contract = TB.and(addFormulaTerm, TB.and(originalPost, originalFreePost));
+        if (MiscTools.collectObservers(contract).exists(toLimit::contains)) {
+            // the contract belongs to a cycle of axioms
+            tacletBuilder.addRuleSet(new RuleSet(new Name("cyclicContractAxiom")));
+        }
 
-        return DefaultImmutableSet.<Taclet>nil().add(tacletBuilder.getTaclet());
+        return limited.second.add(tacletBuilder.getTaclet());
 
     }
 
@@ -910,6 +919,11 @@ public class TacletGenerator {
     }
 
 
+    /**
+     * Limits the observers of the given set in the term of an axiom. An occurrence whose
+     * arguments are all schema variables is not limited. It has only arguments of the find term,
+     * so cycles of such occurrences lead to finitely many terms.
+     */
     private Pair<JTerm, ImmutableSet<Taclet>> limitTerm(JTerm t,
             ImmutableSet<Pair<Sort, IObserverFunction>> toLimit, Services services) {
         ImmutableSet<Taclet> taclets = DefaultImmutableSet.nil();
@@ -924,7 +938,8 @@ public class TacletGenerator {
 
         // top level operator
         Operator newOp = t.op();
-        if (t.op() instanceof IObserverFunction obs) {
+        if (t.op() instanceof IObserverFunction obs
+                && !t.subs().stream().allMatch(sub -> sub.op() instanceof TermSV)) {
             for (Pair<Sort, IObserverFunction> pair : toLimit) {
                 if (pair.second.equals(t.op())
                         && (obs.isStatic() || t.sub(1).sort().extendsTrans(pair.first))) {

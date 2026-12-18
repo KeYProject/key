@@ -18,7 +18,6 @@ import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.OpCollector;
 import de.uka.ilkd.key.logic.op.IObserverFunction;
 import de.uka.ilkd.key.proof.Goal;
-import de.uka.ilkd.key.proof.mgt.SpecificationRepository;
 import de.uka.ilkd.key.rule.FindTaclet;
 import de.uka.ilkd.key.rule.NoPosTacletApp;
 
@@ -93,7 +92,6 @@ public final class ObserverDefinition {
     private final TermBuffer[] instantiations;
     private final List<SelectTerm> selectTerms;
     private final List<Name> limitTaclets;
-    private final boolean containsLimitedObserver;
     /**
      * The results of {@link #selectTermFeatures} by the sorts of the subterms of the observer
      * term. The axioms whose find term matches an observer term depend only on these sorts.
@@ -103,11 +101,10 @@ public final class ObserverDefinition {
         new ConcurrentHashMap<>();
 
     private ObserverDefinition(TermBuffer[] instantiations, List<SelectTerm> selectTerms,
-            List<Name> limitTaclets, boolean containsLimitedObserver) {
+            List<Name> limitTaclets) {
         this.instantiations = instantiations;
         this.selectTerms = List.copyOf(selectTerms);
         this.limitTaclets = List.copyOf(limitTaclets);
-        this.containsLimitedObserver = containsLimitedObserver;
     }
 
     /**
@@ -127,8 +124,7 @@ public final class ObserverDefinition {
 
         final List<FindTaclet> axiomTaclets = new ArrayList<>();
         final List<Name> limitTaclets = new ArrayList<>();
-        for (NoPosTacletApp app : goal.ruleAppIndex().tacletIndex().allNoPosTacletAppsStream()
-                .toList()) {
+        for (NoPosTacletApp app : goal.ruleAppIndex().tacletIndex().allNoPosTacletApps()) {
             if (!(app.taclet() instanceof FindTaclet taclet) || taclet.find().op() != unlimited) {
                 continue;
             }
@@ -144,10 +140,8 @@ public final class ObserverDefinition {
         final int selfPos = unlimited.isStatic() ? -1
                 : unlimited.getHeapCount(services) * unlimited.getStateCount();
         final Set<Operator> fieldsOfLimitedSelf = new HashSet<>();
-        final OpCollector operators = new OpCollector();
         for (FindTaclet taclet : axiomTaclets) {
             for (JTerm term : replacewithAndAddTerms(taclet)) {
-                term.execPostOrder(operators);
                 collectFieldsOfLimitedSelf(term, term, limited, selfPos, heapLDT,
                     fieldsOfLimitedSelf);
             }
@@ -164,21 +158,7 @@ public final class ObserverDefinition {
 
         final TermBuffer[] instantiations = new TermBuffer[unlimited.arity()];
         Arrays.setAll(instantiations, i -> new TermBuffer());
-        final SpecificationRepository specRepos = services.getSpecificationRepository();
-        final boolean containsLimitedObserver = operators.ops().stream()
-                .anyMatch(operator -> operator instanceof IObserverFunction observer
-                        && specRepos.unlimitObs(observer) != observer);
-        return new ObserverDefinition(instantiations, selectTerms, limitTaclets,
-            containsLimitedObserver);
-    }
-
-    /**
-     * Returns true if an axiom of the observer contains a limited observer.
-     *
-     * @return true if an axiom contains a limited observer
-     */
-    public boolean containsLimitedObserver() {
-        return containsLimitedObserver;
+        return new ObserverDefinition(instantiations, selectTerms, limitTaclets);
     }
 
     /**

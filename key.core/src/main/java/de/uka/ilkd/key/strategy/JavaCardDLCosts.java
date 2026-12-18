@@ -52,9 +52,9 @@ final class JavaCardDLCost {
     static final long LIMIT_OBSERVER = CLASS_AXIOM - 50;
 
     /**
-     * Replace a limited observer term by the unlimited one ({@code unlimitObserver}). The
-     * binding of the rule set states when the term is replaced. The cost is that of the partial
-     * invariant axioms, which unfold the unlimited term.
+     * Replace a limited observer term by the unlimited one ({@code unlimitObserver}) if its
+     * definition is relevant for the sequent. The cost is that of the partial invariant
+     * axioms, which unfold the unlimited term.
      */
     static final long UNLIMIT_OBSERVER = CostBand.DEFER_STRONG.value();
 

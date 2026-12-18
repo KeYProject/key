@@ -347,7 +347,7 @@ public abstract class AbstractPO implements IPersistablePO {
             if (node.index == -1) {
                 getSCCForNode(node, axioms, proofConfig);
             }
-            // the observers of the whole component are limited in the axioms of each member
+            // occurrences of the observers of the component are limited, see TacletGenerator
             final ImmutableList<Pair<Sort, IObserverFunction>> scc = allSCCs.get(node);
             for (Taclet axiomTaclet : axiom.getTaclets(
                 DefaultImmutableSet.fromImmutableList(scc), proofConfig.getServices())) {

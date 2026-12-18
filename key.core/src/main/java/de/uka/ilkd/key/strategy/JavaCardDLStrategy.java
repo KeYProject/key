@@ -16,9 +16,6 @@ import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.rule.QueryExpand;
 import de.uka.ilkd.key.rule.UseDependencyContractRule;
 import de.uka.ilkd.key.strategy.feature.*;
-import de.uka.ilkd.key.strategy.feature.findprefix.FindPrefixRestrictionFeature;
-import de.uka.ilkd.key.strategy.feature.findprefix.FindPrefixRestrictionFeature.PositionModifier;
-import de.uka.ilkd.key.strategy.feature.findprefix.FindPrefixRestrictionFeature.PrefixChecker;
 import de.uka.ilkd.key.strategy.termProjection.*;
 import de.uka.ilkd.key.strategy.termfeature.*;
 import de.uka.ilkd.key.strategy.termgenerator.HeapGenerator;
@@ -67,21 +64,6 @@ public class JavaCardDLStrategy extends JavaAbstractFeatureStrategy
     public static final AtomicLong PERF_INSTANTIATE = new AtomicLong();
 
     public static final String JAVA_CARD_DL_STRATEGY = "JavaCardDLStrategy";
-
-    /**
-     * Zero cost if the find term is a limited observer with succedent polarity and the axioms of
-     * the observer contain no limited observer.
-     */
-    private static final Feature LIMITED_OBSERVER_WITH_SUCCEDENT_POLARITY =
-        add(SuccedentPolarityFeature.INSTANCE, NoLimitedObserverInAxiomsFeature.INSTANCE);
-
-    /**
-     * Zero cost if the smallest formula that contains the find term is a formula of the
-     * antecedent.
-     */
-    private static final Feature SMALLEST_FORMULA_IN_ANTECEDENT =
-        new FindPrefixRestrictionFeature(PositionModifier.SMALLEST_FORMULA,
-            PrefixChecker.TOP_LEVEL, PrefixChecker.ANTEC);
 
     protected final StrategyProperties strategyProperties;
 
@@ -255,6 +237,10 @@ public class JavaCardDLStrategy extends JavaAbstractFeatureStrategy
             add(NonDuplicateAppModPositionFeature.INSTANCE,
                 CostBand.DEFER_STRONG.cost()));
 
+        // a contract axiom adds a formula; in a cycle of axioms, the formula leads to the same
+        // find term again
+        bindRuleSet(d, "cyclicContractAxiom", NonDuplicateAppModPositionFeature.INSTANCE);
+
         // inReachableState
         bindRuleSet(d, "inReachableStateImplication",
             add(NonDuplicateAppModPositionFeature.INSTANCE,
@@ -265,19 +251,13 @@ public class JavaCardDLStrategy extends JavaAbstractFeatureStrategy
             add(NonDuplicateAppModPositionFeature.INSTANCE,
                 longConst(JavaCardDLCost.LIMIT_OBSERVER)));
 
-        // unlimit observer: a limited observer term is replaced by the unlimited one in two
-        // cases. The term has succedent polarity and the axioms of the observer contain no
-        // limited observer. Or the smallest formula that contains the term is a formula of the
-        // antecedent and the definition of the observer is relevant for the sequent. In both
-        // cases no taclet has limited the unlimited term on the branch.
+        // unlimit observer: a limited observer term is replaced by the unlimited one only if
+        // it is a formula of the antecedent and its definition is relevant for the sequent
         bindRuleSet(d, "unlimitObserver",
-            ifZero(LIMITED_OBSERVER_WITH_SUCCEDENT_POLARITY,
-                add(NonDuplicateAppModPositionFeature.INSTANCE,
-                    longConst(JavaCardDLCost.UNLIMIT_OBSERVER)),
-                add(SMALLEST_FORMULA_IN_ANTECEDENT, NonDuplicateAppModPositionFeature.INSTANCE,
-                    ifZero(ObserverDefinitionRelevantFeature.INSTANCE,
-                        longConst(JavaCardDLCost.UNLIMIT_OBSERVER),
-                        CostBand.LAST_RESORT.cost()))));
+            add(TopLevelFindFeature.ANTEC, NonDuplicateAppModPositionFeature.INSTANCE,
+                ifZero(ObserverDefinitionRelevantFeature.INSTANCE,
+                    longConst(JavaCardDLCost.UNLIMIT_OBSERVER),
+                    CostBand.LAST_RESORT.cost())));
 
         setupUserTaclets(d);
 
@@ -574,9 +554,9 @@ public class JavaCardDLStrategy extends JavaAbstractFeatureStrategy
         // the definition can become relevant after the cost was computed
         bindRuleSet(d, "unlimitObserver",
             add(NonDuplicateAppModPositionFeature.INSTANCE,
-                or(LIMITED_OBSERVER_WITH_SUCCEDENT_POLARITY,
-                    ObserverDefinitionRelevantFeature.INSTANCE)));
+                ObserverDefinitionRelevantFeature.INSTANCE));
         bindRuleSet(d, "partialInvAxiom", NonDuplicateAppModPositionFeature.INSTANCE);
+        bindRuleSet(d, "cyclicContractAxiom", NonDuplicateAppModPositionFeature.INSTANCE);
 
         final int pullOutHeapBound = getHeapSizeBound();
         if (pullOutHeapBound > 0) {
