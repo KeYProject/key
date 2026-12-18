@@ -12,10 +12,13 @@ import de.uka.ilkd.key.java.ServiceCaches;
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.ldt.HeapLDT;
 import de.uka.ilkd.key.logic.JTerm;
+import de.uka.ilkd.key.logic.op.IObserverFunction;
 import de.uka.ilkd.key.proof.Goal;
 
+import org.key_project.logic.Name;
 import org.key_project.prover.proof.ProofGoal;
 import org.key_project.prover.rules.ITacletApp;
+import org.key_project.prover.rules.RuleApp;
 import org.key_project.prover.sequent.PosInOccurrence;
 import org.key_project.prover.sequent.SequentFormula;
 import org.key_project.prover.strategy.costbased.MutableState;
@@ -25,6 +28,10 @@ import org.key_project.prover.strategy.costbased.feature.Feature;
 import org.key_project.prover.strategy.costbased.feature.VolatileCost;
 import org.key_project.prover.strategy.costbased.termfeature.TermFeature;
 import org.key_project.util.GenerationalCache;
+
+import org.jspecify.annotations.Nullable;
+
+import static de.uka.ilkd.key.logic.equality.RenamingTermProperty.RENAMING_TERM_PROPERTY;
 
 /**
  * Returns zero cost if the find term is a limited observer whose definition is relevant for
@@ -51,16 +58,16 @@ public final class ObserverDefinitionRelevantFeature extends BinaryTacletAppFeat
         final Goal goal = (Goal) p_goal;
         final Services services = goal.proof().getServices();
         final JTerm focus = (JTerm) pos.subTerm();
-        final ObserverDefinition definition = ObserverDefinition.ofLimited(focus, goal);
+        final ObserverDefinition definition = definitionOfLimited(focus, goal);
         if (definition == null) {
             return false;
         }
-        final ServiceCaches caches = services.getCaches();
         final List<TermFeature> selectTermFeatures =
             definition.selectTermFeatures(focus, mState);
-        if (selectTermFeatures.isEmpty() || definition.isLimitTacletApplied(focus, goal)) {
+        if (selectTermFeatures.isEmpty()) {
             return false;
         }
+        final ServiceCaches caches = services.getCaches();
         final HeapLDT heapLDT = services.getTypeConverter().getHeapLDT();
         for (SequentFormula formula : goal.sequent()) {
             if (formula == pos.sequentFormula()) {
@@ -76,6 +83,26 @@ public final class ObserverDefinitionRelevantFeature extends BinaryTacletAppFeat
             }
         }
         return false;
+    }
+
+    /**
+     * Returns the definition of a limited observer. Returns null if the term is not a limited
+     * observer or if a taclet has limited the unlimited observer on the branch.
+     */
+    static @Nullable ObserverDefinition definitionOfLimited(JTerm term, Goal goal) {
+        if (!(term.op() instanceof IObserverFunction limited)) {
+            return null;
+        }
+        final Services services = goal.proof().getServices();
+        final IObserverFunction unlimited =
+            services.getSpecificationRepository().unlimitObs(limited);
+        if (unlimited == limited) {
+            return null;
+        }
+        final ObserverDefinition definition = services.getCaches().getObserverDefinitionCache()
+                .computeIfAbsent(unlimited,
+                    observer -> ObserverDefinition.create(observer, limited, goal));
+        return isLimitTacletApplied(definition, unlimited, term, goal) ? null : definition;
     }
 
     /** Returns the select terms of a formula. They are collected once per formula. */
@@ -100,5 +127,32 @@ public final class ObserverDefinitionRelevantFeature extends BinaryTacletAppFeat
         for (JTerm sub : term.subs()) {
             collectSelectTerms(sub, heapLDT, result);
         }
+    }
+
+    /**
+     * Returns true if a taclet that limits the observer was applied on the branch to the
+     * unlimited observer with the subterms of the limited observer.
+     */
+    private static boolean isLimitTacletApplied(ObserverDefinition definition,
+            IObserverFunction unlimited, JTerm limitedTerm, Goal goal) {
+        if (definition.limitTaclets().isEmpty()) {
+            return false;
+        }
+        final Services services = goal.proof().getServices();
+        final JTerm unlimitedTerm = services.getTermBuilder().func(unlimited,
+            limitedTerm.subs().toArray(new JTerm[limitedTerm.arity()]));
+        final AppliedRuleAppsNameCache appliedRuleApps =
+            services.getCaches().getAppliedRuleAppsNameCache();
+        final int fingerprint = AppliedRuleAppsNameCache.focusFingerprint(unlimitedTerm);
+        for (Name limitTaclet : definition.limitTaclets()) {
+            for (RuleApp applied : appliedRuleApps.get(goal.node(), limitTaclet, fingerprint)) {
+                final PosInOccurrence pio = applied.posInOccurrence();
+                if (pio != null && RENAMING_TERM_PROPERTY.equalsModThisProperty(
+                    unlimitedTerm, pio.subTerm())) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 }

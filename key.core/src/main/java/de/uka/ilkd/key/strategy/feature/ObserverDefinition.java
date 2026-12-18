@@ -16,9 +16,9 @@ import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.ldt.HeapLDT;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.OpCollector;
-import de.uka.ilkd.key.logic.op.Equality;
 import de.uka.ilkd.key.logic.op.IObserverFunction;
 import de.uka.ilkd.key.proof.Goal;
+import de.uka.ilkd.key.proof.mgt.SpecificationRepository;
 import de.uka.ilkd.key.rule.FindTaclet;
 import de.uka.ilkd.key.rule.NoPosTacletApp;
 
@@ -26,10 +26,8 @@ import org.key_project.logic.Name;
 import org.key_project.logic.op.Operator;
 import org.key_project.logic.op.sv.SchemaVariable;
 import org.key_project.logic.sort.Sort;
-import org.key_project.prover.rules.RuleApp;
 import org.key_project.prover.rules.RuleSet;
 import org.key_project.prover.rules.tacletbuilder.TacletGoalTemplate;
-import org.key_project.prover.sequent.PosInOccurrence;
 import org.key_project.prover.sequent.Sequent;
 import org.key_project.prover.sequent.SequentFormula;
 import org.key_project.prover.strategy.costbased.MutableState;
@@ -48,20 +46,13 @@ import static org.key_project.prover.strategy.StaticFeatureCollection.op;
 
 /**
  * The axioms of an observer as the strategy uses them: term features for the select terms of
- * the axioms, the taclets that limit the observer, and whether the observer is recursive.
+ * the axioms, and the taclets that limit the observer.
  *
  * <p>
  * The axioms are the taclets of the rule sets {@code classAxiom} and {@code partialInvAxiom}
  * whose find term is the observer. A select term of an axiom is a select term in the
  * replacewith or add part of the taclet. Its instance for an observer term is the select term
  * with the schema variables of the find term instantiated by the subterms of the observer term.
- * </p>
- *
- * <p>
- * The observer is recursive if a taclet of these rule sets contains the limited counterpart of
- * the observer with a subterm that is not a subterm of the find term of the taclet. The find
- * term of the taclet can be a term of another observer. If the observer is not recursive, the
- * subterms of a limited observer term are subterms of the term that the taclet was applied to.
  * </p>
  *
  * <p>
@@ -100,10 +91,9 @@ public final class ObserverDefinition {
      * i-th subterm of the observer term.
      */
     private final TermBuffer[] instantiations;
-    private final IObserverFunction observer;
     private final List<SelectTerm> selectTerms;
     private final List<Name> limitTaclets;
-    private final boolean recursive;
+    private final boolean containsLimitedObserver;
     /**
      * The results of {@link #selectTermFeatures} by the sorts of the subterms of the observer
      * term. The axioms whose find term matches an observer term depend only on these sorts.
@@ -112,36 +102,12 @@ public final class ObserverDefinition {
     private final Map<ImmutableList<Sort>, List<TermFeature>> selectTermFeaturesBySorts =
         new ConcurrentHashMap<>();
 
-    private ObserverDefinition(IObserverFunction observer, TermBuffer[] instantiations,
-            List<SelectTerm> selectTerms, List<Name> limitTaclets, boolean recursive) {
-        this.observer = observer;
+    private ObserverDefinition(TermBuffer[] instantiations, List<SelectTerm> selectTerms,
+            List<Name> limitTaclets, boolean containsLimitedObserver) {
         this.instantiations = instantiations;
         this.selectTerms = List.copyOf(selectTerms);
         this.limitTaclets = List.copyOf(limitTaclets);
-        this.recursive = recursive;
-    }
-
-    /**
-     * Returns the definition of the observer whose limited counterpart is the operator of the
-     * given term. The definition is created once per proof.
-     *
-     * @param term a term
-     * @param goal a goal of the proof
-     * @return the definition of the observer, or null if the operator of the term is not a
-     *         limited observer
-     */
-    static @Nullable ObserverDefinition ofLimited(JTerm term, Goal goal) {
-        if (!(term.op() instanceof IObserverFunction limited)) {
-            return null;
-        }
-        final Services services = goal.proof().getServices();
-        final IObserverFunction unlimited =
-            services.getSpecificationRepository().unlimitObs(limited);
-        if (unlimited == limited) {
-            return null;
-        }
-        return services.getCaches().getObserverDefinitionCache()
-                .computeIfAbsent(unlimited, observer -> create(observer, limited, goal));
+        this.containsLimitedObserver = containsLimitedObserver;
     }
 
     /**
@@ -161,21 +127,16 @@ public final class ObserverDefinition {
 
         final List<FindTaclet> axiomTaclets = new ArrayList<>();
         final List<Name> limitTaclets = new ArrayList<>();
-        boolean recursive = false;
-        for (NoPosTacletApp app : goal.ruleAppIndex().tacletIndex().allNoPosTacletApps()) {
-            if (!(app.taclet() instanceof FindTaclet taclet)) {
+        for (NoPosTacletApp app : goal.ruleAppIndex().tacletIndex().allNoPosTacletAppsStream()
+                .toList()) {
+            if (!(app.taclet() instanceof FindTaclet taclet) || taclet.find().op() != unlimited) {
                 continue;
             }
             final ImmutableList<RuleSet> ruleSets = taclet.getRuleSets();
-            final boolean axiom =
-                ruleSets.contains(CLASS_AXIOM) || ruleSets.contains(PARTIAL_INV_AXIOM);
-            recursive = recursive || (axiom && hasRecursiveOccurrence(taclet, limited));
-            if (taclet.find().op() != unlimited) {
-                continue;
-            }
             if (ruleSets.contains(LIMIT_OBSERVER)) {
                 limitTaclets.add(taclet.name());
-            } else if (axiom && hasDistinctSVsAsSubs(taclet.find())) {
+            } else if ((ruleSets.contains(CLASS_AXIOM) || ruleSets.contains(PARTIAL_INV_AXIOM))
+                    && hasDistinctSVsAsSubs(taclet.find())) {
                 axiomTaclets.add(taclet);
             }
         }
@@ -183,8 +144,10 @@ public final class ObserverDefinition {
         final int selfPos = unlimited.isStatic() ? -1
                 : unlimited.getHeapCount(services) * unlimited.getStateCount();
         final Set<Operator> fieldsOfLimitedSelf = new HashSet<>();
+        final OpCollector operators = new OpCollector();
         for (FindTaclet taclet : axiomTaclets) {
             for (JTerm term : replacewithAndAddTerms(taclet)) {
+                term.execPostOrder(operators);
                 collectFieldsOfLimitedSelf(term, term, limited, selfPos, heapLDT,
                     fieldsOfLimitedSelf);
             }
@@ -201,49 +164,30 @@ public final class ObserverDefinition {
 
         final TermBuffer[] instantiations = new TermBuffer[unlimited.arity()];
         Arrays.setAll(instantiations, i -> new TermBuffer());
-        return new ObserverDefinition(unlimited, instantiations, selectTerms, limitTaclets,
-            recursive);
+        final SpecificationRepository specRepos = services.getSpecificationRepository();
+        final boolean containsLimitedObserver = operators.ops().stream()
+                .anyMatch(operator -> operator instanceof IObserverFunction observer
+                        && specRepos.unlimitObs(observer) != observer);
+        return new ObserverDefinition(instantiations, selectTerms, limitTaclets,
+            containsLimitedObserver);
     }
 
     /**
-     * Returns true if the observer is recursive.
+     * Returns true if an axiom of the observer contains a limited observer.
      *
-     * @return true if a taclet contains the limited counterpart of the observer with a subterm
-     *         that is not a subterm of the find term of the taclet
+     * @return true if an axiom contains a limited observer
      */
-    public boolean isRecursive() {
-        return recursive;
+    public boolean containsLimitedObserver() {
+        return containsLimitedObserver;
     }
 
     /**
-     * Returns true if a taclet that limits the observer was applied on the branch to the
-     * unlimited observer with the subterms of the given term. A term of the limited observer
-     * with these subterms can then stem from that taclet application.
+     * Returns the names of the taclets that limit the observer.
      *
-     * @param limitedTerm a term of the limited counterpart of the observer
-     * @param goal the goal of the branch
-     * @return true if such a taclet was applied
+     * @return the names of the taclets
      */
-    public boolean isLimitTacletApplied(JTerm limitedTerm, Goal goal) {
-        if (limitTaclets.isEmpty()) {
-            return false;
-        }
-        final Services services = goal.proof().getServices();
-        final JTerm unlimitedTerm = services.getTermBuilder().func(observer,
-            limitedTerm.subs().toArray(new JTerm[limitedTerm.arity()]));
-        final AppliedRuleAppsNameCache appliedRuleApps =
-            services.getCaches().getAppliedRuleAppsNameCache();
-        final int fingerprint = AppliedRuleAppsNameCache.focusFingerprint(unlimitedTerm);
-        for (Name limitTaclet : limitTaclets) {
-            for (RuleApp applied : appliedRuleApps.get(goal.node(), limitTaclet, fingerprint)) {
-                final PosInOccurrence pio = applied.posInOccurrence();
-                if (pio != null && RENAMING_TERM_PROPERTY.equalsModThisProperty(
-                    unlimitedTerm, pio.subTerm())) {
-                    return true;
-                }
-            }
-        }
-        return false;
+    public List<Name> limitTaclets() {
+        return limitTaclets;
     }
 
     /**
@@ -395,64 +339,6 @@ public final class ObserverDefinition {
         for (JTerm sub : term.subs()) {
             collectSelectedFields(sub, object, heapLDT, result);
         }
-    }
-
-    /**
-     * Returns true if the replacewith or add part of the taclet contains the limited observer
-     * with a subterm that is not a subterm of the find term.
-     */
-    private static boolean hasRecursiveOccurrence(FindTaclet taclet, IObserverFunction limited) {
-        final Set<Operator> findSubtermSVs = collectFindSubtermSVs(taclet);
-        for (JTerm term : replacewithAndAddTerms(taclet)) {
-            if (hasRecursiveOccurrence(term, limited, findSubtermSVs)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private static boolean hasRecursiveOccurrence(JTerm term, IObserverFunction limited,
-            Set<Operator> findSubtermSVs) {
-        if (term.op() == limited) {
-            for (JTerm sub : term.subs()) {
-                if (!findSubtermSVs.contains(sub.op())) {
-                    return true;
-                }
-            }
-        }
-        for (JTerm sub : term.subs()) {
-            if (hasRecursiveOccurrence(sub, limited, findSubtermSVs)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /**
-     * Collects the schema variables that are subterms of the find term of a taclet, and the
-     * schema variables that an equation of the assumes part equates with one of them.
-     */
-    private static Set<Operator> collectFindSubtermSVs(FindTaclet taclet) {
-        final Set<Operator> result = new HashSet<>();
-        for (JTerm sub : taclet.find().subs()) {
-            if (sub.op() instanceof SchemaVariable) {
-                result.add(sub.op());
-            }
-        }
-        for (SequentFormula assumption : taclet.assumesSequent().antecedent()) {
-            final JTerm formula = (JTerm) assumption.formula();
-            if (formula.op() != Equality.EQUALS) {
-                continue;
-            }
-            final Operator left = formula.sub(0).op();
-            final Operator right = formula.sub(1).op();
-            if (left instanceof SchemaVariable && right instanceof SchemaVariable
-                    && (result.contains(left) || result.contains(right))) {
-                result.add(left);
-                result.add(right);
-            }
-        }
-        return result;
     }
 
     /** Returns the formulas and terms of the replacewith and add parts of a taclet. */

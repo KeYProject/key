@@ -69,13 +69,11 @@ public class JavaCardDLStrategy extends JavaAbstractFeatureStrategy
     public static final String JAVA_CARD_DL_STRATEGY = "JavaCardDLStrategy";
 
     /**
-     * Zero cost if the find term is a limited observer term with succedent polarity, the
-     * observer is not recursive, and no taclet has limited the unlimited term on the branch.
-     * The definition of such a term is unfolded in finitely many steps.
+     * Zero cost if the find term is a limited observer with succedent polarity and the axioms of
+     * the observer contain no limited observer.
      */
-    private static final Feature NON_RECURSIVE_OBSERVER_WITH_SUCCEDENT_POLARITY =
-        add(SuccedentPolarityFeature.INSTANCE, not(RecursiveObserverFeature.INSTANCE),
-            not(ObserverLimitedByTacletFeature.INSTANCE));
+    private static final Feature LIMITED_OBSERVER_WITH_SUCCEDENT_POLARITY =
+        add(SuccedentPolarityFeature.INSTANCE, NoLimitedObserverInAxiomsFeature.INSTANCE);
 
     /**
      * Zero cost if the smallest formula that contains the find term is a formula of the
@@ -268,12 +266,12 @@ public class JavaCardDLStrategy extends JavaAbstractFeatureStrategy
                 longConst(JavaCardDLCost.LIMIT_OBSERVER)));
 
         // unlimit observer: a limited observer term is replaced by the unlimited one in two
-        // cases. The term has succedent polarity and the observer is not recursive. Or the
-        // smallest formula that contains the term is a formula of the antecedent and the
-        // definition of the observer is relevant for the sequent. In both cases no taclet has
-        // limited the unlimited term on the branch.
+        // cases. The term has succedent polarity and the axioms of the observer contain no
+        // limited observer. Or the smallest formula that contains the term is a formula of the
+        // antecedent and the definition of the observer is relevant for the sequent. In both
+        // cases no taclet has limited the unlimited term on the branch.
         bindRuleSet(d, "unlimitObserver",
-            ifZero(NON_RECURSIVE_OBSERVER_WITH_SUCCEDENT_POLARITY,
+            ifZero(LIMITED_OBSERVER_WITH_SUCCEDENT_POLARITY,
                 add(NonDuplicateAppModPositionFeature.INSTANCE,
                     longConst(JavaCardDLCost.UNLIMIT_OBSERVER)),
                 add(SMALLEST_FORMULA_IN_ANTECEDENT, NonDuplicateAppModPositionFeature.INSTANCE,
@@ -576,7 +574,7 @@ public class JavaCardDLStrategy extends JavaAbstractFeatureStrategy
         // the definition can become relevant after the cost was computed
         bindRuleSet(d, "unlimitObserver",
             add(NonDuplicateAppModPositionFeature.INSTANCE,
-                or(NON_RECURSIVE_OBSERVER_WITH_SUCCEDENT_POLARITY,
+                or(LIMITED_OBSERVER_WITH_SUCCEDENT_POLARITY,
                     ObserverDefinitionRelevantFeature.INSTANCE)));
         bindRuleSet(d, "partialInvAxiom", NonDuplicateAppModPositionFeature.INSTANCE);
 

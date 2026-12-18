@@ -16,23 +16,28 @@ import org.key_project.prover.strategy.costbased.feature.Feature;
 import org.key_project.prover.strategy.costbased.feature.VolatileCost;
 
 /**
- * Returns zero cost if the find term is a limited observer term and a taclet has limited the
- * unlimited observer with the subterms of the find term on the branch (see
- * {@link ObserverDefinition#isLimitTacletApplied}). Returns infinite cost otherwise.
+ * Returns zero cost if the find term is a limited observer, the axioms of the observer contain
+ * no limited observer, and no taclet has limited the unlimited observer on the branch. Returns
+ * infinite cost otherwise.
+ *
+ * <p>
+ * Example: the axioms of a recursive invariant contain the limited invariant. The cost for the
+ * limited invariant is infinite.
+ * </p>
  */
 // The result depends on the applied rules.
 @VolatileCost
-public final class ObserverLimitedByTacletFeature extends BinaryTacletAppFeature {
-    public static final Feature INSTANCE = new ObserverLimitedByTacletFeature();
+public final class NoLimitedObserverInAxiomsFeature extends BinaryTacletAppFeature {
+    public static final Feature INSTANCE = new NoLimitedObserverInAxiomsFeature();
 
-    private ObserverLimitedByTacletFeature() {}
+    private NoLimitedObserverInAxiomsFeature() {}
 
     @Override
     protected boolean filter(ITacletApp app, PosInOccurrence pos, ProofGoal<?> goal,
             MutableState mState) {
         assert pos != null : "Feature is only applicable to rules with find";
-        final JTerm focus = (JTerm) pos.subTerm();
-        final ObserverDefinition definition = ObserverDefinition.ofLimited(focus, (Goal) goal);
-        return definition != null && definition.isLimitTacletApplied(focus, (Goal) goal);
+        final ObserverDefinition definition = ObserverDefinitionRelevantFeature
+                .definitionOfLimited((JTerm) pos.subTerm(), (Goal) goal);
+        return definition != null && !definition.containsLimitedObserver();
     }
 }

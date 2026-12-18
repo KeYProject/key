@@ -35,7 +35,7 @@ class UnlimitObserverTest {
     /**
      * The invariant contains the model method {@code positive}. The contract of
      * {@code positive} contains the invariant, so the class axioms limit {@code positive}.
-     * The model method is not recursive.
+     * The axioms of the model method contain no limited observer.
      */
     private static final String COUNTER = """
             class Counter {
@@ -74,6 +74,21 @@ class UnlimitObserverTest {
             }
             """;
 
+    /** The invariant is recursive through a model method. */
+    private static final String INDIRECT_NODE = """
+            final class IndirectNode {
+                /*@ nullable @*/ IndirectNode next;
+
+                //@ model boolean nextOk() { return next != null ==> \\invariant_for(next); }
+
+                //@ invariant nextOk();
+
+                //@ requires n != null;
+                //@ ensures true;
+                void setNext(IndirectNode n) { next = n; }
+            }
+            """;
+
     private static Configuration proofSettings;
     private static boolean useJml;
 
@@ -92,7 +107,7 @@ class UnlimitObserverTest {
         ProofIndependentSettings.DEFAULT_INSTANCE.getGeneralSettings().setUseJML(useJml);
     }
 
-    /** The limited model method is a term of the succedent and the observer is not recursive. */
+    /** The limited model method is a term of the succedent. */
     @Test
     void constructorEstablishesInvariantWithLimitedModelMethod(@TempDir Path dir)
             throws Exception {
@@ -126,13 +141,30 @@ class UnlimitObserverTest {
 
     /**
      * The limited invariant of the next node is a formula of the succedent and cannot be
-     * proven. It is not replaced, because the invariant is recursive.
+     * proven. It is not replaced, because the axioms of the invariant contain the limited
+     * invariant.
      */
     @Test
-    void recursiveInvariantIsNotUnfoldedWithoutBound(@TempDir Path dir) throws Exception {
+    void recursiveInvariantIsNotUnlimited(@TempDir Path dir) throws Exception {
         final Proof proof = prove("Node", NODE, "Node::setNext(Node)", dir, false);
         assertFalse(proof.closed());
         assertEquals(0, countUnlimitApplications(proof));
+        assertTrue(proof.countNodes() < MAX_STEPS,
+            () -> "The proof search did not stop: " + proof.countNodes() + " nodes");
+    }
+
+    /**
+     * The limited model method of the antecedent is replaced, because its definition is relevant.
+     * The limited invariant of the next node is not replaced.
+     */
+    @Test
+    void indirectlyRecursiveInvariantIsNotUnlimited(@TempDir Path dir)
+            throws Exception {
+        final Proof proof =
+            prove("IndirectNode", INDIRECT_NODE, "IndirectNode::setNext(", dir, false);
+        assertFalse(proof.closed());
+        assertTrue(countUnlimitApplications(proof, "unlimit_IndirectNode_nextOk") > 0);
+        assertEquals(0, countUnlimitApplications(proof, "unlimit_java_lang_Object_inv"));
         assertTrue(proof.countNodes() < MAX_STEPS,
             () -> "The proof search did not stop: " + proof.countNodes() + " nodes");
     }
@@ -173,11 +205,16 @@ class UnlimitObserverTest {
 
     /** Returns the number of applications of taclets that unlimit an observer. */
     private static int countUnlimitApplications(Proof proof) {
+        return countUnlimitApplications(proof, "unlimit_");
+    }
+
+    /** Returns the number of applications of taclets whose name has the given prefix. */
+    private static int countUnlimitApplications(Proof proof, String prefix) {
         int result = 0;
         final Iterator<Node> nodes = proof.root().subtreeIterator();
         while (nodes.hasNext()) {
             final var app = nodes.next().getAppliedRuleApp();
-            if (app != null && app.rule().name().toString().startsWith("unlimit_")) {
+            if (app != null && app.rule().name().toString().startsWith(prefix)) {
                 result++;
             }
         }
