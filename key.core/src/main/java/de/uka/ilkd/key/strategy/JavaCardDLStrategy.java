@@ -16,6 +16,9 @@ import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.rule.QueryExpand;
 import de.uka.ilkd.key.rule.UseDependencyContractRule;
 import de.uka.ilkd.key.strategy.feature.*;
+import de.uka.ilkd.key.strategy.feature.findprefix.FindPrefixRestrictionFeature;
+import de.uka.ilkd.key.strategy.feature.findprefix.FindPrefixRestrictionFeature.PositionModifier;
+import de.uka.ilkd.key.strategy.feature.findprefix.FindPrefixRestrictionFeature.PrefixChecker;
 import de.uka.ilkd.key.strategy.termProjection.*;
 import de.uka.ilkd.key.strategy.termfeature.*;
 import de.uka.ilkd.key.strategy.termgenerator.HeapGenerator;
@@ -64,6 +67,23 @@ public class JavaCardDLStrategy extends JavaAbstractFeatureStrategy
     public static final AtomicLong PERF_INSTANTIATE = new AtomicLong();
 
     public static final String JAVA_CARD_DL_STRATEGY = "JavaCardDLStrategy";
+
+    /**
+     * Zero cost if the find term is a limited observer term with succedent polarity, the
+     * observer is not recursive, and no taclet has limited the unlimited term on the branch.
+     * The definition of such a term is unfolded in finitely many steps.
+     */
+    private static final Feature NON_RECURSIVE_OBSERVER_WITH_SUCCEDENT_POLARITY =
+        add(SuccedentPolarityFeature.INSTANCE, not(RecursiveObserverFeature.INSTANCE),
+            not(ObserverLimitedByTacletFeature.INSTANCE));
+
+    /**
+     * Zero cost if the smallest formula that contains the find term is a formula of the
+     * antecedent.
+     */
+    private static final Feature SMALLEST_FORMULA_IN_ANTECEDENT =
+        new FindPrefixRestrictionFeature(PositionModifier.SMALLEST_FORMULA,
+            PrefixChecker.TOP_LEVEL, PrefixChecker.ANTEC);
 
     protected final StrategyProperties strategyProperties;
 
@@ -247,13 +267,19 @@ public class JavaCardDLStrategy extends JavaAbstractFeatureStrategy
             add(NonDuplicateAppModPositionFeature.INSTANCE,
                 longConst(JavaCardDLCost.LIMIT_OBSERVER)));
 
-        // unlimit observer: a limited observer term is replaced by the unlimited one only if
-        // it is a formula of the antecedent and its definition is relevant for the sequent
+        // unlimit observer: a limited observer term is replaced by the unlimited one in two
+        // cases. The term has succedent polarity and the observer is not recursive. Or the
+        // smallest formula that contains the term is a formula of the antecedent and the
+        // definition of the observer is relevant for the sequent. In both cases no taclet has
+        // limited the unlimited term on the branch.
         bindRuleSet(d, "unlimitObserver",
-            add(TopLevelFindFeature.ANTEC, NonDuplicateAppModPositionFeature.INSTANCE,
-                ifZero(ObserverDefinitionRelevantFeature.INSTANCE,
-                    longConst(JavaCardDLCost.UNLIMIT_OBSERVER),
-                    CostBand.LAST_RESORT.cost())));
+            ifZero(NON_RECURSIVE_OBSERVER_WITH_SUCCEDENT_POLARITY,
+                add(NonDuplicateAppModPositionFeature.INSTANCE,
+                    longConst(JavaCardDLCost.UNLIMIT_OBSERVER)),
+                add(SMALLEST_FORMULA_IN_ANTECEDENT, NonDuplicateAppModPositionFeature.INSTANCE,
+                    ifZero(ObserverDefinitionRelevantFeature.INSTANCE,
+                        longConst(JavaCardDLCost.UNLIMIT_OBSERVER),
+                        CostBand.LAST_RESORT.cost()))));
 
         setupUserTaclets(d);
 
@@ -550,7 +576,8 @@ public class JavaCardDLStrategy extends JavaAbstractFeatureStrategy
         // the definition can become relevant after the cost was computed
         bindRuleSet(d, "unlimitObserver",
             add(NonDuplicateAppModPositionFeature.INSTANCE,
-                ObserverDefinitionRelevantFeature.INSTANCE));
+                or(NON_RECURSIVE_OBSERVER_WITH_SUCCEDENT_POLARITY,
+                    ObserverDefinitionRelevantFeature.INSTANCE)));
         bindRuleSet(d, "partialInvAxiom", NonDuplicateAppModPositionFeature.INSTANCE);
 
         final int pullOutHeapBound = getHeapSizeBound();

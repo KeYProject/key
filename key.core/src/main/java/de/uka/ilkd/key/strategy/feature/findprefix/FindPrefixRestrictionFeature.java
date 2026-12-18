@@ -51,7 +51,11 @@ public class FindPrefixRestrictionFeature extends BinaryTacletAppFeature {
         // then change the position (on which the checkers are applied)
         // to the parent operator. Repeat until parent is no update
         // application.
-        ALLOW_UPDATE_AS_PARENT(new RemoveParentUpdateModifier());
+        ALLOW_UPDATE_AS_PARENT(new RemoveParentUpdateModifier()),
+        // If the find term is not a formula, then change the position (on which
+        // the checkers are applied) to the smallest formula that contains the
+        // find term.
+        SMALLEST_FORMULA(new SmallestFormulaModifier());
 
         /** wrapped modifier */
         private final Modifier modifier;
