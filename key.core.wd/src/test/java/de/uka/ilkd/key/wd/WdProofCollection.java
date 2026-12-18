@@ -28,7 +28,7 @@ public class WdProofCollection {
          * Defines a statistics file.
          * Path is relative to base directory.
          */
-        settings.setStatisticsFile("build/reports/runallproofs/runStatistics.csv");
+        settings.setStatisticsFile("build/reports/runallproofs/runStatistics_wd.csv");
 
         /*
          * Fork mode setting, can be declared to create subprocesses while running tests declared in

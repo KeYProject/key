@@ -15,6 +15,44 @@ tasks.register('testRunAllWdProofs', Test) {
     }
 }
 
+// The well-definedness gate is a normal JUnit test; the shared parser/baseline/evaluator
+// lives in key.core test fixtures.
+tasks.register('testProofStatisticsWd', Test) {
+    group = 'verification'
+    description = 'Gate well-definedness RunAllProofs proof statistics against the baseline'
+    filter {
+        includeTestsMatching 'de.uka.ilkd.key.wd.ProofStatisticsWdGateTest'
+    }
+    systemProperty 'key.proofStatistics.gate', 'true'
+    def statsRoot = project.findProperty('proofStatisticsRoot')
+    if (statsRoot) {
+        systemProperty 'key.proofStatistics.root', rootProject.file(statsRoot).absolutePath
+    }
+    def baseline = project.findProperty('proofStatisticsBaseline')
+    if (baseline) {
+        systemProperty 'key.proofStatistics.baseline', rootProject.file(baseline).absolutePath
+    }
+    if (project.findProperty('proofStatisticsFailOnAdded') == 'true') {
+        systemProperty 'key.proofStatistics.failOnAdded', 'true'
+    }
+    mustRunAfter 'testRunAllWdProofs'
+}
+
+tasks.register('updateProofStatisticsBaseline', JavaExec) {
+    group = 'verification'
+    description = 'Rewrite the well-definedness proof-statistics baseline from the latest run'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'de.uka.ilkd.key.proof.runallproofs.statistics.ProofStatisticsBaselineUpdater'
+    mustRunAfter 'testRunAllWdProofs'
+    def statsRoot = project.findProperty('proofStatisticsRoot')
+    def baseline = project.findProperty('proofStatisticsBaseline')
+    args '--suite', 'wd',
+         '--statistics', rootProject.file(
+             statsRoot ?: 'key.ui/examples/build/reports/runallproofs').absolutePath,
+         '--baseline', rootProject.file(
+             baseline ?: 'scripts/proofstatistics/baseline.csv').absolutePath
+}
+
 
 def rapDir = layout.buildDirectory.dir("generated-src/rap/").getOrNull()
 sourceSets.test.java.srcDirs(rapDir)
