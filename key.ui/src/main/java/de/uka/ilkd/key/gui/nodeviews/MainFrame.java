@@ -16,6 +16,7 @@ import javax.swing.event.AncestorListener;
 
 import de.uka.ilkd.key.gui.MainWindow;
 import de.uka.ilkd.key.gui.actions.CopyToClipboardAction;
+import de.uka.ilkd.key.settings.ProofIndependentSettings;
 
 /**
  * Central part of MainWindow. Its main purpose is to serve as container for SequentView instances.
@@ -28,7 +29,6 @@ public final class MainFrame extends JPanel {
 
     private final JScrollPane scrollPane = new JScrollPane();
     private SequentView sequentView;
-    private boolean showTacletInfo = false;
 
     public void setSequentView(SequentView component) {
         SequentView oldSequentView = sequentView;
@@ -38,7 +38,7 @@ public final class MainFrame extends JPanel {
             scrollPane.setViewportView(new SequentViewPanel(component));
             scrollPane.getViewport().setViewPosition(oldSequentViewPosition);
 
-            setShowTacletInfo(showTacletInfo);
+            setShowTacletInfo(isShowTacletInfo());
         } else {
             scrollPane.setViewportView(component);
         }
@@ -94,15 +94,16 @@ public final class MainFrame extends JPanel {
     }
 
     public void setShowTacletInfo(boolean showTacletInfo) {
-        this.showTacletInfo = showTacletInfo;
+        ProofIndependentSettings.DEFAULT_INSTANCE.getViewSettings()
+                .setShowTacletInfo(showTacletInfo);
 
         if (sequentView instanceof InnerNodeView view) {
-            view.makeTacletInfoVisible(this.showTacletInfo);
+            view.makeTacletInfoVisible(showTacletInfo);
         }
     }
 
     public boolean isShowTacletInfo() {
-        return showTacletInfo;
+        return ProofIndependentSettings.DEFAULT_INSTANCE.getViewSettings().isShowTacletInfo();
     }
 
     /**

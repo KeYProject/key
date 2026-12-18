@@ -128,6 +128,22 @@ public class ViewSettings extends AbstractPropertiesSettings {
      */
     private static final String PROOF_TREE_TOOLTIP = "ProofTreeTooltips";
 
+    /**
+     * this setting enables/disables the linearized display of the proof tree
+     */
+    private static final String PROOF_TREE_LINEARIZED = "ProofTreeLinearized";
+
+    /**
+     * this setting decides whether "expand all" in the proof tree expands One Step Simplifier
+     * nodes
+     */
+    private static final String PROOF_TREE_EXPAND_OSS_NODES = "ProofTreeExpandOSSNodes";
+
+    /**
+     * this setting enables/disables the taclet info below the sequent of inner nodes
+     */
+    private static final String SHOW_TACLET_INFO = "ShowTacletInfo";
+
     private static final String HIGHLIGHT_ORIGIN = "HighlightOrigin";
     /**
      *
@@ -226,6 +242,12 @@ public class ViewSettings extends AbstractPropertiesSettings {
         createBooleanProperty(SOURCE_VIEW_TOOLTIP, true);
     private final PropertyEntry<Boolean> showProofTreeTooltips =
         createBooleanProperty(PROOF_TREE_TOOLTIP, true);
+    private final PropertyEntry<Boolean> proofTreeLinearized =
+        createBooleanProperty(PROOF_TREE_LINEARIZED, false);
+    private final PropertyEntry<Boolean> proofTreeExpandOSSNodes =
+        createBooleanProperty(PROOF_TREE_EXPAND_OSS_NODES, false);
+    private final PropertyEntry<Boolean> showTacletInfo =
+        createBooleanProperty(SHOW_TACLET_INFO, false);
     private final PropertyEntry<Boolean> highlightOrigin =
         createBooleanProperty(HIGHLIGHT_ORIGIN, true);
     private final PropertyEntry<Set<String>> clutterRules =
@@ -617,6 +639,49 @@ public class ViewSettings extends AbstractPropertiesSettings {
 
     public void setShowProofTreeTooltips(boolean showProofTreeTooltips) {
         this.showProofTreeTooltips.set(showProofTreeTooltips);
+    }
+
+    /**
+     * @return true iff the proof tree continues the main branch of a split on the indentation
+     *         level of its parent
+     */
+    public boolean isProofTreeLinearized() {
+        return proofTreeLinearized.get();
+    }
+
+    /**
+     * @param linearized whether the proof tree is displayed linearized
+     */
+    public void setProofTreeLinearized(boolean linearized) {
+        proofTreeLinearized.set(linearized);
+    }
+
+    /**
+     * @return true iff "expand all" in the proof tree also expands One Step Simplifier nodes
+     */
+    public boolean isProofTreeExpandOSSNodes() {
+        return proofTreeExpandOSSNodes.get();
+    }
+
+    /**
+     * @param expand whether "expand all" in the proof tree also expands One Step Simplifier nodes
+     */
+    public void setProofTreeExpandOSSNodes(boolean expand) {
+        proofTreeExpandOSSNodes.set(expand);
+    }
+
+    /**
+     * @return true iff the taclet info is shown below the sequent of an inner node
+     */
+    public boolean isShowTacletInfo() {
+        return showTacletInfo.get();
+    }
+
+    /**
+     * @param show whether the taclet info is shown below the sequent of an inner node
+     */
+    public void setShowTacletInfo(boolean show) {
+        showTacletInfo.set(show);
     }
 
     public double getUIFontSizeFactor() {

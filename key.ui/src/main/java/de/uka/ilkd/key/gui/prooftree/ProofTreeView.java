@@ -101,15 +101,6 @@ public class ProofTreeView extends JPanel implements TabPanel {
     private static final int MAX_PARTIAL_TREE_UPDATES = 16;
 
     /**
-     * Whether to expand oss nodes when using expand all
-     */
-    private boolean expandOSSNodes = false;
-    /**
-     * Whether the main branch (normal execution) should be inlined into the parent branch.
-     */
-    private boolean linearizedMode = false;
-
-    /**
      * The JTree that is used for actual display and interaction
      */
     final JTree delegateView;
@@ -430,16 +421,25 @@ public class ProofTreeView extends JPanel implements TabPanel {
         }
     }
 
+    /**
+     * @return whether "expand all" also expands One Step Simplifier nodes
+     */
     public boolean isExpandOSSNodes() {
-        return expandOSSNodes;
+        return ProofIndependentSettings.DEFAULT_INSTANCE.getViewSettings()
+                .isProofTreeExpandOSSNodes();
     }
 
     public void setExpandOSSNodes(boolean expandOSSNodes) {
-        this.expandOSSNodes = expandOSSNodes;
+        ProofIndependentSettings.DEFAULT_INSTANCE.getViewSettings()
+                .setProofTreeExpandOSSNodes(expandOSSNodes);
     }
 
+    /**
+     * @return whether the main branch (normal execution) is inlined into the parent branch
+     */
     public boolean isLinearizedMode() {
-        return linearizedMode;
+        return ProofIndependentSettings.DEFAULT_INSTANCE.getViewSettings()
+                .isProofTreeLinearized();
     }
 
     /**
@@ -448,10 +448,10 @@ public class ProofTreeView extends JPanel implements TabPanel {
      * @param linearizedMode whether linearized mode will be active
      */
     public void setLinearizedMode(boolean linearizedMode) {
-        boolean isChange = linearizedMode != this.linearizedMode;
-        this.linearizedMode = linearizedMode;
-        delegateModel.setLinearizedMode(linearizedMode);
-        if (isChange) {
+        boolean isChange = linearizedMode != isLinearizedMode();
+        ProofIndependentSettings.DEFAULT_INSTANCE.getViewSettings()
+                .setProofTreeLinearized(linearizedMode);
+        if (isChange && delegateModel != null) {
             delegateModel.updateTree(null);
         }
     }
@@ -618,16 +618,11 @@ public class ProofTreeView extends JPanel implements TabPanel {
             return; // proof is already loaded
         }
 
-        ProofTreeViewFilter.NodeFilter previousNodeFilter = null;
-        boolean previousNodeFilterState = false;
         if (proof != null) {
             // save old view state
             if (delegateModel != null) { // is it ever not null when proof != null?
                 JScrollPane scroller = (JScrollPane) delegateView.getParent().getParent();
                 expansionState.disconnect();
-                previousNodeFilter = delegateModel.getActiveNodeFilter();
-                previousNodeFilterState =
-                    previousNodeFilter != null && previousNodeFilter.isActive();
                 ProofTreeViewState memorizeProofTreeViewState = new ProofTreeViewState(
                     delegateModel,
                     expansionState.copyState(),
@@ -667,13 +662,8 @@ public class ProofTreeView extends JPanel implements TabPanel {
             }
             Collections.sort(rowsToExpand);
 
-            // restore filters
-            for (var viewFilter : ProofTreeViewFilter.ALL) {
-                setFilter(viewFilter, viewFilter.isActive());
-            }
-
-            // restore node filter
-            delegateModel.setFilter(previousNodeFilter, previousNodeFilterState);
+            // apply the filters selected in the view settings
+            delegateModel.restoreFilters();
 
             // restore selection
             if (memorizedState.selectionPath != null) {

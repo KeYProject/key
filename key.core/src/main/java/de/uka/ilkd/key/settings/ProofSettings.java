@@ -157,6 +157,10 @@ public class ProofSettings {
      * Saves the current settings in this dialog into a configuration file.
      */
     public void saveSettings() {
+        if (PathConfig.DISREGARD_SETTINGS) {
+            // the stored settings were not read, saving would overwrite them with defaults
+            return;
+        }
         try {
             if (!Files.exists(PROVER_CONFIG_FILE)) {
                 Files.createDirectories(PROVER_CONFIG_FILE.getParent());

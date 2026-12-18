@@ -14,6 +14,7 @@ import javax.swing.tree.TreePath;
 
 import de.uka.ilkd.key.gui.prooftree.ProofTreeViewFilter.NodeFilter;
 import de.uka.ilkd.key.proof.*;
+import de.uka.ilkd.key.settings.ProofIndependentSettings;
 
 import org.key_project.prover.sequent.SequentChangeInfo;
 import org.key_project.util.collection.ImmutableList;
@@ -50,7 +51,6 @@ public class GUIProofTreeModel implements TreeModel, java.io.Serializable {
     private boolean attentive = true;
 
     private boolean batchGoalStateChange = false;
-    private boolean linearizedMode = false;
 
     /**
      * construct a GUIProofTreeModel that mirrors the given Proof.
@@ -62,12 +62,7 @@ public class GUIProofTreeModel implements TreeModel, java.io.Serializable {
         this.proof = p;
         proofTreeListener = new ProofTreeListener();
 
-        // set initial active node filter
-        for (ProofTreeViewFilter f : ProofTreeViewFilter.ALL) {
-            if (f instanceof NodeFilter && f.isActive()) {
-                activeNodeFilter = (NodeFilter) f;
-            }
-        }
+        activeNodeFilter = ProofTreeViewFilter.activeNodeFilter();
 
         GoalListener goalListener = new GoalListener() {
 
@@ -277,12 +272,21 @@ public class GUIProofTreeModel implements TreeModel, java.io.Serializable {
                 .anyMatch(ProofTreeViewFilter::isActive);
     }
 
+    /**
+     * @return whether the main branch of a split is continued in the branch of its parent
+     */
     public boolean linearizedModeActive() {
-        return linearizedMode;
+        return ProofIndependentSettings.DEFAULT_INSTANCE.getViewSettings()
+                .isProofTreeLinearized();
     }
 
-    public void setLinearizedMode(boolean active) {
-        this.linearizedMode = active;
+    /**
+     * Adopts the filters selected in the view settings and updates the tree. The view settings
+     * may have changed while this model was not displayed.
+     */
+    public synchronized void restoreFilters() {
+        activeNodeFilter = ProofTreeViewFilter.activeNodeFilter();
+        updateTree((GUIAbstractTreeNode) null);
     }
 
     /**
