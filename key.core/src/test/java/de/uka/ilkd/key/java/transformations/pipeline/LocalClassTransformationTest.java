@@ -96,4 +96,61 @@ class LocalClassTransformationTest {
         assertThat(code).contains("public static final class Runnable__1");
         assertThat(code).contains("implements java.lang.Runnable");
     }
+
+    @Test
+    void preserveLocalClassConstructorArguments() {
+        CompilationUnit cu = transform("""
+                class A {
+                    int m() {
+                        class C {
+                            int x;
+                            C(int v) { x = v; }
+                        }
+                        return new C(42).x;
+                    }
+                }
+                """);
+        String code = cu.toString();
+        assertThat(code).contains("new C(42)");
+        assertThat(code).doesNotContain("new C()");
+    }
+
+    @Test
+    void localClassExplicitConstructorReceivesCapturedArguments() {
+        CompilationUnit cu = transform("""
+                class A {
+                    int m(int base) {
+                        class C {
+                            int x;
+                            C(int v) { x = base + v; }
+                        }
+                        return new C(42).x;
+                    }
+                }
+                """);
+        String code = cu.toString();
+        assertThat(code).contains("C(int v, int base)");
+        assertThat(code).contains("this._outer_final_base = base;");
+        assertThat(code).contains("new C(42, base)");
+    }
+
+    @Test
+    void localClassDelegatingConstructorForwardsCapturedArguments() {
+        CompilationUnit cu = transform("""
+                class A {
+                    int m(int base) {
+                        class C {
+                            int x;
+                            C() { this(1); }
+                            C(int v) { x = base + v; }
+                        }
+                        return new C().x;
+                    }
+                }
+                """);
+        String code = cu.toString();
+        assertThat(code).contains("this(1, base)");
+        assertThat(code).contains("new C(base)");
+        assertThat(code).contains("this._outer_final_base = base;");
+    }
 }
