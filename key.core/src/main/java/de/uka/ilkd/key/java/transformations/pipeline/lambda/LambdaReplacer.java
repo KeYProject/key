@@ -14,26 +14,31 @@ import de.uka.ilkd.key.java.transformations.pipeline.JavaTransformerAbstract;
 import de.uka.ilkd.key.java.transformations.pipeline.TransformationPipelineServices;
 
 import com.github.javaparser.ast.CompilationUnit;
+import com.github.javaparser.ast.DataKey;
 import com.github.javaparser.ast.Modifier;
 import com.github.javaparser.ast.Node;
 import com.github.javaparser.ast.NodeList;
 import com.github.javaparser.ast.body.BodyDeclaration;
 import com.github.javaparser.ast.body.ClassOrInterfaceDeclaration;
 import com.github.javaparser.ast.body.ConstructorDeclaration;
+import com.github.javaparser.ast.body.FieldDeclaration;
 import com.github.javaparser.ast.body.InitializerDeclaration;
 import com.github.javaparser.ast.body.MethodDeclaration;
 import com.github.javaparser.ast.body.Parameter;
 import com.github.javaparser.ast.body.TypeDeclaration;
 import com.github.javaparser.ast.body.VariableDeclarator;
 import com.github.javaparser.ast.expr.AssignExpr;
+import com.github.javaparser.ast.expr.BinaryExpr;
 import com.github.javaparser.ast.expr.CastExpr;
 import com.github.javaparser.ast.expr.ConditionalExpr;
 import com.github.javaparser.ast.expr.Expression;
+import com.github.javaparser.ast.expr.FieldAccessExpr;
 import com.github.javaparser.ast.expr.LambdaExpr;
 import com.github.javaparser.ast.expr.MethodCallExpr;
 import com.github.javaparser.ast.expr.MethodReferenceExpr;
 import com.github.javaparser.ast.expr.Name;
 import com.github.javaparser.ast.expr.NameExpr;
+import com.github.javaparser.ast.expr.NullLiteralExpr;
 import com.github.javaparser.ast.expr.ObjectCreationExpr;
 import com.github.javaparser.ast.expr.SuperExpr;
 import com.github.javaparser.ast.expr.ThisExpr;
@@ -42,9 +47,11 @@ import com.github.javaparser.ast.jml.doc.JmlDoc;
 import com.github.javaparser.ast.jml.doc.JmlDocDeclaration;
 import com.github.javaparser.ast.stmt.BlockStmt;
 import com.github.javaparser.ast.stmt.ExpressionStmt;
+import com.github.javaparser.ast.stmt.IfStmt;
 import com.github.javaparser.ast.stmt.LocalClassDeclarationStmt;
 import com.github.javaparser.ast.stmt.ReturnStmt;
 import com.github.javaparser.ast.stmt.Statement;
+import com.github.javaparser.ast.stmt.ThrowStmt;
 import com.github.javaparser.ast.type.ClassOrInterfaceType;
 import com.github.javaparser.ast.type.Type;
 import com.github.javaparser.ast.type.VoidType;
@@ -101,6 +108,13 @@ import org.jspecify.annotations.Nullable;
  * @author weigl, csicar
  */
 public class LambdaReplacer extends JavaTransformerAbstract {
+
+    /** Data key for the receiver captured by a bound instance method reference. */
+    private static final DataKey<BoundReceiver> BOUND_RECEIVER = new DataKey<>() {
+    };
+
+    private record BoundReceiver(String fieldName, Type type, Expression receiver) {
+    }
 
     public LambdaReplacer(@NonNull TransformationPipelineServices services) {
         super(services);
@@ -160,6 +174,9 @@ public class LambdaReplacer extends JavaTransformerAbstract {
         MethodDeclaration samMethod = samAsMethod(sam, fi, lambda);
         // The lambda parameters bind (positionally) to the SAM parameters.
         bindLambdaParameters(samMethod, lambda);
+        // Rewrite super calls while the lambda body is still attached to the compilation unit,
+        // so that the target method can be resolved; the body is cloned afterwards.
+        rewriteSuperCalls(lambda.getBody(), enclosing, names);
         BlockStmt body = lambdaBody(lambda, sam);
         // Forbid leading JML contract clauses immediately followed by a nested block: whether
         // the clauses describe the lambda or the block is ambiguous (Csiky, Def. 6).
@@ -183,6 +200,16 @@ public class LambdaReplacer extends JavaTransformerAbstract {
         local.setImplementedTypes(NodeList.nodeList(fiTypeSyntax(fi, lambda)));
         local.addMember(samMethod);
 
+        BoundReceiver boundReceiver = lambda.containsData(BOUND_RECEIVER)
+                ? lambda.getData(BOUND_RECEIVER)
+                : null;
+        if (boundReceiver != null) {
+            local.addMember(new FieldDeclaration(
+                new NodeList<>(Modifier.privateModifier(), Modifier.finalModifier()),
+                boundReceiver.type().clone(), boundReceiver.fieldName()));
+            local.addMember(boundReceiverConstructor(className, boundReceiver));
+        }
+
         // A method reference normalized into a lambda (6.2.4) may already carry the copied
         // contract of its target method; merge it with the clauses written in the body.
         LambdaContractSpec refSpec = lambda.containsData(LambdaContractSpec.KEY)
@@ -200,6 +227,9 @@ public class LambdaReplacer extends JavaTransformerAbstract {
 
         ObjectCreationExpr creation = new ObjectCreationExpr();
         creation.setType(className);
+        if (boundReceiver != null) {
+            creation.addArgument(boundReceiver.receiver().clone());
+        }
 
         lambda.replace(creation);
         insertLocalClassDeclaration(local, creation);
@@ -276,6 +306,7 @@ public class LambdaReplacer extends JavaTransformerAbstract {
             ResolvedMethodDeclaration method = mr.resolve();
             boolean isStatic = method.isStatic();
             int paramOffset = 0;
+            BoundReceiver boundReceiver = null;
             if (scope instanceof TypeExpr texpr && resolvesAsType(texpr)) {
                 // T::m — static method of T, or unbound instance method.
                 if (isStatic) {
@@ -306,14 +337,28 @@ public class LambdaReplacer extends JavaTransformerAbstract {
             } else {
                 // Bound instance method: expr::m or this::m. The JavaParser fork lexes a
                 // simple-name receiver such as `s::isEmpty` as a TypeExpr; when that "type"
-                // does not resolve (it is a local variable), the receiver is the expression
-                // and is captured like any other escaped value.
-                Expression receiver = scope instanceof TypeExpr texpr
+                // does not resolve (it is a local variable), the receiver is the expression.
+                Expression receiverExpression = scope instanceof TypeExpr texpr
                         ? new NameExpr(texpr.getType().asString())
                         : scope.clone();
                 for (int i = 0; i < method.getNumberOfParams(); i++) {
                     params.add(
                         new Parameter(typeOf(method.getParam(i).getType(), fi, mr), "p" + i));
+                }
+                Expression receiver;
+                if (scope instanceof SuperExpr) {
+                    // `super::m` has no receiver expression to evaluate or null-check; the
+                    // super call is rewritten to an enclosing-class helper during desugaring.
+                    receiver = receiverExpression;
+                } else {
+                    // JLS 15.13.3 evaluates a bound receiver once at reference creation and
+                    // throws NullPointerException if it is null. Capture it in a field whose
+                    // constructor performs the null check, so the call site passes the
+                    // receiver expression directly as the constructor argument.
+                    Type receiverType = receiverTypeOf(scope, method, fi, mr);
+                    String fieldName = names.freshName("bound_receiver");
+                    receiver = new NameExpr(fieldName);
+                    boundReceiver = new BoundReceiver(fieldName, receiverType, receiverExpression);
                 }
                 MethodCallExpr call = new MethodCallExpr(receiver, mr.getIdentifier());
                 params.forEach(p -> call.addArgument(new NameExpr(p.getNameAsString())));
@@ -321,6 +366,9 @@ public class LambdaReplacer extends JavaTransformerAbstract {
             }
             LambdaExpr lambda =
                 new LambdaExpr(new NodeList<>(params), new ExpressionStmt(body), false);
+            if (boundReceiver != null) {
+                lambda.setData(BOUND_RECEIVER, boundReceiver);
+            }
             // Copy the JML contract of the target method onto the synthetic lambda; the
             // desugaring step turns it into model methods on the generated class (6.2.5).
             LambdaContractSpec spec =
@@ -329,6 +377,159 @@ public class LambdaReplacer extends JavaTransformerAbstract {
                 lambda.setData(LambdaContractSpec.KEY, spec);
             }
             return lambda;
+        }
+    }
+
+    /**
+     * The static type of the receiver expression of a bound method reference. The JavaParser
+     * fork parses a simple-name receiver as a {@code TypeExpr} that does not resolve when the
+     * name denotes a local variable or parameter, so fall back to the declaring type of the
+     * referenced method, which is a supertype of every valid receiver.
+     */
+    private Type receiverTypeOf(Expression scope, ResolvedMethodDeclaration method,
+            ResolvedReferenceType fi, Node where) {
+        ResolvedType rt = tryResolve(scope::calculateResolvedType);
+        if (rt != null) {
+            return typeOf(rt, fi, where);
+        }
+        return services.getType(method.declaringType().getQualifiedName().split("\\."));
+    }
+
+    /**
+     * Builds the constructor of a generated class for a bound method reference. It takes the
+     * receiver as its only parameter and checks it for null before storing it, realizing the
+     * check required by JLS 15.13.3 at reference creation time.
+     */
+    private ConstructorDeclaration boundReceiverConstructor(String className,
+            BoundReceiver bound) {
+        ConstructorDeclaration ctor = new ConstructorDeclaration(
+            new NodeList<>(Modifier.publicModifier()), className);
+        String name = bound.fieldName();
+        ctor.addParameter(bound.type().clone(), name);
+        BlockStmt body = new BlockStmt();
+        body.addStatement(new IfStmt(
+            new BinaryExpr(new NameExpr(name), new NullLiteralExpr(),
+                BinaryExpr.Operator.EQUALS),
+            new ThrowStmt(new ObjectCreationExpr(null,
+                new ClassOrInterfaceType(null, "NullPointerException"), new NodeList<>())),
+            null));
+        body.addStatement(new ExpressionStmt(new AssignExpr(
+            new FieldAccessExpr(new ThisExpr(), name), new NameExpr(name),
+            AssignExpr.Operator.ASSIGN)));
+        ctor.setBody(body);
+        return ctor;
+    }
+
+    // --------------------------------------------------------------------------------
+    // super calls in lambda bodies
+    // --------------------------------------------------------------------------------
+
+    /**
+     * Replaces method calls through {@code super} in a lambda body by calls to generated private
+     * helpers in the enclosing type. The helper itself calls {@code super.m(...)}, where
+     * {@code super} retains its non-virtual meaning; hoisting the lambda class and accessing
+     * the enclosing instance's {@code outer_super} field instead would dispatch virtually to
+     * the override.
+     */
+    private void rewriteSuperCalls(Node node, TypeDeclaration<?> enclosing, NameGenerator names) {
+        if (node instanceof TypeDeclaration<?> || node instanceof LocalClassDeclarationStmt) {
+            return;
+        }
+        if (node instanceof ObjectCreationExpr oce && oce.getAnonymousClassBody().isPresent()) {
+            // Anonymous class bodies introduce their own `super`; only arguments belong to the
+            // enclosing lambda context.
+            for (Expression arg : new ArrayList<>(oce.getArguments())) {
+                rewriteSuperCalls(arg, enclosing, names);
+            }
+            return;
+        }
+        for (Node child : new ArrayList<>(node.getChildNodes())) {
+            rewriteSuperCalls(child, enclosing, names);
+        }
+        if (node instanceof MethodCallExpr call
+                && call.getScope().filter(SuperExpr.class::isInstance).isPresent()) {
+            replaceSuperCall(call, (SuperExpr) call.getScope().orElseThrow(), enclosing, names);
+        }
+    }
+
+    private void replaceSuperCall(MethodCallExpr call, SuperExpr superExpr,
+            TypeDeclaration<?> enclosing, NameGenerator names) {
+        ResolvedMethodDeclaration target;
+        try {
+            target = call.resolve();
+        } catch (RuntimeException e) {
+            throw reportError(call,
+                "Cannot resolve the method called through super in a lambda: %s",
+                e.getMessage());
+        }
+        if (call.getArguments().size() != target.getNumberOfParams()) {
+            throw reportError(call,
+                "Varargs calls through super in a lambda are not supported yet");
+        }
+        NodeList<Parameter> helperParams = new NodeList<>();
+        List<Expression> helperArgs = new ArrayList<>();
+        for (int i = 0; i < target.getNumberOfParams(); i++) {
+            String paramName = "a" + i;
+            Type paramType = representableType(target.getParam(i).getType(), call,
+                "parameter type of the super call target " + target.getSignature());
+            helperParams.add(new Parameter(paramType.clone(), paramName));
+            helperArgs.add(new NameExpr(paramName));
+        }
+        Type returnType;
+        if (target.getReturnType().isVoid()) {
+            returnType = new VoidType();
+        } else {
+            returnType = representableType(target.getReturnType(), call,
+                "return type of the super call target " + target.getSignature());
+        }
+        String helperName = freshSuperHelperName(enclosing, names);
+        MethodCallExpr superCall = new MethodCallExpr(superExpr.clone(), call.getNameAsString());
+        helperArgs.forEach(superCall::addArgument);
+        BlockStmt helperBody = new BlockStmt();
+        if (returnType instanceof VoidType) {
+            helperBody.addStatement(new ExpressionStmt(superCall));
+        } else {
+            helperBody.addStatement(new ReturnStmt(superCall));
+        }
+        MethodDeclaration helper = new MethodDeclaration();
+        helper.setModifiers(NodeList.nodeList(Modifier.privateModifier()));
+        helper.setType(returnType.clone());
+        helper.setName(helperName);
+        helper.setParameters(helperParams);
+        helper.setBody(helperBody);
+        enclosing.addMember(helper);
+
+        MethodCallExpr helperCall = new MethodCallExpr(
+            new ThisExpr(new Name(enclosing.getNameAsString())), helperName);
+        call.getArguments().forEach(arg -> helperCall.addArgument(arg.clone()));
+        call.replace(helperCall);
+    }
+
+    private Type representableType(ResolvedType type, Node where, String what) {
+        if (type.isTypeVariable() || type.isWildcard() || type.isConstraint()) {
+            throw reportError(where,
+                "Cannot represent %s (%s) of a super call in a lambda",
+                what, type.describe());
+        }
+        Type syntax = services.getType(type);
+        if (syntax == null) {
+            throw reportError(where,
+                "Cannot represent %s (%s) of a super call in a lambda",
+                what, type.describe());
+        }
+        return syntax;
+    }
+
+    private String freshSuperHelperName(TypeDeclaration<?> enclosing, NameGenerator names) {
+        while (true) {
+            String candidate = names.freshName("lambda$super");
+            boolean exists = enclosing.getMembers().stream()
+                    .filter(MethodDeclaration.class::isInstance)
+                    .map(member -> ((MethodDeclaration) member).getNameAsString())
+                    .anyMatch(candidate::equals);
+            if (!exists) {
+                return candidate;
+            }
         }
     }
 
