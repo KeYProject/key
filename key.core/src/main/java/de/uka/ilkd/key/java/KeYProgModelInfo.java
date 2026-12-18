@@ -29,8 +29,6 @@ import com.github.javaparser.ast.CompilationUnit;
 import com.github.javaparser.ast.Modifier;
 import com.github.javaparser.ast.Node;
 import com.github.javaparser.ast.body.ClassOrInterfaceDeclaration;
-import com.github.javaparser.ast.expr.ObjectCreationExpr;
-import com.github.javaparser.ast.nodeTypes.NodeWithMembers;
 import com.github.javaparser.ast.nodeTypes.NodeWithModifiers;
 import com.github.javaparser.ast.type.ClassOrInterfaceType;
 import com.github.javaparser.ast.type.PrimitiveType;
@@ -45,8 +43,6 @@ import com.github.javaparser.resolution.model.typesystem.ReferenceTypeImpl;
 import com.github.javaparser.resolution.types.ResolvedReferenceType;
 import com.github.javaparser.resolution.types.ResolvedType;
 import com.github.javaparser.symbolsolver.javaparsermodel.declarations.DefaultConstructorDeclaration;
-import com.github.javaparser.symbolsolver.javaparsermodel.declarations.JavaParserAnnotationDeclaration;
-import com.github.javaparser.symbolsolver.javaparsermodel.declarations.JavaParserMethodDeclaration;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -113,96 +109,24 @@ public class KeYProgModelInfo {
         return rec2key().keYTypes();
     }
 
-    @NonNull
-    private List<ResolvedMethodDeclaration> getAllMethods(KeYJavaType kjt) {
-        var type = rec2key().resolveType(kjt);
-        if (type.isReferenceType()) {
-            var tr = type.asReferenceType();
-
-            if (!tr.getTypeDeclaration().orElseThrow().isAnnotation()) {
-                final List<ResolvedMethodDeclaration> result = new ArrayList<>();
-                collectAllMethods(tr, result);
-                return result;
-            }
-        }
-        return Collections.emptyList();
-    }
-
-    /**
-     * Adds the methods declared in the given type and in its supertypes to the list. The methods
-     * of a type precede the methods of its supertypes.
-     *
-     * @param type a reference type
-     * @param result the list to which the methods are added
-     */
-    private static void collectAllMethods(ResolvedReferenceType type,
-            List<ResolvedMethodDeclaration> result) {
-        final Optional<ResolvedReferenceTypeDeclaration> declaration = type.getTypeDeclaration();
-        if (declaration.isEmpty()) {
-            return;
-        }
-        result.addAll(getDeclaredMethods(declaration.get()));
-        for (ResolvedReferenceType ancestor : type.getDirectAncestors()) {
-            collectAllMethods(ancestor, result);
-        }
-    }
-
-    /**
-     * Returns the methods declared in the given type. Methods that are declared in source code
-     * are in source code order.
-     *
-     * @param type a type declaration
-     * @return the methods declared in the type
-     */
-    private static List<ResolvedMethodDeclaration> getDeclaredMethods(
-            ResolvedReferenceTypeDeclaration type) {
-        final Map<Node, Integer> positions = new IdentityHashMap<>();
-        for (Node member : getMembers(type)) {
-            positions.put(member, positions.size());
-        }
-        final List<ResolvedMethodDeclaration> result = new ArrayList<>(type.getDeclaredMethods());
-        result.sort(Comparator
-                .comparingInt((ResolvedMethodDeclaration method) -> method.toAst()
-                        .map(positions::get).orElse(Integer.MAX_VALUE))
-                .thenComparing(ResolvedMethodDeclaration::getName));
-        return result;
-    }
-
-    /**
-     * Returns the members of a type declaration in source code order.
-     *
-     * @param type a type declaration
-     * @return the members, or the empty list if the type is not declared in source code
-     */
-    private static List<? extends Node> getMembers(ResolvedReferenceTypeDeclaration type) {
-        final Node declaration = type.toAst().orElse(null);
-        if (declaration instanceof NodeWithMembers<?> typeDeclaration) {
-            return typeDeclaration.getMembers();
-        }
-        if (declaration instanceof ObjectCreationExpr anonymousClass) {
-            return anonymousClass.getAnonymousClassBody()
-                    .<List<? extends Node>>map(body -> body).orElse(List.of());
-        }
-        return List.of();
-    }
-
     /**
      * Returns all visible methods that are defined in this
      * class type or any of its supertypes. The methods are
      * in topological order with respect to the inheritance hierarchy.
      * The methods of a type are in source code order.
+     * The list is empty for an annotation type.
      *
      * @return the list of visible methods of this type and its supertypes.
      */
     public List<IProgramMethod> getAllProgramMethods(KeYJavaType kjt) {
-        var methods = getAllMethods(kjt);
-        List<IProgramMethod> result = new ArrayList<>(methods.size());
-        for (var rm : methods) {
-            var declaration = rec2key().resolvedDeclarationToKeY(rm);
-            if (declaration != null) {
-                result.add((IProgramMethod) declaration);
-            }
+        if (kjt.getJavaType() instanceof AnnotationInterfaceDeclaration) {
+            return List.of();
         }
+        final List<IProgramMethod> result =
+            new ArrayList<>(getAllProgramMethodsLocallyDeclared(kjt));
+        getReferenceType(kjt).map(ResolvedReferenceType::getDirectAncestors).orElse(List.of())
+                .stream().map(typeConverter::getKeYJavaType)
+                .forEach(ancestor -> result.addAll(getAllProgramMethods(ancestor)));
         return result;
     }
 
@@ -330,39 +254,18 @@ public class KeYProgModelInfo {
 
     /**
      * Returns the ProgramMethods locally defined within the given
-     * class type. The methods are in source code order.
+     * class type, in source code order. The list is empty for an array type.
      *
      * @param ct a class type.
      */
     public List<ProgramMethod> getAllProgramMethodsLocallyDeclared(KeYJavaType ct) {
-        var result = new ArrayList<ProgramMethod>();
-        var type = getJavaParserType(ct);
-        if (!type.isReferenceType()) {
-            return result;
+        if (ct.getJavaType() instanceof ArrayType
+                || !(ct.getJavaType() instanceof TypeDeclaration declaration)) {
+            return List.of();
         }
-
-        var refType = type.asReferenceType();
-
-        // methods for annotation declarations are currently not implemented in
-        // javaparser
-        if (refType.getTypeDeclaration()
-                .map(d -> d instanceof JavaParserAnnotationDeclaration)
-                .orElse(false)) {
-            return result;
-        }
-
-        var rml = refType.getTypeDeclaration().map(KeYProgModelInfo::getDeclaredMethods)
-                .orElse(List.of());
-        result.ensureCapacity(rml.size());
-        for (ResolvedMethodDeclaration method : rml) {
-            if (method instanceof JavaParserMethodDeclaration) {
-                var element = mapping.resolvedDeclarationToKeY(method);
-                if (element != null) {
-                    result.add((ProgramMethod) element);
-                }
-            }
-        }
-        return result;
+        return declaration.getMembers().stream()
+                .filter(ProgramMethod.class::isInstance).map(ProgramMethod.class::cast)
+                .filter(method -> !method.isConstructor()).toList();
     }
 
     /**
@@ -585,7 +488,7 @@ public class KeYProgModelInfo {
             ResolvedReferenceTypeDeclaration type, List<ResolvedType> argumentTypes,
             ResolvedReferenceTypeDeclaration context, boolean instanceCreation) {
         final List<ResolvedMethodDeclaration> candidates = new ArrayList<>();
-        for (ResolvedMethodDeclaration m : getDeclaredMethods(type)) {
+        for (ResolvedMethodDeclaration m : type.getDeclaredMethods()) {
             if (m.getName().equals(PipelineConstants.CONSTRUCTOR_NORMALFORM_IDENTIFIER)
                     && isAccessible(m.accessSpecifier(), type, context, instanceCreation)) {
                 candidates.add(m);
@@ -770,6 +673,8 @@ public class KeYProgModelInfo {
             }
         }
         res.remove(rtAsTypeDecl);
+        // the order of elemsRec() is not deterministic
+        res.sort(Comparator.comparing(ResolvedTypeDeclaration::getQualifiedName));
         // TODO weigl
         return res;
     }
