@@ -183,6 +183,46 @@ public class GUIProofTreeModelTest {
         return false;
     }
 
+    @Test
+    void ossNodesOfDisplayedBranchesAreExpandedAndCollapsed() {
+        final GUIProofTreeModel model = new GUIProofTreeModel(proof);
+        final JTree tree = new JTree(model);
+        final TreePath root = new TreePath(model.getRoot());
+        // expands the branches, the nodes of the One Step Simplifier stay collapsed
+        ProofTreeExpansionState.expandAllBelow(tree, root, ProofTreePopupFactory::ossPathFilter);
+        final List<TreePath> ossNodes = new ArrayList<>();
+        collectOSSNodes(model, root, ossNodes);
+        assertFalse(ossNodes.isEmpty());
+        assertTrue(ossNodes.stream().noneMatch(tree::isExpanded));
+        final TreePath collapsedBranch = ossNodes.get(ossNodes.size() - 1).getParentPath();
+        tree.collapsePath(collapsedBranch);
+
+        ProofTreeExpansionState.setOSSNodesExpandedBelow(tree, root, true);
+        assertFalse(tree.isExpanded(collapsedBranch));
+        for (TreePath ossNode : ossNodes) {
+            assertEquals(!collapsedBranch.isDescendant(ossNode), tree.isExpanded(ossNode));
+        }
+
+        ProofTreeExpansionState.setOSSNodesExpandedBelow(tree, root, false);
+        assertTrue(ossNodes.stream().noneMatch(tree::isExpanded));
+    }
+
+    private static void collectOSSNodes(TreeModel model, TreePath path, List<TreePath> result) {
+        final Object node = path.getLastPathComponent();
+        for (int i = 0, count = model.getChildCount(node); i < count; i++) {
+            final Object child = model.getChild(node, i);
+            if (model.isLeaf(child)) {
+                continue;
+            }
+            final TreePath childPath = path.pathByAddingChild(child);
+            if (child instanceof GUIProofTreeNode) {
+                result.add(childPath);
+            } else {
+                collectOSSNodes(model, childPath, result);
+            }
+        }
+    }
+
     private static void requestAllChildren(TreeNode node) {
         for (int i = 0, count = node.getChildCount(); i < count; i++) {
             requestAllChildren(node.getChildAt(i));

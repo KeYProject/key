@@ -134,8 +134,7 @@ public class ViewSettings extends AbstractPropertiesSettings {
     private static final String PROOF_TREE_LINEARIZED = "ProofTreeLinearized";
 
     /**
-     * this setting decides whether "expand all" in the proof tree expands One Step Simplifier
-     * nodes
+     * this setting decides whether the proof tree displays One Step Simplifier nodes expanded
      */
     private static final String PROOF_TREE_EXPAND_OSS_NODES = "ProofTreeExpandOSSNodes";
 
@@ -657,14 +656,14 @@ public class ViewSettings extends AbstractPropertiesSettings {
     }
 
     /**
-     * @return true iff "expand all" in the proof tree also expands One Step Simplifier nodes
+     * @return true iff the proof tree displays One Step Simplifier nodes expanded
      */
     public boolean isProofTreeExpandOSSNodes() {
         return proofTreeExpandOSSNodes.get();
     }
 
     /**
-     * @param expand whether "expand all" in the proof tree also expands One Step Simplifier nodes
+     * @param expand whether the proof tree displays One Step Simplifier nodes expanded
      */
     public void setProofTreeExpandOSSNodes(boolean expand) {
         proofTreeExpandOSSNodes.set(expand);

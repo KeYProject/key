@@ -9,6 +9,10 @@ import java.awt.event.*;
 import java.util.*;
 import java.util.List;
 import javax.swing.*;
+import javax.swing.event.TreeExpansionEvent;
+import javax.swing.event.TreeExpansionListener;
+import javax.swing.event.TreeModelEvent;
+import javax.swing.event.TreeModelListener;
 import javax.swing.event.TreeSelectionEvent;
 import javax.swing.event.TreeSelectionListener;
 import javax.swing.plaf.TreeUI;
@@ -171,6 +175,29 @@ public class ProofTreeView extends JPanel implements TabPanel {
      */
     private final ProofTreeSearchBar proofTreeSearchPanel;
 
+    /**
+     * Expands the One Step Simplifier nodes below a changed part of the tree model. The tree
+     * collapses that part when the model changes.
+     */
+    private final TreeModelListener ossExpansionListener = new TreeModelListener() {
+        @Override
+        public void treeNodesChanged(TreeModelEvent e) {
+        }
+
+        @Override
+        public void treeNodesInserted(TreeModelEvent e) {
+        }
+
+        @Override
+        public void treeNodesRemoved(TreeModelEvent e) {
+        }
+
+        @Override
+        public void treeStructureChanged(TreeModelEvent e) {
+            expandDisplayedOSSNodes(e.getTreePath());
+        }
+    };
+
     private int iconHeight = 12;
 
     /**
@@ -274,6 +301,16 @@ public class ProofTreeView extends JPanel implements TabPanel {
         treeSelectionListener = new GUITreeSelectionListener();
         delegateView.addTreeSelectionListener(treeSelectionListener);
         delegateView.setScrollsOnExpand(true);
+        delegateView.addTreeExpansionListener(new TreeExpansionListener() {
+            @Override
+            public void treeExpanded(TreeExpansionEvent event) {
+                expandDisplayedOSSNodes(event.getPath());
+            }
+
+            @Override
+            public void treeCollapsed(TreeExpansionEvent event) {
+            }
+        });
         ToolTipManager.sharedInstance().registerComponent(delegateView);
 
         MouseListener ml = new MouseAdapter() {
@@ -422,16 +459,36 @@ public class ProofTreeView extends JPanel implements TabPanel {
     }
 
     /**
-     * @return whether "expand all" also expands One Step Simplifier nodes
+     * @return whether One Step Simplifier nodes are displayed expanded
      */
     public boolean isExpandOSSNodes() {
         return ProofIndependentSettings.DEFAULT_INSTANCE.getViewSettings()
                 .isProofTreeExpandOSSNodes();
     }
 
+    /**
+     * Sets whether One Step Simplifier nodes are displayed expanded. The displayed nodes are
+     * expanded or collapsed accordingly.
+     *
+     * @param expandOSSNodes whether One Step Simplifier nodes are displayed expanded
+     */
     public void setExpandOSSNodes(boolean expandOSSNodes) {
         ProofIndependentSettings.DEFAULT_INSTANCE.getViewSettings()
                 .setProofTreeExpandOSSNodes(expandOSSNodes);
+        if (delegateModel != null && delegateModel.getRoot() != null) {
+            ProofTreeExpansionState.setOSSNodesExpandedBelow(delegateView,
+                new TreePath(delegateModel.getRoot()), expandOSSNodes);
+        }
+    }
+
+    /**
+     * Expands the One Step Simplifier nodes of the branches that got displayed below the given
+     * path, if the view settings ask for it.
+     */
+    private void expandDisplayedOSSNodes(@Nullable TreePath path) {
+        if (path != null && isExpandOSSNodes()) {
+            ProofTreeExpansionState.setOSSNodesExpandedBelow(delegateView, path, true);
+        }
     }
 
     /**
@@ -631,6 +688,7 @@ public class ProofTreeView extends JPanel implements TabPanel {
                 viewStates.put(proof, memorizeProofTreeViewState);
                 delegateModel.unregister();
                 delegateModel.removeTreeModelListener(proofTreeSearchPanel);
+                delegateModel.removeTreeModelListener(ossExpansionListener);
             }
         }
 
@@ -645,6 +703,8 @@ public class ProofTreeView extends JPanel implements TabPanel {
             }
 
             delegateModel = memorizedState.model;
+            // registered before the tree, which then handles a changed model first
+            delegateModel.addTreeModelListener(ossExpansionListener);
             delegateModel.addTreeModelListener(proofTreeSearchPanel);
             delegateModel.register();
             dropSelectionSilently();

@@ -351,6 +351,36 @@ class ProofTreeExpansionState extends AbstractSet<TreePath> {
 
 
     /**
+     * Expands or collapses the One Step Simplifier nodes displayed below the given path. Only the
+     * expanded branches below the path are visited.
+     *
+     * @param tree the JTree of the ProofTreeView
+     * @param path the path below which the nodes are expanded or collapsed
+     * @param expanded whether the nodes are expanded
+     */
+    static void setOSSNodesExpandedBelow(JTree tree, TreePath path, boolean expanded) {
+        if (!tree.isExpanded(path)) {
+            return;
+        }
+        final TreeModel data = tree.getModel();
+        final Object node = path.getLastPathComponent();
+        for (int i = 0, count = data.getChildCount(node); i < count; i++) {
+            final Object child = data.getChild(node, i);
+            if (data.isLeaf(child)) {
+                continue;
+            }
+            final TreePath childPath = path.pathByAddingChild(child);
+            if (!(child instanceof GUIProofTreeNode)) {
+                setOSSNodesExpandedBelow(tree, childPath, expanded);
+            } else if (expanded) {
+                tree.expandPath(childPath);
+            } else {
+                tree.collapsePath(childPath);
+            }
+        }
+    }
+
+    /**
      * The "extremal paths" of the tree model's subtree starting at path. The extremal paths are
      * those paths that a) are non-leaves and b) have only leaf children, if any. It suffices to
      * know these to know all non-leaf paths in the subtree, and those are the ones that matter for
