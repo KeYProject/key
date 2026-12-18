@@ -14,7 +14,7 @@ final class MyRecord extends Record {
       @*/
     @javax.annotation.processing.Generated("RecordClassBuilder")
     MyRecord(String test) {
-        //Created by RecordClassBuilder.java:221
+        //Created by RecordClassBuilder.java:242
         this.test = test;
     }
 
