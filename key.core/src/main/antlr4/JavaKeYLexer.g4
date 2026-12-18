@@ -32,6 +32,7 @@ DROP_EFFECTLESS_STORES : '\\dropEffectlessStores';
 ENUM_CONST : '\\enumConstant';
 FREELABELIN : '\\freeLabelIn';
 FIELDTYPE : '\\fieldType';
+FIELDJAVATYPE : '\\fieldJavaType';
 FINAL : '\\final';
 ELEMSORT : '\\elemSort';
 HASLABEL : '\\hasLabel';
