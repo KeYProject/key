@@ -143,6 +143,9 @@ public abstract class JavaASTVisitor extends JavaASTWalker implements Visitor {
 
 
     @Override
+    public void performActionOnEmptyMSetLiteral(EmptyMSetLiteral x) { doDefaultAction(x); }
+
+    @Override
     public void performActionOnDLEmbeddedExpression(DLEmbeddedExpression x) {
         doDefaultAction(x);
     }
