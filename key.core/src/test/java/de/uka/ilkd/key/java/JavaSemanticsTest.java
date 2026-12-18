@@ -62,4 +62,10 @@ public class JavaSemanticsTest extends ProblemFolderTest {
     Stream<DynamicTest> constructorAccess() throws Exception {
         return problems("constructorAccess");
     }
+
+    /** Evaluation of the receiver when creating a bound method reference. */
+    @TestFactory
+    Stream<DynamicTest> methodReferences() throws Exception {
+        return problems("methodReferences");
+    }
 }
