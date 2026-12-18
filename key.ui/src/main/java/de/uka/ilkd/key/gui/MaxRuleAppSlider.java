@@ -21,6 +21,12 @@ public class MaxRuleAppSlider extends JSlider {
     private final String text;
     private KeYMediator mediator;
 
+    /**
+     * Whether {@link #refresh()} is moving the slider. The slider has coarse steps: the limit it
+     * shows must not be replaced by the position of the slider.
+     */
+    private boolean refreshing = false;
+
     public MaxRuleAppSlider(KeYMediator mediator, String text) {
         super(HORIZONTAL, 0, MAX_RULE_APPS_LOG10 * 9, 0);
         this.text = text;
@@ -51,6 +57,9 @@ public class MaxRuleAppSlider extends JSlider {
 
         // add change listener
         addChangeListener(e -> {
+            if (refreshing) {
+                return;
+            }
             int val = getPos();
             MaxRuleAppSlider.this.mediator.setMaxAutomaticSteps(val);
             setTitle(val);
@@ -83,10 +92,18 @@ public class MaxRuleAppSlider extends JSlider {
         setBorder(BorderFactory.createTitledBorder(text + ": " + maxRuleApps));
     }
 
+    /**
+     * Shows the step limit of the selected proof. This changes no settings.
+     */
     public void refresh() {
         if (mediator != null) {
             final int steps = mediator.getMaxAutomaticSteps();
-            setPos(steps);
+            refreshing = true;
+            try {
+                setPos(steps);
+            } finally {
+                refreshing = false;
+            }
             setTitle(steps);
         }
     }

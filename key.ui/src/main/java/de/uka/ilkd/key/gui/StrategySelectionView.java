@@ -580,8 +580,7 @@ public final class StrategySelectionView extends JPanel implements TabPanel {
         if (entry == null) {
             return;
         }
-        mediator.getSelectedProof().getSettings().getStrategySettings()
-                .setMaxSteps(entry.maxSteps());
+        mediator.setMaxAutomaticSteps(entry.maxSteps());
         predefChanged = false;
         updateStrategySettings(JAVACARDDL_STRATEGY_NAME, entry.properties());
     }
