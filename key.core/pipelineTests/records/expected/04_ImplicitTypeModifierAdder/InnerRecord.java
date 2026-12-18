@@ -2,6 +2,6 @@ import java.lang.Object;
 
 public class OuterClass {
 
-    final record MyRecord(String test) {
+    final static record MyRecord(String test) {
     }
 }
