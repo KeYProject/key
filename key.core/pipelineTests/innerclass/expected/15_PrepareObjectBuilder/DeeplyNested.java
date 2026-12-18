@@ -46,35 +46,35 @@ public class DeeplyNested {
                 if (!@($classInitialized)) {
                     if (!@($classInitializationInProgress)) {
                         if (!@($classPrepared)) {
-                            //Created by ClassInitializeMethodBuilder.java:196
+                            //Created by ClassInitializeMethodBuilder.java:203
                             @($clprepare());
                         }
                         if (@($classErroneous)) {
                             throw new java.lang.NoClassDefFoundError();
                         }
-                        //Created by ClassInitializeMethodBuilder.java:220
+                        //Created by ClassInitializeMethodBuilder.java:227
                         @($classInitializationInProgress) = true;
                         try {
                             @(java.lang.Object.$clinit());
-                        }//Created by ClassInitializeMethodBuilder.java:171
+                        }//Created by ClassInitializeMethodBuilder.java:178
                          catch (java.lang.Error err) {
-                            //Created by ClassInitializeMethodBuilder.java:131
+                            //Created by ClassInitializeMethodBuilder.java:138
                             @($classInitializationInProgress) = false;
-                            //Created by ClassInitializeMethodBuilder.java:132
+                            //Created by ClassInitializeMethodBuilder.java:139
                             @($classErroneous) = true;
                             throw err;
                         } catch (java.lang.Throwable twa) {
-                            //Created by ClassInitializeMethodBuilder.java:131
+                            //Created by ClassInitializeMethodBuilder.java:138
                             @($classInitializationInProgress) = false;
-                            //Created by ClassInitializeMethodBuilder.java:132
+                            //Created by ClassInitializeMethodBuilder.java:139
                             @($classErroneous) = true;
                             throw new java.lang.ExceptionInInitializerError(twa);
                         }
-                        //Created by ClassInitializeMethodBuilder.java:226
+                        //Created by ClassInitializeMethodBuilder.java:233
                         @($classInitializationInProgress) = false;
-                        //Created by ClassInitializeMethodBuilder.java:228
+                        //Created by ClassInitializeMethodBuilder.java:235
                         @($classErroneous) = false;
-                        //Created by ClassInitializeMethodBuilder.java:230
+                        //Created by ClassInitializeMethodBuilder.java:237
                         @($classInitialized) = true;
                     }
                 }
@@ -134,35 +134,35 @@ public class DeeplyNested {
             if (!@($classInitialized)) {
                 if (!@($classInitializationInProgress)) {
                     if (!@($classPrepared)) {
-                        //Created by ClassInitializeMethodBuilder.java:196
+                        //Created by ClassInitializeMethodBuilder.java:203
                         @($clprepare());
                     }
                     if (@($classErroneous)) {
                         throw new java.lang.NoClassDefFoundError();
                     }
-                    //Created by ClassInitializeMethodBuilder.java:220
+                    //Created by ClassInitializeMethodBuilder.java:227
                     @($classInitializationInProgress) = true;
                     try {
                         @(java.lang.Object.$clinit());
-                    }//Created by ClassInitializeMethodBuilder.java:171
+                    }//Created by ClassInitializeMethodBuilder.java:178
                      catch (java.lang.Error err) {
-                        //Created by ClassInitializeMethodBuilder.java:131
+                        //Created by ClassInitializeMethodBuilder.java:138
                         @($classInitializationInProgress) = false;
-                        //Created by ClassInitializeMethodBuilder.java:132
+                        //Created by ClassInitializeMethodBuilder.java:139
                         @($classErroneous) = true;
                         throw err;
                     } catch (java.lang.Throwable twa) {
-                        //Created by ClassInitializeMethodBuilder.java:131
+                        //Created by ClassInitializeMethodBuilder.java:138
                         @($classInitializationInProgress) = false;
-                        //Created by ClassInitializeMethodBuilder.java:132
+                        //Created by ClassInitializeMethodBuilder.java:139
                         @($classErroneous) = true;
                         throw new java.lang.ExceptionInInitializerError(twa);
                     }
-                    //Created by ClassInitializeMethodBuilder.java:226
+                    //Created by ClassInitializeMethodBuilder.java:233
                     @($classInitializationInProgress) = false;
-                    //Created by ClassInitializeMethodBuilder.java:228
+                    //Created by ClassInitializeMethodBuilder.java:235
                     @($classErroneous) = false;
-                    //Created by ClassInitializeMethodBuilder.java:230
+                    //Created by ClassInitializeMethodBuilder.java:237
                     @($classInitialized) = true;
                 }
             }
@@ -183,7 +183,7 @@ public class DeeplyNested {
 
     interface Holder {
 
-        static class Member {
+        public static class Member {
 
             int a = 1;
 
@@ -224,35 +224,35 @@ public class DeeplyNested {
                 if (!@($classInitialized)) {
                     if (!@($classInitializationInProgress)) {
                         if (!@($classPrepared)) {
-                            //Created by ClassInitializeMethodBuilder.java:196
+                            //Created by ClassInitializeMethodBuilder.java:203
                             @($clprepare());
                         }
                         if (@($classErroneous)) {
                             throw new java.lang.NoClassDefFoundError();
                         }
-                        //Created by ClassInitializeMethodBuilder.java:220
+                        //Created by ClassInitializeMethodBuilder.java:227
                         @($classInitializationInProgress) = true;
                         try {
                             @(java.lang.Object.$clinit());
-                        }//Created by ClassInitializeMethodBuilder.java:171
+                        }//Created by ClassInitializeMethodBuilder.java:178
                          catch (java.lang.Error err) {
-                            //Created by ClassInitializeMethodBuilder.java:131
+                            //Created by ClassInitializeMethodBuilder.java:138
                             @($classInitializationInProgress) = false;
-                            //Created by ClassInitializeMethodBuilder.java:132
+                            //Created by ClassInitializeMethodBuilder.java:139
                             @($classErroneous) = true;
                             throw err;
                         } catch (java.lang.Throwable twa) {
-                            //Created by ClassInitializeMethodBuilder.java:131
+                            //Created by ClassInitializeMethodBuilder.java:138
                             @($classInitializationInProgress) = false;
-                            //Created by ClassInitializeMethodBuilder.java:132
+                            //Created by ClassInitializeMethodBuilder.java:139
                             @($classErroneous) = true;
                             throw new java.lang.ExceptionInInitializerError(twa);
                         }
-                        //Created by ClassInitializeMethodBuilder.java:226
+                        //Created by ClassInitializeMethodBuilder.java:233
                         @($classInitializationInProgress) = false;
-                        //Created by ClassInitializeMethodBuilder.java:228
+                        //Created by ClassInitializeMethodBuilder.java:235
                         @($classErroneous) = false;
-                        //Created by ClassInitializeMethodBuilder.java:230
+                        //Created by ClassInitializeMethodBuilder.java:237
                         @($classInitialized) = true;
                     }
                 }
@@ -298,34 +298,34 @@ public class DeeplyNested {
             if (!@($classInitialized)) {
                 if (!@($classInitializationInProgress)) {
                     if (!@($classPrepared)) {
-                        //Created by ClassInitializeMethodBuilder.java:196
+                        //Created by ClassInitializeMethodBuilder.java:203
                         @($clprepare());
                     }
                     if (@($classErroneous)) {
                         throw new java.lang.NoClassDefFoundError();
                     }
-                    //Created by ClassInitializeMethodBuilder.java:220
+                    //Created by ClassInitializeMethodBuilder.java:227
                     @($classInitializationInProgress) = true;
                     try {
-                    }//Created by ClassInitializeMethodBuilder.java:171
+                    }//Created by ClassInitializeMethodBuilder.java:178
                      catch (java.lang.Error err) {
-                        //Created by ClassInitializeMethodBuilder.java:131
+                        //Created by ClassInitializeMethodBuilder.java:138
                         @($classInitializationInProgress) = false;
-                        //Created by ClassInitializeMethodBuilder.java:132
+                        //Created by ClassInitializeMethodBuilder.java:139
                         @($classErroneous) = true;
                         throw err;
                     } catch (java.lang.Throwable twa) {
-                        //Created by ClassInitializeMethodBuilder.java:131
+                        //Created by ClassInitializeMethodBuilder.java:138
                         @($classInitializationInProgress) = false;
-                        //Created by ClassInitializeMethodBuilder.java:132
+                        //Created by ClassInitializeMethodBuilder.java:139
                         @($classErroneous) = true;
                         throw new java.lang.ExceptionInInitializerError(twa);
                     }
-                    //Created by ClassInitializeMethodBuilder.java:226
+                    //Created by ClassInitializeMethodBuilder.java:233
                     @($classInitializationInProgress) = false;
-                    //Created by ClassInitializeMethodBuilder.java:228
+                    //Created by ClassInitializeMethodBuilder.java:235
                     @($classErroneous) = false;
-                    //Created by ClassInitializeMethodBuilder.java:230
+                    //Created by ClassInitializeMethodBuilder.java:237
                     @($classInitialized) = true;
                 }
             }
@@ -366,35 +366,35 @@ public class DeeplyNested {
         if (!@($classInitialized)) {
             if (!@($classInitializationInProgress)) {
                 if (!@($classPrepared)) {
-                    //Created by ClassInitializeMethodBuilder.java:196
+                    //Created by ClassInitializeMethodBuilder.java:203
                     @($clprepare());
                 }
                 if (@($classErroneous)) {
                     throw new java.lang.NoClassDefFoundError();
                 }
-                //Created by ClassInitializeMethodBuilder.java:220
+                //Created by ClassInitializeMethodBuilder.java:227
                 @($classInitializationInProgress) = true;
                 try {
                     @(java.lang.Object.$clinit());
-                }//Created by ClassInitializeMethodBuilder.java:171
+                }//Created by ClassInitializeMethodBuilder.java:178
                  catch (java.lang.Error err) {
-                    //Created by ClassInitializeMethodBuilder.java:131
+                    //Created by ClassInitializeMethodBuilder.java:138
                     @($classInitializationInProgress) = false;
-                    //Created by ClassInitializeMethodBuilder.java:132
+                    //Created by ClassInitializeMethodBuilder.java:139
                     @($classErroneous) = true;
                     throw err;
                 } catch (java.lang.Throwable twa) {
-                    //Created by ClassInitializeMethodBuilder.java:131
+                    //Created by ClassInitializeMethodBuilder.java:138
                     @($classInitializationInProgress) = false;
-                    //Created by ClassInitializeMethodBuilder.java:132
+                    //Created by ClassInitializeMethodBuilder.java:139
                     @($classErroneous) = true;
                     throw new java.lang.ExceptionInInitializerError(twa);
                 }
-                //Created by ClassInitializeMethodBuilder.java:226
+                //Created by ClassInitializeMethodBuilder.java:233
                 @($classInitializationInProgress) = false;
-                //Created by ClassInitializeMethodBuilder.java:228
+                //Created by ClassInitializeMethodBuilder.java:235
                 @($classErroneous) = false;
-                //Created by ClassInitializeMethodBuilder.java:230
+                //Created by ClassInitializeMethodBuilder.java:237
                 @($classInitialized) = true;
             }
         }

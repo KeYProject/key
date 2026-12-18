@@ -23,10 +23,10 @@ public class TextualJMLAssertStatementTest {
     @ParameterizedTest
     @CsvSource(delimiter = '#', commentCharacter = '´',
         textBlock = """
-                //@ assert true; # true;
-                //@ assert 1 + 2 == 3 && 2 != 3; # 1 + 2 == 3 && 2 != 3;
-                //@ assert (\\forall int j; 0 <= j < 10; true); # (\\forall int j; 0 <= j < 10; true);
-                //@ assert (\\forall int j; 0 <= j < 10; (\\exists int k; 0 <= k < 10; j == k)); # (\\forall int j; 0 <= j < 10; (\\exists int k; 0 <= k < 10; j == k));
+                //@ assert true; # true
+                //@ assert 1 + 2 == 3 && 2 != 3; # 1 + 2 == 3 && 2 != 3
+                //@ assert (\\forall int j; 0 <= j < 10; true); # (\\forall int j; 0 <= j < 10; true)
+                //@ assert (\\forall int j; 0 <= j < 10; (\\exists int k; 0 <= k < 10; j == k)); # (\\forall int j; 0 <= j < 10; (\\exists int k; 0 <= k < 10; j == k))
                 """)
     void assertTextRepr(String input, String text) {
         var constructs = parseMethodLevel(input);

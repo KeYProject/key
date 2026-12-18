@@ -32,6 +32,9 @@ import de.uka.ilkd.key.logic.op.IProgramMethod;
 import de.uka.ilkd.key.logic.op.JModality;
 import de.uka.ilkd.key.logic.op.LocationVariable;
 import de.uka.ilkd.key.logic.op.ProgramVariable;
+import de.uka.ilkd.key.rule.inst.SVInstantiations;
+import de.uka.ilkd.key.rule.metaconstruct.ConstructorCall;
+import de.uka.ilkd.key.rule.metaconstruct.CreateObject;
 
 import org.key_project.util.collection.ImmutableList;
 
@@ -124,8 +127,11 @@ class BasicSymbolicExecutionSnippet extends ReplaceAndRegisterMethod implements 
                 formalArray.toArray(new Expression[formalArray.size()]);
             KeYJavaType forClass = (KeYJavaType) d.get(BasicSnippetData.Key.FOR_CLASS);
             final New n = new New(formalArray2, new TypeRef(forClass), null);
-            final Assignment<?> ca = new BinaryAssignment(selfVar, n);
-            sb = new StatementBlock(ca);
+            // construct what would be produced from rule instanceCreationAssignment
+            final Expression allocated = (Expression) new CreateObject(n).transform(n, d.services,
+                SVInstantiations.EMPTY_SVINSTANTIATIONS)[0];
+            sb = new StatementBlock(new BinaryAssignment(selfVar, allocated),
+                ConstructorCall.execute(selfVar, n, pm, d.services));
         } else {
             final MethodBodyStatement call =
                 new MethodBodyStatement(pm, selfVar, resultVar, formalArray);

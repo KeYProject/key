@@ -22,6 +22,8 @@ import org.key_project.logic.Namespace;
 import org.key_project.logic.op.ParsableVariable;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.Nullable;
+
 
 /**
  * Resolves property calls of any kind. Keeps a list of resolvers doing the actual work, and a stack
@@ -35,6 +37,7 @@ public abstract class SLResolverManager {
     private ImmutableList<SLExpressionResolver> resolvers =
         ImmutableList.nil();
     private final KeYJavaType specInClass;
+    private final @Nullable String sourceName;
     private final LocationVariable selfVar;
     private final TermBuilder tb;
     private final EnclosingClasses enclosingClasses;
@@ -52,15 +55,24 @@ public abstract class SLResolverManager {
     // -------------------------------------------------------------------------
 
     protected SLResolverManager(SLExceptionFactory excManager, KeYJavaType specInClass,
-            LocationVariable selfVar, JavaInfo javaInfo) {
+            @Nullable String sourceName, LocationVariable selfVar, JavaInfo javaInfo) {
         // assert excManager != null;
         this.excManager = excManager;
         this.specInClass = specInClass;
+        this.sourceName = sourceName;
         this.selfVar = selfVar;
         this.tb = javaInfo.getServices().getTermBuilder();
         this.enclosingClasses = javaInfo.enclosingClasses();
     }
 
+
+    /**
+     * Returns the source name of the JML text whose names this manager resolves: the URI of its
+     * file, or {@code null} if it is unknown.
+     */
+    public @Nullable String getSourceName() {
+        return sourceName;
+    }
 
     // -------------------------------------------------------------------------
     // internal methods

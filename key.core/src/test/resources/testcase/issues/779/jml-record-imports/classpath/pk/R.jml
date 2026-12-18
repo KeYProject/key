@@ -1,0 +1,11 @@
+package pk;
+
+import pb.Helper;
+
+public record R(int x) {
+    //@ ghost Helper h;
+
+    /*@ public normal_behavior
+      @ ensures \result == Helper.ONE; @*/
+    public int get();
+}

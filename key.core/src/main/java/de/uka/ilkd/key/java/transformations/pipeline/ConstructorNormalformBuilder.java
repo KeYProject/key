@@ -55,13 +55,16 @@ public class ConstructorNormalformBuilder extends JavaTransformerAbstract {
     }
 
     private ConstructorDeclaration attachEmptyDefaultConstructor(ClassOrInterfaceDeclaration cd) {
+        // The default constructor has the access modifier of its class (JLS 8.8.9).
+        final NodeList<Modifier> access = TransformationPipelineServices.accessModifiers(cd);
         // attach Java original
         if (!cd.isInterface() && cd.getConstructors().isEmpty()) {
-            cd.addConstructor(Modifier.DefaultKeyword.PUBLIC);
+            JavaTransformer.implicitlyDeclared(cd.addConstructor())
+                    .setModifiers(TransformationPipelineServices.cloneList(access));
         }
         // create empty default constructor template for normalform()
         final ConstructorDeclaration constructor = new ConstructorDeclaration();
-        constructor.setModifiers(Modifier.DefaultKeyword.PUBLIC);
+        constructor.setModifiers(access);
         constructor.setBody(new BlockStmt());
         return constructor;
     }
@@ -232,6 +235,11 @@ public class ConstructorNormalformBuilder extends JavaTransformerAbstract {
                         AssignExpr.Operator.ASSIGN);
                     body.addStatement(1, assign);
                 }
+                if (body.containsData(TransformationPipelineServices.KEY_INITIALIZERS_AT)) {
+                    body.setData(TransformationPipelineServices.KEY_INITIALIZERS_AT,
+                        body.getData(TransformationPipelineServices.KEY_INITIALIZERS_AT)
+                                + outerVars.size());
+                }
             }
         }
     }
@@ -248,6 +256,7 @@ public class ConstructorNormalformBuilder extends JavaTransformerAbstract {
             BlockStmt body, int offset) {
         var initializers = services.getInitializers(cd);
         int i = offset + 1; // + 1 as initialisation happens after super(..) call
+        body.setData(TransformationPipelineServices.KEY_INITIALIZERS_AT, i);
         for (Statement initializer : initializers) {
             body.addStatement(i++, initializer.clone());
         }

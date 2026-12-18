@@ -4,8 +4,10 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.java.transformations.pipeline;
 
+import java.lang.annotation.ElementType;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import com.github.javaparser.StaticJavaParser;
@@ -17,6 +19,7 @@ import com.github.javaparser.ast.expr.*;
 import com.github.javaparser.ast.jml.doc.JmlDocModifier;
 import com.github.javaparser.ast.nodeTypes.NodeWithSimpleName;
 import com.github.javaparser.ast.stmt.ReturnStmt;
+import com.github.javaparser.ast.type.ArrayType;
 import com.github.javaparser.ast.type.PrimitiveType;
 import com.github.javaparser.ast.type.Type;
 import org.jspecify.annotations.Nullable;
@@ -40,7 +43,7 @@ public class RecordClassBuilder extends JavaTransformerAbstract {
     public void apply(CompilationUnit cu) {
         cu.walk(RecordDeclaration.class, it -> {
             ClassOrInterfaceDeclaration clazz = transform(it);
-            it.replace(clazz);
+            it.replace(TransformationPipelineServices.withData(it, clazz));
         });
     }
 
@@ -53,24 +56,15 @@ public class RecordClassBuilder extends JavaTransformerAbstract {
         addGenerated(clazz);
 
         for (Parameter parameter : recordDeclaration.getParameters()) {
-            FieldDeclaration field =
-                clazz.addField(parameter.type(), parameter.getNameAsString(), PRIVATE, FINAL);
-            field.getModifiers().addAll(parameter.getModifiers());
+            FieldDeclaration field = componentField(parameter);
+            clazz.addMember(field);
             addGenerated(field);
 
             // only create a getter public final <type> <name>() { return <name>;}
             // unless there is no declaration in the record.
             if (recordDeclaration.getMethodsByName(parameter.getNameAsString()).isEmpty()) {
-                MethodDeclaration getter = clazz.addMethod(parameter.getNameAsString());
-                getter.setType(parameter.type());
-                getter.addModifier(PUBLIC, FINAL);
-                for (var mod : parameter.getModifiers()) {
-                    if (mod.getKeyword() instanceof JmlDocModifier) {
-                        getter.getModifiers().add(mod.clone());
-                    }
-                }
-                getter.getBody().get()
-                        .addStatement(new ReturnStmt(parameter.getNameAsExpression()));
+                MethodDeclaration getter = JavaTransformer.implicitlyDeclared(accessor(parameter));
+                clazz.addMember(getter);
                 addGenerated(getter);
             }
         }
@@ -113,28 +107,31 @@ public class RecordClassBuilder extends JavaTransformerAbstract {
                 .map(it -> it.getType().asString())
                 .toArray(String[]::new);
         var optConstructor = recordDeclaration.getConstructorByParameterTypes(paramTypes);
+        var compactConstructors = recordDeclaration.getCompactConstructors();
         ConstructorDeclaration fullConstructor;
         if (optConstructor.isPresent()) {
             fullConstructor = optConstructor.get();
         } else {
-            fullConstructor = new ConstructorDeclaration();
-            fullConstructor.setName(recordDeclaration.getNameAsString());
-            fullConstructor.setModifiers(PUBLIC);
-            addGenerated(fullConstructor);
-            var body = fullConstructor.getBody().get();
-            for (var parameter : recordDeclaration.getParameters()) {
-                final var p = parameter.clone();
-                fullConstructor.addParameter(p);
-                body.addStatement(
-                    assign(attributeThis(p.getNameAsString()), p.getNameAsExpression()));
+            fullConstructor = canonicalConstructor(recordDeclaration);
+            if (compactConstructors.isEmpty()) {
+                JavaTransformer.implicitlyDeclared(fullConstructor);
+                addGenerated(fullConstructor);
+            } else {
+                // JLS 8.10.4.2: a compact constructor declares the canonical constructor with its
+                // own modifiers and annotations; the canonical constructor takes its place, so
+                // the JML before the compact constructor stays its specification
+                var compact = compactConstructors.getFirst();
+                fullConstructor.setModifiers(compact.getModifiers());
+                fullConstructor.setAnnotations(compact.getAnnotations());
+                compact.replace(TransformationPipelineServices.withData(compact, fullConstructor));
             }
         }
 
-        for (var compactConstructor : recordDeclaration.getCompactConstructors()) {
+        for (var compactConstructor : compactConstructors) {
             fullConstructor.getBody().get().getStatements().add(0, compactConstructor.getBody());
         }
 
-        for (var compactConstructor : recordDeclaration.getCompactConstructors()) {
+        for (var compactConstructor : compactConstructors) {
             compactConstructor.remove();
         }
 
@@ -155,7 +152,111 @@ public class RecordClassBuilder extends JavaTransformerAbstract {
                 assignable this.*;
                 """.formatted(fieldParamEqual));
 
-        clazz.addMember(fullConstructor);
+        // A canonical constructor that the record declares, also by a compact constructor, is one
+        // of the record's members, which are added to the class after its JML comment.
+        if (optConstructor.isEmpty() && compactConstructors.isEmpty()) {
+            clazz.addMember(fullConstructor);
+        }
+    }
+
+    /**
+     * Creates the field that a record declares implicitly for a record component (JLS 8.10.3):
+     * private and final, with the name and the declared type of the component, the modifiers of
+     * the component, and the annotations of the component that apply to fields or types.
+     *
+     * @param component the record component; its modifiers move to the field
+     * @return the field, not yet a member of a type
+     */
+    static FieldDeclaration componentField(Parameter component) {
+        FieldDeclaration field = new FieldDeclaration(Modifier.createModifierList(PRIVATE, FINAL),
+            new VariableDeclarator(declaredType(component), component.getNameAsString()));
+        field.getModifiers().addAll(component.getModifiers());
+        field.setAnnotations(propagatedAnnotations(component, ElementType.FIELD));
+        return field;
+    }
+
+    /**
+     * Creates the accessor method that a record declares implicitly for a record component (JLS
+     * 8.10.3): public, with the name and the declared type of the component, the annotations of
+     * the component that apply to methods or types, and a body that returns the component field.
+     * It is also final, as every method of a record class (JLS 8.10, 8.4.3.3), and it has the JML
+     * modifiers of the component.
+     *
+     * @param component the record component
+     * @return the accessor method, not yet a member of a type
+     */
+    static MethodDeclaration accessor(Parameter component) {
+        MethodDeclaration accessor = new MethodDeclaration(new NodeList<>(),
+            declaredType(component), component.getNameAsString());
+        accessor.addModifier(PUBLIC);
+        accessor.getModifiers().add(JavaTransformer.addedByKey(new Modifier(FINAL)));
+        accessor.setAnnotations(propagatedAnnotations(component, ElementType.METHOD));
+        for (var modifier : component.getModifiers()) {
+            if (modifier.getKeyword() instanceof JmlDocModifier) {
+                accessor.getModifiers().add(modifier.clone());
+            }
+        }
+        accessor.getBody().get().addStatement(new ReturnStmt(component.getNameAsExpression()));
+        return accessor;
+    }
+
+    /**
+     * Creates the canonical constructor that a record declares implicitly (JLS 8.10.4): with the
+     * access modifier of the record, a parameter for each record component, and a body that
+     * assigns each parameter to its component field. A parameter has the annotations of its
+     * component that apply to parameters or types.
+     *
+     * @param record the record declaration
+     * @return the canonical constructor, not yet a member of a type
+     */
+    static ConstructorDeclaration canonicalConstructor(RecordDeclaration record) {
+        ConstructorDeclaration constructor = new ConstructorDeclaration();
+        constructor.setName(record.getNameAsString());
+        constructor.setModifiers(TransformationPipelineServices.accessModifiers(record));
+        var body = constructor.getBody().get();
+        for (var component : record.getParameters()) {
+            final var parameter = component.clone();
+            parameter.setAnnotations(propagatedAnnotations(component, ElementType.PARAMETER));
+            constructor.addParameter(parameter);
+            body.addStatement(assign(attributeThis(parameter.getNameAsString()),
+                parameter.getNameAsExpression()));
+        }
+        return constructor;
+    }
+
+    /**
+     * Returns the declared type of a record component: for a variable arity record component the
+     * array type of its type, otherwise its type (JLS 8.10.1).
+     */
+    private static Type declaredType(Parameter component) {
+        Type type = component.getType().clone();
+        if (!component.isVarArgs()) {
+            return type;
+        }
+        NodeList<AnnotationExpr> annotations = new NodeList<>();
+        component.getVarArgsAnnotations().forEach(it -> annotations.add(it.clone()));
+        return new ArrayType(type, ArrayType.Origin.TYPE, annotations);
+    }
+
+    /**
+     * Returns copies of the annotations of a record component that apply to a member that the
+     * component implies: those whose annotation interface is applicable in the declaration context
+     * of the member or in type contexts (JLS 8.10.3, 8.10.4).
+     *
+     * @param component the record component
+     * @param context the declaration context of the member: a field, a method or a parameter
+     */
+    private static NodeList<AnnotationExpr> propagatedAnnotations(Parameter component,
+            ElementType context) {
+        NodeList<AnnotationExpr> result = new NodeList<>();
+        for (AnnotationExpr annotation : component.getAnnotations()) {
+            Set<ElementType> contexts =
+                TransformationPipelineServices.applicableContexts(annotation);
+            if (contexts.contains(context) || contexts.contains(ElementType.TYPE_USE)) {
+                result.add(annotation.clone());
+            }
+        }
+        return result;
     }
 
     private void createToString(RecordDeclaration recordDeclaration,
@@ -163,7 +264,7 @@ public class RecordClassBuilder extends JavaTransformerAbstract {
         boolean hasNoToString = recordDeclaration.getMethodsBySignature("toString").isEmpty();
         if (hasNoToString) {
             MethodDeclaration toString = clazz.addMethod("toString", PUBLIC, FINAL, JML_NON_NULL);
-            toString.addAnnotation(Override.class);
+            JavaTransformer.addedByKey(toString.addAndGetAnnotation(Override.class));
             toString.setType(String.class);
             ConcatBuilder concatBuilder = new ConcatBuilder();
             concatBuilder.addStr(clazz.getNameAsString() + "[");
@@ -178,7 +279,7 @@ public class RecordClassBuilder extends JavaTransformerAbstract {
             }
             concatBuilder.addStr("]");
             toString.getBody().get().addStatement(new ReturnStmt(concatBuilder.expr));
-            addGenerated(toString);
+            addGenerated(JavaTransformer.implicitlyDeclared(toString));
         }
     }
 
@@ -187,14 +288,14 @@ public class RecordClassBuilder extends JavaTransformerAbstract {
         boolean hasNoHashcode = recordDeclaration.getMethodsBySignature("hashCode").isEmpty();
         if (hasNoHashcode) {
             MethodDeclaration hashCode = clazz.addMethod("hashCode", PUBLIC, FINAL);
-            hashCode.addAnnotation(Override.class);
+            JavaTransformer.addedByKey(hashCode.addAndGetAnnotation(Override.class));
             hashCode.setType(Integer.TYPE);
             List<Expression> args = recordDeclaration.getParameters()
                     .stream().map(NodeWithSimpleName::getNameAsExpression)
                     .map(it -> (Expression) it)
                     .toList();
             hashCode.setBody(null);
-            addGenerated(hashCode);
+            addGenerated(JavaTransformer.implicitlyDeclared(hashCode));
 
             services.attachSpec(hashCode, """
                     public normal_behavior
@@ -212,7 +313,7 @@ public class RecordClassBuilder extends JavaTransformerAbstract {
                     && recordDeclaration.getMethodsBySignature("equals", "Object").isEmpty();
         if (hasNoEquals) {
             MethodDeclaration equals = clazz.addMethod("equals", PUBLIC, FINAL);
-            equals.addAnnotation(Override.class);
+            JavaTransformer.addedByKey(equals.addAndGetAnnotation(Override.class));
             equals.setType(Boolean.TYPE);
             Type tObject = StaticJavaParser.parseType("java.lang.Object");
             var mods = new NodeList<Modifier>(/* new Modifier(JML_NULLABLE) */);
@@ -274,7 +375,7 @@ public class RecordClassBuilder extends JavaTransformerAbstract {
              *
              * body.addStatement(mark(new ReturnStmt(new BooleanLiteralExpr(true))));
              */
-            addGenerated(equals);
+            addGenerated(JavaTransformer.implicitlyDeclared(equals));
         }
         return hasNoEquals;
     }

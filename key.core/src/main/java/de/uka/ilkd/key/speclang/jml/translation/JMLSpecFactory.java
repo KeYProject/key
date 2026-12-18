@@ -383,14 +383,22 @@ public class JMLSpecFactory {
         return null;
     }
 
-    /*
-     * Create variables for self, parameters, result, exception, and the map for atPre-Functions
+    /**
+     * Creates the variables for self, the parameters, the result, the exception and the heaps
+     * before the method call. The parameter variables have the names in the method declaration.
+     *
+     * @param pm the method
+     * @return the variables
      */
-
     public ProgramVariableCollection createProgramVariables(IProgramMethod pm) {
+        return createProgramVariables(pm, tb.paramVars(pm, false));
+    }
+
+    private ProgramVariableCollection createProgramVariables(IProgramMethod pm,
+            ImmutableList<LocationVariable> paramVars) {
         ProgramVariableCollection progVar = new ProgramVariableCollection();
         progVar.selfVar = tb.selfVar(pm, new TypeRef(pm.getContainerType()), false);
-        progVar.paramVars = tb.paramVars(pm, false);
+        progVar.paramVars = paramVars;
         progVar.resultVar = tb.resultVar(pm, false);
         progVar.excVar = pm.isModel() ? null : tb.excVar(pm, false);
 
@@ -402,6 +410,28 @@ public class JMLSpecFactory {
             progVar.atPres.put(h, tb.var(lv));
         }
         return progVar;
+    }
+
+    /**
+     * Creates the parameter variables of a method under the names that a specification case uses
+     * for the parameters.
+     *
+     * @param pm the method
+     * @param specCase the specification case of the method
+     * @return the parameter variables in parameter order
+     */
+    private ImmutableList<LocationVariable> paramVars(IProgramMethod pm,
+            TextualJMLSpecCase specCase) {
+        ImmutableList<String> names = specCase.getParameterNames();
+        if (names == null) {
+            return tb.paramVars(pm, false);
+        }
+        ImmutableList<LocationVariable> result = ImmutableList.nil();
+        for (int i = 0; i < pm.getNumParams(); i++) {
+            result = result.append(
+                tb.locationVariable(names.get(i), new TypeRef(pm.getParamType(i)), false));
+        }
+        return result;
     }
 
     private static @Nullable SpecMathMode specMathModeFromModifiers(
@@ -1307,7 +1337,8 @@ public class JMLSpecFactory {
         // post
         // condition
 
-        ProgramVariableCollection progVars = createProgramVariables(pm);
+        ProgramVariableCollection progVars =
+            createProgramVariables(pm, paramVars(pm, textualSpecCase));
         var context = Context.inMethodWithSelfVar(pm, progVars.selfVar);
         ContractClauses clauses =
             translateJMLClauses(textualSpecCase, context, progVars, originalBehavior);

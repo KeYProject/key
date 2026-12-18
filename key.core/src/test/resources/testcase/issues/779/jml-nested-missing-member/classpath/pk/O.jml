@@ -1,0 +1,8 @@
+package pk;
+
+public class O {
+    public static class In {
+        public int a;
+        public int b;
+    }
+}

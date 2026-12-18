@@ -1859,10 +1859,9 @@ public class PrettyPrinter implements Visitor {
         } else {
             var context = x.getParserContext();
             if (context != null) {
-                // remove all whitespaces (\n\f\t...) with an empty space
-                var text = context.getText();
-                text = text.substring(4, text.length() - 1);
-                layouter.print(text);
+                layouter.print(context.getAssignee().getText());
+                layouter.print(" = ");
+                layouter.print(context.getValue().getText());
             }
         }
         layouter.end();

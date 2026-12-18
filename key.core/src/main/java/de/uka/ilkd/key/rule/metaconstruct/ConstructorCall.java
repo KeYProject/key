@@ -7,10 +7,12 @@ package de.uka.ilkd.key.rule.metaconstruct;
 import java.util.ArrayList;
 import java.util.List;
 
+import de.uka.ilkd.key.java.JavaInfo;
 import de.uka.ilkd.key.java.KeYJavaASTFactory;
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.ProgramElement;
 import de.uka.ilkd.key.java.ast.Statement;
+import de.uka.ilkd.key.java.ast.StatementBlock;
 import de.uka.ilkd.key.java.ast.abstraction.ArrayType;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.declaration.ClassDeclaration;
@@ -24,11 +26,12 @@ import de.uka.ilkd.key.java.transformations.pipeline.PipelineConstants;
 import de.uka.ilkd.key.logic.op.IProgramMethod;
 import de.uka.ilkd.key.logic.op.ProgramVariable;
 import de.uka.ilkd.key.rule.inst.SVInstantiations;
-import de.uka.ilkd.key.util.Debug;
 
 import org.key_project.logic.Name;
 import org.key_project.logic.op.sv.SchemaVariable;
 import org.key_project.util.collection.ImmutableList;
+
+import org.jspecify.annotations.Nullable;
 
 /**
  * The constructor call meta construct is used to handle a allocation expression like
@@ -45,6 +48,9 @@ public class ConstructorCall extends ProgramTransformer {
     private final SchemaVariable newObjectSV;
     private final ProgramVariable newObjectVar;
 
+    /** The called constructor, or null if the class instance creation expression determines it. */
+    private final @Nullable IProgramMethod constructor;
+
     /**
      * @param name
      *        Constructor Name.
@@ -57,6 +63,7 @@ public class ConstructorCall extends ProgramTransformer {
         super(name, consRef);
         this.newObjectSV = newObjectSV;
         newObjectVar = null;
+        constructor = null;
     }
 
     @Override
@@ -78,13 +85,35 @@ public class ConstructorCall extends ProgramTransformer {
     }
 
     /**
-     * Used to programmatically produce this statement. There is no schema variable instantiation,
-     * since we have a concrete variable.
+     * Used to programmatically produce the call of a given constructor. There is no schema variable
+     * instantiation, since we have a concrete variable.
      */
-    public ConstructorCall(ProgramVariable pv, New n) {
+    private ConstructorCall(ProgramVariable pv, New n, IProgramMethod constructor) {
         super(new Name(CONSTRUCTOR_CALL), n);
         newObjectSV = null;
         newObjectVar = pv;
+        this.constructor = constructor;
+    }
+
+    /**
+     * Returns the statements of a proof obligation that execute a constructor for an allocated
+     * object: the call of the constructor and the assignment that marks the object as initialized.
+     * The proof obligation is about this constructor. It is called without a lookup, and its
+     * access does not matter.
+     *
+     * @param object the variable that holds the allocated object
+     * @param creation the class instance creation expression with the arguments of the constructor
+     * @param constructor the constructor
+     * @param services the services
+     * @return the statements
+     */
+    public static StatementBlock execute(ProgramVariable object, New creation,
+            IProgramMethod constructor, Services services) {
+        final SVInstantiations svInst = SVInstantiations.EMPTY_SVINSTANTIATIONS;
+        return new StatementBlock(
+            (Statement) new ConstructorCall(object, creation, constructor)
+                    .transform(creation, services, svInst)[0],
+            (Statement) new PostWork(object).transform(object, services, svInst)[0]);
     }
 
     /*
@@ -140,13 +169,11 @@ public class ConstructorCall extends ProgramTransformer {
         for (Expression argument : arguments) {
             argumentVariables.add(EvaluateArgs.evaluate(argument, evaluatedArgs, services, ec));
         }
-        // get init method
-        // (deliberately using classType itself as the "context type", in order
-        // to allow public calls to private init methods)
-        final IProgramMethod init = services.getJavaInfo().getProgramMethod(classType,
-            PipelineConstants.CONSTRUCTOR_NORMALFORM_IDENTIFIER,
-            argumentVariables.stream().map(ProgramVariable::getKeYJavaType).toList(), classType);
-        Debug.assertTrue(init != null, "Call to non-existent constructor.");
+        final IProgramMethod init = constructor != null
+                ? services.getJavaInfo().getNormalForm(constructor)
+                : calledNormalForm(classType,
+                    argumentVariables.stream().map(ProgramVariable::getKeYJavaType).toList(), ec,
+                    services);
         final List<ProgramVariable> initArguments =
             variableArityArguments(init, argumentVariables, evaluatedArgs, services, ec);
         final MethodBodyStatement mbs = KeYJavaASTFactory.methodBody(null, newObject, init,
@@ -161,6 +188,36 @@ public class ConstructorCall extends ProgramTransformer {
         return stmnts;
     }
 
+
+    /**
+     * Returns the normal form of the constructor that a class instance creation expression calls.
+     *
+     * @param classType the class of the created object
+     * @param argumentTypes the types of the arguments of the normal form
+     * @param ec the execution context of the expression
+     * @param services the services
+     * @return the normal form
+     * @throws IllegalStateException if no accessible constructor is applicable; this is a
+     *         compile-time error in Java (JLS 15.9.3)
+     */
+    private static IProgramMethod calledNormalForm(KeYJavaType classType,
+            List<KeYJavaType> argumentTypes, @Nullable ExecutionContext ec, Services services) {
+        final JavaInfo javaInfo = services.getJavaInfo();
+        final KeYJavaType caller = javaInfo.getContainingClass(ec);
+        final IProgramMethod init =
+            javaInfo.getNormalFormOfInstanceCreation(classType, argumentTypes, caller);
+        if (init != null) {
+            return init;
+        }
+        throw new IllegalStateException("No constructor of " + classType.getFullName()
+            + " is applicable to the argument types "
+            + argumentTypes.stream().map(KeYJavaType::getFullName).toList()
+            + " and accessible from "
+            + (caller.equals(javaInfo.getContainingClass(null))
+                    ? "the program of a problem, which is code of a class in the unnamed package"
+                    : caller.getFullName())
+            + " (JLS 15.9.3, 6.6.1).");
+    }
 
     /**
      * Returns the arguments of a call of {@code init}. For a variable arity method the trailing

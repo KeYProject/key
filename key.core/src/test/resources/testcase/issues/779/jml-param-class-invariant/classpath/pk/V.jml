@@ -1,0 +1,8 @@
+package pk;
+
+public class V {
+    //@ public invariant y >= 0;
+    /*@ public normal_behavior
+      @ ensures \result == y; @*/
+    public int f(int y);
+}

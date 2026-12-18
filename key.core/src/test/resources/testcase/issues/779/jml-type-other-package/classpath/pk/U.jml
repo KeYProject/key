@@ -1,0 +1,9 @@
+package pk;
+
+public class U {
+    public /*@ nullable @*/ b.Box f;
+
+    /*@ public normal_behavior
+      @ ensures \result == 0; @*/
+    public int m(b.Box p);
+}

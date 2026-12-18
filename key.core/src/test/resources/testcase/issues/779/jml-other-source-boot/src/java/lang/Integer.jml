@@ -1,0 +1,8 @@
+package java.lang;
+
+public final class Integer implements java.lang.Comparable {
+    /*@ public normal_behavior
+      @ ensures true;
+      @*/
+    public int intValue();
+}

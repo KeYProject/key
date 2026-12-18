@@ -16,6 +16,7 @@ import de.uka.ilkd.key.java.ast.abstraction.Field;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.declaration.*;
 import de.uka.ilkd.key.java.loader.JP2KeYTypeConverter;
+import de.uka.ilkd.key.java.loader.JmlScope;
 import de.uka.ilkd.key.java.transformations.pipeline.PipelineConstants;
 import de.uka.ilkd.key.logic.op.IProgramMethod;
 import de.uka.ilkd.key.logic.op.ProgramMethod;
@@ -34,7 +35,6 @@ import com.github.javaparser.ast.type.PrimitiveType;
 import com.github.javaparser.ast.type.Type;
 import com.github.javaparser.resolution.MethodUsage;
 import com.github.javaparser.resolution.TypeSolver;
-import com.github.javaparser.resolution.UnsolvedSymbolException;
 import com.github.javaparser.resolution.declarations.*;
 import com.github.javaparser.resolution.logic.ConstructorResolutionLogic;
 import com.github.javaparser.resolution.logic.MethodResolutionCapability;
@@ -154,19 +154,33 @@ public class KeYProgModelInfo {
      * @return the type, or null if no type with this name is in scope
      */
     public @Nullable KeYJavaType resolveType(String shortName, KeYJavaType context) {
-        final ClassOrInterfaceType type = new ClassOrInterfaceType(null, shortName);
+        return resolveType(shortName, context, null);
+    }
+
+    /**
+     * Returns the type that a name of a JML text denotes in the body of a class, as by
+     * {@link #resolveType(String, KeYJavaType)}. A name that the {@code .jml} file of the class
+     * writes is resolved in the scope of the {@code .jml} file (see
+     * {@link JmlScope#resolveName(String, com.github.javaparser.ast.body.TypeDeclaration)}): with
+     * the imports of the {@code .jml} file; those of the {@code .java} file do not apply.
+     *
+     * @param shortName the name
+     * @param context the class
+     * @param sourceName the source name of the JML text: the URI of its file, or {@code null}
+     * @return the type, or null if no type with this name is in scope
+     */
+    public @Nullable KeYJavaType resolveType(String shortName, KeYJavaType context,
+            @Nullable String sourceName) {
         Node contextTypeDeclaration = getReferenceType(context)
                 .flatMap(ResolvedReferenceType::getTypeDeclaration).orElseThrow().toAst()
                 .orElseThrow();
-        try {
-            type.setParentNode(contextTypeDeclaration);
-            var rtype = type.resolve();
-            return typeConverter.getKeYJavaType(rtype);
-        } catch (UnsolvedSymbolException e) {
-            return null;
-        } finally {
-            contextTypeDeclaration.remove(type);
-        }
+        final ResolvedType resolved =
+            contextTypeDeclaration instanceof com.github.javaparser.ast.body.TypeDeclaration<?> declaration
+                    && declaration.containsData(JmlScope.KEY)
+                    && declaration.getData(JmlScope.KEY).isScopeOf(sourceName)
+                            ? declaration.getData(JmlScope.KEY).resolveName(shortName, declaration)
+                            : JmlScope.resolveAt(shortName, contextTypeDeclaration);
+        return resolved == null ? null : typeConverter.getKeYJavaType(resolved);
     }
 
     private Optional<CompilationUnit> getCompilationUnit(KeYJavaType kjt) {
@@ -321,12 +335,16 @@ public class KeYProgModelInfo {
      *
      * @param ct the KeYJavyType where to look for the constructor
      * @param signature IList<KeYJavaType> representing the signature of the constructor
+     * @param context the class that contains the call
+     * @param instanceCreation whether a class instance creation expression without class body
+     *        calls the constructor; it accesses a protected constructor only in the package of
+     *        the constructor (JLS 6.6.2.2)
      * @return the most specific constructor declared in the given type
      */
     @Nullable
     public IProgramMethod getConstructor(KeYJavaType ct, ImmutableList<KeYJavaType> signature,
             KeYJavaType context,
-            TypeSolver typeSolver) {
+            TypeSolver typeSolver, boolean instanceCreation) {
         var rt = getJavaParserType(ct).asReferenceType().getTypeDeclaration();
         if (rt.isPresent()) {
             List<ResolvedType> sig = signature.stream().map(this::getJavaParserType).toList();
@@ -334,8 +352,8 @@ public class KeYProgModelInfo {
             List<ResolvedConstructorDeclaration> constructors = rt.get().getConstructors();
 
             SymbolReference<ResolvedConstructorDeclaration> constructor =
-                ConstructorResolutionLogic.findMostApplicable(filterVisible(constructors, context),
-                    sig, typeSolver);
+                ConstructorResolutionLogic.findMostApplicable(
+                    filterVisible(constructors, context, instanceCreation), sig, typeSolver);
             Optional<ResolvedConstructorDeclaration> resolvedConstructorDeclaration =
                 constructor.getDeclaration();
 
@@ -351,33 +369,19 @@ public class KeYProgModelInfo {
         return null;
     }
 
+    /**
+     * Returns the constructors that are accessible from {@code context} (JLS 6.6.1), see
+     * {@link #isAccessible}.
+     */
     private List<ResolvedConstructorDeclaration> filterVisible(
             List<ResolvedConstructorDeclaration> constructors,
-            KeYJavaType context) {
+            KeYJavaType context, boolean instanceCreation) {
         final ResolvedReferenceTypeDeclaration invocationContext =
             getJavaParserType(context).asReferenceType().getTypeDeclaration().get();
-        ArrayList<ResolvedConstructorDeclaration> result = new ArrayList<>(constructors);
-        for (ResolvedConstructorDeclaration cons : constructors) {
-            ResolvedReferenceTypeDeclaration containerType = cons.declaringType();
-            if (containerType.internalTypes().stream().noneMatch(
-                (internalType) -> internalType.getQualifiedName().equals(context.getFullName()))) {
-                AccessSpecifier constructorVisibility = cons.accessSpecifier();
-                if (constructorVisibility == AccessSpecifier.PRIVATE
-                        && !context.getFullName().equals(containerType.getQualifiedName())) {
-                    result.remove(cons);
-                } else {
-                    boolean samePackage =
-                        containerType.getPackageName().equals(invocationContext.getPackageName());
-                    if (constructorVisibility == AccessSpecifier.PROTECTED
-                            && !containerType.isAssignableBy(invocationContext) && !samePackage) {
-                        result.remove(cons);
-                    } else if (constructorVisibility == AccessSpecifier.NONE && !samePackage) {
-                        result.remove(cons);
-                    }
-                }
-            }
-        }
-        return result;
+        return constructors.stream()
+                .filter(cons -> isAccessible(cons.accessSpecifier(), cons.declaringType(),
+                    invocationContext, instanceCreation))
+                .toList();
     }
 
     /**
@@ -449,6 +453,27 @@ public class KeYProgModelInfo {
     public @Nullable IProgramMethod getProgramMethod(
             @NonNull KeYJavaType ct, String name,
             Iterable<KeYJavaType> signature, KeYJavaType context) {
+        return getProgramMethod(ct, name, signature, context, false);
+    }
+
+    /**
+     * Returns the normal form {@code $init} of the constructor that a class instance creation
+     * expression without class body calls, for the given argument types. A protected constructor
+     * is accessible to it only in its package (JLS 6.6.2.2).
+     *
+     * @param ct the class of the created object
+     * @param signature the types of the arguments of the normal form
+     * @param context the class that contains the class instance creation expression
+     * @return the normal form, or null if no accessible constructor is applicable
+     */
+    public @Nullable IProgramMethod getNormalFormOfInstanceCreation(@NonNull KeYJavaType ct,
+            Iterable<KeYJavaType> signature, KeYJavaType context) {
+        return getProgramMethod(ct, PipelineConstants.CONSTRUCTOR_NORMALFORM_IDENTIFIER, signature,
+            context, true);
+    }
+
+    private @Nullable IProgramMethod getProgramMethod(@NonNull KeYJavaType ct, String name,
+            Iterable<KeYJavaType> signature, KeYJavaType context, boolean instanceCreation) {
 
         if (context.getJavaType() instanceof ArrayType || ct.getJavaType() instanceof ArrayType) {
             return getImplicitMethod(ct, name);
@@ -471,7 +496,8 @@ public class KeYProgModelInfo {
         }
         final SymbolReference<ResolvedMethodDeclaration> method =
             PipelineConstants.CONSTRUCTOR_NORMALFORM_IDENTIFIER.equals(name)
-                    ? solveNormalForm(rct, jpSignature, contextTypeDeclaration.get())
+                    ? solveNormalForm(rct, jpSignature, contextTypeDeclaration.get(),
+                        instanceCreation)
                     : MethodResolutionLogic.solveMethodInType(rct, name, jpSignature,
                         contextTypeDeclaration.get());
         return method.getDeclaration()
@@ -488,15 +514,17 @@ public class KeYProgModelInfo {
      * @param type the class whose constructor is called
      * @param argumentTypes the types of the arguments
      * @param context the class that contains the call
+     * @param instanceCreation whether a class instance creation expression without class body
+     *        calls the constructor, see {@link #isAccessible}
      * @return the normal form, or an unsolved reference if no candidate is applicable
      */
     private SymbolReference<ResolvedMethodDeclaration> solveNormalForm(
             ResolvedReferenceTypeDeclaration type, List<ResolvedType> argumentTypes,
-            ResolvedReferenceTypeDeclaration context) {
+            ResolvedReferenceTypeDeclaration context, boolean instanceCreation) {
         final List<ResolvedMethodDeclaration> candidates = new ArrayList<>();
         for (ResolvedMethodDeclaration m : type.getDeclaredMethods()) {
             if (m.getName().equals(PipelineConstants.CONSTRUCTOR_NORMALFORM_IDENTIFIER)
-                    && isAccessible(m.accessSpecifier(), type, context)) {
+                    && isAccessible(m.accessSpecifier(), type, context, instanceCreation)) {
                 candidates.add(m);
             }
         }
@@ -507,18 +535,25 @@ public class KeYProgModelInfo {
     }
 
     /**
-     * Returns whether a member of {@code type} with the given access is accessible from
-     * {@code context} (JLS 6.6.1). A private member is accessible in the whole top-level class
-     * that contains its declaration.
+     * Returns whether a member or constructor of {@code type} with the given access is accessible
+     * from {@code context} (JLS 6.6.1). A private member is accessible in the whole top-level
+     * class that contains its declaration. A protected member is accessible in the package of
+     * {@code type} and in its subclasses (JLS 6.6.2.1). A protected constructor that a class
+     * instance creation expression without class body calls is accessible only in the package
+     * (JLS 6.6.2.2).
+     *
+     * @param instanceCreation whether a class instance creation expression without class body
+     *        accesses the constructor
      */
     private static boolean isAccessible(AccessSpecifier access,
-            ResolvedReferenceTypeDeclaration type, ResolvedReferenceTypeDeclaration context) {
+            ResolvedReferenceTypeDeclaration type, ResolvedReferenceTypeDeclaration context,
+            boolean instanceCreation) {
         final boolean samePackage = type.getPackageName().equals(context.getPackageName());
         return switch (access) {
             case PUBLIC -> true;
             case PRIVATE -> topLevel(type).getQualifiedName()
                     .equals(topLevel(context).getQualifiedName());
-            case PROTECTED -> samePackage || type.isAssignableBy(context);
+            case PROTECTED -> samePackage || !instanceCreation && type.isAssignableBy(context);
             case NONE -> samePackage;
         };
     }

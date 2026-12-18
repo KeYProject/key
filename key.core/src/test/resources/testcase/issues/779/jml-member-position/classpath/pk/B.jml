@@ -1,0 +1,6 @@
+package pk;
+public class B {
+    /*@ public normal_behavior
+      @ ensures \result == x; @*/
+    public int getX();
+}

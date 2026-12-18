@@ -385,14 +385,18 @@ public final class JMLSpecExtractor implements SpecExtractor {
                 }
 
                 // add non-null preconditions
+                final ImmutableList<String> parameterNames = specCase.getParameterNames();
                 for (int j = 0, n = pm.getParameterDeclarationCount(); j < n; j++) {
                     final VariableSpecification paramDecl =
                         pm.getParameterDeclarationAt(j).getVariableSpecification();
                     if (!JMLInfoExtractor.parameterIsNullable(pm, j)) {
+                        // the name under which the specification case refers to the parameter
+                        final String name =
+                            parameterNames == null ? paramDecl.getName() : parameterNames.get(j);
                         // no additional precondition for primitive types!
                         // createNonNullPos... takes care of that
                         final ImmutableSet<LabeledParserRuleContext> nonNullParams =
-                            createNonNullPositionedString(paramDecl.getName(),
+                            createNonNullPositionedString(name,
                                 paramDecl.getProgramVariable().getKeYJavaType(), false,
                                 new Location(fileName,
                                     pm.getStartPosition()),

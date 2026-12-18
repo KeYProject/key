@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import com.github.javaparser.ast.CompilationUnit;
 import com.github.javaparser.ast.Node;
 import com.github.javaparser.ast.body.TypeDeclaration;
+import com.github.javaparser.ast.jml.doc.JmlDocType;
 import org.jspecify.annotations.NullMarked;
 
 /**
@@ -60,7 +61,10 @@ public abstract class JavaTransformerAbstract implements JavaTransformer {
     @Override
     public void apply(CompilationUnit cu) {
         for (TypeDeclaration<?> type : cu.getTypes()) {
-            applyWithMemberTypes(type);
+            // a JML comment before a type declaration declares no type
+            if (!(type instanceof JmlDocType)) {
+                applyWithMemberTypes(type);
+            }
         }
     }
 

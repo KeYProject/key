@@ -1,0 +1,5 @@
+package pk;
+
+public class K {
+    //@ ghost Helper h;
+}

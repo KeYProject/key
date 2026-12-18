@@ -218,14 +218,17 @@ public final class ProblemInitializer {
     }
 
     /**
-     * get a vector of Strings containing all .java file names in the cfile directory. Helper for
-     * readJava().
+     * Returns the {@code .java} and {@code .jml} files in a Java source folder and its
+     * subfolders. A {@code .jml} file specifies the class of the {@code .java} file with the same
+     * name (JML RM §17.1). Helper for readJava().
      */
     private Collection<Path> getClasses(Path javaRoot) throws ProofInputException {
         if (Files.isDirectory(javaRoot)) {
             try (var walker = Files.walk(javaRoot)) {
                 return walker.filter(it -> !it.toFile().isDirectory()
-                        && it.getFileName().toString().endsWith(".java")).toList();
+                        && (it.getFileName().toString().endsWith(".java")
+                                || it.getFileName().toString().endsWith(".jml")))
+                        .toList();
             } catch (IOException e) {
                 throw new ProofInputException(
                     "Reading java model path " + javaRoot + " resulted into an error.", e);
@@ -277,7 +280,11 @@ public final class ProblemInitializer {
             if (envInput.isIgnoreOtherJavaFiles()) {
                 Path file = envInput.getJavaFile();
                 if (classes.contains(file)) {
-                    classes = Collections.singletonList(file);
+                    String name = file.getFileName().toString();
+                    Path specification = file.resolveSibling(
+                        name.substring(0, name.length() - ".java".length()) + ".jml");
+                    classes = classes.contains(specification) ? List.of(file, specification)
+                            : List.of(file);
                 }
             }
             try {

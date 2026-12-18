@@ -50,4 +50,16 @@ public class JavaSemanticsTest extends ProblemFolderTest {
     Stream<DynamicTest> methodFrame() throws Exception {
         return problems("methodFrame");
     }
+
+    /** Ghost fields are initialized like Java fields, in textual order (JML RM 3.5). */
+    @TestFactory
+    Stream<DynamicTest> ghostInitializers() throws Exception {
+        return problems("ghostInitializers");
+    }
+
+    /** The constructor that a class instance creation expression calls is accessible (JLS 6.6). */
+    @TestFactory
+    Stream<DynamicTest> constructorAccess() throws Exception {
+        return problems("constructorAccess");
+    }
 }

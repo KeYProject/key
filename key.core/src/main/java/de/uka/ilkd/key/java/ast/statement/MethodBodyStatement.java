@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.java.ast.statement;
 
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.*;
 import de.uka.ilkd.key.java.ast.*;
@@ -99,6 +100,26 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
                     + "explicit reference prefix.";
         checkOnlyProgramVarsAsArguments(methodReference.getArguments());
         this.useSpecification = false;
+    }
+
+    /**
+     * Creates a copy of a method body statement with new children, for example with other
+     * variables as arguments. The copy calls the method of the original if the original has
+     * resolved it and the copy calls a method of the same name in the same class. Resolving the
+     * method again by the types of the arguments could choose another overloaded method, for
+     * example one that is not accessible where the call occurs (JLS 15.12.2, 15.9.3).
+     *
+     * @param list the children of the copy
+     * @param original the copied method body statement
+     */
+    public MethodBodyStatement(ExtList list, MethodBodyStatement original) {
+        this(list);
+        if (original.method != null
+                && original.methodReference.getName().equals(methodReference.getName())
+                && Objects.equals(original.bodySource.getKeYJavaType(),
+                    bodySource.getKeYJavaType())) {
+            this.method = original.method;
+        }
     }
 
     public MethodBodyStatement(IProgramMethod method, ReferencePrefix newContext,

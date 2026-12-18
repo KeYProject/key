@@ -102,14 +102,21 @@ public class ClassInitializeMethodBuilder extends JavaTransformerAbstract {
     @NonNull
     private NodeList<Statement> getInitializers(@NonNull TypeDeclaration<?> typeDeclaration) {
         NodeList<Statement> result = new NodeList<>();
-        for (Node childNode : typeDeclaration.getChildNodes()) {
+        // the members in textual order (JLS 12.4.2): a member that a transformation inserts, such
+        // as a ghost field, is a child node at the end
+        for (Node childNode : typeDeclaration.getMembers()) {
             if (childNode instanceof InitializerDeclaration) {
                 var init = (InitializerDeclaration) childNode;
                 if (init.isStatic()) {
                     result.add(init.getBody().clone());
                 }
-            } else if (childNode instanceof FieldDeclaration) {
-                result.addAll(fieldInitializersToAssignments((FieldDeclaration) childNode));
+            } else if (childNode instanceof FieldDeclaration field) {
+                if (field.containsData(TransformationPipelineServices.KEY_GHOST_INITIALIZER)) {
+                    result.add(field.getData(
+                        TransformationPipelineServices.KEY_GHOST_INITIALIZER).clone());
+                } else {
+                    result.addAll(fieldInitializersToAssignments(field));
+                }
             }
         }
         return result;

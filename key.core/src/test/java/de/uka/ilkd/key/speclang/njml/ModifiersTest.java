@@ -6,6 +6,7 @@ package de.uka.ilkd.key.speclang.njml;
 
 import java.io.IOException;
 import java.net.URISyntaxException;
+import java.util.function.Function;
 
 import de.uka.ilkd.key.java.JavaService;
 import de.uka.ilkd.key.java.ast.declaration.MethodDeclaration;
@@ -80,10 +81,14 @@ public class ModifiersTest {
     public void testMethodModifiers() {
         var cu = java.readCompilationUnit(METHODS);
         var members = cu.getDeclarations().get(0).getMembers();
-        var a = ((ProgramMethod) members.get(0)).getMethodDeclaration();
-        var modelA = ((ProgramMethod) members.get(3)).getMethodDeclaration();
-        var b = ((ProgramMethod) members.get(2)).getMethodDeclaration();
-        var modelB = ((ProgramMethod) members.get(4)).getMethodDeclaration();
+        Function<String, MethodDeclaration> method = name -> members.stream()
+                .filter(it -> it instanceof ProgramMethod pm && pm.getName().equals(name))
+                .map(it -> ((ProgramMethod) it).getMethodDeclaration()).findFirst()
+                .orElseThrow();
+        var a = method.apply("a");
+        var modelA = method.apply("modelA");
+        var b = method.apply("b");
+        var modelB = method.apply("modelB");
         var expected = new MethodDeclaration.JMLModifiers(false, false, true, null);
         assertEquals(expected, a.getJmlModifiers(), "Jml modifiers of method D::a");
         assertEquals(expected, b.getJmlModifiers(), "Jml modifiers of method D::b");

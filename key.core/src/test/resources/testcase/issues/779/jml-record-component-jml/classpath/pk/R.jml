@@ -1,0 +1,7 @@
+package pk;
+
+public record R(/*@ spec_public @*/ int x) {
+    /*@ public normal_behavior
+      @ ensures \result == 1; @*/
+    public int one();
+}

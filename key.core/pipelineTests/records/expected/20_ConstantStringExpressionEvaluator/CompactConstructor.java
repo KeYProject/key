@@ -19,25 +19,6 @@ final class Mapping extends Record {
 
     /*@ public  normal_behavior 
       @ requires true;
-      @ ensures from == this.from && to == this.to;
-      @ assignable this.*;
-
-      @*/
-    @javax.annotation.processing.Generated("RecordClassBuilder")
-    public Mapping(String from, String to) {
-        {
-            // compact constructor!
-            from = "abc";
-            to = "def";
-        }
-        //Created by RecordClassBuilder.java:129
-        this.from = from;
-        //Created by RecordClassBuilder.java:129
-        this.to = to;
-    }
-
-    /*@ public  normal_behavior 
-      @ requires true;
       @ ensures ((this == o) || (o instanceof Mapping && o == null && this.from == ((Mapping) o).from && this.to == ((Mapping) o).to) || (o instanceof Mapping && o == null && (this.from == null? (this.from.equals(((Mapping) o).from)) : (o.from == null)) && (this.to == null? (this.to.equals(((Mapping) o).to)) : (o.to == null))))<==>\result;
       @ ensures hashCode() == o.hashCode() ==> !\result;
       @ ensures o == null ==> !\result;
@@ -64,6 +45,24 @@ final class Mapping extends Record {
         return "Mapping[from=" + from + "," + "to=" + to + "]";
     }
 
+    /*@ public  normal_behavior 
+      @ requires true;
+      @ ensures from == this.from && to == this.to;
+      @ assignable this.*;
+
+      @*/
+    Mapping(String from, String to) {
+        {
+            // compact constructor!
+            from = "abc";
+            to = "def";
+        }
+        //Created by RecordClassBuilder.java:221
+        this.from = from;
+        //Created by RecordClassBuilder.java:221
+        this.to = to;
+    }
+
     @javax.annotation.processing.Generated()
     static private boolean $classInitializationInProgress;
 
@@ -84,16 +83,16 @@ final class Mapping extends Record {
 
     public static Mapping $allocate();
 
-    public void $init(String from, String to) {
+    void $init(String from, String to) {
         super.$init();
         {
             // compact constructor!
             from = "abc";
             to = "def";
         }
-        //Created by RecordClassBuilder.java:129
+        //Created by RecordClassBuilder.java:221
         this.from = from;
-        //Created by RecordClassBuilder.java:129
+        //Created by RecordClassBuilder.java:221
         this.to = to;
     }
 
@@ -104,35 +103,35 @@ final class Mapping extends Record {
         if (!@($classInitialized)) {
             if (!@($classInitializationInProgress)) {
                 if (!@($classPrepared)) {
-                    //Created by ClassInitializeMethodBuilder.java:196
+                    //Created by ClassInitializeMethodBuilder.java:203
                     @($clprepare());
                 }
                 if (@($classErroneous)) {
                     throw new java.lang.NoClassDefFoundError();
                 }
-                //Created by ClassInitializeMethodBuilder.java:220
+                //Created by ClassInitializeMethodBuilder.java:227
                 @($classInitializationInProgress) = true;
                 try {
                     @(java.lang.Record.$clinit());
-                }//Created by ClassInitializeMethodBuilder.java:171
+                }//Created by ClassInitializeMethodBuilder.java:178
                  catch (java.lang.Error err) {
-                    //Created by ClassInitializeMethodBuilder.java:131
+                    //Created by ClassInitializeMethodBuilder.java:138
                     @($classInitializationInProgress) = false;
-                    //Created by ClassInitializeMethodBuilder.java:132
+                    //Created by ClassInitializeMethodBuilder.java:139
                     @($classErroneous) = true;
                     throw err;
                 } catch (java.lang.Throwable twa) {
-                    //Created by ClassInitializeMethodBuilder.java:131
+                    //Created by ClassInitializeMethodBuilder.java:138
                     @($classInitializationInProgress) = false;
-                    //Created by ClassInitializeMethodBuilder.java:132
+                    //Created by ClassInitializeMethodBuilder.java:139
                     @($classErroneous) = true;
                     throw new java.lang.ExceptionInInitializerError(twa);
                 }
-                //Created by ClassInitializeMethodBuilder.java:226
+                //Created by ClassInitializeMethodBuilder.java:233
                 @($classInitializationInProgress) = false;
-                //Created by ClassInitializeMethodBuilder.java:228
+                //Created by ClassInitializeMethodBuilder.java:235
                 @($classErroneous) = false;
-                //Created by ClassInitializeMethodBuilder.java:230
+                //Created by ClassInitializeMethodBuilder.java:237
                 @($classInitialized) = true;
             }
         }

@@ -16,6 +16,8 @@ import de.uka.ilkd.key.util.HelperClassForTests;
 
 import org.key_project.util.collection.ImmutableList;
 
+import com.github.javaparser.ast.Node;
+import com.github.javaparser.resolution.declarations.AssociableToAST;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -190,6 +192,18 @@ public class TestJavaInfo {
         assertNull(javaInfo.getPrimitiveKeYJavaType("java.lang.Object"),
             "Ooops, non primitive type found");
         assertNull(javaInfo.getPrimitiveKeYJavaType("myOwnType"), "Ooops, non existing type found");
+    }
+
+    @Test
+    public void resolvingATypeNameLeavesTheClassDeclarationUnchanged() {
+        KeYJavaType object = javaInfo.getJavaLangObject();
+        Node declaration = javaInfo.getKeYProgModelInfo().rec2key().resolveType(object)
+                .asReferenceType().getTypeDeclaration().flatMap(AssociableToAST::toAst)
+                .orElseThrow();
+        int children = declaration.getChildNodes().size();
+        assertNotNull(javaInfo.getTypeByClassName("String", object));
+        assertEquals(children, declaration.getChildNodes().size(),
+            "the temporary type of the resolution must not stay in the class declaration");
     }
 
     /**

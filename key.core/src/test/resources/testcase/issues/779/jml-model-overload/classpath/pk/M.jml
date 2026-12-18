@@ -1,0 +1,5 @@
+package pk;
+
+public class M {
+    /*@ public model int m(\bigint a) { return 2; } @*/
+}

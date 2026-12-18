@@ -164,7 +164,7 @@ public final class StoredEnclosingInstances {
             instance = superclassInstance(caller, type, call);
         }
         final IProgramMethod constructor = services.getJavaInfo().getConstructor(type,
-            signature(arguments, caller.type()), caller.type());
+            signature(arguments, caller.type()), caller.type(), false);
         if (constructor == null) {
             return null;
         }

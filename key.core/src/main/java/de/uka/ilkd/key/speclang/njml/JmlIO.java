@@ -178,8 +178,11 @@ public class JmlIO {
      * Interpret the given parse tree as an JML expression in the current context.
      */
     private Object interpret(ParserRuleContext ctx) {
-        Translator visitor = new Translator(services, specInClass, selfVar, specMathMode, paramVars,
-            resultVar, excVar, atPres, atBefores);
+        // the source name of the lexer is the URI of the file of the JML text
+        String sourceName = ctx.getStart() == null ? null
+                : ctx.getStart().getInputStream().getSourceName();
+        Translator visitor = new Translator(services, specInClass, sourceName, selfVar,
+            specMathMode, paramVars, resultVar, excVar, atPres, atBefores);
         Object obj = ctx.accept(visitor);
         ImmutableList<PositionedString> newWarnings = ImmutableList.fromList(visitor.getWarnings());
         warnings = warnings.prepend(newWarnings);

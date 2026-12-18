@@ -27,8 +27,7 @@ public /*@ spec_bigint_math @*/ class Test {
 
 	public int spacer4;
 
-	// TODO this should be a bigint
-	//@ ghost boolean field = Test.accept(1 + 2).isInt();
+	//@ ghost boolean field = Test.accept(1 + 2).isBigint();
 
 	public int spacer3;
 

@@ -1,0 +1,9 @@
+package pk;
+
+import pk2.Helper;
+
+public class K {
+    /*@ public normal_behavior
+      @ ensures \result == Helper.ONE; @*/
+    public int get();
+}

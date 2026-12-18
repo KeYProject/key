@@ -1,0 +1,7 @@
+package pk;
+
+public record R(int x) {
+    /*@ public normal_behavior
+      @ ensures \result == x; @*/
+    private int x();
+}

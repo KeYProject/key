@@ -4,6 +4,9 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.speclang.njml;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import de.uka.ilkd.key.java.transformations.pipeline.JMLTransformer;
 import de.uka.ilkd.key.ldt.HeapLDT;
 import de.uka.ilkd.key.logic.label.OriginTermLabel;
@@ -40,6 +43,8 @@ class TextualTranslator extends JmlParserBaseVisitor<Object> {
 
     public ImmutableList<TextualJMLConstruct> constructs = ImmutableList.nil();
     public ImmutableList<JMLModifier> mods = ImmutableList.nil();
+    /** The parse trees of the modifiers in {@link #mods} that {@link #visitModifier} appended. */
+    public final List<JmlParser.ModifierContext> modContexts = new ArrayList<>();
     private @Nullable TextualJMLSpecCase methodContract;
     private @Nullable TextualJMLLoopSpec loopContract;
 
@@ -109,7 +114,11 @@ class TextualTranslator extends JmlParserBaseVisitor<Object> {
 
     @Override
     public Object visitModifier(JmlParser.ModifierContext ctx) {
+        if (mods.isEmpty()) {
+            modContexts.clear();
+        }
         mods = mods.append(modifierFromToken(ctx.mod));
+        modContexts.add(ctx);
         return null;
     }
 

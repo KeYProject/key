@@ -1,0 +1,9 @@
+package pk;
+
+class H {
+    public int f;
+
+    /*@ public normal_behavior
+      @ ensures \result == this; @*/
+    public H self();
+}

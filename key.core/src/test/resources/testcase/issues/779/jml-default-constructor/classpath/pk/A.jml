@@ -1,0 +1,9 @@
+package pk;
+
+public class A {
+    public int f;
+
+    /*@ public normal_behavior
+      @ ensures this.f == 0; @*/
+    public A();
+}

@@ -1,0 +1,13 @@
+package pk;
+
+import pk2.Helper;
+
+public class K {
+    //@ public ghost Helper h;
+
+    /*@ public model int one(Helper x) { return Helper.ONE; } @*/
+
+    /*@ public normal_behavior
+      @ ensures \result == 1; @*/
+    public int get();
+}

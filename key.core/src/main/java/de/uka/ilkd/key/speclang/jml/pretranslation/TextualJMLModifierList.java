@@ -4,7 +4,12 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.speclang.jml.pretranslation;
 
+import java.util.List;
+
 import org.key_project.util.collection.ImmutableList;
+import org.key_project.util.parsing.Location;
+
+import org.antlr.v4.runtime.ParserRuleContext;
 
 
 /**
@@ -15,8 +20,30 @@ import org.key_project.util.collection.ImmutableList;
  */
 public final class TextualJMLModifierList extends TextualJMLConstruct {
 
-    public TextualJMLModifierList(ImmutableList<JMLModifier> modifiers) {
+    /** The parse trees of the modifiers, in the order of {@link #modifiers}. */
+    private final List<? extends ParserRuleContext> contexts;
+
+    /**
+     * Creates the list of the given modifiers, located at the first of them.
+     *
+     * @param modifiers the modifiers
+     * @param contexts the parse trees of the modifiers, in their order
+     */
+    public TextualJMLModifierList(ImmutableList<JMLModifier> modifiers,
+            List<? extends ParserRuleContext> contexts) {
         super(modifiers);
+        this.contexts = List.copyOf(contexts);
+        setPosition(contexts.getFirst());
+    }
+
+    /**
+     * Returns the location of a modifier.
+     *
+     * @param modifier a modifier of this list
+     * @return the location
+     */
+    public Location getLocation(JMLModifier modifier) {
+        return Location.fromToken(contexts.get(modifiers.toList().indexOf(modifier)).start);
     }
 
     @Override

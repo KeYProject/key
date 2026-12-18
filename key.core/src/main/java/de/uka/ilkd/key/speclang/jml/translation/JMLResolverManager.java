@@ -14,6 +14,8 @@ import de.uka.ilkd.key.logic.op.LocationVariable;
 import de.uka.ilkd.key.speclang.jml.JMLInfoExtractor;
 import de.uka.ilkd.key.speclang.translation.*;
 
+import org.jspecify.annotations.Nullable;
+
 
 /**
  * Resolver manager for JML.
@@ -21,9 +23,9 @@ import de.uka.ilkd.key.speclang.translation.*;
 public final class JMLResolverManager extends SLResolverManager {
 
     public JMLResolverManager(
-            JavaInfo javaInfo, KeYJavaType specInClass, LocationVariable selfVar,
-            SLExceptionFactory eManager) {
-        super(eManager, specInClass, selfVar, javaInfo);
+            JavaInfo javaInfo, KeYJavaType specInClass, @Nullable String sourceName,
+            LocationVariable selfVar, SLExceptionFactory eManager) {
+        super(eManager, specInClass, sourceName, selfVar, javaInfo);
         addResolver(new JMLBuiltInPropertyResolver(javaInfo, this, specInClass));
         addResolver(new SLAttributeResolver(javaInfo, this, specInClass));
         addResolver(new SLMethodResolver(javaInfo, this, specInClass));

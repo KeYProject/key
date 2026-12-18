@@ -1,0 +1,10 @@
+package pk;
+
+public interface I {
+    class N {
+        /*@ public normal_behavior
+          @ ensures f == 1;
+          @*/
+        public N();
+    }
+}

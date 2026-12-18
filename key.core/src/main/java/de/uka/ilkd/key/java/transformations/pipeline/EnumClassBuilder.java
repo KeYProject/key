@@ -41,7 +41,8 @@ public class EnumClassBuilder extends JavaTransformerAbstract {
             }
         });
         for (var e : substitutes.entrySet()) {
-            e.getKey().replace(e.getValue());
+            // the enum class keeps the data and the source position of the enum declaration
+            e.getKey().replace(TransformationPipelineServices.withData(e.getKey(), e.getValue()));
         }
     }
 }

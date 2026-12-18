@@ -1,0 +1,5 @@
+package pk;
+
+public interface I {
+    /*@ instance @*/ int X;
+}

@@ -1,0 +1,18 @@
+package pk;
+
+public record R(@M @F int x, int... ys) {
+    /*@ public normal_behavior
+      @ ensures \result == this.x; @*/
+    @M
+    public int x();
+
+    /*@ public normal_behavior
+      @ ensures \result == this.ys; @*/
+    public int[] ys();
+
+    /*@ public normal_behavior
+      @ ensures this.x == x; @*/
+    public R(int x, int... ys);
+
+    public boolean equals(Object o);
+}

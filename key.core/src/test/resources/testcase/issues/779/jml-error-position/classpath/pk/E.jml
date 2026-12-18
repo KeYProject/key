@@ -1,0 +1,9 @@
+package pk;
+
+public class E {
+    /*@ public normal_behavior
+      @ requires b >= 0;
+      @ ensures \result == unknownName;
+      @*/
+    public int get(int b);
+}
