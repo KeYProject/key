@@ -522,8 +522,8 @@ public class GUIProofTreeModel implements TreeModel, java.io.Serializable {
         final TreeModelEvent event = new TreeModelEvent(this, path);
         // Guaranteed to return a non-null array
         final TreeModelListener[] listeners = listenerList.getListeners(TreeModelListener.class);
-        // Process the listeners last to first, notifying
-        // those that are interested in this event
+        // getListeners returns the listeners last to first: this loop notifies
+        // them in the order of their registration
         for (int i = listeners.length - 1; i >= 0; i -= 1) {
             listeners[i].treeStructureChanged(event);
         }

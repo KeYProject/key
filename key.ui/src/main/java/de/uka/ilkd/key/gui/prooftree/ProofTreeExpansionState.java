@@ -13,9 +13,12 @@ package de.uka.ilkd.key.gui.prooftree;
 import java.util.*;
 import java.util.function.Predicate;
 import javax.swing.JTree;
+import javax.swing.SwingUtilities;
 import javax.swing.event.*;
 import javax.swing.tree.TreeModel;
 import javax.swing.tree.TreePath;
+
+import de.uka.ilkd.key.settings.ProofIndependentSettings;
 
 import org.jspecify.annotations.NonNull;
 
@@ -102,6 +105,23 @@ class ProofTreeExpansionState extends AbstractSet<TreePath> {
     private final @NonNull Listener listener = new Listener();
 
     /**
+     * Expands the One Step Simplifier nodes of a branch that got expanded, if the view settings
+     * ask for it. The methods that expand many paths at once remove this listener meanwhile.
+     */
+    private final @NonNull TreeExpansionListener ossListener = new TreeExpansionListener() {
+        @Override
+        public void treeExpanded(TreeExpansionEvent event) {
+            if (isExpandOSSNodes()) {
+                expandOSSNodesBelow(tree, event.getPath());
+            }
+        }
+
+        @Override
+        public void treeCollapsed(TreeExpansionEvent event) {
+        }
+    };
+
+    /**
      * For the given JTree. Assumes only the root is expanded, if at all (for example, a freshly
      * created JTree, or one for which the model has just been set)
      *
@@ -110,6 +130,7 @@ class ProofTreeExpansionState extends AbstractSet<TreePath> {
     public ProofTreeExpansionState(@NonNull JTree t) {
         tree = t;
         tree.addTreeExpansionListener(listener);
+        tree.addTreeExpansionListener(ossListener);
 
         TreeModel data = tree.getModel();
 
@@ -177,6 +198,7 @@ class ProofTreeExpansionState extends AbstractSet<TreePath> {
      */
     public void disconnect() {
         tree.removeTreeExpansionListener(listener);
+        tree.removeTreeExpansionListener(ossListener);
         TreeModel data = tree.getModel();
         if (data != null) {
             data.removeTreeModelListener(listener);
@@ -351,6 +373,14 @@ class ProofTreeExpansionState extends AbstractSet<TreePath> {
 
 
     /**
+     * @return whether the view settings ask for expanded One Step Simplifier nodes
+     */
+    private static boolean isExpandOSSNodes() {
+        return ProofIndependentSettings.DEFAULT_INSTANCE.getViewSettings()
+                .isProofTreeExpandOSSNodes();
+    }
+
+    /**
      * @param path a path of the proof tree
      * @return whether the path leads to a One Step Simplifier node with children
      */
@@ -359,13 +389,49 @@ class ProofTreeExpansionState extends AbstractSet<TreePath> {
     }
 
     /**
+     * Runs the given action without the expansion listeners of the tree, except the ones that
+     * record the expanded paths. The caller has to fire one expansion event afterwards. This
+     * avoids one update of the tree UI per expanded path.
+     */
+    private static void runWithoutForeignListeners(JTree tree, Runnable action) {
+        final TreeExpansionListener[] expansionListeners = tree.getTreeExpansionListeners();
+        for (TreeExpansionListener exl : expansionListeners) {
+            if (!(exl instanceof Listener)) {
+                tree.removeTreeExpansionListener(exl);
+            }
+        }
+        try {
+            action.run();
+        } finally {
+            for (TreeExpansionListener exl : expansionListeners) {
+                if (!(exl instanceof Listener)) {
+                    tree.addTreeExpansionListener(exl);
+                }
+            }
+        }
+    }
+
+    /**
      * Expands the One Step Simplifier nodes displayed below the given path. Only the expanded
      * branches below the path are visited.
      *
      * @param tree the JTree of the ProofTreeView
      * @param path the path below which the nodes are expanded
+     * @return whether a node was expanded
      */
-    static void expandOSSNodesBelow(JTree tree, TreePath path) {
+    static boolean expandOSSNodesBelow(JTree tree, TreePath path) {
+        final List<TreePath> collapsed = new ArrayList<>();
+        collectCollapsedOSSNodes(tree, path, collapsed);
+        if (collapsed.isEmpty()) {
+            return false;
+        }
+        runWithoutForeignListeners(tree, () -> collapsed.forEach(tree::expandPath));
+        tree.fireTreeExpanded(path);
+        return true;
+    }
+
+    private static void collectCollapsedOSSNodes(JTree tree, TreePath path,
+            List<TreePath> result) {
         if (!tree.isExpanded(path)) {
             return;
         }
@@ -377,11 +443,21 @@ class ProofTreeExpansionState extends AbstractSet<TreePath> {
                 continue;
             }
             final TreePath childPath = path.pathByAddingChild(child);
-            if (isOSSNode(childPath)) {
-                tree.expandPath(childPath);
-            } else {
-                expandOSSNodesBelow(tree, childPath);
+            if (!isOSSNode(childPath)) {
+                collectCollapsedOSSNodes(tree, childPath, result);
+            } else if (!tree.isExpanded(childPath)) {
+                result.add(childPath);
             }
+        }
+    }
+
+    /**
+     * Expands the One Step Simplifier nodes of the displayed branches.
+     */
+    void expandOSSNodes() {
+        final Object root = tree.getModel().getRoot();
+        if (root != null) {
+            expandOSSNodesBelow(tree, new TreePath(root));
         }
     }
 
@@ -390,29 +466,27 @@ class ProofTreeExpansionState extends AbstractSet<TreePath> {
      * the tree keeps their expansion state and restores it when the branch is expanded.
      */
     void collapseOSSNodes() {
-        for (TreePath path : new ArrayList<>(paths)) {
-            if (isOSSNode(path)) {
-                collapseKeepingAncestors(path);
+        final List<TreePath> ossNodes =
+            paths.stream().filter(ProofTreeExpansionState::isOSSNode).toList();
+        // the collapsed ancestors of the nodes, which stay collapsed
+        final Set<TreePath> collapsed = new HashSet<>();
+        for (TreePath ossNode : ossNodes) {
+            for (TreePath p = ossNode.getParentPath(); p != null; p = p.getParentPath()) {
+                if (!tree.isExpanded(p) && !paths.contains(p)) {
+                    collapsed.add(p);
+                }
             }
         }
-    }
-
-    /**
-     * Collapses the given path. Its collapsed ancestors stay collapsed.
-     */
-    private void collapseKeepingAncestors(TreePath path) {
-        // the collapsed ancestors, the lowest one first
-        final List<TreePath> collapsed = new ArrayList<>();
-        for (TreePath p = path.getParentPath(); p != null; p = p.getParentPath()) {
-            if (!paths.contains(p)) {
-                collapsed.add(p);
-            }
+        if (!collapsed.isEmpty()) {
+            // the tree collapses a path only below expanded ancestors
+            runWithoutForeignListeners(tree,
+                () -> ossNodes.forEach(ossNode -> tree.expandPath(ossNode.getParentPath())));
+            tree.fireTreeExpanded(new TreePath(tree.getModel().getRoot()));
         }
-        // the tree expands the ancestors of a path that it collapses
-        tree.collapsePath(path);
-        for (TreePath ancestor : collapsed) {
-            tree.collapsePath(ancestor);
-        }
+        ossNodes.forEach(tree::collapsePath);
+        collapsed.stream()
+                .sorted(Comparator.comparingInt(TreePath::getPathCount).reversed())
+                .forEach(tree::collapsePath);
     }
 
     /**
@@ -610,6 +684,19 @@ class ProofTreeExpansionState extends AbstractSet<TreePath> {
         }
     }
 
+    /**
+     * Expands the One Step Simplifier nodes below a changed part of the tree and keeps the
+     * selected node in view.
+     */
+    private void expandOSSNodesAfterChange(TreePath path) {
+        if (expandOSSNodesBelow(tree, path)) {
+            final TreePath selection = tree.getSelectionPath();
+            if (selection != null) {
+                tree.scrollPathToVisible(selection);
+            }
+        }
+    }
+
     private class Listener implements TreeExpansionListener, TreeModelListener {
         @Override
         public void treeExpanded(TreeExpansionEvent e) {
@@ -665,11 +752,16 @@ class ProofTreeExpansionState extends AbstractSet<TreePath> {
                     paths.add(path);
                 }
             }
+
+            if (isExpandOSSNodes()) {
+                // the tree and its UI collapse the changed part when they handle this event
+                SwingUtilities.invokeLater(() -> expandOSSNodesAfterChange(path));
+            }
         }
 
         // remove the descendants (which, by definition, include the path itself)
         private void removeDescendants(TreePath path) {
-            paths.removeIf(current -> current.isDescendant(path));
+            paths.removeIf(path::isDescendant);
         }
     }
 }

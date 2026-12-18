@@ -4,12 +4,14 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.gui.prooftree;
 
+import java.lang.reflect.InvocationTargetException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
 import javax.swing.JTree;
+import javax.swing.SwingUtilities;
 import javax.swing.tree.TreeModel;
 import javax.swing.tree.TreeNode;
 import javax.swing.tree.TreePath;
@@ -18,6 +20,7 @@ import de.uka.ilkd.key.control.DefaultUserInterfaceControl;
 import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.proof.Node;
 import de.uka.ilkd.key.proof.Proof;
+import de.uka.ilkd.key.settings.PathConfig;
 import de.uka.ilkd.key.settings.ProofIndependentSettings;
 import de.uka.ilkd.key.settings.ViewSettings;
 
@@ -25,6 +28,7 @@ import org.key_project.util.helper.FindResources;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -53,6 +57,9 @@ public class GUIProofTreeModelTest {
 
     @BeforeAll
     static void loadProof() throws Exception {
+        // the tests change settings, which must not reach the settings files of the user
+        Assumptions.assumeTrue(PathConfig.DISREGARD_SETTINGS,
+            "run with -D" + PathConfig.DISREGARD_SETTINGS_PROPERTY + "=true");
         env = KeYEnvironment.load(EXAMPLE_DIR.resolve(EXAMPLE));
         proof = env.getLoadedProof();
         proof.getSettings().getStrategySettings().setMaxSteps(MAX_STEPS);
@@ -67,7 +74,9 @@ public class GUIProofTreeModelTest {
 
     @AfterAll
     static void disposeProof() {
-        env.dispose();
+        if (env != null) {
+            env.dispose();
+        }
     }
 
     @AfterEach
@@ -76,6 +85,7 @@ public class GUIProofTreeModelTest {
         VIEW_SETTINGS.setHideIntermediateProofsteps(false);
         VIEW_SETTINGS.setHideAutomodeProofsteps(false);
         VIEW_SETTINGS.setHideClosedSubtrees(false);
+        VIEW_SETTINGS.setProofTreeExpandOSSNodes(false);
     }
 
     @Test
@@ -232,6 +242,82 @@ public class GUIProofTreeModelTest {
         assertFalse(tree.isExpanded(collapsedBranch));
         tree.expandPath(collapsedBranch);
         assertTrue(ossNodes.stream().noneMatch(tree::isExpanded));
+    }
+
+    /**
+     * The tree collapses the part below a changed path of its model. With the option switched
+     * on, the One Step Simplifier nodes displayed there are expanded again.
+     */
+    @Test
+    void ossNodesAreExpandedAgainAfterAChangeOfTheModel() throws Exception {
+        VIEW_SETTINGS.setProofTreeExpandOSSNodes(true);
+        final GUIProofTreeModel model = new GUIProofTreeModel(proof);
+        final List<TreePath> ossNodesOfBranch = new ArrayList<>();
+        final JTree[] tree = new JTree[1];
+        onEdt(() -> {
+            tree[0] = new JTree(model);
+            new ProofTreeExpansionState(tree[0]);
+            final TreePath root = new TreePath(model.getRoot());
+            ProofTreeExpansionState.expandAllBelow(tree[0], root, path -> true);
+            final List<TreePath> ossNodes = new ArrayList<>();
+            collectOSSNodes(model, root, ossNodes);
+            final TreePath changed = ossNodes.get(ossNodes.size() - 1);
+            assertTrue(changed.getPathCount() > 2, "the node is below a branch of the root");
+            ossNodes.stream().filter(n -> n.getParentPath().equals(changed.getParentPath()))
+                    .forEach(ossNodesOfBranch::add);
+            assertTrue(ossNodesOfBranch.stream().allMatch(tree[0]::isExpanded));
+
+            model.updateTree(((GUIProofTreeNode) changed.getLastPathComponent()).getNode());
+
+            assertTrue(tree[0].isExpanded(changed.getParentPath()));
+            assertTrue(ossNodesOfBranch.stream().noneMatch(tree[0]::isExpanded));
+        });
+        // the nodes are expanded once the tree has handled the change
+        onEdt(() -> assertTrue(ossNodesOfBranch.stream().allMatch(tree[0]::isExpanded)));
+    }
+
+    /**
+     * A change of the model below a branch must not make the expansion state forget that the
+     * ancestors of the branch are expanded.
+     */
+    @Test
+    void collapsingOSSNodesAfterAChangeOfTheModelKeepsTheBranchesExpanded() {
+        final GUIProofTreeModel model = new GUIProofTreeModel(proof);
+        final JTree tree = new JTree(model);
+        final ProofTreeExpansionState expansionState = new ProofTreeExpansionState(tree);
+        final TreePath root = new TreePath(model.getRoot());
+        ProofTreeExpansionState.expandAllBelow(tree, root, path -> true);
+        final List<TreePath> ossNodes = new ArrayList<>();
+        collectOSSNodes(model, root, ossNodes);
+        final TreePath changed = ossNodes.get(ossNodes.size() - 1);
+        model.updateTree(((GUIProofTreeNode) changed.getLastPathComponent()).getNode());
+        final List<TreePath> expandedBranches = new ArrayList<>();
+        for (int i = 0; i < tree.getRowCount(); i++) {
+            final TreePath path = tree.getPathForRow(i);
+            if (tree.isExpanded(path) && !ProofTreeExpansionState.isOSSNode(path)) {
+                expandedBranches.add(path);
+            }
+        }
+        assertTrue(expandedBranches.size() > 2);
+
+        expansionState.collapseOSSNodes();
+
+        assertTrue(expandedBranches.stream().allMatch(tree::isExpanded));
+        assertTrue(ossNodes.stream().noneMatch(tree::isExpanded));
+    }
+
+    /**
+     * Runs the action on the event dispatch thread, after the events queued there.
+     */
+    private static void onEdt(Runnable action) throws Exception {
+        try {
+            SwingUtilities.invokeAndWait(action);
+        } catch (InvocationTargetException e) {
+            if (e.getCause() instanceof Error error) {
+                throw error;
+            }
+            throw e;
+        }
     }
 
     private static void collectOSSNodes(TreeModel model, TreePath path, List<TreePath> result) {

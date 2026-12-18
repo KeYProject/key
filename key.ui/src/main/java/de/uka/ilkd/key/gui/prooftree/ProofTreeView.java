@@ -9,10 +9,6 @@ import java.awt.event.*;
 import java.util.*;
 import java.util.List;
 import javax.swing.*;
-import javax.swing.event.TreeExpansionEvent;
-import javax.swing.event.TreeExpansionListener;
-import javax.swing.event.TreeModelEvent;
-import javax.swing.event.TreeModelListener;
 import javax.swing.event.TreeSelectionEvent;
 import javax.swing.event.TreeSelectionListener;
 import javax.swing.plaf.TreeUI;
@@ -175,29 +171,6 @@ public class ProofTreeView extends JPanel implements TabPanel {
      */
     private final ProofTreeSearchBar proofTreeSearchPanel;
 
-    /**
-     * Expands the One Step Simplifier nodes below a changed part of the tree model. The tree
-     * collapses that part when the model changes.
-     */
-    private final TreeModelListener ossExpansionListener = new TreeModelListener() {
-        @Override
-        public void treeNodesChanged(TreeModelEvent e) {
-        }
-
-        @Override
-        public void treeNodesInserted(TreeModelEvent e) {
-        }
-
-        @Override
-        public void treeNodesRemoved(TreeModelEvent e) {
-        }
-
-        @Override
-        public void treeStructureChanged(TreeModelEvent e) {
-            expandDisplayedOSSNodes(e.getTreePath());
-        }
-    };
-
     private int iconHeight = 12;
 
     /**
@@ -301,16 +274,6 @@ public class ProofTreeView extends JPanel implements TabPanel {
         treeSelectionListener = new GUITreeSelectionListener();
         delegateView.addTreeSelectionListener(treeSelectionListener);
         delegateView.setScrollsOnExpand(true);
-        delegateView.addTreeExpansionListener(new TreeExpansionListener() {
-            @Override
-            public void treeExpanded(TreeExpansionEvent event) {
-                expandDisplayedOSSNodes(event.getPath());
-            }
-
-            @Override
-            public void treeCollapsed(TreeExpansionEvent event) {
-            }
-        });
         ToolTipManager.sharedInstance().registerComponent(delegateView);
 
         MouseListener ml = new MouseAdapter() {
@@ -481,24 +444,13 @@ public class ProofTreeView extends JPanel implements TabPanel {
                 state.expansionState().removeIf(ProofTreeExpansionState::isOSSNode);
             }
         }
-        if (delegateModel == null || delegateModel.getRoot() == null || expansionState == null) {
+        if (delegateModel == null || expansionState == null) {
             return;
         }
         if (expandOSSNodes) {
-            ProofTreeExpansionState.expandOSSNodesBelow(delegateView,
-                new TreePath(delegateModel.getRoot()));
+            expansionState.expandOSSNodes();
         } else {
             expansionState.collapseOSSNodes();
-        }
-    }
-
-    /**
-     * Expands the One Step Simplifier nodes of the branches that got displayed below the given
-     * path, if the view settings ask for it.
-     */
-    private void expandDisplayedOSSNodes(@Nullable TreePath path) {
-        if (path != null && isExpandOSSNodes()) {
-            ProofTreeExpansionState.expandOSSNodesBelow(delegateView, path);
         }
     }
 
@@ -699,7 +651,6 @@ public class ProofTreeView extends JPanel implements TabPanel {
                 viewStates.put(proof, memorizeProofTreeViewState);
                 delegateModel.unregister();
                 delegateModel.removeTreeModelListener(proofTreeSearchPanel);
-                delegateModel.removeTreeModelListener(ossExpansionListener);
             }
         }
 
@@ -714,8 +665,6 @@ public class ProofTreeView extends JPanel implements TabPanel {
             }
 
             delegateModel = memorizedState.model;
-            // registered before the tree, which then handles a changed model first
-            delegateModel.addTreeModelListener(ossExpansionListener);
             delegateModel.addTreeModelListener(proofTreeSearchPanel);
             delegateModel.register();
             dropSelectionSilently();
@@ -781,7 +730,7 @@ public class ProofTreeView extends JPanel implements TabPanel {
             return null;
         }
         final Node n = old.getNode();
-        if (n == null) {
+        if (n == null || !isInProof(n)) {
             return null;
         }
         final GUIAbstractTreeNode node = delegateModel.getProofTreeNode(n);
@@ -799,6 +748,17 @@ public class ProofTreeView extends JPanel implements TabPanel {
             }
         }
         return nodePath;
+    }
+
+    /**
+     * @return whether the node is still part of the displayed proof. A pruned node is not.
+     */
+    private boolean isInProof(Node n) {
+        Node top = n;
+        while (top.parent() != null) {
+            top = top.parent();
+        }
+        return proof != null && top == proof.root();
     }
 
     /**
@@ -1173,7 +1133,11 @@ public class ProofTreeView extends JPanel implements TabPanel {
 
         delegateModel.setFilter(filter, selected);
 
-        if (!filter.global() && branch == selectedPath) {
+        if (lastPathComponent instanceof GUIOneStepChildTreeNode) {
+            // the tree nodes of the selected path have been replaced
+            final TreePath current = currentPath(selectedPath);
+            selectedPath = current != null ? current : selectedPath;
+        } else if (!filter.global() && branch == selectedPath) {
             selectedPath = getPathForBranchNode(invokedNode, selectedPath);
         } else if (branch == selectedPath &&
                 (!selected || invokedNode.parent() == null ||
@@ -1183,9 +1147,6 @@ public class ProofTreeView extends JPanel implements TabPanel {
             selectedPath = getPathForBranchNode(invokedNode, selectedPath);
         } else {
             selectedPath = new TreePath(delegateModel.getProofTreeNode(invokedNode).getPath());
-            if (lastPathComponent instanceof GUIOneStepChildTreeNode) {
-                selectedPath = selectedPath.pathByAddingChild(lastPathComponent);
-            }
         }
 
         delegateView.setSelectionPath(selectedPath);
