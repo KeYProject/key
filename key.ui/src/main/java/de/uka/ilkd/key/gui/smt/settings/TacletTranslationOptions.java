@@ -75,10 +75,11 @@ public class TacletTranslationOptions extends SettingsPanel implements SettingsP
 
     @Override
     public void applySettings(MainWindow window) {
-        ProofDependentSMTSettings currentPd = SettingsManager.getSmtPdSettings(window);
+        ProofDependentSMTSettings editedPd = SettingsManager.getSmtPdSettings(window).clone();
         ProofIndependentSMTSettings currentPi = SettingsManager.getSmtPiSettings();
 
-        currentPd.setMaxGenericSorts((Integer) maxNumberOfGenerics.getValue());
+        editedPd.setMaxGenericSorts((Integer) maxNumberOfGenerics.getValue());
+        SettingsManager.applySmtPdSettings(window, editedPd);
         currentPi.setPathForTacletTranslation(fileChooserPanel.getText());
         currentPi.setStoreTacletTranslationToFile(!fileChooserPanel.getText().trim().isEmpty());
     }

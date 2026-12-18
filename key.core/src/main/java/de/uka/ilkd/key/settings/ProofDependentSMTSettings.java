@@ -67,6 +67,29 @@ public class ProofDependentSMTSettings extends AbstractSettings {
     }
 
 
+    /**
+     * Takes over the stored values in which {@code edited} differs from {@code original}. The
+     * other values are kept.
+     *
+     * @param original the settings before they were edited
+     * @param edited the settings after they were edited
+     */
+    public void copyChanges(ProofDependentSMTSettings original, ProofDependentSMTSettings edited) {
+        final Configuration before = new Configuration();
+        original.writeSettings(before);
+        final Configuration after = new Configuration();
+        edited.writeSettings(after);
+
+        final Configuration changes = new Configuration();
+        for (var entry : after.getOrCreateSection(CATEGORY).getEntries()) {
+            final String key = entry.getKey();
+            if (!entry.getValue().equals(before.getOrCreateSection(CATEGORY).get(key))) {
+                changes.getOrCreateSection(CATEGORY).set(key, entry.getValue());
+            }
+        }
+        readSettings(changes);
+    }
+
     private static final ProofDependentSMTSettings DEFAULT_DATA = new ProofDependentSMTSettings();
 
     public static ProofDependentSMTSettings getDefaultSettingsData() {

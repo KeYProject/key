@@ -713,7 +713,7 @@ public abstract class AbstractProblemLoader {
             StrategyProperties newProps =
                 proof.getSettings().getStrategySettings().getActiveStrategyProperties();
             newProps.setProperty(StrategyProperties.OSS_OPTIONS_KEY, StrategyProperties.OSS_ON);
-            JavaStrategy.updateStrategySettings(proof, newProps);
+            JavaStrategy.updateStrategySettingsOfProof(proof, newProps);
             OneStepSimplifier.refreshOSS(proof);
 
             replayer = new IntermediateProofReplayer(this, proof, parserResult);
@@ -747,7 +747,7 @@ public abstract class AbstractProblemLoader {
             StrategyProperties newProps =
                 proof.getSettings().getStrategySettings().getActiveStrategyProperties();
             newProps.setProperty(StrategyProperties.OSS_OPTIONS_KEY, ossStatus);
-            JavaStrategy.updateStrategySettings(proof, newProps);
+            JavaStrategy.updateStrategySettingsOfProof(proof, newProps);
             OneStepSimplifier.refreshOSS(proof);
 
             result = new ReplayResult(status, errors, lastTouchedNode);

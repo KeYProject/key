@@ -15,6 +15,7 @@ import de.uka.ilkd.key.gui.settings.SettingsManager;
 import de.uka.ilkd.key.gui.settings.SettingsPanel;
 import de.uka.ilkd.key.gui.settings.SettingsProvider;
 import de.uka.ilkd.key.settings.NewSMTTranslationSettings;
+import de.uka.ilkd.key.settings.ProofSettings;
 import de.uka.ilkd.key.smt.newsmt2.SMTHandlerProperty;
 import de.uka.ilkd.key.smt.newsmt2.SMTHandlerProperty.BooleanProperty;
 import de.uka.ilkd.key.smt.newsmt2.SMTHandlerProperty.EnumProperty;
@@ -76,13 +77,18 @@ class NewTranslationOptions extends SettingsPanel implements SettingsProvider {
         for (JComponent component : components) {
             SMTHandlerProperty<?> prop =
                 (SMTHandlerProperty<?>) component.getClientProperty("smtProperty");
-            String id = prop.getIdentifier();
-            String val = newSMTSettings.get(id);
-            if (val != null) {
-                prop.accept(visitor, new Pair<>(val, component));
-            }
+            // also set for an unset property: the component may show the value of another proof
+            prop.accept(visitor, new Pair<>(getValue(newSMTSettings, prop), component));
         }
         return this;
+    }
+
+    /**
+     * @return the value of the property, its default value if it is not set
+     */
+    private static String getValue(NewSMTTranslationSettings settings, SMTHandlerProperty<?> prop) {
+        final String value = settings.get(prop.getIdentifier());
+        return value != null ? value : prop.defaultValue().toString();
     }
 
     @Override
@@ -126,7 +132,9 @@ class NewTranslationOptions extends SettingsPanel implements SettingsProvider {
         @Override
         public Void visit(EnumProperty<?> enumProp, Pair<String, JComponent> arg) {
             JComboBox<?> box = (JComboBox<?>) arg.second;
-            box.setSelectedItem(arg.first);
+            // the items are the enum constants
+            final Object value = enumProp.fromString(arg.first);
+            box.setSelectedItem(value != null ? value : enumProp.defaultValue());
             return null;
         }
 
@@ -159,31 +167,43 @@ class NewTranslationOptions extends SettingsPanel implements SettingsProvider {
             this.settings = newSMTSettings;
         }
 
+        /**
+         * Sets an edited value for the selected proof and in the default settings, which are
+         * saved. The other values of the proof may come from its problem file.
+         */
+        private void put(SMTHandlerProperty<?> prop, String value) {
+            if (!value.equals(getValue(settings, prop))) {
+                settings.put(prop.getIdentifier(), value);
+                ProofSettings.DEFAULT_SETTINGS.getNewSMTSettings().put(prop.getIdentifier(),
+                    value);
+            }
+        }
+
         @Override
         public Void visit(EnumProperty<?> enumProp, JComponent arg) {
             String val = ((JComboBox<?>) arg).getSelectedItem().toString();
-            settings.put(enumProp.getIdentifier(), val);
+            put(enumProp, val);
             return null;
         }
 
         @Override
         public Void visit(IntegerProperty integerProp, JComponent arg) {
             String val = ((JTextField) arg).getText();
-            settings.put(integerProp.getIdentifier(), val);
+            put(integerProp, val);
             return null;
         }
 
         @Override
         public Void visit(BooleanProperty booleanProp, JComponent arg) {
             String val = ((JCheckBox) arg).isSelected() ? "true" : "false";
-            settings.put(booleanProp.getIdentifier(), val);
+            put(booleanProp, val);
             return null;
         }
 
         @Override
         public Void visit(StringProperty stringProp, JComponent arg) {
             String val = ((JTextField) arg).getText();
-            settings.put(stringProp.getIdentifier(), val);
+            put(stringProp, val);
             return null;
         }
     }

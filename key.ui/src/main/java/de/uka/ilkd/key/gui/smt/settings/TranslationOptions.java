@@ -177,7 +177,9 @@ class TranslationOptions extends SettingsPanel implements SettingsProvider {
 
     @Override
     public void applySettings(MainWindow window) {
-        ProofDependentSMTSettings current = SettingsManager.getSmtPdSettings(window);
-        current.copy(settings);// transfer settings
+        // this value is edited in the taclet translation options, which have been applied before
+        settings.setMaxGenericSorts(
+            SettingsManager.getSmtPdSettings(window).getMaxGenericSorts());
+        SettingsManager.applySmtPdSettings(window, settings);
     }
 }
