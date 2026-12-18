@@ -347,11 +347,10 @@ public abstract class AbstractPO implements IPersistablePO {
             if (node.index == -1) {
                 getSCCForNode(node, axioms, proofConfig);
             }
-            ImmutableList<Pair<Sort, IObserverFunction>> scc = allSCCs.get(node);
+            // the observers of the whole component are limited in the axioms of each member
+            final ImmutableList<Pair<Sort, IObserverFunction>> scc = allSCCs.get(node);
             for (Taclet axiomTaclet : axiom.getTaclets(
-                DefaultImmutableSet.fromImmutableList(
-                    scc == null ? ImmutableList.nil() : scc),
-                proofConfig.getServices())) {
+                DefaultImmutableSet.fromImmutableList(scc), proofConfig.getServices())) {
                 assert axiomTaclet != null : "class axiom returned null taclet: " + axiom.getName();
                 // only include if choices are appropriate
                 // weigl: register always! choices are evaluated as late as possible.
@@ -368,7 +367,7 @@ public abstract class AbstractPO implements IPersistablePO {
 
     /**
      * computes all strongly connected components reachable by the given node and adds them to
-     * {@link AbstractPO#allSCCs}
+     * {@link AbstractPO#allSCCs}. Each vertex of a component is mapped to the component.
      *
      * @param node the starting {@link Vertex}
      * @param axioms set of {@link ClassAxiom} used to compute the outgoing edges of the nodes
@@ -404,13 +403,17 @@ public abstract class AbstractPO implements IPersistablePO {
         if (node.index == node.lowLink) {
             ImmutableList<Pair<Sort, IObserverFunction>> scc =
                 ImmutableList.nil();
+            final List<Vertex> sccMembers = new ArrayList<>();
             Vertex sccMember;
             do {
                 sccMember = stack.pop();
                 sccMember.onStack = false;
                 scc = scc.prepend(sccMember.core);
+                sccMembers.add(sccMember);
             } while (!sccMember.equals(node));
-            allSCCs.put(node, scc);
+            for (Vertex member : sccMembers) {
+                allSCCs.put(member, scc);
+            }
         }
     }
 
