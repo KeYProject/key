@@ -6,11 +6,9 @@ package de.uka.ilkd.key.gui.prooftree;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import javax.swing.tree.TreeNode;
 
 import de.uka.ilkd.key.proof.Node;
-import de.uka.ilkd.key.rule.Taclet;
 
 import org.jspecify.annotations.NonNull;
 
@@ -82,9 +80,7 @@ class GUIBranchNode extends GUIAbstractTreeNode {
             }
             if (nextN.size() > 1) {
                 // linearized mode: the main branch will be continued without a new BranchNode
-                if (getProofTreeModel().linearizedModeActive()
-                        && (n.getAppliedRuleApp().rule() instanceof Taclet taclet && Objects
-                                .equals(taclet.goalTemplates().last().tag(), "main"))) {
+                if (continuesMainBranch(n)) {
                     n = nextN.get(0);
                     nextN.remove(0);
                     for (var node : nextN) {

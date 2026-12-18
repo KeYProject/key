@@ -78,6 +78,20 @@ public class SettingsManager {
         }
     }
 
+    /**
+     * Applies the SMT settings edited by the user to the selected proof and to the default
+     * settings, which are saved. The default settings take over the edited values only: the other
+     * values of the proof may come from its problem file.
+     *
+     * @param window the main window
+     * @param edited an edited copy of {@link #getSmtPdSettings(MainWindow)}
+     */
+    public static void applySmtPdSettings(MainWindow window, ProofDependentSMTSettings edited) {
+        final ProofDependentSMTSettings current = getSmtPdSettings(window);
+        ProofSettings.DEFAULT_SETTINGS.getSMTSettings().copyChanges(current, edited);
+        current.copy(edited);
+    }
+
     public static NewSMTTranslationSettings getNewSmtSettings(MainWindow window) {
         Proof proof = window.getMediator().getSelectedProof();
         ProofDependentSMTSettings pdSettings;

@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.gui.actions;
 
+import java.awt.Desktop;
 import java.awt.event.ActionEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowListener;
@@ -45,6 +46,35 @@ public class ExitMainAction extends MainWindowAction {
             exitMain();
         }
     };
+
+    /**
+     * Lets a quit request of the desktop take the path of this action. On macOS these are Cmd+Q
+     * and the Quit entries of the application menu and the Dock. Without a handler such a request
+     * ends the application at once and nothing is saved. Other platforms close the main window
+     * instead and need no handler: nothing is installed there.
+     */
+    public void installQuitHandler() {
+        if (!System.getProperty("os.name", "").startsWith("Mac")
+                || !Desktop.isDesktopSupported()
+                || !Desktop.getDesktop().isSupported(Desktop.Action.APP_QUIT_HANDLER)) {
+            return;
+        }
+        Desktop.getDesktop().setQuitHandler((event, response) -> {
+            final Runnable exit = () -> {
+                try {
+                    exitMain();
+                } finally {
+                    // the application is still alive: the exit was not confirmed or failed
+                    response.cancelQuit();
+                }
+            };
+            if (SwingUtilities.isEventDispatchThread()) {
+                exit.run();
+            } else {
+                SwingUtilities.invokeLater(exit);
+            }
+        });
+    }
 
     protected void exitMain() {
         final ViewSettings vs = ProofIndependentSettings.DEFAULT_INSTANCE.getViewSettings();

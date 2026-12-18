@@ -350,7 +350,7 @@ public final class KeYFacade {
                     .getActiveStrategyProperties();
             newProps.setProperty(StrategyProperties.OSS_OPTIONS_KEY,
                 StrategyProperties.OSS_ON);
-            JavaStrategy.updateStrategySettings(proof, newProps);
+            JavaStrategy.updateStrategySettingsOfProof(proof, newProps);
             OneStepSimplifier.refreshOSS(proof);
 
             // passing null is ok since ProblemLoader is only used for error reporting as origin
@@ -386,7 +386,7 @@ public final class KeYFacade {
             StrategyProperties newProps = proof.getSettings().getStrategySettings()
                     .getActiveStrategyProperties();
             newProps.setProperty(StrategyProperties.OSS_OPTIONS_KEY, ossStatus);
-            JavaStrategy.updateStrategySettings(proof, newProps);
+            JavaStrategy.updateStrategySettingsOfProof(proof, newProps);
             OneStepSimplifier.refreshOSS(proof);
 
             result = new ReplayResult(status, errors, lastTouchedNode);

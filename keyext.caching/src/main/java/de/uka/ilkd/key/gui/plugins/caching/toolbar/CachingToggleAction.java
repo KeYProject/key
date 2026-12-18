@@ -10,6 +10,7 @@ import javax.swing.*;
 import de.uka.ilkd.key.gui.MainWindow;
 import de.uka.ilkd.key.gui.actions.MainWindowAction;
 import de.uka.ilkd.key.gui.fonticons.IconFactory;
+import de.uka.ilkd.key.gui.plugins.caching.settings.CachingSettingsProvider;
 
 /**
  * Action to enable/disable Proof Caching.
@@ -28,7 +29,7 @@ public class CachingToggleAction extends MainWindowAction {
         setName("Proof Caching");
         setMenuPath("Options");
         setEnabled(true);
-        setSelected(true);
+        setSelected(CachingSettingsProvider.getCachingSettings().isActive());
         putValue(LONG_DESCRIPTION, DESCRIPTION);
         // for main menu variant of action
         putValue(CHECKBOX, true);
@@ -39,6 +40,7 @@ public class CachingToggleAction extends MainWindowAction {
 
     @Override
     public void actionPerformed(ActionEvent e) {
-        // no action, status of checkbox is checked in extension class
+        // the status of the checkbox is checked in the extension class
+        CachingSettingsProvider.getCachingSettings().setActive(isSelected());
     }
 }

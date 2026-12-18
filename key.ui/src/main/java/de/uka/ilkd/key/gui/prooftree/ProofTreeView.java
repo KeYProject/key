@@ -101,15 +101,6 @@ public class ProofTreeView extends JPanel implements TabPanel {
     private static final int MAX_PARTIAL_TREE_UPDATES = 16;
 
     /**
-     * Whether to expand oss nodes when using expand all
-     */
-    private boolean expandOSSNodes = false;
-    /**
-     * Whether the main branch (normal execution) should be inlined into the parent branch.
-     */
-    private boolean linearizedMode = false;
-
-    /**
      * The JTree that is used for actual display and interaction
      */
     final JTree delegateView;
@@ -430,16 +421,45 @@ public class ProofTreeView extends JPanel implements TabPanel {
         }
     }
 
+    /**
+     * @return whether One Step Simplifier nodes are displayed expanded
+     */
     public boolean isExpandOSSNodes() {
-        return expandOSSNodes;
+        return ProofIndependentSettings.DEFAULT_INSTANCE.getViewSettings()
+                .isProofTreeExpandOSSNodes();
     }
 
+    /**
+     * Sets whether One Step Simplifier nodes are displayed expanded. The nodes of the displayed
+     * branches are expanded, or all nodes are collapsed.
+     *
+     * @param expandOSSNodes whether One Step Simplifier nodes are displayed expanded
+     */
     public void setExpandOSSNodes(boolean expandOSSNodes) {
-        this.expandOSSNodes = expandOSSNodes;
+        ProofIndependentSettings.DEFAULT_INSTANCE.getViewSettings()
+                .setProofTreeExpandOSSNodes(expandOSSNodes);
+        if (!expandOSSNodes) {
+            // the proofs that are not displayed forget their expanded nodes as well
+            for (ProofTreeViewState state : viewStates.values()) {
+                state.expansionState().removeIf(ProofTreeExpansionState::isOSSNode);
+            }
+        }
+        if (delegateModel == null || expansionState == null) {
+            return;
+        }
+        if (expandOSSNodes) {
+            expansionState.expandOSSNodes();
+        } else {
+            expansionState.collapseOSSNodes();
+        }
     }
 
+    /**
+     * @return whether the main branch (normal execution) is inlined into the parent branch
+     */
     public boolean isLinearizedMode() {
-        return linearizedMode;
+        return ProofIndependentSettings.DEFAULT_INSTANCE.getViewSettings()
+                .isProofTreeLinearized();
     }
 
     /**
@@ -448,10 +468,10 @@ public class ProofTreeView extends JPanel implements TabPanel {
      * @param linearizedMode whether linearized mode will be active
      */
     public void setLinearizedMode(boolean linearizedMode) {
-        boolean isChange = linearizedMode != this.linearizedMode;
-        this.linearizedMode = linearizedMode;
-        delegateModel.setLinearizedMode(linearizedMode);
-        if (isChange) {
+        boolean isChange = linearizedMode != isLinearizedMode();
+        ProofIndependentSettings.DEFAULT_INSTANCE.getViewSettings()
+                .setProofTreeLinearized(linearizedMode);
+        if (isChange && delegateModel != null) {
             delegateModel.updateTree(null);
         }
     }
@@ -618,16 +638,11 @@ public class ProofTreeView extends JPanel implements TabPanel {
             return; // proof is already loaded
         }
 
-        ProofTreeViewFilter.NodeFilter previousNodeFilter = null;
-        boolean previousNodeFilterState = false;
         if (proof != null) {
             // save old view state
             if (delegateModel != null) { // is it ever not null when proof != null?
                 JScrollPane scroller = (JScrollPane) delegateView.getParent().getParent();
                 expansionState.disconnect();
-                previousNodeFilter = delegateModel.getActiveNodeFilter();
-                previousNodeFilterState =
-                    previousNodeFilter != null && previousNodeFilter.isActive();
                 ProofTreeViewState memorizeProofTreeViewState = new ProofTreeViewState(
                     delegateModel,
                     expansionState.copyState(),
@@ -667,18 +682,14 @@ public class ProofTreeView extends JPanel implements TabPanel {
             }
             Collections.sort(rowsToExpand);
 
-            // restore filters
-            for (var viewFilter : ProofTreeViewFilter.ALL) {
-                setFilter(viewFilter, viewFilter.isActive());
-            }
-
-            // restore node filter
-            delegateModel.setFilter(previousNodeFilter, previousNodeFilterState);
+            // apply the filters selected in the view settings
+            delegateModel.restoreFilters();
 
             // restore selection
-            if (memorizedState.selectionPath != null) {
-                delegateView.setSelectionPath(memorizedState.selectionPath);
-                delegateView.scrollPathToVisible(memorizedState.selectionPath);
+            final TreePath selectionPath = currentPath(memorizedState.selectionPath);
+            if (selectionPath != null) {
+                delegateView.setSelectionPath(selectionPath);
+                delegateView.scrollPathToVisible(selectionPath);
             } else {
                 if (mediator.getSelectedProof() == p && mediator.getSelectedNode() != null) {
                     makeNodeVisible(mediator.getSelectedNode());
@@ -707,6 +718,47 @@ public class ProofTreeView extends JPanel implements TabPanel {
             expansionState = null;
         }
         proofTreeSearchPanel.reset();
+    }
+
+    /**
+     * @param path a path of an earlier state of the tree model, may be {@code null}
+     * @return the path to the same proof node in the current state of the tree model,
+     *         {@code null} if there is none
+     */
+    private @Nullable TreePath currentPath(@Nullable TreePath path) {
+        if (path == null || !(path.getLastPathComponent() instanceof GUIAbstractTreeNode old)) {
+            return null;
+        }
+        final Node n = old.getNode();
+        if (n == null || !isInProof(n)) {
+            return null;
+        }
+        final GUIAbstractTreeNode node = delegateModel.getProofTreeNode(n);
+        if (old instanceof GUIBranchNode && node.findBranchStart(n) == n) {
+            return new TreePath(node.findBranch(n).getPath());
+        }
+        final TreePath nodePath = new TreePath(node.getPath());
+        if (old instanceof GUIOneStepChildTreeNode oldChild) {
+            // the step of the One Step Simplifier is a child of the node
+            for (int i = 0; i < node.getChildCount(); i++) {
+                if (node.getChildAt(i) instanceof GUIOneStepChildTreeNode child
+                        && child.getRuleApp() == oldChild.getRuleApp()) {
+                    return nodePath.pathByAddingChild(child);
+                }
+            }
+        }
+        return nodePath;
+    }
+
+    /**
+     * @return whether the node is still part of the displayed proof. A pruned node is not.
+     */
+    private boolean isInProof(Node n) {
+        Node top = n;
+        while (top.parent() != null) {
+            top = top.parent();
+        }
+        return proof != null && top == proof.root();
     }
 
     /**
@@ -1081,19 +1133,20 @@ public class ProofTreeView extends JPanel implements TabPanel {
 
         delegateModel.setFilter(filter, selected);
 
-        if (!filter.global() && branch == selectedPath) {
+        if (lastPathComponent instanceof GUIOneStepChildTreeNode) {
+            // the tree nodes of the selected path have been replaced
+            final TreePath current = currentPath(selectedPath);
+            selectedPath = current != null ? current : selectedPath;
+        } else if (!filter.global() && branch == selectedPath) {
             selectedPath = getPathForBranchNode(invokedNode, selectedPath);
         } else if (branch == selectedPath &&
                 (!selected || invokedNode.parent() == null ||
                         delegateModel
                                 .getProofTreeNode(invokedNode.parent())
-                                .findChild(invokedNode.parent()) == null)) {
+                                .findInlinedChild(invokedNode.parent()) != invokedNode)) {
             selectedPath = getPathForBranchNode(invokedNode, selectedPath);
         } else {
             selectedPath = new TreePath(delegateModel.getProofTreeNode(invokedNode).getPath());
-            if (lastPathComponent instanceof GUIOneStepChildTreeNode) {
-                selectedPath = selectedPath.pathByAddingChild(lastPathComponent);
-            }
         }
 
         delegateView.setSelectionPath(selectedPath);

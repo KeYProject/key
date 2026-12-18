@@ -29,6 +29,19 @@ public interface JavaStrategy extends Strategy<Goal> {
         ProofSettings.DEFAULT_SETTINGS.getStrategySettings().setStrategy(strategy.name());
         ProofSettings.DEFAULT_SETTINGS.getStrategySettings().setActiveStrategyProperties(p);
 
+        updateStrategySettingsOfProof(proof, p);
+    }
+
+    /**
+     * Sets the {@link StrategyProperties} of the given {@link Proof} only. The default settings
+     * keep their values. This is used to replay a proof, whose properties come from the loaded
+     * file.
+     *
+     * @param proof The {@link Proof} the strategy of which should be updated.
+     * @param p The new {@link StrategyProperties}
+     */
+    static void updateStrategySettingsOfProof(Proof proof, StrategyProperties p) {
+        final org.key_project.prover.strategy.Strategy<Goal> strategy = proof.getActiveStrategy();
         proof.getSettings().getStrategySettings().setStrategy(strategy.name());
         proof.getSettings().getStrategySettings().setActiveStrategyProperties(p);
 

@@ -13,6 +13,8 @@ import de.uka.ilkd.key.proof.Node;
 import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.settings.ProofIndependentSettings;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * Filters for the proof tree view.
  *
@@ -69,6 +71,18 @@ public abstract class ProofTreeViewFilter {
     public static boolean hiddenByGlobalFilters(Node node) {
         return Arrays.stream(ALL_GLOBAL_FILTERS)
                 .anyMatch(filter -> filter.isActive() && !filter.showSubtree(node));
+    }
+
+    /**
+     * @return the node filter selected in the view settings, {@code null} if there is none.
+     */
+    static @Nullable NodeFilter activeNodeFilter() {
+        for (ProofTreeViewFilter filter : ALL) {
+            if (filter instanceof NodeFilter nodeFilter && filter.isActive()) {
+                return nodeFilter;
+            }
+        }
+        return null;
     }
 
     /**

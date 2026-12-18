@@ -17,6 +17,7 @@ import java.util.Properties;
 import de.uka.ilkd.key.util.KeYResourceManager;
 
 import org.antlr.v4.runtime.CharStreams;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -62,8 +63,31 @@ public class ProofSettings {
     private static ProofSettings loadedSettings() {
         ProofSettings ps = new ProofSettings();
         ps.loadSettings();
+        if (!PathConfig.DISREGARD_SETTINGS) {
+            ps.saveChangesTo(PROVER_CONFIG_FILE);
+        }
         return ps;
     }
+
+    /**
+     * Creates settings stored in the given file and reads them.
+     *
+     * @param configFile the file the settings are read from and written to
+     * @return the settings stored in the file
+     */
+    static ProofSettings loadFrom(Path configFile) {
+        ProofSettings ps = new ProofSettings();
+        ps.loadSettings(configFile);
+        ps.saveChangesTo(configFile);
+        return ps;
+    }
+
+    /**
+     * The file the settings are saved to, {@code null} if they are not saved. Only the
+     * {@link #DEFAULT_SETTINGS} are saved. The settings of a proof are a copy that may contain
+     * settings from a problem file.
+     */
+    private @Nullable Path configFile = null;
 
     /**
      * all setting objects in the following order: heuristicSettings
@@ -98,7 +122,8 @@ public class ProofSettings {
     }
 
     /**
-     * copy constructor - substitutes .clone() in classes implementing Settings
+     * copy constructor - substitutes .clone() in classes implementing Settings. Changes of the
+     * copy are not saved.
      */
     public ProofSettings(ProofSettings toCopy) {
         this();
@@ -113,16 +138,27 @@ public class ProofSettings {
         }
     }
 
+    /**
+     * Saves every change from now on. This is called after the stored settings have been read: a
+     * save while reading would write the defaults of the settings that are read later.
+     */
+    private void saveChangesTo(Path file) {
+        configFile = file;
+        settings.forEach(s -> s.addPropertyChangeListener(listener));
+    }
+
 
     // Legacy Properties-based snapshot from a .props/.key load; re-apply to settings added later.
     public void addSettings(Settings settings) {
         this.settings.add(settings);
-        settings.addPropertyChangeListener(listener);
         if (lastLoadedProperties != null) {
             settings.readSettings(lastLoadedProperties);
         }
         if (lastLoadedConfiguration != null) {
             settings.readSettings(lastLoadedConfiguration);
+        }
+        if (configFile != null) {
+            settings.addPropertyChangeListener(listener);
         }
     }
 
@@ -154,14 +190,18 @@ public class ProofSettings {
     }
 
     /**
-     * Saves the current settings in this dialog into a configuration file.
+     * Saves the current settings in this dialog into a configuration file. This has no effect on
+     * the settings of a proof and on settings that were not read from their file.
      */
     public void saveSettings() {
+        if (configFile == null) {
+            return;
+        }
         try {
-            if (!Files.exists(PROVER_CONFIG_FILE)) {
-                Files.createDirectories(PROVER_CONFIG_FILE.getParent());
+            if (!Files.exists(configFile)) {
+                Files.createDirectories(configFile.getParent());
             }
-            try (Writer out = Files.newBufferedWriter(PROVER_CONFIG_FILE, StandardCharsets.UTF_8)) {
+            try (Writer out = Files.newBufferedWriter(configFile, StandardCharsets.UTF_8)) {
                 settingsToStream(out);
             }
         } catch (IOException e) {
@@ -216,24 +256,27 @@ public class ProofSettings {
     /**
      * Loads the former settings from configuration file.
      */
-    public void loadSettings() {
+    private void loadSettings() {
         if (PathConfig.DISREGARD_SETTINGS) {
             LOGGER.warn("The settings in {} are *not* read by system property flag {}.",
                 PROVER_CONFIG_FILE, PathConfig.DISREGARD_SETTINGS_PROPERTY);
         } else {
-            var readPath = getProofSettingsReadPath();
-            var isOldFormat = readPath.getFileName().toString().endsWith(".props");
-            try (var in = Files.newBufferedReader(readPath, StandardCharsets.UTF_8)) {
-                LOGGER.info("Load proof dependent settings from file {}", readPath);
-                loadDefaultJSONSettings();
-                if (isOldFormat) {
-                    loadSettingsFromPropertyStream(in);
-                } else {
-                    loadSettingsFromJSONStream(in);
-                }
-            } catch (Exception e) {
-                LOGGER.warn("No proof settings could be loaded, using defaults");
+            loadSettings(getProofSettingsReadPath());
+        }
+    }
+
+    private void loadSettings(Path readPath) {
+        var isOldFormat = readPath.getFileName().toString().endsWith(".props");
+        try (var in = Files.newBufferedReader(readPath, StandardCharsets.UTF_8)) {
+            LOGGER.info("Load proof dependent settings from file {}", readPath);
+            loadDefaultJSONSettings();
+            if (isOldFormat) {
+                loadSettingsFromPropertyStream(in);
+            } else {
+                loadSettingsFromJSONStream(in);
             }
+        } catch (Exception e) {
+            LOGGER.warn("No proof settings could be loaded, using defaults");
         }
     }
 

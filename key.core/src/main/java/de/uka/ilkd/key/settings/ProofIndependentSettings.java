@@ -43,7 +43,8 @@ public class ProofIndependentSettings {
         }
 
         // read from the old/new place
-        DEFAULT_INSTANCE = new ProofIndependentSettings(read.toFile());
+        DEFAULT_INSTANCE =
+            new ProofIndependentSettings(read.toFile(), PathConfig.DISREGARD_SETTINGS);
 
         // set the write place
         DEFAULT_INSTANCE.filename = write.toFile();
@@ -61,14 +62,29 @@ public class ProofIndependentSettings {
 
     private File filename;
 
+    /**
+     * Whether the stored settings are neither read nor written.
+     */
+    private final boolean disregardSettings;
+
+    /**
+     * Whether the stored settings are being read. Reading a setting may report a change. Such a
+     * change is not saved: the settings that are read later still hold their defaults.
+     */
+    private boolean loading;
 
     private final List<Settings> settings = new LinkedList<>();
 
-    private final PropertyChangeListener settingsListener = e -> saveSettings();
+    private final PropertyChangeListener settingsListener = e -> {
+        if (!loading) {
+            saveSettings();
+        }
+    };
     private Properties lastReadProperties;
     private Configuration lastReadConfiguration;
 
-    private ProofIndependentSettings() {
+    private ProofIndependentSettings(boolean disregardSettings) {
+        this.disregardSettings = disregardSettings;
         addSettings(smtSettings);
         addSettings(lemmaGeneratorSettings);
         addSettings(generalSettings);
@@ -77,8 +93,14 @@ public class ProofIndependentSettings {
         addSettings(strategyPresetsSettings);
     }
 
-    private ProofIndependentSettings(File filename) {
-        this();
+    /**
+     * Creates settings stored in the given file.
+     *
+     * @param filename the file the settings are read from and written to
+     * @param disregardSettings whether the file is neither read nor written
+     */
+    ProofIndependentSettings(File filename, boolean disregardSettings) {
+        this(disregardSettings);
         this.filename = filename;
         loadSettings();
     }
@@ -87,20 +109,21 @@ public class ProofIndependentSettings {
     public void addSettings(Settings settings) {
         if (!this.settings.contains(settings)) {
             this.settings.add(settings);
-            settings.addPropertyChangeListener(settingsListener);
             if (lastReadProperties != null) {
                 settings.readSettings(lastReadProperties);
             }
             if (lastReadConfiguration != null) {
                 settings.readSettings(lastReadConfiguration);
             }
+            settings.addPropertyChangeListener(settingsListener);
         }
     }
 
     private void loadSettings() {
+        loading = true;
         try {
             if (filename.exists()) {
-                if (PathConfig.DISREGARD_SETTINGS) {
+                if (disregardSettings) {
                     LOGGER.warn("The settings in {} are *not* read due to flag '{}'", filename,
                         PathConfig.DISREGARD_SETTINGS_PROPERTY);
                 } else {
@@ -109,6 +132,8 @@ public class ProofIndependentSettings {
             }
         } catch (Exception e) {
             LOGGER.error("Could not load settings from {}", filename, e);
+        } finally {
+            loading = false;
         }
     }
 
@@ -134,6 +159,10 @@ public class ProofIndependentSettings {
 
     // Legacy non-JSON branch writes .key/.props files via the deprecated Properties Settings API.
     public void saveSettings() {
+        if (disregardSettings) {
+            // the stored settings were not read, saving would overwrite them with defaults
+            return;
+        }
         if (!filename.getName().endsWith(".json")) {
             Properties result = lastReadProperties == null
                     ? new Properties()

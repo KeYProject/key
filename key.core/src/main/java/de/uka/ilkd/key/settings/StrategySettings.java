@@ -32,12 +32,14 @@ public class StrategySettings extends AbstractSettings {
     private static final String PROP_STRATEGY_PROPERTIES = "strategyProperties";
 
 
+    private static final int DEFAULT_MAX_STEPS = 10000;
+
     private Name activeStrategy;
 
     /**
      * maximal number of automatic rule applications before an interaction is required
      */
-    private int maxSteps = 10000;
+    private int maxSteps = DEFAULT_MAX_STEPS;
 
     /**
      * maximal time in ms after which automatic rule application is aborted
@@ -111,7 +113,7 @@ public class StrategySettings extends AbstractSettings {
         String timeoutString = props.getProperty("[" + CATEGORY + "]" + TIMEOUT_KEY);
 
         long localTimeout = -1;
-        int numSteps = 10000;
+        int numSteps = DEFAULT_MAX_STEPS;
 
         if (numString != null) {
             try {
@@ -143,10 +145,18 @@ public class StrategySettings extends AbstractSettings {
         setStrategyProperties(StrategyProperties.read(props));
 
         // set max steps
-        setMaxSteps(numSteps);
+        setMaxSteps(validMaxSteps(numSteps));
 
         // set time out
         setTimeout(localTimeout);
+    }
+
+    /**
+     * @param steps a step limit read from stored settings
+     * @return the step limit, or the default if the stored one is negative
+     */
+    private static int validMaxSteps(int steps) {
+        return steps < 0 ? DEFAULT_MAX_STEPS : steps;
     }
 
     private void setStrategyProperties(StrategyProperties props) {
@@ -171,7 +181,7 @@ public class StrategySettings extends AbstractSettings {
             setStrategy(JavaCardDLStrategyFactory.NAME);
         }
         if (maxSteps < 0) {
-            setMaxSteps(10000);
+            setMaxSteps(DEFAULT_MAX_STEPS);
         }
         props.setProperty("[" + CATEGORY + "]" + STRATEGY_KEY, getStrategy().toString());
         props.setProperty("[" + CATEGORY + "]" + STEPS_KEY, String.valueOf(getMaxSteps()));
@@ -187,7 +197,7 @@ public class StrategySettings extends AbstractSettings {
         }
 
         try {
-            setMaxSteps(props.getInt(STEPS_KEY));
+            setMaxSteps(validMaxSteps(props.getInt(STEPS_KEY)));
         } catch (NumberFormatException | NullPointerException e) {
             LOGGER.debug("StrategySettings: failure while converting the string "
                 + "with the allowed steps of heuristics applications to int."
@@ -219,7 +229,7 @@ public class StrategySettings extends AbstractSettings {
             setStrategy(JavaCardDLStrategyFactory.NAME);
         }
         if (maxSteps < 0) {
-            setMaxSteps(10000);
+            setMaxSteps(DEFAULT_MAX_STEPS);
         }
 
         props.set(STRATEGY_KEY, getStrategy().toString());

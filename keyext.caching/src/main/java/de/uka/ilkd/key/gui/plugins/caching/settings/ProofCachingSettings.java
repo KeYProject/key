@@ -22,6 +22,10 @@ public class ProofCachingSettings extends AbstractPropertiesSettings {
      */
     private static final String ENABLED_KEY = "Enabled";
     /**
+     * Key ID for {@link #active}.
+     */
+    private static final String ACTIVE_KEY = "Active";
+    /**
      * Key ID for {@link #dispose}.
      */
     private static final String DISPOSE_KEY = "Dispose";
@@ -37,6 +41,11 @@ public class ProofCachingSettings extends AbstractPropertiesSettings {
     // createBooleanProperty is overridable; invoked before subclasses finish initializing
     private final AbstractPropertiesSettings.PropertyEntry<Boolean> enabled =
         createBooleanProperty(ENABLED_KEY, true);
+    /**
+     * Whether proof caching is switched on in the toolbar and the options menu.
+     */
+    private final AbstractPropertiesSettings.PropertyEntry<Boolean> active =
+        createBooleanProperty(ACTIVE_KEY, true);
     /**
      * Behaviour when disposing a proof that is referenced elsewhere.
      */
@@ -65,6 +74,22 @@ public class ProofCachingSettings extends AbstractPropertiesSettings {
      */
     public void setEnabled(boolean enabled) {
         this.enabled.set(enabled);
+    }
+
+    /**
+     * @return whether proof caching is switched on in the toolbar and the options menu
+     */
+    public boolean isActive() {
+        return active.get();
+    }
+
+    /**
+     * Set whether proof caching is switched on in the toolbar and the options menu.
+     *
+     * @param active value
+     */
+    public void setActive(boolean active) {
+        this.active.set(active);
     }
 
     public String getDispose() {

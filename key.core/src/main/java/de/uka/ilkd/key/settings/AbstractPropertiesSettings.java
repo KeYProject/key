@@ -114,7 +114,12 @@ public abstract class AbstractPropertiesSettings extends AbstractSettings {
         if (cat == null)
             return;
         propertyEntries.forEach(it -> {
-            final var value = it.fromObject(cat.get(it.getKey()));
+            final Object stored = cat.get(it.getKey());
+            if (stored == null) {
+                // a property without a stored value keeps its default
+                return;
+            }
+            final var value = it.fromObject(stored);
             if (value != null) {
                 properties.put(it.getKey(), value);
             }
