@@ -9,7 +9,8 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
+import java.util.SequencedMap;
+import java.util.SequencedSet;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.JTerm;
@@ -43,7 +44,7 @@ final class InstanceTable {
     record Entry(long cost, Origin origin) {
     }
 
-    private final Map<Term, Entry> entries = new LinkedHashMap<>();
+    private final SequencedMap<Term, Entry> entries = new LinkedHashMap<>();
 
     /**
      * The recorded instances bucketed by {@link Term#nameHash()}. Two terms equal up to term
@@ -118,7 +119,7 @@ final class InstanceTable {
     }
 
     /** The recorded instances, in the order they were first offered. */
-    Set<Term> instances() {
-        return entries.keySet();
+    SequencedSet<Term> instances() {
+        return entries.sequencedKeySet();
     }
 }

@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.strategy.quantifierHeuristics;
 
 import java.util.List;
+import java.util.SequencedSet;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.JTerm;
@@ -338,13 +339,9 @@ class Instantiation {
         return NumberRuleAppCost.create(scorer.tieBreak(instances.normalize(inst, services)));
     }
 
-    /** get all instances from instancesCostCache subsCache */
-    ImmutableSet<Term> getSubstitution() {
-        ImmutableSet<Term> res = DefaultImmutableSet.nil();
-        for (final Term inst : instances.instances()) {
-            res = res.add(inst);
-        }
-        return res;
+    /** The instances found, the one offered last comes first. */
+    SequencedSet<Term> getSubstitution() {
+        return instances.instances().reversed();
     }
 
     private Term getMatrix() {
