@@ -46,9 +46,17 @@ final class ImmutableListSubList<T extends @Nullable Object>
             throw new IllegalArgumentException(
                 "The 'start' is larger than the given 'end' of the list");
         }
-        this.list = list;
-        this.start = start;
-        this.end = end;
+        if (list instanceof ImmutableListSubList<T> view) {
+            // A sub-list of a sub-list refers to the original list. Otherwise, each call of tail()
+            // would make reading the result one step longer.
+            this.list = view.list;
+            this.start = view.start + start;
+            this.end = view.start + end;
+        } else {
+            this.list = list;
+            this.start = start;
+            this.end = end;
+        }
     }
 
     @Override
@@ -97,7 +105,7 @@ final class ImmutableListSubList<T extends @Nullable Object>
     @Override
     public T get(int idx) {
         var realIdx = start + idx;
-        if (0 <= realIdx && realIdx < end) {
+        if (start <= realIdx && realIdx < end) {
             return list.get(realIdx);
         }
         throw new IndexOutOfBoundsException();

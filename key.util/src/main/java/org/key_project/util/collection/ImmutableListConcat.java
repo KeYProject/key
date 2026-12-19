@@ -25,10 +25,13 @@ final class ImmutableListConcat<T extends @Nullable Object>
         implements ImmutableList<T> {
     private final ImmutableList<T> left;
     private final ImmutableList<T> right;
+    /// The size is stored, because computing it on each read would visit all parts of the list.
+    private final int size;
 
     ImmutableListConcat(ImmutableList<T> left, ImmutableList<T> right) {
         this.left = left;
         this.right = right;
+        this.size = left.size() + right.size();
     }
 
     @Override
@@ -38,12 +41,12 @@ final class ImmutableListConcat<T extends @Nullable Object>
 
     @Override
     public int size() {
-        return left.size() + right.size();
+        return size;
     }
 
     @Override
     public boolean isEmpty() {
-        return left.isEmpty() && right.isEmpty();
+        return size == 0;
     }
 
     @Override
