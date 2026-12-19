@@ -16,11 +16,10 @@ import org.key_project.logic.sort.Sort;
 
 /**
  * A placeholder for a term that the unification of a trigger with a target determines. Two
- * metavariables are equal if they have the same name and sort and both belong to the trigger or
- * both
- * to the target.
+ * metavariables are equal if they have the same name and sort and belong to the same side, the
+ * trigger or the target.
  */
-public final class Metavariable extends JAbstractSortedOperator
+public class Metavariable extends JAbstractSortedOperator
         implements Comparable<Metavariable>, TerminalSyntaxElement, Named {
 
     /** Whether this metavariable belongs to the target, the term that a trigger is unified with. */

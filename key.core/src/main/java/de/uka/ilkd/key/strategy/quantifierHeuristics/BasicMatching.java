@@ -94,7 +94,16 @@ class BasicMatching {
         if (bindings == null) {
             return null;
         }
-        return new Substitution(bindings.variables(), bindings.solvedArrayIndex());
+        final Substitution substitution =
+            new Substitution(bindings.variables(), bindings.solvedArrayIndex());
+        for (final var binding : bindings.metavariables()) {
+            if (binding.key() instanceof IfThenElseMetavariable metavariable
+                    && !metavariable.matches(binding.value(), substitution, expansion -> true,
+                        services)) {
+                return null;
+            }
+        }
+        return substitution;
     }
 
     /**
@@ -149,7 +158,8 @@ class BasicMatching {
         // instantiation: trigger selection matches too, and binding there would change which
         // candidates become triggers.
         if (services != null && patternOp instanceof Metavariable metavariable
-                && pattern.sort() == instance.sort()) {
+                && (pattern.sort() == instance.sort()
+                        || metavariable instanceof IfThenElseMetavariable)) {
             return bindings.withMetavariable(metavariable, instance);
         }
 

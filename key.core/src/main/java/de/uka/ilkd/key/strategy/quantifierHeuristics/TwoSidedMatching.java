@@ -9,6 +9,7 @@ import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.op.JModality;
 import de.uka.ilkd.key.logic.op.UpdateApplication;
 import de.uka.ilkd.key.strategy.quantifierHeuristics.constraint.Constraint;
+import de.uka.ilkd.key.strategy.quantifierHeuristics.constraint.EqualityConstraint;
 import de.uka.ilkd.key.strategy.quantifierHeuristics.constraint.Metavariable;
 
 import org.key_project.logic.Term;
@@ -114,10 +115,43 @@ class TwoSidedMatching {
                 }
             }
             if (sub.size() > 0) {
-                return new Substitution(sub);
+                final Substitution substitution = new Substitution(sub);
+                for (final var mv : IfThenElseMetavariable.occurringIn(triggerTerm,
+                    services)) {
+                    if (!mv.matches(instantiate(c.getInstantiation(mv, services), c, services),
+                        substitution, expansion -> !containsTrigger(expansion), services)) {
+                        return null;
+                    }
+                }
+                return substitution;
             }
         }
         return null;
+    }
+
+    /**
+     * Replaces all metavariables in a term by their instantiations. The constraint does not
+     * replace the metavariables that occur inside an instantiation.
+     */
+    @SuppressWarnings("deprecation")
+    private static JTerm instantiate(JTerm term, Constraint c, Services services) {
+        if (term.op() instanceof Metavariable mv) {
+            final JTerm instance = c.getInstantiation(mv, services);
+            return instance.op().equals(mv) ? term : instantiate(instance, c, services);
+        }
+        if (EqualityConstraint.metaVars(term, services).isEmpty()) {
+            return term;
+        }
+        return TriggerUtils.mapSubterms(term, t -> instantiate(t, c, services), services);
+    }
+
+    /**
+     * Whether a branch contains a trigger with all variables of this trigger. {@link TriggersSet}
+     * does not select the term around such a trigger.
+     */
+    private boolean containsTrigger(Term branch) {
+        return !(branch.op() instanceof QuantifiableVariable)
+                && trigger.getUniVariables().subset(branch.freeVars());
     }
 
     private boolean isGround(Term t) {

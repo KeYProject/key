@@ -9,11 +9,9 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.JTerm;
-import de.uka.ilkd.key.logic.TermServices;
 import de.uka.ilkd.key.logic.label.TermLabelManager;
 import de.uka.ilkd.key.logic.op.*;
 import de.uka.ilkd.key.strategy.quantifierHeuristics.constraint.Metavariable;
@@ -72,6 +70,9 @@ public class TriggersSet {
                 return new Metavariable(new Name("unifier_derived_" + created++), sort);
             }
         };
+
+    /** The metavariables that replace if-then-else terms of the formula, by term. */
+    private final Map<JTerm, JTerm> ifThenElseMetavariables = new LinkedHashMap<>();
 
     /** All universal variables of the formula. */
     private final ImmutableSet<QuantifiableVariable> uniQuantifiedVariables;
@@ -309,7 +310,8 @@ public class TriggersSet {
             final var disjuncts = TriggerUtils.iteratorByOperator(clause, Junctor.OR);
             while (disjuncts.hasNext()) {
                 final JTerm disjunct = (JTerm) disjuncts.next();
-                for (JTerm term : expandIfThenElse(disjunct, services)) {
+                for (JTerm term : IfThenElseExpansion.expansionsOf(disjunct, clauseVariables,
+                    ifThenElseMetavariables, services)) {
                     literals.add(term.op() == Junctor.NOT ? term.sub(0) : term);
                 }
             }
@@ -370,54 +372,6 @@ public class TriggersSet {
             // candidates were all forbidden does not, so the search continues with the
             // enclosing term.
             return registerCandidate(term, enclosing, found, services);
-        }
-
-        @SuppressWarnings({ "unchecked", "rawtypes" }) // generic array creation requires the raw
-        // Set array; element types are kept consistent by expandIfThenElse
-        private Set<JTerm> expandIfThenElse(JTerm term, TermServices services) {
-            final Set<JTerm>[] possibleSubs = new Set[term.arity()];
-            boolean changed = false;
-            for (int i = 0; i != term.arity(); ++i) {
-                final JTerm originalSub = term.sub(i);
-                possibleSubs[i] = expandIfThenElse(originalSub, services);
-                changed = changed || possibleSubs[i].size() != 1
-                        || possibleSubs[i].iterator().next() != originalSub;
-            }
-
-            final Set<JTerm> expansions = new LinkedHashSet<>();
-            if (term.op() == IfThenElse.IF_THEN_ELSE) {
-                expansions.addAll(possibleSubs[1]);
-                expansions.addAll(possibleSubs[2]);
-            }
-
-            if (!changed) {
-                expansions.add(term);
-                return expansions;
-            }
-
-            final JTerm[] chosenSubs = new JTerm[term.arity()];
-            expansions.addAll(
-                combineSubterms(term, possibleSubs, chosenSubs, term.boundVars(), 0, services));
-            return expansions;
-        }
-
-        private Set<JTerm> combineSubterms(JTerm originalTerm, Set<JTerm>[] possibleSubs,
-                JTerm[] chosenSubs, ImmutableList<QuantifiableVariable> boundVars, int i,
-                TermServices services) {
-            final Set<JTerm> result = new LinkedHashSet<>();
-            if (i >= possibleSubs.length) {
-                final JTerm combined = services.getTermFactory().createTerm(originalTerm.op(),
-                    chosenSubs, boundVars, null);
-                result.add(combined);
-                return result;
-            }
-
-            for (JTerm chosen : possibleSubs[i]) {
-                chosenSubs[i] = chosen;
-                result.addAll(combineSubterms(originalTerm, possibleSubs, chosenSubs, boundVars,
-                    i + 1, services));
-            }
-            return result;
         }
 
         /**
