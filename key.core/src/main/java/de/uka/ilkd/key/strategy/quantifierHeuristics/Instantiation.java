@@ -176,7 +176,7 @@ class Instantiation {
                 record(t, sub,
                     sub.isSolvedByTheory() ? Origin.SOLVED_POSITION : Origin.OWN_PATTERN,
                     false, services);
-                matchedByOwnTerms = true;
+                matchedByOwnTerms |= !sub.hasInstantiatedMetavariables();
             }
         }
         for (final Trigger t : triggersSet.getAllTriggers()) {
@@ -205,9 +205,8 @@ class Instantiation {
 
     /**
      * Records one instance candidate: drops it if the treatment does not admit its origin or
-     * its cost cannot be predicted, otherwise costs it with the origin's surcharge on top of its
-     * prediction. Only the cheapest
-     * offer for an instance is kept.
+     * its cost cannot be predicted, otherwise costs it with the surcharge of its origin and its
+     * substitution on top of its prediction. Only the cheapest offer for an instance is kept.
      *
      * The prediction neither computes sums nor chooses the branches of if-then-else terms. For a
      * match with a solved sum, the literals with the trigger are therefore decided once more. The
@@ -218,7 +217,8 @@ class Instantiation {
      * @param trigger the trigger that matched, null if a theory supplied the instance
      * @param sub the instantiation found
      * @param origin why the instance is offered
-     * @param matchedByOwnTerms whether some term of the formula matched the sequent
+     * @param matchedByOwnTerms whether some term of the formula matched the sequent without
+     *        instantiated metavariables
      * @param services access to the theories
      */
     private void record(@Nullable Trigger trigger, Substitution sub, Origin origin,
@@ -231,7 +231,7 @@ class Instantiation {
         if (cost == -1) {
             return;
         }
-        long surcharge = surcharge(origin, matchedByOwnTerms);
+        long surcharge = getSurcharge(sub, origin, matchedByOwnTerms);
         if (sub.isSolvedByTheory() && trigger instanceof UniTrigger uniTrigger) {
             final Set<LiteralDecision> decisions = decideLiterals(uniTrigger, sub, services);
             if (decisions.contains(LiteralDecision.PROVED) && matrix.op() != Junctor.AND
@@ -262,38 +262,48 @@ class Instantiation {
     }
 
     /**
-     * What an instance costs on top of its predicted cost, by its origin.
+     * Returns what an instance costs on top of its predicted cost, by its substitution and its
+     * origin.
      *
      * A predicted cost is a product of clause sizes (see {@link PredictCostProver}), so any
      * surcharge above that range puts the instance behind every unsurcharged one; the exact
      * values do not matter.
      *
-     * A solved position costs extra: the instance is a term the matched term does not contain, so
-     * it is offered behind those the two terms produced by agreeing throughout. A
+     * A solved position costs extra: the instance is a term the matched term does not contain,
+     * so it is offered behind those the two terms produced by agreeing throughout. A
      * theory trigger's structural match costs extra only when some term of the formula matched
      * the sequent: such a match binds the trigger's metavariable to a term the trigger never
      * read, so where the formula's own terms match, their instances come first, and where they
      * do not, it is all there is and costs what it predicts. A fallback instance follows the
      * same rule: its clause had no trigger, but another clause of the formula may have matched.
      *
+     * An instance of a substitution with instantiated metavariables costs extra as well, because
+     * the matched term does not contain it, see
+     * {@link Substitution#hasInstantiatedMetavariables()}. Such a substitution does not count as
+     * a match of the formula's own terms.
+     *
+     * @param sub the substitution that contains the instance
      * @param origin why the instance is offered
-     * @param matchedByOwnTerms whether some term of the formula matched the sequent
+     * @param matchedByOwnTerms whether some term of the formula matched the sequent without
+     *        instantiated metavariables
      * @return the surcharge
      */
-    private static long surcharge(Origin origin, boolean matchedByOwnTerms) {
-        return switch (origin) {
-            case SOLVED_POSITION -> SOLVED_POSITION_SURCHARGE;
+    private static long getSurcharge(Substitution sub, Origin origin, boolean matchedByOwnTerms) {
+        return (sub.hasInstantiatedMetavariables() ? NEW_TERM_SURCHARGE : 0) + switch (origin) {
+            case SOLVED_POSITION -> NEW_TERM_SURCHARGE;
             case THEORY_MATCHED, FALLBACK -> matchedByOwnTerms ? THEORY_TRIGGER_SURCHARGE : 0;
             default -> 0;
         };
     }
 
-    /** Surcharge of {@link Origin#THEORY_MATCHED} instances, see {@link #surcharge}. */
+    /** Surcharge of {@link Origin#THEORY_MATCHED} instances, see {@link #getSurcharge}. */
     private static final long THEORY_TRIGGER_SURCHARGE = 10000L;
 
-    /** Surcharge of {@link Origin#SOLVED_POSITION} instances, see {@link #surcharge}. */
-    private static final long SOLVED_POSITION_SURCHARGE = 10000L;
-
+    /**
+     * Surcharge of {@link Origin#SOLVED_POSITION} instances and of substitutions with
+     * instantiated metavariables, see {@link #getSurcharge}.
+     */
+    private static final long NEW_TERM_SURCHARGE = 10000L;
 
     /** Normalizes every literal by the congruence, so equal atoms coincide. */
     private ImmutableSet<JTerm> normalizeAll(ImmutableSet<JTerm> lits, Services services) {
