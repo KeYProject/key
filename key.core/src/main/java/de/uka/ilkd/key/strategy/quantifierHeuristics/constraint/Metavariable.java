@@ -5,7 +5,6 @@
 package de.uka.ilkd.key.strategy.quantifierHeuristics.constraint;
 
 import java.util.Objects;
-import java.util.concurrent.atomic.AtomicInteger;
 
 import de.uka.ilkd.key.ldt.JavaDLTheory;
 import de.uka.ilkd.key.logic.op.JAbstractSortedOperator;
@@ -15,29 +14,41 @@ import org.key_project.logic.Named;
 import org.key_project.logic.TerminalSyntaxElement;
 import org.key_project.logic.sort.Sort;
 
+/**
+ * A placeholder for a term that the unification of a trigger with a target determines. Two
+ * metavariables are equal if they have the same name and sort and both belong to the trigger or
+ * both
+ * to the target.
+ */
 public final class Metavariable extends JAbstractSortedOperator
         implements Comparable<Metavariable>, TerminalSyntaxElement, Named {
 
-    // Used to define an alternative order of all existing metavariables. Atomic so that serials
-    // stay unique when metavariables are created concurrently (the previous `synchronized` method
-    // guarded only the per-instance monitor, not this shared static counter).
-    private static final AtomicInteger maxSerial = new AtomicInteger(0);
-    private final int serial;
+    /** Whether this metavariable belongs to the target, the term that a trigger is unified with. */
+    private final boolean inTarget;
 
-    private final boolean isTemporaryVariable;
+    /**
+     * Creates a metavariable of a trigger.
+     *
+     * @param name the name
+     * @param sort the sort, not the sort of formulas
+     */
+    public Metavariable(Name name, Sort sort) {
+        this(name, sort, false);
+    }
 
-    private Metavariable(Name name, Sort sort, boolean isTemporaryVariable) {
+    /**
+     * Creates a metavariable.
+     *
+     * @param name the name
+     * @param sort the sort, not the sort of formulas
+     * @param inTarget whether it belongs to the target, not to the trigger
+     */
+    public Metavariable(Name name, Sort sort, boolean inTarget) {
         super(name, sort, true);
         if (sort == JavaDLTheory.FORMULA) {
             throw new RuntimeException("Attempt to create metavariable of type formula");
         }
-        this.isTemporaryVariable = isTemporaryVariable;
-        this.serial = maxSerial.getAndIncrement();
-        // assert false : "metavariables are disabled";
-    }
-
-    public Metavariable(Name name, Sort sort) {
-        this(name, sort, false);
+        this.inTarget = inTarget;
     }
 
     @Override
@@ -45,50 +56,27 @@ public final class Metavariable extends JAbstractSortedOperator
         return name() + ":" + sort();
     }
 
+    /**
+     * Orders metavariables by name. Of two metavariables with the same name, the one of the trigger
+     * is the smaller one.
+     */
     @Override
-    public int compareTo(Metavariable p_mr) {
-        if (p_mr == this) {
-            return 0;
+    public int compareTo(Metavariable other) {
+        int result = name().compareTo(other.name());
+        if (result == 0) {
+            result = Boolean.compare(inTarget, other.inTarget);
         }
-        if (p_mr == null) {
-            throw new NullPointerException();
-        }
-
-        // temporary variables are the greatest ones
-        if (isTemporaryVariable()) {
-            if (!p_mr.isTemporaryVariable()) {
-                return 1;
-            }
-        } else {
-            if (p_mr.isTemporaryVariable()) {
-                return -1;
-            }
-        }
-
-        int t = name().toString().compareTo(p_mr.name().toString());
-        if (t == 0) {
-            return serial < p_mr.serial ? -1 : 1;
-        }
-        return t;
+        return result != 0 ? result : sort().name().compareTo(other.sort().name());
     }
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof Metavariable)) {
-            return false;
-        }
-        return compareTo((Metavariable) o) == 0;
+        return o instanceof Metavariable other && name().equals(other.name())
+                && inTarget == other.inTarget && sort() == other.sort();
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(name().toString(), isTemporaryVariable);
-    }
-
-    /**
-     * @return Returns the isTemporaryVariable.
-     */
-    public boolean isTemporaryVariable() {
-        return isTemporaryVariable;
+        return Objects.hash(name(), inTarget, sort().name());
     }
 }

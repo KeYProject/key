@@ -90,7 +90,8 @@ public class TriggersSet {
         this.classic = classic;
         this.supports = services.getProfile().getTheorySupports(classic);
         replacementWithMVs =
-            ReplacerOfQuanVariablesWithMetavariables.createSubstitutionForVars(allTerm, services);
+            ReplacerOfQuanVariablesWithMetavariables.createSubstitutionForVars(allTerm, false,
+                services);
         uniQuantifiedVariables = collectUniversalVariables(allTerm);
         initTriggers(services);
         // Adding to an immutable set prepends, so building it by repeated adds leaves the

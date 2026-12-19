@@ -43,7 +43,7 @@ class TwoSidedMatching {
     TwoSidedMatching(UniTrigger trigger, Term targetTerm, Services services) {
         this.trigger = trigger;
         this.targetSubstWithMVs = ReplacerOfQuanVariablesWithMetavariables
-                .createSubstitutionForVars(targetTerm, services);
+                .createSubstitutionForVars(targetTerm, true, services);
         this.triggerSubstWithMVs = trigger.getTriggerSetThisBelongsTo().getReplacementWithMVs();
 
         if (targetSubstWithMVs.isGround()) {
