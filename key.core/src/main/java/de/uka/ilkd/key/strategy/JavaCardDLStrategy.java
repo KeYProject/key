@@ -237,6 +237,10 @@ public class JavaCardDLStrategy extends JavaAbstractFeatureStrategy
             add(NonDuplicateAppModPositionFeature.INSTANCE,
                 CostBand.DEFER_STRONG.cost()));
 
+        // a contract axiom of a cycle is applied at most once to each term, because the formula
+        // that it adds can contain the term again
+        bindRuleSet(d, "cyclicContractAxiom", NonDuplicateAppModPositionFeature.INSTANCE);
+
         // inReachableState
         bindRuleSet(d, "inReachableStateImplication",
             add(NonDuplicateAppModPositionFeature.INSTANCE,
@@ -546,6 +550,7 @@ public class JavaCardDLStrategy extends JavaAbstractFeatureStrategy
         bindRuleSet(d, "unlimitObserver",
             add(NonDuplicateAppModPositionFeature.INSTANCE, NotBlockedFeature.INSTANCE));
         bindRuleSet(d, "partialInvAxiom", NonDuplicateAppModPositionFeature.INSTANCE);
+        bindRuleSet(d, "cyclicContractAxiom", NonDuplicateAppModPositionFeature.INSTANCE);
 
         final int pullOutHeapBound = getHeapSizeBound();
         if (pullOutHeapBound > 0) {

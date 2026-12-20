@@ -443,8 +443,8 @@ public class TacletGenerator {
             LocationVariable originalSelfVar, LocationVariable originalResultVar,
             Map<LocationVariable, LocationVariable> atPreVars,
             ImmutableList<LocationVariable> originalParamVars,
-            ImmutableSet<Pair<Sort, IObserverFunction>> toLimit, boolean satisfiabilityGuard,
-            TermServices services) {
+            ImmutableSet<Pair<Sort, IObserverFunction>> toLimit, boolean isAppliedOnce,
+            boolean satisfiabilityGuard, Services services) {
 
         ImmutableList<LocationVariable> pvs = ImmutableList.nil();
         ImmutableList<JOperatorSV> svs = ImmutableList.nil();
@@ -532,10 +532,20 @@ public class TacletGenerator {
 
         pvs = pvs.append(originalSelfVar).append(originalParamVars); // .append(originalResultVar)
         svs = svs.append(selfSV).append(paramSVs); // .append(resultSV)
+        JTerm contract = TB.imp(addFormulaTerm, TB.and(originalPost, originalFreePost));
+        ImmutableSet<Taclet> result = DefaultImmutableSet.nil();
+        if (!toLimit.isEmpty()) {
+            final Pair<JTerm, ImmutableSet<Taclet>> limited =
+                limitTerm(contract, toLimit, services);
+            contract = limited.first;
+            result = limited.second;
+        }
+        if (isAppliedOnce) {
+            tacletBuilder.addRuleSet(new RuleSet(new Name("cyclicContractAxiom")));
+        }
         final TermAndBoundVarPair schemaAdd = createSchemaTerm(
-            TB.imp(addFormulaTerm,
-                OpReplacer.replace(TB.var(originalResultVar), find,
-                    TB.and(originalPost, originalFreePost), services.getTermFactory())),
+            OpReplacer.replace(TB.var(originalResultVar), find, contract,
+                services.getTermFactory()),
             pvs, svs, services);
 
         final JTerm addedFormula = schemaAdd.term;
@@ -564,7 +574,7 @@ public class TacletGenerator {
         tacletBuilder.setName(name);
         tacletBuilder.addRuleSet(new RuleSet(new Name("classAxiom")));
 
-        return DefaultImmutableSet.<Taclet>nil().add(tacletBuilder.getTaclet());
+        return result.add(tacletBuilder.getTaclet());
 
     }
 

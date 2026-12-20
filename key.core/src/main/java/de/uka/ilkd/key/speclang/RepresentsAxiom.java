@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 
 import de.uka.ilkd.key.java.Services;
@@ -188,11 +189,12 @@ public final class RepresentsAxiom extends ClassAxiom {
     }
 
     @Override
-    public ImmutableSet<Pair<Sort, IObserverFunction>> getUsedObservers(Services services) {
+    public ImmutableSet<Pair<Sort, IObserverFunction>> getUsedObservers(Services services,
+            Predicate<JTerm> isCollected) {
         if (!isFunctional(services)) {
             return DefaultImmutableSet.nil();
         } else {
-            return MiscTools.collectObservers(originalRep.sub(1));
+            return MiscTools.collectObservers(originalRep.sub(1), isCollected);
         }
     }
 

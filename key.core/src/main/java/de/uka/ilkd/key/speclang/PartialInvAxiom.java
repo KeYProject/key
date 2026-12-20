@@ -6,8 +6,10 @@ package de.uka.ilkd.key.speclang;
 
 import java.util.LinkedList;
 import java.util.List;
+import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 
+import de.uka.ilkd.key.java.JavaInfo;
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.declaration.ModifierKind;
@@ -60,8 +62,13 @@ public final class PartialInvAxiom extends ClassAxiom {
         this.inv = inv;
         assert !isStatic || inv.isStatic();
         this.isStatic = isStatic;
-        this.target = isStatic ? services.getJavaInfo().getStaticInv(inv.getKJT())
-                : services.getJavaInfo().getInv();
+        final JavaInfo javaInfo = services.getJavaInfo();
+        if (inv.isFree()) {
+            this.target =
+                isStatic ? javaInfo.getStaticInvFree(inv.getKJT()) : javaInfo.getInvFree();
+        } else {
+            this.target = isStatic ? javaInfo.getStaticInv(inv.getKJT()) : javaInfo.getInv();
+        }
         assert target != null;
     }
 
@@ -161,10 +168,11 @@ public final class PartialInvAxiom extends ClassAxiom {
 
 
     @Override
-    public ImmutableSet<Pair<Sort, IObserverFunction>> getUsedObservers(Services services) {
+    public ImmutableSet<Pair<Sort, IObserverFunction>> getUsedObservers(Services services,
+            Predicate<JTerm> isCollected) {
         final LocationVariable dummySelfVar =
             services.getTermBuilder().selfVar(new TypeRef(inv.getKJT()), false);
-        return MiscTools.collectObservers(inv.getInv(dummySelfVar, services));
+        return MiscTools.collectObservers(inv.getInv(dummySelfVar, services), isCollected);
     }
 
     @Override

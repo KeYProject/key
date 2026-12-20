@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.speclang;
 
+import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 
 import de.uka.ilkd.key.java.Services;
@@ -84,7 +85,8 @@ public final class ModelMethodExecution extends ClassAxiom {
     }
 
     @Override
-    public ImmutableSet<Pair<Sort, IObserverFunction>> getUsedObservers(Services services) {
+    public ImmutableSet<Pair<Sort, IObserverFunction>> getUsedObservers(Services services,
+            Predicate<JTerm> isCollected) {
         return DefaultImmutableSet.nil();
     }
 

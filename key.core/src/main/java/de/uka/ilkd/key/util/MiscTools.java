@@ -14,6 +14,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.*;
+import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.zip.ZipFile;
@@ -235,16 +236,18 @@ public final class MiscTools {
      * Recursively collect all observers for this term including all of its sub terms.
      *
      * @param t the term for which we want to collect the observer functions.
+     * @param isCollected selects the observer terms whose observers are collected
      * @return the observers as a set of pairs with sorts and according observers
      */
-    public static ImmutableSet<Pair<Sort, IObserverFunction>> collectObservers(JTerm t) {
+    public static ImmutableSet<Pair<Sort, IObserverFunction>> collectObservers(JTerm t,
+            Predicate<JTerm> isCollected) {
         ImmutableSet<Pair<Sort, IObserverFunction>> result = DefaultImmutableSet.nil();
-        if (t.op() instanceof IObserverFunction obs) {
+        if (t.op() instanceof IObserverFunction obs && isCollected.test(t)) {
             final Sort s = obs.isStatic() ? obs.getContainerType().getSort() : t.sub(1).sort();
             result = result.add(new Pair<>(s, obs));
         }
         for (JTerm sub : t.subs()) {
-            result = result.union(collectObservers(sub));
+            result = result.union(collectObservers(sub, isCollected));
         }
         return result;
     }

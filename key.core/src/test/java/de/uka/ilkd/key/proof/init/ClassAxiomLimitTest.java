@@ -6,35 +6,50 @@ package de.uka.ilkd.key.proof.init;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.logic.op.IProgramMethod;
 import de.uka.ilkd.key.proof.Proof;
+import de.uka.ilkd.key.rule.Taclet;
 import de.uka.ilkd.key.settings.ProofIndependentSettings;
 import de.uka.ilkd.key.util.ProofStarter;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Tests the strategy for class axioms that depend on each other: provable contracts are proven, and
- * the proof search stops within {@link #MAX_STEPS} steps for the other contracts.
+ * Tests class axioms that depend on each other: provable contracts are proven, the proof search
+ * stops within {@link #MAX_STEPS} steps for the other contracts, and the generated taclets do not
+ * depend on the order of the method declarations.
  */
 @Timeout(value = 30, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
 class ClassAxiomLimitTest {
     private static final int MAX_STEPS = 1000;
 
+    private static final Pattern LIMITED = Pattern.compile("([$\\w]+)\\$lmtd");
+
     private static boolean useJml;
 
-    /** The result of the proof search. */
-    private record Result(boolean closed, int nodes) {
+    /**
+     * The result of the proof search.
+     *
+     * @param axioms the class axioms of the class C, by name
+     */
+    private record Result(boolean closed, int nodes, Map<String, String> axioms) {
     }
 
     @BeforeAll
@@ -299,6 +314,120 @@ class ClassAxiomLimitTest {
                     static void m(int a, int b) {}
                 }
                 """,
+        // a cycle with a contract that contains the invariant of another object
+        """
+                final class C {
+                    int x; /*@ nullable @*/ C next;
+                    /*@ public model_behavior
+                      @   requires next != null ==> \\invariant_for(next);
+                      @   ensures \\result ==> x > 0;
+                      @ model boolean ok() { return x > 0 && (next != null ==> next.x > 0); } @*/
+                    //@ invariant ok();
+                    //@ requires next != null && \\invariant_for(next); ensures next.x > 5;
+                    void m() {}
+                }
+                """,
+        // a contract that contains the invariant of the same object
+        """
+                final class C {
+                    int x; int y;
+                    /*@ public model_behavior requires true; ensures \\result > 0;
+                      @ model int size() { return x * x + 1; } @*/
+                    //@ invariant y < size();
+                    //@ ensures x > 5;
+                    void m() {}
+                }
+                """,
+        // a contract that applies the model method to its result
+        """
+                final class C {
+                    /*@ public model_behavior requires true; ensures f(\\result) > 0;
+                      @ helper static model int f(int a) { return a > 0 ? a : 1 - a; } @*/
+                    //@ requires f(a) == b; ensures a == 7;
+                    static void m(int a, int b) {}
+                }
+                """,
+        // a cycle through a measured_by clause
+        """
+                final class C {
+                    int x;
+                    /*@ public model_behavior
+                      @   requires true; ensures \\result > 5; measured_by size(a);
+                      @ helper model \\bigint m(\\bigint a) { return x + a; } @*/
+                    //@ helper model \\bigint size(\\bigint a) { return m(a - 1) + 1; }
+                }
+                """,
+        // the free invariant of a class that is not final contains the free invariant of another
+        // object
+        """
+                class N {
+                    public int x; public /*@ nullable @*/ N next;
+                    /*@ public invariant_free
+                      @     x > 0 && next != null && \\invariant_free_for(next); @*/
+                }
+                final class C {
+                    //@ requires \\invariant_free_for(n); ensures n.x == 7;
+                    static void m(N n) {}
+                }
+                """,
+        // nine model methods that depend on each other
+        """
+                final class C {
+                    int x; /*@ nullable @*/ C next;
+                    /*@ helper model boolean p0() { return x > 0 && (next != null ==>
+                      @     next.p0() && next.p1() && next.p2() && next.p3() && next.p4()
+                      @     && next.p5() && next.p6() && next.p7() && next.p8()); } @*/
+                    /*@ helper model boolean p1() { return x > 1 && (next != null ==>
+                      @     next.p0() && next.p1() && next.p2() && next.p3() && next.p4()
+                      @     && next.p5() && next.p6() && next.p7() && next.p8()); } @*/
+                    /*@ helper model boolean p2() { return x > 2 && (next != null ==>
+                      @     next.p0() && next.p1() && next.p2() && next.p3() && next.p4()
+                      @     && next.p5() && next.p6() && next.p7() && next.p8()); } @*/
+                    /*@ helper model boolean p3() { return x > 3 && (next != null ==>
+                      @     next.p0() && next.p1() && next.p2() && next.p3() && next.p4()
+                      @     && next.p5() && next.p6() && next.p7() && next.p8()); } @*/
+                    /*@ helper model boolean p4() { return x > 4 && (next != null ==>
+                      @     next.p0() && next.p1() && next.p2() && next.p3() && next.p4()
+                      @     && next.p5() && next.p6() && next.p7() && next.p8()); } @*/
+                    /*@ helper model boolean p5() { return x > 5 && (next != null ==>
+                      @     next.p0() && next.p1() && next.p2() && next.p3() && next.p4()
+                      @     && next.p5() && next.p6() && next.p7() && next.p8()); } @*/
+                    /*@ helper model boolean p6() { return x > 6 && (next != null ==>
+                      @     next.p0() && next.p1() && next.p2() && next.p3() && next.p4()
+                      @     && next.p5() && next.p6() && next.p7() && next.p8()); } @*/
+                    /*@ helper model boolean p7() { return x > 7 && (next != null ==>
+                      @     next.p0() && next.p1() && next.p2() && next.p3() && next.p4()
+                      @     && next.p5() && next.p6() && next.p7() && next.p8()); } @*/
+                    /*@ helper model boolean p8() { return x > 8 && (next != null ==>
+                      @     next.p0() && next.p1() && next.p2() && next.p3() && next.p4()
+                      @     && next.p5() && next.p6() && next.p7() && next.p8()); } @*/
+                    //@ requires p0(); ensures x == 7;
+                    /*@ helper @*/ void m() {}
+                }
+                """,
+        // the invariant contains the invariant of a subtype
+        """
+                class C {
+                    public int x; public /*@ nullable @*/ D next;
+                    //@ public invariant next != null ==> \\invariant_for(next);
+                    //@ ensures x == 7;
+                    void m() {}
+                }
+                class D extends C {}
+                """,
+        // the contract of a model method contains the model method of a subtype
+        """
+                class C {
+                    public int x; public /*@ nullable @*/ D next;
+                    /*@ public model_behavior requires true;
+                      @ ensures \\result ==> x > 0 && (next != null ==> next.ok());
+                      @ helper model boolean ok() {
+                      @     return x > 0 && (next != null ==> next.ok()); } @*/
+                    //@ requires ok(); ensures x == 7;
+                    /*@ helper @*/ void m() {}
+                }
+                class D extends C {}
+                """,
         // the definition of a model method selects a field of the object of the limited invariant
         """
                 final class C {
@@ -513,20 +642,69 @@ class ClassAxiomLimitTest {
         assertTrue(result.nodes() < MAX_STEPS, () -> result.nodes() + " nodes");
     }
 
+    @Test
+    void contractIsLimitedOnlyIfArgumentsChange(@TempDir Path dir) throws Exception {
+        final String source = """
+                final class C {
+                    int x; int y;
+                    /*@ public model_behavior requires true; ensures \\result > 0;
+                      @ model int size() { return x * x + 1; } @*/
+                    /*@ public model_behavior requires n > 0; ensures \\result == n + sum(n - 1);
+                      @ helper static model \\bigint sum(\\bigint n) { return n * (n + 1) / 2; } @*/
+                    /*@ public model_behavior requires true; ensures \\result >= 0;
+                      @ helper static model \\bigint square(\\bigint n) { return n * n; } @*/
+                    //@ invariant y < size();
+                    //@ ensures false;
+                    void m() {}
+                }
+                """;
+        final Map<String, String> axioms = prove(source, dir).axioms();
+        assertEquals("[] once", getLimits(axioms.get("Contract_axiom_for_size_in_C")));
+        assertEquals("[sum] once", getLimits(axioms.get("Contract_axiom_for_sum_in_C")));
+        assertEquals("[]", getLimits(axioms.get("Contract_axiom_for_square_in_C")));
+    }
+
+    @Test
+    void axiomsDoNotDependOnOrderOfMethods(@TempDir Path dir) throws Exception {
+        final String even =
+            "//@ helper static model boolean even(\\bigint n) { return n == 0 || odd(n - 1); }\n";
+        final String odd =
+            "//@ helper static model boolean odd(\\bigint n) { return n != 0 && even(n - 1); }\n";
+        final String source = "final class C {\n%s%s//@ ensures false;\nvoid m() {}\n}\n";
+        final Map<String, String> axioms = prove(source.formatted(even, odd), dir).axioms();
+        assertTrue(axioms.containsKey("Definition_axiom_for_even_in_C"));
+        assertEquals(axioms, prove(source.formatted(odd, even), dir).axioms());
+    }
+
+    /** Returns the limited observers of the axiom, and whether it is applied once to each term. */
+    private static String getLimits(String axiom) {
+        return LIMITED.matcher(axiom).results().map(m -> m.group(1))
+                .collect(Collectors.toCollection(TreeSet::new))
+                + (axiom.contains("cyclicContractAxiom") ? " once" : "");
+    }
+
     /** Tries to prove the contract of the method {@code m} of the class C. */
     private static Result prove(String source, Path dir) throws Exception {
         final Path file = Files.writeString(dir.resolve("C.java"), source);
         try (KeYEnvironment<?> env = KeYEnvironment.load(file)) {
             final var contract = env.getProofContracts().stream()
-                    .filter(c -> c.getTarget() instanceof IProgramMethod pm
+                    .filter(c -> c.getKJT().getName().equals("C")
+                            && c.getTarget() instanceof IProgramMethod pm
                             && pm.getName().equals("m"))
                     .findFirst().orElseThrow();
             final Proof proof = env.createProof(contract.createProofObl(env.getInitConfig()));
+            final Map<String, String> axioms = new TreeMap<>();
+            for (var app : proof.openGoals().head().indexOfTaclets().allNoPosTacletApps()) {
+                final Taclet taclet = app.taclet();
+                if (taclet.name().toString().endsWith("_in_C")) {
+                    axioms.put(taclet.name().toString(), taclet.toString());
+                }
+            }
             final ProofStarter starter = new ProofStarter(false);
             starter.init(proof);
             starter.setMaxRuleApplications(MAX_STEPS);
             starter.start();
-            return new Result(proof.closed(), proof.countNodes());
+            return new Result(proof.closed(), proof.countNodes(), axioms);
         }
     }
 }
