@@ -131,6 +131,75 @@ class ClassAxiomLimitTest {
                     static void m(int n) {}
                 }
                 """,
+        // the definition is unfolded for a concrete number until the recursion ends
+        """
+                final class C {
+                    /*@ helper static model \\bigint sum(\\bigint n) {
+                      @     return n <= 0 ? 0 : n + sum(n - 1); } @*/
+                    //@ ensures sum(5) == 15;
+                    static void m() {}
+                }
+                """,
+        // the definition is unfolded for two numbers for which the recursion ends
+        """
+                final class C {
+                    /*@ helper static model \\bigint fib(\\bigint n) {
+                      @     return n <= 1 ? n : fib(n - 1) + fib(n - 2); } @*/
+                    //@ ensures fib(5) == 5;
+                    static void m() {}
+                }
+                """,
+        // the definition is unfolded for a larger number if all unfoldings are decided
+        """
+                final class C {
+                    /*@ helper static model \\bigint sum(\\bigint n) {
+                      @     return n <= 0 ? 0 : n + sum(n - 1); } @*/
+                    //@ ensures sum(20) == 210;
+                    static void m() {}
+                }
+                """,
+        // the recursion ends for a number with a small bound
+        """
+                final class C {
+                    /*@ helper static model \\bigint factorial(\\bigint n) {
+                      @     return n <= 1 ? 1 : n * factorial(n - 1); } @*/
+                    //@ requires n <= 3; ensures factorial(n) <= 6;
+                    static void m(int n) {}
+                }
+                """,
+        // the recursion ends at the length of the array
+        """
+                final class C {
+                    int[] a;
+                    /*@ helper model boolean positive(\\bigint n) {
+                      @     return n < a.length ==> a[n] > 0 && positive(n + 1); } @*/
+                    //@ requires a != null && a.length == 3; ensures positive(0);
+                    /*@ helper @*/ void m() { a[0] = 1; a[1] = 2; a[2] = 3; }
+                }
+                """,
+        // the recursion ends at the length of the array after a method call
+        """
+                final class C {
+                    int x; int[] a;
+                    /*@ helper model boolean positive(\\bigint n) {
+                      @     return n < a.length ==> a[n] > 0 && positive(n + 1); } @*/
+                    //@ ensures true; assignable x;
+                    /*@ helper @*/ void set() { x = 1; }
+                    //@ requires a != null && a.length == 3 && positive(0); ensures positive(0);
+                    /*@ helper @*/ void m() { set(); }
+                }
+                """,
+        // a value contradicts the definition for the object after the next one
+        """
+                final class C {
+                    int x; /*@ nullable @*/ C next;
+                    /*@ helper model boolean positive() {
+                      @     return x > 0 && (next != null ==> next.positive()); } @*/
+                    //@ requires positive() && x == 3 && next != null && next.x == 4;
+                    //@ requires next.next != null && next.next.x == -1; ensures false;
+                    /*@ helper @*/ void m() {}
+                }
+                """,
         // a recursion through two definitions
         """
                 final class C {
@@ -324,6 +393,48 @@ class ClassAxiomLimitTest {
                         for (int i = 1; i < a.length; i++) { if (a[i] < m) { m = a[i]; } }
                         return m;
                     }
+                }
+                """,
+        // a recursion that terminates only in the heap before the method call
+        """
+                final class C {
+                    int x; /*@ nullable @*/ C next;
+                    /*@ helper model boolean ok() {
+                      @     return x > 0 && (next != null ==> next.ok()); } @*/
+                    //@ ensures ok(); assignable next, x;
+                    /*@ helper @*/ void set() { x = 1; next = null; }
+                    //@ requires next == this; ensures x == 7;
+                    /*@ helper @*/ void m() { set(); }
+                }
+                """,
+        // a recursion whose argument is a bound variable
+        """
+                final class C {
+                    /*@ helper static model boolean p(\\bigint n) {
+                      @     return (\\forall \\bigint i; 0 <= i && i < n; p(i)); } @*/
+                    //@ ensures p(n);
+                    static void m(int n) {}
+                }
+                """,
+        // a recursion with two recursive calls over a large array
+        """
+                final class C {
+                    int[] a;
+                    /*@ helper model \\bigint sum(\\bigint low, \\bigint high) {
+                      @     return high <= low ? 0 : high == low + 1 ? a[low]
+                      @         : sum(low, (low + high) / 2) + sum((low + high) / 2, high); } @*/
+                    //@ requires a != null && a.length == 1000000 && sum(0, a.length) == 7;
+                    //@ ensures false;
+                    /*@ helper @*/ void m() {}
+                }
+                """,
+        // a recursion whose value grows exponentially
+        """
+                final class C {
+                    /*@ helper static model boolean p(\\bigint n, \\bigint k) {
+                      @     return n <= 0 ? k > 3 : p(n - 1, k) && p(n - 1, k + 1); } @*/
+                    //@ requires p(30, k); ensures k == 7;
+                    static void m(int k) {}
                 }
                 """,
         // a recursion over a tree

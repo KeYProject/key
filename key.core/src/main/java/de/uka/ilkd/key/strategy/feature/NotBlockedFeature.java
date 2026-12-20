@@ -75,7 +75,9 @@ import static de.uka.ilkd.key.strategy.feature.ClassAxioms.getUnlimitedOperator;
  * <p>
  * Two atomic formulas have the same hash code if they differ only in the ways listed in
  * {@link ArgumentAtoms}, for example {@code o.x > 0} about {@code f(o)} and {@code p.x > 5} about
- * {@code f(p)}. Blocking is a heuristic: it can stop an unfolding that a proof needs.
+ * {@code f(p)}. A limited term is not blocked if its recursion ends within a bounded number of
+ * unfoldings (see {@link BoundedUnfolding}). Blocking is a heuristic: it can stop an unfolding that
+ * a proof needs.
  * </p>
  *
  * <p>
@@ -154,9 +156,11 @@ public final class NotBlockedFeature extends BinaryTacletAppFeature {
      * @param rewriter rewrites terms with the formulas of the sequent
      * @param axioms for each other term and its compared arguments, the hash codes of
      *        {@link Comparison#getRewrittenAxiomAtomHashes}
+     * @param terminating for each limited observer term, whether its recursion ends within the
+     *        bounds of {@link BoundedUnfolding}
      */
     private record SequentCacheEntry(SequentRewriter rewriter,
-            Map<Pair<JTerm, Arguments>, Set<Long>> axioms) {
+            Map<Pair<JTerm, Arguments>, Set<Long>> axioms, Map<JTerm, Boolean> terminating) {
     }
 
     /**
@@ -201,7 +205,7 @@ public final class NotBlockedFeature extends BinaryTacletAppFeature {
             SequentCacheEntry result = sequents.get(sequent);
             if (result == null) {
                 result = new SequentCacheEntry(new SequentRewriter(sequent, normalForms, services),
-                    new ConcurrentHashMap<>());
+                    new ConcurrentHashMap<>(), new ConcurrentHashMap<>());
                 sequents.putIfAbsent(sequent, result);
             }
             return result;
@@ -251,7 +255,9 @@ public final class NotBlockedFeature extends BinaryTacletAppFeature {
                 for (JTerm other : getSemisequentAtoms(formulas).observerTerms()) {
                     if (getUnlimitedOperator(other, services) == observer && isUnfolded(other, goal)
                             && isBlockedBy(other)) {
-                        return true;
+                        return !sequentEntry.terminating().computeIfAbsent(limitedTerm,
+                            term -> new BoundedUnfolding(term, classAxioms, rewriter, services)
+                                    .isTerminating());
                     }
                 }
             }

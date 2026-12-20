@@ -5,8 +5,10 @@
 package de.uka.ilkd.key.strategy.feature;
 
 import java.math.BigInteger;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
@@ -14,11 +16,16 @@ import java.util.function.Predicate;
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.ldt.BooleanLDT;
 import de.uka.ilkd.key.ldt.HeapLDT;
+import de.uka.ilkd.key.ldt.JavaDLTheory;
 import de.uka.ilkd.key.ldt.LocSetLDT;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.TermBuilder;
 import de.uka.ilkd.key.logic.op.Equality;
+import de.uka.ilkd.key.logic.op.IfThenElse;
+import de.uka.ilkd.key.logic.op.Junctor;
 import de.uka.ilkd.key.logic.op.ParametricFunctionInstance;
+import de.uka.ilkd.key.strategy.quantifierHeuristics.theory.TheoryReasoning;
+import de.uka.ilkd.key.strategy.quantifierHeuristics.theory.TheoryReasoning.LiteralDecision;
 
 import org.key_project.logic.op.Function;
 import org.key_project.logic.op.Operator;
@@ -29,12 +36,17 @@ import org.key_project.util.GenerationalCache;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Rewrites terms with the equations of a sequent. A term in normal form (see {@link #normalize}) is
+ * Rewrites terms with the formulas of a sequent. A term in normal form (see {@link #normalize}) is
  * rewritten as follows:
  * <ul>
  * <li>A term is replaced by the right-hand side of an equation of the antecedent whose left-hand
  * side it is, for example {@code self.size} by {@code 3} if the antecedent contains
  * {@code self.size = 3}.</li>
+ * <li>A formula is replaced by true if the antecedent contains it, and by false if the succedent
+ * contains it.</li>
+ * <li>An atomic formula is replaced by true or false if a theory of the profile proves or refutes
+ * it (see {@link TheoryReasoning}). For an inequality, the theory may also use one inequality of
+ * the antecedent, or the negation of one inequality of the succedent, as an assumption.</li>
  * <li>In a select term, the store, anon and create terms at the top of its heap that cannot change
  * the value at its location are removed. A heap constant that an equation of the antecedent defines
  * is replaced by its definition if this removes such a term (see
@@ -50,13 +62,20 @@ final class SequentRewriter {
     private final BooleanLDT booleanLDT;
     private final GenerationalCache<JTerm, JTerm> normalForms;
 
-    /** the right-hand sides of the equations of the antecedent by their left-hand sides */
+    /**
+     * the right-hand sides of the equations of the antecedent by their left-hand sides, and true or
+     * false for the formulas of the antecedent and the succedent
+     */
     private final Map<JTerm, JTerm> values = new HashMap<>();
     /**
      * for each heap constant that an equation of the antecedent defines, the defining term, such as
      * {@code anon(heap, s, h)} for {@code heapAfter_m} after a method call
      */
     private final Map<JTerm, JTerm> heapDefinitions = new HashMap<>();
+    /**
+     * the inequalities of the antecedent and the negations of the inequalities of the succedent
+     */
+    private final List<JTerm> inequalities = new ArrayList<>();
 
     SequentRewriter(Sequent sequent, GenerationalCache<JTerm, JTerm> normalForms,
             Services services) {
@@ -69,12 +88,22 @@ final class SequentRewriter {
         booleanLDT = services.getTypeConverter().getBooleanLDT();
         for (SequentFormula sequentFormula : sequent.antecedent()) {
             final JTerm formula = normalize((JTerm) sequentFormula.formula());
+            values.put(formula, tb.tt());
             if (formula.op() == Equality.EQUALS
                     && formula.sub(0).sort() == heapLDT.targetSort()) {
                 heapDefinitions.put(formula.sub(1), formula.sub(0));
             } else if (formula.op() == Equality.EQUALS
                     && formula.sub(1).sort().extendsTrans(formula.sub(0).sort())) {
                 values.put(formula.sub(0), formula.sub(1));
+            } else if (numbers.getSign(formula.op()) != 0) {
+                inequalities.add(formula);
+            }
+        }
+        for (SequentFormula sequentFormula : sequent.succedent()) {
+            final JTerm formula = normalize((JTerm) sequentFormula.formula());
+            values.put(formula, tb.ff());
+            if (numbers.getSign(formula.op()) != 0) {
+                inequalities.add(tb.not(formula));
             }
         }
     }
@@ -276,10 +305,10 @@ final class SequentRewriter {
 
     /**
      * Applies the replacements of the class comment to the term and its subterms, from the
-     * innermost subterms outwards, and creates each term in normal form. Terms of sort {@code Heap}
-     * are not changed.
+     * innermost subterms outwards. Terms of sort {@code Heap} are not changed.
      *
-     * @param isReplaceable selects the terms that may be replaced by their values
+     * @param isReplaceable selects the terms that may be replaced by their values or, for atomic
+     *        formulas, by true or false
      */
     JTerm rewrite(JTerm term, Predicate<JTerm> isReplaceable) {
         if (term.sort() == heapLDT.targetSort()) {
@@ -289,7 +318,64 @@ final class SequentRewriter {
         for (int i = 0; i < subs.length; i++) {
             subs[i] = rewrite(term.sub(i), isReplaceable);
         }
-        final JTerm result = removeChangesFromSelect(createTerm(term.op(), subs, term));
-        return isReplaceable.test(result) ? values.getOrDefault(result, result) : result;
+        return rewrite(term, subs, isReplaceable);
+    }
+
+    /**
+     * Rewrites a term whose subterms are already rewritten:
+     * <ul>
+     * <li>A junctor with an operand true or false is replaced as in {@link TermBuilder}, for
+     * example {@code true & x} by {@code x} and {@code x -> false} by {@code !x}.</li>
+     * <li>A conditional term with the condition true or false is replaced by the corresponding
+     * branch.</li>
+     * <li>Any other term is created in normal form, and the store, anon and create terms that
+     * cannot change the value of a select term are removed from its heap (see
+     * {@link #removeChangesFromSelect}). If {@code isReplaceable} holds for the result, it is
+     * replaced by its value, or an atomic formula by the result of {@link #decide}.</li>
+     * </ul>
+     */
+    JTerm rewrite(JTerm term, JTerm[] subs, Predicate<JTerm> isReplaceable) {
+        final Operator op = term.op();
+        if (op == Junctor.NOT) {
+            return tb.not(subs[0]);
+        } else if (op == Junctor.AND) {
+            return tb.and(subs[0], subs[1]);
+        } else if (op == Junctor.OR) {
+            return tb.or(subs[0], subs[1]);
+        } else if (op == Junctor.IMP) {
+            return tb.imp(subs[0], subs[1]);
+        } else if (op == IfThenElse.IF_THEN_ELSE && subs[0].op() == Junctor.TRUE) {
+            return subs[1];
+        } else if (op == IfThenElse.IF_THEN_ELSE && subs[0].op() == Junctor.FALSE) {
+            return subs[2];
+        }
+        final JTerm result = removeChangesFromSelect(createTerm(op, subs, term));
+        if (!isReplaceable.test(result)) {
+            return result;
+        }
+        final JTerm value = values.get(result);
+        return value != null ? value
+                : result.sort() == JavaDLTheory.FORMULA && ArgumentAtoms.isAtomic(result)
+                        ? decide(result)
+                        : result;
+    }
+
+    /**
+     * Returns true or false if a theory of the profile proves or refutes the formula. For an
+     * inequality, the theory may also use one element of {@link #inequalities} as an assumption.
+     * Otherwise returns the formula.
+     */
+    private JTerm decide(JTerm formula) {
+        final List<JTerm> known = numbers.getSign(formula.op()) != 0 ? inequalities : List.of();
+        for (TheoryReasoning theory : services.getProfile().getTheorySupports(false)) {
+            LiteralDecision decision = theory.decideStrippedSelf(formula, services);
+            for (int i = 0; decision == LiteralDecision.UNKNOWN && i < known.size(); i++) {
+                decision = theory.decideFromAxiom(formula, known.get(i), services);
+            }
+            if (decision != LiteralDecision.UNKNOWN) {
+                return decision == LiteralDecision.PROVED ? tb.tt() : tb.ff();
+            }
+        }
+        return formula;
     }
 }
