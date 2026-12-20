@@ -8,6 +8,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -109,5 +110,19 @@ class ImmutableListConcatTest {
 
     @Test
     void iterator() {
+    }
+
+    @Test
+    @Timeout(20)
+    void listOfManyConcatenations() {
+        ImmutableList<Integer> list = list123;
+        for (int i = 4; i <= 2000; i++) {
+            list = list.append(i);
+        }
+        assertThat(list.size()).isEqualTo(2000);
+        int expected = 1;
+        for (final int element : list) {
+            assertThat(element).isEqualTo(expected++);
+        }
     }
 }
