@@ -369,6 +369,11 @@ public class PrettyPrinter implements Visitor {
     }
 
     @Override
+    public void performActionOnEmptyMSetLiteral(EmptyMSetLiteral x) {
+        layouter.print("\\mset_empty");
+    }
+
+    @Override
     public void performActionOnDLEmbeddedExpression(DLEmbeddedExpression x) {
         layouter.print("\\dl_" + x.getFunctionSymbol().name());
         layouter.print("(");
@@ -631,8 +636,10 @@ public class PrettyPrinter implements Visitor {
         }
     }
 
-    private void printTypeReference(ReferencePrefix prefix, @Nullable KeYJavaType type,
-            ProgramElementName name, boolean fullTypeNames) {
+    private void printTypeReference(ReferencePrefix prefix,
+            @Nullable KeYJavaType type,
+            ProgramElementName name,
+            boolean fullTypeNames) {
         printReferencePrefix(prefix);
         if (fullTypeNames && type != null) {
             layouter.print(type.getFullName());

@@ -57,6 +57,8 @@ public interface Visitor {
 
     void performActionOnEmptySeqLiteral(EmptySeqLiteral x);
 
+    void performActionOnEmptyMSetLiteral(EmptyMSetLiteral x);
+
     void performActionOnDLEmbeddedExpression(DLEmbeddedExpression x);
 
     void performActionOnStringLiteral(StringLiteral x);
