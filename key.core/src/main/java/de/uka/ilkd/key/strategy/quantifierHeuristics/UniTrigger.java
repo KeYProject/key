@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.strategy.quantifierHeuristics;
 
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.JTerm;
@@ -25,6 +27,8 @@ import org.key_project.util.collection.ImmutableSet;
 class UniTrigger implements Trigger {
 
     private final Term trigger;
+    /** The literals of the formula in which the trigger was found, see {@link #addLiteral}. */
+    private final Set<JTerm> literals = new LinkedHashSet<>();
     /** The universal variables this trigger binds. */
     private final ImmutableSet<QuantifiableVariable> universalVariables;
 
@@ -159,6 +163,19 @@ class UniTrigger implements Trigger {
 
     public String toString() {
         return String.valueOf(trigger);
+    }
+
+    /**
+     * Adds a literal of the formula, with its sign, that has the trigger in an expansion. Called
+     * only while the owning trigger set is built.
+     */
+    void addLiteral(JTerm literal) {
+        literals.add(literal);
+    }
+
+    /** The literals that have the trigger, none for a fallback trigger. */
+    Set<JTerm> getLiterals() {
+        return literals;
     }
 
     ImmutableSet<QuantifiableVariable> getUniVariables() {

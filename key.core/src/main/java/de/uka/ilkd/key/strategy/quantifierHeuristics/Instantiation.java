@@ -4,15 +4,19 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.strategy.quantifierHeuristics;
 
+import java.util.EnumSet;
 import java.util.List;
 import java.util.SequencedSet;
+import java.util.Set;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.TermFactory;
 import de.uka.ilkd.key.logic.TermServices;
+import de.uka.ilkd.key.logic.op.Junctor;
 import de.uka.ilkd.key.logic.op.Quantifier;
 import de.uka.ilkd.key.proof.Goal;
+import de.uka.ilkd.key.strategy.quantifierHeuristics.theory.TheoryReasoning.LiteralDecision;
 import de.uka.ilkd.key.strategy.quantifierHeuristics.theory.TriggerSupport;
 import de.uka.ilkd.key.strategy.quantifierHeuristics.tiebreak.QuantifierInstantiationTieBreak;
 
@@ -31,6 +35,8 @@ import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableMap;
 import org.key_project.util.collection.ImmutableSet;
 
+import org.jspecify.annotations.Nullable;
+
 
 class Instantiation {
 
@@ -47,6 +53,12 @@ class Instantiation {
 
     /** The candidate instances found on the sequent, with their costs and origins. */
     private final InstanceTable instances = new InstanceTable();
+
+    /**
+     * The literals that hold in the sequent, prepared for the first match that needs them. Only
+     * kept while the instances are computed.
+     */
+    private @Nullable Facts facts;
 
     /** The tie-break scorer, prepared lazily on the first tie-break request and reused. */
     private QuantifierInstantiationTieBreak.Scorer scorer;
@@ -82,6 +94,7 @@ class Instantiation {
             addTheoryInstances((JTerm) matrix,
                 services.getProfile().getTheorySupports(treatment.isClassic()), services);
         }
+        facts = null;
     }
 
     /**
@@ -107,7 +120,7 @@ class Instantiation {
             for (final JTerm inst : support.provideInstances(term, firstVar, services)) {
                 final ImmutableMap<QuantifiableVariable, Term> varMap =
                     DefaultImmutableMap.<QuantifiableVariable, Term>nilMap().put(firstVar, inst);
-                record(new Substitution(varMap), Origin.THEORY_DIRECT, false, services);
+                record(null, new Substitution(varMap), Origin.THEORY_DIRECT, false, services);
             }
         }
         for (int i = 0; i < term.arity(); i++) {
@@ -160,7 +173,7 @@ class Instantiation {
                 continue;
             }
             for (final Substitution sub : t.getSubstitutionsFromTerms(terms, services)) {
-                record(sub,
+                record(t, sub,
                     sub.isSolvedByTheory() ? Origin.SOLVED_POSITION : Origin.OWN_PATTERN,
                     false, services);
                 matchedByOwnTerms = true;
@@ -174,7 +187,7 @@ class Instantiation {
             final ImmutableSet<Substitution> unified =
                 t.getSubstitutionsFromTerms(terms, services, false);
             for (final Substitution sub : unified) {
-                record(sub, fallback ? Origin.FALLBACK : Origin.THEORY_UNIFIED,
+                record(t, sub, fallback ? Origin.FALLBACK : Origin.THEORY_UNIFIED,
                     matchedByOwnTerms, services);
             }
             // The treatment is asked before the matching runs, not in record: computing matches
@@ -182,7 +195,7 @@ class Instantiation {
             if (treatment.admits(Origin.THEORY_MATCHED)) {
                 for (final Substitution sub : t.getSubstitutionsFromTerms(terms, services, true)) {
                     if (!unified.contains(sub)) {
-                        record(sub, fallback ? Origin.FALLBACK : Origin.THEORY_MATCHED,
+                        record(t, sub, fallback ? Origin.FALLBACK : Origin.THEORY_MATCHED,
                             matchedByOwnTerms, services);
                     }
                 }
@@ -196,13 +209,20 @@ class Instantiation {
      * prediction. Only the cheapest
      * offer for an instance is kept.
      *
+     * The prediction neither computes sums nor chooses the branches of if-then-else terms. For a
+     * match with a solved sum, the literals with the trigger are therefore decided once more. The
+     * instance is dropped if a literal holds and the formula is a single clause with one variable,
+     * because it then says nothing new. With a second variable another instance of it can still be
+     * useful. The instance has no surcharge if a literal is refuted.
+     *
+     * @param trigger the trigger that matched, null if a theory supplied the instance
      * @param sub the instantiation found
      * @param origin why the instance is offered
      * @param matchedByOwnTerms whether some term of the formula matched the sequent
      * @param services access to the theories
      */
-    private void record(Substitution sub, Origin origin, boolean matchedByOwnTerms,
-            Services services) {
+    private void record(@Nullable Trigger trigger, Substitution sub, Origin origin,
+            boolean matchedByOwnTerms, Services services) {
         if (!treatment.admits(origin)) {
             return;
         }
@@ -211,8 +231,34 @@ class Instantiation {
         if (cost == -1) {
             return;
         }
-        instances.record(sub.getSubstitutedTerm(firstVar),
-            cost + surcharge(origin, matchedByOwnTerms), origin);
+        long surcharge = surcharge(origin, matchedByOwnTerms);
+        if (sub.isSolvedByTheory() && trigger instanceof UniTrigger uniTrigger) {
+            final Set<LiteralDecision> decisions = decideLiterals(uniTrigger, sub, services);
+            if (decisions.contains(LiteralDecision.PROVED) && matrix.op() != Junctor.AND
+                    && uniTrigger.getUniVariables().size() == 1) {
+                return;
+            }
+            if (decisions.contains(LiteralDecision.REFUTED)) {
+                surcharge = 0;
+            }
+        }
+        instances.record(sub.getSubstitutedTerm(firstVar), cost + surcharge, origin);
+    }
+
+    /** Decides the literals in which a trigger was found, for the instances of a match. */
+    private Set<LiteralDecision> decideLiterals(UniTrigger trigger, Substitution match,
+            Services services) {
+        if (facts == null) {
+            facts = new Facts(initAssertLiterals(sequent, services), services);
+        }
+        final Set<LiteralDecision> decisions = EnumSet.noneOf(LiteralDecision.class);
+        for (final JTerm literal : trigger.getLiterals()) {
+            if (match.isTotalOn(literal.freeVars())) {
+                decisions.add(
+                    facts.decideLiteral((JTerm) match.applyWithoutCasts(literal, services)));
+            }
+        }
+        return decisions;
     }
 
     /**
@@ -222,8 +268,8 @@ class Instantiation {
      * surcharge above that range puts the instance behind every unsurcharged one; the exact
      * values do not matter.
      *
-     * A solved position always costs extra: the instance is a term the matched term does not
-     * contain, so it is offered behind those the two terms produced by agreeing throughout. A
+     * A solved position costs extra: the instance is a term the matched term does not contain, so
+     * it is offered behind those the two terms produced by agreeing throughout. A
      * theory trigger's structural match costs extra only when some term of the formula matched
      * the sequent: such a match binds the trigger's metavariable to a term the trigger never
      * read, so where the formula's own terms match, their instances come first, and where they

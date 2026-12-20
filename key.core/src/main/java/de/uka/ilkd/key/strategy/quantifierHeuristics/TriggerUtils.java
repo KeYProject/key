@@ -102,7 +102,8 @@ public class TriggerUtils {
      * @param term the term
      * @param function the function
      * @param services access to term construction
-     * @return the term with the results as subterms, or the term itself if nothing changed
+     * @return the term with the results as subterms and without term labels, or the term itself
+     *         if nothing changed
      */
     static JTerm mapSubterms(JTerm term, UnaryOperator<JTerm> function, Services services) {
         final JTerm[] subs = new JTerm[term.arity()];

@@ -169,18 +169,19 @@ class BasicMatching {
             // same.
             return nested ? solveByTheory(bindings, pattern, instance, services) : null;
         }
+        Bindings current = bindings;
         for (int i = 0; i < pattern.arity(); i++) {
             final Bindings matched =
-                matchRec(bindings, pattern.sub(i), instance.sub(i), services, true);
+                matchRec(current, pattern.sub(i), instance.sub(i), services, true);
             if (matched == null) {
                 // The operators agree at the top and disagree below, which is what an array index
                 // written against a different offset looks like: both sides are sums, but their
                 // parts do not line up. Solving the two as one equation still succeeds.
                 return nested ? solveByTheory(bindings, pattern, instance, services) : null;
             }
-            bindings = matched;
+            current = matched;
         }
-        return bindings;
+        return current;
     }
 
     /**

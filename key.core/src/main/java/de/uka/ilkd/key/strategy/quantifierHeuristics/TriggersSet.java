@@ -238,6 +238,8 @@ public class TriggersSet {
         final JTerm clause;
         /** The universal variables of the clause. */
         final ImmutableSet<QuantifiableVariable> clauseVariables;
+        /** For each expansion in the analysis the literal of the clause, with its sign. */
+        private final List<JTerm> expandedLiterals = new ArrayList<>();
         /** The uni-trigger elements from which the clause's multi-triggers are built. */
         private ImmutableSet<Trigger> elementsOfMultiTrigger = DefaultImmutableSet.nil();
 
@@ -253,10 +255,10 @@ public class TriggersSet {
          * apart. Filled by registration and read into the literal's {@link LiteralTriggers}.
          */
         private static final class Collected {
-            final List<Trigger> covering = new ArrayList<>();
-            final List<Trigger> elements = new ArrayList<>();
+            final List<UniTrigger> covering = new ArrayList<>();
+            final List<UniTrigger> elements = new ArrayList<>();
 
-            void add(Trigger trigger, boolean isElement) {
+            void add(UniTrigger trigger, boolean isElement) {
                 (isElement ? elements : covering).add(trigger);
             }
 
@@ -275,9 +277,13 @@ public class TriggersSet {
         public ClauseTriggers createTriggers(Services services) {
             final ClauseAnalysis analysis = analyse(services);
             final List<LiteralTriggers> perLiteral = new ArrayList<>();
-            for (final JTerm literal : analysis.literals()) {
+            for (int i = 0; i < expandedLiterals.size(); i++) {
+                final JTerm literal = analysis.literals().get(i);
                 final Collected found = new Collected();
                 searchTriggers(literal, null, found, services);
+                for (final UniTrigger trigger : found.covering) {
+                    trigger.addLiteral(expandedLiterals.get(i));
+                }
                 perLiteral.add(found.forLiteral(literal));
             }
             final boolean multiCovered = buildCoveringMultiTriggers();
@@ -313,6 +319,7 @@ public class TriggersSet {
                 for (JTerm term : IfThenElseExpansion.expansionsOf(disjunct, clauseVariables,
                     ifThenElseMetavariables, services)) {
                     literals.add(term.op() == Junctor.NOT ? term.sub(0) : term);
+                    expandedLiterals.add(disjunct);
                 }
             }
             return new ClauseAnalysis(clause, clauseVariables, literals);

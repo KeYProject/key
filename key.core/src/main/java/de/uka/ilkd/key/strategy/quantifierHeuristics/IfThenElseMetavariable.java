@@ -104,7 +104,8 @@ final class IfThenElseMetavariable extends Metavariable {
     private static @Nullable JTerm expansionFor(JTerm instance, JTerm term, Substitution match,
             Services services) {
         if (instance.op() instanceof Metavariable) {
-            // A variable of a quantified target stands for any term.
+            // A metavariable stands for any term: a variable of a quantified target, or an
+            // if-then-else term of the trigger.
             return term;
         }
         if (term.op() instanceof QuantifiableVariable variable) {

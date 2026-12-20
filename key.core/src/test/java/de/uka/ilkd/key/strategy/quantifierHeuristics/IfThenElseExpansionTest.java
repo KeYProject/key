@@ -4,87 +4,23 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.strategy.quantifierHeuristics;
 
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.Set;
 import java.util.function.IntFunction;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
-import de.uka.ilkd.key.java.Services;
-import de.uka.ilkd.key.ldt.JavaDLTheory;
 import de.uka.ilkd.key.logic.JTerm;
-import de.uka.ilkd.key.logic.op.JFunction;
-import de.uka.ilkd.key.logic.sort.ArraySort;
-import de.uka.ilkd.key.nparser.KeyIO;
-import de.uka.ilkd.key.util.HelperClassForTests;
 
-import org.key_project.logic.Name;
-import org.key_project.logic.Term;
-import org.key_project.logic.sort.Sort;
-import org.key_project.util.collection.DefaultImmutableSet;
 import org.key_project.util.collection.ImmutableSet;
 
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 /** Tests the instances that triggers of formulas with if-then-else terms find. */
-class IfThenElseExpansionTest {
-    private static Services services;
-
-    @BeforeAll
-    static void declareSymbols() {
-        services = HelperClassForTests.createServices();
-        final Sort integer = services.getTypeConverter().getIntegerLDT().targetSort();
-        final Sort bool = JavaDLTheory.FORMULA;
-        for (final String constant : new String[] { "a", "b" }) {
-            declare(constant, integer);
-        }
-        for (int i = 1; i <= 40; i++) {
-            declare("k" + i, integer);
-            declare("c" + i, bool);
-        }
-        declare("h", services.getTypeConverter().getHeapLDT().targetSort());
-        declare("array", ArraySort.getArraySort(integer, services.getJavaInfo().objectSort(),
-            services.getJavaInfo().cloneableSort(), services.getJavaInfo().serializableSort()));
-        declare("f", integer, integer);
-        declare("p", bool, integer);
-        declare("q", bool, integer, integer);
-        declare("r", bool, integer, integer, integer);
-    }
-
-    private static void declare(String name, Sort sort, Sort... arguments) {
-        services.getNamespaces().functions()
-                .add(new JFunction(new Name(name), sort, arguments));
-    }
-
-    private static JTerm parse(String term) {
-        return new KeyIO(services, services.getNamespaces()).parseExpression(term);
-    }
-
-    private static String ifThenElse(String condition, String thenTerm, String elseTerm) {
-        return "(\\if (" + condition + ") \\then (" + thenTerm + ") \\else (" + elseTerm + "))";
-    }
-
+class IfThenElseExpansionTest extends AbstractTriggerTest {
     private static ImmutableSet<Trigger> triggers(JTerm formula) {
         return TriggersSet.create(formula, services).getAllTriggers();
-    }
-
-    /** Asserts which instances of the first variable the triggers find in a term of the sequent. */
-    private static void assertInstances(String formula, String target, String... expected) {
-        final JTerm all = parse(formula);
-        final Set<Term> instances = new HashSet<>();
-        for (final Trigger trigger : triggers(all)) {
-            for (final Substitution match : trigger.getSubstitutionsFromTerms(
-                DefaultImmutableSet.<Term>nil().add(parse(target)), services)) {
-                instances.add(match.getSubstitutedTerm(all.varsBoundHere(0).get(0)));
-            }
-        }
-        assertEquals(Arrays.stream(expected).map(IfThenElseExpansionTest::parse)
-                .collect(Collectors.toSet()),
-            instances, target);
     }
 
     @Test
@@ -220,5 +156,15 @@ class IfThenElseExpansionTest {
             + IntStream.rangeClosed(1, n).mapToObj(i -> ifThenElse("x < k" + i, "1", "0"))
                     .collect(Collectors.joining(" + "))
             + ", y)");
+    }
+
+    /** Equal metavariables are the same operator for the term factory. */
+    @Test
+    void metavariablesForDifferentTermsAreNotEqual() {
+        final JTerm first = parse(ifThenElse("c1", "a", "b"));
+        final JTerm second = parse(ifThenElse("c1", "b", "a"));
+        assertEquals(new IfThenElseMetavariable(0, first), new IfThenElseMetavariable(0, first));
+        assertNotEquals(new IfThenElseMetavariable(0, first),
+            new IfThenElseMetavariable(0, second));
     }
 }
