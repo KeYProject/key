@@ -117,6 +117,27 @@ public class PredictCostProverTest {
     }
 
     @Test
+    public void singleLiteralDecidesOtherClauses() {
+        // The right clause is refined first. Its only literal c <= -1 refutes c >= 0, so only
+        // p(c) remains of the left clause.
+        final JTerm clauses =
+            tb.and(tb.or(tb.geq(tb.var(x), tb.zero()), tb.func(p, tb.var(x))),
+                tb.leq(tb.var(x), tb.zTerm(-1)));
+        assertEquals(1, cost(clauses, assumptions()));
+    }
+
+    @Test
+    public void firstAxiomDecides() {
+        // The two axioms contradict each other. The first one proves the literal c <= 5 by
+        // arithmetic, the second one refutes it by equality. The last added axiom comes first.
+        final JTerm literal = tb.leq(tb.var(x), tb.zTerm(5));
+        final JTerm proves = tb.leq(c, tb.zTerm(3));
+        final JTerm refutes = tb.not(tb.leq(c, tb.zTerm(5)));
+        assertEquals(-1, cost(literal, assumptions(refutes, proves)));
+        assertEquals(0, cost(literal, assumptions(proves, refutes)));
+    }
+
+    @Test
     public void constantsAreDecidedBeforeTheAxioms() {
         final TermFactory tf = services.getTermFactory();
         final JTerm element = tb.func(p, tb.var(x));

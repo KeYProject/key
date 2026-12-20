@@ -35,7 +35,8 @@ final class Facts {
 
     private final Services services;
     private final Congruence equations;
-    private final ImmutableSet<JTerm> literals;
+    /** The literals with computed sums, after the equations have been applied. */
+    private final PredictCostProver.PreparedAxioms axioms;
     /** The results of {@link #computeSums}, without and with changed equations. */
     private final Map<JTerm, JTerm> sums = new HashMap<>();
     private final Map<JTerm, JTerm> equationForms = new HashMap<>();
@@ -57,7 +58,7 @@ final class Facts {
         for (final JTerm literal : computed) {
             rewritten = rewritten.add(applyEquations(literal));
         }
-        this.literals = rewritten;
+        axioms = new PredictCostProver.PreparedAxioms(equations, rewritten, services);
     }
 
     /**
@@ -95,7 +96,7 @@ final class Facts {
 
     private LiteralDecision decide(JTerm formula) {
         final long cost = PredictCostProver.computerInstanceCost(NO_INSTANCES,
-            applyEquations(computeSums(formula, false)), literals, equations, services);
+            applyEquations(computeSums(formula, false)), axioms, services);
         return cost == -1 ? LiteralDecision.PROVED
                 : cost == 0 ? LiteralDecision.REFUTED : LiteralDecision.UNKNOWN;
     }

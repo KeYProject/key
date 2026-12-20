@@ -11,7 +11,6 @@ import java.util.Set;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.JTerm;
-import de.uka.ilkd.key.logic.TermFactory;
 import de.uka.ilkd.key.logic.TermServices;
 import de.uka.ilkd.key.logic.op.Junctor;
 import de.uka.ilkd.key.logic.op.Quantifier;
@@ -46,10 +45,8 @@ class Instantiation {
 
     private final Term matrix;
 
-    /**
-     * Literals occurring in the sequent at hand. This is used for branch prediction
-     */
-    private ImmutableSet<JTerm> assumedLiterals = DefaultImmutableSet.nil();
+    /** The literals of the sequent, prepared for the cost prediction of every instance. */
+    private final PredictCostProver.PreparedAxioms axioms;
 
     /** The candidate instances found on the sequent, with their costs and origins. */
     private final InstanceTable instances = new InstanceTable();
@@ -69,9 +66,6 @@ class Instantiation {
     /** the <code>TriggersSet</code> of this <code>allTerm</code> */
     private final TriggersSet triggersSet;
 
-    /** Equality reasoning over the sequent's assumed equalities, shared across cost predictions. */
-    private final Congruence congruence;
-
     /** The sequent, kept for the tie-break view. */
     private final Sequent sequent;
 
@@ -86,9 +80,7 @@ class Instantiation {
         /* Terms bound in every formula on <code>goal</code> */
         this.treatment = treatment;
         triggersSet = TriggersSet.create((JTerm) allterm, services, treatment.isClassic());
-        assumedLiterals = initAssertLiterals(seq, services);
-        congruence = new Congruence(assumedLiterals, services);
-        assumedLiterals = normalizeAll(assumedLiterals, services);
+        axioms = PredictCostProver.prepare(initAssertLiterals(seq, services), services);
         addInstances(sequentToTerms(seq), services);
         if (treatment.admits(Origin.THEORY_DIRECT)) {
             addTheoryInstances((JTerm) matrix,
@@ -227,7 +219,7 @@ class Instantiation {
             return;
         }
         final long cost = PredictCostProver.computerInstanceCost(sub, (JTerm) getMatrix(),
-            assumedLiterals, congruence, services);
+            axioms, services);
         if (cost == -1) {
             return;
         }
@@ -304,19 +296,6 @@ class Instantiation {
      * instantiated metavariables, see {@link #getSurcharge}.
      */
     private static final long NEW_TERM_SURCHARGE = 10000L;
-
-    /** Normalizes every literal by the congruence, so equal atoms coincide. */
-    private ImmutableSet<JTerm> normalizeAll(ImmutableSet<JTerm> lits, Services services) {
-        if (congruence.isTrivial()) {
-            return lits;
-        }
-        final TermFactory tf = services.getTermFactory();
-        ImmutableSet<JTerm> res = DefaultImmutableSet.nil();
-        for (final JTerm l : lits) {
-            res = res.add(congruence.normalize(l, tf));
-        }
-        return res;
-    }
 
     /**
      * @param seq

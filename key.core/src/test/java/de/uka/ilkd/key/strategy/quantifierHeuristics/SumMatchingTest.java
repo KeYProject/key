@@ -222,6 +222,10 @@ class SumMatchingTest extends AbstractTriggerTest {
         assertLiteralCloses("p(b + " + read + " + x)",
             "p(s + -1 + " + read("array", "s") + " + b)");
         assertLiteralCloses("q(" + read + ", t + 5)", "q(" + read("array", "s") + ", 7)", "t = 2");
+        // the sum becomes b only after the equation t = a
+        assertLiteralCloses("q(" + read + ", f(b + t + a * -1))",
+            "q(" + read("array", "s") + ", 7)",
+            "t = a", "f(b) = 7");
     }
 
     /** Asserts that {@code s - 1} is the cheapest instance of {@code x} in a literal. */

@@ -91,6 +91,18 @@ final class EqualityTheorySupport implements QuantifierTheorySupport {
     }
 
     /**
+     * Returns the hash code up to renaming of the literal without its leading negations.
+     *
+     * @param literal a literal to decide or an axiom
+     * @param services access to the theory operators
+     * @return the key
+     */
+    @Override
+    public long getAxiomKey(JTerm literal, Services services) {
+        return TriggerUtils.discardNegations(literal).hashCodeModRenaming();
+    }
+
+    /**
      * Checks whether the literal follows from the axiom by equality up to renaming. Leading
      * negations of both are tracked, so an axiom equal to the negated literal refutes it.
      *

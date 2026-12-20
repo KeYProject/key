@@ -76,6 +76,18 @@ final class IntegerTheorySupport implements QuantifierTheorySupport {
     }
 
     /**
+     * Returns the key of an integer comparison, see {@link HandleArith#getAxiomKey}.
+     *
+     * @param literal a literal to decide or an axiom
+     * @param services access to the integer theory operators
+     * @return the key, or {@code NO_KEY} if the literal is no comparison
+     */
+    @Override
+    public long getAxiomKey(JTerm literal, Services services) {
+        return HandleArith.getAxiomKey(literal, services);
+    }
+
+    /**
      * Checks whether an arithmetic comparison follows from an assumed comparison, through
      * {@link HandleArith}.
      *

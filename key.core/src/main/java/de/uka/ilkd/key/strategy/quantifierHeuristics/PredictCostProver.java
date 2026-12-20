@@ -4,8 +4,12 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.strategy.quantifierHeuristics;
 
+import java.util.ArrayList;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import de.uka.ilkd.key.java.Services;
@@ -33,24 +37,22 @@ public class PredictCostProver {
     private final JTerm trueT, falseT;
 
     /** The literals assumed to be true on the sequent. */
-    private ImmutableSet<JTerm> assertLiterals;
+    private final PreparedAxioms axioms;
+
+    /**
+     * The literals of the clauses that were refined to a single literal. They are assumed to be
+     * true for the remaining clauses. {@link #decide} uses them before the axioms of the sequent,
+     * the last added literal first.
+     */
+    private ImmutableSet<JTerm> addedLiterals = DefaultImmutableSet.nil();
 
     /** The clauses of the instantiated matrix, a conjunction of disjunctions. */
     private Set<Clause> clauses = new LinkedHashSet<>();
 
     private final Services services;
 
-    /**
-     * Equality reasoning over the sequent's assumed equalities, built once and shared across the
-     * cost predictions of all candidate instantiations. Lets a clause literal already satisfied by
-     * an assumed equality be recognised, so the instance is not proposed as a useful step.
-     */
-    private final Congruence congruence;
-
-    private PredictCostProver(JTerm instance, ImmutableSet<JTerm> assertList, Congruence congruence,
-            Services services) {
-        this.assertLiterals = assertList;
-        this.congruence = congruence;
+    private PredictCostProver(JTerm instance, PreparedAxioms axioms, Services services) {
+        this.axioms = axioms;
         this.services = services;
         this.tb = services.getTermBuilder();
         this.trueT = tb.tt();
@@ -59,43 +61,80 @@ public class PredictCostProver {
     }
 
     /**
-     * Predicts the cost of instantiating a quantified formula's matrix with a candidate
-     * substitution.
-     *
-     * @param sub a ground substitution for the quantified variables
-     * @param matrix the matrix of the quantified formula
-     * @param assertList the literals assumed to be true on the sequent, already normalised through
-     *        {@code congruence}
-     * @param congruence equality reasoning over the sequent's assumed equalities
-     * @param services access to the theory operators
-     * @return the predicted cost, or -1 if the substitution is not ground or every clause is proved
-     *         true
-     */
-    static long computerInstanceCost(Substitution sub, JTerm matrix,
-            ImmutableSet<JTerm> assertList, Congruence congruence, Services services) {
-
-        if (!sub.isGround()) {
-            // non-ground substitutions not supported yet
-            return -1;
-        } else {
-            final PredictCostProver prover = new PredictCostProver(
-                (JTerm) sub.applyWithoutCasts(matrix, services), assertList, congruence, services);
-            return prover.cost();
-        }
-    }
-
-    /**
-     * The axioms of one sequent prepared for repeated predictions: the congruence built from
-     * them and the literals normalized by it. Opaque outside this package, so the congruence
-     * type stays internal; build once per sequent and reuse for every candidate instance.
+     * The axioms of one sequent prepared for repeated predictions. The axioms are normalized by
+     * the congruence of their equations and stored by their keys, see
+     * {@link TheoryReasoning#getAxiomKey}. Outside this package the class is opaque, so the
+     * congruence type stays internal. It is built once per sequent and used for every instance.
      */
     public static final class PreparedAxioms {
+        /**
+         * Equality reasoning over the sequent's assumed equalities. Lets a clause literal already
+         * satisfied by an assumed equality be recognised, so the instance is not proposed as a
+         * useful step.
+         */
         private final Congruence congruence;
         private final ImmutableSet<JTerm> normalized;
+        private final List<? extends TheoryReasoning> supports;
+        /**
+         * For each theory support the axioms by their keys, see
+         * {@link TheoryReasoning#getAxiomKey}.
+         */
+        private final List<Map<Long, List<Axiom>>> axiomsByKey = new ArrayList<>();
 
-        private PreparedAxioms(Congruence congruence, ImmutableSet<JTerm> normalized) {
+        /** An axiom and its position among the axioms of the sequent. */
+        private record Axiom(int position, JTerm literal) {
+        }
+
+        PreparedAxioms(Congruence congruence, ImmutableSet<JTerm> normalized,
+                Services services) {
             this.congruence = congruence;
             this.normalized = normalized;
+            supports = services.getProfile().getTheorySupports(false);
+            for (final TheoryReasoning support : supports) {
+                final Map<Long, List<Axiom>> byKey = new LinkedHashMap<>();
+                int position = 0;
+                for (final JTerm literal : normalized) {
+                    final long key = support.getAxiomKey(literal, services);
+                    if (key != TheoryReasoning.NO_KEY) {
+                        byKey.computeIfAbsent(key, k -> new ArrayList<>())
+                                .add(new Axiom(position, literal));
+                    }
+                    position++;
+                }
+                axiomsByKey.add(byKey);
+            }
+        }
+
+        /**
+         * Decides a literal from the axioms with its key. The result is the decision from the
+         * first axiom of the sequent from which a theory support proves or refutes the literal.
+         *
+         * @param literal the normalized literal to decide
+         * @param services access to the theory operators
+         * @return the decision, {@code UNKNOWN} if no axiom decides the literal
+         */
+        private LiteralDecision decide(JTerm literal, Services services) {
+            LiteralDecision result = LiteralDecision.UNKNOWN;
+            int first = Integer.MAX_VALUE;
+            for (int s = 0; s < supports.size(); s++) {
+                final TheoryReasoning support = supports.get(s);
+                final List<Axiom> axioms =
+                    axiomsByKey.get(s).getOrDefault(support.getAxiomKey(literal, services),
+                        List.of());
+                for (final Axiom axiom : axioms) {
+                    if (axiom.position >= first) {
+                        break;
+                    }
+                    final LiteralDecision decision =
+                        support.decideFromAxiom(literal, axiom.literal, services);
+                    if (decision != LiteralDecision.UNKNOWN) {
+                        result = decision;
+                        first = axiom.position;
+                        break;
+                    }
+                }
+            }
+            return result;
         }
     }
 
@@ -117,11 +156,12 @@ public class PredictCostProver {
             }
             normalized = res;
         }
-        return new PreparedAxioms(congruence, normalized);
+        return new PreparedAxioms(congruence, normalized, services);
     }
 
     /**
-     * As the congruence-taking entry point, with the axioms prepared by {@link #prepare}.
+     * Predicts the cost of instantiating a quantified formula's matrix with a candidate
+     * substitution.
      *
      * @param sub a ground substitution for the quantified variables
      * @param matrix the matrix of the quantified formula
@@ -132,13 +172,18 @@ public class PredictCostProver {
      */
     public static long computerInstanceCost(Substitution sub, JTerm matrix, PreparedAxioms axioms,
             Services services) {
-        return computerInstanceCost(sub, matrix, axioms.normalized, axioms.congruence, services);
+        if (!sub.isGround()) {
+            // non-ground substitutions not supported yet
+            return -1;
+        }
+        return new PredictCostProver((JTerm) sub.applyWithoutCasts(matrix, services), axioms,
+            services).cost();
     }
 
     /**
      * Convenience entry point for callers without a shared congruence: builds one from
      * {@code assertList} and normalises the literals, then predicts the cost. The quantifier
-     * instantiation path shares one congruence per sequent instead and calls the overload above.
+     * instantiation path prepares the axioms once per sequent instead and calls the overload above.
      *
      * @param sub a ground substitution for the quantified variables
      * @param matrix the matrix of the quantified formula
@@ -195,7 +240,7 @@ public class PredictCostProver {
                     ? LiteralDecision.PROVED
                     : LiteralDecision.REFUTED;
         }
-        for (final TheoryReasoning support : services.getProfile().getTheorySupports(false)) {
+        for (final TheoryReasoning support : axioms.supports) {
             final LiteralDecision decision = support.decideStrippedSelf(atom, services);
             if (decision != LiteralDecision.UNKNOWN) {
                 return TriggerUtils.isNegated(literal) ? decision.negate() : decision;
@@ -210,7 +255,7 @@ public class PredictCostProver {
      * {@link TheoryReasoning#decideFromAxiom}.
      */
     private LiteralDecision decideFromAxiom(JTerm literal, JTerm axiom) {
-        for (final TheoryReasoning support : services.getProfile().getTheorySupports(false)) {
+        for (final TheoryReasoning support : axioms.supports) {
             final LiteralDecision decision = support.decideFromAxiom(literal, axiom, services);
             if (decision != LiteralDecision.UNKNOWN) {
                 return decision;
@@ -221,35 +266,17 @@ public class PredictCostProver {
 
     /**
      * Normalizes a literal with the congruence of the axioms and decides it. The literal is
-     * decided without the axioms first, then from each asserted literal in turn. The first
-     * decision other than {@code UNKNOWN} is the result.
+     * decided without the axioms first, then from the added literals, then from the axioms of the
+     * sequent. The first decision other than {@code UNKNOWN} is the result.
      */
     private LiteralDecision decide(JTerm literal) {
-        final JTerm normalized = congruence.normalize(literal, services.getTermFactory());
+        final JTerm normalized = axioms.congruence.normalize(literal, services.getTermFactory());
         LiteralDecision decision = decideWithoutAxioms(normalized);
-        final Iterator<JTerm> axioms = assertLiterals.iterator();
-        while (decision == LiteralDecision.UNKNOWN && axioms.hasNext()) {
-            decision = decideFromAxiom(normalized, axioms.next());
+        final Iterator<JTerm> added = addedLiterals.iterator();
+        while (decision == LiteralDecision.UNKNOWN && added.hasNext()) {
+            decision = decideFromAxiom(normalized, added.next());
         }
-        return decision;
-    }
-
-    /**
-     * Normalises the literals of a clause reduced to a single literal, before it is assumed for the
-     * remaining clauses, so later decisions match it modulo the congruence.
-     *
-     * @param lits the literals to normalise
-     * @return the normalised literals, or {@code lits} unchanged when the congruence is trivial
-     */
-    private ImmutableSet<JTerm> normalizeLiterals(ImmutableSet<JTerm> lits) {
-        if (congruence.isTrivial()) {
-            return lits;
-        }
-        ImmutableSet<JTerm> res = DefaultImmutableSet.nil();
-        for (final JTerm l : lits) {
-            res = res.add(congruence.normalize(l, services.getTermFactory()));
-        }
-        return res;
+        return decision == LiteralDecision.UNKNOWN ? axioms.decide(normalized, services) : decision;
     }
 
     /** Returns the predicted cost by refining the clauses against the asserted literals. */
@@ -281,7 +308,11 @@ public class PredictCostProver {
             }
             if (c.literals.size() == 1) {
                 assertChanged = true;
-                assertLiterals = assertLiterals.union(normalizeLiterals(c.literals));
+                final JTerm literal = axioms.congruence.normalize(c.literals.iterator().next(),
+                    services.getTermFactory());
+                if (!axioms.normalized.contains(literal)) {
+                    addedLiterals = addedLiterals.add(literal);
+                }
             } else {
                 res.add(c);
             }

@@ -14,7 +14,9 @@ import de.uka.ilkd.key.rule.metaconstruct.arith.JPolynomial;
 import de.uka.ilkd.key.strategy.quantifierHeuristics.TriggerUtils;
 import de.uka.ilkd.key.strategy.quantifierHeuristics.theory.TheoryReasoning.LiteralDecision;
 
+import org.key_project.logic.Term;
 import org.key_project.logic.op.Operator;
+import org.key_project.prover.strategy.costbased.feature.helper.arith.Monomial;
 import org.key_project.prover.strategy.costbased.feature.helper.arith.Polynomial;
 import org.key_project.util.GenerationalCache;
 
@@ -98,6 +100,31 @@ class HandleArith {
             }
         }
         return LiteralDecision.UNKNOWN;
+    }
+
+    /**
+     * Returns a hash code of the monomials of the polynomial of a comparison, see
+     * {@link #getPolynomial}. The hash code ignores the constant and the signs of the
+     * coefficients. A comparison decides another one only if their monomials are equal up to a
+     * common sign. For example, {@code x - y >= 0} and {@code y > x + 3} have the same key.
+     *
+     * @param literal a literal to decide or an axiom
+     * @param services access to the integer theory and the caches
+     * @return the hash code, or {@link TheoryReasoning#NO_KEY} if the literal is no comparison
+     */
+    static long getAxiomKey(JTerm literal, Services services) {
+        if (!isComparison(literal, services)) {
+            return TheoryReasoning.NO_KEY;
+        }
+        int key = 0;
+        for (final Monomial monomial : getPolynomial(literal, services).getParts()) {
+            int variables = 1;
+            for (final Term variable : monomial.getParts()) {
+                variables += variable.hashCode();
+            }
+            key += (31 + monomial.getCoefficient().abs().hashCode()) * variables;
+        }
+        return key;
     }
 
     /**

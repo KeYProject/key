@@ -75,4 +75,17 @@ final class SequenceTheorySupport implements QuantifierTheorySupport {
             MetavariableFactory metavariableFactory) {
         return List.of();
     }
+
+    /**
+     * Returns {@code NO_KEY}, because {@link TheoryReasoning#decideFromAxiom} returns
+     * {@code UNKNOWN} for this theory.
+     *
+     * @param literal a literal to decide or an axiom
+     * @param services access to the sequence theory operators
+     * @return {@code NO_KEY}
+     */
+    @Override
+    public long getAxiomKey(JTerm literal, Services services) {
+        return NO_KEY;
+    }
 }
