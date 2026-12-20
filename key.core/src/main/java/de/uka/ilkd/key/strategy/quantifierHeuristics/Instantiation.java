@@ -72,15 +72,16 @@ class Instantiation {
     /** How much this instantiation is told about the theories. */
     private final TriggerTreatment treatment;
 
-    private Instantiation(Term allterm, Sequent seq, Services services,
+    private Instantiation(Term allterm, Sequent seq,
+            PredictCostProver.PreparedAxioms axioms, Services services,
             TriggerTreatment treatment) {
         this.sequent = seq;
+        this.axioms = axioms;
         firstVar = allterm.varsBoundHere(0).get(0);
         matrix = TriggerUtils.discardQuantifiers(allterm);
         /* Terms bound in every formula on <code>goal</code> */
         this.treatment = treatment;
         triggersSet = TriggersSet.create((JTerm) allterm, services, treatment.isClassic());
-        axioms = PredictCostProver.prepare(initAssertLiterals(seq, services), services);
         addInstances(sequentToTerms(seq), services);
         if (treatment.admits(Origin.THEORY_DIRECT)) {
             addTheoryInstances((JTerm) matrix,
@@ -128,7 +129,8 @@ class Instantiation {
      * Per-thread single-entry cache for {@link #create}. The parallel prover computes quantifier
      * cost concurrently, so a shared cache would hand the same {@link Instantiation}, with its
      * mutable instance table, to several workers at once. Confining it to one worker
-     * also drops the cross-proof lock the class used to take.
+     * also drops the cross-proof lock the class used to take. The prepared axioms of the entry
+     * are used again for every other formula of the same sequent.
      */
     private static final ThreadLocal<Cached> lastCreate = new ThreadLocal<>();
 
@@ -139,7 +141,10 @@ class Instantiation {
                 && treatment == cached.treatment()) {
             return cached.result();
         }
-        final Instantiation result = new Instantiation(qf, seq, services, treatment);
+        final PredictCostProver.PreparedAxioms axioms = cached != null && seq == cached.seq()
+                ? cached.result().axioms
+                : PredictCostProver.prepare(collectAssumedLiterals(seq, services), services);
+        final Instantiation result = new Instantiation(qf, seq, axioms, services, treatment);
         lastCreate.set(new Cached(qf, seq, treatment, result));
         return result;
     }
@@ -241,7 +246,7 @@ class Instantiation {
     private Set<LiteralDecision> decideLiterals(UniTrigger trigger, Substitution match,
             Services services) {
         if (facts == null) {
-            facts = new Facts(initAssertLiterals(sequent, services), services);
+            facts = new Facts(collectAssumedLiterals(sequent, services), services);
         }
         final Set<LiteralDecision> decisions = EnumSet.noneOf(LiteralDecision.class);
         for (final JTerm literal : trigger.getLiterals()) {
@@ -298,11 +303,10 @@ class Instantiation {
     private static final long NEW_TERM_SURCHARGE = 10000L;
 
     /**
-     * @param seq
-     * @param services TODO
-     * @return all literals in antesequent, and all negation of literal in succedent
+     * Collects the formulas of the antecedent and the negated formulas of the succedent, without
+     * the quantified ones.
      */
-    private ImmutableSet<JTerm> initAssertLiterals(Sequent seq,
+    private static ImmutableSet<JTerm> collectAssumedLiterals(Sequent seq,
             TermServices services) {
         ImmutableList<JTerm> assertLits = ImmutableList.nil();
         for (final SequentFormula cf : seq.antecedent()) {
