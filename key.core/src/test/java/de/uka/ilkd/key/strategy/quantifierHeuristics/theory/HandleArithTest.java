@@ -8,8 +8,8 @@ import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.TermBuilder;
 import de.uka.ilkd.key.logic.op.JFunction;
-import de.uka.ilkd.key.logic.op.Junctor;
 import de.uka.ilkd.key.rule.TacletForTests;
+import de.uka.ilkd.key.strategy.quantifierHeuristics.theory.TheoryReasoning.LiteralDecision;
 
 import org.key_project.logic.Name;
 import org.key_project.logic.op.Function;
@@ -42,14 +42,14 @@ public class HandleArithTest {
         c = tb.func(cf);
     }
 
-    /** Whether {@link HandleArith#provedByArith} proves {@code problem} from {@code axiom}. */
+    /** Whether {@link HandleArith#decide} proves {@code problem} from {@code axiom}. */
     private boolean provesTrue(JTerm problem, JTerm axiom) {
-        return HandleArith.provedByArith(problem, axiom, services).op() == Junctor.TRUE;
+        return HandleArith.decide(problem, axiom, services) == LiteralDecision.PROVED;
     }
 
     /** Whether {@code problem} is refuted (its negation proved) from {@code axiom}. */
     private boolean provesFalse(JTerm problem, JTerm axiom) {
-        return HandleArith.provedByArith(problem, axiom, services).op() == Junctor.FALSE;
+        return HandleArith.decide(problem, axiom, services) == LiteralDecision.REFUTED;
     }
 
     @Test
@@ -89,10 +89,34 @@ public class HandleArithTest {
     }
 
     @Test
+    public void negatedLiterals() {
+        // !(c >= 0) is c <= -1
+        final JTerm negated = tb.not(tb.geq(c, tb.zero()));
+        assertEquals(true, provesTrue(negated, tb.leq(c, tb.zTerm(-1))));
+        assertEquals(true, provesTrue(tb.lt(c, tb.zero()), negated));
+        assertEquals(true, provesFalse(negated, tb.gt(c, tb.zTerm(2))));
+        assertEquals(true, provesFalse(tb.gt(c, tb.zTerm(2)), negated));
+    }
+
+    @Test
+    public void literalsDecidedWithoutAxiom() {
+        final JTerm successor = tb.add(c, tb.one());
+        assertEquals(LiteralDecision.PROVED, HandleArith.decide(tb.gt(successor, c), services));
+        assertEquals(LiteralDecision.REFUTED, HandleArith.decide(tb.leq(successor, c), services));
+        assertEquals(LiteralDecision.PROVED,
+            HandleArith.decide(tb.equals(successor, tb.add(tb.one(), c)), services));
+        assertEquals(LiteralDecision.REFUTED,
+            HandleArith.decide(tb.equals(successor, c), services));
+        assertEquals(LiteralDecision.PROVED,
+            HandleArith.decide(tb.not(tb.equals(successor, c)), services));
+        assertEquals(LiteralDecision.UNKNOWN,
+            HandleArith.decide(tb.equals(c, tb.zero()), services));
+    }
+
+    @Test
     public void unrelatedBoundProvesNothing() {
         // c <= 5 neither proves nor refutes c <= -1
-        final JTerm r = HandleArith.provedByArith(tb.leq(c, tb.zTerm(-1)), tb.leq(c, tb.zTerm(5)),
-            services);
-        assertEquals(false, r.op() == Junctor.TRUE || r.op() == Junctor.FALSE);
+        assertEquals(LiteralDecision.UNKNOWN,
+            HandleArith.decide(tb.leq(c, tb.zTerm(-1)), tb.leq(c, tb.zTerm(5)), services));
     }
 }

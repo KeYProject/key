@@ -6,7 +6,6 @@ package de.uka.ilkd.key.strategy.quantifierHeuristics.theory;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.JTerm;
-import de.uka.ilkd.key.logic.op.Junctor;
 
 import org.key_project.logic.Term;
 import org.key_project.logic.op.QuantifiableVariable;
@@ -37,24 +36,6 @@ public interface TheoryReasoning {
                 case UNKNOWN -> UNKNOWN;
             };
         }
-    }
-
-    /**
-     * Maps a truth term, as the theory reasoning returns it, to a decision: the true constant is
-     * {@link LiteralDecision#PROVED}, the false constant {@link LiteralDecision#REFUTED}, and any
-     * other term (an undecided literal) {@link LiteralDecision#UNKNOWN}.
-     *
-     * @param t a truth term
-     * @return the matching decision
-     */
-    static LiteralDecision fromTruthTerm(JTerm t) {
-        if (t.op() == Junctor.TRUE) {
-            return LiteralDecision.PROVED;
-        }
-        if (t.op() == Junctor.FALSE) {
-            return LiteralDecision.REFUTED;
-        }
-        return LiteralDecision.UNKNOWN;
     }
 
     /**

@@ -91,9 +91,26 @@ public class TriggerUtils {
         }
     }
 
-    public static boolean isTrueOrFalse(Term res) {
-        final var op = res.op();
-        return op == Junctor.TRUE || op == Junctor.FALSE;
+    /**
+     * Discards the leading negations of a literal and returns the term below them. For example,
+     * the result for {@code !!(a = b)} is {@code a = b}.
+     */
+    public static JTerm discardNegations(JTerm literal) {
+        JTerm result = literal;
+        while (result.op() == Junctor.NOT) {
+            result = result.sub(0);
+        }
+        return result;
+    }
+
+    /** Returns whether the literal has an odd number of leading negations. */
+    public static boolean isNegated(JTerm literal) {
+        boolean negated = false;
+        while (literal.op() == Junctor.NOT) {
+            negated = !negated;
+            literal = literal.sub(0);
+        }
+        return negated;
     }
 
     /**

@@ -8,7 +8,9 @@ import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.ldt.JavaDLTheory;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.TermBuilder;
+import de.uka.ilkd.key.logic.TermFactory;
 import de.uka.ilkd.key.logic.op.JFunction;
+import de.uka.ilkd.key.logic.op.Junctor;
 import de.uka.ilkd.key.logic.op.LogicVariable;
 import de.uka.ilkd.key.rule.TacletForTests;
 
@@ -82,7 +84,11 @@ public class PredictCostProverTest {
     }
 
     private long cost(ImmutableSet<JTerm> assumptions) {
-        return PredictCostProver.computerInstanceCost(instantiateWithC(), matrix(), assumptions,
+        return cost(matrix(), assumptions);
+    }
+
+    private long cost(JTerm matrix, ImmutableSet<JTerm> assumptions) {
+        return PredictCostProver.computerInstanceCost(instantiateWithC(), matrix, assumptions,
             services);
     }
 
@@ -108,6 +114,17 @@ public class PredictCostProverTest {
     public void usefulWhenIndexInRange() {
         // 0 <= c < n leaves only p(c): the instance is not trivially true
         assertNotEquals(-1, cost(assumptions(tb.geq(c, tb.zero()), tb.lt(c, n))));
+    }
+
+    @Test
+    public void constantsAreDecidedBeforeTheAxioms() {
+        final TermFactory tf = services.getTermFactory();
+        final JTerm element = tb.func(p, tb.var(x));
+        final JTerm notTrue = tf.createTerm(Junctor.NOT, tb.tt());
+        assertEquals(0, cost(tf.createTerm(Junctor.AND, element, notTrue), assumptions()));
+        // The axiom false equals the literal false, but does not make it true.
+        assertEquals(1,
+            cost(tf.createTerm(Junctor.OR, tb.ff(), element), assumptions(tb.ff())));
     }
 
     @Test

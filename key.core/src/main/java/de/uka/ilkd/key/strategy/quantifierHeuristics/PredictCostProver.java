@@ -14,8 +14,8 @@ import de.uka.ilkd.key.logic.TermBuilder;
 import de.uka.ilkd.key.logic.TermFactory;
 import de.uka.ilkd.key.logic.op.Junctor;
 import de.uka.ilkd.key.strategy.quantifierHeuristics.theory.TheoryReasoning;
+import de.uka.ilkd.key.strategy.quantifierHeuristics.theory.TheoryReasoning.LiteralDecision;
 
-import org.key_project.logic.op.Operator;
 import org.key_project.util.collection.DefaultImmutableSet;
 import org.key_project.util.collection.ImmutableSet;
 
@@ -183,79 +183,55 @@ public class PredictCostProver {
     }
 
     /**
-     * Checks whether <code>problem</code> holds on its own. The literal is stripped of its leading
-     * negations and offered to each theory support; the first support that reaches a verdict wins,
-     * and the stripped negations are re-applied to it.
-     *
-     * @param problem the literal to decide
-     * @return <code>trueT</code> if the literal is proved true, <code>falseT</code> if proved
-     *         false,
-     *         and <code>problem</code> if undecided
+     * Decides a literal without the axioms. The constant {@code true} is proved and
+     * {@code false} is refuted. Every other literal is decided by the first theory support that
+     * proves or refutes it without its leading negations, for example {@code x + 1 > x}. This
+     * decision is negated if the literal has an odd number of leading negations.
      */
-    private JTerm provedBySelf(JTerm problem) {
-        boolean negated = false;
-        JTerm pro = problem;
-        while (pro.op() == Junctor.NOT) {
-            negated = !negated;
-            pro = pro.sub(0);
+    private LiteralDecision decideWithoutAxioms(JTerm literal) {
+        final JTerm atom = TriggerUtils.discardNegations(literal);
+        if (atom.op() == Junctor.TRUE || atom.op() == Junctor.FALSE) {
+            return (atom.op() == Junctor.TRUE) != TriggerUtils.isNegated(literal)
+                    ? LiteralDecision.PROVED
+                    : LiteralDecision.REFUTED;
         }
         for (final TheoryReasoning support : services.getProfile().getTheorySupports(false)) {
-            TheoryReasoning.LiteralDecision decision =
-                support.decideStrippedSelf(pro, services);
-            if (decision != TheoryReasoning.LiteralDecision.UNKNOWN) {
-                if (negated) {
-                    decision = decision.negate();
-                }
-                return decision == TheoryReasoning.LiteralDecision.PROVED ? trueT : falseT;
+            final LiteralDecision decision = support.decideStrippedSelf(atom, services);
+            if (decision != LiteralDecision.UNKNOWN) {
+                return TriggerUtils.isNegated(literal) ? decision.negate() : decision;
             }
         }
-        return problem;
+        return LiteralDecision.UNKNOWN;
     }
 
     /**
-     * Checks whether <code>problem</code> follows from the assumed-true <code>axiom</code> by
-     * offering both to each theory support. The first support that reaches a verdict wins.
-     *
-     * @param problem the literal to decide
-     * @param axiom a literal assumed to be true
-     * @return <code>trueT</code> if the axiom proves the problem, <code>falseT</code> if it proves
-     *         the problem's negation, and <code>problem</code> if undecided
+     * Decides a literal from an axiom. The result is the decision of the first theory support
+     * that proves or refutes the literal from the axiom, see
+     * {@link TheoryReasoning#decideFromAxiom}.
      */
-    private JTerm provedByAnother(JTerm problem, JTerm axiom) {
+    private LiteralDecision decideFromAxiom(JTerm literal, JTerm axiom) {
         for (final TheoryReasoning support : services.getProfile().getTheorySupports(false)) {
-            final TheoryReasoning.LiteralDecision decision =
-                support.decideFromAxiom(problem, axiom, services);
-            if (decision != TheoryReasoning.LiteralDecision.UNKNOWN) {
-                return decision == TheoryReasoning.LiteralDecision.PROVED ? trueT : falseT;
+            final LiteralDecision decision = support.decideFromAxiom(literal, axiom, services);
+            if (decision != LiteralDecision.UNKNOWN) {
+                return decision;
             }
         }
-        return problem;
+        return LiteralDecision.UNKNOWN;
     }
 
     /**
-     * Checks whether <code>problem</code> holds, first on its own and then from each assumed
-     * literal
-     * in turn.
-     *
-     * @param problem a literal to decide
-     * @param assertLits literals assumed to be true
-     * @return <code>trueT</code> if the literal is proved true, <code>falseT</code> if proved
-     *         false,
-     *         and the literal itself if neither
+     * Normalizes a literal with the congruence of the axioms and decides it. The literal is
+     * decided without the axioms first, then from each asserted literal in turn. The first
+     * decision other than {@code UNKNOWN} is the result.
      */
-    private JTerm proveLiteral(JTerm problem, Iterable<? extends JTerm> assertLits) {
-        final JTerm normProblem = congruence.normalize(problem, services.getTermFactory());
-        JTerm res = provedBySelf(normProblem);
-        if (TriggerUtils.isTrueOrFalse(res)) {
-            return res;
+    private LiteralDecision decide(JTerm literal) {
+        final JTerm normalized = congruence.normalize(literal, services.getTermFactory());
+        LiteralDecision decision = decideWithoutAxioms(normalized);
+        final Iterator<JTerm> axioms = assertLiterals.iterator();
+        while (decision == LiteralDecision.UNKNOWN && axioms.hasNext()) {
+            decision = decideFromAxiom(normalized, axioms.next());
         }
-        for (JTerm t : assertLits) {
-            res = provedByAnother(normProblem, t);
-            if (TriggerUtils.isTrueOrFalse(res)) {
-                return res;
-            }
-        }
-        return problem;
+        return decision;
     }
 
     /**
@@ -364,7 +340,7 @@ public class PredictCostProver {
 
         /** Refine this clause by assuming the asserted literals are true. */
         public void firstRefine() {
-            literals = this.refine(assertLiterals);
+            literals = this.refine();
         }
 
         /**
@@ -372,18 +348,16 @@ public class PredictCostProver {
          * remove. A single {@code trueT} means the clause is true, a single {@code falseT} means it
          * is false.
          */
-        public ImmutableSet<JTerm> refine(Iterable<? extends JTerm> assertLits) {
+        private ImmutableSet<JTerm> refine() {
             ImmutableSet<JTerm> res = DefaultImmutableSet.nil();
             for (final JTerm lit : this) {
-                final Operator op = proveLiteral(lit, assertLits).op();
-                if (op == Junctor.TRUE) {
-                    res = DefaultImmutableSet.<JTerm>nil().add(trueT);
-                    break;
+                final LiteralDecision decision = decide(lit);
+                if (decision == LiteralDecision.PROVED) {
+                    return DefaultImmutableSet.<JTerm>nil().add(trueT);
                 }
-                if (op == Junctor.FALSE) {
-                    continue;
+                if (decision == LiteralDecision.UNKNOWN) {
+                    res = res.add(lit);
                 }
-                res = res.add(lit);
             }
             if (res.size() == 0) {
                 res = res.add(falseT);

@@ -41,7 +41,6 @@ import org.key_project.prover.strategy.costbased.feature.helper.arith.Polynomial
 import org.key_project.util.ConcurrentLruCache;
 import org.key_project.util.GenerationalCache;
 import org.key_project.util.collection.ImmutableSet;
-import org.key_project.util.collection.Pair;
 
 /**
  * <p>
@@ -168,19 +167,10 @@ public class ServiceCaches implements SessionCaches {
         Collections.synchronizedMap(new WeakHashMap<>());
 
     /**
-     * Cache used by HandleArith for caching formatted terms
+     * Cache used by HandleArith for the polynomials of integer comparisons and equalities
      */
-    private final GenerationalCache<JTerm, JTerm> formattedTermCache =
+    private final GenerationalCache<JTerm, Polynomial> literalPolynomialCache =
         new GenerationalCache<>(20000);
-
-    /**
-     * Caches used bu HandleArith to cache proof results
-     */
-    private final GenerationalCache<JTerm, JTerm> provedByArithFstCache =
-        new GenerationalCache<>(20000);
-
-    private final GenerationalCache<Pair<JTerm, JTerm>, JTerm> provedByArithSndCache =
-        new GenerationalCache<>(40000);
 
     /** Cache used by the exhaustive macro */
     private final Map<Node, PosInOccurrence> exhaustiveMacroCache =
@@ -287,16 +277,8 @@ public class ServiceCaches implements SessionCaches {
         return disjointnessCache;
     }
 
-    public final GenerationalCache<JTerm, JTerm> getFormattedTermCache() {
-        return formattedTermCache;
-    }
-
-    public final GenerationalCache<JTerm, JTerm> getProvedByArithFstCache() {
-        return provedByArithFstCache;
-    }
-
-    public final GenerationalCache<Pair<JTerm, JTerm>, JTerm> getProvedByArithSndCache() {
-        return provedByArithSndCache;
+    public final GenerationalCache<JTerm, Polynomial> getLiteralPolynomialCache() {
+        return literalPolynomialCache;
     }
 
     public final Map<Node, PosInOccurrence> getExhaustiveMacroCache() {
