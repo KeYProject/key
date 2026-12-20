@@ -31,7 +31,7 @@ import org.jspecify.annotations.Nullable;
 final class IfThenElseMetavariable extends Metavariable {
 
     /** The if-then-else term that this metavariable replaces. */
-    private final JTerm conditional;
+    private final JTerm ifThenElseTerm;
 
     /**
      * Creates a metavariable for an if-then-else term.
@@ -40,28 +40,29 @@ final class IfThenElseMetavariable extends Metavariable {
      * The name of this metavariable is greater than the names of those for variables, so that
      * these are bound to terms.
      */
-    IfThenElseMetavariable(int number, JTerm conditional) {
-        super(new Name("unifier_if_then_else_" + number), conditional.sort());
-        this.conditional = conditional;
+    IfThenElseMetavariable(int number, JTerm ifThenElseTerm) {
+        super(new Name("unifier_if_then_else_" + number), ifThenElseTerm.sort());
+        this.ifThenElseTerm = ifThenElseTerm;
     }
 
-    JTerm conditional() {
-        return conditional;
+    /** Returns the if-then-else term that this metavariable replaces. */
+    JTerm getIfThenElseTerm() {
+        return ifThenElseTerm;
     }
 
     @Override
     public boolean equals(Object o) {
         return super.equals(o) && o instanceof IfThenElseMetavariable other
-                && conditional.equals(other.conditional);
+                && ifThenElseTerm.equals(other.ifThenElseTerm);
     }
 
     @Override
     public int hashCode() {
-        return 31 * super.hashCode() + conditional.hashCode();
+        return 31 * super.hashCode() + ifThenElseTerm.hashCode();
     }
 
     /** Returns the metavariables of this class that occur in a term. */
-    static Set<IfThenElseMetavariable> occurringIn(Term term, Services services) {
+    static Set<IfThenElseMetavariable> collectFrom(Term term, Services services) {
         final Set<IfThenElseMetavariable> result = new LinkedHashSet<>();
         for (final Metavariable metavariable : EqualityConstraint.metaVars(term, services)) {
             if (metavariable instanceof IfThenElseMetavariable ifThenElse) {
@@ -72,19 +73,21 @@ final class IfThenElseMetavariable extends Metavariable {
     }
 
     /**
-     * Checks whether the term that a match has bound this metavariable to is an expansion of the
-     * if-then-else term.
+     * Returns whether the term that a match has bound this metavariable to is an expansion of the
+     * if-then-else term. For {@code \if (c) \then (x + 1) \else (0)} and the match
+     * {@code x := 2}, the terms {@code 3}, {@code 0} and {@code \if (c) \then (3) \else (0)}
+     * are expansions.
      *
      * @param instance the term that the match has bound this metavariable to
      * @param match the instantiation of the variables by the match
-     * @param accepted decides for an expansion whether it may be used
+     * @param accepted the expansions that may be used
      * @param services access to the integer theory
      * @return whether there is an accepted expansion that equals the instance after the variables
      *         are instantiated
      */
     boolean matches(Term instance, Substitution match, Predicate<JTerm> accepted,
             Services services) {
-        return matches((JTerm) instance, conditional, match, accepted, services);
+        return matches((JTerm) instance, ifThenElseTerm, match, accepted, services);
     }
 
     private static boolean matches(JTerm instance, JTerm term, Substitution match,
@@ -95,13 +98,13 @@ final class IfThenElseMetavariable extends Metavariable {
             return true;
         }
         final JTerm expansion = term.op() == IfThenElse.IF_THEN_ELSE
-                ? keptExpansion(instance, term, match, services)
-                : expansionFor(instance, term, match, services);
+                ? findExpansionWithSameOperator(instance, term, match, services)
+                : findExpansion(instance, term, match, services);
         return expansion != null && accepted.test(expansion);
     }
 
-    /** Returns an expansion that equals the instance, or null if there is none. */
-    private static @Nullable JTerm expansionFor(JTerm instance, JTerm term, Substitution match,
+    /** Returns the expansion of a term that equals the instance, or null if there is none. */
+    private static @Nullable JTerm findExpansion(JTerm instance, JTerm term, Substitution match,
             Services services) {
         if (instance.op() instanceof Metavariable) {
             // A metavariable stands for any term: a variable of a quantified target, or an
@@ -114,22 +117,26 @@ final class IfThenElseMetavariable extends Metavariable {
             return (bound != null ? bound.equals(instance)
                     : instance.op() instanceof QuantifiableVariable) ? term : null;
         }
-        final JTerm kept = keptExpansion(instance, term, match, services);
+        final JTerm kept = findExpansionWithSameOperator(instance, term, match, services);
         if (kept != null) {
             return kept;
         }
         if (term.op() == IfThenElse.IF_THEN_ELSE) {
-            final JTerm expansion = expansionFor(instance, term.sub(1), match, services);
+            final JTerm expansion = findExpansion(instance, term.sub(1), match, services);
             return expansion != null ? expansion
-                    : expansionFor(instance, term.sub(2), match, services);
+                    : findExpansion(instance, term.sub(2), match, services);
         }
         // An instantiated sum is not in normal form, but the sums of a sequent are.
-        return IntegerSums.isSum(term, services) && values(term, match, services)
+        return IntegerSums.isSum(term, services) && computeValues(term, match, services)
                 .contains(IntegerSums.normalize(instance, services)) ? term : null;
     }
 
-    /** Returns an expansion with the operator of the term that equals the instance, or null. */
-    private static @Nullable JTerm keptExpansion(JTerm instance, JTerm term, Substitution match,
+    /**
+     * Returns an expansion of an if-then-else term that is itself an if-then-else term and equals
+     * the instance, or null. Each subterm is replaced by one of its expansions.
+     */
+    private static @Nullable JTerm findExpansionWithSameOperator(JTerm instance, JTerm term,
+            Substitution match,
             Services services) {
         if (instance.op() != term.op() || instance.arity() != term.arity()) {
             return null;
@@ -137,7 +144,7 @@ final class IfThenElseMetavariable extends Metavariable {
         final JTerm[] subs = new JTerm[term.arity()];
         boolean changed = false;
         for (int i = 0; i < subs.length; i++) {
-            subs[i] = expansionFor(instance.sub(i), term.sub(i), match, services);
+            subs[i] = findExpansion(instance.sub(i), term.sub(i), match, services);
             if (subs[i] == null) {
                 return null;
             }
@@ -149,16 +156,16 @@ final class IfThenElseMetavariable extends Metavariable {
     }
 
     /** Returns the normal forms of the expansions of a sum with the variables instantiated. */
-    private static Set<JTerm> values(JTerm term, Substitution match, Services services) {
+    private static Set<JTerm> computeValues(JTerm term, Substitution match, Services services) {
         final Set<JTerm> values = new LinkedHashSet<>();
         if (term.op() == IfThenElse.IF_THEN_ELSE) {
-            values.addAll(values(term.sub(1), match, services));
-            values.addAll(values(term.sub(2), match, services));
+            values.addAll(computeValues(term.sub(1), match, services));
+            values.addAll(computeValues(term.sub(2), match, services));
         } else if (IntegerSums.isSum(term, services)) {
-            for (final JTerm first : values(term.sub(0), match, services)) {
+            for (final JTerm first : computeValues(term.sub(0), match, services)) {
                 // a negation has one argument only
                 for (final JTerm last : term.arity() == 1 ? Set.of(first)
-                        : values(term.sub(1), match, services)) {
+                        : computeValues(term.sub(1), match, services)) {
                     final JTerm[] arguments = term.arity() == 1 ? new JTerm[] { first }
                             : new JTerm[] { first, last };
                     values.add(IntegerSums.normalize(

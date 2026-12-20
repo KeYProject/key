@@ -23,10 +23,14 @@ import org.key_project.util.collection.DefaultImmutableSet;
 import org.key_project.util.collection.ImmutableSet;
 
 /**
- * The literals that hold in a sequent, prepared to decide formulas.
+ * The literals of a sequent that hold: the formulas of the antecedent and the negated formulas of
+ * the succedent, without the quantified ones. A formula holds if {@link PredictCostProver} derives
+ * it from them, and it is false if the prediction derives its negation.
  *
- * Unlike {@link PredictCostProver}, which this class uses, it computes the sums in all literals
- * before it compares them. So {@code p(a[s])} decides {@code p(a[s + -1 + 1])}.
+ * Before the prediction, this class brings the sums in the literals and in the formula into a
+ * normal form and applies the equations among the literals. With the literal {@code p(a[s])} the
+ * formula {@code p(a[s + -1 + 1])} holds, and with {@code t = 2} the formula {@code q(t + 5)} is
+ * {@code q(7)}.
  */
 final class Facts {
 
@@ -35,9 +39,9 @@ final class Facts {
 
     private final Services services;
     private final Congruence equations;
-    /** The literals with computed sums, after the equations have been applied. */
+    /** The literals with sums in normal form, after the equations have been applied. */
     private final PredictCostProver.PreparedAxioms axioms;
-    /** The results of {@link #computeSums}, without and with changed equations. */
+    /** The results of {@link #computeSums}, without and with normal forms of equations. */
     private final Map<JTerm, JTerm> sums = new HashMap<>();
     private final Map<JTerm, JTerm> equationForms = new HashMap<>();
     /** The results of {@link #chooseBranches}. */
@@ -62,19 +66,20 @@ final class Facts {
     }
 
     /**
-     * Decides an instance of a literal. The facts also choose the branches of its if-then-else
-     * terms.
+     * Returns whether a literal holds, is false, or neither. An if-then-else term in it is first
+     * replaced by its then-branch if its condition holds and by its else-branch if the condition
+     * is false.
      *
      * @param literal a literal without quantified variables
-     * @return whether the facts prove or refute it
+     * @return {@code PROVED} if it holds, {@code REFUTED} if it is false, otherwise {@code UNKNOWN}
      */
     LiteralDecision decideLiteral(JTerm literal) {
         return decide(chooseBranches(literal));
     }
 
     /**
-     * Replaces each if-then-else term by a branch if the facts decide its condition, or if both
-     * branches are equal.
+     * Replaces each if-then-else term by its then-branch if its condition holds, by its
+     * else-branch if the condition is false, and by either branch if both are equal.
      */
     private JTerm chooseBranches(JTerm term) {
         if (!isRewritable(term)) {
@@ -101,17 +106,21 @@ final class Facts {
                 : cost == 0 ? LiteralDecision.REFUTED : LiteralDecision.UNKNOWN;
     }
 
-    /** Applies the equations of the sequent and computes the sums again that they change. */
+    /**
+     * Replaces the terms that the equations of the literals make equal by one term of their class,
+     * then brings the changed sums into normal form again.
+     */
     private JTerm applyEquations(JTerm term) {
         return computeSums(equations.normalize(term, services.getTermFactory()), true);
     }
 
     /**
-     * Brings sums into a form that is the same for equal sums.
+     * Replaces each sum in a term by its normal form: {@code 1 + x} and {@code x + 1} become the
+     * same term.
      *
      * @param term the term
-     * @param changeEquations whether equations are also brought into a form that is the same for
-     *        equivalent equations
+     * @param changeEquations whether integer equations are also replaced by their normal form, see
+     *        {@link #normalizeEquation}
      */
     private JTerm computeSums(JTerm term, boolean changeEquations) {
         if (!isRewritable(term)) {
@@ -125,26 +134,32 @@ final class Facts {
             if (IntegerSums.isSum(term, services)) {
                 result = IntegerSums.normalize(result, services);
             } else if (changeEquations && term.op() == Equality.EQUALS) {
-                result = equationForm(result.sub(0), result.sub(1));
+                result = normalizeEquation(result.sub(0), result.sub(1));
             }
             known.put(term, result);
         }
         return result;
     }
 
-    /** Returns an equation in a form that is the same for equivalent equations. */
-    private JTerm equationForm(JTerm left, JTerm right) {
+    /**
+     * Returns the normal form of an equation: {@code a = b + 1}, {@code b + 1 = a} and
+     * {@code a - 1 = b} become the same term. The sides of an equation between other terms are
+     * ordered.
+     */
+    private JTerm normalizeEquation(JTerm left, JTerm right) {
         final Sort integer = services.getTypeConverter().getIntegerLDT().targetSort();
         final JTerm[] sides = { left, right };
         if (left.sort() == integer && right.sort() == integer) {
-            sides[0] = IntegerSums.difference(left, right, services);
-            sides[1] = IntegerSums.difference(right, left, services);
+            sides[0] = IntegerSums.normalizeDifference(left, right, services);
+            sides[1] = IntegerSums.normalizeDifference(right, left, services);
         }
         Arrays.sort(sides, IntegerSums::compare);
         return services.getTermFactory().createTerm(Equality.EQUALS, sides);
     }
 
-    /** Whether the facts may be applied below a term: not below binders, updates and modalities. */
+    /**
+     * Whether the subterms of a term may be replaced: not below binders, updates and modalities.
+     */
     private static boolean isRewritable(JTerm term) {
         return term.arity() > 0 && term.boundVars().isEmpty()
                 && !(term.op() instanceof JModality || term.op() instanceof UpdateApplication);

@@ -316,7 +316,7 @@ public class TriggersSet {
             final var disjuncts = TriggerUtils.iteratorByOperator(clause, Junctor.OR);
             while (disjuncts.hasNext()) {
                 final JTerm disjunct = (JTerm) disjuncts.next();
-                for (JTerm term : IfThenElseExpansion.expansionsOf(disjunct, clauseVariables,
+                for (JTerm term : IfThenElseExpansion.computeExpansions(disjunct, clauseVariables,
                     ifThenElseMetavariables, services)) {
                     literals.add(term.op() == Junctor.NOT ? term.sub(0) : term);
                     expandedLiterals.add(disjunct);

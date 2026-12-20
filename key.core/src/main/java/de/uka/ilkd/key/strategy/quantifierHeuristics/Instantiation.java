@@ -206,8 +206,9 @@ class Instantiation {
      * substitution on top of its prediction. Only the cheapest offer for an instance is kept.
      *
      * The prediction neither computes sums nor chooses the branches of if-then-else terms. For a
-     * match with a solved sum, the literals with the trigger are therefore decided once more. The
-     * instance is dropped if a literal holds and the formula is a single clause with one variable,
+     * match with a solved sum, {@link Facts} therefore checks again whether the instances of the
+     * literals with the trigger hold. The instance is dropped if a literal holds and the formula is
+     * a single clause with one variable,
      * because it then says nothing new. With a second variable another instance of it can still be
      * useful. If a literal is refuted, the instance has no surcharge for its origin; a
      * substitution with instantiated metavariables keeps its surcharge.
@@ -243,7 +244,10 @@ class Instantiation {
         instances.record(sub.getSubstitutedTerm(firstVar), cost + surcharge, origin);
     }
 
-    /** Decides the literals in which a trigger was found, for the instances of a match. */
+    /**
+     * Returns for the instances of the literals with the trigger whether they hold, are false, or
+     * neither, see {@link Facts#decideLiteral}.
+     */
     private Set<LiteralDecision> decideLiterals(UniTrigger trigger, Substitution match,
             Services services) {
         if (facts == null) {

@@ -181,7 +181,7 @@ class TwoSidedMatching {
             return false;
         }
         if (ifThenElseMetavariables == null) {
-            ifThenElseMetavariables = IfThenElseMetavariable.occurringIn(triggerWithMVs, services);
+            ifThenElseMetavariables = IfThenElseMetavariable.collectFrom(triggerWithMVs, services);
         }
         if (ifThenElseMetavariables.isEmpty()) {
             return true;

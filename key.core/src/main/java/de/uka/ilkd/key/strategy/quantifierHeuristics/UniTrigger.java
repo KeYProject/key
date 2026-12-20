@@ -166,14 +166,14 @@ class UniTrigger implements Trigger {
     }
 
     /**
-     * Adds a literal of the formula, with its sign, that has the trigger in an expansion. Called
-     * only while the owning trigger set is built.
+     * Adds a literal of the formula, with its sign, that contains the trigger in an expansion.
+     * Called only while the owning trigger set is built.
      */
     void addLiteral(JTerm literal) {
         literals.add(literal);
     }
 
-    /** The literals that have the trigger, none for a fallback trigger. */
+    /** The literals that contain the trigger, none for a fallback trigger. */
     Set<JTerm> getLiterals() {
         return literals;
     }

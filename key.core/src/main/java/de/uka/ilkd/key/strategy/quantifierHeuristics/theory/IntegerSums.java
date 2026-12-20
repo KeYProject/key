@@ -62,7 +62,7 @@ public final class IntegerSums {
      * @param services access to the integer operators and to term construction
      * @return the normal form
      */
-    public static JTerm difference(JTerm left, JTerm right, Services services) {
+    public static JTerm normalizeDifference(JTerm left, JTerm right, Services services) {
         return toTerm(
             JPolynomial.create(left, services).sub(JPolynomial.create(right, services)), services);
     }

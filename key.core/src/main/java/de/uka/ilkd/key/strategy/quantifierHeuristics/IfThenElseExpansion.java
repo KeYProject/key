@@ -94,7 +94,7 @@ final class IfThenElseExpansion {
      * @param services access to term construction and to the integer theory
      * @return the expansions, the literal itself last
      */
-    static Set<JTerm> expansionsOf(JTerm literal, ImmutableSet<QuantifiableVariable> variables,
+    static Set<JTerm> computeExpansions(JTerm literal, ImmutableSet<QuantifiableVariable> variables,
             Map<JTerm, JTerm> metavariables, Services services) {
         return new IfThenElseExpansion(literal, variables, metavariables, services).expansions;
     }
@@ -122,14 +122,14 @@ final class IfThenElseExpansion {
             return;
         }
         final JTerm expansion = expand(literal, replacements);
-        final Set<IfThenElseMetavariable> inSums = metavariablesInSums(expansion);
+        final Set<IfThenElseMetavariable> inSums = collectMetavariablesInSums(expansion);
         if (inSums.isEmpty()) {
             if (isMatchable(expansion)) {
                 expansions.add(expansion);
             }
             return;
         }
-        final JTerm conditional = inSums.iterator().next().conditional();
+        final JTerm conditional = inSums.iterator().next().getIfThenElseTerm();
         if (conditional.freeVars().isEmpty()) {
             addExpansions(remaining, extend(replacements, conditional, Replacement.NOTHING));
         } else if (expandedSums.add(normalizeSums(expansion))) {
@@ -203,14 +203,14 @@ final class IfThenElseExpansion {
      * Returns the if-then-else metavariables that occur in a sum with a variable. A sum is left
      * out if it contains an if-then-else term with a variable, because it cannot be solved.
      */
-    private Set<IfThenElseMetavariable> metavariablesInSums(JTerm term) {
+    private Set<IfThenElseMetavariable> collectMetavariablesInSums(JTerm term) {
         if (isSumWithVariable(term)) {
             return containsIfThenElseWithVariable(term) ? Set.of()
-                    : IfThenElseMetavariable.occurringIn(term, services);
+                    : IfThenElseMetavariable.collectFrom(term, services);
         }
         final Set<IfThenElseMetavariable> result = new LinkedHashSet<>();
         for (int i = 0; i < term.arity(); i++) {
-            result.addAll(metavariablesInSums(term.sub(i)));
+            result.addAll(collectMetavariablesInSums(term.sub(i)));
         }
         return result;
     }
@@ -259,8 +259,8 @@ final class IfThenElseExpansion {
         for (final QuantifiableVariable variable : expansion.freeVars()) {
             unbound = unbound.remove(variable);
         }
-        for (final var metavariable : IfThenElseMetavariable.occurringIn(expansion, services)) {
-            if (!hasExpansionWithout(unbound, metavariable.conditional())) {
+        for (final var metavariable : IfThenElseMetavariable.collectFrom(expansion, services)) {
+            if (!hasExpansionWithout(unbound, metavariable.getIfThenElseTerm())) {
                 return false;
             }
         }
