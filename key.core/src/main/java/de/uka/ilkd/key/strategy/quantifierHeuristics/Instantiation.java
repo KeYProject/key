@@ -209,7 +209,8 @@ class Instantiation {
      * match with a solved sum, the literals with the trigger are therefore decided once more. The
      * instance is dropped if a literal holds and the formula is a single clause with one variable,
      * because it then says nothing new. With a second variable another instance of it can still be
-     * useful. The instance has no surcharge if a literal is refuted.
+     * useful. If a literal is refuted, the instance has no surcharge for its origin; a
+     * substitution with instantiated metavariables keeps its surcharge.
      *
      * @param trigger the trigger that matched, null if a theory supplied the instance
      * @param sub the instantiation found
@@ -228,17 +229,17 @@ class Instantiation {
         if (cost == -1) {
             return;
         }
-        long surcharge = getSurcharge(sub, origin, matchedByOwnTerms);
+        boolean refuted = false;
         if (sub.isSolvedByTheory() && trigger instanceof UniTrigger uniTrigger) {
             final Set<LiteralDecision> decisions = decideLiterals(uniTrigger, sub, services);
             if (decisions.contains(LiteralDecision.PROVED) && matrix.op() != Junctor.AND
                     && uniTrigger.getUniVariables().size() == 1) {
                 return;
             }
-            if (decisions.contains(LiteralDecision.REFUTED)) {
-                surcharge = 0;
-            }
+            refuted = decisions.contains(LiteralDecision.REFUTED);
         }
+        final long surcharge =
+            getSurcharge(sub, refuted ? Origin.OWN_PATTERN : origin, matchedByOwnTerms);
         instances.record(sub.getSubstitutedTerm(firstVar), cost + surcharge, origin);
     }
 

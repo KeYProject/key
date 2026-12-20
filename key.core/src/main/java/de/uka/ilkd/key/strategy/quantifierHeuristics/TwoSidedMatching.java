@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.strategy.quantifierHeuristics;
 
+import java.util.Set;
 import java.util.function.Function;
 
 import de.uka.ilkd.key.java.Services;
@@ -21,6 +22,8 @@ import org.key_project.util.collection.DefaultImmutableSet;
 import org.key_project.util.collection.ImmutableMap;
 import org.key_project.util.collection.ImmutableSet;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * Matching triggers within another quantifier expression. The unification through
  * EqualityConstraint binds a metavariable to ground non-rigid terms as well: the metavariable
@@ -35,6 +38,8 @@ class TwoSidedMatching {
     private final Substitution targetSubstWithMVs;
     private final Substitution triggerSubstWithMVs;
     private final Term targetWithMVs;
+    /** The if-then-else metavariables of the trigger, computed on the first match. */
+    private @Nullable Set<IfThenElseMetavariable> ifThenElseMetavariables;
 
     /**
      * creates an instance of a two sided matching
@@ -175,8 +180,14 @@ class TwoSidedMatching {
                 && instances.size() != trigger.getUniVariables().size()) {
             return false;
         }
+        if (ifThenElseMetavariables == null) {
+            ifThenElseMetavariables = IfThenElseMetavariable.occurringIn(triggerWithMVs, services);
+        }
+        if (ifThenElseMetavariables.isEmpty()) {
+            return true;
+        }
         final Substitution match = new Substitution(instances);
-        for (final var mv : IfThenElseMetavariable.occurringIn(triggerWithMVs, services)) {
+        for (final var mv : ifThenElseMetavariables) {
             if (!mv.matches(unifier.getInstantiation(mv, services), match,
                 expansion -> !containsTrigger(expansion), services)) {
                 return false;
