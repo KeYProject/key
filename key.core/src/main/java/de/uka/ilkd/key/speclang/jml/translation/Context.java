@@ -4,11 +4,16 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.speclang.jml.translation;
 
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.reference.TypeRef;
 import de.uka.ilkd.key.logic.TermBuilder;
 import de.uka.ilkd.key.logic.op.IProgramMethod;
 import de.uka.ilkd.key.logic.op.LocationVariable;
+import de.uka.ilkd.key.speclang.GhostLabelSpec;
 import de.uka.ilkd.key.speclang.jml.JMLInfoExtractor;
 import de.uka.ilkd.key.speclang.njml.SpecMathMode;
 
@@ -21,10 +26,15 @@ import org.jspecify.annotations.Nullable;
  * @param specMathMode The spec math mode
  * @param selfVar {@code self}
  * @param classType The containing class
+ * @param ghostLabels the ghost label snapshot specs of the enclosing method
  * @author Julian Wiesler
  */
 public record Context(@NonNull SpecMathMode specMathMode, @NonNull KeYJavaType classType,
-        LocationVariable selfVar) {
+        LocationVariable selfVar, Map<String, GhostLabelSpec> ghostLabels) {
+    public Context {
+        ghostLabels = ghostLabels == null ? Collections.emptyMap()
+                : Collections.unmodifiableMap(new LinkedHashMap<>(ghostLabels));
+    }
     /**
      * Constructs a self var from the given parameters
      *
@@ -58,7 +68,7 @@ public record Context(@NonNull SpecMathMode specMathMode, @NonNull KeYJavaType c
     public static Context inMethodWithSelfVar(@NonNull IProgramMethod pm,
             LocationVariable selfVar) {
         var mode = JMLInfoExtractor.getSpecMathModeOrDefault(pm);
-        return new Context(mode, pm.getContainerType(), selfVar);
+        return new Context(mode, pm.getContainerType(), selfVar, Collections.emptyMap());
     }
 
     /**
@@ -72,7 +82,7 @@ public record Context(@NonNull SpecMathMode specMathMode, @NonNull KeYJavaType c
             TermBuilder tb) {
         var selfVar = createSelfVar(tb, classType, isStaticContext);
         var mode = JMLInfoExtractor.getSpecMathModeOrDefault(classType);
-        return new Context(mode, classType, selfVar);
+        return new Context(mode, classType, selfVar, Collections.emptyMap());
     }
 
     /**
@@ -81,6 +91,14 @@ public record Context(@NonNull SpecMathMode specMathMode, @NonNull KeYJavaType c
      * @param mode spec math mode
      */
     public Context orWithSpecMathMode(@Nullable SpecMathMode mode) {
-        return mode == null ? this : new Context(mode, this.classType, this.selfVar);
+        return mode == null ? this
+                : new Context(mode, this.classType, this.selfVar, this.ghostLabels);
+    }
+
+    /**
+     * Returns a context with the given ghost label snapshots.
+     */
+    public Context withGhostLabels(Map<String, GhostLabelSpec> ghostLabels) {
+        return new Context(this.specMathMode, this.classType, this.selfVar, ghostLabels);
     }
 }

@@ -22,10 +22,12 @@ import de.uka.ilkd.key.ldt.*;
 import de.uka.ilkd.key.logic.*;
 import de.uka.ilkd.key.logic.op.*;
 import de.uka.ilkd.key.logic.sort.ArraySort;
+import de.uka.ilkd.key.proof.TermProgramVariableCollector;
 import de.uka.ilkd.key.nparser.KeyIO;
 import de.uka.ilkd.key.proof.OpReplacer;
 import de.uka.ilkd.key.speclang.ClassAxiom;
 import de.uka.ilkd.key.speclang.Contract;
+import de.uka.ilkd.key.speclang.GhostLabelSpec;
 import de.uka.ilkd.key.speclang.HeapContext;
 import de.uka.ilkd.key.speclang.PositionedString;
 import de.uka.ilkd.key.speclang.jml.JMLSpecExtractor;
@@ -91,6 +93,7 @@ class Translator extends JmlParserBaseVisitor<Object> {
     private final LocationVariable excVar;
     private final Map<LocationVariable, JTerm> atPres;
     private final Map<LocationVariable, JTerm> atBefores;
+    private final Map<String, GhostLabelSpec> ghostLabels;
 
     // Helper objects
     private final JMLResolverManager resolverManager;
@@ -100,6 +103,15 @@ class Translator extends JmlParserBaseVisitor<Object> {
             ImmutableList<LocationVariable> paramVars, LocationVariable result,
             LocationVariable exc, Map<LocationVariable, JTerm> atPres,
             Map<LocationVariable, JTerm> atBefores) {
+        this(services, specInClass, sourceName, self, specMathMode, paramVars, result, exc, atPres,
+            atBefores, Collections.emptyMap());
+    }
+
+    Translator(Services services, KeYJavaType specInClass, @Nullable String sourceName,
+            LocationVariable self, SpecMathMode specMathMode,
+            ImmutableList<LocationVariable> paramVars, LocationVariable result,
+            LocationVariable exc, Map<LocationVariable, JTerm> atPres,
+            Map<LocationVariable, JTerm> atBefores, Map<String, GhostLabelSpec> ghostLabels) {
         assert self == null || specInClass != null;
 
         // save parameters
@@ -120,6 +132,7 @@ class Translator extends JmlParserBaseVisitor<Object> {
         this.excVar = exc;
         this.atPres = atPres;
         this.atBefores = atBefores;
+        this.ghostLabels = ghostLabels == null ? Collections.emptyMap() : ghostLabels;
 
         this.termFactory = new JmlTermFactory(this.exc, services, specMathMode);
         // initialize helper objects
@@ -1861,17 +1874,23 @@ class Translator extends JmlParserBaseVisitor<Object> {
     public SLExpression visitOldexpression(JmlParser.OldexpressionContext ctx) {
         KeYJavaType typ;
         SLExpression result = accept(ctx.expression());
-        String id = accept(ctx.IDENT());
+        String label = ctx.label == null ? null : ctx.label.getText();
+
+        assert result != null;
+        if (label != null) {
+            GhostLabelSpec spec = ghostLabels.get(label);
+            if (spec == null) {
+                raiseError("Unknown ghost label \"" + label + "\" in \\old", ctx);
+            }
+            JTerm term = convertToLabel(result.getTerm(), spec);
+            typ = result.getType();
+            return typ != null ? new SLExpression(term, typ) : new SLExpression(term);
+        }
 
         if (atPres == null || atPres.get(getBaseHeap()) == null) {
             raiseError("JML construct " + "\\old not allowed in this context.", ctx);
         }
 
-        if (id != null) {
-            exc.addIgnoreWarning("\\old with label ", ctx.IDENT().getSymbol());
-        }
-
-        assert result != null;
         typ = result.getType();
         if (typ != null) {
             result = new SLExpression(convertToOld(result.getTerm()), result.getType());
@@ -1879,6 +1898,33 @@ class Translator extends JmlParserBaseVisitor<Object> {
             result = new SLExpression(convertToOld(result.getTerm()));
         }
         return result;
+    }
+
+    /**
+     * Replaces all program variables snapshotted at the given ghost label.
+     */
+    private JTerm convertToLabel(JTerm term, GhostLabelSpec spec) {
+        Map<String, LocationVariable> snapshotsByName = new HashMap<>();
+        for (var entry : spec.snapshots().entrySet()) {
+            snapshotsByName.put(entry.getKey().name().toString(), entry.getValue());
+        }
+        TermProgramVariableCollector collector = new TermProgramVariableCollector(services);
+        term.execPostOrder(collector);
+        Map<JTerm, JTerm> map = new LinkedHashMap<>();
+        for (LocationVariable variable : collector.result()) {
+            LocationVariable snapshot = spec.snapshots().get(variable);
+            if (snapshot == null) {
+                LocationVariable candidate = snapshotsByName.get(variable.name().toString());
+                if (candidate != null && candidate.sort() == variable.sort()) {
+                    snapshot = candidate;
+                }
+            }
+            if (snapshot != null) {
+                map.put(tb.var(variable), tb.var(snapshot));
+            }
+        }
+        OpReplacer replacer = new OpReplacer(map, tb.tf());
+        return replacer.replace(term);
     }
 
     private Object visitExpressionInSpecMathMode(JmlParser.ExpressionContext ctx,
