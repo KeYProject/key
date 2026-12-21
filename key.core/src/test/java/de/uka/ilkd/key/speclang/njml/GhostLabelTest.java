@@ -10,11 +10,16 @@ import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.java.ast.statement.GhostLabelStatement;
 import de.uka.ilkd.key.java.visitor.JavaASTCollector;
 import de.uka.ilkd.key.logic.op.IProgramMethod;
+import de.uka.ilkd.key.proof.Proof;
+import de.uka.ilkd.key.proof.io.ProblemLoaderException;
+import de.uka.ilkd.key.speclang.Contract;
 import de.uka.ilkd.key.util.HelperClassForTests;
 
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GhostLabelTest {
     private static Path resource(String name) {
@@ -37,5 +42,32 @@ class GhostLabelTest {
             assertEquals(1, collector.getNodes().size());
             assertEquals("mark", ((GhostLabelStatement) collector.getNodes().head()).getLabel());
         }
+    }
+
+    private static boolean proves(KeYEnvironment<?> env, Contract contract) throws Exception {
+        Proof proof = env.createProof(contract.createProofObl(env.getInitConfig()));
+        env.getProofControl().startAndWaitForAutoMode(proof);
+        return proof.closed();
+    }
+
+    private static Contract contract(KeYEnvironment<?> env, String name) {
+        return env.getProofContracts().stream()
+                .filter(it -> name.equals(it.getTarget().name().toString())).findFirst()
+                .orElseThrow();
+    }
+
+    @Test
+    void ghostLabelIsTransparentForAutoProof() throws Exception {
+        try (KeYEnvironment<?> env =
+            KeYEnvironment.load(resource("transparent/Transparent.java"))) {
+            assertTrue(proves(env, contract(env, "Transparent::run")),
+                "the ghost label rule must be applied by auto mode and leave the final x == 2");
+        }
+    }
+
+    @Test
+    void duplicateGhostLabelIsRejected() {
+        assertThrows(ProblemLoaderException.class,
+            () -> KeYEnvironment.load(resource("duplicate/Duplicate.java")).dispose());
     }
 }

@@ -613,6 +613,35 @@ public class ProgVarReplaceVisitor extends CreatingASTVisitor {
         handleJmlStatements(x, SetStatement::new);
     }
 
+    @Override
+    public void performActionOnGhostLabelStatement(final GhostLabelStatement x) {
+        var spec = services.getSpecificationRepository().getGhostLabelSpec(x);
+        GhostLabelStatement clone = new GhostLabelStatement(x);
+        if (spec != null) {
+            Map<LocationVariable, LocationVariable> newSnapshots = new LinkedHashMap<>();
+            for (Entry<LocationVariable, LocationVariable> entry : spec.snapshots().entrySet()) {
+                LocationVariable original = entry.getKey();
+                if (replaceMap.containsKey(original)) {
+                    original = replaceMap.get(original);
+                }
+                LocationVariable snapshot = entry.getValue();
+                if (replaceallbynew) {
+                    if (!replaceMap.containsKey(snapshot)) {
+                        replaceMap.put(snapshot, copy(snapshot));
+                    }
+                    snapshot = replaceMap.get(snapshot);
+                } else if (replaceMap.containsKey(snapshot)) {
+                    snapshot = replaceMap.get(snapshot);
+                }
+                newSnapshots.put(original, snapshot);
+            }
+            services.getSpecificationRepository().addGhostLabelSpec(clone,
+                new GhostLabelSpec(spec.label(), newSnapshots));
+        }
+        doDefaultAction(clone);
+        changed();
+    }
+
     public <T extends Statement> void handleJmlStatements(T x, Function<T, T> cloner) {
         var spec = Objects.requireNonNull(
             services.getSpecificationRepository().getStatementSpec(x));
