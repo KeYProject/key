@@ -102,6 +102,16 @@ public class JMLSpecFactory {
         modelFields = new LinkedHashSet<>();
     }
 
+    private Context contextFor(IProgramMethod pm) {
+        return Context.inMethod(pm, tb)
+                .withGhostLabels(services.getSpecificationRepository().getGhostLabels(pm));
+    }
+
+    private Context contextFor(IProgramMethod pm, LocationVariable selfVar) {
+        return Context.inMethodWithSelfVar(pm, selfVar)
+                .withGhostLabels(services.getSpecificationRepository().getGhostLabels(pm));
+    }
+
     private static Map<LocationVariable, JTerm> createAtPres(
             final ImmutableList<LocationVariable> paramVars,
             final ImmutableList<LocationVariable> allHeaps, final TermBuilder tb) {
@@ -1340,7 +1350,7 @@ public class JMLSpecFactory {
 
         ProgramVariableCollection progVars =
             createProgramVariables(pm, paramVars(pm, textualSpecCase));
-        var context = Context.inMethodWithSelfVar(pm, progVars.selfVar);
+        var context = contextFor(pm, progVars.selfVar);
         ContractClauses clauses =
             translateJMLClauses(textualSpecCase, context, progVars, originalBehavior);
         Map<LocationVariable, JTerm> posts =
@@ -1393,7 +1403,7 @@ public class JMLSpecFactory {
             // merge_params <LATTICE-TYPE>: (<TYPE> <PLACHOLDER>) -> {<JML-FORMULA>}
             // @formatter:on
             final ProgramVariableCollection progVars = createProgramVariables(method);
-            var context = Context.inMethodWithSelfVar(method, progVars.selfVar);
+            var context = contextFor(method, progVars.selfVar);
 
             // Determine the variables in "\old(...)" expressions and register
             // remembrance variables for them
@@ -1447,7 +1457,7 @@ public class JMLSpecFactory {
             AuxiliaryContract.Variables.create(block, labels, method, services);
         final ProgramVariableCollection programVariables =
             createProgramVariables(method, block, variables);
-        var context = Context.inMethodWithSelfVar(method, programVariables.selfVar);
+        var context = contextFor(method, programVariables.selfVar);
         final ContractClauses clauses =
             translateJMLClauses(specificationCase, context, programVariables, behavior);
         return new BlockContractImpl.Creator("JML " + behavior + "block contract", block, labels,
@@ -1480,7 +1490,7 @@ public class JMLSpecFactory {
             AuxiliaryContract.Variables.create(loop, labels, method, services);
         final ProgramVariableCollection programVariables =
             createProgramVariables(method, loop, variables);
-        var context = Context.inMethod(method, tb);
+        var context = contextFor(method);
         final ContractClauses clauses =
             translateJMLClauses(specificationCase, context, programVariables, behavior);
         return new LoopContractImpl.Creator("JML " + behavior + "loop contract", loop, labels,
@@ -1515,7 +1525,7 @@ public class JMLSpecFactory {
             AuxiliaryContract.Variables.create(block, labels, method, services);
         final ProgramVariableCollection programVariables =
             createProgramVariables(method, block, variables);
-        var context = Context.inMethod(method, tb);
+        var context = contextFor(method);
         final ContractClauses clauses =
             translateJMLClauses(specificationCase, context, programVariables, behavior);
         return new LoopContractImpl.Creator("JML " + behavior + "loop contract", block, labels,
@@ -1556,7 +1566,7 @@ public class JMLSpecFactory {
      */
     public void translateJmlAssertCondition(final JmlAssert jmlAssert, final IProgramMethod pm) {
         final ProgramVariableCollection pv = createProgramVariablesForStatement(jmlAssert, pm);
-        var io = new JmlIO(services).context(Context.inMethod(pm, tb))
+        var io = new JmlIO(services).context(contextFor(pm))
                 .selfVar(pv.selfVar)
                 .parameters(pv.paramVars)
                 .resultVariable(pv.resultVar)
@@ -1657,7 +1667,7 @@ public class JMLSpecFactory {
             throws SLTranslationException {
         final var pv = createProgramVariablesForStatement(statement, pm);
         KeyAst.SetStatementContext setStatementContext = statement.getParserContext();
-        var io = new JmlIO(services).context(Context.inMethod(pm, tb)).selfVar(pv.selfVar)
+        var io = new JmlIO(services).context(contextFor(pm)).selfVar(pv.selfVar)
                 .parameters(pv.paramVars)
                 .resultVariable(pv.resultVar).exceptionVariable(pv.excVar).atPres(pv.atPres)
                 .atBefore(pv.atBefores);
@@ -1811,7 +1821,7 @@ public class JMLSpecFactory {
         // create variables for self, parameters, other relevant local variables
         // (disguised as parameters to the translator) and the map for
         // atPre-Functions
-        var context = Context.inMethod(pm, tb);
+        var context = contextFor(pm);
         final ImmutableList<LocationVariable> paramVars = pm.collectParameters();
         LocationVariable resultVar = tb.resultVar(pm, false);
         LocationVariable excVar = tb.excVar(pm, false); // only for information

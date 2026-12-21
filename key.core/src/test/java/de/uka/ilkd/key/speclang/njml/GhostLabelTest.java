@@ -70,4 +70,35 @@ class GhostLabelTest {
         assertThrows(ProblemLoaderException.class,
             () -> KeYEnvironment.load(resource("duplicate/Duplicate.java")).dispose());
     }
+
+    @Test
+    void oldWithGhostLabelCapturesHeap() throws Exception {
+        try (KeYEnvironment<?> env = KeYEnvironment.load(resource("heap/HeapLabel.java"))) {
+            assertTrue(proves(env, contract(env, "HeapLabel::run")),
+                "\\old(mid, this.x) must evaluate to the heap value before the label");
+        }
+    }
+
+    @Test
+    void oldWithGhostLabelCapturesLocalVariable() throws Exception {
+        try (KeYEnvironment<?> env = KeYEnvironment.load(resource("local/LocalLabel.java"))) {
+            assertTrue(proves(env, contract(env, "LocalLabel::run")),
+                "\\old(mark, y) must evaluate to the local variable value before the label");
+        }
+    }
+
+    @Test
+    void oldWithGhostLabelCapturesParameter() throws Exception {
+        try (KeYEnvironment<?> env =
+            KeYEnvironment.load(resource("parameter/ParameterLabel.java"))) {
+            assertTrue(proves(env, contract(env, "ParameterLabel::run")),
+                "\\old(mark, p) must evaluate to the parameter value before the label");
+        }
+    }
+
+    @Test
+    void oldWithUnknownGhostLabelIsRejected() {
+        assertThrows(ProblemLoaderException.class,
+            () -> KeYEnvironment.load(resource("unknown/UnknownLabel.java")).dispose());
+    }
 }

@@ -737,6 +737,9 @@ class ToStringVisitor extends JmlParserBaseVisitor<String> {
 
     @Override
     public String visitOldexpression(JmlParser.OldexpressionContext ctx) {
+        if (ctx.label != null) {
+            return "\\old(" + ctx.label.getText() + ", " + accept(ctx.expression()) + ")";
+        }
         return "\\old(" + accept(ctx.expression()) + ")";
     }
 

@@ -625,12 +625,7 @@ public class ProgVarReplaceVisitor extends CreatingASTVisitor {
                     original = replaceMap.get(original);
                 }
                 LocationVariable snapshot = entry.getValue();
-                if (replaceallbynew) {
-                    if (!replaceMap.containsKey(snapshot)) {
-                        replaceMap.put(snapshot, copy(snapshot));
-                    }
-                    snapshot = replaceMap.get(snapshot);
-                } else if (replaceMap.containsKey(snapshot)) {
+                if (replaceMap.containsKey(snapshot)) {
                     snapshot = replaceMap.get(snapshot);
                 }
                 newSnapshots.put(original, snapshot);

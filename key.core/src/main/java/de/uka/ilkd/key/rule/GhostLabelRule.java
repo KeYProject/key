@@ -92,7 +92,6 @@ public final class GhostLabelRule implements BuiltInRule {
                     .filter(GhostLabelStatement.class::isInstance)
                     .map(GhostLabelStatement.class::cast)
                     .orElseThrow(() -> new RuleAbortException("not a JML ghost label statement."));
-
         GhostLabelSpec spec =
             services.getSpecificationRepository().getGhostLabelSpec(statement);
         if (spec == null) {
