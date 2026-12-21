@@ -402,6 +402,13 @@ public final class JMLTransformer extends JavaTransformerAbstract {
         return setStatement(new KeyAst.SetStatementContext(stat.getAssignment()));
     }
 
+    private Statement transformLabelStatement(TextualJMLLabelStatement stat) {
+        JmlExpressionStmt stmt =
+            new JmlExpressionStmt(new NodeList<>(), JmlStmtKind.SET, new BooleanLiteralExpr(true));
+        stmt.setData(KEY_GHOST_LABEL, stat);
+        return stmt;
+    }
+
     private static Statement setStatement(KeyAst.SetStatementContext assignment) {
         // org.key_project.util.parsing.Position pos = ctx.getStartLocation().getPosition();
         JmlExpressionStmt stmt =
@@ -555,6 +562,8 @@ public final class JMLTransformer extends JavaTransformerAbstract {
                                 "Loop specifications are only allowed inside of a method body or initializers";
                             case TextualJMLAssertStatement a ->
                                 "Assert statements are only allowed inside of a method body or initializers";
+                            case TextualJMLLabelStatement a ->
+                                "Ghost label statements are only allowed inside of a method body";
                             default -> "Unknown subclass of TextualJMLSpecCase: " + c.getClass();
                         };
                         throw new ConvertException(errorMessage, c.getLocation());
@@ -788,6 +797,8 @@ public final class JMLTransformer extends JavaTransformerAbstract {
                             statement = transformMergePointDecl(mergePointDecl);
                         case TextualJMLAssertStatement assertStatement ->
                             statement = transformAssertStatement(assertStatement);
+                        case TextualJMLLabelStatement labelStatement ->
+                            statement = transformLabelStatement(labelStatement);
                         case TextualJMLSpecCase spec -> {
                             var specifiedStmt = specifiedStatementAfter(stmts, i);
                             // A method-level clause such as "accessible \\everything;" is not part

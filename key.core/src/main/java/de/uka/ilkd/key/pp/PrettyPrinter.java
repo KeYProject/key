@@ -1867,6 +1867,18 @@ public class PrettyPrinter implements Visitor {
         layouter.end();
     }
 
+    /**
+     * Prints a JML ghost label statement.
+     *
+     * @param x the ghost label statement
+     */
+    @Override
+    public void performActionOnGhostLabelStatement(GhostLabelStatement x) {
+        layouter.print("//@ ");
+        layouter.print(x.getLabel());
+        layouter.print(":");
+    }
+
     public String printInLogicPrinter(JTerm t) {
         var lp = LogicPrinter.quickPrinter(services, usePrettyPrinting, useUnicodeSymbols,
             hidePackagePrefix);
