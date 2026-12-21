@@ -7,7 +7,7 @@ whenever KeY verification must run without the GUI — from a build, a CI job, o
 where you can rely on the exact flags, the byte-exact `KEY_RESULT` JSON record on stdout, the
 exit-code contract (0 closed / 1 open / 2 timed_out / 3 input error / 4 internal error), and
 the structured `KEY_ERROR` diagnostics on stderr. Run with `./gradlew :key.cli:shadowJar` then
-`java -jar key.cli/build/libs/key-cli.jar <subcommand> [args]`; the subcommands are `prove`,
+`java -jar key.cli/build/libs/key-cli-<version>.jar <subcommand> [args]`; the subcommands are `prove`,
 `list`, `script`, and `replay`. The normative interface contract is
 [`docs/superpowers/specs/2026-11-14-key-cli-interface-spec.md`](../docs/superpowers/specs/2026-11-14-key-cli-interface-spec.md)
 (§1–§11); the user-facing documentation is

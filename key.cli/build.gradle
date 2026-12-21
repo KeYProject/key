@@ -26,9 +26,8 @@ application {
 
 shadowJar {
     archiveBaseName.set("key-cli")
-    // Produce exactly "key-cli.jar" without group/version suffix
+    // Produce "key-cli-<version>.jar" without classifier, using the project version
     archiveClassifier.set("")
-    archiveVersion.set("")
     mergeServiceFiles()
     filesMatching("META-INF/services/**") {
         duplicatesStrategy = DuplicatesStrategy.INCLUDE // needed for mergeServices
