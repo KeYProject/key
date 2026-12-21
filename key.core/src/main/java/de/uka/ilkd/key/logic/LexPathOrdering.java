@@ -13,6 +13,7 @@ import java.util.WeakHashMap;
 import de.uka.ilkd.key.ldt.IntegerLDT;
 import de.uka.ilkd.key.logic.label.ParameterlessTermLabel;
 import de.uka.ilkd.key.logic.label.TermLabel;
+import de.uka.ilkd.key.logic.op.IObserverFunction;
 import de.uka.ilkd.key.logic.sort.NullSort;
 
 import org.key_project.logic.Term;
@@ -22,6 +23,8 @@ import org.key_project.logic.op.Operator;
 import org.key_project.logic.op.QuantifiableVariable;
 import org.key_project.logic.sort.Sort;
 import org.key_project.util.collection.ImmutableList;
+
+import static de.uka.ilkd.key.proof.mgt.SpecificationRepository.LIMIT_SUFFIX;
 
 /**
  *
@@ -252,9 +255,14 @@ public class LexPathOrdering implements TermOrdering {
             return v;
         }
 
-        // use the names of the symbols
-        v = aOp.name().compareTo(bOp.name());
-        return v;
+        // use the names of the symbols, a limited observer is smaller than the unlimited one
+        final boolean aLimited = isLimitedObserver(aOp);
+        final boolean bLimited = isLimitedObserver(bOp);
+        if (!aLimited && !bLimited) {
+            return aOp.name().compareTo(bOp.name());
+        }
+        v = getUnlimitedName(aOp, aLimited).compareTo(getUnlimitedName(bOp, bLimited));
+        return v != 0 ? v : Boolean.compare(bLimited, aLimited);
 
         // HACK: compare the hash values of the two symbols
         // return sign ( bOp.hashCode () - aOp.hashCode () );
@@ -264,6 +272,15 @@ public class LexPathOrdering implements TermOrdering {
         // codes may change from run to run. (MU)
     }
 
+
+    private static boolean isLimitedObserver(Operator op) {
+        return op instanceof IObserverFunction && op.name().toString().endsWith(LIMIT_SUFFIX);
+    }
+
+    private static String getUnlimitedName(Operator op, boolean isLimited) {
+        final String name = op.name().toString();
+        return isLimited ? name.substring(0, name.length() - LIMIT_SUFFIX.length()) : name;
+    }
 
     /**
      * Hashmap from <code>Sort</code> to <code>Integer</code>, storing the lengths of maximal paths

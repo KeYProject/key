@@ -117,10 +117,10 @@ class EndToEndTests {
     void sliceJavaProof() throws Exception {
         sliceProof(
             "../../../../../key.ui/examples/heap/verifyThis15_2_ParallelGcd/parallelGcd.proof",
-            3231, 1187, true, false).dispose();
+            3898, 1502, true, false).dispose();
         sliceProofOffline(
             "../../../../../key.ui/examples/heap/verifyThis15_2_ParallelGcd/parallelGcd.proof",
-            3231, 1187, true, false).dispose();
+            3898, 1502, true, false).dispose();
     }
 
     /**

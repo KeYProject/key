@@ -6,6 +6,7 @@ package de.uka.ilkd.key.speclang;
 
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 
 import de.uka.ilkd.key.java.Services;
@@ -89,6 +90,15 @@ public final class ContractAxiom extends ClassAxiom {
     @Override
     public ImmutableSet<Taclet> getTaclets(ImmutableSet<Pair<Sort, IObserverFunction>> toLimit,
             Services services) {
+        return getTaclets(toLimit, false, services);
+    }
+
+    /**
+     * @param isAppliedOnce whether the axiom is applied only once to each term
+     * @see #getTaclets(ImmutableSet, Services)
+     */
+    public ImmutableSet<Taclet> getTaclets(ImmutableSet<Pair<Sort, IObserverFunction>> toLimit,
+            boolean isAppliedOnce, Services services) {
 
         final boolean satisfiabilityGuard = true; // XXX
         List<LocationVariable> heaps = HeapContext.getModifiableHeaps(services, false);
@@ -98,7 +108,8 @@ public final class ContractAxiom extends ClassAxiom {
         TacletGenerator TG = TacletGenerator.getInstance();
         return TG.generateContractAxiomTaclets(tacletName, originalPre, originalFreePre,
             originalPost, originalFreePost, originalMby, kjt, target, heaps, self,
-            originalResultVar, atPreVars, originalParamVars, toLimit, satisfiabilityGuard,
+            originalResultVar, atPreVars, originalParamVars, toLimit, isAppliedOnce,
+            satisfiabilityGuard,
             services);
     }
 
@@ -124,11 +135,20 @@ public final class ContractAxiom extends ClassAxiom {
     }
 
     @Override
-    public ImmutableSet<Pair<Sort, IObserverFunction>> getUsedObservers(Services services) {
-        return MiscTools.collectObservers(originalPre)
-                .union(MiscTools.collectObservers(originalPost))
-                .union(MiscTools.collectObservers(originalFreePre))
-                .union(MiscTools.collectObservers(originalFreePost));
+    public ImmutableSet<Pair<Sort, IObserverFunction>> getUsedObservers(Services services,
+            Predicate<JTerm> isCollected) {
+        final ImmutableSet<Pair<Sort, IObserverFunction>> result =
+            MiscTools.collectObservers(originalPre, isCollected)
+                    .union(MiscTools.collectObservers(originalPost, isCollected))
+                    .union(MiscTools.collectObservers(originalFreePre, isCollected))
+                    .union(MiscTools.collectObservers(originalFreePost, isCollected));
+        return originalMby == null ? result
+                : result.union(MiscTools.collectObservers(originalMby, isCollected));
+    }
+
+    /** Returns the variable for {@code \result}. */
+    public LocationVariable getResultVar() {
+        return originalResultVar;
     }
 
     @Override

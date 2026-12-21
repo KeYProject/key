@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.speclang;
 
 
+import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 
 import de.uka.ilkd.key.java.Services;
@@ -170,7 +171,8 @@ public final class ClassAxiomImpl extends ClassAxiom {
 
 
     @Override
-    public ImmutableSet<Pair<Sort, IObserverFunction>> getUsedObservers(Services services) {
+    public ImmutableSet<Pair<Sort, IObserverFunction>> getUsedObservers(Services services,
+            Predicate<JTerm> isCollected) {
         return DefaultImmutableSet.nil();
     }
 

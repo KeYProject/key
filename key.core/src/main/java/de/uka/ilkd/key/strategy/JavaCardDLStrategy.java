@@ -237,6 +237,10 @@ public class JavaCardDLStrategy extends JavaAbstractFeatureStrategy
             add(NonDuplicateAppModPositionFeature.INSTANCE,
                 CostBand.DEFER_STRONG.cost()));
 
+        // a contract axiom of a cycle is applied at most once to each term, because the formula
+        // that it adds can contain the term again
+        bindRuleSet(d, "cyclicContractAxiom", NonDuplicateAppModPositionFeature.INSTANCE);
+
         // inReachableState
         bindRuleSet(d, "inReachableStateImplication",
             add(NonDuplicateAppModPositionFeature.INSTANCE,
@@ -247,13 +251,9 @@ public class JavaCardDLStrategy extends JavaAbstractFeatureStrategy
             add(NonDuplicateAppModPositionFeature.INSTANCE,
                 longConst(JavaCardDLCost.LIMIT_OBSERVER)));
 
-        // unlimit observer: a limited observer term is replaced by the unlimited one only if
-        // it is a formula of the antecedent and its definition is relevant for the sequent
+        // unfold a limited observer only if no other taclet is applicable
         bindRuleSet(d, "unlimitObserver",
-            add(TopLevelFindFeature.ANTEC, NonDuplicateAppModPositionFeature.INSTANCE,
-                ifZero(ObserverDefinitionRelevantFeature.INSTANCE,
-                    longConst(JavaCardDLCost.UNLIMIT_OBSERVER),
-                    CostBand.LAST_RESORT.cost())));
+            add(NonDuplicateAppModPositionFeature.INSTANCE, CostBand.LAST_RESORT.cost()));
 
         setupUserTaclets(d);
 
@@ -547,11 +547,10 @@ public class JavaCardDLStrategy extends JavaAbstractFeatureStrategy
                                 JavaStaticFeatureCollection.eq(firstObject)))))))));
         bindRuleSet(d, "inReachableStateImplication", NonDuplicateAppModPositionFeature.INSTANCE);
         bindRuleSet(d, "limitObserver", NonDuplicateAppModPositionFeature.INSTANCE);
-        // the definition can become relevant after the cost was computed
         bindRuleSet(d, "unlimitObserver",
-            add(NonDuplicateAppModPositionFeature.INSTANCE,
-                ObserverDefinitionRelevantFeature.INSTANCE));
+            add(NonDuplicateAppModPositionFeature.INSTANCE, NotBlockedFeature.INSTANCE));
         bindRuleSet(d, "partialInvAxiom", NonDuplicateAppModPositionFeature.INSTANCE);
+        bindRuleSet(d, "cyclicContractAxiom", NonDuplicateAppModPositionFeature.INSTANCE);
 
         final int pullOutHeapBound = getHeapSizeBound();
         if (pullOutHeapBound > 0) {
