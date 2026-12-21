@@ -35,6 +35,7 @@ public record Context(@NonNull SpecMathMode specMathMode, @NonNull KeYJavaType c
         ghostLabels = ghostLabels == null ? Collections.emptyMap()
                 : Collections.unmodifiableMap(new LinkedHashMap<>(ghostLabels));
     }
+
     /**
      * Constructs a self var from the given parameters
      *
