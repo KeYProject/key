@@ -17,6 +17,7 @@ import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.declaration.ClassDeclaration;
 import de.uka.ilkd.key.java.ast.declaration.ModifierKind;
 import de.uka.ilkd.key.java.ast.reference.TypeRef;
+import de.uka.ilkd.key.java.ast.statement.GhostLabelStatement;
 import de.uka.ilkd.key.java.ast.statement.LoopStatement;
 import de.uka.ilkd.key.java.ast.statement.MergePointStatement;
 import de.uka.ilkd.key.logic.*;
@@ -1652,6 +1653,53 @@ public class SpecificationRepository {
 
     public JmlStatementSpec addStatementSpec(Statement statement, JmlStatementSpec spec) {
         return statementMap.put(statement, spec);
+    }
+
+    /**
+     * Ghost label specs by statement identity.
+     */
+    private final Map<GhostLabelStatement, GhostLabelSpec> ghostLabelSpecs =
+        Collections.synchronizedMap(new IdentityHashMap<>());
+
+    /**
+     * Ghost label specs by enclosing method and label name.
+     */
+    private final Map<IProgramMethod, Map<String, GhostLabelSpec>> ghostLabelsByMethod =
+        Collections.synchronizedMap(new IdentityHashMap<>());
+
+    /**
+     * Returns the ghost label spec associated with the given statement.
+     */
+    public @Nullable GhostLabelSpec getGhostLabelSpec(Statement statement) {
+        return ghostLabelSpecs.get(statement);
+    }
+
+    /**
+     * Registers a ghost label spec for the given statement.
+     */
+    public void addGhostLabelSpec(GhostLabelStatement statement, GhostLabelSpec spec) {
+        ghostLabelSpecs.put(statement, spec);
+    }
+
+    /**
+     * Registers a ghost label spec for the given statement and enclosing method.
+     */
+    public void addGhostLabelSpec(IProgramMethod method, GhostLabelStatement statement,
+            GhostLabelSpec spec) {
+        addGhostLabelSpec(statement, spec);
+        Map<String, GhostLabelSpec> byName = ghostLabelsByMethod.computeIfAbsent(method,
+            ignored -> Collections.synchronizedMap(new LinkedHashMap<>()));
+        if (byName.putIfAbsent(spec.label(), spec) != null) {
+            throw new IllegalStateException("Duplicate ghost label \"" + spec.label() + "\"");
+        }
+    }
+
+    /**
+     * Returns all ghost label specs of the given method, keyed by label name.
+     */
+    public Map<String, GhostLabelSpec> getGhostLabels(IProgramMethod method) {
+        Map<String, GhostLabelSpec> result = ghostLabelsByMethod.get(method);
+        return result == null ? Collections.emptyMap() : Collections.unmodifiableMap(result);
     }
 
     /// Do what ever you want.

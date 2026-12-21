@@ -17,6 +17,7 @@ import de.uka.ilkd.key.java.ast.declaration.ModifierKind;
 import de.uka.ilkd.key.java.ast.declaration.ParameterDeclaration;
 import de.uka.ilkd.key.java.ast.declaration.VariableSpecification;
 import de.uka.ilkd.key.java.ast.reference.TypeRef;
+import de.uka.ilkd.key.java.ast.reference.TypeReference;
 import de.uka.ilkd.key.java.ast.statement.*;
 import de.uka.ilkd.key.ldt.HeapLDT;
 import de.uka.ilkd.key.ldt.HeapLDT.SplitFieldName;
@@ -1568,6 +1569,53 @@ public class JMLSpecFactory {
         services.getSpecificationRepository().addStatementSpec(
             jmlAssert,
             new SpecificationRepository.JmlStatementSpec(pv, terms));
+    }
+
+    /**
+     * Translates a ghost label statement by creating snapshot variables for all heaps and all
+     * parameters and local variables visible at the label, and registering the label spec.
+     *
+     * @param statement the ghost label statement
+     * @param pm the enclosing method
+     * @throws SLTranslationException if the method already contains a ghost label with this name
+     */
+    public void translateGhostLabel(final GhostLabelStatement statement, final IProgramMethod pm)
+            throws SLTranslationException {
+        final String label = statement.getLabel();
+        if (services.getSpecificationRepository().getGhostLabels(pm).containsKey(label)) {
+            throw new SLTranslationException(
+                "Duplicate ghost label \"" + label + "\" in method " + pm.getName());
+        }
+
+        Map<LocationVariable, LocationVariable> snapshots = new LinkedHashMap<>();
+        for (LocationVariable heap : services.getTypeConverter().getHeapLDT().getAllHeaps()) {
+            snapshots.put(heap, createSnapshotVariable(heap, label, pm));
+        }
+        for (LocationVariable parameter : pm.collectParameters()) {
+            snapshots.putIfAbsent(parameter, createSnapshotVariable(parameter, label, pm));
+        }
+        ImmutableList<LocationVariable> locals =
+            collectLocalVariablesVisibleTo(statement, pm);
+        if (locals != null) {
+            for (LocationVariable local : locals) {
+                snapshots.putIfAbsent(local, createSnapshotVariable(local, label, pm));
+            }
+        }
+
+        services.getSpecificationRepository().addGhostLabelSpec(pm, statement,
+            new GhostLabelSpec(label, snapshots));
+    }
+
+    private LocationVariable createSnapshotVariable(LocationVariable variable, String label,
+            IProgramMethod pm) {
+        String name = tb.newName(variable.name() + "_" + label + "_" + pm.getName());
+        TypeReference type = variable.getTypeReference() != null
+                ? variable.getTypeReference()
+                : new TypeRef(new KeYJavaType(variable.sort()));
+        LocationVariable snapshot =
+            new LocationVariable(new ProgramElementName(name), type, true, false);
+        services.getNamespaces().programVariables().addSafely(snapshot);
+        return snapshot;
     }
 
     public @Nullable String checkSetStatementAssignee(JTerm assignee) {
