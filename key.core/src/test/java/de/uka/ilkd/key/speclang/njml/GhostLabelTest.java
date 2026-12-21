@@ -101,4 +101,16 @@ class GhostLabelTest {
         assertThrows(ProblemLoaderException.class,
             () -> KeYEnvironment.load(resource("unknown/UnknownLabel.java")).dispose());
     }
+
+    @Test
+    void ghostLabelsWorkInClientProofs() throws Exception {
+        try (KeYEnvironment<?> env = KeYEnvironment.load(resource("client/Client.java"))) {
+            assertTrue(proves(env, contract(env, "Client::callee")),
+                "the callee contract with a ghost label must prove");
+            assertTrue(proves(env, contract(env, "Client::caller")),
+                "a client using the callee contract must prove");
+            assertTrue(proves(env, contract(env, "Client::inlineCaller")),
+                "inlining a method with a ghost label and assertion must keep snapshots consistent");
+        }
+    }
 }
