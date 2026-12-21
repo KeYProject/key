@@ -72,9 +72,19 @@ final class IntegerTheorySupport implements QuantifierTheorySupport {
      */
     @Override
     public LiteralDecision decideStrippedSelf(JTerm strippedLiteral, Services services) {
-        final IntegerLDT integerLDT = services.getTypeConverter().getIntegerLDT();
-        return TheoryReasoning
-                .fromTruthTerm(HandleArith.provedByArith(strippedLiteral, integerLDT, services));
+        return HandleArith.decide(strippedLiteral, services);
+    }
+
+    /**
+     * Returns the key of an integer comparison, see {@link HandleArith#getAxiomKey}.
+     *
+     * @param literal a literal to decide or an axiom
+     * @param services access to the integer theory operators
+     * @return the key, or {@code NO_KEY} if the literal is no comparison
+     */
+    @Override
+    public long getAxiomKey(JTerm literal, Services services) {
+        return HandleArith.getAxiomKey(literal, services);
     }
 
     /**
@@ -88,9 +98,7 @@ final class IntegerTheorySupport implements QuantifierTheorySupport {
      */
     @Override
     public LiteralDecision decideFromAxiom(JTerm literal, JTerm axiom, Services services) {
-        final IntegerLDT integerLDT = services.getTypeConverter().getIntegerLDT();
-        return TheoryReasoning
-                .fromTruthTerm(HandleArith.provedByArith(literal, axiom, integerLDT, services));
+        return HandleArith.decide(literal, axiom, services);
     }
 
     /**
@@ -115,7 +123,7 @@ final class IntegerTheorySupport implements QuantifierTheorySupport {
         if (from.op() == integerLDT.getNumberSymbol()) {
             return false;
         }
-        return !hasPolynomialStructure(from, integerLDT) && !hasPolynomialStructure(to, integerLDT);
+        return !IntegerSums.isSum(from, services) && !IntegerSums.isSum(to, services);
     }
 
     /**
@@ -143,7 +151,7 @@ final class IntegerTheorySupport implements QuantifierTheorySupport {
         // The decomposition below allocates, and matching asks after every failed comparison, so
         // the cheap tests come first: only a term built by the polynomial operators can be affine.
         if (pattern.sort() != integerSort || instance.sort() != integerSort
-                || !hasPolynomialStructure(pattern, integerLDT)
+                || !IntegerSums.isSum(pattern, services)
                 || !instance.freeVars().isEmpty() || pattern.freeVars().isEmpty()) {
             return null;
         }
@@ -193,20 +201,5 @@ final class IntegerTheorySupport implements QuantifierTheorySupport {
             result = result.add(part.setCoefficient(part.getCoefficient().divide(divisor)));
         }
         return result;
-    }
-
-    /**
-     * Whether the term's top operator is one the polynomial decomposition takes apart. Besides the
-     * sum and product this covers difference and negation, which the proof search rewrites into
-     * them.
-     *
-     * @param t a term
-     * @param integerLDT the integer theory operators
-     * @return whether the top operator carries polynomial structure
-     */
-    private static boolean hasPolynomialStructure(JTerm t, IntegerLDT integerLDT) {
-        final Operator op = t.op();
-        return op == integerLDT.getAdd() || op == integerLDT.getMul()
-                || op == integerLDT.getSub() || op == integerLDT.getNeg();
     }
 }

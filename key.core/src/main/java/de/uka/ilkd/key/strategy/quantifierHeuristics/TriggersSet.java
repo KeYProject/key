@@ -9,11 +9,9 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.JTerm;
-import de.uka.ilkd.key.logic.TermServices;
 import de.uka.ilkd.key.logic.label.TermLabelManager;
 import de.uka.ilkd.key.logic.op.*;
 import de.uka.ilkd.key.strategy.quantifierHeuristics.constraint.Metavariable;
@@ -73,6 +71,9 @@ public class TriggersSet {
             }
         };
 
+    /** The metavariables that replace if-then-else terms of the formula, by term. */
+    private final Map<JTerm, JTerm> ifThenElseMetavariables = new LinkedHashMap<>();
+
     /** All universal variables of the formula. */
     private final ImmutableSet<QuantifiableVariable> uniQuantifiedVariables;
     /**
@@ -90,7 +91,8 @@ public class TriggersSet {
         this.classic = classic;
         this.supports = services.getProfile().getTheorySupports(classic);
         replacementWithMVs =
-            ReplacerOfQuanVariablesWithMetavariables.createSubstitutionForVars(allTerm, services);
+            ReplacerOfQuanVariablesWithMetavariables.createSubstitutionForVars(allTerm, false,
+                services);
         uniQuantifiedVariables = collectUniversalVariables(allTerm);
         initTriggers(services);
         // Adding to an immutable set prepends, so building it by repeated adds leaves the
@@ -236,6 +238,8 @@ public class TriggersSet {
         final JTerm clause;
         /** The universal variables of the clause. */
         final ImmutableSet<QuantifiableVariable> clauseVariables;
+        /** For each expansion in the analysis the literal of the clause, with its sign. */
+        private final List<JTerm> expandedLiterals = new ArrayList<>();
         /** The uni-trigger elements from which the clause's multi-triggers are built. */
         private ImmutableSet<Trigger> elementsOfMultiTrigger = DefaultImmutableSet.nil();
 
@@ -251,10 +255,10 @@ public class TriggersSet {
          * apart. Filled by registration and read into the literal's {@link LiteralTriggers}.
          */
         private static final class Collected {
-            final List<Trigger> covering = new ArrayList<>();
-            final List<Trigger> elements = new ArrayList<>();
+            final List<UniTrigger> covering = new ArrayList<>();
+            final List<UniTrigger> elements = new ArrayList<>();
 
-            void add(Trigger trigger, boolean isElement) {
+            void add(UniTrigger trigger, boolean isElement) {
                 (isElement ? elements : covering).add(trigger);
             }
 
@@ -273,9 +277,13 @@ public class TriggersSet {
         public ClauseTriggers createTriggers(Services services) {
             final ClauseAnalysis analysis = analyse(services);
             final List<LiteralTriggers> perLiteral = new ArrayList<>();
-            for (final JTerm literal : analysis.literals()) {
+            for (int i = 0; i < expandedLiterals.size(); i++) {
+                final JTerm literal = analysis.literals().get(i);
                 final Collected found = new Collected();
                 searchTriggers(literal, null, found, services);
+                for (final UniTrigger trigger : found.covering) {
+                    trigger.addLiteral(expandedLiterals.get(i));
+                }
                 perLiteral.add(found.forLiteral(literal));
             }
             final boolean multiCovered = buildCoveringMultiTriggers();
@@ -308,8 +316,10 @@ public class TriggersSet {
             final var disjuncts = TriggerUtils.iteratorByOperator(clause, Junctor.OR);
             while (disjuncts.hasNext()) {
                 final JTerm disjunct = (JTerm) disjuncts.next();
-                for (JTerm term : expandIfThenElse(disjunct, services)) {
+                for (JTerm term : IfThenElseExpansion.computeExpansions(disjunct, clauseVariables,
+                    ifThenElseMetavariables, services)) {
                     literals.add(term.op() == Junctor.NOT ? term.sub(0) : term);
+                    expandedLiterals.add(disjunct);
                 }
             }
             return new ClauseAnalysis(clause, clauseVariables, literals);
@@ -369,54 +379,6 @@ public class TriggersSet {
             // candidates were all forbidden does not, so the search continues with the
             // enclosing term.
             return registerCandidate(term, enclosing, found, services);
-        }
-
-        @SuppressWarnings({ "unchecked", "rawtypes" }) // generic array creation requires the raw
-        // Set array; element types are kept consistent by expandIfThenElse
-        private Set<JTerm> expandIfThenElse(JTerm term, TermServices services) {
-            final Set<JTerm>[] possibleSubs = new Set[term.arity()];
-            boolean changed = false;
-            for (int i = 0; i != term.arity(); ++i) {
-                final JTerm originalSub = term.sub(i);
-                possibleSubs[i] = expandIfThenElse(originalSub, services);
-                changed = changed || possibleSubs[i].size() != 1
-                        || possibleSubs[i].iterator().next() != originalSub;
-            }
-
-            final Set<JTerm> expansions = new LinkedHashSet<>();
-            if (term.op() == IfThenElse.IF_THEN_ELSE) {
-                expansions.addAll(possibleSubs[1]);
-                expansions.addAll(possibleSubs[2]);
-            }
-
-            if (!changed) {
-                expansions.add(term);
-                return expansions;
-            }
-
-            final JTerm[] chosenSubs = new JTerm[term.arity()];
-            expansions.addAll(
-                combineSubterms(term, possibleSubs, chosenSubs, term.boundVars(), 0, services));
-            return expansions;
-        }
-
-        private Set<JTerm> combineSubterms(JTerm originalTerm, Set<JTerm>[] possibleSubs,
-                JTerm[] chosenSubs, ImmutableList<QuantifiableVariable> boundVars, int i,
-                TermServices services) {
-            final Set<JTerm> result = new LinkedHashSet<>();
-            if (i >= possibleSubs.length) {
-                final JTerm combined = services.getTermFactory().createTerm(originalTerm.op(),
-                    chosenSubs, boundVars, null);
-                result.add(combined);
-                return result;
-            }
-
-            for (JTerm chosen : possibleSubs[i]) {
-                chosenSubs[i] = chosen;
-                result.addAll(combineSubterms(originalTerm, possibleSubs, chosenSubs, boundVars,
-                    i + 1, services));
-            }
-            return result;
         }
 
         /**

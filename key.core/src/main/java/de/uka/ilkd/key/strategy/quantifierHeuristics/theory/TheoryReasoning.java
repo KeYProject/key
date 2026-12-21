@@ -6,7 +6,6 @@ package de.uka.ilkd.key.strategy.quantifierHeuristics.theory;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.JTerm;
-import de.uka.ilkd.key.logic.op.Junctor;
 
 import org.key_project.logic.Term;
 import org.key_project.logic.op.QuantifiableVariable;
@@ -37,24 +36,6 @@ public interface TheoryReasoning {
                 case UNKNOWN -> UNKNOWN;
             };
         }
-    }
-
-    /**
-     * Maps a truth term, as the theory reasoning returns it, to a decision: the true constant is
-     * {@link LiteralDecision#PROVED}, the false constant {@link LiteralDecision#REFUTED}, and any
-     * other term (an undecided literal) {@link LiteralDecision#UNKNOWN}.
-     *
-     * @param t a truth term
-     * @return the matching decision
-     */
-    static LiteralDecision fromTruthTerm(JTerm t) {
-        if (t.op() == Junctor.TRUE) {
-            return LiteralDecision.PROVED;
-        }
-        if (t.op() == Junctor.FALSE) {
-            return LiteralDecision.REFUTED;
-        }
-        return LiteralDecision.UNKNOWN;
     }
 
     /**
@@ -92,6 +73,26 @@ public interface TheoryReasoning {
      */
     default LiteralDecision decideStrippedSelf(JTerm strippedLiteral, Services services) {
         return LiteralDecision.UNKNOWN;
+    }
+
+    /**
+     * The key of a literal or axiom for which {@link #decideFromAxiom} always returns
+     * {@code UNKNOWN}. The cost prediction stores no axiom with this key.
+     */
+    long NO_KEY = Long.MIN_VALUE;
+
+    /**
+     * Returns the key of a literal or an axiom. {@link #decideFromAxiom} returns {@code UNKNOWN} if
+     * the keys of the two differ. The cost prediction computes the keys of the axioms once per
+     * sequent and calls {@link #decideFromAxiom} only with the axioms that have the key of the
+     * literal. By default all keys are equal and every axiom is used.
+     *
+     * @param literal a literal to decide or an axiom
+     * @param services access to the theory operators
+     * @return the key, or {@link #NO_KEY}
+     */
+    default long getAxiomKey(JTerm literal, Services services) {
+        return 0;
     }
 
     /**

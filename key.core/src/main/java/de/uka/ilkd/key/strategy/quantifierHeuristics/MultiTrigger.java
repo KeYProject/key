@@ -101,7 +101,7 @@ class MultiTrigger implements Trigger {
     /**
      * Merges two substitutions: if they bind every shared variable to the same term, returns a new
      * substitution containing all bindings of both; otherwise (a conflicting binding) returns
-     * {@code null}.
+     * {@code null}. The result has instantiated metavariables if one of the two has.
      */
     private Substitution mergeIfCompatible(Substitution left, Substitution right) {
         final ImmutableMap<QuantifiableVariable, Term> rightMap = right.getVarMap();
@@ -117,7 +117,9 @@ class MultiTrigger implements Trigger {
             }
             mergedMap = mergedMap.put(key, value);
         }
-        return new Substitution(mergedMap);
+        return left.hasInstantiatedMetavariables() || right.hasInstantiatedMetavariables()
+                ? Substitution.createWithInstantiatedMetavariables(mergedMap)
+                : new Substitution(mergedMap);
     }
 
     @Override

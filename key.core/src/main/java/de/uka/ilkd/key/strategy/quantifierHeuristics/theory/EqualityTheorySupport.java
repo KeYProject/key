@@ -15,10 +15,10 @@ import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.TermBuilder;
 import de.uka.ilkd.key.logic.op.Equality;
-import de.uka.ilkd.key.logic.op.Junctor;
 import de.uka.ilkd.key.logic.op.LogicVariable;
 import de.uka.ilkd.key.proof.OpReplacer;
 import de.uka.ilkd.key.strategy.quantifierHeuristics.Substitution;
+import de.uka.ilkd.key.strategy.quantifierHeuristics.TriggerUtils;
 import de.uka.ilkd.key.strategy.quantifierHeuristics.constraint.Constraint;
 import de.uka.ilkd.key.strategy.quantifierHeuristics.constraint.EqualityConstraint;
 import de.uka.ilkd.key.strategy.quantifierHeuristics.constraint.Metavariable;
@@ -91,6 +91,18 @@ final class EqualityTheorySupport implements QuantifierTheorySupport {
     }
 
     /**
+     * Returns the hash code up to renaming of the literal without its leading negations.
+     *
+     * @param literal a literal to decide or an axiom
+     * @param services access to the theory operators
+     * @return the key
+     */
+    @Override
+    public long getAxiomKey(JTerm literal, Services services) {
+        return TriggerUtils.discardNegations(literal).hashCodeModRenaming();
+    }
+
+    /**
      * Checks whether the literal follows from the axiom by equality up to renaming. Leading
      * negations of both are tracked, so an axiom equal to the negated literal refutes it.
      *
@@ -102,21 +114,13 @@ final class EqualityTheorySupport implements QuantifierTheorySupport {
      */
     @Override
     public LiteralDecision decideFromAxiom(JTerm literal, JTerm axiom, Services services) {
-        boolean negated = false;
-        JTerm pro = literal;
-        while (pro.op() == Junctor.NOT) {
-            pro = pro.sub(0);
-            negated = !negated;
+        if (!RENAMING_TERM_PROPERTY.equalsModThisProperty(TriggerUtils.discardNegations(literal),
+            TriggerUtils.discardNegations(axiom))) {
+            return LiteralDecision.UNKNOWN;
         }
-        JTerm ax = axiom;
-        while (ax.op() == Junctor.NOT) {
-            ax = ax.sub(0);
-            negated = !negated;
-        }
-        if (RENAMING_TERM_PROPERTY.equalsModThisProperty(pro, ax)) {
-            return negated ? LiteralDecision.REFUTED : LiteralDecision.PROVED;
-        }
-        return LiteralDecision.UNKNOWN;
+        return TriggerUtils.isNegated(literal) == TriggerUtils.isNegated(axiom)
+                ? LiteralDecision.PROVED
+                : LiteralDecision.REFUTED;
     }
 
     @Override

@@ -4,14 +4,18 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.strategy.quantifierHeuristics;
 
+import java.util.EnumSet;
 import java.util.List;
+import java.util.SequencedSet;
+import java.util.Set;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.JTerm;
-import de.uka.ilkd.key.logic.TermFactory;
 import de.uka.ilkd.key.logic.TermServices;
+import de.uka.ilkd.key.logic.op.Junctor;
 import de.uka.ilkd.key.logic.op.Quantifier;
 import de.uka.ilkd.key.proof.Goal;
+import de.uka.ilkd.key.strategy.quantifierHeuristics.theory.TheoryReasoning.LiteralDecision;
 import de.uka.ilkd.key.strategy.quantifierHeuristics.theory.TriggerSupport;
 import de.uka.ilkd.key.strategy.quantifierHeuristics.tiebreak.QuantifierInstantiationTieBreak;
 
@@ -30,6 +34,8 @@ import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableMap;
 import org.key_project.util.collection.ImmutableSet;
 
+import org.jspecify.annotations.Nullable;
+
 
 class Instantiation {
 
@@ -39,13 +45,17 @@ class Instantiation {
 
     private final Term matrix;
 
-    /**
-     * Literals occurring in the sequent at hand. This is used for branch prediction
-     */
-    private ImmutableSet<JTerm> assumedLiterals = DefaultImmutableSet.nil();
+    /** The literals of the sequent, prepared for the cost prediction of every instance. */
+    private final PredictCostProver.PreparedAxioms axioms;
 
     /** The candidate instances found on the sequent, with their costs and origins. */
     private final InstanceTable instances = new InstanceTable();
+
+    /**
+     * The literals that hold in the sequent, prepared for the first match that needs them. Only
+     * kept while the instances are computed.
+     */
+    private @Nullable Facts facts;
 
     /** The tie-break scorer, prepared lazily on the first tie-break request and reused. */
     private QuantifierInstantiationTieBreak.Scorer scorer;
@@ -56,31 +66,28 @@ class Instantiation {
     /** the <code>TriggersSet</code> of this <code>allTerm</code> */
     private final TriggersSet triggersSet;
 
-    /** Equality reasoning over the sequent's assumed equalities, shared across cost predictions. */
-    private final Congruence congruence;
-
     /** The sequent, kept for the tie-break view. */
     private final Sequent sequent;
 
     /** How much this instantiation is told about the theories. */
     private final TriggerTreatment treatment;
 
-    private Instantiation(Term allterm, Sequent seq, Services services,
+    private Instantiation(Term allterm, Sequent seq,
+            PredictCostProver.PreparedAxioms axioms, Services services,
             TriggerTreatment treatment) {
         this.sequent = seq;
+        this.axioms = axioms;
         firstVar = allterm.varsBoundHere(0).get(0);
         matrix = TriggerUtils.discardQuantifiers(allterm);
         /* Terms bound in every formula on <code>goal</code> */
         this.treatment = treatment;
         triggersSet = TriggersSet.create((JTerm) allterm, services, treatment.isClassic());
-        assumedLiterals = initAssertLiterals(seq, services);
-        congruence = new Congruence(assumedLiterals, services);
-        assumedLiterals = normalizeAll(assumedLiterals, services);
         addInstances(sequentToTerms(seq), services);
         if (treatment.admits(Origin.THEORY_DIRECT)) {
             addTheoryInstances((JTerm) matrix,
                 services.getProfile().getTheorySupports(treatment.isClassic()), services);
         }
+        facts = null;
     }
 
     /**
@@ -106,7 +113,7 @@ class Instantiation {
             for (final JTerm inst : support.provideInstances(term, firstVar, services)) {
                 final ImmutableMap<QuantifiableVariable, Term> varMap =
                     DefaultImmutableMap.<QuantifiableVariable, Term>nilMap().put(firstVar, inst);
-                record(new Substitution(varMap), Origin.THEORY_DIRECT, false, services);
+                record(null, new Substitution(varMap), Origin.THEORY_DIRECT, false, services);
             }
         }
         for (int i = 0; i < term.arity(); i++) {
@@ -122,7 +129,8 @@ class Instantiation {
      * Per-thread single-entry cache for {@link #create}. The parallel prover computes quantifier
      * cost concurrently, so a shared cache would hand the same {@link Instantiation}, with its
      * mutable instance table, to several workers at once. Confining it to one worker
-     * also drops the cross-proof lock the class used to take.
+     * also drops the cross-proof lock the class used to take. The prepared axioms of the entry
+     * are used again for every other formula of the same sequent.
      */
     private static final ThreadLocal<Cached> lastCreate = new ThreadLocal<>();
 
@@ -133,7 +141,10 @@ class Instantiation {
                 && treatment == cached.treatment()) {
             return cached.result();
         }
-        final Instantiation result = new Instantiation(qf, seq, services, treatment);
+        final PredictCostProver.PreparedAxioms axioms = cached != null && seq == cached.seq()
+                ? cached.result().axioms
+                : PredictCostProver.prepare(collectAssumedLiterals(seq, services), services);
+        final Instantiation result = new Instantiation(qf, seq, axioms, services, treatment);
         lastCreate.set(new Cached(qf, seq, treatment, result));
         return result;
     }
@@ -159,10 +170,10 @@ class Instantiation {
                 continue;
             }
             for (final Substitution sub : t.getSubstitutionsFromTerms(terms, services)) {
-                record(sub,
+                record(t, sub,
                     sub.isSolvedByTheory() ? Origin.SOLVED_POSITION : Origin.OWN_PATTERN,
                     false, services);
-                matchedByOwnTerms = true;
+                matchedByOwnTerms |= !sub.hasInstantiatedMetavariables();
             }
         }
         for (final Trigger t : triggersSet.getAllTriggers()) {
@@ -173,7 +184,7 @@ class Instantiation {
             final ImmutableSet<Substitution> unified =
                 t.getSubstitutionsFromTerms(terms, services, false);
             for (final Substitution sub : unified) {
-                record(sub, fallback ? Origin.FALLBACK : Origin.THEORY_UNIFIED,
+                record(t, sub, fallback ? Origin.FALLBACK : Origin.THEORY_UNIFIED,
                     matchedByOwnTerms, services);
             }
             // The treatment is asked before the matching runs, not in record: computing matches
@@ -181,7 +192,7 @@ class Instantiation {
             if (treatment.admits(Origin.THEORY_MATCHED)) {
                 for (final Substitution sub : t.getSubstitutionsFromTerms(terms, services, true)) {
                     if (!unified.contains(sub)) {
-                        record(sub, fallback ? Origin.FALLBACK : Origin.THEORY_MATCHED,
+                        record(t, sub, fallback ? Origin.FALLBACK : Origin.THEORY_MATCHED,
                             matchedByOwnTerms, services);
                     }
                 }
@@ -191,82 +202,116 @@ class Instantiation {
 
     /**
      * Records one instance candidate: drops it if the treatment does not admit its origin or
-     * its cost cannot be predicted, otherwise costs it with the origin's surcharge on top of its
-     * prediction. Only the cheapest
-     * offer for an instance is kept.
+     * its cost cannot be predicted, otherwise costs it with the surcharge of its origin and its
+     * substitution on top of its prediction. Only the cheapest offer for an instance is kept.
      *
+     * The prediction neither computes sums nor chooses the branches of if-then-else terms. For a
+     * match with a solved sum, {@link Facts} therefore checks again whether the instances of the
+     * literals with the trigger hold. The instance is dropped if a literal holds and the formula is
+     * a single clause with one variable,
+     * because it then says nothing new. With a second variable another instance of it can still be
+     * useful. If a literal is refuted, the instance has no surcharge for its origin; a
+     * substitution with instantiated metavariables keeps its surcharge.
+     *
+     * @param trigger the trigger that matched, null if a theory supplied the instance
      * @param sub the instantiation found
      * @param origin why the instance is offered
-     * @param matchedByOwnTerms whether some term of the formula matched the sequent
+     * @param matchedByOwnTerms whether some term of the formula matched the sequent without
+     *        instantiated metavariables
      * @param services access to the theories
      */
-    private void record(Substitution sub, Origin origin, boolean matchedByOwnTerms,
-            Services services) {
+    private void record(@Nullable Trigger trigger, Substitution sub, Origin origin,
+            boolean matchedByOwnTerms, Services services) {
         if (!treatment.admits(origin)) {
             return;
         }
         final long cost = PredictCostProver.computerInstanceCost(sub, (JTerm) getMatrix(),
-            assumedLiterals, congruence, services);
+            axioms, services);
         if (cost == -1) {
             return;
         }
-        instances.record(sub.getSubstitutedTerm(firstVar),
-            cost + surcharge(origin, matchedByOwnTerms), origin);
+        boolean refuted = false;
+        if (sub.isSolvedByTheory() && trigger instanceof UniTrigger uniTrigger) {
+            final Set<LiteralDecision> decisions = decideLiterals(uniTrigger, sub, services);
+            if (decisions.contains(LiteralDecision.PROVED) && matrix.op() != Junctor.AND
+                    && uniTrigger.getUniVariables().size() == 1) {
+                return;
+            }
+            refuted = decisions.contains(LiteralDecision.REFUTED);
+        }
+        final long surcharge =
+            getSurcharge(sub, refuted ? Origin.OWN_PATTERN : origin, matchedByOwnTerms);
+        instances.record(sub.getSubstitutedTerm(firstVar), cost + surcharge, origin);
     }
 
     /**
-     * What an instance costs on top of its predicted cost, by its origin.
+     * Returns for the instances of the literals with the trigger whether they hold, are false, or
+     * neither, see {@link Facts#decideLiteral}.
+     */
+    private Set<LiteralDecision> decideLiterals(UniTrigger trigger, Substitution match,
+            Services services) {
+        if (facts == null) {
+            facts = new Facts(collectAssumedLiterals(sequent, services), services);
+        }
+        final Set<LiteralDecision> decisions = EnumSet.noneOf(LiteralDecision.class);
+        for (final JTerm literal : trigger.getLiterals()) {
+            if (match.isTotalOn(literal.freeVars())) {
+                decisions.add(
+                    facts.decideLiteral((JTerm) match.applyWithoutCasts(literal, services)));
+            }
+        }
+        return decisions;
+    }
+
+    /**
+     * Returns what an instance costs on top of its predicted cost, by its substitution and its
+     * origin.
      *
      * A predicted cost is a product of clause sizes (see {@link PredictCostProver}), so any
      * surcharge above that range puts the instance behind every unsurcharged one; the exact
      * values do not matter.
      *
-     * A solved position always costs extra: the instance is a term the matched term does not
-     * contain, so it is offered behind those the two terms produced by agreeing throughout. A
+     * A solved position costs extra: the instance is a term the matched term does not contain,
+     * so it is offered behind those the two terms produced by agreeing throughout. A
      * theory trigger's structural match costs extra only when some term of the formula matched
      * the sequent: such a match binds the trigger's metavariable to a term the trigger never
      * read, so where the formula's own terms match, their instances come first, and where they
      * do not, it is all there is and costs what it predicts. A fallback instance follows the
      * same rule: its clause had no trigger, but another clause of the formula may have matched.
      *
+     * An instance of a substitution with instantiated metavariables costs extra as well, because
+     * the matched term does not contain it, see
+     * {@link Substitution#hasInstantiatedMetavariables()}. Such a substitution does not count as
+     * a match of the formula's own terms.
+     *
+     * @param sub the substitution that contains the instance
      * @param origin why the instance is offered
-     * @param matchedByOwnTerms whether some term of the formula matched the sequent
+     * @param matchedByOwnTerms whether some term of the formula matched the sequent without
+     *        instantiated metavariables
      * @return the surcharge
      */
-    private static long surcharge(Origin origin, boolean matchedByOwnTerms) {
-        return switch (origin) {
-            case SOLVED_POSITION -> SOLVED_POSITION_SURCHARGE;
+    private static long getSurcharge(Substitution sub, Origin origin, boolean matchedByOwnTerms) {
+        return (sub.hasInstantiatedMetavariables() ? NEW_TERM_SURCHARGE : 0) + switch (origin) {
+            case SOLVED_POSITION -> NEW_TERM_SURCHARGE;
             case THEORY_MATCHED, FALLBACK -> matchedByOwnTerms ? THEORY_TRIGGER_SURCHARGE : 0;
             default -> 0;
         };
     }
 
-    /** Surcharge of {@link Origin#THEORY_MATCHED} instances, see {@link #surcharge}. */
+    /** Surcharge of {@link Origin#THEORY_MATCHED} instances, see {@link #getSurcharge}. */
     private static final long THEORY_TRIGGER_SURCHARGE = 10000L;
 
-    /** Surcharge of {@link Origin#SOLVED_POSITION} instances, see {@link #surcharge}. */
-    private static final long SOLVED_POSITION_SURCHARGE = 10000L;
-
-
-    /** Normalizes every literal by the congruence, so equal atoms coincide. */
-    private ImmutableSet<JTerm> normalizeAll(ImmutableSet<JTerm> lits, Services services) {
-        if (congruence.isTrivial()) {
-            return lits;
-        }
-        final TermFactory tf = services.getTermFactory();
-        ImmutableSet<JTerm> res = DefaultImmutableSet.nil();
-        for (final JTerm l : lits) {
-            res = res.add(congruence.normalize(l, tf));
-        }
-        return res;
-    }
+    /**
+     * Surcharge of {@link Origin#SOLVED_POSITION} instances and of substitutions with
+     * instantiated metavariables, see {@link #getSurcharge}.
+     */
+    private static final long NEW_TERM_SURCHARGE = 10000L;
 
     /**
-     * @param seq
-     * @param services TODO
-     * @return all literals in antesequent, and all negation of literal in succedent
+     * Collects the formulas of the antecedent and the negated formulas of the succedent, without
+     * the quantified ones.
      */
-    private ImmutableSet<JTerm> initAssertLiterals(Sequent seq,
+    private static ImmutableSet<JTerm> collectAssumedLiterals(Sequent seq,
             TermServices services) {
         ImmutableList<JTerm> assertLits = ImmutableList.nil();
         for (final SequentFormula cf : seq.antecedent()) {
@@ -338,13 +383,9 @@ class Instantiation {
         return NumberRuleAppCost.create(scorer.tieBreak(instances.normalize(inst, services)));
     }
 
-    /** get all instances from instancesCostCache subsCache */
-    ImmutableSet<Term> getSubstitution() {
-        ImmutableSet<Term> res = DefaultImmutableSet.nil();
-        for (final Term inst : instances.instances()) {
-            res = res.add(inst);
-        }
-        return res;
+    /** The instances found, the one offered last comes first. */
+    SequencedSet<Term> getSubstitution() {
+        return instances.instances().reversed();
     }
 
     private Term getMatrix() {

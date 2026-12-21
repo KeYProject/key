@@ -5,7 +5,10 @@
 package de.uka.ilkd.key.strategy.quantifierHeuristics;
 
 import java.util.Iterator;
+import java.util.function.UnaryOperator;
 
+import de.uka.ilkd.key.java.Services;
+import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.op.Junctor;
 import de.uka.ilkd.key.logic.op.Quantifier;
 
@@ -88,8 +91,46 @@ public class TriggerUtils {
         }
     }
 
-    public static boolean isTrueOrFalse(Term res) {
-        final var op = res.op();
-        return op == Junctor.TRUE || op == Junctor.FALSE;
+    /**
+     * Discards the leading negations of a literal and returns the term below them. For example,
+     * the result for {@code !!(a = b)} is {@code a = b}.
+     */
+    public static JTerm discardNegations(JTerm literal) {
+        JTerm result = literal;
+        while (result.op() == Junctor.NOT) {
+            result = result.sub(0);
+        }
+        return result;
+    }
+
+    /** Returns whether the literal has an odd number of leading negations. */
+    public static boolean isNegated(JTerm literal) {
+        boolean negated = false;
+        while (literal.op() == Junctor.NOT) {
+            negated = !negated;
+            literal = literal.sub(0);
+        }
+        return negated;
+    }
+
+    /**
+     * Applies a function to each direct subterm of a term.
+     *
+     * @param term the term
+     * @param function the function
+     * @param services access to term construction
+     * @return the term with the results as subterms and without term labels, or the term itself
+     *         if nothing changed
+     */
+    static JTerm mapSubterms(JTerm term, UnaryOperator<JTerm> function, Services services) {
+        final JTerm[] subs = new JTerm[term.arity()];
+        boolean changed = false;
+        for (int i = 0; i < subs.length; i++) {
+            subs[i] = function.apply(term.sub(i));
+            changed |= subs[i] != term.sub(i);
+        }
+        return changed
+                ? services.getTermFactory().createTerm(term.op(), subs, term.boundVars(), null)
+                : term;
     }
 }

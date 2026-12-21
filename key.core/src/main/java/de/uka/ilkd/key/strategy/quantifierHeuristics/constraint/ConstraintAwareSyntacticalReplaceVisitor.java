@@ -56,7 +56,8 @@ public class ConstraintAwareSyntacticalReplaceVisitor extends SyntacticalReplace
         }
     }
 
-    public void visited(Term visited) {
+    @Override
+    public void visit(Term visited) {
         if (visited.op() instanceof Metavariable mv &&
                 metavariableInst.getInstantiation(mv, services).op() != visited.op()) {
             pushNew(metavariableInst.getInstantiation(mv, services));

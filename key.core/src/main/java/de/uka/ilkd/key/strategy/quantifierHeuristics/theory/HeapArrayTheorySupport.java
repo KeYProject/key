@@ -218,4 +218,17 @@ final class HeapArrayTheorySupport implements QuantifierTheorySupport {
         return services.getTermFactory().createTerm(term.op(), ImmutableList.ofFixedSize(subs),
             term.boundVars(), null);
     }
+
+    /**
+     * Returns {@code NO_KEY}, because {@link TheoryReasoning#decideFromAxiom} returns
+     * {@code UNKNOWN} for this theory.
+     *
+     * @param literal a literal to decide or an axiom
+     * @param services access to the heap theory operators
+     * @return {@code NO_KEY}
+     */
+    @Override
+    public long getAxiomKey(JTerm literal, Services services) {
+        return NO_KEY;
+    }
 }

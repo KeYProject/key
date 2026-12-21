@@ -325,7 +325,7 @@ public class EqualityConstraint implements Constraint {
         final Operator op1 = t1.op();
 
         if (op1 instanceof Metavariable) {
-            if (op0 == op1) {
+            if (op0.equals(op1)) {
                 return this;
             }
 
@@ -731,7 +731,7 @@ public class EqualityConstraint implements Constraint {
                         }
                     }
 
-                    if (metavariable == mv) {
+                    if (metavariable.equals(mv)) {
                         return true;
                     }
 
@@ -751,7 +751,7 @@ public class EqualityConstraint implements Constraint {
     private boolean hasCycleByInst(Metavariable mv, JTerm term, Services services) {
 
         for (Metavariable metavariable : metaVars(term, services)) {
-            if (metavariable == mv) {
+            if (metavariable.equals(mv)) {
                 return true;
             }
             final JTerm termMVterm = getInstantiationIfExisting(metavariable);

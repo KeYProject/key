@@ -38,13 +38,36 @@ public class Substitution {
      */
     private final boolean solvedByTheory;
 
+    /**
+     * Whether the instance of at least one variable is the term bound by unification with its
+     * metavariables replaced by their instantiations. For example, if unification binds the
+     * metavariable of {@code x} to {@code g(Y)} and the metavariable {@code Y} to {@code c}, the
+     * instance of {@code x} is {@code g(c)}.
+     */
+    private final boolean instantiatedMetavariables;
+
     public Substitution(ImmutableMap<QuantifiableVariable, Term> map) {
         this(map, false);
     }
 
     public Substitution(ImmutableMap<QuantifiableVariable, Term> map, boolean solvedByTheory) {
+        this(map, solvedByTheory, false);
+    }
+
+    private Substitution(ImmutableMap<QuantifiableVariable, Term> map, boolean solvedByTheory,
+            boolean instantiatedMetavariables) {
         this.varMap = map;
         this.solvedByTheory = solvedByTheory;
+        this.instantiatedMetavariables = instantiatedMetavariables;
+    }
+
+    /**
+     * Creates a substitution with instantiated metavariables, see
+     * {@link #hasInstantiatedMetavariables()}.
+     */
+    static Substitution createWithInstantiatedMetavariables(
+            ImmutableMap<QuantifiableVariable, Term> map) {
+        return new Substitution(map, false, true);
     }
 
     /**
@@ -52,6 +75,14 @@ public class Substitution {
      */
     public boolean isSolvedByTheory() {
         return solvedByTheory;
+    }
+
+    /**
+     * Returns whether the instance of at least one variable is the term bound by unification
+     * with its metavariables replaced by their instantiations.
+     */
+    public boolean hasInstantiatedMetavariables() {
+        return instantiatedMetavariables;
     }
 
     public ImmutableMap<QuantifiableVariable, Term> getVarMap() {
@@ -214,7 +245,8 @@ public class Substitution {
         if (!(arg0 instanceof Substitution s)) {
             return false;
         }
-        return varMap.equals(s.varMap);
+        return instantiatedMetavariables == s.instantiatedMetavariables
+                && varMap.equals(s.varMap);
     }
 
     public int hashCode() {

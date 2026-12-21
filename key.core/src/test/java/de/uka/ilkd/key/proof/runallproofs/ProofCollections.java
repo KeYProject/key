@@ -923,6 +923,8 @@ public class ProofCollections {
         g.provable("standard_key/quantifiers/issue3972MVE.key");
         g.provable("standard_key/quantifiers/affineSeqIndices.key");
         g.provable("standard_key/quantifiers/affineSeqSub.key");
+        g.provable("standard_key/quantifiers/ifThenElseSiblings.key");
+        g.provable("standard_key/quantifiers/quantifiedFormulaChain.key");
 
 
         g = c.group("strings");
