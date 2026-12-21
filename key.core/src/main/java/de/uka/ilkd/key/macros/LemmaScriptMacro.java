@@ -24,14 +24,13 @@ import de.uka.ilkd.key.scripts.ProofScriptEngine;
 import de.uka.ilkd.key.scripts.ScriptCommandAst;
 import de.uka.ilkd.key.speclang.jml.translation.Context;
 import de.uka.ilkd.key.speclang.jml.translation.JMLSpecFactory;
+import de.uka.ilkd.key.speclang.njml.JmlAst;
 import de.uka.ilkd.key.speclang.njml.JmlIO;
-import de.uka.ilkd.key.speclang.njml.JmlParser;
 
 import org.key_project.prover.engine.ProverTaskListener;
 import org.key_project.prover.sequent.PosInOccurrence;
 import org.key_project.util.collection.ImmutableList;
 
-import org.antlr.v4.runtime.ParserRuleContext;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -96,9 +95,9 @@ public class LemmaScriptMacro extends AbstractProofMacro {
 
         Services services = proof.getServices();
         JmlIO io = lemmaIo(services, pm);
-        Map<ParserRuleContext, JTerm> termMap = new IdentityHashMap<>();
-        for (JmlParser.ExpressionContext expression : script.collectTerms()) {
-            termMap.put(expression, io.translateTerm(expression));
+        Map<com.github.javaparser.ast.expr.Expression, JTerm> termMap = new IdentityHashMap<>();
+        for (KeyAst.Expression expression : script.collectTerms()) {
+            termMap.put(expression.getNode(), io.translateTerm(new JmlAst(expression.getNode())));
         }
         Map<LocationVariable, JFunction> obtainMap =
             ApplyScriptsMacro.makeObtainVarMap(script.getObtainedProgramVars(io));
