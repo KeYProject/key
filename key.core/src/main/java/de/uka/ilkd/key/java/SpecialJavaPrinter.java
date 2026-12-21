@@ -1218,6 +1218,11 @@ class ToStringVisitor extends JmlParserBaseVisitor<String> {
     }
 
     @Override
+    public String visitLabel_statement(JmlParser.Label_statementContext ctx) {
+        return ctx.IDENT().getText() + ":";
+    }
+
+    @Override
     public String visitShiftexpr(JmlParser.ShiftexprContext ctx) {
         return accept(ctx.additiveexpr(), ctx.op);
     }

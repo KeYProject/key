@@ -609,6 +609,17 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
     }
 
     @Override
+    public void performActionOnGhostLabelStatement(GhostLabelStatement x) {
+        DefaultAction def = new DefaultAction(x) {
+            @Override
+            ProgramElement createNewElement(ExtList changeList) {
+                return new GhostLabelStatement(x);
+            }
+        };
+        def.doAction(x);
+    }
+
+    @Override
     public void performActionOnReturn(Return x) {
         DefaultAction def = new DefaultAction(x) {
             @Override

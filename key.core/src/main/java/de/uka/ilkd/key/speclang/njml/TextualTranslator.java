@@ -538,6 +538,13 @@ class TextualTranslator extends JmlParserBaseVisitor<Object> {
     }
 
     @Override
+    public Object visitLabel_statement(JmlParser.Label_statementContext ctx) {
+        TextualJMLLabelStatement label = new TextualJMLLabelStatement(mods, ctx);
+        finishConstruct(label);
+        return null;
+    }
+
+    @Override
     public Object visitLoop_specification(JmlParser.Loop_specificationContext ctx) {
         loopContract = new TextualJMLLoopSpec(mods);
         methodContract = null;

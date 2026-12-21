@@ -156,6 +156,8 @@ public interface Visitor {
 
     void performActionOnSetStatement(SetStatement x);
 
+    void performActionOnGhostLabelStatement(GhostLabelStatement x);
+
     void performActionOnConditional(Conditional x);
 
     void performActionOnNewArray(NewArray x);

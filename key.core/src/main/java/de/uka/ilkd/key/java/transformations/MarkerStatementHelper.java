@@ -6,6 +6,7 @@ package de.uka.ilkd.key.java.transformations;
 
 import de.uka.ilkd.key.nparser.KeyAst;
 import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLAssertStatement;
+import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLLabelStatement;
 import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLMergePointDecl;
 
 import com.github.javaparser.ast.DataKey;
@@ -27,5 +28,7 @@ public class MarkerStatementHelper {
     public static final DataKey<TextualJMLMergePointDecl> KEY_MERGE_POINT = new DataKey<>() {
     };
     public static final DataKey<TextualJMLAssertStatement> KEY_ASSERT = new DataKey<>() {
+    };
+    public static final DataKey<TextualJMLLabelStatement> KEY_GHOST_LABEL = new DataKey<>() {
     };
 }
