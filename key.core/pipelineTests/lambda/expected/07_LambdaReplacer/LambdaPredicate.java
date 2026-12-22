@@ -13,7 +13,7 @@ class LambdaPredicate {
         final class Predicate__1 implements LambdaPredicate.Predicate<java.lang.Integer> {
 
             public boolean test(java.lang.Integer a) {
-                return a.value > 10;
+                return a > 10;
             }
         }
         Predicate<Integer> tester = new Predicate__1();
@@ -30,7 +30,7 @@ class LambdaPredicate {
             final class Predicate__2 implements LambdaPredicate.Predicate {
 
                 public boolean test(java.lang.Object var2) {
-                    return java.lang.Boolean.valueOf(Predicate.this.test(var2) && var1.test(var2));
+                    return Predicate.this.test(var2) && var1.test(var2);
                 }
             }
             return new Predicate__2();
@@ -40,7 +40,7 @@ class LambdaPredicate {
             final class Predicate__3 implements LambdaPredicate.Predicate {
 
                 public boolean test(java.lang.Object var1) {
-                    return java.lang.Boolean.valueOf(!Predicate.this.test(var1));
+                    return !Predicate.this.test(var1);
                 }
             }
             return new Predicate__3();
@@ -51,7 +51,7 @@ class LambdaPredicate {
             final class Predicate__4 implements LambdaPredicate.Predicate {
 
                 public boolean test(java.lang.Object var2) {
-                    return java.lang.Boolean.valueOf(Predicate.this.test(var2) || var1.test(var2));
+                    return Predicate.this.test(var2) || var1.test(var2);
                 }
             }
             return new Predicate__4();
@@ -62,7 +62,7 @@ class LambdaPredicate {
                 final class Predicate__5 implements LambdaPredicate.Predicate {
 
                     public boolean test(java.lang.Object var1) {
-                        return java.lang.Boolean.valueOf(var1 == null);
+                        return var1 == null;
                     }
                 }
                 return new Predicate__5();
@@ -70,7 +70,7 @@ class LambdaPredicate {
             final class Predicate__6 implements LambdaPredicate.Predicate {
 
                 public boolean test(java.lang.Object var1) {
-                    return java.lang.Boolean.valueOf(var0.equals(var1));
+                    return var0.equals(var1);
                 }
             }
             return new Predicate__6();

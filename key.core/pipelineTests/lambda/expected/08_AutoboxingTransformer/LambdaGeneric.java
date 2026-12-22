@@ -18,7 +18,7 @@ class LambdaGeneric {
                     }
                 }
                 MyFunctionalInterface<Integer> g = new MyFunctionalInterface__1();
-                return g.apply(a) && a > 2;
+                return g.apply(a) && a.value > 2;
             }
         }
         make(new MyFunctionalInterface__2());

@@ -40,7 +40,7 @@ class LambdaContract {
     private static final class IntFunction__1 implements LambdaContract.IntFunction {
 
         public int apply(int x) {
-            return x < (outer_this.cap + this._outer_final_step) ? java.lang.Integer.valueOf((this._outer_final_min + x)) : java.lang.Integer.valueOf(x);
+            return x < (outer_this.cap + this._outer_final_step) ? (this._outer_final_min + x) : x;
         }
 
         private final int _outer_final_step;

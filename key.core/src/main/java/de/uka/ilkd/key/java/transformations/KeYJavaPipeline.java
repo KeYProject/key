@@ -46,11 +46,13 @@ public class KeYJavaPipeline {
         p.add(new ImplicitTypeModifierAdder(pipelineServices));
         p.add(new EnumClassBuilder(pipelineServices));
         p.add(new RecordClassBuilder(pipelineServices));
-        p.add(new AutoboxingTransformer());
         // Lambdas and method references must be eliminated before any JML processing:
         // (i) JP2KeYConverter rejects both, and (ii) the JML model-method conversion of
         // the generated classes (phase 2) requires JMLTransformer to run afterwards.
         p.add(new LambdaReplacer(pipelineServices));
+        // Runs after the lambda replacer: a return statement of a lambda body is converted
+        // according to the return type of the functional method, not of the enclosing method.
+        p.add(new AutoboxingTransformer());
         // Hoists the local classes created by the lambda replacer (and user-written local
         // classes) into unique private static final nested classes capturing the closure.
         p.add(new LocalClassTransformation(pipelineServices));

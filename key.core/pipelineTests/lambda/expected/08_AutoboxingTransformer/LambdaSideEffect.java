@@ -21,14 +21,13 @@ class LambdaSideEffect {
 
     Counter makeCounter() {
         final int[] values = new int[1];
-        return (i) -> {
-            //@ requires values[0] + i >= 0;
-            //@ ensures \result == values[0];
-            //@ invariant \result >= 0;
-            //@ assignable values[0];
-            //@ accessible values[0];
-            values[0] = values[0] + i;
-            return java.lang.Integer.valueOf(values[0]);
-        };
+        final class Counter__1 implements LambdaSideEffect.Counter {
+
+            public int apply(int i) {
+                values[0] = values[0] + i;
+                return values[0];
+            }
+        }
+        return new Counter__1();
     }
 }

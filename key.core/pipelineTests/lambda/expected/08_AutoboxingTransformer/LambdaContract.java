@@ -19,7 +19,7 @@ class LambdaContract {
         final class IntFunction__1 implements LambdaContract.IntFunction {
 
             public int apply(int x) {
-                return x < (cap + step) ? java.lang.Integer.valueOf((min + x)) : java.lang.Integer.valueOf(x);
+                return x < (cap + step) ? (min + x) : x;
             }
         }
         return new IntFunction__1();

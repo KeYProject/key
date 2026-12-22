@@ -94,7 +94,7 @@ class LambdaPredicate {
     private static final class Predicate__2 implements LambdaPredicate.Predicate {
 
         public boolean test(java.lang.Object var2) {
-            return java.lang.Boolean.valueOf(outer_this_2.test(var2) && this._outer_final_var1.test(var2));
+            return outer_this_2.test(var2) && this._outer_final_var1.test(var2);
         }
 
         private final Predicate _outer_final_var1;
@@ -130,7 +130,7 @@ class LambdaPredicate {
     private static final class Predicate__3 implements LambdaPredicate.Predicate {
 
         public boolean test(java.lang.Object var1) {
-            return java.lang.Boolean.valueOf(!outer_this_3.test(var1));
+            return !outer_this_3.test(var1);
         }
 
         private final Predicate outer_this_3;
@@ -163,7 +163,7 @@ class LambdaPredicate {
     private static final class Predicate__4 implements LambdaPredicate.Predicate {
 
         public boolean test(java.lang.Object var2) {
-            return java.lang.Boolean.valueOf(outer_this_4.test(var2) || this._outer_final_var1.test(var2));
+            return outer_this_4.test(var2) || this._outer_final_var1.test(var2);
         }
 
         private final Predicate _outer_final_var1;
@@ -199,7 +199,7 @@ class LambdaPredicate {
     private static final class Predicate__5 implements LambdaPredicate.Predicate {
 
         public boolean test(java.lang.Object var1) {
-            return java.lang.Boolean.valueOf(var1 == null);
+            return var1 == null;
         }
 
         public Predicate__5() {
@@ -229,7 +229,7 @@ class LambdaPredicate {
     private static final class Predicate__6 implements LambdaPredicate.Predicate {
 
         public boolean test(java.lang.Object var1) {
-            return java.lang.Boolean.valueOf(this._outer_final_var0.equals(var1));
+            return this._outer_final_var0.equals(var1);
         }
 
         private final Object _outer_final_var0;

@@ -207,7 +207,7 @@ class LambdaMethodRef {
     private static final class Function__1 implements java.util.function.Function<java.lang.String, java.lang.Integer> {
 
         public java.lang.Integer apply(java.lang.String p0) {
-            return p0.length();
+            return java.lang.Integer.valueOf(p0.length());
         }
 
         public Function__1() {
@@ -283,7 +283,7 @@ class LambdaMethodRef {
     private static final class BoxFactory__1 implements LambdaMethodRef.BoxFactory {
 
         public LambdaMethodRef.Box make(java.lang.Integer p0) {
-            return new Box(p0);
+            return new Box(p0.value);
         }
 
         public BoxFactory__1() {
@@ -321,7 +321,7 @@ class LambdaMethodRef {
     private static final class IntGetter__1 implements LambdaMethodRef.IntGetter {
 
         public java.lang.Integer get(LambdaMethodRef.Owner p0) {
-            return p0.sizeOf();
+            return java.lang.Integer.valueOf(p0.sizeOf());
         }
 
         public IntGetter__1() {
