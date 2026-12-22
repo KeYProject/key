@@ -18,7 +18,7 @@ Name extends Record {
 
     /*@ public normal_behavior
         requires true;
-        ensures ((this == o) || (o instanceof Name && o != null && this.name == ((Name) o).name) || (o instanceof Name && o != null && (this.name != null ? (this.name.equals(((Name) o).name)) : (o.name == null)))) <==> \result;
+        ensures ((this == o) || (o instanceof Name && o != null && this.name == ((Name) o).name) || (o instanceof Name && o != null && (this.name != null ? (this.name.equals(((Name) o).name)) : (((Name) o).name == null)))) <==> \result;
         ensures hashCode() != o.hashCode() ==> !\result;
         ensures o == null ==> !\result;
         assignable \strictly_nothing;
@@ -42,11 +42,6 @@ Name extends Record {
     @javax.annotation.processing.Generated("RecordClassBuilder")
     public final /*@ non_null */ String toString() {
         return "Name[" + "name=" + name + "]";
-    }
-
-    //              was package)'
-    private Name(String name) {
-        this.name = name;
     }
 
     static Name of(String name) {
@@ -77,14 +72,6 @@ Name extends Record {
     private void $init(String name) {
         super.$init();
         this.name = name;
-    }
-
-    private void $init(String name) {
-        super.$init();
-        this.name = name;
-    }
-
-    static private void $clprepare() {
     }
 }
 
@@ -141,12 +128,6 @@ final class Point extends Record {
         return "Point[" + "x=" + x + "," + "y=" + y + "]";
     }
 
-    Point(int x, int y) {
-        // boring!
-        this.x = x;
-        this.y = y;
-    }
-
     Point(int x) {
         // a bit weird...
         // ... but perfectly fine for the compiler
@@ -185,21 +166,11 @@ final class Point extends Record {
         this.y = y;
     }
 
-    void $init(int x, int y) {
-        super.$init();
-        // boring!
-        this.x = x;
-        this.y = y;
-    }
-
     void $init(int x) {
         this.$init(x, 0);
     }
 
     void $init() {
         super.$init();
-    }
-
-    static private void $clprepare() {
     }
 }

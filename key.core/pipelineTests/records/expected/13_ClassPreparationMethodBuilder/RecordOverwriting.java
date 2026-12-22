@@ -5,8 +5,8 @@
     private final String test;
 
     @javax.annotation.processing.Generated("RecordClassBuilder")
-    public MyRecord(String test) {
-        //Created by RecordClassBuilder.java:107
+    MyRecord(String test) {
+        //Created by RecordClassBuilder.java:219
         this.test = test;
     }
 
@@ -48,9 +48,9 @@
 
     public static MyRecord $allocate();
 
-    public void $init(String test) {
+    void $init(String test) {
         super.$init();
-        //Created by RecordClassBuilder.java:107
+        //Created by RecordClassBuilder.java:219
         this.test = test;
     }
 
