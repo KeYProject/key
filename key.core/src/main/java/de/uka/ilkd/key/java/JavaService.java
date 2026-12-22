@@ -164,14 +164,6 @@ public class JavaService {
     }
 
     /**
-     * Detaches all contracts attached through this service's contract domain from the shared Java
-     * AST declarations.
-     */
-    public void disposeContractDomain() {
-        mapping.getContractDomain().dispose();
-    }
-
-    /**
      * return the associated converter object
      *
      * @return not null

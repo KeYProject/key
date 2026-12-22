@@ -318,7 +318,6 @@ public class Proof implements ProofObject<Goal>, Named {
             var javaService = getServices().getJavaServiceOrNull();
             if (javaService != null) {
                 javaService.getProgramFactory().dispose();
-                javaService.disposeContractDomain();
             }
         }
         if (localMgt != null) {
