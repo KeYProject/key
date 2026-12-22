@@ -419,7 +419,9 @@ public class RecordClassBuilder extends JavaTransformerAbstract {
                 conjunction(recordDeclaration.getParameters().stream()
                         .map(it -> {
                             String pname = it.getNameAsString();
-                            if (it.getType() instanceof PrimitiveType)
+                            Type type = declaredType(it);
+                            // An array type inherits equals from Object (JLS 10.7).
+                            if (type instanceof PrimitiveType || type instanceof ArrayType)
                                 return "(%s == ((%s)o).%s)".formatted(pname,
                                     recordDeclaration.getNameAsString(), pname);
                             else

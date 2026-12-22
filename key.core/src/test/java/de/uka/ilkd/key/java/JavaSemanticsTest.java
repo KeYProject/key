@@ -33,6 +33,12 @@ public class JavaSemanticsTest extends ProblemFolderTest {
         return problems("arrayCreation");
     }
 
+    /** The implicit method {@code equals} of a record with array components (JLS 8.10.3). */
+    @TestFactory
+    Stream<DynamicTest> arrayComponents() throws Exception {
+        return problems("arrayComponents");
+    }
+
     /** Values of constant variables, including escapes and constants of interfaces. */
     @TestFactory
     Stream<DynamicTest> constants() throws Exception {
