@@ -17,8 +17,7 @@ import org.junit.jupiter.api.Test;
  * Regression tests for JML features that were present in KeY 2.11 but were dropped by the
  * subsequent JML parser refactoring:
  * <ul>
- * <li>program variables (e.g. {@code heap}) in Java-level embedded DL expressions,</li>
- * <li>the two-argument {@code \at(expression, heap)} construct.</li>
+ * <li>program variables (e.g. {@code heap}) in Java-level embedded DL expressions.</li>
  * </ul>
  */
 class DroppedJmlFeaturesTest {
@@ -38,19 +37,8 @@ class DroppedJmlFeaturesTest {
     }
 
     @Test
-    void loadsTwoArgumentAt() throws ProblemLoaderException {
-        KeYEnvironment<?> environment = KeYEnvironment.load(resource("atheap/AtHeap.java"));
-        try {
-            Assertions.assertFalse(environment.getProofContracts().isEmpty(),
-                "a contract using \\at(expression, heap) must be loaded");
-        } finally {
-            environment.dispose();
-        }
-    }
-
-    @Test
-    void rejectsNonHeapSecondArgument() {
+    void rejectsRemovedTwoArgumentAt() {
         Assertions.assertThrows(ProblemLoaderException.class,
-            () -> KeYEnvironment.load(resource("atheapbad/AtHeapBad.java")));
+            () -> KeYEnvironment.load(resource("atheap/AtHeap.java")).dispose());
     }
 }

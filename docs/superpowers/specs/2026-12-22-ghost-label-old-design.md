@@ -12,7 +12,7 @@ that label.
 - A method-level JML comment containing `label_name:` is a ghost label statement. It is a no-op
   in the Java program and marks the program point immediately before the following statement.
 - `\old(label_name, expr)` is a labeled old expression. Unlabeled `\old(expr)` is unchanged.
-- The existing two-argument `\at(expr, heap)` is left unchanged for compatibility.
+- The two-argument `\at(expr, heap)` construct is removed.
 
 ## Semantics and implementation
 

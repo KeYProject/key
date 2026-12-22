@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - Work in the new worktree `/home/local/weigl/oc-trees/ghost-label` on branch `weigl/ghost-label-old`, based on `origin/pr-4132`.
-- Keep existing `\at(expr, heap)` behavior unchanged.
+- Remove the two-argument `\at(expr, heap)` construct.
 - Use slf4j/LOGGER where logging is needed; document public classes/methods.
 - Format check: `./gradlew spotlessCheck`; tests run via `./gradlew :key.core:test --tests "<pattern>"`.
 
