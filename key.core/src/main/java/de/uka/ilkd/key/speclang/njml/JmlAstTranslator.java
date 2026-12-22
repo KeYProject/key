@@ -1633,7 +1633,11 @@ class JmlAstTranslator {
             if (target == null) {
                 raiseError(decl, "Represents clause with unexpected lhs: " + fieldName);
             }
-            return finishRepresents(target, acceptExpression(decl.getExpr()), decl);
+            SLExpression rhs = acceptExpression(decl.getExpr());
+            if (isSuchThat(decl)) {
+                return finishRepresentsSuchThat(target, rhs, decl);
+            }
+            return finishRepresents(target, rhs, decl);
         }
         // Fallback: old-style `represents lhs = rhs` stored both in expr? Use expression builder.
         JTerm rhs = acceptExpression(decl.getExpr()).getTerm();
@@ -1641,15 +1645,35 @@ class JmlAstTranslator {
         return null;
     }
 
-    private Pair<IObserverFunction, JTerm> finishRepresents(SLExpression lhs, SLExpression rhs,
-            Node node) {
-        boolean representsClauseLhsIsLocSet = lhs.getTerm().sort().equals(locSetLDT.targetSort());
+    /** JMLtk has no node for {@code \such_that}, it is only visible in the tokens. */
+    private static boolean isSuchThat(JmlRepresentsDeclaration decl) {
+        for (JavaToken token : decl.getTokenRange().orElseThrow()) {
+            if (token.getText().equals("\\such_that")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void checkRepresentsLhs(SLExpression lhs, Node node) {
         if (!lhs.isTerm() || !(lhs.getTerm().op() instanceof ObserverFunction)
                 || lhs.getTerm().sub(0).op() != heapLDT.getHeap()) {
             raiseError(node, "Represents clause with unexpected lhs: " + lhs);
         } else if (selfVar != null && ((ObserverFunction) lhs.getTerm().op()).isStatic()) {
             raiseError(node, "Represents clauses for static model fields must be static.");
         }
+    }
+
+    private Pair<IObserverFunction, JTerm> finishRepresentsSuchThat(SLExpression lhs,
+            SLExpression predicate, Node node) {
+        checkRepresentsLhs(lhs, node);
+        return termFactory.represents(lhs, tb.convertToFormula(predicate.getTerm()));
+    }
+
+    private Pair<IObserverFunction, JTerm> finishRepresents(SLExpression lhs, SLExpression rhs,
+            Node node) {
+        boolean representsClauseLhsIsLocSet = lhs.getTerm().sort().equals(locSetLDT.targetSort());
+        checkRepresentsLhs(lhs, node);
         JTerm t;
         if (!representsClauseLhsIsLocSet) {
             JTerm rhsTerm = rhs.getTerm();
