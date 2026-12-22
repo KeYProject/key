@@ -268,7 +268,11 @@ public final class JMLTransformer extends JavaTransformerAbstract {
                         replaceMember(td, fieldDecl, decl);
                         setSourceFile(decl, fieldDecl);
                         qualifyTypes(decl, td);
-                        checkNoFieldOfSameName(td, decl);
+                        // JMLtk reads class level statements, such as set, as declarations
+                        if (decl.hasModifier(Modifier.DefaultKeyword.JML_GHOST)
+                                || decl.hasModifier(Modifier.DefaultKeyword.JML_MODEL)) {
+                            checkNoFieldOfSameName(td, decl);
+                        }
                         initialize(td, decl);
                     }
                 }

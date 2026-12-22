@@ -4,7 +4,9 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.logic.op;
 
+import java.lang.ref.WeakReference;
 import java.util.Map;
+import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 
 import de.uka.ilkd.key.java.ast.JavaProgramElement;
@@ -19,8 +21,6 @@ import org.key_project.logic.TermCreationException;
 import org.key_project.logic.op.Modality;
 import org.key_project.logic.op.Operator;
 import org.key_project.logic.sort.Sort;
-import org.key_project.util.collection.Pair;
-import org.key_project.util.collection.WeakValueLinkedHashMap;
 
 import org.jspecify.annotations.NonNull;
 
@@ -30,11 +30,13 @@ import org.jspecify.annotations.NonNull;
  */
 public class JModality extends Modality implements Operator {
     /**
-     * keeps track of created modalities
-     * TODO: needs to be moved to services cache to avoid problems when reloading a proof or
+     * The created modalities by kind and program. Both sides are weak: a program carries its
+     * specifications, whose terms may contain the modality of the program again, so a strong
+     * reference to the program would keep the modality and its proof environment alive forever.
+     * The modality itself references its program.
      */
-    private static final WeakValueLinkedHashMap<Pair<JavaModalityKind, JavaProgramElement>, JModality> modalities =
-        new WeakValueLinkedHashMap<>();
+    private static final Map<JavaModalityKind, Map<JavaProgramElement, WeakReference<JModality>>> modalities =
+        new ConcurrentHashMap<>();
 
     /**
      * Retrieves the modality of the given kind and program.
@@ -44,11 +46,14 @@ public class JModality extends Modality implements Operator {
      * @return the modality of the given kind and program.
      */
     public static synchronized JModality getModality(JavaModalityKind kind, JavaBlock jb) {
-        var pair = new Pair<>(kind, jb.program());
-        JModality mod = modalities.get(pair);
+        var ofKind = modalities.computeIfAbsent(kind, ignored -> new WeakHashMap<>());
+        var reference = ofKind.get(jb.program());
+        JModality mod = reference == null ? null : reference.get();
         if (mod == null) {
             mod = new JModality(jb, kind);
-            modalities.put(pair, mod);
+            // the key has to be the program of the new modality, not an equal one of a former one
+            ofKind.remove(jb.program());
+            ofKind.put(jb.program(), new WeakReference<>(mod));
         }
         return mod;
     }
