@@ -2,7 +2,8 @@ final class Client {
     int x;
 
     /*@ normal_behaviour
-      @ ensures this.x == 2;
+      @ ensures \old(mid, this.x) == 1;
+      @ ensures this.x == \old(mid, this.x) + 1;
       @ assignable this.x;
       @*/
     void callee() {

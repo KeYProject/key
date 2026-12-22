@@ -631,7 +631,7 @@ public class ProgVarReplaceVisitor extends CreatingASTVisitor {
                 newSnapshots.put(original, snapshot);
             }
             services.getSpecificationRepository().addGhostLabelSpec(clone,
-                new GhostLabelSpec(spec.label(), newSnapshots));
+                new GhostLabelSpec(spec.label(), newSnapshots, spec.parameterSnapshots()));
         }
         doDefaultAction(clone);
         changed();

@@ -1882,7 +1882,7 @@ class Translator extends JmlParserBaseVisitor<Object> {
             if (spec == null) {
                 raiseError("Unknown ghost label \"" + label + "\" in \\old", ctx);
             }
-            JTerm term = convertToLabel(result.getTerm(), spec);
+            JTerm term = convertToLabel(result.getTerm(), spec, label, ctx);
             typ = result.getType();
             return typ != null ? new SLExpression(term, typ) : new SLExpression(term);
         }
@@ -1903,23 +1903,32 @@ class Translator extends JmlParserBaseVisitor<Object> {
     /**
      * Replaces all program variables snapshotted at the given ghost label.
      */
-    private JTerm convertToLabel(JTerm term, GhostLabelSpec spec) {
-        Map<String, LocationVariable> snapshotsByName = new HashMap<>();
-        for (var entry : spec.snapshots().entrySet()) {
-            snapshotsByName.put(entry.getKey().name().toString(), entry.getValue());
-        }
+    private JTerm convertToLabel(JTerm term, GhostLabelSpec spec, String label,
+            ParserRuleContext ctx) {
         TermProgramVariableCollector collector = new TermProgramVariableCollector(services);
         term.execPostOrder(collector);
         Map<JTerm, JTerm> map = new LinkedHashMap<>();
         for (LocationVariable variable : collector.result()) {
             LocationVariable snapshot = spec.snapshots().get(variable);
-            if (snapshot == null) {
-                LocationVariable candidate = snapshotsByName.get(variable.name().toString());
-                if (candidate != null && candidate.sort() == variable.sort()) {
-                    snapshot = candidate;
+            if (snapshot == null && paramVars != null
+                    && paramVars.size() == spec.parameterSnapshots().size()) {
+                int index = -1;
+                for (int i = 0; i < paramVars.size(); i++) {
+                    if (paramVars.get(i) == variable) {
+                        index = i;
+                        break;
+                    }
+                }
+                if (index >= 0 && index < spec.parameterSnapshots().size()) {
+                    snapshot = spec.parameterSnapshots().get(index);
                 }
             }
-            if (snapshot != null) {
+            if (snapshot == null) {
+                if (variable != selfVar) {
+                    raiseError("Variable \"" + variable + "\" is not visible at ghost label \""
+                        + label + "\"", ctx);
+                }
+            } else {
                 map.put(tb.var(variable), tb.var(snapshot));
             }
         }

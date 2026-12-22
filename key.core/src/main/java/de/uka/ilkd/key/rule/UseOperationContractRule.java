@@ -750,6 +750,13 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
             }
 
             atPres = HeapContext.getAtPres(atPreVars, services);
+            for (LocationVariable ghostVar : contract.getGhostLabelVars()) {
+                LocationVariable fresh = LocationVariable.fromProgramVariable(ghostVar,
+                    new ProgramElementName(tb.newName(
+                        ghostVar.name().toString() + "_" + inst.pm.getName())));
+                goal.addProgramVariable(fresh);
+                atPres.put(ghostVar, tb.var(fresh));
+            }
 
             // create variables for result and exception
             resultVar = computeResultVar(inst, services);

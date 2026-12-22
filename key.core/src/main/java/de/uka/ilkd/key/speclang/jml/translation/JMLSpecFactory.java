@@ -420,6 +420,7 @@ public class JMLSpecFactory {
             progVar.atPreVars.put(h, lv);
             progVar.atPres.put(h, tb.var(lv));
         }
+        progVar.ghostLabelVars = collectGhostLabelVars(pm);
         return progVar;
     }
 
@@ -1601,8 +1602,11 @@ public class JMLSpecFactory {
         for (LocationVariable heap : services.getTypeConverter().getHeapLDT().getAllHeaps()) {
             snapshots.put(heap, createSnapshotVariable(heap, label, pm));
         }
+        ImmutableList<LocationVariable> parameterSnapshots = ImmutableList.nil();
         for (LocationVariable parameter : pm.collectParameters()) {
-            snapshots.putIfAbsent(parameter, createSnapshotVariable(parameter, label, pm));
+            LocationVariable snapshot = createSnapshotVariable(parameter, label, pm);
+            snapshots.putIfAbsent(parameter, snapshot);
+            parameterSnapshots = parameterSnapshots.append(snapshot);
         }
         ImmutableList<LocationVariable> locals =
             collectLocalVariablesVisibleTo(statement, pm);
@@ -1613,7 +1617,20 @@ public class JMLSpecFactory {
         }
 
         services.getSpecificationRepository().addGhostLabelSpec(pm, statement,
-            new GhostLabelSpec(label, snapshots));
+            new GhostLabelSpec(label, snapshots, parameterSnapshots));
+    }
+
+    private ImmutableList<LocationVariable> collectGhostLabelVars(IProgramMethod pm) {
+        LinkedHashSet<LocationVariable> result = new LinkedHashSet<>();
+        for (GhostLabelSpec spec : services.getSpecificationRepository().getGhostLabels(pm)
+                .values()) {
+            result.addAll(spec.snapshots().values());
+        }
+        ImmutableList<LocationVariable> list = ImmutableList.nil();
+        for (LocationVariable variable : result) {
+            list = list.append(variable);
+        }
+        return list;
     }
 
     private LocationVariable createSnapshotVariable(LocationVariable variable, String label,
@@ -1766,43 +1783,46 @@ public class JMLSpecFactory {
         final int statementCount = container.getStatementCount();
         for (int i = 0; i < statementCount; i++) {
             final Statement s = container.getStatementAt(i);
-            if (s instanceof For) {
-                final ImmutableList<VariableSpecification> variables =
-                    ((For) s).getVariablesInScope();
-                for (int j = 0; j < variables.size(); j++) {
-                    result =
-                        result.prepend((LocationVariable) variables.get(j).getProgramVariable());
-                }
-            }
             if (s == statement) {
                 return result;
-            } else if (s instanceof LocalVariableDeclaration) {
-                final ImmutableList<VariableSpecification> variables =
-                    ((LocalVariableDeclaration) s).getVariables();
-                for (int j = 0; j < variables.size(); j++) {
-                    result =
-                        result.prepend((LocationVariable) variables.get(j).getProgramVariable());
+            } else if (s instanceof LocalVariableDeclaration declaration) {
+                result = prependVariables(result, declaration.getVariables());
+            } else {
+                ImmutableList<LocationVariable> visibleLocalVariables = null;
+                if (s instanceof StatementContainer nested) {
+                    visibleLocalVariables =
+                        collectLocalVariablesVisibleTo(statement, nested);
+                } else if (s instanceof BranchStatement branch) {
+                    for (int j = 0; j < branch.getBranchCount(); j++) {
+                        visibleLocalVariables =
+                            collectLocalVariablesVisibleTo(statement, branch.getBranchAt(j));
+                        if (visibleLocalVariables != null) {
+                            break;
+                        }
+                    }
                 }
-            } else if (s instanceof StatementContainer) {
-                final ImmutableList<LocationVariable> visibleLocalVariables =
-                    collectLocalVariablesVisibleTo(statement, (StatementContainer) s);
                 if (visibleLocalVariables != null) {
                     result = result.prepend(visibleLocalVariables);
-                    return result;
-                }
-            } else if (s instanceof BranchStatement branch) {
-                final int branchCount = branch.getBranchCount();
-                for (int j = 0; j < branchCount; j++) {
-                    final ImmutableList<LocationVariable> visibleLocalVariables =
-                        collectLocalVariablesVisibleTo(statement, branch.getBranchAt(j));
-                    if (visibleLocalVariables != null) {
-                        result = result.prepend(visibleLocalVariables);
-                        return result;
+                    if (s instanceof For forStatement) {
+                        result = prependVariables(result, forStatement.getVariablesInScope());
+                    } else if (s instanceof EnhancedFor enhancedFor) {
+                        result = prependVariables(result,
+                            enhancedFor.getVariableDeclaration().getVariables());
                     }
+                    return result;
                 }
             }
         }
         return null;
+    }
+
+    private static ImmutableList<LocationVariable> prependVariables(
+            ImmutableList<LocationVariable> result,
+            ImmutableList<VariableSpecification> variables) {
+        for (int j = 0; j < variables.size(); j++) {
+            result = result.prepend((LocationVariable) variables.get(j).getProgramVariable());
+        }
+        return result;
     }
 
     private LoopSpecification createJMLLoopInvariant(IProgramMethod pm, LoopStatement loop,

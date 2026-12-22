@@ -58,6 +58,11 @@ public class ProgramVariableCollection {
     public Map<LocationVariable, JTerm> atBefores;
 
     /**
+     * Ghost snapshot variables of the method's ghost labels that occur in contract clauses.
+     */
+    public ImmutableList<LocationVariable> ghostLabelVars = ImmutableList.nil();
+
+    /**
      * Create a collection containing the specified variables.
      *
      * @param selfVar {@code self}
