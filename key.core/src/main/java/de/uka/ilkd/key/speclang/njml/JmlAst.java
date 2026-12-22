@@ -8,6 +8,7 @@ import java.net.URI;
 import java.nio.file.Path;
 import java.util.Optional;
 
+import de.uka.ilkd.key.java.transformations.pipeline.JMLTransformer;
 import de.uka.ilkd.key.logic.label.OriginTermLabel;
 import de.uka.ilkd.key.logic.label.OriginTermLabelFactory;
 import de.uka.ilkd.key.logic.label.TermLabel;
@@ -91,6 +92,12 @@ public final class JmlAst {
     }
 
     public static URI getFileUri(Node node) {
+        // JML that was merged from a .jml file into its Java compilation unit
+        for (Node it = node; it != null; it = it.getParentNode().orElse(null)) {
+            if (it.containsData(JMLTransformer.KEY_SOURCE_FILE)) {
+                return it.getData(JMLTransformer.KEY_SOURCE_FILE);
+            }
+        }
         return node.findCompilationUnit()
                 .flatMap(CompilationUnit::getStorage)
                 .map(CompilationUnit.Storage::getPath)
