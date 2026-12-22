@@ -85,4 +85,10 @@ public class JavaSemanticsTest extends ProblemFolderTest {
     Stream<DynamicTest> loopInvariants() throws Exception {
         return problems("loopInvariants");
     }
+
+    /** Local variables that a loop or block with a specification modifies. */
+    @TestFactory
+    Stream<DynamicTest> modifiedLocalVariables() throws Exception {
+        return problems("modifiedLocalVariables");
+    }
 }
