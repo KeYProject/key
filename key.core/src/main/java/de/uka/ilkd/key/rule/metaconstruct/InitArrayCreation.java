@@ -163,8 +163,10 @@ public class InitArrayCreation extends InitArray {
 
             TypeReference baseTypeRef = ((ArrayType) arrayType.getJavaType()).getBaseType();
             final KeYJavaType baseType = baseTypeRef.getKeYJavaType();
+            // Counts also the dimensions without a size (JLS 15.10.1).
+            final int baseDimensions = ((ArrayType) baseType.getJavaType()).getDimension();
 
-            for (int i = 0; i < dimensions.length - 1; i++) {
+            for (int i = 0; i < baseDimensions; i++) {
                 ArrayType at = (ArrayType) baseTypeRef.getKeYJavaType().getJavaType();
                 baseTypeRef = at.getBaseType();
             }
@@ -174,8 +176,7 @@ public class InitArrayCreation extends InitArray {
                 KeYJavaASTFactory.postIncrementForUpdates(pv),
                 KeYJavaASTFactory.assign(
                     KeYJavaASTFactory.arrayFieldAccess((ReferencePrefix) resultVar, pv),
-                    KeYJavaASTFactory.newArray(baseTypeRef, dimensions.length - 1, baseDim,
-                        baseType)));
+                    KeYJavaASTFactory.newArray(baseTypeRef, baseDimensions, baseDim, baseType)));
 
             bodyStmnts.add(forLoop);
         }

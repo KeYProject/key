@@ -27,6 +27,12 @@ public class JavaSemanticsTest extends ProblemFolderTest {
         return problems("arrayInitializers");
     }
 
+    /** Array creation expressions whose trailing dimensions have no size (JLS 15.10). */
+    @TestFactory
+    Stream<DynamicTest> arrayCreation() throws Exception {
+        return problems("arrayCreation");
+    }
+
     /** Values of constant variables, including escapes and constants of interfaces. */
     @TestFactory
     Stream<DynamicTest> constants() throws Exception {

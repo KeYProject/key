@@ -191,7 +191,6 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         PositionInfo pi = createPositionInfo(n);
         List<Comment> c = createComments(n);
         TypeReference type = requireTypeReference(n.getElementType());
-        // TODO javaparser how should int[5][4][][] be encoded in the key ast?
         ArrayInitializer ai;
         ImmutableList<Expression> children;
         if (n.getInitializer().isPresent()) {
@@ -199,7 +198,10 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
             children = null;
         } else {
             ai = null;
-            children = map(n.getLevels());
+            // The sizes of the trailing dimensions may be absent (JLS 15.10.1).
+            children = ImmutableList.fromList(n.getLevels().stream()
+                    .filter(level -> level.getDimension().isPresent())
+                    .<Expression>map(this::accept).toList());
         }
 
         int dimensions = n.getLevels().size();
