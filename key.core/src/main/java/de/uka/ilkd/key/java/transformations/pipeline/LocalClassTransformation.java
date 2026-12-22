@@ -26,6 +26,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
+import de.uka.ilkd.key.java.transformations.pipeline.lambda.LambdaContractSpec;
 import de.uka.ilkd.key.java.transformations.pipeline.lambda.NameGenerator;
 
 import com.github.javaparser.ast.CompilationUnit;
@@ -47,15 +48,19 @@ import com.github.javaparser.ast.expr.MethodCallExpr;
 import com.github.javaparser.ast.expr.Name;
 import com.github.javaparser.ast.expr.NameExpr;
 import com.github.javaparser.ast.expr.ObjectCreationExpr;
+import com.github.javaparser.ast.expr.SimpleName;
 import com.github.javaparser.ast.expr.SuperExpr;
 import com.github.javaparser.ast.expr.ThisExpr;
 import com.github.javaparser.ast.expr.VariableDeclarationExpr;
+import com.github.javaparser.ast.jml.doc.JmlDoc;
 import com.github.javaparser.ast.nodeTypes.NodeWithTypeParameters;
 import com.github.javaparser.ast.stmt.BlockStmt;
 import com.github.javaparser.ast.stmt.ExplicitConstructorInvocationStmt;
 import com.github.javaparser.ast.stmt.ExpressionStmt;
 import com.github.javaparser.ast.stmt.LocalClassDeclarationStmt;
 import com.github.javaparser.ast.stmt.Statement;
+import com.github.javaparser.ast.stmt.SwitchEntry;
+import com.github.javaparser.ast.stmt.SwitchStmt;
 import com.github.javaparser.ast.type.ClassOrInterfaceType;
 import com.github.javaparser.ast.type.Type;
 import com.github.javaparser.resolution.declarations.ResolvedFieldDeclaration;
@@ -114,6 +119,9 @@ public class LocalClassTransformation extends JavaTransformerAbstract {
     public void apply(CompilationUnit cu) {
         // A fresh generator per compilation unit guarantees unique names.
         NameGenerator names = new NameGenerator();
+        // Renaming is done up front, while every reference is still within the lexical scope
+        // of its declaration; hoisting moves classes and their references out of that scope.
+        makeNamesUnique(cu, names);
         boolean changed;
         do {
             changed = false;
@@ -129,7 +137,7 @@ public class LocalClassTransformation extends JavaTransformerAbstract {
                 if (!stmt.hasParentNode()) {
                     continue;
                 }
-                hoist(stmt, names);
+                hoist(cu, stmt, names);
                 changed = true;
                 // The collected list is stale after the first hoist; restart.
                 break;
@@ -137,7 +145,146 @@ public class LocalClassTransformation extends JavaTransformerAbstract {
         } while (changed);
     }
 
-    private void hoist(LocalClassDeclarationStmt stmt, NameGenerator names) {
+    // --------------------------------------------------------------------------------
+    // Unique names
+    // --------------------------------------------------------------------------------
+
+    /**
+     * Renames local classes whose simple name would denote something else once the class is a
+     * member of the enclosing type: another local class of the same name (JLS 6.3), another type
+     * declaration, or a use of the name outside the scope of the local class (for instance of a
+     * top-level class, which the hoisted member would shadow).
+     */
+    private static void makeNamesUnique(CompilationUnit cu, NameGenerator names) {
+        List<LocalClassDeclarationStmt> locals = cu.findAll(LocalClassDeclarationStmt.class);
+        if (locals.isEmpty()) {
+            return;
+        }
+        // The declaration each reference is bound to; inner declarations are visited later and
+        // therefore take precedence over outer ones of the same name.
+        Map<Node, ClassOrInterfaceDeclaration> binding = new IdentityHashMap<>();
+        for (LocalClassDeclarationStmt stmt : locals) {
+            ClassOrInterfaceDeclaration decl = stmt.getClassDeclaration();
+            for (Node root : scopeOf(stmt)) {
+                root.walk(node -> {
+                    if (mentions(node, decl.getNameAsString())) {
+                        binding.put(node, decl);
+                    }
+                });
+            }
+        }
+
+        Set<String> used = new LinkedHashSet<>();
+        cu.findAll(SimpleName.class).forEach(name -> used.add(name.asString()));
+        Set<String> taken = new LinkedHashSet<>();
+        cu.walk(node -> {
+            if (node instanceof TypeDeclaration<?> type && !(type.getParentNode()
+                    .orElse(null) instanceof LocalClassDeclarationStmt)) {
+                taken.add(type.getNameAsString());
+            }
+        });
+        for (LocalClassDeclarationStmt stmt : locals) {
+            String name = stmt.getClassDeclaration().getNameAsString();
+            if (!cu.findAll(Node.class,
+                node -> !binding.containsKey(node) && mentions(node, name)).isEmpty()) {
+                taken.add(name);
+            }
+        }
+
+        for (LocalClassDeclarationStmt stmt : locals) {
+            ClassOrInterfaceDeclaration decl = stmt.getClassDeclaration();
+            String name = decl.getNameAsString();
+            if (taken.add(name)) {
+                continue;
+            }
+            String newName = names.fresh(name);
+            while (used.contains(newName)) {
+                newName = names.fresh(name);
+            }
+            for (Map.Entry<Node, ClassOrInterfaceDeclaration> reference : binding.entrySet()) {
+                if (reference.getValue() == decl) {
+                    rename(reference.getKey(), name, newName);
+                }
+            }
+            decl.setName(newName);
+            for (ConstructorDeclaration ctor : decl.getConstructors()) {
+                ctor.setName(newName);
+            }
+        }
+    }
+
+    /**
+     * The nodes forming the scope of a local class declaration (JLS 6.3): the declaration itself
+     * and the statements following it in its block.
+     */
+    private static List<Node> scopeOf(LocalClassDeclarationStmt stmt) {
+        List<Node> scope = new ArrayList<>();
+        scope.add(stmt);
+        Node parent = stmt.getParentNode().orElse(null);
+        if (parent instanceof BlockStmt block) {
+            List<Statement> statements = block.getStatements();
+            scope.addAll(statements.subList(statements.indexOf(stmt) + 1, statements.size()));
+        } else if (parent instanceof SwitchEntry entry
+                && entry.getParentNode().orElse(null) instanceof SwitchStmt switchStmt) {
+            // The statements of a switch block form one scope across its entries.
+            boolean follows = false;
+            for (SwitchEntry other : switchStmt.getEntries()) {
+                for (Statement statement : other.getStatements()) {
+                    if (follows) {
+                        scope.add(statement);
+                    }
+                    follows |= statement == stmt;
+                }
+            }
+        }
+        return scope;
+    }
+
+    /** Does {@code node} refer to a type by the simple name {@code name}? */
+    private static boolean mentions(Node node, String name) {
+        if (node instanceof ClassOrInterfaceType type) {
+            return type.getScope().isEmpty() && type.getNameAsString().equals(name);
+        }
+        if (node instanceof NameExpr expr) {
+            // A name that qualifies a member access may denote a class, e.g. C.K or C.m().
+            Node parent = expr.getParentNode().orElse(null);
+            boolean qualifier =
+                parent instanceof FieldAccessExpr access && access.getScope() == expr
+                        || parent instanceof MethodCallExpr call
+                                && call.getScope().orElse(null) == expr;
+            return qualifier && expr.getNameAsString().equals(name);
+        }
+        if (node instanceof ThisExpr expr) {
+            return expr.getTypeName().map(n -> n.asString().equals(name)).orElse(false);
+        }
+        if (node instanceof JmlDoc doc) {
+            return LambdaContractSpec.parts(doc.getContent()).stream()
+                    .anyMatch(part -> part.identifier() && !part.prevDot()
+                            && part.text().equals(name));
+        }
+        return false;
+    }
+
+    private static void rename(Node node, String name, String newName) {
+        if (node instanceof ClassOrInterfaceType type) {
+            type.setName(newName);
+        } else if (node instanceof NameExpr expr) {
+            expr.setName(newName);
+        } else if (node instanceof ThisExpr expr) {
+            expr.setTypeName(new Name(newName));
+        } else if (node instanceof JmlDoc doc) {
+            StringBuilder content = new StringBuilder();
+            for (LambdaContractSpec.Part part : LambdaContractSpec.parts(doc.getContent())) {
+                boolean reference = part.identifier() && !part.prevDot()
+                        && part.text().equals(name);
+                content.append(reference ? newName : part.text());
+            }
+            doc.setContent(content.toString());
+        }
+    }
+
+    private void hoist(CompilationUnit cu, LocalClassDeclarationStmt stmt,
+            NameGenerator names) {
         ClassOrInterfaceDeclaration decl = stmt.getClassDeclaration();
         TypeDeclaration<?> enclosing = ancestorOf(decl).orElseThrow(
             () -> new IllegalStateException(
@@ -207,7 +354,8 @@ public class LocalClassTransformation extends JavaTransformerAbstract {
             }
         }
         for (ThisExpr te : decl.findAll(ThisExpr.class)) {
-            if (!insideDecl(te, decl) || te.getTypeName().isEmpty()) {
+            if (!insideDecl(te, decl) || te.getTypeName().isEmpty()
+                    || te.getTypeName().get().getIdentifier().equals(decl.getNameAsString())) {
                 continue;
             }
             TypeDeclaration<?> owner =
@@ -373,19 +521,6 @@ public class LocalClassTransformation extends JavaTransformerAbstract {
         }
 
         // 4) Make the class a unique private static final nested class --------------
-        String originalName = decl.getNameAsString();
-        String hoistedName = originalName;
-        final String candidateName = hoistedName;
-        if (hoistTarget.getMembers().stream()
-                .filter(m -> m instanceof TypeDeclaration<?>)
-                .map(m -> ((TypeDeclaration<?>) m).getNameAsString())
-                .anyMatch(name -> name.equals(candidateName))) {
-            hoistedName = names.fresh(hoistedName);
-        }
-        decl.setName(hoistedName);
-        for (ConstructorDeclaration ctor : decl.getConstructors()) {
-            ctor.setName(hoistedName);
-        }
         boolean hoistIntoInterface = hoistTarget instanceof ClassOrInterfaceDeclaration cid
                 && cid.isInterface();
         decl.setModifiers(hoistIntoInterface
@@ -395,24 +530,13 @@ public class LocalClassTransformation extends JavaTransformerAbstract {
                     Modifier.finalModifier()));
 
         // 5) Update the instantiation sites ----------------------------------------
-        // Only the lexical scope of this local class declaration resolves the simple
-        // name to this class; another local class with the same name in a different
-        // method or block is a different declaration (JLS 6.3) and must keep its own
-        // allocation sites.
+        // The name of the class is unique (see makeNamesUnique), so it identifies its sites,
+        // including those already moved out of its lexical scope with another class.
         // Argument order corresponds to the constructor parameter order.
         boolean explicitConstructors = !existingConstructors.isEmpty();
-        List<ObjectCreationExpr> sites = new ArrayList<>();
-        // Recursive references inside the class body itself also name this class.
-        collectCreationSites(decl, originalName, sites);
-        Node parentNode = stmt.getParentNode().orElse(null);
-        if (parentNode instanceof BlockStmt block) {
-            int index = block.getStatements().indexOf(stmt);
-            collectCreationSites(block.getStatements(), index + 1, originalName, sites);
-        } else if (parentNode != null) {
-            collectCreationSites(parentNode, originalName, sites);
-        }
+        List<ObjectCreationExpr> sites = cu.findAll(ObjectCreationExpr.class,
+            oce -> mentions(oce.getType(), decl.getNameAsString()));
         for (ObjectCreationExpr oce : sites) {
-            oce.setType(hoistedName);
             var args = new NodeList<Expression>();
             if (explicitConstructors) {
                 oce.getArguments().forEach(arg -> args.add(arg.clone()));
@@ -446,47 +570,6 @@ public class LocalClassTransformation extends JavaTransformerAbstract {
         // 6) Move the class into the enclosing type --------------------------------
         stmt.remove();
         hoistTarget.addMember(decl);
-    }
-
-    /**
-     * Collects the instantiation expressions of the local class named {@code name} in the
-     * statements starting at {@code from}. A later local class declaration with the same name
-     * shadows the outer one for the rest of the block and owns its own instantiation sites.
-     */
-    private static void collectCreationSites(List<Statement> statements, int from, String name,
-            List<ObjectCreationExpr> sites) {
-        for (int i = from; i < statements.size(); i++) {
-            Statement statement = statements.get(i);
-            if (statement instanceof LocalClassDeclarationStmt local
-                    && local.getClassDeclaration().getNameAsString().equals(name)) {
-                return;
-            }
-            collectCreationSites(statement, name, sites);
-        }
-    }
-
-    /**
-     * Collects the instantiation expressions of the local class named {@code name} in
-     * {@code node}, descending into nested blocks and statements but not into a nested local
-     * class declaration with the same name.
-     */
-    private static void collectCreationSites(Node node, String name,
-            List<ObjectCreationExpr> sites) {
-        if (node instanceof LocalClassDeclarationStmt local
-                && local.getClassDeclaration().getNameAsString().equals(name)) {
-            return;
-        }
-        if (node instanceof ObjectCreationExpr oce && oce.getType().isClassOrInterfaceType()
-                && name.equals(oce.getType().asClassOrInterfaceType().getNameAsString())) {
-            sites.add(oce);
-        }
-        if (node instanceof BlockStmt block) {
-            collectCreationSites(block.getStatements(), 0, name, sites);
-            return;
-        }
-        for (Node child : new ArrayList<>(node.getChildNodes())) {
-            collectCreationSites(child, name, sites);
-        }
     }
 
     /**
@@ -536,7 +619,8 @@ public class LocalClassTransformation extends JavaTransformerAbstract {
                 }
             }
         } else if (node instanceof ThisExpr te
-                && te.getTypeName().isPresent() && !inAnonymous) {
+                && te.getTypeName().isPresent() && !inAnonymous
+                && !te.getTypeName().get().getIdentifier().equals(decl.getNameAsString())) {
             TypeDeclaration<?> owner =
                 ancestorNamed(enclosing, te.getTypeName().get().getIdentifier());
             if (owner == null) {

@@ -153,4 +153,26 @@ class LocalClassTransformationTest {
         assertThat(code).contains("new C(base)");
         assertThat(code).contains("this._outer_final_base = base;");
     }
+
+    @Test
+    void renamedLocalClassKeepsTypeUsesMovedWithOtherClasses() {
+        CompilationUnit cu = transform("""
+                class A {
+                    void first() {
+                        class C { }
+                        new C();
+                    }
+                    void second() {
+                        class C { void m() { } }
+                        C c = new C();
+                        //@ assert c instanceof C;
+                        Runnable r = () -> c.m();
+                    }
+                }
+                """);
+        String code = cu.toString();
+        assertThat(code).contains("C__1 c = new C__1();");
+        assertThat(code).contains("private final C__1 _outer_final_c;");
+        assertThat(code).contains("instanceof C__1;");
+    }
 }
