@@ -36,6 +36,7 @@ import de.uka.ilkd.key.util.parsing.BuildingException;
 
 import org.key_project.logic.Name;
 import org.key_project.logic.op.Function;
+import org.key_project.logic.op.QuantifiableVariable;
 import org.key_project.logic.sort.Sort;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.Pair;
@@ -128,7 +129,7 @@ class JmlAstTranslator {
 
     Object interpret(JmlAst ast) {
         var file = ast.getLocation().getFileUri();
-        if (file != null) {
+        if (file != null && file.getPath() != null && file.getPath().endsWith(".jml")) {
             // a .jml file has its own imports, see JmlScope
             resolverManager.setSourceName(file.toString());
         }
@@ -704,6 +705,11 @@ class JmlAstTranslator {
     private SLExpression visitFieldAccess(FieldAccessExpr e) {
         String name = e.getNameAsString();
         Expression scopeExpr = e.getScope();
+        if (scopeExpr instanceof ArrayAccessExpr access
+                && access.getIndex() instanceof NameExpr index
+                && "*".equals(index.getNameAsString())) {
+            return translateArrayStarField(acceptOrNull(access.getName()), name, e);
+        }
         SLExpression receiver = acceptOrNull(scopeExpr);
         if ("*".equals(name)) {
             if (receiver == null) {
@@ -762,6 +768,39 @@ class JmlAstTranslator {
         } catch (BuildingException | IllegalArgumentException ex) {
             return null;
         }
+    }
+
+    /**
+     * Translates the store references {@code a[*].f} and {@code a[*].*}: the field, or all fields,
+     * of every element of the array {@code a}.
+     */
+    private SLExpression translateArrayStarField(SLExpression array, String name, Expression e) {
+        if (array == null || array.getType() == null
+                || !(array.getType().getJavaType() instanceof ArrayType arrayType)) {
+            raiseError(e, "The [*] suffix can only be applied to arrays");
+            return null;
+        }
+        KeYJavaType elementType = arrayType.getBaseType().getKeYJavaType();
+        LogicVariable index = new LogicVariable(new Name(tb.newName("i")),
+            javaInfo.getKeYJavaType(PrimitiveType.JAVA_INT).getSort());
+        JTerm arrayTerm = array.getTerm();
+        JTerm guard = tb.and(tb.leq(tb.zero(), tb.var(index)),
+            tb.lt(tb.var(index), tb.dotLength(arrayTerm)));
+        JTerm element = tb.dotArr(arrayTerm, tb.var(index));
+        JTerm locations;
+        if ("*".equals(name)) {
+            locations = tb.allFields(element);
+        } else {
+            ProgramVariable attribute = javaInfo.getAttribute(name, elementType);
+            if (!(attribute instanceof LocationVariable fieldVariable)) {
+                raiseError(e, "Cannot resolve field '" + name + "' in " + elementType);
+                return null;
+            }
+            locations = tb.singleton(element,
+                tb.func(heapLDT.getFieldSymbolForPV(fieldVariable, services)));
+        }
+        return new SLExpression(
+            tb.infiniteUnion(new QuantifiableVariable[] { index }, guard, locations));
     }
 
     private SLExpression visitArrayAccess(ArrayAccessExpr e) {
