@@ -1,0 +1,174 @@
+/* This file is part of KeY - https://key-project.org
+ * KeY is licensed under the GNU General Public License Version 2, 
+ * or (at your option) any later version.
+ * SPDX-License-Identifier: GPL-2.0-or-later */
+package de.uka.ilkd.key.java.loader;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+import de.uka.ilkd.key.settings.ProofIndependentSettings;
+import de.uka.ilkd.key.speclang.jml.pretranslation.JMLModifier;
+import de.uka.ilkd.key.util.parsing.BuildingExceptions;
+import de.uka.ilkd.key.util.parsing.BuildingIssue;
+
+import org.key_project.util.parsing.Position;
+
+import com.github.javaparser.ast.CompilationUnit;
+import com.github.javaparser.ast.Modifier;
+import com.github.javaparser.ast.Node;
+import com.github.javaparser.ast.NodeList;
+import com.github.javaparser.ast.body.*;
+import com.github.javaparser.ast.jml.doc.JmlDoc;
+import com.github.javaparser.ast.jml.doc.JmlDocDeclaration;
+import com.github.javaparser.ast.jml.doc.JmlDocModifier;
+import com.github.javaparser.ast.jml.doc.JmlDocType;
+import com.github.javaparser.ast.nodeTypes.NodeWithModifiers;
+import com.github.javaparser.ast.nodeTypes.NodeWithParameters;
+import com.github.javaparser.jml.JmlDocSanitizer;
+
+/**
+ * Rejects JML modifiers that would change a Java declaration. It reads the JML comments of a
+ * compilation unit before they are translated:
+ * <ul>
+ * <li>a Java declaration is neither ghost nor model: ghost and model declarations are written
+ * inside JML annotations (JML RM §3.5);</li>
+ * <li>the Java modifiers {@code static}, {@code abstract}, {@code public}, {@code protected} and
+ * {@code private} are written in Java (JML RM §17.2, Appendix A);</li>
+ * <li>{@code instance} designates a non-static JML field (JML RM §9.1.7);</li>
+ * <li>{@code final} in JML forbids the assignment of the field outside its initializers and
+ * constructors (JML RM §9.1.1), which KeY does not check.</li>
+ * </ul>
+ */
+public final class JmlModifierCheck {
+
+    private static final Map<String, JMLModifier> MODIFIERS = Arrays.stream(JMLModifier.values())
+            .collect(Collectors.toMap(JMLModifier::toString, Function.identity()));
+
+    private final CompilationUnit unit;
+    private final JmlDocSanitizer sanitizer = new JmlDocSanitizer(Set.copyOf(
+        ProofIndependentSettings.DEFAULT_INSTANCE.getGeneralSettings().getJmlEnabledKeys()));
+    private final List<BuildingIssue> issues = new ArrayList<>();
+
+    private JmlModifierCheck(CompilationUnit unit) {
+        this.unit = unit;
+    }
+
+    /**
+     * Checks the JML modifiers of the Java declarations of a compilation unit.
+     *
+     * @param unit a compilation unit with unprocessed JML comments
+     * @throws BuildingExceptions if a JML modifier changes a Java declaration
+     */
+    public static void check(CompilationUnit unit) {
+        var check = new JmlModifierCheck(unit);
+        check.members(unit.getTypes());
+        if (!check.issues.isEmpty()) {
+            throw new BuildingExceptions(check.issues);
+        }
+    }
+
+    /**
+     * Checks the declarations of a type body or compilation unit. A JML comment that consists of
+     * modifiers only belongs to the following declaration.
+     */
+    private void members(List<? extends BodyDeclaration<?>> members) {
+        List<JmlDoc> pending = new ArrayList<>();
+        for (BodyDeclaration<?> member : members) {
+            if (member instanceof JmlDocDeclaration comment) {
+                pending.addAll(comment.getJmlComments());
+            } else if (member instanceof JmlDocType comment) {
+                pending.addAll(comment.getJmlComments());
+            } else {
+                for (JmlDoc doc : pending) {
+                    check(member, new NodeList<>(doc), doc);
+                }
+                pending.clear();
+                declaration(member);
+            }
+        }
+    }
+
+    private void declaration(BodyDeclaration<?> declaration) {
+        if (declaration instanceof NodeWithModifiers<?> withModifiers) {
+            modifiers(declaration, withModifiers);
+        }
+        if (declaration instanceof NodeWithParameters<?> withParameters) {
+            withParameters.getParameters()
+                    .forEach(parameter -> modifiers(parameter, parameter));
+        }
+        if (declaration instanceof TypeDeclaration<?> type) {
+            members(type.getMembers());
+        }
+    }
+
+    private void modifiers(Node declaration, NodeWithModifiers<?> withModifiers) {
+        for (Modifier modifier : withModifiers.getModifiers()) {
+            if (modifier.getKeyword() instanceof JmlDocModifier comment) {
+                check(declaration, comment.getJmlComments(), modifier);
+            }
+        }
+    }
+
+    private void check(Node declaration, NodeList<JmlDoc> comment, Node location) {
+        List<JMLModifier> modifiers = new ArrayList<>();
+        for (String word : sanitizer.asString(comment).split("[\\s;]+")) {
+            if (!word.isEmpty()) {
+                JMLModifier modifier = MODIFIERS.get(word);
+                if (modifier == null) {
+                    return; // not a comment of modifiers
+                }
+                modifiers.add(modifier);
+            }
+        }
+        for (JMLModifier modifier : modifiers) {
+            String reason = switch (modifier) {
+                case GHOST, MODEL -> "The JML modifier " + modifier + " is not allowed on the Java"
+                    + " declaration of " + describe(declaration) + ". Ghost and model declarations"
+                    + " are written inside JML annotations (JML RM §3.5).";
+                case STATIC, ABSTRACT, PUBLIC, PROTECTED, PRIVATE -> "The Java modifier " + modifier
+                    + " is not allowed in a JML annotation on the Java declaration of "
+                    + describe(declaration) + ". A JML annotation does not change the Java"
+                    + " modifiers of a declaration (JML RM §17.2).";
+                case INSTANCE ->
+                    "The JML modifier instance is not allowed on the Java declaration of "
+                        + describe(declaration) + ". It designates a non-static JML field (JML RM"
+                        + " §9.1.7).";
+                case FINAL -> "The JML modifier final is not supported on the Java declaration of "
+                    + describe(declaration) + ". KeY does not check that it is assigned only in"
+                    + " initializers and constructors (JML RM §9.1.1).";
+                default -> null;
+            };
+            if (reason != null) {
+                issues.add(issue(location, reason));
+            }
+        }
+    }
+
+    private BuildingIssue issue(Node location, String reason) {
+        Position position = location.getRange()
+                .map(range -> Position.newOneBased(range.begin.line, range.begin.column))
+                .orElse(Position.UNDEFINED);
+        String source = unit.getStorage().map(storage -> storage.getPath().toString())
+                .orElse("<unknown>");
+        return new BuildingIssue(reason, null, false, position, source);
+    }
+
+    private static String describe(Node declaration) {
+        return switch (declaration) {
+            case FieldDeclaration field -> "field " + field.getVariables().stream()
+                    .map(VariableDeclarator::getNameAsString).collect(Collectors.joining(", "));
+            case MethodDeclaration method -> "method " + method.getNameAsString();
+            case ConstructorDeclaration constructor -> "constructor "
+                + constructor.getNameAsString();
+            case TypeDeclaration<?> type -> "type " + type.getNameAsString();
+            case Parameter parameter -> "parameter " + parameter.getNameAsString();
+            default -> declaration.getClass().getSimpleName();
+        };
+    }
+}

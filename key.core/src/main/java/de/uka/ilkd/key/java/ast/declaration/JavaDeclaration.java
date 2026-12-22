@@ -53,9 +53,12 @@ public abstract class JavaDeclaration extends JavaNonTerminalProgramElement impl
     protected final ImmutableListArray<Modifier> modArray;
 
     /**
-     * The contracts of the Java AST declarations in one proof environment. Base AST nodes are shared
-     * between environments (through the cached base configuration), so the nodes themselves must not
-     * reference contracts: a contract refers to its environment's {@code Services}, which would then
+     * The contracts of the Java AST declarations in one proof environment. Base AST nodes are
+     * shared
+     * between environments (through the cached base configuration), so the nodes themselves must
+     * not
+     * reference contracts: a contract refers to its environment's {@code Services}, which would
+     * then
      * live as long as the node. The domain belongs to the environment and is collected with it.
      */
     public static final class ContractDomain {
@@ -72,7 +75,8 @@ public abstract class JavaDeclaration extends JavaNonTerminalProgramElement impl
          */
         public void copyFrom(ContractDomain source) {
             synchronized (source) {
-                source.contracts.forEach((decl, list) -> contracts.put(decl, new ArrayList<>(list)));
+                source.contracts
+                        .forEach((decl, list) -> contracts.put(decl, new ArrayList<>(list)));
                 source.contractCounters
                         .forEach((decl, ids) -> contractCounters.put(decl, new HashMap<>(ids)));
             }
