@@ -131,6 +131,8 @@ public class RecordClassBuilder extends JavaTransformerAbstract {
 
         for (var compactConstructor : compactConstructors) {
             userSpecs.addAll(takePrecedingJmlDocs(recordDeclaration, compactConstructor));
+            new ArrayList<>(compactConstructor.getContracts())
+                    .forEach(fullConstructor::addContract);
             fullConstructor.getBody().get().getStatements().add(0, compactConstructor.getBody());
             compactConstructor.remove();
         }
@@ -145,7 +147,8 @@ public class RecordClassBuilder extends JavaTransformerAbstract {
         // fields (JLS 8.10.4.2), while a parameter in a postcondition denotes its value in the
         // pre-state. A compact constructor may also throw, so its contract is behavior instead of
         // normal_behavior. An explicit constructor and a user specification are left alone.
-        if (optConstructor.isEmpty() && userSpecs.isEmpty() && !assignsParameter) {
+        if (optConstructor.isEmpty() && userSpecs.isEmpty()
+                && fullConstructor.getContracts().isEmpty() && !assignsParameter) {
             var fieldParamEqual = conjunction(componentNames.stream()
                     .map(it -> "%s == this.%s".formatted(it, it)));
             var behavior = compactConstructors.isEmpty() ? "normal_behavior" : "behavior";
