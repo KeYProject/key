@@ -18,12 +18,10 @@
 package de.uka.ilkd.key.java.ast.declaration;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import de.uka.ilkd.key.java.ast.Comment;
 import de.uka.ilkd.key.java.ast.Declaration;
@@ -55,61 +53,31 @@ public abstract class JavaDeclaration extends JavaNonTerminalProgramElement impl
     protected final ImmutableListArray<Modifier> modArray;
 
     /**
-     * A proof-environment-scoped owner of contracts attached to Java AST declarations. Base Java
-     * AST nodes may be shared between environments (through the cached base configuration), so
-     * contracts are grouped by domain and detached when the owning environment is disposed.
+     * The contracts of the Java AST declarations in one proof environment. Base AST nodes are shared
+     * between environments (through the cached base configuration), so the nodes themselves must not
+     * reference contracts: a contract refers to its environment's {@code Services}, which would then
+     * live as long as the node. The domain belongs to the environment and is collected with it.
      */
     public static final class ContractDomain {
-        private final Set<JavaDeclaration> declarations =
-            Collections.newSetFromMap(new IdentityHashMap<>());
+        private final Map<JavaDeclaration, List<Contract>> contracts = new IdentityHashMap<>();
 
-        synchronized void track(JavaDeclaration declaration) {
-            declarations.add(declaration);
-        }
+        /** Contract id counters per declaration and {@link Contract#getTypeName()}. */
+        private final Map<JavaDeclaration, Map<String, Integer>> contractCounters =
+            new IdentityHashMap<>();
 
         /**
-         * Copies all contracts attached through the source domain into this domain.
+         * Copies all contracts of the source domain into this domain.
          *
          * @param source the domain to copy from
          */
         public void copyFrom(ContractDomain source) {
-            final List<JavaDeclaration> sourceDeclarations;
             synchronized (source) {
-                sourceDeclarations = new ArrayList<>(source.declarations);
-            }
-            for (JavaDeclaration declaration : sourceDeclarations) {
-                declaration.copyContracts(source, this);
-            }
-        }
-
-        /**
-         * Detaches all contracts attached through this domain from the shared AST declarations.
-         */
-        public void dispose() {
-            final List<JavaDeclaration> toDetach;
-            synchronized (this) {
-                if (declarations.isEmpty()) {
-                    return;
-                }
-                toDetach = new ArrayList<>(declarations);
-                declarations.clear();
-            }
-            for (JavaDeclaration declaration : toDetach) {
-                declaration.removeDomain(this);
+                source.contracts.forEach((decl, list) -> contracts.put(decl, new ArrayList<>(list)));
+                source.contractCounters
+                        .forEach((decl, ids) -> contractCounters.put(decl, new HashMap<>(ids)));
             }
         }
     }
-
-    /**
-     * Contracts derived for this AST declaration, grouped by proof-environment domain.
-     */
-    private final Map<ContractDomain, List<Contract>> contractsByDomain = new HashMap<>();
-
-    /**
-     * Per-declaration contract id counters, keyed by domain and {@link Contract#getTypeName()}.
-     */
-    private final Map<ContractDomain, Map<String, Integer>> contractCountersByDomain =
-        new HashMap<>();
 
     /**
      * Returns the contracts attached to this declaration for the given domain.
@@ -117,8 +85,10 @@ public abstract class JavaDeclaration extends JavaNonTerminalProgramElement impl
      * @param domain the proof-environment domain
      * @return an immutable snapshot of the attached contracts
      */
-    public synchronized List<Contract> getContracts(ContractDomain domain) {
-        return List.copyOf(contractsByDomain.getOrDefault(domain, List.of()));
+    public List<Contract> getContracts(ContractDomain domain) {
+        synchronized (domain) {
+            return List.copyOf(domain.contracts.getOrDefault(this, List.of()));
+        }
     }
 
     /**
@@ -127,9 +97,10 @@ public abstract class JavaDeclaration extends JavaNonTerminalProgramElement impl
      * @param domain the proof-environment domain
      * @param contract the contract to attach
      */
-    public synchronized void addContract(ContractDomain domain, Contract contract) {
-        domain.track(this);
-        contractsByDomain.computeIfAbsent(domain, ignored -> new ArrayList<>()).add(contract);
+    public void addContract(ContractDomain domain, Contract contract) {
+        synchronized (domain) {
+            domain.contracts.computeIfAbsent(this, ignored -> new ArrayList<>()).add(contract);
+        }
     }
 
     /**
@@ -138,10 +109,12 @@ public abstract class JavaDeclaration extends JavaNonTerminalProgramElement impl
      * @param domain the proof-environment domain
      * @param contract the contract to remove
      */
-    public synchronized void removeContract(ContractDomain domain, Contract contract) {
-        final List<Contract> contracts = contractsByDomain.get(domain);
-        if (contracts != null) {
-            contracts.remove(contract);
+    public void removeContract(ContractDomain domain, Contract contract) {
+        synchronized (domain) {
+            final List<Contract> attached = domain.contracts.get(this);
+            if (attached != null) {
+                attached.remove(contract);
+            }
         }
     }
 
@@ -153,31 +126,11 @@ public abstract class JavaDeclaration extends JavaNonTerminalProgramElement impl
      * @param typeName the contract type name
      * @return the next free id
      */
-    public synchronized int nextContractId(ContractDomain domain, String typeName) {
-        domain.track(this);
-        final Map<String, Integer> counters =
-            contractCountersByDomain.computeIfAbsent(domain, ignored -> new HashMap<>());
-        final int nextId = counters.getOrDefault(typeName, 0);
-        counters.put(typeName, nextId + 1);
-        return nextId;
-    }
-
-    private synchronized void copyContracts(ContractDomain source, ContractDomain target) {
-        final List<Contract> sourceContracts = contractsByDomain.get(source);
-        if (sourceContracts != null && !sourceContracts.isEmpty()) {
-            contractsByDomain.put(target, new ArrayList<>(sourceContracts));
-            target.track(this);
+    public int nextContractId(ContractDomain domain, String typeName) {
+        synchronized (domain) {
+            return domain.contractCounters.computeIfAbsent(this, ignored -> new HashMap<>())
+                    .merge(typeName, 1, Integer::sum) - 1;
         }
-        final Map<String, Integer> sourceCounters = contractCountersByDomain.get(source);
-        if (sourceCounters != null && !sourceCounters.isEmpty()) {
-            contractCountersByDomain.put(target, new HashMap<>(sourceCounters));
-            target.track(this);
-        }
-    }
-
-    private synchronized void removeDomain(ContractDomain domain) {
-        contractsByDomain.remove(domain);
-        contractCountersByDomain.remove(domain);
     }
 
     public JavaDeclaration(PositionInfo pi, List<Comment> comments,

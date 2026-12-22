@@ -307,12 +307,6 @@ public class KeYEnvironment<U extends UserInterfaceControl> implements AutoClose
         if (loadedProof != null && !loadedProof.isDisposed()) {
             loadedProof.dispose();
         }
-        if (initConfig != null) {
-            var javaService = initConfig.getServices().getJavaServiceOrNull();
-            if (javaService != null) {
-                javaService.disposeContractDomain();
-            }
-        }
         disposed = true;
     }
 
