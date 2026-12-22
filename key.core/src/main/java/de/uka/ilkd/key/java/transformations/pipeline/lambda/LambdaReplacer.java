@@ -295,11 +295,16 @@ public class LambdaReplacer extends JavaTransformerAbstract {
             body = creation;
             return new LambdaExpr(new NodeList<>(params), new ExpressionStmt(body), false);
         } else {
+            // The fork parses a receiver such as `a.b` in `a.b::m` as a type.
+            if (scope instanceof TypeExpr texpr && !resolvesAsType(texpr)) {
+                mr.setScope(asExpression(texpr.getType()));
+                scope = mr.getScope();
+            }
             ResolvedMethodDeclaration method = mr.resolve();
             boolean isStatic = method.isStatic();
             int paramOffset = 0;
             BoundReceiver boundReceiver = null;
-            if (scope instanceof TypeExpr texpr && resolvesAsType(texpr)) {
+            if (scope instanceof TypeExpr texpr) {
                 // T::m — static method of T, or unbound instance method.
                 if (isStatic) {
                     for (int i = 0; i < method.getNumberOfParams(); i++) {
@@ -327,12 +332,8 @@ public class LambdaReplacer extends JavaTransformerAbstract {
                     body = call;
                 }
             } else {
-                // Bound instance method: expr::m or this::m. The JavaParser fork lexes a
-                // simple-name receiver such as `s::isEmpty` as a TypeExpr; when that "type"
-                // does not resolve (it is a local variable), the receiver is the expression.
-                Expression receiverExpression = scope instanceof TypeExpr texpr
-                        ? new NameExpr(texpr.getType().asString())
-                        : scope.clone();
+                // Bound instance method: expr::m or this::m.
+                Expression receiverExpression = scope.clone();
                 for (int i = 0; i < method.getNumberOfParams(); i++) {
                     params.add(
                         new Parameter(typeOf(method.getParam(i).getType(), fi, mr), "p" + i));
@@ -364,12 +365,26 @@ public class LambdaReplacer extends JavaTransformerAbstract {
             // Copy the JML contract of the target method onto the synthetic lambda; the
             // desugaring step turns it into model methods on the generated class (6.2.5).
             LambdaContractSpec spec =
-                contractFromMethodReference(method, params, paramOffset, false);
+                contractFromMethodReference(method, params, paramOffset, false,
+                    sam.getNumberOfParams() > 0 && sam
+                            .getParam(sam.getNumberOfParams() - 1).getType().isArray());
             if (spec != null) {
                 lambda.setData(LambdaContractSpec.KEY, spec);
             }
             return lambda;
         }
+    }
+
+    /** The expression denoted by a receiver that was parsed as a type, e.g. {@code a.b}. */
+    private Expression asExpression(Type type) {
+        if (!type.isClassOrInterfaceType()) {
+            throw reportError(type, "Unsupported method reference receiver %s", type);
+        }
+        ClassOrInterfaceType name = type.asClassOrInterfaceType();
+        return name.getScope()
+                .<Expression>map(
+                    s -> new FieldAccessExpr(asExpression(s), name.getNameAsString()))
+                .orElseGet(() -> new NameExpr(name.getNameAsString()));
     }
 
     /**
@@ -542,7 +557,9 @@ public class LambdaReplacer extends JavaTransformerAbstract {
             return;
         }
         LambdaContractSpec spec =
-            contractFromMethodReference(ctor, lambda.getParameters(), 0, true);
+            contractFromMethodReference(ctor, lambda.getParameters(), 0, true,
+                lambda.getParameters().stream().reduce((first, last) -> last)
+                        .map(p -> p.getType().isArrayType()).orElse(false));
         if (spec != null) {
             lambda.setData(LambdaContractSpec.KEY, spec);
         }
@@ -553,7 +570,8 @@ public class LambdaReplacer extends JavaTransformerAbstract {
      * lambda expression (6.2.5). The clause text of the target method refers to the target
      * method's parameter names; these are renamed to the parameter names of the synthetic
      * lambda, which are the names the generated SAM method uses (Def. 8, cb). Returns
-     * {@code null} if the target method declares no contract.
+     * {@code null} if the target method declares no contract, or if its clauses cannot be
+     * transferred because the arguments are packed into a variable arity parameter.
      *
      * @param constructor whether the target is a constructor reference (then {@code this}/{@code
      *        super} of the clause text denote the object under construction, i.e. the result of
@@ -563,7 +581,13 @@ public class LambdaReplacer extends JavaTransformerAbstract {
      */
     private @Nullable LambdaContractSpec contractFromMethodReference(
             ResolvedMethodLikeDeclaration method, List<Parameter> params, int paramOffset,
-            boolean constructor) {
+            boolean constructor, boolean lastArgumentIsArray) {
+        int arity = method.getNumberOfParams();
+        if (arity > 0 && method.getParam(arity - 1).isVariadic()
+                && !(params.size() == arity + paramOffset && lastArgumentIsArray)) {
+            // The parameter name denotes the array, not the single argument passed for it.
+            return null;
+        }
         Optional<? extends Node> ast;
         try {
             ast = method.toAst();
