@@ -143,6 +143,16 @@ class LambdaReplacerTest {
     }
 
     @Test
+    void contractOfVariableArityTargetIsNotCopiedForPackedArguments() throws IOException {
+        CompilationUnit cu = transform("VarargsRef.java");
+        assertNoLambdasLeft(cu);
+        assertThat(generatedClasses(cu)).hasSize(2);
+        for (ClassOrInterfaceDeclaration local : generatedClasses(cu)) {
+            assertThat(local.containsData(LambdaContractSpec.KEY)).isFalse();
+        }
+    }
+
+    @Test
     void genericFunctionalInterfaceTypeArgumentsAreReified() throws IOException {
         CompilationUnit cu = transform("TestGeneric.java");
         assertNoLambdasLeft(cu);
