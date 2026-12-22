@@ -544,7 +544,13 @@ public final class JMLTransformer extends JavaTransformerAbstract {
         scope.qualifyTypes(declaration, td);
         String type = scope.unresolvableType(declaration);
         if (type != null) {
-            throw jmlError(td, declaration, "The type " + type + " of a ghost or model declaration"
+            // located at the declared name
+            Node written = declaration instanceof FieldDeclaration field
+                    ? field.getVariable(0).getName()
+                    : declaration instanceof MethodDeclaration method ? method.getName()
+                            : declaration;
+            setSourceFile(written, declaration);
+            throw jmlError(td, written, "The type " + type + " of a ghost or model declaration"
                 + " cannot be resolved with the package declaration and the imports of the .jml"
                 + " file (JLS 7.5).");
         }
