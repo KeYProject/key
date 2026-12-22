@@ -6,7 +6,9 @@ package de.uka.ilkd.key.java.loader;
 
 import java.net.URI;
 import java.util.ArrayList;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 
 import de.uka.ilkd.key.java.transformations.pipeline.JMLTransformer;
 
@@ -14,6 +16,7 @@ import com.github.javaparser.Range;
 import com.github.javaparser.ast.CompilationUnit;
 import com.github.javaparser.ast.Modifier;
 import com.github.javaparser.ast.Node;
+import com.github.javaparser.ast.body.BodyDeclaration;
 import com.github.javaparser.ast.jml.doc.JmlDoc;
 import com.github.javaparser.ast.jml.doc.JmlDocContainer;
 import com.github.javaparser.ast.jml.doc.JmlDocModifier;
@@ -32,6 +35,9 @@ public final class JmlFileOrigin {
 
     private final CompilationUnit unit;
     private final List<Origin> origins = new ArrayList<>();
+
+    /** The positions of the Java declarations, which the JML of another file must not move. */
+    private final Map<Node, Range> declarations = new IdentityHashMap<>();
 
     private JmlFileOrigin(CompilationUnit unit) {
         this.unit = unit;
@@ -56,6 +62,10 @@ public final class JmlFileOrigin {
                 }
             }
         });
+        if (!result.origins.isEmpty()) {
+            unit.walk(BodyDeclaration.class, declaration -> declaration.getRange()
+                    .ifPresent(range -> result.declarations.put(declaration, (Range) range)));
+        }
         return result;
     }
 
@@ -68,6 +78,8 @@ public final class JmlFileOrigin {
         if (origins.isEmpty()) {
             return;
         }
+        // the JML processing extends a declaration to the start of its contract
+        declarations.forEach(Node::setRange);
         unit.walk(node -> {
             if (isJmlNode(node)) {
                 node.getRange().ifPresent(range -> origins.stream()

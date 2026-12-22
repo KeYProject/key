@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import de.uka.ilkd.key.java.transformations.pipeline.JMLTransformer;
@@ -35,6 +36,7 @@ import com.github.javaparser.ast.jml.doc.JmlDocType;
 import com.github.javaparser.ast.nodeTypes.NodeWithModifiers;
 import com.github.javaparser.ast.nodeTypes.NodeWithParameters;
 import com.github.javaparser.jml.JmlDocSanitizer;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Rejects JML modifiers that would change a Java declaration. It reads the JML comments of a
@@ -113,14 +115,15 @@ public final class JmlModifierCheck {
             Node container = origins.get(doc);
             if (container.containsData(JMLTransformer.KEY_FIELD_GROUP)
                     && !modifiers(new NodeList<>(doc)).isEmpty()) {
-                issues.add(issue(doc, container, "The JML modifiers before the .jml declaration of"
-                    + " the fields "
-                    + String.join(", ", container.getData(JMLTransformer.KEY_FIELD_GROUP))
-                    + " would apply to the field declaration of the .java file, which declares "
-                    + field.getVariables().stream().map(VariableDeclarator::getNameAsString)
-                            .collect(Collectors.joining(", "))
-                    + ". The JML modifiers of a field declaration apply to all its fields; declare"
-                    + " these fields as the .java file does."));
+                issues.add(issue(doc, container, null,
+                    "The JML modifiers before the .jml declaration of"
+                        + " the fields "
+                        + String.join(", ", container.getData(JMLTransformer.KEY_FIELD_GROUP))
+                        + " would apply to the field declaration of the .java file, which declares "
+                        + field.getVariables().stream().map(VariableDeclarator::getNameAsString)
+                                .collect(Collectors.joining(", "))
+                        + ". The JML modifiers of a field declaration apply to all its fields; declare"
+                        + " these fields as the .java file does."));
             }
         }
     }
@@ -149,9 +152,10 @@ public final class JmlModifierCheck {
     private void check(Node declaration, NodeList<JmlDoc> comment, Node location, Node container) {
         List<JMLModifier> modifiers = modifiers(comment);
         if (!(declaration instanceof NodeWithModifiers<?>) && !modifiers.isEmpty()) {
-            issues.add(issue(location, container, "The JML modifiers " + modifiers.stream()
-                    .map(JMLModifier::toString).collect(Collectors.joining(", "))
-                + " stand before a declaration that cannot have modifiers."));
+            issues.add(issue(location, container, null,
+                "Modifiers before node that cannot have modifiers: " + modifiers.stream()
+                        .map(JMLModifier::toString).collect(Collectors.joining(", "))
+                    + "."));
             return;
         }
         for (JMLModifier modifier : modifiers) {
@@ -173,7 +177,7 @@ public final class JmlModifierCheck {
                 default -> null;
             };
             if (reason != null) {
-                issues.add(issue(location, container, reason));
+                issues.add(issue(location, container, modifier.toString(), reason));
             }
         }
     }
@@ -193,10 +197,22 @@ public final class JmlModifierCheck {
         return result;
     }
 
-    private BuildingIssue issue(Node location, Node container, String reason) {
+    private BuildingIssue issue(Node location, Node container, @Nullable String word,
+            String reason) {
         Position position = location.getRange()
                 .map(range -> Position.newOneBased(range.begin.line, range.begin.column))
                 .orElse(Position.UNDEFINED);
+        if (word != null && location instanceof JmlDoc doc) {
+            position = positionOf(word, doc, position);
+        } else if (word != null && location instanceof Modifier modifier
+                && modifier.getKeyword() instanceof JmlDocModifier comment) {
+            for (JmlDoc doc : comment.getJmlComments()) {
+                position = doc.getRange()
+                        .map(range -> positionOf(word, doc,
+                            Position.newOneBased(range.begin.line, range.begin.column)))
+                        .orElse(position);
+            }
+        }
         String source = unit.getStorage().map(storage -> storage.getPath().toString())
                 .orElse("<unknown>");
         for (Node node = container; node != null; node = node.getParentNode().orElse(null)) {
@@ -206,6 +222,20 @@ public final class JmlModifierCheck {
             }
         }
         return new BuildingIssue(reason, null, false, position, source);
+    }
+
+    /** The position of a word of a comment that starts at the given position. */
+    private static Position positionOf(String word, JmlDoc comment, Position start) {
+        String content = comment.getContent();
+        var matcher = Pattern.compile("\\b" + word + "\\b").matcher(content);
+        if (!matcher.find()) {
+            return start;
+        }
+        String before = content.substring(0, matcher.start());
+        int lineBreaks = (int) before.chars().filter(c -> c == '\n').count();
+        int column = lineBreaks == 0 ? start.column() + before.length()
+                : before.length() - before.lastIndexOf('\n');
+        return Position.newOneBased(start.line() + lineBreaks, column);
     }
 
     private static String describe(Node declaration) {

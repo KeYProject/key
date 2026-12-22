@@ -536,6 +536,10 @@ public final class CompilationUnitMerger {
     private static final DataKey<BodyDeclaration<?>> SPECIFIES = new DataKey<>() {
     };
 
+    /** The JML modifier errors of a {@code .jml} declaration without written Java declaration. */
+    private static final DataKey<BuildingExceptions> MODIFIER_ERRORS = new DataKey<>() {
+    };
+
     private static final DataKey<List<PendingJml>> PENDING_JML = new DataKey<>() {
     };
 
@@ -593,6 +597,9 @@ public final class CompilationUnitMerger {
                     pending.description(), pending.jmlUnit()));
                 continue;
             }
+            if (pending.declaration().containsData(MODIFIER_ERRORS)) {
+                throw pending.declaration().getData(MODIFIER_ERRORS);
+            }
             transferJml(pending.declaration(), target, pending.jmlUnit(), issues);
             if (pending.declaration() instanceof NodeWithContracts<?> from
                     && target instanceof NodeWithContracts<?> to) {
@@ -643,6 +650,12 @@ public final class CompilationUnitMerger {
                 pending.jmlUnit().getStorage()
                         .ifPresent(it -> holderUnit.setStorage(it.getPath()));
                 holderUnit.addType(holder);
+                try {
+                    // reported only if the type declares the member, see attachPendingJml
+                    JmlModifierCheck.check(holderUnit);
+                } catch (BuildingExceptions e) {
+                    declaration.setData(MODIFIER_ERRORS, e);
+                }
                 processJml.accept(holderUnit);
 
                 for (BodyDeclaration<?> member : new ArrayList<>(holder.getMembers())) {
