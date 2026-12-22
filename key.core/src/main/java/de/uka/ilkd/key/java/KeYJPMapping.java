@@ -63,10 +63,8 @@ public class KeYJPMapping {
     private final Set<String> packageNames;
 
     /**
-     * Identifies the proof environment whose contracts are attached to the Java AST declarations.
-     * A copy gets its own domain (with a copy of the source contracts) so that attaching or
-     * disposing contracts in one environment does not affect another, even though the AST nodes
-     * themselves are shared across copies.
+     * The contracts of this proof environment. A copy gets its own domain (with a copy of the
+     * source contracts), although the AST nodes themselves are shared across copies.
      */
     private final JavaDeclaration.ContractDomain contractDomain;
 
