@@ -357,7 +357,6 @@ jmlprimary
   | safe_math_expression                                                              #primarySafeMathExpression
   | java_math_expression                                                              #primaryJavaMathExpression
   | beforeexpression                                                                  #pignore6
-  | atexpression                                                                      #pignore6b
   | transactionUpdated                                                                #pignore7
   | BACKUP LPAREN expression RPAREN                                                   #primaryBackup
   | PERMISSION LPAREN expression RPAREN                                               #primaryPermission
@@ -428,7 +427,6 @@ java_math_expression: (JAVA_MATH LPAREN expression RPAREN);
 safe_math_expression: (SAFE_MATH LPAREN expression RPAREN);
 bigint_math_expression: (BIGINT_MATH LPAREN expression RPAREN);
 beforeexpression: (BEFORE LPAREN expression RPAREN);
-atexpression: AT LPAREN exp=expression COMMA heap=expression RPAREN;
 bsumterm: LPAREN BSUM quantifiedvardecls SEMI (expression SEMI expression SEMI expression) RPAREN;
 seqdefterm: LPAREN SEQDEF quantifiedvardecls SEMI (expression SEMI expression SEMI expression) RPAREN;
 quantifiedvardecls: typespec quantifiedvariabledeclarator (COMMA quantifiedvariabledeclarator)*;
