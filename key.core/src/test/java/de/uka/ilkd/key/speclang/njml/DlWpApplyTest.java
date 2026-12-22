@@ -15,11 +15,19 @@ import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.NamespaceSet;
+import de.uka.ilkd.key.logic.op.ProgramVariable;
 import de.uka.ilkd.key.nparser.KeyIO;
+import de.uka.ilkd.key.proof.Goal;
+import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.rule.Taclet;
+import de.uka.ilkd.key.rule.TacletApp;
+import de.uka.ilkd.key.rule.inst.SVInstantiations;
 import de.uka.ilkd.key.speclang.Contract;
 
+import org.key_project.logic.PosInTerm;
 import org.key_project.logic.op.Function;
+import org.key_project.prover.proof.rulefilter.TacletFilter;
+import org.key_project.prover.sequent.PosInOccurrence;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -161,6 +169,67 @@ class DlWpApplyTest {
                 services);
             assertTrue(containsFunction(pre, "wp_apply"),
                 "requires clause should contain function wp_apply, but was: " + pre);
+        }
+    }
+
+    /**
+     * The rule file must also be loadable after JML translation has used {@code wp_apply}, as when
+     * a user loads it into a running proof.
+     */
+    @Test
+    void wpRulesLoadAfterJmlTranslation() throws Exception {
+        final Path javaFile = writeIntFunction(INT_FUNCTION_JAVA);
+        try (KeYEnvironment<?> env = KeYEnvironment.load(javaFile)) {
+            assertEquals(2, parseWpApplyRules(env).size());
+        }
+    }
+
+    /**
+     * Applies {@code wp_dep_contract} to the succedent of the only open goal, taking the given
+     * program variable as second heap.
+     */
+    private static void applyDependencyContract(KeYEnvironment<?> env, Taclet taclet,
+            String heapName) {
+        final Proof proof = env.getLoadedProof();
+        final Services services = env.getServices();
+        final Goal goal = proof.openGoals().head();
+        goal.addTaclet(taclet, SVInstantiations.EMPTY_SVINSTANTIATIONS, true);
+        final var position = new PosInOccurrence(goal.sequent().succedent().get(0),
+            PosInTerm.getTopLevel(), false);
+        TacletApp app = goal.ruleAppIndex()
+                .getTacletAppAt(TacletFilter.TRUE, position, services).stream()
+                .filter(a -> a.taclet().name().equals(taclet.name()))
+                .findFirst().orElseThrow();
+        final var h2 = app.uninstantiatedVars().stream()
+                .filter(sv -> sv.name().toString().equals("h2"))
+                .findFirst().orElseThrow();
+        final var heap = (ProgramVariable) goal.getLocalNamespaces().programVariables()
+                .lookup(heapName);
+        app = app.addInstantiation(h2, services.getTermBuilder().var(heap), true, services)
+                .tryToInstantiate(services);
+        assertNotNull(app);
+        goal.apply(app);
+    }
+
+    /**
+     * {@code wp_dep_contract} must not relate two arbitrary heaps: knowing {@code wp_apply} in
+     * {@code h2} says nothing about {@code h1} unless the heaps are shown to agree.
+     */
+    @Test
+    void wpDependencyContractRequiresTheHeapsToAgree() throws Exception {
+        writeIntFunction(INT_FUNCTION_PLAIN_JAVA);
+        final Path problem = tempDir.resolve("problem.key");
+        Files.writeString(problem, """
+                \\javaSource ".";
+                \\programVariables { Heap h1; Heap h2; java.lang.Object f; int a; }
+                \\problem { wp_apply(h2, f, a) -> wp_apply(h1, f, a) }
+                """);
+        try (var env = KeYEnvironment.load(problem)) {
+            final Proof proof = env.getLoadedProof();
+            env.getProofControl().startAndWaitForAutoMode(proof);
+            applyDependencyContract(env, parseWpApplyRules(env).get(0), "h2");
+            env.getProofControl().startAndWaitForAutoMode(proof);
+            assertFalse(proof.closed(), "wp_dep_contract proved an arbitrary heap dependency");
         }
     }
 }
