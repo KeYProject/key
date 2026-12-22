@@ -127,6 +127,11 @@ class JmlAstTranslator {
     // -------------------------------------------------------------------------
 
     Object interpret(JmlAst ast) {
+        var file = ast.getLocation().getFileUri();
+        if (file != null) {
+            // a .jml file has its own imports, see JmlScope
+            resolverManager.setSourceName(file.toString());
+        }
         if (ast.synthetic != null) {
             return switch (ast.synthetic) {
                 case ASSIGNABLE_NOTHING -> new SLExpression(
