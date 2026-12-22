@@ -18,6 +18,7 @@ import de.uka.ilkd.key.util.HelperClassForTests;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -111,6 +112,42 @@ class GhostLabelTest {
                 "a client using the callee contract must prove");
             assertTrue(proves(env, contract(env, "Client::inlineCaller")),
                 "inlining a method with a ghost label and assertion must keep snapshots consistent");
+        }
+    }
+
+    @Test
+    void ghostLabelSnapshotIsFreshPerContractApplication() throws Exception {
+        try (KeYEnvironment<?> env =
+            KeYEnvironment.load(resource("contractfresh/ContractFreshness.java"))) {
+            assertFalse(proves(env, contract(env, "ContractFreshness::badAssert")),
+                "each contract application must use fresh snapshot variables, so x == 3 is not provable");
+        }
+    }
+
+    @Test
+    void oldWithVariableNotVisibleAtGhostLabelIsRejected() {
+        assertThrows(ProblemLoaderException.class,
+            () -> KeYEnvironment.load(resource("unmapped/UnmappedLabel.java")).dispose());
+    }
+
+    @Test
+    void enhancedForVariableIsSnapshotted() throws Exception {
+        try (KeYEnvironment<?> env =
+            KeYEnvironment.load(resource("enhancedfor/EnhancedForLabel.java"))) {
+            var kjt = env.getJavaInfo().getAllKeYJavaTypes().stream()
+                    .filter(it -> "EnhancedForLabel".equals(it.getFullName())).findFirst()
+                    .orElseThrow();
+            IProgramMethod method =
+                env.getJavaInfo().getAllProgramMethodsLocallyDeclared(kjt).stream()
+                        .filter(it -> "run".equals(it.getName())).findFirst().orElseThrow();
+            JavaASTCollector collector =
+                new JavaASTCollector(method.getBody(), GhostLabelStatement.class);
+            collector.start();
+            GhostLabelStatement label = (GhostLabelStatement) collector.getNodes().head();
+            var spec = env.getServices().getSpecificationRepository().getGhostLabelSpec(label);
+            assertTrue(spec.snapshots().keySet().stream()
+                    .anyMatch(v -> "v".equals(v.name().toString())),
+                "the enhanced-for variable must be part of the ghost label snapshot");
         }
     }
 }

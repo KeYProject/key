@@ -134,4 +134,12 @@ public interface FunctionalOperationContract extends OperationContract {
     boolean hasResultVar();
 
     IProgramMethod getProgramMethod();
+
+    /**
+     * Returns the ghost label snapshot variables mentioned by this contract. Each contract
+     * application must replace them by fresh variables.
+     */
+    default ImmutableList<LocationVariable> getGhostLabelVars() {
+        return ImmutableList.nil();
+    }
 }
