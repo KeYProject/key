@@ -11,9 +11,8 @@ import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
 
 /**
- * Proves the problems on initializers, constants and inherited fields in
- * {@code testcase/javaSemantics}. Each subfolder holds the problems of one topic and the sources
- * they load.
+ * Proves the problems in {@code testcase/javaSemantics}. Each subfolder holds the problems of one
+ * topic and the sources they load.
  */
 public class JavaSemanticsTest extends ProblemFolderTest {
 
@@ -79,5 +78,11 @@ public class JavaSemanticsTest extends ProblemFolderTest {
     @TestFactory
     Stream<DynamicTest> switchString() throws Exception {
         return problems("switchString");
+    }
+
+    /** The assignable clause of a loop is evaluated in the state before the loop. */
+    @TestFactory
+    Stream<DynamicTest> loopInvariants() throws Exception {
+        return problems("loopInvariants");
     }
 }

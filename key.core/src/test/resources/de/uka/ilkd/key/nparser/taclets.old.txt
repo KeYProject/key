@@ -35239,7 +35239,7 @@ logTimesBaseConcrete {
       \getFreeInvariant(#loopStmt, #box, freeInv),
       \getInvariant(#loopStmt, #box, inv),
       \hasInvariant(#loopStmt,#box),
-      \newLocalVars(#localVarDeclsBefore_LOOP, #updateBefore_LOOP, #updateFrame_LOOP, #body),
+      \newLocalVars(#localVarDeclsBefore_LOOP, #updateBefore_LOOP, #updateFrame_LOOP, #loopStmt),
       \storeStmtIn(#loopStmt,
       \modality{#box}{
           while (#nse) #body
@@ -35345,7 +35345,7 @@ logTimesBaseConcrete {
       \getInvariant(#loopStmt, #dia, inv),
       \getVariant(#loopStmt, variantTerm),
       \hasInvariant(#loopStmt,#dia),
-      \newLocalVars(#localVarDeclsBefore_LOOP, #updateBefore_LOOP, #updateFrame_LOOP, #body),
+      \newLocalVars(#localVarDeclsBefore_LOOP, #updateBefore_LOOP, #updateFrame_LOOP, #loopStmt),
       \storeStmtIn(#loopStmt,
       \modality{#dia}{
           while (#nse) #body

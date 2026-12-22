@@ -30,7 +30,7 @@ import org.key_project.prover.rules.instantiation.MatchResultInfo;
 import org.key_project.util.collection.*;
 
 /**
- * For the loop scope rule, if a local program variable that may be altered by the loop body appears
+ * For the loop scope rule, if a local program variable that may be altered by the loop appears
  * in the frame condition,
  * it is necessary to use the value <i>before</i> the loop first executes in the frame condition.
  * <br>
@@ -56,16 +56,16 @@ public class NewLocalVarsCondition implements VariableCondition {
      */
     private final SchemaVariable updateFrameSV;
     /**
-     * The loop body.
+     * The loop. Its condition can also modify local variables.
      */
-    private final SchemaVariable bodySV;
+    private final SchemaVariable loopSV;
 
     public NewLocalVarsCondition(SchemaVariable varDeclsSV, SchemaVariable updateBeforeSV,
-            SchemaVariable updateFrameSV, SchemaVariable bodySV) {
+            SchemaVariable updateFrameSV, SchemaVariable loopSV) {
         this.varDeclsSV = varDeclsSV;
         this.updateBeforeSV = updateBeforeSV;
         this.updateFrameSV = updateFrameSV;
-        this.bodySV = bodySV;
+        this.loopSV = loopSV;
     }
 
     @Override
@@ -76,12 +76,12 @@ public class NewLocalVarsCondition implements VariableCondition {
         if (svInst.getInstantiation(varDeclsSV) != null) {
             return matchCond;
         }
-        var body = (Statement) svInst.getInstantiation(bodySV);
-        if (body == null) {
+        var loop = (Statement) svInst.getInstantiation(loopSV);
+        if (loop == null) {
             return matchCond;
         }
 
-        var vars = MiscTools.getLocalOuts(body, services);
+        var vars = MiscTools.getLocalOuts(loop, services);
         List<VariableDeclaration> decls = new ArrayList<>(vars.size());
         ImmutableList<JTerm> updatesBefore = ImmutableList.nil();
         ImmutableList<JTerm> updatesFrame = ImmutableList.nil();
@@ -140,6 +140,6 @@ public class NewLocalVarsCondition implements VariableCondition {
     @Override
     public String toString() {
         return "\\newLocalVars(" + varDeclsSV + ", " + updateBeforeSV + ", " + updateFrameSV + ", "
-            + bodySV + ")";
+            + loopSV + ")";
     }
 }
