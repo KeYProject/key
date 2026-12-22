@@ -5,7 +5,7 @@ public final class SimpleRecord extends Record {
     private final /*@ nullable */ String name;
 
     @javax.annotation.processing.Generated("RecordClassBuilder")
-    public final String name() {
+    public final /*@ nullable */ String name() {
         return name;
     }
 
@@ -15,7 +15,7 @@ public final class SimpleRecord extends Record {
 
     /*@ public normal_behavior
         requires true;
-        ensures ((this == o) || (o instanceof SimpleRecord && o != null && this.name == ((SimpleRecord) o).name) || (o instanceof SimpleRecord && o != null && (this.name != null ? (this.name.equals(((SimpleRecord) o).name)) : (o.name == null)))) <==> \result;
+        ensures ((this == o) || (o instanceof SimpleRecord && o != null && this.name == ((SimpleRecord) o).name) || (o instanceof SimpleRecord && o != null && (this.name != null ? (this.name.equals(((SimpleRecord) o).name)) : (((SimpleRecord) o).name == null)))) <==> \result;
         ensures hashCode() != o.hashCode() ==> !\result;
         ensures o == null ==> !\result;
         assignable \strictly_nothing;
@@ -41,10 +41,6 @@ public final class SimpleRecord extends Record {
         return "SimpleRecord[" + "name=" + name + "]";
     }
 
-    SimpleRecord(String name) {
-        this.name = name;
-    }
-
     @javax.annotation.processing.Generated()
     static private boolean $classInitializationInProgress;
 
@@ -62,4 +58,11 @@ public final class SimpleRecord extends Record {
 
     @javax.annotation.processing.Generated()
     static public /*@ model */ boolean $staticInv_free;
+
+    public static SimpleRecord $allocate();
+
+    void $init(String name) {
+        super.$init();
+        this.name = name;
+    }
 }

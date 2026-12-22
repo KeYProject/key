@@ -19,43 +19,33 @@ final class CompactWithJml extends Record {
       @   signals_only IllegalArgumentException;
       @*/
 
-    /*@ public  normal_behavior 
-      @ requires value >= 0;
-      @ ensures value == this.value;
-
-      @*/
-    /*@ public  exceptional_behavior 
-      @ requires value < 0;
-      @ signals_only IllegalArgumentException;
-
-      @*/
     public CompactWithJml(int value) {
         {
             if (value < 0)
                 throw new IllegalArgumentException("negative");
         }
-        //Created by RecordClassBuilder.java:242
+        //Created by RecordClassBuilder.java:219
         this.value = value;
     }
 
-    /*@ public  normal_behavior 
-      @ requires true;
-      @ ensures ((this == o) || (o instanceof CompactWithJml && o == null && this.value == ((CompactWithJml) o).value) || (o instanceof CompactWithJml && o == null && (value == ((CompactWithJml) o).value)))<==>\result;
-      @ ensures hashCode() == o.hashCode() ==> !\result;
-      @ ensures o == null ==> !\result;
-      @ assignable \strictly_nothing;
-
-      @*/
+    /*@ public normal_behavior
+        requires true;
+        ensures ((this == o) || (o instanceof CompactWithJml && o != null && this.value == ((CompactWithJml) o).value) || (o instanceof CompactWithJml && o != null && (value == ((CompactWithJml) o).value))) <==> \result;
+        ensures hashCode() != o.hashCode() ==> !\result;
+        ensures o == null ==> !\result;
+        assignable \strictly_nothing;
+        
+    */
     @Override()
     @javax.annotation.processing.Generated("RecordClassBuilder")
     public final boolean equals(java.lang.Object o);
 
-    /*@ public  normal_behavior 
-      @ ensures true;
-      @ requires true;
-      @ assignable \strictly_nothing;
-
-      @*/
+    /*@ public normal_behavior
+        ensures true;
+        requires true;
+        assignable \strictly_nothing;
+        
+    */
     @Override()
     @javax.annotation.processing.Generated("RecordClassBuilder")
     public final int hashCode();
@@ -92,7 +82,7 @@ final class CompactWithJml extends Record {
             if (value < 0)
                 throw new IllegalArgumentException("negative");
         }
-        //Created by RecordClassBuilder.java:242
+        //Created by RecordClassBuilder.java:219
         this.value = value;
     }
 }

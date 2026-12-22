@@ -21,7 +21,6 @@ import com.github.javaparser.ast.NodeList;
 import com.github.javaparser.ast.body.*;
 import com.github.javaparser.ast.expr.*;
 import com.github.javaparser.ast.jml.doc.JmlDocDeclaration;
-import com.github.javaparser.ast.jml.doc.JmlDocModifier;
 import com.github.javaparser.ast.nodeTypes.NodeWithSimpleName;
 import com.github.javaparser.ast.stmt.ReturnStmt;
 import com.github.javaparser.ast.stmt.Statement;
@@ -193,11 +192,8 @@ public class RecordClassBuilder extends JavaTransformerAbstract {
         accessor.addModifier(PUBLIC);
         accessor.getModifiers().add(JavaTransformer.addedByKey(new Modifier(FINAL)));
         accessor.setAnnotations(propagatedAnnotations(component, ElementType.METHOD));
-        for (var modifier : component.getModifiers()) {
-            if (modifier.getKeyword() instanceof JmlDocModifier) {
-                accessor.getModifiers().add(modifier.clone());
-            }
-        }
+        // a record component has no Java modifiers, so all of them are JML modifiers
+        component.getModifiers().forEach(it -> accessor.getModifiers().add(it.clone()));
         accessor.getBody().get().addStatement(new ReturnStmt(component.getNameAsExpression()));
         return accessor;
     }
