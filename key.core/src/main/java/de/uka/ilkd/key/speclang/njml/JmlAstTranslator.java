@@ -748,17 +748,20 @@ class JmlAstTranslator {
                 }
             }
         }
+        SLExpression result = null;
         try {
-            return lookupIdentifier(qualifiedName(e), null, null, e);
+            result = lookupIdentifier(qualifiedName(e), null, null, e);
         } catch (RuntimeException ex) {
             if (receiver != null) {
                 throw ex;
             }
+        }
+        if (result == null && receiver == null) {
             raiseError(e,
                 format("Cannot resolve '%s'. No variable, field, model field, or type with this "
                     + "name is in scope here (check for typos).", qualifiedName(e)));
         }
-        return null;
+        return result;
     }
 
     private SLExpression acceptOrNull(Expression expr) {
