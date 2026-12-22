@@ -23,6 +23,7 @@ import de.uka.ilkd.key.java.ast.declaration.Modifier;
 import de.uka.ilkd.key.java.ast.declaration.VariableSpecification;
 import de.uka.ilkd.key.java.ast.reference.TypeRef;
 import de.uka.ilkd.key.java.loader.*;
+import de.uka.ilkd.key.java.loader.JmlFileOrigin;
 import de.uka.ilkd.key.java.loader.JmlModifierCheck;
 import de.uka.ilkd.key.java.transformations.KeYJavaPipeline;
 import de.uka.ilkd.key.java.transformations.pipeline.ConstantStringExpressionEvaluator;
@@ -359,7 +360,9 @@ public class JavaService {
             if (ProofIndependentSettings.DEFAULT_INSTANCE.getGeneralSettings().isUseJML()) {
                 JmlModifierCheck.check(unit);
             }
+            var origin = JmlFileOrigin.of(unit);
             unwrapParseResult(String.valueOf(file), programFactory.processJml(unit));
+            origin.apply();
         }
     }
 

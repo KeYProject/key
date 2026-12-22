@@ -20,6 +20,7 @@ import de.uka.ilkd.key.java.ast.declaration.VariableSpecification;
 import de.uka.ilkd.key.java.ast.reference.TypeRef;
 import de.uka.ilkd.key.java.ast.reference.TypeReference;
 import de.uka.ilkd.key.java.ast.statement.*;
+import de.uka.ilkd.key.java.transformations.pipeline.JMLTransformer;
 import de.uka.ilkd.key.java.transformations.pipeline.PipelineConstants;
 import de.uka.ilkd.key.ldt.HeapLDT;
 import de.uka.ilkd.key.ldt.HeapLDT.SplitFieldName;
@@ -58,6 +59,7 @@ import org.key_project.util.parsing.Location;
 
 import com.github.javaparser.ast.jml.body.JmlClassAccessibleDeclaration;
 import com.github.javaparser.ast.jml.body.JmlClassExprDeclaration;
+import com.github.javaparser.ast.jml.body.JmlMethodDeclaration;
 import com.github.javaparser.ast.jml.body.JmlRepresentsDeclaration;
 import com.github.javaparser.ast.jml.clauses.ContractType;
 import com.github.javaparser.ast.jml.clauses.JmlContract;
@@ -1469,13 +1471,30 @@ public class JMLSpecFactory {
         }
 
         ImmutableSet<Contract> result = DefaultImmutableSet.nil();
+        ImmutableList<String> parameterNames = specParameterNames(pm);
         for (TextualJMLSpecCase specCase : JmlAstAdapter.toSpecCases(specification)) {
+            specCase.setParameterNames(parameterNames);
             if (modelMethodDefinition != null) {
                 specCase.addClause(TextualJMLSpecCase.ClauseHd.AXIOMS, modelMethodDefinition);
             }
             result = result.union(enrichOperationContract(pm, specCase, addInvariant));
         }
         return result;
+    }
+
+    /**
+     * Returns the names under which the specification of a method refers to its parameters, if the
+     * specification was merged from a {@code .jml} file that names them differently, or
+     * {@code null}.
+     */
+    private @Nullable ImmutableList<String> specParameterNames(IProgramMethod pm) {
+        var node = services.getJavaInfo().rec2key().nodeFromKeY(pm.getMethodDeclaration());
+        if (node instanceof JmlMethodDeclaration wrapper) {
+            node = wrapper.getMethodDeclaration();
+        }
+        return node != null && node.containsData(JMLTransformer.KEY_SPEC_PARAMETER_NAMES)
+                ? node.getData(JMLTransformer.KEY_SPEC_PARAMETER_NAMES)
+                : null;
     }
 
     /**
@@ -1584,7 +1603,9 @@ public class JMLSpecFactory {
                 // no additional precondition for primitive types!
                 // createNonNullPos... takes care of that
                 final ImmutableSet<JmlAst> nonNullParams =
-                    JMLSpecExtractor.createNonNullPositionedString(paramDecl.getName(),
+                    JMLSpecExtractor.createNonNullPositionedString(
+                        specCase.getParameterNames() == null ? paramDecl.getName()
+                                : specCase.getParameterNames().get(j),
                         paramDecl.getProgramVariable().getKeYJavaType(), false, location, services);
                 for (JmlAst nonNull : nonNullParams) {
                     specCase.addClause(REQUIRES, nonNull);

@@ -5,12 +5,14 @@
 package de.uka.ilkd.key.java.transformations.pipeline;
 
 import java.net.URI;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 
+import de.uka.ilkd.key.java.loader.JmlScope;
 import de.uka.ilkd.key.settings.ProofIndependentSettings;
 import de.uka.ilkd.key.speclang.jml.pretranslation.JMLModifier;
 import de.uka.ilkd.key.speclang.njml.JmlFacade;
@@ -56,6 +58,10 @@ import com.github.javaparser.ast.stmt.BlockStmt;
 import com.github.javaparser.ast.stmt.IfStmt;
 import com.github.javaparser.ast.stmt.LabeledStmt;
 import com.github.javaparser.ast.stmt.Statement;
+import com.github.javaparser.ast.type.ArrayType;
+import com.github.javaparser.ast.type.ClassOrInterfaceType;
+import com.github.javaparser.ast.type.Type;
+import com.github.javaparser.resolution.UnsolvedSymbolException;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -218,6 +224,9 @@ public final class JMLTransformer extends JavaTransformerAbstract {
                     method.setData(KEY_JML_WRAPPER, methodDecl);
                     transformCallableBody(method);
                     replaceMember(td, methodDecl, method);
+                    setSourceFile(method, methodDecl);
+                    qualifyTypes(method, td);
+                    checkNoMethodOfSameErasure(td, method);
                 }
                 // Ghost/model field declarations: unwrap and remember the wrapper.
                 //
@@ -254,6 +263,9 @@ public final class JMLTransformer extends JavaTransformerAbstract {
                             decl.addModifier(Modifier.DefaultKeyword.STATIC);
                         }
                         replaceMember(td, fieldDecl, decl);
+                        setSourceFile(decl, fieldDecl);
+                        qualifyTypes(decl, td);
+                        checkNoFieldOfSameName(td, decl);
                         initialize(td, decl);
                     }
                 }
@@ -453,6 +465,7 @@ public final class JMLTransformer extends JavaTransformerAbstract {
             }
             var target = new NameExpr(variable.getNameAsString());
             var assign = new AssignExpr(target, initializer.clone(), AssignExpr.Operator.ASSIGN);
+            setSourceFile(assign, field);
             var set = new JmlExpressionStmt(new NodeList<>(), JmlStmtKind.SET, assign);
             variable.getRange().ifPresent(range -> {
                 target.setRange(range);
@@ -506,12 +519,111 @@ public final class JMLTransformer extends JavaTransformerAbstract {
         }
     }
 
+    private static void setSourceFile(Node node, Node origin) {
+        if (origin.containsData(KEY_SOURCE_FILE)) {
+            node.setData(KEY_SOURCE_FILE, origin.getData(KEY_SOURCE_FILE));
+        }
+    }
+
+    /**
+     * Qualifies the types of a ghost or model declaration that the {@code .jml} file of a type
+     * writes: their names are resolved with the imports of the {@code .jml} file, not with those
+     * of the {@code .java} file, of whose declaration they become a member (JLS 7.5).
+     */
+    private static void qualifyTypes(BodyDeclaration<?> declaration, TypeDeclaration<?> td) {
+        if (!declaration.containsData(KEY_SOURCE_FILE) || !td.containsData(JmlScope.KEY)) {
+            return;
+        }
+        JmlScope scope = td.getData(JmlScope.KEY);
+        if (!scope.isScopeOf(declaration.getData(KEY_SOURCE_FILE).toString())) {
+            return;
+        }
+        scope.qualifyTypes(declaration, td);
+        String type = scope.unresolvableType(declaration);
+        if (type != null) {
+            throw jmlError(td, declaration, "The type " + type + " of a ghost or model declaration"
+                + " cannot be resolved with the package declaration and the imports of the .jml"
+                + " file (JLS 7.5).");
+        }
+    }
+
+    /**
+     * Java forbids two fields of one name in a type (JLS 8.3), JML forbids a JML declaration that
+     * Java would forbid (JML RM 4.4).
+     */
+    private static void checkNoFieldOfSameName(TypeDeclaration<?> td, FieldDeclaration field) {
+        for (VariableDeclarator variable : field.getVariables()) {
+            String name = variable.getNameAsString();
+            long count = td.getFields().stream().flatMap(it -> it.getVariables().stream())
+                    .filter(it -> it.getNameAsString().equals(name)).count();
+            if (count > 1) {
+                throw jmlError(td, field, "The type " + td.getNameAsString() + " already declares"
+                    + " a field " + name + ". A ghost or model field needs a name that no other"
+                    + " field of its type has.");
+            }
+        }
+    }
+
+    /**
+     * Java forbids two methods with the same name and the same erasures of the parameter types
+     * (JLS 8.4.2, 8.4.8.3), JML forbids a JML declaration that Java would forbid (JML RM 4.4).
+     */
+    private static void checkNoMethodOfSameErasure(TypeDeclaration<?> td,
+            MethodDeclaration method) {
+        List<String> erasures = parameterErasures(method);
+        if (erasures == null) {
+            return;
+        }
+        for (MethodDeclaration other : td.getMethodsByName(method.getNameAsString())) {
+            if (other != method && erasures.equals(parameterErasures(other))) {
+                throw jmlError(td, method, "The type " + td.getNameAsString() + " already declares"
+                    + " a method " + method.getNameAsString() + " with the parameter types "
+                    + erasures + ". A model method needs a signature that no other method of its"
+                    + " type has.");
+            }
+        }
+    }
+
+    /**
+     * Returns the erasures of the parameter types of a method, or {@code null} if a type cannot be
+     * resolved.
+     */
+    private static @Nullable List<String> parameterErasures(MethodDeclaration method) {
+        List<String> result = new ArrayList<>();
+        for (Parameter parameter : method.getParameters()) {
+            String erasure = erasure(parameter.getType());
+            if (erasure == null) {
+                return null;
+            }
+            result.add(parameter.isVarArgs() ? erasure + "[]" : erasure);
+        }
+        return result;
+    }
+
+    private static @Nullable String erasure(Type type) {
+        if (type instanceof ArrayType array) {
+            String component = erasure(array.getComponentType());
+            return component == null ? null : component + "[]";
+        }
+        if (type instanceof ClassOrInterfaceType named
+                && named.getNameAsString().startsWith("\\")) {
+            return named.getNameAsString();
+        }
+        try {
+            return type.resolve().erasure().describe();
+        } catch (UnsolvedSymbolException e) {
+            return null;
+        }
+    }
+
     private static BuildingExceptions jmlError(TypeDeclaration<?> td, Node node, String message) {
         var position = node.getRange()
                 .map(range -> Position.newOneBased(range.begin.line, range.begin.column))
                 .orElse(Position.UNDEFINED);
-        var source = td.findCompilationUnit().flatMap(CompilationUnit::getStorage)
-                .map(storage -> storage.getPath().toString()).orElse("<unknown>");
+        var source = node.containsData(KEY_SOURCE_FILE)
+                ? Path.of(node.getData(KEY_SOURCE_FILE)).toString()
+                : td.findCompilationUnit().flatMap(CompilationUnit::getStorage)
+                        .map(storage -> storage.getPath().toString()).orElse("<unknown>");
         return new BuildingExceptions(
             List.of(new BuildingIssue(message, null, false, position, source)));
     }
