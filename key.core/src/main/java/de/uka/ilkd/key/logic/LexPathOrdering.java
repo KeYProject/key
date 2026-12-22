@@ -24,7 +24,7 @@ import org.key_project.logic.op.QuantifiableVariable;
 import org.key_project.logic.sort.Sort;
 import org.key_project.util.collection.ImmutableList;
 
-import static de.uka.ilkd.key.proof.mgt.SpecificationRepository.LIMIT_SUFFIX;
+import static de.uka.ilkd.key.util.LimitedObservers.LIMIT_SUFFIX;
 
 /**
  *
