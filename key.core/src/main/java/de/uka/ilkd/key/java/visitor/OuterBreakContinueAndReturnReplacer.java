@@ -5,7 +5,7 @@
 package de.uka.ilkd.key.java.visitor;
 
 import java.util.ArrayDeque;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Map.Entry;
 
@@ -440,7 +440,7 @@ public class OuterBreakContinueAndReturnReplacer extends JavaASTVisitor {
             statements.add(x.getBody());
         }
 
-        Map<ProgramVariable, ProgramVariable> oldFlags = new HashMap<>();
+        Map<ProgramVariable, ProgramVariable> oldFlags = new LinkedHashMap<>();
 
         {
             for (ProgramVariable flag : breakFlags.values()) {
