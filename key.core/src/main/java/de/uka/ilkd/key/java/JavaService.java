@@ -356,14 +356,19 @@ public class JavaService {
      */
     private void processJml(List<CompilationUnit> units) {
         for (CompilationUnit unit : units) {
-            var file = unit.getStorage().map(storage -> storage.getPath()).orElse(null);
-            if (ProofIndependentSettings.DEFAULT_INSTANCE.getGeneralSettings().isUseJML()) {
-                JmlModifierCheck.check(unit);
-            }
-            var origin = JmlFileOrigin.of(unit);
-            unwrapParseResult(String.valueOf(file), programFactory.processJml(unit));
-            origin.apply();
+            CompilationUnitMerger.processPendingJml(unit, this::processJml);
+            processJml(unit);
         }
+    }
+
+    private void processJml(CompilationUnit unit) {
+        var file = unit.getStorage().map(storage -> storage.getPath()).orElse(null);
+        if (ProofIndependentSettings.DEFAULT_INSTANCE.getGeneralSettings().isUseJML()) {
+            JmlModifierCheck.check(unit);
+        }
+        var origin = JmlFileOrigin.of(unit);
+        unwrapParseResult(String.valueOf(file), programFactory.processJml(unit));
+        origin.apply();
     }
 
     private ParseResult<CompilationUnit> parseCompilationUnit(Path filename,

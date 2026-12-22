@@ -4,14 +4,17 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.java.loader;
 
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import de.uka.ilkd.key.java.transformations.pipeline.JMLTransformer;
 import de.uka.ilkd.key.settings.ProofIndependentSettings;
 import de.uka.ilkd.key.speclang.jml.pretranslation.JMLModifier;
 import de.uka.ilkd.key.util.parsing.BuildingExceptions;
@@ -25,6 +28,7 @@ import com.github.javaparser.ast.Node;
 import com.github.javaparser.ast.NodeList;
 import com.github.javaparser.ast.body.*;
 import com.github.javaparser.ast.jml.doc.JmlDoc;
+import com.github.javaparser.ast.jml.doc.JmlDocContainer;
 import com.github.javaparser.ast.jml.doc.JmlDocDeclaration;
 import com.github.javaparser.ast.jml.doc.JmlDocModifier;
 import com.github.javaparser.ast.jml.doc.JmlDocType;
@@ -54,6 +58,7 @@ public final class JmlModifierCheck {
     private final JmlDocSanitizer sanitizer = new JmlDocSanitizer(Set.copyOf(
         ProofIndependentSettings.DEFAULT_INSTANCE.getGeneralSettings().getJmlEnabledKeys()));
     private final List<BuildingIssue> issues = new ArrayList<>();
+    private final Map<JmlDoc, Node> origins = new IdentityHashMap<>();
 
     private JmlModifierCheck(CompilationUnit unit) {
         this.unit = unit;
@@ -80,16 +85,42 @@ public final class JmlModifierCheck {
     private void members(List<? extends BodyDeclaration<?>> members) {
         List<JmlDoc> pending = new ArrayList<>();
         for (BodyDeclaration<?> member : members) {
-            if (member instanceof JmlDocDeclaration comment) {
-                pending.addAll(comment.getJmlComments());
-            } else if (member instanceof JmlDocType comment) {
-                pending.addAll(comment.getJmlComments());
+            if (member instanceof JmlDocContainer comment
+                    && (member instanceof JmlDocDeclaration || member instanceof JmlDocType)) {
+                comment.getJmlComments().forEach(doc -> {
+                    pending.add(doc);
+                    origins.put(doc, member);
+                });
             } else {
+                if (member instanceof FieldDeclaration field) {
+                    fieldGroup(field, pending);
+                }
                 for (JmlDoc doc : pending) {
-                    check(member, new NodeList<>(doc), doc);
+                    check(member, new NodeList<>(doc), doc, origins.get(doc));
                 }
                 pending.clear();
                 declaration(member);
+            }
+        }
+    }
+
+    /**
+     * The JML modifiers before a field declaration of a {@code .jml} file do not apply to a field
+     * declaration of the Java file that declares other fields.
+     */
+    private void fieldGroup(FieldDeclaration field, List<JmlDoc> comments) {
+        for (JmlDoc doc : comments) {
+            Node container = origins.get(doc);
+            if (container.containsData(JMLTransformer.KEY_FIELD_GROUP)
+                    && !modifiers(new NodeList<>(doc)).isEmpty()) {
+                issues.add(issue(doc, container, "The JML modifiers before the .jml declaration of"
+                    + " the fields "
+                    + String.join(", ", container.getData(JMLTransformer.KEY_FIELD_GROUP))
+                    + " would apply to the field declaration of the .java file, which declares "
+                    + field.getVariables().stream().map(VariableDeclarator::getNameAsString)
+                            .collect(Collectors.joining(", "))
+                    + ". The JML modifiers of a field declaration apply to all its fields; declare"
+                    + " these fields as the .java file does."));
             }
         }
     }
@@ -110,21 +141,18 @@ public final class JmlModifierCheck {
     private void modifiers(Node declaration, NodeWithModifiers<?> withModifiers) {
         for (Modifier modifier : withModifiers.getModifiers()) {
             if (modifier.getKeyword() instanceof JmlDocModifier comment) {
-                check(declaration, comment.getJmlComments(), modifier);
+                check(declaration, comment.getJmlComments(), modifier, modifier);
             }
         }
     }
 
-    private void check(Node declaration, NodeList<JmlDoc> comment, Node location) {
-        List<JMLModifier> modifiers = new ArrayList<>();
-        for (String word : sanitizer.asString(comment).split("[\\s;]+")) {
-            if (!word.isEmpty()) {
-                JMLModifier modifier = MODIFIERS.get(word);
-                if (modifier == null) {
-                    return; // not a comment of modifiers
-                }
-                modifiers.add(modifier);
-            }
+    private void check(Node declaration, NodeList<JmlDoc> comment, Node location, Node container) {
+        List<JMLModifier> modifiers = modifiers(comment);
+        if (!(declaration instanceof NodeWithModifiers<?>) && !modifiers.isEmpty()) {
+            issues.add(issue(location, container, "The JML modifiers " + modifiers.stream()
+                    .map(JMLModifier::toString).collect(Collectors.joining(", "))
+                + " stand before a declaration that cannot have modifiers."));
+            return;
         }
         for (JMLModifier modifier : modifiers) {
             String reason = switch (modifier) {
@@ -145,17 +173,38 @@ public final class JmlModifierCheck {
                 default -> null;
             };
             if (reason != null) {
-                issues.add(issue(location, reason));
+                issues.add(issue(location, container, reason));
             }
         }
     }
 
-    private BuildingIssue issue(Node location, String reason) {
+    /** Returns the modifiers of a comment that consists of JML modifiers only, else none. */
+    private List<JMLModifier> modifiers(NodeList<JmlDoc> comment) {
+        List<JMLModifier> result = new ArrayList<>();
+        for (String word : sanitizer.asString(comment).split("[\\s;]+")) {
+            if (!word.isEmpty()) {
+                JMLModifier modifier = MODIFIERS.get(word);
+                if (modifier == null) {
+                    return List.of();
+                }
+                result.add(modifier);
+            }
+        }
+        return result;
+    }
+
+    private BuildingIssue issue(Node location, Node container, String reason) {
         Position position = location.getRange()
                 .map(range -> Position.newOneBased(range.begin.line, range.begin.column))
                 .orElse(Position.UNDEFINED);
         String source = unit.getStorage().map(storage -> storage.getPath().toString())
                 .orElse("<unknown>");
+        for (Node node = container; node != null; node = node.getParentNode().orElse(null)) {
+            if (node.containsData(JMLTransformer.KEY_SOURCE_FILE)) {
+                source = Path.of(node.getData(JMLTransformer.KEY_SOURCE_FILE)).toString();
+                break;
+            }
+        }
         return new BuildingIssue(reason, null, false, position, source);
     }
 

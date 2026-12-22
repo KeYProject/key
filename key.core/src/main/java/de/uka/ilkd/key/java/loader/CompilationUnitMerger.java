@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -33,6 +34,8 @@ import com.github.javaparser.ast.Modifier;
 import com.github.javaparser.ast.Node;
 import com.github.javaparser.ast.NodeList;
 import com.github.javaparser.ast.body.*;
+import com.github.javaparser.ast.jml.NodeWithContracts;
+import com.github.javaparser.ast.jml.body.JmlClassLevelDeclaration;
 import com.github.javaparser.ast.jml.doc.JmlDoc;
 import com.github.javaparser.ast.jml.doc.JmlDocDeclaration;
 import com.github.javaparser.ast.jml.doc.JmlDocModifier;
@@ -591,6 +594,10 @@ public final class CompilationUnitMerger {
                 continue;
             }
             transferJml(pending.declaration(), target, pending.jmlUnit(), issues);
+            if (pending.declaration() instanceof NodeWithContracts<?> from
+                    && target instanceof NodeWithContracts<?> to) {
+                new ArrayList<>(from.getContracts()).forEach(to::addContract);
+            }
             result.add(new ImplicitMemberJml(target, type.getMembers().stream()
                     .filter(it -> it.containsData(SPECIFIES)
                             && it.getData(SPECIFIES) == pending.declaration())
@@ -601,6 +608,54 @@ public final class CompilationUnitMerger {
             throw new BuildingExceptions(issues);
         }
         return result;
+    }
+
+    /**
+     * Translates the JML of the {@code .jml} declarations without written Java declaration. They
+     * are not part of the merged compilation unit, whose JML would be attached to another member.
+     * Each is processed with its JML comments in a type of its own. The ghost and model
+     * declarations of these comments become members of the Java type again.
+     *
+     * @param unit a merged compilation unit
+     * @param processJml translates the JML of a compilation unit
+     */
+    public static void processPendingJml(CompilationUnit unit,
+            Consumer<CompilationUnit> processJml) {
+        for (TypeDeclaration<?> type : unit.findAll(TypeDeclaration.class)) {
+            if (!type.containsData(PENDING_JML)) {
+                continue;
+            }
+            for (PendingJml pending : type.getData(PENDING_JML)) {
+                BodyDeclaration<?> declaration = pending.declaration();
+                List<BodyDeclaration<?>> docs = type.getMembers().stream()
+                        .filter(it -> it.containsData(SPECIFIES)
+                                && it.getData(SPECIFIES) == declaration)
+                        .toList();
+                docs.forEach(Node::remove);
+
+                TypeDeclaration<?> holder =
+                    (TypeDeclaration<?>) declaration.getParentNode().orElseThrow();
+                holder = holder.clone();
+                NodeList<BodyDeclaration<?>> members = new NodeList<>(docs);
+                members.add(declaration);
+                holder.setMembers(members);
+                CompilationUnit holderUnit = new CompilationUnit();
+                pending.jmlUnit().getStorage()
+                        .ifPresent(it -> holderUnit.setStorage(it.getPath()));
+                holderUnit.addType(holder);
+                processJml.accept(holderUnit);
+
+                for (BodyDeclaration<?> member : new ArrayList<>(holder.getMembers())) {
+                    if (member instanceof JmlClassLevelDeclaration<?>) {
+                        type.addMember(fromJmlFile(member, pending.jmlUnit()));
+                    }
+                }
+                if (declaration instanceof NodeWithContracts<?> specified) {
+                    specified.getContracts()
+                            .forEach(it -> fromJmlFile(it, pending.jmlUnit()));
+                }
+            }
+        }
     }
 
     private static BuildingIssue noJavaDeclaration(@Nullable String key,

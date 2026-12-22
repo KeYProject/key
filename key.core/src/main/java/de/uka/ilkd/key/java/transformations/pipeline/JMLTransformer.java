@@ -12,6 +12,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 
+import de.uka.ilkd.key.java.loader.CompilationUnitMerger;
 import de.uka.ilkd.key.java.loader.JmlScope;
 import de.uka.ilkd.key.settings.ProofIndependentSettings;
 import de.uka.ilkd.key.speclang.jml.pretranslation.JMLModifier;
@@ -211,6 +212,8 @@ public final class JMLTransformer extends JavaTransformerAbstract {
      * @param td the given type declaration (typically a class declaration)
      */
     private void transformType(TypeDeclaration<?> td) {
+        // the .jml specifications of members that exist only after the preceding steps
+        CompilationUnitMerger.attachPendingJml(td);
         restoreGroupedFieldModifiers(td);
         restoreSourceOrderOfJmlFields(td);
         moveJmlFieldsToTheirComments(td);
