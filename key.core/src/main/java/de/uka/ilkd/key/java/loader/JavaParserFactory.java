@@ -26,9 +26,11 @@ import com.github.javaparser.Processor;
 import com.github.javaparser.ast.CompilationUnit;
 import com.github.javaparser.ast.Node;
 import com.github.javaparser.ast.body.TypeDeclaration;
+import com.github.javaparser.ast.comments.CommentsCollection;
 import com.github.javaparser.ast.key.sv.KeyContextStatementBlock;
 import com.github.javaparser.ast.stmt.BlockStmt;
 import com.github.javaparser.ast.validator.postprocessors.Java10PostProcessor;
+import com.github.javaparser.jml.JmlProcessor;
 import com.github.javaparser.resolution.Navigator;
 import com.github.javaparser.resolution.TypeSolver;
 import com.github.javaparser.resolution.declarations.ResolvedReferenceTypeDeclaration;
@@ -209,6 +211,36 @@ public class JavaParserFactory {
 
     public ParseResult<CompilationUnit> parseCompilationUnit(Reader reader) {
         return createJavaParser().parse(reader);
+    }
+
+    /**
+     * Parses a compilation unit, but leaves its JML comments unprocessed. The compilation units of
+     * a source are merged with their {@code .jml} files in this form, before
+     * {@link #processJml(CompilationUnit)} translates the comments into the JML AST.
+     *
+     * @param reader the source of the compilation unit
+     * @return the parse result
+     */
+    public ParseResult<CompilationUnit> parseCompilationUnitWithoutJml(Reader reader) {
+        var configuration = getConfiguration();
+        configuration.setProcessJml(false);
+        try {
+            return new JavaParser(configuration).parse(reader);
+        } finally {
+            configuration.setProcessJml(true);
+        }
+    }
+
+    /**
+     * Translates the JML comments of a compilation unit into the JML AST.
+     *
+     * @param unit a unit that {@link #parseCompilationUnitWithoutJml(Reader)} returned
+     * @return the unit with the problems of its JML
+     */
+    public ParseResult<CompilationUnit> processJml(CompilationUnit unit) {
+        var result = new ParseResult<>(unit, new ArrayList<>(), new CommentsCollection());
+        new JmlProcessor().postProcess(result, getConfiguration());
+        return result;
     }
 
     public ParseResult<BlockStmt> parseStatementBlock(String sr) {

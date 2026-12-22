@@ -23,6 +23,7 @@ import de.uka.ilkd.key.java.ast.declaration.Modifier;
 import de.uka.ilkd.key.java.ast.declaration.VariableSpecification;
 import de.uka.ilkd.key.java.ast.reference.TypeRef;
 import de.uka.ilkd.key.java.loader.*;
+import de.uka.ilkd.key.java.loader.JmlModifierCheck;
 import de.uka.ilkd.key.java.transformations.KeYJavaPipeline;
 import de.uka.ilkd.key.java.transformations.pipeline.ConstantStringExpressionEvaluator;
 import de.uka.ilkd.key.java.transformations.pipeline.TransformationPipelineServices;
@@ -31,6 +32,7 @@ import de.uka.ilkd.key.logic.JavaLogger;
 import de.uka.ilkd.key.logic.op.IProgramVariable;
 import de.uka.ilkd.key.logic.op.ProgramVariable;
 import de.uka.ilkd.key.proof.io.consistency.FileRepo;
+import de.uka.ilkd.key.settings.ProofIndependentSettings;
 import de.uka.ilkd.key.util.DirectoryFileCollection;
 import de.uka.ilkd.key.util.FileCollection;
 import de.uka.ilkd.key.util.ZipFileCollection;
@@ -348,6 +350,19 @@ public class JavaService {
                 && problem.getMessage().startsWith("Encountered unexpected token");
     }
 
+    /**
+     * Checks the JML modifiers of the merged compilation units and translates their JML comments.
+     */
+    private void processJml(List<CompilationUnit> units) {
+        for (CompilationUnit unit : units) {
+            var file = unit.getStorage().map(storage -> storage.getPath()).orElse(null);
+            if (ProofIndependentSettings.DEFAULT_INSTANCE.getGeneralSettings().isUseJML()) {
+                JmlModifierCheck.check(unit);
+            }
+            unwrapParseResult(String.valueOf(file), programFactory.processJml(unit));
+        }
+    }
+
     private ParseResult<CompilationUnit> parseCompilationUnit(Path filename,
             @Nullable FileRepo fileRepo) throws IOException {
         Reader is;
@@ -357,7 +372,7 @@ public class JavaService {
             is = Files.newBufferedReader(filename);
         }
         try (BufferedReader br = new BufferedReader(is)) {
-            ParseResult<CompilationUnit> cu = programFactory.parseCompilationUnit(br);
+            ParseResult<CompilationUnit> cu = programFactory.parseCompilationUnitWithoutJml(br);
             if (cu.getResult().isPresent()) {
                 cu.getResult().get().setStorage(filename);
             }
@@ -396,6 +411,7 @@ public class JavaService {
         otherSources.addAll(programFactory.getLibraryClasses());
         var merged = CompilationUnitMerger.merge(cus, otherSources);
         CompilationUnitMerger.checkJavaFiles(merged);
+        processJml(merged);
         // the merge drops the .jml units, so the type solver has to know the merged units instead
         programFactory.removeUserClasses(cus);
         programFactory.addUserClasses(merged);
@@ -519,7 +535,9 @@ public class JavaService {
                     .collect(Collectors.toList());
             // the merger resolves type names in the units, so the type solver has to know them
             programFactory.setBootClasses(units);
-            return CompilationUnitMerger.merge(units, List.of());
+            var merged = CompilationUnitMerger.merge(units, List.of());
+            processJml(merged);
+            return merged;
         }
 
         // Collect the problems from the compilation units that failed to parse.
@@ -583,7 +601,8 @@ public class JavaService {
                 try (InputStream is = walker.openCurrent(fileRepo);
                         Reader isr = new InputStreamReader(is);
                         Reader f = new BufferedReader(isr)) {
-                    var cu = unwrapParseResult(name, programFactory.parseCompilationUnit(f));
+                    var cu = unwrapParseResult(name,
+                        programFactory.parseCompilationUnitWithoutJml(f));
                     fixupPackageDeclaration(cu, relativeLocation);
                     cu.setStorage(currentDataLocation);
                     unitsOfSource.add(new Pair<>(relativeLocation, cu));
@@ -596,6 +615,7 @@ public class JavaService {
         programFactory.setLibraryClasses(rcuList);
         List<CompilationUnit> merged =
             CompilationUnitMerger.merge(rcuList, programFactory.getBootClasses());
+        processJml(merged);
         // after the merge, which reports a method body in a .jml file (JML RM §17.2)
         merged.forEach(cu -> removeCodeFromClasses(cu, false));
         return merged;
