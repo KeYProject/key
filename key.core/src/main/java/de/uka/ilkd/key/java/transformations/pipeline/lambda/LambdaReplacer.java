@@ -129,6 +129,9 @@ public class LambdaReplacer extends JavaTransformerAbstract {
         for (MethodReferenceExpr mr : cu.findAll(MethodReferenceExpr.class)) {
             LambdaExpr lambda = normalizeMethodReference(mr, names);
             mr.replace(lambda);
+            if ("new".equals(mr.getIdentifier())) {
+                copyConstructorContract(lambda);
+            }
         }
 
         // 2) Desugar all lambdas, innermost first (desugarLambda recurses into bodies).
@@ -290,18 +293,7 @@ public class LambdaReplacer extends JavaTransformerAbstract {
             creation.setType(texpr.getType().asClassOrInterfaceType().clone());
             params.forEach(p -> creation.addArgument(new NameExpr(p.getNameAsString())));
             body = creation;
-            LambdaExpr lambda =
-                new LambdaExpr(new NodeList<>(params), new ExpressionStmt(body), false);
-            // Copy the JML contract of the referenced constructor onto the synthetic lambda
-            // (6.2.4 "Application: Method References"). The clause text of a constructor
-            // refers to the object under construction via `this`; that object is the result
-            // of the synthetic lambda, so `this` is rewritten to `\result` here (which the
-            // contract conversion of Def. 8 maps to the `__result` parameter).
-            LambdaContractSpec spec = constructorContract(texpr, sam, params);
-            if (spec != null) {
-                lambda.setData(LambdaContractSpec.KEY, spec);
-            }
-            return lambda;
+            return new LambdaExpr(new NodeList<>(params), new ExpressionStmt(body), false);
         } else {
             ResolvedMethodDeclaration method = mr.resolve();
             boolean isStatic = method.isStatic();
@@ -534,32 +526,26 @@ public class LambdaReplacer extends JavaTransformerAbstract {
     }
 
     /**
-     * Resolves the constructor referenced by {@code T::new} and copies its JML contract onto
-     * the synthetic lambda (6.2.4 "Application: Method References"). The constructor is matched
-     * by arity against the functional method; overloads of the same arity resolve to the first
-     * declared one.
+     * Copies the JML contract of the constructor referenced by {@code T::new} onto the synthetic
+     * lambda (6.2.4 "Application: Method References"). The constructor is the one that overload
+     * resolution selects for the lambda body {@code new T(p0, ..., pn)} (JLS 15.13.1), so the
+     * lambda must already be part of the compilation unit. If resolution fails, no contract is
+     * copied.
      */
-    private @Nullable LambdaContractSpec constructorContract(TypeExpr type,
-            ResolvedMethodDeclaration sam, List<Parameter> params) {
-        ResolvedConstructorDeclaration ctor = null;
+    private void copyConstructorContract(LambdaExpr lambda) {
+        ObjectCreationExpr creation =
+            lambda.getExpressionBody().orElseThrow().asObjectCreationExpr();
+        ResolvedConstructorDeclaration ctor;
         try {
-            ResolvedType rt = type.getType().resolve();
-            if (rt.isReferenceType()) {
-                var td = rt.asReferenceType().getTypeDeclaration();
-                if (td.isPresent()) {
-                    for (ResolvedConstructorDeclaration c : td.get().getConstructors()) {
-                        if (c.getNumberOfParams() == params.size()) {
-                            ctor = c;
-                            break;
-                        }
-                    }
-                }
-            }
+            ctor = creation.resolve();
         } catch (RuntimeException e) {
-            // Constructor cannot be resolved (e.g. a class-file type): no contract available.
-            return null;
+            return;
         }
-        return ctor == null ? null : contractFromMethodReference(ctor, params, 0, true);
+        LambdaContractSpec spec =
+            contractFromMethodReference(ctor, lambda.getParameters(), 0, true);
+        if (spec != null) {
+            lambda.setData(LambdaContractSpec.KEY, spec);
+        }
     }
 
     /**

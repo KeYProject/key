@@ -132,6 +132,17 @@ class LambdaReplacerTest {
     }
 
     @Test
+    void constructorReferenceCopiesContractOfSelectedOverload() throws IOException {
+        CompilationUnit cu = transform("ConstructorRefOverload.java");
+        assertNoLambdasLeft(cu);
+
+        LambdaContractSpec spec =
+            generatedClass(cu, "Factory__1").getData(LambdaContractSpec.KEY);
+        assertThat(spec.clauses()).hasSize(1);
+        assertThat(spec.clauses().get(0).expression()).contains("== 1");
+    }
+
+    @Test
     void genericFunctionalInterfaceTypeArgumentsAreReified() throws IOException {
         CompilationUnit cu = transform("TestGeneric.java");
         assertNoLambdasLeft(cu);
