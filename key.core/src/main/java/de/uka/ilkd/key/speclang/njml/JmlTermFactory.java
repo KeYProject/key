@@ -1384,17 +1384,6 @@ public final class JmlTermFactory {
             }
         }
 
-        if (symbol == null) {
-            // Lazy symbol registration for lambda-application escapes such as
-            // \dl_wp_apply (Csiky, ch. 5): the predicate is created on first use, so a
-            // JML contract may contain \dl_wp_apply(this, arg) without a pre-declared
-            // JavaDL symbol. The predicate is created as wp_apply(Heap, any, any);
-            // the shared term-building code below automatically injects the base heap.
-            // Only a fixed set of names is registered dynamically so that misspelled
-            // \dl_ escapes still fail loudly instead of silently becoming new symbols.
-            symbol = createDlEscapeOnDemand(functName);
-        }
-
         if (symbol != null) {
             // Function or predicate symbol found
 
@@ -1456,39 +1445,6 @@ public final class JmlTermFactory {
         } catch (TermCreationException ex) {
             throw exc.createException0("Cannot create term " + pv.name(), ex);
         }
-    }
-
-    /**
-     * Creates JavaDL predicate symbols for {@code \dl_} escapes on first use.
-     * <p>
-     * Currently only {@code wp_apply} (weakest precondition of calling the functional
-     * method of a lambda, Csiky bachelor thesis ch. 5) is registered this way. It is
-     * created with the signature {@code wp_apply(Heap, any, any)}, which matches the
-     * declaration in {@code keyForLambda.key} and is independent of the functional
-     * interface of the first use.
-     * <p>
-     *
-     * @param functName the name after the {@code \dl_} prefix (e.g. {@code wp_apply})
-     * @return the newly created predicate, or {@code null} if {@code functName} is not
-     *         eligible for on-demand registration
-     */
-    private @Nullable Named createDlEscapeOnDemand(String functName) {
-        if (!"wp_apply".equals(functName)) {
-            return null;
-        }
-        Namespace<Function> funcs = services.getNamespaces().functions();
-        // Re-check: a symbol may have been registered concurrently (e.g. by the taclet
-        // parser when a matching rule file is loaded alongside).
-        Named symbol = funcs.lookup(new Name(functName));
-        if (symbol != null) {
-            return symbol;
-        }
-
-        final Function wpPredicate =
-            new JFunction(new Name(functName), JavaDLTheory.FORMULA,
-                tb.getBaseHeap().sort(), JavaDLTheory.ANY, JavaDLTheory.ANY);
-        funcs.add(wpPredicate);
-        return wpPredicate;
     }
 
 
