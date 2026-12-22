@@ -34,7 +34,7 @@ class RecordClassBuilderTest {
                 .getResource("/testcase/records/canonical-constructor/problem.key").toURI());
         try (KeYEnvironment<?> env = KeYEnvironment.load(problem, null, null, null)) {
             List<String> contracts = new ArrayList<>();
-            for (Contract contract : env.getSpecificationRepository().getAllContracts()) {
+            for (Contract contract : env.getServices().getJavaInfo().getAllContracts()) {
                 if (contract.getName().startsWith("pk.R[pk.R::R(int)]")) {
                     contracts.add(contract.getPlainText(env.getServices()).replaceAll("\\s+", " "));
                 }
@@ -58,7 +58,7 @@ class RecordClassBuilderTest {
                     .anyMatch(it -> it.getParameterDeclarationCount() == 1 && it.isPublic());
             List<String> constructor = new ArrayList<>();
             List<String> one = new ArrayList<>();
-            for (Contract contract : env.getSpecificationRepository().getAllContracts()) {
+            for (Contract contract : env.getServices().getJavaInfo().getAllContracts()) {
                 String text = contract.getPlainText(env.getServices()).replaceAll("\\s+", " ");
                 if (contract.getName().startsWith("pk.R[pk.R::R(int)]")) {
                     constructor.add(text);

@@ -41,13 +41,13 @@ class Issue4069Test {
     }
 
     private static List<Contract> targetContracts(KeYEnvironment<?> env, String targetName) {
-        return env.getSpecificationRepository().getAllContracts().stream()
+        return env.getServices().getJavaInfo().getAllContracts().stream()
                 .filter(it -> it.getTarget().name().toString().equals(targetName))
                 .toList();
     }
 
     private static List<Contract> methodContracts(KeYEnvironment<?> env, String methodName) {
-        return env.getSpecificationRepository().getAllContracts().stream()
+        return env.getServices().getJavaInfo().getAllContracts().stream()
                 .filter(it -> it.getTarget().name().toString().contains(methodName))
                 .toList();
     }

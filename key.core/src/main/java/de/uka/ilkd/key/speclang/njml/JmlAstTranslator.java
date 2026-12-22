@@ -112,7 +112,7 @@ class JmlAstTranslator {
         this.termFactory = new JmlTermFactory(this.exc, services,
             specMathMode == null ? SpecMathMode.defaultMode() : specMathMode);
         this.resolverManager =
-            new JMLResolverManager(this.javaInfo, specInClass, selfVar, this.exc);
+            new JMLResolverManager(this.javaInfo, specInClass, null, selfVar, this.exc);
         resolverManager.pushLocalVariablesNamespace();
         if (paramVars != null) {
             resolverManager.putIntoTopLocalVariablesNamespace(paramVars);
