@@ -48,7 +48,7 @@ class LambdaGeneric {
 
         public boolean apply(java.lang.Integer a) {
             MyFunctionalInterface<Integer> g = new MyFunctionalInterface__1(outer_this_2);
-            return g.apply(a) && a > 2;
+            return g.apply(a) && a.value > 2;
         }
 
         private static final class MyFunctionalInterface__1 implements LambdaGeneric.MyFunctionalInterface<java.lang.Integer> {

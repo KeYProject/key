@@ -16,13 +16,12 @@ class LambdaContract {
     IntFunction clamp() {
         int min = 5;
         final int step = 2;
-        return (x) -> {
-            //@ requires x >= min && x >= step;
-            //@ ensures \result <= cap + step;
-            //@ invariant \result >= 0;
-            //@ assignable \nothing;
-            //@ accessible cap;
-            return x < (cap + step) ? java.lang.Integer.valueOf((min + x)) : java.lang.Integer.valueOf(x);
-        };
+        final class IntFunction__1 implements LambdaContract.IntFunction {
+
+            public int apply(int x) {
+                return x < (cap + step) ? (min + x) : x;
+            }
+        }
+        return new IntFunction__1();
     }
 }

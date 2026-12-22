@@ -25,7 +25,7 @@ class LambdaSideEffect {
 
             public int apply(int i) {
                 values[0] = values[0] + i;
-                return java.lang.Integer.valueOf(values[0]);
+                return values[0];
             }
         }
         return new Counter__1();

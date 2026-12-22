@@ -28,7 +28,7 @@ class LambdaSideEffect {
 
         public int apply(int i) {
             this._outer_final_values[0] = this._outer_final_values[0] + i;
-            return java.lang.Integer.valueOf(this._outer_final_values[0]);
+            return this._outer_final_values[0];
         }
 
         private final int[] _outer_final_values;
