@@ -1,21 +1,36 @@
 @javax.annotation.processing.Generated("RecordClassBuilder")
-public final class SimpleRecord extends Record {
+final class CompactWithJml extends Record {
 
     @javax.annotation.processing.Generated("RecordClassBuilder")
-    private final /*@ nullable */ String name;
+    private final int value;
 
     @javax.annotation.processing.Generated("RecordClassBuilder")
-    public final String name() {
-        return name;
+    public final int value() {
+        return value;
     }
 
-    SimpleRecord(String name) {
-        this.name = name;
+    /*@
+      @ public normal_behavior
+      @   requires value >= 0;
+      @   ensures value == this.value;
+      @ also
+      @ public exceptional_behavior
+      @   requires value < 0;
+      @   signals_only IllegalArgumentException;
+      @*/
+
+    public CompactWithJml(int value) {
+        {
+            if (value < 0)
+                throw new IllegalArgumentException("negative");
+        }
+        //Created by RecordClassBuilder.java:219
+        this.value = value;
     }
 
     /*@ public normal_behavior
         requires true;
-        ensures ((this == o) || (o instanceof SimpleRecord && o != null && this.name == ((SimpleRecord) o).name) || (o instanceof SimpleRecord && o != null && (this.name != null ? (this.name.equals(((SimpleRecord) o).name)) : (o.name == null)))) <==> \result;
+        ensures ((this == o) || (o instanceof CompactWithJml && o != null && this.value == ((CompactWithJml) o).value) || (o instanceof CompactWithJml && o != null && (value == ((CompactWithJml) o).value))) <==> \result;
         ensures hashCode() != o.hashCode() ==> !\result;
         ensures o == null ==> !\result;
         assignable \strictly_nothing;
@@ -38,10 +53,6 @@ public final class SimpleRecord extends Record {
     @Override()
     @javax.annotation.processing.Generated("RecordClassBuilder")
     public final /*@ non_null */ String toString() {
-        return "SimpleRecord[" + "name=" + name + "]";
-    }
-
-    SimpleRecord(String name) {
-        this.name = name;
+        return "CompactWithJml[" + "value=" + value + "]";
     }
 }

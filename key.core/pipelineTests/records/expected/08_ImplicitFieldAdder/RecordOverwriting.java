@@ -5,8 +5,8 @@
     private final String test;
 
     @javax.annotation.processing.Generated("RecordClassBuilder")
-    public MyRecord(String test) {
-        //Created by RecordClassBuilder.java:107
+    MyRecord(String test) {
+        //Created by RecordClassBuilder.java:219
         this.test = test;
     }
 
