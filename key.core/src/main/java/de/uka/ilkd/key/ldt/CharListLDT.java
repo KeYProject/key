@@ -18,6 +18,7 @@ import de.uka.ilkd.key.logic.TermServices;
 
 import org.key_project.logic.Name;
 import org.key_project.logic.op.Function;
+import org.key_project.logic.sort.Sort;
 import org.key_project.util.ExtList;
 
 import org.jspecify.annotations.Nullable;
@@ -30,6 +31,9 @@ public final class CharListLDT extends LDT {
     public static final Name STRINGPOOL_NAME = new Name("strPool");
     public static final Name STRINGCONTENT_NAME = new Name("strContent");
 
+
+    // sorts
+    private final Sort stringSort;
 
     // Warning: Some names of char list functions are hardcoded into
     // LexPathOrdering and into CharListNotation!
@@ -57,6 +61,7 @@ public final class CharListLDT extends LDT {
 
     public CharListLDT(TermServices services) {
         super(NAME, services.getNamespaces().sorts().lookup(SeqLDT.NAME));
+        stringSort = services.getNamespaces().sorts().lookup("java.lang.String");
         clIndexOfChar = addFunction(services, "clIndexOfChar");
         clIndexOfCl = addFunction(services, "clIndexOfCl");
         clLastIndexOfChar = addFunction(services, "clLastIndexOfChar");
@@ -107,6 +112,14 @@ public final class CharListLDT extends LDT {
     // -------------------------------------------------------------------------
     // public interface
     // -------------------------------------------------------------------------
+
+
+    /**
+     * Returns the sort {@code java.lang.String}.
+     */
+    public Sort getStringSort() {
+        return stringSort;
+    }
 
 
     public Function getClIndexOfChar() {
