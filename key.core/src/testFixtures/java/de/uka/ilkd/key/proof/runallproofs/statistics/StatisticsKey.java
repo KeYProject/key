@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.proof.runallproofs.statistics;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -39,18 +40,22 @@ public final class StatisticsKey {
     }
 
     /**
-     * Indexes rows by their normalized name. Repeated keys are merged by summing their
-     * complexity: a collection may intentionally run the same key file in two groups, and
-     * summing keeps an accidental duplicate visible as growth instead of hiding it.
+     * Indexes rows by their normalized name. A repeated name is kept as a distinct entry with a
+     * {@code #2}, {@code #3}, ... suffix instead of being summed, so losing one of several runs
+     * of the same proof (for example {@code jml-assert/assert.key} in the functional collection)
+     * is reported as a missing proof rather than hidden as smaller values.
      *
      * @param records the rows to index
-     * @return a sorted map from normalized name to merged statistics
+     * @return a sorted map from normalized name to statistics
      */
     public static Map<String, ProofStatistics> index(List<ProofStatistics> records) {
         Map<String, ProofStatistics> result = new TreeMap<>();
+        Map<String, Integer> occurrences = new HashMap<>();
         for (ProofStatistics record : records) {
-            String key = normalize(record.name());
-            result.merge(key, withName(record, key), StatisticsKey::sum);
+            String base = normalize(record.name());
+            int occurrence = occurrences.merge(base, 1, Integer::sum);
+            String key = occurrence == 1 ? base : base + "#" + occurrence;
+            result.put(key, withName(record, key));
         }
         return result;
     }
@@ -59,13 +64,5 @@ public final class StatisticsKey {
         return new ProofStatistics(name, record.totalRuleApps(), record.nodes(),
             record.branches(), record.overallTimeMillis(), record.automodeTimeMillis(),
             record.memoryKb(), record.closed());
-    }
-
-    private static ProofStatistics sum(ProofStatistics left, ProofStatistics right) {
-        return new ProofStatistics(left.name(), left.totalRuleApps() + right.totalRuleApps(),
-            left.nodes() + right.nodes(), left.branches() + right.branches(),
-            left.overallTimeMillis() + right.overallTimeMillis(),
-            left.automodeTimeMillis() + right.automodeTimeMillis(),
-            left.memoryKb() + right.memoryKb(), left.closed() && right.closed());
     }
 }

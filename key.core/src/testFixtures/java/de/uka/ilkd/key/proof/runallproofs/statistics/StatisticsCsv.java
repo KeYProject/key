@@ -70,14 +70,15 @@ public final class StatisticsCsv {
     }
 
     /**
-     * Reads every matching statistics table below a root directory. Only file names are
-     * matched, so a suite-specific pattern such as {@code runStatistics_wd.csv} selects
-     * exactly one suite even when several artifacts are unpacked below the same root.
+     * Reads the statistics table for one suite below a root directory. Only file names are
+     * matched, so a suite-specific pattern such as {@code runStatistics_wd.csv} selects exactly
+     * one suite even when several artifact trees are unpacked below the same root. More than one
+     * matching file is rejected: reading several runs together would double every value.
      *
      * @param root the directory to search
      * @param fileNameGlob glob matched against each file name
-     * @return all rows from all matching files, ordered by file path
-     * @throws IOException if the root is missing or a file cannot be read
+     * @return the rows of the single matching file
+     * @throws IOException if the root is missing, several files match, or a file cannot be read
      */
     public static List<ProofStatistics> collect(Path root, String fileNameGlob)
             throws IOException {
@@ -91,13 +92,17 @@ public final class StatisticsCsv {
                     && matcher.matches(path.getFileName()))) {
             files = stream.sorted().toList();
         }
-
-        List<ProofStatistics> result = new ArrayList<>();
-        for (Path file : files) {
-            result.addAll(read(file));
+        if (files.size() > 1) {
+            throw new IOException("expected one statistics file matching " + fileNameGlob
+                + " under " + root + " but found " + files.size() + ": " + files);
         }
+        if (files.isEmpty()) {
+            LOGGER.warn("No statistics file found under {} matching {}", root, fileNameGlob);
+            return List.of();
+        }
+        List<ProofStatistics> result = read(files.get(0));
         if (result.isEmpty()) {
-            LOGGER.warn("No statistics rows found under {} matching {}", root, fileNameGlob);
+            LOGGER.warn("No statistics rows found in {}", files.get(0));
         }
         return result;
     }

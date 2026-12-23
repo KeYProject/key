@@ -30,6 +30,7 @@ public final class ProofStatisticsGate {
     public record Result(String suite, List<Regression> regressions, List<String> missing,
             List<String> added, List<String> errors, int baselineProofs, long baselineNodes,
             long currentNode, long baselineRuleApps, long currentRuleApps,
+            long baselineBranches, long currentBranches,
             List<ProofStatistics> currentProofs, GateTolerance tolerance) {
 
         /** @return whether the gate must fail */
@@ -112,6 +113,9 @@ public final class ProofStatisticsGate {
                 currentProofs.stream().mapToLong(ProofStatistics::overallTimeMillis).sum();
             long memory = currentProofs.stream().mapToLong(ProofStatistics::memoryKb).sum();
             markdown.append(String.format(Locale.ROOT,
+                "Advisory (not gated): branches baseline %d, current %d%n", baselineBranches,
+                currentBranches));
+            markdown.append(String.format(Locale.ROOT,
                 "Advisory (current run only): automode %d ms, overall %d ms, memory %d kB%n",
                 automode, overall, memory));
             return markdown.toString();
@@ -151,6 +155,8 @@ public final class ProofStatisticsGate {
         long currentNode = 0;
         long baselineRuleApps = 0;
         long currentRuleApps = 0;
+        long baselineBranches = 0;
+        long currentBranches = 0;
         Set<String> baselineNames = new HashSet<>();
         for (ProofStatisticsBaseline.Entry entry : baselineEntries) {
             baselineNames.add(entry.name());
@@ -163,6 +169,8 @@ public final class ProofStatisticsGate {
             currentNode += proof.nodes();
             baselineRuleApps += entry.ruleApps();
             currentRuleApps += proof.totalRuleApps();
+            baselineBranches += entry.branches();
+            currentBranches += proof.branches();
 
             if (tolerance.exceedsPerProof(entry.nodes(), proof.nodes())) {
                 regressions.add(
@@ -194,7 +202,7 @@ public final class ProofStatisticsGate {
 
         return new Result(suite, List.copyOf(regressions), List.copyOf(missing),
             List.copyOf(added), List.copyOf(errors), baselineEntries.size(), baselineNodes,
-            currentNode, baselineRuleApps, currentRuleApps, List.copyOf(byKey.values()),
-            tolerance);
+            currentNode, baselineRuleApps, currentRuleApps, baselineBranches, currentBranches,
+            List.copyOf(byKey.values()), tolerance);
     }
 }
