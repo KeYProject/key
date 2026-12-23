@@ -568,16 +568,12 @@ class Issue779JmlOverlayTest {
     }
 
     @Test
-    void specificationAfterTheLastDeclarationOfAJmlFileDoesNotSpecifyTheDefaultConstructor()
-            throws Exception {
-        try (KeYEnvironment<?> env = KeYEnvironment
-                .load(problem("jml-default-constructor-trailing-spec"), null, null, null)) {
-            List<String> contracts = contractTexts(env, "pk.A[pk.A::A()]");
-            assertEquals(1, contracts.size(),
-                "A.jml specifies the default constructor of A once, but got " + contracts);
-            assertTrue(contracts.getFirst().contains("self.f = 0"),
-                "A.jml specifies the default constructor of A, but got " + contracts);
-        }
+    void specificationAfterTheLastDeclarationOfAJmlFileFailsTheLoad() {
+        // the contract specifies no declaration; dropping it silently would mislead its author
+        String messages = loadFailure("jml-default-constructor-trailing-spec");
+        assertTrue(messages.contains("JML contract without a method found")
+                && messages.contains("A.jml:"),
+            "A.jml ends with a contract without a method, but got " + messages);
     }
 
     @Test

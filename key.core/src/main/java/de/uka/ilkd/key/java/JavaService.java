@@ -9,6 +9,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -292,6 +293,10 @@ public class JavaService {
 
     // region parsing of compilation units
     private <T> T unwrapParseResult(String source, ParseResult<T> result) {
+        return unwrapParseResult(problem -> source, result);
+    }
+
+    private <T> T unwrapParseResult(Function<Problem, String> sourceOf, ParseResult<T> result) {
         if (result.isSuccessful()) {
             assert result.getResult().isPresent();
             return result.getResult().get();
@@ -323,7 +328,7 @@ public class JavaService {
 
         var errors = new ArrayList<BuildingIssue>(problems.size());
         for (Problem problem : problems) {
-            errors.add(buildingIssueFromProblem(source, problem));
+            errors.add(buildingIssueFromProblem(sourceOf.apply(problem), problem));
         }
 
         throw new BuildingExceptions(errors);
@@ -371,7 +376,13 @@ public class JavaService {
     private void processJml(CompilationUnit unit) {
         var file = unit.getStorage().map(storage -> storage.getPath()).orElse(null);
         var origin = JmlFileOrigin.of(unit);
-        unwrapParseResult(String.valueOf(file), programFactory.processJml(unit));
+        // a problem in JML that was merged from a .jml file is located in that file
+        Function<Problem, String> sourceOf = problem -> problem.getLocation()
+                .flatMap(tokens -> tokens.toRange())
+                .flatMap(origin::fileAt)
+                .map(uri -> Path.of(uri).toString())
+                .orElse(String.valueOf(file));
+        unwrapParseResult(sourceOf, programFactory.processJml(unit));
         origin.apply();
     }
 

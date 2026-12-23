@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import de.uka.ilkd.key.java.transformations.pipeline.JMLTransformer;
 
@@ -73,6 +74,17 @@ public final class JmlFileOrigin {
         doc.getRange().ifPresent(range -> origins.add(new Origin(range, file)));
     }
 
+    /**
+     * The file of the moved JML at a position of the unit.
+     *
+     * @param range a range in the unit
+     * @return the other file, or empty if the range is not inside a moved comment
+     */
+    public Optional<URI> fileAt(Range range) {
+        return origins.stream().filter(origin -> origin.range.contains(range.begin)).findFirst()
+                .map(Origin::file);
+    }
+
     /** Stores the files at the JML AST nodes of the processed unit. */
     public void apply() {
         if (origins.isEmpty()) {
@@ -82,10 +94,8 @@ public final class JmlFileOrigin {
         declarations.forEach(Node::setRange);
         unit.walk(node -> {
             if (isJmlNode(node)) {
-                node.getRange().ifPresent(range -> origins.stream()
-                        .filter(origin -> origin.range.contains(range.begin)).findFirst()
-                        .ifPresent(origin -> node.setData(JMLTransformer.KEY_SOURCE_FILE,
-                            origin.file)));
+                node.getRange().flatMap(this::fileAt).ifPresent(
+                    file -> node.setData(JMLTransformer.KEY_SOURCE_FILE, file));
             }
         });
     }
