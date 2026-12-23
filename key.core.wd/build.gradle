@@ -13,6 +13,10 @@ tasks.register('testRunAllWdProofs', Test) {
     filter {
         includeTestsMatching "RunAllProofsWd"
     }
+    // The proofs and the statistics they write live outside the task inputs; never serve this
+    // from up-to-date checks or the build cache (same policy as the test task).
+    outputs.upToDateWhen { false }
+    outputs.cacheIf { false }
 }
 
 // The well-definedness gate is a normal JUnit test; the shared parser/baseline/evaluator
@@ -35,6 +39,10 @@ tasks.register('testProofStatisticsWd', Test) {
     if (project.findProperty('proofStatisticsFailOnAdded') == 'true') {
         systemProperty 'key.proofStatistics.failOnAdded', 'true'
     }
+    // The inputs and the statistics file are outside Gradle's input/output model; never let a
+    // stale file from an earlier run make this task UP-TO-DATE or restore it from the cache.
+    outputs.upToDateWhen { false }
+    outputs.cacheIf { false }
     mustRunAfter 'testRunAllWdProofs'
 }
 
@@ -51,6 +59,12 @@ tasks.register('updateProofStatisticsBaseline', JavaExec) {
              statsRoot ?: 'key.ui/examples/build/reports/runallproofs').absolutePath,
          '--baseline', rootProject.file(
              baseline ?: 'scripts/proofstatistics/baseline.csv').absolutePath
+    if (project.findProperty('proofStatisticsAllowRemoved') == 'true') {
+        args '--allow-removed'
+    }
+    if (project.findProperty('proofStatisticsAllowOpen') == 'true') {
+        args '--allow-open'
+    }
 }
 
 
@@ -67,6 +81,16 @@ tasks.register("testRAP", Test) {
     description = "Testng the generated RAP unit tests"
     group = "verification"
     dependsOn('generateRAPUnitTests', 'testClasses')
+
+    // testRAP writes per-fork runStatistics_wd.<pid>.csv files (see ProveTest) that the gate
+    // does not aggregate. Remove the suite's stale file first so the gate cannot silently
+    // validate a result left over from an earlier testRunAllWdProofs run.
+    doFirst {
+        delete fileTree(rootProject.file('key.ui/examples/build/reports/runallproofs')) {
+            include 'runStatistics_wd.csv'
+            include 'runStatistics_wd.*.csv'
+        }
+    }
 
     forkEvery = 1
     maxParallelForks = 2

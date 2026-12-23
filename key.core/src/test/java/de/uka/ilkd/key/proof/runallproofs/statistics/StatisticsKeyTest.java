@@ -39,26 +39,26 @@ class StatisticsKeyTest {
     }
 
     @Test
-    void mergesRepeatedKeysBySumming() {
-        Map<String, ProofStatistics> merged = StatisticsKey.index(List.of(
+    void repeatedKeysAreKeptDistinctWithSuffixes() {
+        Map<String, ProofStatistics> indexed = StatisticsKey.index(List.of(
             new ProofStatistics("examples/a.key", 10, 5, 1, 100, 80, 1000, true),
             new ProofStatistics("C:\\repo\\examples\\a.key", 20, 7, 2, 50, 40, 500, true)));
 
-        assertThat(merged).containsOnlyKeys("examples/a.key");
-        assertThat(merged.get("examples/a.key").totalRuleApps()).isEqualTo(30);
-        assertThat(merged.get("examples/a.key").nodes()).isEqualTo(12);
-        assertThat(merged.get("examples/a.key").branches()).isEqualTo(3);
-        assertThat(merged.get("examples/a.key").overallTimeMillis()).isEqualTo(150);
-        assertThat(merged.get("examples/a.key").memoryKb()).isEqualTo(1500);
+        assertThat(indexed).containsOnlyKeys("examples/a.key", "examples/a.key#2");
+        assertThat(indexed.get("examples/a.key").totalRuleApps()).isEqualTo(10);
+        assertThat(indexed.get("examples/a.key").nodes()).isEqualTo(5);
+        assertThat(indexed.get("examples/a.key#2").totalRuleApps()).isEqualTo(20);
+        assertThat(indexed.get("examples/a.key#2").nodes()).isEqualTo(7);
     }
 
     @Test
-    void mergedKeyIsOpenWhenAnyRunIsOpen() {
-        Map<String, ProofStatistics> merged = StatisticsKey.index(List.of(
+    void repeatedKeyKeepsItsOwnOpenState() {
+        Map<String, ProofStatistics> indexed = StatisticsKey.index(List.of(
             new ProofStatistics("examples/a.key", 1, 1, 1, 0, 0, 0, true),
             new ProofStatistics("examples/a.key", 1, 1, 1, 0, 0, 0, false)));
 
-        assertThat(merged.get("examples/a.key").closed()).isFalse();
+        assertThat(indexed.get("examples/a.key").closed()).isTrue();
+        assertThat(indexed.get("examples/a.key#2").closed()).isFalse();
     }
 
     @Test

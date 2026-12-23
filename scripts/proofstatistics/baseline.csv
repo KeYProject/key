@@ -13,34 +13,34 @@ functional|examples/completionscopes/testCcatchBreakLabelWildcard.key|29|49|1|1
 functional|examples/completionscopes/testCcatchContinueLabel.key|31|51|1|1
 functional|examples/completionscopes/testCcatchContinueLabelWildcard.key|33|53|1|1
 functional|examples/completionscopes/testCcatchReturnVal.key|47|84|1|1
-functional|examples/completionscopes/testMultCcatchClauses.key|163|336|6|1
-functional|examples/completionscopes/testNestedExec.key|163|336|6|1
+functional|examples/completionscopes/testMultCcatchClauses.key|164|337|6|1
+functional|examples/completionscopes/testNestedExec.key|164|337|6|1
 functional|examples/firstTouch/05-ReverseArray/reverseArray.key|5936|5935|35|1
 functional|examples/heap/Adjacency/distinct.key|1255|1914|14|1
 functional|examples/heap/Adjacency/project.key|1303|1961|14|1
-functional|examples/heap/BoyerMoore/BM.bm.key|11367|22305|107|1
-functional|examples/heap/BoyerMoore/BM.count.accessible.key|227|315|3|1
-functional|examples/heap/BoyerMoore/BM.count.key|1202|1385|5|1
-functional|examples/heap/BoyerMoore/BM.monoLemma.key|2433|3096|13|1
+functional|examples/heap/BoyerMoore/BM.bm.key|9688|19923|113|1
+functional|examples/heap/BoyerMoore/BM.count.accessible.key|295|419|3|1
+functional|examples/heap/BoyerMoore/BM.count.key|160|195|3|1
+functional|examples/heap/BoyerMoore/BM.monoLemma.key|425|676|7|1
 functional|examples/heap/FM2024Tutorial/ArrayList/ArrayList_ArrayList.key|543|1025|7|1
 functional|examples/heap/FM2024Tutorial/ArrayList/ArrayList_binSearch.key|4349|6560|39|1
-functional|examples/heap/FM2024Tutorial/ArrayList/ArrayList_find.key|1246|1711|14|1
-functional|examples/heap/FM2024Tutorial/ArrayList/ArrayList_get_acc.key|627|1171|8|1
+functional|examples/heap/FM2024Tutorial/ArrayList/ArrayList_find.key|1249|1718|15|1
+functional|examples/heap/FM2024Tutorial/ArrayList/ArrayList_get_acc.key|836|1496|9|1
 functional|examples/heap/FM2024Tutorial/ArrayList/ArrayList_get_normal.key|274|372|5|1
 functional|examples/heap/FM2024Tutorial/ArrayList/ArrayList_inv_acc.key|271|367|3|1
 functional|examples/heap/FM2024Tutorial/ArrayList/ArrayList_size.key|66|111|1|1
-functional|examples/heap/FM2024Tutorial/ArrayList/ArrayList_size_acc.key|631|1315|11|1
-functional|examples/heap/FM2024Tutorial/ArrayList/ArrayList_sort.key|5973|8987|46|1
+functional|examples/heap/FM2024Tutorial/ArrayList/ArrayList_size_acc.key|485|920|9|1
+functional|examples/heap/FM2024Tutorial/ArrayList/ArrayList_sort.key|5979|9003|47|1
 functional|examples/heap/FM2024Tutorial/ArrayList/ArrayList_swap.key|1409|1883|20|1
 functional|examples/heap/FM2024Tutorial/ArrayList/LinkedList_LinkedList.key|462|885|4|1
-functional|examples/heap/FM2024Tutorial/ArrayList/LinkedList_add.key|6233|8007|34|1
+functional|examples/heap/FM2024Tutorial/ArrayList/LinkedList_add.key|6236|8014|35|1
 functional|examples/heap/FM2024Tutorial/ArrayList/LinkedList_find.key|2893|3789|16|1
-functional|examples/heap/FM2024Tutorial/ArrayList/LinkedList_get.key|2211|2822|21|1
+functional|examples/heap/FM2024Tutorial/ArrayList/LinkedList_get.key|2212|2823|21|1
 functional|examples/heap/FM2024Tutorial/ArrayList/LinkedList_size.key|38|88|1|1
-functional|examples/heap/FM2024Tutorial/BinarySearch/BinSearch_binSearchR.key|3249|4550|32|1
-functional|examples/heap/FM2024Tutorial/BinarySearch/BinSearch_binSearch_exc.key|2021|3211|24|1
-functional|examples/heap/FM2024Tutorial/BinarySearch/BinSearch_binSearch_normal.key|2386|3636|23|1
-functional|examples/heap/SemanticSlicing/project.key|2800|5059|50|1
+functional|examples/heap/FM2024Tutorial/BinarySearch/BinSearch_binSearchR.key|3255|4564|34|1
+functional|examples/heap/FM2024Tutorial/BinarySearch/BinSearch_binSearch_exc.key|2022|3212|24|1
+functional|examples/heap/FM2024Tutorial/BinarySearch/BinSearch_binSearch_normal.key|2387|3637|23|1
+functional|examples/heap/SemanticSlicing/project.key|2810|5081|53|1
 functional|examples/heap/SmansEtAl/ArrayList_ArrayList.key|538|974|10|1
 functional|examples/heap/SmansEtAl/ArrayList_add.key|3665|6659|93|1
 functional|examples/heap/SmansEtAl/ArrayList_footprint.key|117|171|11|1
@@ -71,20 +71,20 @@ functional|examples/heap/SmansEtAl/Stack_push.key|722|1699|27|1
 functional|examples/heap/SmansEtAl/Stack_size.key|279|795|14|1
 functional|examples/heap/SmansEtAl/Stack_switchContents.key|4440|6744|409|1
 functional|examples/heap/WeideEtAl_01_AddAndMultiply/AddAndMultiply_add.key|557|1188|9|1
-functional|examples/heap/WeideEtAl_01_AddAndMultiply/AddAndMultiply_mul.key|420|935|19|1
+functional|examples/heap/WeideEtAl_01_AddAndMultiply/AddAndMultiply_mul.key|432|965|22|1
 functional|examples/heap/WeideEtAl_02_BinarySearch/BinarySearch_search.key|2725|4256|39|1
-functional|examples/heap/Wellfounded/ackermann.key|385|751|19|1
+functional|examples/heap/Wellfounded/ackermann.key|397|781|22|1
 functional|examples/heap/block_contracts/Simple__add.key|122|348|6|1
 functional|examples/heap/block_contracts/Simple__addAbsoluteValues.key|484|971|13|1
 functional|examples/heap/block_contracts/Simple__addWithJump.key|120|385|6|1
 functional|examples/heap/block_contracts/Simple__addWithTwoBlockContracts.key|195|558|7|1
-functional|examples/heap/block_contracts/Simple__generateByteArray.key|792|1678|27|1
+functional|examples/heap/block_contracts/Simple__generateByteArray.key|795|1685|28|1
 functional|examples/heap/block_contracts/Simple__getLength.key|30|64|3|1
 functional|examples/heap/block_contracts/Simple__square.key|352|866|9|1
 functional|examples/heap/block_contracts/Simple__unnecessaryBlockContract.key|88|221|7|1
 functional|examples/heap/block_contracts/Simple__unnecessaryLoopInvariant.key|49|74|5|1
-functional|examples/heap/block_loop_contracts/Finally/block_finally.key|433|861|16|0
-functional|examples/heap/block_loop_contracts/Finally/loop_finally.key|482|1069|20|0
+functional|examples/heap/block_loop_contracts/Finally/block_finally.key|435|863|16|0
+functional|examples/heap/block_loop_contracts/Finally/loop_finally.key|483|1070|20|0
 functional|examples/heap/block_loop_contracts/Free/assertions0.key|59|118|2|1
 functional|examples/heap/block_loop_contracts/Free/assertions1.key|16|31|1|1
 functional|examples/heap/block_loop_contracts/Free/blockContracts0.key|86|194|4|1
@@ -109,7 +109,7 @@ functional|examples/heap/comprehensions/sum2.key|290|639|6|1
 functional|examples/heap/comprehensions/sum3.key|278|664|6|1
 functional|examples/heap/fm12_01_LRS/lcp.key|1054|1912|13|1
 functional|examples/heap/inconsistent_represents/MyClass_m.key|27|60|2|0
-functional|examples/heap/inconsistent_represents/MyClass_n.key|75|140|4|0
+functional|examples/heap/inconsistent_represents/MyClass_n.key|63|100|3|0
 functional|examples/heap/information_flow/ArrayList_contains.key|962|1715|64|1
 functional|examples/heap/information_flow/ArrayList_get.key|285|498|15|1
 functional|examples/heap/information_flow/ArrayList_size.key|74|127|5|1
@@ -125,61 +125,61 @@ functional|examples/heap/javacard/setArray1.key|516|1782|11|1
 functional|examples/heap/javacard/setArray2.key|567|1960|13|1
 functional|examples/heap/javacard/updateBalance0.key|344|671|8|1
 functional|examples/heap/javacard/updateBalance1.key|314|662|8|1
-functional|examples/heap/list/ArrayList.ArrayListIterator_ArrayListIterator.key|669|1060|25|1
+functional|examples/heap/list/ArrayList.ArrayListIterator_ArrayListIterator.key|669|1063|25|1
 functional|examples/heap/list/ArrayList.ArrayListIterator_hasNext.key|508|726|22|1
 functional|examples/heap/list/ArrayList.ArrayListIterator_hasNext_dep.key|398|578|17|1
 functional|examples/heap/list/ArrayList.ArrayListIterator_inv.key|1646|2183|70|1
 functional|examples/heap/list/ArrayList.ArrayListIterator_list.key|14|15|1|1
-functional|examples/heap/list/ArrayList.ArrayListIterator_next_exceptional.key|874|1352|31|1
+functional|examples/heap/list/ArrayList.ArrayListIterator_next_exceptional.key|875|1353|31|1
 functional|examples/heap/list/ArrayList.ArrayListIterator_next_normal.key|948|1497|40|1
 functional|examples/heap/list/ArrayList.ArrayListIterator_pos.key|14|15|1|1
 functional|examples/heap/list/ArrayList_ArrayList.key|745|1347|17|1
-functional|examples/heap/list/ArrayList_add.key|2749|4960|115|1
-functional|examples/heap/list/ArrayList_concatenate.key|11768|18447|214|1
+functional|examples/heap/list/ArrayList_add.key|2752|4967|116|1
+functional|examples/heap/list/ArrayList_concatenate.key|11765|18303|214|1
 functional|examples/heap/list/ArrayList_contains_dep.key|2469|4534|44|1
 functional|examples/heap/list/ArrayList_enlarge.key|1574|2853|31|1
 functional|examples/heap/list/ArrayList_footprint.key|14|15|1|1
 functional|examples/heap/list/ArrayList_get_dep.key|518|885|20|1
-functional|examples/heap/list/ArrayList_get_exceptional.key|1284|2042|40|1
+functional|examples/heap/list/ArrayList_get_exceptional.key|1286|2044|40|1
 functional|examples/heap/list/ArrayList_get_normal.key|547|918|24|1
 functional|examples/heap/list/ArrayList_inv.key|421|590|24|1
 functional|examples/heap/list/ArrayList_iterator.key|602|1057|28|1
 functional|examples/heap/list/ArrayList_size.key|311|475|15|1
 functional|examples/heap/list/ArrayList_size_dep.key|196|292|11|1
 functional|examples/heap/list/Client_m.key|368|955|16|1
-functional|examples/heap/list/Client_n.key|104|405|7|1
+functional|examples/heap/list/Client_n.key|97|260|7|1
 functional|examples/heap/list/LinkedList_LinkedList.key|503|880|14|1
-functional|examples/heap/list/LinkedList_get_exceptional.key|2172|3006|34|1
+functional|examples/heap/list/LinkedList_get_exceptional.key|2174|3008|34|1
 functional|examples/heap/list/LinkedList_get_normal.key|4672|6554|117|1
 functional|examples/heap/list/LinkedList_size.key|432|575|4|1
 functional|examples/heap/list/LinkedList_size_dep.key|509|676|9|1
 functional|examples/heap/list/MySet_MySet.key|2638|4516|69|1
 functional|examples/heap/list/MySet_footprint.key|346|464|19|1
 functional|examples/heap/list_ghost/ArrayList_ArrayList.key|532|970|8|1
-functional|examples/heap/list_ghost/ArrayList_add.key|2367|4467|69|1
+functional|examples/heap/list_ghost/ArrayList_add.key|2370|4474|70|1
 functional|examples/heap/list_ghost/ArrayList_enlarge.key|1294|2435|17|1
 functional|examples/heap/list_ghost/ArrayList_get_dep.key|366|673|11|1
-functional|examples/heap/list_ghost/ArrayList_get_exceptional.key|788|1272|20|1
+functional|examples/heap/list_ghost/ArrayList_get_exceptional.key|790|1274|20|1
 functional|examples/heap/list_ghost/ArrayList_get_normal.key|291|572|11|1
 functional|examples/heap/list_ghost/ArrayList_inv.key|87|143|3|1
 functional|examples/heap/list_ghost/ArrayList_size.key|71|158|3|1
 functional|examples/heap/list_ghost/ArrayList_size_dep.key|81|132|2|1
-functional|examples/heap/list_recursiveSpec/ListOperationsNonNull_getNextNN_normal_behavior.key|420|943|13|1
-functional|examples/heap/list_recursiveSpec/ListOperationsNonNull_setValueAt_normal_behavior.key|502|1110|24|1
-functional|examples/heap/list_seq/ArrayList.ArrayList.key|455|1007|8|1
-functional|examples/heap/list_seq/ArrayList.add.key|2269|3500|37|1
+functional|examples/heap/list_recursiveSpec/ListOperationsNonNull_getNextNN_normal_behavior.key|420|927|13|1
+functional|examples/heap/list_recursiveSpec/ListOperationsNonNull_setValueAt_normal_behavior.key|653|1309|24|1
+functional|examples/heap/list_seq/ArrayList.ArrayList.key|461|1033|9|1
+functional|examples/heap/list_seq/ArrayList.add.key|2272|3507|38|1
 functional|examples/heap/list_seq/ArrayList.contains.key|1447|2243|19|1
-functional|examples/heap/list_seq/ArrayList.enlarge.key|1639|2895|23|1
+functional|examples/heap/list_seq/ArrayList.enlarge.key|1642|2902|24|1
 functional|examples/heap/list_seq/ArrayList.get.key|520|747|9|1
 functional|examples/heap/list_seq/ArrayList.newArray.key|399|624|8|1
 functional|examples/heap/list_seq/ArrayList.remove.0.key|1512|2565|15|1
 functional|examples/heap/list_seq/ArrayList.remove.1.key|7571|10318|62|1
 functional|examples/heap/list_seq/ArrayList.set.key|662|1013|13|1
 functional|examples/heap/list_seq/LinkedList.set.key|4736|5587|55|1
-functional|examples/heap/list_seq/SimplifiedLinkedList.remove.key|32790|34857|104|1
+functional|examples/heap/list_seq/SimplifiedLinkedList.remove.key|32796|34871|106|1
 functional|examples/heap/model_methods/CellTest_callSet.key|130|536|6|1
-functional|examples/heap/model_methods/CellTest_test.key|690|2035|15|1
-functional|examples/heap/model_methods/CellTest_test2.key|216|906|10|1
+functional|examples/heap/model_methods/CellTest_test.key|696|2051|16|1
+functional|examples/heap/model_methods/CellTest_test2.key|222|922|11|1
 functional|examples/heap/model_methods/Cell_footprint.key|14|41|1|1
 functional|examples/heap/model_methods/Cell_footprint_acc.key|55|83|1|1
 functional|examples/heap/model_methods/Cell_get.key|31|78|1|1
@@ -195,7 +195,7 @@ functional|examples/heap/model_methods/Coll2_add.key|33|77|1|1
 functional|examples/heap/model_methods/Coll_add.key|13|23|1|1
 functional|examples/heap/model_methods/Coll_add_pre.key|15|38|1|1
 functional|examples/heap/model_methods/Indirect_callAdd.key|95|335|6|1
-functional|examples/heap/model_methods/Indirect_test.key|204|643|9|1
+functional|examples/heap/model_methods/Indirect_test.key|213|666|11|1
 functional|examples/heap/model_methods/Recell_Cell_footprint.key|17|47|1|1
 functional|examples/heap/model_methods/Recell_Cell_post_set.key|17|56|1|1
 functional|examples/heap/model_methods/Recell_Recell_footprint.key|5|18|1|1
@@ -233,8 +233,8 @@ functional|examples/heap/permissions/lockspec/Counter_lockState_accessible.key|4
 functional|examples/heap/permissions/lockspec/Counter_lockStatus_accessible.key|103|182|1|1
 functional|examples/heap/permissions/lockspec/Counter_lockTransfer_accessible.key|401|851|1|1
 functional|examples/heap/permissions/lockspec/Counter_unlockTransfer_accessible.key|403|853|1|1
-functional|examples/heap/permissions/mulleretal/ReadWrite_doRead_contract.key|1140|3743|26|1
-functional|examples/heap/permissions/mulleretal/ReadWrite_doWrite_contract.key|1199|3744|24|1
+functional|examples/heap/permissions/mulleretal/ReadWrite_doRead_contract.key|1175|3830|31|1
+functional|examples/heap/permissions/mulleretal/ReadWrite_doWrite_contract.key|1226|3817|28|1
 functional|examples/heap/permissions/mulleretal/ReadWrite_inv1_accessible.key|21|26|1|1
 functional|examples/heap/permissions/mulleretal/ReadWrite_inv2_accessible.key|21|26|1|1
 functional|examples/heap/permissions/mulleretal/ReadWrite_read_contract.key|39|83|2|1
@@ -243,7 +243,7 @@ functional|examples/heap/permissions/permissionProperties.key|154|210|18|1
 functional|examples/heap/permissions/permissions_method0.key|176|552|5|1
 functional|examples/heap/permissions/permissions_method1.key|151|485|5|1
 functional|examples/heap/permissions/permissions_method3.key|798|1412|14|1
-functional|examples/heap/permissions/permissions_setAB.key|627|1161|25|1
+functional|examples/heap/permissions/permissions_setAB.key|628|1162|25|1
 functional|examples/heap/permissions/threads/AFilter_AFilter.key|535|987|18|1
 functional|examples/heap/permissions/threads/AFilter_initPost_accessible.key|59|96|1|1
 functional|examples/heap/permissions/threads/AFilter_inv_accessible1.key|21|26|1|1
@@ -316,14 +316,14 @@ functional|examples/heap/polarity_tests/wellformed6.key|8|7|2|0
 functional|examples/heap/polarity_tests/wellformed7.key|6|5|1|1
 functional|examples/heap/polarity_tests/wellformed8.key|13|12|3|0
 functional|examples/heap/polarity_tests/wellformed9.key|6|5|1|1
-functional|examples/heap/quicksort/sort-jmlscript.key|34029|47334|183|1
-functional|examples/heap/quicksort/sort.key|51175|59323|190|1
+functional|examples/heap/quicksort/sort-jmlscript.key|34058|47407|186|1
+functional|examples/heap/quicksort/sort.key|51201|59376|195|1
 functional|examples/heap/quicksort/split-jmlscript.key|45806|54890|374|1
 functional|examples/heap/quicksort/split.key|37004|42840|306|1
-functional|examples/heap/quicksort/toplevel.key|317|1049|11|1
+functional|examples/heap/quicksort/toplevel.key|320|1056|12|1
 functional|examples/heap/removeDups/arrayPart.key|753|1468|12|1
 functional|examples/heap/removeDups/contains.key|466|859|7|1
-functional|examples/heap/removeDups/removeDup.key|3100|5662|39|1
+functional|examples/heap/removeDups/removeDup.key|3101|5663|39|1
 functional|examples/heap/saddleback_search/Saddleback_search.key|4751|4750|44|1
 functional|examples/heap/simple/anonymise_datagroup.key|18|29|1|1
 functional|examples/heap/simple/array_creation.key|236|672|8|1
@@ -335,23 +335,23 @@ functional|examples/heap/simple/dependencies.key|51|54|2|1
 functional|examples/heap/simple/dependency_contracts.key|980|2194|42|1
 functional|examples/heap/simple/invariant_preservation.key|135|342|5|1
 functional|examples/heap/simple/locsets.key|25|27|1|1
-functional|examples/heap/simple/loop1.key|119|198|3|1
+functional|examples/heap/simple/loop1.key|120|199|3|1
 functional|examples/heap/simple/loop2.key|509|898|8|1
 functional|examples/heap/simple/modifiable.key|79|146|2|1
 functional|examples/heap/simple/modifiable_datagroup.key|27|40|1|1
-functional|examples/heap/simple/object_creation.key|155|468|4|1
+functional|examples/heap/simple/object_creation.key|156|469|4|1
 functional|examples/heap/simple/oldForParams.key|191|420|5|1
 functional|examples/heap/simple/operation_contracts.key|751|1592|21|1
-functional|examples/heap/simple/parse_lmtd.key|125|213|7|1
+functional|examples/heap/simple/parse_lmtd.key|268|356|7|1
 functional|examples/heap/simple/select_store.key|9|23|1|1
-functional|examples/heap/simple/selection_sort.key|3395|4883|49|1
+functional|examples/heap/simple/selection_sort.key|3396|4884|49|1
 functional|examples/heap/simple/seq.key|442|489|6|1
 functional|examples/heap/strictlyModular/mayExpand.key|76|117|4|1
 functional|examples/heap/strictlyModular/modularOnly.key|59|78|3|0
 functional|examples/heap/strictly_pure/strictlyPureMethod.key|149|303|8|1
-functional|examples/heap/strictly_pure/useStrictlyPureMethod.key|240|585|25|1
-functional|examples/heap/vacid0_01_SparseArray/Harness_sparseArrayTestHarness1.key|435|1290|7|1
-functional|examples/heap/vacid0_01_SparseArray/Harness_sparseArrayTestHarness2.key|4703|8704|57|1
+functional|examples/heap/strictly_pure/useStrictlyPureMethod.key|246|599|27|1
+functional|examples/heap/vacid0_01_SparseArray/Harness_sparseArrayTestHarness1.key|414|1154|7|1
+functional|examples/heap/vacid0_01_SparseArray/Harness_sparseArrayTestHarness2.key|4682|8568|57|1
 functional|examples/heap/vacid0_01_SparseArray/MemoryAllocator_alloc.key|467|942|8|1
 functional|examples/heap/vacid0_01_SparseArray/MemoryAllocator_alloc_unsigned.key|647|1235|10|1
 functional|examples/heap/vacid0_01_SparseArray/SparseArray_SparseArray.key|1544|3498|23|1
@@ -364,43 +364,43 @@ functional|examples/heap/verifyThis26_01_hIndex/compute_opt.key|11252|15325|98|1
 functional|examples/heap/verifyThis26_01_hIndex/lemma1.key|338|653|4|1
 functional|examples/heap/verifyThis26_01_hIndex/update.key|94024|99511|525|1
 functional|examples/heap/vstte10_01_SumAndMax/SumAndMax_sumAndMax.key|2119|3684|36|1
-functional|examples/heap/vstte10_03_LinkedList/Node_cons.key|1278|1921|27|1
-functional|examples/heap/vstte10_03_LinkedList/Node_inv.key|285|381|5|1
-functional|examples/heap/vstte10_03_LinkedList/Node_search.key|5388|6192|54|1
+functional|examples/heap/vstte10_03_LinkedList/Node_cons.key|1426|2200|28|1
+functional|examples/heap/vstte10_03_LinkedList/Node_inv.key|310|423|5|1
+functional|examples/heap/vstte10_03_LinkedList/Node_search.key|5395|6200|54|1
 functional|examples/heap/vstte10_04_Queens/Queens_isConsistent.key|1747|3154|28|1
 functional|examples/heap/vstte10_04_Queens/Queens_nQueens.key|3742|4913|14|1
-functional|examples/heap/vstte10_05_Queue/AmortizedQueue_AmortizedQueue.key|824|1882|18|1
+functional|examples/heap/vstte10_05_Queue/AmortizedQueue_AmortizedQueue.key|810|1777|18|1
 functional|examples/heap/vstte10_05_Queue/AmortizedQueue_front.key|223|428|9|1
-functional|examples/heap/vstte10_05_Queue/LinkedList_LinkedList1.key|1018|1769|17|1
-functional|examples/heap/vstte10_05_Queue/LinkedList_LinkedList2.key|1018|1769|17|1
-functional|examples/heap/vstte10_05_Queue/LinkedList_LinkedList3.key|1018|1769|17|1
-functional|examples/heap/vstte10_05_Queue/LinkedList_concat.key|2483|3848|44|1
-functional|examples/heap/vstte10_05_Queue/LinkedList_cons.key|763|1481|20|1
-functional|examples/heap/vstte10_05_Queue/LinkedList_head.key|94|175|3|1
-functional|examples/heap/vstte10_05_Queue/LinkedList_inv.key|140|177|3|1
-functional|examples/heap/vstte10_05_Queue/LinkedList_length.key|88|164|3|1
-functional|examples/heap/vstte10_05_Queue/LinkedList_reverse.key|2462|3850|44|1
-functional|examples/heap/vstte10_05_Queue/LinkedList_tail.key|379|886|13|1
+functional|examples/heap/vstte10_05_Queue/LinkedList_LinkedList1.key|1134|1904|18|1
+functional|examples/heap/vstte10_05_Queue/LinkedList_LinkedList2.key|1134|1904|18|1
+functional|examples/heap/vstte10_05_Queue/LinkedList_LinkedList3.key|1134|1904|18|1
+functional|examples/heap/vstte10_05_Queue/LinkedList_concat.key|2549|3993|46|1
+functional|examples/heap/vstte10_05_Queue/LinkedList_cons.key|806|1600|22|1
+functional|examples/heap/vstte10_05_Queue/LinkedList_head.key|101|183|3|1
+functional|examples/heap/vstte10_05_Queue/LinkedList_inv.key|167|221|3|1
+functional|examples/heap/vstte10_05_Queue/LinkedList_length.key|95|172|3|1
+functional|examples/heap/vstte10_05_Queue/LinkedList_reverse.key|2602|4120|45|1
+functional|examples/heap/vstte10_05_Queue/LinkedList_tail.key|390|895|14|1
 functional|examples/heap/vstte12_01_Swap/TwoWaySwap_set.key|59|126|3|1
 functional|examples/heap/vstte12_01_Swap/TwoWaySwap_swap.key|762|1116|21|1
-functional|examples/heap/vstte12_01_Swap/TwoWaySwap_twoWaySort.key|2554|4401|48|1
-functional|examples/newBook/09.list_modelfield/ArrayList.add.key|2016|2971|34|1
-functional|examples/newBook/09.list_modelfield/ArrayList.empty.key|928|1148|29|1
+functional|examples/heap/vstte12_01_Swap/TwoWaySwap_twoWaySort.key|2560|4417|49|1
+functional|examples/newBook/09.list_modelfield/ArrayList.add.key|2017|2972|34|1
+functional|examples/newBook/09.list_modelfield/ArrayList.empty.key|931|1155|30|1
 functional|examples/newBook/09.list_modelfield/ArrayList.get.key|857|1010|20|1
-functional|examples/newBook/09.list_modelfield/ArrayList.remFirst.key|2156|3210|40|1
+functional|examples/newBook/09.list_modelfield/ArrayList.remFirst.key|2159|3230|41|1
 functional|examples/newBook/09.list_modelfield/ArrayList.size.key|481|577|14|1
-functional|examples/performance-test/AccessChain1(AccessChain1__foo_08()).JML_operation_contract.0.key|1620|3792|49|1
-functional|examples/performance-test/AccessChain4(AccessChain4__foo_08()).JML_operation_contract.0.key|3435|7348|73|1
-functional|examples/performance-test/Disjoint(Disjoint__disjoint2_08()).JML_operation_contract.0.key|294|802|5|1
-functional|examples/performance-test/Disjoint(Disjoint__disjoint_08()).JML_operation_contract.0.key|897|2692|33|1
-functional|examples/performance-test/Disjoint(Disjoint__xZero_08()).JML_operation_contract.0.key|839|2563|33|1
-functional|examples/performance-test/Dynamic(Dynamic__foo_08()).JML_operation_contract.0.key|2774|5966|54|1
+functional|examples/performance-test/AccessChain1(AccessChain1__foo_08()).JML_operation_contract.0.key|1700|3996|57|1
+functional|examples/performance-test/AccessChain4(AccessChain4__foo_08()).JML_operation_contract.0.key|3515|7552|81|1
+functional|examples/performance-test/Disjoint(Disjoint__disjoint2_08()).JML_operation_contract.0.key|297|809|6|1
+functional|examples/performance-test/Disjoint(Disjoint__disjoint_08()).JML_operation_contract.0.key|963|2853|41|1
+functional|examples/performance-test/Disjoint(Disjoint__xZero_08()).JML_operation_contract.0.key|905|2724|41|1
+functional|examples/performance-test/Dynamic(Dynamic__foo_08()).JML_operation_contract.0.key|2836|6119|62|1
 functional|examples/performance-test/DynamicGhost(DynamicGhost__dynamicGhost_08()).JML_normal_behavior_operation_contract.0.key|3892|7546|69|1
-functional|examples/performance-test/GhostFrame(GhostFrame__foo_08()).JML_operation_contract.0.key|1321|3452|49|1
-functional|examples/performance-test/Modelfield(Modelfield__foo_08()).JML_operation_contract.0.key|2309|4814|57|1
+functional|examples/performance-test/GhostFrame(GhostFrame__foo_08()).JML_operation_contract.0.key|1383|3605|57|1
+functional|examples/performance-test/Modelfield(Modelfield__foo_08()).JML_operation_contract.0.key|2371|4967|65|1
 functional|examples/performance-test/Test(Test__a0(int)).JML_normal_behavior_operation_contract.0.key|30|58|3|1
-functional|examples/performance-test/Test(Test__a1(int)).JML_normal_behavior_operation_contract.0.key|135|348|11|1
-functional|examples/performance-test/Test(Test__f1(int)).JML_normal_behavior_operation_contract.0.key|136|349|11|1
+functional|examples/performance-test/Test(Test__a1(int)).JML_normal_behavior_operation_contract.0.key|144|371|13|1
+functional|examples/performance-test/Test(Test__f1(int)).JML_normal_behavior_operation_contract.0.key|145|372|13|1
 functional|examples/performance-test/updateSimplification/heap_array_100.key|4122|10831|304|1
 functional|examples/performance-test/updateSimplification/heap_array_200.key|8135|21444|604|1
 functional|examples/performance-test/updateSimplification/heap_array_25.key|1113|2872|79|1
@@ -411,19 +411,19 @@ functional|examples/performance-test/updateSimplification/straightline_1000.key|
 functional|examples/performance-test/updateSimplification/straightline_4000.key|32005|84002|1|1
 functional|examples/performance-test/updateSimplification/straightline_8000.key|64005|168002|1|1
 functional|examples/redux/arrays/ArrayCopy.arraycopy.exceptional.0.key|335|863|13|1
-functional|examples/redux/arrays/ArrayCopy.arraycopy.exceptional.1.key|3468|5476|52|1
+functional|examples/redux/arrays/ArrayCopy.arraycopy.exceptional.1.key|3483|5491|52|1
 functional|examples/redux/arrays/ArrayCopy.arraycopy.normal.0.key|2575|4352|41|1
-functional|examples/redux/arrays/Arrays.copyOf.float.key|5064|7748|140|1
+functional|examples/redux/arrays/Arrays.copyOf.float.key|5067|7751|140|1
 functional|examples/redux/arrays/Arrays.copyOf.key|2231|3320|41|1
-functional|examples/redux/arrays/Arrays.copyOfRange.float.key|7148|10297|147|1
+functional|examples/redux/arrays/Arrays.copyOfRange.float.key|7151|10300|147|1
 functional|examples/redux/arrays/Arrays.copyOfRange.key|2771|3979|43|1
 functional|examples/redux/arrays/Arrays.equals.key|616|1305|14|1
 functional|examples/redux/arrays/Arrays.fill.float.key|230|522|11|1
 functional|examples/redux/arrays/Arrays.fill.key|143|395|4|1
-functional|examples/redux/arrays/Arrays.fillFromTo.float.key|1024|1757|30|1
+functional|examples/redux/arrays/Arrays.fillFromTo.float.key|1025|1758|30|1
 functional|examples/redux/arrays/Arrays.fillFromTo.key|676|1131|10|1
 functional|examples/standard_key/BookExamples/02FirstOrderLogic/Ex2.58.key|6|5|1|1
-functional|examples/standard_key/BookExamples/03DynamicLogic/Sect3.3.1.key|117|230|4|1
+functional|examples/standard_key/BookExamples/03DynamicLogic/Sect3.3.1.key|118|231|4|1
 functional|examples/standard_key/GhostSetInLoop/set_ghost.key|333|874|10|0
 functional|examples/standard_key/arith/binomial1.key|38|37|1|1
 functional|examples/standard_key/arith/binomial2.key|40|39|1|1
@@ -435,7 +435,7 @@ functional|examples/standard_key/arith/complexExpressions.key|54|78|1|1
 functional|examples/standard_key/arith/compound_unaryMinus.key|18|37|1|1
 functional|examples/standard_key/arith/computation.key|638|746|3|1
 functional|examples/standard_key/arith/cubicSum.key|415|732|3|1
-functional|examples/standard_key/arith/divByZero.key|157|251|5|1
+functional|examples/standard_key/arith/divByZero.key|158|252|5|1
 functional|examples/standard_key/arith/divisionAssoc.key|1008|1017|5|1
 functional|examples/standard_key/arith/divisionBy2.key|109|108|3|1
 functional|examples/standard_key/arith/euclidean/gcdHelp-post.key|2020|2586|9|1
@@ -448,13 +448,13 @@ functional|examples/standard_key/arith/mod7.key|139|138|1|1
 functional|examples/standard_key/arith/overflow_hija.key|2691|2983|5|1
 functional|examples/standard_key/arith/poly_division0.key|114|115|1|1
 functional|examples/standard_key/arith/poly_division1.key|97|100|2|1
-functional|examples/standard_key/arrays/arrayStoreException/array2Dim.key|2348|4980|109|0
+functional|examples/standard_key/arrays/arrayStoreException/array2Dim.key|2351|4983|109|0
 functional|examples/standard_key/arrays/arrayStoreException/array2DimClose.key|1591|3321|98|0
 functional|examples/standard_key/arrays/arrayStoreException/array2DimPrim.key|1412|2881|89|1
-functional|examples/standard_key/arrays/arrayStoreException/arrayStoreKnownDynType.key|192|397|7|1
+functional|examples/standard_key/arrays/arrayStoreException/arrayStoreKnownDynType.key|193|398|7|1
 functional|examples/standard_key/arrays/arrayStoreException/reverseArray.key|710|1557|43|1
 functional|examples/standard_key/arrays/arrayStoreException/throwASEForPrim.key|2221|5051|71|0
-functional|examples/standard_key/arrays/arrayStoreException/throwArrayStoreException.key|365|781|10|1
+functional|examples/standard_key/arrays/arrayStoreException/throwArrayStoreException.key|367|783|10|1
 functional|examples/standard_key/arrays/creation/arrayCreation1.key|136|272|3|1
 functional|examples/standard_key/inEqSimp/division.key|2036|2063|23|1
 functional|examples/standard_key/inEqSimp/inequations0.key|50|49|1|1
@@ -483,21 +483,21 @@ functional|examples/standard_key/inEqSimp/simplify3.key|27|28|1|1
 functional|examples/standard_key/inEqSimp/simplify4.key|156|158|1|1
 functional|examples/standard_key/inEqSimp/simplify5.key|1438|1464|15|1
 functional|examples/standard_key/inEqSimp/subsumptionExample.key|16|15|1|1
-functional|examples/standard_key/instanceCreation/instanceCreation1.key|176|430|4|1
-functional|examples/standard_key/instanceCreation/instanceCreation2.key|256|608|7|1
+functional|examples/standard_key/instanceCreation/instanceCreation1.key|177|431|4|1
+functional|examples/standard_key/instanceCreation/instanceCreation2.key|257|609|7|1
 functional|examples/standard_key/instanceCreation/interfacesAndAbstractClassesHaveNoInstances.key|8|12|1|1
 functional|examples/standard_key/instanceCreation/successiveCreatedObjectsAreDistinct.key|160|621|7|1
-functional|examples/standard_key/instanceCreation/testOverloadingConstructors.key|194|396|3|1
-functional|examples/standard_key/java_dl/SimpleAttributes.key|89|212|4|1
+functional|examples/standard_key/instanceCreation/testOverloadingConstructors.key|195|397|3|1
+functional|examples/standard_key/java_dl/SimpleAttributes.key|90|213|4|1
 functional|examples/standard_key/java_dl/arrayMax.key|985|1783|19|1
 functional|examples/standard_key/java_dl/arrayUpdateSimp.key|3|4|1|1
-functional|examples/standard_key/java_dl/assert/assert1.key|130|249|5|0
-functional|examples/standard_key/java_dl/assert/assert2.key|131|264|5|1
+functional|examples/standard_key/java_dl/assert/assert1.key|131|250|5|0
+functional|examples/standard_key/java_dl/assert/assert2.key|132|265|5|1
 functional|examples/standard_key/java_dl/assert/assert3.key|43|58|3|0
-functional|examples/standard_key/java_dl/attributes.key|113|297|3|1
+functional|examples/standard_key/java_dl/attributes.key|114|298|3|1
 functional|examples/standard_key/java_dl/break.key|42|80|2|1
 functional|examples/standard_key/java_dl/char.key|14|25|1|1
-functional|examples/standard_key/java_dl/compileTimeConstants.key|61|98|2|1
+functional|examples/standard_key/java_dl/compileTimeConstants.key|62|99|2|1
 functional|examples/standard_key/java_dl/complexAssignment.key|40|88|2|1
 functional|examples/standard_key/java_dl/constructorException/regressionTestBug1333.key|64|101|2|0
 functional|examples/standard_key/java_dl/constructorException/test.key|140|360|5|1
@@ -510,9 +510,9 @@ functional|examples/standard_key/java_dl/deepNonNull/deepNonNull0.key|160|225|3|
 functional|examples/standard_key/java_dl/deepNonNull/deepNonNull1.key|171|244|5|1
 functional|examples/standard_key/java_dl/deepNonNull/deepNonNull2.key|59|88|2|0
 functional|examples/standard_key/java_dl/deepNonNull/deepNonNull3.key|577|680|7|1
-functional|examples/standard_key/java_dl/exceptions.key|155|308|6|1
-functional|examples/standard_key/java_dl/exceptions1.key|131|250|4|1
-functional|examples/standard_key/java_dl/exceptions2.key|146|280|5|1
+functional|examples/standard_key/java_dl/exceptions.key|156|309|6|1
+functional|examples/standard_key/java_dl/exceptions1.key|132|251|4|1
+functional|examples/standard_key/java_dl/exceptions2.key|147|281|5|1
 functional|examples/standard_key/java_dl/exceptions3.key|26|37|1|1
 functional|examples/standard_key/java_dl/exchange.key|23|38|1|1
 functional|examples/standard_key/java_dl/identical_classes/pkgA_inc.key|85|139|3|1
@@ -523,21 +523,22 @@ functional|examples/standard_key/java_dl/iteratedAssignment.key|305|728|11|1
 functional|examples/standard_key/java_dl/java5/for_Array.key|339|708|9|1
 functional|examples/standard_key/java_dl/java5/for_Iterable.key|179|399|15|1
 functional|examples/standard_key/java_dl/java5/for_ReferenceArray.key|303|564|6|1
-functional|examples/standard_key/java_dl/java5/vararg.key|1729|3964|72|1
+functional|examples/standard_key/java_dl/java5/vararg.key|1730|3965|72|1
 functional|examples/standard_key/java_dl/jml-assert/assert-old/inc-field.key|113|223|4|1
 functional|examples/standard_key/java_dl/jml-assert/assert-old/inc-ghost-field.key|102|198|4|1
 functional|examples/standard_key/java_dl/jml-assert/assert-old/inc-parameter-field.key|130|270|6|1
 functional|examples/standard_key/java_dl/jml-assert/assert-old/inc-parameter.key|69|133|4|1
-functional|examples/standard_key/java_dl/jml-assert/assert.key|394|756|10|1
+functional|examples/standard_key/java_dl/jml-assert/assert.key|197|378|5|1
+functional|examples/standard_key/java_dl/jml-assert/assert.key#2|197|378|5|1
 functional|examples/standard_key/java_dl/jml-assert/assert_assume_order.key|38|73|2|1
 functional|examples/standard_key/java_dl/jml-assert/model-methods-instance-instance.key|51|83|6|1
 functional|examples/standard_key/java_dl/jml-assert/model-methods-instance-static.key|43|63|6|1
-functional|examples/standard_key/java_dl/jml-assert/model-methods-static-instance.key|105|191|5|1
+functional|examples/standard_key/java_dl/jml-assert/model-methods-static-instance.key|106|192|5|1
 functional|examples/standard_key/java_dl/jml-assert/model-methods-static-static.key|29|44|4|1
 functional|examples/standard_key/java_dl/jml-assert/quantor-assert.key|96|139|4|1
 functional|examples/standard_key/java_dl/jml-assert/quantor-assume.key|75|116|3|1
-functional|examples/standard_key/java_dl/jml-assert/recursion-assert.key|164|300|10|1
-functional|examples/standard_key/java_dl/jml-assert/recursion-assume.key|162|298|9|1
+functional|examples/standard_key/java_dl/jml-assert/recursion-assert.key|167|307|11|1
+functional|examples/standard_key/java_dl/jml-assert/recursion-assume.key|165|305|10|1
 functional|examples/standard_key/java_dl/jml-bigint/cast.key|48|101|3|1
 functional|examples/standard_key/java_dl/jml-free/ensuresFree.key|85|210|5|1
 functional|examples/standard_key/java_dl/jml-free/loopInvFree.key|144|334|3|1
@@ -545,25 +546,25 @@ functional|examples/standard_key/java_dl/jml-information-flow.key|19079|27833|24
 functional|examples/standard_key/java_dl/jml-min/min-unprovable1.key|26|53|3|0
 functional|examples/standard_key/java_dl/jml-min/min-unprovable2.key|27|54|3|0
 functional|examples/standard_key/java_dl/methodCall.key|14|19|1|1
-functional|examples/standard_key/java_dl/methodCall1.key|85|132|3|1
-functional|examples/standard_key/java_dl/methodCall1box.key|85|132|3|1
+functional|examples/standard_key/java_dl/methodCall1.key|86|133|3|1
+functional|examples/standard_key/java_dl/methodCall1box.key|86|133|3|1
 functional|examples/standard_key/java_dl/methodCall3.key|58|93|4|1
-functional|examples/standard_key/java_dl/methodResolution/testMethodCallContextInnerClasses.key|314|567|7|1
-functional|examples/standard_key/java_dl/methodResolution/testcontext.key|609|1167|14|1
+functional|examples/standard_key/java_dl/methodResolution/testMethodCallContextInnerClasses.key|317|570|7|1
+functional|examples/standard_key/java_dl/methodResolution/testcontext.key|614|1172|14|1
 functional|examples/standard_key/java_dl/polishFlagSort.key|2531|3731|47|1
 functional|examples/standard_key/java_dl/postConditionTaclets1.key|5|4|1|1
 functional|examples/standard_key/java_dl/postConditionTaclets2.key|6|6|1|1
 functional|examples/standard_key/java_dl/quantifiedQuery.key|83|126|5|1
-functional|examples/standard_key/java_dl/recursion/triangular.key|198|371|9|1
+functional|examples/standard_key/java_dl/recursion/triangular.key|201|378|10|1
 functional|examples/standard_key/java_dl/reverseArray.key|3772|5126|31|1
 functional|examples/standard_key/java_dl/reverseArray2.key|744|1512|14|1
 functional|examples/standard_key/java_dl/simpleAssignment.key|6|8|1|1
 functional|examples/standard_key/java_dl/simpleAssignment2.key|5|4|1|1
 functional|examples/standard_key/java_dl/splittingWithQueries.key|58|66|5|1
-functional|examples/standard_key/java_dl/strassen/strassen.key|1799|4237|79|1
+functional|examples/standard_key/java_dl/strassen/strassen.key|1803|4241|79|1
 functional|examples/standard_key/java_dl/switch/empty_switch.key|7|6|1|1
-functional|examples/standard_key/java_dl/switch/empty_switch_array_out_of_bounds.key|173|382|6|1
-functional|examples/standard_key/java_dl/switch/empty_switch_array_out_of_bounds_catch.key|135|231|6|1
+functional|examples/standard_key/java_dl/switch/empty_switch_array_out_of_bounds.key|174|383|6|1
+functional|examples/standard_key/java_dl/switch/empty_switch_array_out_of_bounds_catch.key|136|232|6|1
 functional|examples/standard_key/java_dl/switch/empty_switch_null.key|79|246|4|1
 functional|examples/standard_key/java_dl/switch/empty_switch_null_catch.key|98|298|6|1
 functional|examples/standard_key/java_dl/switch/labeled_case.key|98|211|7|1
@@ -631,13 +632,14 @@ functional|examples/standard_key/prop_log/liarsville.key|10|14|1|1
 functional|examples/standard_key/prop_log/reallySimple.key|2|1|1|0
 functional|examples/standard_key/prop_log/simplest.key|2|1|1|1
 functional|examples/standard_key/quantifiers/affineArrayIndices.key|126|126|1|1
-functional|examples/standard_key/quantifiers/affineSeqIndices.key|132|132|1|1
+functional|examples/standard_key/quantifiers/affineSeqIndices.key|124|124|1|1
 functional|examples/standard_key/quantifiers/affineSeqSub.key|301|312|1|1
 functional|examples/standard_key/quantifiers/elimination0.key|8|7|1|1
 functional|examples/standard_key/quantifiers/heuristic_PUZ001p1-eq.key|149|155|3|1
 functional|examples/standard_key/quantifiers/heuristic_PUZ001p1.key|623|726|2|1
 functional|examples/standard_key/quantifiers/heuristic_PUZ031p1.key|514|709|1|1
 functional|examples/standard_key/quantifiers/heuristic_SYN036p2.key|1199|1429|72|1
+functional|examples/standard_key/quantifiers/ifThenElseSiblings.key|4|3|1|1
 functional|examples/standard_key/quantifiers/injectivity.key|15|16|1|1
 functional|examples/standard_key/quantifiers/issue3972MVE.key|144|151|1|1
 functional|examples/standard_key/quantifiers/normalisation0.key|20|19|1|1
@@ -653,6 +655,7 @@ functional|examples/standard_key/quantifiers/normalisation6.key|21|24|1|1
 functional|examples/standard_key/quantifiers/normalisation7.key|13|14|1|1
 functional|examples/standard_key/quantifiers/normalisation8.key|28|33|1|1
 functional|examples/standard_key/quantifiers/normalisation9.key|45|48|1|1
+functional|examples/standard_key/quantifiers/quantifiedFormulaChain.key|653|705|1|1
 functional|examples/standard_key/quantifiers/triggers0.key|18|19|1|1
 functional|examples/standard_key/reals/realLiterals.key|3|14|1|1
 functional|examples/standard_key/staticInitialisation/cascadeStaticInitialisation.key|373|1048|14|1
@@ -660,8 +663,8 @@ functional|examples/standard_key/staticInitialisation/erroneousClassImpliesErron
 functional|examples/standard_key/staticInitialisation/initializedSubclassImpliesInitializedSuperclass.key|6|5|1|1
 functional|examples/standard_key/staticInitialisation/localDeclared.key|193|439|8|1
 functional|examples/standard_key/staticInitialisation/localDeclaredMethod.key|187|401|8|1
-functional|examples/standard_key/staticInitialisation/objectOfErroneousClass.key|5250|12422|133|1
-functional|examples/standard_key/staticInitialisation/staticInitialisersAreNonSimple.key|261|673|10|1
+functional|examples/standard_key/staticInitialisation/objectOfErroneousClass.key|5692|13457|153|1
+functional|examples/standard_key/staticInitialisation/staticInitialisersAreNonSimple.key|266|681|10|1
 functional|examples/standard_key/strings/charAt0.key|78|78|1|1
 functional|examples/standard_key/strings/charAt1.key|81|81|1|1
 functional|examples/standard_key/strings/concat1.key|6|5|1|1
@@ -673,14 +676,14 @@ functional|examples/standard_key/strings/implicitBooleanStringConversion2.key|25
 functional|examples/standard_key/strings/implicitIntStringConversion.key|250|284|1|1
 functional|examples/standard_key/strings/implicitNullStringConversion.key|242|277|1|1
 functional|examples/standard_key/strings/implicitNullStringConversion2.key|247|288|2|1
-functional|examples/standard_key/strings/implicitObjectStringConversion.key|327|453|4|1
+functional|examples/standard_key/strings/implicitObjectStringConversion.key|328|454|4|1
 functional|examples/standard_key/strings/literalEquality.key|12|20|1|1
 functional|examples/standard_key/strings/replace0.key|36|37|1|1
 functional|examples/standard_key/strings/replace1.key|46|45|2|1
-functional|examples/standard_key/strings/simpleAssignment.key|24|37|1|1
+functional|examples/standard_key/strings/simpleAssignment.key|8|10|1|1
 functional|examples/standard_key/strings/simpleLengthComp.key|76|120|4|1
-functional|examples/standard_key/strings/stringCompileTimeConstant1.key|39|75|1|1
-functional|examples/standard_key/strings/stringCompileTimeConstant2.key|823|2018|23|1
+functional|examples/standard_key/strings/stringCompileTimeConstant1.key|14|31|1|1
+functional|examples/standard_key/strings/stringCompileTimeConstant2.key|647|1759|21|1
 functional|examples/standard_key/strings/stringEquality1.key|63|63|2|1
 functional|examples/standard_key/strings/stringEquality2.key|397|414|3|1
 functional|examples/standard_key/strings/substring0.key|3|3|1|1
@@ -693,6 +696,19 @@ functional|examples/standard_key/types/disjoint.key|6|5|1|1
 functional|examples/standard_key/types/finalTypes.key|17|16|3|1
 functional|examples/standard_key/types/finalTypes_unprovable.key|2|1|1|0
 functional|examples/standard_key/unicode_test.key|3|4|1|1
+functional|examples/universe/features/domArg.key|41|61|1|1
+functional|examples/universe/features/domCreate.key|98|282|3|1
+functional|examples/universe/features/domField.key|40|76|1|1
+functional|examples/universe/features/domReturn.key|133|252|4|1
+functional|examples/universe/features/peerArg.key|43|63|1|1
+functional|examples/universe/features/peerCreate.key|104|290|3|1
+functional|examples/universe/features/peerField.key|40|77|1|1
+functional|examples/universe/features/peerReturn.key|134|254|4|1
+functional|examples/universe/features/repArg.key|43|63|1|1
+functional|examples/universe/features/repCreate.key|99|285|3|1
+functional|examples/universe/features/repField.key|40|77|1|1
+functional|examples/universe/features/repOnly.key|45|79|1|1
+functional|examples/universe/features/repReturn.key|135|255|4|1
 infflow|examples/InformationFlow/BlockContracts/contract.IFBlockExamples(contract.IFBlockExamples__block_no_return_secure(int)).JML operation contract.0.key|87|225|4|1
 infflow|examples/InformationFlow/BlockContracts/contract.IFBlockExamples(contract.IFBlockExamples__block_no_return_secure(int)).Non-interference contract.0.key|419|1002|7|1
 infflow|examples/InformationFlow/BlockContracts/contract.IFBlockExamples(contract.IFBlockExamples__block_no_return_secure(int)).Non-interference contract.0.m.key|150|297|2|1
@@ -744,10 +760,10 @@ infflow|examples/InformationFlow/BlockContracts/contract.IFEfficiencyExamples(co
 infflow|examples/InformationFlow/BlockContracts/contract.IFEfficiencyExamples(contract.IFEfficiencyExamples__mWithoutBlockContract()).JML operation contract.0.key|597|1454|13|1
 infflow|examples/InformationFlow/BlockContracts/contract.IFEfficiencyExamples(contract.IFEfficiencyExamples__mWithoutBlockContract()).Non-interference contract.0.key|2950|6508|48|1
 infflow|examples/InformationFlow/BlockContracts/contract.IFEfficiencyExamples(contract.IFEfficiencyExamples__mWithoutBlockContract()).Non-interference contract.0.m.key|4257|10766|45|1
-infflow|examples/InformationFlow/ConditionalConfidential/CCExample(CCExample__getConfidentialData(CCExample.User)).JML normal_behavior operation contract.0.key|400|697|5|1
+infflow|examples/InformationFlow/ConditionalConfidential/CCExample(CCExample__getConfidentialData(CCExample.User)).JML normal_behavior operation contract.0.key|403|704|6|1
 infflow|examples/InformationFlow/ConditionalConfidential/CCExample(CCExample__hasAccessRight(CCExample.User)).JML normal_behavior operation contract.0.key|941|1718|16|1
-infflow|examples/InformationFlow/LoopInvariants/loop.IFLoopExamples(loop.IFLoopExamples__hammer(int)).JML normal_behavior operation contract.0.key|350|754|9|1
-infflow|examples/InformationFlow/LoopInvariants/loop.IFLoopExamples(loop.IFLoopExamples__hammer(int)).Non-interference contract.0.key|1848|3783|23|1
+infflow|examples/InformationFlow/LoopInvariants/loop.IFLoopExamples(loop.IFLoopExamples__hammer(int)).JML normal_behavior operation contract.0.key|355|769|10|1
+infflow|examples/InformationFlow/LoopInvariants/loop.IFLoopExamples(loop.IFLoopExamples__hammer(int)).Non-interference contract.0.key|1860|3915|27|1
 infflow|examples/InformationFlow/LoopInvariants/loop.IFLoopExamples(loop.IFLoopExamples__hammer(int)).Non-interference contract.0.m.key|141|305|9|1
 infflow|examples/InformationFlow/LoopInvariants/loop.IFLoopExamples(loop.IFLoopExamples__insecure_doubleNestedWhile(int)).JML operation contract.0.key|605|1385|13|1
 infflow|examples/InformationFlow/LoopInvariants/loop.IFLoopExamples(loop.IFLoopExamples__insecure_doubleNestedWhile(int)).Non-interference contract.0.key|7214|14140|52|0
@@ -797,11 +813,11 @@ infflow|examples/InformationFlow/LoopInvariants/loop.IFLoopExamples(loop.IFLoopE
 infflow|examples/InformationFlow/LoopInvariants/loop.IFLoopExamples(loop.IFLoopExamples__secure_while_4(int)).JML operation contract.0.key|264|624|4|1
 infflow|examples/InformationFlow/LoopInvariants/loop.IFLoopExamples(loop.IFLoopExamples__secure_while_4(int)).Non-interference contract.0.key|1240|2343|8|1
 infflow|examples/InformationFlow/LoopInvariants/loop.IFLoopExamples(loop.IFLoopExamples__secure_while_4(int)).Non-interference contract.0.m.key|591|783|6|1
-infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__insecure_assignment_n2()).JML operation contract.0.key|51|139|3|1
-infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__insecure_assignment_n2()).Non-interference contract.0.key|245|519|5|0
+infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__insecure_assignment_n2()).JML operation contract.0.key|54|154|4|1
+infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__insecure_assignment_n2()).Non-interference contract.0.key|251|569|7|0
 infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__insecure_assignment_n2()).Non-interference contract.0.m.key|170|339|4|0
-infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__insecure_if_high_n5_n1()).JML operation contract.0.key|138|361|8|1
-infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__insecure_if_high_n5_n1()).Non-interference contract.0.key|791|1832|22|0
+infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__insecure_if_high_n5_n1()).JML operation contract.0.key|150|400|11|1
+infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__insecure_if_high_n5_n1()).Non-interference contract.0.key|845|2108|31|0
 infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__insecure_if_high_n5_n1()).Non-interference contract.0.m.key|419|932|6|0
 infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__n1()).JML normal_behavior operation contract.0.key|22|38|1|1
 infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__n1()).Non-interference contract.0.key|82|174|1|1
@@ -822,42 +838,42 @@ infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contr
 infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__n6()).Non-interference contract.0.key|128|264|3|1
 infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__n6()).Non-interference contract.0.m.key|50|163|1|1
 infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__n9()).JML normal_behavior operation contract.0.key|49|114|1|1
-infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_array_param((I,int)).JML operation contract.0.key|104|217|5|1
-infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_array_param((I,int)).Non-interference contract.0.key|969|1346|12|1
+infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_array_param((I,int)).JML operation contract.0.key|107|224|6|1
+infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_array_param((I,int)).Non-interference contract.0.key|975|1392|14|1
 infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_array_param((I,int)).Non-interference contract.0.m.key|808|1002|4|1
 infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_array_param_helper()).JML normal_behavior operation contract.0.key|24|65|1|1
-infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_assignment_0_n9()).JML operation contract.0.key|64|196|3|1
-infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_assignment_0_n9()).Non-interference contract.0.key|200|538|5|1
+infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_assignment_0_n9()).JML operation contract.0.key|67|211|4|1
+infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_assignment_0_n9()).Non-interference contract.0.key|206|588|7|1
 infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_assignment_0_n9()).Non-interference contract.0.m.key|81|244|1|1
-infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_assignments_n2()).JML operation contract.0.key|64|176|3|1
-infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_assignments_n2()).Non-interference contract.0.key|231|522|5|1
+infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_assignments_n2()).JML operation contract.0.key|67|192|4|1
+infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_assignments_n2()).Non-interference contract.0.key|237|576|7|1
 infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_assignments_n2()).Non-interference contract.0.m.key|111|333|1|1
 infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_catch_exception()).JML operation contract.0.key|108|332|5|1
 infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_catch_exception()).Non-interference contract.0.key|265|858|9|1
 infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_catch_exception()).Non-interference contract.0.m.key|89|244|1|1
-infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_if_high_n1()).JML operation contract.0.key|137|347|6|1
-infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_if_high_n1()).Non-interference contract.0.key|626|1394|16|1
+infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_if_high_n1()).JML operation contract.0.key|143|377|8|1
+infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_if_high_n1()).Non-interference contract.0.key|644|1544|22|1
 infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_if_high_n1()).Non-interference contract.0.m.key|305|872|3|1
-infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_if_high_n5_n1()).JML operation contract.0.key|202|530|10|1
-infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_if_high_n5_n1()).Non-interference contract.0.key|986|2388|28|1
+infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_if_high_n5_n1()).JML operation contract.0.key|219|587|14|1
+infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_if_high_n5_n1()).Non-interference contract.0.key|1073|2805|40|1
 infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_if_high_n5_n1()).Non-interference contract.0.m.key|556|1274|3|1
-infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_n5()).JML operation contract.0.key|54|129|3|1
-infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_n5()).Non-interference contract.0.key|175|448|5|1
+infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_n5()).JML operation contract.0.key|57|136|4|1
+infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_n5()).Non-interference contract.0.key|181|494|7|1
 infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_n5()).Non-interference contract.0.m.key|167|319|4|1
-infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_n6()).JML operation contract.0.key|43|103|3|1
-infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_n6()).Non-interference contract.0.key|153|415|5|1
+infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_n6()).JML operation contract.0.key|46|110|4|1
+infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_n6()).Non-interference contract.0.key|159|461|7|1
 infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_n6()).Non-interference contract.0.m.key|151|288|6|1
-infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_recursion(int)).JML normal_behavior operation contract.0.key|134|255|4|1
-infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_recursion(int)).Non-interference contract.0.key|374|829|8|1
+infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_recursion(int)).JML normal_behavior operation contract.0.key|137|262|5|1
+infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_recursion(int)).Non-interference contract.0.key|380|875|10|1
 infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_recursion(int)).Non-interference contract.0.m.key|450|783|9|1
-infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_recursion_2((I,int)).JML normal_behavior operation contract.0.key|241|567|8|1
-infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_recursion_2((I,int)).Non-interference contract.0.key|1313|2341|28|1
+infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_recursion_2((I,int)).JML normal_behavior operation contract.0.key|244|574|9|1
+infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_recursion_2((I,int)).Non-interference contract.0.key|1322|2410|31|1
 infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_recursion_2((I,int)).Non-interference contract.0.m.key|997|1755|10|1
-infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_sequential_n1_n2()).JML operation contract.0.key|65|174|5|1
-infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_sequential_n1_n2()).Non-interference contract.0.key|257|621|9|1
+infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_sequential_n1_n2()).JML operation contract.0.key|74|197|7|1
+infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_sequential_n1_n2()).Non-interference contract.0.key|287|751|13|1
 infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_sequential_n1_n2()).Non-interference contract.0.m.key|192|353|4|1
-infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_sequential_n3_precond_n4()).JML operation contract.0.key|86|221|5|1
-infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_sequential_n3_precond_n4()).Non-interference contract.0.key|356|808|9|1
+infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_sequential_n3_precond_n4()).JML operation contract.0.key|95|244|7|1
+infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_sequential_n3_precond_n4()).Non-interference contract.0.key|386|938|13|1
 infflow|examples/InformationFlow/MethodContracts/contract.IFMethodContract(contract.IFMethodContract__secure_sequential_n3_precond_n4()).Non-interference contract.0.m.key|256|431|4|1
 infflow|examples/InformationFlow/MiniExamples/mini.AliasingExamples(mini.AliasingExamples__insecure_1(mini.AliasingExamples,mini.AliasingExamples,int)).JML operation contract.0.key|54|118|3|1
 infflow|examples/InformationFlow/MiniExamples/mini.AliasingExamples(mini.AliasingExamples__insecure_1(mini.AliasingExamples,mini.AliasingExamples,int)).Non-interference contract.0.key|196|364|8|0
@@ -952,17 +968,17 @@ infflow|examples/InformationFlow/MiniExamples/mini.MiniExamplesLecture(mini.Mini
 infflow|examples/InformationFlow/NewObjects/object.AmtoftBanerjee(object.AmtoftBanerjee__getQ()).JML normal_behavior operation contract.0.key|29|63|1|1
 infflow|examples/InformationFlow/NewObjects/object.AmtoftBanerjee(object.AmtoftBanerjee__getQ()).Non-interference contract.0.key|87|183|1|1
 infflow|examples/InformationFlow/NewObjects/object.AmtoftBanerjee(object.AmtoftBanerjee__getQ()).Non-interference contract.0.m.key|40|135|1|1
-infflow|examples/InformationFlow/NewObjects/object.AmtoftBanerjee(object.AmtoftBanerjee__m_1()).JML normal_behavior operation contract.0.key|146|349|6|1
-infflow|examples/InformationFlow/NewObjects/object.AmtoftBanerjee(object.AmtoftBanerjee__m_1()).JML normal_behavior operation contract.1.key|146|349|6|1
-infflow|examples/InformationFlow/NewObjects/object.AmtoftBanerjee(object.AmtoftBanerjee__m_1()).Non-interference contract.0.key|353|901|11|1
+infflow|examples/InformationFlow/NewObjects/object.AmtoftBanerjee(object.AmtoftBanerjee__m_1()).JML normal_behavior operation contract.0.key|147|350|6|1
+infflow|examples/InformationFlow/NewObjects/object.AmtoftBanerjee(object.AmtoftBanerjee__m_1()).JML normal_behavior operation contract.1.key|147|350|6|1
+infflow|examples/InformationFlow/NewObjects/object.AmtoftBanerjee(object.AmtoftBanerjee__m_1()).Non-interference contract.0.key|355|903|11|1
 infflow|examples/InformationFlow/NewObjects/object.AmtoftBanerjee(object.AmtoftBanerjee__m_1()).Non-interference contract.0.m.key|71|277|1|1
-infflow|examples/InformationFlow/NewObjects/object.AmtoftBanerjee(object.AmtoftBanerjee__m_1()).Non-interference contract.1.key|397|977|11|0
+infflow|examples/InformationFlow/NewObjects/object.AmtoftBanerjee(object.AmtoftBanerjee__m_1()).Non-interference contract.1.key|399|979|11|0
 infflow|examples/InformationFlow/NewObjects/object.AmtoftBanerjee(object.AmtoftBanerjee__m_1()).Non-interference contract.1.m.key|93|314|4|0
-infflow|examples/InformationFlow/NewObjects/object.AmtoftBanerjee(object.AmtoftBanerjee__m_2()).JML normal_behavior operation contract.0.key|226|508|7|1
-infflow|examples/InformationFlow/NewObjects/object.AmtoftBanerjee(object.AmtoftBanerjee__m_2()).Non-interference contract.0.key|518|1227|13|1
+infflow|examples/InformationFlow/NewObjects/object.AmtoftBanerjee(object.AmtoftBanerjee__m_2()).JML normal_behavior operation contract.0.key|228|510|7|1
+infflow|examples/InformationFlow/NewObjects/object.AmtoftBanerjee(object.AmtoftBanerjee__m_2()).Non-interference contract.0.key|522|1231|13|1
 infflow|examples/InformationFlow/NewObjects/object.AmtoftBanerjee(object.AmtoftBanerjee__m_2()).Non-interference contract.0.m.key|143|492|4|1
-infflow|examples/InformationFlow/NewObjects/object.AmtoftBanerjee2(object.AmtoftBanerjee2__cexp(int)).JML normal_behavior operation contract.0.key|273|598|10|1
-infflow|examples/InformationFlow/NewObjects/object.AmtoftBanerjee2(object.AmtoftBanerjee2__cexp(int)).Non-interference contract.0.key|2571|6023|91|1
+infflow|examples/InformationFlow/NewObjects/object.AmtoftBanerjee2(object.AmtoftBanerjee2__cexp(int)).JML normal_behavior operation contract.0.key|279|612|12|1
+infflow|examples/InformationFlow/NewObjects/object.AmtoftBanerjee2(object.AmtoftBanerjee2__cexp(int)).Non-interference contract.0.key|2592|6184|98|1
 infflow|examples/InformationFlow/NewObjects/object.AmtoftBanerjee2(object.AmtoftBanerjee2__cexp(int)).Non-interference contract.0.m.key|1689|4155|49|1
 infflow|examples/InformationFlow/NewObjects/object.AmtoftBanerjee2(object.AmtoftBanerjee2__expensive(int)).JML accessible clause.0.key|46|66|1|1
 infflow|examples/InformationFlow/NewObjects/object.AmtoftBanerjee2(object.AmtoftBanerjee2__expensive(int)).JML normal_behavior operation contract.0.key|54|103|2|1
@@ -973,10 +989,10 @@ infflow|examples/InformationFlow/NewObjects/object.AmtoftBanerjee3(object.Amtoft
 infflow|examples/InformationFlow/NewObjects/object.AmtoftBanerjee3(object.AmtoftBanerjee3__m()).Non-interference contract.0.m.key|58|179|1|1
 infflow|examples/InformationFlow/NewObjects/object.Naumann(object.Naumann__Pair_m(int,int)).JML operation contract.0.key|983|2108|22|1
 infflow|examples/InformationFlow/NewObjects/object.Naumann(object.Naumann__Pair_m(int,int)).Non-interference contract.0.m.key|1180|1565|17|1
-infflow|examples/InformationFlow/NewObjects/object.ObjectOrientation(object.ObjectOrientation__if_two_object_creation_next()).JML operation contract.0.key|625|1318|8|1
-infflow|examples/InformationFlow/NewObjects/object.ObjectOrientation(object.ObjectOrientation__if_two_object_creation_next()).JML operation contract.1.key|625|1318|8|1
+infflow|examples/InformationFlow/NewObjects/object.ObjectOrientation(object.ObjectOrientation__if_two_object_creation_next()).JML operation contract.0.key|629|1322|8|1
+infflow|examples/InformationFlow/NewObjects/object.ObjectOrientation(object.ObjectOrientation__if_two_object_creation_next()).JML operation contract.1.key|629|1322|8|1
 infflow|examples/InformationFlow/NewObjects/object.ObjectOrientation(object.ObjectOrientation__if_two_object_creation_next()).Non-interference contract.0.m.key|8798|11359|180|1
-infflow|examples/InformationFlow/NewObjects/object.ObjectOrientation(object.ObjectOrientation__if_two_object_creation_next()).Non-interference contract.1.key|10204|12754|204|0
+infflow|examples/InformationFlow/NewObjects/object.ObjectOrientation(object.ObjectOrientation__if_two_object_creation_next()).Non-interference contract.1.key|10204|12753|204|0
 infflow|examples/InformationFlow/NewObjects/object.ObjectOrientation(object.ObjectOrientation__if_two_object_creation_next()).Non-interference contract.1.m.key|12438|15347|239|0
 infflow|examples/InformationFlow/NewObjects/object.ObjectOrientation(object.ObjectOrientation__insecure_object_assignment()).JML operation contract.0.key|41|96|1|1
 infflow|examples/InformationFlow/NewObjects/object.ObjectOrientation(object.ObjectOrientation__insecure_object_assignment()).JML operation contract.1.key|41|96|1|1
@@ -984,28 +1000,28 @@ infflow|examples/InformationFlow/NewObjects/object.ObjectOrientation(object.Obje
 infflow|examples/InformationFlow/NewObjects/object.ObjectOrientation(object.ObjectOrientation__insecure_object_assignment()).Non-interference contract.0.m.key|43|210|1|0
 infflow|examples/InformationFlow/NewObjects/object.ObjectOrientation(object.ObjectOrientation__insecure_object_assignment()).Non-interference contract.1.key|6450|7191|119|0
 infflow|examples/InformationFlow/NewObjects/object.ObjectOrientation(object.ObjectOrientation__insecure_object_assignment()).Non-interference contract.1.m.key|41|209|1|0
-infflow|examples/InformationFlow/NewObjects/object.ObjectOrientation(object.ObjectOrientation__insecure_two_object_creation()).JML operation contract.0.key|381|831|4|1
+infflow|examples/InformationFlow/NewObjects/object.ObjectOrientation(object.ObjectOrientation__insecure_two_object_creation()).JML operation contract.0.key|383|833|4|1
 infflow|examples/InformationFlow/NewObjects/object.ObjectOrientation(object.ObjectOrientation__insecure_two_object_creation()).Non-interference contract.0.key|10213|11885|213|0
 infflow|examples/InformationFlow/NewObjects/object.ObjectOrientation(object.ObjectOrientation__insecure_two_object_creation()).Non-interference contract.0.m.key|12454|15357|239|0
-infflow|examples/InformationFlow/NewObjects/object.ObjectOrientation(object.ObjectOrientation__secure_if_two_object_creation()).JML operation contract.0.key|564|1173|6|1
+infflow|examples/InformationFlow/NewObjects/object.ObjectOrientation(object.ObjectOrientation__secure_if_two_object_creation()).JML operation contract.0.key|568|1177|6|1
 infflow|examples/InformationFlow/NewObjects/object.ObjectOrientation(object.ObjectOrientation__secure_if_two_object_creation()).Non-interference contract.0.m.key|9038|11728|180|1
-infflow|examples/InformationFlow/NewObjects/object.ObjectOrientation(object.ObjectOrientation__secure_method_call()).JML operation contract.0.key|107|228|3|1
-infflow|examples/InformationFlow/NewObjects/object.ObjectOrientation(object.ObjectOrientation__secure_method_call()).Non-interference contract.0.key|461|816|6|1
+infflow|examples/InformationFlow/NewObjects/object.ObjectOrientation(object.ObjectOrientation__secure_method_call()).JML operation contract.0.key|110|235|4|1
+infflow|examples/InformationFlow/NewObjects/object.ObjectOrientation(object.ObjectOrientation__secure_method_call()).Non-interference contract.0.key|467|862|8|1
 infflow|examples/InformationFlow/NewObjects/object.ObjectOrientation(object.ObjectOrientation__secure_method_call()).Non-interference contract.0.m.key|301|614|3|1
-infflow|examples/InformationFlow/NewObjects/object.ObjectOrientation(object.ObjectOrientation__secure_object_creation()).JML operation contract.0.key|164|325|2|1
-infflow|examples/InformationFlow/NewObjects/object.ObjectOrientation(object.ObjectOrientation__secure_object_creation()).Non-interference contract.0.key|944|1694|9|1
+infflow|examples/InformationFlow/NewObjects/object.ObjectOrientation(object.ObjectOrientation__secure_object_creation()).JML operation contract.0.key|165|326|2|1
+infflow|examples/InformationFlow/NewObjects/object.ObjectOrientation(object.ObjectOrientation__secure_object_creation()).Non-interference contract.0.key|950|1700|9|1
 infflow|examples/InformationFlow/NewObjects/object.ObjectOrientation(object.ObjectOrientation__secure_object_creation()).Non-interference contract.0.m.key|244|716|4|1
-infflow|examples/InformationFlow/NewObjects/object.ObjectOrientation(object.ObjectOrientation__secure_object_creation_2()).JML operation contract.0.key|164|325|2|1
-infflow|examples/InformationFlow/NewObjects/object.ObjectOrientation(object.ObjectOrientation__secure_object_creation_2()).Non-interference contract.0.key|297|582|3|1
+infflow|examples/InformationFlow/NewObjects/object.ObjectOrientation(object.ObjectOrientation__secure_object_creation_2()).JML operation contract.0.key|165|326|2|1
+infflow|examples/InformationFlow/NewObjects/object.ObjectOrientation(object.ObjectOrientation__secure_object_creation_2()).Non-interference contract.0.key|299|584|3|1
 infflow|examples/InformationFlow/NewObjects/object.ObjectOrientation(object.ObjectOrientation__secure_object_creation_2()).Non-interference contract.0.m.key|120|525|1|1
-infflow|examples/InformationFlow/NewObjects/object.ObjectOrientation(object.ObjectOrientation__secure_object_creation_3()).JML operation contract.0.key|164|325|2|1
-infflow|examples/InformationFlow/NewObjects/object.ObjectOrientation(object.ObjectOrientation__secure_object_creation_3()).Non-interference contract.0.key|445|802|6|1
+infflow|examples/InformationFlow/NewObjects/object.ObjectOrientation(object.ObjectOrientation__secure_object_creation_3()).JML operation contract.0.key|165|326|2|1
+infflow|examples/InformationFlow/NewObjects/object.ObjectOrientation(object.ObjectOrientation__secure_object_creation_3()).Non-interference contract.0.key|447|804|6|1
 infflow|examples/InformationFlow/NewObjects/object.ObjectOrientation(object.ObjectOrientation__secure_object_creation_3()).Non-interference contract.0.m.key|261|738|4|1
-infflow|examples/InformationFlow/NewObjects/object.ObjectOrientation(object.ObjectOrientation__secure_two_object_creation()).JML normal_behavior operation contract.0.key|289|593|3|1
-infflow|examples/InformationFlow/NewObjects/object.ObjectOrientation(object.ObjectOrientation__secure_two_object_creation()).Non-interference contract.0.key|7950|10608|134|1
+infflow|examples/InformationFlow/NewObjects/object.ObjectOrientation(object.ObjectOrientation__secure_two_object_creation()).JML normal_behavior operation contract.0.key|291|595|3|1
+infflow|examples/InformationFlow/NewObjects/object.ObjectOrientation(object.ObjectOrientation__secure_two_object_creation()).Non-interference contract.0.key|7966|10624|134|1
 infflow|examples/InformationFlow/NewObjects/object.ObjectOrientation(object.ObjectOrientation__secure_two_object_creation()).Non-interference contract.0.m.key|6200|7365|119|1
 infflow|examples/InformationFlow/NewObjects/object.ObjectOrientation(object.ObjectOrientation__secure_while_i((Ljava.lang.Object)).JML operation contract.0.key|503|1206|13|1
-infflow|examples/InformationFlow/NewObjects/object.ObjectOrientation(object.ObjectOrientation__secure_while_i((Ljava.lang.Object)).Non-interference contract.0.key|6639|9953|90|1
+infflow|examples/InformationFlow/NewObjects/object.ObjectOrientation(object.ObjectOrientation__secure_while_i((Ljava.lang.Object)).Non-interference contract.0.key|6642|9956|90|1
 infflow|examples/InformationFlow/NewObjects/object.ObjectOrientation(object.ObjectOrientation__secure_while_i((Ljava.lang.Object)).Non-interference contract.0.m.key|1226|1552|14|1
 infflow|examples/InformationFlow/PasswordFile/passwordfile.SecurePasswordFile(passwordfile.SecurePasswordFile___userIndex()).JML accessible clause.0.key|137|151|1|0
 infflow|examples/InformationFlow/SimpleEvoting/simple_evoting.Environment(simple_evoting.Environment___rep()).JML accessible clause.0.key|10|10|1|1
@@ -1039,18 +1055,18 @@ infflow|examples/InformationFlow/SimpleEvoting/simple_evoting.SMTEnv(simple_evot
 infflow|examples/InformationFlow/SimpleEvoting/simple_evoting.Server(java.lang.Object___inv_()).JML accessible clause.0.key|156|273|1|1
 infflow|examples/InformationFlow/SimpleEvoting/simple_evoting.Server(simple_evoting.Server__onCollectBallot(simple_evoting.Message)).JML normal_behavior operation contract.0.key|473|970|17|1
 infflow|examples/InformationFlow/SimpleEvoting/simple_evoting.Server(simple_evoting.Server__onCollectBallot(simple_evoting.Message)).JML normal_behavior operation contract.1.key|224|388|9|1
-infflow|examples/InformationFlow/SimpleEvoting/simple_evoting.Server(simple_evoting.Server__onSendResult()).JML normal_behavior operation contract.0.key|221|321|4|1
-infflow|examples/InformationFlow/SimpleEvoting/simple_evoting.Server(simple_evoting.Server__resultReady()).JML accessible clause.0.key|987|1995|11|1
+infflow|examples/InformationFlow/SimpleEvoting/simple_evoting.Server(simple_evoting.Server__onSendResult()).JML normal_behavior operation contract.0.key|224|328|5|1
+infflow|examples/InformationFlow/SimpleEvoting/simple_evoting.Server(simple_evoting.Server__resultReady()).JML accessible clause.0.key|627|1232|8|1
 infflow|examples/InformationFlow/SimpleEvoting/simple_evoting.Server(simple_evoting.Server__resultReady()).JML normal_behavior operation contract.0.key|615|1061|7|1
 infflow|examples/InformationFlow/SimpleEvoting/simple_evoting.Setup(java.lang.Object___inv_()).JML accessible clause.0.key|1846|2575|10|1
-infflow|examples/InformationFlow/SimpleEvoting/simple_evoting.Setup(simple_evoting.Setup__main()).JML normal_behavior operation contract.0.key|10057|16611|57|0
+infflow|examples/InformationFlow/SimpleEvoting/simple_evoting.Setup(simple_evoting.Setup__main()).JML normal_behavior operation contract.0.key|10058|16622|58|0
 infflow|examples/InformationFlow/SimpleEvoting/simple_evoting.Setup(simple_evoting.Setup__publishResult()).JML normal_behavior operation contract.0.key|482|617|4|1
 infflow|examples/InformationFlow/SimpleEvoting/simple_evoting.Voter(java.lang.Object___inv_()).JML accessible clause.0.key|173|238|1|1
-infflow|examples/InformationFlow/SimpleEvoting/simple_evoting.Voter(simple_evoting.Voter__onSendBallot(simple_evoting.Server)).JML normal_behavior operation contract.0.key|2244|5776|5|1
-infflow|examples/InformationFlow/SimpleEvoting/simple_evoting.Voter(simple_evoting.Voter__onSendBallot(simple_evoting.Server)).JML normal_behavior operation contract.1.key|1675|4803|5|1
-infflow|examples/InformationFlow/SimpleEvoting/simple_evoting.Voter(simple_evoting.Voter__onSendBallot(simple_evoting.Server)).Non-interference contract.0.key|3142|9695|7|1
+infflow|examples/InformationFlow/SimpleEvoting/simple_evoting.Voter(simple_evoting.Voter__onSendBallot(simple_evoting.Server)).JML normal_behavior operation contract.0.key|2245|5777|5|1
+infflow|examples/InformationFlow/SimpleEvoting/simple_evoting.Voter(simple_evoting.Voter__onSendBallot(simple_evoting.Server)).JML normal_behavior operation contract.1.key|1676|4804|5|1
+infflow|examples/InformationFlow/SimpleEvoting/simple_evoting.Voter(simple_evoting.Voter__onSendBallot(simple_evoting.Server)).Non-interference contract.0.key|3144|9697|7|1
 infflow|examples/InformationFlow/SimpleEvoting/simple_evoting.Voter(simple_evoting.Voter__onSendBallot(simple_evoting.Server)).Non-interference contract.0.m.key|322|1096|1|1
-infflow|examples/InformationFlow/SimpleEvoting/simple_evoting.Voter(simple_evoting.Voter__onSendBallot(simple_evoting.Server)).Non-interference contract.1.key|2731|9007|7|1
+infflow|examples/InformationFlow/SimpleEvoting/simple_evoting.Voter(simple_evoting.Voter__onSendBallot(simple_evoting.Server)).Non-interference contract.1.key|2733|9009|7|1
 infflow|examples/InformationFlow/SimpleEvoting/simple_evoting.Voter(simple_evoting.Voter__onSendBallot(simple_evoting.Server)).Non-interference contract.1.m.key|473|1287|1|1
 infflow|examples/InformationFlow/Sum/SumExample(SumExample__getSum()).JML normal_behavior operation contract.0.key|360|695|9|1
 infflow|examples/InformationFlow/Sum/SumExample(SumExample__getSum()).Non-interference contract.0.key|1395|3160|32|1
@@ -1092,8 +1108,8 @@ infflow|examples/InformationFlow/ToyBanking/banking_example2.UserAccount(java.la
 infflow|examples/InformationFlow/ToyVoting/Voter(Voter__inputVote()).JML normal_behavior operation contract.0.key|29|42|1|1
 infflow|examples/InformationFlow/ToyVoting/Voter(Voter__inputVote()).Non-interference contract.0.key|146|246|1|1
 infflow|examples/InformationFlow/ToyVoting/Voter(Voter__inputVote()).Non-interference contract.0.m.key|71|167|1|1
-infflow|examples/InformationFlow/ToyVoting/Voter(Voter__insecure_voting()).JML normal_behavior operation contract.0.key|315|837|17|1
-infflow|examples/InformationFlow/ToyVoting/Voter(Voter__insecure_voting()).Non-interference contract.0.key|10058|19862|58|0
+infflow|examples/InformationFlow/ToyVoting/Voter(Voter__insecure_voting()).JML normal_behavior operation contract.0.key|357|950|24|1
+infflow|examples/InformationFlow/ToyVoting/Voter(Voter__insecure_voting()).Non-interference contract.0.key|10065|20020|65|0
 infflow|examples/InformationFlow/ToyVoting/Voter(Voter__insecure_voting()).Non-interference contract.0.m.key|1316|2940|6|0
 infflow|examples/InformationFlow/ToyVoting/Voter(Voter__isValid(int)).JML normal_behavior operation contract.0.key|68|135|2|1
 infflow|examples/InformationFlow/ToyVoting/Voter(Voter__isValid(int)).Non-interference contract.0.key|371|666|4|1
@@ -1101,11 +1117,91 @@ infflow|examples/InformationFlow/ToyVoting/Voter(Voter__isValid(int)).Non-interf
 infflow|examples/InformationFlow/ToyVoting/Voter(Voter__publishVoterParticipation()).JML normal_behavior operation contract.0.key|45|83|2|1
 infflow|examples/InformationFlow/ToyVoting/Voter(Voter__publishVoterParticipation()).Non-interference contract.0.key|177|320|3|1
 infflow|examples/InformationFlow/ToyVoting/Voter(Voter__publishVoterParticipation()).Non-interference contract.0.m.key|73|183|1|1
-infflow|examples/InformationFlow/ToyVoting/Voter(Voter__secure_voting()).JML normal_behavior operation contract.0.key|542|1321|19|1
+infflow|examples/InformationFlow/ToyVoting/Voter(Voter__secure_voting()).JML normal_behavior operation contract.0.key|574|1407|24|1
 infflow|examples/InformationFlow/ToyVoting/Voter(Voter__secure_voting()).Non-interference contract.0.m.key|639|1088|14|1
 infflow|examples/InformationFlow/ToyVoting/Voter(Voter__sendVote(int)).JML normal_behavior operation contract.0.key|47|77|2|1
 infflow|examples/InformationFlow/ToyVoting/Voter(Voter__sendVote(int)).Non-interference contract.0.key|267|439|4|1
 infflow|examples/InformationFlow/ToyVoting/Voter(Voter__sendVote(int)).Non-interference contract.0.m.key|228|515|3|1
+mt2w|examples/heap/comprehensions/sum1.key|348|755|6|1
+mt2w|examples/heap/javacard/arrayFillNonAtomic.key|2626|4943|54|1
+mt2w|examples/heap/list/ArrayList_add.key|2752|4967|116|1
+mt2w|examples/heap/list/ArrayList_concatenate.key|11765|18303|214|1
+mt2w|examples/heap/list/ArrayList_get_dep.key|518|885|20|1
+mt2w|examples/heap/list_seq/ArrayList.contains.key|1447|2243|19|1
+mt2w|examples/heap/model_methods/CellTest_test.key|696|2051|16|1
+mt2w|examples/heap/saddleback_search/Saddleback_search.key|4751|4750|44|1
+mt2w|examples/heap/simple/arrays.key|145|230|7|1
+mt2w|examples/heap/simple/dependency_contracts.key|980|2194|42|1
+mt2w|examples/heap/simple/loop1.key|120|199|3|1
+mt2w|examples/heap/simple/loop2.key|509|898|8|1
+mt2w|examples/heap/simple/object_creation.key|156|469|4|1
+mt2w|examples/heap/simple/operation_contracts.key|751|1592|21|1
+mt2w|examples/heap/simple/select_store.key|9|23|1|1
+mt2w|examples/heap/simple/selection_sort.key|3396|4884|49|1
+mt2w|examples/heap/simple/seq.key|442|489|6|1
+mt2w|examples/newBook/09.list_modelfield/ArrayList.remFirst.key|2159|3230|41|1
+mt2w|examples/performance-test/Dynamic(Dynamic__foo_08()).JML_operation_contract.0.key|2836|6119|62|1
+mt2w|examples/standard_key/arith/check_jmod.key|746|747|8|1
+mt2w|examples/standard_key/arith/divisionAssoc.key|1008|1017|5|1
+mt2w|examples/standard_key/arith/median.key|13254|13545|28|1
+mt2w|examples/standard_key/arith/overflow_hija.key|2691|2983|5|1
+mt2w|examples/standard_key/inEqSimp/division.key|2036|2063|23|1
+mt2w|examples/standard_key/inEqSimp/quadraticInEq.key|1042|1085|33|1
+mt2w|examples/standard_key/inEqSimp/simplify5.key|1438|1464|15|1
+mt2w|examples/standard_key/java_dl/arrayMax.key|985|1783|19|1
+mt2w|examples/standard_key/java_dl/polishFlagSort.key|2531|3731|47|1
+mt2w|examples/standard_key/java_dl/reverseArray2.key|744|1512|14|1
+mt2w|examples/standard_key/java_dl/strassen/strassen.key|1803|4241|79|1
+mt2w|examples/standard_key/java_dl/switch/large_switch.key|2607|4370|70|1
+mt2w|examples/standard_key/java_dl/symmArray.key|13499|16122|77|1
+mt2w|examples/standard_key/polySimp/simplify19.key|3071|3074|1|1
+mt2w|examples/standard_key/polySimp/simplify8.key|755|754|1|1
+mt2w|examples/standard_key/pred_log/steam1.key|431|430|32|1
+mt2w|examples/standard_key/pred_log/tptp/PUZ/PUZ001p1.key|819|988|19|1
+mt2w|examples/standard_key/pred_log/tptp/SYN/SYN036p2.key|1199|1429|72|1
+mt2w|examples/standard_key/prop_log/allClausesLength5.key|660|1005|16|1
+mt2w|examples/standard_key/quantifiers/normalisation9.key|45|48|1|1
+mt2w|examples/standard_key/strings/concat2.key|17|16|1|1
+mt2w|examples/standard_key/strings/stringCompileTimeConstant2.key|647|1759|21|1
+mt4w|examples/heap/javacard/arrayFillNonAtomic.key|2626|4943|54|1
+mt4w|examples/heap/javacard/arrayFillNonAtomic.key#2|2626|4943|54|1
+mt4w|examples/heap/javacard/arrayFillNonAtomic.key#3|2626|4943|54|1
+mt4w|examples/heap/list/ArrayList_add.key|2752|4967|116|1
+mt4w|examples/heap/list/ArrayList_add.key#2|2752|4967|116|1
+mt4w|examples/heap/list/ArrayList_add.key#3|2752|4967|116|1
+mt4w|examples/heap/simple/dependency_contracts.key|980|2194|42|1
+mt4w|examples/heap/simple/dependency_contracts.key#2|980|2194|42|1
+mt4w|examples/heap/simple/dependency_contracts.key#3|980|2194|42|1
+mt4w|examples/heap/simple/selection_sort.key|3396|4884|49|1
+mt4w|examples/heap/simple/selection_sort.key#2|3396|4884|49|1
+mt4w|examples/heap/simple/selection_sort.key#3|3396|4884|49|1
+mt4w|examples/newBook/09.list_modelfield/ArrayList.remFirst.key|2159|3230|41|1
+mt4w|examples/newBook/09.list_modelfield/ArrayList.remFirst.key#2|2159|3230|41|1
+mt4w|examples/newBook/09.list_modelfield/ArrayList.remFirst.key#3|2159|3230|41|1
+mt4w|examples/performance-test/Dynamic(Dynamic__foo_08()).JML_operation_contract.0.key|2836|6119|62|1
+mt4w|examples/performance-test/Dynamic(Dynamic__foo_08()).JML_operation_contract.0.key#2|2836|6119|62|1
+mt4w|examples/performance-test/Dynamic(Dynamic__foo_08()).JML_operation_contract.0.key#3|2836|6119|62|1
+mt4w|examples/standard_key/inEqSimp/quadraticInEq.key|1042|1085|33|1
+mt4w|examples/standard_key/inEqSimp/quadraticInEq.key#2|1042|1085|33|1
+mt4w|examples/standard_key/inEqSimp/quadraticInEq.key#3|1042|1085|33|1
+mt4w|examples/standard_key/java_dl/polishFlagSort.key|2531|3731|47|1
+mt4w|examples/standard_key/java_dl/polishFlagSort.key#2|2531|3731|47|1
+mt4w|examples/standard_key/java_dl/polishFlagSort.key#3|2531|3731|47|1
+mt4w|examples/standard_key/java_dl/strassen/strassen.key|1803|4241|79|1
+mt4w|examples/standard_key/java_dl/strassen/strassen.key#2|1803|4241|79|1
+mt4w|examples/standard_key/java_dl/strassen/strassen.key#3|1803|4241|79|1
+mt4w|examples/standard_key/java_dl/switch/large_switch.key|2607|4370|70|1
+mt4w|examples/standard_key/java_dl/switch/large_switch.key#2|2607|4370|70|1
+mt4w|examples/standard_key/java_dl/switch/large_switch.key#3|2607|4370|70|1
+mt4w|examples/standard_key/pred_log/steam1.key|431|430|32|1
+mt4w|examples/standard_key/pred_log/steam1.key#2|431|430|32|1
+mt4w|examples/standard_key/pred_log/steam1.key#3|431|430|32|1
+mt4w|examples/standard_key/pred_log/tptp/PUZ/PUZ001p1.key|819|988|19|1
+mt4w|examples/standard_key/pred_log/tptp/PUZ/PUZ001p1.key#2|819|988|19|1
+mt4w|examples/standard_key/pred_log/tptp/PUZ/PUZ001p1.key#3|819|988|19|1
+mt4w|examples/standard_key/pred_log/tptp/SYN/SYN036p2.key|1199|1429|72|1
+mt4w|examples/standard_key/pred_log/tptp/SYN/SYN036p2.key#2|1199|1429|72|1
+mt4w|examples/standard_key/pred_log/tptp/SYN/SYN036p2.key#3|1199|1429|72|1
 wd|examples/./firstTouch/05-ReverseArray/reverse2WD_Y.key|1098|1519|4|1
 wd|examples/./firstTouch/08-Java5/For_infiniteLoopWD.key|160|206|3|1
 wd|examples/./firstTouch/08-Java5/For_invariantWD.key|98|130|2|1
@@ -1114,7 +1210,7 @@ wd|examples/./firstTouch/09-Quicktour/CardException_getCauseWD.key|133|239|2|1
 wd|examples/./firstTouch/09-Quicktour/CardException_getMessageWD.key|118|150|2|1
 wd|examples/./firstTouch/09-Quicktour/CardException_initCauseWD.key|190|275|3|1
 wd|examples/./firstTouch/09-Quicktour/LogFile_LogFileWD.key|541|1004|3|1
-wd|examples/./firstTouch/09-Quicktour/LogFile_LogFileWithWDLoop.key|2059|3928|22|1
+wd|examples/./firstTouch/09-Quicktour/LogFile_LogFileWithWDLoop.key|2060|3929|22|1
 wd|examples/./firstTouch/09-Quicktour/LogFile_addRecordWD.key|4965|7417|76|1
 wd|examples/./firstTouch/09-Quicktour/LogFile_getMaximumRecordWD.key|756|1107|6|1
 wd|examples/./firstTouch/09-Quicktour/LogFile_getMaximumRecordWithWDLoop.key|1483|2541|32|1
@@ -1136,7 +1232,7 @@ wd|examples/./firstTouch/10-SITA/SITA3_commonEntryWD.key|920|1478|13|1
 wd|examples/./firstTouch/10-SITA/SITA3_commonEntryWithWDLoop.key|878|1683|11|1
 wd|examples/./firstTouch/10-SITA/SITA3_invariantWD.key|85|108|2|1
 wd|examples/./firstTouch/10-SITA/SITA3_rearrangeWD.key|687|1243|5|1
-wd|examples/./firstTouch/10-SITA/SITA3_rearrangeWithWDLoop.key|3043|5989|33|1
+wd|examples/./firstTouch/10-SITA/SITA3_rearrangeWithWDLoop.key|3063|6039|36|1
 wd|examples/./firstTouch/10-SITA/SITA3_swapWD.key|392|595|4|1
 wd|examples/./heap/list_seq/ArrayList_newArrayWD_Y.key|369|513|1|1
 wd|examples/./heap/saddleback_search/Saddleback_searchWithWDLoop.key|2969|4789|42|1

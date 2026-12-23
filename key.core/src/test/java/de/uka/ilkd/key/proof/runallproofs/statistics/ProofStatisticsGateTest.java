@@ -79,14 +79,28 @@ class ProofStatisticsGateTest {
     }
 
     @Test
-    void repeatedKeysAreSummedNotRejected() {
+    void repeatedKeysAreTrackedSeparately() {
+        ProofStatisticsBaseline baseline = ProofStatisticsBaseline.empty().withSuite("functional",
+            List.of(ps("examples/a.key", 10, 5, true), ps("examples/a.key", 20, 7, true)));
+
         ProofStatisticsGate.Result result = evaluate("functional",
             List.of(ps("examples/a.key", 10, 5, true), ps("examples/a.key", 20, 7, true)),
-            baseline("examples/a.key", 30, 12, true), GateTolerance.DEFAULT);
-
+            baseline, GateTolerance.DEFAULT);
         assertThat(result.failed()).isFalse();
         assertThat(result.currentNode()).isEqualTo(30);
         assertThat(result.currentRuleApps()).isEqualTo(12);
+    }
+
+    @Test
+    void losingOneRepeatedRunIsReportedMissing() {
+        ProofStatisticsBaseline baseline = ProofStatisticsBaseline.empty().withSuite("functional",
+            List.of(ps("examples/a.key", 10, 5, true), ps("examples/a.key", 20, 7, true)));
+
+        ProofStatisticsGate.Result result = evaluate("functional",
+            List.of(ps("examples/a.key", 10, 5, true)), baseline, GateTolerance.DEFAULT);
+
+        assertThat(result.failed()).isTrue();
+        assertThat(result.missing()).containsExactly("examples/a.key#2");
     }
 
     @Test

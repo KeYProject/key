@@ -46,7 +46,20 @@ class StatisticsCsvTest {
             List.of(HEADER, "examples/w.key|20|10|1|50|40|1|4.0|500"));
 
         assertThat(StatisticsCsv.collect(dir, "runStatistics.csv")).hasSize(1);
-        assertThat(StatisticsCsv.collect(dir, "*.csv")).hasSize(2);
+        assertThat(StatisticsCsv.collect(dir, "runStatistics_wd.csv")).hasSize(1);
+    }
+
+    @Test
+    void rejectsSeveralMatchingFiles(@TempDir Path dir) throws IOException {
+        Files.createDirectories(dir.resolve("run1"));
+        Files.createDirectories(dir.resolve("run2"));
+        Files.write(dir.resolve("run1/runStatistics.csv"), List.of(HEADER, ROW));
+        Files.write(dir.resolve("run2/runStatistics.csv"), List.of(HEADER, ROW));
+
+        assertThatThrownBy(() -> StatisticsCsv.collect(dir, "runStatistics.csv"))
+                .isInstanceOf(IOException.class)
+                .hasMessageContaining("expected one statistics file")
+                .hasMessageContaining("but found 2");
     }
 
     @Test

@@ -13,7 +13,11 @@ public enum ProofStatisticsSuite {
     /** The information-flow collection in {@code key.core.infflow}. */
     INFFLOW("infflow", "runStatistics_infflow.csv"),
     /** The well-definedness collection in {@code key.core.wd}. */
-    WD("wd", "runStatistics_wd.csv");
+    WD("wd", "runStatistics_wd.csv"),
+    /** The 2-worker multi-core smoke collection in {@code key.core}. */
+    MT2W("mt2w", "runStatisticsMt.csv"),
+    /** The 4-worker multi-core splitting collection in {@code key.core}. */
+    MT4W("mt4w", "runStatisticsMt4w.csv");
 
     private final String id;
     private final String filePattern;

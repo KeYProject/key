@@ -51,7 +51,7 @@ jobs:
         run: |
           jobs=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.event.workflow_run.id }}/jobs?per_page=100")
           green=true
-          for suite in testRunAllFunProofs testRunAllInfProofs testRunAllWdProofs; do
+          for suite in testRunAllFunProofs testRunAllInfProofs testRunAllWdProofs mt-proofs; do
             conclusion=$(printf '%s' "$jobs" | jq -r --arg suite "$suite" \
               '.jobs[] | select(.name | contains("(" + $suite + ",")) | .conclusion' | head -n1)
             echo "$suite: ${conclusion:-not-found}"
@@ -86,44 +86,62 @@ jobs:
           run-id: ${{ github.event.workflow_run.id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Check whether the baseline is stale
-        id: drift
+      - name: Download multi-core statistics from the main run
         if: >-
           steps.current.outputs.current == 'true' &&
           steps.suites.outputs.green == 'true'
-        continue-on-error: true
-        shell: bash
-        run: |
-          ./gradlew --no-parallel --continue \
-            :key.core:testProofStatisticsFunctional \
-            :key.core.infflow:testProofStatisticsInfFlow \
-            :key.core.wd:testProofStatisticsWd \
-            -PproofStatisticsRoot="$PWD/artifacts" \
-            -PproofStatisticsFailOnAdded=true
+        uses: actions/download-artifact@v7
+        with:
+          pattern: 'test-results-mt-proofs'
+          path: artifacts
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Refresh the baseline
         if: >-
           steps.current.outputs.current == 'true' &&
-          steps.suites.outputs.green == 'true' &&
-          steps.drift.outcome == 'failure'
+          steps.suites.outputs.green == 'true'
         shell: bash
         run: |
-          # Separate invocations: the three modules must not write baseline.csv concurrently.
+          # Always update instead of only refreshing on a failing gate: the gate tolerates
+          # smaller proofs, so a baseline that is larger than main would otherwise stay stale
+          # and later hide a regression back to the old size.
+          # Separate invocations: they must not write baseline.csv concurrently.
           ./gradlew :key.core:updateProofStatisticsBaseline \
+            -PproofStatisticsRoot="$PWD/artifacts"
+          ./gradlew :key.core:updateProofStatisticsBaselineMt2w \
+            -PproofStatisticsRoot="$PWD/artifacts"
+          ./gradlew :key.core:updateProofStatisticsBaselineMt4w \
             -PproofStatisticsRoot="$PWD/artifacts"
           ./gradlew :key.core.infflow:updateProofStatisticsBaseline \
             -PproofStatisticsRoot="$PWD/artifacts"
           ./gradlew :key.core.wd:updateProofStatisticsBaseline \
             -PproofStatisticsRoot="$PWD/artifacts"
 
+      - name: Check whether the baseline changed
+        id: baseline
+        if: >-
+          steps.current.outputs.current == 'true' &&
+          steps.suites.outputs.green == 'true'
+        shell: bash
+        run: |
+          if git diff --quiet -- scripts/proofstatistics/baseline.csv; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "The committed baseline already matches the latest main run."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Open or update the baseline PR
         if: >-
           steps.current.outputs.current == 'true' &&
           steps.suites.outputs.green == 'true' &&
-          steps.drift.outcome == 'failure'
+          steps.baseline.outputs.changed == 'true'
         uses: peter-evans/create-pull-request@v8
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+          # A PAT (not GITHUB_TOKEN) is required so CI runs on the PR without manual approval.
+          # Falls back to GITHUB_TOKEN when the optional secret is not configured.
+          token: ${{ secrets.PROOF_STATISTICS_BASELINE_TOKEN || secrets.GITHUB_TOKEN }}
           base: main
           branch: automated/proof-statistics-baseline
           delete-branch: false

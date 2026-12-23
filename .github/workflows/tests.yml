@@ -152,11 +152,17 @@ jobs:
         with:
           pattern: 'test-results-testRunAll*'
           path: artifacts
+      - name: Download multi-core proof statistics
+        uses: actions/download-artifact@v7
+        with:
+          pattern: 'test-results-mt-proofs'
+          path: artifacts
       - name: Gate proof statistics
         shell: bash
         run: |
           ./gradlew --no-parallel --continue \
             :key.core:testProofStatisticsFunctional \
+            :key.core:testProofStatisticsMt \
             :key.core.infflow:testProofStatisticsInfFlow \
             :key.core.wd:testProofStatisticsWd \
             -PproofStatisticsRoot="$PWD/artifacts"
