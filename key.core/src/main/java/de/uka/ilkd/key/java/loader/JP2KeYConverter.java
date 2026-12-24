@@ -1565,9 +1565,16 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         // itself is translated directly from the JMLtk AST (JmlAstAdapter.toMethodDecl, AXIOMS).
         final Optional<BlockStmt> body = jmlWrapper == null ? n.getBody() : Optional.empty();
 
+        ImmutableList<de.uka.ilkd.key.java.ast.declaration.Modifier> modifiers =
+            map(n.getModifiers());
+        if (n.containsData(de.uka.ilkd.key.java.transformations.MarkerStatementHelper.KEY_LEMMA)) {
+            modifiers = modifiers.append(
+                new de.uka.ilkd.key.java.ast.declaration.Modifier(
+                    de.uka.ilkd.key.java.ast.declaration.ModifierKind.JML_LEMMA));
+        }
         de.uka.ilkd.key.java.ast.declaration.MethodDeclaration md =
             new de.uka.ilkd.key.java.ast.declaration.MethodDeclaration(
-                pi, c, map(n.getModifiers()),
+                pi, c, modifiers,
                 returnType,
                 null,
                 createProgramElementName(n.getName()),
@@ -1770,6 +1777,19 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
     private @NonNull Object getKeYJavaType(ClassOrInterfaceType type) {
         if (type.getName().asString().startsWith("#")) {
             return lookupSchemaVariable(type.asString(), type);
+        }
+        // KeY's logic types (\seq, \bigint, \locset, \map, …) are written like types in JML
+        // specifications (e.g. lemma/model-method parameters); they have no Java declaration but
+        // a primitive KeYJavaType.
+        if (type.getScope().isEmpty() && type.getTypeArguments().isEmpty()
+                && type.getNameAsString().startsWith("\\")) {
+            KeYJavaType primitive =
+                services.getJavaInfo().getPrimitiveKeYJavaType(type.getNameAsString());
+            if (primitive != null) {
+                ImmutableList<Annotation> annots = map(type.getAnnotations());
+                return new TypeRef(createProgramElementName(type.getName()), annots, 0, null,
+                    primitive);
+            }
         }
         // Specification-only types (JML datatypes) have no Java declaration to resolve; they are
         // registered by the datatype front-end as name -> sort-backed KeYJavaType (JMLTK_GAPS §28).
