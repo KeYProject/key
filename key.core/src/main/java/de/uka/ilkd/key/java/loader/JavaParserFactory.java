@@ -17,6 +17,7 @@ import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.ResolvedLogicalType;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.rule.metaconstruct.ProgramTransformerRegistry;
+import de.uka.ilkd.key.settings.ProofIndependentSettings;
 
 import com.github.javaparser.JavaParser;
 import com.github.javaparser.ParseResult;
@@ -25,9 +26,11 @@ import com.github.javaparser.Processor;
 import com.github.javaparser.ast.CompilationUnit;
 import com.github.javaparser.ast.Node;
 import com.github.javaparser.ast.body.TypeDeclaration;
+import com.github.javaparser.ast.comments.CommentsCollection;
 import com.github.javaparser.ast.key.sv.KeyContextStatementBlock;
 import com.github.javaparser.ast.stmt.BlockStmt;
 import com.github.javaparser.ast.validator.postprocessors.Java10PostProcessor;
+import com.github.javaparser.jml.JmlProcessor;
 import com.github.javaparser.resolution.Navigator;
 import com.github.javaparser.resolution.TypeSolver;
 import com.github.javaparser.resolution.declarations.ResolvedReferenceTypeDeclaration;
@@ -139,6 +142,17 @@ public class JavaParserFactory {
             config.setKeyMetaConstructNames(ProgramTransformerRegistry.names());
         }
         config.setLanguageLevel(ParserConfiguration.LanguageLevel.RAW);
+        config.setProcessJml(true);
+        // Map KeY's +KEY/-KEY/+OPENJML marker policy onto JMLtk's key sets. JmlProcessor re-runs
+        // once per key set; a single set with all enabled keys reproduces KeY's JmlMarkerDecision
+        // semantics (comment keyed +k is active iff k is enabled).
+        final var enabledKeys = ProofIndependentSettings.DEFAULT_INSTANCE
+                .getGeneralSettings().getJmlEnabledKeys();
+        config.setJmlKeys(List.of(List.copyOf(enabledKeys)));
+        // Transitional (Phase 0/1): keep the raw JmlDoc nodes so the legacy JMLTransformer can
+        // still consume the comment text while the JML AST attaches alongside it. Removed once
+        // JMLTransformer is gone (Phase 3).
+        config.setKeepJmlDocs(true);
         config.getProcessors().add(() -> new Processor() {
             @Override
             public void postProcess(ParseResult<? extends Node> result,
@@ -197,6 +211,36 @@ public class JavaParserFactory {
 
     public ParseResult<CompilationUnit> parseCompilationUnit(Reader reader) {
         return createJavaParser().parse(reader);
+    }
+
+    /**
+     * Parses a compilation unit, but leaves its JML comments unprocessed. The compilation units of
+     * a source are merged with their {@code .jml} files in this form, before
+     * {@link #processJml(CompilationUnit)} translates the comments into the JML AST.
+     *
+     * @param reader the source of the compilation unit
+     * @return the parse result
+     */
+    public ParseResult<CompilationUnit> parseCompilationUnitWithoutJml(Reader reader) {
+        var configuration = getConfiguration();
+        configuration.setProcessJml(false);
+        try {
+            return new JavaParser(configuration).parse(reader);
+        } finally {
+            configuration.setProcessJml(true);
+        }
+    }
+
+    /**
+     * Translates the JML comments of a compilation unit into the JML AST.
+     *
+     * @param unit a unit that {@link #parseCompilationUnitWithoutJml(Reader)} returned
+     * @return the unit with the problems of its JML
+     */
+    public ParseResult<CompilationUnit> processJml(CompilationUnit unit) {
+        var result = new ParseResult<>(unit, new ArrayList<>(), new CommentsCollection());
+        new JmlProcessor().postProcess(result, getConfiguration());
+        return result;
     }
 
     public ParseResult<BlockStmt> parseStatementBlock(String sr) {

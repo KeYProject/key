@@ -378,29 +378,7 @@ tasks.register('debugKeyLexer', JavaExec) {
 // @AW: Say something here. From POV this explain by itself.
 processResources.dependsOn generateVersionFiles
 
-def antlr4OutputJml = "$projectDir/build/generated-src/antlr4/main/de/uka/ilkd/key/speclang/njml"
-tasks.register('runAntlr4Jml', JavaExec) {
-    //see incremental task api, prevents rerun if nothing has changed.
-    inputs.files "src/main/antlr4/JmlLexer.g4", "src/main/antlr4/JmlParser.g4"
-    outputs.dir antlr4OutputJml
-    classpath = configurations.antlr4
-    mainClass.set("org.antlr.v4.Tool")
-    args = ["-visitor",
-            "-Xexact-output-dir", "-o", antlr4OutputJml,
-            "-package", "de.uka.ilkd.key.speclang.njml",
-            "src/main/antlr4/JmlLexer.g4", "src/main/antlr4/JmlParser.g4"]
-    doFirst {
-        file(antlr4OutputJml).mkdirs()
-        println("create $antlr4OutputJml")
-    }
-}
-compileJava.dependsOn runAntlr4Jml
 
-tasks.register('debugJmlLexer', JavaExec) {
-    mainClass.set("de.uka.ilkd.key.speclang.njml.DebugJmlLexer")
-    classpath = sourceSets.main.runtimeClasspath
-    standardInput = System.in
-}
 
 tasks.register('ptest', Test) { group = "verification" }
 
@@ -454,4 +432,4 @@ tasks.register("testRAP", Test) {
 
 sourceSets.test.java.srcDirs(rapDir)
 
-sourcesJar.dependsOn(runAntlr4Jml, runAntlr4Key)
+sourcesJar.dependsOn(runAntlr4Key)

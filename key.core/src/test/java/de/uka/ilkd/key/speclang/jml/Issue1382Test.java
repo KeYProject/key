@@ -33,7 +33,7 @@ class Issue1382Test {
         try (KeYEnvironment<DefaultUserInterfaceControl> env =
             KeYEnvironment.load(problem, null, null, null)) {
             KeYJavaType type = env.getJavaInfo().getTypeByClassName("InnerClassOuterNull");
-            Contract contract = env.getSpecificationRepository().getAllContracts().stream()
+            Contract contract = env.getServices().getJavaInfo().getAllContracts().stream()
                     .filter(c -> c.getTarget() instanceof IProgramMethod pm
                             && pm.getName().equals("foo")
                             && pm.getContainerType().equals(type))

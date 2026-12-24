@@ -62,7 +62,7 @@ public class ConstructorNonInterferenceTest {
         KeYEnvironment<DefaultUserInterfaceControl> env =
             KeYEnvironment.load(folder.resolve("problem.key"), null, null, null);
         try {
-            Contract contract = env.getSpecificationRepository().getAllContracts().stream()
+            Contract contract = env.getServices().getJavaInfo().getAllContracts().stream()
                     .filter(it -> it.getName().startsWith("pk.A[pk.A::A(" + parameterType
                         + ")].Non-interference"))
                     .findFirst().orElseThrow();

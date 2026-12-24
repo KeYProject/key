@@ -9,6 +9,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -18,10 +19,13 @@ import de.uka.ilkd.key.java.ast.StatementBlock;
 import de.uka.ilkd.key.java.ast.abstraction.ArrayType;
 import de.uka.ilkd.key.java.ast.abstraction.Type;
 import de.uka.ilkd.key.java.ast.declaration.FieldSpecification;
+import de.uka.ilkd.key.java.ast.declaration.JavaDeclaration;
 import de.uka.ilkd.key.java.ast.declaration.Modifier;
 import de.uka.ilkd.key.java.ast.declaration.VariableSpecification;
 import de.uka.ilkd.key.java.ast.reference.TypeRef;
 import de.uka.ilkd.key.java.loader.*;
+import de.uka.ilkd.key.java.loader.JmlFileOrigin;
+import de.uka.ilkd.key.java.loader.JmlModifierCheck;
 import de.uka.ilkd.key.java.transformations.KeYJavaPipeline;
 import de.uka.ilkd.key.java.transformations.pipeline.ConstantStringExpressionEvaluator;
 import de.uka.ilkd.key.java.transformations.pipeline.TransformationPipelineServices;
@@ -30,6 +34,7 @@ import de.uka.ilkd.key.logic.JavaLogger;
 import de.uka.ilkd.key.logic.op.IProgramVariable;
 import de.uka.ilkd.key.logic.op.ProgramVariable;
 import de.uka.ilkd.key.proof.io.consistency.FileRepo;
+import de.uka.ilkd.key.settings.ProofIndependentSettings;
 import de.uka.ilkd.key.util.DirectoryFileCollection;
 import de.uka.ilkd.key.util.FileCollection;
 import de.uka.ilkd.key.util.ZipFileCollection;
@@ -151,6 +156,15 @@ public class JavaService {
 
     public JavaService copy(Services services) {
         return new JavaService(this, services);
+    }
+
+    /**
+     * Returns the contract domain of this service.
+     *
+     * @return the contract domain
+     */
+    public JavaDeclaration.ContractDomain getContractDomain() {
+        return mapping.getContractDomain();
     }
 
     /**
@@ -279,6 +293,10 @@ public class JavaService {
 
     // region parsing of compilation units
     private <T> T unwrapParseResult(String source, ParseResult<T> result) {
+        return unwrapParseResult(problem -> source, result);
+    }
+
+    private <T> T unwrapParseResult(Function<Problem, String> sourceOf, ParseResult<T> result) {
         if (result.isSuccessful()) {
             assert result.getResult().isPresent();
             return result.getResult().get();
@@ -287,12 +305,85 @@ public class JavaService {
             throw new UnsupportedOperationException("Parser returned null value and no errors");
         }
 
-        var errors = new ArrayList<BuildingIssue>(result.getProblems().size());
-        for (Problem problem : result.getProblems()) {
-            errors.add(buildingIssueFromProblem(source, problem));
+        List<Problem> problems = result.getProblems();
+        if (problems.stream().anyMatch(JavaService::isJmltkMethodLevelGap)) {
+            // JMLtk reports hard problems for method level JML comments its grammar cannot
+            // parse (KeY extension statements like merge points, proof scripts, obtain
+            // clauses, ...). The JMLTransformer handles these KeY-specific leftovers locally,
+            // so they do not constitute errors here.
+            problems = problems.stream()
+                    .filter(p -> !isJmltkMethodLevelGap(p) && !isJmltkInternalParseProblem(p))
+                    .toList();
+            if (problems.isEmpty() && result.getResult().isPresent()) {
+                if (result.getResult().get() instanceof CompilationUnit cu
+                        && !cu.containsData(Node.SYMBOL_RESOLVER_KEY)) {
+                    // The JavaParser's symbol resolver post-processor only runs on successful
+                    // parses; the tolerated leftover problems above suppressed it. Re-inject the
+                    // resolver so that later resolution requests (e.g. ImplicitFieldAdder) work.
+                    getSymbolResolver().inject(cu);
+                }
+                return result.getResult().get();
+            }
+        }
+
+        var errors = new ArrayList<BuildingIssue>(problems.size());
+        for (Problem problem : problems) {
+            errors.add(buildingIssueFromProblem(sourceOf.apply(problem), problem));
         }
 
         throw new BuildingExceptions(errors);
+    }
+
+    /**
+     * The problem JMLtk reports for a method level JML comment that its own grammar could not
+     * parse at all (message prefix "Could not handle the JML comment.", see
+     * {@code JmlProcessor.handleJmlStatementLevel}). The comment group stays in the AST as a
+     * {@code JmlDocStmt} leftover that the {@code JMLTransformer} handles locally.
+     */
+    private static boolean isJmltkMethodLevelGap(Problem problem) {
+        return problem.getMessage().startsWith("Could not handle the JML comment.");
+    }
+
+    /**
+     * The ANTLR syntax error problems that accompany a {@link #isJmltkMethodLevelGap} gap: they
+     * stem from JMLtk's internal re-parse of the sanitized comment text (hence without a
+     * location in the source file) and are only tolerated when such a gap was reported. Problems
+     * with a proper source location are kept, as are internal re-parse problems of class level
+     * JML (which do not go through the method level gap reporting).
+     */
+    private static boolean isJmltkInternalParseProblem(Problem problem) {
+        return problem.getLocation().isEmpty()
+                && problem.getMessage().startsWith("Encountered unexpected token");
+    }
+
+    /**
+     * Checks the JML modifiers of the merged compilation units and translates their JML comments.
+     */
+    private void processJml(List<CompilationUnit> units) {
+        for (CompilationUnit unit : units) {
+            CompilationUnitMerger.processPendingJml(unit, this::processJml);
+            checkJmlModifiers(unit);
+            processJml(unit);
+        }
+    }
+
+    private void checkJmlModifiers(CompilationUnit unit) {
+        if (ProofIndependentSettings.DEFAULT_INSTANCE.getGeneralSettings().isUseJML()) {
+            JmlModifierCheck.check(unit);
+        }
+    }
+
+    private void processJml(CompilationUnit unit) {
+        var file = unit.getStorage().map(storage -> storage.getPath()).orElse(null);
+        var origin = JmlFileOrigin.of(unit);
+        // a problem in JML that was merged from a .jml file is located in that file
+        Function<Problem, String> sourceOf = problem -> problem.getLocation()
+                .flatMap(tokens -> tokens.toRange())
+                .flatMap(origin::fileAt)
+                .map(uri -> Path.of(uri).toString())
+                .orElse(String.valueOf(file));
+        unwrapParseResult(sourceOf, programFactory.processJml(unit));
+        origin.apply();
     }
 
     private ParseResult<CompilationUnit> parseCompilationUnit(Path filename,
@@ -304,7 +395,7 @@ public class JavaService {
             is = Files.newBufferedReader(filename);
         }
         try (BufferedReader br = new BufferedReader(is)) {
-            ParseResult<CompilationUnit> cu = programFactory.parseCompilationUnit(br);
+            ParseResult<CompilationUnit> cu = programFactory.parseCompilationUnitWithoutJml(br);
             if (cu.getResult().isPresent()) {
                 cu.getResult().get().setStorage(filename);
             }
@@ -343,6 +434,7 @@ public class JavaService {
         otherSources.addAll(programFactory.getLibraryClasses());
         var merged = CompilationUnitMerger.merge(cus, otherSources);
         CompilationUnitMerger.checkJavaFiles(merged);
+        processJml(merged);
         // the merge drops the .jml units, so the type solver has to know the merged units instead
         programFactory.removeUserClasses(cus);
         programFactory.addUserClasses(merged);
@@ -466,7 +558,9 @@ public class JavaService {
                     .collect(Collectors.toList());
             // the merger resolves type names in the units, so the type solver has to know them
             programFactory.setBootClasses(units);
-            return CompilationUnitMerger.merge(units, List.of());
+            var merged = CompilationUnitMerger.merge(units, List.of());
+            processJml(merged);
+            return merged;
         }
 
         // Collect the problems from the compilation units that failed to parse.
@@ -530,7 +624,8 @@ public class JavaService {
                 try (InputStream is = walker.openCurrent(fileRepo);
                         Reader isr = new InputStreamReader(is);
                         Reader f = new BufferedReader(isr)) {
-                    var cu = unwrapParseResult(name, programFactory.parseCompilationUnit(f));
+                    var cu = unwrapParseResult(name,
+                        programFactory.parseCompilationUnitWithoutJml(f));
                     fixupPackageDeclaration(cu, relativeLocation);
                     cu.setStorage(currentDataLocation);
                     unitsOfSource.add(new Pair<>(relativeLocation, cu));
@@ -543,6 +638,7 @@ public class JavaService {
         programFactory.setLibraryClasses(rcuList);
         List<CompilationUnit> merged =
             CompilationUnitMerger.merge(rcuList, programFactory.getBootClasses());
+        processJml(merged);
         // after the merge, which reports a method body in a .jml file (JML RM §17.2)
         merged.forEach(cu -> removeCodeFromClasses(cu, false));
         return merged;

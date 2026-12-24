@@ -8,6 +8,7 @@ import java.util.*;
 
 import de.uka.ilkd.key.java.ast.ProgramElement;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
+import de.uka.ilkd.key.java.ast.declaration.JavaDeclaration;
 import de.uka.ilkd.key.util.Debug;
 
 import com.github.javaparser.ast.Node;
@@ -61,8 +62,14 @@ public class KeYJPMapping {
 
     private final Set<String> packageNames;
 
-    public KeYJPMapping() {
+    /**
+     * The contracts of this proof environment. A copy gets its own domain (with a copy of the
+     * source contracts), although the AST nodes themselves are shared across copies.
+     */
+    private final JavaDeclaration.ContractDomain contractDomain;
 
+    public KeYJPMapping() {
+        this.contractDomain = new JavaDeclaration.ContractDomain();
         this.map = new IdentityHashMap<>(4096);
         this.revMap = new IdentityHashMap<>(4096);
         this.typeMap = new LinkedHashMap<>(4096);
@@ -78,6 +85,8 @@ public class KeYJPMapping {
      * @param o what to clone
      */
     KeYJPMapping(KeYJPMapping o) {
+        this.contractDomain = new JavaDeclaration.ContractDomain();
+        this.contractDomain.copyFrom(o.contractDomain);
         this.map = new IdentityHashMap<>(o.map);
         this.revMap = new IdentityHashMap<>(o.revMap);
         this.typeMap = new LinkedHashMap<>(o.typeMap);
@@ -157,6 +166,19 @@ public class KeYJPMapping {
                 formerType);
     }
 
+    /**
+     * Registers only the reverse direction (KeY element to JMLtk node) of the mapping. This is
+     * used for elements whose forward direction is already occupied by a different value, e.g.
+     * the {@link ProgramMethod} of a (constructor) declaration whose KeY {@code MethodDeclaration}
+     * additionally needs to be resolved back to the originating JMLtk node carrying the
+     * specifications.
+     */
+    public void registerReverse(ProgramElement value, Node node) {
+        var formerNode = revMap.putIfAbsent(value, node);
+        if (formerNode != null && formerNode != node)
+            LOGGER.error("Duplicate registration of node: {}, formerNode: {}", node, formerNode);
+    }
+
     public boolean mapped(Node rec) {
         return map.containsKey(rec);
     }
@@ -200,6 +222,15 @@ public class KeYJPMapping {
 
     public KeYJPMapping copy() {
         return new KeYJPMapping(this);
+    }
+
+    /**
+     * Returns the contract domain for this mapping.
+     *
+     * @return the contract domain
+     */
+    public JavaDeclaration.ContractDomain getContractDomain() {
+        return contractDomain;
     }
 
     /**

@@ -22,17 +22,13 @@ import de.uka.ilkd.key.logic.op.*;
 import de.uka.ilkd.key.nparser.KeyAst;
 import de.uka.ilkd.key.pp.Notation;
 import de.uka.ilkd.key.proof.*;
-import de.uka.ilkd.key.proof.mgt.SpecificationRepository;
 import de.uka.ilkd.key.rule.JmlAssertBuiltInRuleApp;
 import de.uka.ilkd.key.scripts.ProofScriptEngine;
 import de.uka.ilkd.key.scripts.ScriptCommandAst;
 import de.uka.ilkd.key.scripts.ScriptException;
 import de.uka.ilkd.key.scripts.TermWithHoles;
-import de.uka.ilkd.key.speclang.njml.JmlLexer;
-import de.uka.ilkd.key.speclang.njml.JmlParser;
-import de.uka.ilkd.key.speclang.njml.JmlParser.ProofArgContext;
-import de.uka.ilkd.key.speclang.njml.JmlParser.ProofCmdCaseContext;
-import de.uka.ilkd.key.speclang.njml.JmlParser.ProofCmdContext;
+import de.uka.ilkd.key.speclang.JmlStatementSpec;
+import de.uka.ilkd.key.speclang.njml.JmlAst;
 import de.uka.ilkd.key.util.MiscTools;
 
 import org.key_project.logic.Term;
@@ -45,9 +41,9 @@ import org.key_project.prover.sequent.PosInOccurrence;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.java.StringUtil;
 import org.key_project.util.lookup.Property;
-import org.key_project.util.parsing.Location;
 
-import org.antlr.v4.runtime.ParserRuleContext;
+import com.github.javaparser.ast.expr.StringLiteralExpr;
+import com.github.javaparser.ast.jml.proof.*;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -233,7 +229,7 @@ public class ApplyScriptsMacro extends AbstractProofMacro {
                 "Running attached script from goal " + goal.node().serialNr(), 0));
 
             KeyAst.JMLProofScript proofScript = jmlAssert.getAssertionProof();
-            Map<ParserRuleContext, JTerm> termMap =
+            Map<com.github.javaparser.ast.expr.Expression, JTerm> termMap =
                 getTermMap(jmlAssert, getJavaBlock(goal), proof.getServices());
             // We heavily rely on that variables have been computed before, otherwise this will
             // raise an NPE.
@@ -287,10 +283,10 @@ public class ApplyScriptsMacro extends AbstractProofMacro {
     }
 
 
-    private Map<ParserRuleContext, JTerm> getTermMap(JmlAssert jmlAssert, JavaBlock javaBlock,
-            Services services) {
-        SpecificationRepository.@Nullable JmlStatementSpec jmlspec =
-            services.getSpecificationRepository().getStatementSpec(jmlAssert);
+    private Map<com.github.javaparser.ast.expr.Expression, JTerm> getTermMap(JmlAssert jmlAssert,
+            JavaBlock javaBlock, Services services) {
+        @Nullable
+        JmlStatementSpec jmlspec = jmlAssert.getSpec();
         if (jmlspec == null) {
             throw new IllegalStateException(
                 "No specification found for JML assert statement at " + jmlAssert);
@@ -299,26 +295,21 @@ public class ApplyScriptsMacro extends AbstractProofMacro {
         for (int i = jmlspec.terms().size() - 1; i >= 1; i--) {
             terms = terms.prepend(correctSelfVar(i, javaBlock, jmlspec, services));
         }
-        ImmutableList<JmlParser.ExpressionContext> jmlExprs = jmlAssert.collectTerms().tail();
-        Map<ParserRuleContext, JTerm> result = new IdentityHashMap<>();
+        ImmutableList<KeyAst.Expression> jmlExprs =
+            jmlAssert.getAssertionProof().collectTerms();
+        Map<com.github.javaparser.ast.expr.Expression, JTerm> result = new IdentityHashMap<>();
         assert terms.size() == jmlExprs.size();
         for (int i = 0; i < terms.size(); i++) {
-            result.put(jmlExprs.get(i), terms.get(i));
+            result.put(jmlExprs.get(i).getNode(), terms.get(i));
         }
         return result;
     }
 
-    /**
-     * For some reason, the self variable in the spec is not the same as the self variable and needs
-     * to
-     * be corrected.
-     */
     private JTerm correctSelfVar(int index, JavaBlock javaBlock,
-            SpecificationRepository.JmlStatementSpec spec, Services services) {
+            JmlStatementSpec spec, Services services) {
         final MethodFrame frame = JavaTools.getInnermostMethodFrame(javaBlock, services);
         final JTerm self = MiscTools.getSelfTerm(frame, services);
         return spec.getTerm(services, self, index);
-
     }
 
     private Map<LocationVariable, JFunction> makeObtainVarMap(
@@ -331,130 +322,116 @@ public class ApplyScriptsMacro extends AbstractProofMacro {
     }
 
     private static List<ScriptCommandAst> renderProof(KeyAst.JMLProofScript script,
-            Map<ParserRuleContext, JTerm> termMap, @Nullable OpReplacer update, Services services)
-            throws ScriptException {
+            Map<com.github.javaparser.ast.expr.Expression, JTerm> termMap,
+            @Nullable OpReplacer update, Services services) throws ScriptException {
         List<ScriptCommandAst> result = new ArrayList<>();
-        // Push current settings onto the settings stack
         result.add(new ScriptCommandAst("set", Map.of("stack", "push"), List.of()));
-        // Prepare by resolving the update
         result.add(new ScriptCommandAst("oss", Map.of("recentOnly", true), List.of()));
-        for (ProofCmdContext proofCmdContext : script.ctx.proofCmd()) {
-            result.addAll(renderProofCmd(proofCmdContext, termMap, update, services));
+        for (JmlProofStmt stmt : script.getStatements()) {
+            result.addAll(renderProofStmt(stmt, termMap, update, services));
         }
-        // Pop settings stack to restore old settings
         result.add(new ScriptCommandAst("set", Map.of("stack", "pop"), List.of()));
         return result;
     }
 
-    private static List<ScriptCommandAst> renderProofCmd(ProofCmdContext ctx,
-            Map<ParserRuleContext, JTerm> termMap,
+    private static List<ScriptCommandAst> renderProofStmt(JmlProofStmt stmt,
+            Map<com.github.javaparser.ast.expr.Expression, JTerm> termMap,
             @Nullable OpReplacer update, Services services) throws ScriptException {
         List<ScriptCommandAst> result = new ArrayList<>();
-
-        // Push the current branch context
         result.add(new ScriptCommandAst("branches", Map.of(), List.of("push")));
-
-        // Compose the command itself
-        if (ctx.obtain != null) {
-            ScriptCommandAst command = renderObtainCommand(ctx, termMap, update, services);
-            result.add(command);
+        List<JmlProofStmt> suffix;
+        if (stmt instanceof JmlProofObtainStmt obtain) {
+            result.add(renderObtainCommand(obtain, termMap, update, services));
+            suffix = obtain.getSuffix();
+        } else if (stmt instanceof JmlProofCmdStmt cmd) {
+            result.add(renderRegularCommand(cmd, termMap, update, services));
+            suffix = cmd.getSuffix();
+        } else if (stmt instanceof JmlProofCaseStmt proofCase) {
+            suffix = proofCase.getCommands();
         } else {
-            ScriptCommandAst command = renderRegularCommand(ctx, termMap, update, services);
-            result.add(command);
+            throw new ScriptException("Unsupported JML proof statement: " + stmt);
         }
 
-        // handle followup proofCmd if present
-        JmlParser.ProofCmdSuffixContext suffix = ctx.proofCmdSuffix();
-        if (suffix != null) {
-            if (!suffix.proofCmd().isEmpty()) {
+        if (suffix != null && !suffix.isEmpty()) {
+            List<JmlProofStmt> plain = suffix.stream()
+                    .filter(s -> !(s instanceof JmlProofCaseStmt)).toList();
+            if (!plain.isEmpty()) {
                 result.add(new ScriptCommandAst("branches", Map.of(), List.of("single")));
-                for (ProofCmdContext proofCmdContext : suffix.proofCmd()) {
-                    result.addAll(renderProofCmd(proofCmdContext, termMap, update, services));
+                for (JmlProofStmt child : plain) {
+                    result.addAll(renderProofStmt(child, termMap, update, services));
                 }
             }
-
-            // handle proofCmdCases if present
-            for (ProofCmdCaseContext pcase : suffix.proofCmdCase()) {
-                String label = StringUtil.stripQuotes(pcase.label.getText());
-                result.add(new ScriptCommandAst("branches", Map.of("branch", label),
-                    List.of("select")));
-                for (ProofCmdContext proofCmdContext : pcase.proofCmd()) {
-                    result.addAll(renderProofCmd(proofCmdContext, termMap, update, services));
+            for (JmlProofStmt child : suffix) {
+                if (child instanceof JmlProofCaseStmt pcase) {
+                    String label = pcase.getLabel().map(StringLiteralExpr::asString).orElse("");
+                    result.add(new ScriptCommandAst("branches", Map.of("branch", label),
+                        List.of("select")));
+                    for (JmlProofStmt proofCmdContext : pcase.getCommands()) {
+                        result.addAll(renderProofStmt(proofCmdContext, termMap, update, services));
+                    }
                 }
             }
         }
-
-        // Pop the branch stack
         result.add(new ScriptCommandAst("branches", Map.of(), List.of("pop")));
-
         return result;
     }
 
-    private static ScriptCommandAst renderObtainCommand(ProofCmdContext ctx,
-            Map<ParserRuleContext, JTerm> termMap,
+    private static ScriptCommandAst renderObtainCommand(JmlProofObtainStmt obtain,
+            Map<com.github.javaparser.ast.expr.Expression, JTerm> termMap,
             @Nullable OpReplacer update, Services services) throws ScriptException {
         Map<String, Object> named = new HashMap<>();
-
-        String argName = switch (ctx.obtKind.getType()) {
-            case JmlLexer.SUCH_THAT -> "such_that";
-            case JmlLexer.EQUAL_SINGLE -> "equals";
-            case JmlLexer.FROM_GOAL -> "from_goal";
-            default -> throw new ScriptException("Unknown obtain kind: " + ctx.obtKind.getText());
+        String argName = switch (obtain.getKind()) {
+            case EQUAL -> "equals";
+            case SUCH_THAT -> "such_that";
+            case FROM_GOAL -> "from_goal";
+            default -> throw new ScriptException("Unknown obtain kind: " + obtain.getKind());
         };
-
-        named.put("var", ctx.var.getText());
-
-        if (ctx.expression() == null) {
+        named.put("var", obtain.getVar().getIdentifier());
+        if (obtain.getValue().isEmpty()) {
             named.put(argName, true);
         } else {
-            JmlParser.ExpressionContext exp = ctx.expression();
+            var exp = obtain.getValue().get();
             Object value;
-            if (isStringLiteral(exp)) {
-                value = StringUtil.stripQuotes(exp.getText());
+            if (exp instanceof StringLiteralExpr) {
+                value = StringUtil.stripQuotes(exp.toString());
             } else {
                 value = termMap.get(exp);
                 if (update != null) {
-                    // Wrap in update application if an update is present
                     value = update.replace((JTerm) value);
                 }
             }
             named.put(argName, value);
         }
-
-        return new ScriptCommandAst("__obtain", named, List.of(), Location.fromToken(ctx.start));
+        return new ScriptCommandAst("__obtain", named, List.of(),
+            new JmlAst(obtain).getLocation());
     }
 
-    private static @NonNull ScriptCommandAst renderRegularCommand(ProofCmdContext ctx,
-            Map<ParserRuleContext, JTerm> termMap, @Nullable OpReplacer update, Services services) {
+    private static @NonNull ScriptCommandAst renderRegularCommand(JmlProofCmdStmt cmd,
+            Map<com.github.javaparser.ast.expr.Expression, JTerm> termMap,
+            @Nullable OpReplacer update, Services services) {
         Map<String, Object> named = new HashMap<>();
         List<Object> positional = new ArrayList<>();
-        for (ProofArgContext argContext : ctx.proofArg()) {
+        for (JmlProofArg arg : cmd.getArgs()) {
             Object value;
-            JmlParser.ExpressionContext exp = argContext.expression();
-            if (isStringLiteral(exp)) {
-                value = StringUtil.stripQuotes(exp.getText());
+            var exp = arg.getExpr();
+            if (exp instanceof StringLiteralExpr) {
+                value = StringUtil.stripQuotes(exp.toString());
             } else {
                 value = termMap.get(exp);
                 if (update != null) {
-                    // Wrap in update application if an update is present
                     value = update.replace((JTerm) value);
                 }
             }
             if (value instanceof JTerm term) {
                 value = new ObtainAwareTerm(term);
             }
-            if (argContext.argLabel != null) {
-                named.put(argContext.argLabel.getText(), value);
+            if (arg.getLabel().isPresent()) {
+                named.put(arg.getLabel().get().asString(), value);
             } else {
                 positional.add(value);
             }
         }
-        return new ScriptCommandAst(ctx.cmd.getText(), named, positional,
-            Location.fromToken(ctx.start));
-    }
-
-
-    private static boolean isStringLiteral(JmlParser.ExpressionContext ctx) {
-        return ctx.start == ctx.stop && ctx.start.getType() == JmlParser.STRING_LITERAL;
+        return new ScriptCommandAst(cmd.getName().asString(), named, positional,
+            new JmlAst(cmd).getLocation());
     }
 }
