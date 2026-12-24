@@ -74,4 +74,10 @@ public class JavaSemanticsTest extends ProblemFolderTest {
     Stream<DynamicTest> constructorAccess() throws Exception {
         return problems("constructorAccess");
     }
+
+    /** Switch statements with a selector expression of type String (JLS 14.11.1.2, 14.11.3). */
+    @TestFactory
+    Stream<DynamicTest> switchString() throws Exception {
+        return problems("switchString");
+    }
 }

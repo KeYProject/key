@@ -42,7 +42,7 @@ public final class SoundinessAnalyzer {
                 KeY provides full support for Java 1.4 and many subsequent language features, though not all Java constructs are modeled. \
                 The following limitations apply: reflection is not supported; native methods are not verified but can be specified with contracts—if these contracts are faithful, verification proceeds soundly; \
                 verification assumes sequential execution without multi-threading; and floating-point arithmetic is faithfully modeled according to IEEE 754 semantics. \
-                Temporary inconsistencies may exist in the prover (e.g., String switch labels currently use identity comparison instead of equals; see issue #1234). \
+                Temporary inconsistencies may exist in the prover. \
                 These limitations are independent of the taclet option choices analyzed below. \
                 Note that this analysis is modulo bugs in KeY itself.
                 """;

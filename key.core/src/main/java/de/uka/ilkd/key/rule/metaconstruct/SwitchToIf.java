@@ -16,7 +16,6 @@ import de.uka.ilkd.key.java.ast.Statement;
 import de.uka.ilkd.key.java.ast.StatementBlock;
 import de.uka.ilkd.key.java.ast.abstraction.PrimitiveType;
 import de.uka.ilkd.key.java.ast.expression.Expression;
-import de.uka.ilkd.key.java.ast.expression.operator.BinaryOperator;
 import de.uka.ilkd.key.java.ast.expression.operator.New;
 import de.uka.ilkd.key.java.ast.reference.ExecutionContext;
 import de.uka.ilkd.key.java.ast.reference.TypeRef;
@@ -79,7 +78,7 @@ public class SwitchToIf extends ProgramTransformer {
         }
         for (int i = sw.getBranchCount() - 1; 0 <= i; i--) {
             if (sw.getBranchAt(i) instanceof Case) {
-                BinaryOperator guard = KeYJavaASTFactory.equalsOperator(exV,
+                Expression guard = createGuard(services, exV,
                     ((Case) sw.getBranchAt(i)).getExpression());
                 StatementBlock caseBlock = collectStatements(sw, i);
                 // Avoid creating a Else(null) block
@@ -90,7 +89,7 @@ public class SwitchToIf extends ProgramTransformer {
                 }
             }
         }
-        // mulbrich: Added additional null check for enum constants
+        // throw a NullPointerException if the selector expression evaluates to null (JLS 14.11.3)
         if (!(sw.getExpression().getKeYJavaType(services, ec)
                 .getJavaType() instanceof PrimitiveType)) {
             currentBlock = mkIfNullCheck(services, exV, currentBlock);
@@ -110,6 +109,18 @@ public class SwitchToIf extends ProgramTransformer {
             return new ProgramElement[] {
                 KeYJavaASTFactory.labeledStatement(l, result, PositionInfo.UNDEFINED) };
         }
+    }
+
+    /**
+     * Creates the guard of the if statement for a case with the expression {@code expr}. The guard
+     * is {@code var.equals(expr)} if {@code var} is a String and {@code var == expr} otherwise
+     * (JLS 14.11.1.2).
+     */
+    private static Expression createGuard(Services services, ProgramVariable var, Expression expr) {
+        if (var.sort() == services.getTypeConverter().getCharListLDT().getStringSort()) {
+            return KeYJavaASTFactory.methodCall(var, "equals", expr);
+        }
+        return KeYJavaASTFactory.equalsOperator(var, expr);
     }
 
     /**
