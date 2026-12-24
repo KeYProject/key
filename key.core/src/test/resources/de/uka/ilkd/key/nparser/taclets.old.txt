@@ -35953,6 +35953,78 @@ mapUpdateUnchanged2 {
   };
 }
 -----------------------------------------------------
+== max_develop_ge (max_develop_ge) =========================================
+\rules (integerSimplificationRules:full) {
+  max_develop_ge {
+    \schemaVar \term numbers iz;
+    \schemaVar \term numbers jz;
+    \schemaVar \term int t1;
+    \schemaVar \variables int x;
+
+    \find(
+       max{x;}(\if (geq(x, Z(iz)) & leq(x, Z(jz)))
+                   \then (TRUE)
+                   \else (FALSE),
+               t1)
+    )
+
+    \varcond(\notFreeIn(x, iz), \notFreeIn(x, jz))
+    \replacewith(
+      \if (leq(Z(iz), Z(jz)))
+          \then (\if (lt(Z(iz), Z(jz)))
+                     \then (\if (geq(max{x;}(\if (  geq(x,
+                                                        Z(iz))
+                                                  & leq(x,
+                                                        add(Z(iz),
+                                                            div(sub(Z(jz),
+                                                                    Z(iz)),
+                                                                Z(2(#))))))
+                                                 \then (TRUE)
+                                                 \else (FALSE),
+                                             t1),
+                                     max{x;}(\if (  geq(x,
+                                                        add(add(Z(iz),
+                                                                div(sub(Z(jz),
+                                                                        Z(iz)),
+                                                                    Z(2(#)))),
+                                                            Z(1(#))))
+                                                  & leq(x,
+                                                        Z(jz)))
+                                                 \then (TRUE)
+                                                 \else (FALSE),
+                                             t1)))
+                                \then (max{x;}(\if (  geq(x,
+                                                          Z(iz))
+                                                    & leq(x,
+                                                          add(Z(iz),
+                                                              div(sub(Z(jz),
+                                                                      Z(iz)),
+                                                                  Z(2(#))))))
+                                                   \then (TRUE)
+                                                   \else (FALSE),
+                                               t1))
+                                \else (max{x;}(\if (  geq(x,
+                                                          add(add(Z(iz),
+                                                                  div(sub(Z(jz),
+                                                                          Z(iz)),
+                                                                      Z(2(#)))),
+                                                              Z(1(#))))
+                                                    & leq(x,
+                                                          Z(jz)))
+                                                   \then (TRUE)
+                                                   \else (FALSE),
+                                               t1)))
+                     \else ({\subst x;Z(iz)}t1))
+          \else (max{x;}(\if (  geq(x, Z(iz))
+                              & leq(x, Z(jz)))
+                             \then (TRUE)
+                             \else (FALSE),
+                         t1))
+    )
+    \heuristics(simplify)
+  };
+}
+-----------------------------------------------------
 == measuredByCheck (measuredByCheck) =========================================
 measuredByCheck {
   \schemaVar \term any c;
@@ -36759,6 +36831,78 @@ measuredByCheckEmpty {
                 (   {\subst x;y}b = TRUE
                  -> geq({\subst x;y}t, t)))
       )
+  };
+}
+-----------------------------------------------------
+== min_develop_ge (min_develop_ge) =========================================
+\rules (integerSimplificationRules:full) {
+  min_develop_ge {
+    \schemaVar \term numbers iz;
+    \schemaVar \term numbers jz;
+    \schemaVar \term int t1;
+    \schemaVar \variables int x;
+
+    \find(
+       min{x;}(\if (geq(x, Z(iz)) & leq(x, Z(jz)))
+                   \then (TRUE)
+                   \else (FALSE),
+               t1)
+    )
+
+    \varcond(\notFreeIn(x, iz), \notFreeIn(x, jz))
+    \replacewith(
+      \if (leq(Z(iz), Z(jz)))
+          \then (\if (lt(Z(iz), Z(jz)))
+                     \then (\if (leq(min{x;}(\if (  geq(x,
+                                                        Z(iz))
+                                                  & leq(x,
+                                                        add(Z(iz),
+                                                            div(sub(Z(jz),
+                                                                    Z(iz)),
+                                                                Z(2(#))))))
+                                                 \then (TRUE)
+                                                 \else (FALSE),
+                                             t1),
+                                     min{x;}(\if (  geq(x,
+                                                        add(add(Z(iz),
+                                                                div(sub(Z(jz),
+                                                                        Z(iz)),
+                                                                    Z(2(#)))),
+                                                            Z(1(#))))
+                                                  & leq(x,
+                                                        Z(jz)))
+                                                 \then (TRUE)
+                                                 \else (FALSE),
+                                             t1)))
+                                \then (min{x;}(\if (  geq(x,
+                                                          Z(iz))
+                                                    & leq(x,
+                                                          add(Z(iz),
+                                                              div(sub(Z(jz),
+                                                                      Z(iz)),
+                                                                  Z(2(#))))))
+                                                   \then (TRUE)
+                                                   \else (FALSE),
+                                               t1))
+                                \else (min{x;}(\if (  geq(x,
+                                                          add(add(Z(iz),
+                                                                  div(sub(Z(jz),
+                                                                          Z(iz)),
+                                                                      Z(2(#)))),
+                                                              Z(1(#))))
+                                                    & leq(x,
+                                                          Z(jz)))
+                                                   \then (TRUE)
+                                                   \else (FALSE),
+                                               t1)))
+                     \else ({\subst x;Z(iz)}t1))
+          \else (min{x;}(\if (  geq(x, Z(iz))
+                              & leq(x, Z(jz)))
+                             \then (TRUE)
+                             \else (FALSE),
+                         t1))
+    )
+    \heuristics(simplify)
   };
 }
 -----------------------------------------------------
@@ -50533,6 +50677,48 @@ subst_to_eq_for {
   };
 }
 -----------------------------------------------------
+== sumToBsum_ge_le (sumToBsum_ge_le) =========================================
+\rules (integerSimplificationRules:full & intRules:arithmeticSemanticsIgnoringOF) {
+  sumToBsum_ge_le {
+    \schemaVar \term int hi;
+    \schemaVar \term int lo;
+    \schemaVar \term int t1;
+    \schemaVar \variables int x;
+
+    \find(
+       sum{x;}(\if (geq(x, lo) & leq(x, hi))
+                   \then (TRUE)
+                   \else (FALSE),
+               t1)
+    )
+
+    \varcond(\notFreeIn(x, hi), \notFreeIn(x, lo))
+    \replacewith(bsum{x;}(lo, add(hi, Z(1(#))), t1))
+    \heuristics(simplify)
+  };
+}
+-----------------------------------------------------
+== sumToBsum_ge_lt (sumToBsum_ge_lt) =========================================
+\rules (integerSimplificationRules:full) {
+  sumToBsum_ge_lt {
+    \schemaVar \term int hi;
+    \schemaVar \term int lo;
+    \schemaVar \term int t1;
+    \schemaVar \variables int x;
+
+    \find(
+       sum{x;}(\if (geq(x, lo) & lt(x, hi))
+                   \then (TRUE)
+                   \else (FALSE),
+               t1)
+    )
+
+    \varcond(\notFreeIn(x, hi), \notFreeIn(x, lo))
+    \replacewith(bsum{x;}(lo, hi, t1))
+    \heuristics(simplify)
+  };
+}
+-----------------------------------------------------
 == sum_empty (sum_empty) =========================================
 \rules (integerSimplificationRules:full) {
   sum_empty {
@@ -50543,6 +50729,36 @@ subst_to_eq_for {
 
     \replacewith(Z(0(#)))
     \heuristics(concrete)
+  };
+}
+-----------------------------------------------------
+== sum_ge_lt_def (sum_ge_lt_def) =========================================
+\rules (integerSimplificationRules:full) {
+  sum_ge_lt_def {
+    \schemaVar \term int hi;
+    \schemaVar \term int lo;
+    \schemaVar \term int t1;
+    \schemaVar \variables int x;
+
+    \find(
+       sum{x;}(\if (geq(x, lo) & lt(x, hi))
+                   \then (TRUE)
+                   \else (FALSE),
+               t1)
+    )
+
+    \varcond(\notFreeIn(x, hi), \notFreeIn(x, lo))
+    \replacewith(
+      \if (lt(lo, hi))
+          \then (add({\subst x;sub(hi, Z(1(#)))}t1,
+                     sum{x;}(\if (  geq(x, lo)
+                                  & lt(x,
+                                       sub(hi, Z(1(#)))))
+                                 \then (TRUE)
+                                 \else (FALSE),
+                             t1)))
+          \else (Z(0(#)))
+    )
   };
 }
 -----------------------------------------------------
