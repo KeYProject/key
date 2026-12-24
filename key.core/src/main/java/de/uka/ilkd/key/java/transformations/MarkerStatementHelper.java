@@ -7,6 +7,7 @@ package de.uka.ilkd.key.java.transformations;
 
 import com.github.javaparser.ast.DataKey;
 import com.github.javaparser.ast.jml.stmt.JmlExpressionStmt;
+import com.github.javaparser.ast.jml.stmt.JmlRefiningStmt;
 
 /**
  * Helper class for marking {@code assert}/{@code assume}/{@code set} statements
@@ -39,4 +40,12 @@ public class MarkerStatementHelper {
     public static final DataKey<JmlExpressionStmt> KEY_ASSERT = new DataKey<>() {
     };
 
+    /**
+     * Marks the synthetic {@link com.github.javaparser.ast.stmt.BlockStmt} that replaces a JML
+     * refining block ({@code //@ refining … //@ begin … //@ end}) in the program. Its value is
+     * the {@link JmlRefiningStmt}, which carries the refining contract and stays the mapping
+     * target of the KeY block contract.
+     */
+    public static final DataKey<JmlRefiningStmt> KEY_REFINING_BLOCK = new DataKey<>() {
+    };
 }

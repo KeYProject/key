@@ -313,7 +313,17 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         ImmutableList<Statement> body = map(n.getStatements());
         PositionInfo pi = createPositionInfo(n);
         List<Comment> c = createComments(n);
-        return addToMapping(n, new StatementBlock(pi, c, body));
+        StatementBlock block = addToMapping(n, new StatementBlock(pi, c, body));
+        // A refining block was replaced by a synthetic BlockStmt during the pipeline; the JMLtk
+        // refining node carries its contract and must stay the node the spec extractor sees for
+        // this block (JMLSpecExtractor#createBlockContracts).
+        if (n.containsData(
+            de.uka.ilkd.key.java.transformations.MarkerStatementHelper.KEY_REFINING_BLOCK)) {
+            mapping.putAlias(n.getData(
+                de.uka.ilkd.key.java.transformations.MarkerStatementHelper.KEY_REFINING_BLOCK),
+                block);
+        }
+        return block;
     }
 
     @Override
@@ -1331,6 +1341,20 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
      * Rejects leftover raw JML comments; the removal pipeline is expected to run before the
      * converter.
      */
+    /**
+     * Translates a JML refining block ({@code //@ refining <clauses> //@ begin … //@ end}) into
+     * a KeY statement block. The JMLtk node stays the mapping target, so
+     * {@code JMLSpecExtractor} finds its contract and turns it into a block contract; the
+     * enclosed statements remain in the program.
+     */
+    @Override
+    public Object visit(com.github.javaparser.ast.jml.stmt.JmlRefiningStmt n, Void arg) {
+        ImmutableList<Statement> body = map(n.getStatements());
+        PositionInfo pi = createPositionInfo(n);
+        List<Comment> c = createComments(n);
+        return addToMapping(n, new StatementBlock(pi, c, body));
+    }
+
     @Override
     public Object visit(JmlDocStmt n, Void arg) {
         throw new IllegalArgumentException(
