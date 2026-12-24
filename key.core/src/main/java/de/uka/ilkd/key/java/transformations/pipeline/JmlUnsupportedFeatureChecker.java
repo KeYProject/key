@@ -9,9 +9,7 @@ import com.github.javaparser.ast.Node;
 import com.github.javaparser.ast.body.ClassOrInterfaceDeclaration;
 import com.github.javaparser.ast.jml.body.JmlBodyClauseKeyword;
 import com.github.javaparser.ast.jml.body.JmlClassExprDeclaration;
-import com.github.javaparser.ast.jml.body.JmlDatatypeDeclaration;
 import com.github.javaparser.ast.jml.body.JmlLemmaDeclaration;
-import com.github.javaparser.ast.jml.expr.JmlMatchExpr;
 import com.github.javaparser.ast.jml.expr.JmlQuantifiedExpr;
 import com.github.javaparser.ast.jml.stmt.JmlRefiningStmt;
 import com.github.javaparser.ast.visitor.VoidVisitorAdapter;
@@ -50,11 +48,6 @@ public final class JmlUnsupportedFeatureChecker extends VoidVisitorAdapter<Void>
     }
 
     @Override
-    public void visit(JmlDatatypeDeclaration n, Void arg) {
-        fail(n, "JML \\datatype declarations are not supported by KeY yet");
-    }
-
-    @Override
     public void visit(JmlLemmaDeclaration n, Void arg) {
         fail(n, "JML \\lemma declarations are not supported by KeY yet");
     }
@@ -62,11 +55,6 @@ public final class JmlUnsupportedFeatureChecker extends VoidVisitorAdapter<Void>
     @Override
     public void visit(JmlRefiningStmt n, Void arg) {
         fail(n, "JML refining blocks are not supported by KeY yet");
-    }
-
-    @Override
-    public void visit(JmlMatchExpr n, Void arg) {
-        fail(n, "JML \\match expressions are not supported by KeY yet");
     }
 
     @Override
