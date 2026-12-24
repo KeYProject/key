@@ -325,13 +325,16 @@ public final class SLEnvInput extends AbstractEnvInput {
                                             .equals("soundDefaultContracts:on"))));
                 }
 
+                // Block and loop contracts contain the local variables that the block or loop
+                // modifies. Set statements modify ghost variables and are therefore translated
+                // first.
+                transformProgramElements(pm);
                 addLoopInvariants(specExtractor, specRepos, kjt, pm);
                 addLoopContracts(specExtractor, specRepos, pm);
                 addBlockAndLoopContracts(specExtractor, specRepos, pm);
                 addMergePointStatements(specExtractor, specRepos, pm, params);
                 addLabeledBlockContracts(specExtractor, specRepos, pm);
                 addLabeledLoopContracts(specExtractor, specRepos, pm);
-                transformProgramElements(pm);
             }
 
             // constructor contracts

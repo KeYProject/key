@@ -25,6 +25,7 @@ import de.uka.ilkd.key.java.ast.SourceElement;
 import de.uka.ilkd.key.java.ast.StatementBlock;
 import de.uka.ilkd.key.java.ast.declaration.VariableSpecification;
 import de.uka.ilkd.key.java.ast.expression.Assignment;
+import de.uka.ilkd.key.java.ast.expression.ParenthesizedExpression;
 import de.uka.ilkd.key.java.ast.reference.ExecutionContext;
 import de.uka.ilkd.key.java.ast.reference.ReferencePrefix;
 import de.uka.ilkd.key.java.ast.reference.TypeReference;
@@ -614,12 +615,14 @@ public final class MiscTools {
 
         @Override
         protected void doDefaultAction(SourceElement node) {
-            if (node instanceof Assignment<?>) {
-                ProgramElement lhs = ((Assignment<?>) node).getChildAt(0);
+            if (node instanceof Assignment<?> assignment) {
+                ProgramElement lhs = assignment.getChildAt(0);
+                // A parenthesized variable denotes the variable itself (JLS 15.8.5).
+                while (lhs instanceof ParenthesizedExpression parenthesized) {
+                    lhs = parenthesized.getChildAt(0);
+                }
                 if (lhs instanceof LocationVariable pv) {
-                    if (!pv.isMember() && !declaredPVs.contains(pv)) {
-                        writtenPVs = writtenPVs.add(pv);
-                    }
+                    addWrittenPV(pv);
                 }
             } else if (node instanceof VariableSpecification vs) {
                 var pv = (LocationVariable) vs.getProgramVariable();
@@ -633,9 +636,19 @@ public final class MiscTools {
                 if (spec != null) {
                     var targetTerm = spec.getTerm(services, null, SetStatement.INDEX_TARGET);
                     if (targetTerm.op() instanceof LocationVariable lv) {
-                        writtenPVs = writtenPVs.add(lv);
+                        addWrittenPV(lv);
                     }
                 }
+            }
+        }
+
+        /**
+         * Adds the variable to the written variables if it is a local variable and not declared in
+         * the visited program.
+         */
+        private void addWrittenPV(LocationVariable pv) {
+            if (!pv.isMember() && !declaredPVs.contains(pv)) {
+                writtenPVs = writtenPVs.add(pv);
             }
         }
 

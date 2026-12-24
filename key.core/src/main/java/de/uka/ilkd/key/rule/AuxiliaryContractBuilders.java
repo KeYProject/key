@@ -6,7 +6,6 @@ package de.uka.ilkd.key.rule;
 
 import java.util.*;
 import java.util.Map.Entry;
-import java.util.stream.Collectors;
 
 import de.uka.ilkd.key.java.*;
 import de.uka.ilkd.key.java.ast.*;
@@ -651,23 +650,19 @@ public final class AuxiliaryContractBuilders {
         public JTerm buildAnonOutUpdate(final ProgramElement el,
                 final Map<LocationVariable, Function> anonymisationHeaps,
                 final Map<LocationVariable, JTerm> modifiableClauses, final String prefix) {
-            return buildAnonOutUpdate(
-                MiscTools.getLocalOuts(el, services).stream()
-                        .filter(LocationVariable.class::isInstance)
-                        .map(locationVariable -> locationVariable).collect(Collectors.toSet()),
-                anonymisationHeaps, modifiableClauses, prefix);
+            return buildAnonOutUpdate(MiscTools.getLocalOuts(el, services), anonymisationHeaps,
+                modifiableClauses, prefix);
         }
 
         /**
          *
-         * @param vars a set of variables
+         * @param vars the variables
          * @param anonymisationHeaps anonymization heaps.
          * @param modifiableClauses modifiable clauses for the specified heaps.
          * @param prefix a prefix for the name of the anon functions.
-         * @return an anonymization update for the specified modifiable clauses and for every
-         *         variable in the specified set.
+         * @return an anonymization update for the modifiable clauses and the variables.
          */
-        public JTerm buildAnonOutUpdate(final Set<LocationVariable> vars,
+        public JTerm buildAnonOutUpdate(final Iterable<LocationVariable> vars,
                 final Map<LocationVariable, Function> anonymisationHeaps,
                 final Map<LocationVariable, JTerm> modifiableClauses, final String prefix) {
             JTerm result = buildLocalVariablesAnonUpdate(vars, prefix);
@@ -714,11 +709,11 @@ public final class AuxiliaryContractBuilders {
 
         /**
          *
-         * @param vars a collection of variables.
+         * @param vars the variables.
          * @param prefix a prefix for the name of the anonymization constants.
          * @return an anonymization update for the specified variables.
          */
-        private JTerm buildLocalVariablesAnonUpdate(Collection<LocationVariable> vars,
+        private JTerm buildLocalVariablesAnonUpdate(Iterable<LocationVariable> vars,
                 String prefix) {
             JTerm result = skip();
 
@@ -1458,7 +1453,7 @@ public final class AuxiliaryContractBuilders {
             JTerm anonOut = new UpdatesBuilder(variables, services)
                     .buildAnonOutUpdate(contract.getLoop(), anonOutHeaps, modifiableClauses);
 
-            Map<LocationVariable, Function> anonOutHeaps2 = new HashMap<>();
+            Map<LocationVariable, Function> anonOutHeaps2 = new LinkedHashMap<>();
             for (LocationVariable heap : anonOutHeaps.keySet()) {
                 final String anonymisationName =
                     tb.newName("init_" + ANON_OUT_PREFIX + heap.name());
