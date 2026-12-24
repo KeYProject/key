@@ -14,6 +14,8 @@ import de.uka.ilkd.key.speclang.Contract;
 import org.key_project.util.helper.FindResources;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -119,14 +121,15 @@ class Issue4069Test {
         }
     }
 
-    @Test
-    void compactConstructorAssigningAParameterGetsNoFalseContract() throws Exception {
+    @ParameterizedTest
+    @ValueSource(strings = { "wrong", "parenthesizedWrong" })
+    void compactConstructorAssigningAParameterGetsNoFalseContract(String method) throws Exception {
         // The field gets the final value of the parameter (JLS 8.10.4.2): new Abs(-5).value() is 5.
         try (KeYEnvironment<?> env = load("compact-normalizing")) {
-            List<Contract> contracts = methodContracts(env, "wrong");
+            List<Contract> contracts = methodContracts(env, method);
             assertEquals(1, contracts.size());
             assertFalse(proves(env, contracts.get(0)),
-                "new Abs(-5).value() is 5, so \\result == -5 must not be provable");
+                "the value of the record is 5, so \\result == -5 must not be provable");
         }
     }
 

@@ -282,12 +282,16 @@ public class RecordClassBuilder extends JavaTransformerAbstract {
 
     /**
      * Returns whether the compact constructor contains an assignment, increment or decrement of a
-     * simple name from the given list.
+     * simple name from the given list. The name can be parenthesized (JLS 15.8.5).
      */
     private static boolean assignsAny(CompactConstructorDeclaration constructor,
             List<String> names) {
-        Predicate<Expression> isNamed =
-            it -> it instanceof NameExpr name && names.contains(name.getNameAsString());
+        Predicate<Expression> isNamed = it -> {
+            while (it instanceof EnclosedExpr enclosed) {
+                it = enclosed.getInner();
+            }
+            return it instanceof NameExpr name && names.contains(name.getNameAsString());
+        };
         return constructor.findFirst(AssignExpr.class, it -> isNamed.test(it.getTarget()))
                 .isPresent()
                 || constructor.findFirst(UnaryExpr.class,
