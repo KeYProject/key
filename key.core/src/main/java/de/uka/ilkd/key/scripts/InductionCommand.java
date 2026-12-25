@@ -6,24 +6,29 @@ package de.uka.ilkd.key.scripts;
 
 import java.util.List;
 
+import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.JTerm;
+import de.uka.ilkd.key.logic.op.LogicVariable;
+import de.uka.ilkd.key.proof.Goal;
 import de.uka.ilkd.key.rule.NoPosTacletApp;
 import de.uka.ilkd.key.rule.Taclet;
 import de.uka.ilkd.key.rule.TacletApp;
 import de.uka.ilkd.key.scripts.meta.Argument;
 import de.uka.ilkd.key.scripts.meta.Documentation;
+import de.uka.ilkd.key.scripts.meta.Option;
 
 import org.key_project.logic.Name;
 import org.key_project.logic.op.sv.SchemaVariable;
 
 import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Script command {@code induction}: applies {@code int_induction} to the current goal.
  * <p>
- * The induction variable is inferred from the property (the {@code nv} of {@code int_induction}
- * occurs in the property {@code b}); the three branches (base, step, use) are then available for
- * {@code auto} or further rules.
+ * The induction variable is either introduced explicitly (option {@code var}) or inferred from the
+ * property (the {@code nv} of {@code int_induction} occurs in the property {@code b}); the three
+ * branches (base, step, use) are then available for {@code auto} or further rules.
  */
 public class InductionCommand extends AbstractCommand {
     private static final Name INDUCTION_TACLET_NAME = new Name("int_induction");
@@ -57,12 +62,22 @@ public class InductionCommand extends AbstractCommand {
         }
 
         var services = state.getProof().getServices();
+        Goal goal = state.getFirstOpenAutomaticGoal();
+        LogicVariable inductionVariable = null;
+        if (args.var != null) {
+            inductionVariable = ensureIntegerVariable(goal, args.var, services);
+        }
+        JTerm property =
+            services.getTermBuilder().convertToFormula(state.toTerm(args.formula, null));
         TacletApp app = NoPosTacletApp.createNoPosTacletApp(taclet);
-        JTerm property = services.getTermBuilder().convertToFormula(args.formula);
         boolean instantiated = false;
         for (SchemaVariable sv : app.uninstantiatedVars()) {
             if ("b".equals(sv.name().toString())) {
                 app = app.addCheckedInstantiation(sv, property, services, true);
+                instantiated = true;
+            } else if (inductionVariable != null && "nv".equals(sv.name().toString())) {
+                app = app.addCheckedInstantiation(sv,
+                    services.getTermBuilder().var(inductionVariable), services, true);
                 instantiated = true;
             }
         }
@@ -76,17 +91,48 @@ public class InductionCommand extends AbstractCommand {
             throw new ScriptException("Could not complete " + INDUCTION_TACLET_NAME
                 + "; make sure the property contains the induction variable");
         }
-        state.getFirstOpenAutomaticGoal().apply(complete);
+        goal.apply(complete);
+    }
+
+    /**
+     * Makes a free integer variable with the given name available in the goal's namespaces, so
+     * that the induction property can refer to the induction variable by name. An existing free
+     * integer variable of that name is reused.
+     *
+     * @return the free variable of the given name
+     */
+    private static LogicVariable ensureIntegerVariable(Goal goal, String name, Services services)
+            throws ScriptException {
+        var variableNamespace = goal.getLocalNamespaces().variables();
+        var existing = variableNamespace.lookup(new Name(name));
+        if (existing instanceof LogicVariable
+                && existing.sort() == services.getTypeConverter().getIntegerLDT().targetSort()) {
+            return (LogicVariable) existing;
+        }
+        if (existing != null) {
+            throw new ScriptException("There is already a variable '" + name
+                + "' which is not a free variable of sort int; choose a different name");
+        }
+        var created = new LogicVariable(new Name(name),
+            services.getTypeConverter().getIntegerLDT().targetSort());
+        variableNamespace.add(created);
+        return created;
     }
 
     @Documentation(category = "Tactics", value = """
             Applies the integer induction rule `int_induction` to the current goal, producing the
-            base case, the step case and the use case. The `formula` is the induction property; the
-            induction variable is inferred from it.
+            base case, the step case and the use case. The `formula` is the induction property. If
+            `var` is given, a fresh free integer variable of that name is made available and the
+            property is parsed against the goal's namespaces, so it can refer to the induction
+            variable by that name; otherwise the induction variable is inferred from the property.
             """)
     public static class Parameters {
         @Argument(0)
         @Documentation("The induction property (the schema variable b of int_induction).")
-        public @MonotonicNonNull JTerm formula;
+        public @MonotonicNonNull String formula;
+
+        @Option("var")
+        @Documentation("Name of the induction variable to introduce (a free variable of sort int).")
+        public @Nullable String var;
     }
 }
