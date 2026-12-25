@@ -28,7 +28,6 @@ import de.uka.ilkd.key.speclang.ContractFactory;
 import de.uka.ilkd.key.speclang.FunctionalOperationContract;
 import de.uka.ilkd.key.speclang.HeapContext;
 import de.uka.ilkd.key.speclang.SpecificationElement;
-import de.uka.ilkd.key.util.LimitedObservers;
 
 import org.key_project.logic.Name;
 import org.key_project.logic.sort.Sort;
@@ -1815,7 +1814,7 @@ public final class JavaInfo {
         assert obs != null;
         assert kjt != null;
         if (!(obs instanceof IProgramMethod pm) || obs.getContainerType().equals(kjt)) {
-            return LimitedObservers.unlimitObs(obs);
+            return services.getLimitedObservers().unlimitObs(obs);
         }
         if (pm.isConstructor()) {
             assert pm.getContainerType().equals(kjt);

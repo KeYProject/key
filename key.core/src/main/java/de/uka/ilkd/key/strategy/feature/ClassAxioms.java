@@ -113,7 +113,7 @@ final class ClassAxioms {
      */
     static Operator getUnlimitedOperator(JTerm term, Services services) {
         return term.op() instanceof IObserverFunction observer
-                ? de.uka.ilkd.key.util.LimitedObservers.unlimitObs(observer)
+                ? services.getLimitedObservers().unlimitObs(observer)
                 : term.op();
     }
 

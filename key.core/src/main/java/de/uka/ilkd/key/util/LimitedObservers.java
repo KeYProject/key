@@ -48,11 +48,10 @@ import org.key_project.util.collection.Pair;
  * rule set), and</li>
  * <li>a limited-to-unlimited rewrite {@code f$lmtd(...) -> f(...)}.</li>
  * </ul>
- * The limited observer and its taclets are memoized per unlimited observer, so repeated requests
- * within (and across) proofs return the same symbol instances and taclet sets. The mapping is a
- * pure function of the observer, so it does not need a
- * {@code SpecificationRepository} instance — the maps were moved here when the repository was
- * disbanded (JMLtk front-end rewrite).
+ * The limited observer and its taclets are memoized per unlimited observer within one
+ * {@link Services} instance, so repeated requests within an environment return the same symbol
+ * instances and taclet sets. A {@code Services} copy shares the cache with its source; disposing
+ * the environment releases it.
  */
 public final class LimitedObservers {
 
@@ -64,14 +63,18 @@ public final class LimitedObservers {
      */
     public static final String LIMIT_SUFFIX = "$lmtd";
 
-    private static final Map<IObserverFunction, IObserverFunction> UNLIMITED_TO_LIMITED =
+    private final Map<IObserverFunction, IObserverFunction> unlimitedToLimited =
         new ConcurrentHashMap<>();
-    private static final Map<IObserverFunction, IObserverFunction> LIMITED_TO_UNLIMITED =
+    private final Map<IObserverFunction, IObserverFunction> limitedToUnlimited =
         new ConcurrentHashMap<>();
-    private static final Map<IObserverFunction, ImmutableSet<Taclet>> UNLIMITED_TO_LIMIT_TACLETS =
+    private final Map<IObserverFunction, ImmutableSet<Taclet>> unlimitedToLimitTaclets =
         new ConcurrentHashMap<>();
 
-    private LimitedObservers() {
+    /**
+     * Creates a cache for one proof environment. Instances are owned by
+     * {@link de.uka.ilkd.key.java.Services} and shared with its copies.
+     */
+    public LimitedObservers() {
     }
 
     /**
@@ -84,9 +87,9 @@ public final class LimitedObservers {
      * @return a pair of the limited observer function and the taclets (unlimited-to-limited and
      *         limited-to-unlimited) for it
      */
-    public static synchronized Pair<IObserverFunction, ImmutableSet<Taclet>> limitObs(
+    public synchronized Pair<IObserverFunction, ImmutableSet<Taclet>> limitObs(
             IObserverFunction obs, Services services) {
-        assert LIMITED_TO_UNLIMITED.get(obs) == null : " observer is already limited: " + obs;
+        assert limitedToUnlimited.get(obs) == null : " observer is already limited: " + obs;
         // TODO Was the exact class match "obs.getClass() != ObserverFunction.class" correctly
         // converted into IProgramMethod? Wojtek: I guess so, but why are IProgramMethods excluded
         // from limiting? This kills limiting for model methods...
@@ -94,8 +97,8 @@ public final class LimitedObservers {
         // return null;
         // }
 
-        IObserverFunction limited = UNLIMITED_TO_LIMITED.get(obs);
-        ImmutableSet<Taclet> taclets = UNLIMITED_TO_LIMIT_TACLETS.get(obs);
+        IObserverFunction limited = unlimitedToLimited.get(obs);
+        ImmutableSet<Taclet> taclets = unlimitedToLimitTaclets.get(obs);
 
         if (limited == null) {
             final String baseName =
@@ -104,14 +107,14 @@ public final class LimitedObservers {
             limited = new ObserverFunction(baseName, obs.sort(), obs.getType(), heapSort,
                 obs.getContainerType(), obs.isStatic(), obs.getParamTypes(),
                 obs.getHeapCount(services), obs.getStateCount());
-            UNLIMITED_TO_LIMITED.put(obs, limited);
-            LIMITED_TO_UNLIMITED.put(limited, obs);
+            unlimitedToLimited.put(obs, limited);
+            limitedToUnlimited.put(limited, obs);
 
             assert taclets == null;
             taclets = DefaultImmutableSet.<Taclet>nil()
                     .add(getLimitedToUnlimitedTaclet(limited, obs, services))
                     .add(getUnlimitedToLimitedTaclet(limited, obs, services));
-            UNLIMITED_TO_LIMIT_TACLETS.put(obs, taclets);
+            unlimitedToLimitTaclets.put(obs, taclets);
         }
 
         return new Pair<>(Objects.requireNonNull(limited), Objects.requireNonNull(taclets));
@@ -124,8 +127,8 @@ public final class LimitedObservers {
      * @param obs the possibly limited observer
      * @return the unlimited observer, or {@code obs} if it is not limited
      */
-    public static IObserverFunction unlimitObs(IObserverFunction obs) {
-        IObserverFunction result = LIMITED_TO_UNLIMITED.get(obs);
+    public IObserverFunction unlimitObs(IObserverFunction obs) {
+        IObserverFunction result = limitedToUnlimited.get(obs);
         if (result == null) {
             result = obs;
         }

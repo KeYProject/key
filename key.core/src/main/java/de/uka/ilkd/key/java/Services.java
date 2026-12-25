@@ -21,6 +21,7 @@ import de.uka.ilkd.key.proof.io.consistency.FileRepo;
 import de.uka.ilkd.key.proof.mgt.ProofRegistry;
 import de.uka.ilkd.key.speclang.ClassAxiomComputer;
 import de.uka.ilkd.key.util.KeYResourceManager;
+import de.uka.ilkd.key.util.LimitedObservers;
 
 import org.key_project.logic.LogicServices;
 import org.key_project.logic.Name;
@@ -94,6 +95,12 @@ public class Services implements TermServices, LogicServices, ProofServices {
      */
     private ClassAxiomComputer classAxiomComputer;
 
+    /**
+     * Per-environment cache of limited observers and their taclets. Shared by copies of this
+     * {@link Services} instance and released with it.
+     */
+    private LimitedObservers limitedObservers;
+
 
     /*
      * the Java model (with all paths)
@@ -152,6 +159,7 @@ public class Services implements TermServices, LogicServices, ProofServices {
         this.termBuilderWithoutCache = new TermBuilder(new TermFactory(), this);
         this.classAxiomComputer = profile.createClassAxiomComputer(this);
         this.proofRegistry = new ProofRegistry(this);
+        this.limitedObservers = new LimitedObservers();
         this.cee = new ConstantExpressionEvaluator();
         typeconverter = new TypeConverter(this);
         if (javaService == null) {
@@ -173,6 +181,7 @@ public class Services implements TermServices, LogicServices, ProofServices {
         this.counters = s.counters;
         this.proofRegistry = s.proofRegistry;
         this.classAxiomComputer = s.classAxiomComputer;
+        this.limitedObservers = s.limitedObservers;
         this.javaModel = s.javaModel;
         // Share the (per-thread) recorder with the source: an overlay (see getOverlay) is the
         // services the rule executor works through, and fresh-name proposals set on the base
@@ -273,6 +282,15 @@ public class Services implements TermServices, LogicServices, ProofServices {
         return classAxiomComputer;
     }
 
+    /**
+     * Returns the limited-observer cache of this proof environment (shared by copies).
+     *
+     * @return the limited-observer cache.
+     */
+    public LimitedObservers getLimitedObservers() {
+        return limitedObservers;
+    }
+
 
     /**
      * Returns the VariableNamer associated with this Services object.
@@ -310,6 +328,7 @@ public class Services implements TermServices, LogicServices, ProofServices {
         Services s = new Services(profile, javaService, copyCounters(), newCaches);
         s.proofRegistry = proofRegistry;
         s.classAxiomComputer = classAxiomComputer;
+        s.limitedObservers = limitedObservers;
         s.setTypeConverter(getTypeConverter().copy(s));
         s.setNamespaces(namespaces.copy());
         // Detach this instance's recorder from earlier overlays/aliases, keeping the calling
