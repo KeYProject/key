@@ -20,7 +20,6 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
-import de.uka.ilkd.key.java.transformations.pipeline.JMLTransformer;
 import de.uka.ilkd.key.java.transformations.pipeline.JavaTransformer;
 import de.uka.ilkd.key.util.parsing.BuildingExceptions;
 import de.uka.ilkd.key.util.parsing.BuildingIssue;
@@ -68,7 +67,7 @@ import static org.key_project.util.parsing.Position.UNDEFINED;
  * initializers. The
  * {@code .jml} declaration contributes its JML modifiers and the JML comments before its
  * declarations; its specification cases refer to its parameter names, which are stored under
- * {@link JMLTransformer#KEY_SPEC_PARAMETER_NAMES}.
+ * {@link JmlDataKeys#KEY_SPEC_PARAMETER_NAMES}.
  * <p>
  * The JML of a {@code .jml} declaration replaces the JML of the Java declaration except JML
  * statements inside method bodies (JML RM §17.3). The {@code .jml} file of a {@code .java} file,
@@ -357,7 +356,7 @@ public final class CompilationUnitMerger {
     /**
      * Replaces the JML comments before a top-level Java declaration by those before its
      * {@code .jml} declaration. A JML comment before a top-level type is a {@link JmlDocType} in
-     * the types of its compilation unit; {@link JMLTransformer} reads it as JML modifiers of the
+     * the types of its compilation unit; {@link JmlAstPreparation} reads it as JML modifiers of the
      * type that follows it.
      */
     private static void moveTypeDocs(Declaration java, Declaration jml) {
@@ -486,7 +485,7 @@ public final class CompilationUnitMerger {
                             issues.add(regrouped(field, javaField, jmlUnit));
                         }
                         // the JML transformation checks the JML modifiers of these comments
-                        docs.forEach(doc -> doc.setData(JMLTransformer.KEY_FIELD_GROUP,
+                        docs.forEach(doc -> doc.setData(JmlDataKeys.KEY_FIELD_GROUP,
                             group(field)));
                     }
                     insertDocs(java, counterpart, docs, jmlUnit);
@@ -823,7 +822,7 @@ public final class CompilationUnitMerger {
             }
             if (java instanceof CallableDeclaration<?>
                     || java instanceof CompactConstructorDeclaration) {
-                java.setData(JMLTransformer.KEY_SPEC_PARAMETER_NAMES, names);
+                java.setData(JmlDataKeys.KEY_SPEC_PARAMETER_NAMES, names);
             }
         }
     }
@@ -877,13 +876,13 @@ public final class CompilationUnitMerger {
     }
 
     /**
-     * Stores the {@code .jml} file under {@link JMLTransformer#KEY_SOURCE_FILE} at a node that is
+     * Stores the {@code .jml} file under {@link JmlDataKeys#KEY_SOURCE_FILE} at a node that is
      * moved or copied from the {@code .jml} file into the Java compilation unit. Errors in the JML
      * of the node are reported at that file.
      */
     private static <N extends Node> N fromJmlFile(N node, CompilationUnit jmlUnit) {
         jmlUnit.getStorage().ifPresent(
-            storage -> node.setData(JMLTransformer.KEY_SOURCE_FILE, storage.getPath().toUri()));
+            storage -> node.setData(JmlDataKeys.KEY_SOURCE_FILE, storage.getPath().toUri()));
         return node;
     }
 

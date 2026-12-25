@@ -49,13 +49,13 @@ public class KeYJavaPipeline {
         p.add(new ImplicitFieldAdder(pipelineServices));
         p.add(new InstanceAllocationMethodBuilder(pipelineServices));
         p.add(new ConstructorNormalformBuilder(pipelineServices));
-        // The JML transformation runs after the steps that add the members that a class declares
+        // JML AST preparation runs after the steps that add the members that a class declares
         // implicitly, such as the accessor methods of a record and the default constructor. A .jml
         // file may specify these members. ConstructorNormalformBuilder writes the initializers of
-        // the instance fields into $init before the JML transformation adds the ghost fields.
+        // the instance fields into $init before the preparation step adds the ghost fields.
         // ClassPreparationMethodBuilder, ClassInitializeMethodBuilder and PrepareObjectBuilder run
         // after it and handle the ghost fields too.
-        p.add(new JMLTransformer(pipelineServices));
+        p.add(new JmlAstPreparation(pipelineServices));
         p.add(new JmlDocRemoval(pipelineServices));
         p.add(new ClassPreparationMethodBuilder(pipelineServices));
         p.add(new ClassInitializeMethodBuilder(pipelineServices));

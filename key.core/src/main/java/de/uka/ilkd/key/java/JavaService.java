@@ -309,7 +309,7 @@ public class JavaService {
         if (problems.stream().anyMatch(JavaService::isJmltkMethodLevelGap)) {
             // JMLtk reports hard problems for method level JML comments its grammar cannot
             // parse (KeY extension statements like merge points, proof scripts, obtain
-            // clauses, ...). The JMLTransformer handles these KeY-specific leftovers locally,
+            // clauses, ...). The JmlAstPreparation handles these KeY-specific leftovers locally,
             // so they do not constitute errors here.
             problems = problems.stream()
                     .filter(p -> !isJmltkMethodLevelGap(p) && !isJmltkInternalParseProblem(p))
@@ -338,7 +338,7 @@ public class JavaService {
      * The problem JMLtk reports for a method level JML comment that its own grammar could not
      * parse at all (message prefix "Could not handle the JML comment.", see
      * {@code JmlProcessor.handleJmlStatementLevel}). The comment group stays in the AST as a
-     * {@code JmlDocStmt} leftover that the {@code JMLTransformer} handles locally.
+     * {@code JmlDocStmt} leftover that the {@code JmlAstPreparation} handles locally.
      */
     private static boolean isJmltkMethodLevelGap(Problem problem) {
         return problem.getMessage().startsWith("Could not handle the JML comment.");

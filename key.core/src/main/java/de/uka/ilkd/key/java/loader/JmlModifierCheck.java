@@ -15,7 +15,6 @@ import java.util.function.Function;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
-import de.uka.ilkd.key.java.transformations.pipeline.JMLTransformer;
 import de.uka.ilkd.key.settings.ProofIndependentSettings;
 import de.uka.ilkd.key.speclang.jml.pretranslation.JMLModifier;
 import de.uka.ilkd.key.util.parsing.BuildingExceptions;
@@ -113,12 +112,12 @@ public final class JmlModifierCheck {
     private void fieldGroup(FieldDeclaration field, List<JmlDoc> comments) {
         for (JmlDoc doc : comments) {
             Node container = origins.get(doc);
-            if (container.containsData(JMLTransformer.KEY_FIELD_GROUP)
+            if (container.containsData(JmlDataKeys.KEY_FIELD_GROUP)
                     && !modifiers(new NodeList<>(doc)).isEmpty()) {
                 issues.add(issue(doc, container, null,
                     "The JML modifiers before the .jml declaration of"
                         + " the fields "
-                        + String.join(", ", container.getData(JMLTransformer.KEY_FIELD_GROUP))
+                        + String.join(", ", container.getData(JmlDataKeys.KEY_FIELD_GROUP))
                         + " would apply to the field declaration of the .java file, which declares "
                         + field.getVariables().stream().map(VariableDeclarator::getNameAsString)
                                 .collect(Collectors.joining(", "))
@@ -216,8 +215,8 @@ public final class JmlModifierCheck {
         String source = unit.getStorage().map(storage -> storage.getPath().toString())
                 .orElse("<unknown>");
         for (Node node = container; node != null; node = node.getParentNode().orElse(null)) {
-            if (node.containsData(JMLTransformer.KEY_SOURCE_FILE)) {
-                source = Path.of(node.getData(JMLTransformer.KEY_SOURCE_FILE)).toString();
+            if (node.containsData(JmlDataKeys.KEY_SOURCE_FILE)) {
+                source = Path.of(node.getData(JmlDataKeys.KEY_SOURCE_FILE)).toString();
                 break;
             }
         }

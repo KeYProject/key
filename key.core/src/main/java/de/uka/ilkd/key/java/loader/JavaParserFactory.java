@@ -150,9 +150,8 @@ public class JavaParserFactory {
         final var enabledKeys = ProofIndependentSettings.DEFAULT_INSTANCE
                 .getGeneralSettings().getJmlEnabledKeys();
         config.setJmlKeys(List.of(List.copyOf(enabledKeys)));
-        // Transitional (Phase 0/1): keep the raw JmlDoc nodes so the legacy JMLTransformer can
-        // still consume the comment text while the JML AST attaches alongside it. Removed once
-        // JMLTransformer is gone (Phase 3).
+        // Keep the raw JmlDoc nodes alongside the typed JML AST so that the AST preparation and
+        // cleanup steps can inspect source positions and legacy comment text (e.g. merge points).
         config.setKeepJmlDocs(true);
         config.getProcessors().add(() -> new Processor() {
             @Override

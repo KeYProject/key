@@ -87,7 +87,7 @@ final class AutoboxingRewriter {
     private static final ConstantExpressionEvaluator CONSTANTS = new ConstantExpressionEvaluator();
 
     /**
-     * Marks the temporary declaration that binds an enhanced-for iterable. JMLTransformer uses
+     * Marks the temporary declaration that binds an enhanced-for iterable. JmlAstPreparation uses
      * this marker to keep a directly preceding loop specification attached to the generated loop
      * even though the temporary declaration is emitted between them.
      */

@@ -4,28 +4,24 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.java.transformations.pipeline;
 
-import java.net.URI;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 
 import de.uka.ilkd.key.java.loader.CompilationUnitMerger;
+import de.uka.ilkd.key.java.loader.JmlDataKeys;
 import de.uka.ilkd.key.java.loader.JmlScope;
 import de.uka.ilkd.key.settings.ProofIndependentSettings;
-import de.uka.ilkd.key.speclang.jml.pretranslation.JMLModifier;
 import de.uka.ilkd.key.speclang.njml.JmlFacade;
 import de.uka.ilkd.key.util.parsing.BuildingExceptions;
 import de.uka.ilkd.key.util.parsing.BuildingIssue;
 
-import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.parsing.Position;
 
 import com.github.javaparser.StaticJavaParser;
 import com.github.javaparser.ast.CompilationUnit;
-import com.github.javaparser.ast.DataKey;
 import com.github.javaparser.ast.Modifier;
 import com.github.javaparser.ast.Node;
 import com.github.javaparser.ast.NodeList;
@@ -71,15 +67,18 @@ import org.slf4j.LoggerFactory;
 import static de.uka.ilkd.key.java.transformations.MarkerStatementHelper.KEY_ASSERT;
 import static de.uka.ilkd.key.java.transformations.MarkerStatementHelper.KEY_ASSIGN;
 
-/// JMLTransformer translates the JML annotation comments into the JML AST that is attached to
-/// the Java AST nodes.
+/// Prepares the JMLtk AST for KeY's converter after the parser has attached the parsed JML
+/// specifications.
 ///
-/// The actual JML parsing is done by JMLtk (see `JmlProcessor`): class-level contracts and
-/// declarations, method-level statements (assert/assume/set, ghost variables) and loop
-/// specifications are attached to the corresponding Java AST nodes directly. This transformer
-/// only needs to
+/// JMLtk (see `JmlProcessor`) already attaches class-level contracts and declarations,
+/// method-level statements (assert/assume/set, ghost variables) and loop specifications to the
+/// corresponding Java AST nodes. This transformer only needs to
 ///
-/// * re-process the bodies of (model) methods for method level JML statements,
+/// * desugar supported element quantifiers and reject unsupported JML constructs,
+/// * unwrap model/ghost declarations and restore their source order and modifiers,
+/// * turn ghost/model field initializers into executable statements,
+/// * validate model/ghost declarations,
+/// * re-process the bodies of (model) methods for method level JML statements, and
 /// * self-mark JML statements (`JmlExpressionStmt`, `JmlGhostStmt`)
 /// so that the [de.uka.ilkd.key.java.loader.JP2KeYConverter] can recognize them.
 ///
@@ -98,45 +97,9 @@ import static de.uka.ilkd.key.java.transformations.MarkerStatementHelper.KEY_ASS
 /// @author bubel
 /// @author pfeifer
 /// @author ulbrich
-public final class JMLTransformer extends JavaTransformerAbstract {
+public final class JmlAstPreparation extends JavaTransformerAbstract {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(JMLTransformer.class);
-
-    /**
-     * Java modifiers that can appear in a textual JML model method declaration.
-     */
-    public static final EnumSet<JMLModifier> JAVA_MODS =
-        EnumSet.of(JMLModifier.ABSTRACT, JMLModifier.FINAL, JMLModifier.PRIVATE,
-            JMLModifier.PROTECTED, JMLModifier.PUBLIC, JMLModifier.STATIC);
-
-    /**
-     * Data key for the {@link JmlMethodDeclaration}/{@link JmlFieldDeclaration} wrapper that the
-     * pipeline unwraps from a (model) method or (ghost/model) field. The wrapper remains the
-     * carrier of the parsed JML specification (contract, method definition); it is remembered
-     * on the contained declaration so that the converter can register the reverse mapping and
-     * the {@code JMLSpecExtractor} can read the specification back via {@code KeYJPMapping}.
-     */
-    public static final DataKey<JmlClassLevelDeclaration<?>> KEY_JML_WRAPPER = new DataKey<>() {
-    };
-
-    /// KEY for the parameter names that the specification cases of a method or constructor refer
-    /// to. The merger of a Java file and a `.jml` file stores the names of the `.jml` declaration
-    /// here. The merged declaration has the parameter names of the Java file.
-    public static final DataKey<ImmutableList<String>> KEY_SPEC_PARAMETER_NAMES =
-        new DataKey<>() {
-        };
-
-    /// KEY for the file that a JML comment or a JML modifier was read from, if it differs from
-    /// the file of its compilation unit. The merger of a Java file and a `.jml` file stores the
-    /// `.jml` file here for the JML comments and JML modifiers it inserts.
-    public static final DataKey<URI> KEY_SOURCE_FILE = new DataKey<>() {
-    };
-
-    /// KEY for the fields of the `.jml` field declaration before which a JML comment stands, if
-    /// the Java file declares these fields in another field declaration. The JML modifiers of the
-    /// comment then do not apply to the Java field declaration.
-    public static final DataKey<List<String>> KEY_FIELD_GROUP = new DataKey<>() {
-    };
+    private static final Logger LOGGER = LoggerFactory.getLogger(JmlAstPreparation.class);
 
     /**
      * Class level "field-like" JML clauses that JMLtk represents as {@link JmlFieldDeclaration}
@@ -157,13 +120,11 @@ public final class JMLTransformer extends JavaTransformerAbstract {
         "captures", "duration", "working_space");
 
     /**
-     * Creates a transformation that adds JML specific elements, for example
-     * ghost fields and model method declarations.
+     * Creates the JML AST preparation step.
      *
-     * @param services the CrossReferenceServiceConfiguration to access model
-     *        information
+     * @param services the pipeline services used to access model information
      */
-    public JMLTransformer(TransformationPipelineServices services) {
+    public JmlAstPreparation(TransformationPipelineServices services) {
         super(services);
     }
 
@@ -203,7 +164,7 @@ public final class JMLTransformer extends JavaTransformerAbstract {
      * Java symbol solver sees the (model) methods and (ghost/model) fields again — Javaparser's
      * resolution ignores nodes that are not direct {@code MethodDeclaration}/
      * {@code FieldDeclaration} members. The wrapper is remembered on the contained declaration
-     * via {@link #KEY_JML_WRAPPER}; the
+     * via {@link JmlDataKeys#KEY_JML_WRAPPER}; the
      * {@link de.uka.ilkd.key.java.loader.JP2KeYConverter} registers it as the reverse mapping
      * target of the resulting KeY declaration and the
      * {@link de.uka.ilkd.key.speclang.jml.JMLSpecExtractor} reads the specifications from it via
@@ -224,7 +185,7 @@ public final class JMLTransformer extends JavaTransformerAbstract {
                 // remember the wrapper, which remains the carrier of the specification.
                 case JmlMethodDeclaration methodDecl -> {
                     var method = methodDecl.getMethodDeclaration();
-                    method.setData(KEY_JML_WRAPPER, methodDecl);
+                    method.setData(JmlDataKeys.KEY_JML_WRAPPER, methodDecl);
                     transformCallableBody(method);
                     replaceMember(td, methodDecl, method);
                     setSourceFile(method, methodDecl);
@@ -257,7 +218,7 @@ public final class JMLTransformer extends JavaTransformerAbstract {
                         fieldDecl.remove();
                     } else {
                         var decl = fieldDecl.getDecl();
-                        decl.setData(KEY_JML_WRAPPER, fieldDecl);
+                        decl.setData(JmlDataKeys.KEY_JML_WRAPPER, fieldDecl);
                         // a JML field of an interface is static unless it is declared instance
                         // (JML RM 9.1.7)
                         if (td instanceof ClassOrInterfaceDeclaration type && type.isInterface()
@@ -527,8 +488,8 @@ public final class JMLTransformer extends JavaTransformerAbstract {
     }
 
     private static void setSourceFile(Node node, Node origin) {
-        if (origin.containsData(KEY_SOURCE_FILE)) {
-            node.setData(KEY_SOURCE_FILE, origin.getData(KEY_SOURCE_FILE));
+        if (origin.containsData(JmlDataKeys.KEY_SOURCE_FILE)) {
+            node.setData(JmlDataKeys.KEY_SOURCE_FILE, origin.getData(JmlDataKeys.KEY_SOURCE_FILE));
         }
     }
 
@@ -538,11 +499,12 @@ public final class JMLTransformer extends JavaTransformerAbstract {
      * of the {@code .java} file, of whose declaration they become a member (JLS 7.5).
      */
     private static void qualifyTypes(BodyDeclaration<?> declaration, TypeDeclaration<?> td) {
-        if (!declaration.containsData(KEY_SOURCE_FILE) || !td.containsData(JmlScope.KEY)) {
+        if (!declaration.containsData(JmlDataKeys.KEY_SOURCE_FILE)
+                || !td.containsData(JmlScope.KEY)) {
             return;
         }
         JmlScope scope = td.getData(JmlScope.KEY);
-        if (!scope.isScopeOf(declaration.getData(KEY_SOURCE_FILE).toString())) {
+        if (!scope.isScopeOf(declaration.getData(JmlDataKeys.KEY_SOURCE_FILE).toString())) {
             return;
         }
         scope.qualifyTypes(declaration, td);
@@ -633,8 +595,8 @@ public final class JMLTransformer extends JavaTransformerAbstract {
         var position = node.getRange()
                 .map(range -> Position.newOneBased(range.begin.line, range.begin.column))
                 .orElse(Position.UNDEFINED);
-        var source = node.containsData(KEY_SOURCE_FILE)
-                ? Path.of(node.getData(KEY_SOURCE_FILE)).toString()
+        var source = node.containsData(JmlDataKeys.KEY_SOURCE_FILE)
+                ? Path.of(node.getData(JmlDataKeys.KEY_SOURCE_FILE)).toString()
                 : td.findCompilationUnit().flatMap(CompilationUnit::getStorage)
                         .map(storage -> storage.getPath().toString()).orElse("<unknown>");
         return new BuildingExceptions(

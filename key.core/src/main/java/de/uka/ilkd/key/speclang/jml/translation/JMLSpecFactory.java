@@ -20,7 +20,7 @@ import de.uka.ilkd.key.java.ast.declaration.VariableSpecification;
 import de.uka.ilkd.key.java.ast.reference.TypeRef;
 import de.uka.ilkd.key.java.ast.reference.TypeReference;
 import de.uka.ilkd.key.java.ast.statement.*;
-import de.uka.ilkd.key.java.transformations.pipeline.JMLTransformer;
+import de.uka.ilkd.key.java.loader.JmlDataKeys;
 import de.uka.ilkd.key.java.transformations.pipeline.PipelineConstants;
 import de.uka.ilkd.key.ldt.HeapLDT;
 import de.uka.ilkd.key.ldt.HeapLDT.SplitFieldName;
@@ -1492,8 +1492,8 @@ public class JMLSpecFactory {
         if (node instanceof JmlMethodDeclaration wrapper) {
             node = wrapper.getMethodDeclaration();
         }
-        return node != null && node.containsData(JMLTransformer.KEY_SPEC_PARAMETER_NAMES)
-                ? node.getData(JMLTransformer.KEY_SPEC_PARAMETER_NAMES)
+        return node != null && node.containsData(JmlDataKeys.KEY_SPEC_PARAMETER_NAMES)
+                ? node.getData(JmlDataKeys.KEY_SPEC_PARAMETER_NAMES)
                 : null;
     }
 

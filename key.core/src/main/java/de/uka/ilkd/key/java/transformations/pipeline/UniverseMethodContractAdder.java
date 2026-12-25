@@ -10,6 +10,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
+import de.uka.ilkd.key.java.loader.JmlDataKeys;
 import de.uka.ilkd.key.speclang.njml.JmlFacade;
 
 import com.github.javaparser.ast.CompilationUnit;
@@ -104,8 +105,8 @@ public class UniverseMethodContractAdder extends JavaTransformerAbstract {
         if (method instanceof NodeWithContracts<?> carrier) {
             result.addAll(carrier.getContracts());
         }
-        if (method.containsData(JMLTransformer.KEY_JML_WRAPPER)) {
-            Object wrapper = method.getData(JMLTransformer.KEY_JML_WRAPPER);
+        if (method.containsData(JmlDataKeys.KEY_JML_WRAPPER)) {
+            Object wrapper = method.getData(JmlDataKeys.KEY_JML_WRAPPER);
             if (wrapper instanceof JmlMethodDeclaration jmlMethod) {
                 jmlMethod.getContract().ifPresent(result::add);
             }

@@ -9,7 +9,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import de.uka.ilkd.key.java.transformations.pipeline.JMLTransformer;
 import de.uka.ilkd.key.util.parsing.BuildingExceptions;
 
 import com.github.javaparser.JavaParser;
@@ -762,7 +761,7 @@ class CompilationUnitMergerTest {
     }
 
     private static List<String> specParameterNames(CallableDeclaration<?> callable) {
-        return callable.getData(JMLTransformer.KEY_SPEC_PARAMETER_NAMES).toList();
+        return callable.getData(JmlDataKeys.KEY_SPEC_PARAMETER_NAMES).toList();
     }
 
     private static boolean isVarArgs(MethodDeclaration method) {
