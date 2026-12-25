@@ -24,14 +24,19 @@ import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Script command {@code induction}: applies {@code int_induction} to the current goal.
+ * Script command {@code induction}: applies {@code int_induction_imp} to the current goal.
  * <p>
  * The induction variable is either introduced explicitly (option {@code var}) or inferred from the
- * property (the {@code nv} of {@code int_induction} occurs in the property {@code b}); the three
- * branches (base, step, use) are then available for {@code auto} or further rules.
+ * property (the {@code nv} of {@code int_induction_imp} occurs in the property {@code b}); the
+ * three branches (base, step, use) are then available for {@code auto} or further rules.
+ * <p>
+ * The variant {@code int_induction_imp} is used instead of {@code int_induction} because its step
+ * case states the induction hypothesis as a chain of implications, which lets scripts access the
+ * hypothesis as a top-level formula (three {@code impRight} applications) instead of forcing a
+ * case split on a conjunction.
  */
 public class InductionCommand extends AbstractCommand {
-    private static final Name INDUCTION_TACLET_NAME = new Name("int_induction");
+    private static final Name INDUCTION_TACLET_NAME = new Name("int_induction_imp");
 
     public InductionCommand() {
         super(Parameters.class);
@@ -120,15 +125,15 @@ public class InductionCommand extends AbstractCommand {
     }
 
     @Documentation(category = "Tactics", value = """
-            Applies the integer induction rule `int_induction` to the current goal, producing the
-            base case, the step case and the use case. The `formula` is the induction property. If
-            `var` is given, a fresh free integer variable of that name is made available and the
+            Applies the integer induction rule `int_induction_imp` to the current goal, producing
+            the base case, the step case and the use case. The `formula` is the induction property.
+            If `var` is given, a fresh free integer variable of that name is made available and the
             property is parsed against the goal's namespaces, so it can refer to the induction
             variable by that name; otherwise the induction variable is inferred from the property.
             """)
     public static class Parameters {
         @Argument(0)
-        @Documentation("The induction property (the schema variable b of int_induction).")
+        @Documentation("The induction property (the schema variable b of int_induction_imp).")
         public @MonotonicNonNull String formula;
 
         @Option("var")
