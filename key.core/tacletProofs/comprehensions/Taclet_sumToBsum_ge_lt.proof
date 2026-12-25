@@ -78,6 +78,6 @@ rule "allRight";
 rule "sum_ge_lt_def" occ=1;
 rule "bsum_def" occ=1;
 rule "impRight";
-rule "andLeft";
+rule "impRight";
 auto;
 }

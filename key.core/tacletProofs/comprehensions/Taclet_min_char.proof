@@ -1,0 +1,119 @@
+\profile "Java Profile";
+
+\settings {
+"#Proof-Settings-Config-File
+#Wed Apr 12 13:14:33 CEST 2023
+[Labels]UseOriginLabels=true
+[StrategyProperty]QUERYAXIOM_OPTIONS_KEY=QUERYAXIOM_ON
+[SMTSettings]invariantForall=false
+[Strategy]ActiveStrategy=JavaCardDLStrategy
+[StrategyProperty]USER_TACLETS_OPTIONS_KEY1=USER_TACLETS_OFF
+[StrategyProperty]QUANTIFIERS_OPTIONS_KEY=QUANTIFIERS_NON_SPLITTING_WITH_PROGS
+[StrategyProperty]USER_TACLETS_OPTIONS_KEY2=USER_TACLETS_OFF
+[Choice]DefaultChoices=JavaCard-JavaCard\\:on, Strings-Strings\\:on, assertions-assertions\\:on, bigint-bigint\\:on, floatRules-floatRules\\:strictfpOnly, initialisation-initialisation\\:disableStaticInitialisation, intRules-intRules\\:arithmeticSemanticsIgnoringOF, integerSimplificationRules-integerSimplificationRules\\:full, javaLoopTreatment-javaLoopTreatment\\:efficient, mergeGenerateIsWeakeningGoal-mergeGenerateIsWeakeningGoal\\:off, methodExpansion-methodExpansion\\:modularOnly, modelFields-modelFields\\:showSatisfiability, moreSeqRules-moreSeqRules\\:on, optimisedSelectRules-optimisedSelectRules\\:on, permissions-permissions\\:off, programRules-programRules\\:Java, reach-reach\\:on, runtimeExceptions-runtimeExceptions\\:ban, sequences-sequences\\:on, wdChecks-wdChecks\\:off, wdOperator-wdOperator\\:L
+[StrategyProperty]LOOP_OPTIONS_KEY=LOOP_INVARIANT
+[StrategyProperty]INF_FLOW_CHECK_PROPERTY=INF_FLOW_CHECK_FALSE
+[SMTSettings]UseBuiltUniqueness=false
+[SMTSettings]explicitTypeHierarchy=false
+[SMTSettings]instantiateHierarchyAssumptions=true
+[StrategyProperty]NON_LIN_ARITH_OPTIONS_KEY=NON_LIN_ARITH_DEF_OPS
+[SMTSettings]SelectedTaclets=
+[StrategyProperty]DEP_OPTIONS_KEY=DEP_ON
+[StrategyProperty]AUTO_INDUCTION_OPTIONS_KEY=AUTO_INDUCTION_OFF
+[Strategy]MaximumNumberOfAutomaticApplications=10000
+[StrategyProperty]STOPMODE_OPTIONS_KEY=STOPMODE_DEFAULT
+[StrategyProperty]CLASS_AXIOM_OPTIONS_KEY=CLASS_AXIOM_FREE
+[SMTSettings]useConstantsForBigOrSmallIntegers=true
+[StrategyProperty]MPS_OPTIONS_KEY=MPS_MERGE
+[StrategyProperty]SYMBOLIC_EXECUTION_NON_EXECUTION_BRANCH_HIDING_OPTIONS_KEY=SYMBOLIC_EXECUTION_NON_EXECUTION_BRANCH_HIDING_OFF
+[StrategyProperty]QUERY_NEW_OPTIONS_KEY=QUERY_OFF
+[SMTSettings]useUninterpretedMultiplication=true
+[StrategyProperty]BLOCK_OPTIONS_KEY=BLOCK_CONTRACT_INTERNAL
+[StrategyProperty]METHOD_OPTIONS_KEY=METHOD_CONTRACT
+[StrategyProperty]USER_TACLETS_OPTIONS_KEY3=USER_TACLETS_OFF
+[SMTSettings]maxGenericSorts=2
+[Strategy]Timeout=-1
+[StrategyProperty]VBT_PHASE=VBT_SYM_EX
+[SMTSettings]integersMinimum=-2147483645
+[SMTSettings]integersMaximum=2147483645
+"
+}
+
+\proofObligation {
+	"name": "min_char",
+	"class": "de.uka.ilkd.key.taclettranslation.lemma.TacletProofObligationInput",
+ }
+
+\proofScript {
+// The obligation is the contrapositive of the rule statement: the
+// characterisation of min cannot fail while the defining equality holds on a
+// non-empty range. Strip the outer implication, then distinguish whether
+// mineq holds and whether nonempty holds (classical case distinctions). In
+// the positive case the min axiom yields the characterisation, whose
+// satisfiability side condition is discharged once by induction over the
+// interval length; in the negative cases the goal is immediate.
+rule "impRight";
+
+cut "min{int v_u;}(\if (v_u >= f_lo & v_u <= f_hi) \then (TRUE) \else (FALSE), f_t1(v_u)) = f_t2 | !(min{int v_u;}(\if (v_u >= f_lo & v_u <= f_hi) \then (TRUE) \else (FALSE), f_t1(v_u)) = f_t2)";
+select branch="CUT: min{int v_u;}(if (geq(v_u, f_lo) & leq(v_u, f_hi)) then (TRUE) else (FALSE), f_t1(v_u)) = f_t2 | ! min{int v_u;}(if (geq(v_u, f_lo) & leq(v_u, f_hi)) then (TRUE) else (FALSE), f_t1(v_u)) = f_t2 FALSE";
+auto;
+select branch="CUT: min{int v_u;}(if (geq(v_u, f_lo) & leq(v_u, f_hi)) then (TRUE) else (FALSE), f_t1(v_u)) = f_t2 | ! min{int v_u;}(if (geq(v_u, f_lo) & leq(v_u, f_hi)) then (TRUE) else (FALSE), f_t1(v_u)) = f_t2 TRUE";
+rule "orLeft";
+select formula="!(min{int v_u;}(\if (v_u >= f_lo & v_u <= f_hi) \then (TRUE) \else (FALSE), f_t1(v_u)) = f_t2)";
+auto;
+select formula="min{int v_u;}(\if (v_u >= f_lo & v_u <= f_hi) \then (TRUE) \else (FALSE), f_t1(v_u)) = f_t2";
+cut "\exists v_y; (\if (v_y >= f_lo & v_y <= f_hi) \then (TRUE) \else (FALSE) = TRUE) | !(\exists v_y; (\if (v_y >= f_lo & v_y <= f_hi) \then (TRUE) \else (FALSE) = TRUE))";
+select branch="CUT: exists int v_y; if (geq(v_y, f_lo) & leq(v_y, f_hi)) then (TRUE) else (FALSE) = TRUE | !exists int v_y; if (geq(v_y, f_lo) & leq(v_y, f_hi)) then (TRUE) else (FALSE) = TRUE FALSE";
+auto;
+select branch="CUT: exists int v_y; if (geq(v_y, f_lo) & leq(v_y, f_hi)) then (TRUE) else (FALSE) = TRUE | !exists int v_y; if (geq(v_y, f_lo) & leq(v_y, f_hi)) then (TRUE) else (FALSE) = TRUE TRUE";
+rule "orLeft";
+select formula="!(\exists v_y; (\if (v_y >= f_lo & v_y <= f_hi) \then (TRUE) \else (FALSE) = TRUE))";
+auto;
+select formula="\exists v_y; (\if (v_y >= f_lo & v_y <= f_hi) \then (TRUE) \else (FALSE) = TRUE)";
+
+// mineq and nonempty hold: the min axiom yields the characterisation.
+rule "minAxiom";
+select branch="Use Axiom";
+auto;
+
+select branch="Show Satisfiability";
+// Satisfiability side condition of the min axiom: an argmin exists on every
+// non-empty interval [f_lo, f_lo + nv]; induction over the interval length.
+induction var=nv "f_lo <= f_lo + nv -> (\exists v_u; (\if (v_u >= f_lo & v_u <= f_lo + nv) \then (TRUE) \else (FALSE) = TRUE & \forall v_y; (\if (v_y >= f_lo & v_y <= f_lo + nv) \then (TRUE) \else (FALSE) = TRUE -> f_t1(v_y) >= f_t1(v_u))))";
+select branch="Base Case";
+auto;
+select branch="Use Case";
+instantiate var=nv with=(f_hi - f_lo);
+auto;
+
+select branch="Step Case";
+// From an argmin of [f_lo, f_lo + nv] build one for [f_lo, f_lo + nv + 1]:
+// it is either the old argmin or the new right endpoint, depending on the
+// function values.
+rule "allRight";
+rule "impRight";
+rule "impRight";
+rule "impRight";
+cut "\exists v_u; (\if (v_u >= f_lo & v_u <= f_lo + nv_0) \then (TRUE) \else (FALSE) = TRUE & \forall v_y; (\if (v_y >= f_lo & v_y <= f_lo + nv_0) \then (TRUE) \else (FALSE) = TRUE -> f_t1(v_y) >= f_t1(v_u)))";
+select branch="CUT: exists int v_u; ( if (geq(v_u, f_lo) & leq(v_u, add(f_lo, nv_0))) then (TRUE) else (FALSE) = TRUE & forall int v_y; ( if ( geq(v_y, f_lo) & leq(v_y, add(f_lo, nv_0))) then (TRUE) else (FALSE) = TRUE -> geq(f_t1(v_y), f_t1(v_u)))) FALSE";
+auto;
+select branch="CUT: exists int v_u; ( if (geq(v_u, f_lo) & leq(v_u, add(f_lo, nv_0))) then (TRUE) else (FALSE) = TRUE & forall int v_y; ( if ( geq(v_y, f_lo) & leq(v_y, add(f_lo, nv_0))) then (TRUE) else (FALSE) = TRUE -> geq(f_t1(v_y), f_t1(v_u)))) TRUE";
+rule "exLeft" formula="\exists v_u; (\if (v_u >= f_lo & v_u <= f_lo + nv_0) \then (TRUE) \else (FALSE) = TRUE & \forall v_y; (\if (v_y >= f_lo & v_y <= f_lo + nv_0) \then (TRUE) \else (FALSE) = TRUE -> f_t1(v_y) >= f_t1(v_u)))";
+rule "andLeft";
+cut "f_t1(f_lo + nv_0 + 1) < f_t1(v_u_0) | f_t1(f_lo + nv_0 + 1) = f_t1(v_u_0) | f_t1(v_u_0) < f_t1(f_lo + nv_0 + 1)";
+select branch="CUT: lt(f_t1(add(add(f_lo, nv_0), Z(1(#)))), f_t1(v_u_0)) | f_t1(add(add(f_lo, nv_0), Z(1(#)))) = f_t1(v_u_0) | lt(f_t1(v_u_0), f_t1(add(add(f_lo, nv_0), Z(1(#))))) FALSE";
+auto;
+select branch="CUT: lt(f_t1(add(add(f_lo, nv_0), Z(1(#)))), f_t1(v_u_0)) | f_t1(add(add(f_lo, nv_0), Z(1(#)))) = f_t1(v_u_0) | lt(f_t1(v_u_0), f_t1(add(add(f_lo, nv_0), Z(1(#))))) TRUE";
+rule "orLeft";
+select formula="f_t1(f_lo + nv_0 + 1) < f_t1(v_u_0) | f_t1(f_lo + nv_0 + 1) = f_t1(v_u_0)";
+rule "orLeft";
+select formula="f_t1(f_lo + nv_0 + 1) < f_t1(v_u_0)";
+instantiate var=v_u occ=1 with=(f_lo + nv_0 + 1);
+auto;
+select formula="f_t1(f_lo + nv_0 + 1) = f_t1(v_u_0)";
+instantiate var=v_u occ=1 with=(f_lo + nv_0 + 1);
+auto;
+select formula="f_t1(v_u_0) < f_t1(f_lo + nv_0 + 1)";
+instantiate var=v_u occ=1 with=v_u_0;
+auto;
+}
