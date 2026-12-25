@@ -20,9 +20,9 @@ import de.uka.ilkd.key.java.ast.reference.TypeRef;
 import de.uka.ilkd.key.java.visitor.Visitor;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.ProgramElementName;
+import de.uka.ilkd.key.logic.op.JFunction;
 import de.uka.ilkd.key.logic.op.LocationVariable;
 
-import org.key_project.logic.op.SortedOperator;
 import org.key_project.logic.sort.Sort;
 import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
@@ -30,26 +30,21 @@ import org.key_project.util.collection.ImmutableList;
 import org.jspecify.annotations.NonNull;
 
 public class DLEmbeddedExpression extends Operator {
-    /**
-     * The embedded operator. This is usually a {@link de.uka.ilkd.key.logic.op.JFunction}, but it
-     * may also be a program variable such as {@code heap}: the program variable is a sorted
-     * operator but, since the `key.ncore` refactoring, no longer a function.
-     */
-    private final SortedOperator functionSymbol;
+    private final JFunction functionSymbol;
 
     public DLEmbeddedExpression(
-            PositionInfo pi, List<Comment> comments, SortedOperator functionSymbol,
+            PositionInfo pi, List<Comment> comments, JFunction functionSymbol,
             @NonNull ImmutableList<Expression> children) {
         super(pi, comments, children);
         this.functionSymbol = functionSymbol;
     }
 
-    public DLEmbeddedExpression(SortedOperator f, ExtList children) {
+    public DLEmbeddedExpression(JFunction f, ExtList children) {
         super(children);
         this.functionSymbol = f;
     }
 
-    public SortedOperator getFunctionSymbol() {
+    public JFunction getFunctionSymbol() {
         return functionSymbol;
     }
 
