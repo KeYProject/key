@@ -12,13 +12,28 @@ import org.antlr.v4.runtime.Token;
 
 /**
  * Syntax tree produced by the mixfix parser. Token ranges refer to indices in the token list
- * passed to {@link MixFixResolver#parseExpression(List)} and allow a node to be handed to the
- * ANTLR-based expression builder when its construct is not translated directly.
+ * passed to {@link MixFixResolver#parseExpression(List)} and are used for origins and error
+ * reporting during translation.
  */
 public final class MixFixAst {
+    public static final int ACCESS_QUALIFIER = 1;
+    public static final int ACCESS_SORT_ARGS = 2;
+    public static final int ACCESS_CALL = 4;
+
+    public static final int ATTR_STAR = 1;
+    public static final int ATTR_COMPLEX = 2;
+    public static final int ATTR_CALL = 4;
+    public static final int ATTR_HEAP = 8;
+    public static final int ATTR_HAS_BASE = 16;
+
+    public static final int CALL_BOUND_VARS = 1;
+    public static final int BRACKET_HAS_RANGE = 1;
+
     public enum Kind {
-        LITERAL, IDENT, CALL, CUSTOM_CALL, UNARY, BINARY, FALLBACK, BOUND_VARS, SORT, MODALITY,
-        QUANTIFIER, IF_THEN_ELSE, SUBSTITUTION, UPDATE, CAST, ABBREVIATION
+        LITERAL, CUSTOM_CALL, UNARY, BINARY, BOUND_VARS, SORT, MODALITY, QUANTIFIER,
+        IF_THEN_ELSE, IF_EX_THEN_ELSE, SUBSTITUTION, UPDATE, CAST, ABBREVIATION, LABELED, LABELS,
+        LOCSET, LOCATION, INDEX_ACCESS, HEAP_UPDATE, HEAP_TERM, STAR_ACCESS, HEAP_REPLACE, ACCESS,
+        ATTRIBUTE, CALL_TAIL, TOKEN_RANGE, SORT_ARGS
     }
 
     private final Kind kind;
@@ -44,15 +59,6 @@ public final class MixFixAst {
         return new MixFixAst(Kind.LITERAL, token, token.getType(), null, List.of(), start, end);
     }
 
-    public static MixFixAst identifier(Token token, int start, int end) {
-        return new MixFixAst(Kind.IDENT, token, token.getType(), null, List.of(), start, end);
-    }
-
-    public static MixFixAst call(Token name, List<MixFixAst> arguments, int start, int end) {
-        return new MixFixAst(Kind.CALL, name, name.getType(), null, List.copyOf(arguments), start,
-            end);
-    }
-
     public static MixFixAst customCall(Function function, List<MixFixAst> arguments) {
         int start = arguments.isEmpty() ? 0 : arguments.get(0).start;
         int end = arguments.isEmpty() ? 0 : arguments.get(arguments.size() - 1).end;
@@ -68,10 +74,6 @@ public final class MixFixAst {
     public static MixFixAst binary(int operatorType, MixFixAst left, MixFixAst right) {
         return new MixFixAst(Kind.BINARY, null, operatorType, null, List.of(left, right),
             left.start, right.end);
-    }
-
-    public static MixFixAst fallback(Token first, int start, int end) {
-        return new MixFixAst(Kind.FALLBACK, first, -1, null, List.of(), start, end);
     }
 
     public static MixFixAst boundVariables(Token first, int start, int end) {
@@ -115,6 +117,30 @@ public final class MixFixAst {
 
     public static MixFixAst abbreviation(Token name, int start, int end) {
         return new MixFixAst(Kind.ABBREVIATION, name, name.getType(), null, List.of(), start, end);
+    }
+
+    public static MixFixAst of(Kind kind, Token token, int operatorType, List<MixFixAst> children,
+            int start, int end) {
+        return new MixFixAst(kind, token, operatorType, null, List.copyOf(children), start, end);
+    }
+
+    public static MixFixAst tokenRange(Kind kind, Token first, int start, int end) {
+        return new MixFixAst(kind, first, -1, null, List.of(), start, end);
+    }
+
+    public static MixFixAst labeled(MixFixAst term, MixFixAst labels, int start, int end) {
+        return new MixFixAst(Kind.LABELED, null, -1, null, List.of(term, labels), start, end);
+    }
+
+    public static MixFixAst ifExThenElse(MixFixAst bound, MixFixAst condition, MixFixAst thenBranch,
+            MixFixAst elseBranch, int start, int end) {
+        return new MixFixAst(Kind.IF_EX_THEN_ELSE, null, -1, null,
+            List.of(bound, condition, thenBranch, elseBranch), start, end);
+    }
+
+    public static MixFixAst location(MixFixAst object, MixFixAst field) {
+        return new MixFixAst(Kind.LOCATION, null, -1, null, List.of(object, field), object.start,
+            field.end);
     }
 
     public Kind getKind() {
