@@ -51,9 +51,9 @@ public final class Long extends java.lang.Number implements java.lang.Comparable
     public byte byteValue();
 
    /*@ public normal_behavior
-     @ ensures x < y ==> \result == -1;
+     @ ensures x < y ==> \result < 0;
      @ ensures x == y ==> \result == 0;
-     @ ensures x > y ==> \result == 1;
+     @ ensures x > y ==> \result > 0;
      @ assignable \strictly_nothing;
      @*/
    public static int compare(long x, long y);

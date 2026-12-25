@@ -48,7 +48,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class JavaReduxMathContractsTest {
 
-    private static final int EXPECTED_CONTRACTS = 71;
+    private static final int EXPECTED_CONTRACTS = 79;
 
     private static final Path TEST_DIRECTORY =
         HelperClassForTests.TESTCASE_DIRECTORY.resolve("java4073");

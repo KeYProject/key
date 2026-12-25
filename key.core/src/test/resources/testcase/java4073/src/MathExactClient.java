@@ -343,9 +343,9 @@ public final class MathExactClient {
     // ---------------------------------------------------------------- Long: compare / signum
 
     /*@ public normal_behavior
-      @ ensures x < y ==> \result == -1;
+      @ ensures x < y ==> \result < 0;
       @ ensures x == y ==> \result == 0;
-      @ ensures x > y ==> \result == 1;
+      @ ensures x > y ==> \result > 0;
       @ assignable \nothing;
       @*/
     public static int compareLong(long x, long y) {
@@ -539,6 +539,42 @@ public final class MathExactClient {
     }
 
     /*@ public normal_behavior
+      @ requires x == 4 && y == 3;
+      @ ensures \result == 1;
+      @ assignable \nothing;
+      @*/
+    public static int floorModPositiveWitness(int x, int y) {
+        return Math.floorMod(x, y);
+    }
+
+    /*@ public normal_behavior
+      @ requires x == -4 && y == 3;
+      @ ensures \result == 2;
+      @ assignable \nothing;
+      @*/
+    public static int floorModNegativeDividendWitness(int x, int y) {
+        return Math.floorMod(x, y);
+    }
+
+    /*@ public normal_behavior
+      @ requires x == 4 && y == -3;
+      @ ensures \result == -2;
+      @ assignable \nothing;
+      @*/
+    public static int floorModPositiveDividendNegativeDivisorWitness(int x, int y) {
+        return Math.floorMod(x, y);
+    }
+
+    /*@ public normal_behavior
+      @ requires x == -4 && y == -3;
+      @ ensures \result == -1;
+      @ assignable \nothing;
+      @*/
+    public static int floorModBothNegativeWitness(int x, int y) {
+        return Math.floorMod(x, y);
+    }
+
+    /*@ public normal_behavior
       @ requires (\bigint) x == -7 && (\bigint) y == 2;
       @ ensures \result == -4;
       @ assignable \nothing;
@@ -571,6 +607,42 @@ public final class MathExactClient {
       @ assignable \nothing;
       @*/
     public static long floorModLongNegativeDivisorWitness(long x, long y) {
+        return Math.floorMod(x, y);
+    }
+
+    /*@ public normal_behavior
+      @ requires (\bigint) x == 4 && (\bigint) y == 3;
+      @ ensures \result == 1;
+      @ assignable \nothing;
+      @*/
+    public static long floorModLongPositiveWitness(long x, long y) {
+        return Math.floorMod(x, y);
+    }
+
+    /*@ public normal_behavior
+      @ requires (\bigint) x == -4 && (\bigint) y == 3;
+      @ ensures \result == 2;
+      @ assignable \nothing;
+      @*/
+    public static long floorModLongNegativeDividendWitness(long x, long y) {
+        return Math.floorMod(x, y);
+    }
+
+    /*@ public normal_behavior
+      @ requires (\bigint) x == 4 && (\bigint) y == -3;
+      @ ensures \result == -2;
+      @ assignable \nothing;
+      @*/
+    public static long floorModLongPositiveDividendNegativeDivisorWitness(long x, long y) {
+        return Math.floorMod(x, y);
+    }
+
+    /*@ public normal_behavior
+      @ requires (\bigint) x == -4 && (\bigint) y == -3;
+      @ ensures \result == -1;
+      @ assignable \nothing;
+      @*/
+    public static long floorModLongBothNegativeWitness(long x, long y) {
         return Math.floorMod(x, y);
     }
 
@@ -612,7 +684,7 @@ public final class MathExactClient {
 
     /*@ public normal_behavior
       @ requires x == 1 && y == 2;
-      @ ensures \result == -1;
+      @ ensures \result < 0;
       @ assignable \nothing;
       @*/
     public static int compareWitness(long x, long y) {
@@ -621,7 +693,7 @@ public final class MathExactClient {
 
     /*@ public normal_behavior
       @ requires x == 2 && y == 1;
-      @ ensures \result == 1;
+      @ ensures \result > 0;
       @ assignable \nothing;
       @*/
     public static int compareGreaterWitness(long x, long y) {
@@ -639,7 +711,7 @@ public final class MathExactClient {
 
     /*@ public normal_behavior
       @ requires x == -1 && y == 0;
-      @ ensures \result == -1;
+      @ ensures \result < 0;
       @ assignable \nothing;
       @*/
     public static int compareCrossSignWitness(long x, long y) {
