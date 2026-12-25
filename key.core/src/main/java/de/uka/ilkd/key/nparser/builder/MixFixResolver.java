@@ -44,6 +44,7 @@ public class MixFixResolver {
      * usual low precedence values.
      */
     private static final int ATOM_BINDING = 10000;
+    private static final int POSTFIX_BINDING = 100000;
 
     private final MixFixRuleCollection<MixFixAst, Token> ruleCollection =
         new MixFixRuleCollection<>();
@@ -54,18 +55,17 @@ public class MixFixResolver {
 
         // Primary expressions.
         ruleCollection.addRule(new LiteralRule());
-        ruleCollection.addRule(new NegativeFloatingLiteralRule());
-        ruleCollection.addRule(new IdentifierRule());
-        ruleCollection.addRule(new FunctionCallRule());
+        ruleCollection.addRule(new AccessTermRule());
         ruleCollection.addRule(new ParenthesesRule());
+        ruleCollection.addRule(new TildeRule());
+        ruleCollection.addRule(new LocsetRule());
 
         // Unary operators. NOT binds looser than equality but tighter than AND.
         ruleCollection.addRule(new PrefixRule(JavaKeYLexer.NOT, 6));
         ruleCollection.addRule(new PrefixRule(JavaKeYLexer.MINUS, ATOM_BINDING));
 
-        // Composite constructs. Their translation delegates the token slice to the existing
-        // expression builder, but the parser has to know their extent to combine them with the
-        // surrounding operators.
+        // Composite constructs are parsed as a whole so they can participate in surrounding
+        // operator expressions.
         ruleCollection.addRule(new ModalityRule());
         ruleCollection.addRule(new QuantifierRule());
         ruleCollection.addRule(new IfThenElseRule());
@@ -74,7 +74,11 @@ public class MixFixResolver {
         ruleCollection.addRule(new UpdateTermRule());
         ruleCollection.addRule(new CastRule());
         ruleCollection.addRule(new AbbreviationRule());
-        ruleCollection.addRule(new BinderCallRule());
+
+        // Postfix constructs: labels, attributes and bracket accesses.
+        ruleCollection.addRule(new LabelPostfixRule());
+        ruleCollection.addRule(new AttributePostfixRule());
+        ruleCollection.addRule(new BracketPostfixRule());
 
         // Binary operators, from weakest to strongest. The numbering deliberately leaves room for
         // user-defined \syntax precedences (for example 30, 40, 100 in the examples).
@@ -90,7 +94,9 @@ public class MixFixResolver {
         addInfix(JavaKeYLexer.LESSEQUAL, 8, 8);
         addInfix(JavaKeYLexer.GREATER, 8, 8);
         addInfix(JavaKeYLexer.GREATEREQUAL, 8, 8);
-        addInfix(JavaKeYLexer.GREATER_CONTD, 8, 8);
+        // The lexer splits ">=" into GREATER_CONTD + EQUALS.
+        ruleCollection.addRule(new InfixRule(JavaKeYLexer.GREATER_CONTD, 8, 8,
+            JavaKeYLexer.GREATER_CONTD, JavaKeYLexer.EQUALS));
         addInfix(JavaKeYLexer.UTF_PRECEDES, 8, 8);
         addInfix(JavaKeYLexer.UTF_SUBSET_EQ, 8, 8);
         addInfix(JavaKeYLexer.UTF_SUBSEQ, 8, 8);
@@ -196,7 +202,7 @@ public class MixFixResolver {
                         JavaKeYLexer.BIN_LITERAL, JavaKeYLexer.FLOAT_LITERAL,
                         JavaKeYLexer.DOUBLE_LITERAL, JavaKeYLexer.REAL_LITERAL,
                         JavaKeYLexer.TRUE, JavaKeYLexer.FALSE, JavaKeYLexer.STRING_LITERAL,
-                        JavaKeYLexer.UTF_EMPTY -> {
+                        JavaKeYLexer.CHAR_LITERAL, JavaKeYLexer.UTF_EMPTY -> {
                     int start = context.getCurrentPosition();
                     ParseContext<MixFixAst, Token> result = context.consumeToken();
                     return ADTList.singleton(
@@ -206,118 +212,6 @@ public class MixFixResolver {
                     return ADTList.nil();
                 }
             }
-        }
-    }
-
-    private static class NegativeFloatingLiteralRule implements MixFixRule<MixFixAst, Token> {
-        @Override
-        public boolean isLeftRecursive() {
-            return false;
-        }
-
-        @Override
-        public ADTList<ParseContext<MixFixAst, Token>> parse(
-                ParseContext<MixFixAst, Token> context, int minBinding) {
-            if (context.getCurrentToken().getType() != JavaKeYLexer.MINUS) {
-                return ADTList.nil();
-            }
-            int start = context.getCurrentPosition();
-            ParseContext<MixFixAst, Token> afterMinus = context.consumeToken();
-            if (afterMinus.hasFinished()) {
-                return ADTList.nil();
-            }
-            Token literal = afterMinus.getCurrentToken();
-            int type = literal.getType();
-            if (type == JavaKeYLexer.FLOAT_LITERAL || type == JavaKeYLexer.DOUBLE_LITERAL
-                    || type == JavaKeYLexer.REAL_LITERAL) {
-                ParseContext<MixFixAst, Token> result = afterMinus.consumeToken();
-                return ADTList.singleton(
-                    result.setResult(MixFixAst.literal(context.getCurrentToken(), start,
-                        start + 2)));
-            }
-            return ADTList.nil();
-        }
-    }
-
-    private static class IdentifierRule implements MixFixRule<MixFixAst, Token> {
-        @Override
-        public boolean isLeftRecursive() {
-            return false;
-        }
-
-        @Override
-        public ADTList<ParseContext<MixFixAst, Token>> parse(
-                ParseContext<MixFixAst, Token> context, int minBinding) {
-            Token token = context.getCurrentToken();
-            if (token.getType() == JavaKeYLexer.IDENT) {
-                int start = context.getCurrentPosition();
-                ParseContext<MixFixAst, Token> result = context.consumeToken();
-                return ADTList.singleton(
-                    result.setResult(MixFixAst.identifier(token, start, start + 1)));
-            }
-            return ADTList.nil();
-        }
-    }
-
-    private static class FunctionCallRule implements MixFixRule<MixFixAst, Token> {
-        @Override
-        public boolean isLeftRecursive() {
-            return false;
-        }
-
-        @Override
-        public ADTList<ParseContext<MixFixAst, Token>> parse(
-                ParseContext<MixFixAst, Token> context, int minBinding) {
-            Token name = context.getCurrentToken();
-            int start = context.getCurrentPosition();
-            if (name.getType() != JavaKeYLexer.IDENT
-                    && name.getType() != JavaKeYLexer.INT_LITERAL) {
-                return ADTList.nil();
-            }
-            ParseContext<MixFixAst, Token> afterName = context.consumeToken();
-            if (afterName.hasFinished()
-                    || afterName.getCurrentToken().getType() != JavaKeYLexer.LPAREN) {
-                return ADTList.nil();
-            }
-            return parseArguments(afterName.consumeToken(), name, start, new ArrayList<>());
-        }
-
-        private ADTList<ParseContext<MixFixAst, Token>> parseArguments(
-                ParseContext<MixFixAst, Token> context, Token name, int start,
-                List<MixFixAst> arguments) {
-            if (context.hasFinished()) {
-                return ADTList.nil();
-            }
-            if (context.getCurrentToken().getType() == JavaKeYLexer.RPAREN) {
-                int end = context.getCurrentPosition() + 1;
-                ParseContext<MixFixAst, Token> result = context.consumeToken();
-                return ADTList.singleton(
-                    result.setResult(MixFixAst.call(name, arguments, start, end)));
-            }
-            ADTList<ParseContext<MixFixAst, Token>> result = ADTList.nil();
-            for (ParseContext<MixFixAst, Token> argument : context.parseExpression(0)) {
-                if (argument.hasFinished()) {
-                    continue;
-                }
-                int next = argument.getCurrentToken().getType();
-                if (next == JavaKeYLexer.RPAREN) {
-                    List<MixFixAst> completed = new ArrayList<>(arguments);
-                    completed.add(argument.getResult());
-                    int end = argument.getCurrentPosition() + 1;
-                    ParseContext<MixFixAst, Token> finalCtx = argument.consumeToken();
-                    result = result.cons(
-                        finalCtx.setResult(MixFixAst.call(name, completed, start, end)));
-                } else if (next == JavaKeYLexer.COMMA) {
-                    List<MixFixAst> completed = new ArrayList<>(arguments);
-                    completed.add(argument.getResult());
-                    ADTList<ParseContext<MixFixAst, Token>> rest =
-                        parseArguments(argument.consumeToken(), name, start, completed);
-                    for (ParseContext<MixFixAst, Token> r : rest) {
-                        result = result.cons(r);
-                    }
-                }
-            }
-            return result;
         }
     }
 
@@ -356,8 +250,8 @@ public class MixFixResolver {
             Token operator = context.getCurrentToken();
             int start = context.getCurrentPosition();
             ADTList<ParseContext<MixFixAst, Token>> result = ADTList.nil();
-            for (ParseContext<MixFixAst, Token> operand : context.consumeToken()
-                    .parseExpression(rightBinding + 1)) {
+            for (ParseContext<MixFixAst, Token> operand : onlyMaxPosition(
+                context.consumeToken().parseExpression(rightBinding + 1))) {
                 int end = operand.getCurrentPosition();
                 result = result.cons(operand.setResult(
                     MixFixAst.unary(operator, operand.getResult(), start, end)));
@@ -374,66 +268,26 @@ public class MixFixResolver {
             this.operatorType = operatorType;
         }
 
+        InfixRule(int operatorType, int leftBinding, int rightBinding,
+                int... operatorTokens) {
+            super(infixMatchers(operatorTokens), leftBinding, rightBinding);
+            this.operatorType = operatorType;
+        }
+
+        private static Matcher<Token>[] infixMatchers(int... operatorTokens) {
+            Matcher<Token>[] result = newMatcherArray(operatorTokens.length + 2);
+            for (int i = 0; i < operatorTokens.length; i++) {
+                result[i + 1] = type(operatorTokens[i]);
+            }
+            return result;
+        }
+
         @Override
         protected MixFixAst makeResult(@NonNull ADTList<MixFixAst> results) {
             List<MixFixAst> list = results.toList();
             assert list.size() == 2;
             return MixFixAst.binary(operatorType, list.get(0), list.get(1));
         }
-    }
-
-    private static ADTList<ParseContext<MixFixAst, Token>> consumeToken(
-            ADTList<ParseContext<MixFixAst, Token>> states, int tokenType) {
-        ADTList<ParseContext<MixFixAst, Token>> result = ADTList.nil();
-        for (ParseContext<MixFixAst, Token> state : states) {
-            if (!state.hasFinished() && state.getCurrentToken().getType() == tokenType) {
-                result = result.cons(state.consumeToken());
-            }
-        }
-        return result;
-    }
-
-    private static ADTList<ParseContext<MixFixAst, Token>> consumeUntil(
-            ADTList<ParseContext<MixFixAst, Token>> states, int tokenType) {
-        ADTList<ParseContext<MixFixAst, Token>> result = ADTList.nil();
-        for (ParseContext<MixFixAst, Token> state : states) {
-            ParseContext<MixFixAst, Token> cur = state;
-            while (!cur.hasFinished() && cur.getCurrentToken().getType() != tokenType) {
-                cur = cur.consumeToken();
-            }
-            if (!cur.hasFinished()) {
-                result = result.cons(cur.consumeToken());
-            }
-        }
-        return result;
-    }
-
-    private static ADTList<ParseContext<MixFixAst, Token>> parseTerm(
-            ADTList<ParseContext<MixFixAst, Token>> states, int minBinding) {
-        ADTList<ParseContext<MixFixAst, Token>> result = ADTList.nil();
-        for (ParseContext<MixFixAst, Token> state : states) {
-            for (ParseContext<MixFixAst, Token> parsed : state.parseExpression(minBinding)) {
-                result = result.cons(parsed);
-            }
-        }
-        return result;
-    }
-
-    private static ADTList<ParseContext<MixFixAst, Token>> finishFallback(
-            ADTList<ParseContext<MixFixAst, Token>> states, Token first, int start) {
-        int maxPosition = -1;
-        for (ParseContext<MixFixAst, Token> state : states) {
-            maxPosition = Math.max(maxPosition, state.getCurrentPosition());
-        }
-        ADTList<ParseContext<MixFixAst, Token>> result = ADTList.nil();
-        for (ParseContext<MixFixAst, Token> state : states) {
-            if (state.getCurrentPosition() != maxPosition) {
-                continue;
-            }
-            result = result.cons(
-                state.setResult(MixFixAst.fallback(first, start, state.getCurrentPosition())));
-        }
-        return result;
     }
 
     private record SeqState(ParseContext<MixFixAst, Token> ctx, List<MixFixAst> children) {
@@ -448,6 +302,17 @@ public class MixFixResolver {
         for (SeqState state : states) {
             if (!state.ctx.hasFinished()
                     && state.ctx.getCurrentToken().getType() == tokenType) {
+                result.add(new SeqState(state.ctx.consumeToken(), state.children));
+            }
+        }
+        return result;
+    }
+
+    private static List<SeqState> seqConsumeIdent(List<SeqState> states) {
+        List<SeqState> result = new ArrayList<>();
+        for (SeqState state : states) {
+            if (!state.ctx.hasFinished()
+                    && isSimpleIdentToken(state.ctx.getCurrentToken())) {
                 result.add(new SeqState(state.ctx.consumeToken(), state.children));
             }
         }
@@ -512,6 +377,774 @@ public class MixFixResolver {
             result.add(new SeqState(state.ctx, children));
         }
         return result;
+    }
+
+    private static boolean isSimpleIdentToken(Token token) {
+        return token.getType() == JavaKeYLexer.IDENT
+                || token.getType() == JavaKeYLexer.MATCH_IDENT;
+    }
+
+    private static boolean isSortToken(Token token) {
+        return switch (token.getType()) {
+            case JavaKeYLexer.IDENT, JavaKeYLexer.MATCH_IDENT, JavaKeYLexer.DOT,
+                    JavaKeYLexer.EMPTYBRACKETS, JavaKeYLexer.LESS, JavaKeYLexer.GREATER,
+                    JavaKeYLexer.GREATER_CONTD, JavaKeYLexer.COMMA ->
+                true;
+            default -> false;
+        };
+    }
+
+    private static List<ParseContext<MixFixAst, Token>> onlyMaxPosition(
+            ADTList<ParseContext<MixFixAst, Token>> contexts) {
+        int max = -1;
+        for (ParseContext<MixFixAst, Token> context : contexts) {
+            max = Math.max(max, context.getCurrentPosition());
+        }
+        List<ParseContext<MixFixAst, Token>> result = new ArrayList<>();
+        for (ParseContext<MixFixAst, Token> context : contexts) {
+            if (context.getCurrentPosition() == max) {
+                result.add(context);
+            }
+        }
+        return result;
+    }
+
+    private static List<ParseContext<MixFixAst, Token>> parseUntil(
+            ParseContext<MixFixAst, Token> context, int minBinding, int... stopTokens) {
+        List<ParseContext<MixFixAst, Token>> result = new ArrayList<>();
+        for (ParseContext<MixFixAst, Token> parsed : context.parseExpression(minBinding)) {
+            if (parsed.hasFinished()) {
+                continue;
+            }
+            int type = parsed.getCurrentToken().getType();
+            for (int stop : stopTokens) {
+                if (type == stop) {
+                    result.add(parsed);
+                    break;
+                }
+            }
+        }
+        return result;
+    }
+
+    private record ArgBranch(ParseContext<MixFixAst, Token> ctx, List<MixFixAst> args) {
+    }
+
+    private static List<ArgBranch> parseArgumentList(ParseContext<MixFixAst, Token> context) {
+        List<ArgBranch> result = new ArrayList<>();
+        if (context.hasFinished()) {
+            return result;
+        }
+        if (context.getCurrentToken().getType() == JavaKeYLexer.RPAREN) {
+            result.add(new ArgBranch(context.consumeToken(), List.of()));
+            return result;
+        }
+        for (ParseContext<MixFixAst, Token> term : context.parseExpression(0)) {
+            if (term.hasFinished()) {
+                continue;
+            }
+            int next = term.getCurrentToken().getType();
+            if (next == JavaKeYLexer.RPAREN) {
+                result.add(new ArgBranch(term.consumeToken(), List.of(term.getResult())));
+            } else if (next == JavaKeYLexer.COMMA) {
+                for (ArgBranch rest : parseArgumentList(term.consumeToken())) {
+                    List<MixFixAst> args = new ArrayList<>();
+                    args.add(term.getResult());
+                    args.addAll(rest.args);
+                    result.add(new ArgBranch(rest.ctx, args));
+                }
+            }
+        }
+        return result;
+    }
+
+    private record NodeState(ParseContext<MixFixAst, Token> ctx, MixFixAst node) {
+    }
+
+    private static List<NodeState> parseCallTail(ParseContext<MixFixAst, Token> context,
+            Token token) {
+        int start = context.getCurrentPosition();
+        ParseContext<MixFixAst, Token> cur = context;
+        List<MixFixAst> prefix = new ArrayList<>();
+        int flags = 0;
+        if (!cur.hasFinished() && cur.getCurrentToken().getType() == JavaKeYLexer.LBRACE) {
+            cur = cur.consumeToken();
+            int boundStart = cur.getCurrentPosition();
+            ParseContext<MixFixAst, Token> scan = cur;
+            while (!scan.hasFinished() && scan.getCurrentToken().getType() != JavaKeYLexer.SEMI) {
+                scan = scan.consumeToken();
+            }
+            if (scan.hasFinished()) {
+                return List.of();
+            }
+            int semiPos = scan.getCurrentPosition();
+            scan = scan.consumeToken();
+            if (scan.hasFinished()
+                    || scan.getCurrentToken().getType() != JavaKeYLexer.RBRACE) {
+                return List.of();
+            }
+            scan = scan.consumeToken();
+            prefix.add(MixFixAst.boundVariables(token, boundStart, semiPos));
+            flags |= MixFixAst.CALL_BOUND_VARS;
+            cur = scan;
+        }
+        if (cur.hasFinished() || cur.getCurrentToken().getType() != JavaKeYLexer.LPAREN) {
+            return List.of();
+        }
+        List<NodeState> result = new ArrayList<>();
+        for (ArgBranch branch : parseArgumentList(cur.consumeToken())) {
+            List<MixFixAst> children = new ArrayList<>(prefix);
+            children.addAll(branch.args);
+            int end = branch.ctx.getCurrentPosition();
+            result.add(new NodeState(branch.ctx,
+                MixFixAst.of(MixFixAst.Kind.CALL_TAIL, token, flags, children, start, end)));
+        }
+        return result;
+    }
+
+    private record AttrDraft(ParseContext<MixFixAst, Token> ctx, List<MixFixAst> children,
+            int flags) {
+    }
+
+    private static List<AttrDraft> withOptionalAttrCall(List<AttrDraft> drafts) {
+        List<AttrDraft> result = new ArrayList<>();
+        for (AttrDraft draft : drafts) {
+            if (!draft.ctx.hasFinished() && (draft.ctx.getCurrentToken()
+                    .getType() == JavaKeYLexer.LBRACE
+                    || draft.ctx.getCurrentToken().getType() == JavaKeYLexer.LPAREN)) {
+                List<NodeState> calls = parseCallTail(draft.ctx, null);
+                if (calls.isEmpty()) {
+                    continue;
+                }
+                for (NodeState call : calls) {
+                    List<MixFixAst> children = new ArrayList<>(draft.children);
+                    children.add(call.node);
+                    result.add(new AttrDraft(call.ctx, children,
+                        draft.flags | MixFixAst.ATTR_CALL));
+                }
+            } else {
+                result.add(draft);
+            }
+        }
+        return result;
+    }
+
+    private static List<AttrDraft> withOptionalAttrHeap(List<AttrDraft> drafts) {
+        List<AttrDraft> result = new ArrayList<>();
+        for (AttrDraft draft : drafts) {
+            if (!draft.ctx.hasFinished()
+                    && draft.ctx.getCurrentToken().getType() == JavaKeYLexer.AT) {
+                ParseContext<MixFixAst, Token> p = draft.ctx.consumeToken();
+                if (p.hasFinished()) {
+                    continue;
+                }
+                for (ParseContext<MixFixAst, Token> parsed : onlyMaxPosition(
+                    p.parseExpression(POSTFIX_BINDING))) {
+                    MixFixAst heap = parsed.getResult();
+                    if (heap == null) {
+                        continue;
+                    }
+                    List<MixFixAst> children = new ArrayList<>(draft.children);
+                    children.add(heap);
+                    result.add(new AttrDraft(parsed, children,
+                        draft.flags | MixFixAst.ATTR_HEAP));
+                }
+            } else {
+                result.add(draft);
+            }
+        }
+        return result;
+    }
+
+    private static List<NodeState> parseAttribute(ParseContext<MixFixAst, Token> context) {
+        if (context.hasFinished()
+                || context.getCurrentToken().getType() != JavaKeYLexer.DOT) {
+            return List.of();
+        }
+        int attrStart = context.getCurrentPosition();
+        ParseContext<MixFixAst, Token> cur = context.consumeToken();
+        if (cur.hasFinished()) {
+            return List.of();
+        }
+        Token current = cur.getCurrentToken();
+        if (current.getType() == JavaKeYLexer.STAR) {
+            ParseContext<MixFixAst, Token> after = cur.consumeToken();
+            return List.of(new NodeState(after,
+                MixFixAst.of(MixFixAst.Kind.ATTRIBUTE, current, MixFixAst.ATTR_STAR,
+                    List.of(), attrStart, after.getCurrentPosition())));
+        }
+        if (current.getType() == JavaKeYLexer.LPAREN) {
+            ParseContext<MixFixAst, Token> p = cur.consumeToken();
+            if (p.hasFinished()) {
+                return List.of();
+            }
+            Token sortFirst = p.getCurrentToken();
+            int sortStart = p.getCurrentPosition();
+            while (!p.hasFinished()
+                    && p.getCurrentToken().getType() != JavaKeYLexer.DOUBLECOLON) {
+                if (!isSortToken(p.getCurrentToken())) {
+                    return List.of();
+                }
+                p = p.consumeToken();
+            }
+            if (p.hasFinished()) {
+                return List.of();
+            }
+            int sortEnd = p.getCurrentPosition();
+            if (sortStart == sortEnd) {
+                return List.of();
+            }
+            p = p.consumeToken(); // consume ::
+            if (p.hasFinished() || !isSimpleIdentToken(p.getCurrentToken())) {
+                return List.of();
+            }
+            Token idToken = p.getCurrentToken();
+            p = p.consumeToken();
+            if (p.hasFinished() || p.getCurrentToken().getType() != JavaKeYLexer.RPAREN) {
+                return List.of();
+            }
+            p = p.consumeToken(); // consume )
+            List<AttrDraft> drafts = List.of(new AttrDraft(p,
+                List.of(MixFixAst.tokenRange(MixFixAst.Kind.SORT, sortFirst, sortStart, sortEnd)),
+                MixFixAst.ATTR_COMPLEX));
+            drafts = withOptionalAttrCall(drafts);
+            drafts = withOptionalAttrHeap(drafts);
+            return finishAttributes(drafts, idToken, attrStart);
+        }
+        if (isSimpleIdentToken(current)) {
+            Token idToken = current;
+            ParseContext<MixFixAst, Token> p = cur.consumeToken();
+            List<AttrDraft> drafts = List.of(new AttrDraft(p, List.of(), 0));
+            drafts = withOptionalAttrCall(drafts);
+            drafts = withOptionalAttrHeap(drafts);
+            return finishAttributes(drafts, idToken, attrStart);
+        }
+        return List.of();
+    }
+
+    private static List<NodeState> finishAttributes(List<AttrDraft> drafts, Token token,
+            int attrStart) {
+        List<NodeState> result = new ArrayList<>();
+        for (AttrDraft draft : drafts) {
+            int end = draft.ctx.getCurrentPosition();
+            result.add(new NodeState(draft.ctx, MixFixAst.of(MixFixAst.Kind.ATTRIBUTE, token,
+                draft.flags, draft.children, attrStart, end)));
+        }
+        return result;
+    }
+
+    private record QualifierScan(ParseContext<MixFixAst, Token> afterColon, int end) {
+    }
+
+    private static QualifierScan scanQualifier(ParseContext<MixFixAst, Token> context) {
+        ParseContext<MixFixAst, Token> scan = context.consumeToken();
+        if (!scan.hasFinished()
+                && scan.getCurrentToken().getType() == JavaKeYLexer.DOUBLECOLON) {
+            return new QualifierScan(scan.consumeToken(), scan.getCurrentPosition());
+        }
+        while (!scan.hasFinished() && scan.getCurrentToken().getType() == JavaKeYLexer.DOT) {
+            ParseContext<MixFixAst, Token> afterDot = scan.consumeToken();
+            if (afterDot.hasFinished() || !isSimpleIdentToken(afterDot.getCurrentToken())) {
+                return null;
+            }
+            ParseContext<MixFixAst, Token> afterId = afterDot.consumeToken();
+            if (!afterId.hasFinished()
+                    && afterId.getCurrentToken().getType() == JavaKeYLexer.DOUBLECOLON) {
+                return new QualifierScan(afterId.consumeToken(), afterId.getCurrentPosition());
+            }
+            scan = afterId;
+        }
+        return null;
+    }
+
+    private record SortArgsScan(ParseContext<MixFixAst, Token> ctx, int start, int end) {
+    }
+
+    private static SortArgsScan scanSortArgs(ParseContext<MixFixAst, Token> context) {
+        if (context.hasFinished() || context.getCurrentToken().getType() != JavaKeYLexer.LESS) {
+            return null;
+        }
+        int start = context.getCurrentPosition();
+        ParseContext<MixFixAst, Token> p = context.consumeToken();
+        int depth = 1;
+        int end = start;
+        while (!p.hasFinished() && depth > 0) {
+            Token t = p.getCurrentToken();
+            int type = t.getType();
+            if (type == JavaKeYLexer.LESS) {
+                depth++;
+                p = p.consumeToken();
+                end = p.getCurrentPosition();
+            } else if (type == JavaKeYLexer.GREATER || type == JavaKeYLexer.GREATER_CONTD) {
+                depth--;
+                p = p.consumeToken();
+                end = p.getCurrentPosition();
+            } else if (isSortToken(t)) {
+                p = p.consumeToken();
+                end = p.getCurrentPosition();
+            } else {
+                return null;
+            }
+        }
+        if (depth != 0) {
+            return null;
+        }
+        if (!p.hasFinished()) {
+            Token next = p.getCurrentToken();
+            switch (next.getType()) {
+                case JavaKeYLexer.IDENT, JavaKeYLexer.MATCH_IDENT, JavaKeYLexer.INT_LITERAL,
+                        JavaKeYLexer.HEX_LITERAL, JavaKeYLexer.BIN_LITERAL,
+                        JavaKeYLexer.TRUE, JavaKeYLexer.FALSE, JavaKeYLexer.STRING_LITERAL,
+                        JavaKeYLexer.CHAR_LITERAL -> {
+                    return null;
+                }
+                default -> {
+                }
+            }
+        }
+        return new SortArgsScan(p, start, end);
+    }
+
+    private record SuffixDraft(ParseContext<MixFixAst, Token> ctx, MixFixAst.Kind kind,
+            Token token, int flags, List<MixFixAst> extra) {
+    }
+
+    private static List<SuffixDraft> parseBracketSuffix(
+            ParseContext<MixFixAst, Token> context) {
+        if (context.hasFinished()
+                || context.getCurrentToken().getType() != JavaKeYLexer.LBRACKET) {
+            return List.of();
+        }
+        ParseContext<MixFixAst, Token> cur = context.consumeToken();
+        if (cur.hasFinished()) {
+            return List.of();
+        }
+        if (cur.getCurrentToken().getType() == JavaKeYLexer.STAR) {
+            Token star = cur.getCurrentToken();
+            ParseContext<MixFixAst, Token> afterStar = cur.consumeToken();
+            if (!afterStar.hasFinished()
+                    && afterStar.getCurrentToken().getType() == JavaKeYLexer.RBRACKET) {
+                return List.of(new SuffixDraft(afterStar.consumeToken(),
+                    MixFixAst.Kind.STAR_ACCESS, star, 0, List.of()));
+            }
+            return List.of();
+        }
+        List<SuffixDraft> heapUpdates = new ArrayList<>();
+        for (ParseContext<MixFixAst, Token> target : parseUntil(cur, 3, JavaKeYLexer.ASSIGN)) {
+            ParseContext<MixFixAst, Token> afterAssign = target.consumeToken();
+            for (ParseContext<MixFixAst, Token> value : parseUntil(afterAssign, 0,
+                JavaKeYLexer.RBRACKET)) {
+                ParseContext<MixFixAst, Token> afterBracket = value.consumeToken();
+                heapUpdates.add(new SuffixDraft(afterBracket, MixFixAst.Kind.HEAP_UPDATE, null,
+                    0, List.of(target.getResult(), value.getResult())));
+            }
+        }
+        if (!heapUpdates.isEmpty()) {
+            return heapUpdates;
+        }
+        if (isSimpleIdentToken(cur.getCurrentToken())) {
+            Token id = cur.getCurrentToken();
+            ParseContext<MixFixAst, Token> afterId = cur.consumeToken();
+            if (!afterId.hasFinished()
+                    && afterId.getCurrentToken().getType() == JavaKeYLexer.LPAREN) {
+                List<SuffixDraft> heapTerms = new ArrayList<>();
+                for (ArgBranch branch : parseArgumentList(afterId.consumeToken())) {
+                    if (!branch.ctx.hasFinished()
+                            && branch.ctx.getCurrentToken().getType() == JavaKeYLexer.RBRACKET) {
+                        heapTerms.add(new SuffixDraft(branch.ctx.consumeToken(),
+                            MixFixAst.Kind.HEAP_TERM, id, 0, branch.args));
+                    }
+                }
+                if (!heapTerms.isEmpty()) {
+                    return heapTerms;
+                }
+            }
+        }
+        List<SuffixDraft> indexResults = new ArrayList<>();
+        for (ParseContext<MixFixAst, Token> index : parseUntil(cur, 0, JavaKeYLexer.RBRACKET,
+            JavaKeYLexer.DOTRANGE)) {
+            if (index.getCurrentToken().getType() == JavaKeYLexer.DOTRANGE) {
+                ParseContext<MixFixAst, Token> afterRange = index.consumeToken();
+                for (ParseContext<MixFixAst, Token> range : parseUntil(afterRange, 0,
+                    JavaKeYLexer.RBRACKET)) {
+                    ParseContext<MixFixAst, Token> afterBracket = range.consumeToken();
+                    indexResults.add(new SuffixDraft(afterBracket, MixFixAst.Kind.INDEX_ACCESS,
+                        null, MixFixAst.BRACKET_HAS_RANGE,
+                        List.of(index.getResult(), range.getResult())));
+                }
+            } else {
+                ParseContext<MixFixAst, Token> afterBracket = index.consumeToken();
+                indexResults.add(new SuffixDraft(afterBracket, MixFixAst.Kind.INDEX_ACCESS,
+                    null, 0, List.of(index.getResult())));
+            }
+        }
+        return indexResults;
+    }
+
+    private abstract static class PostfixRule implements MixFixRule<MixFixAst, Token> {
+        @Override
+        public boolean isLeftRecursive() {
+            return true;
+        }
+
+        protected boolean applicable(ParseContext<MixFixAst, Token> context, int minBinding) {
+            return POSTFIX_BINDING >= minBinding
+                    && POSTFIX_BINDING <= context.getMaxBinding();
+        }
+    }
+
+    private static class LabelPostfixRule extends PostfixRule {
+        @Override
+        public ADTList<ParseContext<MixFixAst, Token>> parse(
+                ParseContext<MixFixAst, Token> context, int minBinding) {
+            if (!applicable(context, minBinding)
+                    || context.getCurrentToken().getType() != JavaKeYLexer.LGUILLEMETS) {
+                return ADTList.nil();
+            }
+            MixFixAst left = context.getResult();
+            Token first = context.getCurrentToken();
+            ParseContext<MixFixAst, Token> cur = context.consumeToken();
+            int labelsStart = cur.getCurrentPosition();
+            int labelsEnd = -1;
+            while (!cur.hasFinished()) {
+                Token t = cur.getCurrentToken();
+                if (t.getType() == JavaKeYLexer.RGUILLEMETS) {
+                    labelsEnd = cur.getCurrentPosition();
+                    cur = cur.consumeToken();
+                    break;
+                }
+                if (t.getType() == JavaKeYLexer.GREATER_CONTD) {
+                    ParseContext<MixFixAst, Token> afterFirst = cur.consumeToken();
+                    if (!afterFirst.hasFinished()
+                            && afterFirst.getCurrentToken().getType() == JavaKeYLexer.GREATER) {
+                        labelsEnd = cur.getCurrentPosition();
+                        cur = afterFirst.consumeToken();
+                        break;
+                    }
+                    return ADTList.nil();
+                }
+                cur = cur.consumeToken();
+            }
+            if (labelsEnd < 0) {
+                return ADTList.nil();
+            }
+            MixFixAst labels = MixFixAst.tokenRange(MixFixAst.Kind.LABELS, first, labelsStart,
+                labelsEnd);
+            MixFixAst labeled = MixFixAst.labeled(left, labels, left.getStart(),
+                cur.getCurrentPosition());
+            return ADTList.singleton(cur.setResult(labeled));
+        }
+    }
+
+    private static class AttributePostfixRule extends PostfixRule {
+        @Override
+        public ADTList<ParseContext<MixFixAst, Token>> parse(
+                ParseContext<MixFixAst, Token> context, int minBinding) {
+            if (!applicable(context, minBinding)
+                    || context.getCurrentToken().getType() != JavaKeYLexer.DOT) {
+                return ADTList.nil();
+            }
+            MixFixAst left = context.getResult();
+            ADTList<ParseContext<MixFixAst, Token>> result = ADTList.nil();
+            for (NodeState attr : parseAttribute(context)) {
+                List<MixFixAst> children = new ArrayList<>();
+                children.add(left);
+                children.addAll(attr.node.getChildren());
+                MixFixAst applied = MixFixAst.of(MixFixAst.Kind.ATTRIBUTE, attr.node.getToken(),
+                    attr.node.getOperatorType() | MixFixAst.ATTR_HAS_BASE, children,
+                    left.getStart(), attr.ctx.getCurrentPosition());
+                result = result.cons(attr.ctx.setResult(applied));
+            }
+            return result;
+        }
+    }
+
+    private static class BracketPostfixRule extends PostfixRule {
+        @Override
+        public ADTList<ParseContext<MixFixAst, Token>> parse(
+                ParseContext<MixFixAst, Token> context, int minBinding) {
+            if (!applicable(context, minBinding)
+                    || context.getCurrentToken().getType() != JavaKeYLexer.LBRACKET) {
+                return ADTList.nil();
+            }
+            MixFixAst left = context.getResult();
+            ADTList<ParseContext<MixFixAst, Token>> result = ADTList.nil();
+            for (SuffixDraft draft : parseBracketSuffix(context)) {
+                List<MixFixAst> children = new ArrayList<>();
+                children.add(left);
+                children.addAll(draft.extra);
+                MixFixAst suffix = MixFixAst.of(draft.kind, draft.token, draft.flags, children,
+                    left.getStart(), draft.ctx.getCurrentPosition());
+                ParseContext<MixFixAst, Token> after = draft.ctx;
+                if (!after.hasFinished()
+                        && after.getCurrentToken().getType() == JavaKeYLexer.AT) {
+                    ParseContext<MixFixAst, Token> heapStart = after.consumeToken();
+                    if (heapStart.hasFinished()) {
+                        continue;
+                    }
+                    for (ParseContext<MixFixAst, Token> parsed : onlyMaxPosition(
+                        heapStart.parseExpression(POSTFIX_BINDING))) {
+                        MixFixAst heap = parsed.getResult();
+                        if (heap == null) {
+                            continue;
+                        }
+                        MixFixAst replaced = MixFixAst.of(MixFixAst.Kind.HEAP_REPLACE, null, -1,
+                            List.of(suffix, heap), left.getStart(),
+                            parsed.getCurrentPosition());
+                        result = result.cons(parsed.setResult(replaced));
+                    }
+                } else {
+                    result = result.cons(after.setResult(suffix));
+                }
+            }
+            return result;
+        }
+    }
+
+    private static class TildeRule implements MixFixRule<MixFixAst, Token> {
+        @Override
+        public boolean isLeftRecursive() {
+            return false;
+        }
+
+        @Override
+        public ADTList<ParseContext<MixFixAst, Token>> parse(
+                ParseContext<MixFixAst, Token> context, int minBinding) {
+            if (context.getCurrentToken().getType() != JavaKeYLexer.TILDE) {
+                return ADTList.nil();
+            }
+            List<SeqState> states = seqStart(context);
+            states = seqConsume(states, JavaKeYLexer.TILDE);
+            states = seqParse(states, 0);
+            states = seqConsume(states, JavaKeYLexer.TILDE);
+            ADTList<ParseContext<MixFixAst, Token>> result = ADTList.nil();
+            int max = -1;
+            for (SeqState state : states) {
+                max = Math.max(max, state.ctx.getCurrentPosition());
+            }
+            for (SeqState state : states) {
+                if (state.ctx.getCurrentPosition() == max && !state.children.isEmpty()) {
+                    result = result.cons(state.ctx.setResult(state.children.get(0)));
+                }
+            }
+            return result;
+        }
+    }
+
+    private static class LocsetRule implements MixFixRule<MixFixAst, Token> {
+        @Override
+        public boolean isLeftRecursive() {
+            return false;
+        }
+
+        @Override
+        public ADTList<ParseContext<MixFixAst, Token>> parse(
+                ParseContext<MixFixAst, Token> context, int minBinding) {
+            if (context.getCurrentToken().getType() != JavaKeYLexer.LBRACE) {
+                return ADTList.nil();
+            }
+            ParseContext<MixFixAst, Token> afterBrace = context.consumeToken();
+            if (!afterBrace.hasFinished()
+                    && afterBrace.getCurrentToken().getType() == JavaKeYLexer.SUBST) {
+                return ADTList.nil();
+            }
+            Token first = context.getCurrentToken();
+            int start = context.getCurrentPosition();
+            if (afterBrace.hasFinished()) {
+                return ADTList.nil();
+            }
+            if (afterBrace.getCurrentToken().getType() == JavaKeYLexer.RBRACE) {
+                ParseContext<MixFixAst, Token> done = afterBrace.consumeToken();
+                return ADTList.singleton(done.setResult(MixFixAst.of(MixFixAst.Kind.LOCSET,
+                    first, -1, List.of(), start, done.getCurrentPosition())));
+            }
+            List<SeqState> states = List.of(new SeqState(afterBrace, List.of()));
+            boolean firstLocation = true;
+            while (true) {
+                List<SeqState> locationStates = new ArrayList<>();
+                for (SeqState state : states) {
+                    if (state.ctx.hasFinished()) {
+                        continue;
+                    }
+                    if (!firstLocation) {
+                        if (state.ctx.getCurrentToken().getType() != JavaKeYLexer.LPAREN) {
+                            continue;
+                        }
+                    } else {
+                        if (state.ctx.getCurrentToken().getType() != JavaKeYLexer.LPAREN) {
+                            continue;
+                        }
+                    }
+                    ParseContext<MixFixAst, Token> afterParen = state.ctx.consumeToken();
+                    for (ParseContext<MixFixAst, Token> obj : parseUntil(afterParen, 3,
+                        JavaKeYLexer.COMMA)) {
+                        ParseContext<MixFixAst, Token> afterComma = obj.consumeToken();
+                        for (ParseContext<MixFixAst, Token> field : parseUntil(afterComma, 3,
+                            JavaKeYLexer.RPAREN)) {
+                            ParseContext<MixFixAst, Token> afterParen2 = field.consumeToken();
+                            MixFixAst location = MixFixAst.location(obj.getResult(),
+                                field.getResult());
+                            List<MixFixAst> locs = new ArrayList<>(state.children);
+                            locs.add(location);
+                            locationStates.add(new SeqState(afterParen2, locs));
+                        }
+                    }
+                }
+                if (locationStates.isEmpty()) {
+                    return ADTList.nil();
+                }
+                states = locationStates;
+                firstLocation = false;
+                List<SeqState> closed = new ArrayList<>();
+                List<SeqState> next = new ArrayList<>();
+                for (SeqState state : states) {
+                    if (state.ctx.hasFinished()) {
+                        continue;
+                    }
+                    int type = state.ctx.getCurrentToken().getType();
+                    if (type == JavaKeYLexer.RBRACE) {
+                        closed.add(state);
+                    } else if (type == JavaKeYLexer.COMMA) {
+                        next.add(new SeqState(state.ctx.consumeToken(), state.children));
+                    }
+                }
+                if (!closed.isEmpty()) {
+                    ADTList<ParseContext<MixFixAst, Token>> result = ADTList.nil();
+                    for (SeqState state : closed) {
+                        ParseContext<MixFixAst, Token> done = state.ctx.consumeToken();
+                        result = result.cons(done.setResult(MixFixAst.of(MixFixAst.Kind.LOCSET,
+                            first, -1, state.children, start, done.getCurrentPosition())));
+                    }
+                    return result;
+                }
+                if (next.isEmpty()) {
+                    return ADTList.nil();
+                }
+                states = next;
+            }
+        }
+    }
+
+    private static class AccessTermRule implements MixFixRule<MixFixAst, Token> {
+        @Override
+        public boolean isLeftRecursive() {
+            return false;
+        }
+
+        @Override
+        public ADTList<ParseContext<MixFixAst, Token>> parse(
+                ParseContext<MixFixAst, Token> context, int minBinding) {
+            Token first = context.getCurrentToken();
+            int start = context.getCurrentPosition();
+            boolean simple = isSimpleIdentToken(first);
+            boolean numeric = first.getType() == JavaKeYLexer.INT_LITERAL;
+            if (!simple && !numeric) {
+                return ADTList.nil();
+            }
+            Token firstName;
+            ParseContext<MixFixAst, Token> afterName;
+            int qualifierStart = -1;
+            int qualifierEnd = -1;
+            if (simple) {
+                QualifierScan qualifier = scanQualifier(context);
+                if (qualifier != null) {
+                    qualifierStart = start;
+                    qualifierEnd = qualifier.end;
+                    ParseContext<MixFixAst, Token> qn = qualifier.afterColon;
+                    if (qn.hasFinished() || !isSimpleIdentToken(qn.getCurrentToken())) {
+                        return ADTList.nil();
+                    }
+                    firstName = qn.getCurrentToken();
+                    afterName = qn.consumeToken();
+                } else {
+                    firstName = first;
+                    afterName = context.consumeToken();
+                }
+            } else {
+                ParseContext<MixFixAst, Token> p = context.consumeToken();
+                if (p.hasFinished()
+                        || p.getCurrentToken().getType() != JavaKeYLexer.LPAREN) {
+                    return ADTList.nil();
+                }
+                firstName = first;
+                afterName = p;
+            }
+
+            int flags = 0;
+            List<MixFixAst> prefix = new ArrayList<>();
+            if (qualifierStart >= 0) {
+                prefix.add(MixFixAst.tokenRange(MixFixAst.Kind.TOKEN_RANGE, first,
+                    qualifierStart, qualifierEnd));
+                flags |= MixFixAst.ACCESS_QUALIFIER;
+            }
+            if (simple && !afterName.hasFinished()
+                    && afterName.getCurrentToken().getType() == JavaKeYLexer.LESS) {
+                SortArgsScan sortArgs = scanSortArgs(afterName);
+                if (sortArgs != null) {
+                    prefix.add(MixFixAst.tokenRange(MixFixAst.Kind.SORT_ARGS, first,
+                        sortArgs.start, sortArgs.end));
+                    flags |= MixFixAst.ACCESS_SORT_ARGS;
+                    afterName = sortArgs.ctx;
+                }
+            }
+
+            List<SeqState> states = new ArrayList<>();
+            if (!afterName.hasFinished()
+                    && (afterName.getCurrentToken().getType() == JavaKeYLexer.LBRACE
+                            || afterName.getCurrentToken().getType() == JavaKeYLexer.LPAREN)) {
+                List<NodeState> calls = parseCallTail(afterName, firstName);
+                if (calls.isEmpty()) {
+                    return ADTList.nil();
+                }
+                flags |= MixFixAst.ACCESS_CALL;
+                for (NodeState call : calls) {
+                    List<MixFixAst> children = new ArrayList<>(prefix);
+                    children.add(call.node);
+                    states.add(new SeqState(call.ctx, children));
+                }
+            } else {
+                states.add(new SeqState(afterName, prefix));
+            }
+
+            while (true) {
+                boolean anyDot = false;
+                for (SeqState state : states) {
+                    if (!state.ctx.hasFinished()
+                            && state.ctx.getCurrentToken().getType() == JavaKeYLexer.DOT) {
+                        anyDot = true;
+                        break;
+                    }
+                }
+                if (!anyDot) {
+                    break;
+                }
+                List<SeqState> next = new ArrayList<>();
+                for (SeqState state : states) {
+                    if (state.ctx.hasFinished()
+                            || state.ctx.getCurrentToken().getType() != JavaKeYLexer.DOT) {
+                        next.add(state);
+                        continue;
+                    }
+                    for (NodeState attr : parseAttribute(state.ctx)) {
+                        List<MixFixAst> children = new ArrayList<>(state.children);
+                        children.add(attr.node);
+                        next.add(new SeqState(attr.ctx, children));
+                    }
+                }
+                if (next.isEmpty()) {
+                    return ADTList.nil();
+                }
+                states = next;
+                if (!next.stream().anyMatch(s -> !s.ctx.hasFinished()
+                        && s.ctx.getCurrentToken().getType() == JavaKeYLexer.DOT)) {
+                    break;
+                }
+            }
+            final int finalFlags = flags;
+            final Token finalName = firstName;
+            return seqFinish(states, start, (children, end) -> MixFixAst.of(
+                MixFixAst.Kind.ACCESS, finalName, finalFlags, children, start, end));
+        }
     }
 
     private abstract static class CompositeRule implements MixFixRule<MixFixAst, Token> {
@@ -607,20 +1240,28 @@ public class MixFixResolver {
             }
             Token first = context.getCurrentToken();
             int start = context.getCurrentPosition();
-            ADTList<ParseContext<MixFixAst, Token>> states = ADTList.singleton(context);
-            states = consumeToken(states, JavaKeYLexer.IFEX);
-            states = consumeUntil(states, JavaKeYLexer.LPAREN);
-            states = parseTerm(states, 0);
-            states = consumeToken(states, JavaKeYLexer.RPAREN);
-            states = consumeToken(states, JavaKeYLexer.THEN);
-            states = consumeToken(states, JavaKeYLexer.LPAREN);
-            states = parseTerm(states, 0);
-            states = consumeToken(states, JavaKeYLexer.RPAREN);
-            states = consumeToken(states, JavaKeYLexer.ELSE);
-            states = consumeToken(states, JavaKeYLexer.LPAREN);
-            states = parseTerm(states, 0);
-            states = consumeToken(states, JavaKeYLexer.RPAREN);
-            return finishFallback(states, first, start);
+            List<SeqState> states = seqStart(context);
+            states = seqConsume(states, JavaKeYLexer.IFEX);
+            states = seqConsumeUntil(states, JavaKeYLexer.SEMI);
+            if (states.isEmpty()) {
+                return ADTList.nil();
+            }
+            int semiPos = states.get(0).ctx.getCurrentPosition() - 1;
+            states = withChild(states, MixFixAst.boundVariables(first, start + 1, semiPos));
+            states = seqConsume(states, JavaKeYLexer.LPAREN);
+            states = seqParse(states, 0);
+            states = seqConsume(states, JavaKeYLexer.RPAREN);
+            states = seqConsume(states, JavaKeYLexer.THEN);
+            states = seqConsume(states, JavaKeYLexer.LPAREN);
+            states = seqParse(states, 0);
+            states = seqConsume(states, JavaKeYLexer.RPAREN);
+            states = seqConsume(states, JavaKeYLexer.ELSE);
+            states = seqConsume(states, JavaKeYLexer.LPAREN);
+            states = seqParse(states, 0);
+            states = seqConsume(states, JavaKeYLexer.RPAREN);
+            return seqFinish(states, start,
+                (children, end) -> MixFixAst.of(MixFixAst.Kind.IF_EX_THEN_ELSE, null, -1,
+                    children, start, end));
         }
     }
 
@@ -691,7 +1332,7 @@ public class MixFixResolver {
             int start = context.getCurrentPosition();
             List<SeqState> states = seqStart(context);
             states = seqConsume(states, JavaKeYLexer.LPAREN);
-            states = seqConsume(states, JavaKeYLexer.IDENT);
+            states = seqConsumeIdent(states);
             if (states.isEmpty()) {
                 return ADTList.nil();
             }
@@ -746,65 +1387,9 @@ public class MixFixResolver {
                 return ADTList.nil();
             }
             Token name = states.get(0).ctx.getCurrentToken();
-            states = seqConsume(states, JavaKeYLexer.IDENT);
+            states = seqConsumeIdent(states);
             return seqFinish(states, start,
                 (children, end) -> MixFixAst.abbreviation(name, start, end));
-        }
-    }
-
-    private static class BinderCallRule extends CompositeRule {
-        @Override
-        public ADTList<ParseContext<MixFixAst, Token>> parse(
-                ParseContext<MixFixAst, Token> context, int minBinding) {
-            Token first = context.getCurrentToken();
-            if (first.getType() != JavaKeYLexer.IDENT) {
-                return ADTList.nil();
-            }
-            ParseContext<MixFixAst, Token> afterName = context.consumeToken();
-            if (afterName.hasFinished()
-                    || afterName.getCurrentToken().getType() != JavaKeYLexer.LBRACE) {
-                return ADTList.nil();
-            }
-            int start = context.getCurrentPosition();
-            ADTList<ParseContext<MixFixAst, Token>> states = ADTList.singleton(context);
-            states = consumeToken(states, JavaKeYLexer.IDENT);
-            states = consumeToken(states, JavaKeYLexer.LBRACE);
-            states = consumeUntil(states, JavaKeYLexer.SEMI);
-            states = consumeToken(states, JavaKeYLexer.RBRACE);
-            states = consumeToken(states, JavaKeYLexer.LPAREN);
-            states = consumeArguments(states);
-            return finishFallback(states, first, start);
-        }
-
-        private static ADTList<ParseContext<MixFixAst, Token>> consumeArguments(
-                ADTList<ParseContext<MixFixAst, Token>> states) {
-            ADTList<ParseContext<MixFixAst, Token>> result = ADTList.nil();
-            for (ParseContext<MixFixAst, Token> state : states) {
-                if (state.hasFinished()) {
-                    continue;
-                }
-                if (state.getCurrentToken().getType() == JavaKeYLexer.RPAREN) {
-                    result = result.cons(state.consumeToken());
-                } else {
-                    ADTList<ParseContext<MixFixAst, Token>> args = parseTerm(
-                        ADTList.singleton(state), 0);
-                    for (ParseContext<MixFixAst, Token> arg : args) {
-                        if (arg.hasFinished()) {
-                            continue;
-                        }
-                        if (arg.getCurrentToken().getType() == JavaKeYLexer.RPAREN) {
-                            result = result.cons(arg.consumeToken());
-                        } else if (arg.getCurrentToken().getType() == JavaKeYLexer.COMMA) {
-                            ADTList<ParseContext<MixFixAst, Token>> rest =
-                                consumeArguments(ADTList.singleton(arg.consumeToken()));
-                            for (ParseContext<MixFixAst, Token> r : rest) {
-                                result = result.cons(r);
-                            }
-                        }
-                    }
-                }
-            }
-            return result;
         }
     }
 

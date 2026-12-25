@@ -95,28 +95,21 @@ public class KeyIO {
     }
 
     /**
-     * Parses an expression from an already lexed token list using the mixfix parser. If the
-     * expression uses a construct the mixfix parser does not handle, the same tokens are parsed by
-     * the ANTLR grammar instead.
+     * Parses an expression from an already lexed token list using the mixfix parser.
      *
      * @param tokens the tokens to parse
      * @return the parsed term
      */
     public @NonNull JTerm parseExpression(@NonNull List<Token> tokens) {
-        ExpressionBuilder visitor = createExpressionBuilder();
         try {
-            JTerm t = visitor.parseExpressionWithMixFix(tokens);
-            warnings = visitor.getBuildingIssues();
-            return t;
-        } catch (MixFixException | MixFixFallbackException e) {
-            KeyAst.Term ctx = ParsingFacade.parseExpression(tokens);
-            return interpretExpression(ctx);
+            return parseExpressionWithMixFix(tokens);
+        } catch (MixFixException e) {
+            throw ExpressionBuilder.mixFixBuildingException(e);
         }
     }
 
     /**
-     * Parses an expression strictly through the mixfix parser without falling back to the ANTLR
-     * expression grammar.
+     * Parses an expression strictly through the mixfix parser.
      *
      * @param expr the expression text
      * @return the parsed term
@@ -128,8 +121,7 @@ public class KeyIO {
     }
 
     /**
-     * Parses an already lexed token list strictly through the mixfix parser and its expression
-     * translator.
+     * Parses an already lexed token list through the mixfix parser and its expression translator.
      *
      * @param tokens the tokens to parse
      * @return the parsed term
@@ -138,12 +130,7 @@ public class KeyIO {
     public @NonNull JTerm parseExpressionWithMixFix(@NonNull List<Token> tokens)
             throws MixFixException {
         ExpressionBuilder visitor = createExpressionBuilder();
-        JTerm term;
-        try {
-            term = visitor.parseExpressionWithMixFix(tokens);
-        } catch (MixFixFallbackException e) {
-            throw new MixFixException(e.getMessage(), null);
-        }
+        JTerm term = visitor.parseExpressionWithMixFix(tokens);
         warnings = visitor.getBuildingIssues();
         return term;
     }
@@ -156,7 +143,12 @@ public class KeyIO {
      * @return the parsed term
      */
     public @NonNull JTerm parseExpressionWithAntlr(@NonNull String expr) {
-        return interpretExpression(ParsingFacade.parseExpression(CharStreams.fromString(expr)));
+        ExpressionBuilder visitor = createExpressionBuilder();
+        visitor.setUseMixFixForTerms(false);
+        KeyAst.Term ctx = ParsingFacade.parseExpression(CharStreams.fromString(expr));
+        JTerm t = (JTerm) ctx.accept(visitor);
+        warnings = visitor.getBuildingIssues();
+        return t;
     }
 
     private ExpressionBuilder createExpressionBuilder() {
@@ -167,14 +159,6 @@ public class KeyIO {
         }
         return visitor;
     }
-
-    private JTerm interpretExpression(KeyAst.Term ctx) {
-        ExpressionBuilder visitor = createExpressionBuilder();
-        JTerm t = (JTerm) ctx.accept(visitor);
-        warnings = visitor.getBuildingIssues();
-        return t;
-    }
-
 
     /**
      * Given an input stream, this function returns a sequent if parsable.
