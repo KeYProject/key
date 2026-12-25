@@ -32,7 +32,7 @@ public class DebugLog {
     /**
      * The master switch to turn on and off.
      */
-    private static boolean DEBUG = true;
+    private static boolean DEBUG = false;
 
     /**
      * If enter and leave are unmatched, this fails. run this to check the
