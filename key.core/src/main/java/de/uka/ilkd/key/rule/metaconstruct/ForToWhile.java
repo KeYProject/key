@@ -9,15 +9,17 @@ import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
 
+import de.uka.ilkd.key.java.JavaTools;
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.ProgramElement;
+import de.uka.ilkd.key.java.ast.SourceElement;
 import de.uka.ilkd.key.java.ast.Statement;
+import de.uka.ilkd.key.java.ast.StatementBlock;
 import de.uka.ilkd.key.java.ast.statement.EnhancedFor;
 import de.uka.ilkd.key.java.ast.statement.LoopStatement;
 import de.uka.ilkd.key.java.visitor.JavaASTCollector;
-import de.uka.ilkd.key.java.visitor.ProgVarReplaceVisitor;
+import de.uka.ilkd.key.logic.JavaBlock;
 import de.uka.ilkd.key.logic.ProgramElementName;
-import de.uka.ilkd.key.logic.op.LocationVariable;
 import de.uka.ilkd.key.logic.op.ProgramVariable;
 import de.uka.ilkd.key.rule.inst.SVInstantiations;
 import de.uka.ilkd.key.speclang.LoopSpecification;
@@ -117,7 +119,7 @@ public class ForToWhile extends ProgramTransformer {
      */
     private static @Nullable LoopSpecification findSourceLoopInvariant(
             LoopStatement loop,
-            SVInstantiations svInst, Services services) {
+            SVInstantiations svInst) {
         var context = svInst.getContextInstantiation();
         if (context == null || context.activeStatementContext() == null) {
             return null;
@@ -135,7 +137,9 @@ public class ForToWhile extends ProgramTransformer {
         collector.start();
         for (var node : collector.getNodes()) {
             var candidate = (LoopStatement) node;
-            if (candidate.getLoopInvariant() != null && loopKey(candidate).equals(key)) {
+            if ((candidate.getLoopInvariant() != null
+                    || candidate.getExpandedLoopInvariant() != null)
+                    && loopKey(candidate).equals(key)) {
                 if (match != null) {
                     return null;
                 }
@@ -145,38 +149,62 @@ public class ForToWhile extends ProgramTransformer {
         if (match == null) {
             return null;
         }
-        if (match.getExpandedLoopInvariant() != null) {
-            return match.getExpandedLoopInvariant();
-        }
-        if (match.getLoopInvariant() != null) {
-            return match.getLoopInvariant();
-        }
+        return match.getExpandedLoopInvariant() != null
+                ? match.getExpandedLoopInvariant()
+                : match.getLoopInvariant();
+    }
 
-        // The source loop still uses the source parameter names; the loop in the proof has
-        // method-frame-renamed variables. Remap the specification through a fresh
-        // ProgVarReplaceVisitor so the invariant is expressed over the proof's variables.
-        Map<LocationVariable, LocationVariable> map = new LinkedHashMap<>();
-        var sourceVariables = new JavaASTCollector(match, ProgramVariable.class);
-        sourceVariables.start();
-        var targetVariables = new JavaASTCollector(loop, ProgramVariable.class);
-        targetVariables.start();
-        for (var source : sourceVariables.getNodes()) {
-            if (!(source instanceof LocationVariable sourceVariable)) {
-                continue;
-            }
-            String sourceName = sourceVariable.name().toString().replaceFirst("^_", "");
-            for (var target : targetVariables.getNodes()) {
-                if (target instanceof LocationVariable targetVariable
-                        && targetVariable.name().toString().replaceFirst("^_", "")
-                                .equals(sourceName)) {
-                    map.put(sourceVariable, targetVariable);
-                    break;
+    /**
+     * Returns the specification attached to the active loop of the program currently being
+     * transformed. This preserves specifications that were attached by an earlier transformer
+     * (for example, an enhanced-for elimination) but are lost when the rule pattern rebuilds the
+     * loop.
+     *
+     * @param svInst the current instantiations
+     * @return the active loop specification, or {@code null} if there is none
+     */
+    private static @Nullable LoopSpecification activeLoopInvariant(SVInstantiations svInst) {
+        var context = svInst.getContextInstantiation();
+        if (context == null || !(context.program() instanceof StatementBlock program)) {
+            return null;
+        }
+        SourceElement active = JavaTools.getActiveStatement(JavaBlock.createJavaBlock(program));
+        if (active instanceof LoopStatement loop) {
+            return loop.getLoopInvariant();
+        }
+        return null;
+    }
+
+    /**
+     * Returns the invariant of the sole enhanced-for loop in the active method that carries an
+     * invariant, or {@code null} if there is none or it is ambiguous.
+     *
+     * @param svInst the current instantiations
+     * @return the enhanced-for invariant, or {@code null}
+     */
+    private static @Nullable LoopSpecification sourceEnhancedForInvariant(
+            SVInstantiations svInst) {
+        var context = svInst.getContextInstantiation();
+        if (context == null || context.activeStatementContext() == null) {
+            return null;
+        }
+        var method = context.activeStatementContext().getMethodContext();
+        if (method == null || method.getBody() == null) {
+            return null;
+        }
+        var collector = new JavaASTCollector(method.getBody(), EnhancedFor.class);
+        collector.start();
+        LoopSpecification result = null;
+        for (var node : collector.getNodes()) {
+            var inv = ((EnhancedFor) node).getLoopInvariant();
+            if (inv != null) {
+                if (result != null) {
+                    return null;
                 }
+                result = inv;
             }
         }
-        var replacer = new ProgVarReplaceVisitor(match, map, services);
-        replacer.start();
-        return ((LoopStatement) replacer.result()).getLoopInvariant();
+        return result;
     }
 
     /**
@@ -207,31 +235,24 @@ public class ForToWhile extends ProgramTransformer {
                     targetVariables.put(pv.name().toString(), pv);
                 }
             }
-            var method =
-                svInst.getContextInstantiation().activeStatementContext().getMethodContext();
-            if (method != null && method.getBody() != null) {
-                var collector = new JavaASTCollector(method.getBody(), EnhancedFor.class);
-                collector.start();
-                for (var node : collector.getNodes()) {
-                    var inv = ((EnhancedFor) node).getLoopInvariant();
-                    if (inv != null) {
-                        if (sourceInvariant != null) {
-                            sourceInvariant = null;
-                            break;
-                        }
-                        sourceInvariant = inv;
-                    }
+        }
+        if (pe instanceof LoopStatement loop) {
+            if (loop.getLoopInvariant() == null) {
+                sourceInvariant = activeLoopInvariant(svInst);
+                if (sourceInvariant == null) {
+                    sourceInvariant = findSourceLoopInvariant(loop, svInst);
+                }
+            } else {
+                // Enhanced-for elimination can attach an invariant whose terms still refer to
+                // the source array variable. Remember that variable so the for-to-while
+                // remapping can translate it to the generated array copy.
+                var enhancedForInvariant = sourceEnhancedForInvariant(svInst);
+                if (enhancedForInvariant != null
+                        && enhancedForInvariant.getLoop() instanceof EnhancedFor ef
+                        && ef.getGuardExpression() instanceof ProgramVariable pv) {
+                    arraySource = pv;
                 }
             }
-        }
-        if (sourceInvariant == null && pe instanceof LoopStatement loop
-                && loop.getLoopInvariant() == null) {
-            sourceInvariant = findSourceLoopInvariant(loop, svInst, services);
-        }
-        if (sourceInvariant != null
-                && sourceInvariant.getLoop() instanceof EnhancedFor ef
-                && ef.getGuardExpression() instanceof ProgramVariable pv) {
-            arraySource = pv;
         }
         Set<String> parameterNames = new LinkedHashSet<>();
         String methodName = null;
