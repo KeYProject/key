@@ -23,9 +23,9 @@ final class Mapping extends Record {
             from = "abc";
             to = "def";
         }
-        //Created by RecordClassBuilder.java:242
+        //Created by RecordClassBuilder.java:247
         this.from = from;
-        //Created by RecordClassBuilder.java:242
+        //Created by RecordClassBuilder.java:247
         this.to = to;
     }
 
@@ -84,9 +84,9 @@ final class Mapping extends Record {
             from = "abc";
             to = "def";
         }
-        //Created by RecordClassBuilder.java:242
+        //Created by RecordClassBuilder.java:247
         this.from = from;
-        //Created by RecordClassBuilder.java:242
+        //Created by RecordClassBuilder.java:247
         this.to = to;
     }
 
