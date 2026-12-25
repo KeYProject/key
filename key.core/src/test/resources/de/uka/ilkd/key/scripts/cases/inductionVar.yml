@@ -1,0 +1,5 @@
+name: inductionVar
+key: |
+  \problem { ==> \forall int n; (n >= 0 -> n >= 0) }
+script: |
+  induction var=k "k >= 0";

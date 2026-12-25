@@ -1,0 +1,83 @@
+\profile "Java Profile";
+
+\settings {
+"#Proof-Settings-Config-File
+#Wed Apr 12 13:14:33 CEST 2023
+[Labels]UseOriginLabels=true
+[StrategyProperty]QUERYAXIOM_OPTIONS_KEY=QUERYAXIOM_ON
+[SMTSettings]invariantForall=false
+[Strategy]ActiveStrategy=JavaCardDLStrategy
+[StrategyProperty]USER_TACLETS_OPTIONS_KEY1=USER_TACLETS_OFF
+[StrategyProperty]QUANTIFIERS_OPTIONS_KEY=QUANTIFIERS_NON_SPLITTING_WITH_PROGS
+[StrategyProperty]USER_TACLETS_OPTIONS_KEY2=USER_TACLETS_OFF
+[Choice]DefaultChoices=JavaCard-JavaCard\\:on, Strings-Strings\\:on, assertions-assertions\\:on, bigint-bigint\\:on, floatRules-floatRules\\:strictfpOnly, initialisation-initialisation\\:disableStaticInitialisation, intRules-intRules\\:arithmeticSemanticsIgnoringOF, integerSimplificationRules-integerSimplificationRules\\:full, javaLoopTreatment-javaLoopTreatment\\:efficient, mergeGenerateIsWeakeningGoal-mergeGenerateIsWeakeningGoal\\:off, methodExpansion-methodExpansion\\:modularOnly, modelFields-modelFields\\:showSatisfiability, moreSeqRules-moreSeqRules\\:on, optimisedSelectRules-optimisedSelectRules\\:on, permissions-permissions\\:off, programRules-programRules\\:Java, reach-reach\\:on, runtimeExceptions-runtimeExceptions\\:ban, sequences-sequences\\:on, wdChecks-wdChecks\\:off, wdOperator-wdOperator\\:L
+[StrategyProperty]LOOP_OPTIONS_KEY=LOOP_INVARIANT
+[StrategyProperty]INF_FLOW_CHECK_PROPERTY=INF_FLOW_CHECK_FALSE
+[SMTSettings]UseBuiltUniqueness=false
+[SMTSettings]explicitTypeHierarchy=false
+[SMTSettings]instantiateHierarchyAssumptions=true
+[StrategyProperty]NON_LIN_ARITH_OPTIONS_KEY=NON_LIN_ARITH_DEF_OPS
+[SMTSettings]SelectedTaclets=
+[StrategyProperty]DEP_OPTIONS_KEY=DEP_ON
+[StrategyProperty]AUTO_INDUCTION_OPTIONS_KEY=AUTO_INDUCTION_OFF
+[Strategy]MaximumNumberOfAutomaticApplications=10000
+[StrategyProperty]STOPMODE_OPTIONS_KEY=STOPMODE_DEFAULT
+[StrategyProperty]CLASS_AXIOM_OPTIONS_KEY=CLASS_AXIOM_FREE
+[SMTSettings]useConstantsForBigOrSmallIntegers=true
+[StrategyProperty]MPS_OPTIONS_KEY=MPS_MERGE
+[StrategyProperty]SYMBOLIC_EXECUTION_NON_EXECUTION_BRANCH_HIDING_OPTIONS_KEY=SYMBOLIC_EXECUTION_NON_EXECUTION_BRANCH_HIDING_OFF
+[StrategyProperty]QUERY_NEW_OPTIONS_KEY=QUERY_OFF
+[SMTSettings]useUninterpretedMultiplication=true
+[StrategyProperty]BLOCK_OPTIONS_KEY=BLOCK_CONTRACT_INTERNAL
+[StrategyProperty]METHOD_OPTIONS_KEY=METHOD_CONTRACT
+[StrategyProperty]USER_TACLETS_OPTIONS_KEY3=USER_TACLETS_OFF
+[SMTSettings]maxGenericSorts=2
+[Strategy]Timeout=-1
+[StrategyProperty]VBT_PHASE=VBT_SYM_EX
+[SMTSettings]integersMinimum=-2147483645
+[SMTSettings]integersMaximum=2147483645
+"
+}
+
+\proofObligation {
+	"name": "sumToBsum_ge_lt",
+	"class": "de.uka.ilkd.key.taclettranslation.lemma.TacletProofObligationInput",
+ }
+
+\proofScript {
+cut "f_lo <= f_hi";
+
+// Branch: f_lo > f_hi -- both sides range over an empty interval and are 0.
+select branch="CUT: leq(f_lo, f_hi) FALSE";
+rule "sum_ge_lt_def";
+rule "bsum_def";
+auto;
+
+// Branch: f_lo <= f_hi -- induction over the interval length nv.
+select branch="CUT: leq(f_lo, f_hi) TRUE";
+induction var=nv "sum{int v_x;}(\if (v_x >= f_lo & v_x < f_lo + nv) \then (TRUE) \else (FALSE), f_t1(v_x)) = bsum{int v_x;}(f_lo, f_lo + nv, f_t1(v_x))";
+
+// Use Case: nv := f_hi - f_lo, which is non-negative on this branch.
+select branch="Use Case";
+instantiate var=nv with=(f_hi - f_lo);
+auto;
+
+// Base Case: nv = 0; the interval [f_lo, f_lo) is empty on both sides.
+// The original goal is not needed here; hide it to avoid ambiguities.
+select branch="Base Case";
+rule "hide_right" formula="sum{int v_x;}(\if (v_x >= f_lo & v_x < f_hi) \then (TRUE) \else (FALSE), f_t1(v_x)) = bsum{int v_x;}(f_lo, f_hi, f_t1(v_x))";
+rule "sum_ge_lt_def";
+rule "bsum_def";
+auto;
+
+// Step Case: unfold the property by one step on both sides and use the
+// induction hypothesis.
+select branch="Step Case";
+rule "hide_right" formula="sum{int v_x;}(\if (v_x >= f_lo & v_x < f_hi) \then (TRUE) \else (FALSE), f_t1(v_x)) = bsum{int v_x;}(f_lo, f_hi, f_t1(v_x))";
+rule "allRight";
+rule "sum_ge_lt_def" occ=1;
+rule "bsum_def" occ=1;
+rule "impRight";
+rule "andLeft";
+auto;
+}

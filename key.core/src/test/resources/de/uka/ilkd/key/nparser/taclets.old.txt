@@ -1,6 +1,6 @@
 # This files contains representation of taclets, which are accepted and revised.
 # Each taclet is printed in parseable KeY rule syntax.
-# Date: Tue Dec 08 14:06:45 CET 2026
+# Date: Fri Dec 25 14:13:44 CET 2026
 
 == abortJavaCardTransactionAPI (abortJavaCardTransactionAPI) =========================================
 \rules (programRules:Java & JavaCard:on) {
@@ -48569,6 +48569,36 @@ subst_to_eq_for {
                      sum{x;}(\if (  geq(x, lo)
                                   & lt(x,
                                        sub(hi, Z(1(#)))))
+                                 \then (TRUE)
+                                 \else (FALSE),
+                             t1)))
+          \else (Z(0(#)))
+    )
+  };
+}
+-----------------------------------------------------
+== sum_le_def (sum_le_def) =========================================
+\rules (integerSimplificationRules:full) {
+  sum_le_def {
+    \schemaVar \term int hi;
+    \schemaVar \term int lo;
+    \schemaVar \term int t1;
+    \schemaVar \variables int x;
+
+    \find(
+       sum{x;}(\if (geq(x, lo) & leq(x, hi))
+                   \then (TRUE)
+                   \else (FALSE),
+               t1)
+    )
+
+    \varcond(\notFreeIn(x, hi), \notFreeIn(x, lo))
+    \replacewith(
+      \if (leq(lo, hi))
+          \then (add({\subst x;hi}t1,
+                     sum{x;}(\if (  geq(x, lo)
+                                  & leq(x,
+                                        sub(hi, Z(1(#)))))
                                  \then (TRUE)
                                  \else (FALSE),
                              t1)))
