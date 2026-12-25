@@ -27,8 +27,10 @@ import org.key_project.logic.Namespace;
 import org.key_project.logic.op.sv.SchemaVariable;
 import org.key_project.prover.sequent.Sequent;
 
+import edu.kit.kastel.formal.mixfix.MixFixException;
 import org.antlr.v4.runtime.CharStream;
 import org.antlr.v4.runtime.CharStreams;
+import org.antlr.v4.runtime.Token;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -88,16 +90,86 @@ public class KeyIO {
      * @throws BuildingException if an unrecoverable error during construction or parsing happened
      */
     public @NonNull JTerm parseExpression(@NonNull CharStream stream) {
-        KeyAst.Term ctx = ParsingFacade.parseExpression(stream);
-        return interpretExpression(ctx);
+        List<Token> tokens = ParsingFacade.lexTokens(stream);
+        return parseExpression(tokens);
     }
 
-    private JTerm interpretExpression(KeyAst.Term ctx) {
+    /**
+     * Parses an expression from an already lexed token list using the mixfix parser. If the
+     * expression uses a construct the mixfix parser does not handle, the same tokens are parsed by
+     * the ANTLR grammar instead.
+     *
+     * @param tokens the tokens to parse
+     * @return the parsed term
+     */
+    public @NonNull JTerm parseExpression(@NonNull List<Token> tokens) {
+        ExpressionBuilder visitor = createExpressionBuilder();
+        try {
+            JTerm t = visitor.parseExpressionWithMixFix(tokens);
+            warnings = visitor.getBuildingIssues();
+            return t;
+        } catch (MixFixException | MixFixFallbackException e) {
+            KeyAst.Term ctx = ParsingFacade.parseExpression(tokens);
+            return interpretExpression(ctx);
+        }
+    }
+
+    /**
+     * Parses an expression strictly through the mixfix parser without falling back to the ANTLR
+     * expression grammar.
+     *
+     * @param expr the expression text
+     * @return the parsed term
+     * @throws MixFixException if the mixfix parser does not accept the input
+     */
+    public @NonNull JTerm parseExpressionWithMixFix(@NonNull String expr) throws MixFixException {
+        List<Token> tokens = ParsingFacade.lexTokens(CharStreams.fromString(expr));
+        return parseExpressionWithMixFix(tokens);
+    }
+
+    /**
+     * Parses an already lexed token list strictly through the mixfix parser and its expression
+     * translator.
+     *
+     * @param tokens the tokens to parse
+     * @return the parsed term
+     * @throws MixFixException if the mixfix parser does not accept the token list
+     */
+    public @NonNull JTerm parseExpressionWithMixFix(@NonNull List<Token> tokens)
+            throws MixFixException {
+        ExpressionBuilder visitor = createExpressionBuilder();
+        JTerm term;
+        try {
+            term = visitor.parseExpressionWithMixFix(tokens);
+        } catch (MixFixFallbackException e) {
+            throw new MixFixException(e.getMessage(), null);
+        }
+        warnings = visitor.getBuildingIssues();
+        return term;
+    }
+
+    /**
+     * Parses an expression through the ANTLR expression grammar and the existing visitor, bypassing
+     * the mixfix parser. Intended as reference path for validation and benchmarks.
+     *
+     * @param expr the expression text
+     * @return the parsed term
+     */
+    public @NonNull JTerm parseExpressionWithAntlr(@NonNull String expr) {
+        return interpretExpression(ParsingFacade.parseExpression(CharStreams.fromString(expr)));
+    }
+
+    private ExpressionBuilder createExpressionBuilder() {
         ExpressionBuilder visitor = new ExpressionBuilder(services, nss);
         visitor.setAbbrevMap(abbrevMap);
         if (schemaNamespace != null) {
             visitor.setSchemaVariables(schemaNamespace);
         }
+        return visitor;
+    }
+
+    private JTerm interpretExpression(KeyAst.Term ctx) {
+        ExpressionBuilder visitor = createExpressionBuilder();
         JTerm t = (JTerm) ctx.accept(visitor);
         warnings = visitor.getBuildingIssues();
         return t;
