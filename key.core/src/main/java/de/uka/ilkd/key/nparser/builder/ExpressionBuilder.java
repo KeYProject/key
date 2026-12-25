@@ -33,7 +33,6 @@ import de.uka.ilkd.key.pp.AbbrevMap;
 import de.uka.ilkd.key.proof.calculus.JavaDLSequentKit;
 import de.uka.ilkd.key.util.Debug;
 import de.uka.ilkd.key.util.ExceptionTools;
-import de.uka.ilkd.key.util.LimitedObservers;
 import de.uka.ilkd.key.util.parsing.BuildingException;
 import de.uka.ilkd.key.util.parsing.BuildingExceptions;
 import de.uka.ilkd.key.util.parsing.BuildingIssue;
@@ -1421,7 +1420,8 @@ public class ExpressionBuilder extends DefaultBuilder {
             op = lookupVarfuncId(ctx, varfuncid,
                 null);
             if (ObserverFunction.class.isAssignableFrom(op.getClass())) {
-                op = LimitedObservers.limitObs((ObserverFunction) op, getServices()).first;
+                op = getServices().getLimitedObservers().limitObs((ObserverFunction) op,
+                    getServices()).first;
             } else {
                 semanticError(ctx, "Cannot can be limited: " + op);
             }
@@ -1716,7 +1716,8 @@ public class ExpressionBuilder extends DefaultBuilder {
             firstName = firstName.substring(0, firstName.length() - 5);
             op = lookupVarfuncId(ctx, sortId + "::" + firstName, null);
             if (ObserverFunction.class.isAssignableFrom(op.getClass())) {
-                op = LimitedObservers.limitObs((ObserverFunction) op, getServices()).first;
+                op = getServices().getLimitedObservers().limitObs((ObserverFunction) op,
+                    getServices()).first;
             } else {
                 semanticError(ctx, "Cannot can be limited: " + op);
             }
