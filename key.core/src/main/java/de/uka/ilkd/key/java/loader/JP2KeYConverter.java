@@ -28,7 +28,6 @@ import de.uka.ilkd.key.java.ast.expression.operator.*;
 import de.uka.ilkd.key.java.ast.reference.*;
 import de.uka.ilkd.key.java.ast.statement.*;
 import de.uka.ilkd.key.java.transformations.ConstantExpressionEvaluator;
-import de.uka.ilkd.key.java.transformations.pipeline.JMLTransformer;
 import de.uka.ilkd.key.java.transformations.pipeline.TransformationPipelineServices;
 import de.uka.ilkd.key.ldt.HeapLDT;
 import de.uka.ilkd.key.ldt.JavaDLTheory;
@@ -513,8 +512,8 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
      */
     @Nullable
     private static Node jmlWrapperOf(Node n) {
-        return n.containsData(JMLTransformer.KEY_JML_WRAPPER)
-                ? n.getData(JMLTransformer.KEY_JML_WRAPPER)
+        return n.containsData(JmlDataKeys.KEY_JML_WRAPPER)
+                ? n.getData(JmlDataKeys.KEY_JML_WRAPPER)
                 : null;
     }
 
@@ -1553,7 +1552,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
                 isInInterface);
         // Model method contracts and the method definition live on the JmlMethodDeclaration
         // wrapper; for regular methods the MethodDeclaration node itself carries the contracts
-        // (CallableDeclaration is a NodeWithContracts). The pipeline (JMLTransformer) unwraps
+        // (CallableDeclaration is a NodeWithContracts). The pipeline (JmlAstPreparation) unwraps
         // the wrapper into a regular member and remembers it on the inner declaration, so the
         // wrapper is looked up from there first.
         Node contractCarrier = jmlWrapper;

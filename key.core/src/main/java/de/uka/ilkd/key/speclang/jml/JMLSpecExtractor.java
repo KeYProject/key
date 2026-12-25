@@ -384,7 +384,7 @@ public final class JMLSpecExtractor implements SpecExtractor {
             throws SLTranslationException {
         // Resolve the JMLtk JmlMergePointStmt through the mapping: it carries the merge point
         // metadata from which the textual merge contract is re-derived. For merge points that
-        // JMLtk left unparsed, the JMLTransformer parsed KeY's legacy merge-point syntax locally
+        // JMLtk left unparsed, the JmlAstPreparation parsed KeY's legacy merge-point syntax locally
         // and synthesized the JmlMergePointStmt.
         Node jmlNode = mapping().nodeFromKeY(mps);
         if (jmlNode instanceof JmlMergePointStmt jms) {

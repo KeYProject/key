@@ -12,7 +12,7 @@ import com.github.javaparser.ast.jml.stmt.JmlExpressionStmt;
  * Helper class for marking {@code assert}/{@code assume}/{@code set} statements
  * in the JMLtk AST during the JML transformation.
  * <p>
- * The transformation ({@code JMLTransformer}) self-marks the respective nodes with these data
+ * The transformation ({@code JmlAstPreparation}) self-marks the respective nodes with these data
  * keys; the KeY loader ({@code JP2KeYConverter}) later reads them to create the corresponding
  * KeY AST statements.
  *

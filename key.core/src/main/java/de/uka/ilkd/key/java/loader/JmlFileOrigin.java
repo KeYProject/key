@@ -11,8 +11,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-import de.uka.ilkd.key.java.transformations.pipeline.JMLTransformer;
-
 import com.github.javaparser.Range;
 import com.github.javaparser.ast.CompilationUnit;
 import com.github.javaparser.ast.Modifier;
@@ -26,7 +24,7 @@ import com.github.javaparser.ast.stmt.BlockStmt;
 /**
  * Keeps the file of the JML that {@link CompilationUnitMerger} moved from a {@code .jml} file into
  * a Java compilation unit. The JML comments carry the file under
- * {@link JMLTransformer#KEY_SOURCE_FILE}; the JML AST that is translated from them does not. Its
+ * {@link JmlDataKeys#KEY_SOURCE_FILE}; the JML AST that is translated from them does not. Its
  * nodes are recognized by their position inside the comments.
  */
 public final class JmlFileOrigin {
@@ -53,8 +51,8 @@ public final class JmlFileOrigin {
     public static JmlFileOrigin of(CompilationUnit unit) {
         var result = new JmlFileOrigin(unit);
         unit.walk(node -> {
-            if (node.containsData(JMLTransformer.KEY_SOURCE_FILE)) {
-                URI file = node.getData(JMLTransformer.KEY_SOURCE_FILE);
+            if (node.containsData(JmlDataKeys.KEY_SOURCE_FILE)) {
+                URI file = node.getData(JmlDataKeys.KEY_SOURCE_FILE);
                 if (node instanceof JmlDocContainer comment) {
                     comment.getJmlComments().forEach(doc -> result.add(doc, file));
                 } else if (node instanceof Modifier modifier
@@ -95,7 +93,7 @@ public final class JmlFileOrigin {
         unit.walk(node -> {
             if (isJmlNode(node)) {
                 node.getRange().flatMap(this::fileAt).ifPresent(
-                    file -> node.setData(JMLTransformer.KEY_SOURCE_FILE, file));
+                    file -> node.setData(JmlDataKeys.KEY_SOURCE_FILE, file));
             }
         });
     }
