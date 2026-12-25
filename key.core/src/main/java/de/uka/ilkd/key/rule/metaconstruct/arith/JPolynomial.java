@@ -87,12 +87,13 @@ public class JPolynomial {
         public ImmutableList<Monomial> parts = ImmutableList.nil();
         private final Services services;
         private final TypeConverter tc;
+        private final IntegerLDT intLDT;
         private final Operator numbers, add;
 
         public Analyser(final Services services) {
             this.services = services;
             this.tc = services.getTypeConverter();
-            final IntegerLDT intLDT = tc.getIntegerLDT();
+            this.intLDT = tc.getIntegerLDT();
             numbers = intLDT.getNumberSymbol();
             add = intLDT.getAdd();
         }
@@ -102,7 +103,7 @@ public class JPolynomial {
             if (op == add) {
                 analyse(polynomial.sub(0));
                 analyse(polynomial.sub(1));
-            } else if (op == numbers) {
+            } else if (op == numbers && intLDT.isNumberLiteral(polynomial.sub(0))) {
                 final BigInteger c = new BigInteger(
                     convertToDecimalString(polynomial));
                 constantPart = constantPart.add(c);

@@ -77,11 +77,12 @@ public class JMonomial {
         public BigInteger coeff = BigInteger.ONE;
         public ImmutableList<Term> parts = ImmutableList.nil();
         private final Services services;
+        private final IntegerLDT integerLDT;
         private final Operator numbers, mul;
 
         public Analyser(final Services services) {
             this.services = services;
-            final IntegerLDT integerLDT = services.getTypeConverter().getIntegerLDT();
+            this.integerLDT = services.getTypeConverter().getIntegerLDT();
             numbers = integerLDT.getNumberSymbol();
             mul = integerLDT.getMul();
         }
@@ -90,7 +91,8 @@ public class JMonomial {
             if (monomial.op() == mul) {
                 analyse(monomial.sub(0));
                 analyse(monomial.sub(1));
-            } else if (monomial.op() == numbers) {
+            } else if (monomial.op() == numbers
+                    && integerLDT.isNumberLiteral(monomial.sub(0))) {
                 final BigInteger c = new BigInteger(
                     services.getTypeConverter().getIntegerLDT().convertToDecimalString(monomial));
                 coeff = coeff.multiply(c);

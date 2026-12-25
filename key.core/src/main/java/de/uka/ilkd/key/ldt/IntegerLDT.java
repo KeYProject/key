@@ -288,7 +288,8 @@ public final class IntegerLDT extends LDT implements IIntLdt {
      *
      * @param term an integer literal
      * @return the decimal digits, preceded by {@code -} for a negative literal
-     * @throws NumberFormatException if the top operator below the updates is not {@code Z}
+     * @throws NumberFormatException if the term below the updates is not an integer literal, i.e.
+     *         the number symbol applied to a number literal (see {@link #isNumberLiteral(Term)})
      */
     public String convertToDecimalString(Term term) {
         JTerm t = TermBuilder.goBelowUpdates((JTerm) term);
@@ -297,6 +298,13 @@ public final class IntegerLDT extends LDT implements IIntLdt {
             throw new NumberFormatException();
         }
         t = TermBuilder.goBelowUpdates(t.sub(0));
+        if (!isNumberLiteral(t)) {
+            // The number symbol may also be applied to a non-literal, e.g. to a free variable of
+            // the number sort as it occurs in taclet lemma obligations. Decoding would walk off
+            // the term; report the documented exception instead (see #4129).
+            LOGGER.debug("Cannot convert to number: {}", term);
+            throw new NumberFormatException();
+        }
 
         boolean neg = false;
         while (t.op() == getNegativeNumberSign()) {
