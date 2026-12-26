@@ -428,6 +428,32 @@ public class ExpressionBuilder extends DefaultBuilder {
         return updateOrigin(getTermFactory().createTerm(op), ctx, services);
     }
 
+    /**
+     * Builds the sequence terms of the pretty-printed syntax: {@code ⟨⟩} becomes
+     * {@code seqEmpty}, {@code ⟨t⟩} becomes {@code seqSingleton(t)}, and
+     * {@code ⟨t1, t2, ...⟩} becomes the corresponding concatenation of singletons. Sequence
+     * concatenation is also printed as the ordinary infix {@code +}, which is resolved by
+     * {@link #visitWeak_arith_term}.
+     */
+    @Override
+    public Object visitSeq_term(JavaKeYParser.Seq_termContext ctx) {
+        SeqLDT seqLDT = services.getTypeConverter().getSeqLDT();
+        if (ctx.t.isEmpty()) {
+            return updateOrigin(getTermFactory().createTerm(seqLDT.getSeqEmpty()), ctx, services);
+        }
+        JTerm element = accept(ctx.t.get(0));
+        return capsulateTf(ctx, ctx.t.get(0), () -> {
+            JTerm result = getTermFactory().createTerm(seqLDT.getSeqSingleton(), element);
+            for (int i = 1; i < ctx.t.size(); i++) {
+                JTerm next = accept(ctx.t.get(i));
+                JTerm singleton =
+                    getTermFactory().createTerm(seqLDT.getSeqSingleton(), next);
+                result = getTermFactory().createTerm(seqLDT.getSeqConcat(), result, singleton);
+            }
+            return result;
+        });
+    }
+
     @Override
     public Object visitStrong_arith_term_2(JavaKeYParser.Strong_arith_term_2Context ctx) {
         if (ctx.b.isEmpty()) { // fast path
