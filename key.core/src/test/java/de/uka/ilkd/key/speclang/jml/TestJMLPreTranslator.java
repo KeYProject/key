@@ -46,6 +46,32 @@ public class TestJMLPreTranslator {
     }
 
     @Test
+    public void testSemicolonInParentheses() {
+        lex("ensures (\\forall int i; true; f(i));", ENSURES, WS, LPAREN, FORALL, WS, INT, WS,
+            IDENT, SEMI, WS, TRUE, SEMI, WS, IDENT, LPAREN, IDENT, RPAREN, RPAREN, SEMI_TOPLEVEL,
+            EOF);
+    }
+
+    @Test
+    public void testParenthesesOfIf() {
+        lex("if (f(x)) return x;", IF, WS, LPAREN, IDENT, LPAREN, IDENT, RPAREN, RPAREN, WS, RETURN,
+            WS, IDENT, SEMI_TOPLEVEL, EOF);
+    }
+
+    /**
+     * ANTLR stores the start state of a mode only if no rule of the mode begins with a predicate.
+     * Otherwise it computes the start state again for every token.
+     */
+    @Test
+    public void testStartStatesAreStored() {
+        JmlLexer lexer = JmlFacade.createLexer("ensures s == \"a\" /* comment */;");
+        lexer.getAllTokens();
+        for (int mode = 0; mode < lexer.getModeNames().length; mode++) {
+            assertNotNull(lexer.getInterpreter().getDFA(mode).s0, lexer.getModeNames()[mode]);
+        }
+    }
+
+    @Test
     public void testLexer1() {
         String in = """
                 /*@ normal_behavior

@@ -21,6 +21,8 @@ lexer grammar JmlLexer;
    private void incrBracket() { bracketLevel++;}
    private void decrBracket() { bracketLevel--;}
 
+   // Predicates stand behind the first characters of a rule. If a rule begins with a predicate,
+   // ANTLR computes the start state of its mode again for every token.
    boolean semicolonOnToplevel() { return bracketLevel==0 && bracesLevel == 0 && parenthesisLevel==0; }
    boolean parensEnd() { return parenthesisLevel == 1 && parensEndExpr; }
 
@@ -162,11 +164,11 @@ C_COLON: ':' -> type(COLON);
 C_DOT: '.' -> type(DOT);
 C_COMMA: ',' -> type(COMMA);
 
-SL_COMMENT: {jmlMarkerDecision.isComment("//")}? ('//' ('\n'|'\r'|EOF) | '//' ~'@' ~('\n'|'\r')*) -> channel(HIDDEN);
-ML_COMMENT: {jmlMarkerDecision.isComment("/*")}? '/*' -> more, pushMode(mlComment);
+SL_COMMENT: '//' {jmlMarkerDecision.isComment()}? ('\n'|'\r'|EOF | ~'@' ~('\n'|'\r')*) -> channel(HIDDEN);
+ML_COMMENT: '/*' {jmlMarkerDecision.isComment()}? -> more, pushMode(mlComment);
 
-JML_SL_START: {!jmlMarkerDecision.isComment("//")}? '//' ([+-] [a-zA-Z_0-9]*)* '@' -> channel(HIDDEN);
-JML_ML_START: {!jmlMarkerDecision.isComment("/*")}?'/*' ([+-] [a-zA-Z_0-9]*)* '@' -> channel(HIDDEN);
+JML_SL_START: '//' {!jmlMarkerDecision.isComment()}? ([+-] [a-zA-Z_0-9]*)* '@' -> channel(HIDDEN);
+JML_ML_START: '/*' {!jmlMarkerDecision.isComment()}? ([+-] [a-zA-Z_0-9]*)* '@' -> channel(HIDDEN);
 
 ERROR_CHAR: .;
 
@@ -332,8 +334,8 @@ WORKINGSPACE: '\\working_space';
 E_JML_SL_START: '//@' -> type(JML_SL_START), channel(HIDDEN);
 E_JML_ML_START: '/*@' -> type(JML_ML_START), channel(HIDDEN);
 E_JML_ML_END: '*/' -> channel(HIDDEN);
-E_SL_COMMENT: {jmlMarkerDecision.isComment("//")}? ('//' ('\n'|'\r'|EOF) | '//' ~'@' ~('\n'|'\r')*) -> type(COMMENT), channel(HIDDEN);
-E_ML_COMMENT: {jmlMarkerDecision.isComment("/*")}? '/*' -> more, pushMode(mlComment);
+E_SL_COMMENT: '//' {jmlMarkerDecision.isComment()}? ('\n'|'\r'|EOF | ~'@' ~('\n'|'\r')*) -> type(COMMENT), channel(HIDDEN);
+E_ML_COMMENT: '/*' {jmlMarkerDecision.isComment()}? -> more, pushMode(mlComment);
 
 AND: '&';
 BITWISENOT: '~';
@@ -371,14 +373,14 @@ GT: '>';
 LT: '<';
 
 LPAREN:               '(' {incrParen();};
-RPAREN_TOPLEVEL:      {   parensEnd() }? ')' { decrParen(); parensEndExpr = false; } -> type(RPAREN), popMode;
-RPAREN:               { ! parensEnd() }? ')' { decrParen(); };
+RPAREN_TOPLEVEL:      ')' {   parensEnd() }? { decrParen(); parensEndExpr = false; } -> type(RPAREN), popMode;
+RPAREN:               ')' { ! parensEnd() }? { decrParen(); };
 LBRACE:               '{' {incrBrace();};
 RBRACE:               '}' {decrBrace();};
 LBRACKET:             '[' {incrBracket();};
 RBRACKET:             ']' {decrBracket();};
-SEMI_TOPLEVEL:        {   semicolonOnToplevel()}? ';' -> popMode; //jump back to contract mode
-SEMI:                 { ! semicolonOnToplevel()}? ';';
+SEMI_TOPLEVEL:        ';' {   semicolonOnToplevel()}? -> popMode; //jump back to contract mode
+SEMI:                 [;] { ! semicolonOnToplevel()}?; // [;] instead of ';' keeps ';' as the name of SEMICOLON in error messages
 
 fragment LETTER: 'a'..'z' | 'A'..'Z' | '_' | '$';
 

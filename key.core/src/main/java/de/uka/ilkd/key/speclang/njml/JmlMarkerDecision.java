@@ -19,7 +19,7 @@ import org.jspecify.annotations.NonNull;
  *
  * @author Alexander Weigl
  * @version 1 (9/24/21)
- * @see #isComment(String)
+ * @see #isComment()
  */
 public class JmlMarkerDecision {
     private final JmlLexer lexer;
@@ -51,12 +51,11 @@ public class JmlMarkerDecision {
     }
 
     /**
-     * Lookahead for determining if we are at the start of comment and not a "JML
-     * expectedCommentStart".
+     * Returns whether a comment is a Java comment or an inactive JML comment. The lexer has read
+     * the start of the comment, "//" or "/*".
      * <p>
      * This method reads from the input stream to check the annotation markers between the comment
-     * start and the "@" This method returns true for expectedCommentStart "//" if we the comment
-     * begins with
+     * start and the "@". It returns true if the comment begins with
      * <ul>
      * <li>"//" + End-of-line
      * <li>"// "
@@ -68,8 +67,8 @@ public class JmlMarkerDecision {
      * <p>
      * (same for "/*")
      * <p>
-     * It returns true if expectedCommentStart is followed by a sequence of "+", "-" or Java
-     * identifier characters, and then "@" and the sequence does not contain "-key".
+     * If a sequence of "+", "-" or Java identifier characters stands between the comment start and
+     * the "@", the result is the negation of {@link #isActiveJmlSpec(String)} for the sequence.
      * <p>
      * It implements JML Ref Manual 4.4: <quote> An annotation-key is a + or - sign followed by an
      * ident (see section 4.6 Tokens). Note that no white space can appear within, before, or after
@@ -88,18 +87,13 @@ public class JmlMarkerDecision {
      * <p>
      * This method resets the position on the input stream (mark/rewind).
      *
-     * @return true if lexer is at a comment, and not in front of a JML specification.
+     * @return true if the lexer is in a comment, and not in a JML specification.
      */
-    public boolean isComment(String expectedCommentStart) {
+    public boolean isComment() {
         int mark = lexer._input.mark();
         int startPos = lexer._input.index();
 
         try {
-            // matching the expected start of the comment
-            if (consume(expectedCommentStart)) {
-                return false;
-            }
-
             // consume until '@' is hit, or else it is not a JML comment
             StringBuilder markerBuilder = new StringBuilder();
             while (true) {
@@ -117,17 +111,6 @@ public class JmlMarkerDecision {
             lexer._input.seek(startPos);
             lexer._input.release(mark);
         }
-    }
-
-    private boolean consume(String str) {
-        for (int i = 0; i < str.length(); i++) {
-            if (lexer._input.LA(1) == str.charAt(i)) {
-                lexer._input.consume();
-            } else {
-                return true;
-            }
-        }
-        return false;
     }
 
     /**
