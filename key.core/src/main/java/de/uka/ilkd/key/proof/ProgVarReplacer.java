@@ -287,6 +287,10 @@ public final class ProgVarReplacer {
     public ProgramElement replace(ProgramElement pe) {
         ProgVarReplaceVisitor pvrv = new ProgVarReplaceVisitor(pe, map, false, services);
         pvrv.start();
-        return pvrv.result();
+        ProgramElement result = pvrv.result();
+        if (result == null) {
+            throw new IllegalStateException("Program variable replacement produced no result");
+        }
+        return result;
     }
 }

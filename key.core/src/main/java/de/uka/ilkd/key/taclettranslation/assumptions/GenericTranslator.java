@@ -100,7 +100,7 @@ class GenericTranslator {
             if (subTerm == null) {
                 return null;
             }
-
+            subTerms[i] = subTerm;
         }
 
         if (term.sort().equals(generic)) {
@@ -184,7 +184,7 @@ class GenericTranslator {
             }
         } else {
             term = services.getTermFactory().createTerm(term.op(), subTerms, variables,
-                null);
+                ImmutableList.asArray());
         }
 
         return term;

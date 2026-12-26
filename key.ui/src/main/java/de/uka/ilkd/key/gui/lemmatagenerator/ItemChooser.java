@@ -301,6 +301,7 @@ class SelectionPanel<T> extends JPanel {
                 @Override
                 public void changedUpdate(DocumentEvent arg0) {}
             });
+            textField = field;
         }
         return textField;
     }

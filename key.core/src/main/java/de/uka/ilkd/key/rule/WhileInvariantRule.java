@@ -392,7 +392,8 @@ public class WhileInvariantRule implements BuiltInRule {
                 }
             }
 
-            // prepare common assumption
+            // prepare common assumption; without a heap context no anonymization is needed
+            anonUpdate = anonUpdate != null ? anonUpdate : tb.skip();
             uAnon = new JTerm[] { inst.u, anonUpdate };
             uBeforeLoopDefAnonVariant =
                 new JTerm[] { inst.u, beforeLoopUpdate, anonUpdate, variantUpdate };
@@ -401,6 +402,10 @@ public class WhileInvariantRule implements BuiltInRule {
 
             this.anonUpdateDatas = anonUpdateDatas;
             this.anonUpdate = anonUpdate;
+            this.wellFormedAnon = wellFormedAnon;
+            this.frameCondition = frameCondition;
+            this.reachableState = reachableState;
+            this.anonHeap = anonHeap;
             this.localOuts = localOuts;
             this.localIns = localIns;
         }
@@ -602,6 +607,19 @@ public class WhileInvariantRule implements BuiltInRule {
                 applicationSequent,
                 posInOccurrence, inst.progPost, fullInvariant, svInst, services);
             return tb.imp(tb.box(guardJb, guardTrueTerm), bodyTerm);
+        }
+
+        /*
+         * Creates the context instantiation for the loop transformer. The metaconstruct works on
+         * the complete loop statement and never replaces surrounding statements, so no prefix,
+         * suffix, or program element is defined. The transformer only reads the outer/inner label
+         * instantiations from {@code svInst} and ignores the context entry.
+         */
+        @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+        private static SVInstantiations createEmptyContextInstantiation(
+                @Nullable ExecutionContext executionContext, Services services) {
+            return SVInstantiations.EMPTY_SVINSTANTIATIONS.replace(null, null, executionContext,
+                null, services);
         }
 
 

@@ -537,6 +537,8 @@ public final class JavaProgramMatchPlanBuilder {
                 if (matchedContext == null) {
                     return null;
                 }
+            } else {
+                matchedContext = matchCond;
             }
             // The prefix-end and suffix-start positions are not known at this point; they are
             // filled in by makeContextInfoComplete after the active statements have been matched.

@@ -675,7 +675,8 @@ public class GoalList extends JList<Goal> implements TabPanel {
 
         public Goal getElementAt(int i) {
             if (i < 0 || i >= getSize()) {
-                return null;
+                throw new IndexOutOfBoundsException("Index " + i + " out of bounds for "
+                    + getSize() + " goals");
             }
             return delegate.getElementAt(getDelegateIndex(i));
         }

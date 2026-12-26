@@ -319,6 +319,7 @@ final class ParkedBases {
         LinkedHashMap<WakeKey, Collection<RuleAppContainer>> parked = this.parked;
         if (parked == null) {
             parked = new LinkedHashMap<>();
+            this.parked = parked;
         }
         for (WakeKey key : keys) {
             final Collection<RuleAppContainer> bucket =
@@ -502,6 +503,7 @@ final class ParkedBases {
         LinkedHashSet<WakeKey> pendingWakeKeys = this.pendingWakeKeys;
         if (pendingWakeKeys == null) {
             pendingWakeKeys = new LinkedHashSet<>();
+            this.pendingWakeKeys = pendingWakeKeys;
         }
         if (counts[WakeKind.OP.ordinal()] > 0) {
             pendingWakeKeys.add(new WakeKey(WakeKind.OP, inAntecedent, head, null));

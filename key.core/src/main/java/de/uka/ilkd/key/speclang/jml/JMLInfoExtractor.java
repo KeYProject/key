@@ -331,9 +331,8 @@ public final class JMLInfoExtractor {
     public static @Nullable SpecMathMode getSpecMathMode(@Nullable KeYJavaType t) {
         if (t == null || !(t.getJavaType() instanceof TypeDeclaration td)) {
             return null;
-        } else {
-            return ((TypeDeclaration) t.getJavaType()).getJmlModifiers().specMathMode();
         }
+        return td.getJmlModifiers().specMathMode();
     }
 
     private static @NonNull SpecMathMode modeOrDefault(@Nullable SpecMathMode mode) {

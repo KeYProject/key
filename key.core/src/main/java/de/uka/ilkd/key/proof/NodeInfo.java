@@ -95,6 +95,8 @@ public class NodeInfo {
 
     public NodeInfo(Node node) {
         this.node = node;
+        // eager init so the field can stay @NonNull (matches the "initialize in ctor" pattern)
+        this.sequentChangeInfo = SequentChangeInfo.createSequentChangeInfo(node.sequent());
     }
 
     static {

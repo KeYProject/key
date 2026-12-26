@@ -174,8 +174,7 @@ public final class BlockContractImpl extends AbstractAuxiliaryContractImpl
 
         return update(block, newPreconditions, newFreePreconditions, newPostconditions,
             newFreePostconditions, newModifiableClauses, newFreeModifiableClauses,
-            infFlowSpecs.stream().map(spec -> spec.map(op)).collect(ImmutableList.collector()),
-            variables, newMeasuredBy);
+            newInfFlowSpecs, variables, newMeasuredBy);
     }
 
     @Override
@@ -297,7 +296,7 @@ public final class BlockContractImpl extends AbstractAuxiliaryContractImpl
                 preconditions, freePreconditions, measuredBy,
                 postconditions, freePostconditions, modifiableClauses, freeModifiableClauses,
                 infFlowSpecs, variables, transactionApplicable, hasModifiable, hasFreeModifiable,
-                null);
+                DefaultImmutableSet.nil());
         }
     }
 

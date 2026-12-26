@@ -470,6 +470,9 @@ final class AutoboxingRewriter {
             return;
         }
         ResolvedType targetType = typeOf(assign.getTarget());
+        if (targetType == null) {
+            return;
+        }
         String lhsPrimitive = numericPrimitive(targetType);
         if (lhsPrimitive == null) {
             return;
@@ -628,6 +631,7 @@ final class AutoboxingRewriter {
         Node parent = current.getParentNode().orElse(null);
         while (parent instanceof EnclosedExpr) {
             current = parent;
+            parent = current.getParentNode().orElse(null);
         }
         return parent instanceof FieldAccessExpr access && access.getScope() == current
                 && access.getNameAsString().equals(wrapper.valueFieldName()) ? access : null;
@@ -647,6 +651,7 @@ final class AutoboxingRewriter {
         Node parent = current.getParentNode().orElse(null);
         while (parent instanceof EnclosedExpr) {
             current = parent;
+            parent = current.getParentNode().orElse(null);
         }
         if (parent instanceof ExpressionStmt) {
             return true;

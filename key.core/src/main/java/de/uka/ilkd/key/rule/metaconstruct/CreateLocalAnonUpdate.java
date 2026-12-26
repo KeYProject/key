@@ -44,7 +44,8 @@ public final class CreateLocalAnonUpdate extends AbstractTermTransformer {
 
         // the target term should have a Java block
         if (target.javaBlock() == JavaBlock.EMPTY_JAVABLOCK) {
-            return null;
+            // an empty body writes no local variables, so the anonymizing update is empty
+            return createLocalAnonUpdate(DefaultImmutableSet.nil(), services);
         }
 
         assert target.op() instanceof JModality;

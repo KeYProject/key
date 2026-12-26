@@ -204,6 +204,7 @@ public final class GenericSortInstantiations {
             if (instantiation == null) {
                 throw new GenericSortException("Generic sort is not yet instantiated");
             }
+            p_s = instantiation;
         } else if (p_s instanceof ParametricSortInstance psi && psi.containsGenericSort()) {
             ImmutableList<GenericArgument> args = ImmutableList.nil();
             for (int i = psi.getArgs().size() - 1; i >= 0; i--) {

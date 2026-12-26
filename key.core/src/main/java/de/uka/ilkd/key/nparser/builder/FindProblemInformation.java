@@ -105,8 +105,8 @@ public class FindProblemInformation extends AbstractBuilder<Object> {
         List<String> result = new ArrayList<>(ctx.string_value().size());
         for (var sv : ctx.string_value()) {
             String value = accept(sv);
-            result.add(value);
             if (value != null) {
+                result.add(value);
                 information.putPathLocation(value, Location.fromToken(sv.getStart()));
             }
         }

@@ -195,6 +195,10 @@ public abstract class AbstractOperationPO extends AbstractPO {
      * @return The modified or original {@link JTerm}.
      */
     public static JTerm addUninterpretedPredicateIfRequired(Services services, JTerm term) {
+        Proof proof = services.getProof();
+        if (proof == null) {
+            return term;
+        }
         ProofOblInput problem =
             services.getSpecificationRepository().getProofOblInput(proof);
         if (problem instanceof AbstractOperationPO operationPO) {
@@ -223,6 +227,10 @@ public abstract class AbstractOperationPO extends AbstractPO {
      */
     public static JTerm addAdditionalUninterpretedPredicateIfRequired(Services services, JTerm term,
             ImmutableList<LocationVariable> variablesToProtect, JTerm exceptionVar) {
+        Proof proof = services.getProof();
+        if (proof == null) {
+            return term;
+        }
         ProofOblInput problem =
             services.getSpecificationRepository().getProofOblInput(proof);
         if (problem instanceof AbstractOperationPO operationPO) {

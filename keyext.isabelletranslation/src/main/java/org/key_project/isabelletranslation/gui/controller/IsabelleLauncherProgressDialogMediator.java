@@ -177,6 +177,21 @@ public class IsabelleLauncherProgressDialogMediator implements IsabelleLauncherL
     }
 
     /**
+     * Programmatically invokes the given action via {@code actionPerformed(null)}.
+     * The inherited {@code actionPerformed} does not use its event argument (it only
+     * fires the mediator action event and delegates to {@code apply()}), so {@code null} is
+     * legal at runtime; the non-null event parameter type of the
+     * {@link java.awt.event.ActionListener} contract cannot express this, suppressed with a
+     * scoped key.
+     *
+     * @param userAction the action to invoke
+     */
+    @SuppressWarnings("nullness:argument.type.incompatible")
+    private void invokeApplyAction(IsabelleProofApplyUserAction userAction) {
+        userAction.actionPerformed(null);
+    }
+
+    /**
      * Updates the dialog for a stopped solver depending on its result.
      *
      * @param solver The stopped solver.
@@ -383,6 +398,7 @@ public class IsabelleLauncherProgressDialogMediator implements IsabelleLauncherL
         IsabelleProgressDialog dialog = new IsabelleProgressDialog(model,
             new IsabelleProgressDialogListenerImpl(), false,
             RESOLUTION, solvers.size(), "", "Isabelle");
+        progressDialog = dialog;
 
         SwingUtilities.invokeLater(() -> dialog.setVisible(true));
     }
@@ -547,7 +563,7 @@ public class IsabelleLauncherProgressDialogMediator implements IsabelleLauncherL
             }
             String message = exception.getMessage();
             information.add(new InformationWindow.Information("Exception",
-                solver.getFinalResult().getException().getMessage(), informationTitle));
+                message == null ? "" : message, informationTitle));
         } else {
             information.add(new InformationWindow.Information("Raw Solver Output",
                 solver.getRawSolverOutput(), informationTitle));

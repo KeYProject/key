@@ -235,8 +235,12 @@ public class SyntaxErrorReporter extends BaseErrorListener {
             } else {
                 SyntaxError e = errors.get(0);
                 // e.charPositionInLine is 0 based!
-                location =
+                // Preserve the position even when the source has no file URI (see getLocation
+                // above); main constructs the Location with a null file directly.
+                @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+                Location firstError =
                     new Location(e.source, Position.fromOneZeroBased(e.line, e.charPositionInLine));
+                location = firstError;
             }
         }
 

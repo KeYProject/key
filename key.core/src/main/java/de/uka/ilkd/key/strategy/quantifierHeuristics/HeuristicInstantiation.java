@@ -110,6 +110,7 @@ public class HeuristicInstantiation implements TermGenerator {
                         (JTerm) candidate);
                 }
             }
+            nextInst = candidate;
         }
 
         @Override

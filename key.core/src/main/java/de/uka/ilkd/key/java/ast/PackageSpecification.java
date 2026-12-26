@@ -48,7 +48,7 @@ public class PackageSpecification extends JavaNonTerminalProgramElement
 
 
     public SourceElement getLastElement() {
-        return reference;
+        return (reference == null) ? this : reference;
     }
 
 

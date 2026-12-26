@@ -161,6 +161,10 @@ public final class CurrentGoalView extends SequentView implements Autoscroll {
 
         updateHighlights.clear();
         InitialPositionTable ipt = getInitialPositionTable();
+        if (ipt == null) {
+            // no position table means nothing can be highlighted
+            return;
+        }
         Range[] ranges = ipt.getUpdateRanges();
 
         if (ranges != null) {
@@ -213,7 +217,7 @@ public final class CurrentGoalView extends SequentView implements Autoscroll {
         setLineWidth(computeLineWidth());
 
         if (getLogicPrinter() != null) {
-            updateSequent(getMainWindow().getMediator().getSelectedNode());
+            updateSequent(selectedNode);
         }
 
         updateUpdateHighlights();

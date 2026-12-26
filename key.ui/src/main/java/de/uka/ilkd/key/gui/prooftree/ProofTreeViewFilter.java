@@ -271,6 +271,10 @@ public abstract class ProofTreeViewFilter {
         @Override
         public boolean showSubtree(Node node) {
             Node parent = node.parent();
+            if (parent == null) {
+                // only the root node has no parent, which is always shown
+                return true;
+            }
             return node.equals(parent.child(parent.childrenCount() - 1));
         }
     }

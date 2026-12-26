@@ -203,6 +203,7 @@ public class StrategySettings extends AbstractSettings {
         if (section == null) {
             return;
         }
+        props = section;
 
         try {
             setMaxSteps(validMaxSteps(props.getInt(STEPS_KEY)));

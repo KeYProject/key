@@ -60,7 +60,9 @@ public class IFProofObligationVars {
     }
 
 
-    private void linkSymbExecVarsToCopies() {
+    private static void linkSymbExecVarsToCopies(
+            Map<ProofObligationVars, Map<JTerm, JTerm>> infFlowToSymbExecVarsMaps,
+            ProofObligationVars symbExecVars) {
         for (ProofObligationVars ifVars : infFlowToSymbExecVarsMaps.keySet()) {
             final Map<JTerm, JTerm> map = infFlowToSymbExecVarsMaps.get(ifVars);
             if (map == null) {

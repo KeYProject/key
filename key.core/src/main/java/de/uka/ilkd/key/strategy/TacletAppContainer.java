@@ -102,6 +102,8 @@ public abstract class TacletAppContainer extends RuleAppContainer {
     protected static TacletAppContainer createContainer(NoPosTacletApp p_app,
             @Nullable PosInOccurrence p_pio,
             Goal p_goal, boolean p_initial) {
+        final RuleAppCost p_ageFreeCost =
+            p_goal.getGoalStrategy().computeCost(p_app, p_pio, p_goal);
         // the cost is the regular strategy cost, so it may be reused
         return createContainer(p_app, p_pio, p_goal, p_ageFreeCost, true, p_initial);
     }

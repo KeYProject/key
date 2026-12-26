@@ -251,8 +251,25 @@ public class ProgressDialog extends JDialog {
         String[] infoLabels =
             { "Processed", "Closed: ", "Unknown: ", "Counter Example:", "Errors:" };
 
-        ProgressDialog dialog = new ProgressDialog(model, null, true, 100, 10, infoLabels, "", "Z3",
-            "Simplify", "Yices");
+        ProgressDialog dialog = new ProgressDialog(model, new ProgressDialogListener() {
+            @Override
+            public void applyButtonClicked() {}
+
+            @Override
+            public void stopButtonClicked() {}
+
+            @Override
+            public void discardButtonClicked() {}
+
+            @Override
+            public void additionalInformationChosen(Object obj) {}
+
+            @Override
+            public void focusButtonClicked() {}
+
+            @Override
+            public void infoButtonClicked(int column, int row) {}
+        }, true, 100, 10, infoLabels, "", "Z3", "Simplify", "Yices");
         dialog.setVisible(true);
         dialog.setDefaultCloseOperation(DISPOSE_ON_CLOSE);
 

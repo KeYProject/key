@@ -86,6 +86,9 @@ public class StartAuxiliaryBlockComputationMacro extends AbstractProofMacro
             return false;
         }
         final BlockContract contract = blockRuleApp.getContract();
+        if (contract == null) {
+            return false;
+        }
         var ifRuleApp = (InfFlowBlockContractInternalBuiltInRuleApp) blockRuleApp;
         final IFProofObligationVars ifVars = ifRuleApp.getInformationFlowProofObligationVars();
         if (ifVars == null) {
@@ -114,8 +117,7 @@ public class StartAuxiliaryBlockComputationMacro extends AbstractProofMacro
             throw new NullPointerException("No applied rule app on the parent node.");
         }
         final var blockRuleApp =
-            (InfFlowBlockContractInternalBuiltInRuleApp) goals.head().node().parent()
-                    .getAppliedRuleApp();
+            (InfFlowBlockContractInternalBuiltInRuleApp) ruleApp;
 
         final ProofEnvironment env = proof.getEnv();
         if (env == null) {

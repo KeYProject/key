@@ -137,6 +137,32 @@ public final class SlicingProofReplayer extends AbstractProofReplayer {
     }
 
     /**
+     * Create a problem loader that reloads the original proof obligation from a temporary file.
+     * Class path, boot class path, includes, profile of new proofs and forced proof options may
+     * be {@code null} at runtime (the KeY problem loader accepts these as "not specified");
+     * the non-null parameter types of {@link SingleThreadProblemLoader} cannot express this,
+     * suppressed with a scoped key.
+     *
+     * @param tmpFile file with the saved proof obligation
+     * @param environment environment of the original proof
+     * @param control the problem loader control
+     * @return a problem loader for the provided parameters
+     */
+    // the problem loader accepts null classpath / profile entries (see the EISOP suppression)
+    @SuppressWarnings({ "NullAway", "nullness:argument.type.incompatible" })
+    private static AbstractProblemLoader createProblemLoader(Path tmpFile,
+            ProofEnvironment environment, ProblemLoaderControl control) {
+        return new SingleThreadProblemLoader(
+            tmpFile,
+            environment.getJavaModel().getClassPath(),
+            environment.getJavaModel().getBootClassPath(),
+            null,
+            environment.getInitConfigForEnvironment().getProfile(),
+            false,
+            control, false, null);
+    }
+
+    /**
      * Slice the previously provided proof and save the result in a new temporary file.
      *
      * @return path to temporary proof file

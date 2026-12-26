@@ -648,8 +648,25 @@ public abstract class SequentView extends JEditorPane {
 
         InitialPositionTable posTable = getInitialPositionTable();
         PosInSequent pis = userSelectionHighlightPis;
-        Range range =
-            posTable.rangeForPath(posTable.pathForPosition(pis.getPosInOccurrence(), filter));
+        if (posTable == null || pis == null) {
+            // without a position table and a stored position the selection cannot be re-mapped;
+            // drop the stale highlight eagerly (the previous code crashed with an NPE)
+            removeUserSelectionHighlight();
+            return;
+        }
+        PosInOccurrence pio = pis.getPosInOccurrence();
+        if (pio == null) {
+            removeUserSelectionHighlight();
+            return;
+        }
+        ImmutableList<Integer> path = posTable.pathForPosition(pio, filter);
+        if (path == null) {
+            // the stored position is no longer present in the filtered sequent; drop the stale
+            // highlight eagerly
+            removeUserSelectionHighlight();
+            return;
+        }
+        Range range = posTable.rangeForPath(path);
 
         removeUserSelectionHighlight();
 
@@ -669,6 +686,14 @@ public abstract class SequentView extends JEditorPane {
 
     protected void setUserSelectionHighlight(Point point) {
         removeUserSelectionHighlight();
+
+        PosInSequent pis = getPosInSequent(point);
+        Range range = getHighlightRange(point);
+        if (pis == null || range == null) {
+            // without a position and a character range there is nothing to highlight; the
+            // previous code crashed with an NPE dereferencing the range
+            return;
+        }
 
         try {
             userSelectionHighlightPis = pis;
@@ -727,6 +752,14 @@ public abstract class SequentView extends JEditorPane {
     protected void setUserSelectionHighlight(PosInSequent pis) {
         removeUserSelectionHighlight();
 
+        Range bounds = pis.getBounds();
+        if (bounds == null) {
+            // a position without bounds is not renderable; drop the selection eagerly (the
+            // previous code crashed with an NPE here)
+            removeUserSelectionHighlight();
+            return;
+        }
+
         try {
             Range range = new Range(bounds.start(), bounds.end());
             userSelectionHighlightRange = range;
@@ -770,6 +803,12 @@ public abstract class SequentView extends JEditorPane {
 
     public static int computeLineWidthFor(JComponent c) {
         // assumes we have a uniform font width
+        Font font = c.getFont();
+        if (font == null) {
+            // a component without a font has nothing to lay out; report an empty line (the
+            // previous code crashed with an NPE here)
+            return 0;
+        }
         int maxChars =
             (int) (c.getVisibleRect().getWidth() / c.getFontMetrics(font).charWidth('W'));
 
@@ -800,6 +839,10 @@ public abstract class SequentView extends JEditorPane {
         }
 
         InitialPositionTable ipt = getInitialPositionTable();
+        if (ipt == null) {
+            // without a position table there is nothing to map ranges onto
+            return;
+        }
 
         int i = 0;
 
@@ -869,6 +912,11 @@ public abstract class SequentView extends JEditorPane {
     protected void updateHeatmapTermHighlights(int max_age, boolean newest) {
         LinkedList<Node> nodeList = new LinkedList<>();
         Node node = getMainWindow().getMediator().getSelectedNode();
+        if (node == null) {
+            // the heatmap needs the currently selected node to walk the proof chain; the
+            // previous code crashed with an NPE here
+            return;
+        }
         nodeList.add(node);
         // some sort of limit might make sense here for big sequents, but since
         // for the newest term heatmap duplicates will be removed,
@@ -943,6 +991,10 @@ public abstract class SequentView extends JEditorPane {
             --age;
         }
         InitialPositionTable ipt = getInitialPositionTable();
+        if (ipt == null) {
+            // without a position table there is nothing to map ranges onto
+            return;
+        }
 
         pio_age_list.sort((o1, o2) -> o1.age >= o2.age ? 1 : -1);
 

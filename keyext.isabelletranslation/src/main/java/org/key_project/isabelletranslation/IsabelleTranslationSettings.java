@@ -104,6 +104,8 @@ public class IsabelleTranslationSettings extends AbstractSettings {
     @SuppressWarnings({ "nullness:method.invocation.invalid",
         "nullness:methodref.receiver.bound.invalid" })
     private IsabelleTranslationSettings(Configuration load) {
+        isabellePath = DEFAULT_ISABELLE_PATH;
+        translationPath = DEFAULT_TRANSLATION_PATH;
         readSettings(load);
         Runtime.getRuntime().addShutdownHook(new Thread(this::save));
     }

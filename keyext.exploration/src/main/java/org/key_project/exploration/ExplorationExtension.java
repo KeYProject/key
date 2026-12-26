@@ -210,6 +210,10 @@ class ExplorationRenderer implements Styler<GUIAbstractTreeNode> {
     @Override
     public void style(@NonNull Style style, GUIAbstractTreeNode treeNode) {
         Node node = treeNode.getNode();
+        if (node == null) {
+            // the underlying proof node has already been garbage collected
+            return;
+        }
         ExplorationNodeData data = node.lookup(ExplorationNodeData.class);
 
         if (data != null) {

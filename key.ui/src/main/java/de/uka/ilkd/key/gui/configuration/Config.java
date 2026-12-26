@@ -48,6 +48,9 @@ public class Config {
     @SuppressWarnings({ "nullness:method.invocation.invalid",
         "nullness:argument.type.incompatible", "nullness:assignment.type.incompatible" })
     private Config() {
+        sizeIndex = readSizeIndex();
+        sizeFactor = readSizeFactor();
+        configChangeEvent = new ConfigChangeEvent(this);
         setDefaultFonts();
     }
 

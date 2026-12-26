@@ -152,7 +152,11 @@ public abstract class AbstractUserInterfaceControl
                 "Proof creation requires a profile in the init config"));
         ProofAggregate proofList = init.startProver(initConfig, input);
         createProofEnvironmentAndRegisterProof(input, proofList, initConfig);
-        return proofList.getFirstProof();
+        Proof proof = proofList.getFirstProof();
+        if (proof == null) {
+            throw new IllegalStateException("Proof obligation did not produce a proof");
+        }
+        return proof;
     }
 
     /**

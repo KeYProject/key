@@ -557,7 +557,14 @@ public final class SourceView extends JComponent {
      * @return true iff the point is on a highlight
      */
     private boolean isHighlighted(Point point) {
-        Tab tab = tabs.get(selectedFile);
+        URI currentFile = selectedFile;
+        if (currentFile == null) {
+            return false;
+        }
+        Tab tab = tabs.get(currentFile);
+        if (tab == null) {
+            return false;
+        }
         int pos = tab.textPane.viewToModel2D(point);
         int line = tab.posToLine(pos);
 
@@ -625,7 +632,18 @@ public final class SourceView extends JComponent {
             return false;
         } else {
             // try to load the file via the FileRepo
-            FileRepo repo = proof.getInitConfig().getFileRepo();
+            InitConfig initConfig = proof.getInitConfig();
+            if (initConfig == null) {
+                // a loaded proof always has an initial configuration; the previous code crashed
+                // with an NPE here
+                throw new IOException("No initial configuration for proof: " + fileURI);
+            }
+            FileRepo repo = initConfig.getFileRepo();
+            if (repo == null) {
+                // a loaded proof always has a file repository; the previous code crashed with
+                // an NPE here
+                throw new IOException("No file repository for proof: " + fileURI);
+            }
             try (InputStream is = repo.getInputStream(fileURI.toURL())) {
                 if (is != null) {
                     Tab tab = new Tab(fileURI, is);
@@ -672,6 +690,10 @@ public final class SourceView extends JComponent {
             addFiles();
         }
 
+        LinkedList<Pair<Node, PositionInfo>> currentLines = lines;
+        if (currentLines == null) {
+            currentLines = new LinkedList<>();
+        }
         tabs.values().forEach(Tab::paintSymbExHighlights);
 
         if (tabPane.getTabCount() > 0) {

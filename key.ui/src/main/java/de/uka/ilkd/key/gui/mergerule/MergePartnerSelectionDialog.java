@@ -129,14 +129,6 @@ public class MergePartnerSelectionDialog extends JDialog {
         // Goal selection dropdown field and checkbox
         cmbCandidates = new JComboBox<>();
         cmbCandidates.setMaximumSize(new Dimension(Integer.MAX_VALUE, 20));
-        cmbCandidates.addItemListener(e -> {
-            MergePartner selectedCandidate = getSelectedCandidate();
-
-            setHighlightedSequentForArea(selectedCandidate.getGoal(),
-                selectedCandidate.getPio(), txtPartner2);
-
-            cbSelectCandidate.setSelected(chosenGoals.contains(selectedCandidate));
-        });
 
         addComponentListener(new ComponentAdapter() {
             @Override
@@ -151,7 +143,22 @@ public class MergePartnerSelectionDialog extends JDialog {
 
         cbSelectCandidate = new JCheckBox();
         cbSelectCandidate.setToolTipText(CB_SELECT_CANDIDATE_HINT);
+        // the candidate-box listener is registered after the checkbox exists; it updates the
+        // checkbox from the box selection
+        cmbCandidates.addItemListener(e -> {
+            MergePartner selectedCandidate = getSelectedCandidate();
+            if (selectedCandidate != null) {
+                setHighlightedSequentForArea(selectedCandidate.getGoal(),
+                    selectedCandidate.getPio(), txtPartner2);
+            }
+            cbSelectCandidate.setSelected(chosenGoals != null && selectedCandidate != null
+                    && chosenGoals.contains(selectedCandidate));
+        });
         cbSelectCandidate.addActionListener(e -> {
+            MergePartner selectedCandidate = getSelectedCandidate();
+            if (selectedCandidate == null) {
+                return;
+            }
             if (cbSelectCandidate.isSelected()) {
                 if (chosenGoals != null) {
                     chosenGoals.add(selectedCandidate);
@@ -434,7 +441,12 @@ public class MergePartnerSelectionDialog extends JDialog {
      * @return true iff the chosen "distinguishing formula" is a distinguishing formula.
      */
     private boolean isSuitableDistFormula() {
-        if (chosenDistForm == null) {
+        JTerm distForm = chosenDistForm;
+        if (distForm == null) {
+            return false;
+        }
+        Services svc = services;
+        if (svc == null) {
             return false;
         }
 

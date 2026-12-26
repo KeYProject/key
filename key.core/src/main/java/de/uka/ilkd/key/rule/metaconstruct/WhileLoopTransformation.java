@@ -167,6 +167,13 @@ public class WhileLoopTransformation extends JavaASTVisitor {
         return innerBlockStatements;
     }
 
+    // the update clause is optional (e.g. for(;;)); forLoop's parameter is over-strict here
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+    private static For forLoopWithOptionalUpdates(IGuard guard, @Nullable IForUpdates updates,
+            Statement body) {
+        return KeYJavaASTFactory.forLoop(guard, updates, body);
+    }
+
     /**
      * returns true if an inner label is needed
      *
@@ -858,6 +865,12 @@ public class WhileLoopTransformation extends JavaASTVisitor {
         } else {
             doDefaultAction(x);
         }
+    }
+
+    // a default branch has no case expression, but the caseBlock factory demands a non-null one
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+    private void addCaseBlock(ExtList changeList, @Nullable Expression e, PositionInfo posInfo) {
+        addChild(KeYJavaASTFactory.caseBlock(changeList, e, posInfo));
     }
 
 

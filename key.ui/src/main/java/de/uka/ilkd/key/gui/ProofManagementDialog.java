@@ -573,7 +573,22 @@ public final class ProofManagementDialog extends JDialog {
         }
     }
 
+    /**
+     * Removes the icon from the given button. {@code JButton.setIcon(null)} is runtime-legal and
+     * clears the icon, but the annotated JDK shipped with the nullness checker declares the
+     * parameter non-null, suppressed with a scoped key.
+     */
+    @SuppressWarnings("argument.type.incompatible")
+    private static void clearIcon(JButton button) {
+        button.setIcon(null);
+    }
+
     private void updateStartButton() {
+        JButton button = startButton;
+        if (button == null) {
+            // the dialog is disposed; nothing to update
+            return;
+        }
         final Contract contract = getSelectedContract();
         if (contract == null) {
             button.setText("No Contract");
@@ -585,17 +600,25 @@ public final class ProofManagementDialog extends JDialog {
                 button.setText("Start Proof");
                 clearIcon(button);
             } else {
-                final ProofStatus status = proof.mgt().getStatus();
-                startButton.setText("Go to Proof");
-                if (status.getProofOpen()) {
-                    startButton.setIcon(KEY_OPEN);
-                } else if (status.getProofClosedButLemmasLeft()) {
-                    startButton.setIcon(KEY_ALMOST_CLOSED);
-                } else if (status.getProofClosedByCache()) {
-                    startButton.setIcon(KEY_CACHED_CLOSED);
+                var pcm = proof.mgt();
+                if (pcm == null) {
+                    // a proof without correctness management cannot be evaluated; fall back to
+                    // the plain start action (the previous code crashed with an NPE here)
+                    button.setText("Start Proof");
+                    clearIcon(button);
                 } else {
-                    assert status.getProofClosed();
-                    startButton.setIcon(KEY_CLOSED);
+                    final ProofStatus status = pcm.getStatus();
+                    button.setText("Go to Proof");
+                    if (status.getProofOpen()) {
+                        button.setIcon(KEY_OPEN);
+                    } else if (status.getProofClosedButLemmasLeft()) {
+                        button.setIcon(KEY_ALMOST_CLOSED);
+                    } else if (status.getProofClosedByCache()) {
+                        button.setIcon(KEY_CACHED_CLOSED);
+                    } else {
+                        assert status.getProofClosed();
+                        button.setIcon(KEY_CLOSED);
+                    }
                 }
             }
             button.setEnabled(true);
@@ -613,6 +636,10 @@ public final class ProofManagementDialog extends JDialog {
 
     private void updateContractPanel() {
         ContractSelectionPanel pan = getActiveContractPanel();
+        if (pan == null) {
+            // the dialog is disposed or not fully built; nothing to update
+            return;
+        }
         if (pan == contractPanelByMethod) {
             ClassTree tree = classTree;
             if (tree == null) {
@@ -704,13 +731,16 @@ public final class ProofManagementDialog extends JDialog {
                             }
                         }
                     }
-                    targetIcons.put(new Pair<>(kjt, target),
-                        startedProving
+                    Map<Pair<KeYJavaType, IObserverFunction>, @Nullable Icon> icons = targetIcons;
+                    if (icons != null) {
+                        Icon icon = startedProving
                                 ? (allClosed
                                         ? (cached ? KEY_CACHED_CLOSED
                                                 : lemmasLeft ? KEY_ALMOST_CLOSED : KEY_CLOSED)
                                         : KEY_OPEN)
-                                : null);
+                                : null;
+                        icons.put(new Pair<KeYJavaType, IObserverFunction>(kjt, target), icon);
+                    }
                 }
             }
         }

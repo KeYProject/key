@@ -64,10 +64,7 @@ public class SymbolicExecutionPO extends AbstractInfFlowPO
 
     public SymbolicExecutionPO(InitConfig initConfig, InformationFlowContract contract,
             ProofObligationVars symbExecVars, Goal initiatingGoal) {
-        super(initConfig,
-            ContractFactory.generateContractName(contract.getPODisplayName(), contract.getKJT(),
-                contract.getTarget(), contract.getTarget().getContainerType(),
-                contract.getTarget().getStartPosition().line()));
+        super(initConfig, buildContractName(contract));
         this.contract = contract;
         this.symbExecVars = symbExecVars;
         this.initiatingGoal = initiatingGoal;

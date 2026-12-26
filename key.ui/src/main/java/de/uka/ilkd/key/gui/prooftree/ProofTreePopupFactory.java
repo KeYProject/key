@@ -291,6 +291,14 @@ public final class ProofTreePopupFactory {
 
         @Override
         public void actionPerformed(ActionEvent e) {
+            Proof proof = context.proof;
+            GUIProofTreeModel model = context.delegateModel;
+            Node invokedNode = context.invokedNode;
+            if (proof == null || model == null || invokedNode == null) {
+                // the action is only usable on a loaded proof tree; the previous code crashed
+                // with an NPE here
+                return;
+            }
             // collapse all below
             for (TreePath path : pathsBelow(context)) {
                 ProofTreeExpansionState.collapseAllBelow(context.delegateView, path);
@@ -548,7 +556,11 @@ public final class ProofTreePopupFactory {
             if (model == null || invokedNode == null) {
                 return;
             }
-            context.delegateModel.setAttentive(true);
+            model.setAttentive(false);
+            if (processDelayedCut(invokedNode)) {
+                model.updateTree(null);
+            }
+            model.setAttentive(true);
             context.proofTreeView.makeNodeVisible(context.mediator.getSelectedNode());
         }
 

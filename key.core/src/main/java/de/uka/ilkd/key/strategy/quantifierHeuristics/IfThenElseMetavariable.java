@@ -170,6 +170,13 @@ final class IfThenElseMetavariable extends Metavariable {
                     final JTerm[] arguments = new JTerm[] { first };
                     values.add(IntegerSums.normalize(
                         services.getTermFactory().createTerm(term.op(), arguments), services));
+                } else {
+                    for (final JTerm last : computeValues(term.sub(1), match, services)) {
+                        final JTerm[] arguments = new JTerm[] { first, last };
+                        values.add(IntegerSums.normalize(
+                            services.getTermFactory().createTerm(term.op(), arguments),
+                            services));
+                    }
                 }
             }
         } else {

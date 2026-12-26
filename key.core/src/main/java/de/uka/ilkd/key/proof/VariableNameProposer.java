@@ -219,7 +219,7 @@ public class VariableNameProposer implements InstantiationProposer {
         var contextInstantiation =
             app.matchConditions().getInstantiations().getContextInstantiation();
         ProgramElement contextProgram =
-            app.matchConditions().getInstantiations().getContextInstantiation().program();
+            contextInstantiation == null ? null : contextInstantiation.program();
 
         if (contextProgram == null) {
             contextProgram = new StatementBlock();

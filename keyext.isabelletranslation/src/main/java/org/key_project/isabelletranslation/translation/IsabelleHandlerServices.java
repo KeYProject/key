@@ -137,12 +137,12 @@ public class IsabelleHandlerServices {
             } catch (ClassNotFoundException e) {
                 String message = e.getMessage();
                 LOGGER.warn("Could not load IsabelleHandler:{}{}", System.lineSeparator(),
-                    e.getMessage());
+                    message == null ? "null" : message);
             } catch (NoSuchMethodException | InvocationTargetException | InstantiationException
                     | IllegalAccessException e) {
                 String message = e.getMessage();
                 LOGGER.warn("Could not create IsabelleHandler:{}{}", System.lineSeparator(),
-                    e.getMessage());
+                    message == null ? "null" : message);
             }
         }
         // TODO make sure that the order of handlers in result is the same as the order

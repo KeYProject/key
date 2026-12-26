@@ -181,6 +181,8 @@ public class ConsoleUserInterfaceControl extends AbstractMediatorUserInterfaceCo
             printResults(openGoals, info, result);
         } else if (info.getSource() instanceof ProblemLoader) {
             if (result != null) {
+                String keyProblemFileText =
+                    keyProblemFile == null ? "null" : keyProblemFile.toString();
                 if (result instanceof Throwable thrown) {
                     LOGGER.error("Loading {} failed:\n{}", keyProblemFileText,
                         formatLoadError(thrown));
@@ -504,6 +506,7 @@ public class ConsoleUserInterfaceControl extends AbstractMediatorUserInterfaceCo
 
     @Override
     public TermLabelVisibilityManager getTermLabelVisibilityManager() {
-        return null;
+        // the console UI does not maintain visible term labels; an empty manager is returned
+        return new TermLabelVisibilityManager();
     }
 }

@@ -145,7 +145,12 @@ public class ProofMacroWorker extends SwingWorker<ProofMacroFinishedInfo, Void>
             signalTerminated();
         }
 
-        return info;
+        ProofMacroFinishedInfo result = info;
+        if (result == null) {
+            // every macro either returns a result or throws before this point
+            throw new IllegalStateException("No proof macro result available.");
+        }
+        return result;
     }
 
     @Override
@@ -168,7 +173,6 @@ public class ProofMacroWorker extends SwingWorker<ProofMacroFinishedInfo, Void>
             if (macroInfo != null) {
                 mediator.getUI().taskFinished(macroInfo);
             }
-            mediator.getUI().taskFinished(info);
 
             mediator.startInterface(true);
             mediator.getUI().getProofControl().fireAutoModeStopped(new ProofEvent(node.proof()));
@@ -213,6 +217,10 @@ public class ProofMacroWorker extends SwingWorker<ProofMacroFinishedInfo, Void>
      */
     private void selectOpenGoalBelow() {
         Node selectedNode = mediator.getSelectedNode();
+        if (selectedNode == null) {
+            // only select a goal when a node is actually selected
+            return;
+        }
         for (Goal g : selectedNode.proof().openEnabledGoals()) {
             Node n = g.node();
             while (n != null) {

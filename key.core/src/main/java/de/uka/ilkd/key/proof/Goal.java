@@ -560,9 +560,6 @@ public final class Goal implements ProofGoal<Goal> {
             "Cannot clone a goal without a rule application manager");
         Goal clone;
         if (node.sequent() != this.node.sequent()) {
-            clone = new Goal(node, ruleAppIndex, appliedRuleApps, null, ruleAppManager.copy(),
-                strategyInfos.clone(), localNamespaces);
-        } else {
             clone =
                 new Goal(node, ruleAppIndex, appliedRuleApps, null, manager.copy(),
                     strategyInfos.clone(), localNamespaces);

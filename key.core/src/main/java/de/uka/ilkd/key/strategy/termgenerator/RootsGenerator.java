@@ -127,7 +127,7 @@ public class RootsGenerator implements TermGenerator {
                         yield tb.ff();
                     }
                 }
-                default -> null;
+                default -> throw new IllegalStateException("Unexpected value: " + lit.signum());
             };
         } else {
             // the odd case

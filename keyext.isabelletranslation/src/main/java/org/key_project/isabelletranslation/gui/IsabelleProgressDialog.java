@@ -366,6 +366,7 @@ class ProgressTable extends JTable {
             currentEditorCell.x = column;
             currentEditorCell.y = row;
             ProcessData data = (ProcessData) value;
+            currentValue = value;
             prepareProgressPanel(getProgressPanelEditor(), data);
             return getProgressPanelEditor();
         }

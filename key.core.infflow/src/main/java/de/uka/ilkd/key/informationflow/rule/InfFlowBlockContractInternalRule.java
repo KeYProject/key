@@ -355,6 +355,15 @@ public class InfFlowBlockContractInternalRule extends BlockContractInternalRule 
         return instantiationVars;
     }
 
+    private static ImmutableList<JTerm> toTermList(Iterable<LocationVariable> pvs,
+            TermBuilder tb) {
+        ImmutableList<JTerm> result = ImmutableList.nil();
+        for (final LocationVariable pv : pvs) {
+            result = result.append(tb.var(pv));
+        }
+        return result;
+    }
+
     protected static void addProofObligation(final Goal infFlowGoal, final InfFlowProof proof,
             final BlockContract contract, final IFProofObligationVars ifVars,
             final ExecutionContext ec, final Services services) {
@@ -420,7 +429,7 @@ public class InfFlowBlockContractInternalRule extends BlockContractInternalRule 
             @Nullable ImmutableList<JTerm> varTerms,
             Services services) {
         if (varTerms == null || varTerms.isEmpty()) {
-            return varTerms;
+            return ImmutableList.nil();
         }
         final TermBuilder tb = services.getTermBuilder();
         ImmutableList<JTerm> renamedLocalOuts = ImmutableList.nil();
@@ -446,7 +455,7 @@ public class InfFlowBlockContractInternalRule extends BlockContractInternalRule 
             @Nullable ImmutableList<JTerm> varTerms,
             Services services) {
         if (varTerms == null || varTerms.isEmpty()) {
-            return varTerms;
+            return ImmutableList.nil();
         }
         final TermBuilder tb = services.getTermBuilder();
         ImmutableList<JTerm> renamedLocalOuts = ImmutableList.nil();

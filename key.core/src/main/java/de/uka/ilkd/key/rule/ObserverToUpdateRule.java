@@ -341,6 +341,18 @@ public final class ObserverToUpdateRule implements BuiltInRule {
         return services.getTermFactory().createTerm(op, args);
     }
 
+    /*
+     * Refactor the term labels of the created goals. The {@code nullGoal} is {@code null} when no
+     * null reference branch was created; {@link TermLabelManager#refactorGoal} documents this
+     * goal as optional.
+     */
+    @SuppressWarnings("NullAway")
+    private void refactorLabelsAfterApplication(TermLabelState termLabelState, Services services,
+            PosInOccurrence posInOccurrence, RuleApp ruleApp, @Nullable Goal nullGoal) {
+        TermLabelManager.refactorGoal(termLabelState, services, posInOccurrence, this, nullGoal,
+            null, null);
+    }
+
     // endregion
 
     // -----------------------------------
@@ -427,6 +439,8 @@ public final class ObserverToUpdateRule implements BuiltInRule {
             } else {
                 receiver = tc.convertToLogicElement(rp, ec);
             }
+        } else {
+            receiver = null;
         }
 
         // find the observer symbol
@@ -434,6 +448,8 @@ public final class ObserverToUpdateRule implements BuiltInRule {
             services.getTypeConverter().getHeapLDT(), "no heap LDT for " + services)
                 .getFieldSymbolForPV((LocationVariable) modelField, services);
 
+        return new ModelFieldInstantiation(fieldReference, update, modelField, receiver,
+            observerSymbol, assignmentTarget, modality);
     }
 
     private static @Nullable Union<Instantiation, ModelFieldInstantiation> instantiate(

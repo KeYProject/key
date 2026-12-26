@@ -121,6 +121,22 @@ public class InfFlowContractPO extends AbstractInfFlowPO implements ContractPO, 
     }
 
 
+    /**
+     * Collects the class axioms for the given type. The {@code proofConfig}
+     * argument is deliberately the {@code proofConfig} field, which is
+     * {@code null} in {@code readProblem()} (see the assertion at its
+     * start): the information-flow proof obligation performs no proof
+     * configuration at this stage and no class axioms are registered on
+     * this path, so the base method never consults the absent
+     * configuration. The base {@code AbstractPO} parameter is not
+     * nullness-annotated and cannot be widened from this module.
+     */
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+    private void collectAxioms(KeYJavaType kjt, @Nullable InitConfig proofConfig) {
+        collectClassAxioms(kjt, proofConfig);
+    }
+
+
     @Override
     public boolean implies(ProofOblInput po) {
         if (!(po instanceof InfFlowContractPO cPO)) {

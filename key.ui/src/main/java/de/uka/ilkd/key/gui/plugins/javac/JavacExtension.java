@@ -131,18 +131,6 @@ public class JavacExtension
                     } catch (IllegalStateException e) {
                         LOGGER.info("No Javac information available for current proof.");
                     }
-                    if (data.issues.isEmpty()) {
-                        JOptionPane.showMessageDialog(MainWindow.getInstance(),
-                            "No Javac issues found.");
-                        return;
-                    }
-                    IssueDialog is =
-                        new IssueDialog(MainWindow.getInstance(), "Java Compiler Diagnostics",
-                            "The Java compiler issued these diagnostics for your source code:",
-                            new TreeSet<>(data.issues));
-                    is.setVisible(true);
-                } catch (IllegalStateException e) {
-                    LOGGER.info("No Javac information available for current proof.");
                 }
             }
         });

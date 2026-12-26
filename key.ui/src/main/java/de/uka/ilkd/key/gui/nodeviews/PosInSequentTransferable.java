@@ -57,6 +57,7 @@ public class PosInSequentTransferable implements Transferable {
             return new DataFlavor(DataFlavor.javaJVMLocalObjectMimeType);
         } catch (ClassNotFoundException e) {
             LOGGER.info("POS_IN_SEQUENT_TRANSFER not supported, using string flavor behaviour", e);
+            return DataFlavor.stringFlavor;
         }
     }
 

@@ -38,7 +38,22 @@ public class ExplorationModeModel {
 
     private final Map<Proof, AtomicInteger> taintedProofs = new WeakHashMap<>();
 
-    private final PropertyChangeSupport changeSupport = new PropertyChangeSupport(this);
+    private @Nullable PropertyChangeSupport changeSupport;
+
+    /**
+     * Lazily creates the {@link PropertyChangeSupport}. The support is built on first use
+     * rather than in the field initializer so that {@code this} is fully initialized when it
+     * is passed as the source bean; otherwise the JDK bean support would be under
+     * initialization itself (EISOP initialization check).
+     */
+    private PropertyChangeSupport changeSupport() {
+        PropertyChangeSupport support = changeSupport;
+        if (support == null) {
+            support = new PropertyChangeSupport(this);
+            changeSupport = support;
+        }
+        return support;
+    }
 
     /**
      * Mode which rules to use in actions mode Default: whole application is shown

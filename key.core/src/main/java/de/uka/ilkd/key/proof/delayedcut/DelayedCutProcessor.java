@@ -330,9 +330,9 @@ public class DelayedCutProcessor implements Runnable {
         ImmutableList<Goal> childs = goal.apply(Objects.requireNonNull(app));
 
         // if the rule is a SMT rule, <code>childs</code> can be null.
-        // if(childs == null){
-        // return goals;
-        // }
+        if (childs == null) {
+            return goals;
+        }
         for (Goal child : childs) {
             goals.addFirst(child);
         }

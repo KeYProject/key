@@ -65,6 +65,10 @@ public class LemmataHandler implements TacletFilter {
         println(options.toString());
 
         Path file = options.getPathOfRuleFile();
+        if (file == null) {
+            // generating lemmas requires a rule file; fail explicitly instead of crashing later
+            throw new IOException("No rule file configured (--jr-rules).");
+        }
         Collection<Path> filesForAxioms = createFilesForAxioms(options.getFilesForAxioms());
 
         /*

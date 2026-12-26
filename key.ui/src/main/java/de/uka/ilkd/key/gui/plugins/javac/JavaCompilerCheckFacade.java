@@ -199,7 +199,7 @@ public class JavaCompilerCheckFacade {
                             }
                             String fileUriValue = msg.getString("fileUri");
                             return new PositionedIssueString(
-                                msg.getString("message"),
+                                issueText,
                                 new Location(
                                     fileUriValue == null ? (URI) null : URI.create(fileUriValue),
                                     msg.getInt("line") == -1 || msg.getInt("column") == -1

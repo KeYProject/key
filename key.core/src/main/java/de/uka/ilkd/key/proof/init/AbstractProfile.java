@@ -171,6 +171,8 @@ public abstract class AbstractProfile implements Profile {
             throw new IllegalArgumentException(
                 "Goal chooser:" + name + " is not supported by this profile.");
         }
+
+        this.prototype = builder;
     }
 
     /**

@@ -102,6 +102,7 @@ public class TacletOptionsSettings extends SimpleSettingsPanel implements Settin
                     LOGGER.error("Cannot load help messages in rule view.", e);
                 }
             }
+            map = current;
         }
         String result = map.getProperty(category);
         if (result == null) {

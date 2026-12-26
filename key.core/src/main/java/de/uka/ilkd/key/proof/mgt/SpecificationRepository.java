@@ -983,13 +983,13 @@ public class SpecificationRepository {
                 final ClassAxiom staticInvRepresentsAxiom = new RepresentsAxiom(
                     "Static class invariant axiom for " + kjt.getFullName(), staticInvSymbol, kjt,
                     ModifierKind.PRIVATE, null, staticInvDef, null, ImmutableList.nil(),
-                    null);
+                    new LinkedHashMap<>());
                 result = result.add(staticInvRepresentsAxiom);
 
                 final ClassAxiom invFreeRepresentsAxiom = new RepresentsAxiom(
                     "Free class invariant axiom for " + kjt.getFullName(), freeInvSymbol, kjt,
                     ModifierKind.PRIVATE, null, freeInvDef, selfVar, ImmutableList.nil(),
-                    null);
+                    new LinkedHashMap<>());
                 result = result.add(invFreeRepresentsAxiom);
 
                 final ClassAxiom staticFreeInvRepresentsAxiom = new RepresentsAxiom(

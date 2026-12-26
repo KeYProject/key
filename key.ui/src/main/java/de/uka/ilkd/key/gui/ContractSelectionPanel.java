@@ -210,7 +210,19 @@ public class ContractSelectionPanel extends JPanel {
     // internal methods
     // -------------------------------------------------------------------------
 
-    private Proof getClosedProof(Contract c) {
+    /**
+     * Derives the plain variant of the given font, falling back to a regular dialog font when the
+     * look and feel has not assigned one yet.
+     *
+     * @param font the base font, may be {@code null}
+     * @return the plain font to use for the contract list entries
+     */
+    private static Font plainFont(@Nullable Font font) {
+        Font base = font == null ? new Font(Font.DIALOG, Font.PLAIN, 12) : font;
+        return base.deriveFont(Font.PLAIN);
+    }
+
+    private @Nullable Proof getClosedProof(Contract c) {
         ImmutableSet<Proof> proofs = services.getSpecificationRepository().getProofs(c);
 
         for (Proof proof : proofs) {

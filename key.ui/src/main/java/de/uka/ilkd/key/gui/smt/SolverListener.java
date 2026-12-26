@@ -640,6 +640,10 @@ public class SolverListener implements SolverLauncherListener {
         @Override
         public void infoButtonClicked(int column, int row) {
             InternSMTProblem problem = getProblem(column, row);
+            if (problem == null) {
+                // this case is entered if the columns or rows of the ProgressDialog table are moved
+                return;
+            }
             showInformation(problem);
 
         }

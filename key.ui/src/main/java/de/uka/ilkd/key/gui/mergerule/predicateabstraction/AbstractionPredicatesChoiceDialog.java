@@ -580,10 +580,6 @@ public class AbstractionPredicatesChoiceDialog extends JDialog {
      */
     private String abstrPredToStringRepr(
             Optional<AbstractPredicateAbstractionDomainElement> domElem) {
-        if (domElem == null) {
-            return "";
-        }
-
         if (!domElem.isPresent()) {
             return "None.";
         }

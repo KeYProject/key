@@ -465,7 +465,8 @@ public final class TypeConverter {
                     "no literal translation for " + lit);
             } else {
                 Debug.fail("Unknown literal type", lit);
-                return null;
+                throw new IllegalArgumentException(
+                    "TypeConverter could not convert literal " + lit);
             }
         }
     }

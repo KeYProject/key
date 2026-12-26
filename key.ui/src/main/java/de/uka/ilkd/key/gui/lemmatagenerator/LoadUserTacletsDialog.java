@@ -245,6 +245,7 @@ public class LoadUserTacletsDialog extends JPanel {
                     changedToSelected();
                 }
             });
+            lemmaCheckbox = checkbox;
         }
         return lemmaCheckbox;
     }
@@ -512,6 +513,7 @@ public class LoadUserTacletsDialog extends JPanel {
                 getDialog().dispose();
                 closedByOkButton = true;
             });
+            okButton = button;
         }
         return okButton;
     }

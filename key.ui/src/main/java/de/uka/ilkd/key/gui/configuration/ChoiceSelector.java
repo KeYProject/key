@@ -250,6 +250,7 @@ public class ChoiceSelector extends JDialog {
                     LOGGER.warn("Cannot load help message in rule view.", e);
                 }
             }
+            map = current;
         }
         String result = map.getProperty(category);
         if (result == null) {

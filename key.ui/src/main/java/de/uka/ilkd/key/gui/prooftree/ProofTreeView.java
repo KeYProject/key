@@ -641,18 +641,27 @@ public class ProofTreeView extends JPanel implements TabPanel {
         while (delegateView.getPathForRow(row) != null) {
             final TreePath tp = delegateView.getPathForRow(row);
             final var treeNode = (GUIAbstractTreeNode) tp.getLastPathComponent();
-            if (treeNode instanceof GUIBranchNode && treeNode.getNode().parent() != null
-                    && treeNode.getNode().parent().childrenCount() > 1
-                    && !delegateView.isExpanded(tp)) {
-                int prevRows = delegateView.getRowCount();
-                delegateView.expandPath(tp);
-                int newRows = delegateView.getRowCount();
-                // search must continue at the end of the just expanded branch!
-                row += (newRows - prevRows);
+            final Node guiNode = treeNode.getNode();
+            if (guiNode == null) {
+                // a tree node always wraps a proof node; skip degenerate entries instead of
+                // crashing on {@code parent()} below
+                row--;
                 continue;
             }
-            if (treeNode.getNode().leaf()) {
-                mediator.getSelectionModel().setSelectedNode(treeNode.getNode());
+            if (treeNode instanceof GUIBranchNode) {
+                Node guiParent = guiNode.parent();
+                if (guiParent != null && guiParent.childrenCount() > 1
+                        && !delegateView.isExpanded(tp)) {
+                    int prevRows = delegateView.getRowCount();
+                    delegateView.expandPath(tp);
+                    int newRows = delegateView.getRowCount();
+                    // search must continue at the end of the just expanded branch!
+                    row += (newRows - prevRows);
+                    continue;
+                }
+            }
+            if (guiNode.leaf()) {
+                mediator.getSelectionModel().setSelectedNode(guiNode);
                 return true;
             }
             row--;
@@ -708,7 +717,10 @@ public class ProofTreeView extends JPanel implements TabPanel {
             return; // proof is already loaded
         }
 
-        if (proof != null) {
+        Proof oldProof = proof;
+        GUIProofTreeModel oldModel = delegateModel;
+        ProofTreeExpansionState oldExpansionState = expansionState;
+        if (oldProof != null && oldModel != null && oldExpansionState != null) {
             // save old view state
             JScrollPane scroller = findScrollPane();
             oldExpansionState.disconnect();
@@ -731,13 +743,15 @@ public class ProofTreeView extends JPanel implements TabPanel {
                     Collections.emptyList(), null, 0);
             }
 
-            delegateModel = memorizedState.model;
-            delegateModel.addTreeModelListener(proofTreeSearchPanel);
-            delegateModel.register();
-            dropSelectionSilently();
-            delegateView.setModel(delegateModel);
-            expansionState =
+            final GUIProofTreeModel newModel = memorizedState.model;
+            final ProofTreeExpansionState newExpansionState =
                 new ProofTreeExpansionState(delegateView, memorizedState.expansionState);
+            delegateModel = newModel;
+            expansionState = newExpansionState;
+            newModel.addTreeModelListener(proofTreeSearchPanel);
+            newModel.register();
+            dropSelectionSilently();
+            delegateView.setModel(newModel);
             delegateView.expandRow(0);
 
             // Save expansion state to restore:
@@ -832,6 +846,18 @@ public class ProofTreeView extends JPanel implements TabPanel {
             parent = top.parent();
         }
         return proof != null && top == proof.root();
+    }
+
+    /**
+     * Returns the {@link JScrollPane} that contains this view, or {@code null} when the view is
+     * not (yet) placed inside a scroll pane.
+     */
+    private @Nullable JScrollPane findScrollPane() {
+        Component firstParent = delegateView.getParent();
+        if (firstParent != null && firstParent.getParent() instanceof JScrollPane pane) {
+            return pane;
+        }
+        return null;
     }
 
     /**
@@ -943,6 +969,10 @@ public class ProofTreeView extends JPanel implements TabPanel {
     }
 
     private void collapseClosedNodesHelp(TreePath path) {
+        GUIProofTreeModel model = delegateModel;
+        if (model == null) {
+            return;
+        }
         if (!delegateView.isExpanded(path)) {
             return;
         }
@@ -980,6 +1010,10 @@ public class ProofTreeView extends JPanel implements TabPanel {
     }
 
     private void collapseOthersHelp(TreePath start, TreePath stop) {
+        GUIProofTreeModel model = delegateModel;
+        if (model == null) {
+            return;
+        }
         if (!delegateView.isExpanded(start) || start.equals(stop)) {
             return;
         }
@@ -1029,6 +1063,19 @@ public class ProofTreeView extends JPanel implements TabPanel {
         // annotated with notes in a JList. If there are no notes, show the explanatory message.
 
         final var currentProof = mediator != null ? mediator.getSelectedProof() : null;
+        if (currentProof == null) {
+            // the dialog needs a loaded proof; the previous code crashed with an NPE here
+            JOptionPane.showMessageDialog(this, "No proof loaded.", "Go to proof node",
+                JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        final Node currentProofRoot = currentProof.root();
+        if (currentProofRoot == null) {
+            // a loaded proof always has a root; be defensive to keep the iteration below safe
+            JOptionPane.showMessageDialog(this, "The proof has no root node.", "Go to proof node",
+                JOptionPane.ERROR_MESSAGE);
+            return;
+        }
 
         // Top: input panel for direct node number entry (keeps existing functionality)
         final var inputLabel = new JLabel("Node number:");
@@ -1629,15 +1676,23 @@ public class ProofTreeView extends JPanel implements TabPanel {
                 renderBranch(style, (GUIBranchNode) node);
             } else if (node instanceof GUIOneStepChildTreeNode) {
                 renderOneStepSimplification(style, (GUIOneStepChildTreeNode) node);
-            } else if (node.getNode().leaf()) {
-                renderLeaf(style, node);
             } else {
-                renderNonLeaf(style, node);
+                Node nodeData = node.getNode();
+                if (nodeData != null && nodeData.leaf()) {
+                    renderLeaf(style, node);
+                } else {
+                    renderNonLeaf(style, node);
+                }
             }
             checkNotes(style, node);
         }
 
         private void renderBranch(Style style, GUIBranchNode node) {
+            Style.Tooltip tooltip = style.tooltip;
+            if (tooltip == null) {
+                tooltip = new Style.Tooltip();
+                style.tooltip = tooltip;
+            }
             style.icon = getIcon();
 
             var text = style.text();
@@ -1675,6 +1730,9 @@ public class ProofTreeView extends JPanel implements TabPanel {
          * common case where no goal is linked.
          */
         private boolean hasLinkedGoalBelow(Node branchRoot) {
+            if (proof == null) {
+                return false;
+            }
             for (final Goal g : proof.openGoals()) {
                 if (g.isLinked() && isSelfOrAncestor(branchRoot, g.node())) {
                     return true;
@@ -1697,6 +1755,14 @@ public class ProofTreeView extends JPanel implements TabPanel {
 
         private void renderLeaf(Style style, GUIAbstractTreeNode node) {
             Node leaf = node.getNode();
+            if (leaf == null) {
+                return;
+            }
+            Style.Tooltip tooltip = style.tooltip;
+            if (tooltip == null) {
+                tooltip = new Style.Tooltip();
+                style.tooltip = tooltip;
+            }
             // getOpenGoal is a linear scan of all open goals; a closed leaf has none, so skip it
             // there (equivalent result) instead of scanning on every closed leaf we paint.
             Goal goal = leaf.isClosed() ? null
@@ -1744,6 +1810,14 @@ public class ProofTreeView extends JPanel implements TabPanel {
 
         private void renderNonLeaf(Style style, GUIAbstractTreeNode treeNode) {
             Node node = treeNode.getNode();
+            if (node == null) {
+                return;
+            }
+            Style.Tooltip tooltip = style.tooltip;
+            if (tooltip == null) {
+                tooltip = new Style.Tooltip();
+                style.tooltip = tooltip;
+            }
 
             RuleApp appliedRule = node.getAppliedRuleApp();
             if (appliedRule != null) {
@@ -1812,6 +1886,9 @@ public class ProofTreeView extends JPanel implements TabPanel {
 
         private void checkNotes(Style style, GUIAbstractTreeNode treeNode) {
             Node node = treeNode.getNode();
+            if (node == null) {
+                return;
+            }
             // This seems to do nothing at all even though the background color gets set correctly
             if (node.getNodeInfo().getNotes() != null) {
                 style.background = ORANGE_COLOR.get();
@@ -1828,6 +1905,9 @@ public class ProofTreeView extends JPanel implements TabPanel {
             style.foreground = GRAY_COLOR.get();
             style.icon = IconFactory.oneStepSimplifier(16);
             RuleApp app = node.getRuleApp();
+            if (app == null) {
+                return;
+            }
             style.setText(app.rule().name().toString());
             Style.Tooltip tooltip = style.tooltip;
             if (tooltip == null) {
@@ -1878,6 +1958,16 @@ public class ProofTreeView extends JPanel implements TabPanel {
             setIconNullSafe(style.icon);
 
             return this;
+        }
+
+        /**
+         * Swing's {@link JLabel#setIcon} accepts a {@code null} icon (it simply clears the icon),
+         * but its parameter is annotated non-null by the checker; a missing icon is a legitimate
+         * rendering state (plain text nodes), suppressed with a scoped key.
+         */
+        @SuppressWarnings("argument.type.incompatible")
+        private void setIconNullSafe(@Nullable Icon icon) {
+            setIcon(icon);
         }
 
         /**

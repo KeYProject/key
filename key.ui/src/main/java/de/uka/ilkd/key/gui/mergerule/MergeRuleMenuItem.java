@@ -113,6 +113,12 @@ public class MergeRuleMenuItem extends JMenuItem {
     }
 
     private void signalError(final Throwable e, final KeYMediator mediator) {
+        String message = e.getMessage();
+        if (message == null) {
+            // the failure is reported with its type name when no message is available
+            message = e.getClass().getSimpleName();
+        }
+        final String reported = message;
         SwingUtilities
                 .invokeLater(() -> mediator.notify(new ExceptionFailureEvent(reported, e)));
     }

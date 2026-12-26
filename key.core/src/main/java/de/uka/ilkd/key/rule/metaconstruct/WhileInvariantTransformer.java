@@ -328,6 +328,15 @@ public final class WhileInvariantTransformer {
         return instantiations;
     }
 
+    // neededInstantiations may run before init(); then javaInfo (and its services) is null,
+    // which the check-mode constructor tolerates
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+    private WhileInvariantTransformation checkMode(ProgramElement originalLoop,
+            SVInstantiations svInst) {
+        return new WhileInvariantTransformation(originalLoop, svInst,
+            javaInfo == null ? null : javaInfo.getServices());
+    }
+
     // ---------------------------------------------------------------
     // --- private helper methods to construct the result term
     // ---------------------------------------------------------------

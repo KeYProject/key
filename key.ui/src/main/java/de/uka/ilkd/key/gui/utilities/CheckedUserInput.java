@@ -163,7 +163,7 @@ public class CheckedUserInput extends JPanel {
 
                 }
             });
-
+            inputFieldForFormula = pane;
         }
         return inputFieldForFormula;
     }

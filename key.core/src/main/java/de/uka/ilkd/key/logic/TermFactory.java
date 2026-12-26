@@ -129,6 +129,9 @@ public final class TermFactory {
             @Nullable ImmutableList<QuantifiableVariable> boundVars,
             @Nullable ImmutableList<TermLabel> labels, String origin) {
 
+        final ImmutableList<JTerm> subsNonNull = subs == null ? NO_SUBTERMS : subs;
+        final ImmutableList<QuantifiableVariable> boundVarsNonNull =
+            boundVars != null ? boundVars : NO_BOUND_VARS;
         final TermImpl newTerm =
             (labels == null || labels.isEmpty()
                     ? new TermImpl(op, subsNonNull, boundVarsNonNull)

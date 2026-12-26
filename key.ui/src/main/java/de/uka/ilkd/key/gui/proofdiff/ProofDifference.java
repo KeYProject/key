@@ -123,6 +123,10 @@ public class ProofDifference {
         boolean[] matchedRight = new boolean[right.size()];
         while (!queue.isEmpty()) {
             QueueEntry t = queue.poll();
+            if (t == null) {
+                // the loop condition guarantees a non-empty queue
+                break;
+            }
             /*
              * if(t.elseTerm>=THRESHOLD) { break; }
              */

@@ -1689,6 +1689,17 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         return new New(pi, c, args, type, decl, enclosingInstance);
     }
 
+    /**
+     * An anonymous class declaration has neither a name nor a fully qualified name; the null
+     * arguments are deliberate (TypeDeclaration no-arg ctor precedent) and suppressed scoped.
+     */
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+    private static ClassDeclaration anonymousClassDeclaration(PositionInfo pi, List<Comment> c,
+            ImmutableList<MemberDeclaration> bodies) {
+        return new ClassDeclaration(pi, c, ImmutableList.asArray(), null, null, bodies, true, false,
+            null, null, true, false, true, ImmutableList.of());
+    }
+
     @Override
     public Object visit(PackageDeclaration n, Void arg) {
         if (n.getAnnotations().isNonEmpty()) {

@@ -30,7 +30,7 @@ public class RegroupSequentPrintFilter extends SearchSequentPrintFilter {
      * @param regex should the search be treated as a regular expression?
      */
     public RegroupSequentPrintFilter(SequentViewLogicPrinter lp, boolean regex) {
-        this.lp = lp;
+        super(lp);
         this.regex = regex;
     }
 
