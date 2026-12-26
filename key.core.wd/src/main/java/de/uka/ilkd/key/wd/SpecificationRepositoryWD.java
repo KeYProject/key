@@ -84,11 +84,9 @@ public class SpecificationRepositoryWD extends SpecificationRepository {
                 final ClassWellDefinedness oldCwd = cwds.iterator().next();
                 unregisterContract(oldCwd);
                 final LocationVariable self = oldCwd.getOrigVars().self;
-                if (self == null) {
-                    throw new NullPointerException(
-                        "No self variable for the class invariant well-definedness check.");
+                if (self != null) {
+                    oldCwd.addInv(cwd.getInvariant().getInv(self, services));
                 }
-                oldCwd.addInv(cwd.getInvariant().getInv(self, services));
                 cwd = oldCwd.combine(cwd, services);
             }
             registerContract(cwd, targetPair);
@@ -399,12 +397,12 @@ public class SpecificationRepositoryWD extends SpecificationRepository {
                         new ClassWellDefinedness(subInv, subTarget, null, null, services));
                 } else {
                     for (ClassWellDefinedness cwd : subCwds) {
-                        unregisterContract(cwd);
                         final LocationVariable self = cwd.getOrigVars().self;
                         if (self == null) {
-                            throw new NullPointerException(
-                                "No self variable for the class invariant well-definedness check.");
+                            // static checks have no self variable for an instance invariant
+                            continue;
                         }
+                        unregisterContract(cwd);
                         cwd.addInv(subInv.getInv(self, services));
                         registerContract(cwd);
                     }

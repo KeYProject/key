@@ -490,15 +490,8 @@ public final class MethodWellDefinedness extends WellDefinednessCheck {
         if (thisAxiom != null && mwdAxiom != null) {
             final JTerm ax = mwd.replace(mwdAxiom, this.getOrigVars());
             this.axiom = TB.andSC(ax, thisAxiom);
-        } else if (mwdGlobalDefs != null) {
-            // NB: the original condition tests the global defs of the other contract; it is
-            // deliberately preserved here (crash-equivalence on the absent-axiom path).
-            final JTerm axiomTerm = mwdAxiom;
-            if (axiomTerm == null) {
-                throw new NullPointerException(
-                    "Cannot merge well-definedness axioms without an axiom term.");
-            }
-            final JTerm ax = mwd.replace(axiomTerm, this.getOrigVars());
+        } else if (mwdGlobalDefs != null && mwdAxiom != null) {
+            final JTerm ax = mwd.replace(mwdAxiom, this.getOrigVars());
             this.axiom = ax;
         }
         return this;

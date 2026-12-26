@@ -318,13 +318,8 @@ public class WellDefinednessPO extends AbstractPO implements ContractPO {
     }
 
     @Override
-    public JTerm getMbyAtPre() {
-        final JTerm mbyAtPreTerm = this.mbyAtPre;
-        if (mbyAtPreTerm == null) {
-            throw new NullPointerException(
-                "No measured-by-at-pre term for the well-definedness proof obligation.");
-        }
-        return mbyAtPreTerm;
+    public @Nullable JTerm getMbyAtPre() {
+        return this.mbyAtPre;
     }
 
     /**
