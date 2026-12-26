@@ -150,6 +150,12 @@ public class SMTTermMultOp extends SMTTerm {
     protected List<SMTTerm> subs;
     protected Op operator;
 
+    /**
+     * Storing the under-construction {@code this} as the parent back-pointer of already-constructed
+     * children is inherent to the design; the checker cannot express the circular link, so it is
+     * suppressed with a scoped key.
+     */
+    @SuppressWarnings("initialization.invalid.field.write.initialized")
     public SMTTermMultOp(Op operator, List<SMTTerm> subs) {
         this.operator = operator;
         this.subs = subs;

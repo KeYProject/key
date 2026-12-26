@@ -5,6 +5,8 @@
 package de.uka.ilkd.key.pp;
 
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.java.JavaInfo;
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
@@ -91,8 +93,11 @@ class FinalPrinter extends FieldPrinter {
         return pv != null;
     }
 
-    /*
-     * Get sort of selected field.
+    /**
+     * Gets the sort of the program variable behind the given field term.
+     * <p>
+     * The attribute of the field term is always registered in the Java info of the services; the
+     * dereference of the (nullable) program variable is suppressed with a scoped key.
      */
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private Sort getFieldSort(JTerm fieldTerm) {
@@ -101,8 +106,11 @@ class FinalPrinter extends FieldPrinter {
         return progVar.sort();
     }
 
-    /*
-     * Print a static field constant.
+    /**
+     * Prints a static field constant.
+     * <p>
+     * The printer's services are set whenever it prints; the dereference of the (nullable)
+     * services is suppressed with a scoped key.
      */
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private void printStaticJavaFieldConstant(

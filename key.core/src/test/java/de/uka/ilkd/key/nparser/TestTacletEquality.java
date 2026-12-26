@@ -29,7 +29,6 @@ import org.key_project.logic.ChoiceExpr;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -104,6 +103,8 @@ public class TestTacletEquality {
         Path file = HelperClassForTests.TESTCASE_DIRECTORY.resolve("merge/gcd.closed.proof");
         if (initConfig == null) {
             ProblemLoaderControl control = new DefaultUserInterfaceControl(null);
+            // unused loader options; null was always passed here
+            @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
             SingleThreadProblemLoader loader =
                 new SingleThreadProblemLoader(file, null, null, null,
                     JavaProfile.getDefaultInstance(), true, control, false, null);

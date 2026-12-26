@@ -6,6 +6,7 @@ package de.uka.ilkd.key.prover.mt;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.proof.Proof;
@@ -22,7 +23,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -43,6 +43,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 @Tag("slow") // ~1.5 min of proving: runs in the testMt2w CI job (see build.gradle), not in the
              // default unit suite
+// The settings snapshot is taken in @BeforeAll; the Initialization Checker cannot see the
+// JUnit lifecycle.
+@SuppressWarnings("initialization.static.field.uninitialized")
 public class ScDeterminismTest {
 
     /**

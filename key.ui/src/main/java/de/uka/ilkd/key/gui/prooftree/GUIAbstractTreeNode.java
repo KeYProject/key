@@ -4,7 +4,6 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.gui.prooftree;
 
-
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Enumeration;
@@ -44,6 +43,16 @@ public abstract class GUIAbstractTreeNode implements TreeNode {
 
     public abstract int getChildCount();
 
+    /**
+     * Returns the parent of this node.
+     *
+     * <p>
+     * The JDK declares a non-null return, although the proof-tree root node has no parent and
+     * reports {@code null} (as does a node whose wrapped proof node was collected), which the
+     * swing tree tolerates as the end of the path; both cases are deliberate and suppressed
+     * with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "nullness:return.type.incompatible" })
     @Override
     public TreeNode getParent() {
         if (parent == null && this != tree.getRoot()
@@ -84,7 +93,6 @@ public abstract class GUIAbstractTreeNode implements TreeNode {
         return new ChildEnumeration();
     }
 
-
     public TreeNode[] getPath() {
         LinkedList<TreeNode> path = new LinkedList<>();
         TreeNode n = this;
@@ -124,8 +132,6 @@ public abstract class GUIAbstractTreeNode implements TreeNode {
         }
         return label;
     }
-
-
 
     private class ChildEnumeration implements Enumeration<TreeNode> {
         int current = 0;

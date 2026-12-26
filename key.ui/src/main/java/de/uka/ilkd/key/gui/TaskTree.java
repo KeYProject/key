@@ -10,6 +10,7 @@ import java.awt.Font;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
+import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 import javax.swing.*;
@@ -30,6 +31,7 @@ import de.uka.ilkd.key.gui.notification.events.AbandonTaskEvent;
 import de.uka.ilkd.key.proof.*;
 import de.uka.ilkd.key.proof.mgt.BasicTask;
 import de.uka.ilkd.key.proof.mgt.EnvNode;
+import de.uka.ilkd.key.proof.mgt.ProofCorrectnessMgt;
 import de.uka.ilkd.key.proof.mgt.ProofEnvironment;
 import de.uka.ilkd.key.proof.mgt.ProofStatus;
 import de.uka.ilkd.key.proof.mgt.TaskTreeModel;
@@ -59,6 +61,9 @@ public class TaskTree extends JPanel {
     /** listener to the prof tree events */
     private final ProofTreeListener proofTreeListener = new TaskTreeProofTreeListener();
 
+    // the listener only fires after the tree is attached, which the EISOP initialization check
+    // cannot see from this field initializer
+    @SuppressWarnings("method.invocation.invalid")
     private final TreeSelectionListener selectionListener = new TreeSelectionListener() {
         /**
          * listen to changes in the delegateView {@link JTree} selections and initiate switch
@@ -67,6 +72,8 @@ public class TaskTree extends JPanel {
          * @param e the event that characterizes the change.
          */
         @Override
+        @SuppressWarnings("method.invocation.invalid")
+        // the listener is only notified after the tree is fully constructed
         public void valueChanged(TreeSelectionEvent e) {
             if (e.getSource() == delegateView) {
                 problemChosen();
@@ -269,7 +276,6 @@ public class TaskTree extends JPanel {
         }
     }
 
-
     /**
      * inner class implementing the mouse listener that is responsible for this gui component
      */
@@ -314,7 +320,6 @@ public class TaskTree extends JPanel {
         }
     }
 
-
     /**
      * a prooftree listener, so that it is known when the proof has closed
      */
@@ -347,17 +352,23 @@ public class TaskTree extends JPanel {
         }
     } // end of prooftreelistener
 
-
     private static final class TaskTreeIconCellRenderer extends DefaultTreeCellRenderer {
         private static final Icon KEY_ICON = IconFactory.keyHole(20, 20);
         private static final Icon KEY_CLOSED_ICON = IconFactory.keyHoleClosed(20);
         private static final Icon KEY_ALMOST_CLOSED_ICON = IconFactory.keyHoleAlmostClosed(20, 20);
         private static final Icon KEY_CACHED_CLOSED_ICON = IconFactory.keyCachedClosed(20, 20);
 
-
         private TaskTreeIconCellRenderer() {
         }
 
+        /**
+         * Renders the tree cell for the given value.
+         *
+         * <p>
+         * The icon is cleared before the proof status is applied; {@code null} removes the icon
+         * at run time, while the JDK declares a non-null argument, suppressed with a scoped key.
+         */
+        @SuppressWarnings("argument.type.incompatible")
         @Override
         public Component getTreeCellRendererComponent(JTree list, @Nullable Object value,
                 boolean selected,
@@ -396,7 +407,6 @@ public class TaskTree extends JPanel {
             return this;
         }
     }
-
 
     class TaskTreeSelectionListener implements KeYSelectionListener {
         /** focused node has changed */

@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.prover.mt;
 
 import java.nio.file.Path;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.proof.Goal;

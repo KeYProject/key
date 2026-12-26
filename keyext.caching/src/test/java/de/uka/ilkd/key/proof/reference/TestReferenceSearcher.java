@@ -6,7 +6,6 @@ package de.uka.ilkd.key.proof.reference;
 
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import de.uka.ilkd.key.control.DefaultUserInterfaceControl;

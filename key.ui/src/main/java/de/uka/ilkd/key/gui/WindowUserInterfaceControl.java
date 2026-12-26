@@ -22,6 +22,7 @@ import de.uka.ilkd.key.gui.notification.events.GeneralFailureEvent;
 import de.uka.ilkd.key.gui.notification.events.NotificationEvent;
 import de.uka.ilkd.key.gui.tacletmatch.TacletMatchDialog;
 import de.uka.ilkd.key.gui.tacletmatch.classic.TacletMatchCompletionDialog;
+import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.macros.ProofMacro;
 import de.uka.ilkd.key.macros.ProofMacroFinishedInfo;
 import de.uka.ilkd.key.nparser.KeyAst;
@@ -96,7 +97,6 @@ public class WindowUserInterfaceControl extends AbstractMediatorUserInterfaceCon
             }
         };
     }
-
 
     public void loadProblem(Path file, Consumer<ProblemLoader> configure) {
         ProblemLoader problemLoader = getProblemLoader(file, null, null, null, getMediator());
@@ -289,6 +289,9 @@ public class WindowUserInterfaceControl extends AbstractMediatorUserInterfaceCon
         }
     }
 
+    // STOPMODE_OPTIONS_KEY is registered in StrategyProperties' DEFAULT_MAP and copied into every
+    // instance, so getProperty can never return null here
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     protected boolean inStopAtFirstUncloseableGoalMode(Proof proof) {
         return Objects
                 .requireNonNull(
@@ -379,7 +382,6 @@ public class WindowUserInterfaceControl extends AbstractMediatorUserInterfaceCon
     public KeYMediator getMediator() {
         return mainWindow.getMediator();
     }
-
 
     /**
      * {@inheritDoc}
@@ -547,6 +549,24 @@ public class WindowUserInterfaceControl extends AbstractMediatorUserInterfaceCon
         super.loadingStarted(loader);
     }
 
+    /**
+     * Notifies the environment about a finished loading process.
+     *
+     * @param loader the loader.
+     * @param poContainer the loaded proof obligations, or {@code null} if the file contains no
+     *        proof obligation.
+     * @param proofList the created proofs, or {@code null} if none were created.
+     * @param result the replay result, or {@code null} if nothing was replayed.
+     *
+     *        <p>
+     *        The parameters must be nullable because the {@code UserInterfaceControl} contract
+     *        allows loading procedures without proofs. The super implementation only dereferences
+     *        the container when a proof list is present, in which case the loader always provided
+     *        it (see {@code AbstractProblemLoader.load}), and it ignores the replay result
+     *        entirely; the checker cannot see those two facts, so the argument passing is
+     *        suppressed with a scoped key.
+     */
+    @SuppressWarnings("argument.type.incompatible")
     @Override
     public void loadingFinished(AbstractProblemLoader loader,
             @Nullable LoadedPOContainer poContainer, @Nullable ProofAggregate proofList,

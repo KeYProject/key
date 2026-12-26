@@ -6,6 +6,7 @@ package de.uka.ilkd.key.strategy.termgenerator;
 
 import java.math.BigInteger;
 import java.util.Iterator;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.ldt.IntegerLDT;

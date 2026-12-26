@@ -21,6 +21,9 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.fail;
 
+// JUnit creates the test state per test (@BeforeEach/@BeforeAll); the Initialization
+// Checker cannot see that lifecycle.
+@SuppressWarnings("initialization.field.uninitialized")
 public class TestGenericSortInstantiations {
 
     static final ImmutableSet<Sort> emptySortSet = DefaultImmutableSet.nil();

@@ -25,6 +25,7 @@ import de.uka.ilkd.key.smt.SMTTestSettings;
 import de.uka.ilkd.key.smt.SolverLauncher;
 import de.uka.ilkd.key.smt.solvertypes.SolverType;
 import de.uka.ilkd.key.util.HelperClassForTests;
+import de.uka.ilkd.key.util.ProgressMonitor;
 
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Assumptions;

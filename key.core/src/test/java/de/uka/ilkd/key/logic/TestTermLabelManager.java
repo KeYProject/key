@@ -50,7 +50,8 @@ import static org.junit.jupiter.api.Assertions.*;
  * @author Martin Hentschel
  */
 public class TestTermLabelManager {
-    private static InitConfig CONFIG = null;
+    // lazily loaded by createTestServices(); null until then
+    private static @Nullable InitConfig CONFIG = null;
 
     @Test
     public void testrefactorGoal_childrenAndGrandchildren_allRules() throws ProblemLoaderException {

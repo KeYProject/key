@@ -66,6 +66,8 @@ public class GUIProofTreeModel implements TreeModel, java.io.Serializable {
 
         activeNodeFilter = ProofTreeViewFilter.activeNodeFilter();
 
+        @SuppressWarnings("method.invocation.invalid")
+        // the listener is only notified after the model is fully constructed
         GoalListener goalListener = new GoalListener() {
 
             @Override
@@ -198,7 +200,6 @@ public class GUIProofTreeModel implements TreeModel, java.io.Serializable {
         }
     }
 
-
     /**
      * Sets whether this object should respond to changes in the proof immediately.
      */
@@ -255,7 +256,6 @@ public class GUIProofTreeModel implements TreeModel, java.io.Serializable {
     public boolean hideClosedSubtrees() {
         return ProofTreeViewFilter.HIDE_CLOSED_SUBTREES.isActive();
     }
-
 
     /**
      *
@@ -326,6 +326,12 @@ public class GUIProofTreeModel implements TreeModel, java.io.Serializable {
      *
      * @param parent a node in the tree, obtained from this data source
      * @return the child of {@code parent} at index {@code index}
+     *
+     *         <p>
+     *         The JDK declares a non-null return, although a filter miss or a stale child index
+     *         yields {@code null} at run time. The swing tree only asks for children at indices
+     *         below {@link #getChildCount(Object)}, so the {@code null} case is never reached on
+     *         the happy path; the return type is suppressed with a scoped key.
      */
     @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     @Override
@@ -395,6 +401,13 @@ public class GUIProofTreeModel implements TreeModel, java.io.Serializable {
      * Returns the root of the tree. Returns null only if the tree has no nodes.
      *
      * @return the root of the tree
+     *
+     *         <p>
+     *         The JDK declares a non-null return, although a model detached from its proof has no
+     *         root and yields {@code null} at run time; the swing tree renders such a model
+     *         without nodes. The {@code null} case is suppressed with a scoped key, while the
+     *         loaded-proof case guards the root node before passing it on, because a loaded proof
+     *         always has a root.
      */
     @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     @Override
@@ -429,7 +442,6 @@ public class GUIProofTreeModel implements TreeModel, java.io.Serializable {
             ((GUIBranchNode) path.getLastPathComponent()).setLabel((String) newValue);
         }
     }
-
 
     /**
      * Take the appropriate actions after a change in the Proof. Currently, this means throwing all

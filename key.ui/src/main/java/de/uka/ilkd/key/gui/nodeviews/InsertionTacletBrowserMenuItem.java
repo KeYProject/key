@@ -55,6 +55,15 @@ public abstract class InsertionTacletBrowserMenuItem extends JMenu implements Ta
     /** the base title; used title = basetitle + ( nrOfItems ) */
     private final String baseTitle;
 
+    /**
+     * Creates the selection menu for the given taclet apps.
+     *
+     * <p>
+     * The ctor builds the insertable-apps list, the dialog entry and the separators while the
+     * receiver is still under initialization (EISOP initialization check); all of them only
+     * materialize once the menu is displayed after construction, suppressed with a scoped key.
+     */
+    @SuppressWarnings("nullness:method.invocation.invalid")
     protected InsertionTacletBrowserMenuItem(String title, JFrame parent, NotationInfo notInfo,
             Services services) {
 
@@ -115,8 +124,8 @@ public abstract class InsertionTacletBrowserMenuItem extends JMenu implements Ta
 
     protected abstract @Nullable Sequent checkTaclet(Taclet t);
 
-    /** @return the selected taclet to be applied */
-    public TacletApp connectedTo() {
+    /** @return the selected taclet to be applied (may be {@code null} if no selection was made) */
+    public @Nullable TacletApp connectedTo() {
         return selectedTaclet;
     }
 
@@ -150,13 +159,11 @@ public abstract class InsertionTacletBrowserMenuItem extends JMenu implements Ta
         scrollPane.setPreferredSize(new Dimension(300, 100));
         scrollPane.setMinimumSize(new Dimension(150, 50));
 
-
         selectionList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 
         if (getAppSize() > 0) { // should always be true
             selectionList.setSelectedIndex(0);
         }
-
 
         final JTextArea displayHiddenFormula = new JTextArea();
 

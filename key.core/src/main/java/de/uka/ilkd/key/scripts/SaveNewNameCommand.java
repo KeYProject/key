@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.scripts;
 
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.TermBuilder;

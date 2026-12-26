@@ -16,6 +16,7 @@ import de.uka.ilkd.key.gui.utilities.ClickableMessageBox;
 import de.uka.ilkd.key.gui.utilities.InspectorForFormulas;
 import de.uka.ilkd.key.gui.utilities.StdDialog;
 import de.uka.ilkd.key.java.Services;
+import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.pp.LogicPrinter;
 import de.uka.ilkd.key.pp.NotationInfo;
 import de.uka.ilkd.key.proof.Node;
@@ -40,6 +41,12 @@ public class JoinDialog extends StdDialog {
     private static final long serialVersionUID = 1L;
     private final ContentPanel content;
 
+    /**
+     * The dialog creates its content panel while the receiver is still under initialization
+     * (EISOP initialization check); the panel's OK-button listener only fires after the dialog has
+     * been shown, suppressed with a scoped key.
+     */
+    @SuppressWarnings("nullness:method.invocation.invalid")
     public JoinDialog(List<ProspectivePartner> partnerList, Proof proof,
             PredicateEstimator estimator, Services services) {
         super("Joining", 5, false);
@@ -55,7 +62,6 @@ public class JoinDialog extends StdDialog {
             is not supported by the joining mechanism.
 
             """;
-
 
     private static class ContentPanel extends Box {
         private static final long serialVersionUID = 1L;
@@ -92,8 +98,6 @@ public class JoinDialog extends StdDialog {
                 return inspector;
             }
 
-
-
             public boolean isApplicable() {
                 return applicable;
             }
@@ -123,7 +127,12 @@ public class JoinDialog extends StdDialog {
             }
         }
 
-
+        /**
+         * The ctor builds the content while the receiver is still under initialization (EISOP
+         * initialization check); the input listener only fires after the panel has been laid out,
+         * suppressed with a scoped key.
+         */
+        @SuppressWarnings("nullness:method.invocation.invalid")
         public ContentPanel(List<ProspectivePartner> partnerList, final Proof proof,
                 PredicateEstimator estimator, final CheckedUserInputListener listener,
                 Services services) {
@@ -144,7 +153,6 @@ public class JoinDialog extends StdDialog {
                 refreshInfoBox(reason);
             });
 
-
             if (!partnerList.isEmpty()) {
                 fill(partnerList, services);
             }
@@ -156,15 +164,12 @@ public class JoinDialog extends StdDialog {
             getHeadline().setText("<html><b>Join Goal " + node.serialNr() + "</b></html>");
             getSequentViewer1().setSequent(node.sequent(), proof.getServices());
 
-
-
             DefaultListModel<ContentItem> model = new DefaultListModel<>();
             for (final ProspectivePartner partner : partnerList) {
 
                 Result result = estimator.estimate(partner, proof);
                 partner.setCommonPredicate(result.getPredicate());
                 partner.setCommonParent(result.getCommonParent());
-
 
                 ApplicationCheck check = new ApplicationCheck.NoNewSymbolsCheck();
 
@@ -179,10 +184,8 @@ public class JoinDialog extends StdDialog {
                 model.addElement(new ContentItem(partner, services, applicable));
             }
 
-
             getChoiceList().setModel(model);
             getChoiceList().setSelectedIndex(0);
-
 
         }
 
@@ -192,7 +195,6 @@ public class JoinDialog extends StdDialog {
             }
             ContentItem item = choiceList.getModel().getElementAt(index);
             getSequentViewer2().setSequent(item.getSequent(), proof.getServices());
-
 
             getPredicateInput().setInput(item.getPredicate(proof));
             getPredicateInput().setInspector(item.getInspector());
@@ -210,18 +212,14 @@ public class JoinDialog extends StdDialog {
 
         private void create() {
 
-
             Box box = createHorizontalBox();
-
 
             box.add(getHeadline());
             box.add(createHorizontalGlue());
 
-
             this.add(createVerticalStrut(5));
             this.add(box);
             this.add(createVerticalStrut(5));
-
 
             box = createHorizontalBox();
             Box vertBox = createVerticalBox();
@@ -229,10 +227,8 @@ public class JoinDialog extends StdDialog {
             vertBox.add(new JScrollPane(getSequentViewer1()));
             box.add(vertBox);
 
-
             vertBox = createVerticalBox();
             JLabel label = new JLabel("<html><b>with</b></html>");
-
 
             label.setFont(this.getFont());
             vertBox.add(createLeftAlignedComponent(label));
@@ -253,8 +249,6 @@ public class JoinDialog extends StdDialog {
             this.add(createVerticalStrut(5));
             this.add(getInfoBoxPane());
             this.add(createVerticalStrut(5));
-
-
 
         }
 
@@ -294,7 +288,6 @@ public class JoinDialog extends StdDialog {
             if (infoBox == null) {
                 infoBox = new ClickableMessageBox();
 
-
                 infoBox.setBackground(this.getBackground());
 
                 infoBox.add(object -> JOptionPane.showMessageDialog(infoBox, object.toString(),
@@ -303,7 +296,6 @@ public class JoinDialog extends StdDialog {
             }
             return infoBox;
         }
-
 
         private JLabel getInfoPredicate() {
             if (infoPredicate == null) {
@@ -340,7 +332,6 @@ public class JoinDialog extends StdDialog {
             return joinHeadline;
         }
 
-
         private SequentViewer getSequentViewer1() {
             if (sequentViewer1 == null) {
                 sequentViewer1 = new SequentViewer();
@@ -373,7 +364,5 @@ public class JoinDialog extends StdDialog {
 
         return content.getSelectedPartner();
     }
-
-
 
 }

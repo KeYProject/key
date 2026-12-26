@@ -21,6 +21,8 @@ import org.junit.jupiter.api.io.TempDir;
 import static org.junit.jupiter.api.Assertions.*;
 
 /** Regression test for #4068: compare JavaRedux floating-point min/max with the JDK. */
+// directory and model are set up in @BeforeAll; the Initialization Checker cannot see that.
+@SuppressWarnings("initialization.static.field.uninitialized")
 class JavaReduxMathTest {
     @TempDir
     static Path directory;

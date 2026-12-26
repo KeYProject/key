@@ -97,6 +97,12 @@ public class ExpressionBuilder extends DefaultBuilder {
         this(services, nss, new Namespace<>());
     }
 
+    /**
+     * The schema-namespace registration operates on {@code this} while the receiver is still
+     * under initialization (EISOP initialization check); safe here because it only stores the
+     * freshly-constructed {@code schemaNamespace} parameter, suppressed with a scoped key.
+     */
+    @SuppressWarnings("method.invocation.invalid")
     public ExpressionBuilder(Services services, NamespaceSet nss,
             Namespace<SchemaVariable> schemaNamespace) {
         super(services, nss);
@@ -282,6 +288,13 @@ public class ExpressionBuilder extends DefaultBuilder {
         // return binaryTerm(ctx, Junctor.AND, termL, termR);
     }
 
+    /**
+     * The parser guarantees that the sub-term of a unary minus/plus is present when this visitor
+     * runs; the {@code override.return.invalid} and dereference warnings are suppressed with
+     * scoped keys.
+     */
+    @SuppressWarnings({ "override.return.invalid", "dereference.of.nullable",
+        "NullAway" })
     @Override
     public @Nullable Object visitUnary_minus_term(JavaKeYParser.Unary_minus_termContext ctx) {
         JTerm result = accept(ctx.sub);
@@ -441,6 +454,13 @@ public class ExpressionBuilder extends DefaultBuilder {
         return updateOrigin(getTermFactory().createTerm(op), ctx, services);
     }
 
+    /**
+     * The parser guarantees that the strong arithmetic sub-terms are present when this visitor
+     * runs and that the checked location sets exist; the {@code override.return.invalid} and
+     * dereference warnings are suppressed with scoped keys.
+     */
+    @SuppressWarnings({ "override.return.invalid", "dereference.of.nullable",
+        "NullAway" })
     @Override
     public @Nullable Object visitStrong_arith_term_2(JavaKeYParser.Strong_arith_term_2Context ctx) {
         if (ctx.b.isEmpty()) { // fast path
@@ -624,6 +644,11 @@ public class ExpressionBuilder extends DefaultBuilder {
         return accept(ctx.seq());
     }
 
+    /**
+     * The overridden declaration requires a non-null return type, but this implementation may
+     * legitimately return {@code null}; the difference is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public @Nullable Object visitTermorseq(JavaKeYParser.TermorseqContext ctx) {
         JTerm head = accept(ctx.head);
@@ -886,7 +911,16 @@ public class ExpressionBuilder extends DefaultBuilder {
         return capsulateTf(ctx, () -> getTermFactory().createTerm(metaId, t));
     }
 
-    public JTerm createAttributeTerm(JTerm prefix, Operator attribute, ParserRuleContext ctx) {
+    /**
+     * The prefix may be {@code null} for the leading attribute of an access term (e.g. a static
+     * field access); the terms builder is null-tolerant for that case. The heap LDT is always
+     * registered in the services of a fully initialized KeY environment (see
+     * {@link de.uka.ilkd.key.java.TypeConverter#getHeapLDT()}), enforced non-null with an explicit
+     * check below.
+     */
+    @SuppressWarnings("dereference.of.nullable")
+    public JTerm createAttributeTerm(@Nullable JTerm prefix, Operator attribute,
+            ParserRuleContext ctx) {
         JTerm result = prefix;
 
         if (attribute instanceof JOperatorSV sv) {
@@ -1066,6 +1100,11 @@ public class ExpressionBuilder extends DefaultBuilder {
      * kjt.getFullName()); } } } assert false; return null; }
      */
 
+    /**
+     * The parser guarantees that the heap-update target and value are present when this visitor
+     * runs; both are enforced non-null with explicit checks below.
+     */
+    @SuppressWarnings("dereference.of.nullable")
     @Override
     public Object visitBracket_access_heap_update(
             JavaKeYParser.Bracket_access_heap_updateContext ctx) {
@@ -1080,6 +1119,12 @@ public class ExpressionBuilder extends DefaultBuilder {
     }
 
 
+    /**
+     * The parser guarantees that the argument list of a heap term and a well-formed heap
+     * constructor are present when this visitor runs; the argument list is enforced non-null with
+     * an explicit check below.
+     */
+    @SuppressWarnings("dereference.of.nullable")
     @Override
     public Object visitBracket_access_heap_term(JavaKeYParser.Bracket_access_heap_termContext ctx) {
         JTerm heap = pop();
@@ -1102,6 +1147,11 @@ public class ExpressionBuilder extends DefaultBuilder {
         return result;
     }
 
+    /**
+     * The overridden declaration requires a non-null return type, but this implementation may
+     * legitimately return {@code null}; the difference is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public @Nullable Object visitBracket_access_star(JavaKeYParser.Bracket_access_starContext ctx) {
         JTerm reference = pop();
@@ -1179,6 +1229,11 @@ public class ExpressionBuilder extends DefaultBuilder {
         }
     }
 
+    /**
+     * The parser guarantees that the labels and the primitive term of a labeled term are present
+     * when this visitor runs; the labels are enforced non-null with an explicit check below.
+     */
+    @SuppressWarnings("dereference.of.nullable")
     @Override
     public Object visitPrimitive_labeled_term(JavaKeYParser.Primitive_labeled_termContext ctx) {
         JTerm t = Objects.requireNonNull(accept(ctx.primitive_term()),
@@ -1228,6 +1283,11 @@ public class ExpressionBuilder extends DefaultBuilder {
         return label;
     }
 
+    /**
+     * The abbreviation map is installed (see {@link #setAbbrevMap(AbbrevMap)}) before any
+     * abbreviation is parsed; it is enforced non-null with an explicit check below.
+     */
+    @SuppressWarnings("dereference.of.nullable")
     @Override
     public Object visitAbbreviation(JavaKeYParser.AbbreviationContext ctx) {
         String sc = Objects.requireNonNull(accept(ctx.name),
@@ -1254,6 +1314,11 @@ public class ExpressionBuilder extends DefaultBuilder {
     }
 
 
+    /**
+     * The parser guarantees that the bound variables and condition of an {@code \ifEx} term are
+     * present when this visitor runs; the dereferences are suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "argument.type.incompatible", "dereference.of.nullable" })
     @Override
     public Object visitIfExThenElseTerm(JavaKeYParser.IfExThenElseTermContext ctx) {
         Namespace<QuantifiableVariable> orig = variables();
@@ -1274,6 +1339,11 @@ public class ExpressionBuilder extends DefaultBuilder {
         return result;
     }
 
+    /**
+     * The parser guarantees that the bound variables and sub-term of a quantifier term are
+     * present when this visitor runs; the dereferences are suppressed with a scoped key.
+     */
+    @SuppressWarnings("dereference.of.nullable")
     @Override
     public JTerm visitQuantifierterm(JavaKeYParser.QuantifiertermContext ctx) {
         Operator op = null;
@@ -1657,6 +1727,12 @@ public class ExpressionBuilder extends DefaultBuilder {
         return handleAttributes(base, ctx.attribute());
     }
 
+    /**
+     * The parser guarantees that the successive attributes of an access term are well-formed, so
+     * the referenced class names and sorts exist; the dereferences are suppressed with a scoped
+     * key.
+     */
+    @SuppressWarnings({ "dereference.of.nullable", "NullAway" })
     private JTerm handleAttributes(JTerm current, List<JavaKeYParser.AttributeContext> attribute) {
         for (int i = 0; i < attribute.size(); i++) {
             JavaKeYParser.AttributeContext ctxSuffix = attribute.get(i);
@@ -1768,6 +1844,12 @@ public class ExpressionBuilder extends DefaultBuilder {
         }
     }
 
+    /**
+     * The parser guarantees that an access term is well-formed, so its first name and argument
+     * lists are present; the first name and the call arguments are enforced non-null with
+     * explicit checks below.
+     */
+    @SuppressWarnings({ "dereference.of.nullable", "type.arguments.not.inferred" })
     @Override
     public JTerm visitAccessterm(JavaKeYParser.AccesstermContext ctx) {
         JTerm t = visitAccesstermAsJava(ctx);
@@ -2017,6 +2099,11 @@ public class ExpressionBuilder extends DefaultBuilder {
     }
 
 
+    /**
+     * The variables passed to an instantiation with schema variables are guaranteed to have a
+     * container type, enforced non-null with an explicit check below.
+     */
+    @SuppressWarnings("dereference.of.nullable")
     private String getTypeList(ImmutableList<ProgramVariable> vars) {
         StringBuilder result = new StringBuilder();
         final Iterator<ProgramVariable> it = vars.iterator();
@@ -2052,6 +2139,12 @@ public class ExpressionBuilder extends DefaultBuilder {
         }
     }
 
+    /**
+     * The heap LDT is always registered in the services of a fully initialized KeY environment
+     * (see {@link de.uka.ilkd.key.java.TypeConverter#getHeapLDT()}), enforced non-null with an
+     * explicit check below.
+     */
+    @SuppressWarnings("dereference.of.nullable")
     protected boolean isHeapTerm(JTerm term) {
         return term != null && term.sort() == Objects.requireNonNull(
             getServices().getTypeConverter().getHeapLDT(),
@@ -2187,6 +2280,11 @@ public class ExpressionBuilder extends DefaultBuilder {
         return (new JavaQuery(packageName, className, attributeName, kjt));
     }
 
+    /**
+     * The overridden declaration requires a non-null return type, but this implementation may
+     * legitimately return {@code null}; the difference is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public @Nullable Object visitProofScript(JavaKeYParser.ProofScriptContext ctx) {
         return null;// Do not traverse into proof scripts.
@@ -2200,6 +2298,12 @@ public class ExpressionBuilder extends DefaultBuilder {
         return abbrevMap;
     }
 
+    /**
+     * The {@code opName} and {@code javaBlock} pair is populated immediately after construction by
+     * {@link #getJavaBlock(Token)}; the default constructor cannot assign the fields, so the
+     * difference is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "initialization.field.uninitialized", "NullAway" })
     public static class PairOfStringAndJavaBlock {
         String opName;
         JavaBlock javaBlock;

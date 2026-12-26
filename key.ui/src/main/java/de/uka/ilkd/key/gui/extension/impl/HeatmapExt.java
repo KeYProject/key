@@ -37,8 +37,12 @@ import org.jspecify.annotations.Nullable;
 public class HeatmapExt implements KeYGuiExtension, KeYGuiExtension.MainMenu,
         KeYGuiExtension.Toolbar, KeYGuiExtension.Settings {
     private final List<Action> actions = new ArrayList<>(2);
-    private HeatmapToggleAction toggleAction;
-    private HeatmapSettingsAction settingsAction;
+
+    /** The main-menu actions; created lazily by {@link #getActions(MainWindow)}. */
+    private @Nullable HeatmapToggleAction toggleAction;
+
+    /** The main-menu actions; created lazily by {@link #getActions(MainWindow)}. */
+    private @Nullable HeatmapSettingsAction settingsAction;
 
     @Override
     public @NonNull List<Action> getMainMenuActions(MainWindow mainWindow) {
@@ -144,7 +148,6 @@ class HeatmapSettingsProvider extends SettingsPanel implements SettingsProvider 
         final boolean sequent;
         final boolean newest;
 
-
         HeatmapMode(String shortText, String description, boolean enableHeatmap, boolean sequent,
                 boolean newest) {
             desc = description;
@@ -161,6 +164,12 @@ class HeatmapSettingsProvider extends SettingsPanel implements SettingsProvider 
 
     private final Map<HeatmapMode, JRadioButton> map = new HashMap<>();
 
+    /**
+     * The ctor builds all fields while the receiver is still under initialization (EISOP
+     * initialization check); the components are only used after construction completes,
+     * suppressed with a scoped key.
+     */
+    @SuppressWarnings("nullness:method.invocation.invalid")
     HeatmapSettingsProvider() {
         setHeaderText("Heatmap Options");
 
@@ -225,7 +234,6 @@ class HeatmapSettingsProvider extends SettingsPanel implements SettingsProvider 
             }
         }
     }
-
 
     @Override
     public int getPriorityOfSettings() {

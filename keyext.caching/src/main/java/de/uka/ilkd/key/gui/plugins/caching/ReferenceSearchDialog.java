@@ -58,6 +58,10 @@ public class ReferenceSearchDialog extends JDialog {
      *
      * @param proof the proof
      * @param listener control listener
+     *        <p>
+     *        The component-building calls are made on {@code this} while the receiver is still
+     *        under initialization (EISOP initialization check); safe here since all members are
+     *        initialized before the calls, suppressed with a scoped key.
      */
     @SuppressWarnings("nullness:method.invocation.invalid")
     public ReferenceSearchDialog(Proof proof, ReferenceSearchDialogListener listener) {

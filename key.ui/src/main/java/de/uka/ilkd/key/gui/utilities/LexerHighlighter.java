@@ -88,7 +88,6 @@ public abstract class LexerHighlighter {
         highlightPaneAll(contentPane, 0, -1);
     }
 
-
     private void highlightToken(StyledDocument sd, int startIdx, Token tok) {
         var attribute = getStyle(tok.getType());
         if (attribute != null) {

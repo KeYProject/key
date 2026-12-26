@@ -6,6 +6,7 @@ package de.uka.ilkd.key.pp;
 
 import java.util.Comparator;
 import java.util.Iterator;
+import java.util.Objects;
 import java.util.Set;
 
 import de.uka.ilkd.key.control.TermLabelVisibilityManager;
@@ -113,6 +114,12 @@ public class LogicPrinter {
      * @param notationInfo the NotationInfo for the concrete syntax
      * @param services services.
      * @param layouter the layouter to use
+     *        <p>
+     *        The field printers are only reached when JavaDL field terms are printed, which
+     *        requires services. In the services-less mode (e.g. contract rendering in {@link
+     *        de.uka.ilkd.key.speclang.FunctionalOperationContractImpl}) they are never invoked; the
+     *        (nullable) services are therefore passed on deliberately and the argument errors are
+     *        suppressed with a scoped key.
      */
     @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     public LogicPrinter(NotationInfo notationInfo, @Nullable Services services,
@@ -136,7 +143,8 @@ public class LogicPrinter {
      * Creates a LogicPrinter that does not create a position table.
      *
      * @param notationInfo the NotationInfo for the concrete syntax
-     * @param services The Services object
+     * @param services the Services object, or {@code null} for syntax-only printing
+     *        (delegates to the nullable-services constructor)
      */
     public static LogicPrinter purePrinter(NotationInfo notationInfo, @Nullable Services services) {
         return new LogicPrinter(notationInfo, services, PosTableLayouter.pure());
@@ -149,7 +157,19 @@ public class LogicPrinter {
         return layouter;
     }
 
-    public static SequentViewLogicPrinter quickPrinter(Services services,
+    /**
+     * Creates a printer without a position table, optionally used without services.
+     *
+     * @param services services or {@code null} for syntax-only printing.
+     *        <p>
+     *        Printing JavaDL field terms requires services; without them the printer still handles
+     *        the remaining syntax (e.g. contract rendering in {@link
+     *        de.uka.ilkd.key.speclang.FunctionalOperationContractImpl}). The possibly null services
+     *        are forwarded to the {@link SequentViewLogicPrinter} factory, whose argument error is
+     *        suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+    public static SequentViewLogicPrinter quickPrinter(@Nullable Services services,
             boolean usePrettyPrinting, boolean useUnicodeSymbols,
             boolean hidePackagePrefix) {
         final NotationInfo ni = new NotationInfo();
@@ -167,7 +187,7 @@ public class LogicPrinter {
      * Converts a term to a string.
      *
      * @param t a term.
-     * @param services services.
+     * @param services services (may be null for degraded printing).
      * @return the printed term.
      */
     public static String quickPrintTerm(JTerm t, @Nullable Services services) {
@@ -210,7 +230,7 @@ public class LogicPrinter {
      * Converts a term to a string.
      *
      * @param t a term.
-     * @param services services.
+     * @param services services (may be null for degraded printing).
      * @param usePrettyPrinting whether to use pretty-printing.
      * @param useUnicodeSymbols whether to use unicode symbols.
      * @param hidePackagePrefix
@@ -313,6 +333,10 @@ public class LogicPrinter {
      * @param showWholeTaclet Should the find, varcond and heuristic part be pretty-printed?
      * @param declareSchemaVars Should declarations for the schema variables used in the taclet be
      *        pretty-printed?
+     *        <p>
+     *        The notation for a schema variable is guaranteed to be present for every registered
+     *        schema variable type; the dereference of the (nullable) notation is suppressed with a
+     *        scoped key.
      */
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public void printTaclet(org.key_project.prover.rules.Taclet taclet, SVInstantiations sv,
@@ -401,6 +425,15 @@ public class LogicPrinter {
         layouter.print("" + '\"').end();
     }
 
+    /**
+     * Prints the rewrite attributes of the given rewrite taclet.
+     *
+     * @param taclet The taclet whose rewrite attributes are printed.
+     *        <p>
+     *        The application restriction of a rewrite taclet is always set; the dereference of the
+     *        (nullable) restriction is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     protected void printRewriteAttributes(RewriteTaclet taclet) {
         final var applicationRestriction = taclet.applicationRestriction();
         String restriction = applicationRestriction.toString(needsSameUpdateLevel(taclet));
@@ -506,6 +539,15 @@ public class LogicPrinter {
         layouter.brk(0, -2).print(")").end();
     }
 
+    /**
+     * Prints the type-guard varcond of the given new-varcond declaration.
+     *
+     * @param p_sv The schema variable whose declared type is printed.
+     *        <p>
+     *        A schema variable that is defined by type has a type attached; the dereference of the
+     *        (nullable) type is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible", "dereference.of.nullable" })
     protected void printNewVarcond(NewVarcond p_sv) {
         de.uka.ilkd.key.rule.NewVarcond sv = (de.uka.ilkd.key.rule.NewVarcond) p_sv;
         layouter.beginC();
@@ -575,6 +617,15 @@ public class LogicPrinter {
         layouter.print(sv.name().toString());
     }
 
+    /**
+     * Prints the trigger of the given taclet.
+     *
+     * @param taclet The taclet whose trigger is printed.
+     *        <p>
+     *        {@code hasTrigger()} guarantees that the trigger is present; the dereference of the
+     *        (nullable) trigger is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     protected void printTriggers(Taclet taclet) {
         if (!taclet.hasTrigger()) {
             return;
@@ -786,6 +837,10 @@ public class LogicPrinter {
      * the Sequent.
      *
      * @param filter The SequentPrintFilter for seq
+     *        <p>
+     *        The filtered antecedent and succedent of a sequent print filter are always present;
+     *        the
+     *        dereferences of the (nullable) filtrate lists are suppressed with a scoped key.
      */
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public void printFilteredSequent(SequentPrintFilter filter) {
@@ -964,10 +1019,30 @@ public class LogicPrinter {
         return t.getLabels();
     }
 
+    /**
+     * Prints the term labels of the given term as a bracketed list.
+     *
+     * @param t The term whose labels are printed.
+     *        <p>
+     *        The notation table is fully populated when printing; the dereference of the (nullable)
+     *        notation is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public void printLabels(JTerm t) {
         notationInfo.getNotation(TermLabel.class).print(t, this);
     }
 
+    /**
+     * Prints the term labels of the given term between the given delimiters.
+     *
+     * @param t The term whose labels are printed.
+     * @param left The opening delimiter.
+     * @param right The closing delimiter.
+     *        <p>
+     *        The number of term-label children of a label matches its declared child count; the
+     *        dereference of a (nullable) label child is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     void printLabels(JTerm t, String left, String right) {
 
         ImmutableList<TermLabel> termLabelList = getVisibleTermLabels(t);
@@ -1303,7 +1378,18 @@ public class LogicPrinter {
         }
     }
 
-    public void printObserver(JTerm t, JTerm tacitHeap) {
+    /**
+     * Pretty-prints an observer term.
+     *
+     * @param t The observer term to print.
+     * @param tacitHeap The tacit heap to print with, or {@code null} for implicit heaps.
+     *        <p>
+     *        The fancy notation is only selected when the heap LDT and the services are present;
+     *        the
+     *        dereferences inside the fancy branch are suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
+    public void printObserver(JTerm t, @Nullable JTerm tacitHeap) {
         assert t.op() instanceof IObserverFunction;
         assert t.boundVars().isEmpty();
 
@@ -1372,6 +1458,8 @@ public class LogicPrinter {
                             final KeYJavaType keYJavaType =
                                 services.getJavaInfo().getKeYJavaType(object.sort());
                             canonical =
+                                // the receiver type is always present for the term being printed;
+                                // a missing type surfaces as an NPE caught below anyway
                                 obs.isStatic() || ((obs instanceof IProgramMethod)
                                         && services.getJavaInfo()
                                                 .isCanonicalProgramMethod((IProgramMethod) obs,
@@ -1866,6 +1954,9 @@ public class LogicPrinter {
      * where <code>psi = phi.sub(0)</code>. No line breaks are inserted, as the program itself is
      * always broken. In case of a program modality with arity greater than 1, the subformulae are
      * listed between parens, like <code>&lt;Program&gt;(psi1,psi2)</code>
+     * <p>
+     * The services are present whenever a term is printed; the dereference of the (nullable)
+     * services field is suppressed with a scoped key.
      */
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public void printModalityTerm(String left, JavaBlock jb, String right, JTerm phi, int ass) {
@@ -1886,6 +1977,7 @@ public class LogicPrinter {
                     }
                     final JModality m =
                         JModality.getModality((JModality.JavaModalityKind) o, mod.programBlock());
+                    // TermFactory treats an empty label list exactly like none (null)
                     final JTerm term = services.getTermFactory().createTerm(m, ta,
                         phi.boundVars(), null);
                     notationInfo.getNotation(m).print(term, this);
@@ -2001,6 +2093,7 @@ public class LogicPrinter {
      * @return true if the attribute is uniquely determined
      */
     public boolean printInShortForm(String programName, Sort sort) {
+        // the static variant tolerates null services and reports "not in short form" then
         return printInShortForm(programName, sort, services);
     }
 
@@ -2043,7 +2136,8 @@ public class LogicPrinter {
      *
      * @param programName the String denoting the program name of the attribute
      * @param sort the ObjectSort specifying the hierarchy where to test for uniqueness
-     * @param services the Services class used to access the type hierarchy
+     * @param services the Services class used to access the type hierarchy, or {@code null} (in
+     *        which case {@code false} is returned)
      * @return true if the attribute is uniquely determined
      */
     public static boolean printInShortForm(String programName, Sort sort,

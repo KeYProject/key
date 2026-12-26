@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.proof;
 
 import java.util.Map;
+import java.util.Objects;
 
 import de.uka.ilkd.key.logic.op.*;
 import de.uka.ilkd.key.proof.PrefixTermTacletAppIndexCacheImpl.CacheKey;

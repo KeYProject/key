@@ -5,6 +5,8 @@
 package de.uka.ilkd.key.speclang.jml.pretranslation;
 
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.speclang.LoopContract;
 import de.uka.ilkd.key.speclang.PositionedString;
 import de.uka.ilkd.key.speclang.njml.LabeledParserRuleContext;
@@ -25,6 +27,9 @@ import org.jspecify.annotations.Nullable;
 public abstract class TextualJMLConstruct {
 
     protected final ImmutableList<JMLModifier> modifiers;
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+    // initial value until the real location is assigned; Location's fileUri tolerates null
+    // (cf. UNDEFINED and fromToken); main initializes with a null file directly.
     private Location location = new Location(null, Position.UNDEFINED);
     private boolean loopContract;
 

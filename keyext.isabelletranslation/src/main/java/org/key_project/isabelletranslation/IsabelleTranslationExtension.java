@@ -7,6 +7,7 @@ package org.key_project.isabelletranslation;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import javax.swing.*;
 
 import de.uka.ilkd.key.core.KeYMediator;

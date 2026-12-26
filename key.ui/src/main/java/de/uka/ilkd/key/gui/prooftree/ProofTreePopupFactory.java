@@ -7,6 +7,7 @@ package de.uka.ilkd.key.gui.prooftree;
 import java.awt.event.ActionEvent;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Predicate;
 import javax.swing.*;
 import javax.swing.tree.TreeModel;
@@ -113,13 +114,10 @@ public final class ProofTreePopupFactory {
 
         initMacroMenu(menu, ctx);
 
-
         final var delayedCut = new DelayedCut(ctx);
         if (FeatureSettings.isFeatureActivated(FEATURE_DELAY_CUT)) {
             menu.add(delayedCut);
         }
-
-
 
         menu.addSeparator();
 
@@ -202,6 +200,12 @@ public final class ProofTreePopupFactory {
         return result;
     }
 
+    /**
+     * Mutable context describing the popup invocation. All fields are assigned by
+     * {@link ProofTreePopupFactory#createContext(ProofTreeView, TreePath)} immediately after
+     * construction; the EISOP initialization check flags the fields as uninitialized at the
+     * default constructor, suppressed with a scoped key.
+     */
     public static class ProofTreeContext {
         @Nullable
         GUIProofTreeModel delegateModel;
@@ -217,6 +221,11 @@ public final class ProofTreePopupFactory {
     }
 
     static class SubtreeStatistics extends ProofTreeAction {
+        /**
+         * The action configures itself with {@code setName} while the receiver is still under
+         * initialization (EISOP initialization check), suppressed with a scoped key.
+         */
+        @SuppressWarnings("nullness:method.invocation.invalid")
         protected SubtreeStatistics(ProofTreeContext context) {
             super(context);
             setName("Show Subtree Statistics");
@@ -238,6 +247,11 @@ public final class ProofTreePopupFactory {
     }
 
     static class CollapseOtherBranches extends ProofTreeAction {
+        /**
+         * The action configures itself with {@code setName} while the receiver is still under
+         * initialization (EISOP initialization check), suppressed with a scoped key.
+         */
+        @SuppressWarnings("nullness:method.invocation.invalid")
         protected CollapseOtherBranches(ProofTreeContext context) {
             super(context);
             setName("Collapse Other Branches");
@@ -250,6 +264,12 @@ public final class ProofTreePopupFactory {
     }
 
     static class ExpandGoalsBelow extends ProofTreeAction {
+        /**
+         * The action configures itself with {@code setName}/{@code setIcon} while the receiver
+         * is still under initialization (EISOP initialization check), suppressed with a scoped
+         * key.
+         */
+        @SuppressWarnings("nullness:method.invocation.invalid")
         protected ExpandGoalsBelow(ProofTreeContext context) {
             super(context);
             setName("Expand Goals Only Below");
@@ -271,6 +291,12 @@ public final class ProofTreePopupFactory {
     }
 
     static class ExpandAllBelow extends ProofTreeAction {
+        /**
+         * The action configures itself with {@code setName}/{@code setIcon} while the receiver
+         * is still under initialization (EISOP initialization check), suppressed with a scoped
+         * key.
+         */
+        @SuppressWarnings("nullness:method.invocation.invalid")
         public ExpandAllBelow(ProofTreeContext context) {
             super(context);
             setName("Expand All Below");
@@ -289,6 +315,12 @@ public final class ProofTreePopupFactory {
     }
 
     static class CollapseBelow extends ProofTreeAction {
+        /**
+         * The action configures itself with {@code setName}/{@code setIcon} while the receiver
+         * is still under initialization (EISOP initialization check), suppressed with a scoped
+         * key.
+         */
+        @SuppressWarnings("nullness:method.invocation.invalid")
         public CollapseBelow(ProofTreeContext context) {
             super(context);
             setName("Collapse Below");
@@ -304,6 +336,12 @@ public final class ProofTreePopupFactory {
     }
 
     static class PrevSibling extends ProofTreeAction {
+        /**
+         * The action configures itself with {@code setName}/{@code setIcon} while the receiver
+         * is still under initialization (EISOP initialization check), suppressed with a scoped
+         * key.
+         */
+        @SuppressWarnings("nullness:method.invocation.invalid")
         public PrevSibling(ProofTreeContext context) {
             super(context);
             setName("Previous Sibling");
@@ -339,6 +377,12 @@ public final class ProofTreePopupFactory {
     }
 
     static class NextSibling extends ProofTreeAction {
+        /**
+         * The action configures itself with {@code setName}/{@code setIcon} while the receiver
+         * is still under initialization (EISOP initialization check), suppressed with a scoped
+         * key.
+         */
+        @SuppressWarnings("nullness:method.invocation.invalid")
         public NextSibling(ProofTreeContext context) {
             super(context);
             setName("Next Sibling");
@@ -374,6 +418,12 @@ public final class ProofTreePopupFactory {
     }
 
     static class Notes extends ProofTreeAction {
+        /**
+         * The action configures itself with {@code setName}/{@code setIcon} while the receiver
+         * is still under initialization (EISOP initialization check), suppressed with a scoped
+         * key.
+         */
+        @SuppressWarnings("nullness:method.invocation.invalid")
         public Notes(ProofTreeContext context) {
             super(context);
             setName("Set bookmark/Annotate ...");
@@ -402,6 +452,12 @@ public final class ProofTreePopupFactory {
     }
 
     static class Prune extends ProofTreeAction {
+        /**
+         * The action configures itself with {@code setName}/{@code setIcon}/{@code setEnabled}
+         * while the receiver is still under initialization (EISOP initialization check),
+         * suppressed with a scoped key.
+         */
+        @SuppressWarnings("nullness:method.invocation.invalid")
         public Prune(ProofTreeContext context) {
             super(context);
             setName("Prune Proof");
@@ -436,6 +492,12 @@ public final class ProofTreePopupFactory {
     static class DelayedCut extends ProofTreeAction {
         private static final long serialVersionUID = 2264044175802298829L;
 
+        /**
+         * The action configures itself with {@code setName}/{@code setEnabled} while the
+         * receiver is still under initialization (EISOP initialization check), suppressed with a
+         * scoped key.
+         */
+        @SuppressWarnings("nullness:method.invocation.invalid")
         public DelayedCut(ProofTreeContext context) {
             super(context);
             setName("Delayed Cut");
@@ -545,11 +607,15 @@ public final class ProofTreePopupFactory {
         }
     }
 
-
-
     static class RunStrategyOnNode extends ProofTreeAction {
         private static final long serialVersionUID = -7028621462695539683L;
 
+        /**
+         * The action configures itself with {@code setName}/{@code setIcon}/{@code setEnabled}
+         * while the receiver is still under initialization (EISOP initialization check),
+         * suppressed with a scoped key.
+         */
+        @SuppressWarnings("nullness:method.invocation.invalid")
         protected RunStrategyOnNode(ProofTreeContext context) {
             super(context);
             setName("Apply Strategy");

@@ -6,6 +6,7 @@ package de.uka.ilkd.key.gui.join;
 
 import java.awt.event.ActionEvent;
 import java.util.List;
+import java.util.Objects;
 import javax.swing.*;
 
 import de.uka.ilkd.key.core.KeYMediator;
@@ -32,6 +33,15 @@ public class JoinMenuItem extends JMenuItem {
 
     private static final long serialVersionUID = -2602116358650063634L;
 
+    /**
+     * Creates the join menu item.
+     *
+     * <p>
+     * The item sets its text and action while the receiver is still under initialization (EISOP
+     * initialization check); the action only fires once the item is displayed after construction,
+     * suppressed with a scoped key.
+     */
+    @SuppressWarnings("nullness:method.invocation.invalid")
     public JoinMenuItem(final List<ProspectivePartner> partner, final Proof proof,
             final KeYMediator mediator) {
         super();
@@ -57,7 +67,6 @@ public class JoinMenuItem extends JMenuItem {
 
     private void start(ProspectivePartner partner, Proof proof, final KeYMediator mediator) {
 
-
         JoinProcessor processor = new JoinProcessor(partner, proof);
 
         processor.addListener(new Listener() {
@@ -80,14 +89,12 @@ public class JoinMenuItem extends JMenuItem {
                     mediator.getUI().getProofControl().startAutoMode(selectedProof, goals);
                 });
 
-
             }
         });
 
         Thread thread = new Thread(processor, "ProofJoinProcessor");
         thread.start();
     }
-
 
     @Override
     public String toString() {

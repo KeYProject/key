@@ -7,7 +7,6 @@ package org.key_project.isabelletranslation;
 import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Objects;
 import java.util.Properties;
 import java.util.stream.Collectors;
 
@@ -88,6 +87,14 @@ public class IsabelleTranslationSettings extends AbstractSettings {
         return config;
     }
 
+    /**
+     * The {@code readSettings} call and the {@code this::save} method reference operate on
+     * {@code this} while the receiver is still under initialization (EISOP initialization check);
+     * the {@link Configuration} overrides the defaults assigned just above, and the shutdown
+     * hook only ever runs after construction has completed, suppressed with scoped keys.
+     */
+    @SuppressWarnings({ "nullness:method.invocation.invalid",
+        "nullness:methodref.receiver.bound.invalid" })
     private IsabelleTranslationSettings(Configuration load) {
         readSettings(load);
         Runtime.getRuntime().addShutdownHook(new Thread(this::save));

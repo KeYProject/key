@@ -6,6 +6,7 @@ package de.uka.ilkd.key.rule.conditions;
 
 
 import java.util.Map;
+import java.util.Objects;
 import java.util.WeakHashMap;
 
 import de.uka.ilkd.key.java.JavaInfo;
@@ -76,6 +77,18 @@ public final class TypeComparisonCondition extends VariableConditionAdapter {
         return mode;
     }
 
+    /**
+     * Checks whether the relationship between the two resolvers' sorts matches this condition's
+     * mode, provided both sorts are already resolvable.
+     * <p>
+     * {@code var} and {@code subst} are declared {@code @Nullable} because the engine invokes
+     * conditions without a matched schema variable (see {@link VariableConditionAdapter}); each
+     * {@link TypeResolver} reports such conditions as incomplete unless the referenced variable
+     * has an instantiation, in which case it routes through the instantiations map instead of the
+     * candidate arguments. Since {@code isComplete}/{@code resolveSort} still declare non-null
+     * parameters, the calls are suppressed with a scoped key.
+     */
+    @SuppressWarnings("argument.type.incompatible")
     @Override
     public boolean check(@Nullable SchemaVariable var, @Nullable SyntaxElement subst,
             SVInstantiations svInst, Services services) {
@@ -92,7 +105,19 @@ public final class TypeComparisonCondition extends VariableConditionAdapter {
     }
 
 
-    private boolean checkSorts(final Sort fstSort, final Sort sndSort, final Services services) {
+    /**
+     * Checks the given sort pair against this condition's comparator mode, treating proxy sorts
+     * per their placeholder semantics.
+     * <p>
+     * Both parameters are declared {@code @Nullable} because a {@link TypeResolver} only promises a
+     * sort when it is complete, and {@code \containerType} may resolve to no sort at all. A null
+     * sort therefore means "unresolvable type": the subtype queries are passed on as-is and
+     * {@code extendsTrans} answers {@code false} for it, as it always did. The dereferences of the
+     * (nullable) first sort are suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable", "argument.type.incompatible" })
+    private boolean checkSorts(final @Nullable Sort fstSort, final @Nullable Sort sndSort,
+            final Services services) {
 
         boolean proxy1 = fstSort instanceof ProxySort;
         boolean proxy2 = sndSort instanceof ProxySort;

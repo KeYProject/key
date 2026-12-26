@@ -207,7 +207,6 @@ public abstract class ProofTreeViewFilter {
             return -1;
         }
 
-
         /**
          * Decides whether a child should be counted while iterating all children. A child should
          * not be counted if it is hidden by one of the active filters.

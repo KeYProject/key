@@ -33,7 +33,11 @@ public class ConstraintAwareSyntacticalReplaceVisitor extends SyntacticalReplace
 
     // Constraint is deprecated wholesale (quantifierHeuristics.constraint); no replacement API
     // exists.
-    @SuppressWarnings("deprecation")
+    @SuppressWarnings({ "deprecation", "argument.type.incompatible" })
+    // The constraint machinery runs without a rule/application context. The superclass stores
+    // these arguments in nullable fields and only consults them conditionally, so the historical
+    // contract of this constructor is that they may all be null. The super constructor's
+    // parameters are not nullable; suppressed with a scoped key.
     public ConstraintAwareSyntacticalReplaceVisitor(TermLabelState termLabelState,
             Services services, Constraint metavariableInst,
             @Nullable PosInOccurrence applicationPosInOccurrence, @Nullable Rule rule,

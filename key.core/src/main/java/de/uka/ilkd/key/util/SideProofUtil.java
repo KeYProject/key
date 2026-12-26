@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.util;
 
 import java.util.HashMap;
+import java.util.Objects;
 
 import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.proof.init.InitConfig;

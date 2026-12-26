@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.strategy;
 
 import java.nio.file.Path;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.proof.Proof;

@@ -59,6 +59,11 @@ public abstract class NodeInfoVisualizer extends JComponent
      * @param node the node this visualizer is associated with.
      * @param longName the visualizer's long name.
      * @param shortName the visualizer's short name.
+     *
+     *        <p>
+     *        The visualizer is registered while the receiver is still under initialization (EISOP
+     *        initialization check); registration only stores the reference, everything else
+     *        happens after construction, suppressed with a scoped key.
      */
     @SuppressWarnings("nullness:argument.type.incompatible")
     protected NodeInfoVisualizer(Node node, String longName, String shortName) {
@@ -163,7 +168,8 @@ public abstract class NodeInfoVisualizer extends JComponent
 
     /**
      *
-     * @return the node this window is associated with.
+     * @return the node this window is associated with, or {@code null} once
+     *         {@link #dispose()} has released the reference.
      */
     public final @Nullable Node getNode() {
         return node;

@@ -8,6 +8,7 @@ import java.awt.*;
 import java.awt.font.GlyphVector;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
+import java.awt.image.ImageObserver;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -229,6 +230,15 @@ public final class IconFactory {
         }
     }
 
+    /**
+     * Scales the given image to the given dimensions if needed.
+     *
+     * <p>
+     * Querying the observed dimensions with a {@code null} observer requests the size without
+     * tracking an observer; the JDK accepts {@code null} here, while the checker's swing model
+     * declares a non-null observer, suppressed with a scoped key.
+     */
+    @SuppressWarnings("nullness:argument.type.incompatible")
     private static ImageIcon scaleIcon(Image im, int x, int y) {
         if (im.getWidth(null) == x && im.getHeight(null) == y) {
             return new ImageIcon(im);
@@ -401,7 +411,16 @@ public final class IconFactory {
         return iconWithOverlay(baseIcon, letter);
     }
 
-    public static Icon iconWithOverlay(Icon baseIcon, String letter) {
+    /**
+     * Draws the given base icon into a buffered image and overlays the given letter.
+     *
+     * <p>
+     * Painting the icon without a component observer only affects asynchronous image loading,
+     * which is irrelevant for the already-loaded base icons; the checker's swing model declares a
+     * non-null component, so the deliberate {@code null} is suppressed with a scoped key.
+     */
+    @SuppressWarnings("nullness:argument.type.incompatible")
+    public static Icon iconWithOverlay(Icon baseIcon, @Nullable String letter) {
         BufferedImage image =
             new BufferedImage(
                 baseIcon.getIconWidth() + TOOLBAR_INDICATOR_EXTRA_SPACE + 2 * TOOLBAR_EXTRA_WIDTH,

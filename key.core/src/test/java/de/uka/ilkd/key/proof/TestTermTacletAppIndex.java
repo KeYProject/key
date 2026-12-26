@@ -9,6 +9,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.ServiceCaches;
 import de.uka.ilkd.key.java.Services;
@@ -37,6 +38,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 
+// The fixtures are assigned in @BeforeEach; the Initialization Checker cannot see that lifecycle.
+@SuppressWarnings("initialization.field.uninitialized")
 public class TestTermTacletAppIndex {
 
     NoPosTacletApp ruleRewriteNonH1H2;
@@ -74,6 +77,8 @@ public class TestTermTacletAppIndex {
     }
 
     @AfterEach
+    @SuppressWarnings({ "NullAway", "assignment.type.incompatible" })
+    // deliberate null reset after each test
     public void tearDown() {
         ruleRewriteNonH1H2 = null;
         ruleNoFindNonH1H2H3 = null;

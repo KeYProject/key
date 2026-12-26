@@ -6,6 +6,7 @@ package de.uka.ilkd.key.java;
 
 import java.io.StringReader;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.loader.JavaParserFactory;
 import de.uka.ilkd.key.rule.TacletForTests;

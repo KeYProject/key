@@ -46,7 +46,23 @@ public class SimpleFileRepo extends AbstractFileRepo {
         return null;
     }
 
-    private Path getJavaFilePath(Path javaFile) {
+    /**
+     * Computes the repository-relative path of the given Java file. The {@code src},
+     * {@code bootclasspath} or {@code classpath} folder of the repository is chosen according to
+     * where the file is located; the path prefixes and parent directories involved are always
+     * present.
+     *
+     * @param javaFile The absolute path of the Java file.
+     * @return The repository-relative target path, or {@code null} if the file location could not
+     *         be mapped.
+     *         <p>
+     *         The source, classpath and bootclasspath roots of a repository are always set, and a
+     *         mapping
+     *         class-path entry is a directory; the dereferences of the (nullable) roots and the
+     *         (nullable) parent directory are suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
+    private @Nullable Path getJavaFilePath(Path javaFile) {
         // assumes that javaFile is an actual *.java file, path has to be absolute and normalized
         // return value: the path of the file relative to its proof bundle root
 
@@ -74,6 +90,13 @@ public class SimpleFileRepo extends AbstractFileRepo {
         return null;
     }
 
+    /**
+     * Computes the repository-relative path of the given KeY file.
+     * <p>
+     * The base directory of the repository is always set; the dereference of the (nullable) base
+     * directory is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private Path getKeyFilePath(Path keyFile) {
         if (keyFile.isAbsolute()) {
             // compute the relative target path (top level in repo)
@@ -90,7 +113,14 @@ public class SimpleFileRepo extends AbstractFileRepo {
         return Paths.get("classpath").resolve(rel);
     }
 
-    private Path getClassFilePath(Path classFile) {
+    /**
+     * Computes the repository-relative path of the given class file.
+     * <p>
+     * A mapping class-path entry is a directory whose parent is always present; the dereference
+     * of the (nullable) parent directory is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
+    private @Nullable Path getClassFilePath(Path classFile) {
         // copy to classpath folder (*.class files may only occur in classpath)
 
         // class file may be in subdirectories
@@ -110,6 +140,13 @@ public class SimpleFileRepo extends AbstractFileRepo {
         return null;
     }
 
+    /**
+     * Opens a stream for the given repository-relative path, interpreting it relative to the base
+     * directory of the repository.
+     * <p>
+     * The base directory of the repository is always set; the dereference of the (nullable) base
+     * directory is suppressed with a scoped key.
+     */
     @Override
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     protected @Nullable InputStream getInputStreamInternal(Path p) throws FileNotFoundException {
@@ -168,6 +205,12 @@ public class SimpleFileRepo extends AbstractFileRepo {
         return new FileInputStream(norm.toFile());
     }
 
+    /**
+     * Stores a new file at the given repository-relative path and opens an output stream to it.
+     * <p>
+     * The base directory of the repository is always set; the dereference of the (nullable) base
+     * directory is suppressed with a scoped key.
+     */
     @Override
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public OutputStream createOutputStream(Path path) throws FileNotFoundException {

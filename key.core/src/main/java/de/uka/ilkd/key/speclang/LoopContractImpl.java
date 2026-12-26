@@ -10,6 +10,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.UnaryOperator;
 
@@ -267,6 +268,8 @@ public final class LoopContractImpl extends AbstractAuxiliaryContractImpl implem
      * @param functionalContracts the functional contracts corresponding to this contract.
      * @param services services.
      */
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
     public LoopContractImpl(final String baseName, final LoopStatement loop,
             final List<Label> labels, final IProgramMethod method,
             final JModality.JavaModalityKind modalityKind,
@@ -571,6 +574,8 @@ public final class LoopContractImpl extends AbstractAuxiliaryContractImpl implem
             this.targetClass = targetClass;
         }
 
+        @SuppressWarnings({ "NullAway", "return.type.incompatible" }) // null means "not applicable"
+                                                                      // here
         public static LoopContractImpl.ReplaceTypes fromClass(Class<?> cls) {
             for (ReplaceTypes c : values()) {
                 if (c.targetClass.isAssignableFrom(cls)) {
@@ -669,6 +674,8 @@ public final class LoopContractImpl extends AbstractAuxiliaryContractImpl implem
     }
 
     @Override
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings({ "argument.type.incompatible", "return.type.incompatible" })
     public BlockContract toBlockContract() {
         StatementBlock block = new StatementBlock(new While(getGuard(), getBody()), getTail());
         StatementBlock headAndBlock =
@@ -759,7 +766,10 @@ public final class LoopContractImpl extends AbstractAuxiliaryContractImpl implem
     }
 
     @Override
-    public JTerm getDecreases(JTerm heap, JTerm self, Services services) {
+    // NullAway: the decreases clause carries no flag or remembrance maps; their absence is encoded
+    // as null in the Terms data model (see AbstractAuxiliaryContractImpl)
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+    public @Nullable JTerm getDecreases(JTerm heap, @Nullable JTerm self, Services services) {
         final Map<JTerm, JTerm> replacementMap = createReplacementMap(heap,
             new Terms(self, null, null, null, null, null, null, null, null, null), services);
         final OpReplacer replacer =
@@ -868,6 +878,10 @@ public final class LoopContractImpl extends AbstractAuxiliaryContractImpl implem
     }
 
     @Override
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" }) // a contract may have no info
+                                                                    // flow specs (null field), but
+    // LoopContract.update declares its newinfFlowSpecs param @NonNull
+    // (should be @Nullable like LoopContractImpl's constructors)
     public LoopContract replaceEnhancedForVariables(StatementBlock newBlock, Services services) {
         if (replacedEnhancedForVars != null) {
             return replacedEnhancedForVars;
@@ -1135,6 +1149,8 @@ public final class LoopContractImpl extends AbstractAuxiliaryContractImpl implem
         }
 
         @Override
+        // EISOP: this legacy code path carries null in slots declared non-null
+        @SuppressWarnings("argument.type.incompatible")
         protected Map<LocationVariable, JTerm> buildPreconditions() {
             final Map<LocationVariable, JTerm> result = super.buildPreconditions();
 

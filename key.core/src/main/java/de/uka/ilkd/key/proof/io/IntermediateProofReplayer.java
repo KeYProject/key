@@ -115,6 +115,9 @@ public class IntermediateProofReplayer {
     /** The problem loader, for reporting errors */
     private final AbstractProblemLoader loader;
     /** The proof object into which to load the replayed proof */
+    /// The proof is assigned in both constructors before any use; the null placeholder
+    /// initializer is suppressed with a scoped key.
+    @SuppressWarnings({ "NullAway", "assignment.type.incompatible" })
     private Proof proof = null;
 
     /** Encountered errors */
@@ -149,6 +152,10 @@ public class IntermediateProofReplayer {
      * @param loader The problem loader, for reporting errors.
      * @param proof The proof object into which to load the replayed proof.
      * @param parserResult the result of the proof file parser to be replayed
+     *        <p>
+     *        The parser result may carry a null parse tree (e.g. when it recorded errors); the
+     *        nullable entry is enqueued as in the pre-nullness code and the replay loop tolerates
+     *        it, hence the scoped suppression.
      */
     @SuppressWarnings({ "NullAway", "argument.type.incompatible",
         "type.arguments.not.inferred" })
@@ -157,8 +164,9 @@ public class IntermediateProofReplayer {
         this.proof = proof;
         this.loader = loader;
 
-        queue.addFirst(
-            new Pair<>(proof.root(), parserResult.parsedResult()));
+        // The parsed result may be null (e.g. when the parser recorded errors); as in the
+        // pre-nullness code, the nullable entry is enqueued and the replay loop tolerates it.
+        queue.addFirst(new Pair<>(proof.root(), parserResult.parsedResult()));
     }
 
     /**
@@ -206,6 +214,11 @@ public class IntermediateProofReplayer {
      * @param deleteIntermediateTree indicates if the intermediate proof tree should be
      *        deleted (set to false if it shal be kept for further use)
      * @return result of the replay procedure (see {@link Result})
+     *         <p>
+     *         The invariants of the intermediate proof format guarantee that the work queue
+     *         entries, the
+     *         current goal and the intermediate rule applications are present whenever they are
+     *         accessed; the dereferences are suppressed with a scoped key.
      */
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public Result replay(ProblemInitializer.ProblemInitializerListener listener,
@@ -412,6 +425,11 @@ public class IntermediateProofReplayer {
      *
      * @param children Iterator of proof node children.
      * @param intermChildren List of corresponding intermediate children.
+     *        <p>
+     *        During replay every unclosed proof node corresponds to exactly one intermediate
+     *        application and has a matching open goal; the dereferences are suppressed with a
+     *        scoped
+     *        key.
      */
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private void addChildren(Iterator<Node> children, LinkedList<NodeIntermediate> intermChildren) {
@@ -453,6 +471,12 @@ public class IntermediateProofReplayer {
      * @param currGoal The goal on which to apply the taclet app.
      * @return The taclet application corresponding to the supplied intermediate representation.
      * @throws TacletAppConstructionException In case of an error during construction.
+     *         <p>
+     *         The initialized proof configuration and the matched taclet application are guaranteed
+     *         to
+     *         exist when a taclet application is reconstructed; the dereferences are suppressed
+     *         with a
+     *         scoped key.
      */
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private TacletApp constructTacletApp(TacletAppIntermediate currInterm, Goal currGoal)
@@ -593,6 +617,11 @@ public class IntermediateProofReplayer {
      * @throws SkipSMTRuleException If the proof has been loaded, but the SMT solvers have not been
      *         run.
      * @throws BuiltInConstructionException In case of an error during construction.
+     *         <p>
+     *         The SMT run and the if-instantiations of a built-in application are guaranteed to be
+     *         present when a built-in application is reconstructed; the dereferences of the current
+     *         goal and the nullable if-instantiation passed to the one-step simplifier (null is
+     *         tolerated there and means "no restriction") are suppressed with scoped keys.
      */
     @SuppressWarnings({ "NullAway", "dereference.of.nullable",
         "argument.type.incompatible" })
@@ -776,6 +805,9 @@ public class IntermediateProofReplayer {
      *         run.
      * @throws BuiltInConstructionException In case of an error during construction of the builtin
      *         rule app.
+     *         <p>
+     *         The current proof and its open goals are guaranteed to be present when a join rule
+     *         application is instantiated; the dereferences are suppressed with a scoped key.
      */
     @SuppressWarnings({ "NullAway", "dereference.of.nullable",
         "argument.type.incompatible" })
@@ -1015,6 +1047,11 @@ public class IntermediateProofReplayer {
      * @param progVarNS Program variable namespace.
      * @return The parsed term.
      * @throws ParserException In case of an error.
+     *         <p>
+     *         {@code null} is deliberately passed as the expected sort to
+     *         {@link DefaultTermParser#parse} because the proof file stores no sort constraint; the
+     *         parser itself treats {@code null} sort as "no constraint". This documented use of
+     *         {@code null} against the {@code @NonNull} parameter is suppressed with a scoped key.
      */
     @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     public static JTerm parseTerm(String value, Proof proof, Namespace<QuantifiableVariable> varNS,
@@ -1059,6 +1096,12 @@ public class IntermediateProofReplayer {
      * @return An instantiated taclet application, where the schema variable has been instantiated
      *         by a logic variable of the given name.
      */
+    /**
+     * The schema variable is guaranteed to be instantiable here (it appeared in the stored proof),
+     * so {@link TacletApp#addCheckedInstantiation} never yields {@code null}; the difference is
+     * suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public static TacletApp parseSV1(TacletApp app, VariableSV sv, String value,
             Services services) {
         var colon = value.indexOf(':');
@@ -1091,6 +1134,11 @@ public class IntermediateProofReplayer {
      *         depending on its type, by a Skolem constant, program element, or term of the given
      *         name.
      * @see #parseSV1(TacletApp, VariableSV, String, Services)
+     *      The schema variable is guaranteed to be instantiable here (it appeared in the stored
+     *      proof),
+     *      so the instantiation helpers never yield {@code null}; the difference is suppressed with
+     *      a
+     *      scoped key.
      */
     @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public static TacletApp parseSV2(TacletApp app, SchemaVariable sv, String value,

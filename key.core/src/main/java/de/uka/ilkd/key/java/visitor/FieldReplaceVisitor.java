@@ -53,6 +53,14 @@ public class FieldReplaceVisitor extends CreatingASTVisitor {
     }
 
     @Override
+    /**
+     * Replaces the given field reference by the corresponding access-method or array-length
+     * reference.
+     * <p>
+     * The program variable of a generalized field reference is always present; the dereferences
+     * of the (nullable) program variable are suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public void performActionOnFieldReference(final FieldReference x) {
         final ExtList changeList = stack.peek();
         if (changeList.getFirst() == CHANGED) {

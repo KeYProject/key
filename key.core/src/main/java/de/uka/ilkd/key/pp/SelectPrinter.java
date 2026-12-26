@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.pp;
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.java.JavaInfo;
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.abstraction.ArrayType;
@@ -37,8 +39,11 @@ class SelectPrinter extends FieldPrinter {
         this.ni = ni;
     }
 
-    /*
-     * Print a term of the form: T::select(heap, object, field).
+    /**
+     * Prints a term of the form: {@code T::select(heap, object, field)}.
+     * <p>
+     * The base type of an array-typed field term is always present when its KeY Java type is
+     * compared; the dereference of the (nullable) base type is suppressed with a scoped key.
      */
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public void printSelect(LogicPrinter lp, JTerm t, @Nullable JTerm tacitHeap) {
@@ -133,8 +138,11 @@ class SelectPrinter extends FieldPrinter {
         }
     }
 
-    /*
-     * Get sort of selected field.
+    /**
+     * Gets the sort of the program variable behind the given field term.
+     * <p>
+     * The attribute of the field term is always registered in the Java info of the services; the
+     * dereference of the (nullable) program variable is suppressed with a scoped key.
      */
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private Sort getFieldSort(JTerm fieldTerm) {

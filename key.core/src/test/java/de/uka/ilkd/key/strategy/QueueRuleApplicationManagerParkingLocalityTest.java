@@ -6,6 +6,7 @@ package de.uka.ilkd.key.strategy;
 
 import java.util.Collection;
 import java.util.LinkedHashSet;
+import java.util.Objects;
 
 import de.uka.ilkd.key.logic.op.Junctor;
 import de.uka.ilkd.key.strategy.ParkedBases.WakeKey;

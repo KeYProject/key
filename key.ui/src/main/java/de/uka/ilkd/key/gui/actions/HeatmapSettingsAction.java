@@ -33,6 +33,13 @@ public class HeatmapSettingsAction extends MainWindowAction {
      *
      * @param mainWindow the main window of the options dialog
      */
+    /**
+     * The action-configuration calls, the mediator queries and the listener registration below
+     * operate on {@code this} while the receiver is still under initialization (EISOP
+     * initialization check); safe here since these configure the local action only, suppressed
+     * with a scoped key.
+     */
+    @SuppressWarnings("method.invocation.invalid")
     public HeatmapSettingsAction(MainWindow mainWindow) {
         super(mainWindow);
         setName("Heatmap Options");
@@ -48,6 +55,9 @@ public class HeatmapSettingsAction extends MainWindowAction {
             }
 
             @Override
+            // deliberate null event: the listener re-queries the selection model and ignores the
+            // event itself
+            @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
             public void selectedProofChanged(KeYSelectionEvent<Proof> e) {
                 selectedNodeChanged(null);
             }

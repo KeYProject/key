@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.java.ast.declaration;
 
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.ast.*;
 import de.uka.ilkd.key.java.ast.abstraction.Type;
@@ -22,7 +23,6 @@ import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
 
 /**
  * Variable specification that defines a variable name. This is a part of a VariableDeclaration and
@@ -56,10 +56,23 @@ public class VariableSpecification extends JavaNonTerminalProgramElement
 
     protected final IProgramVariable programVariable;
 
+    // The parameterless constructor deliberately leaves the {@code programVariable} and
+    // {@code type} fields unset (null): it builds an "empty" variable specification whose
+    // getters (see {@link #getType()}, {@link #getProgramVariable()}) are typed @NonNull by the
+    // {@link de.uka.ilkd.key.java.ast.abstraction.Variable} resp.
+    // {@link de.uka.ilkd.key.java.ast.abstraction.Field} interfaces. The null values are tolerated
+    // at runtime by every accessor of this class. The delegate below may not be widened to accept
+    // them as @Nullable (the fields are final and their getters must stay @NonNull for the
+    // interfaces), so the two intentional null arguments are suppressed here.
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     public VariableSpecification() {
         this(null, 0, null, null, null);
     }
 
+    // The {@code programVariable}'s KeYJavaType is null for schema program variables (see
+    // ProgramSV.getKeYJavaType()); the resulting null {@code type} is stored by the delegate while
+    // the delegated constructor's Type parameter stays @NonNull for the regular callers.
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     public VariableSpecification(IProgramVariable programVariable) {
         this(programVariable, programVariable.getKeYJavaType());
     }
@@ -248,6 +261,10 @@ public class VariableSpecification extends JavaNonTerminalProgramElement
             "Cannot determine if " + programVariable + " is a model field");
     }
 
+    // Returns exactly whether an initializer is present (null-check on the honestly @Nullable
+    // field). The field itself can legitimately stay null after a false return, so no
+    // @EnsuresNonNull-style guarantee is (or can be) expressed here; callers must hold the
+    // result of this method before invoking getInitializer().
     public boolean hasInitializer() {
         return initializer != null;
     }

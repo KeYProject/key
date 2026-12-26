@@ -7,6 +7,7 @@ package de.uka.ilkd.key.proof.join;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.LinkedList;
+import java.util.Objects;
 import java.util.TreeSet;
 
 import de.uka.ilkd.key.java.Services;
@@ -145,6 +146,13 @@ public class JoinProcessor implements Runnable {
         return null;
     }
 
+    /**
+     * Applies the simplify-update rule at the top of the cut formula.
+     * <p>
+     * The rule application of a complete merge cut always yields a goal list; the dereference of
+     * the (nullable) applied-goal list is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private Goal simplifyUpdate(Goal goal, DelayedCut cut) {
 
         SequentFormula sf =
@@ -191,6 +199,13 @@ public class JoinProcessor implements Runnable {
         return goal.apply(app2);
     }
 
+    /**
+     * Hides the partner's formula for hiding from the goal.
+     * <p>
+     * The hide rule application of a complete join partner always yields a goal list; the
+     * dereference of the (nullable) applied-goal list is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private Goal hide(Goal goal) {
         if (partner.getFormulaForHiding() == null) {
             return goal;

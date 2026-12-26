@@ -184,6 +184,12 @@ public class NodeInfo {
      *
      * @param ruleApp The given {@link RuleApp}.
      * @return The first statement or {@code null} if no one is provided.
+     *         <p>
+     *         The occurrence position of a positioned taclet application is guaranteed to carry a
+     *         term
+     *         when the receiver is non-null; the dereference of the (nullable) position is
+     *         suppressed
+     *         with a scoped key.
      */
     @SuppressWarnings("dereference.of.nullable")
     public static @Nullable SourceElement computeFirstStatement(

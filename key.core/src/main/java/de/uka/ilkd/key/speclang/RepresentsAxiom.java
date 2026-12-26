@@ -8,12 +8,14 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.declaration.ModifierKind;
+import de.uka.ilkd.key.ldt.HeapLDT;
 import de.uka.ilkd.key.ldt.JavaDLTheory;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.TermBuilder;
@@ -116,7 +118,18 @@ public final class RepresentsAxiom extends ClassAxiom {
                         .equals(originalSelfVar));
     }
 
-    public JTerm getAxiom(JAbstractSortedOperator heapVar, JAbstractSortedOperator selfVar,
+    /**
+     * Builds the axiom term in which {@code heapVar} replaces the heap method and {@code selfVar}
+     * replaces the self variable, if any.
+     * <p>
+     * The key {@link #originalSelfVar} is nullable by declaration, but the constructor invariant
+     * {@code (selfVar == null) == target.isStatic()} guarantees that field is non-null exactly
+     * when the method's {@code selfVar} parameter is non-null. The checker cannot derive this
+     * link, so the {@code Map.put} of the key is suppressed with a scoped key.
+     */
+    @SuppressWarnings("argument.type.incompatible")
+    public JTerm getAxiom(JAbstractSortedOperator heapVar,
+            @Nullable JAbstractSortedOperator selfVar,
             Services services) {
         assert heapVar != null;
         // assert (selfVar == null) == target.isStatic();

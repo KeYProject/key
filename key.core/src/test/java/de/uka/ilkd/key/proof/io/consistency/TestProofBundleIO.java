@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.DefaultUserInterfaceControl;
 import de.uka.ilkd.key.control.KeYEnvironment;
@@ -35,6 +36,8 @@ import static org.junit.jupiter.api.Assertions.*;
  *
  * @author Wolfram Pfeifer
  */
+// The fixtures are assigned in @BeforeAll; the Initialization Checker cannot see that lifecycle.
+@SuppressWarnings("initialization.static.field.uninitialized")
 public class TestProofBundleIO {
     private static final Logger LOGGER = LoggerFactory.getLogger(ProveTest.class);
     /** the resources path for this test */

@@ -6,6 +6,7 @@ package de.uka.ilkd.key.control.instantiation_model;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import javax.swing.table.AbstractTableModel;
 
 import de.uka.ilkd.key.java.Services;
@@ -53,7 +54,11 @@ public class TacletFindModel extends AbstractTableModel {
      */
     private static final long serialVersionUID = 5285420522875326156L;
     /** the instantiations entries */
-    private final ArrayList<Pair<SchemaVariable, String>> entries;
+    // NullAway: the value is the printable instantiation or proposal, which may legitimately be
+    // absent for an uninstantiated row; a @Nullable second type argument cannot be expressed on
+    // Pair (its type variable has no @Nullable upper bound)
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
+    private final ArrayList<Pair<SchemaVariable, @Nullable String>> entries;
     /** the related rule application */
     private final TacletApp originalApp;
     /** the integer defines the row until which no editing is possible */
@@ -80,6 +85,12 @@ public class TacletFindModel extends AbstractTableModel {
      * @param scm the abbreviation map.
      * @param goal the current goal.
      */
+    /**
+     * The entry-array construction operates on {@code this} while the receiver is still under
+     * initialization (EISOP initialization check); safe here since it only reads parameters and
+     * fields assigned earlier in this constructor, suppressed with a scoped key.
+     */
+    @SuppressWarnings("method.invocation.invalid")
     public TacletFindModel(TacletApp app, Services services, NamespaceSet nss, AbbrevMap scm,
             Goal goal) {
         this.originalApp = app;
@@ -105,7 +116,13 @@ public class TacletFindModel extends AbstractTableModel {
     }
 
     /**
-     * creates a Vector with the row entries of the table
+     * creates a Vector with the row entries of the table.
+     * <p>
+     * Two intentional null flows are suppressed with scoped keys: the formatted instantiation
+     * string is declared {@code @Nullable} by {@code printAnything} although the table row only
+     * ever holds a printable value, so {@code Pair} cannot infer its non-null type argument; and
+     * the proposal for an uninstantiated row may legitimately be absent when no proposer has a
+     * suggestion, in which case the row holds a null string that callers treat as "no input".
      */
     @SuppressWarnings({ "type.arguments.not.inferred",
         "argument.type.incompatible", "NullAway" })
@@ -180,6 +197,10 @@ public class TacletFindModel extends AbstractTableModel {
     /**
      * parses the given string that represents the term (or formula) using the given variable
      * namespace and the given namespace for functions and default namespaces for the others
+     * <p>
+     * The sort argument of the parser is intentionally null to accept a term of any sort; the
+     * parser checks the sort only when a non-null sort is supplied, so passing the intentional
+     * null is suppressed with a scoped key.
      *
      * @param s the String to parse
      * @param varNS the variable namespace
@@ -363,6 +384,10 @@ public class TacletFindModel extends AbstractTableModel {
      * @return new rule app with all inserted instantiations in the variable instantiations table
      *
      * @throws SVInstantiationException if the instantiation is incorrect
+     *         The accumulator only starts from {@code @Nullable} because the original app is only
+     *         set when
+     *         the model is built; by construction it is non-null here, so the difference and the
+     *         dereferences of the accumulator are suppressed with scoped keys.
      */
     @SuppressWarnings({ "NullAway", "return.type.incompatible",
         "dereference.of.nullable" })
@@ -485,6 +510,8 @@ public class TacletFindModel extends AbstractTableModel {
      *
      * @return the value
      */
+    // a cell may hold an absent proposal, which the table renders as an empty value
+    @SuppressWarnings("return.type.incompatible")
     @Override
     public Object getValueAt(int row, int col) {
         return col == 0 ? entries.get(row).first : entries.get(row).second;

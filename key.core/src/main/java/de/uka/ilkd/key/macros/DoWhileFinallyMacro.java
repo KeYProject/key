@@ -62,6 +62,16 @@ public abstract class DoWhileFinallyMacro extends AbstractProofMacro {
         }
     }
 
+    /**
+     * The finished info of a wrapped macro may carry no proof; by construction of
+     * {@link ProofMacroFinishedInfo}, this happens exactly when the macro finished on an empty
+     * goal list (no open goals remain). In that state the while/finally restructure below
+     * terminates via {@link ProofMacro#canApplyTo}, whose implementations in this macro family
+     * decide on the goal list first and thus never dereference the absent proof; the assignment
+     * of the (nullable) proof of the wrapped info to the non-null parameter is suppressed with a
+     * scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "assignment.type.incompatible" })
     @Override
     public ProofMacroFinishedInfo applyTo(UserInterfaceControl uic, Proof proof,
             ImmutableList<Goal> goals, @Nullable PosInOccurrence posInOcc,

@@ -33,6 +33,13 @@ public class DynamicCMenu extends CDecorateableAction<DynamicCMenu.Action> {
      * constructor
      *
      * @param supplier the supplier
+     *
+     *        <p>
+     *        The action is created without a backing {@link CAction} ({@code null}, replaced
+     *        immediately via {@link #init(Action)}), and the under-construction receiver is
+     *        passed to the inner action while still under initialization (EISOP initialization
+     *        check); both only take effect once construction completes, suppressed with scoped
+     *        keys.
      */
     @SuppressWarnings({ "argument.type.incompatible",
         "method.invocation.invalid" })
@@ -47,6 +54,11 @@ public class DynamicCMenu extends CDecorateableAction<DynamicCMenu.Action> {
      * @param text the text of this action
      * @param icon the icon of this action
      * @param supplier the supplier
+     *
+     *        <p>
+     *        The action names itself and sets its icon while the receiver is still under
+     *        initialization (EISOP initialization check); both only materialize once the action
+     *        is shown after construction, suppressed with a scoped key.
      */
     @SuppressWarnings("method.invocation.invalid")
     public DynamicCMenu(String text, Icon icon, Supplier<CMenu> supplier) {

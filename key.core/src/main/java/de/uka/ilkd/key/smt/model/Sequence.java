@@ -24,6 +24,12 @@ public class Sequence {
      */
     private @Nullable String[] content;
 
+    /**
+     * The content array is deliberately left {@code null} for negative lengths and filled in later;
+     * the initialization check cannot verify the deliberately unset {@code @Nullable} array, so the
+     * difference is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "initialization.fields.uninitialized" })
     public Sequence(int length, String name) {
         super();
         this.name = name;
@@ -44,7 +50,11 @@ public class Sequence {
         return content.length;
     }
 
-    public String get(int i) {
+    /**
+     * Returns the value stored at the given index; entries may be <code>null</code> before they
+     * have been set for a freshly extracted sequence (cf. {@link #set(int, String)}).
+     */
+    public @Nullable String get(int i) {
         return content[i];
     }
 

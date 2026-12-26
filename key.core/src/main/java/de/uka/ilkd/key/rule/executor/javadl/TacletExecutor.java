@@ -6,6 +6,7 @@ package de.uka.ilkd.key.rule.executor.javadl;
 
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.JTerm;

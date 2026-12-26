@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.rule.metaconstruct;
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.ProgramElement;
 import de.uka.ilkd.key.java.ast.Statement;
@@ -38,6 +40,8 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * tests the symbolic execution of the program meta constructs
  */
+// The test assumes the loaded Java model is fully initialised (non-null lookups).
+@SuppressWarnings("NullAway")
 public class TestProgramMetaConstructs {
     private static final Logger LOGGER = LoggerFactory.getLogger(TestProgramMetaConstructs.class);
 

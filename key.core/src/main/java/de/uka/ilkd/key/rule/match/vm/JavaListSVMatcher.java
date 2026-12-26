@@ -25,6 +25,7 @@ import org.key_project.util.collection.ImmutableListArray;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
+
 /**
  * Java-DL implementation of the {@link ListSVMatcher} SPI (service provider interface): a source
  * child may join a list schema

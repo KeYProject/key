@@ -10,6 +10,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 
@@ -99,6 +100,7 @@ public class JavaParserFactory {
     }
 
     /**
+     *
      * Removes compilation units from the user classes. The type solver no longer finds their
      * types.
      *
@@ -129,6 +131,14 @@ public class JavaParserFactory {
         return Collections.unmodifiableList(libraryClasses);
     }
 
+    /**
+     * Returns the parser configuration of this factory, creating and configuring it on first use.
+     * <p>
+     * The configuration field is set in the guarded block below; the flow analysis cannot see
+     * through the field assignment, hence the dereference of the (nullable) configuration is
+     * suppressed with a scoped key.
+     */
+    @SuppressWarnings("dereference.of.nullable")
     private ParserConfiguration getConfiguration() {
         if (config == null) {
             config = new ParserConfiguration();
@@ -238,6 +248,11 @@ public class JavaParserFactory {
             delegate = ct;
         }
 
+        /**
+         * The overridden declaration requires a non-null return type, but this implementation may
+         * legitimately return {@code null}; the difference is suppressed with a scoped key.
+         */
+        @SuppressWarnings("override.return.invalid")
         @Override
         public @Nullable TypeSolver getParent() {
             return parent;
@@ -287,6 +302,11 @@ public class JavaParserFactory {
             this.units = units;
         }
 
+        /**
+         * The overridden declaration requires a non-null return type, but this implementation may
+         * legitimately return {@code null}; the difference is suppressed with a scoped key.
+         */
+        @SuppressWarnings("override.return.invalid")
         @Override
         public @Nullable TypeSolver getParent() {
             return parent;
@@ -360,6 +380,11 @@ public class JavaParserFactory {
 
         private @Nullable TypeSolver parent;
 
+        /**
+         * The overridden declaration requires a non-null return type, but this implementation may
+         * legitimately return {@code null}; the difference is suppressed with a scoped key.
+         */
+        @SuppressWarnings("override.return.invalid")
         @Override
         public @Nullable TypeSolver getParent() {
             return parent;

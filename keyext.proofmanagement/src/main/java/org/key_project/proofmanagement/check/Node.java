@@ -12,6 +12,12 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Represents a vertex/node of a tree.
+ * <p>
+ * The self-referential bound of {@code T} (content comparison needs {@code Comparable<T>} while
+ * the node itself implements {@code Comparable<Node<T>>}) trips the EISOP type-argument
+ * comparability check, which cannot fix-point a type parameter against its own recursive bound;
+ * the pattern compiles under plain javac and is sound ({@code TreeSet} relies on it), suppressed
+ * with a scoped key.
  *
  * @param <T> the type of the content contained by the node
  * @author Wolfram Pfeifer

@@ -138,6 +138,11 @@ public final class SupportedTaclets {
         return names;
     }
 
+    /**
+     * The key view carries {@code @KeyFor} annotations on its elements which the declared return
+     * type does not; the difference is suppressed with a scoped key.
+     */
+    @SuppressWarnings("return.type.incompatible")
     public Collection<String> getTacletNames() {
         return tacletNames.keySet();
     }

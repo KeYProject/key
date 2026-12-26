@@ -8,6 +8,7 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 import javax.swing.*;
 import javax.swing.event.DocumentEvent;
@@ -32,6 +33,17 @@ public class ColorSettingsProvider extends SimpleSettingsPanel implements Settin
     private final JTable tblColors = new JTable();
     private ColorSettingsTableModel modelColor;
 
+    /**
+     * Creates the color settings panel.
+     *
+     * <p>
+     * The table model is built lazily by {@link #getPanel(MainWindow)}, which the settings
+     * framework always calls before {@link #applySettings(MainWindow)}; the EISOP initialization
+     * check can therefore not verify the model field, and the header texts are set while the
+     * receiver is still under initialization, both suppressed with scoped keys.
+     */
+    @SuppressWarnings({ "initialization.fields.uninitialized",
+        "method.invocation.invalid", "NullAway" })
     public ColorSettingsProvider() {
         super();
         setHeaderText(getDescription());
@@ -175,12 +187,20 @@ public class ColorSettingsProvider extends SimpleSettingsPanel implements Settin
         }
     }
 
-
 }
 
 
 @NullMarked
 class HexColorCellEditor extends DefaultCellEditor {
+    /**
+     * Creates an editor editing a hex color in the given text field.
+     *
+     * <p>
+     * The field's action and document listeners are registered while the receiver is still under
+     * initialization (EISOP initialization check); they only fire once the editor is used in the
+     * table, by which time construction has completed, suppressed with a scoped key.
+     */
+    @SuppressWarnings("method.invocation.invalid")
     HexColorCellEditor(JTextField textField) {
         super(textField);
 

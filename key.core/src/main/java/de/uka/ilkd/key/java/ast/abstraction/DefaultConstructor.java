@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.java.ast.abstraction;
 
+import java.util.Objects;
+
 import org.key_project.util.ExtList;
 
 import org.jspecify.annotations.NullMarked;

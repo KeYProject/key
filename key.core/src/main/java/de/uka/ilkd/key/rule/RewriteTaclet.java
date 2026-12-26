@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.rule;
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.*;
 import de.uka.ilkd.key.logic.label.TermLabelState;
@@ -18,6 +20,7 @@ import de.uka.ilkd.key.rule.inst.SVInstantiations;
 
 import org.key_project.logic.ChoiceExpr;
 import org.key_project.logic.Name;
+import org.key_project.logic.SyntaxElement;
 import org.key_project.logic.op.Operator;
 import org.key_project.logic.op.sv.SchemaVariable;
 import org.key_project.prover.rules.*;
@@ -87,6 +90,13 @@ public class RewriteTaclet extends FindTaclet {
         return (JTerm) find;
     }
 
+    /**
+     * The base declaration {@code org.key_project.prover.rules.Taclet} allows invocation of this
+     * construction-time template method while the receiver is still {@code @UnderInitialization}
+     * (it is called from the base constructor); this override's implicit {@code @Initialized}
+     * receiver is the default, and the difference is suppressed with a scoped key.
+     */
+    @SuppressWarnings("override.receiver.invalid")
     @Override
     @EnsuresNonNull("executor")
     protected void createAndInitializeExecutor() {
@@ -111,6 +121,10 @@ public class RewriteTaclet extends FindTaclet {
      *
      * @return the new instantiations with the additional updates, or <code>null</code>, if program
      *         modalities appear above <code>p_pos</code>
+     *         <p>
+     *         The application restriction of a rewrite taclet is always set, and every collected
+     *         sub-term
+     *         of the position iterator exists; the dereferences are suppressed with a scoped key.
      */
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public @Nullable MatchConditions checkPrefix(
@@ -192,6 +206,12 @@ public class RewriteTaclet extends FindTaclet {
         return polarity;
     }
 
+    /**
+     * Appends the textual representation of the rewrite attributes to the given buffer.
+     * <p>
+     * The application restriction of a rewrite taclet is always set; the dereference is
+     * suppressed with a scoped key.
+     */
     @Override
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     protected StringBuffer toStringFind(StringBuffer sb) {

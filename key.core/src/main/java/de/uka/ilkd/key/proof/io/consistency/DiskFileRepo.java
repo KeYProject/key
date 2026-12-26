@@ -13,6 +13,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.Objects;
 import java.util.stream.Stream;
 
 import de.uka.ilkd.key.settings.GeneralSettings;
@@ -21,6 +22,7 @@ import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
 
 /**
  * This class uses a temporary directory as a store for the proof-relevant files.
@@ -70,6 +72,13 @@ public final class DiskFileRepo extends AbstractFileRepo {
     //////////////////// methods for loading files and opening streams ////////////////////
     ///////////////////////////////////////////////////////////////////////////////////////
 
+    /**
+     * Opens a stream for the resource addressed by the given URL, copying jar contents into the
+     * repository on first access.
+     * <p>
+     * The jar file is registered in the copy map before its stored copy is dereferenced; the
+     * dereference of the (nullable) copied path is suppressed with a scoped key.
+     */
     @Override
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public @Nullable InputStream getInputStream(URL url) throws IOException {
@@ -190,6 +199,14 @@ public final class DiskFileRepo extends AbstractFileRepo {
         return null;
     }
 
+    /**
+     * Opens a stream on the copy of the given key file inside the temporary directory of the
+     * repository.
+     * <p>
+     * The temporary directory is always set before any repository stream is opened; the
+     * dereference of the (nullable) temporary directory is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private InputStream getKeyFileInputStream(Path keyFile) throws IOException {
         // compute the absolute target path (top level in repo);
         // a *.key/*.proof file always has a file name (a root path does not match the matcher)
@@ -249,6 +266,13 @@ public final class DiskFileRepo extends AbstractFileRepo {
     // norm: absolute and normalized path of the requested file
     // containing: src, classpath, or bootclasspath folder containing norm (absolute and normalized)
     // target: src, classpath, or bootclasspath in repo (relative to repo base dir)
+    /**
+     * Copies the file at the given path into the repository and returns its absolute target path.
+     * <p>
+     * The temporary directory is always set before a file is copied into the repository; the
+     * dereference of the (nullable) temporary directory is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private Path resolveAndCopy(Path norm, Path containing, Path relTarget) throws IOException {
         // compute relative path from containing to norm
         Path rel = containing.relativize(norm);
@@ -272,6 +296,12 @@ public final class DiskFileRepo extends AbstractFileRepo {
     //////////////////////////// methods for saving the repo ////////////////////////////
     /////////////////////////////////////////////////////////////////////////////////////
 
+    /**
+     * Creates a new file at the given repository-relative path inside the temporary directory.
+     * <p>
+     * The temporary directory is always set before a file is created; the dereference of the
+     * (nullable) temporary directory is suppressed with a scoped key.
+     */
     @Override
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public OutputStream createOutputStream(Path path) throws FileNotFoundException {
@@ -293,6 +323,12 @@ public final class DiskFileRepo extends AbstractFileRepo {
         return new FileOutputStream(absTarget.toFile());
     }
 
+    /**
+     * Returns the repository-relative save name of the given path.
+     * <p>
+     * The temporary directory is always set before the save name is computed; the dereference of
+     * the (nullable) temporary directory is suppressed with a scoped key.
+     */
     @Override
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     protected Path getSaveName(Path path) {
@@ -316,6 +352,13 @@ public final class DiskFileRepo extends AbstractFileRepo {
         }
     }
 
+    /**
+     * Opens a stream for the given repository path, interpreting it relative to the temporary
+     * directory of the repository.
+     * <p>
+     * The temporary directory is always set before any repository stream is opened; the
+     * dereference of the (nullable) temporary directory is suppressed with a scoped key.
+     */
     @Override
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     protected @Nullable InputStream getInputStreamInternal(Path p) throws FileNotFoundException {
@@ -338,6 +381,13 @@ public final class DiskFileRepo extends AbstractFileRepo {
     //////////////////////////// methods for cleaning up ////////////////////////////
     /////////////////////////////////////////////////////////////////////////////////
 
+    /**
+     * Releases all resources held by this repository.
+     * <p>
+     * The copy map is deliberately set to {@code null} although its field is non-null, so that all
+     * referenced paths become garbage-collectable; a disposed repository is never used again, hence
+     * the null assignment is safe and suppressed with a scoped key.
+     */
     @Override
     @SuppressWarnings({ "NullAway", "assignment.type.incompatible" })
     protected void dispose() {

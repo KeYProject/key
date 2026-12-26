@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.util.parsing;
 
 import java.net.URI;
+import java.util.Objects;
 
 import org.key_project.util.parsing.HasLocation;
 import org.key_project.util.parsing.Location;
@@ -144,6 +145,10 @@ public class BuildingException extends RuntimeException implements HasLocation {
     }
 
     @Override
+    // NullAway: the source file of a token may legitimately be unknown (e.g. standard input), in
+    // which case Location carries a null file URI (see Location.UNDEFINED/fromToken); the record's
+    // component stays non-null typed, so this deliberate flow is suppressed with a scoped key
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public Location getLocation() {
         if (explicitLocation != null) {
             return explicitLocation;

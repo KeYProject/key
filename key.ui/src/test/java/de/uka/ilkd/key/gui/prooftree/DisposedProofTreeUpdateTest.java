@@ -5,7 +5,6 @@
 package de.uka.ilkd.key.gui.prooftree;
 
 import java.nio.file.Path;
-import java.util.Objects;
 import javax.swing.tree.TreeNode;
 
 import de.uka.ilkd.key.control.DefaultUserInterfaceControl;

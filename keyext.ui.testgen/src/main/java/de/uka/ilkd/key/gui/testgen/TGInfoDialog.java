@@ -29,6 +29,9 @@ public class TGInfoDialog extends JDialog {
 
     private transient @Nullable TGWorker worker;
 
+    // the action configures itself while the enclosing dialog is still being constructed, and it
+    // only reacts to events afterwards (EISOP initialization check)
+    @SuppressWarnings({ "method.invocation.invalid", "dereference.of.nullable" })
     private final KeyAction actionStop = new KeyAction() {
         {
             setName("Stop");
@@ -46,6 +49,8 @@ public class TGInfoDialog extends JDialog {
         }
     };
 
+    // the action configures itself while the enclosing dialog is still being constructed
+    @SuppressWarnings("method.invocation.invalid")
     private final AbstractAction actionExit = new KeyAction() {
         {
             setName("Exit");
@@ -57,6 +62,10 @@ public class TGInfoDialog extends JDialog {
         }
     };
 
+    // the action is only triggered once the dialog is shown, which the EISOP initialization
+    // check cannot see from this field initializer
+    @SuppressWarnings({ "method.invocation.invalid", "assignment.type.incompatible",
+        "argument.type.incompatible" })
     private final KeyAction actionStart = new KeyAction() {
         {
             setName("Start");
@@ -69,6 +78,8 @@ public class TGInfoDialog extends JDialog {
         }
     };
 
+    // the listener only fires while a test suite is generated, i.e. after construction
+    @SuppressWarnings("dereference.of.nullable")
     private final TestGenerationLifecycleListener logger = new TestGenerationLifecycleListener() {
         @Override
         public void writeln(Object sender, @Nullable String message) {
@@ -93,6 +104,12 @@ public class TGInfoDialog extends JDialog {
         }
     };
 
+    /**
+     * The window-configuration setters are called on {@code this} while the receiver is still
+     * under initialization (EISOP initialization check); safe here since members are
+     * initialized above, suppressed with a scoped key.
+     */
+    @SuppressWarnings("nullness:method.invocation.invalid")
     public TGInfoDialog(Window owner) {
         super(owner);
 

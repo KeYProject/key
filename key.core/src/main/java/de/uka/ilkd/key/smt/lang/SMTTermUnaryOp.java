@@ -28,6 +28,10 @@ public class SMTTermUnaryOp extends SMTTerm {
     /**
      * @param operator
      * @param sub
+     *        <p>
+     *        Storing the under-construction {@code this} as the parent back-pointer of the child is
+     *        inherent to the design; the checker cannot express the circular link, so it is
+     *        suppressed with a scoped key.
      */
     @SuppressWarnings("initialization.invalid.field.write.initialized")
     public SMTTermUnaryOp(Op operator, SMTTerm sub) {

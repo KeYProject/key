@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.java.ast.statement;
 
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.ast.Comment;
 import de.uka.ilkd.key.java.ast.PositionInfo;
@@ -38,6 +39,10 @@ public class TransactionStatement extends JavaStatement {
         v.performActionOnTransactionStatement(this);
     }
 
+    // a transaction statement has no program children (getChildCount() is 0); the base contract
+    // NonTerminalProgramElement.getChildAt(int) is over-narrow; honest @Nullable override per
+    // SuperArrayDeclaration precedent (wave 7).
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public @Nullable ProgramElement getChildAt(int index) {
         return null;

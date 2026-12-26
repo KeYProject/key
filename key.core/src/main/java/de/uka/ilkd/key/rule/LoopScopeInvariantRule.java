@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.rule;
 
 import java.util.ArrayList;
+import java.util.Objects;
 import java.util.Optional;
 
 import de.uka.ilkd.key.java.KeYJavaASTFactory;

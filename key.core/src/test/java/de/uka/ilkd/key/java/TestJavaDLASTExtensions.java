@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.java;
 
 import java.nio.file.Path;
+import java.util.Objects;
 
 import de.uka.ilkd.key.util.ExceptionTools;
 import de.uka.ilkd.key.util.HelperClassForTests;

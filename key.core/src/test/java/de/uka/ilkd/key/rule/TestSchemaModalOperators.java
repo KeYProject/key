@@ -5,6 +5,8 @@
 package de.uka.ilkd.key.rule;
 
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.ldt.JavaDLTheory;
 import de.uka.ilkd.key.logic.*;
@@ -38,6 +40,9 @@ import static org.junit.jupiter.api.Assertions.*;
 /*
  * tests if match checks the variable conditions in Taclets.
  */
+// JUnit creates the test state per test (@BeforeEach/@BeforeAll); the Initialization
+// Checker cannot see that lifecycle.
+@SuppressWarnings("initialization.field.uninitialized")
 public class TestSchemaModalOperators {
 
     public static final MatchResultInfo EMPTY_MATCHCONDITIONS =
@@ -113,6 +118,8 @@ public class TestSchemaModalOperators {
     }
 
     @AfterEach
+    // deliberate null reset after each test
+    @SuppressWarnings({ "NullAway", "assignment.type.incompatible" })
     public void tearDown() {
         proof = null;
     }

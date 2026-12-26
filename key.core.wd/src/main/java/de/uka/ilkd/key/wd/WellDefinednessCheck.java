@@ -12,6 +12,7 @@ import java.util.function.UnaryOperator;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
+import de.uka.ilkd.key.ldt.HeapLDT;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.TermBuilder;
 import de.uka.ilkd.key.logic.TermServices;
@@ -34,6 +35,7 @@ import de.uka.ilkd.key.wd.po.WellDefinednessPO.Variables;
 import org.key_project.logic.Name;
 import org.key_project.logic.op.Function;
 import org.key_project.logic.op.Operator;
+import org.key_project.logic.sort.Sort;
 import org.key_project.prover.rules.RuleSet;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.Pair;
@@ -597,6 +599,7 @@ public abstract class WellDefinednessCheck implements Contract {
         final JTerm mbyAtPreDef;
         if (type().equals(Type.OPERATION_CONTRACT)) {
             MethodWellDefinedness mwd = (MethodWellDefinedness) this;
+            // self is only consulted for contracts that actually declare measured_by
             mbyAtPreDef = mwd.generateMbyAtPreDef(self, params, mbyAtPreFunc, services);
         } else {
             mbyAtPreDef = TB.tt();

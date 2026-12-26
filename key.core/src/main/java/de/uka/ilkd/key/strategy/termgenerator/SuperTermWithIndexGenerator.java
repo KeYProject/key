@@ -88,6 +88,8 @@ public class SuperTermWithIndexGenerator extends SuperTermGenerator {
         }
 
         @Override
+        // null means "not applicable" here
+        @SuppressWarnings({ "NullAway", "return.type.incompatible" })
         public ImmutableList<Sort> argSorts() {
             return null;
         }

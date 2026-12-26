@@ -79,9 +79,14 @@ class TranslationOptions extends SettingsPanel implements SettingsProvider {
     private final JCheckBox useConstantsForIntegers;
     private final JSpinner minField;
     private final JSpinner maxField;
-    private ProofDependentSMTSettings settings;
+    private @Nullable ProofDependentSMTSettings settings;
 
-
+    /**
+     * The panel configures its header, description, check boxes, separator and number fields
+     * while the receiver is still under initialization (EISOP initialization check); the
+     * effects only take place after construction completes, suppressed with a scoped key.
+     */
+    @SuppressWarnings("nullness:method.invocation.invalid")
     public TranslationOptions() {
         setHeaderText(getDescription());
         useExplicitTypeHierachy = createUseExplicitTypeHierachy();
@@ -109,7 +114,6 @@ class TranslationOptions extends SettingsPanel implements SettingsProvider {
             maxField.setValue(settings.getMaxInteger());
         }
     }
-
 
     protected JCheckBox createUseExplicitTypeHierachy() {
         return addCheckBox("Use an explicit type hierarchy.", infoUseExplicitTypeHierarchy, false,

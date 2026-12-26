@@ -6,6 +6,7 @@ package org.key_project.prover.indexing;
 
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.Objects;
 
 import org.key_project.logic.PosInTerm;
 import org.key_project.prover.proof.ProofGoal;

@@ -257,6 +257,14 @@ public class JavaService {
      * @param message a JavaParser message whose lead-in has already been rewritten
      * @return the message with its offending token collapsed to a single line
      */
+    /**
+     * Collapses the offending token of a JavaParser error message to a single line.
+     * <p>
+     * The token capturing group is guaranteed to match whenever {@link Matcher#find()} succeeded,
+     * which the caller guards; the dereference of the (nullable) group is suppressed with a scoped
+     * key.
+     */
+    @SuppressWarnings("dereference.of.nullable")
     private static String cleanFoundToken(String message) {
         // JavaParser writes the offending token as {@code unexpected "..."} (note: it can use more
         // than one space); match one-or-more spaces so the token is found and collapsed.
@@ -313,7 +321,7 @@ public class JavaService {
      *
      * @param parent directory ro relativize files
      * @param files the files to read
-     * @param repo the repo to use for reading
+     * @param repo the repo to use for reading, or null to read from the file system directly
      * @return a list of KeY structured compilation units.
      */
     @SuppressWarnings("deprecation") // JavaLogger.print is deprecated; used for AST diagnostics
@@ -427,6 +435,12 @@ public class JavaService {
      *
      * @param fileRepo the FileRepo that provides the InputStream to resources
      * @return the compilation units
+     *         <p>
+     *         The walked boot-classpath entries are regular source files, which always have a file
+     *         name;
+     *         the dereference of the (nullable) file name in the filtering lambda is suppressed
+     *         with a
+     *         scoped key.
      */
     @SuppressWarnings("dereference.of.nullable")
     private List<CompilationUnit> parseBootClasses(@Nullable FileRepo fileRepo) throws IOException {
@@ -750,6 +764,11 @@ public class JavaService {
 
     /**
      * creates an empty RECODER compilation unit with a temporary name.
+     * <p>
+     * A virtual compilation unit has no package or module declaration; JavaParser represents
+     * their absence as {@code null}, so the literal {@code null} constructor arguments are
+     * legitimate (they mirror the {@link com.github.javaparser.ast.CompilationUnit} default state)
+     * and the argument incompatibilities are suppressed.
      *
      * @return the new CompilationUnit
      */
@@ -764,6 +783,11 @@ public class JavaService {
     /**
      * create a new Context with a temporary name and make a list of variables
      * visible from within.
+     * <p>
+     * The virtual compilation unit has no package or module declaration; JavaParser represents
+     * their absence as {@code null}, so the literal {@code null} constructor arguments are
+     * legitimate (they mirror the {@link com.github.javaparser.ast.CompilationUnit} default state)
+     * and the argument incompatibilities are suppressed.
      *
      * @param vars a list of variables
      * @return a newly created context.

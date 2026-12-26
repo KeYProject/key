@@ -6,6 +6,7 @@ package de.uka.ilkd.key.nparser.builder;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.JTerm;
@@ -42,6 +43,11 @@ public class ContractsAndInvariantsFinder extends ExpressionBuilder {
 
     private @Nullable LocationVariable selfVar;
 
+    /**
+     * The {@code self} variable is discovered while the AST is visited, after construction; the
+     * field is therefore honestly nullable, and the invariant construction below guards the access.
+     */
+    @SuppressWarnings("initialization.fields.uninitialized")
     public ContractsAndInvariantsFinder(Services services, NamespaceSet nss) {
         super(services, nss);
         declarationBuilder = new DeclarationBuilder(services, nss);
@@ -55,6 +61,11 @@ public class ContractsAndInvariantsFinder extends ExpressionBuilder {
         return invariants;
     }
 
+    /**
+     * The overridden declaration requires a non-null return type, but this implementation may
+     * legitimately return {@code null}; the difference is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public @Nullable Object visitDecls(JavaKeYParser.DeclsContext ctx) {
         mapOf(ctx.contracts());

@@ -34,6 +34,11 @@ public class MergeRuleMenuItem extends JMenuItem {
     /**
      * Creates a new menu item for the join rule.
      *
+     * <p>
+     * The item sets its text and action while the receiver is still under initialization (EISOP
+     * initialization check); the action only fires once the item is displayed after construction,
+     * suppressed with a scoped key.
+     *
      * @param goal The selected goal.
      * @param pio The position the join shall be applied to (symbolic state / program counter
      *        formula).
@@ -88,6 +93,8 @@ public class MergeRuleMenuItem extends JMenuItem {
                             }
 
                             @Override
+                            @SuppressWarnings("argument.type.incompatible")
+                            // the menu item is fully constructed once the worker can finish
                             protected void done() {
                                 completedApp.clearProgressListeners();
                                 mediator.getUI().taskFinished(

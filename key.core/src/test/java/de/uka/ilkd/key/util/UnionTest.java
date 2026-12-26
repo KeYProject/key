@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.util;
 
 import java.util.NoSuchElementException;
+import java.util.Objects;
 
 import org.junit.jupiter.api.Test;
 

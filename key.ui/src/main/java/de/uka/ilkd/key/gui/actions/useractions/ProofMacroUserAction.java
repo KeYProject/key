@@ -4,9 +4,11 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.gui.actions.useractions;
 
+import de.uka.ilkd.key.control.ProofControl;
 import de.uka.ilkd.key.core.KeYMediator;
 import de.uka.ilkd.key.macros.ProofMacro;
 import de.uka.ilkd.key.proof.Node;
+import de.uka.ilkd.key.proof.Proof;
 
 import org.key_project.prover.sequent.PosInOccurrence;
 

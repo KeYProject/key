@@ -55,7 +55,13 @@ public final class DependencyContractPO extends AbstractPO implements ContractPO
     // internal methods
     // -------------------------------------------------------------------------
 
-    private JTerm buildFreePre(List<LocationVariable> heaps, LocationVariable selfVar,
+    /**
+     * The {@link #tb} term builder and the heap LDT of the proof services are assigned by
+     * {@link #postInit()} before this helper is invoked (see the field declaration); the
+     * dereferences are suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
+    private JTerm buildFreePre(List<LocationVariable> heaps, @Nullable LocationVariable selfVar,
             KeYJavaType selfKJT, ImmutableList<LocationVariable> paramVars, JTerm wellFormedHeaps,
             Services services) throws ProofInputException {
         // "self != null"
@@ -119,6 +125,15 @@ public final class DependencyContractPO extends AbstractPO implements ContractPO
     // public interface
     // -------------------------------------------------------------------------
 
+    /**
+     * The {@link #tb} term builder and the heap LDT of the proof services are set up by
+     * {@link #postInit()} at the very beginning of this method (see the field declaration in
+     * {@link AbstractPO}); the dereferences are suppressed with a scoped key. The mapping of a
+     * modifiable heap to its {@code AtPre} variable deliberately stores {@code null} entries for
+     * single-state targets (no {@code AtPre} variable exists then), and the contract translation
+     * below ignores those entries; that intentionally nullable map value is suppressed with a
+     * scoped key too.
+     */
     @Override
     @SuppressWarnings({
         "NullAway",

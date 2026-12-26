@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.gui.docking;
 
+import java.awt.event.ActionEvent;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.stream.Stream;
@@ -127,6 +128,12 @@ public class DockingHelper {
      *
      * @param mainWindow main window
      * @param panel class name of the panel to show
+     *
+     *        <p>
+     *        A {@code null} focus component requests the docking framework to focus the dockable
+     *        without selecting a specific child component; the deliberate {@code null} for the
+     *        non-null parameter of the framework's {@link DefaultFocusRequest} is suppressed with
+     *        a scoped key.
      */
     @SuppressWarnings("argument.type.incompatible")
     public static void focus(MainWindow mainWindow, Class<?> panel) {
@@ -159,7 +166,6 @@ public class DockingHelper {
         }
     }
 
-
     /**
      * Constructs a dockable for the given component.
      *
@@ -177,8 +183,15 @@ public class DockingHelper {
     }
 
     /**
-     * @param p
-     * @return
+     * Creates a dockable for the given tab panel.
+     *
+     * @param p the tab panel to wrap
+     * @return a new single dockable
+     *
+     *         <p>
+     *         {@link TabPanel#getIcon()} and {@link TabPanel#getPermissions()} are optional and
+     *         default to {@code null}; the docking framework treats these deliberately {@code null}
+     *         values as "absent" at runtime, suppressed with a scoped key.
      */
     @SuppressWarnings("argument.type.incompatible")
     public static SingleCDockable createSingleDock(TabPanel p) {
@@ -215,6 +228,8 @@ public class DockingHelper {
         CCheckBox button = new CCheckBox((String) action.getValue(Action.NAME),
             (Icon) action.getValue(Action.SMALL_ICON)) {
             @Override
+            @SuppressWarnings("argument.type.incompatible")
+            // the action does not read its event
             protected void changed() {
                 action.putValue(Action.SELECTED_KEY, this.isSelected());
                 action.actionPerformed(null);

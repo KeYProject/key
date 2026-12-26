@@ -7,6 +7,7 @@ package de.uka.ilkd.key.util;
 
 import java.util.Arrays;
 import java.util.Iterator;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.ast.ProgramElement;
 import de.uka.ilkd.key.java.ast.SourceElement;
@@ -35,13 +36,16 @@ import static de.uka.ilkd.key.logic.equality.RenamingTermProperty.RENAMING_TERM_
 import static de.uka.ilkd.key.logic.equality.TermLabelsProperty.TERM_LABELS_PROPERTY;
 import static org.junit.jupiter.api.Assertions.*;
 
+// The fixtures are assigned in @BeforeEach; the Initialization Checker cannot see that lifecycle.
+@SuppressWarnings("initialization.field.uninitialized")
 public class TestLinkedHashMapWrapper {
     private TermBuilder tb;
 
     private TermFactory tf;
 
     final private TermLabel relevantLabel = ParameterlessTermLabel.UNDEFINED_VALUE_LABEL;
-    private static TermLabel irrelevantLabel = null;
+    // assigned in setIrrelevantLabel() (@BeforeAll) before any test runs
+    private static @Nullable TermLabel irrelevantLabel = null;
     final private static OriginTermLabelFactory factory = new OriginTermLabelFactory();
 
     @BeforeAll

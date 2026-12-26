@@ -47,6 +47,8 @@ public class AssumptionGenerator implements TacletTranslator, VariablePool {
     protected @Nullable TacletConditions conditions;
     private final Services services;
 
+    // the translator receives this generator during construction; it only stores the reference
+    @SuppressWarnings({ "argument.type.incompatible", "assignment.type.incompatible" })
     private final GenericTranslator genericTranslator = new GenericTranslator(this);
 
     public AssumptionGenerator(Services services) {

@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.rule;
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.rule.executor.javadl.NoFindTacletExecutor;
 
 import org.key_project.logic.ChoiceExpr;
@@ -42,6 +44,14 @@ public class NoFindTaclet extends Taclet {
      * @param prefixMap a ImmutableMap that contains the prefix for each
      *        SchemaVariable in the Taclet
      * @param choices the SetOf<Choices> to which this taclet belongs to
+     *
+     *        <p>
+     *        The {@code find} argument is deliberately {@code null}: this is the canonical
+     *        representation of a taclet without a find part. The superclass stores it in its
+     *        {@code @Nullable find} field and {@code check()} interprets {@code find == null} as
+     *        the no-find case, so the literal is rejected only by the type system, not by the
+     *        callee; the call is therefore suppressed.
+     *        </p>
      */
     @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     public NoFindTaclet(Name name, TacletApplPart applPart,
@@ -53,6 +63,13 @@ public class NoFindTaclet extends Taclet {
             tacletAnnotations);
     }
 
+    /**
+     * The base declaration {@code org.key_project.prover.rules.Taclet} allows invocation of this
+     * construction-time template method while the receiver is still {@code @UnderInitialization}
+     * (it is called from the base constructor); this override's implicit {@code @Initialized}
+     * receiver is the default, and the difference is suppressed with a scoped key.
+     */
+    @SuppressWarnings("override.receiver.invalid")
     @Override
     @EnsuresNonNull("executor")
     protected void createAndInitializeExecutor() {
@@ -79,7 +96,9 @@ public class NoFindTaclet extends Taclet {
     }
 
     @Override
-    public @NonNull NoFindTaclet setName(@NonNull String s) {
+    public NoFindTaclet setName(String s) {
+        // A live NoFindTaclet always carries a non-null restriction: construction rejects a
+        // missing or non-\inSequentState restriction for taclets without a find part.
         final TacletApplPart applPart =
             new TacletApplPart(assumesSequent(),
                 Objects.requireNonNull(applicationRestriction(),

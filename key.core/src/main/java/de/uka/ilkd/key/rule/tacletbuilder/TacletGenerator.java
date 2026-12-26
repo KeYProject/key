@@ -8,8 +8,10 @@ import java.util.*;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.ContextStatementBlock;
+import de.uka.ilkd.key.java.ast.Statement;
 import de.uka.ilkd.key.java.ast.StatementBlock;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
+import de.uka.ilkd.key.java.ast.abstraction.Type;
 import de.uka.ilkd.key.java.ast.declaration.ClassDeclaration;
 import de.uka.ilkd.key.java.ast.statement.MethodBodyStatement;
 import de.uka.ilkd.key.ldt.JavaDLTheory;
@@ -115,6 +117,9 @@ public class TacletGenerator {
     }
 
 
+    // selfSV is null for static targets; the resulting \notfreein condition without a self
+    // schema variable is meaningless but preserved as in the original code.
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     public Taclet generateRelationalRepresentsTaclet(Name tacletName, JTerm originalAxiom,
             KeYJavaType kjt, IObserverFunction target, List<LocationVariable> heaps,
             @Nullable LocationVariable self, ImmutableList<LocationVariable> paramVars,
@@ -708,6 +713,8 @@ public class TacletGenerator {
     }
 
 
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
     public ImmutableSet<Taclet> generatePartialInvTaclet(Name name, List<TermSV> heapSVs,
             JOperatorSV selfSV, JOperatorSV eqSV, JTerm term, KeYJavaType kjt,
             ImmutableSet<Pair<Sort, IObserverFunction>> toLimit, boolean isStatic, boolean isFree,

@@ -67,6 +67,13 @@ public class SVInstantiationParserException extends SVInstantiationExceptionWith
         return getMessage();
     }
 
+    /**
+     * The overridden declaration requires a non-null return type, but this implementation may
+     * legitimately return {@code null}; and the base declaration's {@code @PolyInitialized}
+     * receiver does not match this override's implicit {@code @Initialized} receiver. Both
+     * differences are suppressed with scoped keys.
+     */
+    @SuppressWarnings({ "override.return.invalid", "override.receiver.invalid" })
     @Override
     public SVInstantiationParserException initCause(@Nullable Throwable cause) {
         super.initCause(cause);

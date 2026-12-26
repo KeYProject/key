@@ -9,6 +9,7 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicLong;
 
 import de.uka.ilkd.key.proof.Goal;
@@ -274,6 +275,12 @@ public class QueueRuleApplicationManager implements RuleApplicationManager<Goal>
      *         not obsolete and caches the result of this operation to save some time the next time
      *         the method nextAndCache() or next() is called. A call of next() empties the cache
      *         again.
+     *         <p>
+     *         When both queues are exhausted without a completing candidate, {@code null} is
+     *         returned: the rule-app-manager interface (key.ncore.calculus) declares the result
+     *         non-null, but main's protocol uses {@code null} to signal "no more applicable rules"
+     *         (e.g. {@link de.uka.ilkd.key.proof.Goal#hasApplicableRules}), so the return is
+     *         suppressed with a scoped key.
      */
     @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     @Override

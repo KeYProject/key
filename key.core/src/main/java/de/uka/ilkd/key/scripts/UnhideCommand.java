@@ -5,8 +5,10 @@
 package de.uka.ilkd.key.scripts;
 
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 
+import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.proof.Goal;
 import de.uka.ilkd.key.proof.RuleAppIndex;
 import de.uka.ilkd.key.rule.NoPosTacletApp;

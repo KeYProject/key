@@ -7,6 +7,7 @@ package org.key_project.exploration.actions;
 import java.awt.event.ActionEvent;
 
 import de.uka.ilkd.key.gui.MainWindow;
+import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.TermBuilder;
 import de.uka.ilkd.key.pp.PosInSequent;
@@ -34,6 +35,11 @@ public class EditFormulaAction extends ExplorationAction {
         this(pis, MainWindow.getInstance());
     }
 
+    /**
+     * The setter calls below happen on {@code this} while the receiver is still under
+     * initialization (EISOP initialization check); safe here, suppressed with a scoped key.
+     */
+    @SuppressWarnings("nullness:method.invocation.invalid")
     public EditFormulaAction(PosInSequent pis, MainWindow mainWindow) {
         super(mainWindow);
         setName("Edit formula");

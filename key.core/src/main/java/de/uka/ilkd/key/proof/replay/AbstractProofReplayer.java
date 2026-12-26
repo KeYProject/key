@@ -7,6 +7,7 @@ package de.uka.ilkd.key.proof.replay;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 import de.uka.ilkd.key.java.Services;
@@ -106,6 +107,12 @@ public abstract class AbstractProofReplayer {
      * @param currGoal open goal in proof slice
      * @return built-in rule app
      * @throws IntermediateProofReplayer.BuiltInConstructionException on error
+     *         <p>
+     *         Every replayed step of the original proof carries a rule application, an init config,
+     *         a rule
+     *         justification and a position; the dereferences of the corresponding (nullable) values
+     *         are
+     *         suppressed with a scoped key.
      */
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private IBuiltInRuleApp constructBuiltinApp(Node originalStep, Goal currGoal)
@@ -235,6 +242,13 @@ public abstract class AbstractProofReplayer {
      * @param originalStep step in original proof
      * @param currGoal open goal in proof slice
      * @return new taclet app equivalent to {@code originalStep}
+     *         <p>
+     *         The original step is a supported taclet application (asserted at the entry), the
+     *         proof's
+     *         init config is present, and the locally constructed application is finalized before
+     *         it is
+     *         used; the dereferences of the (nullable) taclet app, init config and local app are
+     *         suppressed with a scoped key.
      */
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private TacletApp constructTacletApp(Node originalStep, Goal currGoal) {

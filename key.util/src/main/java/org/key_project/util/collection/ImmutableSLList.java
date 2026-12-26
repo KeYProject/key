@@ -77,6 +77,7 @@ abstract class ImmutableSLList<T extends @Nullable Object> implements ImmutableL
 
 
     @Override
+    @SuppressWarnings("NullAway") // foreach var of nullable-bounded T into T-typed parameter
     public ImmutableList<T> append(Iterable<T> collection) {
         ImmutableList<T> tmp = this;
         for (T elem : collection) {

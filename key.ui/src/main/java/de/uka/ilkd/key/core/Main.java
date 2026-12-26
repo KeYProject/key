@@ -59,7 +59,6 @@ import picocli.CommandLine.Parameters;
 public final class Main implements Callable<Integer> {
     private static final Logger LOGGER = LoggerFactory.getLogger(Main.class);
 
-
     // @Option(names = "--help", description = "display this text")
     // private boolean showHelp = false;
 
@@ -164,14 +163,12 @@ public final class Main implements Callable<Integer> {
             + LemmataAutoModeOptions.DEFAULT_TIMEOUT + ", i.e., no timeout)")
     private int timeout = -1;
 
-
     @CommandLine.ArgGroup(
         heading = "Options for justify rules. autoprove taclets (options always with prefix --jr) needs the path to the rule file as argument       The JUSTIFY_RULES option has a number of additional parameters you can set. The following options only apply if --jr-enable is used.")
     private @Nullable LemmataAutoModeOptions justifyRulesOptions;
 
     @Option(names = { "--verbose", "-v" }, arity = "*", defaultValue = "2")
     private int verbosity = 2;
-
 
     /**
      * The user interface modes KeY can operate in.
@@ -206,9 +203,7 @@ public final class Main implements Callable<Integer> {
      */
     private boolean loadOnly = false;
 
-
     private ProofMacro autoMacro = new SkipMacro();
-
 
     /**
      * <p>

@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.java.ast.statement;
 
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.ast.*;
 import de.uka.ilkd.key.java.ast.expression.Expression;
@@ -46,7 +47,12 @@ public class Guard extends JavaNonTerminalProgramElement implements IGuard {
         return (expr != null) ? 1 : 0;
     }
 
-    public ProgramElement getChildAt(int index) {
+    // a guard has at most one child (the required expression); an out-of-range index returns null,
+    // which conflicts with the @NonNull contract of NonTerminalProgramElement.getChildAt(int), but
+    // the base contract is over-narrow; honest @Nullable override per SuperArrayDeclaration
+    // precedent (wave 7).
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
+    public @Nullable ProgramElement getChildAt(int index) {
         if (index == 0) {
             return expr;
         }

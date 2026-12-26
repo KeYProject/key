@@ -5,7 +5,6 @@
 package de.uka.ilkd.key.informationflow;
 
 import java.nio.file.Path;
-import java.util.Objects;
 
 import de.uka.ilkd.key.control.DefaultUserInterfaceControl;
 import de.uka.ilkd.key.control.KeYEnvironment;

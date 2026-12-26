@@ -4,10 +4,13 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.testgen.oracle;
 
+import java.math.BigInteger;
 import java.util.*;
 
 import de.uka.ilkd.key.java.Services;
+import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.transformations.pipeline.PipelineConstants;
+import de.uka.ilkd.key.ldt.HeapLDT;
 import de.uka.ilkd.key.ldt.JavaDLTheory;
 import de.uka.ilkd.key.logic.op.*;
 import de.uka.ilkd.key.logic.sort.SortImpl;
@@ -68,6 +71,13 @@ public class OracleGenerator {
 
     public static final String PRE_STRING = "_pre";
 
+    /**
+     * The {@code initOps}, {@code initTrue} and {@code initFalse} calls below are made on
+     * {@code this} while the receiver is still under initialization (EISOP initialization
+     * check); safe here since the methods only assign the fields declared above, suppressed
+     * with a scoped key.
+     */
+    @SuppressWarnings("method.invocation.invalid")
     public OracleGenerator(Services services, ReflectionClassCreator rflCreator, boolean useRFL) {
         this.services = services;
         initOps();

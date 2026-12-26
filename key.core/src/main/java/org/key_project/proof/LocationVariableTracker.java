@@ -5,6 +5,7 @@
 package org.key_project.proof;
 
 import java.util.Map;
+import java.util.Objects;
 import java.util.WeakHashMap;
 
 import de.uka.ilkd.key.logic.OpCollectorJavaBlock;

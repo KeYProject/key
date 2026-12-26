@@ -38,12 +38,14 @@ public class IsabelleLauncher implements IsabelleSolverListener {
 
     /**
      * The thread, that will be called on shutdown of KeY to ensure there are no runaway Isabelle
-     * instances or open ThreadPools
+     * instances or open ThreadPools.
+     * Only set by {@link #launch(List, int, int)}.
      */
     private @Nullable Thread shutdownResources;
 
     /**
      * The ExecutorService used to call the solver instances.
+     * Only set by {@link #launch(List, int, int)}.
      */
     private @Nullable ExecutorService executorService;
 

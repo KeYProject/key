@@ -69,7 +69,13 @@ import static java.util.Objects.requireNonNull;
  * @author Alexander Weigl
  * @version 1 (5/10/20)
  */
-class Translator extends JmlParserBaseVisitor<Object> {
+@NullMarked
+// NullAway: the parser visitor must be able to return {@code null} for absent/unmatched
+// constructs, but a @Nullable type argument cannot be expressed because the (generated)
+// JmlParserBaseVisitor's type variable has no @Nullable upper bound
+@SuppressWarnings({ "NullAway", "argument.type.incompatible", "dereference.of.nullable",
+    "return.type.incompatible", "type.arguments.not.inferred" })
+class Translator extends JmlParserBaseVisitor<@Nullable Object> {
 
     private final static String[] DISCOURAGED_CLAUSE_NAMES =
         { "assigning", "assigns", "modifying", "modifies", "writing", "writes" };
@@ -140,7 +146,8 @@ class Translator extends JmlParserBaseVisitor<Object> {
     }
 
     // region accept helpers
-    @SuppressWarnings("unchecked")
+    @SuppressWarnings({ "NullAway", "return.type.incompatible", "unchecked" })
+    // NullAway: generic helper must be able to return null for absent (nullable) contexts
     private <T> T accept(@Nullable ParserRuleContext ctx) {
         if (ctx == null) {
             return null;
@@ -162,6 +169,8 @@ class Translator extends JmlParserBaseVisitor<Object> {
         return seq;
     }
 
+    // NullAway: generic helper returns null when no alternative matched
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     private <T> T oneOf(ParserRuleContext... contexts) {
         for (ParserRuleContext context : requireNonNull(contexts)) {
             T t = accept(context);
@@ -2783,6 +2792,8 @@ class Translator extends JmlParserBaseVisitor<Object> {
         return accept(ctx.expression());
     }
 
+    // main stored the (possibly null) heap of an unregistered name here; failing the load
+    // instead was a behaviour change that the permission-heap examples expose
     @Override
     @SuppressWarnings({ "NullAway", "assignment.type.incompatible" })
     public LocationVariable[] visitTargetHeap(JmlParser.@Nullable TargetHeapContext ctx) {

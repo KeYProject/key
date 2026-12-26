@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.rule.tacletbuilder;
 
 import java.nio.file.Path;
+import java.util.Objects;
 
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.TermBuilder;
@@ -36,6 +37,9 @@ import static org.junit.jupiter.api.Assertions.fail;
  * SchemaVariables fulfill certain conditions. They must not occur more than once in find and if
  * taken as a whole. Is obviously quite incomplete.
  */
+// The test assumes the loaded Java model is fully initialised (non-null lookups) and the
+// fields are created per test by JUnit.
+@SuppressWarnings({ "NullAway", "initialization.field.uninitialized" })
 public class TestTacletBuild {
 
     public static final JTerm[] NO_SUBTERMS = new JTerm[0];

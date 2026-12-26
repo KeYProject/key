@@ -11,6 +11,7 @@ import java.util.*;
 import de.uka.ilkd.key.control.DefaultUserInterfaceControl;
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.JavaSourceElement;
+import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.abstraction.Type;
 import de.uka.ilkd.key.proof.Goal;
 import de.uka.ilkd.key.proof.Node;
@@ -324,8 +325,27 @@ public final class KeYFacade {
         }
     }
 
-    private static ReplayResult replayProof(CheckerData.ProofEntry line, EnvInput envInput,
-            Logger logger) throws ProofInputException {
+    /**
+     * Replays the proof stored in the given entry against the (already loaded) intermediate parse
+     * result and records the outcome in {@link CheckerData.LoadingState}.
+     * <p>
+     * The {@code null} literals passed to {@link IntermediateProofReplayer} below are deliberate:
+     * its {@code loader} parameter is only used for error-reporting origin, and
+     * {@code replay}'s {@code listener}/{@code progressMonitor} parameters explicitly accept
+     * {@code null} ("may be null" per their javadoc, guarded with {@code listener != null}
+     * checks inside). The legacy unannotated parameter types cannot express this, suppressed
+     * with scoped keys; NullAway performs the same argument check and is suppressed the same
+     * way.
+     *
+     * @param line the proof entry holding the proof and the intermediate parse result
+     * @param envInput the environment the proof was loaded with
+     * @param logger the logger to report progress to
+     * @return the replay result
+     * @throws ProofInputException if replaying the proof fails
+     */
+    @SuppressWarnings({ "NullAway", "nullness:argument.type.incompatible" })
+    private static ReplayResult replayProof(CheckerData.ProofEntry line,
+            @Nullable EnvInput envInput, Logger logger) throws ProofInputException {
         Proof proof = line.proof;
         logger.print(LogLevel.INFO, "Starting replay of proof " + proof.name());
 
@@ -419,6 +439,12 @@ public final class KeYFacade {
     /**
      * Ensures that the source files contained by the bundle stored in the given CheckerData object
      * are loaded. Result is stored in CheckerData object as SLEnvInput.
+     * <p>
+     * The {@code null} classpath passed to {@link SLEnvInput} below is deliberate: when the bundle
+     * declares no classpath files, "no classpath" is expressed as {@code null}; {@link SLEnvInput}
+     * forwards it to {@code JavaModel}, which explicitly treats a {@code null} classpath as an
+     * empty one. The unannotated (non-null) parameter type cannot express this, suppressed with a
+     * scoped key; NullAway performs the same argument check and is suppressed the same way.
      *
      * @param data the CheckerData object to store the results
      * @throws ProofManagementException

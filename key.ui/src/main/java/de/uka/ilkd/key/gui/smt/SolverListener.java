@@ -23,6 +23,7 @@ import de.uka.ilkd.key.gui.colors.ColorSettings;
 import de.uka.ilkd.key.gui.smt.InformationWindow.Information;
 import de.uka.ilkd.key.gui.smt.ProgressDialog.Modus;
 import de.uka.ilkd.key.gui.smt.ProgressDialog.ProgressDialogListener;
+import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.DefaultVisitor;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.op.IProgramMethod;
@@ -37,6 +38,7 @@ import de.uka.ilkd.key.smt.SMTProblem;
 import de.uka.ilkd.key.smt.SMTSolver;
 import de.uka.ilkd.key.smt.SMTSolver.ReasonOfInterruption;
 import de.uka.ilkd.key.smt.SMTSolver.SolverState;
+import de.uka.ilkd.key.smt.SMTSolverResult;
 import de.uka.ilkd.key.smt.SMTSolverResult.ThreeValuedTruth;
 import de.uka.ilkd.key.smt.SolverLauncher;
 import de.uka.ilkd.key.smt.SolverLauncherListener;
@@ -188,7 +190,13 @@ public class SolverListener implements SolverLauncherListener {
         }
     }
 
-
+    /**
+     * The progress dialog, the progress model and the processing grid are only available after
+     * the launcher has started (see {@link #prepareDialog(Collection, Collection, SolverLauncher)})
+     * and before any further launcher event fires; the constructor cannot initialize them (EISOP
+     * initialization check), suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "nullness:initialization.fields.uninitialized", "NullAway" })
     public SolverListener(DefaultSMTSettings settings, Proof smtProof) {
         this.settings = settings;
         this.smtProof = smtProof;
@@ -197,7 +205,6 @@ public class SolverListener implements SolverLauncherListener {
     @Override
     public void launcherStopped(SolverLauncher launcher, Collection<SMTSolver> problemSolvers) {
         timer.cancel();
-
 
         storeInformation();
         progressModel.setEditable(true);
@@ -382,7 +389,6 @@ public class SolverListener implements SolverLauncherListener {
         return Math.max((float) temp / 10.0f, 0);
     }
 
-
     private boolean refreshProgessOfProblem(InternSMTProblem problem) {
         SolverState state = problem.solver.getState();
         return switch (state) {
@@ -450,8 +456,8 @@ public class SolverListener implements SolverLauncherListener {
             successfullyStopped(problem, x, y);
         } else if (problem.solver.getFinalResult().isValid() == ThreeValuedTruth.FALSIFIABLE) {
 
-            unsuccessfullyStopped(problem, x, y);
-        } else {
+                unsuccessfullyStopped(problem, x, y);
+            } else {
 
             unknownStopped(x, y);
         }
@@ -488,7 +494,6 @@ public class SolverListener implements SolverLauncherListener {
         } else {
             progressModel.setText("Valid" + timeInfo, x, y);
         }
-
 
     }
 
@@ -579,7 +584,6 @@ public class SolverListener implements SolverLauncherListener {
         return path;
     }
 
-
     public static String computeSolverTypeWarningMessage(SolverType type) {
         return ("""
                 You are using a version of %s which has not been tested for this version of KeY.
@@ -591,10 +595,8 @@ public class SolverListener implements SolverLauncherListener {
 
     private class ProgressDialogListenerImpl implements ProgressDialogListener {
 
-
         private final SolverLauncher launcher;
         private final boolean counterexample;
-
 
         public ProgressDialogListenerImpl(SolverLauncher launcher, boolean counterexample) {
             super();

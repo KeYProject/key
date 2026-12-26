@@ -4,7 +4,9 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.util.parsing;
 
+import java.net.URI;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.ConvertException;
 import de.uka.ilkd.key.util.ExceptionTools;

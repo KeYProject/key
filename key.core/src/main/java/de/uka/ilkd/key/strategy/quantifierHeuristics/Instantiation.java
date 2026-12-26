@@ -6,6 +6,7 @@ package de.uka.ilkd.key.strategy.quantifierHeuristics;
 
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.SequencedSet;
 import java.util.Set;
 
@@ -18,6 +19,7 @@ import de.uka.ilkd.key.proof.Goal;
 import de.uka.ilkd.key.strategy.quantifierHeuristics.theory.TheoryReasoning.LiteralDecision;
 import de.uka.ilkd.key.strategy.quantifierHeuristics.theory.TriggerSupport;
 import de.uka.ilkd.key.strategy.quantifierHeuristics.tiebreak.QuantifierInstantiationTieBreak;
+import de.uka.ilkd.key.strategy.quantifierHeuristics.tiebreak.QuantifierInstantiationTieBreak.Scorer;
 
 import org.key_project.logic.Term;
 import org.key_project.logic.op.QuantifiableVariable;
@@ -74,6 +76,10 @@ class Instantiation {
     /** How much this instantiation is told about the theories. */
     private final TriggerTreatment treatment;
 
+    // the constructor only fills its own instance tables via helpers, which the EISOP
+    // initialization check cannot model
+    @SuppressWarnings({ "initialization.method.invocation.invalid",
+        "method.invocation.invalid" })
     private Instantiation(Term allterm, Sequent seq,
             PredictCostProver.PreparedAxioms axioms, Services services,
             TriggerTreatment treatment) {

@@ -72,6 +72,9 @@ public class SMTHandlerServices {
     private final Object handlerModificationLock = new Object();
 
     /** A collection of the properties */
+    // the builtin properties are created during construction; the factory only touches its own
+    // cache, which the EISOP initialization check cannot model
+    @SuppressWarnings("initialization.method.invocation.invalid")
     private final List<SMTHandlerProperty<?>> smtProperties = makeBuiltinProperties();
 
     /**

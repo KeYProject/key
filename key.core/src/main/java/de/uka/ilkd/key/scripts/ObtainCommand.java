@@ -10,6 +10,7 @@ import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.op.*;
 import de.uka.ilkd.key.proof.*;
+import de.uka.ilkd.key.proof.mgt.ProofEnvironment;
 import de.uka.ilkd.key.rule.*;
 import de.uka.ilkd.key.rule.Taclet;
 import de.uka.ilkd.key.scripts.meta.*;
@@ -110,6 +111,8 @@ public class ObtainCommand extends AbstractCommand {
         TacletApp app = NoPosTacletApp.createNoPosTacletApp(intro);
 
         SchemaVariable sk = getSV(app.uninstantiatedVars(), "sk");
+        // the name proposal method ignores its third argument; passing null preserves the original
+        // behaviour
         String name =
             VariableNameProposer.DEFAULT.getNameProposal(var.name().toString(), services, null);
         app = Objects.requireNonNull(
@@ -167,6 +170,8 @@ public class ObtainCommand extends AbstractCommand {
         TacletApp app = NoPosTacletApp.createNoPosTacletApp(intro);
         SchemaVariable sk = getSV(app.uninstantiatedVars(), "sk");
         SchemaVariable t = getSV(app.uninstantiatedVars(), "t");
+        // the name proposal method ignores its third argument; passing null preserves the original
+        // behaviour
         String name =
             VariableNameProposer.DEFAULT.getNameProposal(var.name().toString(), services, null);
         app = Objects.requireNonNull(app.createSkolemConstant(name, sk, var.sort(), true,

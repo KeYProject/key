@@ -32,6 +32,13 @@ public abstract class KeYMenuCheckBox extends JCheckBoxMenuItem {
         this(mainWindow, label, false);
     }
 
+    /**
+     * The {@code setAction} call below operates on {@code this} while the receiver is still under
+     * initialization (EISOP initialization check); safe here since the action field is assigned
+     * just above and the resulting menu item is only rendered after construction completes,
+     * suppressed with a scoped key.
+     */
+    @SuppressWarnings("method.invocation.invalid")
     KeYMenuCheckBox(MainWindow mainWindow, String label, boolean selectedState) {
         super("", selectedState);
         final KeYMenuCheckBox checkBox = this;
@@ -42,6 +49,8 @@ public abstract class KeYMenuCheckBox extends JCheckBoxMenuItem {
             private static final long serialVersionUID = -8553172978879292800L;
 
             @Override
+            @SuppressWarnings("argument.type.incompatible")
+            // the check box completes its own initialization before the action can fire
             public void actionPerformed(ActionEvent ae) {
                 handleClickEvent();
                 mainWindow.savePreferences(checkBox);

@@ -178,6 +178,16 @@ public class ProofMacroWorker extends SwingWorker<ProofMacroFinishedInfo, Void>
         }
     }
 
+    /**
+     * Notifies the registered listeners about a finished macro.
+     *
+     * @param node the node the macro was started at
+     * @param macro the executed macro
+     * @param posInOcc the position the macro was started at, or {@code null} when no subterm was
+     *        selected
+     * @param info the macro result, or {@code null} when the macro was interrupted before
+     *        producing one
+     */
     protected void emitProofMacroFinished(Node node, ProofMacro macro,
             @Nullable PosInOccurrence posInOcc,
             @Nullable ProofMacroFinishedInfo info) {

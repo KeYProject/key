@@ -7,6 +7,7 @@ package de.uka.ilkd.key.ui;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.AbstractUserInterfaceControl;
 import de.uka.ilkd.key.control.RuleCompletionHandler;
@@ -17,6 +18,7 @@ import de.uka.ilkd.key.informationflow.macros.StartSideProofMacro;
 import de.uka.ilkd.key.macros.ProofMacro;
 import de.uka.ilkd.key.macros.ProofMacroFinishedInfo;
 import de.uka.ilkd.key.macros.SkipMacro;
+import de.uka.ilkd.key.proof.Node;
 import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.proof.ProofAggregate;
 import de.uka.ilkd.key.proof.event.ProofDisposedEvent;
@@ -43,7 +45,6 @@ import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-
 /**
  * Provides a basic implementation of {@link UserInterfaceControl} for user interfaces in which a
  * {@link KeYMediator} is available.
@@ -57,6 +58,13 @@ public abstract class AbstractMediatorUserInterfaceControl extends AbstractUserI
         LoggerFactory.getLogger(AbstractMediatorUserInterfaceControl.class);
     private boolean saveOnly = false;
 
+    /**
+     * {@code createProofControl()} is invoked on {@code this} while the receiver is still under
+     * initialization (EISOP initialization check); it only constructs the proof control bound to
+     * this instance, which is not used before construction completes, suppressed with a scoped
+     * key.
+     */
+    @SuppressWarnings("method.invocation.invalid")
     private final MediatorProofControl proofControl = createProofControl();
 
     private ProofMacro autoMacro = new SkipMacro();
@@ -170,11 +178,11 @@ public abstract class AbstractMediatorUserInterfaceControl extends AbstractUserI
                             macroSideProofDisposing(info, initiatingProof, e.getSource());
                         }
 
-                @Override
-                public void proofDisposed(ProofDisposedEvent e) {
-                    // Nothing to do
-                }
-            });
+                        @Override
+                        public void proofDisposed(ProofDisposedEvent e) {
+                            // Nothing to do
+                        }
+                    });
             // stop interface again, because it is activated by the proof
             // change through startProver; the ProofMacroWorker will activate
             // it again at the right time.

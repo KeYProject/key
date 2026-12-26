@@ -4,8 +4,6 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.gui.tacletmatch.classic;
 
-
-
 import java.awt.*;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
@@ -40,9 +38,13 @@ public class TacletIfSelectionDialog extends JPanel {
     private final TacletInstantiationModel model;
     private final TacletMatchCompletionDialog owner;
 
-
     /**
-     * creates a new dialog
+     * Creates the if-selection dialog.
+     *
+     * <p>
+     * The dialog lays out its input panel and shows itself while the receiver is still under
+     * initialization (EISOP initialization check); both only take effect once the dialog is
+     * displayed after construction, suppressed with a scoped key.
      *
      * @param model the model to be displayed
      */
@@ -150,7 +152,6 @@ public class TacletIfSelectionDialog extends JPanel {
         ifPanel.validate();
     }
 
-
     private void updateInputField(JPanel parent, JComboBox<?> cb) {
         TacletAssumesModel icm = (TacletAssumesModel) cb.getModel();
         int nr = parent.getComponentCount();
@@ -192,7 +193,6 @@ public class TacletIfSelectionDialog extends JPanel {
             }
         }
     }
-
 
     static class IfComboRenderer implements ListCellRenderer<AssumesFormulaInstantiation> {
 

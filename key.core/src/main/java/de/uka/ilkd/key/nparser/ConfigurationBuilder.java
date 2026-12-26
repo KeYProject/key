@@ -36,6 +36,11 @@ class ConfigurationBuilder extends JavaKeYParserBaseVisitor<Object> {
         return ctx.IDENT().getText();
     }
 
+    /**
+     * The overridden declaration requires a non-null return type, but this implementation may
+     * legitimately return {@code null}; the difference is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public @Nullable String visitCsymbol(JavaKeYParser.CsymbolContext ctx) {
         if (ctx.getText().equals("null")) {

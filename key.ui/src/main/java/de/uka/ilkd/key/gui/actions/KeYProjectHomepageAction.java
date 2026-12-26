@@ -28,6 +28,11 @@ public class KeYProjectHomepageAction extends MainWindowAction {
     private static final long serialVersionUID = 8657661861116034536L;
     private final static String url = "https://www.key-project.org/";
 
+    /**
+     * The action-configuration calls operate on {@code this} while the receiver is still under
+     * initialization (EISOP initialization check); safe here, suppressed with a scoped key.
+     */
+    @SuppressWarnings("nullness:method.invocation.invalid")
     public KeYProjectHomepageAction(MainWindow mainWindow) {
         super(mainWindow);
         setName("KeY Homepage");

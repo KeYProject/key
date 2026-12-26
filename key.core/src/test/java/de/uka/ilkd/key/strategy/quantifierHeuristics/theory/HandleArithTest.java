@@ -26,6 +26,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * instantiated formula is trivially true given the assumptions; deciding that relies on being
  * able to prove one integer comparison from another. These tests pin that reasoning.
  */
+// The fixtures are assigned in @BeforeEach; the Initialization Checker cannot see that lifecycle.
+@SuppressWarnings("initialization.field.uninitialized")
 public class HandleArithTest {
 
     private Services services;

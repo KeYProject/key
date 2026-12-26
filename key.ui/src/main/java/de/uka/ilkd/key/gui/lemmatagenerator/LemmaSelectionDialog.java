@@ -47,7 +47,15 @@ public class LemmaSelectionDialog extends JDialog implements TacletFilter {
     private final ItemFilter<TacletInfo> filterForMovingTaclets =
         itemData -> !itemData.isNotSupported() && !itemData.isAlreadyInUse();
 
-
+    /**
+     * Creates the taclet selection dialog for the main window.
+     *
+     * <p>
+     * The dialog configures its title, layout and size while the receiver is still under
+     * initialization (EISOP initialization check); the settings only take effect when the
+     * dialog is shown after construction, suppressed with a scoped key.
+     */
+    @SuppressWarnings("nullness:method.invocation.invalid")
     public LemmaSelectionDialog() {
         super(MainWindow.getInstance());
         this.setTitle("Taclet Selection");
@@ -124,8 +132,6 @@ public class LemmaSelectionDialog extends JDialog implements TacletFilter {
         }
         return okButton;
     }
-
-
 
     private void tacletsSelected() {
 

@@ -35,6 +35,12 @@ public abstract class SearchBar extends JPanel {
             new Color(255, 178, 178),
             new Color(85, 40, 40));
 
+    /**
+     * The ctor wires the buttons and listeners while the receiver is still under initialization
+     * (EISOP initialization check); the listeners only fire after construction completes,
+     * suppressed with a scoped key.
+     */
+    @SuppressWarnings("nullness:method.invocation.invalid")
     protected SearchBar() {
         prev = new JButton(IconFactory.previous(16));
         next = new JButton(IconFactory.next(16));

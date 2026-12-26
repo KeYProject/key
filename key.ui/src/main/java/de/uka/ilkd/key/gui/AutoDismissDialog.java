@@ -54,11 +54,9 @@ public class AutoDismissDialog {
             DEFAULT_DELAY_DISPOSE_TO_END);
     }
 
-
     public AutoDismissDialog(String message) {
         this(null, message);
     }
-
 
     public void show() {
         timer.schedule(new TimerTask() {

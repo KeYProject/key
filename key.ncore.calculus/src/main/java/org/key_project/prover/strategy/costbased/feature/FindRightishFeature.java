@@ -5,6 +5,8 @@
 package org.key_project.prover.strategy.costbased.feature;
 
 
+import java.util.Objects;
+
 import org.key_project.ldt.IIntLdt;
 import org.key_project.logic.Term;
 import org.key_project.logic.op.Operator;

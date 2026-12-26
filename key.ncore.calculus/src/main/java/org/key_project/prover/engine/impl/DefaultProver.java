@@ -5,6 +5,8 @@
 package org.key_project.prover.engine.impl;
 
 
+import java.util.Objects;
+
 import org.key_project.prover.engine.AbstractProverCore;
 import org.key_project.prover.engine.GoalChooser;
 import org.key_project.prover.engine.SingleRuleApplicationInfo;

@@ -30,7 +30,8 @@ public class SMTRuleApp extends AbstractExternalSolverRuleApp<SMTRule> {
      * Create a new rule app without ifInsts (will be null).
      *
      * @param rule the SMTRule to apply
-     * @param pio the pos in term to apply the rule on
+     * @param pio the pos in term to apply the rule on, or {@code null} for rules that are not
+     *        tied to a term position
      * @param successfulSolverName the name of the solver that was able to close find the proof
      */
     SMTRuleApp(SMTRule rule, @Nullable PosInOccurrence pio, String successfulSolverName) {

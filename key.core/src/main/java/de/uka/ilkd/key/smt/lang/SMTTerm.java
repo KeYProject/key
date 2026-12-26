@@ -7,6 +7,7 @@ package de.uka.ilkd.key.smt.lang;
 import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.smt.lang.SMTTermMultOp.Op;
 import de.uka.ilkd.key.smt.lang.SMTTermQuant.Quant;

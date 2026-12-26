@@ -60,6 +60,12 @@ public class SlicingSettings extends AbstractPropertiesSettings {
      */
     private final Map<Proof, Boolean> aggressiveDeduplicateOverride = new WeakHashMap<>();
 
+    /**
+     * The {@code createXProperty} calls below are made on {@code this} while the receiver is
+     * still under initialization (EISOP initialization check); safe here since no subclass state
+     * is involved in these superclass factory methods, suppressed with a scoped key.
+     */
+    @SuppressWarnings("nullness:method.invocation.invalid")
     public SlicingSettings() {
         super(CATEGORY);
     }

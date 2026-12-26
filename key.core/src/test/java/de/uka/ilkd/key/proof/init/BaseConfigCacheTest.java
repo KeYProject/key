@@ -6,6 +6,7 @@ package de.uka.ilkd.key.proof.init;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Objects;
 
 import de.uka.ilkd.key.proof.io.KeYFile;
 

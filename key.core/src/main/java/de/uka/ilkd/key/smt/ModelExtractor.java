@@ -683,6 +683,13 @@ public class ModelExtractor {
     private int intBound;
 
 
+    /**
+     * {@link SMTFunction#getDomainSorts()} and {@link SMTFunction#getImageSort()} are declared
+     * nullable, but every function registered here stems from a well-formed SMT2 declaration in
+     * which the domain and image sorts are always present; the dereferences are suppressed with a
+     * scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public void addFunction(SMTFunction f) {
         if (f.getDomainSorts().isEmpty()) {
             switch (f.getImageSort().getId()) {
@@ -717,6 +724,11 @@ public class ModelExtractor {
         return model;
     }
 
+    /**
+     * {@code types} is set via {@link #setTypes(ProblemTypeInformation)} prior to any query
+     * generation; the dereference of this nullable field is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private void generateTypeQueries() {
         queries = new LinkedList<>();
         currentQuery = 0;
@@ -730,6 +742,11 @@ public class ModelExtractor {
     }
 
 
+    /**
+     * {@code types} is set via {@link #setTypes(ProblemTypeInformation)} prior to any query
+     * generation; the dereference of this nullable field is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private void generateBasicQueries() {
         queries = new LinkedList<>();
         currentQuery = 0;
@@ -879,6 +896,11 @@ public class ModelExtractor {
         }
     }
 
+    /**
+     * {@code types} is set via {@link #setTypes(ProblemTypeInformation)} prior to any query
+     * generation; the dereference of this nullable field is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private void generateSeqQueries() {
         queries = new LinkedList<>();
         currentQuery = 0;
@@ -987,6 +1009,12 @@ public class ModelExtractor {
     }
 
 
+    /**
+     * The revived {@code types} and the query results delivered by the SMT solver are guaranteed
+     * to be present at the time this method runs (see {@link #setTypes(ProblemTypeInformation)}
+     * and the query-answer protocol); the dereferences are suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private void processBasicQueries() {
         model.setTypes(Objects.requireNonNull(types));
 
@@ -1248,6 +1276,12 @@ public class ModelExtractor {
     }
 
 
+    /**
+     * The query answers delivered by the SMT solver are guaranteed to be present when this method
+     * runs (see the query-answer protocol); the dereference of the possibly-null query result is
+     * suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private void processTypesQueries() {
         for (Query q : queries) {
             if (q instanceof ObjectTypeQuery oq) {

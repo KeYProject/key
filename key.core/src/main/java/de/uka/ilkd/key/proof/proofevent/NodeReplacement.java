@@ -4,8 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.proof.proofevent;
 
-
 import java.util.Iterator;
+import java.util.Objects;
 
 import de.uka.ilkd.key.proof.Node;
 
@@ -206,6 +206,9 @@ public class NodeReplacement {
 
     /**
      * @return Modifications that have been made to node
+     *         <p>
+     *         The change list is initialized with an empty list below before it is filled; the
+     *         dereference of the (nullable) change list field is suppressed with a scoped key.
      */
     @SuppressWarnings("dereference.of.nullable")
     public Iterator<NodeChange> getNodeChanges() {

@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.rule;
 
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.JTerm;
@@ -116,7 +117,15 @@ public class ContractRuleApp extends AbstractContractRuleApp<UseOperationContrac
         return heapContext;
     }
 
-    public JTerm programTerm() {
+    /**
+     * Returns the program term of this contract application, or {@code null} if the application
+     * carries no occurrence position.
+     * <p>
+     * The occurrence position of a closed contract application is guaranteed to carry a term; the
+     * dereference of the (nullable) position is suppressed with a scoped key.
+     */
+    @SuppressWarnings("dereference.of.nullable")
+    public @Nullable JTerm programTerm() {
         if (posInOccurrence() != null) {
             return TermBuilder.goBelowUpdates((JTerm) posInOccurrence().subTerm());
         }

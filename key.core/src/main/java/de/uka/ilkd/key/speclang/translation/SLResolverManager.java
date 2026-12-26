@@ -7,6 +7,7 @@ package de.uka.ilkd.key.speclang.translation;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.EnclosingClasses;
 import de.uka.ilkd.key.java.JavaInfo;

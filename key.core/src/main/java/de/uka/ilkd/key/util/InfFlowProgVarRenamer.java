@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.util;
 
 import java.util.Map;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.JavaProgramElement;
@@ -50,7 +51,11 @@ public class InfFlowProgVarRenamer extends TermBuilder {
     private final Goal goalForVariableRegistration;
 
 
-    public InfFlowProgVarRenamer(JTerm[] terms, Map<JTerm, JTerm> preInitialisedReplaceMap,
+    // the constructor only calls helper methods that fill its own caches; the EISOP
+    // initialization check cannot model them, so the calls are suppressed
+    @SuppressWarnings({ "method.invocation.invalid" })
+    public InfFlowProgVarRenamer(JTerm[] terms,
+            @Nullable Map<JTerm, JTerm> preInitialisedReplaceMap,
             String postfix, Goal goalForVariableRegistration, Services services) {
         super(services.getTermFactory(), services);
         this.terms = terms;

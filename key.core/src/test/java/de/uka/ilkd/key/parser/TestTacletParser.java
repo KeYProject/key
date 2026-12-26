@@ -6,6 +6,7 @@ package de.uka.ilkd.key.parser;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.ContextStatementBlock;
@@ -48,6 +49,8 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 
 
+// The fixtures are assigned in @BeforeEach; the Initialization Checker cannot see that lifecycle.
+@SuppressWarnings("initialization.field.uninitialized")
 public class TestTacletParser {
     private static final String DECLS =
         ("""
@@ -78,7 +81,8 @@ public class TestTacletParser {
                 }
                 """);
 
-    private Namespace<SchemaVariable> schemaVariableNS;
+    // set in parseDecls() from setUp(); null until then
+    private @Nullable Namespace<SchemaVariable> schemaVariableNS;
     private KeyIO io;
 
     @BeforeEach
@@ -120,7 +124,8 @@ public class TestTacletParser {
         return new SequentFormula(parseFma(s));
     }
 
-    public Sequent sequent(String a, String s) {
+    // a null antecedent or succedent string denotes that the side of the sequent is empty
+    public Sequent sequent(@Nullable String a, @Nullable String s) {
         var antec = ImmutableList.<SequentFormula>nil();
         var succ = ImmutableList.<SequentFormula>nil();
         if (a != null) {

@@ -6,6 +6,7 @@ package de.uka.ilkd.key.speclang.njml;
 
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;

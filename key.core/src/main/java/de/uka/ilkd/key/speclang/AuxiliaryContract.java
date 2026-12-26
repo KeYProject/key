@@ -8,6 +8,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
@@ -30,6 +31,7 @@ import de.uka.ilkd.key.java.ast.statement.LoopStatement;
 import de.uka.ilkd.key.java.visitor.OuterBreakContinueAndReturnCollector;
 import de.uka.ilkd.key.java.visitor.ProgramVariableCollector;
 import de.uka.ilkd.key.java.visitor.Visitor;
+import de.uka.ilkd.key.ldt.HeapLDT;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.TermBuilder;
 import de.uka.ilkd.key.logic.TermServices;
@@ -176,6 +178,7 @@ public interface AuxiliaryContract extends SpecificationElement {
      *
      * @param heap the heap to use.
      * @param self the {@code self} variable to use instead of {@link #getPlaceholderVariables()}.
+     *        May be {@code null} if the context has no {@code self} variable.
      * @param atPres a map from every variable {@code var} to {@code \old(var)} to use instead of
      *        {@link #getPlaceholderVariables()}.
      * @param services services.
@@ -189,7 +192,8 @@ public interface AuxiliaryContract extends SpecificationElement {
      * @param heapVariable the heap to use.
      * @param heap the heap to use.
      * @param self the {@code self} variable to use to use instead of
-     *        {@link #getPlaceholderVariables()}.
+     *        {@link #getPlaceholderVariables()}. May be {@code null} if the context has no
+     *        {@code self} term.
      * @param atPres a map from every variable {@code var} to {@code \old(var)} to use instead of
      *        {@link #getPlaceholderVariables()}.
      * @param services services.
@@ -504,7 +508,8 @@ public interface AuxiliaryContract extends SpecificationElement {
     /**
      *
      * @param selfVar the {@code self} variable to use instead of
-     *        {@link #getPlaceholderVariables()}.
+     *        {@link #getPlaceholderVariables()}. May be {@code null} if the context has no
+     *        {@code self} variable.
      * @param services services.
      * @return this contract's measured-by clause if it has one, {@code null} otherwise.
      */
@@ -515,7 +520,8 @@ public interface AuxiliaryContract extends SpecificationElement {
      *
      * @param heapTerms the heaps to use.
      * @param selfTerm the {@code self} variable to use instead of
-     *        {@link #getPlaceholderVariables()}.
+     *        {@link #getPlaceholderVariables()}. May be {@code null} if the context has no
+     *        {@code self} term.
      * @param atPres a map from every variable {@code var} to {@code \old(var)} to use instead of
      *        {@link #getPlaceholderVariables()}.
      * @param services services.
@@ -1075,6 +1081,10 @@ public interface AuxiliaryContract extends SpecificationElement {
          * @param jumps a list of jump statements.
          * @return the label of every labeled jump statement contained in the specified list.
          */
+        // A null label denotes an unlabeled outer break/continue (see
+        // OuterBreakContinueAndReturnCollector#isJumpToOuterLabel); createFlags() maps such a label
+        // to a flag with an empty infix, so these nulls are a genuine part of the data model.
+        @SuppressWarnings("argument.type.incompatible")
         private Set<Label> collectLabels(final List<? extends LabelJumpStatement> jumps) {
             final Set<Label> result = new LinkedHashSet<>();
             for (LabelJumpStatement jump : jumps) {

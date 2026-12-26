@@ -7,6 +7,7 @@ package de.uka.ilkd.key.speclang;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.UnaryOperator;
 
 import de.uka.ilkd.key.java.Services;
@@ -79,6 +80,19 @@ public abstract class FunctionalAuxiliaryContract<T extends AuxiliaryContract> i
      *
      * @param contract a block contract.
      * @param id an ID.
+     *
+     *        <p>
+     *        The name-generation directs {@link #getKJT()} and {@link #getTarget()} on {@code this}
+     *        while the receiver is still under initialization (EISOP initialization check); safe
+     *        here because both getters only delegate to the fully-constructed {@link #contract},
+     *        suppressed with a scoped key (the {@code generateName} helper itself is
+     *        receiver-annotated).
+     *        <p>
+     *        {@code contract.setFunctionalContract(this)} leaks the receiver to the auxiliary
+     *        contract while it is still under initialization; safe because setFunctionalContract
+     *        only stores the receiver in its functional-contracts set (reading back only
+     *        {@link #id()}, assigned above; the overrides merely delegate to the same set or to the
+     *        fully-initialized loop contract).
      */
     @SuppressWarnings({ "method.invocation.invalid",
         "argument.type.incompatible" })

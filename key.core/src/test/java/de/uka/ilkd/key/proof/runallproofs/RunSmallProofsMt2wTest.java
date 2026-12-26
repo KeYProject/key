@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.proof.runallproofs;
 
 import java.io.IOException;
+import java.util.Objects;
 import java.util.stream.Stream;
 
 import de.uka.ilkd.key.prover.impl.ParallelProver;
@@ -34,6 +35,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @Tag("slow")
 @Tag("owntest")
 @Tag("testRunAllProofs")
+// The fixtures are assigned in @BeforeAll; the Initialization Checker cannot see that lifecycle.
+@SuppressWarnings("initialization.static.field.uninitialized")
 public final class RunSmallProofsMt2wTest {
 
     static final int WORKERS = 2;
@@ -86,7 +89,9 @@ public final class RunSmallProofsMt2wTest {
                 }));
     }
 
-    private static void restore(String key, String value) {
+    @SuppressWarnings("clear.system.property")
+    // restoring a property that was read before the suite is exactly the point here
+    private static void restore(String key, @Nullable String value) {
         if (value == null) {
             System.clearProperty(key);
         } else {

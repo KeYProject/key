@@ -33,12 +33,14 @@ import de.uka.ilkd.key.logic.sort.ParametricSortDecl;
 import de.uka.ilkd.key.logic.sort.SortAlias;
 import de.uka.ilkd.key.pp.LogicPrinter;
 import de.uka.ilkd.key.pp.NotationInfo;
+import de.uka.ilkd.key.pp.PosTableLayouter;
 import de.uka.ilkd.key.proof.Goal;
 import de.uka.ilkd.key.proof.Node;
 import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.proof.event.ProofDisposedEvent;
 import de.uka.ilkd.key.proof.event.ProofDisposedListener;
 import de.uka.ilkd.key.proof.init.InitConfig;
+import de.uka.ilkd.key.proof.mgt.ProofCorrectnessMgt;
 import de.uka.ilkd.key.proof.mgt.RuleJustification;
 import de.uka.ilkd.key.rule.BuiltInRule;
 import de.uka.ilkd.key.rule.NoPosTacletApp;
@@ -70,7 +72,6 @@ public class InfoView extends JSplitPane implements TabPanel {
     public static final Icon INFO_ICON =
         IconFactory.INFO_VIEW.get(MainWindow.TAB_ICON_SIZE);
 
-
     private final JTree infoTree = new JTree();
     private final JTextPane contentPane = createInfoArea();
     private final ProofDisposedListener proofDisposedListener;
@@ -78,7 +79,9 @@ public class InfoView extends JSplitPane implements TabPanel {
 
     private LexerHighlighter lexerHighlighter = new LexerHighlighter.KeYLexerHighlighter();
 
-
+    // the listener is only notified after registerMediator() set mediator and the view is
+    // fully constructed; the Initialization Checker cannot model that lifecycle
+    @SuppressWarnings({ "dereference.of.nullable", "method.invocation.invalid" })
     private final KeYSelectionListener selectionListener = new KeYSelectionListener() {
         @Override
         public void selectedNodeChanged(KeYSelectionEvent<Node> e) {
@@ -112,6 +115,16 @@ public class InfoView extends JSplitPane implements TabPanel {
     private @Nullable Node lastShownGoalNode;
     private KeYMediator mediator;
 
+    /**
+     * The split pane configures itself with divider, name, tree, component-listener and
+     * keyboard-shortcut calls while the receiver is still under initialization (EISOP
+     * initialization check) and passes itself to
+     * {@link KeYGuiExtensionFacade#installKeyboardShortcuts} as component; the effects only
+     * take place after construction completes, suppressed with scoped keys. The mediator is
+     * bound via {@link #setMediator(KeYMediator)}.
+     */
+    @SuppressWarnings({ "initialization.fields.uninitialized",
+        "method.invocation.invalid", "argument.type.incompatible", "NullAway" })
     public InfoView(KeYMediator mediator) {
         super(VERTICAL_SPLIT);
 
@@ -125,7 +138,6 @@ public class InfoView extends JSplitPane implements TabPanel {
 
         // Setting a name for this causes PreferenceSaver to include this class.
         setName("infoViewPane");
-
 
         InfoNodeFactory.InfoTreeNode root = nodeFactory.create("No proof loaded",
             () -> "In this pane, the available logical rules will be displayed and/or explained.",
@@ -229,7 +241,6 @@ public class InfoView extends JSplitPane implements TabPanel {
         mediator = m;
     }
 
-
     @Override
     public String getTitle() {
         return "Info";
@@ -245,6 +256,17 @@ public class InfoView extends JSplitPane implements TabPanel {
         return this;
     }
 
+    /**
+     * Updates the info tree for the given goal.
+     *
+     * @param g the newly selected goal, or {@code null} to clear the tree.
+     *
+     *        <p>
+     *        Clearing the tree installs a {@link DefaultTreeModel} with a {@code null} root,
+     *        which renders an empty tree at run time; the JDK declares a non-null root
+     *        parameter, so the deliberate {@code null} is suppressed with a scoped key.
+     */
+    @SuppressWarnings("argument.type.incompatible")
     private void updateModel(@Nullable Goal g) {
         if (g == null || lastShownGoalNode != g.node()) {
             if (lastShownGoalNode != null) {
@@ -270,7 +292,6 @@ public class InfoView extends JSplitPane implements TabPanel {
         return description;
     }
 
-
     public static class InfoNodeFactory {
         private static final String LEMMAS = "Lemmas";
         private static final String TACLET_BASE = "Taclet Base";
@@ -280,7 +301,6 @@ public class InfoView extends JSplitPane implements TabPanel {
                 + "in the category.";
         private static final String DEFAULT_FUNCTIONS_LABEL =
             "Display descriptions for documented interpreted function and predicate symbols.";
-
 
         private InfoTreeNode createInfoTreeRoot(Goal g) {
             return create("This is the root node of InfoTreeModel.It should not be visible.",
@@ -518,7 +538,6 @@ public class InfoView extends JSplitPane implements TabPanel {
                         .toList());
         }
 
-
         private InfoTreeNode create(Taclet taclet, MetaSpace metaSpace) {
             return create(taclet.name().toString(),
                 () -> {
@@ -590,6 +609,15 @@ public class InfoView extends JSplitPane implements TabPanel {
                 return getChildren().size();
             }
 
+            /**
+             * Returns the parent of this node.
+             *
+             * <p>
+             * The root node has no parent and reports {@code null}, which is deliberate and
+             * tolerated by the swing tree as the end of the path; the JDK declares a non-null
+             * return, suppressed with a scoped key.
+             */
+            @SuppressWarnings({ "NullAway", "return.type.incompatible" })
             @Override
             public TreeNode getParent() {
                 return parent;

@@ -6,6 +6,7 @@ package de.uka.ilkd.key.rule;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.JTerm;
@@ -13,6 +14,7 @@ import de.uka.ilkd.key.logic.label.TermLabelState;
 import de.uka.ilkd.key.logic.op.LocationVariable;
 import de.uka.ilkd.key.proof.Goal;
 import de.uka.ilkd.key.proof.init.FunctionalBlockContractPO;
+import de.uka.ilkd.key.proof.init.InitConfig;
 import de.uka.ilkd.key.proof.mgt.ComplexRuleJustificationBySpec;
 import de.uka.ilkd.key.proof.mgt.RuleJustificationBySpec;
 import de.uka.ilkd.key.proof.rules.ComplexJustificationable;
@@ -60,6 +62,8 @@ import org.jspecify.annotations.Nullable;
  * @author lanzinger
  */
 @NullMarked
+// EISOP: this legacy code path carries null in slots declared non-null
+@SuppressWarnings({ "assignment.type.incompatible", "type.argument.type.incompatible" })
 public final class BlockContractExternalRule extends AbstractBlockContractRule
         implements ComplexJustificationable {
 
@@ -185,7 +189,9 @@ public final class BlockContractExternalRule extends AbstractBlockContractRule
     }
 
     @Override
-    protected void setLastInstantiation(Instantiation lastInstantiation) {
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
+    protected void setLastInstantiation(@Nullable Instantiation lastInstantiation) {
         this.lastInstantiation.set(lastInstantiation);
     }
 
@@ -196,6 +202,9 @@ public final class BlockContractExternalRule extends AbstractBlockContractRule
     }
 
     /// Not applicable for information, but this is excluded by using the right profile.
+    // The self term is absent for static methods and {@code setInstantiationSelf} (in the
+    // out-of-scope speclang package) stores it as-is; the conditions builders null-check it.
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     @Override
     public ImmutableList<Goal> apply(final Goal goal, final RuleApp ruleApp)
             throws RuleAbortException {

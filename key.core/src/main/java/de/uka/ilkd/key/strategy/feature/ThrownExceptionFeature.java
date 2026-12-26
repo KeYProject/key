@@ -6,6 +6,7 @@ package de.uka.ilkd.key.strategy.feature;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.JavaInfo;
 import de.uka.ilkd.key.java.Services;

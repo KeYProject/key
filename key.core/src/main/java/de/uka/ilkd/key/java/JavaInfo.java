@@ -19,6 +19,7 @@ import de.uka.ilkd.key.java.ast.reference.TypeReference;
 import de.uka.ilkd.key.java.ast.statement.MethodBodyStatement;
 import de.uka.ilkd.key.java.ast.statement.MethodFrame;
 import de.uka.ilkd.key.java.transformations.pipeline.PipelineConstants;
+import de.uka.ilkd.key.ldt.HeapLDT;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.JavaBlock;
 import de.uka.ilkd.key.logic.JavaDLFieldNames;
@@ -52,6 +53,9 @@ public final class JavaInfo {
 
     private final Services services;
     private final KeYProgModelInfo kpmi;
+    // the enclosing-class view receives this model during construction; it only stores the
+    // reference, which the EISOP initialization check cannot model
+    @SuppressWarnings({ "argument.type.incompatible", "assignment.type.incompatible" })
     private final EnclosingClasses enclosingClasses = new EnclosingClasses(this);
 
     /**
@@ -444,6 +448,7 @@ public final class JavaInfo {
      * String fullName
      *
      * @param fullName a String with the type name to lookup
+     * @return the KeYJavaType for the given name or {@code null} if no such type is known
      */
     public @Nullable KeYJavaType getKeYJavaType(String fullName) {
         KeYJavaType result = getPrimitiveKeYJavaType(fullName);
@@ -1558,6 +1563,11 @@ public final class JavaInfo {
      * Returns the special symbol <code>&lt;inv&gt;</code> which stands for the class invariant of
      * an object.
      */
+    /**
+     * The lazy-initialised backing field is {@code @Nullable} (it is only guaranteed non-null
+     * after this method returns); the difference is suppressed with a scoped key.
+     */
+    @SuppressWarnings("return.type.incompatible")
     public IObserverFunction getInv() {
         // TODO: Create function when source code is parsed and register it in namespace. Return
         // only function from namespace here. No lazy creation to ensure that all proofs of the same
@@ -1583,6 +1593,11 @@ public final class JavaInfo {
      * Returns the special symbol <code>&lt;inv_free&gt;</code> which stands for the free
      * class invariant of an object.
      */
+    /**
+     * The lazy-initialised backing field is {@code @Nullable} (it is only guaranteed non-null
+     * after this method returns); the difference is suppressed with a scoped key.
+     */
+    @SuppressWarnings("return.type.incompatible")
     public IObserverFunction getInvFree() {
         if (invFree == null || invFree.getHeapCount(services) != HeapContext
                 .getModifiableHeaps(services, false).size()) {
@@ -1711,7 +1726,9 @@ public final class JavaInfo {
      * @param containerType the KeYJavaType of the context in which the type should be resolved
      * @return the KeYJavaType of the given type or <code>null</code> if type name is unknown
      */
-    public KeYJavaType getTypeByClassName(String name, KeYJavaType containerType) {
+    // legacy AST node may be uninitialised; null means absent
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
+    public KeYJavaType getTypeByClassName(String name, @Nullable KeYJavaType containerType) {
         return getTypeByClassName(name, containerType, null);
     }
 
@@ -1726,7 +1743,9 @@ public final class JavaInfo {
      * @param sourceName the source name of the JML text: the URI of its file, or {@code null}
      * @return the KeYJavaType of the given type or <code>null</code> if type name is unknown
      */
-    public KeYJavaType getTypeByClassName(String name, KeYJavaType containerType,
+    // legacy AST node may be uninitialised; null means absent
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
+    public KeYJavaType getTypeByClassName(String name, @Nullable KeYJavaType containerType,
             @Nullable String sourceName) {
         KeYJavaType result =
             containerType == null ? null : kpmi.resolveType(name, containerType, sourceName);

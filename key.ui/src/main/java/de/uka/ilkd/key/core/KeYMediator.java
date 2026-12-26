@@ -107,8 +107,17 @@ public class KeYMediator {
 
     /**
      * creates the KeYMediator with a reference to the application's main frame and the current
-     * proof settings
+     * proof settings.
+     * <p>
+     * The {@link KeYSelectionModel} constructor is called on {@code this} while the receiver is
+     * still under initialization (EISOP initialization check); safe here since the given
+     * {@code ui} is a fully-constructed parameter and {@code keySelectionModel} is assigned
+     * before the listener registration below. The {@link #registerProofLoadListener} call also
+     * operates on {@code this} before construction has finished, but the registered listener only
+     * ever fires after construction completes, suppressed with scoped keys.
      */
+    @SuppressWarnings({ "nullness:argument.type.incompatible",
+        "nullness:assignment.type.incompatible", "nullness:method.invocation.invalid" })
     public KeYMediator(AbstractMediatorUserInterfaceControl ui) {
         this.ui = ui;
 
@@ -546,7 +555,6 @@ public class KeYMediator {
         }
     }
 
-
     /**
      * Checks if the auto mode is currently running.
      *
@@ -764,7 +772,6 @@ public class KeYMediator {
     // public ProverTaskListener getProverTaskListener() {
     // return ui;
     // }
-
 
     /**
      * Returns the {@link AutoSaver} to use.

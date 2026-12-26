@@ -21,7 +21,6 @@ import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-
 /**
  * Saves intermediate proof artifacts during strategy execution. An {@link AutoSaver} instance saves
  * periodically and the final proof state if it is closed. The default save interval can be set

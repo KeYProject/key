@@ -31,6 +31,14 @@ public abstract class SequentialOnLastGoalProofMacro extends SequentialProofMacr
      * The macros are always started on the last active goal (in contrast to the same goal as it is
      * done in the SequentialProofMacro).
      *
+     * <p>
+     * The finished info of a wrapped macro may carry no proof; by construction of
+     * {@link ProofMacroFinishedInfo}, this happens exactly when the macro finished on an empty
+     * goal list (no open goals remain). The remaining macros are then skipped, as the
+     * {@link ProofMacro#canApplyTo} implementations of this macro family decide on the goal list
+     * first and never dereference the absent proof; the assignment of the (nullable) proof of the
+     * wrapped info to the non-null parameter is suppressed with a scoped key.
+     *
      * @throws InterruptedException if one of the wrapped macros is interrupted.
      */
     @SuppressWarnings({ "NullAway", "assignment.type.incompatible" })

@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.logic.op;
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.*;
 import de.uka.ilkd.key.java.ast.abstraction.ArrayType;
@@ -58,8 +60,18 @@ public abstract class ProgramVariable extends JAbstractSortedOperator
     // the program variable denotes a field
     private final @Nullable KeYJavaType containingType;
 
-    protected ProgramVariable(ProgramElementName name, Sort s, TypeReference t,
-            KeYJavaType containingType, boolean isStatic, boolean isModel, boolean isGhost,
+    /**
+     * Creates a new program variable. The sanity-check asserts below call {@link #sort()} on
+     * {@code this} while the receiver is still under initialization (EISOP initialization
+     * check); safe here because the sort/type fields were assigned earlier in this constructor,
+     * suppressed with a scoped key. A {@code null} {@code s} is tolerated and the sort is then
+     * derived from the type reference; the fallback may still resolve to {@code null} and is
+     * passed on to the super class field as in main (EISOP/NullAway suppression).
+     */
+    @SuppressWarnings({ "NullAway", "method.invocation.invalid" })
+    protected ProgramVariable(ProgramElementName name, @Nullable Sort s, @Nullable TypeReference t,
+            @Nullable KeYJavaType containingType, boolean isStatic, boolean isModel,
+            boolean isGhost,
             boolean isFinal) {
         super(name, s == null
                 ? Objects.requireNonNull(

@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.proof.Proof;
@@ -77,7 +78,8 @@ public class MtSpeedupBenchmark {
      * corpus
      * order. {@link #run} restores this snapshot before every load.
      */
-    private static String settingsBaseline;
+    // captured by benchmark() before any proof is loaded; null if the test never ran
+    private static @Nullable String settingsBaseline;
 
     @Test
     void benchmark() throws Exception {
@@ -190,7 +192,9 @@ public class MtSpeedupBenchmark {
         }
     }
 
-    private static void restore(String key, String previous) {
+    // the previous value is null when the property was not set before the test
+    @SuppressWarnings("clear.system.property") // only test-local keys
+    private static void restore(String key, @Nullable String previous) {
         if (previous == null) {
             System.clearProperty(key);
         } else {

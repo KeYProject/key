@@ -27,7 +27,6 @@ public class InfoDialog {
         return n == 1;
     }
 
-
     public boolean showThisDialogNextTime() {
         return !showAgainBox.isSelected();
     }
@@ -57,7 +56,5 @@ public class InfoDialog {
         }
         return showAgainBox;
     }
-
-
 
 }

@@ -9,6 +9,7 @@ import java.awt.geom.Rectangle2D;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.HashMap;
+import java.util.Map;
 import javax.swing.*;
 import javax.swing.border.Border;
 import javax.swing.border.CompoundBorder;
@@ -79,6 +80,13 @@ public class TextLineNumber extends JPanel
      * @param minimumDisplayDigits the number of digits used to calculate the minimum width of the
      *        component
      */
+    /**
+     * The ctor configures the component and registers it as listener of the text component while
+     * the receiver is still under initialization (EISOP initialization check); the listeners only
+     * fire after construction completes, suppressed with scoped keys.
+     */
+    @SuppressWarnings({ "nullness:method.invocation.invalid",
+        "nullness:argument.type.incompatible" })
     public TextLineNumber(JTextComponent component, int minimumDisplayDigits) {
         this.component = component;
 

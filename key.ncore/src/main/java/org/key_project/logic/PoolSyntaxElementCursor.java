@@ -6,6 +6,7 @@ package org.key_project.logic;
 
 import java.util.ArrayDeque;
 import java.util.Arrays;
+import java.util.Objects;
 
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;

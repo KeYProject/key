@@ -36,7 +36,16 @@ public class ExpandableText extends JPanel {
         this(text, DEFAULT_LIMIT);
     }
 
-    public ExpandableText(String text, int limit) {
+    /**
+     * Creates an expandable text display.
+     *
+     * <p>
+     * The display styles itself and sets up the expand toggle while the receiver is still under
+     * initialization (EISOP initialization check); the layout and content only materialize once
+     * the display is shown after construction, suppressed with a scoped key.
+     */
+    @SuppressWarnings("nullness:method.invocation.invalid")
+    public ExpandableText(@Nullable String text, int limit) {
         this.full = text == null ? "" : text;
         this.limit = limit;
         // collapse genuinely long content, or anything taller than two lines, so a big term does

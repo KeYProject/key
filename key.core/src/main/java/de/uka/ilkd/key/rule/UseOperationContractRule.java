@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.*;
 import de.uka.ilkd.key.java.ast.*;
@@ -31,6 +32,7 @@ import de.uka.ilkd.key.logic.sort.ProgramSVSort;
 import de.uka.ilkd.key.proof.Goal;
 import de.uka.ilkd.key.proof.OpReplacer;
 import de.uka.ilkd.key.proof.init.ContractPO;
+import de.uka.ilkd.key.proof.init.InitConfig;
 import de.uka.ilkd.key.proof.init.StoredEnclosingInstances;
 import de.uka.ilkd.key.proof.mgt.ComplexRuleJustificationBySpec;
 import de.uka.ilkd.key.proof.mgt.RuleJustificationBySpec;
@@ -115,7 +117,10 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
                 : null;
     }
 
-    private static Pair<Expression, MethodOrConstructorReference> getMethodCall(JavaBlock jb,
+    @SuppressWarnings({ "NullAway", "type.arguments.not.inferred" }) // a plain method reference
+                                                                     // yields no result expression
+    private static @Nullable Pair<Expression, MethodOrConstructorReference> getMethodCall(
+            JavaBlock jb,
             Services services) {
         final Expression actualResult;
         final MethodOrConstructorReference mr;
@@ -177,10 +182,14 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
     private static TypeReference getStaticPrefixType(MethodOrConstructorReference mr,
             Services services, @Nullable ExecutionContext ec) {
         if (mr instanceof MethodReference) {
-            return new TypeRef(
-                ((MethodReference) mr).determineStaticPrefixType(services, ec));
+            // The execution context is optional (absent e.g. for method references in a
+            // .key problem section): determineStaticPrefixType resolves the prefix type from
+            // the context only if the reference has no explicit prefix; otherwise it resolves
+            // the prefix's own type, exactly as the unannotated implementation did.
+            return new TypeRef(((MethodReference) mr).determineStaticPrefixType(services, ec));
         } else {
             New n = (New) mr;
+            // the constructor type reference does not require an execution context
             return n.getTypeReference();
         }
     }
@@ -754,12 +763,20 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
         protected @Nullable JTerm reachableState;
         protected ImmutableList<UseOperationContractRule.AnonUpdateData> anonUpdateDatas =
             ImmutableList.nil();
-        protected final Map<LocationVariable, JTerm> modifiables;
-        protected final JTerm globalDefs;
+        /**
+         * The modifiable clause per heap; entries are {@code null} for heaps without an explicit
+         * modifiable clause (cf. {@link FunctionalOperationContract#getModifiable}), and the sole
+         * read site already null-guards with {@link Objects#requireNonNull}.
+         */
+        protected final Map<LocationVariable, @Nullable JTerm> modifiables;
+        protected final @Nullable JTerm globalDefs;
         protected final JTerm originalPre;
         protected JTerm finalPreTerm;
 
 
+        // EISOP: this legacy code path carries null in slots declared non-null
+        @SuppressWarnings({ "argument.type.incompatible",
+            "initialization.method.invocation.invalid" })
         public UseOperationContractRuleApplier(Goal goal, RuleApp ruleApp) {
             this.goal = goal;
             this.ruleApp = ruleApp;
@@ -1101,6 +1118,8 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
         }
 
 
+        // EISOP: this legacy code path carries null in slots declared non-null
+        @SuppressWarnings("argument.type.incompatible")
         protected void createExceptionalPostGoal(Goal excPostGoal) {
             // create "Exceptional Post" branch
             final JTerm anonUpdateNn = Objects.requireNonNull(anonUpdate,

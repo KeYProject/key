@@ -7,6 +7,7 @@ package de.uka.ilkd.key.gui;
 import java.awt.*;
 import javax.swing.*;
 import javax.swing.border.BevelBorder;
+import javax.swing.border.Border;
 
 import de.uka.ilkd.key.gui.extension.impl.KeYGuiExtensionFacade;
 import de.uka.ilkd.key.gui.fonticons.IconFactory;
@@ -35,6 +36,13 @@ class MainStatusLine extends JPanel {
     private final JLabel lblStatusText = new JLabel();
     private final JProgressBar progressBar = new JProgressBar();
 
+    /**
+     * The ctor lays out the status line while the receiver is still under initialization (EISOP
+     * initialization check); all components are configured before the line is shown, suppressed
+     * with scoped keys.
+     */
+    @SuppressWarnings({ "nullness:method.invocation.invalid",
+        "nullness:argument.type.incompatible" })
     MainStatusLine(String initialText, Font font) {
         setLayout(new BoxLayout(this, BoxLayout.X_AXIS));
 

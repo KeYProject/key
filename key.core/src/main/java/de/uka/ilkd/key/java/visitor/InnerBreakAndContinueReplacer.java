@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.java.visitor;
 
 import java.util.ArrayDeque;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.*;
 import de.uka.ilkd.key.java.ast.*;
@@ -65,6 +66,10 @@ public class InnerBreakAndContinueReplacer extends JavaASTVisitor {
      *        the label used for continue statements.
      * @param services
      *        services.
+     *        <p>
+     *        The replacement result is produced by the traversal in {@code replace()}, which runs
+     *        after construction; no meaningful initial value exists, so the difference is
+     *        suppressed with a scoped key.
      */
     @SuppressWarnings({ "NullAway", "initialization.fields.uninitialized" })
     public InnerBreakAndContinueReplacer(final StatementBlock block,

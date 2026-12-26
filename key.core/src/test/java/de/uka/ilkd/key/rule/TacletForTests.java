@@ -7,6 +7,7 @@ package de.uka.ilkd.key.rule;
 import java.io.File;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.JavaInfo;
 import de.uka.ilkd.key.java.JavaService;
@@ -36,7 +37,6 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import static de.uka.ilkd.key.proof.io.RuleSource.ldtFile;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.fail;
 
 /**
@@ -53,10 +53,11 @@ public class TacletForTests {
     public static AbbrevMap scm = new AbbrevMap();
 
     public static NamespaceSet nss = new NamespaceSet();
-    public static TacletIndex rules = null;
-    public static Services services;
-    public static InitConfig initConfig;
-    public static Path lastFile = null;
+    // lazily set by parse() and reset by clear(); null until then
+    public static @Nullable TacletIndex rules = null;
+    public static @Nullable Services services;
+    public static @Nullable InitConfig initConfig;
+    public static @Nullable Path lastFile = null;
 
     private static @Nullable Namespace<QuantifiableVariable> variables = null;
     private static @Nullable Namespace<SchemaVariable> schemaVariables;
@@ -208,6 +209,9 @@ public class TacletForTests {
         return Objects.requireNonNull(getSorts().lookup(new Name(name)), "sort " + name);
     }
 
+    // an empty term string yields null (no caller passes one) and the return after fail() is
+    // unreachable; the @NonNull return type is kept so the ~130 call sites stay unaffected
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public static JTerm parseTerm(String termstr, Services services, NamespaceSet nss) {
         if (termstr.isEmpty()) {
             return null;
@@ -224,6 +228,8 @@ public class TacletForTests {
 
     }
 
+    // see parseTerm(String, Services, NamespaceSet)
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public static JTerm parseTerm(String termstr, Services services) {
         if (termstr.isEmpty()) {
             return null;
@@ -240,6 +246,8 @@ public class TacletForTests {
 
     }
 
+    // see parseTerm(String, Services, NamespaceSet)
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public static JTerm parseTerm(String termstr, NamespaceSet set) {
         if (termstr.isEmpty()) {
             return null;

@@ -32,6 +32,16 @@ public interface InteractionListener {
 
     void runPrune(Node node);
 
+    /**
+     * Notifies that a macro run finished (possibly unsuccessfully).
+     *
+     * @param node the node the macro was started at
+     * @param macro the executed macro
+     * @param posInOcc the position the macro was started at, or {@code null} when no subterm was
+     *        selected
+     * @param info the macro result, or {@code null} when the macro was interrupted before
+     *        producing one
+     */
     void runMacro(Node node, ProofMacro macro,
             @Nullable PosInOccurrence posInOcc,
             @Nullable ProofMacroFinishedInfo info);

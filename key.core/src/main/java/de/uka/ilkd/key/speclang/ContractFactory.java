@@ -9,9 +9,11 @@ import java.util.*;
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.reference.TypeRef;
+import de.uka.ilkd.key.ldt.HeapLDT;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.TermBuilder;
 import de.uka.ilkd.key.logic.label.OriginTermLabel;
+import de.uka.ilkd.key.logic.label.OriginTermLabelFactory;
 import de.uka.ilkd.key.logic.label.TermLabel;
 import de.uka.ilkd.key.logic.op.IObserverFunction;
 import de.uka.ilkd.key.logic.op.IProgramMethod;
@@ -919,6 +921,8 @@ public class ContractFactory {
                 map.put(tb.var(h), tb.var(atPreVars.get(h)));
             }
         }
+        // The replacer tolerates a null argument (mirroring the raw map accesses of the callers):
+        // a heap without a precondition clause yields a null formula here.
         return new OpReplacer(map, services.getTermFactory(), services.getProof()).replace(t);
     }
 

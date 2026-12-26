@@ -7,6 +7,7 @@ package de.uka.ilkd.key.settings;
 import java.io.IOException;
 import java.io.StringWriter;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.nparser.ParsingFacade;
 

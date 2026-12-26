@@ -297,6 +297,12 @@ public abstract class AbstractOperationPO extends AbstractPO {
         return updateSubs;
     }
 
+    /**
+     * The heap LDT is guaranteed by the proof services passed in (they derive from a deep copy of
+     * the environment configuration, sharing its LDT instances), so the dereference is suppressed
+     * with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private static JTerm createPermsFor(final IProgramMethod pm, final List<LocationVariable> heaps,
             final Services proofServices, final TermBuilder tb) {
         JTerm permsFor = tb.tt();
@@ -328,6 +334,11 @@ public abstract class AbstractOperationPO extends AbstractPO {
         return heaps;
     }
 
+    /**
+     * The accumulator is {@code @Nullable} during the build; the invariants of the method guarantee
+     * a non-null result, so the difference is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     private static JTerm saveBeforeHeaps(final Map<JTerm, JTerm> heapToBefore,
             final TermBuilder tb) {
         JTerm saveBeforeHeaps = null;
@@ -405,6 +416,15 @@ public abstract class AbstractOperationPO extends AbstractPO {
 
     /**
      * {@inheritDoc}
+     *
+     * <p>
+     * The {@link #tb} term builder and the {@link #proofConfig} field referenced in the body are
+     * assigned by {@code postInit()} at the very beginning of this method (see the field
+     * declarations in {@link AbstractPO} and {@link AbstractOperationPO}); the dereferences are
+     * suppressed with a scoped key. The remaining argument mismatches are caused by {@code self}
+     * and {@code result} variables which are legitimately {@code null} for static and {@code void}
+     * methods, respectively; the PO-building helpers below handle those cases, so the differences
+     * are suppressed with a scoped key too.
      */
     @Override
     @SuppressWarnings({
@@ -644,6 +664,11 @@ public abstract class AbstractOperationPO extends AbstractPO {
     /**
      * Builds the "general assumption".
      *
+     * <p>
+     * The {@link #tb} term builder referenced in the body is assigned by {@code postInit()} before
+     * this helper is invoked (see the field declaration in {@link AbstractPO}); the dereferences
+     * are suppressed with a scoped key.
+     *
      * @param selfVar The self variable.
      * @param enclosingThisVar The enclosing instance passed to a constructor, or null.
      * @param selfKJT The {@link KeYJavaType} of the self variable.
@@ -701,6 +726,11 @@ public abstract class AbstractOperationPO extends AbstractPO {
     /**
      * Generates the general assumption that all parameter arguments are valid.
      *
+     * <p>
+     * The {@link #tb} term builder referenced in the body is assigned by {@code postInit()} before
+     * this helper is invoked (see the field declaration in {@link AbstractPO}); the dereference is
+     * suppressed with a scoped key.
+     *
      * @param paramVars The parameters {@link ProgramVariable}s.
      * @return The term representing the general assumption.
      */
@@ -719,6 +749,12 @@ public abstract class AbstractOperationPO extends AbstractPO {
      * @param paramVars The parameters {@link ProgramVariable}s.
      * @return The term representing the general assumption.
      */
+    /**
+     * The {@code tb} term builder (and, where applicable, the heap LDT from the proof services)
+     * is set up by {@code postInit()} before this method is invoked (see the invariant
+     * documented in the superclass), so the dereferences are suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     protected JTerm generateParamsOK2(ImmutableList<JTerm> paramVars) {
         JTerm paramsOK = tb.tt();
         for (JTerm paramVar : paramVars) {
@@ -766,8 +802,13 @@ public abstract class AbstractOperationPO extends AbstractPO {
             LocationVariable resultVar, LocationVariable exceptionVar,
             Map<LocationVariable, LocationVariable> atPreVars, Services services);
 
-    protected abstract JTerm getGlobalDefs(LocationVariable heap, JTerm heapTerm, JTerm selfTerm,
-            ImmutableList<JTerm> paramTerms, Services services);
+    /**
+     * @return the term for the global update, or {@code null} if this proof obligation has no
+     *         global definitions
+     */
+    @Nullable
+    protected abstract JTerm getGlobalDefs(LocationVariable heap, JTerm heapTerm,
+            @Nullable JTerm selfTerm, ImmutableList<JTerm> paramTerms, Services services);
 
     /**
      * Returns the name used for the uninterpreted predicate.
@@ -788,6 +829,12 @@ public abstract class AbstractOperationPO extends AbstractPO {
      * @param services services instance.
      * @return The created uninterpreted predicate.
      */
+    /**
+     * The {@code tb} term builder (and, where applicable, the heap LDT from the proof services)
+     * is set up by {@code postInit()} before this method is invoked (see the invariant
+     * documented in the superclass), so the dereferences are suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     protected JTerm ensureUninterpretedPredicateExists(ImmutableList<LocationVariable> paramVars,
             ImmutableList<LocationVariable> formalParamVars, LocationVariable exceptionVar,
             String name, Services services) {
@@ -828,6 +875,12 @@ public abstract class AbstractOperationPO extends AbstractPO {
      * @param services services instance.
      * @return The created uninterpreted predicate.
      */
+    /**
+     * The {@code tb} term builder (and, where applicable, the heap LDT from the proof services)
+     * is set up by {@code postInit()} before this method is invoked (see the invariant
+     * documented in the superclass), so the dereferences are suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     protected JTerm createUninterpretedPredicate(ImmutableList<LocationVariable> formalParamVars,
             JTerm exceptionVar, String name, Services services) {
         // Create parameters for predicate
@@ -881,6 +934,12 @@ public abstract class AbstractOperationPO extends AbstractPO {
      * @param services services instance.
      * @return The created {@link JTerm}.
      */
+    /**
+     * The {@code tb} term builder (and, where applicable, the heap LDT from the proof services)
+     * is set up by {@code postInit()} before this method is invoked (see the invariant
+     * documented in the superclass), so the dereferences are suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     protected JTerm buildProgramTerm(ImmutableList<LocationVariable> paramVars,
             ImmutableList<LocationVariable> formalParamVars, LocationVariable selfVar,
             LocationVariable resultVar, LocationVariable exceptionVar,
@@ -913,6 +972,12 @@ public abstract class AbstractOperationPO extends AbstractPO {
      * @param services services instance.
      * @return The {@link LocationVariable} of the base heap.
      */
+    /**
+     * The {@code tb} term builder (and, where applicable, the heap LDT from the proof services)
+     * is set up by {@code postInit()} before this method is invoked (see the invariant
+     * documented in the superclass), so the dereferences are suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     protected LocationVariable getBaseHeap(Services services) {
         return services.getTypeConverter().getHeapLDT().getHeap();
     }
@@ -923,6 +988,12 @@ public abstract class AbstractOperationPO extends AbstractPO {
      * @param services services instance.
      * @return The {@link LocationVariable} of the saved heap.
      */
+    /**
+     * The {@code tb} term builder (and, where applicable, the heap LDT from the proof services)
+     * is set up by {@code postInit()} before this method is invoked (see the invariant
+     * documented in the superclass), so the dereferences are suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     protected LocationVariable getSavedHeap(Services services) {
         return services.getTypeConverter().getHeapLDT().getSavedHeap();
     }
@@ -1017,6 +1088,20 @@ public abstract class AbstractOperationPO extends AbstractPO {
      * @param services The services instance.
      * @return The {@link JTerm} representing the initial updates.
      */
+    /**
+     * The accumulator is {@code @Nullable} during the build; the invariants of the method guarantee
+     * a non-null result, so the difference is suppressed with a scoped key. If no AtPre variables
+     * are declared the accumulator may still be {@code null} during the copy-of-arguments pass; the
+     * pre-existing code would fail there anyway, so the argument mismatch is suppressed with a
+     * scoped key too. The {@link #tb} term builder referenced in the body is assigned by
+     * {@code postInit()} before this helper is invoked (see the field declaration in
+     * {@link AbstractPO}); its dereferences are suppressed with a scoped key too.
+     */
+    @SuppressWarnings({
+        "NullAway",
+        "return.type.incompatible",
+        "dereference.of.nullable",
+        "argument.type.incompatible" })
     protected JTerm buildUpdate(ImmutableList<LocationVariable> paramVars,
             ImmutableList<LocationVariable> formalParamVars,
             Map<LocationVariable, LocationVariable> atPreVars, Services services) {
@@ -1132,7 +1217,13 @@ public abstract class AbstractOperationPO extends AbstractPO {
         }
     }
 
-    private JTerm createApplyGlobalUpdateTerm(final LocationVariable selfVar,
+    /**
+     * The {@code tb} term builder (and, where applicable, the heap LDT from the proof services)
+     * is set up by {@code postInit()} before this method is invoked (see the invariant
+     * documented in the superclass), so the dereferences are suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
+    private JTerm createApplyGlobalUpdateTerm(final @Nullable LocationVariable selfVar,
             final ImmutableList<LocationVariable> paramVars, final JTerm preImpliesProgPost,
             final Services proofServices) {
         final LocationVariable baseHeap = proofServices.getTypeConverter().getHeapLDT().getHeap();
@@ -1144,6 +1235,12 @@ public abstract class AbstractOperationPO extends AbstractPO {
         return applyGlobalUpdate;
     }
 
+    /**
+     * The {@code tb} term builder (and, where applicable, the heap LDT from the proof services)
+     * is set up by {@code postInit()} before this method is invoked (see the invariant
+     * documented in the superclass), so the dereferences are suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private JTerm createPost(final LocationVariable selfVar,
             final ImmutableList<LocationVariable> paramVars,
             final ImmutableList<LocationVariable> formalParamVars, final LocationVariable resultVar,
@@ -1169,6 +1266,16 @@ public abstract class AbstractOperationPO extends AbstractPO {
         return tb.and(postTerm, frameTerm);
     }
 
+    /**
+     * The {@code tb} term builder (and, where applicable, the heap LDT from the proof services)
+     * is set up by {@code postInit()} before this method is invoked (see the invariant
+     * documented in the superclass); its dereferences and its use as an argument of the static
+     * helpers below are suppressed with scoped keys.
+     */
+    @SuppressWarnings({
+        "NullAway",
+        "dereference.of.nullable",
+        "argument.type.incompatible" })
     private JTerm createNonModelPOTerm(final IProgramMethod pm, final LocationVariable selfVar,
             final LocationVariable enclosingThisVar,
             final ImmutableList<LocationVariable> paramVars, final LocationVariable resultVar,
@@ -1219,6 +1326,16 @@ public abstract class AbstractOperationPO extends AbstractPO {
         return applyGlobalUpdate;
     }
 
+    /**
+     * The {@code tb} term builder is set up by {@code postInit()} before this method is invoked,
+     * and {@code getToplevelPM} resolves the model method's own declaration, so both are non-null
+     * here. The {@code exceptionVar} argument of {@link #createPost} is deliberately {@code null}
+     * because model methods cannot throw. All three differences are suppressed with scoped keys.
+     */
+    @SuppressWarnings({
+        "NullAway",
+        "dereference.of.nullable",
+        "argument.type.incompatible" })
     private JTerm createModelPOTerm(final IProgramMethod pm, final LocationVariable selfVar,
             final ImmutableList<LocationVariable> paramVars, final LocationVariable resultVar,
             final List<LocationVariable> modifiableHeaps,

@@ -18,5 +18,10 @@ public interface ContractPO extends ProofOblInput {
 
     Contract getContract();
 
+    /**
+     * @return the measured-by term at the precondition, or {@code null} if the contract has no
+     *         measured-by clause
+     */
+    @Nullable
     JTerm getMbyAtPre();
 }

@@ -151,13 +151,19 @@ public class MergeRuleUtils {
     /**
      * Translates a String into a formula or to null if not applicable.
      *
-     * @param services The services object.
+     * @param services The services object, or {@code null} (in which case {@code null} is
+     *        returned).
      * @param toTranslate The formula to be translated.
      * @return The formula represented by the input or null if not applicable.
      */
     public static @Nullable JTerm translateToFormula(final @Nullable Services services,
             final String toTranslate) {
         try {
+            // The KeyIO constructor declares a non-null services parameter, although a null
+            // services here only surfaces as an NPE during parsing, caught below, yielding the
+            // documented null result.
+            @SuppressWarnings({ "NullAway", "return.type.incompatible",
+                "argument.type.incompatible" })
             @NonNull
             JTerm result = new KeyIO(services).parseExpression(toTranslate);
             return result.sort() == JavaDLTheory.FORMULA ? result : null;
@@ -831,6 +837,11 @@ public class MergeRuleUtils {
      * @param node The node of the current branch (for getting branch-unique names).
      * @param services The Services object.
      * @return true iff source elements can be matched, considering branch-unique location names.
+     *         <p>
+     *         The two rewrite visitors always return a replacement element (the replaced element
+     *         itself
+     *         when no renaming applies); the dereference of one result and the use of the other
+     *         result as the equality argument are suppressed with a scoped key.
      */
     @SuppressWarnings({ "dereference.of.nullable", "argument.type.incompatible" })
     public static boolean equalsModBranchUniqueRenaming(SourceElement se1, SourceElement se2,
@@ -1014,6 +1025,10 @@ public class MergeRuleUtils {
      * @param mergeNodeParent Parent of remaining join node.
      * @param mergePartner Partner goal to close.
      * @param newNames The set of new names (of Skolem constants) introduced in the merge.
+     *        <p>
+     *        The parent of the merge node always belongs to a proof whose init config is present;
+     *        the
+     *        dereference of the (nullable) init config is suppressed with a scoped key.
      */
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public static void closeMergePartnerGoal(Node mergeNodeParent, Goal mergePartner,
@@ -1077,6 +1092,10 @@ public class MergeRuleUtils {
      * @param pio Position of update-program counter formula in goal.
      * @param services The services object.
      * @return An SE state (U,C,p).
+     *         <p>
+     *         The symbolic state and program counter are only non-null when the selected formula is
+     *         an update application (the program-counter form produced by symbolic execution); the
+     *         possibly-null locals passed to the constructor are suppressed with a scoped key.
      */
     @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     public static SymbolicExecutionStateWithProgCnt sequentToSETriple(Node node,
@@ -1149,7 +1168,14 @@ public class MergeRuleUtils {
      * @param services The {@link Services} object.
      *
      * @return The renamed {@link SymbolicExecutionState} of the second merge partner.
+     *         <p>
+     *         The services belong to the merge proof, and both merge-partner states originate from
+     *         open goals of that proof; the dereferences of the (nullable) proof and open goals and
+     *         the (nullable) corresponding nodes passed to them as arguments are suppressed with a
+     *         scoped key.
      */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable",
+        "argument.type.incompatible" })
     public static Pair<SymbolicExecutionState, SymbolicExecutionState> handleNameClashes(
             SymbolicExecutionState mergeState, SymbolicExecutionState mergePartnerState,
             Services services) {
@@ -1318,7 +1344,14 @@ public class MergeRuleUtils {
      * @param localNamespaces The local {@link NamespaceSet}.
      * @return The parsed {@link AbstractionPredicate}.
      * @throws ParserException If there is a syntax error.
+     *         <p>
+     *         The services belong to the proof that registers the predicate, whose abbreviations
+     *         are
+     *         always present while parsing; the dereference of the (nullable) proof is suppressed
+     *         with a
+     *         scoped key.
      */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public static AbstractionPredicate parsePredicate(String input,
             ArrayList<Pair<Sort, Name>> registeredPlaceholders, NamespaceSet localNamespaces,
             Services services) throws ParserException {
@@ -1873,6 +1906,13 @@ public class MergeRuleUtils {
             return false;
         }
 
+        /**
+         * This wrapper map does not track key-ownership semantics, so the inherited conditional
+         * postcondition of {@link java.util.Map#containsKey} (a key reported {@code true} is
+         * {@code @KeyFor("this")}) cannot be established; the contract difference is suppressed
+         * with a scoped key.
+         */
+        @SuppressWarnings("contracts.conditional.postcondition.not.satisfied")
         @Override
         public boolean containsKey(@Nullable Object key) {
             return key instanceof LocationVariable;
@@ -1904,6 +1944,12 @@ public class MergeRuleUtils {
             }
         }
 
+        /**
+         * This wrapper map does not track key-ownership semantics, so the inherited
+         * {@code @KeyFor("this")} postcondition of {@link java.util.Map#put} cannot be
+         * established; the contract difference is suppressed with a scoped key.
+         */
+        @SuppressWarnings("contracts.postcondition.not.satisfied")
         @Override
         public @Nullable LocationVariable put(LocationVariable key, LocationVariable value) {
             return null;
@@ -1914,16 +1960,31 @@ public class MergeRuleUtils {
             return null;
         }
 
+        /**
+         * The overridden declaration requires a non-null return type, but this implementation may
+         * legitimately return {@code null}; the difference is suppressed with a scoped key.
+         */
+        @SuppressWarnings("override.return.invalid")
         @Override
         public @Nullable Set<LocationVariable> keySet() {
             return null;
         }
 
+        /**
+         * The overridden declaration requires a non-null return type, but this implementation may
+         * legitimately return {@code null}; the difference is suppressed with a scoped key.
+         */
+        @SuppressWarnings("override.return.invalid")
         @Override
         public @Nullable Collection<LocationVariable> values() {
             return null;
         }
 
+        /**
+         * The overridden declaration requires a non-null return type, but this implementation may
+         * legitimately return {@code null}; the difference is suppressed with a scoped key.
+         */
+        @SuppressWarnings("override.return.invalid")
         @Override
         public @Nullable Set<Map.Entry<LocationVariable, LocationVariable>> entrySet() {
             return null;

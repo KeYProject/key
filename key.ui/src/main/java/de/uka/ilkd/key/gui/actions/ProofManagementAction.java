@@ -12,6 +12,7 @@ import de.uka.ilkd.key.gui.MainWindow;
 import de.uka.ilkd.key.gui.ProofManagementDialog;
 import de.uka.ilkd.key.gui.fonticons.IconFactory;
 import de.uka.ilkd.key.gui.notification.events.GeneralFailureEvent;
+import de.uka.ilkd.key.proof.JavaModel;
 import de.uka.ilkd.key.proof.Node;
 import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.proof.mgt.ProofEnvironment;
@@ -29,6 +30,12 @@ public final class ProofManagementAction extends MainWindowAction {
      */
     private static final long serialVersionUID = 7696620742992568551L;
 
+    /**
+     * The action-configuration calls and the mediator queries below operate on {@code this} while
+     * the receiver is still under initialization (EISOP initialization check); safe here since the
+     * attached listener only reacts to later selection events, suppressed with a scoped key.
+     */
+    @SuppressWarnings("nullness:method.invocation.invalid")
     public ProofManagementAction(MainWindow mainWindow) {
         super(mainWindow);
         setName("Proof Management");

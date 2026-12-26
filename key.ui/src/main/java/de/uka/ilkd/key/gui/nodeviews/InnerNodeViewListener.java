@@ -26,6 +26,8 @@ public class InnerNodeViewListener extends SequentViewListener<InnerNodeView> {
      * "copy to clipboard" functionality.
      */
     private static class InnerNodeViewMenu extends SequentViewMenu<InnerNodeView> {
+        @SuppressWarnings("method.invocation.invalid")
+        // the menu assembles itself in its constructor
         InnerNodeViewMenu(InnerNodeView sequentView, PosInSequent pos) {
             super(sequentView, pos);
             addExtensionMenu();

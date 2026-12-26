@@ -54,6 +54,14 @@ public class TacletOptionsSettings extends SimpleSettingsPanel implements Settin
     private Proof loadedProof = null;
 
 
+    /**
+     * The ctor configures the header text, head layout and choice settings while the receiver is
+     * still under initialization (EISOP initialization check); the fields are initialized by
+     * {@link #setChoiceSettings(ChoiceSettings)} and {@link #layoutHead()} before the panel is
+     * displayed, suppressed with scoped keys.
+     */
+    @SuppressWarnings({ "method.invocation.invalid",
+        "initialization.fields.uninitialized", "NullAway" })
     public TacletOptionsSettings() {
         setHeaderText(getDescription());
         pCenter.setLayout(new MigLayout(new LC().fillX(), new AC().fill().grow().gap("3mm")));
@@ -323,6 +331,11 @@ public class TacletOptionsSettings extends SimpleSettingsPanel implements Settin
     /**
      * Checks if the current choice {@code entry} differs from the loaded proof and sets the icon to
      * show a warning if necessary.
+     *
+     * <p>
+     * Clearing the warning icon is expressed as setting the label's icon to {@code null}; the
+     * swing model declares a non-null icon parameter while the implementation accepts {@code null}
+     * to clear the icon, suppressed with a scoped key.
      *
      * @param lbl The label to set the icon on
      * @param cat The category of the choice

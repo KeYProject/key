@@ -96,6 +96,13 @@ public class IsabelleProgressDialog extends JDialog {
      * @param progressBarMax the total number of goals
      * @param titles titles of the solver types
      */
+    /**
+     * The dialog-widget calls below operate on {@code this} while the receiver is still under
+     * initialization (EISOP initialization check); safe here since the widgets are created by
+     * the lazy getters before first use and no subclass state is involved, suppressed with a
+     * scoped key.
+     */
+    @SuppressWarnings("nullness:method.invocation.invalid")
     public IsabelleProgressDialog(IsabelleProgressModel model,
             IsabelleProgressDialogListener listener,
             boolean counterexample, int resolution, int progressBarMax,
@@ -297,6 +304,14 @@ class ProgressTable extends JTable {
             return infoButton;
         }
 
+        /**
+         * The {@code this}-based calls below (layout and lazy widget getters) operate on the
+         * receiver while it is still under initialization (EISOP initialization check); safe here
+         * since the widgets are created by the lazy getters before first use, suppressed with a
+         * scoped key.
+         */
+        @SuppressWarnings({ "nullness:method.invocation.invalid",
+            "nullness:argument.type.incompatible" })
         ProgressPanel() {
             this.setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
             this.add(Box.createVerticalStrut(2));
@@ -374,6 +389,14 @@ class ProgressTable extends JTable {
     private final Point currentEditorCell = new Point();
 
 
+    /**
+     * The table-setup calls and the {@code prepareProgressPanel} invocation from the renderer
+     * closure operate on {@code this} while the receiver is still under initialization (EISOP
+     * initialization check); safe here since the {@link ProgressPanel} fields are assigned
+     * before any of their methods are invoked, and the font defaults are overridden by the
+     * guarded lookup below, suppressed with a scoped key.
+     */
+    @SuppressWarnings("nullness:method.invocation.invalid")
     public ProgressTable(int resolution, ProgressTableListener listener) {
         TableCellRenderer renderer = (table, value, isSelected, hasFocus, row, column) -> {
             ProcessData data = (ProcessData) value;

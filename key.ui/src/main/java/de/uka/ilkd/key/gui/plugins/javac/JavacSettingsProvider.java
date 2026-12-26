@@ -61,7 +61,14 @@ public class JavacSettingsProvider extends SettingsPanel implements SettingsProv
 
     /**
      * Construct a new settings provider.
+     *
+     * <p>
+     * The panel fills its header, description and input widgets while the receiver is still
+     * under initialization (EISOP initialization check); all of them only materialize once the
+     * panel is shown after construction, suppressed with a scoped key.
      */
+    // the item listener below is only notified after the constructor assigned the fields
+    @SuppressWarnings({ "method.invocation.invalid", "dereference.of.nullable" })
     public JavacSettingsProvider() {
         pCenter.add(new JLabel(INTRO_LABEL), new CC().span().alignX("left"));
         useProcessors = addCheckBox(
@@ -91,7 +98,6 @@ public class JavacSettingsProvider extends SettingsPanel implements SettingsProv
         return JAVAC_SETTINGS;
     }
 
-
     @Override
     public JPanel getPanel(MainWindow window) {
         JavacSettings settings = getJavacSettings();
@@ -111,7 +117,6 @@ public class JavacSettingsProvider extends SettingsPanel implements SettingsProv
         settings.setProcessors(processors.getText());
         settings.setClassPaths(paths.getText());
     }
-
 
     @Override
     public int getPriorityOfSettings() {

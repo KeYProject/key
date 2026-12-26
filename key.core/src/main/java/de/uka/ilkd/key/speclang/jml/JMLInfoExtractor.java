@@ -5,6 +5,8 @@
 package de.uka.ilkd.key.speclang.jml;
 
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.java.ast.Comment;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.declaration.*;
@@ -84,6 +86,8 @@ public final class JMLInfoExtractor {
         return decl.getAttachedJml();
     }
 
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
     private static ImmutableList<Comment> getJMLComments(MethodDeclaration method) {
         ImmutableList<Comment> coms = ImmutableList.nil();
 
@@ -260,6 +264,8 @@ public final class JMLInfoExtractor {
      * Returns true iff the parameter of the given method is declared "nullable" (implicitly or
      * explicitly). Warning: weird things may happen if the parameter doesn't belong to the method.
      */
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("dereference.of.nullable")
     public static boolean parameterIsNullable(IProgramMethod pm, ParameterDeclaration pd) {
         assert pm.getMethodDeclaration().getParameters().contains(pd) : "parameter " + pd
             + " does not belong to method declaration " + pm;

@@ -8,6 +8,7 @@ import java.util.ArrayDeque;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.*;
 import de.uka.ilkd.key.java.ast.*;
@@ -47,6 +48,12 @@ public class OuterBreakContinueAndReturnReplacer extends JavaASTVisitor {
 
     private StatementBlock result;
 
+    /**
+     * The replacement result is produced by the traversal in {@code replace()}, which runs after
+     * construction; no meaningful initial value exists, so the difference is suppressed with a
+     * scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "initialization.fields.uninitialized" })
     public OuterBreakContinueAndReturnReplacer(final StatementBlock block,
             final Iterable<Label> alwaysInnerLabels, final Label breakOutLabel,
             final Map<Label, LocationVariable> breakFlags,
@@ -447,6 +454,13 @@ public class OuterBreakContinueAndReturnReplacer extends JavaASTVisitor {
         def.doAction(x);
     }
 
+    /**
+     * Handles a {@code finally} block by declaring fresh flags, resetting them to their defaults,
+     * executing the block, and mapping the old flags back afterwards.
+     * <p>
+     * The flags are introduced as typed program variables before the walk; their KeY Java types
+     * and the derived default values are suppressed with a scoped key.
+     */
     @Override
     @SuppressWarnings({ "NullAway", "dereference.of.nullable",
         "argument.type.incompatible" })

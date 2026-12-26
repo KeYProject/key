@@ -4,7 +4,6 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.proof.proofevent;
 
-
 import de.uka.ilkd.key.proof.Node;
 
 import org.key_project.prover.rules.RuleApp;

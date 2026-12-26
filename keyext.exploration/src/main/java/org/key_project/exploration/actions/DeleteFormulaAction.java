@@ -28,6 +28,11 @@ public class DeleteFormulaAction extends ExplorationAction {
         this(pis, MainWindow.getInstance());
     }
 
+    /**
+     * The setter calls below happen on {@code this} while the receiver is still under
+     * initialization (EISOP initialization check); safe here, suppressed with a scoped key.
+     */
+    @SuppressWarnings("nullness:method.invocation.invalid")
     public DeleteFormulaAction(PosInSequent pis, MainWindow mainWindow) {
         super(mainWindow);
         setName("Delete formula");

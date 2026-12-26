@@ -13,7 +13,11 @@ import org.jspecify.annotations.Nullable;
 public final class ProblemLoaderException extends Exception {
 
     private static final long serialVersionUID = 5683051720482052601L;
-    private final AbstractProblemLoader origin;
+    /**
+     * The loader that produced this exception, or {@code null} for an exception that is not tied to
+     * a loader (e.g. a standalone test exception).
+     */
+    private final @Nullable AbstractProblemLoader origin;
 
     /**
      * Several sub-problems bundled into this single exception (e.g. all rule applications that
@@ -43,7 +47,7 @@ public final class ProblemLoaderException extends Exception {
      * sub-exception is kept as the {@link #getCause() cause}, and the full list is available via
      * {@link #getSubExceptions()}.
      *
-     * @param origin the loader that produced the problems
+     * @param origin the loader that produced the problems, or {@code null} if unknown
      * @param msg a summary message
      * @param subExceptions the individual problems (must not be empty)
      */

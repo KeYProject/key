@@ -6,6 +6,7 @@ package de.uka.ilkd.key.rule.metaconstruct;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 import de.uka.ilkd.key.java.JavaInfo;
@@ -171,7 +172,9 @@ public class EnhancedForElimination extends ProgramTransformer {
         final Expression expression = Objects.requireNonNull(enhancedFor.getGuardExpression(),
             "no guard expression in " + enhancedFor);
 
-        final ExecutionContext execContext;
+        // the execution context may be absent, and the transformation tolerates that (main
+        // reached this code with no instantiation for a schematic enhanced-for)
+        final @Nullable ExecutionContext execContext;
         if (execContextSV == null) {
             execContext = Objects.requireNonNull(svInst.getContextInstantiation(),
                 "no context instantiation").activeStatementContext();
@@ -263,6 +266,9 @@ public class EnhancedForElimination extends ProgramTransformer {
     /*
      * "{ ; while(<itguard>) <block> } "
      */
+    // While's position parameter is declared @NonNull, but null positions are accepted by the
+    // AST and KeYJavaASTFactory is read-only; no source position is attached here.
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     private ProgramElement makeIterableForLoop(EnhancedFor enhancedFor, TransformationData data,
             Services services) {
         final Expression iterableExpr = Objects.requireNonNull(enhancedFor.getGuardExpression(),
@@ -445,7 +451,10 @@ public class EnhancedForElimination extends ProgramTransformer {
         private final @Nullable ExecutionContext execContext;
         private ProgramElement transformationResult;
 
-        public TransformationData(ExecutionContext execContext) {
+        // all other fields are set via the setters of this class before any getter is called
+        // (see makeArrayForLoop, makeIterableForLoop and doTransform)
+        @SuppressWarnings({ "NullAway", "initialization.fields.uninitialized" })
+        public TransformationData(@Nullable ExecutionContext execContext) {
             this.execContext = execContext;
         }
 

@@ -22,6 +22,8 @@ import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.proof.TacletIndex;
 import de.uka.ilkd.key.proof.TacletIndexKit;
 import de.uka.ilkd.key.proof.calculus.JavaDLSequentKit;
+import de.uka.ilkd.key.proof.init.InitConfig;
+import de.uka.ilkd.key.proof.mgt.RuleJustification;
 import de.uka.ilkd.key.rule.inst.SVInstantiations;
 import de.uka.ilkd.key.settings.ProofSettings;
 import de.uka.ilkd.key.strategy.StrategyProperties;
@@ -386,6 +388,15 @@ public final class OneStepSimplifier implements BuiltInRule {
 
     /**
      * Helper for replaceKnown (handles recursion).
+     *
+     * <p>
+     * Passing {@code null} as the {@code hint} and {@code tacletTerm} arguments of
+     * {@code TermLabelManager.instantiateLabels} violates that method's declared non-null
+     * {@code hint} parameter, but it is the intentional built-in-rule contract: replace-known
+     * steps have no specific hint and no taclet label source. An honest {@code @Nullable}
+     * widening would cascade into TermLabelManager and the TermLabelPolicy implementations and
+     * belongs to a dedicated follow-up wave, hence the scoped suppression.
+     * </p>
      *
      * @param protocol
      */

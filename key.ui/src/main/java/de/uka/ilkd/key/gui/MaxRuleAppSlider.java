@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.gui;
 
+import java.awt.Font;
 import java.util.Hashtable;
 import java.util.LinkedList;
 import javax.swing.*;
@@ -31,7 +32,21 @@ public class MaxRuleAppSlider extends JSlider {
      */
     private boolean refreshing = false;
 
-    public MaxRuleAppSlider(KeYMediator mediator, String text) {
+    /**
+     * Create a new slider. A {@code null} mediator is tolerated: the slider stores it in a
+     * nullable field and is bound later via {@link #setMediator(KeYMediator)}. The
+     * configuration calls below operate on {@code this} while the receiver is still under
+     * initialization (EISOP initialization check), and the instance is registered in the
+     * shared {@link #allInstances} list before the constructor completes; the effects only
+     * take place after construction completes or are deferred into listeners, suppressed
+     * with scoped keys.
+     *
+     * @param mediator the mediator, or {@code null} if not bound yet
+     * @param text the label text
+     */
+    @SuppressWarnings({ "nullness:method.invocation.invalid",
+        "nullness:argument.type.incompatible" })
+    public MaxRuleAppSlider(@Nullable KeYMediator mediator, String text) {
         super(HORIZONTAL, 0, MAX_RULE_APPS_LOG10 * 9, 0);
         this.text = text;
 
@@ -118,7 +133,12 @@ public class MaxRuleAppSlider extends JSlider {
         }
     }
 
-    public void setMediator(KeYMediator mediator) {
+    /**
+     * Binds this slider to a mediator, or unbinds it by passing {@code null}.
+     *
+     * @param mediator the mediator to bind, or {@code null} to unbind
+     */
+    public void setMediator(@Nullable KeYMediator mediator) {
         this.mediator = mediator;
     }
 }

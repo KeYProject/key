@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.logic;
 
+import java.util.Objects;
+
 import org.key_project.logic.PosInTerm;
 
 import org.junit.jupiter.api.Test;

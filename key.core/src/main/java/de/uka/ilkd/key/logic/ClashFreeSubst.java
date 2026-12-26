@@ -64,8 +64,9 @@ public class ClashFreeSubst {
     }
 
     // XXX
-    protected static ImmutableList<QuantifiableVariable> getSingleArray(
-            ImmutableList<QuantifiableVariable>[] bv) {
+    /** Returns the single set of bound variables, or {@code null} if there is none. */
+    protected static @Nullable ImmutableList<QuantifiableVariable> getSingleArray(
+            @Nullable ImmutableList<QuantifiableVariable>[] bv) {
         if (bv == null) {
             return null;
         }

@@ -15,6 +15,7 @@ import javax.swing.event.ListSelectionListener;
 import de.uka.ilkd.key.informationflow.impl.InformationFlowContractImpl;
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.proof.Proof;
+import de.uka.ilkd.key.proof.mgt.ProofCorrectnessMgt;
 import de.uka.ilkd.key.speclang.*;
 import de.uka.ilkd.key.speclang.DependencyContractImpl;
 import de.uka.ilkd.key.util.LinkedHashMap;
@@ -58,13 +59,18 @@ public class ContractSelectionPanel extends JPanel {
      */
     private boolean grayOutAuxiliaryContracts = false;
 
-
     // -------------------------------------------------------------------------
     // constructors
     // -------------------------------------------------------------------------
 
     /**
      * Creates a contract selection panel containing the specified contracts.
+     *
+     * <p>
+     * The panel lays itself out, builds its scroll pane and list while the receiver is still under
+     * initialization (EISOP initialization check), including passing the under-construction
+     * receiver to its own {@link BoxLayout}; the effects only take place after construction
+     * completes, suppressed with scoped keys.
      */
     @SuppressWarnings({ "method.invocation.invalid",
         "argument.type.incompatible" })
@@ -200,7 +206,6 @@ public class ContractSelectionPanel extends JPanel {
         scrollPane.setViewportView(contractList);
     }
 
-
     // -------------------------------------------------------------------------
     // internal methods
     // -------------------------------------------------------------------------
@@ -224,7 +229,6 @@ public class ContractSelectionPanel extends JPanel {
     public synchronized void addMouseListener(MouseListener ml) {
         contractList.addMouseListener(ml);
     }
-
 
     public void addListSelectionListener(ListSelectionListener lsl) {
         contractList.addListSelectionListener(lsl);
@@ -282,7 +286,6 @@ public class ContractSelectionPanel extends JPanel {
         }
         updateUI();
     }
-
 
     public void setContracts(ImmutableSet<Contract> contracts, String title) {
         setContracts(contracts.toArray(new Contract[contracts.size()]), title);

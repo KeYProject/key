@@ -4,7 +4,6 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.gui.smt;
 
-
 import java.awt.*;
 import java.awt.event.*;
 import java.util.*;
@@ -258,7 +257,6 @@ public class DropdownSelectionButton {
         return false;
     }
 
-
     /**
      * Set the executedAction to be the given one and update the action button. Notify the
      * ChangeListeners of this change.
@@ -510,13 +508,14 @@ public class DropdownSelectionButton {
 
         /**
          * The text that will be displayed in a DropdownSelectionButton's action component when its
-         * {@link #emptyItem} is selected.
+         * {@link #emptyItem} is selected. {@code null} until {@link #setText} is invoked.
          */
         private @Nullable String text;
 
         /**
          * The tooltip text that will be displayed in a DropdownSelectionButton's action component
-         * when its {@link #emptyItem} is selected.
+         * when its {@link #emptyItem} is selected. {@code null} until {@link #setToolTip} is
+         * invoked.
          */
         private @Nullable String toolTip;
 
@@ -530,6 +529,11 @@ public class DropdownSelectionButton {
          * Create a new EmptyAction with text "empty".
          *
          * @param enabled the EmptyAction's {@link #leaveButtonsEnabled} attribute
+         *
+         *        The {@code setText} call in the constructor body writes to the action's fields
+         *        and its value map; the invocation is made on {@code this} while it is still under
+         *        initialization (EISOP initialization check) but does not read any uninitialized
+         *        state, suppressed with a scoped key.
          */
         @SuppressWarnings("nullness:method.invocation.invalid")
         public EmptyAction(boolean enabled) {
@@ -604,6 +608,11 @@ public class DropdownSelectionButton {
          * Create a new DoubleClickCheckBoxMenuItem.
          *
          * @param action the {@link #doubleClickAction} of this menu item
+         *
+         *        The {@code setAction}/{@code setToolTipText} calls below operate on {@code this}
+         *        while it is still under initialization (EISOP initialization check); they only
+         *        register display and click behavior that is used after construction completes,
+         *        suppressed with a scoped key.
          */
         @SuppressWarnings("nullness:method.invocation.invalid")
         private DoubleClickCheckBoxMenuItem(Action action) {
@@ -676,7 +685,6 @@ public class DropdownSelectionButton {
             super.processMouseEvent(e);
         }
 
-
     }
 
     /**
@@ -697,6 +705,10 @@ public class DropdownSelectionButton {
          * Create a new SelectionMenuItem.
          *
          * @param item the menu item's {@link #action}.
+         *
+         *        The {@code setAction} call below operates on {@code this} while it is still under
+         *        initialization (EISOP initialization check); it only registers the click handler
+         *        that is used after construction completes, suppressed with a scoped key.
          */
         @SuppressWarnings("nullness:method.invocation.invalid")
         public SelectionMenuItem(Action item) {

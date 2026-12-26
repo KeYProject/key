@@ -30,7 +30,6 @@ public class BlockContractSelectionPanel extends AuxiliaryContractSelectionPanel
         super(services, multipleSelection);
     }
 
-
     /**
      * The static access is used e.g. by the eclipse plugins.
      * <p>

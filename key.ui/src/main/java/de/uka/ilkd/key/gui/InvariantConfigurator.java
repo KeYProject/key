@@ -104,6 +104,10 @@ public class InvariantConfigurator {
 
         index = 0;
 
+        // The dialog configures its Swing components in the constructor before it is shown;
+        // the Initialization Checker cannot model that pattern.
+        @SuppressWarnings({ "initialization.method.invocation.invalid",
+            "method.invocation.invalid" })
         class InvariantDialog extends JDialog {
             private final Color COLOR_SUCCESS = Color.GREEN;
             private final Color COLOR_ERROR = Color.RED;
@@ -131,18 +135,19 @@ public class InvariantConfigurator {
             private final Map<LocationVariable, JTerm> invariantTerm = new LinkedHashMap<>();
             private final Map<LocationVariable, JTerm> freeInvariantTerm = new LinkedHashMap<>();
 
-
             private final JButton applyButton = new JButton("Apply");
             private final JButton cancelButton = new JButton("Cancel");
             private final JButton storeButton = new JButton("Store");
 
-
             /**
              * Creates the Dialog
              */
+            // the dialog is assembled from its own helper methods before all fields are assigned;
+            // every such call touches only already-initialised state (EISOP initialization check)
+            @SuppressWarnings({ "initialization.method.invocation.invalid",
+                "method.invocation.invalid" })
             public InvariantDialog() throws RuleAbortException {
                 super(MainWindow.getInstance(), true);
-
 
                 // set Title and Layout
                 setTitle("Invariant Configurator");
@@ -159,7 +164,6 @@ public class InvariantConfigurator {
                 inputPane = new JTabbedPane();
                 initInputPane();
                 updateActiveTabs(heapContext);
-
 
                 JTextArea loopRep = initLoopPresentation();
                 JPanel leftPanel = new JPanel();
@@ -190,7 +194,6 @@ public class InvariantConfigurator {
                 initButtonPanel(buttonPanel);
                 getContentPane().add(buttonPanel, BorderLayout.SOUTH);
 
-
                 setDefaultCloseOperation(DISPOSE_ON_CLOSE);
 
                 final NamespaceSet nss = services.getNamespaces().copyWithParent();
@@ -202,7 +205,6 @@ public class InvariantConfigurator {
                 setLocationRelativeTo(getOwner());
                 setVisible(true);
             }
-
 
             /**
              * Sets up the Button Panel on the Bottom of the Invariant Dialog
@@ -459,7 +461,6 @@ public class InvariantConfigurator {
 
                 rightPane.setMinimumSize(new Dimension(charXWidth * 72, fontHeight * 15));
                 rightPane.setPreferredSize(new Dimension(charXWidth * 80, fontHeight * 20));
-
 
                 return rightPane;
 

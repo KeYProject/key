@@ -104,7 +104,15 @@ public class IsabelleMasterHandler {
      *        available handlers are used.
      * @param handlerOptions arbitrary String options for the handlers to process
      * @throws IOException if the handlers cannot be loaded
+     *         <p>
+     *         The fresh handlers are initialized with this master handler before the constructor
+     *         has
+     *         finished; their {@code init} methods only access the {@link #services} field, which
+     *         is
+     *         already assigned at this point, so passing the not yet fully initialized {@code this}
+     *         is safe. Suppressed with a scoped key.
      */
+    @SuppressWarnings("nullness:argument.type.incompatible")
     public IsabelleMasterHandler(Services services, String[] handlerNames,
             String[] handlerOptions) throws IOException {
         this.services = services;

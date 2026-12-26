@@ -6,6 +6,7 @@ package de.uka.ilkd.key.rule;
 
 
 import java.util.Collections;
+import java.util.Objects;
 import java.util.Set;
 
 import de.uka.ilkd.key.java.Services;

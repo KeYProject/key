@@ -70,7 +70,6 @@ public class BasicTask extends DefaultMutableTreeNode implements TaskTreeNode {
         return proof().mgt().getStatus();
     }
 
-
     /** returns the upper most task this basic task belongs to. */
     public TaskTreeNode getRootTask() {
         TaskTreeNode tn = this;

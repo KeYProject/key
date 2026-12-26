@@ -9,6 +9,7 @@ import java.net.MalformedURLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.regex.Pattern;
 
 import de.uka.ilkd.key.java.loader.JavaBuildingExceptions;
@@ -58,7 +59,7 @@ public final class ExceptionTools {
      * certain ANTLR exceptions.
      *
      * @param throwable a throwable
-     * @return message for the exception
+     * @return message for the exception, or {@code null} if the throwable has none
      */
     public static @Nullable String getMessage(@Nullable Throwable throwable) {
         if (throwable == null) {
@@ -337,6 +338,8 @@ public final class ExceptionTools {
      * @param ime the input mismatch exception
      * @return the location to report
      */
+    // Location.fileUri tolerates null (cf. UNDEFINED/fromToken)
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     private static @Nullable Location reportLocationFor(InputMismatchException ime) {
         Token offending = ime.getOffendingToken();
         // Single-error path: only redirect to the insertion point when the closing token is the

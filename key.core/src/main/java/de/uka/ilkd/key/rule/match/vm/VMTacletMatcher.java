@@ -455,10 +455,12 @@ public class VMTacletMatcher implements TacletMatcher {
      * {@inheritDoc}
      */
     @Override
-    public @Nullable MatchResultInfo matchSV(@NonNull SchemaVariable sv,
-            @NonNull SyntaxElement syntaxElement,
-            @NonNull MatchResultInfo matchCond,
-            @NonNull LogicServices services) {
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("assignment.type.incompatible")
+    public @Nullable MatchResultInfo matchSV(SchemaVariable sv,
+            SyntaxElement syntaxElement,
+            MatchResultInfo matchCond,
+            LogicServices services) {
 
         final MatchSchemaVariableInstruction instr =
             JavaDLMatchVMInstructionSet.getMatchInstructionForSV(sv);

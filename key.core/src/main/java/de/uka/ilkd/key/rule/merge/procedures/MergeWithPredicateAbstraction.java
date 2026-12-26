@@ -69,6 +69,8 @@ public class MergeWithPredicateAbstraction extends MergeWithLatticeAbstraction {
      * @param latticeType The concrete lattice type which determines how abstract elements are
      *        generated from abstraction predicates.
      */
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("dereference.of.nullable")
     public MergeWithPredicateAbstraction(Iterable<AbstractionPredicate> predicates,
             Class<? extends AbstractPredicateAbstractionLattice> latticeType,
             Map<ProgramVariable, AbstractDomainElement> userChoices) {

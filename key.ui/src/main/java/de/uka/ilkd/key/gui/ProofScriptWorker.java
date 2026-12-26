@@ -53,6 +53,17 @@ public class ProofScriptWorker extends SwingWorker<@Nullable Object, ProofScript
         "Running Script ...", ModalityType.MODELESS);
     private final JTextArea logArea = new JTextArea();
 
+    /**
+     * Forwards engine messages to the SwingWorker publish channel.
+     *
+     * <p>
+     * The observer is only handed to the engine after construction (via
+     * {@link ProofScriptEngine#setCommandMonitor(Consumer)} inside {@link #doInBackground()}), so
+     * it never fires while the worker is still under initialization; the EISOP initialization
+     * check nevertheless analyzes the field initializer's method reference under initialization,
+     * suppressed with a scoped key.
+     */
+    @SuppressWarnings("methodref.receiver.bound.invalid")
     private final Consumer<ProofScriptEngine.Message> observer = this::publish;
 
     /**
@@ -110,6 +121,15 @@ public class ProofScriptWorker extends SwingWorker<@Nullable Object, ProofScript
         monitor.setLocationRelativeTo(MainWindow.getInstance());
     }
 
+    /**
+     * Appends the chunks produced by the script engine to the log area.
+     *
+     * <p>
+     * Inserting without special attributes passes {@code null} as the attribute set, which the
+     * document treats as "use the current attributes"; the JDK declares a non-null parameter, so
+     * the deliberate {@code null} is suppressed with a scoped key.
+     */
+    @SuppressWarnings("argument.type.incompatible")
     @Override
     protected void process(List<ProofScriptEngine.Message> chunks) {
         Document doc = logArea.getDocument();

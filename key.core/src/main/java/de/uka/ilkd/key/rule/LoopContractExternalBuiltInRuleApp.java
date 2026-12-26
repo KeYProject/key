@@ -46,6 +46,8 @@ public class LoopContractExternalBuiltInRuleApp<T extends LoopContractExternalRu
      * @param contract the contract being applied.
      * @param heaps the heap context.
      */
+    // setting the statement field belongs to the initialisation
+    @SuppressWarnings("method.invocation.invalid")
     public LoopContractExternalBuiltInRuleApp(final T rule,
             final PosInOccurrence occurrence,
             final @Nullable ImmutableList<PosInOccurrence> ifInstantiations,

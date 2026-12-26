@@ -6,6 +6,7 @@ package de.uka.ilkd.key.scripts;
 
 import java.util.Deque;
 import java.util.LinkedList;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
 

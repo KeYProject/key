@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.rule;
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.java.JavaAstUtils;
 import de.uka.ilkd.key.java.JavaTools;
 import de.uka.ilkd.key.java.Services;
@@ -14,6 +16,7 @@ import de.uka.ilkd.key.java.ast.expression.Assignment;
 import de.uka.ilkd.key.java.ast.expression.BinaryAssignment;
 import de.uka.ilkd.key.java.ast.expression.Expression;
 import de.uka.ilkd.key.java.ast.reference.*;
+import de.uka.ilkd.key.ldt.HeapLDT;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.JavaBlock;
 import de.uka.ilkd.key.logic.TermBuilder;
@@ -60,6 +63,10 @@ import org.jspecify.annotations.Nullable;
  *
  * @author Mattias Ulbrich
  */
+@NullMarked
+// EISOP: this legacy code path carries null in slots declared non-null
+@SuppressWarnings({ "argument.type.incompatible", "assignment.type.incompatible",
+    "type.argument.type.incompatible" })
 public final class ObserverToUpdateRule implements BuiltInRule {
     /**
      * The single instance.
@@ -340,8 +347,15 @@ public final class ObserverToUpdateRule implements BuiltInRule {
     // region model field instantiation
 
     /**
-     * Data structure to collect info when matching against a model field
-     * retrieval.
+     * Data structure to collect info when matching against a model field retrieval.
+     *
+     * @param fieldReference the field reference in the matched assignment
+     * @param update the leading update, or {@code skip} if none
+     * @param modelField the model field being read
+     * @param receiver the receiver of the field access, or {@code null} for static fields
+     * @param observerSymbol the observer function symbol of the model field
+     * @param assignmentTarget the variable the field value is assigned to
+     * @param modality the modality in which the field is read
      */
     private static class ModelFieldInstantiation {
         public FieldReference fieldReference;

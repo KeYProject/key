@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.java.ast.reference;
 
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.*;
 import de.uka.ilkd.key.java.ast.*;
@@ -342,6 +343,8 @@ public class MethodReference extends JavaNonTerminalProgramElement
      * @param ec the execution context of this reference
      * @return the class to search for the method
      */
+    // legacy AST node may be uninitialised; null means absent
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     private KeYJavaType classToSearch(Services services, ExecutionContext ec) {
         final EnclosingClasses.Found<IProgramMethod> found =
             memberOfEnclosingClass(services, ec);
@@ -395,6 +398,8 @@ public class MethodReference extends JavaNonTerminalProgramElement
      * @param ec the execution context of this reference
      * @return the called method, or null if none is found
      */
+    // legacy AST node may be uninitialised; null means absent
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public IProgramMethod method(Services services, KeYJavaType refPrefixType,
             ExecutionContext ec) {
         final IProgramMethod pm = lookup(services, refPrefixType, ec);

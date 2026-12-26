@@ -14,6 +14,7 @@ import org.key_project.prover.rules.matcher.vm.instruction.MatchInstruction;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
+
 /**
  * Matches a parametric function instance "up to generic arguments": the source operator must be an
  * instance of the same base function as the pattern's. The generic arguments themselves are

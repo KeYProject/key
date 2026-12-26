@@ -203,7 +203,18 @@ public class Proof implements ProofObject<Goal>, Named {
 
     /**
      * constructs a new empty proof with name
+     *
+     * <p>
+     * The strategy-listener lambda and the proof-services wiring operate on {@code this} while
+     * the receiver is still under initialization (EISOP initialization check); safe here because
+     * the listener only reacts to later strategy events and the services were set up by the
+     * caller, suppressed with a scoped key. The init config is asserted present below, and its
+     * services and the resulting Java model are guaranteed to be set up by the caller; the
+     * dereferences of the (nullable) init config field and (nullable) services and Java model are
+     * suppressed with a scoped key.
      */
+    @SuppressWarnings({ "method.invocation.invalid", "dereference.of.nullable",
+        "argument.type.incompatible", "assignment.type.incompatible" })
     private Proof(Name name, InitConfig initConfig) {
         this.name = name;
         assert initConfig != null : "Tried to create proof without valid services.";
@@ -267,6 +278,17 @@ public class Proof implements ProofObject<Goal>, Named {
         this(new Name(name), initConfig);
     }
 
+    /**
+     * The goal/root setup below operates on {@code this} while the receiver is still under
+     * initialization (EISOP initialization check); safe here because the fresh {@link Node} and
+     * {@link Goal} are fully constructed before being attached, suppressed with a scoped key. The
+     * {@link #getServices()}, {@link #setRoot(Node)}, {@link #closed()} and
+     * {@link #fireProofClosed()} calls operate on {@code this} in the same fashion; the
+     * construction-time services and root node are set up in the previous lines of this
+     * constructor, suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "method.invocation.invalid", "argument.type.incompatible",
+        "assignment.type.incompatible" })
     private Proof(String name, Sequent problem, TacletIndex rules, BuiltInRuleIndex builtInRules,
             InitConfig initConfig) {
         this(new Name(name), initConfig);
@@ -860,6 +882,10 @@ public class Proof implements ProofObject<Goal>, Named {
      *
      * @param pred non-null test function
      * @return a node fulfilling {@code pred} or null
+     *         <p>
+     *         The (nullable) root is only enqueued when present; a polled node is then always
+     *         present until the queue is empty, the unreachable null-check below is kept to
+     *         satisfy the nullness checker.
      */
     public @Nullable Node findAny(Predicate<Node> pred) {
         Queue<Node> queue = new LinkedList<>();
@@ -878,6 +904,15 @@ public class Proof implements ProofObject<Goal>, Named {
     }
 
 
+    /**
+     * Visits every node on the path from {@code child} up to (but not including) {@code parent}
+     * via {@link Node#parent()}. Traversing past the root without reaching {@code parent} raises
+     * an exception.
+     *
+     * @param child the starting node, below {@code parent} in the proof tree
+     * @param parent the exclusive upper bound of the traversal
+     * @param visitor the visitor to apply to each visited node
+     */
     public void traverseFromChildToParent(Node child, Node parent, ProofVisitor visitor) {
         do {
             final Node node = Objects.requireNonNull(current,
@@ -1585,6 +1620,10 @@ public class Proof implements ProofObject<Goal>, Named {
      *         there is no active strategy.
      * @see Profile#getStrategyFactory(Name)
      * @see #getActiveStrategy()
+     *      <p>
+     *      The active strategy is fetched once; the dereference of the (nullable) active strategy
+     *      for
+     *      its name is suppressed with a scoped key.
      */
     @SuppressWarnings("dereference.of.nullable")
     public StrategyFactory getActiveStrategyFactory() {

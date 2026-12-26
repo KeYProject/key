@@ -35,6 +35,4 @@ public class ProofClosedNotificationEvent extends NotificationEvent {
         return proof;
     }
 
-
-
 }

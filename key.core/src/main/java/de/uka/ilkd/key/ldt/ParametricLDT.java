@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.ldt;
 
 import java.util.Map;
+import java.util.Objects;
 import java.util.TreeMap;
 
 import de.uka.ilkd.key.java.Services;

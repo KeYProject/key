@@ -35,6 +35,17 @@ public class ShortcutSettings extends SimpleSettingsPanel implements SettingsPro
     private final JTable tblShortcuts = new JTable();
     private ShortcutsTableModel modelShortcuts;
 
+    /**
+     * Creates the shortcut settings panel.
+     *
+     * <p>
+     * The table model is built lazily by {@link #getPanel(MainWindow)}, which the settings
+     * framework always calls before {@link #applySettings(MainWindow)}; the EISOP initialization
+     * check can therefore not verify the model field, and the header texts are set while the
+     * receiver is still under initialization, both suppressed with scoped keys.
+     */
+    @SuppressWarnings({ "nullness:initialization.fields.uninitialized",
+        "nullness:method.invocation.invalid", "NullAway" })
     public ShortcutSettings() {
         super();
         setHeaderText("Keyboard Shortcuts");
@@ -73,7 +84,6 @@ public class ShortcutSettings extends SimpleSettingsPanel implements SettingsPro
         List<RowSorter.SortKey> sortKeys = new ArrayList<>(25);
         sortKeys.add(new RowSorter.SortKey(0, SortOrder.ASCENDING));
         sorter.setSortKeys(sortKeys);
-
 
         JTextField txtCaptureShortcut = new JTextField();
         DefaultCellEditor cellEditor = new DefaultCellEditor(txtCaptureShortcut);

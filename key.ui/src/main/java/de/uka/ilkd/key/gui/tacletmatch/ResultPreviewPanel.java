@@ -39,8 +39,17 @@ public class ResultPreviewPanel extends JPanel {
     private final Goal goal;
 
     private final JPanel body = new JPanel();
-    private Timer debounce;
+    private @Nullable Timer debounce;
 
+    /**
+     * Creates the result preview panel.
+     *
+     * <p>
+     * The panel styles itself and computes the initial preview while the receiver is still under
+     * initialization (EISOP initialization check); the layout and preview only materialize once
+     * the panel is shown after construction, suppressed with a scoped key.
+     */
+    @SuppressWarnings("nullness:method.invocation.invalid")
     public ResultPreviewPanel(TacletInstantiationModel model, KeYMediator mediator, Goal goal) {
         this.model = model;
         this.mediator = mediator;

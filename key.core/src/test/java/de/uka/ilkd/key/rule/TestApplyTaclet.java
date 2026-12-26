@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.rule;
 
 import java.util.Iterator;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.NameAbstractionTable;
 import de.uka.ilkd.key.java.Services;
@@ -40,8 +41,10 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * class tests the apply methods in Taclet
  */
-@SuppressWarnings("unchecked") // pervasive: every test method calls the raw TacletExecutor
-                               // returned by Taclet#getExecutor()/TacletApp#rule()
+// Every test method calls the raw TacletExecutor returned by
+// Taclet#getExecutor()/TacletApp#rule(); JUnit creates the test state per test (@BeforeEach),
+// which the Initialization Checker cannot see.
+@SuppressWarnings({ "unchecked", "initialization.field.uninitialized" })
 public class TestApplyTaclet {
 
     final static String[] strs = {
@@ -110,6 +113,8 @@ public class TestApplyTaclet {
     }
 
     @AfterEach
+    // null out proof after each test to release references
+    @SuppressWarnings({ "NullAway", "assignment.type.incompatible" })
     public void tearDown() {
         proof = null;
     }
@@ -165,6 +170,8 @@ public class TestApplyTaclet {
             "Wrong antecedent after imp_right_add");
         assertEquals(seq.succedent().getFirst().formula(), fma.sub(1),
             "Wrong succedent after imp_right_add");
+        // null Services is intentional: taclet is pure logic
+        @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
         ImmutableList<NoPosTacletApp> nfapp = goals.head().indexOfTaclets()
                 .getNoFindTaclet(new IHTacletFilter(true, ImmutableList.nil()), null);
         JTerm aimpb = TacletForTests.parseTerm("A -> B");

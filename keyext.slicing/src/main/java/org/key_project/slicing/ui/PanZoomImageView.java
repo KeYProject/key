@@ -59,6 +59,11 @@ public class PanZoomImageView extends JComponent
     /**
      * Construct a new image view for the given image and initial dimensions.
      * The component will react to resize events.
+     * <p>
+     * The UI calls below operate on {@code this} while the receiver is still under initialization
+     * (EISOP initialization check); safe here since the event listeners only fire after the
+     * constructor has completed (the timer lambda only runs once started, after the constructor),
+     * suppressed with scoped keys.
      *
      * @param img image to display
      * @param width width of the component

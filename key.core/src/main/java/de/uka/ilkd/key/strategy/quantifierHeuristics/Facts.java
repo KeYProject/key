@@ -51,6 +51,10 @@ final class Facts {
      * @param literals the literals that hold
      * @param services access to the theories
      */
+    // the constructor only calls helper methods that fill its own caches; the EISOP
+    // initialization check cannot model them, so the calls are suppressed
+    @SuppressWarnings({ "NullAway", "initialization.method.invocation.invalid",
+        "method.invocation.invalid" })
     Facts(ImmutableSet<JTerm> literals, Services services) {
         this.services = services;
         ImmutableSet<JTerm> computed = DefaultImmutableSet.nil();

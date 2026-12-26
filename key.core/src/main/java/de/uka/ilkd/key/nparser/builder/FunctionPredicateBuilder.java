@@ -4,7 +4,9 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.nparser.builder;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.ldt.JavaDLTheory;
@@ -46,20 +48,38 @@ public class FunctionPredicateBuilder extends DefaultBuilder {
         super(services, nss);
     }
 
+    /**
+     * The overridden declaration requires a non-null return type, but this implementation may
+     * legitimately return {@code null}; the difference is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public @Nullable Object visitFile(JavaKeYParser.FileContext ctx) {
         return accept(ctx.decls());
     }
 
+    /**
+     * The overridden declaration requires a non-null return type, but this implementation may
+     * legitimately return {@code null}; the difference is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "override.return.invalid", "return.type.incompatible",
+        "unchecked" }) // mapMapOf's
+    // parameterized varargs (List<? extends RuleContext>...) trigger a generic-array-creation
+    // warning that cannot be silenced at the helper (protected, non-final => no @SafeVarargs)
     @Override
-    @SuppressWarnings("unchecked") // mapMapOf's parameterized varargs (List<? extends
-    // RuleContext>...) trigger a generic-array-creation warning that cannot be silenced at the
-    // helper (protected, non-final => no @SafeVarargs)
     public Object visitDecls(JavaKeYParser.DeclsContext ctx) {
         mapMapOf(ctx.pred_decls(), ctx.func_decls(), ctx.transform_decls(), ctx.datatype_decls());
         return null;
     }
 
+    /**
+     * The overridden declaration requires a non-null return type, but this implementation may
+     * legitimately return {@code null}; the difference is suppressed with a scoped key. The
+     * parametric sort of a declared polymorphic datatype is guaranteed to be registered and is
+     * enforced non-null with an explicit check below.
+     */
+    @SuppressWarnings({ "override.return.invalid", "dereference.of.nullable",
+        "NullAway" })
     @Override
     public @Nullable Object visitDatatype_decl(JavaKeYParser.Datatype_declContext ctx) {
         // weigl: all datatypes are free ==> functions are unique!
@@ -152,6 +172,14 @@ public class FunctionPredicateBuilder extends DefaultBuilder {
         return null;
     }
 
+    /**
+     * The overridden declaration requires a non-null return type, but this implementation may
+     * legitimately return {@code null}; the difference is suppressed with a scoped key. The sort
+     * of a declared predicate parameter is guaranteed to be resolvable (asserted on access); the
+     * dereference is suppressed with scoped keys.
+     */
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible", "dereference.of.nullable",
+        "override.return.invalid" })
     @Override
     public @Nullable Object visitPred_decl(JavaKeYParser.Pred_declContext ctx) {
         String pred_name = accept(ctx.funcpred_name());
@@ -204,6 +232,14 @@ public class FunctionPredicateBuilder extends DefaultBuilder {
         return null;
     }
 
+    /**
+     * The overridden declaration requires a non-null return type, but this implementation may
+     * legitimately return {@code null}; the difference is suppressed with a scoped key. The return
+     * sort of a declared function is guaranteed to be resolvable (asserted on access); the
+     * dereference is suppressed with scoped keys.
+     */
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible", "dereference.of.nullable",
+        "override.return.invalid" })
     @Override
     public @Nullable Object visitFunc_decl(JavaKeYParser.Func_declContext ctx) {
         boolean unique = ctx.UNIQUE() != null;
@@ -263,6 +299,11 @@ public class FunctionPredicateBuilder extends DefaultBuilder {
     }
 
 
+    /**
+     * The overridden declaration requires a non-null return type, but this implementation may
+     * legitimately return {@code null}; the difference is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible", "override.return.invalid" })
     @Override
     public @Nullable Object visitTransform_decl(JavaKeYParser.Transform_declContext ctx) {
         Sort retSort = Objects.requireNonNull(

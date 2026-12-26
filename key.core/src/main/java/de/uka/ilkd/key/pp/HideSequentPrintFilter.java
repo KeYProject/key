@@ -35,6 +35,13 @@ public class HideSequentPrintFilter extends SearchSequentPrintFilter {
     }
 
     @Override
+    /**
+     * Filters the formatted formulas of the sequent, keeping those matching the search pattern.
+     * <p>
+     * The antecedent and succedent filter lists are re-initialized after the early returns below;
+     * the dereferences of the (nullable) list fields are suppressed with a scoped key.
+     */
+    @SuppressWarnings("dereference.of.nullable")
     protected void filterSequent() {
         Iterator<SequentFormula> it;
 

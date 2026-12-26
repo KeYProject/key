@@ -7,6 +7,7 @@ package de.uka.ilkd.key.speclang.njml;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.speclang.Contract;
@@ -24,6 +25,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Tests for issue #1253: an accessible clause at the start of a specification case is a clause of
  * that specification case. {@code Test.java} is the file attached to the issue.
  */
+// JUnit creates the test state before the tests run; the Initialization Checker cannot
+// see that lifecycle.
+@SuppressWarnings("initialization.static.field.uninitialized")
 class Issue1253Test {
     private static KeYEnvironment<?> env;
 

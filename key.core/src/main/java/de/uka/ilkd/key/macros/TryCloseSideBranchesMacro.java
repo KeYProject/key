@@ -91,6 +91,13 @@ public class TryCloseSideBranchesMacro extends TryCloseMacro {
         return super.applyTo(uic, proof, sideGoals, posInOcc, listener);
     }
 
+    /**
+     * Whether the given goal is a side goal of a branch that can be closed.
+     * <p>
+     * The branch label of a side goal is present when the goal came from symbolic execution; the
+     * dereference of the (nullable) label is suppressed with a scoped key.
+     */
+    @SuppressWarnings("dereference.of.nullable")
     private static boolean isSideGoal(Goal g) {
         Node node = g.node();
         while (node != null && node.getNodeInfo() != null

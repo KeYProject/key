@@ -7,7 +7,6 @@ package org.key_project.isabelletranslation.translation;
 import java.io.IOException;
 import java.util.Collection;
 import java.util.HashSet;
-import java.util.Objects;
 import java.util.Properties;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;

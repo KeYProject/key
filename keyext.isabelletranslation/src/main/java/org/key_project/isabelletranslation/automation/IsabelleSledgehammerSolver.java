@@ -12,6 +12,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
 import org.key_project.isabelletranslation.IsabelleTranslationSettings;
+import org.key_project.isabelletranslation.translation.IllegalFormulaException;
 
 import de.unruh.isabelle.control.Isabelle;
 import de.unruh.isabelle.control.IsabelleMLException;
@@ -161,7 +162,9 @@ public class IsabelleSledgehammerSolver implements IsabelleSolver {
     }
 
     @Override
-    public String getRawSolverOutput() {
+    public @Nullable String getRawSolverOutput() {
+        // the output is only recorded by the successful sledgehammer path; a timed-out solver has
+        // none yet and the information dialog renders an empty tab for it
         return rawOutput;
     }
 

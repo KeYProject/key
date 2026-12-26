@@ -48,6 +48,10 @@ public class ReferenceSearchButton extends JButton implements ActionListener, Ke
      * Construct a new button.
      *
      * @param mediator the mediator
+     *        <p>
+     *        The configuration calls below are made on {@code this} while the receiver is still
+     *        under initialization (EISOP initialization check); safe here since the members are
+     *        initialized above, suppressed with a scoped key.
      */
     @SuppressWarnings("nullness:method.invocation.invalid")
     public ReferenceSearchButton(KeYMediator mediator) {

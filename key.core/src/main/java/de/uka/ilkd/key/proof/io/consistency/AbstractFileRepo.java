@@ -271,6 +271,12 @@ public abstract class AbstractFileRepo implements FileRepo {
      *
      * @param savePath the target path of the ZIP archive
      * @throws IOException on IO errors, e.g. if the user has no permission to write at the path
+     *         <p>
+     *         Every file stored in the repository has a save name, and the open input stream is
+     *         always
+     *         present at the close site; the dereferences of the (nullable) save name and
+     *         (nullable)
+     *         input stream are suppressed with a scoped key.
      */
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public void saveProof(Path savePath) throws IOException {
@@ -389,6 +395,10 @@ public abstract class AbstractFileRepo implements FileRepo {
      *
      * @param keyFileContent a String containing the content of a .key/.proof file.
      * @return the modified content of the file with inserted "\classpath ..." declarations.
+     *         <p>
+     *         A class-path entry of the repository always maps to a save name; the dereference of
+     *         the
+     *         (nullable) save name is suppressed with a scoped key.
      */
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private String addClasspath(String keyFileContent) {
@@ -468,6 +478,14 @@ public abstract class AbstractFileRepo implements FileRepo {
     }
 
     @Override
+    /**
+     * Sets the base directory of this repository, reading in either the given directory or, for a
+     * file, its containing directory.
+     * <p>
+     * A base path that is a file always has a containing directory; the dereference of the
+     * (nullable) parent of the absolute path is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public void setBaseDir(Path path) {
         /*
          * Path can be a file or a directory. In case of a file the complete containing directory is
@@ -491,6 +509,10 @@ public abstract class AbstractFileRepo implements FileRepo {
 
     /**
      * Clears all data in the FileRepo and marks it as disposed.
+     * <p>
+     * The file and proof sets are deliberately set to {@code null} although their fields are
+     * non-null, so that all referenced objects become garbage-collectable; a disposed repo is never
+     * used again, hence the null assignments are safe and suppressed with a scoped key.
      */
     @SuppressWarnings({ "NullAway", "assignment.type.incompatible" })
     protected void dispose() {

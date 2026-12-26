@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.java.ast.statement;
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.java.*;
 import de.uka.ilkd.key.java.ast.*;
 import de.uka.ilkd.key.java.visitor.Visitor;
@@ -42,6 +44,10 @@ public class LabeledStatement extends JavaStatement
 
     /**
      * Constructor for the transformation of COMPOST ASTs to KeY.
+     * <p>
+     * The {@code computeEssentials(this)} call hands the partially constructed instance to a
+     * read-only utility that traverses the prefix chain without retaining it; the EISOP
+     * initialization check treats this as a {@code this}-escape and is suppressed scoped.
      *
      * @param children
      *        the children of this AST element as KeY classes. May contain: a Label (as
@@ -69,6 +75,10 @@ public class LabeledStatement extends JavaStatement
 
     /**
      * Labeled statement.
+     * <p>
+     * The {@code computeEssentials(this)} call hands the partially constructed instance to a
+     * read-only utility that traverses the prefix chain without retaining it; the EISOP
+     * initialization check treats this as a {@code this}-escape and is suppressed scoped.
      *
      * @param name
      *        an identifier.
@@ -87,6 +97,10 @@ public class LabeledStatement extends JavaStatement
 
     /**
      * Labeled statement.
+     * <p>
+     * The {@code computeEssentials(this)} call hands the partially constructed instance to a
+     * read-only utility that traverses the prefix chain without retaining it; the EISOP
+     * initialization check treats this as a {@code this}-escape and is suppressed scoped.
      *
      * @param id
      *        a Label.
@@ -176,7 +190,12 @@ public class LabeledStatement extends JavaStatement
      *
      * @return the string.
      */
-    public final String getName() {
+    // The label is always present (all constructors require a non-null Label), so the
+    // @Nullable return is defensive; the override cannot be widened to @NullMarked's @NonNull
+    // without rippling into NamedModelElement.getName(), whose contract cannot be widened
+    // without ripple (see TypeDeclaration.getName()).
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
+    public final @Nullable String getName() {
         return (name == null) ? null : name.toString();
     }
 
@@ -195,7 +214,12 @@ public class LabeledStatement extends JavaStatement
      *
      * @return the identifier.
      */
-    public ProgramElementName getProgramElementName() {
+    // The label of a labeled statement is always a ProgramElementName (all constructors
+    // require a non-null Label); the final null return is defensive for schema-variable
+    // labels. The override cannot be widened to the @NonNull contract of
+    // NamedProgramElement.getProgramElementName(), which cannot be widened without ripple.
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
+    public @Nullable ProgramElementName getProgramElementName() {
         if ((name instanceof ProgramElementName) || (name == null)) {
             return (ProgramElementName) name;
         }

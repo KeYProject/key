@@ -80,9 +80,7 @@ public class diff_match_patch {
         }
     }
 
-
     // DIFF FUNCTIONS
-
 
     /**
      * The data structure representing a diff is a Linked list of Diff objects:
@@ -1501,9 +1499,7 @@ public class diff_match_patch {
         return diffs;
     }
 
-
     // MATCH FUNCTIONS
-
 
     /**
      * Locate the best instance of 'pattern' in 'text' near 'loc'. Returns -1 if no match found.
@@ -1678,9 +1674,7 @@ public class diff_match_patch {
         return s;
     }
 
-
     // PATCH FUNCTIONS
-
 
     /**
      * Increase the context until it is unique, but don't let the pattern expand beyond
@@ -2262,7 +2256,6 @@ public class diff_match_patch {
         return patches;
     }
 
-
     /**
      * Class representing one diff operation.
      */
@@ -2339,7 +2332,6 @@ public class diff_match_patch {
             }
         }
     }
-
 
     /**
      * Class representing one patch operation.

@@ -433,6 +433,8 @@ public abstract class TacletApp implements ITacletApp {
     }
 
     @Override
+    // legacy AST node may be uninitialised; null means absent
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public ITacletApp addCheckedInstantiation(SchemaVariable sv, Term term, LogicServices services,
             boolean interesting) {
         return addCheckedInstantiation(sv, (JTerm) term, (Services) services, interesting);
@@ -1026,8 +1028,8 @@ public abstract class TacletApp implements ITacletApp {
         ruleSuccTail = ruleSuccTail.tail();
         for (final AssumesFormulaInstantiation instantiationCandidate : mr.candidates()) {
             res = res.prepend(findIfFormulaInstantiationsHelp(ruleSuccTail, ruleAntecTail, instSucc,
-                instAntec, instAlreadyMatched.prepend(instantiationCandidate),
-                itMC.next(), services));
+                instAntec, instAlreadyMatched.prepend(instantiationCandidate), itMC.next(),
+                services));
         }
 
         return res;

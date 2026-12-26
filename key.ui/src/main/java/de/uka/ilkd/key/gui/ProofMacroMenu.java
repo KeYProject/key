@@ -50,8 +50,10 @@ import static de.uka.ilkd.key.settings.FeatureSettings.createFeature;
  *
  * @author mattias ulbrich
  */
+@NullMarked
+// The constructor assembles the menu items; the Initialization Checker cannot model that pattern.
+@SuppressWarnings({ "method.invocation.invalid", "argument.type.incompatible" })
 public class ProofMacroMenu extends JMenu {
-
 
     private static final long serialVersionUID = -5946657022043894399L;
 
@@ -78,6 +80,13 @@ public class ProofMacroMenu extends JMenu {
      *
      * @param mediator the mediator of the current proof.
      * @param posInOcc the pos in occurrence, can be <code>null</code> if not available.
+     *
+     *        <p>
+     *        The ctor builds the menu items while the receiver is still under initialization
+     *        (EISOP initialization check); the feature listener only fires later and the newly
+     *        built items are added to the fully constructed menu, suppressed with a scoped key.
+     *        The receiver is also handed to the mediator for proof-dependent enabling, which only
+     *        takes effect once the menu is constructed, also under initialization.
      */
     // Workaround API for the proof-macro menu (KeYMediator doc: no replacement solution found yet).
     @SuppressWarnings({ "deprecation", "method.invocation.invalid",

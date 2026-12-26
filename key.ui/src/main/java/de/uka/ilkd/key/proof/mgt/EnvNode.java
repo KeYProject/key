@@ -46,7 +46,6 @@ public class EnvNode extends DefaultMutableTreeNode implements TaskTreeNode {
         return new Proof[0];
     }
 
-
     public void insertNode(TaskTreeModel model, MutableTreeNode parentNode) {
         model.insertNodeInto(this, parentNode, model.getChildCount(parentNode));
     }

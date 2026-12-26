@@ -7,6 +7,7 @@ package de.uka.ilkd.key.gui.testgen;
 import java.awt.event.ActionEvent;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import java.util.Objects;
 import javax.swing.*;
 
 import de.uka.ilkd.key.control.AutoModeListener;
@@ -22,6 +23,7 @@ import de.uka.ilkd.key.proof.*;
 import de.uka.ilkd.key.settings.DefaultSMTSettings;
 import de.uka.ilkd.key.settings.ProofIndependentSettings;
 import de.uka.ilkd.key.smt.SolverLauncherListener;
+import de.uka.ilkd.key.smt.solvertypes.SolverType;
 import de.uka.ilkd.key.smt.solvertypes.SolverTypes;
 import de.uka.ilkd.key.testgen.macros.SemanticsBlastingMacro;
 import de.uka.ilkd.key.testgen.smt.counterexample.AbstractCounterExampleGenerator;
@@ -42,6 +44,12 @@ public class CounterExampleAction extends MainWindowAction implements PropertyCh
     private static final String TOOLTIP_EXTRA = ". Install Z3 to enable this functionality!";
     private boolean haveZ3CE = false;
 
+    /**
+     * The setters below are called on {@code this} while the receiver is still under
+     * initialization (EISOP initialization check); safe here since all fields are set before
+     * the calls, suppressed with a scoped key.
+     */
+    @SuppressWarnings("nullness:method.invocation.invalid")
     public CounterExampleAction(MainWindow mainWindow) {
         super(mainWindow);
         setName(NAME);

@@ -7,6 +7,7 @@ package de.uka.ilkd.key.strategy;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.DefaultUserInterfaceControl;
 import de.uka.ilkd.key.control.KeYEnvironment;
@@ -30,7 +31,6 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -45,6 +45,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * {@link QueueRuleApplicationManagerWakeKeyTest} and
  * {@link QueueRuleApplicationManagerSelfWakeTest}.
  */
+// The fixtures are assigned in @BeforeAll; the Initialization Checker cannot see that lifecycle.
+@SuppressWarnings("initialization.static.field.uninitialized")
 public class ParkedBasesRuntimeTest {
 
     private static KeYEnvironment<DefaultUserInterfaceControl> env;

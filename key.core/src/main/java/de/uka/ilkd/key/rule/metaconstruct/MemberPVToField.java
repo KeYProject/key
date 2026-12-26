@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.rule.metaconstruct;
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.ldt.HeapLDT;
 import de.uka.ilkd.key.logic.JTerm;
@@ -25,7 +27,6 @@ public final class MemberPVToField extends AbstractTermTransformer {
         super(new Name("#memberPVToField"), 1);
     }
 
-
     @Override
     public JTerm transform(JTerm term, SVInstantiations svInst, Services services) {
         final HeapLDT heapLDT = Objects.requireNonNull(services.getTypeConverter().getHeapLDT(),
@@ -38,6 +39,7 @@ public final class MemberPVToField extends AbstractTermTransformer {
         } else if (heapLDT.getSortOfSelect(op) != null) {
             return term.sub(0).sub(2);
         } else {
+            // unreachable for well-formed terms: op is either a field variable or a select op
             assert false;
             return null;
         }

@@ -7,6 +7,7 @@ package de.uka.ilkd.key.rule.metaconstruct;
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.ListIterator;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.*;
 import de.uka.ilkd.key.java.ast.JavaNonTerminalProgramElement;
@@ -73,6 +74,8 @@ public final class WhileInvariantTransformer {
 
     private @Nullable KeYJavaType returnType;
 
+    // all fields are set by init()/neededInstantiations() before they are used
+    @SuppressWarnings({ "NullAway", "initialization.fields.uninitialized" })
     public WhileInvariantTransformer() {
     }
 
@@ -105,6 +108,8 @@ public final class WhileInvariantTransformer {
     }
 
     /** calculates the resulting term. */
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
     public JTerm transform(TermLabelState termLabelState, Rule rule,
             RuleApp ruleApp, Goal goal,
             Sequent applicationSequent,

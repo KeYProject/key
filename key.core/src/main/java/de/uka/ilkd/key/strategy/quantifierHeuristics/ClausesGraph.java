@@ -7,6 +7,7 @@ package de.uka.ilkd.key.strategy.quantifierHeuristics;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.ServiceCaches;
 import de.uka.ilkd.key.logic.op.Junctor;
@@ -51,6 +52,13 @@ public class ClausesGraph {
         return graph;
     }
 
+    /**
+     * The graph-construction helpers below operate on {@code this} while the receiver is still
+     * under initialization (EISOP initialization check); safe here because the fields they
+     * populate are assigned in sequence and only read after construction, suppressed with a
+     * scoped key.
+     */
+    @SuppressWarnings("method.invocation.invalid")
     private ClausesGraph(Term quantifiedFormula) {
         exVars = existentialVars(quantifiedFormula);
         clauses = computeClauses(TriggerUtils.discardQuantifiers(quantifiedFormula));

@@ -18,6 +18,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
+import java.util.Objects;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 import javax.swing.*;
@@ -319,7 +320,6 @@ public class SendFeedbackAction extends AbstractAction {
         }
     }
 
-
     private static class JavaSourceItem extends SendFeedbackItem {
         public JavaSourceItem() {
             super("Send Java source");
@@ -360,7 +360,6 @@ public class SendFeedbackAction extends AbstractAction {
             }
         }
     }
-
 
     private void saveZIP(String message) {
         try {
@@ -434,7 +433,6 @@ public class SendFeedbackAction extends AbstractAction {
         }
     }
 
-
     private void saveMetaDataToFile(File zipFile, String message) throws IOException {
         try (FileOutputStream fos = new FileOutputStream(zipFile)) {
             saveMetaData(fos, message);
@@ -467,7 +465,12 @@ public class SendFeedbackAction extends AbstractAction {
         this(parent, null);
     }
 
-    public SendFeedbackAction(final Window parent, final Throwable exception) {
+    /**
+     * The action-configuration setter is called on {@code this} while the receiver is still under
+     * initialization (EISOP initialization check); safe here, suppressed with a scoped key.
+     */
+    @SuppressWarnings("nullness:method.invocation.invalid")
+    public SendFeedbackAction(final Window parent, final @Nullable Throwable exception) {
         this.parent = parent;
         putValue(NAME, "Send feedback...");
         this.throwable = exception;

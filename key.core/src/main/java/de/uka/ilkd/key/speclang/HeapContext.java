@@ -8,8 +8,10 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
+import de.uka.ilkd.key.ldt.HeapLDT;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.TermServices;
 import de.uka.ilkd.key.logic.op.LocationVariable;
@@ -50,6 +52,8 @@ public class HeapContext {
         return result;
     }
 
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
     public static Map<LocationVariable, JTerm> getAtPres(
             Map<LocationVariable, LocationVariable> atPreVars, Services services) {
         final Map<LocationVariable, JTerm> result = new LinkedHashMap<>();

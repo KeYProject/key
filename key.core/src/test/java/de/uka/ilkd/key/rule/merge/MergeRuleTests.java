@@ -9,6 +9,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.Objects;
 import java.util.Set;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
@@ -432,6 +433,8 @@ public class MergeRuleTests {
      * @param macro The macro to execute.
      * @param node The node to execute the macro on.
      */
+    // null UserInterfaceControl is intentional: the macro runs headless
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     private void runMacro(AbstractProofMacro macro, Node node) {
         try {
             macro.applyTo(null, node, null, null);

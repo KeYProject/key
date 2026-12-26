@@ -7,6 +7,7 @@ package de.uka.ilkd.key.strategy.quantifierHeuristics;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 import de.uka.ilkd.key.java.Services;
@@ -42,6 +43,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 // most Code are copyed from Logic.TestUpdateFactory
 
+// The fixtures are assigned in @BeforeEach; the Initialization Checker cannot see that lifecycle.
+@SuppressWarnings("initialization.fields.uninitialized")
 public class TestTriggersSet {
 
     private Proof proof;
@@ -104,6 +107,9 @@ public class TestTriggersSet {
     // private Function pi;//ints->Formula
     private Goal g;
 
+    // JUnit initializes these fields per test (@BeforeEach); the Initialization Checker
+    // cannot see that lifecycle.
+    @SuppressWarnings("initialization.fields.uninitialized")
     public TestTriggersSet() {
         super();
     }

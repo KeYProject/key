@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.ldt;
 
 import java.math.BigInteger;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.expression.literal.RealLiteral;

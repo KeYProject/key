@@ -5,8 +5,10 @@
 package de.uka.ilkd.key.proof.io;
 
 import java.io.IOException;
+import java.io.OutputStream;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Objects;
 
 import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.proof.io.consistency.AbstractFileRepo;
@@ -40,6 +42,12 @@ public class ProofBundleSaver extends ProofSaver {
         super(proof, saveFile);
     }
 
+    /**
+     * Stores the proof bundle in a ZIP archive at the given file path.
+     * <p>
+     * The init config of the proof to save is always present; the dereference of the (nullable)
+     * init config is suppressed with a scoped key.
+     */
     @Override
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     protected void save(Path file) throws IOException {

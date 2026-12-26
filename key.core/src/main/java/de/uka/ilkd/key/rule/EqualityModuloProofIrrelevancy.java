@@ -560,6 +560,8 @@ public class EqualityModuloProofIrrelevancy {
      * @param that the second ITacletApp
      * @return true if both arguments are equal modulo proof irrelevancy
      */
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
     public static boolean equalsModProofIrrelevancy(TacletApp _this, TacletApp that) {
         if (_this == that) {
             return true;
@@ -592,6 +594,8 @@ public class EqualityModuloProofIrrelevancy {
      * @param app the {@link TacletApp} for which to compute the hash
      * @return the hash code modulo proof irrelevancy for the given argument
      */
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
     public static int hashCodeModProofIrrelevancy(TacletApp app) {
         return Objects.hash(
             EqualsModProofIrrelevancyUtil.hashCodeImmutableList(app.assumesFormulaInstantiations(),

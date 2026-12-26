@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.speclang;
 
 import java.nio.file.Path;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.JavaInfo;
 import de.uka.ilkd.key.java.Services;
@@ -39,6 +40,9 @@ import static org.junit.jupiter.api.Assertions.*;
  *
  * @author Julian Wiesler
  */
+// JUnit creates the test state before the tests run; the Initialization Checker cannot
+// see that lifecycle.
+@SuppressWarnings("initialization.field.uninitialized")
 public class SetStatementTest {
     /**
      * the filename of the key file which is needed to create Services and JavaInfo

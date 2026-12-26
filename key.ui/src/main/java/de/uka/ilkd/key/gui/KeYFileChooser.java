@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.gui;
 
 import java.awt.Component;
+import java.awt.Container;
 import java.io.File;
 import java.util.List;
 import java.util.Locale;
@@ -97,8 +98,8 @@ public final class KeYFileChooser extends JFileChooser {
     public static final FileFilter PROOF_BUNDLE_FILTER =
         new FileNameExtensionFilter("proof bundles (.zproof)", "zproof");
 
-    /** The Constant for the home directory. */
-    private final static File HOME_DIR = IOUtil.getHomeDirectory();
+    /** The Constant for the home directory; {@code null} if the home directory is not available. */
+    private final static @Nullable File HOME_DIR = IOUtil.getHomeDirectory();
 
     /** indicates whether the dialog is used for saving or loading */
     private boolean saveDialog;
@@ -240,7 +241,6 @@ public final class KeYFileChooser extends JFileChooser {
         } else {
             resetFile = selectedFile;
         }
-
 
         setSelectedFile(resetFile);
         setSaveDialog(true);

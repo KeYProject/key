@@ -267,7 +267,11 @@ public abstract class AbstractBlockContractRule extends AbstractAuxiliaryContrac
             return new BlockContractHint("Validity Branch", excVar);
         }
 
-        public ProgramVariable getExceptionalVariable() {
+        /**
+         * Returns the exception variable the validity branch catch clause binds, or {@code null}
+         * for the usage branch (which has no catch clause).
+         */
+        public @Nullable ProgramVariable getExceptionalVariable() {
             return excVar;
         }
 

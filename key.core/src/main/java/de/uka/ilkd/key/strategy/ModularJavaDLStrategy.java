@@ -60,6 +60,9 @@ public class ModularJavaDLStrategy extends JavaAbstractFeatureStrategy {
     /// the conflict-resolution cost dispatcher; kept for {@link #costRuleSetDispatchers}
     private final RuleSetDispatchFeature conflictCostDispatcher;
 
+    // the constructor only calls helper methods that fill its own caches; the EISOP
+    // initialization check cannot model them, so the calls are suppressed
+    @SuppressWarnings({ "initialization.method.invocation.invalid", "method.invocation.invalid" })
     public ModularJavaDLStrategy(Proof proof, List<ComponentStrategy<Goal>> componentStrategies,
             StrategyProperties properties) {
         super(proof);

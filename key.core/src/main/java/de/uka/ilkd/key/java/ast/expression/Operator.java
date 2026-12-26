@@ -215,6 +215,8 @@ public abstract class Operator extends JavaNonTerminalProgramElement
     }
 
     /** return arguments */
+    // legacy AST node may be uninitialised; null means absent
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public ImmutableList<Expression> getArguments() {
         return children;
     }

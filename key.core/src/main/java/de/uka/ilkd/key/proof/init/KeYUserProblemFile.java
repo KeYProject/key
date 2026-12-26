@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.net.URISyntaxException;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.logic.UserInputValidator;
@@ -84,7 +85,8 @@ public final class KeYUserProblemFile extends KeYFile implements ProofOblInput {
      * @param file the file tp read from
      * @param fileRepo the fileRepo which will store the file
      * @param monitor the possibly <tt>null</tt> monitor for progress
-     * @param profile the KeY profile under which to load
+     * @param profile the KeY profile under which to load, or {@code null} to respect the profile
+     *        declared in the file (see {@link #getProfile()})
      * @param compressed {@code true} iff the file is compressed
      */
     public KeYUserProblemFile(String name, Path file, FileRepo fileRepo,
@@ -96,6 +98,13 @@ public final class KeYUserProblemFile extends KeYFile implements ProofOblInput {
     // public interface
     // -------------------------------------------------------------------------
 
+    /**
+     * Reads the key file, its in-code specifications, contracts and rules, accumulating warnings.
+     * <p>
+     * The init config of a fully opened problem file is asserted present below, and the settings
+     * and preference lookups in between do not change it; the dereferences of the (nullable) init
+     * config are suppressed with a scoped key.
+     */
     @Override
     @SuppressWarnings("dereference.of.nullable")
     public ImmutableSet<PositionedString> read() throws ProofInputException {
@@ -115,6 +124,7 @@ public final class KeYUserProblemFile extends KeYFile implements ProofOblInput {
         warnings = warnings.union(super.readExtendedSignature());
 
         // read in-code specifications
+        // A user problem file declares no \include files: pass an empty list (as previously null).
         SLEnvInput slEnvInput = new SLEnvInput(readJavaPath(), readClassPath(), readBootClassPath(),
             getProfile(), List.of());
         slEnvInput.setInitConfig(Objects.requireNonNull(initConfig, "InitConfig not set."));
@@ -172,6 +182,13 @@ public final class KeYUserProblemFile extends KeYFile implements ProofOblInput {
         return getProblemFinder().getProofObligation();
     }
 
+    /**
+     * Builds and returns the proof aggregate for this problem file.
+     * <p>
+     * The init config of a fully opened problem file is asserted present and set before the proof
+     * is constructed; the dereference of the (nullable) init config is suppressed with a scoped
+     * key.
+     */
     @Override
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public ProofAggregate getPO() {

@@ -7,6 +7,7 @@ package de.uka.ilkd.key.speclang.njml;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Stream;
 
 import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLMethodDecl;

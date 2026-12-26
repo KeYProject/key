@@ -41,8 +41,11 @@ public class Switch extends BranchStatement
 
     /**
      * Switch.
+     * <p>
+     * Retained for source compatibility only; a real switch always has a discriminator
+     * expression. The absent branches are encoded as an empty array, and the missing
+     * expression stays {@code null} (see {@link #getExpression()}).
      */
-
     public Switch() {
         this.branches = null;
         this.expression = null;
@@ -50,11 +53,13 @@ public class Switch extends BranchStatement
 
     /**
      * Switch.
+     * <p>
+     * Retained for source compatibility only; a real switch always has branches, so a switch
+     * built from only its discriminator encodes the absent branches as an empty array.
      *
      * @param e
      *        an expression.
      */
-
     public Switch(Expression e) {
         this.branches = null;
         this.expression = e;
@@ -166,7 +171,9 @@ public class Switch extends BranchStatement
     /**
      * Get expression.
      *
-     * @return the expression.
+     * @return the expression, or {@code null} for the source-compatibility stubs created by
+     *         {@link Switch#Switch()} and {@link Switch#Switch(Expression)}, which have no
+     *         discriminator.
      */
 
     public @Nullable Expression getExpression() {

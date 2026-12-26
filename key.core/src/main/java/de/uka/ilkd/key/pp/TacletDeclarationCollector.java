@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.Set;
 
 import de.uka.ilkd.key.java.ast.ProgramElement;
+import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.visitor.JavaASTWalker;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.JavaBlock;
@@ -30,6 +31,7 @@ import de.uka.ilkd.key.rule.metaconstruct.ProgramTransformer;
 import org.key_project.logic.Term;
 import org.key_project.logic.op.sv.SchemaVariable;
 import org.key_project.logic.sort.Sort;
+import org.key_project.prover.rules.Trigger;
 import org.key_project.prover.rules.VariableCondition;
 import org.key_project.prover.rules.conditions.NewDependingOn;
 import org.key_project.prover.rules.conditions.NotFreeIn;
@@ -60,6 +62,8 @@ public final class TacletDeclarationCollector {
      * @return the schema variables occurring in the taclet, including varconds, triggers and
      *         variable conditions
      */
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("dereference.of.nullable")
     public static Set<SchemaVariable> collectSchemaVars(Taclet taclet) {
         Set<SchemaVariable> result = new LinkedHashSet<>();
 
@@ -212,7 +216,9 @@ public final class TacletDeclarationCollector {
             Collections.newSetFromMap(new IdentityHashMap<>()));
     }
 
-    private static void collectSchemaVarsFromObject(Object object,
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
+    private static void collectSchemaVarsFromObject(@Nullable Object object,
             Set<SchemaVariable> result, Set<Object> visited) {
         if (object == null || visited.contains(object)) {
             return;
@@ -267,7 +273,9 @@ public final class TacletDeclarationCollector {
             Collections.newSetFromMap(new IdentityHashMap<>()));
     }
 
-    private static void collectGenericSortsFromObject(Object object,
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
+    private static void collectGenericSortsFromObject(@Nullable Object object,
             Set<GenericSort> result, Set<Object> visited) {
         if (object == null || visited.contains(object)) {
             return;

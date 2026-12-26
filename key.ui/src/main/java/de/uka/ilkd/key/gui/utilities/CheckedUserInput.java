@@ -26,8 +26,6 @@ import org.jspecify.annotations.Nullable;
 public class CheckedUserInput extends JPanel {
     private static final long serialVersionUID = 1L;
 
-
-
     public interface CheckedUserInputInspector {
 
         String NO_USER_INPUT = " ";
@@ -39,7 +37,6 @@ public class CheckedUserInput extends JPanel {
          */
         @Nullable
         String check(String toBeChecked);
-
 
     }
 
@@ -68,6 +65,13 @@ public class CheckedUserInput extends JPanel {
 
     }
 
+    /**
+     * The ctor builds the panel and its children while the receiver is still under initialization
+     * (EISOP initialization check); the document listener of the input field only fires after
+     * construction completes, suppressed with scoped keys.
+     */
+    @SuppressWarnings({ "nullness:method.invocation.invalid",
+        "nullness:argument.type.incompatible" })
     public CheckedUserInput(CheckedUserInputInspector inspector, boolean showInformation) {
         this.inspector = inspector;
         this.setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
@@ -82,7 +86,6 @@ public class CheckedUserInput extends JPanel {
         pane.setMinimumSize(dim);
         this.add(horzBox);
         this.add(Box.createVerticalStrut(2));
-
 
         if (showInformation) {
             horzBox = Box.createHorizontalBox();
@@ -117,7 +120,6 @@ public class CheckedUserInput extends JPanel {
         return detailScrollPane;
     }
 
-
     private TrafficLight getTrafficLight() {
         if (trafficLight == null) {
             trafficLight = new TrafficLight(10);
@@ -140,8 +142,6 @@ public class CheckedUserInput extends JPanel {
         }
         return infoBox;
     }
-
-
 
     private JTextPane getInputFieldForFormula() {
         if (inputFieldForFormula == null) {
@@ -182,7 +182,6 @@ public class CheckedUserInput extends JPanel {
     public void addListener(CheckedUserInputListener listener) {
         listeners.add(listener);
     }
-
 
     public void removeListener(CheckedUserInputListener listener) {
         listeners.remove(listener);
@@ -240,8 +239,6 @@ public class CheckedUserInput extends JPanel {
         }
         return null;
     }
-
-
 
     public static void main(String[] args) {
         showAsDialog("Checked user input embedded in a dialog.", "type 'test'",

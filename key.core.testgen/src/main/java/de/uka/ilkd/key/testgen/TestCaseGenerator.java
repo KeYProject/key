@@ -16,6 +16,7 @@ import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.declaration.MethodDeclaration;
 import de.uka.ilkd.key.java.ast.declaration.ParameterDeclaration;
+import de.uka.ilkd.key.java.ast.declaration.Throws;
 import de.uka.ilkd.key.java.ast.reference.TypeReference;
 import de.uka.ilkd.key.ldt.HeapLDT;
 import de.uka.ilkd.key.logic.JTerm;
@@ -24,6 +25,7 @@ import de.uka.ilkd.key.logic.op.JFunction;
 import de.uka.ilkd.key.logic.op.ObserverFunction;
 import de.uka.ilkd.key.logic.op.ProgramVariable;
 import de.uka.ilkd.key.logic.sort.ArraySort;
+import de.uka.ilkd.key.proof.JavaModel;
 import de.uka.ilkd.key.proof.Node;
 import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.settings.ProofIndependentSettings;
@@ -111,6 +113,12 @@ public class TestCaseGenerator {
 
     private final TestGenerationSettings settings;
 
+    /**
+     * The {@code getOracleAssertion} call below is made on {@code this} while the receiver is
+     * still under initialization (EISOP initialization check); safe here since all fields are
+     * assigned before the call, suppressed with a scoped key.
+     */
+    @SuppressWarnings("method.invocation.invalid")
     public TestCaseGenerator(Proof proof, TestGenerationSettings settings, TGReporter log) {
         this.reporter = log;
         this.settings = settings;

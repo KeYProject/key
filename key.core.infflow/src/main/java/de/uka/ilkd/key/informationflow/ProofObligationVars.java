@@ -122,6 +122,7 @@ public class ProofObligationVars {
      * Build variable for try statement.
      *
      * @param services the services object.
+     * @param tb the term builder.
      * @return the generated variable.
      */
     private JTerm buildExceptionParameter(Services services) {

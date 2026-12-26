@@ -37,6 +37,12 @@ class SolverOptions extends SettingsPanel implements SettingsProvider {
     private final JTextField solverInstalled;
     private final JSpinner solverTimeout;
 
+    /**
+     * The ctor builds all fields while the receiver is still under initialization (EISOP
+     * initialization check); the components are only used after construction completes,
+     * suppressed with a scoped key.
+     */
+    @SuppressWarnings("nullness:method.invocation.invalid")
     public SolverOptions(SolverType solverType) {
         this.setName(solverType.getName());
         this.solverType = solverType;
@@ -144,7 +150,6 @@ class SolverOptions extends SettingsPanel implements SettingsProvider {
             SMTSettingsProvider.INFO_SOLVER_COMMAND, e -> {
             });
     }
-
 
     protected JTextField createSolverInstalled() {
         final boolean installed = solverType.isInstalled(true);

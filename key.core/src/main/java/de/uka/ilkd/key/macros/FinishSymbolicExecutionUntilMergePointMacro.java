@@ -6,6 +6,7 @@ package de.uka.ilkd.key.macros;
 
 import java.util.HashSet;
 import java.util.LinkedList;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.UserInterfaceControl;
 import de.uka.ilkd.key.java.*;
@@ -115,6 +116,12 @@ public class FinishSymbolicExecutionUntilMergePointMacro extends StrategyProofMa
         return new FilterSymbexStrategy(Objects.requireNonNull(proof.getActiveStrategy()));
     }
 
+    /**
+     * The macro may run headless with a null {@link UserInterfaceControl} (e.g. when started from
+     * tests); the single-step macro and the prover core tolerate that, hence the scoped
+     * suppression.
+     */
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     @Override
     protected void doPostProcessing(Proof proof) {
         // This hack was introduced since in a "while loop with break"

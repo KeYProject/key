@@ -46,8 +46,10 @@ import de.uka.ilkd.key.logic.label.OriginTermLabel;
 import de.uka.ilkd.key.logic.op.IProgramMethod;
 import de.uka.ilkd.key.pp.Range;
 import de.uka.ilkd.key.proof.Node;
+import de.uka.ilkd.key.proof.NodeInfo;
 import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.proof.ProofJavaSourceCollection;
+import de.uka.ilkd.key.proof.init.InitConfig;
 import de.uka.ilkd.key.proof.io.consistency.FileRepo;
 import de.uka.ilkd.key.settings.ProofIndependentSettings;
 
@@ -142,7 +144,7 @@ public final class SourceView extends JComponent {
     private final TabbedPane tabPane = new TabbedPane();
 
     /**
-     * Currently selected file.
+     * Currently selected file, or {@code null} if no tab is selected.
      */
     private URI selectedFile = null;
 
@@ -251,7 +253,6 @@ public final class SourceView extends JComponent {
                 }
             });
         }
-
 
     }
 
@@ -753,6 +754,9 @@ public final class SourceView extends JComponent {
                     @Override
                     public void subtreeEntered(JTerm subtreeRoot) {
                         if (subtreeRoot.javaBlock() != null) {
+                            // The mediator's services are fully initialized before any source
+                            // view is shown; the guard makes the (crash-equivalent) NPE explicit
+                            // for the theoretical uninitialized case.
                             JavaASTVisitor visitor =
                                 new JavaASTVisitor(subtreeRoot.javaBlock().program(),
                                     Objects.requireNonNull(
@@ -915,7 +919,9 @@ public final class SourceView extends JComponent {
          */
         private final JTextPane textPane = new JTextPane() {
             @Override
-            public String getToolTipText(MouseEvent mouseEvent) {
+            @SuppressWarnings("override.return.invalid")
+            // Swing permits a null tooltip, which means "no tooltip"
+            public @Nullable String getToolTipText(MouseEvent mouseEvent) {
                 if (!ProofIndependentSettings.DEFAULT_INSTANCE.getViewSettings()
                         .isShowSourceViewTooltips()) {
                     return null;
@@ -954,6 +960,14 @@ public final class SourceView extends JComponent {
         private final SourceHighlightDocument doc =
             new SourceHighlightDocument(new JavaJMLEditorLexer());
 
+        /**
+         * The tab assigns {@code lineInformation} via {@code initLineInfo()} and configures the
+         * scroll pane while the receiver is still under initialization (EISOP initialization
+         * check); the effects only take place after construction completes, suppressed with
+         * scoped keys.
+         */
+        @SuppressWarnings({ "initialization.fields.uninitialized",
+            "method.invocation.invalid", "NullAway" })
         private Tab(URI fileURI, InputStream stream) {
             this.absoluteFileName = fileURI;
             this.simpleFileName = extractFileName(fileURI);
@@ -1313,7 +1327,7 @@ public final class SourceView extends JComponent {
 
         /**
          *
-         * @param tag the new tag wrapped by this object.
+         * @param tag the new tag wrapped by this object, or {@code null} to remove the tag
          *
          * @see Highlighter#addHighlight(int, int, HighlightPainter)
          * @see Highlighter#changeHighlight(Object, int, int)
@@ -1329,7 +1343,7 @@ public final class SourceView extends JComponent {
 
         /**
          *
-         * @return the tag wrapped by this object.
+         * @return the tag wrapped by this object, or {@code null} if no tag is stored
          *
          * @see Highlighter#addHighlight(int, int, HighlightPainter)
          * @see Highlighter#changeHighlight(Object, int, int)

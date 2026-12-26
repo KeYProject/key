@@ -39,6 +39,14 @@ public class Config {
     /** the listeners to this Config */
     private final List<ConfigChangeListener> listenerList = new ArrayList<>(5);
 
+    /**
+     * The ctor reads the initial sizes and the defaults while the receiver is still under
+     * initialization (EISOP initialization check); the reads only access the global view
+     * settings, and the change event bound to the under-construction receiver is only fired
+     * after construction completes, suppressed with scoped keys.
+     */
+    @SuppressWarnings({ "nullness:method.invocation.invalid",
+        "nullness:argument.type.incompatible", "nullness:assignment.type.incompatible" })
     private Config() {
         setDefaultFonts();
     }
@@ -95,7 +103,6 @@ public class Config {
         UIManager.put(KEY_FONT_PROOF_LIST_VIEW,
             new FontUIResource("Default", Font.PLAIN, (int) (sizeFactor * SIZES[2])));
     }
-
 
     public void addConfigChangeListener(ConfigChangeListener listener) {
         synchronized (listenerList) {

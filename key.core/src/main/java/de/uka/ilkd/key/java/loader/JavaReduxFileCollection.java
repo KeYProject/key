@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.Objects;
 import java.util.stream.Stream;
 
 import de.uka.ilkd.key.java.JavaService;
@@ -126,6 +127,13 @@ public class JavaReduxFileCollection implements FileCollection {
 
     }
 
+    /**
+     * Returns the URIs of all redux Java resources of this collection.
+     * <p>
+     * The resource file of a redux Java class is always resolvable through the resource manager;
+     * the dereference of the (nullable) resource file is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public Stream<URI> getResources() {
         return resources.stream()
                 .map(it -> {
@@ -197,6 +205,10 @@ public class JavaReduxFileCollection implements FileCollection {
             }
         }
 
+        /**
+         * The current URL of an opened redux class is set before the walker is used; the
+         * dereference of the (nullable) URL is suppressed with a scoped key.
+         */
         @Override
         @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
         public Path getCurrentLocation() {
@@ -225,6 +237,11 @@ public class JavaReduxFileCollection implements FileCollection {
             return true;
         }
 
+        /**
+         * The overridden declaration requires a non-null return type, but this implementation may
+         * legitimately return {@code null}; the difference is suppressed with a scoped key.
+         */
+        @SuppressWarnings({ "NullAway", "override.return.invalid" })
         @Override
         public @Nullable String getRelativeLocation() {
             return null;

@@ -37,12 +37,20 @@ public class ExtensionManager extends SettingsPanel implements SettingsProvider 
     private HashMap<JCheckBox, Extension<?>> map;
     private String keywords = "";
 
+    /**
+     * Creates the extension settings panel.
+     *
+     * <p>
+     * The panel sets its header texts and rebuilds its extension list while the receiver is still
+     * under initialization (EISOP initialization check); the settings only materialize once the
+     * panel is shown after construction, suppressed with a scoped key.
+     */
+    @SuppressWarnings("nullness:method.invocation.invalid")
     public ExtensionManager() {
         setHeaderText("Extension Settings");
         setSubHeaderText("Settings will be applied on next restart");
         lblSubhead.setIcon(IconFactory.WARNING_INCOMPLETE.get());
         lblSubhead.setBackground(Color.orange.darker());
-
 
         JLabel lblExplainExperimental =
             new JLabel("<html>The flask marks extensions " + "that are only available, <br>"

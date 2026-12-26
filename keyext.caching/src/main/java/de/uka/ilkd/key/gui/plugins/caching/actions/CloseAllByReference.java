@@ -13,6 +13,7 @@ import de.uka.ilkd.key.core.KeYMediator;
 import de.uka.ilkd.key.gui.MainWindow;
 import de.uka.ilkd.key.gui.actions.KeyAction;
 import de.uka.ilkd.key.gui.plugins.caching.CachingExtension;
+import de.uka.ilkd.key.proof.Goal;
 import de.uka.ilkd.key.proof.Node;
 import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.proof.reference.ClosedBy;
@@ -45,6 +46,10 @@ public class CloseAllByReference extends KeyAction {
      *
      * @param mediator the mediator
      * @param proof the proof
+     *        <p>
+     *        The setters below are called on {@code this} while the receiver is still under
+     *        initialization (EISOP initialization check); safe here since all fields are set
+     *        before the calls, suppressed with a scoped key.
      */
     // Swing glue: configures the action during construction; benign.
     @SuppressWarnings("method.invocation.invalid")

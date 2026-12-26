@@ -7,6 +7,7 @@ package de.uka.ilkd.key.smt.lang;
 
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Objects;
 
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
@@ -30,6 +31,12 @@ public class SMTTermCall extends SMTTerm {
 
 
 
+    /**
+     * Storing the under-construction {@code this} as the parent back-pointer of already-constructed
+     * children is inherent to the design; the checker cannot express the circular link, so it is
+     * suppressed with a scoped key.
+     */
+    @SuppressWarnings("initialization.invalid.field.write.initialized")
     public SMTTermCall(SMTFunction func, List<SMTTerm> args) {
 
         if (func == null) {
@@ -43,6 +50,12 @@ public class SMTTermCall extends SMTTerm {
         }
     }
 
+    /**
+     * Storing the under-construction {@code this} as the parent back-pointer of already-constructed
+     * children is inherent to the design; the checker cannot express the circular link, so it is
+     * suppressed with a scoped key.
+     */
+    @SuppressWarnings("initialization.invalid.field.write.initialized")
     public SMTTermCall(SMTFunction func, SMTTerm arg) {
 
         if (func == null) {
@@ -135,7 +148,12 @@ public class SMTTermCall extends SMTTerm {
         return false;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     * <p>
+     * The function name of a term call is set whenever the call is constructed; the dereference
+     * of the (nullable) function id is suppressed with a scoped key.
+     */
     @Override
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public boolean occurs(String id) {
@@ -298,6 +316,10 @@ public class SMTTermCall extends SMTTerm {
     // return true;
     // }
 
+    /**
+     * The function name of a term call is set whenever the call is constructed; the dereference
+     * of the (nullable) function id is suppressed with a scoped key.
+     */
     @Override
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public int hashCode() {

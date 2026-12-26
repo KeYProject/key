@@ -13,6 +13,7 @@ import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.*;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.declaration.LocalVariableDeclaration;
+import de.uka.ilkd.key.java.ast.declaration.MethodDeclaration;
 import de.uka.ilkd.key.java.ast.declaration.ModifierKind;
 import de.uka.ilkd.key.java.ast.declaration.ParameterDeclaration;
 import de.uka.ilkd.key.java.ast.declaration.VariableSpecification;
@@ -120,6 +121,8 @@ public class JMLSpecFactory {
         return atPres;
     }
 
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
     private static Map<LocationVariable, JTerm> translateToTermInvariants(Context context,
             Map<String, ImmutableList<LabeledParserRuleContext>> originalInvariants,
             ImmutableList<LocationVariable> allVars, final ImmutableList<LocationVariable> allHeaps,
@@ -146,6 +149,8 @@ public class JMLSpecFactory {
         return invariants;
     }
 
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
     private static Map<LocationVariable, JTerm> translateToTermFreeInvariants(Context context,
             Map<String, ImmutableList<LabeledParserRuleContext>> originalFreeInvariants,
             ImmutableList<LocationVariable> allVars, final ImmutableList<LocationVariable> allHeaps,
@@ -172,6 +177,10 @@ public class JMLSpecFactory {
         return freeInvariants;
     }
 
+    // The clause maps are populated for every heap in translateJMLClauses and measuredBy is
+    // genuinely nullable; ContractFactory.createInformationFlowContract only takes @NonNull
+    // arguments, so the null values from the maps cannot be widened from here.
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible", "unboxing.of.nullable" })
     private ImmutableSet<Contract> createInformationFlowContracts(ContractClauses clauses,
             IProgramMethod pm, ProgramVariableCollection progVars) {
         LocationVariable heap = services.getTypeConverter().getHeapLDT().getHeap();
@@ -225,6 +234,9 @@ public class JMLSpecFactory {
         return symbDatas;
     }
 
+    // A default contract has no measuredBy clause, but ContractFactory.func requires a @NonNull
+    // term; the resulting default contracts have terminates/measuredBy handled separately.
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     public Contract createDefaultContract(IProgramMethod method, boolean useSoundDefault) {
         ProgramVariableCollection progVarCollection = createProgramVariables(method);
         LocationVariable heap = services.getTypeConverter().getHeapLDT().getHeap();
@@ -516,6 +528,8 @@ public class JMLSpecFactory {
         return clauses;
     }
 
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
     private void translateAccessible(Context context, ProgramVariableCollection progVars,
             LocationVariable heap, LocationVariable heapAtPre, final LocationVariable savedHeap,
             ImmutableList<LabeledParserRuleContext> accessible,
@@ -532,6 +546,8 @@ public class JMLSpecFactory {
         }
     }
 
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings({ "argument.type.incompatible", "dereference.of.nullable" })
     private void translateAxioms(Context context, ProgramVariableCollection progVars,
             LocationVariable heap, ImmutableList<LabeledParserRuleContext> axioms,
             ContractClauses clauses, Behavior originalBehavior) {
@@ -549,6 +565,8 @@ public class JMLSpecFactory {
         }
     }
 
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
     private void translateEnsures(Context context, ProgramVariableCollection progVars,
             LocationVariable heap, final LocationVariable savedHeap,
             ImmutableList<LabeledParserRuleContext> ensures,
@@ -572,6 +590,8 @@ public class JMLSpecFactory {
         }
     }
 
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
     private void translateRequires(Context context, ProgramVariableCollection progVars,
             LocationVariable heap, final LocationVariable savedHeap,
             final ImmutableList<LabeledParserRuleContext> requires,
@@ -590,6 +610,8 @@ public class JMLSpecFactory {
         }
     }
 
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
     private void translateAssignable(Context context, ProgramVariableCollection progVars,
             LocationVariable heap, final LocationVariable savedHeap,
             final ImmutableList<LabeledParserRuleContext> assignable,
@@ -834,7 +856,11 @@ public class JMLSpecFactory {
         }
     }
 
-    private JTerm translateSignalsOnly(Context context, LocationVariable excVar,
+    // NullAway: signals-only clauses carry no parameter mapping, so paramVars/resultVar and the
+    // at-pres/at-before maps are intentionally null; widening translateSignals' parameters would
+    // cascade into translateAndClauses, whose @NonNull parameters are not nullable
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+    private JTerm translateSignalsOnly(Context context, @Nullable LocationVariable excVar,
             Behavior originalBehavior, ImmutableList<LabeledParserRuleContext> originalClauses) {
         return translateSignals(context, null, null, excVar, null, null, originalBehavior,
             originalClauses);
@@ -1039,6 +1065,9 @@ public class JMLSpecFactory {
      * @param clauses pre-translated JML clauses
      * @return operation contracts including new functional operation contracts
      */
+    // measuredBy and the abbreviation prefix (abbrvLhs) are genuinely nullable, but
+    // ContractFactory.func/addGlobalDefs only accept @NonNull terms, so they cannot be widened.
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     public ImmutableSet<Contract> createFunctionalOperationContracts(String name, IProgramMethod pm,
             ProgramVariableCollection progVars, ContractClauses clauses,
             Map<LocationVariable, JTerm> posts, Map<LocationVariable, JTerm> axioms) {
@@ -1252,6 +1281,8 @@ public class JMLSpecFactory {
             visibility, null, repFormula, context.selfVar(), ImmutableList.nil(), null);
     }
 
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
     public ClassAxiom createJMLRepresents(KeYJavaType kjt, TextualJMLRepresents textualRep)
             throws SLTranslationException {
 

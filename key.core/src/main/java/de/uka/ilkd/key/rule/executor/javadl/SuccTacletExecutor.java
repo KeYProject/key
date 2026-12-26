@@ -32,6 +32,10 @@ public class SuccTacletExecutor extends FindTacletExecutor {
     /**
      * {@inheritDoc}
      */
+    // The base addToAntec/addToSucc document a "null for head" position; the calls below pass
+    // {@code null} or the (possibly absent) whereToAdd position deliberately, although the base
+    // parameters are declared @NonNull.
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     @Override
     protected void applyReplacewith(TacletGoalTemplate gt, TermLabelState termLabelState,
             SequentChangeInfo currentSequent,
@@ -45,6 +49,8 @@ public class SuccTacletExecutor extends FindTacletExecutor {
                 services, termLabelState,
                 new TacletLabelHint(TacletOperation.REPLACE_AT_SUCCEDENT, replWith));
             if (!replWith.antecedent().isEmpty()) {
+                // The base addToAntec documents a "null for head" position; adding the replaced
+                // formulas at the head of the antecedent is intended here.
                 addToAntec(replWith.antecedent(), currentSequent, null, posOfFind, matchCond, goal,
                     ruleApp, services, termLabelState,
                     new TacletLabelHint(TacletOperation.REPLACE_TO_ANTECEDENT, replWith));
@@ -61,6 +67,8 @@ public class SuccTacletExecutor extends FindTacletExecutor {
             SequentChangeInfo currentSequent,
             @Nullable PosInOccurrence whereToAdd, PosInOccurrence posOfFind,
             MatchResultInfo matchCond, Goal goal, TacletApp ruleApp, Services services) {
+        // The base addToAntec/addToSucc document a "null for head" position; whereToAdd (possibly
+        // null) and null are the intended positions for the added semisequents.
         addToAntec(add.antecedent(), currentSequent, null, posOfFind, matchCond, goal, ruleApp,
             services, termLabelState,
             new TacletLabelHint(TacletOperation.ADD_ANTECEDENT, add));

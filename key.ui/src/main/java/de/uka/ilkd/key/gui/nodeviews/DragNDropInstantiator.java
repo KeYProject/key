@@ -23,6 +23,7 @@ import de.uka.ilkd.key.gui.MainWindow;
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.pp.PosInSequent;
+import de.uka.ilkd.key.proof.Goal;
 import de.uka.ilkd.key.rule.*;
 import de.uka.ilkd.key.settings.ProofIndependentSettings;
 
@@ -74,7 +75,6 @@ public class DragNDropInstantiator extends DropTargetAdapter {
 
     /** the sequentview where dnd has been initiated */
     private final CurrentGoalView seqView;
-
 
     DragNDropInstantiator(CurrentGoalView seqView) {
         this.seqView = seqView;
@@ -142,7 +142,6 @@ public class DragNDropInstantiator extends DropTargetAdapter {
 
         ImmutableList<PosTacletApp> applicableApps =
             getAllApplicableApps(sourcePos, targetPos, services);
-
 
         if (applicableApps.isEmpty() && !targetPos.isSequent()
                 && targetPos.getPosInOccurrence().posInTerm() != PosInTerm.getTopLevel()) {
@@ -272,7 +271,6 @@ public class DragNDropInstantiator extends DropTargetAdapter {
 
     }
 
-
     /**
      * retrieves all taclets applicable on the given position and select those that fulfill the
      * given filter condition. The filter selects taclets satisfying certain syntactic categories
@@ -400,7 +398,6 @@ public class DragNDropInstantiator extends DropTargetAdapter {
         return result;
     }
 
-
     /**
      * tries to complete the (partial) taclet instantiation of the applications given in
      * <tt>apps</tt>. The resulting applications are returned.
@@ -450,7 +447,6 @@ public class DragNDropInstantiator extends DropTargetAdapter {
         }
         return result;
     }
-
 
     /**
      * applies the given app
@@ -522,7 +518,6 @@ public class DragNDropInstantiator extends DropTargetAdapter {
          * @return true if filter condition is fulfilled
          */
         boolean satisfiesFilterCondition(Taclet taclet);
-
 
         /**
          * This filter selects all Taclet which have an <tt>assumes</tt>, <tt>find</tt> and at least
@@ -599,7 +594,6 @@ public class DragNDropInstantiator extends DropTargetAdapter {
                         && goalTemplatesContainAddrules(taclet.goalTemplates());
             }
         }
-
 
         /**
          * This filter selects all Taclet which have no <tt>assume</tt>, but a <tt>find</tt>.

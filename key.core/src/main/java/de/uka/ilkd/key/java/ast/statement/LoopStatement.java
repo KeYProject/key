@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.java.ast.statement;
 
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.*;
 import de.uka.ilkd.key.java.ast.*;
@@ -409,6 +410,8 @@ public abstract class LoopStatement extends JavaStatement
      *
      * @return the loop initializer array wrapper .
      */
+    // null means "not applicable" here
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public ImmutableList<LoopInitializer> getInitializers() {
         if (inits != null) {
             return inits.getInits();
@@ -422,6 +425,8 @@ public abstract class LoopStatement extends JavaStatement
      *
      * @return the expression mutable list.
      */
+    // null means "not applicable" here
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public ImmutableList<Expression> getUpdates() {
         if (updates != null) {
             return updates.getUpdates();

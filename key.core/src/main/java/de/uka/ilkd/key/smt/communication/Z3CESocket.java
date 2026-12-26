@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.smt.communication;
 
 import java.io.IOException;
+import java.util.Objects;
 
 import de.uka.ilkd.key.smt.ModelExtractor;
 import de.uka.ilkd.key.smt.SMTSolverResult;

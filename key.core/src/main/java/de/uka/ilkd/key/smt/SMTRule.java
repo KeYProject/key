@@ -71,6 +71,10 @@ public class SMTRule implements ExternalSolverRule {
      * @param goal the Goal on which to apply <tt>ruleApp</tt>
      * @param ruleApp the rule application to be executed
      * @return a list with an identical goal as the given <tt>goal</tt>
+     *         <p>
+     *         The init config of the goal's proof is always present; the dereferences of the
+     *         (nullable)
+     *         init config are suppressed with a scoped key.
      */
     @Override
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })

@@ -266,6 +266,16 @@ public enum FontAwesomeSolid implements IconFont {
         unicode = c;
     }
 
+    /**
+     * Returns the font of this icon set, loaded lazily from the bundled resource.
+     *
+     * <p>
+     * The stream returned by the class-loading chain is initialized by construction, but EISOP
+     * models it as {@code @UnknownInitialization} in this large enum (the JDK stub annotates only
+     * the nullness of {@code Class.getResourceAsStream}); the {@code null} guard above already
+     * excludes a missing resource, suppressed with a scoped key.
+     */
+    @SuppressWarnings("nullness:argument.type.incompatible")
     @Override
     public Font getFont() throws IOException, FontFormatException {
         if (font == null) {

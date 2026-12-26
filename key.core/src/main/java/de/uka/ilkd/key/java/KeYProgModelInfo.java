@@ -380,7 +380,14 @@ public class KeYProgModelInfo {
 
     // TODO: copied from TransformationPipeLineServices we should have some utility class to avoid
     // copy-and-past
-    public Type getType(ResolvedType type) {
+    /**
+     * The component type of a resolved array type always materializes here: it is either an array
+     * itself, a reference type, or a primitive type, each handled by a branch above, so this
+     * method cannot return {@code null} for it. The {@code @Nullable} return type only reflects
+     * the fall-through for non-Java types.
+     */
+    @SuppressWarnings("argument.type.incompatible")
+    public @Nullable Type getType(ResolvedType type) {
         if (type.isArray()) {
             // TODO weigl type.arrayLevel()
             return new com.github.javaparser.ast.type.ArrayType(
@@ -488,6 +495,9 @@ public class KeYProgModelInfo {
      *        calls the constructor, see {@link #isAccessible}
      * @return the normal form, or an unsolved reference if no candidate is applicable
      */
+    // the javaparser API accepts a null invocation context for a constructor normal form, which
+    // is why the cast below passes one
+    @SuppressWarnings("argument.type.incompatible")
     private SymbolReference<ResolvedMethodDeclaration> solveNormalForm(
             ResolvedReferenceTypeDeclaration type, List<ResolvedType> argumentTypes,
             ResolvedReferenceTypeDeclaration context, boolean instanceCreation) {

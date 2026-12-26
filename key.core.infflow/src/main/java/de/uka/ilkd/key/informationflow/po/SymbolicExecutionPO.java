@@ -14,6 +14,7 @@ import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.StatementBlock;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.logic.JTerm;
+import de.uka.ilkd.key.logic.TermBuilder;
 import de.uka.ilkd.key.logic.op.IProgramMethod;
 import de.uka.ilkd.key.logic.op.JModality;
 import de.uka.ilkd.key.logic.op.LocationVariable;
@@ -108,6 +109,11 @@ public class SymbolicExecutionPO extends AbstractInfFlowPO
     }
 
 
+    /**
+     * {@inheritDoc}
+     *
+     * {@code null} is returned when the contract has no measured-by clause.
+     */
     @Override
     public @Nullable JTerm getMbyAtPre() {
         if (contract.hasMby()) {
@@ -222,6 +228,9 @@ public class SymbolicExecutionPO extends AbstractInfFlowPO
         infFlowSymbols = infFlowSymbols.unionLabeled(symbols);
     }
 
+    /**
+     * Deliberately returns {@code null}: information flow contracts do not have global defs.
+     */
     @Override
     protected @Nullable JTerm getGlobalDefs(LocationVariable heap, JTerm heapTerm,
             @Nullable JTerm selfTerm,

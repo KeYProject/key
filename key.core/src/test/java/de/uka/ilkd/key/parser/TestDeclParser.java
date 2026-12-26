@@ -5,6 +5,8 @@
 package de.uka.ilkd.key.parser;
 
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.ldt.JavaDLTheory;
 import de.uka.ilkd.key.logic.NamespaceSet;
@@ -19,6 +21,7 @@ import de.uka.ilkd.key.proof.init.AbstractProfile;
 import org.key_project.logic.Name;
 import org.key_project.logic.Named;
 import org.key_project.logic.Namespace;
+import org.key_project.logic.op.Function;
 import org.key_project.logic.op.sv.SchemaVariable;
 import org.key_project.logic.sort.Sort;
 import org.key_project.util.collection.DefaultImmutableSet;
@@ -35,11 +38,15 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * Test cases for validating the correct handling of declarations inside KeY files.
  */
+// The fixtures are assigned in @BeforeEach; the Initialization Checker cannot see that lifecycle.
+@SuppressWarnings("initialization.field.uninitialized")
 public class TestDeclParser {
-    private static Services SERVICES = null;
+    // lazily created in setUp(); null until then
+    private static @Nullable Services SERVICES = null;
     private NamespaceSet nss;
     private Services serv;
-    private Namespace<SchemaVariable> parsedSchemaVars;
+    // set by evaluateDeclarations(); null until then
+    private @Nullable Namespace<SchemaVariable> parsedSchemaVars;
     private KeyIO io;
 
     @BeforeEach

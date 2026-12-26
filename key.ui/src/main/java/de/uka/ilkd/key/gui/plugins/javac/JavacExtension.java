@@ -182,6 +182,11 @@ public class JavacExtension
     /**
      * Set the label text, icon and enabled status based on the provided data.
      *
+     * <p>
+     * Clearing the status icon is expressed as setting the label's icon to {@code null}; the
+     * swing model declares a non-null icon parameter while the implementation accepts {@code null}
+     * to clear the icon, suppressed with a scoped key.
+     *
      * @param data data to use
      */
     @SuppressWarnings("nullness:argument.type.incompatible")

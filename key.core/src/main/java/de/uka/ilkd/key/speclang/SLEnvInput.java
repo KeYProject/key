@@ -367,7 +367,12 @@ public final class SLEnvInput extends AbstractEnvInput {
     // -------------------------------------------------------------------------
 
     @Override
-    public ImmutableSet<PositionedString> read() throws ProofInputException {
+    // read() has no specifications to read when JML is disabled (getLanguage() == "no"); null is
+    // returned as the legacy "no input" marker for that mode (KeY's standard setup always enables
+    // JML, so this branch is effectively unreachable in practice). Keep the honest @Nullable rather
+    // than collapsing the explicit null with requireNonNull, which would change this contract.
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
+    public @Nullable ImmutableSet<PositionedString> read() throws ProofInputException {
         if (initConfig == null) {
             throw new IllegalStateException("InitConfig not set.");
         }

@@ -7,7 +7,6 @@ package de.uka.ilkd.key.wd;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.stream.Collectors;
 
 import de.uka.ilkd.key.java.Services;
@@ -47,6 +46,12 @@ public class WdProfile extends JavaProfile {
 
     private final RuleCollection wdStandardRules;
 
+    /**
+     * The call to {@code super.getStandardRules()} happens while {@code this} is still under
+     * construction; safe here since the method is resolved non-virtually, suppressed with a
+     * scoped key.
+     */
+    @SuppressWarnings("method.invocation.invalid")
     public WdProfile() {
         super();
 

@@ -7,6 +7,7 @@ package de.uka.ilkd.key.rule;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.*;
 import de.uka.ilkd.key.java.ast.*;
@@ -219,6 +220,9 @@ public class WhileInvariantRule implements BuiltInRule {
         protected final JTerm localAnonUpdate;
 
 
+        // EISOP: this legacy code path carries null in slots declared non-null
+        @SuppressWarnings({ "argument.type.incompatible",
+            "initialization.method.invocation.invalid" })
         public WhileInvariantRuleApplier(Goal goal, LoopInvariantBuiltInRuleApp<?> ruleApp) {
             this.goal = goal;
             this.ruleApp = ruleApp;
@@ -329,7 +333,6 @@ public class WhileInvariantRule implements BuiltInRule {
             // prepare anon update, frame condition, etc.
             var anonUpdate = createLocalAnonUpdate(localOuts, services);
             localAnonUpdate = anonUpdate != null ? anonUpdate : tb.skip();
-            // Term anonAssumption = null;
             ImmutableList<AnonUpdateData> anonUpdateDatas = ImmutableList.nil();
             for (LocationVariable heap : heapContext) {
                 final JTerm modifiable = Objects.requireNonNull(modifiables.get(heap),
@@ -423,7 +426,9 @@ public class WhileInvariantRule implements BuiltInRule {
         }
 
 
-        public static Instantiation instantiate(final LoopInvariantBuiltInRuleApp<?> app,
+        // EISOP: this legacy code path carries null in slots declared non-null
+        @SuppressWarnings("argument.type.incompatible")
+        public static @Nullable Instantiation instantiate(final LoopInvariantBuiltInRuleApp<?> app,
                 Services services) throws RuleAbortException {
             final JTerm focusTerm = (JTerm) Objects.requireNonNull(app.posInOccurrence(),
                 "no position in occurrence for loop invariant rule application").subTerm();

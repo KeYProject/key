@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.rule.metaconstruct;
 
 import java.util.LinkedList;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.KeYJavaASTFactory;
 import de.uka.ilkd.key.java.Services;

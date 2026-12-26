@@ -40,6 +40,15 @@ public class ProofDiffFrame extends JFrame {
     public static class Action extends MainWindowAction {
         private final MainWindow mainWindow;
 
+        /**
+         * Creates the visual node-diff action.
+         *
+         * <p>
+         * The action fills its value table while the receiver is still under initialization
+         * (EISOP initialization check); the values only materialize once the action is displayed
+         * after construction, suppressed with a scoped key.
+         */
+        @SuppressWarnings("nullness:method.invocation.invalid")
         public Action(MainWindow mainWindow) {
             super(mainWindow);
             this.mainWindow = mainWindow;
@@ -80,7 +89,11 @@ public class ProofDiffFrame extends JFrame {
     /**
      * Instantiates a new proof-diff frame.
      *
-     * @param mainWindow the main window of the system
+     * <p>
+     * The UI fields are initialized by {@link #guiInit()} while the receiver is still under
+     * initialization (EISOP initialization check); the EISOP initialization check cannot see the
+     * assignments inside the delegated call, so both the fields and the delegated call are
+     * suppressed with scoped keys.
      */
     @SuppressWarnings({ "nullness:initialization.fields.uninitialized",
         "nullness:method.invocation.invalid" })
@@ -306,8 +319,6 @@ public class ProofDiffFrame extends JFrame {
         return LogicPrinter.quickPrintSequent(node.sequent(), proof.getServices());
     }
 
-
-
     // This must have been implemented already, somewhere
     private @Nullable Node findNode(Node node, int number) {
         if (node.serialNr() == number) {
@@ -354,7 +365,14 @@ public class ProofDiffFrame extends JFrame {
             + "component as displayed proof node.";
     }
 
-    // Use this to test the layout of this class.
+    /**
+     * Use this to test the layout of this class.
+     *
+     * <p>
+     * The test frame is opened without a main window; the deliberate {@code null} for the
+     * non-null constructor parameter is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "nullness:argument.type.incompatible", "NullAway" })
     public static void main(String[] args) {
         ProofDiffFrame pdf = new ProofDiffFrame(null);
         pdf.setDefaultCloseOperation(EXIT_ON_CLOSE);
