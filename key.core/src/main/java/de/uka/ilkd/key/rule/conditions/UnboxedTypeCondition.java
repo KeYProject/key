@@ -13,7 +13,7 @@ import de.uka.ilkd.key.java.ast.abstraction.PrimitiveType;
 import de.uka.ilkd.key.java.ast.expression.Expression;
 import de.uka.ilkd.key.java.ast.reference.FieldReference;
 import de.uka.ilkd.key.java.ast.reference.TypeReference;
-import de.uka.ilkd.key.java.ast.statement.For;
+import de.uka.ilkd.key.java.ast.statement.LoopStatement;
 import de.uka.ilkd.key.java.ast.statement.Switch;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.op.ProgramVariable;
@@ -31,7 +31,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * Variable condition that checks whether a source is one of Java's wrapper types and binds its
  * wrapper type, unboxed primitive type and {@code value} field. The source may be an expression,
- * variable, field, type reference, switch statement (whose selector is inspected) or for loop
+ * variable, field, type reference, switch statement (whose selector is inspected) or loop statement
  * (whose condition is inspected). This is used by compound assignment and increment rules whose
  * target keeps its wrapper type while the operation is computed on the unboxed primitive, as well
  * as by context rules such as switch selector and loop condition unboxing.
@@ -147,8 +147,8 @@ public final class UnboxedTypeCondition implements VariableCondition {
                         : selector.getKeYJavaType(services,
                             instantiations.getExecutionContext());
             }
-            if (instantiation instanceof For forLoop) {
-                Expression condition = forLoop.getGuardExpression();
+            if (instantiation instanceof LoopStatement loopStatement) {
+                Expression condition = loopStatement.getGuardExpression();
                 return condition == null ? null
                         : condition.getKeYJavaType(services,
                             instantiations.getExecutionContext());

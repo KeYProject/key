@@ -53,6 +53,7 @@ public final class ProgramTransformerRegistry {
         register(byName, SwitchToIf.class);
         register(byName, UnboxSwitchSelector.class);
         register(byName, UnboxForCondition.class);
+        register(byName, UnboxLoopCondition.class);
         register(byName, UnboxArrayDimensions.class);
         register(byName, UnwindLoop.class);
         register(byName, Unpack.class);
