@@ -40,6 +40,9 @@ lexer grammar KeYLexer;
    }
 
     private Token tokenBackStorage = null;
+    private boolean proofIsEOF = true;
+		public void setProofIsEOF(boolean b) { proofIsEOF = b;}
+
     @Override
     public void emit(Token token) {
       // This commented block is legacy code that should be deleted soon (say early 2027)
@@ -65,7 +68,7 @@ lexer grammar KeYLexer;
                }
            }
        }*/
-       if(token.getType() == PROOF) {
+       if(token.getType() == PROOF && proofIsEOF) {
           tokenBackStorage = super.emitEOF();
           //will later be overwritten the EOF token
        }
