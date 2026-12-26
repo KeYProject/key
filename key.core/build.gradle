@@ -136,6 +136,10 @@ tasks.register('testRunAllFunProofs', Test) {
     filter {
         includeTestsMatching "RunAllProofsFunctional"
     }
+    // The proofs and the statistics they write live outside the task inputs; never serve this
+    // from up-to-date checks or the build cache (same policy as the test task).
+    outputs.upToDateWhen { false }
+    outputs.cacheIf { false }
 }
 
 tasks.register('testProveSMTLemmas', Test) {
@@ -161,6 +165,8 @@ tasks.register('testMt2w', Test) {
     description = 'Run a small RunAllProofs set on the multi-core prover with 2 workers'
     group = 'verification'
     forkEvery = 1
+    outputs.upToDateWhen { false }
+    outputs.cacheIf { false }
     filter {
         includeTestsMatching "RunSmallProofsMt2wTest"
         // proves a corpus slice twice single-core and requires identical proof trees; catches
@@ -178,6 +184,8 @@ tasks.register('testMt4w', Test) {
     description = 'Run a small RunAllProofs set on the multi-core prover with 4 workers'
     group = 'verification'
     forkEvery = 1
+    outputs.upToDateWhen { false }
+    outputs.cacheIf { false }
     filter { includeTestsMatching "RunSmallProofsMt4wTest" }
     systemProperty 'key.rap.reload',
         (project.findProperty('rapReload')
@@ -417,6 +425,16 @@ tasks.register("testRAP", Test) {
     group = "verification"
     dependsOn('generateRAPUnitTests', 'testClasses')
 
+    // testRAP writes per-fork runStatistics.<pid>.csv files (see ProveTest) that the gate does
+    // not aggregate. Remove the suite's stale runStatistics.csv first so the gate cannot silently
+    // validate a result left over from an earlier testRunAllFunProofs run.
+    doFirst {
+        delete fileTree(rootProject.file('key.ui/examples/build/reports/runallproofs')) {
+            include 'runStatistics.csv'
+            include 'runStatistics.*.csv'
+        }
+    }
+
     forkEvery = 1
     // run the regression proofs on up to 10 parallel JVMs (overridable with -PrapForks=N)
     maxParallelForks = (project.findProperty('rapForks') ?: '4') as int
@@ -453,5 +471,122 @@ tasks.register("testRAP", Test) {
 }
 
 sourceSets.test.java.srcDirs(rapDir)
+
+// -----------------------------------------------------------------------------
+// Proof-statistics gate
+// -----------------------------------------------------------------------------
+// The functional suite's gate is a normal JUnit test. The shared parser/baseline/evaluator
+// lives in key.core test fixtures and is reused by the inf-flow and WD modules.
+tasks.register('testProofStatisticsFunctional', Test) {
+    group = 'verification'
+    description = 'Gate functional RunAllProofs proof statistics against the baseline'
+    filter {
+        includeTestsMatching 'de.uka.ilkd.key.proof.runallproofs.ProofStatisticsFunctionalGateTest'
+    }
+    systemProperty 'key.proofStatistics.gate', 'true'
+    def statsRoot = project.findProperty('proofStatisticsRoot')
+    if (statsRoot) {
+        systemProperty 'key.proofStatistics.root', rootProject.file(statsRoot).absolutePath
+    }
+    def baseline = project.findProperty('proofStatisticsBaseline')
+    if (baseline) {
+        systemProperty 'key.proofStatistics.baseline', rootProject.file(baseline).absolutePath
+    }
+    if (project.findProperty('proofStatisticsFailOnAdded') == 'true') {
+        systemProperty 'key.proofStatistics.failOnAdded', 'true'
+    }
+    // The inputs and the statistics file are outside Gradle's input/output model; never let a
+    // stale file from an earlier run make this task UP-TO-DATE or restore it from the cache.
+    outputs.upToDateWhen { false }
+    outputs.cacheIf { false }
+    // Run after the proof task when both are requested; the CI gate job only has the artifacts.
+    mustRunAfter 'testRunAllFunProofs'
+}
+
+tasks.register('testProofStatisticsMt', Test) {
+    group = 'verification'
+    description = 'Gate multi-core RunAllProofs proof statistics against the baseline'
+    filter {
+        includeTestsMatching 'de.uka.ilkd.key.proof.runallproofs.ProofStatisticsMtGateTest'
+    }
+    systemProperty 'key.proofStatistics.gate', 'true'
+    def statsRoot = project.findProperty('proofStatisticsRoot')
+    if (statsRoot) {
+        systemProperty 'key.proofStatistics.root', rootProject.file(statsRoot).absolutePath
+    }
+    def baseline = project.findProperty('proofStatisticsBaseline')
+    if (baseline) {
+        systemProperty 'key.proofStatistics.baseline', rootProject.file(baseline).absolutePath
+    }
+    if (project.findProperty('proofStatisticsFailOnAdded') == 'true') {
+        systemProperty 'key.proofStatistics.failOnAdded', 'true'
+    }
+    outputs.upToDateWhen { false }
+    outputs.cacheIf { false }
+    mustRunAfter 'testMt2w', 'testMt4w'
+}
+
+tasks.register('updateProofStatisticsBaseline', JavaExec) {
+    group = 'verification'
+    description = 'Rewrite the functional proof-statistics baseline from the latest run'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'de.uka.ilkd.key.proof.runallproofs.statistics.ProofStatisticsBaselineUpdater'
+    mustRunAfter 'testRunAllFunProofs'
+    def statsRoot = project.findProperty('proofStatisticsRoot')
+    def baseline = project.findProperty('proofStatisticsBaseline')
+    args '--suite', 'functional',
+         '--statistics', rootProject.file(
+             statsRoot ?: 'key.ui/examples/build/reports/runallproofs').absolutePath,
+         '--baseline', rootProject.file(
+             baseline ?: 'scripts/proofstatistics/baseline.csv').absolutePath
+    if (project.findProperty('proofStatisticsAllowRemoved') == 'true') {
+        args '--allow-removed'
+    }
+    if (project.findProperty('proofStatisticsAllowOpen') == 'true') {
+        args '--allow-open'
+    }
+}
+
+tasks.register('updateProofStatisticsBaselineMt2w', JavaExec) {
+    group = 'verification'
+    description = 'Rewrite the 2-worker multi-core proof-statistics baseline from the latest run'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'de.uka.ilkd.key.proof.runallproofs.statistics.ProofStatisticsBaselineUpdater'
+    mustRunAfter 'testMt2w'
+    def statsRoot = project.findProperty('proofStatisticsRoot')
+    def baseline = project.findProperty('proofStatisticsBaseline')
+    args '--suite', 'mt2w',
+         '--statistics', rootProject.file(
+             statsRoot ?: 'key.ui/examples/build/reports/runallproofs').absolutePath,
+         '--baseline', rootProject.file(
+             baseline ?: 'scripts/proofstatistics/baseline.csv').absolutePath
+    if (project.findProperty('proofStatisticsAllowRemoved') == 'true') {
+        args '--allow-removed'
+    }
+    if (project.findProperty('proofStatisticsAllowOpen') == 'true') {
+        args '--allow-open'
+    }
+}
+
+tasks.register('updateProofStatisticsBaselineMt4w', JavaExec) {
+    group = 'verification'
+    description = 'Rewrite the 4-worker multi-core proof-statistics baseline from the latest run'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'de.uka.ilkd.key.proof.runallproofs.statistics.ProofStatisticsBaselineUpdater'
+    mustRunAfter 'testMt4w'
+    def statsRoot = project.findProperty('proofStatisticsRoot')
+    def baseline = project.findProperty('proofStatisticsBaseline')
+    args '--suite', 'mt4w',
+         '--statistics', rootProject.file(
+             statsRoot ?: 'key.ui/examples/build/reports/runallproofs').absolutePath,
+         '--baseline', rootProject.file(
+             baseline ?: 'scripts/proofstatistics/baseline.csv').absolutePath
+    if (project.findProperty('proofStatisticsAllowRemoved') == 'true') {
+        args '--allow-removed'
+    }
+    if (project.findProperty('proofStatisticsAllowOpen') == 'true') {
+        args '--allow-open'
+    }
+}
 
 sourcesJar.dependsOn(runAntlr4Jml, runAntlr4Key)
