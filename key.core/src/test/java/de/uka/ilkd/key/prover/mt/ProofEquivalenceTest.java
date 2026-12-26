@@ -173,8 +173,8 @@ public class ProofEquivalenceTest {
         KeYEnvironment<?> env =
             KeYEnvironment.load(JavaProfile.getDefaultInstance(), keyFile, null, null, null, true);
         try {
-            Proof proof = env.getLoadedProof();
-            assertNotNull(proof, () -> "No proof loaded for " + file);
+            Proof proof = Objects.requireNonNull(env.getLoadedProof(),
+                () -> "No proof loaded for " + file);
 
             ProofStarter starter = new ProofStarter(false);
             starter.init(proof);
@@ -187,8 +187,8 @@ public class ProofEquivalenceTest {
     }
 
     private static Path corpusFile(String file) throws Exception {
-        URL url = ProofEquivalenceTest.class.getResource(CORPUS_DIR + file);
-        assertNotNull(url, () -> "Corpus file not on classpath: " + CORPUS_DIR + file);
+        URL url = Objects.requireNonNull(ProofEquivalenceTest.class.getResource(CORPUS_DIR + file),
+            () -> "Corpus file not on classpath: " + CORPUS_DIR + file);
         return Paths.get(url.toURI());
     }
 }

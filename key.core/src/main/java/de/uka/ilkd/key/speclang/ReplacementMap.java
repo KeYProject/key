@@ -50,7 +50,9 @@ public abstract class ReplacementMap<S extends Sorted & SyntaxElement>
     public void replaceSelf(final @Nullable ProgramVariable oldSelf, final @Nullable S newSelf,
             TermServices services) {
         if (newSelf != null) {
-            if (!newSelf.sort().extendsTrans(oldSelf.sort())) {
+            // the callers assert that oldSelf is null exactly when newSelf is null
+            final ProgramVariable old = Objects.requireNonNull(oldSelf, "self variable");
+            if (!newSelf.sort().extendsTrans(old.sort())) {
                 throw new IllegalArgumentException("new self variable has to be compatible");
             }
             put(convert(oldSelf, services), newSelf);
@@ -86,7 +88,9 @@ public abstract class ReplacementMap<S extends Sorted & SyntaxElement>
     public void replaceVariable(final @Nullable ProgramVariable oldVariable,
             final @Nullable S newVariable, TermServices services) {
         if (newVariable != null) {
-            if (!oldVariable.sort().equals(newVariable.sort())) {
+            // absent variables (e.g. no return flag or result) are passed as null
+            final ProgramVariable old = Objects.requireNonNull(oldVariable, "variable");
+            if (!old.sort().equals(newVariable.sort())) {
                 throw new IllegalArgumentException("variables have to have the same sort");
             }
             put(convert(oldVariable, services), newVariable);
@@ -104,7 +108,9 @@ public abstract class ReplacementMap<S extends Sorted & SyntaxElement>
             final Map<LocationVariable, LocationVariable> oldRemembranceHeaps,
             final Map<LocationVariable, ? extends S> newRemembranceHeaps, final Services services) {
         if (newRemembranceHeaps != null) {
-            for (LocationVariable heap : services.getTypeConverter().getHeapLDT().getAllHeaps()) {
+            HeapLDT heapLDT =
+                Objects.requireNonNull(services.getTypeConverter().getHeapLDT(), "heap LDT");
+            for (LocationVariable heap : heapLDT.getAllHeaps()) {
                 if (heap.name().equals(HeapLDT.SAVED_HEAP_NAME)) {
                     continue;
                 }

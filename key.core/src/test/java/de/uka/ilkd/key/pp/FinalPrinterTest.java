@@ -52,7 +52,8 @@ public class FinalPrinterTest {
             final<int>(sub, C::#finf); sub.(C::finf)
             """)
     public void testPPWithFinal(String termString, String expected) throws Exception {
-        services.getProof().getSettings().getChoiceSettings()
+        Proof proof = Objects.requireNonNull(services.getProof(), "no proof in services");
+        proof.getSettings().getChoiceSettings()
                 .updateWith(List.of(PrettyPrinterRoundtripTest.WITH_FINAL));
         JTerm term = io.parseExpression(termString);
         System.out.println("Original: " + term);
@@ -71,7 +72,8 @@ public class FinalPrinterTest {
             select<int>(heap, self, C::#finf); self.finf
             """)
     public void testPPWithoutFinal(String termString, String expected) throws Exception {
-        services.getProof().getSettings().getChoiceSettings()
+        Proof proof = Objects.requireNonNull(services.getProof(), "no proof in services");
+        proof.getSettings().getChoiceSettings()
                 .updateWith(List.of(PrettyPrinterRoundtripTest.WITHOUT_FINAL));
         JTerm term = io.parseExpression(termString);
         System.out.println("Original: " + term);

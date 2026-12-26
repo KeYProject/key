@@ -67,7 +67,7 @@ public class ModifiersTest {
 
     @Test
     public void testClassModifiers() {
-        var cu = java.readCompilationUnit(CLASSES);
+        var cu = Objects.requireNonNull(java, "set in setUp").readCompilationUnit(CLASSES);
         var decls = cu.getDeclarations();
         var a = decls.get(0);
         var b = decls.get(1);
@@ -80,7 +80,7 @@ public class ModifiersTest {
 
     @Test
     public void testMethodModifiers() {
-        var cu = java.readCompilationUnit(METHODS);
+        var cu = Objects.requireNonNull(java, "set in setUp").readCompilationUnit(METHODS);
         var members = cu.getDeclarations().get(0).getMembers();
         Function<String, MethodDeclaration> method = name -> members.stream()
                 .filter(it -> it instanceof ProgramMethod pm && pm.getName().equals(name))

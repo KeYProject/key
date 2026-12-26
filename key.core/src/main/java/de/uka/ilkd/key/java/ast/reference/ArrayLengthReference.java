@@ -78,7 +78,8 @@ public class ArrayLengthReference extends JavaNonTerminalProgramElement
     }
 
     public KeYJavaType getKeYJavaType(Services javaServ) {
-        return javaServ.getJavaInfo().getKeYJavaType(PrimitiveType.JAVA_INT);
+        return Objects.requireNonNull(javaServ.getJavaInfo().getKeYJavaType(PrimitiveType.JAVA_INT),
+            "no KeYJavaType for int");
     }
 
     public KeYJavaType getKeYJavaType(Services javaServ, @Nullable ExecutionContext ec) {

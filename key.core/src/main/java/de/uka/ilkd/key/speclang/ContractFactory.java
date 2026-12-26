@@ -97,6 +97,8 @@ public class ContractFactory {
             @Nullable Map<LocationVariable, LocationVariable> atPreVars) {
         assert old instanceof FunctionalOperationContractImpl : UNKNOWN_CONTRACT_IMPLEMENTATION;
         FunctionalOperationContractImpl foci = (FunctionalOperationContractImpl) old;
+        final HeapLDT heapLDT =
+            Objects.requireNonNull(services.getTypeConverter().getHeapLDT(), "heap LDT");
         addedPost = replaceVariables(addedPost, selfVar, resultVar, excVar, paramVars, atPreVars,
             foci.originalSelfVar, foci.originalResultVar, foci.originalExcVar,
             foci.originalParamVars, foci.originalAtPreVars);
@@ -150,6 +152,8 @@ public class ContractFactory {
             @Nullable Map<LocationVariable, LocationVariable> atPreVars) {
         assert old instanceof FunctionalOperationContractImpl : UNKNOWN_CONTRACT_IMPLEMENTATION;
         FunctionalOperationContractImpl foci = (FunctionalOperationContractImpl) old;
+        final HeapLDT heapLDT =
+            Objects.requireNonNull(services.getTypeConverter().getHeapLDT(), "heap LDT");
         addedPre = replaceVariables(addedPre, selfVar, paramVars, atPreVars, foci.originalSelfVar,
             foci.originalParamVars, foci.originalAtPreVars);
 
@@ -214,6 +218,8 @@ public class ContractFactory {
         final ImmutableList<LocationVariable> paramVars =
             tb.paramVars(dep.observerFunction(), false);
         assert (selfVar == null) == dep.observerFunction().isStatic();
+        final HeapLDT heapLDT =
+            Objects.requireNonNull(services.getTypeConverter().getHeapLDT(), "heap LDT");
         Map<LocationVariable, JTerm> pres = new LinkedHashMap<>();
         pres.put(services.getTypeConverter().getHeapLDT().getHeap(),
             selfVar == null ? tb.tt() : tb.inv(tb.var(selfVar)));
@@ -226,8 +232,9 @@ public class ContractFactory {
             }
         }
         // TODO: insert static invariant??
-        return dep(kjt, dep.observerFunction(), dep.observerFunction().getContainerType(), pres,
-            dep.mby(), accessibles,
+        return dep(kjt, dep.observerFunction(),
+            Objects.requireNonNull(dep.observerFunction().getContainerType(), "no container type"),
+            pres, dep.mby(), accessibles,
             selfVar, paramVars, null, null);
     }
 
@@ -275,10 +282,14 @@ public class ContractFactory {
             return null;
         }
 
-        final LocationVariable baseHeap = services.getTypeConverter().getHeapLDT().getHeap();
-        final JTerm atPre = tb.var(progVars.atPreVars.get(baseHeap));
+        final HeapLDT heapLDT =
+            Objects.requireNonNull(services.getTypeConverter().getHeapLDT(), "heap LDT");
+        final LocationVariable baseHeap = heapLDT.getHeap();
+        final JTerm atPre = tb.var(Objects.requireNonNull(progVars.atPreVars.get(baseHeap),
+            "no at-pre variable for " + baseHeap));
         final JTerm self = progVars.selfVar != null ? tb.var(progVars.selfVar) : null;
-        final ImmutableList<JTerm> params = tb.var(progVars.paramVars);
+        final ImmutableList<JTerm> params =
+            tb.var(Objects.requireNonNull(progVars.paramVars, "no parameter variables"));
         final JTerm result = progVars.resultVar != null ? tb.var(progVars.resultVar) : null;
         final JTerm exc = progVars.excVar != null ? tb.var(progVars.excVar) : null;
         var info = new InformationFlowContractInfo(INFORMATION_FLOW_CONTRACT_BASENAME, forClass, pm,
@@ -369,7 +380,10 @@ public class ContractFactory {
             ImmutableList<LocationVariable> paramVars, LocationVariable resultVar,
             LocationVariable excVar, Map<LocationVariable, LocationVariable> atPreVars,
             boolean toBeSaved) {
-        return new FunctionalOperationContractImpl(baseName, null, kjt, pm, pm.getContainerType(),
+        final HeapLDT heapLDT =
+            Objects.requireNonNull(services.getTypeConverter().getHeapLDT(), "heap LDT");
+        return new FunctionalOperationContractImpl(baseName, null, kjt, pm,
+            Objects.requireNonNull(pm.getContainerType(), "no container type"),
             modalityKind, pres, freePres, mby, posts, freePosts, axioms, modifiables,
             freeModifiables, accs,
             hasModifiable,
@@ -408,6 +422,8 @@ public class ContractFactory {
             Map<LocationVariable, Boolean> hasModifiable,
             Map<LocationVariable, Boolean> hasFreeModifiable,
             ProgramVariableCollection pv) {
+        final HeapLDT heapLDT =
+            Objects.requireNonNull(services.getTypeConverter().getHeapLDT(), "heap LDT");
         return func(baseName, pm,
             terminates ? JModality.JavaModalityKind.DIA : JModality.JavaModalityKind.BOX, pres,
             freePres, mby,
@@ -447,12 +463,16 @@ public class ContractFactory {
             Map<LocationVariable, Boolean> hasModifiable,
             Map<LocationVariable, Boolean> hasFreeModifiable,
             ProgramVariableCollection progVars, boolean toBeSaved, boolean transaction) {
-        return new FunctionalOperationContractImpl(baseName, null, pm.getContainerType(), pm,
-            pm.getContainerType(), modalityKind, pres, freePres, mby, posts, freePosts, axioms,
+        final KeYJavaType containerType =
+            Objects.requireNonNull(pm.getContainerType(), "no container type");
+        return new FunctionalOperationContractImpl(baseName, null, containerType, pm,
+            containerType, modalityKind, pres, freePres, mby, posts, freePosts, axioms,
             modifiables,
             freeModifiables, accessibles, hasModifiable, hasFreeModifiable, progVars.selfVar,
-            progVars.paramVars,
-            progVars.resultVar, progVars.excVar, progVars.atPreVars, null, Contract.INVALID_ID,
+            Objects.requireNonNull(progVars.paramVars, "no parameter variables"),
+            progVars.resultVar, progVars.excVar,
+            Objects.requireNonNull(progVars.atPreVars, "no at-pre variables"), null,
+            Contract.INVALID_ID,
             toBeSaved, transaction, services);
     }
 
@@ -478,20 +498,25 @@ public class ContractFactory {
     private static @Nullable JTerm combineMeasuredBy(@Nullable JTerm mby, @Nullable JTerm otherMby,
             LocationVariable h, @Nullable JTerm otherPre, Services services) {
         final TermBuilder tb = services.getTermBuilder();
-        if (h == services.getTypeConverter().getHeapLDT().getHeap()) {
+        final HeapLDT heapLDT =
+            Objects.requireNonNull(services.getTypeConverter().getHeapLDT(), "heap LDT");
+        if (h == heapLDT.getHeap()) {
             // bugfix (MU)
             // if the first or the other contract do not have a
             // measured-by-clause, assume no clause at all
             if (mby == null || otherMby == null) {
                 if (mby != null) {
-                    mby = tb.ife(otherPre, mby, tb.zero());
+                    mby = tb.ife(Objects.requireNonNull(otherPre,
+                        "no precondition for the measured-by heap"), mby, tb.zero());
                 } else if (otherMby != null) {
-                    mby = tb.ife(otherPre, otherMby, tb.zero());
+                    mby = tb.ife(Objects.requireNonNull(otherPre,
+                        "no precondition for the measured-by heap"), otherMby, tb.zero());
                 } else {
                     mby = null;
                 }
             } else {
-                mby = tb.ife(otherPre, otherMby, mby);
+                mby = tb.ife(Objects.requireNonNull(otherPre,
+                    "no precondition for the measured-by heap"), otherMby, mby);
             }
         }
         return mby;
@@ -502,7 +527,9 @@ public class ContractFactory {
             Map<LocationVariable, JTerm> uniformModifiable, FunctionalOperationContract other,
             LocationVariable h, @Nullable JTerm otherPre, Services services) {
         final TermBuilder tb = services.getTermBuilder();
-        if (hasModifiable.get(h) || t.hasModifiable(h) || other.hasModifiable(h)) {
+        if (Objects.requireNonNull(hasModifiable.get(h), "no modifiable entry for " + h)
+                || t.hasModifiable(h)
+                || other.hasModifiable(h)) {
             hasModifiable.put(h, true);
             JTerm modifiable1 = modifiables.get(h);
             JTerm modifiable2 =
@@ -514,8 +541,9 @@ public class ContractFactory {
                 } else if (modifiable2 == null) {
                     intersectedModifiable = modifiable1;
                 } else {
-                    intersectedModifiable =
-                        tb.intersect(modifiable1, tb.ife(otherPre, modifiable2, tb.allLocs()));
+                    intersectedModifiable = tb.intersect(modifiable1,
+                        tb.ife(Objects.requireNonNull(otherPre,
+                            "no precondition for the modifiable heap"), modifiable2, tb.allLocs()));
 
                     // check if the other modifiable is the same as the one in the uniform store.
                     // To obtain meaningful results, check for equality ignoring all term labels!
@@ -531,7 +559,9 @@ public class ContractFactory {
                         }
                     }
                 }
-                modifiables.put(h, intersectedModifiable);
+                // the outer check guarantees that at least one of the two modifiable
+                // clauses exists, so the intersected term is non-null here
+                modifiables.put(h, Objects.requireNonNull(intersectedModifiable));
             }
         }
     }
@@ -543,6 +573,8 @@ public class ContractFactory {
      */
     private static JTerm mergeTermLabels(JTerm uniformModifiable, JTerm otherModifiable,
             TermBuilder tb) {
+        final OriginTermLabelFactory originFactory =
+            Objects.requireNonNull(tb.getOriginFactory(), "origin factory");
         List<TermLabel> labels = uniformModifiable.getLabels().toList();
         List<TermLabel> newLabels = new ArrayList<>(labels);
         for (TermLabel ol : otherModifiable.getLabels()) {
@@ -582,7 +614,9 @@ public class ContractFactory {
             Map<LocationVariable, JTerm> deps, FunctionalOperationContract other,
             Services services) {
         final TermBuilder tb = services.getTermBuilder();
-        for (LocationVariable h : services.getTypeConverter().getHeapLDT().getAllHeaps()) {
+        final HeapLDT heapLDT =
+            Objects.requireNonNull(services.getTypeConverter().getHeapLDT(), "heap LDT");
+        for (LocationVariable h : heapLDT.getAllHeaps()) {
             JTerm a1 = deps.get(h);
             JTerm a2 = other.getDep(h, false, t.originalSelfVar, t.originalParamVars,
                 t.originalAtPreVars, services);
@@ -595,11 +629,12 @@ public class ContractFactory {
                 } else {
                     na = tb.union(a1, a2);
                 }
-                deps.put(h, na);
+                // entered only when at least one of a1/a2 is non-null, so na is non-null here
+                deps.put(h, Objects.requireNonNull(na));
             }
             boolean preHeap = t.originalAtPreVars.get(h) != null;
             if (preHeap) {
-                LocationVariable hPre = t.originalAtPreVars.get(h);
+                LocationVariable hPre = Objects.requireNonNull(t.originalAtPreVars.get(h));
                 JTerm a1Pre = deps.get(hPre);
                 JTerm a2Pre = other.getDep(hPre, true, t.originalSelfVar, t.originalParamVars,
                     t.originalAtPreVars, services);
@@ -612,7 +647,9 @@ public class ContractFactory {
                     } else {
                         naPre = tb.union(a1Pre, a2Pre);
                     }
-                    deps.put(hPre, naPre);
+                    // entered only when at least one of a1Pre/a2Pre is non-null, so naPre is
+                    // non-null here
+                    deps.put(hPre, Objects.requireNonNull(naPre));
                 }
             }
         }
@@ -652,6 +689,8 @@ public class ContractFactory {
             Map<LocationVariable, JTerm> modifiables,
             Map<LocationVariable, JTerm> freeModifiables,
             Map<LocationVariable, JTerm> deps, JModality.JavaModalityKind modalityKind) {
+        final HeapLDT heapLDT =
+            Objects.requireNonNull(services.getTypeConverter().getHeapLDT(), "heap LDT");
         for (FunctionalOperationContract other : others) {
             modalityKind = combineModalityKinds(modalityKind, other.getModalityKind());
             JTerm otherMby =
@@ -679,18 +718,22 @@ public class ContractFactory {
                     pres.put(h, pres.get(h) == null ? otherPre : tb.or(pres.get(h), otherPre));
                 }
                 if (otherPost != null) {
-                    final JTerm oPost = tb.imp(atPreify(otherPre, t.originalAtPreVars), otherPost);
+                    final JTerm oPost = tb.imp(Objects.requireNonNull(
+                        atPreify(otherPre, t.originalAtPreVars),
+                        "no precondition for the heap of the postcondition"), otherPost);
                     posts.put(h, posts.get(h) == null ? oPost : tb.and(posts.get(h), oPost));
                 }
                 if (otherFreePost != null) {
-                    final JTerm oFreePost =
-                        tb.imp(atPreify(otherPre, t.originalAtPreVars), otherFreePost);
+                    final JTerm oFreePost = tb.imp(Objects.requireNonNull(
+                        atPreify(otherPre, t.originalAtPreVars),
+                        "no precondition for the heap of the free postcondition"), otherFreePost);
                     freePosts.put(h,
                         freePosts.get(h) == null ? oFreePost : tb.and(freePosts.get(h), oFreePost));
                 }
                 if (otherAxiom != null) {
-                    final JTerm oAxiom =
-                        tb.imp(atPreify(otherPre, t.originalAtPreVars), otherAxiom);
+                    final JTerm oAxiom = tb.imp(Objects.requireNonNull(
+                        atPreify(otherPre, t.originalAtPreVars),
+                        "no precondition for the heap of the axiom clause"), otherAxiom);
                     axioms.put(h, axioms.get(h) == null ? oAxiom : tb.and(axioms.get(h), oAxiom));
                 }
             }
@@ -760,27 +803,35 @@ public class ContractFactory {
         Map<LocationVariable, Boolean> hasFreeModifiable = new LinkedHashMap<>();
         Map<LocationVariable, JTerm> posts = new LinkedHashMap<>(t.originalPosts.size());
         Map<LocationVariable, JTerm> freePosts = new LinkedHashMap<>(t.originalFreePosts.size());
-        for (LocationVariable h : services.getTypeConverter().getHeapLDT().getAllHeaps()) {
+        final HeapLDT heapLDT =
+            Objects.requireNonNull(services.getTypeConverter().getHeapLDT(), "heap LDT");
+        for (LocationVariable h : heapLDT.getAllHeaps()) {
             hasModifiable.put(h, false);
             hasFreeModifiable.put(h, false);
             JTerm oriPost = t.originalPosts.get(h);
             JTerm oriFreePost = t.originalFreePosts.get(h);
             if (oriPost != null) {
-                posts.put(h, tb.imp(atPreify(t.originalPres.get(h), t.originalAtPreVars), oriPost));
+                posts.put(h, tb.imp(Objects.requireNonNull(
+                    atPreify(t.originalPres.get(h), t.originalAtPreVars),
+                    "no precondition for the heap of the postcondition"), oriPost));
             }
             if (oriFreePost != null) {
-                freePosts.put(h,
-                    tb.imp(atPreify(t.originalFreePres.get(h), t.originalAtPreVars), oriFreePost));
+                freePosts.put(h, tb.imp(Objects.requireNonNull(
+                    atPreify(t.originalFreePres.get(h), t.originalAtPreVars),
+                    "no precondition for the heap of the free postcondition"), oriFreePost));
             }
             JTerm origModifiable = t.originalModifiables.get(h);
             if (origModifiable != null) {
-                modifiables.put(h, tb.ife(t.originalPres.get(h), origModifiable, tb.allLocs()));
+                modifiables.put(h,
+                    tb.ife(Objects.requireNonNull(t.originalPres.get(h)), origModifiable,
+                        tb.allLocs()));
                 uniformModifiable.put(h, origModifiable);
             }
             JTerm origFreeModifiable = t.originalFreeModifiables.get(h);
             if (origFreeModifiable != null) {
                 freeModifiables.put(h,
-                    tb.ife(t.originalPres.get(h), origFreeModifiable, tb.allLocs()));
+                    tb.ife(Objects.requireNonNull(t.originalPres.get(h)), origFreeModifiable,
+                        tb.allLocs()));
                 uniformFreeModifiable.put(h, origFreeModifiable);
             }
         }
@@ -790,8 +841,9 @@ public class ContractFactory {
             for (LocationVariable h : services.getTypeConverter().getHeapLDT().getAllHeaps()) {
                 JTerm oriAxiom = t.originalAxioms.get(h);
                 if (oriAxiom != null) {
-                    axioms.put(h,
-                        tb.imp(atPreify(t.originalPres.get(h), t.originalAtPreVars), oriAxiom));
+                    axioms.put(h, tb.imp(Objects.requireNonNull(
+                        atPreify(t.originalPres.get(h), t.originalAtPreVars),
+                        "no precondition for the heap of the axiom clause"), oriAxiom));
                 }
             }
         }
@@ -855,7 +907,7 @@ public class ContractFactory {
 
     private static <T> void addToMap(@Nullable T var, @Nullable T originalVar, Map<T, T> map) {
         if (var != null) {
-            map.put(var, originalVar);
+            map.put(var, Objects.requireNonNull(originalVar));
         }
     }
 
@@ -912,7 +964,7 @@ public class ContractFactory {
             }
         }
         OpReplacer or = new OpReplacer(map, services.getTermFactory(), services.getProof());
-        original = or.replace(original);
+        original = Objects.requireNonNull(or.replace(original), "no replacement for term");
         return original;
     }
 
@@ -924,7 +976,8 @@ public class ContractFactory {
     public static String generateDisplayName(String baseName, KeYJavaType forClass,
             IObserverFunction target, KeYJavaType specifiedIn, int myId) {
         return baseName + " " + myId + (specifiedIn.equals(forClass) ? ""
-                : " for " + specifiedIn.getJavaType().getFullName());
+                : " for " + Objects.requireNonNull(specifiedIn.getJavaType(), "no java type")
+                        .getFullName());
     }
 
     public static String generateContractName(String baseName, KeYJavaType forClass,
@@ -937,9 +990,14 @@ public class ContractFactory {
         final String methodName = target.name().toString();
         final int startIndexShortName = methodName.indexOf("::") + 2;
         final String methodShortName = methodName.substring(startIndexShortName);
-        return forClass.getJavaType().getFullName() + "[" + specifiedIn.getJavaType().getFullName()
-            + "::" + methodShortName + "(" + concatenate(",", target.getParamTypes()) + ")" + "]"
-            + "." + baseName;
+        final String forClassName =
+            Objects.requireNonNull(forClass.getJavaType(), "no java type").getFullName();
+        final String specifiedInName =
+            Objects.requireNonNull(specifiedIn.getJavaType(), "no java type").getFullName();
+        final ImmutableList<KeYJavaType> paramTypes =
+            Objects.requireNonNull(target.getParamTypes(), "no parameter types for " + target);
+        return forClassName + "[" + specifiedInName + "::" + methodShortName + "("
+            + concatenate(",", paramTypes) + ")" + "]" + "." + baseName;
     }
 
     private static String concatenate(String delim, ImmutableList<KeYJavaType> elems) {

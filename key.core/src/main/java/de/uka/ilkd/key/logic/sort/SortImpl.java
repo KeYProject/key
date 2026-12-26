@@ -45,8 +45,11 @@ public class SortImpl extends AbstractSort {
                 || this == JavaDLTheory.ANY) {
             return DefaultImmutableSet.nil();
         } else {
-            if (ext.isEmpty()) {
-                ext = DefaultImmutableSet.<Sort>nil().add(JavaDLTheory.ANY);
+            ImmutableSet<Sort> result =
+                Objects.requireNonNull(ext, "extends sorts must not be null here");
+            if (result.isEmpty()) {
+                result = result.add(JavaDLTheory.ANY);
+                ext = result;
             }
             return ext;
         }

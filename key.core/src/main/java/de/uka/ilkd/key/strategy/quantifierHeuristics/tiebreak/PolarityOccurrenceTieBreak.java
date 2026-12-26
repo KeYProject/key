@@ -312,7 +312,7 @@ abstract class PolarityOccurrenceTieBreak implements QuantifierInstantiationTieB
             }
             todo.clear();
             for (final Term c : hits) {
-                final int n = results.merge(c, 1, Integer::sum);
+                final int n = Objects.requireNonNull(results.merge(c, 1, Integer::sum), "count");
                 if (n >= CAP) {
                     active.remove(c);
                 }

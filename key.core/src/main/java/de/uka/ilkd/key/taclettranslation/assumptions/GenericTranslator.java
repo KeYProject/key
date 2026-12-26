@@ -63,7 +63,7 @@ class GenericTranslator {
 
         if (!list.isEmpty()) {
             for (JTerm gt : list) {
-                result.add(AssumptionGenerator.quantifyTerm(gt, services));
+                result.add(AssumptionGenerator.quantifyTerm(gt, Objects.requireNonNull(services)));
 
             }
         }
@@ -91,6 +91,7 @@ class GenericTranslator {
     private @Nullable JTerm instantiateGeneric(JTerm term, GenericSort generic, Sort instantiation,
             Taclet t)
             throws IllegalArgumentException, IllegalTacletException {
+        Services services = Objects.requireNonNull(this.services);
         JTerm[] subTerms = new JTerm[term.arity()];
         ImmutableList<QuantifiableVariable> variables = term.boundVars();
         for (int i = 0; i < term.arity(); i++) {
@@ -197,6 +198,7 @@ class GenericTranslator {
      *         otherwise <code>false</code>
      */
     private boolean doInstantiation(GenericSort generic, Sort inst, TacletConditions conditions) {
+        Services services = Objects.requireNonNull(this.services);
 
         return !((inst instanceof GenericSort) || (inst.equals(JavaDLTheory.ANY))
                 || (conditions.containsIsReferenceCondition(generic) > 0
@@ -223,6 +225,7 @@ class GenericTranslator {
             @Nullable ImmutableSet<Sort> instSorts, Taclet t, TacletConditions conditions,
             int maxGeneric)
             throws IllegalTacletException {
+        Services services = Objects.requireNonNull(this.services);
         ImmutableList<JTerm> instantiatedTerms = ImmutableList.nil();
         if (maxGeneric < genericSorts.size()) {
             throw new IllegalTacletException("To many different generic sorts. Found: "
@@ -233,6 +236,8 @@ class GenericTranslator {
         if (genericSorts.isEmpty()) {
             return null;
         }
+
+        Objects.requireNonNull(instSorts);
 
         GenericSort[] genericTable = new GenericSort[genericSorts.size()];
         Sort[] instTable = new Sort[instSorts.size()];

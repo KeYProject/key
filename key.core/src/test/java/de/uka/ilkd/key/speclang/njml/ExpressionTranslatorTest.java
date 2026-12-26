@@ -59,6 +59,6 @@ public class ExpressionTranslatorTest {
         Assertions.assertEquals(0, parser.getNumberOfSyntaxErrors());
         Translator et = new Translator(services, kjt, null, self, SpecMathMode.defaultMode(),
             ImmutableList.nil(), result, exc, new HashMap<>(), new HashMap<>());
-        LOGGER.debug("{}", ctx.accept(et));
+        LOGGER.debug("{}", Objects.requireNonNull(ctx.accept(et), "the translation result"));
     }
 }

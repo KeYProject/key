@@ -190,7 +190,9 @@ public class FunctionalOperationContractPO extends AbstractOperationPO implement
              * services.getTypeConverter().getIntegerLDT().targetSort()); register(mbyAtPreFunc);
              * mbyAtPre = TB.func(mbyAtPreFunc);
              */
-            final JTerm mby = contract.getMby(selfVar, paramVars, services);
+            final JTerm mby = Objects.requireNonNull(
+                contract.getMby(selfVar, paramVars, services),
+                "no measured-by clause for contract: " + contract.getName());
             // mbyAtPreDef = TB.equals(mbyAtPre, mby);
             mbyAtPreDef = tb.measuredBy(mby);
         } else {
@@ -254,16 +256,24 @@ public class FunctionalOperationContractPO extends AbstractOperationPO implement
                     ft = tb.frameStrictlyEmpty(tb.var(heap), heapToAtPre);
                 } else {
                     ft = tb.frame(tb.var(heap), heapToAtPre,
-                        getContract().getFreeModifiable(heap, selfVar, paramVars, services));
+                        Objects.requireNonNull(
+                            getContract().getFreeModifiable(heap, selfVar, paramVars, services),
+                            "no free modifiable clause for heap: " + heap));
                 }
             } else {
                 if (!getContract().hasFreeModifiable(heap)) {
                     ft = tb.frame(tb.var(heap), heapToAtPre,
-                        getContract().getModifiable(heap, selfVar, paramVars, services));
+                        Objects.requireNonNull(
+                            getContract().getModifiable(heap, selfVar, paramVars, services),
+                            "no modifiable clause for heap: " + heap));
                 } else {
                     ft = tb.frame(tb.var(heap), heapToAtPre, tb.union(
-                        getContract().getModifiable(heap, selfVar, paramVars, services),
-                        getContract().getFreeModifiable(heap, selfVar, paramVars, services)));
+                        Objects.requireNonNull(
+                            getContract().getModifiable(heap, selfVar, paramVars, services),
+                            "no modifiable clause for heap: " + heap),
+                        Objects.requireNonNull(
+                            getContract().getFreeModifiable(heap, selfVar, paramVars, services),
+                            "no free modifiable clause for heap: " + heap)));
                 }
             }
 
@@ -274,7 +284,9 @@ public class FunctionalOperationContractPO extends AbstractOperationPO implement
             }
         }
 
-        return tb.addLabelToAllSubs(frameTerm, new Origin(SpecType.ASSIGNABLE));
+        return tb.addLabelToAllSubs(
+            Objects.requireNonNull(frameTerm, "no frame clause for the given heaps"),
+            new Origin(SpecType.ASSIGNABLE));
     }
 
     /**

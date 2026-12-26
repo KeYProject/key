@@ -294,7 +294,8 @@ public class JavaService {
             @Nullable FileRepo fileRepo) throws IOException {
         Reader is;
         if (fileRepo != null) {
-            is = new InputStreamReader(fileRepo.getInputStream(filename));
+            is = new InputStreamReader(Objects.requireNonNull(fileRepo.getInputStream(filename),
+                "Cannot read compilation unit " + filename));
         } else {
             is = Files.newBufferedReader(filename);
         }
@@ -860,8 +861,11 @@ public class JavaService {
             return new PrimitiveType(p);
         } catch (IllegalArgumentException e) {
             if (type instanceof ArrayType ad) {
-                return new com.github.javaparser.ast.type.ArrayType(
-                    keyType2JPType(ad.getBaseType().getKeYJavaType().getJavaType()));
+                return new com.github.javaparser.ast.type.ArrayType(keyType2JPType(
+                    Objects.requireNonNull(
+                        Objects.requireNonNull(ad.getBaseType().getKeYJavaType(),
+                            "array base type has no KeYJavaType").getJavaType(),
+                        "array base type has no Java type")));
             }
             var name = type.getFullName();
             ClassOrInterfaceType scope = null;

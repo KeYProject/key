@@ -151,7 +151,7 @@ public class TestNodePreorderIterator {
                 int childIndexOnParent = iter.getChildIndexOnParent();
                 int returnedParents = iter.getReturnedParents();
                 assertEquals(previousChildrenDepth, returnedParents);
-                Node next = iter.next();
+                Node next = Objects.requireNonNull(iter.next(), "hasNext promised a node");
                 assertEquals(computeChildIndexOnParent(next), childIndexOnParent);
                 Assertions.assertNotNull(next);
                 assertEquals(node.getExpectedSerialNr(), next.serialNr());

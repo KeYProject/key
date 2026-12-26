@@ -95,8 +95,8 @@ public class ScDeterminismTest {
         // order the tests run in.
         MtSwitch.assertSingleThreaded();
 
-        final Path examples = FindResources.getExampleDirectory();
-        Assumptions.assumeTrue(examples != null, "examples directory not found");
+        final Path examples = Objects.requireNonNull(FindResources.getExampleDirectory(),
+            "examples directory not found");
         final Path keyFile = examples.resolve(relPath);
         Assumptions.assumeTrue(Files.exists(keyFile), () -> "missing example: " + keyFile);
 
@@ -115,8 +115,8 @@ public class ScDeterminismTest {
     private static ProofFingerprint prove(Path keyFile) throws Exception {
         final KeYEnvironment<?> env = KeYEnvironment.load(keyFile);
         try {
-            final Proof proof = env.getLoadedProof();
-            assertNotNull(proof, () -> "no proof loaded for " + keyFile);
+            final Proof proof = Objects.requireNonNull(env.getLoadedProof(),
+                () -> "no proof loaded for " + keyFile);
             final ProofStarter starter = new ProofStarter(false);
             starter.init(proof);
             starter.start();

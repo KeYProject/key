@@ -49,8 +49,9 @@ public class ProveSMTLemmasTest {
 
     @BeforeAll
     public static void setUpPreamble() throws IOException {
-        HEADER =
-            Streams.toString(ProveSMTLemmasTest.class.getResourceAsStream("smt-lemma-header.key"));
+        HEADER = Streams.toString(Objects.requireNonNull(
+            ProveSMTLemmasTest.class.getResourceAsStream("smt-lemma-header.key"),
+            "the lemma header resource must be on the class path"));
     }
 
     @AfterAll
@@ -75,8 +76,10 @@ public class ProveSMTLemmasTest {
 
         KeYEnvironment<DefaultUserInterfaceControl> env = KeYEnvironment.load(path);
         try {
-            Proof loadedProof = env.getLoadedProof();
-            env.getProofControl().startAndWaitForAutoMode(loadedProof);
+            Proof loadedProof = Objects.requireNonNull(env.getLoadedProof(),
+                "the proof must have been loaded");
+            Objects.requireNonNull(env.getProofControl(), "the proof control must be available")
+                    .startAndWaitForAutoMode(loadedProof);
             if (!loadedProof.closed()) {
                 var saveFile = Paths.get(path.toAbsolutePath() + ".proof");
                 ProofSaver saver = new ProofSaver(loadedProof, saveFile);
@@ -90,7 +93,9 @@ public class ProveSMTLemmasTest {
                     // and check if proofs are actually for the right theorem!
                     KeyIO io = new KeyIO(loadedProof.getServices());
                     JTerm parsedLemma = io.parseExpression(lemmaString);
-                    var actual = loadedProof.root().sequent().succedent().get(0).formula();
+                    Node actualRoot =
+                        Objects.requireNonNull(loadedProof.root(), "the proof has a root");
+                    var actual = actualRoot.sequent().succedent().get(0).formula();
                     if (!RENAMING_TERM_PROPERTY.equalsModThisProperty(actual, parsedLemma)) {
                         LOGGER.info("Stored : {}", parsedLemma);
                         LOGGER.warn("Proven : {}", actual);

@@ -121,7 +121,9 @@ public class ProofSaver extends OutputStreamProofSaver {
      */
     protected void save(Path file) throws IOException {
         try (var out = Files.newOutputStream(file)) {
-            save(file.getParent(), out);
+            Path basePath = Objects.requireNonNull(file.getParent(),
+                "The base path of the proof file must not be null");
+            save(basePath, out);
         }
     }
 

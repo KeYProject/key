@@ -66,8 +66,9 @@ public abstract class AbstractPropositionalExpansionMacro extends StrategyProofM
 
     @Override
     protected org.key_project.prover.strategy.Strategy<@NonNull Goal> createStrategy(Proof proof,
-            PosInOccurrence posInOcc) {
-        return new PropExpansionStrategy(proof.getActiveStrategy(), getAdmittedRuleNames(),
+            @Nullable PosInOccurrence posInOcc) {
+        return new PropExpansionStrategy(
+            java.util.Objects.requireNonNull(proof.getActiveStrategy()), getAdmittedRuleNames(),
             allowOSS());
     }
 

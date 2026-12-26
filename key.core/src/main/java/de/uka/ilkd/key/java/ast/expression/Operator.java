@@ -138,7 +138,8 @@ public abstract class Operator extends JavaNonTerminalProgramElement
 
     public SourceElement getFirstElement() {
         return switch (getNotation()) {
-            case INFIX, POSTFIX -> children.get(0).getFirstElement();
+            case INFIX, POSTFIX ->
+                java.util.Objects.requireNonNull(children).get(0).getFirstElement();
             default -> this;
         };
     }
@@ -146,14 +147,16 @@ public abstract class Operator extends JavaNonTerminalProgramElement
     @Override
     public SourceElement getFirstElementIncludingBlocks() {
         return switch (getNotation()) {
-            case INFIX, POSTFIX -> children.get(0).getFirstElementIncludingBlocks();
+            case INFIX, POSTFIX ->
+                java.util.Objects.requireNonNull(children).get(0).getFirstElementIncludingBlocks();
             default -> this;
         };
     }
 
     public SourceElement getLastElement() {
         return switch (getNotation()) {
-            case INFIX, PREFIX -> children.get(getArity() - 1).getLastElement();
+            case INFIX, PREFIX ->
+                java.util.Objects.requireNonNull(children).get(getArity() - 1).getLastElement();
             default -> this;
         };
     }

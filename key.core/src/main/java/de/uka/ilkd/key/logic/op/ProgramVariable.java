@@ -61,7 +61,14 @@ public abstract class ProgramVariable extends JAbstractSortedOperator
     protected ProgramVariable(ProgramElementName name, Sort s, TypeReference t,
             KeYJavaType containingType, boolean isStatic, boolean isModel, boolean isGhost,
             boolean isFinal) {
-        super(name, s == null ? t.getKeYJavaType().getSort() : s, false);
+        super(name, s == null
+                ? Objects.requireNonNull(
+                    Objects.requireNonNull(
+                        Objects.requireNonNull(t, "program variable type").getKeYJavaType(),
+                        "type has no KeYJavaType").getSort(),
+                    "type has no sort")
+                : s,
+            false);
         this.type = t;
         this.containingType = containingType;
         this.isStatic = isStatic;
@@ -215,7 +222,9 @@ public abstract class ProgramVariable extends JAbstractSortedOperator
     @Override
     public Expression convertToProgram(JTerm t, ExtList l) {
         if (isStatic()) {
-            return new FieldReference(this, new TypeRef(getContainerType()));
+            return new FieldReference(this,
+                new TypeRef(Objects.requireNonNull(getContainerType(),
+                    "containing type of static field")));
         } else {
             return this;
         }
@@ -223,14 +232,17 @@ public abstract class ProgramVariable extends JAbstractSortedOperator
 
 
     public String proofToString() {
-        final Type javaType = getKeYJavaType().getJavaType();
+        final KeYJavaType kt =
+            Objects.requireNonNull(getKeYJavaType(), "no type for program variable");
+        final Type javaType = kt.getJavaType();
         final String typeName;
         if (javaType instanceof ArrayType) {
             typeName = ((ArrayType) javaType).getAlternativeNameRepresentation();
         } else if (javaType != null) {
             typeName = javaType.getFullName();
         } else {
-            typeName = getKeYJavaType().getSort().name().toString();
+            typeName = Objects.requireNonNull(kt.getSort(), "no sort for program variable")
+                    .name().toString();
         }
         return typeName + " " + name() + ";\n";
     }

@@ -96,7 +96,9 @@ public class WaryClashFreeSubst extends ClashFreeSubst {
                 // in this case one might otherwise get collisions, as the
                 // substitution might be carried out partially within the scope
                 // of the original substitution operator
-                newVar = newVarFor(getVariable(), warysvars);
+                // createVariable is only reached on the non-rigid path, where
+                // findUsedVariables has already populated warysvars
+                newVar = newVarFor(getVariable(), Objects.requireNonNull(warysvars));
             } else {
                 newVar = getVariable();
             }
@@ -205,7 +207,9 @@ public class WaryClashFreeSubst extends ClashFreeSubst {
      */
     private JTerm addWarySubst(JTerm t) {
         createVariable();
-        return tb.subst(WarySubstOp.SUBST, newVar, getSubstitutedTerm(), t);
+        // createVariable always assigns newVar before setting createQuantifier
+        return tb.subst(WarySubstOp.SUBST, Objects.requireNonNull(newVar),
+            getSubstitutedTerm(), t);
     }
 
     /**
@@ -213,7 +217,9 @@ public class WaryClashFreeSubst extends ClashFreeSubst {
      */
     private JTerm substWithNewVar(JTerm t) {
         createVariable();
-        final ClashFreeSubst cfs = new ClashFreeSubst(getVariable(), newVarTerm, tb);
+        // createVariable always assigns newVarTerm alongside newVar
+        final ClashFreeSubst cfs =
+            new ClashFreeSubst(getVariable(), Objects.requireNonNull(newVarTerm), tb);
         return cfs.apply(t);
     }
 }

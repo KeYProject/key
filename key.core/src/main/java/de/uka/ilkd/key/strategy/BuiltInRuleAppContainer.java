@@ -82,12 +82,13 @@ public class BuiltInRuleAppContainer extends RuleAppContainer {
      * Copied from FindTaclet.
      */
     private PosInOccurrence getPosInOccurrence(Goal p_goal) {
-        final PosInOccurrence topPos =
-            p_goal.getFormulaTagManager().getPosForTag(positionTag);
+        final PosInOccurrence topPos = Objects.requireNonNull(
+            p_goal.getFormulaTagManager().getPosForTag(
+                Objects.requireNonNull(positionTag, "no position tag for the formula")),
+            "the formula for the stored position does not exist any more");
 
-        assert topPos != null;
-
-        return applicationPosition.replaceSequentFormula(topPos.sequentFormula());
+        return Objects.requireNonNull(applicationPosition, "no application position")
+                .replaceSequentFormula(topPos.sequentFormula());
     }
 
 

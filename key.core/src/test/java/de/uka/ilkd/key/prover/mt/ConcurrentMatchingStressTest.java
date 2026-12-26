@@ -93,11 +93,14 @@ public class ConcurrentMatchingStressTest {
         ProofSettings.DEFAULT_SETTINGS.loadSettingsFromPropertyString(settingsSnapshot);
         URL url = ConcurrentMatchingStressTest.class
                 .getResource("/de/uka/ilkd/key/prover/mt/equiv/" + file);
-        Path keyFile = Paths.get(url.toURI());
+        Path keyFile =
+            Paths.get(Objects.requireNonNull(url, "the corpus file must be on the classpath")
+                    .toURI());
         KeYEnvironment<?> env =
             KeYEnvironment.load(JavaProfile.getDefaultInstance(), keyFile, null, null, null, true);
         try {
-            Proof proof = env.getLoadedProof();
+            Proof proof =
+                Objects.requireNonNull(env.getLoadedProof(), "the proof must have been loaded");
             ProofStarter starter = new ProofStarter(false);
             starter.init(proof);
             starter.start();

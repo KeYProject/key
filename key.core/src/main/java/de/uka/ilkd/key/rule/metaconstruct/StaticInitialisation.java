@@ -50,7 +50,9 @@ public class StaticInitialisation extends ProgramTransformer {
                 return null; // no static initialisation necessary
             }
         } else if (pe instanceof MethodReference mr) {
-            final ExecutionContext ec = insts.getContextInstantiation().activeStatementContext();
+            final ExecutionContext ec = Objects.requireNonNull(
+                insts.getContextInstantiation(), "no context instantiation")
+                    .activeStatementContext();
             final IProgramMethod m;
             final KeYJavaType mrPrefixType = mr.determineStaticPrefixType(services, ec);
             if (ec == null) {

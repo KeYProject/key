@@ -114,7 +114,9 @@ public final class OriginTermLabelVisualizer extends NodeInfoVisualizer {
         public void actionPerformed(ActionEvent e) {
             KeYMediator mediator = MainWindow.getInstance().getMediator();
 
-            if (!mediator.getSelectedProof().equals(getNode().proof())) {
+            Proof selectedProof =
+                Objects.requireNonNull(mediator.getSelectedProof(), "no proof is selected");
+            if (!selectedProof.equals(node.proof())) {
                 int choice = JOptionPane.showOptionDialog(OriginTermLabelVisualizer.this,
                     "The proof containing this node is not currently selected."
                         + " Do you want to select it?",
@@ -228,13 +230,18 @@ public final class OriginTermLabelVisualizer extends NodeInfoVisualizer {
 
         add(bodyPane, BorderLayout.CENTER);
 
+        // the listener only fires after construction; bind the fields it uses to locals because
+        // the EISOP initialization check cannot see that the init methods assign them
+        final TermView ancestorView = Objects.requireNonNull(view, "term view");
+        final JTree ancestorTree = Objects.requireNonNull(tree, "tree view");
         addAncestorListener(new AncestorListener() {
 
             private boolean setup = false;
 
             @Override
             public void ancestorRemoved(AncestorEvent event) {
-                view.removeUserSelectionHighlight();
+                Objects.requireNonNull(view, "the view is built before the listener is registered")
+                        .removeUserSelectionHighlight();
             }
 
             @Override
@@ -253,7 +260,8 @@ public final class OriginTermLabelVisualizer extends NodeInfoVisualizer {
                 }
 
                 // Repaint tree so that it conforms to the new size.
-                tree.revalidate();
+                Objects.requireNonNull(tree, "the tree is built before the listener is registered")
+                        .revalidate();
                 tree.repaint();
             }
 

@@ -55,11 +55,13 @@ public class PostWork extends ProgramTransformer {
     @Override
     public ProgramElement[] transform(ProgramElement pe, Services services,
             SVInstantiations svInst) {
-        final ProgramVariable newObject =
-            (ProgramVariable) (schema ? svInst.getInstantiation((SchemaVariable) body()) : body());
-
-        final ProgramVariable initialized = services.getJavaInfo().getAttribute(
-            PipelineConstants.IMPLICIT_INITIALIZED, services.getJavaInfo().getJavaLangObject());
+        final ProgramVariable newObject = (ProgramVariable) Objects.requireNonNull(
+            schema ? svInst.getInstantiation((SchemaVariable) body()) : body(),
+            "no instantiation of " + body());
+        final ProgramVariable initialized = Objects.requireNonNull(services.getJavaInfo()
+                .getAttribute(PipelineConstants.IMPLICIT_INITIALIZED,
+                    services.getJavaInfo().getJavaLangObject()),
+            "no implicit-initialized attribute");
         return new ProgramElement[] { KeYJavaASTFactory.assign(
             KeYJavaASTFactory.fieldReference(newObject, initialized), BooleanLiteral.TRUE) };
     }

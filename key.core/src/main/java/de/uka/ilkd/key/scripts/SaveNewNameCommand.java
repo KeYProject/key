@@ -41,21 +41,26 @@ public class SaveNewNameCommand extends AbstractCommand {
     @Override
     public void execute(ScriptCommandAst arguments) throws ScriptException, InterruptedException {
         var params = state().getValueInjector().inject(new Parameters(), arguments);
-        if (!params.abbreviation.startsWith("@")) {
+        final String abbreviation = Objects.requireNonNull(params.abbreviation,
+            "No abbreviation was given");
+        if (!abbreviation.startsWith("@")) {
             throw new ScriptException(
                 "Unexpected parameter to saveNewName, only @var allowed: " + params.abbreviation);
         }
 
         final AbbrevMap abbrMap = state().getAbbreviations();
-        final String key = params.abbreviation.substring(1);
-        final String stringToMatch = params.matches;
+        final String key = abbreviation.substring(1);
+        final String stringToMatch =
+            Objects.requireNonNull(params.matches, "No match expression was given");
 
         try {
             final Goal goal = state().getFirstOpenAutomaticGoal();
-            final Node node = goal.node().parent();
-            final List<String> matches =
-                node.getNameRecorder().getProposals().stream().map(Name::toString)
-                        .filter(str -> str.matches(stringToMatch)).toList();
+            final Node node =
+                Objects.requireNonNull(goal.node().parent(), "No parent node");
+            final var recorder =
+                Objects.requireNonNull(node.getNameRecorder(), "No name recorder");
+            final List<String> matches = recorder.getProposals().stream().map(Name::toString)
+                    .filter(str -> str.matches(stringToMatch)).toList();
 
             if (matches.size() != 1) {
                 throw new ScriptException(
@@ -63,8 +68,9 @@ public class SaveNewNameCommand extends AbstractCommand {
                         matches.size(), stringToMatch));
             }
 
-            final Named lookupResult =
-                goal.getLocalNamespaces().lookup(new Name(matches.getFirst()));
+            final Named lookupResult = Objects.requireNonNull(
+                goal.getLocalNamespaces().lookup(new Name(matches.getFirst())),
+                "Could not look up the matched name");
 
             assert lookupResult != null;
 

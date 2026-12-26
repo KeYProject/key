@@ -124,7 +124,7 @@ public class Finally extends BranchImp {
     }
 
     public SourceElement getLastElement() {
-        return body;
+        return Objects.requireNonNull(body, "finally body must not be null");
     }
 
     /**

@@ -44,12 +44,14 @@ public class ConstantCondition extends VariableConditionAdapter {
             return true;
         }
         if (var instanceof TermSV) {
-            JTerm tInst = instMap.getInstantiation((TermSV) t);
+            JTerm tInst = Objects.requireNonNull(instMap.getInstantiation((TermSV) t),
+                "no instantiation of " + t);
             boolean atomic = (tInst.arity() == 0);
             return negated != atomic;
         }
         if (var instanceof FormulaSV) {
-            JTerm tInst = instMap.getInstantiation((FormulaSV) t);
+            JTerm tInst = Objects.requireNonNull(instMap.getInstantiation((FormulaSV) t),
+                "no instantiation of " + t);
             boolean atomic = (tInst.arity() == 0);
             return negated != atomic;
         }

@@ -362,9 +362,10 @@ public class IntermediateProofReplayer {
                                 currNodeInterm));
                         } else {
                             try {
-                                IBuiltInRuleApp app = constructBuiltinApp(appInterm, currGoal);
+                                IBuiltInRuleApp app = constructBuiltinApp(appInterm,
+                                    Objects.requireNonNull(currGoal));
                                 if (!app.complete()) {
-                                    app = app.tryToInstantiate(currGoal);
+                                    app = app.tryToInstantiate(Objects.requireNonNull(currGoal));
                                 }
                                 currGoal.apply(app);
 
@@ -536,7 +537,8 @@ public class IntermediateProofReplayer {
             }
         }
 
-        ourApp = constructInsts(ourApp, currGoal, currInterm.getInsts(), services);
+        ourApp = constructInsts(Objects.requireNonNull(ourApp), currGoal, currInterm.getInsts(),
+            services);
 
         ImmutableList<AssumesFormulaInstantiation> ifFormulaList = ImmutableList.nil();
         for (String ifFormulaStr : currInterm.getIfSeqFormulaList()) {
@@ -716,10 +718,10 @@ public class IntermediateProofReplayer {
 
             if (currContract instanceof OperationContract) {
                 var rule = proof.getServices().getProfile().getUseOperationContractRule();
-                contractApp = rule.createApp(pos).setContract(currContract);
+                contractApp = rule.createApp(Objects.requireNonNull(pos)).setContract(currContract);
             } else {
                 var rule = proof.getServices().getProfile().getUseDependencyContractRule();
-                contractApp = rule.createApp(pos).setContract(currContract);
+                contractApp = rule.createApp(Objects.requireNonNull(pos)).setContract(currContract);
                 // restore "step" if needed
                 var depContractApp = ((UseDependencyContractApp<?>) contractApp);
                 if (depContractApp.step() == null) {
@@ -739,7 +741,8 @@ public class IntermediateProofReplayer {
             return ourApp;
         }
 
-        final ImmutableSet<IBuiltInRuleApp> ruleApps = collectAppsForRule(ruleName, currGoal, pos);
+        final ImmutableSet<IBuiltInRuleApp> ruleApps =
+            collectAppsForRule(ruleName, currGoal, Objects.requireNonNull(pos));
         if (ruleApps.size() != 1) {
             if (ruleApps.size() < 1) {
                 throw new BuiltInConstructionException(
@@ -824,8 +827,8 @@ public class IntermediateProofReplayer {
                             + "There should always be pairs of program variables "
                             + "and abstract domain elements.";
 
-                        final String progVarStr = m.group(i);
-                        final String abstrElemStr = m.group(i + 1);
+                        final String progVarStr = Objects.requireNonNull(m.group(i));
+                        final String abstrElemStr = Objects.requireNonNull(m.group(i + 1));
 
                         // Parse the program variable
                         final Pair<Sort, Name> ph =
@@ -839,7 +842,7 @@ public class IntermediateProofReplayer {
                         // Parse the abstract domain element
                         final AbstractDomainElement elem = MergeWithPredicateAbstraction
                                 .instantiateAbstractDomain(ph.first, applicablePredicates,
-                                    latticeType, services)
+                                    Objects.requireNonNull(latticeType), services)
                                 .fromString(abstrElemStr, services);
                         final Named pv =
                             services.getNamespaces().programVariables().lookup(ph.second);
@@ -848,7 +851,7 @@ public class IntermediateProofReplayer {
                                 && ((ProgramVariable) pv).sort().equals(ph.first)
                                 : "Program variable involved in join is not known to the system";
 
-                        userChoices.put((ProgramVariable) pv, elem);
+                        userChoices.put(Objects.requireNonNull((ProgramVariable) pv), elem);
                     }
                 }
 
@@ -869,16 +872,17 @@ public class IntermediateProofReplayer {
         ImmutableList<MergePartner> joinPartners = ImmutableList.nil();
         for (PartnerNode partnerNodeInfo : partnerNodesInfo) {
 
-            SymbolicExecutionStateWithProgCnt ownSEState =
-                sequentToSETriple(currNode, joinApp.posInOccurrence(), services);
+            SymbolicExecutionStateWithProgCnt ownSEState = sequentToSETriple(currNode,
+                Objects.requireNonNull(joinApp.posInOccurrence()), services);
             var partnerSEState =
                 sequentToSETriple(partnerNodeInfo.node, partnerNodeInfo.pio, services);
 
             assert ownSEState.programCounter().equals(partnerSEState.programCounter())
                     : "Cannot merge incompatible program counters";
 
-            joinPartners = joinPartners.append(
-                new MergePartner(proof.getOpenGoal(partnerNodeInfo.node), partnerNodeInfo.pio));
+            joinPartners = joinPartners.append(new MergePartner(
+                Objects.requireNonNull(proof.getOpenGoal(partnerNodeInfo.node)),
+                partnerNodeInfo.pio));
         }
 
         joinApp.setMergeNode(currNode);
@@ -1070,7 +1074,7 @@ public class IntermediateProofReplayer {
                 sort = app.getRealSort(sv, services);
             }
         }
-        LogicVariable lv = new LogicVariable(new Name(name), sort);
+        LogicVariable lv = new LogicVariable(new Name(name), Objects.requireNonNull(sort));
         JTerm instance = services.getTermFactory().createTerm(lv);
         return app.addCheckedInstantiation(sv, instance, services, true);
     }
@@ -1099,12 +1103,13 @@ public class IntermediateProofReplayer {
             result = app;
         } else if (sv instanceof ProgramSV psv) {
             final ProgramElement pe = app.getProgramElement(value, psv, services);
-            result = app.addCheckedInstantiation(sv, pe, services, true);
+            result = app.addCheckedInstantiation(sv, Objects.requireNonNull(pe), services, true);
         } else if (sv instanceof SkolemTermSV skolemSv) {
             result = app.createSkolemConstant(value, skolemSv, true, targetGoal);
         } else if (sv instanceof ModalOperatorSV msv) {
             result = app.addInstantiation(
-                app.instantiations().add(msv, JModality.JavaModalityKind.getKind(value), services),
+                app.instantiations().add(msv,
+                    Objects.requireNonNull(JModality.JavaModalityKind.getKind(value)), services),
                 services);
         } else {
             Namespace<QuantifiableVariable> varNS = p.getNamespaces().variables();

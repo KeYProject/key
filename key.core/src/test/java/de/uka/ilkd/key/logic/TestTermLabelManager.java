@@ -431,7 +431,10 @@ public class TestTermLabelManager {
             TB.box(JavaBlock.EMPTY_JAVABLOCK,
                 TB.label(TB.tt(), new ParameterlessTermLabel(new Name("POST")))),
             new ParameterlessTermLabel(new Name("ONE")));
-        LocationVariable heap = services.getTypeConverter().getHeapLDT().getSavedHeap();
+        LocationVariable heap = Objects
+                .requireNonNull(services.getTypeConverter().getHeapLDT(),
+                    "the heap LDT must be available")
+                .getSavedHeap();
         JTerm update = TB.label(TB.elementary(TB.var(heap), TB.var(heap)),
             new ParameterlessTermLabel(new Name("UPDATE")));
         JTerm updateApp = TB.apply(update, modality,
@@ -529,7 +532,9 @@ public class TestTermLabelManager {
     public void testParseLabel() throws TermLabelException {
         Services services = Assertions.assertDoesNotThrow(
             () -> createTestServices(null, null, null, null, null, null).getServices());
-        TermLabelManager manager = TermLabelManager.getTermLabelManager(services);
+        TermLabelManager manager = Objects
+                .requireNonNull(TermLabelManager.getTermLabelManager(services),
+                    "the services install a term label manager");
         // Test null parameter
         TermLabel label = manager.parseLabel("ONE", null, services);
         assertTrue(label instanceof LoggingTermLabel);
@@ -584,9 +589,11 @@ public class TestTermLabelManager {
     public void testGetTermLabelManager() {
         assertNull(TermLabelManager.getTermLabelManager(null));
         Services services = new Services(JavaProfile.getDefaultProfile());
-        TermLabelManager manager = TermLabelManager.getTermLabelManager(services);
+        TermLabelManager manager = Objects.requireNonNull(
+            TermLabelManager.getTermLabelManager(services), "the profile installs a manager");
         assertSame(services.getProfile().getTermLabelManager(), manager);
-        TermLabelManager managerAgain = TermLabelManager.getTermLabelManager(services);
+        TermLabelManager managerAgain = Objects.requireNonNull(
+            TermLabelManager.getTermLabelManager(services), "the profile installs a manager");
         assertSame(services.getProfile().getTermLabelManager(), managerAgain);
         assertSame(manager, managerAgain);
     }
@@ -677,7 +684,8 @@ public class TestTermLabelManager {
                 return result;
             }
         };
-        return CONFIG.copyWithServices(CONFIG.getServices().copy(profile, false));
+        InitConfig config = Objects.requireNonNull(CONFIG, "the test config must be loaded");
+        return config.copyWithServices(config.getServices().copy(profile, false));
     }
 
     private static class LoggingTermLabelRefactoring implements TermLabelRefactoring {

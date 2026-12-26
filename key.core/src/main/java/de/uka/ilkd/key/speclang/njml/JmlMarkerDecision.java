@@ -7,6 +7,7 @@ package de.uka.ilkd.key.speclang.njml;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -92,7 +93,11 @@ public class JmlMarkerDecision {
      *
      * @return true if the lexer is in a comment, and not in a JML specification.
      */
-    public boolean isComment() {
+    public boolean isComment(String expectedCommentStart) {
+        // the stream-based test requires the lexer; a missing lexer is an inconsistent state in
+        // which the previous code crashed with an NPE
+        final JmlLexer lexer =
+            Objects.requireNonNull(this.lexer, "lexer of the JML marker decision");
         int mark = lexer._input.mark();
         int startPos = lexer._input.index();
 

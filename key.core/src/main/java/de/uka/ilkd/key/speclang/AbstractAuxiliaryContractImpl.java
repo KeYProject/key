@@ -222,7 +222,7 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
 
     @Override
     public KeYJavaType getKJT() {
-        return method.getContainerType();
+        return Objects.requireNonNull(method.getContainerType(), "container type");
     }
 
     @Override
@@ -247,18 +247,21 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
 
     @Override
     public boolean isReadOnly(final Services services) {
-        return modifiableClauses.get(services.getTypeConverter().getHeapLDT().getHeap())
-                .op() == services.getTypeConverter().getLocSetLDT().getEmpty();
+        final HeapLDT heapLDT =
+            Objects.requireNonNull(services.getTypeConverter().getHeapLDT(), "heap LDT");
+        final JTerm clause =
+            Objects.requireNonNull(modifiableClauses.get(heapLDT.getHeap()), "modifiable clause");
+        return clause.op() == services.getTypeConverter().getLocSetLDT().getEmpty();
     }
 
     @Override
     public boolean hasModifiableClause(LocationVariable heap) {
-        return hasModifiable.get(heap);
+        return Objects.requireNonNull(hasModifiable.get(heap), "modifiable clause");
     }
 
     @Override
     public boolean hasFreeModifiableClause(LocationVariable heap) {
-        return hasFreeModifiable.get(heap);
+        return Objects.requireNonNull(hasFreeModifiable.get(heap), "modifiable clause");
     }
 
     @Override
@@ -586,7 +589,8 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
     public String getHtmlText(final Services services) {
         assert services != null;
         // TODO Clean up.
-        final HeapLDT heapLDT = services.getTypeConverter().getHeapLDT();
+        final HeapLDT heapLDT =
+            Objects.requireNonNull(services.getTypeConverter().getHeapLDT(), "heap LDT");
         final LocationVariable baseHeap = heapLDT.getHeap();
         final StringBuilder stringBuilder = new StringBuilder();
         if (variables.result != null) {
@@ -627,7 +631,8 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
     public String getPlainText(final Services services, Terms terms) {
         assert services != null;
         // TODO Clean up.
-        final HeapLDT heapLDT = services.getTypeConverter().getHeapLDT();
+        final HeapLDT heapLDT =
+            Objects.requireNonNull(services.getTypeConverter().getHeapLDT(), "heap LDT");
         final LocationVariable baseHeap = heapLDT.getHeap();
         final StringBuilder stringBuilder = new StringBuilder();
         if (terms.result != null) {
@@ -1121,7 +1126,8 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
             this.diverges = diverges;
             this.modifiables = modifiables;
             this.modifiablesFree = modifiablesFree;
-            this.heaps = services.getTypeConverter().getHeapLDT().getAllHeaps();
+            this.heaps = Objects.requireNonNull(services.getTypeConverter().getHeapLDT(),
+                "heap LDT").getAllHeaps();
             this.hasModifiable = hasModifiable;
             this.hasFreeModifiable = hasFreeModifiable;
         }
@@ -1170,8 +1176,10 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
                                 var(remembranceVariable.getValue()));
                         }
                     }
-                    mbyTerm = measuredBy(new OpReplacer(replacementMap, services.getTermFactory(),
-                        services.getProof()).replace(measuredBy));
+                    mbyTerm = measuredBy(Objects.requireNonNull(
+                        new OpReplacer(replacementMap, services.getTermFactory(),
+                            services.getProof()).replace(measuredBy),
+                        "measured by"));
                 } else {
                     mbyTerm = measuredByEmpty();
                 }
@@ -1181,7 +1189,7 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
                 if (old == null && (infFlowSpecs == null || infFlowSpecs.size() <= 0)) {
                     result.put(heap, mbyTerm);
                 } else if (infFlowSpecs == null || infFlowSpecs.size() <= 0) {
-                    result.put(heap, and(mbyTerm, old));
+                    result.put(heap, and(mbyTerm, Objects.requireNonNull(old, "precondition")));
                 }
             }
             return result;
@@ -1245,7 +1253,8 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
             final JTerm throwPostcondition = buildThrowPostcondition();
             // TODO Why do we handle the two cases differently?
             // Surely has something to do with transactions.
-            if (heap == services.getTypeConverter().getHeapLDT().getHeap()) {
+            if (heap == Objects.requireNonNull(services.getTypeConverter().getHeapLDT(),
+                "heap LDT").getHeap()) {
                 if (behavior == Behavior.NORMAL_BEHAVIOR) {
                     return and(buildNormalTerminationCondition(),
                         convertToFormula(ensures.get(heap)));
@@ -1282,7 +1291,8 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
         private JTerm buildFreePostcondition(final LocationVariable heap) {
             // TODO Why do we handle the two cases differently?
             // Surely has something to do with transactions.
-            if (heap == services.getTypeConverter().getHeapLDT().getHeap()) {
+            if (heap == Objects.requireNonNull(services.getTypeConverter().getHeapLDT(),
+                "heap LDT").getHeap()) {
                 if (behavior == Behavior.NORMAL_BEHAVIOR) {
                     return convertToFormula(ensuresFree.get(heap));
                 } else {
@@ -1472,8 +1482,10 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
                 final Map<LocationVariable, JTerm> freeModifiableClauses,
                 final ImmutableList<InfFlowSpec> infFlowSpecs) {
             ImmutableSet<T> result = DefaultImmutableSet.nil();
-            final boolean transactionApplicable = modifiableClauses
-                    .get(services.getTypeConverter().getHeapLDT().getSavedHeap()) != null;
+            final HeapLDT heapLDT =
+                Objects.requireNonNull(services.getTypeConverter().getHeapLDT(), "heap LDT");
+            final boolean transactionApplicable =
+                modifiableClauses.get(heapLDT.getSavedHeap()) != null;
             result = result.add(build(baseName, block, labels, method,
                 diverges.equals(ff()) ? JModality.JavaModalityKind.DIA
                         : JModality.JavaModalityKind.BOX,
@@ -1644,7 +1656,9 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
          * @param contract the contract whose conditions to add.
          */
         protected void addConditionsFrom(final T contract) {
-            for (LocationVariable heap : services.getTypeConverter().getHeapLDT().getAllHeaps()) {
+            final HeapLDT heapLDT =
+                Objects.requireNonNull(services.getTypeConverter().getHeapLDT(), "heap LDT");
+            for (LocationVariable heap : heapLDT.getAllHeaps()) {
                 final JTerm precondition = addPreconditionFrom(contract, heap);
                 addFreePreconditionFrom(contract, heap);
                 addPostconditionFrom(precondition, contract, heap);
@@ -1814,8 +1828,10 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
                             var(remembranceVariable.getValue()));
                     }
                 }
-                return new OpReplacer(replacementMap, services.getTermFactory(),
-                    services.getProof()).replace(formula);
+                return Objects.requireNonNull(
+                    new OpReplacer(replacementMap, services.getTermFactory(),
+                        services.getProof()).replace(formula),
+                    "formula");
             }
         }
 

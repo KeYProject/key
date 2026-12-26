@@ -112,8 +112,16 @@ public class Conditional extends Operator {
                     && type2.getJavaType() == PrimitiveType.JAVA_SHORT
                     || type1.getJavaType() == PrimitiveType.JAVA_SHORT
                             && type2.getJavaType() == PrimitiveType.JAVA_BYTE) {
-                return javaServ.getJavaInfo().getKeYJavaType(PrimitiveType.JAVA_SHORT);
+                return Objects.requireNonNull(
+                    javaServ.getJavaInfo().getKeYJavaType(PrimitiveType.JAVA_SHORT),
+                    "KeYJavaType of short");
             }
+            final PrimitiveType javaType2 =
+                (PrimitiveType) Objects.requireNonNull(type2.getJavaType(),
+                    "java type of the then-branch");
+            final PrimitiveType javaType1 =
+                (PrimitiveType) Objects.requireNonNull(type1.getJavaType(),
+                    "java type of the else-branch");
             // JLS 15.25: only a constant of type int takes the type byte, short or char of the
             // other operand. Assignment contexts also allow constants of other types.
             if (type1.getJavaType() == PrimitiveType.JAVA_INT && tc

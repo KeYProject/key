@@ -81,7 +81,8 @@ public final class CurrentGoalView extends SequentView implements Autoscroll {
                 refreshHighlightning = enableDnD;
 
                 // disable drag and drop instantiation of taclets
-                getDropTarget().setActive(false);
+                Objects.requireNonNull(getDropTarget(),
+                    "drag and drop is enabled for the goal view").setActive(false);
             }
 
             /**
@@ -97,7 +98,8 @@ public final class CurrentGoalView extends SequentView implements Autoscroll {
                 refreshHighlightning = true;
 
                 // enable drag and drop instantiation of taclets
-                getDropTarget().setActive(true);
+                Objects.requireNonNull(getDropTarget(),
+                    "drag and drop is enabled for the goal view").setActive(true);
             }
 
             /**

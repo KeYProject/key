@@ -47,7 +47,8 @@ public class AssumptionFormula implements TacletFormula {
     }
 
     public JTerm getFormula(TermServices services) {
-        return services.getTermBuilder().and(formula.toArray(new JTerm[0]));
+        JTerm[] formulas = Objects.requireNonNull(formula).toArray(new JTerm[0]);
+        return services.getTermBuilder().and(formulas);
         // return formula;
     }
 
@@ -61,7 +62,7 @@ public class AssumptionFormula implements TacletFormula {
 
     public Collection<JTerm> getInstantiations() {
 
-        return formula;
+        return Objects.requireNonNull(formula);
     }
 
 }

@@ -74,7 +74,8 @@ public class SymbolicExecutionState extends Pair<JTerm, JTerm> {
 
     @Override
     public String toString() {
-        final Services services = getCorrespondingNode().proof().getServices();
+        final Services services = Objects.requireNonNull(getCorrespondingNode(),
+            "corresponding node must be set").proof().getServices();
 
         return "SymbolicExecutionStateWithProgCnt [Symbolic State=("
             + rmN(LogicPrinter.quickPrintTerm(getSymbolicState(), services)) + "), Path Condition=("

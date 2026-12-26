@@ -92,8 +92,10 @@ public class SMTCommand extends AbstractCommand {
             SMTSolverResult finalResult = problem.getFinalResult();
             if (finalResult.isValid() == ThreeValuedTruth.VALID) {
                 IBuiltInRuleApp app = SMTRule.INSTANCE.createApp(args.solver);
-                app = app.tryToInstantiate(problem.getGoal());
-                problem.getGoal().apply(app);
+                Goal problemGoal = Objects.requireNonNull(problem.getGoal(),
+                    "No goal for the SMT problem");
+                app = app.tryToInstantiate(problemGoal);
+                problemGoal.apply(app);
             }
             LOGGER.info("Finished run on goal " + goal.node().serialNr() + " in "
                 + timerListener.getRuntime() + "ms, result is " + finalResult);

@@ -191,9 +191,9 @@ public final class ParametricSortInstance extends AbstractSort implements Syntax
                     newArgs.prepend(
                         new GenericArgument(psi.resolveSort(instMap, services)));
             } else if (sort instanceof GenericSort gs) {
-                newArgs = newArgs.prepend(
-                    new GenericArgument(
-                        instMap.getGenericSortInstantiations().getInstantiation(gs)));
+                newArgs = newArgs.prepend(new GenericArgument(Objects.requireNonNull(
+                    instMap.getGenericSortInstantiations().getInstantiation(gs),
+                    "generic sort is not instantiated")));
             } else {
                 newArgs = newArgs.prepend(arg);
             }

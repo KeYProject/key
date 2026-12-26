@@ -196,7 +196,9 @@ public abstract class AbstractPropertiesSettings extends AbstractSettings {
     // storage; its runtime type is a List<String> as produced by parseStringList
     protected PropertyEntry<List<String>> createStringListProperty(@NonNull String key,
             @Nullable String defValue) {
-        PropertyEntry<List<String>> pe = new DefaultPropertyEntry<>(key, parseStringList(defValue),
+        PropertyEntry<List<String>> pe = new DefaultPropertyEntry<>(key,
+            parseStringList(Objects.requireNonNull(defValue,
+                "string list property requires a default value")),
             AbstractPropertiesSettings::parseStringList,
             AbstractPropertiesSettings::stringListToString, it -> (List<String>) it);
         propertyEntries.add(pe);

@@ -55,7 +55,7 @@ public class LocationVariableTracker implements RuleAppListener {
 
     @Override
     public void ruleApplied(ProofEvent e) {
-        var rai = e.getRuleAppInfo();
+        var rai = Objects.requireNonNull(e.getRuleAppInfo(), "rule app info");
         if (rai.getRuleApp().rule().displayName().equals("ifElseUnfold")) {
             rai.getReplacementNodes().forEach(x -> {
                 var it = x.getNodeChanges();

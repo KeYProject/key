@@ -25,8 +25,7 @@ public class TriggerVariableInstantiationProjection implements ProjectionToTerm 
             MutableState mState) {
         assert app.rule() instanceof Taclet;
         final Taclet t = (Taclet) app.rule();
-        final Trigger trigger = t.getTrigger();
-        assert trigger != null : "@AssumeAssertion(nullness): Trigger should not be null";
+        final Trigger trigger = Objects.requireNonNull(t.getTrigger());
 
         final SVInstantiationProjection instProj =
             SVInstantiationProjection.create(trigger.triggerVar().name(), true);

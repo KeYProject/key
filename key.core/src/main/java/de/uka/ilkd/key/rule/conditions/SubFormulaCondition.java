@@ -44,7 +44,8 @@ public class SubFormulaCondition extends VariableConditionAdapter {
         if (!(var instanceof FormulaSV) || var != this.a) {
             return false;
         }
-        JTerm tInst = (JTerm) instMap.getInstantiation(a);
+        JTerm tInst = Objects.requireNonNull((JTerm) instMap.getInstantiation(a),
+            "no instantiation of " + a);
         if (tInst.arity() == 0) {
             return negated;
         } else {

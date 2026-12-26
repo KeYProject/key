@@ -36,7 +36,7 @@ public class LeftmostNegAtomFeature extends AbstractBetaFeature {
         boolean positive = pos.isInAntec();
 
         while (it.next() != -1) {
-            final JTerm subTerm = (JTerm) it.getSubTerm();
+            final JTerm subTerm = Objects.requireNonNull((JTerm) it.getSubTerm());
             final Operator op = subTerm.op();
 
             if (it.getChild() == 0) {

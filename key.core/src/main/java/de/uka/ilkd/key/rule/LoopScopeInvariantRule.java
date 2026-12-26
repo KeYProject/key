@@ -129,8 +129,9 @@ public class LoopScopeInvariantRule extends AbstractLoopInvariantRule {
             return false;
         }
 
-        final JTerm progPost =
-            splitUpdates((JTerm) pio.subTerm(), goal.proof().getServices()).second;
+        final JTerm progPost = splitUpdates(
+            (JTerm) Objects.requireNonNull(pio, "pio").subTerm(),
+            goal.proof().getServices()).second;
         final var kind = ((JModality) progPost.op()).<JModality.JavaModalityKind>kind();
 
         return !kind.transaction();
@@ -191,6 +192,8 @@ public class LoopScopeInvariantRule extends AbstractLoopInvariantRule {
             final TermLabelState termLabelState, Goal initiallyGoal, final Instantiation inst,
             final JTerm invTerm, JTerm reachableState) {
         initiallyGoal.setBranchLabel("Invariant Initially Valid");
+        final PosInOccurrence pio = Objects.requireNonNull(ruleApp.posInOccurrence(),
+            "rule application needs a position in occurrence");
         initiallyGoal.changeFormula(
             initFormula(termLabelState, inst, invTerm, reachableState, services, initiallyGoal),
             ruleApp.posInOccurrence());
@@ -235,7 +238,9 @@ public class LoopScopeInvariantRule extends AbstractLoopInvariantRule {
         presrvAndUCGoal.setBranchLabel("Invariant Preserved and Used");
         presrvAndUCGoal.addFormula(new SequentFormula(uAnonInv), true, false);
         presrvAndUCGoal.addFormula(new SequentFormula(wellFormedAnon), true, false);
-        presrvAndUCGoal.changeFormula(new SequentFormula(newFormula), ruleApp.posInOccurrence());
+        final PosInOccurrence pio = Objects.requireNonNull(ruleApp.posInOccurrence(),
+            "rule application needs a position in occurrence");
+        presrvAndUCGoal.changeFormula(new SequentFormula(newFormula), pio);
     }
 
     // -------------------------------------------------------------------------
@@ -249,7 +254,8 @@ public class LoopScopeInvariantRule extends AbstractLoopInvariantRule {
      * @return The variable used as a loop scope index.
      */
     private ProgramVariable loopScopeIdxVar(Services services) {
-        final KeYJavaType booleanType = services.getJavaInfo().getKeYJavaType("boolean");
+        final KeYJavaType booleanType = Objects.requireNonNull(
+            services.getJavaInfo().getKeYJavaType("boolean"), "no KeYJavaType for 'boolean'");
 
         final ProgramVariable loopScopeIdxVar = //
             KeYJavaASTFactory.localVariable( //
@@ -294,7 +300,9 @@ public class LoopScopeInvariantRule extends AbstractLoopInvariantRule {
             ifBody = KeYJavaASTFactory.labeledStatement(label, ifBody, ifBody.getPositionInfo());
         }
 
-        final Statement newIf = KeYJavaASTFactory.ifThen(loop.getGuardExpression(), ifBody);
+        final Statement newIf = KeYJavaASTFactory.ifThen(
+            Objects.requireNonNull(loop.getGuardExpression(), "loop has no guard expression"),
+            ifBody);
 
         final LoopScopeBlock loopScope =
             new LoopScopeBlock(loopScopeIdxVar, KeYJavaASTFactory.block(newIf));
@@ -410,6 +418,8 @@ public class LoopScopeInvariantRule extends AbstractLoopInvariantRule {
     private Pair<Optional<Label>, Statement> findLoopLabel(
             RuleApp ruleApp, While whileLoop) {
         Optional<Label> loopLabel = Optional.empty();
+        final PosInOccurrence pio = Objects.requireNonNull(ruleApp.posInOccurrence(),
+            "rule application needs a position in occurrence");
         Statement stmtToRepl = whileLoop;
 
         ImmutableList<ProgramPrefix> prefixElems =

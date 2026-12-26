@@ -126,7 +126,8 @@ public class FocussedRuleApplicationManager
                  * rule app within the focussed formula, but not within the focussed subterm
                  */
                 return isBelow(focFormula, pos) && !NonDuplicateAppModPositionFeature.INSTANCE
-                        .computeCost(rule, pos, goal, new MutableState())
+                        .computeCost(rule, pos, Objects.requireNonNull(goal, "no goal set"),
+                            new MutableState())
                         .equals(BinaryFeature.TOP_COST);
             } else {
                 return !onlyModifyFocussedFormula;
@@ -157,7 +158,8 @@ public class FocussedRuleApplicationManager
 
     private PosInOccurrence getPIOForFocussedSubterm() {
         final PosInOccurrence formula =
-            goal.getFormulaTagManager().getPosForTag(focussedFormula);
+            Objects.requireNonNull(goal, "no goal set").getFormulaTagManager()
+                    .getPosForTag(focussedFormula);
 
         if (formula == null) {
             return null;

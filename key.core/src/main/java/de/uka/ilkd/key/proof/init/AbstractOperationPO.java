@@ -199,7 +199,10 @@ public abstract class AbstractOperationPO extends AbstractPO {
             services.getSpecificationRepository().getProofOblInput(services.getProof());
         if (problem instanceof AbstractOperationPO operationPO) {
             if (operationPO.isAddUninterpretedPredicate()) {
-                term = services.getTermBuilder().and(term, operationPO.getUninterpretedPredicate());
+                // The predicate is created while the PO is read, so it must already exist here.
+                term = services.getTermBuilder().and(term,
+                    Objects.requireNonNull(operationPO.getUninterpretedPredicate(),
+                        "uninterpreted predicate already created by the PO"));
             }
         }
         return term;
@@ -259,8 +262,11 @@ public abstract class AbstractOperationPO extends AbstractPO {
         final Map<LocationVariable, Map<JTerm, JTerm>> heapToAtPre =
             new LinkedHashMap<>();
         for (LocationVariable heap : modifiableHeaps) {
-            heapToAtPre.put(heap, new LinkedHashMap<>());
-            heapToAtPre.get(heap).put(tb.var(heap), tb.var(atPreVars.get(heap)));
+            // getBeforeAtPreVars creates an entry for every heap, so the lookups below never miss.
+            final LocationVariable atPre = Objects.requireNonNull(atPreVars.get(heap));
+            final Map<JTerm, JTerm> atPres = new LinkedHashMap<>();
+            heapToAtPre.put(heap, atPres);
+            atPres.put(tb.var(heap), tb.var(atPre));
         }
     }
 
@@ -275,7 +281,7 @@ public abstract class AbstractOperationPO extends AbstractPO {
                 updateSubs[i] = tb.var(heap);
                 i++;
                 if (target.getStateCount() == 2) {
-                    updateSubs[i] = tb.var(atPreVars.get(heap));
+                    updateSubs[i] = tb.var(Objects.requireNonNull(atPreVars.get(heap)));
                     i++;
                 }
             }
@@ -315,7 +321,7 @@ public abstract class AbstractOperationPO extends AbstractPO {
             if (target.getStateCount() >= 1) {
                 heaps.add(heap);
                 if (target.getStateCount() == 2) {
-                    heaps.add(atPreVars.get(heap));
+                    heaps.add(Objects.requireNonNull(atPreVars.get(heap)));
                 }
             }
         }
@@ -341,7 +347,9 @@ public abstract class AbstractOperationPO extends AbstractPO {
             final Map<LocationVariable, LocationVariable> atPreVars, final TermBuilder tb) {
         final Map<JTerm, JTerm> heapToAtPre = new LinkedHashMap<>();
         for (LocationVariable heap : modifiableHeaps) {
-            heapToAtPre.put(tb.var(heap), tb.var(atPreVars.get(heap)));
+            // getBeforeAtPreVars creates an entry for every heap, so the lookup below never misses.
+            heapToAtPre.put(tb.var(heap),
+                tb.var(Objects.requireNonNull(atPreVars.get(heap))));
         }
         return heapToAtPre;
     }
@@ -386,7 +394,11 @@ public abstract class AbstractOperationPO extends AbstractPO {
             assert body.op() == Equality.EQUALS
                     : "Only fully functional represents clauses for model"
                         + " methods are supported!";
-            return tb.apply(saveBeforeHeaps,
+            // A represents clause exists only when there is at least one heap (see
+            // getRepresentsFromContract), and saveBeforeHeaps is built from the same heaps.
+            return tb.apply(
+                Objects.requireNonNull(saveBeforeHeaps,
+                    "represents clauses of model methods require at least one heap"),
                 tb.apply(tb.elementary(tb.var(resultVar), body.sub(1)), post));
         }
     }
@@ -560,7 +572,9 @@ public abstract class AbstractOperationPO extends AbstractPO {
     protected JTerm modifyPostTerm(Services proofServices, ProgramVariable self, JTerm post) {
         ImmutableList<POExtension> extensions = ProofInitServiceUtil.getOperationPOExtension(this);
         for (POExtension extension : extensions) {
-            post = extension.modifyPostTerm(this, proofConfig, proofServices, self, post);
+            post = extension.modifyPostTerm(this,
+                Objects.requireNonNull(proofConfig, "proofConfig is set by postInit()"),
+                proofServices, self, post);
         }
         return post;
     }
@@ -641,6 +655,8 @@ public abstract class AbstractOperationPO extends AbstractPO {
     protected JTerm buildFreePre(LocationVariable selfVar, LocationVariable enclosingThisVar,
             KeYJavaType selfKJT, ImmutableList<LocationVariable> paramVars,
             List<LocationVariable> heaps, Services services) {
+        // the term builder is assigned by postInit() before this helper is invoked
+        final var tb = java.util.Objects.requireNonNull(this.tb, "term builder");
         // "self != null"
         final JTerm selfNotNull = generateSelfNotNull(getProgramMethod(), selfVar);
 
@@ -667,7 +683,7 @@ public abstract class AbstractOperationPO extends AbstractPO {
         final JTerm mbyAtPreDef = generateMbyAtPreDef(selfVar, paramVars, services);
         JTerm wellFormed = null;
         for (LocationVariable heap : heaps) {
-            final JTerm wf = tb.wellFormed(tb.var(heap));
+            final JTerm wf = java.util.Objects.requireNonNull(tb).wellFormed(tb.var(heap));
             if (wellFormed == null) {
                 wellFormed = wf;
             } else {
@@ -675,7 +691,8 @@ public abstract class AbstractOperationPO extends AbstractPO {
             }
         }
 
-        JTerm result = tb.and(wellFormed != null ? wellFormed : tb.tt(), selfNotNull, selfCreated,
+        JTerm result = java.util.Objects.requireNonNull(tb).and(
+            wellFormed != null ? wellFormed : tb.tt(), selfNotNull, selfCreated,
             enclosingThisOK, enclosingInstancesNotNull, selfExactType, paramsOK, mbyAtPreDef);
 
         return tb.addLabelToAllSubs(result, new Origin(SpecType.REQUIRES));
@@ -933,7 +950,9 @@ public abstract class AbstractOperationPO extends AbstractPO {
 
         // create variables for try statement
         // changed from Exception to Throwable (issue #1379)
-        final KeYJavaType eType = javaInfo.getTypeByClassName(JAVA_LANG_THROWABLE);
+        final KeYJavaType eType = Objects.requireNonNull(
+            javaInfo.getTypeByClassName(JAVA_LANG_THROWABLE),
+            "java.lang.Throwable is part of every Java type hierarchy");
         final TypeReference excTypeRef = javaInfo.createTypeReference(eType);
         final ProgramElementName ePEN = new ProgramElementName("e");
         final ProgramVariable eVar = new LocationVariable(ePEN, new TypeRef(eType));
@@ -1047,8 +1066,9 @@ public abstract class AbstractOperationPO extends AbstractPO {
         for (final LocationVariable paramVar : paramVars) {
             if (isCopyOfMethodArgumentsUsed()) {
                 ProgramElementName pen = new ProgramElementName("_" + paramVar.name());
-                LocationVariable formalParamVar =
-                    new LocationVariable(pen, paramVar.getTypeReference());
+                LocationVariable formalParamVar = new LocationVariable(pen,
+                    Objects.requireNonNull(paramVar.getTypeReference(),
+                        "no parameter variable type"));
                 formalParamVars = formalParamVars.append(formalParamVar);
                 register(formalParamVar, proofServices);
             } else {

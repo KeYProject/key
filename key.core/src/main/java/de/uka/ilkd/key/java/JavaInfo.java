@@ -405,7 +405,8 @@ public final class JavaInfo {
             ldtName = type.getCorrespondingLDTName();
         }
 
-        Sort sort = services.getNamespaces().lookupSortOrAlias(ldtName);
+        Sort sort = services.getNamespaces().lookupSortOrAlias(
+            Objects.requireNonNull(ldtName, "corresponding LDT name of " + type));
 
         if (sort == null) {
             throw new IllegalStateException(
@@ -533,7 +534,8 @@ public final class JavaInfo {
         if (t instanceof ClassType) {
             return ((ClassType) t).isPrivate();
         } else if (t instanceof ArrayType at) {
-            return isPrivate(at.getBaseType().getKeYJavaType());
+            return isPrivate(Objects.requireNonNull(at.getBaseType().getKeYJavaType(),
+                "array base type has no KeYJavaType"));
         } else // primitive type or null
         {
             return true;
@@ -557,8 +559,11 @@ public final class JavaInfo {
             return true;
         }
 
-        if (ModifierKind.allowsInheritance(visibility)) {
-            return visibleTo.getSort().extendsTrans(kjt.getSort()) || visibleToPackage;
+        if (ModifierKind.allowsInheritance(visibility == null ? JML_PACKAGE : visibility)) {
+            final Sort visibleToSort = Objects.requireNonNull(visibleTo.getSort(),
+                "sort of " + visibleTo);
+            final Sort kjtSort = Objects.requireNonNull(kjt.getSort(), "sort of " + kjt);
+            return visibleToSort.extendsTrans(kjtSort) || visibleToPackage;
         }
 
         if (visibility == null || visibility == JML_PACKAGE) {
@@ -601,7 +606,8 @@ public final class JavaInfo {
             }
             var newCache = new HashMap<Sort, List<KeYJavaType>>();
             for (final KeYJavaType oKJT : kpmi.allTypes()) {
-                Sort s = oKJT.getSort();
+                // every registered type has a sort; null would NPE inside computeIfAbsent anyway
+                Sort s = Objects.requireNonNull(oKJT.getSort(), "sort of " + oKJT);
                 List<KeYJavaType> l = newCache.computeIfAbsent(s, k -> new LinkedList<>());
                 if (!l.contains(oKJT)) {
                     l.add(oKJT);
@@ -704,8 +710,10 @@ public final class JavaInfo {
      * @return the class
      */
     public KeYJavaType getContainingClass(@Nullable ExecutionContext ec) {
-        return (ec == null || ec.getTypeReference() == null ? getDefaultExecutionContext() : ec)
-                .getTypeReference().getKeYJavaType();
+        final ExecutionContext context =
+            ec == null || ec.getTypeReference() == null ? getDefaultExecutionContext() : ec;
+        return Objects.requireNonNull(context.getTypeReference().getKeYJavaType(),
+            "type reference of the execution context has no type");
     }
 
     /**
@@ -716,7 +724,8 @@ public final class JavaInfo {
      * @return the normal form
      */
     public IProgramMethod getNormalForm(IProgramMethod constructor) {
-        final KeYJavaType type = constructor.getContainerType();
+        final KeYJavaType type =
+            Objects.requireNonNull(constructor.getContainerType(), "constructor container type");
         final int additional =
             getAttribute(PipelineConstants.IMPLICIT_ENCLOSING_THIS, type) == null ? 0 : 1;
         for (IProgramMethod method : getAllProgramMethodsLocallyDeclared(type)) {
@@ -804,7 +813,8 @@ public final class JavaInfo {
             ProgramVariable[] args, KeYJavaType context) {
         List<KeYJavaType> types = new ArrayList<>(args.length);
         for (ProgramVariable arg : args) {
-            types.add(arg.getKeYJavaType());
+            // every program variable is always associated with a KeYJavaType
+            types.add(Objects.requireNonNull(arg.getKeYJavaType(), "key java type of " + arg));
         }
         return getProgramMethod(classType, methodName, types, context);
     }
@@ -831,6 +841,8 @@ public final class JavaInfo {
 
     public @Nullable IProgramMethod getToplevelPM(KeYJavaType kjt, IProgramMethod pm) {
         final String methodName = pm.getName();
+        final ImmutableList<KeYJavaType> paramTypes =
+            Objects.requireNonNull(pm.getParamTypes(), "param types of " + methodName);
         final ImmutableList<KeYJavaType> sig = ImmutableList.<KeYJavaType>nil()
                 .append(pm.getParamTypes().toArray(new KeYJavaType[pm.getNumParams()]));
         return getToplevelPM(kjt, methodName, sig);
@@ -839,14 +851,17 @@ public final class JavaInfo {
     private List<List<KeYJavaType>> termArrayToSignature(JTerm[] args) {
         List<List<KeYJavaType>> signature = new LinkedList<>();
         for (JTerm arg : args) {
-            signature.add(lookupSort2KJTCache(arg.sort()));
+            // every well-formed term has at least one KeYJavaType registered for its sort
+            signature.add(Objects.requireNonNull(lookupSort2KJTCache(arg.sort()),
+                "no KeYJavaTypes registered for sort " + arg.sort()));
         }
         return signature;
     }
 
     public JTerm getStaticProgramMethodTerm(String methodName, JTerm[] args, String className) {
         List<List<KeYJavaType>> signature = termArrayToSignature(args);
-        KeYJavaType classKJT = getTypeByClassName(className);
+        KeYJavaType classKJT = Objects.requireNonNull(getTypeByClassName(className),
+            "class " + className + " not found");
         IProgramMethod pm = getProgramMethod(classKJT, methodName, signature, classKJT);
         return getTermFromProgramMethod(pm, methodName, className, args, null);
     }
@@ -865,7 +880,8 @@ public final class JavaInfo {
 
         List<List<KeYJavaType>> signature = termArrayToSignature(args);
         IProgramMethod pm = null;
-        KeYJavaType classKJT = getTypeByClassName(className);
+        KeYJavaType classKJT = Objects.requireNonNull(getTypeByClassName(className),
+            "class " + className + " not found");
         /*
          * Method is referenced from a non-static context.
          */
@@ -913,7 +929,8 @@ public final class JavaInfo {
             subs[offset++] = services.getTermBuilder().var(heap);
         }
         if (!pm.isStatic()) {
-            subs[offset++] = prefix;
+            subs[offset++] =
+                Objects.requireNonNull(prefix, "receiver of non-static program method");
         }
         for (int i = 0; offset < subs.length; i++, offset++) {
             subs[offset] = args[i];
@@ -936,7 +953,8 @@ public final class JavaInfo {
      */
     public @Nullable KeYJavaType getSuperclass(KeYJavaType type) {
         KeYJavaType result = null;
-        final ClassType javaType = (ClassType) type.getJavaType();
+        final ClassType javaType =
+            (ClassType) Objects.requireNonNull(type.getJavaType(), "java type of " + type);
 
         if (javaType.isInterface()) {
             return null;
@@ -946,16 +964,23 @@ public final class JavaInfo {
         final Iterator<KeYJavaType> it = localSupertypes.iterator();
         while (result == null && it.hasNext()) {
             final KeYJavaType keYType = it.next();
-            if (!((ClassType) keYType.getJavaType()).isInterface()) {
+            final ClassType keYTypeClass = (ClassType) Objects.requireNonNull(
+                keYType.getJavaType(), "java type of supertype " + keYType);
+            if (!keYTypeClass.isInterface()) {
                 result = keYType;
             }
         }
 
         if (result == null && ((ClassDeclaration) javaType).isAnonymousClass()) {
-            for (Sort sort : type.getSort().extendsSorts()) {
+            final Sort typeSort = Objects.requireNonNull(type.getSort(), "sort of " + type);
+            for (Sort sort : typeSort.extendsSorts()) {
                 Sort s = sort;
-                if (!((ClassType) getKeYJavaType(s).getJavaType()).isInterface()) {
-                    return getKeYJavaType(s);
+                final KeYJavaType superCandidate = Objects.requireNonNull(getKeYJavaType(s),
+                    "KeYJavaType for sort " + s);
+                final ClassType superCandidateClass = (ClassType) Objects.requireNonNull(
+                    superCandidate.getJavaType(), "java type of sort " + s);
+                if (!superCandidateClass.isInterface()) {
+                    return superCandidate;
                 }
             }
         }
@@ -1167,7 +1192,8 @@ public final class JavaInfo {
                 return res;
             } else {
                 for (Field field : kpmi.getAllFieldsLocallyDeclaredIn(classType)) {
-                    if (field.getName().equals(name) || field.getProgramName().equals(name)) {
+                    if (Objects.requireNonNull(field.getName(), "field has no name").equals(name)
+                            || field.getProgramName().equals(name)) {
                         return (ProgramVariable) field.getProgramVariable();
                     }
                 }
@@ -1217,7 +1243,8 @@ public final class JavaInfo {
             boolean traverseSubtypes) {
         ImmutableList<ProgramVariable> result = ImmutableList.nil();
 
-        if (!(type.getSort().extendsTrans(objectSort()))) {
+        final Sort typeSort = Objects.requireNonNull(type.getSort(), "sort of " + type);
+        if (!(typeSort.extendsTrans(objectSort()))) {
             return result;
         }
 
@@ -1283,9 +1310,12 @@ public final class JavaInfo {
      */
     public Sort objectSort() {
         if (getJavaLangObject() == null) {
-            return services.getNamespaces().sorts().lookup("java.lang.Object");
+            return Objects.requireNonNull(
+                services.getNamespaces().sorts().lookup("java.lang.Object"),
+                "sort java.lang.Object not found");
         } else {
-            return getJavaLangObject().getSort();
+            return Objects.requireNonNull(getJavaLangObject().getSort(),
+                "sort of java.lang.Object");
         }
     }
 
@@ -1294,9 +1324,12 @@ public final class JavaInfo {
      */
     public Sort cloneableSort() {
         if (getJavaLangCloneable() == null) {
-            return services.getNamespaces().sorts().lookup("java.lang.Cloneable");
+            return Objects.requireNonNull(
+                services.getNamespaces().sorts().lookup("java.lang.Cloneable"),
+                "sort java.lang.Cloneable not found");
         } else {
-            return getJavaLangCloneable().getSort();
+            return Objects.requireNonNull(getJavaLangCloneable().getSort(),
+                "sort of java.lang.Cloneable");
         }
     }
 
@@ -1305,14 +1338,17 @@ public final class JavaInfo {
      */
     public Sort serializableSort() {
         if (getJavaIoSerializable() == null) {
-            return services.getNamespaces().sorts().lookup("java.io.Serializable");
+            return Objects.requireNonNull(
+                services.getNamespaces().sorts().lookup("java.io.Serializable"),
+                "sort java.io.Serializable not found");
         } else {
-            return getJavaIoSerializable().getSort();
+            return Objects.requireNonNull(getJavaIoSerializable().getSort(),
+                "sort of java.io.Serializable");
         }
     }
 
     public Sort nullSort() {
-        return getNullType().getSort();
+        return Objects.requireNonNull(getNullType().getSort(), "sort of null type");
     }
 
     /**
@@ -1332,7 +1368,7 @@ public final class JavaInfo {
             nullType = getTypeByClassName("null");
             assert nullType != null : "we should already have the nulltype in the map";
         }
-        return nullType;
+        return Objects.requireNonNull(nullType, "null type not found");
     }
 
 
@@ -1357,7 +1393,8 @@ public final class JavaInfo {
                         .readCompilationUnit("public class %s { void %s() {} }"
                                 .formatted(DEFAULT_EXECUTION_CONTEXT_CLASS,
                                     DEFAULT_EXECUTION_CONTEXT_METHOD));
-                kjt = getTypeByClassName(DEFAULT_EXECUTION_CONTEXT_CLASS);
+                kjt = Objects.requireNonNull(getTypeByClassName(DEFAULT_EXECUTION_CONTEXT_CLASS),
+                    DEFAULT_EXECUTION_CONTEXT_CLASS + " was not registered");
             }
             // The synthetic __Default__ class is registered in the (shared) model -- now at load
             // time via the ProblemInitializer warm-up -- but it is not a user class. Mark it so it
@@ -1365,8 +1402,12 @@ public final class JavaInfo {
             // user-types cache in case it was built between registering and marking the type.
             kjt.markInternal();
             userTypesCache = null;
-            defaultExecutionContext = new ExecutionContext(new TypeRef(kjt), getToplevelPM(kjt,
-                DEFAULT_EXECUTION_CONTEXT_METHOD, ImmutableList.nil()), null);
+            defaultExecutionContext = new ExecutionContext(new TypeRef(kjt),
+                Objects.requireNonNull(getToplevelPM(kjt, DEFAULT_EXECUTION_CONTEXT_METHOD,
+                    ImmutableList.nil()),
+                    DEFAULT_EXECUTION_CONTEXT_METHOD + " not found in "
+                        + DEFAULT_EXECUTION_CONTEXT_CLASS),
+                null);
         }
         return defaultExecutionContext;
     }
@@ -1409,10 +1450,17 @@ public final class JavaInfo {
      */
     public List<KeYJavaType> getAllSupertypes(KeYJavaType type) {
         if (type.getJavaType() instanceof ArrayType) {
-            return getSuperSorts(type.getSort())
-                    .stream()
-                    .map(this::getKeYJavaType)
-                    .toList();
+            // every supertype sort of an existing type resolves to a known KeYJavaType; the null
+            // guard never triggers and keeps the result free of nulls
+            final List<KeYJavaType> result = new ArrayList<>();
+            for (Sort s : getSuperSorts(
+                Objects.requireNonNull(type.getSort(), "sort of " + type))) {
+                final KeYJavaType kjt = getKeYJavaType(s);
+                if (kjt != null) {
+                    result.add(kjt);
+                }
+            }
+            return result;
         }
         return kpmi.getAllSupertypes(type);
     }
@@ -1467,7 +1515,9 @@ public final class JavaInfo {
 
         result = ImmutableList.nil();
 
-        if (k1.getSort().extendsTrans(k2.getSort())) {
+        final Sort k1Sort = Objects.requireNonNull(k1.getSort(), "sort of " + k1);
+        final Sort k2Sort = Objects.requireNonNull(k2.getSort(), "sort of " + k2);
+        if (k1Sort.extendsTrans(k2Sort)) {
             result = getAllSubtypes(k1).prepend(k1);
         } else if (k2.getSort().extendsTrans(k1.getSort())) {
             result = getAllSubtypes(k2).prepend(k2);
@@ -1492,9 +1542,12 @@ public final class JavaInfo {
      */
     public LocationVariable getArrayLength() {
         if (length == null) {
-            final SuperArrayDeclaration sad =
-                (SuperArrayDeclaration) rec2key().getSuperArrayType().getJavaType();
-            length = (LocationVariable) sad.length().getVariables().get(0).getProgramVariable();
+            final KeYJavaType superArrayKJT = Objects.requireNonNull(rec2key().getSuperArrayType(),
+                "super array type not found");
+            final SuperArrayDeclaration sad = (SuperArrayDeclaration) Objects.requireNonNull(
+                superArrayKJT.getJavaType(), "java type of super array");
+            length = (LocationVariable) Objects.requireNonNull(sad.length(),
+                "length declaration of super array").getVariables().get(0).getProgramVariable();
             assert "length".equals(length.name().toString()) : "Wrong array length";
         }
 
@@ -1513,9 +1566,12 @@ public final class JavaInfo {
         if (inv == null
                 || inv.getHeapCount(services) != HeapContext.getModifiableHeaps(services, false)
                         .size()) {
-            inv =
-                (ObserverFunction) services.getTypeConverter().getHeapLDT().getFieldSymbolForPV(
-                    (LocationVariable) services.getJavaInfo().getCanonicalFieldProgramVariable(
+            final HeapLDT heapLDT = Objects.requireNonNull(services.getTypeConverter()
+                    .getHeapLDT(),
+                "heap LDT not initialised");
+            inv = (ObserverFunction) heapLDT.getFieldSymbolForPV(
+                (LocationVariable) Objects.requireNonNull(
+                    services.getJavaInfo().getCanonicalFieldProgramVariable(
                         PipelineConstants.IMPLICIT_OBJECT_INVARIANT, getJavaLangObject()),
                     services);
         }
@@ -1530,9 +1586,12 @@ public final class JavaInfo {
     public IObserverFunction getInvFree() {
         if (invFree == null || invFree.getHeapCount(services) != HeapContext
                 .getModifiableHeaps(services, false).size()) {
-            invFree =
-                (ObserverFunction) services.getTypeConverter().getHeapLDT().getFieldSymbolForPV(
-                    (LocationVariable) services.getJavaInfo().getCanonicalFieldProgramVariable(
+            final HeapLDT heapLDT = Objects.requireNonNull(services.getTypeConverter()
+                    .getHeapLDT(),
+                "heap LDT not initialised");
+            invFree = (ObserverFunction) heapLDT.getFieldSymbolForPV(
+                (LocationVariable) Objects.requireNonNull(
+                    services.getJavaInfo().getCanonicalFieldProgramVariable(
                         PipelineConstants.IMPLICIT_OBJECT_FREE_INVARIANT, getJavaLangObject()),
                     services);
         }
@@ -1550,9 +1609,14 @@ public final class JavaInfo {
         // same proof environment have the same $inv symbols.
         ObserverFunction inv = staticInvs.get(target);
         if (inv == null) {
-            inv = (ObserverFunction) services.getTypeConverter().getHeapLDT().getFieldSymbolForPV(
-                (LocationVariable) services.getJavaInfo().getCanonicalFieldProgramVariable(
-                    PipelineConstants.IMPLICIT_CLASS_INVARIANT, target),
+            final HeapLDT heapLDT = Objects.requireNonNull(services.getTypeConverter()
+                    .getHeapLDT(),
+                "heap LDT not initialised");
+            inv = (ObserverFunction) heapLDT.getFieldSymbolForPV(
+                (LocationVariable) Objects.requireNonNull(
+                    services.getJavaInfo().getCanonicalFieldProgramVariable(
+                        PipelineConstants.IMPLICIT_CLASS_INVARIANT, target),
+                    "field program variable for " + PipelineConstants.IMPLICIT_CLASS_INVARIANT),
                 services);
             staticInvs.put(target, inv);
         }
@@ -1566,9 +1630,15 @@ public final class JavaInfo {
     public IObserverFunction getStaticInvFree(KeYJavaType target) {
         ObserverFunction inv = staticFreeInvs.get(target);
         if (inv == null) {
-            inv = (ObserverFunction) services.getTypeConverter().getHeapLDT().getFieldSymbolForPV(
-                (LocationVariable) services.getJavaInfo().getCanonicalFieldProgramVariable(
-                    PipelineConstants.IMPLICIT_CLASS_FREE_INVARIANT, target),
+            final HeapLDT heapLDT = Objects.requireNonNull(services.getTypeConverter()
+                    .getHeapLDT(),
+                "heap LDT not initialised");
+            inv = (ObserverFunction) heapLDT.getFieldSymbolForPV(
+                (LocationVariable) Objects.requireNonNull(
+                    services.getJavaInfo().getCanonicalFieldProgramVariable(
+                        PipelineConstants.IMPLICIT_CLASS_FREE_INVARIANT, target),
+                    "field program variable for "
+                        + PipelineConstants.IMPLICIT_CLASS_FREE_INVARIANT),
                 services);
             staticFreeInvs.put(target, inv);
         }
@@ -1669,7 +1739,8 @@ public final class JavaInfo {
 
                 // try if class is in same package
                 if (lastSep >= 0) {
-                    assert containerType != null;
+                    final KeYJavaType containerTypeNonNull = Objects.requireNonNull(containerType,
+                        "container type");
                     result = getTypeByClassName(
                         containerType.getFullName().substring(0, lastSep) + "." + name);
                 }

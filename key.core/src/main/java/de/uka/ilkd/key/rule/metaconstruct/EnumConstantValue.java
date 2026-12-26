@@ -53,7 +53,8 @@ public final class EnumConstantValue extends AbstractTermTransformer {
 
             if (false) {// varname.endsWith(ImplicitFieldAdder.IMPLICIT_NEXT_TO_CREATE)) {//TODO
                 // <nextToCreate>
-                if (pv.getContainerType().getJavaType() instanceof EnumClassDeclaration ecd) {
+                if (Objects.requireNonNull(pv.getContainerType(), "no container type")
+                        .getJavaType() instanceof EnumClassDeclaration ecd) {
                     value = ecd.getNumberOfConstants();
                 } else {
                     throw new IllegalArgumentException(term + " is not in an enum type.");

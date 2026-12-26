@@ -145,7 +145,9 @@ public class Instanceof extends TypeOperator {
     }
 
     public KeYJavaType getKeYJavaType(Services javaServ) {
-        return javaServ.getJavaInfo().getKeYJavaType(PrimitiveType.JAVA_BOOLEAN);
+        return Objects.requireNonNull(
+            javaServ.getJavaInfo().getKeYJavaType(PrimitiveType.JAVA_BOOLEAN),
+            "KeYJavaType of boolean");
     }
 
     public KeYJavaType getKeYJavaType(Services javaServ, @Nullable ExecutionContext ec) {

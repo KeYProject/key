@@ -114,7 +114,9 @@ class CheckConfigDialog extends JDialog {
                             containerPoint.x,
                             containerPoint.y);
                     if (component == runButton) {
-                        checkWorker.cancel(true);
+                        Objects
+                                .requireNonNull(checkWorker, "the check worker is running")
+                                .cancel(true);
                     } else {
                         e.consume();
                     }

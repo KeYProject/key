@@ -113,7 +113,7 @@ public class UniverseMethodContractAdder extends JavaTransformerAbstract {
         };
 
         assert fstring != null : "only the annotations Rep, Peer or Dom have an ownership context!";
-        String expr = String.format(fstring, varName);
+        String expr = String.format(Objects.requireNonNull(fstring, "ownership context"), varName);
         return new LabeledParserRuleContext(JmlFacade.parseExpr(expr));
     }
 

@@ -683,7 +683,7 @@ public final class IssueDialog extends JDialog {
             fTextField.setVisible(false);
             txtSource.setText("[SOURCE COULD NOT BE LOADED]");
         } else {
-            URI uri = location.getFileUri();
+            URI uri = Objects.requireNonNull(location.getFileUri());
             if (uri.getScheme() == null) {
                 uri = URI.create("file:" + uri.getPath());
             }

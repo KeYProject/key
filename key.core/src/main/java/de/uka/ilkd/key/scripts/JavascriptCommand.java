@@ -56,12 +56,13 @@ public class JavascriptCommand extends AbstractCommand {
         // create JavaScript engine
         ScriptEngine engine = factory.getEngineByName("JavaScript");
         // evaluate JavaScript code from given file - specified by first argument
-        JavascriptInterface jsIntf = new JavascriptInterface(proof, state());
+        JavascriptInterface jsIntf =
+            new JavascriptInterface(Objects.requireNonNull(proof, "proof is not set"), state());
 
         engine.getBindings(ScriptContext.GLOBAL_SCOPE).put("__state", jsIntf);
         try {
             engine.eval(PREAMBLE);
-            engine.eval(args.script);
+            engine.eval(Objects.requireNonNull(args.script, "no script given"));
         } catch (javax.script.ScriptException e) {
             throw new ScriptException(e);
         }

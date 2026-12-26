@@ -117,7 +117,8 @@ public class ActionHistoryExtension implements UserActionListener,
             userActions.computeIfAbsent(action.getProof(), x -> new ArrayList<>());
         userActionList.add(action);
         currentProof = action.getProof();
-        undoButton.refreshState();
+        Objects.requireNonNull(undoButton, "the undo button is created in the constructor")
+                .refreshState();
     }
 
     @Override
@@ -132,7 +133,8 @@ public class ActionHistoryExtension implements UserActionListener,
 
     @Override
     public void proofDisposed(ProofDisposedEvent e) {
-        undoButton.refreshState();
+        Objects.requireNonNull(undoButton, "the undo button is created in the constructor")
+                .refreshState();
     }
 
     @Override
@@ -152,10 +154,10 @@ public class ActionHistoryExtension implements UserActionListener,
     }
 
     public JButton getUndoUptoButton() {
-        return undoUptoButton;
+        return Objects.requireNonNull(undoUptoButton, "the button is created in the constructor");
     }
 
     public UndoHistoryButton getUndoButton() {
-        return undoButton;
+        return Objects.requireNonNull(undoButton, "the button is created in the constructor");
     }
 }

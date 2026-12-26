@@ -157,7 +157,10 @@ public class TestTermTacletAppIndex {
         // add a new taclet to the index
         ruleIdx.add(remove_ff);
         SetRuleFilter filter = new SetRuleFilter();
-        filter.addRuleToSet(ruleIdx.lookup(remove_ff.taclet().name()).rule());
+        filter.addRuleToSet(Objects
+                .requireNonNull(ruleIdx.lookup(remove_ff.taclet().name()),
+                    "the taclet must be in the index")
+                .rule());
         termIdx = termIdx.addTaclets(filter, pio2, serv, ruleIdx, NullNewRuleListener.INSTANCE);
         checkTermIndex3(pio2, termIdx);
     }

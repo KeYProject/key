@@ -78,8 +78,10 @@ public final class BinaryOperator extends Operator
         }
 
         try {
-            return tc.getPromotedType(tc.getKeYJavaType((Expression) getChildAt(0), ec),
-                tc.getKeYJavaType((Expression) getChildAt(1), ec));
+            return tc.getPromotedType(
+                tc.getKeYJavaType((Expression) getChildAt(0), java.util.Objects.requireNonNull(ec)),
+                tc.getKeYJavaType((Expression) getChildAt(1),
+                    java.util.Objects.requireNonNull(ec)));
         } catch (Exception e) {
             throw new RuntimeException("Type promotion failed (see below). Operator was " + this,
                 e);

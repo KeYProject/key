@@ -47,7 +47,7 @@ class LogicPrinterTest {
         KeyIO io = new KeyIO(services, services.getNamespaces());
         FindTaclet taclet = null;
         try {
-            taclet = (FindTaclet) io
+            taclet = (FindTaclet) Objects.requireNonNull(io
                     .load(
                         """
                                 \\rules { test {
@@ -90,8 +90,10 @@ class LogicPrinterTest {
                                  \\problem {
                                       anon(store(h1, o, fld, null), union<Loc>(union<Loc>(allFields(o), singleton<Loc>(pair<Object, Field>(o,fld))), allObjects(fld)), h2) = h3
                                  }
-                                """)
-                    .loadCompleteProblem().getProblem().succedent().getFirst().formula();
+                                """);
+            Sequent seq = Objects.requireNonNull(loader.loadCompleteProblem().getProblem(),
+                "problem is present in the test source");
+            problem = (JTerm) seq.succedent().getFirst().formula();
         } catch (IOException e) {
             throw new RuntimeException(e);
         }

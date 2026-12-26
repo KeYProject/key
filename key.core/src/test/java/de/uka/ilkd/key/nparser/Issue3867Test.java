@@ -44,12 +44,12 @@ class Issue3867Test {
         Throwable ex = assertThrows(Throwable.class, () -> load(src));
 
         Location loc = assertDoesNotThrow(() -> ExceptionTools.getLocation(ex));
-        assertNotNull(loc, "a location should be reported");
-        assertEquals(4, loc.getPosition().line(),
+        assertEquals(4, Objects.requireNonNull(loc, "a location should be reported").getPosition()
+                .line(),
             "the error should point at the unterminated modality (line 4), not the later "
                 + "'\\endmodality' on line 5");
 
-        String msg = ExceptionTools.getMessage(ex);
+        String msg = Objects.requireNonNull(ExceptionTools.getMessage(ex), "error message");
         assertTrue(msg.contains("endmodality") || msg.toLowerCase().contains("not terminated"),
             "message should mention the missing \\endmodality, got: " + msg);
     }

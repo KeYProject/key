@@ -182,7 +182,8 @@ public final class AuxiliaryContractBuilders {
                     statements.add(KeYJavaASTFactory.assign(flag, BooleanLiteral.FALSE));
                 } else {
                     statements.add(KeYJavaASTFactory.declare(flag, BooleanLiteral.FALSE,
-                        new TypeRef(services.getJavaInfo().getKeYJavaType("boolean"))));
+                        new TypeRef(Objects.requireNonNull(
+                            services.getJavaInfo().getKeYJavaType("boolean")))));
                 }
             }
 
@@ -191,7 +192,8 @@ public final class AuxiliaryContractBuilders {
                     statements.add(KeYJavaASTFactory.assign(flag, BooleanLiteral.FALSE));
                 } else {
                     statements.add(KeYJavaASTFactory.declare(flag, BooleanLiteral.FALSE,
-                        new TypeRef(services.getJavaInfo().getKeYJavaType("boolean"))));
+                        new TypeRef(Objects.requireNonNull(
+                            services.getJavaInfo().getKeYJavaType("boolean")))));
                 }
             }
             if (variables.returnFlag != null) {
@@ -201,7 +203,8 @@ public final class AuxiliaryContractBuilders {
                 } else {
                     statements.add(KeYJavaASTFactory.declare(variables.returnFlag,
                         BooleanLiteral.FALSE,
-                        new TypeRef(services.getJavaInfo().getKeYJavaType("boolean"))));
+                        new TypeRef(Objects.requireNonNull(
+                            services.getJavaInfo().getKeYJavaType("boolean")))));
                 }
             }
         }
@@ -216,7 +219,8 @@ public final class AuxiliaryContractBuilders {
                 if (alreadyDeclared != null && alreadyDeclared.result != null) {
                     KeYJavaType resultType = variables.result.getKeYJavaType();
                     statements.add(
-                        KeYJavaASTFactory.assign(variables.result, resultType.getDefaultValue()));
+                        KeYJavaASTFactory.assign(variables.result,
+                            Objects.requireNonNull(resultType.getDefaultValue())));
                 } else {
                     TypeReference resultType = variables.result.getTypeReference();
                     statements.add(KeYJavaASTFactory.declare(variables.result,
@@ -242,7 +246,7 @@ public final class AuxiliaryContractBuilders {
                 statements.add(KeYJavaASTFactory.assign(variables.exception, NullLiteral.NULL));
             } else {
                 statements.add(KeYJavaASTFactory.declare(variables.exception, NullLiteral.NULL,
-                    variables.exception.getTypeReference()));
+                    Objects.requireNonNull(variables.exception.getTypeReference())));
             }
         }
 
@@ -298,7 +302,8 @@ public final class AuxiliaryContractBuilders {
                 final ProgramVariable exceptionParameter) {
             Catch katch = KeYJavaASTFactory.catchClause(
                 KeYJavaASTFactory.parameterDeclaration(
-                    exceptionParameter.getTypeReference(), exceptionParameter),
+                    Objects.requireNonNull(exceptionParameter.getTypeReference()),
+                    exceptionParameter),
                 new StatementBlock(
                     KeYJavaASTFactory.assign(variables.exception, exceptionParameter)));
             return new Try(new StatementBlock(labeledBlock), new Branch[] { katch });
@@ -380,7 +385,8 @@ public final class AuxiliaryContractBuilders {
                     createAndRegisterFlags(placeholderVariables.continueFlags),
                     createAndRegisterVariable(placeholderVariables.returnFlag),
                     createAndRegisterVariable(placeholderVariables.result),
-                    createAndRegisterVariable(placeholderVariables.exception),
+                    Objects.requireNonNull(
+                        createAndRegisterVariable(placeholderVariables.exception)),
                     createAndRegisterRemembranceVariables(placeholderVariables.remembranceHeaps),
                     createAndRegisterRemembranceVariables(
                         placeholderVariables.remembranceLocalVariables),
@@ -404,7 +410,8 @@ public final class AuxiliaryContractBuilders {
                     createAndRegisterFlags(placeholderVariables.continueFlags),
                     createAndRegisterVariable(placeholderVariables.returnFlag),
                     createAndRegisterVariable(placeholderVariables.result),
-                    createAndRegisterVariable(placeholderVariables.exception),
+                    Objects.requireNonNull(
+                        createAndRegisterVariable(placeholderVariables.exception)),
                     createAndRegisterRemembranceVariables(placeholderVariables.remembranceHeaps),
                     createAndRegisterRemembranceVariables(
                         placeholderVariables.remembranceLocalVariables),
@@ -447,7 +454,8 @@ public final class AuxiliaryContractBuilders {
                 String newName =
                     services.getTermBuilder().newName(value.name() + suffix);
                 LocationVariable newValue =
-                    new LocationVariable(new ProgramElementName(newName), value.getTypeReference());
+                    new LocationVariable(new ProgramElementName(newName),
+                        Objects.requireNonNull(value.getTypeReference()));
 
                 result.put(key, newValue);
             }
@@ -464,7 +472,8 @@ public final class AuxiliaryContractBuilders {
                 final Map<Label, LocationVariable> placeholderFlags) {
             Map<Label, LocationVariable> result = new LinkedHashMap<>();
             for (Map.Entry<Label, LocationVariable> flag : placeholderFlags.entrySet()) {
-                result.put(flag.getKey(), createAndRegisterVariable(flag.getValue()));
+                result.put(flag.getKey(),
+                    Objects.requireNonNull(createAndRegisterVariable(flag.getValue())));
             }
             return result;
         }
@@ -481,7 +490,8 @@ public final class AuxiliaryContractBuilders {
             for (Map.Entry<LocationVariable, LocationVariable> remembranceVariable : remembranceVariables
                     .entrySet()) {
                 result.put(remembranceVariable.getKey(),
-                    createAndRegisterVariable(remembranceVariable.getValue()));
+                    Objects.requireNonNull(
+                        createAndRegisterVariable(remembranceVariable.getValue())));
             }
             return result;
         }
@@ -497,7 +507,7 @@ public final class AuxiliaryContractBuilders {
                 String newName =
                     services.getTermBuilder().newName(placeholderVariable.name().toString());
                 LocationVariable newVariable = new LocationVariable(new ProgramElementName(newName),
-                    placeholderVariable.getTypeReference());
+                    Objects.requireNonNull(placeholderVariable.getTypeReference()));
 
                 if (goal != null) {
                     goal.addProgramVariable(newVariable);
@@ -583,7 +593,8 @@ public final class AuxiliaryContractBuilders {
         public JTerm buildRemembranceUpdate(final List<LocationVariable> heaps) {
             JTerm result = skip();
             for (LocationVariable heap : heaps) {
-                final JTerm update = elementary(variables.remembranceHeaps.get(heap), var(heap));
+                final JTerm update = elementary(
+                    Objects.requireNonNull(variables.remembranceHeaps.get(heap)), var(heap));
                 result = parallel(result, update);
             }
             for (Map.Entry<LocationVariable, LocationVariable> remembranceVariable : variables.remembranceLocalVariables
@@ -907,8 +918,9 @@ public final class AuxiliaryContractBuilders {
                 return tt();
             }
 
-            JTerm oldDecreases = new OpReplacer(variables.combineRemembranceVariables(),
-                services.getTermFactory(), services.getProof()).replace(decreases);
+            JTerm oldDecreases = Objects.requireNonNull(
+                new OpReplacer(variables.combineRemembranceVariables(),
+                    services.getTermFactory(), services.getProof()).replace(decreases));
 
             // The condition (decreases >= 0) is part of the precondition
             // and does not need to be repeated here.
@@ -954,8 +966,14 @@ public final class AuxiliaryContractBuilders {
             Map<LocationVariable, Map<JTerm, JTerm>> remembranceVariables =
                 constructRemembranceVariables();
             for (LocationVariable heap : heaps) {
-                final JTerm modifiableClause = modifiableClauses.get(heap);
-                final JTerm freeModifiableClause = freeModifiableClauses.get(heap);
+                // The modifiable-clause and remembrance maps are populated for every registered
+                // heap by the builders above, so the null-removing reads preserve the crash shape.
+                final JTerm modifiableClause =
+                    Objects.requireNonNull(modifiableClauses.get(heap));
+                final JTerm freeModifiableClause =
+                    Objects.requireNonNull(freeModifiableClauses.get(heap));
+                final Map<JTerm, JTerm> normalToAtPre =
+                    Objects.requireNonNull(remembranceVariables.get(heap));
                 final JTerm frameCondition;
                 if (!contract.hasModifiableClause(heap)) {
                     if (!contract.hasFreeModifiableClause(heap)) {
@@ -1085,9 +1103,9 @@ public final class AuxiliaryContractBuilders {
                     }
                 }
 
-                JTerm exactType = exactInstance(selfKJT.getSort(), self);
+                JTerm exactType = exactInstance(Objects.requireNonNull(selfKJT.getSort()), self);
 
-                return and(notNull, created, exactType);
+                return and(notNull, Objects.requireNonNull(created), exactType);
             } else {
                 return tt();
             }
@@ -1194,6 +1212,8 @@ public final class AuxiliaryContractBuilders {
          * @return additional program variables necessary for loop contract rules.
          */
         private static LocationVariable[] createLoopVariables(final Services services) {
+            KeYJavaType booleanKjt = Objects.requireNonNull(
+                services.getJavaInfo().getKeYJavaType("boolean"));
             LocationVariable conditionVariable = AbstractAuxiliaryContractRule.createLocalVariable(
                 "cond", new TypeRef(services.getJavaInfo().getKeYJavaType("boolean")), services);
 
@@ -1364,7 +1384,7 @@ public final class AuxiliaryContractBuilders {
             newPost = AbstractOperationPO.addAdditionalUninterpretedPredicateIfRequired(services,
                 newPost, ImmutableList.<LocationVariable>nil()
                         .prependReverse(terms.remembranceLocalVariables.keySet()),
-                terms.exception);
+                Objects.requireNonNull(terms.exception));
             if (goal != null) {
                 goal.setBranchLabel("Validity");
             }
@@ -1687,7 +1707,7 @@ public final class AuxiliaryContractBuilders {
             post = AbstractOperationPO.addAdditionalUninterpretedPredicateIfRequired(services, post,
                 ImmutableList.<LocationVariable>nil()
                         .prependReverse(terms.remembranceLocalVariables.keySet()),
-                terms.exception);
+                Objects.requireNonNull(terms.exception));
             post = TermLabelManager.refactorTerm(termLabelState, services, null, post, rule, goal,
                 AbstractAuxiliaryContractRule.NEW_POSTCONDITION_TERM_HINT, null);
 
@@ -1695,7 +1715,7 @@ public final class AuxiliaryContractBuilders {
             postNext = AbstractOperationPO.addAdditionalUninterpretedPredicateIfRequired(services,
                 postNext, ImmutableList.<LocationVariable>nil()
                         .prependReverse(terms.remembranceLocalVariables.keySet()),
-                terms.exception);
+                Objects.requireNonNull(terms.exception));
             postNext = TermLabelManager.refactorTerm(termLabelState, services, null, postNext, rule,
                 goal, AbstractAuxiliaryContractRule.NEW_POSTCONDITION_TERM_HINT, null);
             return new JTerm[] { post, postNext };

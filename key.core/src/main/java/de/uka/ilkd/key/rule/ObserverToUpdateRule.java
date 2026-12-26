@@ -144,7 +144,9 @@ public final class ObserverToUpdateRule implements BuiltInRule {
         if (inst.isFirst()) {
             // additional checks for method calls.
             // currently only applicable to strictly pure methods
-            if (!inst.getFirst().pm().isModel() || inst.getFirst().pm().getStateCount() > 1) {
+            Instantiation methodInst = Objects.requireNonNull(inst.getFirst(),
+                "model method instantiation expected");
+            if (!methodInst.pm().isModel() || methodInst.pm().getStateCount() > 1) {
                 return false;
             }
 
@@ -158,13 +160,19 @@ public final class ObserverToUpdateRule implements BuiltInRule {
     public ImmutableList<Goal> apply(Goal goal,
             RuleApp ruleApp) {
         final var services = goal.getOverlayServices();
-        Union<Instantiation, ModelFieldInstantiation> inst =
-            instantiate((JTerm) ruleApp.posInOccurrence().subTerm(), services);
-        assert inst != null : "If isApplicable has been checked, this must not be null";
+        final PosInOccurrence posInOccurrence = Objects.requireNonNull(ruleApp.posInOccurrence(),
+            "rule application needs a position");
+        final Union<Instantiation, ModelFieldInstantiation> inst = Objects.requireNonNull(
+            instantiate((JTerm) posInOccurrence.subTerm(), services),
+            "rule application needs an instantiation");
         if (inst.isFirst()) {
-            return applyForMethods(goal, inst.getFirst(), ruleApp);
+            return applyForMethods(goal,
+                Objects.requireNonNull(inst.getFirst(), "model method instantiation expected"),
+                ruleApp);
         } else {
-            return applyForModelFields(goal, inst.getSecond(), services, ruleApp);
+            return applyForModelFields(goal,
+                Objects.requireNonNull(inst.getSecond(), "model field instantiation expected"),
+                services, ruleApp);
         }
     }
 
@@ -178,6 +186,8 @@ public final class ObserverToUpdateRule implements BuiltInRule {
      */
     private ImmutableList<Goal> applyForModelFields(Goal goal, ModelFieldInstantiation inst,
             Services services, RuleApp ruleApp) {
+        final PosInOccurrence posInOccurrence = Objects.requireNonNull(ruleApp.posInOccurrence(),
+            "rule application needs a position");
         final TermBuilder tb = services.getTermBuilder();
         final TermLabelState termLabelState = new TermLabelState();
         // split goal into branches
@@ -200,7 +210,10 @@ public final class ObserverToUpdateRule implements BuiltInRule {
 
         // ---- create "Null Reference" branch
         if (nullGoal != null) {
-            final JTerm actualSelfNotNull = tb.not(tb.equals(inst.receiver, tb.NULL()));
+            final JTerm actualSelfNotNull = tb.not(tb.equals(
+                Objects.requireNonNull(inst.receiver(),
+                    "no receiver term in the null reference branch"),
+                tb.NULL()));
             nullGoal.changeFormula(
                 new SequentFormula(tb.apply(inst.update, actualSelfNotNull, null)),
                 ruleApp.posInOccurrence());
@@ -239,6 +252,8 @@ public final class ObserverToUpdateRule implements BuiltInRule {
      */
     private ImmutableList<Goal> applyForMethods(Goal goal, Instantiation inst,
             RuleApp ruleApp) {
+        final PosInOccurrence posInOccurrence = Objects.requireNonNull(ruleApp.posInOccurrence(),
+            "rule application needs a position");
         final TermLabelState termLabelState = new TermLabelState();
         final JavaBlock jb = inst.progPost().javaBlock();
         final var services = goal.getOverlayServices();
@@ -264,7 +279,10 @@ public final class ObserverToUpdateRule implements BuiltInRule {
 
         // ---- create "Null Reference" branch
         if (nullGoal != null) {
-            final JTerm actualSelfNotNull = tb.not(tb.equals(inst.actualSelf(), tb.NULL()));
+            final JTerm actualSelfNotNull = tb.not(tb.equals(
+                Objects.requireNonNull(inst.actualSelf(),
+                    "no actual self term in the null reference branch"),
+                tb.NULL()));
             nullGoal.changeFormula(new SequentFormula(tb.apply(inst.u(), actualSelfNotNull, null)),
                 ruleApp.posInOccurrence());
         }
@@ -279,7 +297,7 @@ public final class ObserverToUpdateRule implements BuiltInRule {
                     ruleApp.posInOccurrence(), this, ruleApp, contGoal, "PostModality", null,
                     tb.tf().createTerm(modality, ImmutableList.of(inst.progPost().sub(0)), null,
                         inst.progPost().getLabels())));
-        JTerm lhs = tb.var((ProgramVariable) inst.actualResult());
+        JTerm lhs = tb.var(java.util.Objects.requireNonNull((ProgramVariable) inst.actualResult()));
         JTerm update =
             tb.elementary(lhs,
                 makeCall(services, inst.pm(), inst.actualSelf(), inst.actualParams()));
@@ -299,12 +317,14 @@ public final class ObserverToUpdateRule implements BuiltInRule {
         JTerm[] args = new JTerm[op.arity()];
         int idx = 0;
 
-        if (op.argSort(0) == services.getTypeConverter().getHeapLDT().targetSort()) {
+        final HeapLDT heapLDT = Objects.requireNonNull(services.getTypeConverter().getHeapLDT(),
+            "no heap LDT for " + services);
+        if (op.argSort(0) == heapLDT.targetSort()) {
             args[idx++] = services.getTermBuilder().getBaseHeap();
         }
 
         if (!op.isStatic()) {
-            args[idx++] = receiver;
+            args[idx++] = Objects.requireNonNull(receiver, "no receiver for " + op);
         }
 
         for (int i = 0; i < methodArgs.size(); i++) {
@@ -392,18 +412,17 @@ public final class ObserverToUpdateRule implements BuiltInRule {
         if (!result.modelField.isStatic()) {
             if (rp == null) {
                 // a field without prefix is a field of the current object
-                result.receiver = tc.convertToLogicElement(ec.getRuntimeInstance(), ec);
+                receiver = tc.convertToLogicElement(java.util.Objects.requireNonNull(
+                    java.util.Objects.requireNonNull(ec).getRuntimeInstance()), ec);
             } else {
                 result.receiver = tc.convertToLogicElement(rp, ec);
             }
         }
 
         // find the observer symbol
-        result.observerSymbol =
-            (ObserverFunction) services.getTypeConverter().getHeapLDT()
-                    .getFieldSymbolForPV((LocationVariable) result.modelField, services);
-
-        return result;
+        final ObserverFunction observerSymbol = (ObserverFunction) Objects.requireNonNull(
+            services.getTypeConverter().getHeapLDT(), "no heap LDT for " + services)
+                .getFieldSymbolForPV((LocationVariable) modelField, services);
 
     }
 

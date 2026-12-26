@@ -171,7 +171,12 @@ public final class StrategySelectionView extends JPanel implements TabPanel {
         setVisible(true);
         addComponentListener(new java.awt.event.ComponentAdapter() {
             public void componentShown(java.awt.event.ComponentEvent e) {
-                components.getMaxRuleAppSlider().refresh();
+                final var builtComponents =
+                    Objects.requireNonNull(components, "components not built");
+                MaxRuleAppSlider slider = Objects.requireNonNull(
+                    builtComponents.getMaxRuleAppSlider(),
+                    "max rule applications slider not created");
+                slider.refresh();
             }
         });
         KeYGuiExtensionFacade.installKeyboardShortcuts(mediator, this,
@@ -959,8 +964,10 @@ public final class StrategySelectionView extends JPanel implements TabPanel {
             if (selected != null) {
                 p.setProperty(entry.getKey(), selected.getActionCommand());
             } else {
-                p.setProperty(entry.getKey(), DEFINITION.getDefaultPropertiesFactory()
-                        .createDefaultStrategyProperties().getProperty(entry.getKey()));
+                final String defaultValue = DEFINITION.getDefaultPropertiesFactory()
+                        .createDefaultStrategyProperties().getProperty(entry.getKey());
+                p.setProperty(entry.getKey(), Objects.requireNonNull(defaultValue,
+                    "every strategy option has a default: " + entry.getKey()));
             }
         }
 
@@ -969,9 +976,11 @@ public final class StrategySelectionView extends JPanel implements TabPanel {
         // into the persisted settings: keep the user's stored MPS choice instead.
         Proof proof = mediator == null ? null : mediator.getSelectedProof();
         if (SingleCoreFeatureGate.isActive() && proof != null) {
-            p.setProperty(StrategyProperties.MPS_OPTIONS_KEY,
-                proof.getSettings().getStrategySettings().getActiveStrategyProperties()
-                        .getProperty(StrategyProperties.MPS_OPTIONS_KEY));
+            final String storedMps = proof.getSettings().getStrategySettings()
+                    .getActiveStrategyProperties()
+                    .getProperty(StrategyProperties.MPS_OPTIONS_KEY);
+            p.setProperty(StrategyProperties.MPS_OPTIONS_KEY, Objects.requireNonNull(storedMps,
+                "the merge-point option is part of every strategy properties instance"));
         }
 
         return p;

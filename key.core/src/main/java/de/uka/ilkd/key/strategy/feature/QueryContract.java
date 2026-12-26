@@ -71,7 +71,8 @@ public record QueryContract(boolean specifiesResult, boolean recursive,
     }
 
     private static QueryContract create(IProgramMethod query, Services services) {
-        final LocationVariable heap = services.getTypeConverter().getHeapLDT().getHeap();
+        final LocationVariable heap =
+            Objects.requireNonNull(services.getTypeConverter().getHeapLDT(), "heap LDT").getHeap();
         final int firstArgument = query.getHeapCount(services) * query.getStateCount();
         boolean specifiesResult = false;
         boolean equatesResultWithQuery = false;
@@ -86,13 +87,15 @@ public record QueryContract(boolean specifiesResult, boolean recursive,
         }
         boolean determinesResult = false;
         for (Contract contract : services.getSpecificationRepository()
-                .getContracts(query.getContainerType(), query)) {
-            if (contract instanceof InformationFlowContract infFlow
-                    && infFlow.getResult() != null) {
-                for (InfFlowSpec spec : infFlow.getInfFlowSpecs()) {
-                    for (JTerm determined : spec.postExpressions) {
-                        determinesResult |=
-                            operators(determined).contains(infFlow.getResult().op());
+                .getContracts(Objects.requireNonNull(query.getContainerType(), "container type"),
+                    query)) {
+            if (contract instanceof InformationFlowContract infFlow) {
+                final var result = infFlow.getResult();
+                if (result != null) {
+                    for (InfFlowSpec spec : infFlow.getInfFlowSpecs()) {
+                        for (JTerm determined : spec.postExpressions) {
+                            determinesResult |= operators(determined).contains(result.op());
+                        }
                     }
                 }
             }
@@ -153,8 +156,11 @@ public record QueryContract(boolean specifiesResult, boolean recursive,
     private static List<FunctionalOperationContract> contracts(IProgramMethod method,
             Services services) {
         final List<FunctionalOperationContract> result = new ArrayList<>();
+        final var proof = Objects.requireNonNull(services.getProof(), "proof");
+        final var mgt = Objects.requireNonNull(proof.mgt(), "proof management");
         for (FunctionalOperationContract contract : services.getSpecificationRepository()
-                .getOperationContracts(method.getContainerType(), method,
+                .getOperationContracts(
+                    Objects.requireNonNull(method.getContainerType(), "container type"), method,
                     JModality.JavaModalityKind.DIA)) {
             if (services.getProof().mgt().isContractApplicable(contract)) {
                 result.add(contract);

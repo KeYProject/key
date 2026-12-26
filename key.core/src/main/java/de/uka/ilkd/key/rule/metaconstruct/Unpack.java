@@ -35,14 +35,18 @@ public class Unpack extends ProgramTransformer {
             SVInstantiations svInst) {
         Debug.assertTrue(pe instanceof For, "Unpack cannot handle ", pe);
         final For astFor = (For) pe;
-        final Statement[] loopInitStatementList =
-            new Statement[astFor.getInitializers().size() + 1];
+        final ImmutableList<LoopInitializer> initializers = Objects.requireNonNull(
+            astFor.getInitializers(), "no initializers for unpacked for loop");
+        final Statement[] loopInitStatementList = new Statement[initializers.size() + 1];
         for (int i = 0; i < loopInitStatementList.length - 1; i++) {
             loopInitStatementList[i] = astFor.getInitializers().get(i);
         }
 
         loopInitStatementList[loopInitStatementList.length - 1] =
-            KeYJavaASTFactory.forLoop(astFor.getGuard(), astFor.getIForUpdates(), astFor.getBody());
+            KeYJavaASTFactory.forLoop(astFor.getGuard(),
+                Objects.requireNonNull(astFor.getIForUpdates(),
+                    "no updates for unpacked for loop"),
+                astFor.getBody());
         return new ProgramElement[] { KeYJavaASTFactory.block(loopInitStatementList) };
     }
 

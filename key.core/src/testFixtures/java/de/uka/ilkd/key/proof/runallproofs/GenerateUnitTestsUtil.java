@@ -101,6 +101,8 @@ public class GenerateUnitTestsUtil {
         vars.put("packageName", packageName);
         vars.put("baseDirectory", settings.getBaseDirectory().getAbsolutePath()
                 .replaceAll("\\\\", "/"));
+        var statisticsFile =
+            Objects.requireNonNull(settings.getStatisticsFile(), "statistics file");
         vars.put("statisticsFile",
             settings.getStatisticsFile().getStatisticsFile().getAbsolutePath()
                     .replaceAll("\\\\", "/"));
@@ -130,7 +132,7 @@ public class GenerateUnitTestsUtil {
 
         for (TestFile file : unit.getTestFiles()) {
             Path keyFile = file.getKeYFile();
-            String testName = keyFile.getFileName().toString()
+            String testName = java.util.Objects.requireNonNull(keyFile.getFileName()).toString()
                     .replaceAll("\\.java", "")
                     .replaceAll("\\.key", "")
                     .replaceAll("[^a-zA-Z0-9]+", "_");
@@ -171,7 +173,8 @@ public class GenerateUnitTestsUtil {
         StringBuilder sb = new StringBuilder();
         while (m.find()) {
             String key = m.group(1);
-            m.appendReplacement(sb, vars.getOrDefault(key, "/*not-found*/"));
+            m.appendReplacement(sb, vars.getOrDefault(java.util.Objects.requireNonNull(key),
+                "/*not-found*/"));
         }
         m.appendTail(sb);
         var folder = outputFolder.resolve(packageName.replace('.', '/'));
@@ -180,8 +183,8 @@ public class GenerateUnitTestsUtil {
     }
 
     public static String loadFromFile(String name) throws IOException {
-        var stream = GenerateUnitTestsUtil.class.getResourceAsStream(name);
-        Assertions.assertNotNull(stream, "Failed to find " + name);
+        var stream = java.util.Objects.requireNonNull(
+            GenerateUnitTestsUtil.class.getResourceAsStream(name), "Failed to find " + name);
         return IOUtil.readFrom(stream);
     }
 }

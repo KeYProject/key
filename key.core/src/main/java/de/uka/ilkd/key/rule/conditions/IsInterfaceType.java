@@ -42,7 +42,8 @@ public final class IsInterfaceType extends VariableConditionAdapter {
             return true;
         }
         final boolean isInterface = instCandidate instanceof TypeReference tr
-                && tr.getKeYJavaType().getJavaType() instanceof InterfaceDeclaration;
+                && java.util.Objects.requireNonNull(tr.getKeYJavaType())
+                        .getJavaType() instanceof InterfaceDeclaration;
         return negated != isInterface;
     }
 

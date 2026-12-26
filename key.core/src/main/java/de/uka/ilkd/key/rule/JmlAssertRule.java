@@ -113,8 +113,8 @@ public final class JmlAssertRule implements BuiltInRule {
     }
 
     @Override
-    public IBuiltInRuleApp createApp(PosInOccurrence occurrence, LogicServices services) {
-        return new JmlAssertBuiltInRuleApp(this, occurrence);
+    public IBuiltInRuleApp createApp(@Nullable PosInOccurrence occurrence, LogicServices services) {
+        return new JmlAssertBuiltInRuleApp(this, java.util.Objects.requireNonNull(occurrence));
     }
 
     @Override
@@ -125,7 +125,8 @@ public final class JmlAssertRule implements BuiltInRule {
         }
         final var services = goal.getOverlayServices();
         final TermBuilder tb = services.getTermBuilder();
-        final PosInOccurrence occurrence = ruleApp.posInOccurrence();
+        final PosInOccurrence occurrence = Objects.requireNonNull(ruleApp.posInOccurrence(),
+            "rule application needs a position");
 
         final JTerm formula = (JTerm) occurrence.subTerm();
         final JTerm update = UpdateApplication.getUpdate(formula);
@@ -140,7 +141,9 @@ public final class JmlAssertRule implements BuiltInRule {
                     .filter(JmlAssert.class::isInstance).map(JmlAssert.class::cast)
                     .orElseThrow(() -> new RuleAbortException("not a JML assert statement"));
 
-        final MethodFrame frame = JavaTools.getInnermostMethodFrame(target.javaBlock(), services);
+        final MethodFrame frame = Objects.requireNonNull(
+            JavaTools.getInnermostMethodFrame(target.javaBlock(), services),
+            "no method frame for jml assert statement");
         final JTerm self = MiscTools.getSelfTerm(frame, services);
 
         final SpecificationRepository.@Nullable JmlStatementSpec spec =

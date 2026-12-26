@@ -53,7 +53,8 @@ public class HeapGenerator implements TermGenerator {
 
     private void collectHeaps(Term term, LinkedHashSet<Term> heaps, LogicServices p_services) {
         final var services = (Services) p_services;
-        if (term.sort().equals(services.getTypeConverter().getHeapLDT().targetSort())) {
+        if (term.sort().equals(java.util.Objects
+                .requireNonNull(services.getTypeConverter().getHeapLDT()).targetSort())) {
             heaps.add(term);
         } else {
             if (!includeUpdates && term.op() instanceof UpdateApplication) {

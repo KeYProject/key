@@ -63,15 +63,18 @@ public class TestProofScriptCommand {
         if (ONLY_CASES != null && !ONLY_CASES.isEmpty()) {
             // if ONLY_CASES is set, only run those cases (comma separated)
             Set<String> only = Set.of(ONLY_CASES.split(" *, *"));
-            filter = p -> only.contains(
-                p.getFileName().toString().substring(0, p.getFileName().toString().length() - 4));
+            filter = p -> {
+                final String fileName = Objects.requireNonNull(p.getFileName(),
+                    "a listed case always has a name").toString();
+                return only.contains(fileName.substring(0, fileName.length() - 4));
+            };
         } else {
             filter = p -> true;
         }
 
         try (var walker = Files.walk(folder)) {
-            List<Path> files =
-                walker.filter(it -> it.getFileName().toString().endsWith(".yml")).toList();
+            List<Path> files = walker.filter(it -> Objects.requireNonNull(it.getFileName(),
+                "a walked case always has a name").toString().endsWith(".yml")).toList();
             var objectMapper = new ObjectMapper(new YAMLFactory());
             objectMapper.findAndRegisterModules();
 
@@ -83,8 +86,10 @@ public class TestProofScriptCommand {
                 try {
                     TestInstance instance =
                         objectMapper.readValue(path.toFile(), TestInstance.class);
-                    var name = instance.name == null ? path.getFileName().toString().substring(0,
-                        path.getFileName().toString().length() - 4) : instance.name;
+                    final String fileName = Objects.requireNonNull(path.getFileName(),
+                        "a listed case always has a name").toString();
+                    var name = instance.name == null ? fileName.substring(0, fileName.length() - 4)
+                            : instance.name;
                     args.add(Arguments.of(instance, name));
                 } catch (Exception e) {
                     System.out.println(path);
@@ -105,7 +110,7 @@ public class TestProofScriptCommand {
 
         KeYEnvironment<DefaultUserInterfaceControl> env = KeYEnvironment.load(tmpKey);
 
-        Proof proof = env.getLoadedProof();
+        Proof proof = Objects.requireNonNull(env.getLoadedProof(), "no proof loaded");
 
         KeyAst.ProofScript script = ParsingFacade.parseScript(data.script());
         ProofScriptEngine pse = new ProofScriptEngine(proof);
@@ -115,10 +120,14 @@ public class TestProofScriptCommand {
             pse.execute(env.getUi(), script);
         } catch (ScriptException ex) {
             ex.printStackTrace();
-            assertTrue(data.exception != null && !data.exception.isEmpty(),
+            final String expectedException = Objects.requireNonNull(data.exception,
+                "an exception was not expected, but got " + ex.getMessage());
+            assertTrue(!expectedException.isEmpty(),
                 "An exception was not expected, but got " + ex.getMessage());
             // weigl: fix spurious error on Windows machine due to different file endings.
-            String msg = ex.getMessage().trim().replaceAll("\r\n", "\n");
+            String message =
+                Objects.requireNonNull(ex.getMessage(), "exception message expected");
+            String msg = message.trim().replaceAll("\r\n", "\n");
             assertThat(msg)
                     .containsIgnoringWhitespaces(data.exception.trim())
                     .as("Unexpected exception: %s\n expected: %s",

@@ -923,7 +923,8 @@ public class LogicPrinter {
         layouter.beginC();
         if (notationInfo.getAbbrevMap().isEnabled(t)) {
             layouter.startTerm(0);
-            layouter.print(notationInfo.getAbbrevMap().getAbbrev(t));
+            // an enabled abbreviation is by construction registered in the map
+            layouter.print(Objects.requireNonNull(notationInfo.getAbbrevMap().getAbbrev(t)));
         } else {
             // printTerm is the central recursive method (called once per subterm), so the
             // notation and the visible-label set are looked up once here instead of up to three
@@ -1315,7 +1316,8 @@ public class LogicPrinter {
         if (notationInfo.isPrettySyntax() && heapLDT != null) {
 
             Sort heapSort = heapLDT.targetSort();
-            int numHeaps = obs.getHeapCount(services);
+            // the heap LDT is only available when services are set, which this branch requires
+            int numHeaps = obs.getHeapCount(Objects.requireNonNull(services));
             int stateCount = obs.getStateCount();
             int totalHeaps = stateCount * numHeaps;
 
@@ -1373,7 +1375,7 @@ public class LogicPrinter {
                                 obs.isStatic() || ((obs instanceof IProgramMethod)
                                         && services.getJavaInfo()
                                                 .isCanonicalProgramMethod((IProgramMethod) obs,
-                                                    keYJavaType));
+                                                    Objects.requireNonNull(keYJavaType)));
                         }
                         if (canonical) {
                             p = symbolName;
@@ -1706,8 +1708,9 @@ public class LogicPrinter {
                 }
                 if (services != null && notationInfo.getAbbrevMap()
                         .containsTerm(services.getTermFactory().createTerm(v))) {
-                    layouter.print(notationInfo.getAbbrevMap()
-                            .getAbbrev(services.getTermFactory().createTerm(v)));
+                    // containsTerm returned true, so the abbreviation is present
+                    layouter.print(Objects.requireNonNull(notationInfo.getAbbrevMap()
+                            .getAbbrev(services.getTermFactory().createTerm(v))));
                 } else {
                     layouter.print(v.name().toString());
                 }
@@ -1873,7 +1876,9 @@ public class LogicPrinter {
             if (o instanceof JModality.JavaModalityKind kind) {
                 if (notationInfo.getAbbrevMap().isEnabled(phi)) {
                     layouter.startTerm(0);
-                    layouter.print(notationInfo.getAbbrevMap().getAbbrev(phi));
+                    // an enabled abbreviation is by construction registered in the map
+                    layouter.print(Objects.requireNonNull(
+                        notationInfo.getAbbrevMap().getAbbrev(phi)));
                 } else {
                     JTerm[] ta = new JTerm[phi.arity()];
                     for (int i = 0; i < phi.arity(); i++) {
@@ -2048,6 +2053,8 @@ public class LogicPrinter {
         }
         final KeYJavaType kjt = services.getJavaInfo().getKeYJavaType(sort);
         assert kjt != null : "Did not find KeYJavaType for " + sort;
-        return services.getJavaInfo().getAllAttributes(programName, kjt).size() == 1;
+        // the assert above documents that every reachable object sort has a KeYJavaType
+        return services.getJavaInfo().getAllAttributes(programName, Objects.requireNonNull(kjt))
+                .size() == 1;
     }
 }

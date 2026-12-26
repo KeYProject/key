@@ -52,6 +52,8 @@ public class QuantifierHandler implements SMTHandler {
     public SExpr handle(MasterHandler trans, Term term) throws SMTTranslationException {
         term = collectQuantifications(term);
 
+        Services services = Objects.requireNonNull(this.services, "services");
+
         Set<Term> triggerTerms = new HashSet<>();
         collectTriggers(term, triggerTerms);
 
@@ -121,7 +123,8 @@ public class QuantifierHandler implements SMTHandler {
 
         ImmutableList<JTerm> subs = ImmutableList.of(current);
         ImmutableList<QuantifiableVariable> bvars = ImmutableList.fromList(boundVars);
-        return services.getTermFactory().createTerm(type, subs, bvars, null);
+        return java.util.Objects.requireNonNull(services).getTermFactory().createTerm(type, subs,
+            bvars, null);
     }
 
 }

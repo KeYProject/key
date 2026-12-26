@@ -193,8 +193,11 @@ public class OverloadedOperatorHandler {
             if (right == null) {
                 return null;
             }
-            if (left.getTerm().sort() == ldtSequence.targetSort()
-                    && right.getTerm().sort() == ldtSequence.targetSort()) {
+            JTerm leftTerm = Objects.requireNonNull(left.getTerm(), "sequence operand is no term");
+            JTerm rightTerm =
+                Objects.requireNonNull(right.getTerm(), "sequence operand is no term");
+            if (leftTerm.sort() == ldtSequence.targetSort()
+                    && rightTerm.sort() == ldtSequence.targetSort()) {
                 if (op == JMLOperator.ADD) {
                     return new SLExpression(tb.seqConcat(left.getTerm(), right.getTerm()));
                 }
@@ -219,8 +222,8 @@ public class OverloadedOperatorHandler {
             if (right == null) {
                 return null;
             }
-            final var l = left.getTerm();
-            final var r = right.getTerm();
+            final var l = Objects.requireNonNull(left.getTerm(), "locset operand is no term");
+            final var r = Objects.requireNonNull(right.getTerm(), "locset operand is no term");
             if (l.sort() == ldt.targetSort() && r.sort() == ldt.targetSort()) {
                 return switch (op) {
                     case ADD, BITWISE_OR -> new SLExpression(tb.union(l, r));
@@ -247,13 +250,15 @@ public class OverloadedOperatorHandler {
         }
 
         @Override
-        public @Nullable SLExpression build(JMLOperator op, SLExpression left, SLExpression right) {
-            if ((left.getTerm().sort() == sortBoolean
-                    || left.getTerm().sort() == JavaDLTheory.FORMULA)
-                    && (right.getTerm().sort() == sortBoolean
-                            || right.getTerm().sort() == JavaDLTheory.FORMULA)) {
-                final var t1 = tb.convertToFormula(left.getTerm());
-                final var t2 = tb.convertToFormula(right.getTerm());
+        public @Nullable SLExpression build(JMLOperator op, SLExpression left,
+                @Nullable SLExpression right) {
+            final JTerm leftTerm =
+                Objects.requireNonNull(left.getTerm(), "boolean operand is no term");
+            if ((leftTerm.sort() == sortBoolean || leftTerm.sort() == JavaDLTheory.FORMULA)
+                    && (rightTerm(right).sort() == sortBoolean
+                            || rightTerm(right).sort() == JavaDLTheory.FORMULA)) {
+                final var t1 = tb.convertToFormula(leftTerm);
+                final var t2 = tb.convertToFormula(rightTerm(right));
                 return switch (op) {
                     case BITWISE_AND -> new SLExpression(tb.and(t1, t2));
                     case BITWISE_OR -> new SLExpression(tb.or(t1, t2));
@@ -263,6 +268,17 @@ public class OverloadedOperatorHandler {
                 };
             }
             return null;
+        }
+
+        /**
+         * The term of the right operand; a missing operand (which the previous code
+         * dereferenced unconditionally) fails with an NPE here as before.
+         */
+        private static JTerm rightTerm(@Nullable SLExpression right) {
+            return Objects.requireNonNull(
+                Objects.requireNonNull(right, "binary boolean operator needs a right operand")
+                        .getTerm(),
+                "boolean operand is no term");
         }
     }
 }

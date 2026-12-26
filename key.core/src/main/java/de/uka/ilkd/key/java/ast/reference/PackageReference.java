@@ -45,7 +45,7 @@ public class PackageReference extends JavaNonTerminalProgramElement
      */
     public PackageReference(ExtList children) {
         prefix = children.get(PackageReference.class);
-        name = children.get(ProgramElementName.class);
+        name = Objects.requireNonNull(children.get(ProgramElementName.class), "missing name");
         assert name != null;
     }
 

@@ -144,7 +144,9 @@ public abstract class AbstractUserInterfaceControl
     @Override
     public Proof createProof(InitConfig initConfig, ProofOblInput input)
             throws ProofInputException {
-        ProblemInitializer init = createProblemInitializer(initConfig.getProfile());
+        ProblemInitializer init = createProblemInitializer(
+            Objects.requireNonNull(initConfig.getProfile(),
+                "Proof creation requires a profile in the init config"));
         ProofAggregate proofList = init.startProver(initConfig, input);
         createProofEnvironmentAndRegisterProof(input, proofList, initConfig);
         return proofList.getFirstProof();
@@ -274,7 +276,8 @@ public abstract class AbstractUserInterfaceControl
             // createProof
             // the UI method should just do the necessarily UI registrations
             createProofEnvironmentAndRegisterProof(poContainer.getProofOblInput(), proofList,
-                loader.getInitConfig());
+                Objects.requireNonNull(loader.getInitConfig(),
+                    "A loaded proof list implies an init config"));
         }
     }
 }

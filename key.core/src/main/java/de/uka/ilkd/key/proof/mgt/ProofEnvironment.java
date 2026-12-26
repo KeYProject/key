@@ -47,7 +47,8 @@ public class ProofEnvironment {
      * retrieves the java model underlying this environment.
      */
     public JavaModel getJavaModel() {
-        return initConfig.getServices().getJavaModel();
+        return Objects.requireNonNull(initConfig.getServices().getJavaModel(),
+            "no Java model in services");
     }
 
 

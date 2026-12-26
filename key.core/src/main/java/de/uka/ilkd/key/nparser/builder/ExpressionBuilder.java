@@ -205,7 +205,8 @@ public class ExpressionBuilder extends DefaultBuilder {
 
     @Override
     public JTerm visitElementary_update_term(JavaKeYParser.Elementary_update_termContext ctx) {
-        JTerm a = accept(ctx.a);
+        JTerm a = Objects.requireNonNull(accept(ctx.a),
+            "an elementary update needs a target");
         JTerm b = accept(ctx.b);
         if (b != null) {
             return updateOrigin(getServices().getTermBuilder().elementary(a, b), ctx, services);
@@ -243,8 +244,10 @@ public class ExpressionBuilder extends DefaultBuilder {
     private JTerm binaryTerm(ParserRuleContext ctx, ParserRuleContext errorCtx, Operator operator,
             @Nullable JTerm left, @Nullable JTerm right) {
         if (right == null) {
+            Objects.requireNonNull(left, "a binary term needs a left operand");
             return updateOrigin(left, ctx, services);
         }
+        Objects.requireNonNull(left, "a binary term needs a left operand");
         return capsulateTf(ctx, errorCtx,
             () -> updateOrigin(getTermFactory().createTerm(operator, left, right), ctx,
                 services));
@@ -323,8 +326,8 @@ public class ExpressionBuilder extends DefaultBuilder {
 
     @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
-    public JTerm visitNegation_term(JavaKeYParser.Negation_termContext ctx) {
-        JTerm termL = accept(ctx.sub);
+    public @Nullable JTerm visitNegation_term(JavaKeYParser.Negation_termContext ctx) {
+        JTerm termL = Objects.requireNonNull(accept(ctx.sub), "a negation needs a subterm");
         if (ctx.NOT() != null) {
             return capsulateTf(ctx, () -> getTermFactory().createTerm(Junctor.NOT, termL));
         } else {
@@ -345,7 +348,8 @@ public class ExpressionBuilder extends DefaultBuilder {
 
     @Override
     public Object visitComparison_term(JavaKeYParser.Comparison_termContext ctx) {
-        JTerm termL = accept(ctx.a);
+        JTerm termL = Objects.requireNonNull(accept(ctx.a),
+            "a comparison term needs a left operand");
         JTerm termR = accept(ctx.b);
 
         if (termR == null) {
@@ -416,8 +420,9 @@ public class ExpressionBuilder extends DefaultBuilder {
 
     @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
-    public Object visitStrong_arith_term_1(JavaKeYParser.Strong_arith_term_1Context ctx) {
-        JTerm termL = accept(ctx.a);
+    public @Nullable Object visitStrong_arith_term_1(JavaKeYParser.Strong_arith_term_1Context ctx) {
+        JTerm termL = Objects.requireNonNull(accept(ctx.a),
+            "a strong arith term needs a left operand");
         if (ctx.b.isEmpty()) {
             return updateOrigin(termL, ctx, services);
         }
@@ -501,15 +506,18 @@ public class ExpressionBuilder extends DefaultBuilder {
 
     @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
-    public Object visitBracket_term(JavaKeYParser.Bracket_termContext ctx) {
-        JTerm t = accept(ctx.primitive_labeled_term());
+    public @Nullable Object visitBracket_term(JavaKeYParser.Bracket_termContext ctx) {
+        JTerm t = Objects.requireNonNull(accept(ctx.primitive_labeled_term()),
+            "a bracket term needs a base term");
         for (int i = 0; i < ctx.bracket_suffix_heap().size(); i++) {
             JavaKeYParser.Brace_suffixContext brace_suffix =
                 ctx.bracket_suffix_heap(i).brace_suffix();
             ParserRuleContext heap = ctx.bracket_suffix_heap(i).heap;
-            t = accept(brace_suffix, t);
+            t = Objects.requireNonNull(accept(brace_suffix, t),
+                "a bracket suffix must produce a term");
             if (heap != null) {
-                t = replaceHeap(t, accept(heap), heap);
+                t = replaceHeap(t, Objects.requireNonNull(accept(heap),
+                    "a heap argument must resolve"), heap);
             }
         }
         if (ctx.attribute().isEmpty()) {
@@ -603,8 +611,10 @@ public class ExpressionBuilder extends DefaultBuilder {
 
     @Override
     public Sequent visitSeq(JavaKeYParser.SeqContext ctx) {
-        ImmutableList<SequentFormula> ant = accept(ctx.ant);
-        ImmutableList<SequentFormula> suc = accept(ctx.suc);
+        ImmutableList<SequentFormula> ant = Objects.requireNonNull(accept(ctx.ant),
+            "a sequent needs an antecedent");
+        ImmutableList<SequentFormula> suc = Objects.requireNonNull(accept(ctx.suc),
+            "a sequent needs a succedent");
         return JavaDLSequentKit.createSequent(ant, suc);
     }
 
@@ -870,7 +880,8 @@ public class ExpressionBuilder extends DefaultBuilder {
 
     @Override
     public JTerm visitMetaTerm(JavaKeYParser.MetaTermContext ctx) {
-        Operator metaId = accept(ctx.metaId());
+        Operator metaId = Objects.requireNonNull(accept(ctx.metaId()),
+            "a meta term needs an operator name");
         List<JTerm> t = mapOf(ctx.term());
         return capsulateTf(ctx, () -> getTermFactory().createTerm(metaId, t));
     }
@@ -888,26 +899,37 @@ public class ExpressionBuilder extends DefaultBuilder {
                 semanticError(null, "Cannot use schema variable " + sv + " as an attribute");
             }
             result = getServices().getTermBuilder().select(sv.sort(),
-                getServices().getTermBuilder().getBaseHeap(), prefix,
+                getServices().getTermBuilder().getBaseHeap(),
+                Objects.requireNonNull(prefix, "a schema-variable attribute needs a base term"),
                 capsulateTf(ctx, () -> getTermFactory().createTerm(attribute)));
         } else {
             if (attribute instanceof LogicVariable) {
                 JTerm attrTerm = capsulateTf(ctx, () -> getTermFactory().createTerm(attribute));
-                result = getServices().getTermBuilder().dot(JavaDLTheory.ANY, result, attrTerm);
+                result = getServices().getTermBuilder().dot(JavaDLTheory.ANY,
+                    Objects.requireNonNull(result,
+                        "a logical-variable attribute needs a base term"),
+                    attrTerm);
             } else if (attribute instanceof ProgramConstant) {
                 result = capsulateTf(ctx, () -> getTermFactory().createTerm(attribute));
             } else if (attribute == getServices().getJavaInfo().getArrayLength()) {
-                JTerm finalResult = result;
+                JTerm finalResult = Objects.requireNonNull(result,
+                    "an array-length attribute needs a base term");
                 result =
                     capsulateTf(ctx, () -> getServices().getTermBuilder().dotLength(finalResult));
             } else {
                 ProgramVariable pv = (ProgramVariable) attribute;
-                Function fieldSymbol = getServices().getTypeConverter().getHeapLDT()
-                        .getFieldSymbolForPV((LocationVariable) pv, getServices());
+                HeapLDT heapLDT = Objects.requireNonNull(
+                    getServices().getTypeConverter().getHeapLDT(),
+                    "the heap LDT must be registered");
+                Function fieldSymbol =
+                    heapLDT.getFieldSymbolForPV((LocationVariable) pv, getServices());
                 if (pv.isStatic()) {
                     result = getServices().getTermBuilder().staticDot(pv.sort(), fieldSymbol);
                 } else {
-                    result = getServices().getTermBuilder().dot(pv.sort(), result, fieldSymbol);
+                    result = getServices().getTermBuilder().dot(pv.sort(),
+                        Objects.requireNonNull(result,
+                            "a field attribute needs a base term"),
+                        fieldSymbol);
                 }
             }
         }
@@ -1021,7 +1043,8 @@ public class ExpressionBuilder extends DefaultBuilder {
         assert s != null;
         ParametricFunctionInstance castSymbol =
             getServices().getJavaDLTheory().getCastSymbol(s, services);
-        return getTermFactory().createTerm(castSymbol, result);
+        return getTermFactory().createTerm(castSymbol,
+            Objects.requireNonNull(result, "a cast term needs a base term"));
     }
 
     private void markHeapAsExplicit(JTerm a) {
@@ -1047,8 +1070,10 @@ public class ExpressionBuilder extends DefaultBuilder {
     public Object visitBracket_access_heap_update(
             JavaKeYParser.Bracket_access_heap_updateContext ctx) {
         JTerm heap = pop();
-        JTerm target = accept(ctx.target);
-        JTerm val = accept(ctx.val);
+        JTerm target = Objects.requireNonNull(accept(ctx.target),
+            "a heap update needs a target");
+        JTerm val = Objects.requireNonNull(accept(ctx.val),
+            "a heap update needs a value");
         JTerm objectTerm = target.sub(1);
         JTerm fieldTerm = target.sub(2);
         return getServices().getTermBuilder().store(heap, objectTerm, fieldTerm, val);
@@ -1060,7 +1085,8 @@ public class ExpressionBuilder extends DefaultBuilder {
         JTerm heap = pop();
 
         String id = accept(ctx.simple_ident());
-        List<JTerm> args = accept(ctx.args);
+        List<JTerm> args = Objects.requireNonNull(accept(ctx.args),
+            "a heap constructor needs arguments");
         Function f = functions().lookup(new Name(id));
         if (f == null) {
             semanticError(ctx, "Unknown heap constructor " + id);
@@ -1102,7 +1128,7 @@ public class ExpressionBuilder extends DefaultBuilder {
                 semanticError(ctx, "Range access for sequence terms not allowed");
             }
             JTerm indexTerm = accept(ctx.indexTerm);
-            assert indexTerm != null;
+            Objects.requireNonNull(indexTerm, "a sequence index term must resolve");
             if (!isIntTerm(indexTerm)) {
                 semanticError(ctx,
                     "Expecting term of sort %s as index of sequence %s, but found: %s",
@@ -1112,15 +1138,17 @@ public class ExpressionBuilder extends DefaultBuilder {
         }
 
         if (ctx.rangeTo != null) {
-            JTerm rangeFrom = accept(ctx.indexTerm);
+            JTerm rangeFrom = Objects.requireNonNull(accept(ctx.indexTerm),
+                "a range access needs an index term");
             JTerm rangeTo = accept(ctx.rangeTo);
             if (rangeTo != null) {
                 if (quantifiedArrayGuard == null) {
                     semanticError(ctx,
                         "Quantified array expressions are only allowed in locations.");
                 }
-                LogicVariable indexVar =
-                    new LogicVariable(new Name("i"), sorts().lookup(new Name("int")));
+                LogicVariable indexVar = new LogicVariable(new Name("i"),
+                    Objects.requireNonNull(sorts().lookup(new Name("int")),
+                        "the int sort must resolve"));
                 JTerm indexTerm = capsulateTf(ctx, () -> getTermFactory().createTerm(indexVar));
 
                 Function leq = functions().lookup(new Name("leq"));
@@ -1130,8 +1158,11 @@ public class ExpressionBuilder extends DefaultBuilder {
                     capsulateTf(ctx, () -> getTermFactory().createTerm(leq, indexTerm, rangeTo));
                 JTerm guardTerm = capsulateTf(ctx,
                     () -> getTermFactory().createTerm(Junctor.AND, fromTerm, toTerm));
-                quantifiedArrayGuard = capsulateTf(ctx, () -> getTermFactory()
-                        .createTerm(Junctor.AND, quantifiedArrayGuard, guardTerm));
+                quantifiedArrayGuard = capsulateTf(ctx, () -> getTermFactory().createTerm(
+                    Junctor.AND,
+                    Objects.requireNonNull(quantifiedArrayGuard,
+                        "a quantified array guard must resolve"),
+                    guardTerm));
                 // TODO check quantifiedArrayGuard!
             }
         }
@@ -1150,10 +1181,11 @@ public class ExpressionBuilder extends DefaultBuilder {
 
     @Override
     public Object visitPrimitive_labeled_term(JavaKeYParser.Primitive_labeled_termContext ctx) {
-        JTerm t = accept(ctx.primitive_term());
+        JTerm t = Objects.requireNonNull(accept(ctx.primitive_term()),
+            "a labeled term needs a primitive term");
         if (ctx.LGUILLEMETS() != null) {
             ImmutableList<TermLabel> labels = accept(ctx.label());
-            if (!labels.isEmpty()) {
+            if (!java.util.Objects.requireNonNull(labels).isEmpty()) {
                 t = getServices().getTermBuilder().addLabel(t, labels);
             }
         }
@@ -1198,8 +1230,11 @@ public class ExpressionBuilder extends DefaultBuilder {
 
     @Override
     public Object visitAbbreviation(JavaKeYParser.AbbreviationContext ctx) {
-        String sc = accept(ctx.name);
-        JTerm a = abbrevMap.getTerm(sc);
+        String sc = Objects.requireNonNull(accept(ctx.name),
+            "an abbreviation needs a name");
+        AbbrevMap map = Objects.requireNonNull(abbrevMap,
+            "an abbreviation map must be installed");
+        JTerm a = map.getTerm(sc);
         if (a == null) {
             throwEx(new NotDeclException("abbreviation", sc));
         }
@@ -1222,8 +1257,10 @@ public class ExpressionBuilder extends DefaultBuilder {
     @Override
     public Object visitIfExThenElseTerm(JavaKeYParser.IfExThenElseTermContext ctx) {
         Namespace<QuantifiableVariable> orig = variables();
-        List<QuantifiableVariable> exVars = accept(ctx.bound_variables());
-        JTerm condF = accept(ctx.condF);
+        List<QuantifiableVariable> exVars = Objects.requireNonNull(
+            accept(ctx.bound_variables()), "a bound variables list must resolve");
+        JTerm condF =
+            Objects.requireNonNull(accept(ctx.condF), "an ifEx-then-else needs a condition");
         if (condF.sort() != JavaDLTheory.FORMULA) {
             semanticError(ctx, "Condition of an \\ifEx-then-else term has to be a formula.");
         }
@@ -1249,8 +1286,12 @@ public class ExpressionBuilder extends DefaultBuilder {
         }
         List<QuantifiableVariable> vs = accept(ctx.bound_variables());
         JTerm a1 = accept(ctx.sub);
-        JTerm a = getTermFactory().createTerm(op, ImmutableList.ofFixedSize(a1),
-            ImmutableList.ofFixedSize(vs.toArray(new QuantifiableVariable[0])), null);
+        JTerm a =
+            getTermFactory().createTerm(java.util.Objects.requireNonNull(op),
+                ImmutableList.ofFixedSize(java.util.Objects.requireNonNull(a1)),
+                ImmutableList.ofFixedSize(
+                    java.util.Objects.requireNonNull(vs).toArray(new QuantifiableVariable[0])),
+                null);
         unbindVars(orig);
         return a;
     }
@@ -1263,8 +1304,10 @@ public class ExpressionBuilder extends DefaultBuilder {
 
     @Override
     public Object visitLocation_term(JavaKeYParser.Location_termContext ctx) {
-        JTerm obj = accept(ctx.obj);
-        JTerm field = accept(ctx.field);
+        JTerm obj = Objects.requireNonNull(accept(ctx.obj),
+            "a location term needs an object");
+        JTerm field = Objects.requireNonNull(accept(ctx.field),
+            "a location term needs a field");
         return getServices().getTermBuilder().singleton(obj, field);
     }
 
@@ -1272,7 +1315,8 @@ public class ExpressionBuilder extends DefaultBuilder {
     public Object visitSubstitution_term(JavaKeYParser.Substitution_termContext ctx) {
         SubstOp op = WarySubstOp.SUBST;
         Namespace<QuantifiableVariable> orig = variables();
-        JAbstractSortedOperator v = accept(ctx.bv);
+        JAbstractSortedOperator v = Objects.requireNonNull(accept(ctx.bv),
+            "a substitution needs a bound variable");
         unbindVars(orig);
         if (v instanceof LogicVariable) {
             bindVar((LogicVariable) v);
@@ -1280,8 +1324,10 @@ public class ExpressionBuilder extends DefaultBuilder {
             bindVar();
         }
 
-        JTerm a1 = accept(ctx.replacement);
-        JTerm a2 = oneOf(ctx.atom_prefix(), ctx.unary_formula());
+        JTerm a1 = Objects.requireNonNull(accept(ctx.replacement),
+            "a substitution needs a replacement term");
+        JTerm a2 = Objects.requireNonNull(oneOf(ctx.atom_prefix(), ctx.unary_formula()),
+            "a substitution needs a target term");
         try {
             JTerm result =
                 getServices().getTermBuilder().subst(op, (QuantifiableVariable) v, a1, a2);
@@ -1300,7 +1346,11 @@ public class ExpressionBuilder extends DefaultBuilder {
             return t;
         }
         JTerm u = accept(ctx.u);
-        return getTermFactory().createTerm(UpdateApplication.UPDATE_APPLICATION, u, t);
+        if (u == null) {
+            throw new BuildingException(ctx, "malformed update in update term");
+        }
+        return getTermFactory().createTerm(UpdateApplication.UPDATE_APPLICATION, u,
+            Objects.requireNonNull(t, "an update term needs a target term"));
     }
 
     public List<QuantifiableVariable> visitBound_variables(
@@ -1357,8 +1407,9 @@ public class ExpressionBuilder extends DefaultBuilder {
              * if (!inSchemaMode()) { semanticError(ctx,
              * "No schema elements allowed outside taclet declarations (" + sjb.opName + ")"); }
              */
-            JModality.JavaModalityKind kind =
-                (JModality.JavaModalityKind) schemaVariables().lookup(new Name(sjb.opName));
+            JModality.JavaModalityKind kind = Objects.requireNonNull(
+                (JModality.JavaModalityKind) schemaVariables().lookup(new Name(sjb.opName)),
+                "a schema modal operator must resolve");
             op = JModality.getModality(kind, sjb.javaBlock);
         } else {
             JModality.JavaModalityKind kind = JModality.JavaModalityKind.getKind(sjb.opName);
@@ -1368,8 +1419,8 @@ public class ExpressionBuilder extends DefaultBuilder {
             semanticError(ctx, "Unknown modal operator: " + sjb.opName);
         }
 
-        return capsulateTf(ctx,
-            () -> getTermFactory().createTerm(op, new JTerm[] { a1 }, null, null));
+        return capsulateTf(ctx, () -> getTermFactory().createTerm(op,
+            Objects.requireNonNull(a1, "a modality term needs a subterm")));
     }
 
     @Override
@@ -1467,15 +1518,24 @@ public class ExpressionBuilder extends DefaultBuilder {
                     }
                 }
                 memberName = StringUtil.trim(memberName, "()");
-                Operator attr = getAttributeInPrefixSort(v.sort(), memberName);
+                Operator attr =
+                    Objects.requireNonNull(getAttributeInPrefixSort(v.sort(), memberName),
+                        "an attribute lookup must yield an operator");
                 return createAttributeTerm(tv, attr, ctx);
             }
         }
         return op;
     }
 
-    private JTerm visitAccesstermAsJava(JavaKeYParser.AccesstermContext ctx) {
-        String firstName = accept(ctx.firstName);
+    /**
+     * The parser guarantees that the first name, the leading part and the attributes of a Java
+     * access term are present and that the resolved class/attribute exists; the dereferences are
+     * suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "dereference.of.nullable", "NullAway" })
+    private @Nullable JTerm visitAccesstermAsJava(JavaKeYParser.AccesstermContext ctx) {
+        String firstName = Objects.requireNonNull(accept(ctx.firstName),
+            "a Java access term needs a first name");
         if (isPackage(firstName) || isClass(firstName)) {
             // consume suffix as long as it is part of a java class or package
             String javaPackage = isPackage(firstName) ? firstName : "";
@@ -1532,15 +1592,22 @@ public class ExpressionBuilder extends DefaultBuilder {
                 if (attrib instanceof JavaKeYParser.Attribute_simpleContext simpleContext) {
                     boolean isCall = simpleContext.call() != null;
                     ParserRuleContext heap = simpleContext.heap; // TODO?
-                    String attributeName = accept(simpleContext.id);
+                    String attributeName = Objects.requireNonNull(accept(simpleContext.id),
+                        "an attribute access needs a name");
                     ProgramVariable maybeAttr = getJavaInfo().getAttribute(attributeName, kjt);
                     if (maybeAttr != null) {
-                        Operator op = getAttributeInPrefixSort(kjt.getSort(), attributeName);
+                        Operator op = Objects.requireNonNull(getAttributeInPrefixSort(
+                            Objects.requireNonNull(kjt.getSort(),
+                                "a resolved Java type must have a sort"),
+                            attributeName),
+                            "an attribute lookup must yield an operator");
                         current = createAttributeTerm(current, op, ctx);
                     } else {
                         IProgramMethod pm = getStaticQuery(kjt, attributeName);
                         if (pm != null) {
-                            JTerm[] args = visitArguments(simpleContext.call().argument_list());
+                            JTerm[] args = Objects.requireNonNull(
+                                visitArguments(simpleContext.call().argument_list()),
+                                "a method call needs argument terms");
                             current = getJavaInfo().getStaticProgramMethodTerm(attributeName, args,
                                 kjt.getFullName());
                         } else {
@@ -1553,7 +1620,9 @@ public class ExpressionBuilder extends DefaultBuilder {
                 } else if (attrib instanceof JavaKeYParser.Attribute_complexContext attrid) {
                     String className = attrid.sort.getText();
                     String attributeName = attrid.id.getText();
-                    JTerm[] args = visitArguments(attrid.call().argument_list());
+                    JTerm[] args =
+                        Objects.requireNonNull(visitArguments(attrid.call().argument_list()),
+                            "a method call needs argument terms");
                     current = getServices().getJavaInfo().getStaticProgramMethodTerm(attributeName,
                         args, className);
                     if (current == null) {
@@ -1579,8 +1648,9 @@ public class ExpressionBuilder extends DefaultBuilder {
 
     @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
-    public Object visitTermParen(JavaKeYParser.TermParenContext ctx) {
-        JTerm base = accept(ctx.term());
+    public @Nullable Object visitTermParen(JavaKeYParser.TermParenContext ctx) {
+        JTerm base = Objects.requireNonNull(accept(ctx.term()),
+            "a parenthesized term needs a term");
         if (ctx.attribute().isEmpty()) {
             return base;
         }
@@ -1632,9 +1702,13 @@ public class ExpressionBuilder extends DefaultBuilder {
                         assert kjt != null;
                         classRef = kjt.getFullName();
                         current = getServices().getJavaInfo().getProgramMethodTerm(current,
-                            memberName, sfxargs, classRef, true);
+                            memberName,
+                            Objects.requireNonNull(sfxargs, "a call needs argument terms"),
+                            classRef, true);
                     } else {
-                        Operator attr = getAttributeInPrefixSort(current.sort(), memberName);
+                        Operator attr = Objects.requireNonNull(
+                            getAttributeInPrefixSort(current.sort(), memberName),
+                            "an attribute lookup must yield an operator");
                         current = createAttributeTerm(current, attr, ctxSuffix);
                     }
 
@@ -1656,10 +1730,14 @@ public class ExpressionBuilder extends DefaultBuilder {
                     assert kjt != null;
                     classRef = kjt.getFullName();
                     current = getServices().getJavaInfo().getProgramMethodTerm(current, memberName,
-                        sfxargs, classRef, false);
+                        Objects.requireNonNull(sfxargs, "a call needs argument terms"), classRef,
+                        false);
                 } else {
-                    Operator op = getAttributeInPrefixSort(getTypeByClassName(classRef).getSort(),
-                        classRef + JavaDLFieldNames.SEPARATOR + memberName);
+                    Operator op = Objects.requireNonNull(getAttributeInPrefixSort(
+                        Objects.requireNonNull(getTypeByClassName(classRef).getSort(),
+                            "a referenced class must resolve to a sort"),
+                        classRef + JavaDLFieldNames.SEPARATOR + memberName),
+                        "an attribute lookup must yield an operator");
                     current = createAttributeTerm(current, op, ctxSuffix);
                 }
 
@@ -1725,7 +1803,7 @@ public class ExpressionBuilder extends DefaultBuilder {
 
         if ("skip".equals(firstName)) {
             op = UpdateJunctor.SKIP;
-        } else if (firstName.endsWith(LIMIT_SUFFIX)) {
+        } else if (java.util.Objects.requireNonNull(firstName).endsWith(LIMIT_SUFFIX)) {
             firstName = firstName.substring(0, firstName.length() - 5);
             op = lookupVarfuncId(ctx, sortId + "::" + firstName, null);
             if (ObserverFunction.class.isAssignableFrom(op.getClass())) {
@@ -1759,7 +1837,8 @@ public class ExpressionBuilder extends DefaultBuilder {
             } else {
                 // sanity check
                 assert op instanceof Function;
-                for (int i = 0; i < args.length; i++) {
+                JTerm[] callArgs = Objects.requireNonNull(args, "a call needs argument terms");
+                for (int i = 0; i < callArgs.length; i++) {
                     if (i < op.arity() && !op.bindVarsAt(i)) {
                         for (QuantifiableVariable qv : args[i].freeVars()) {
                             if (boundVars.contains(qv)) {
@@ -1826,7 +1905,7 @@ public class ExpressionBuilder extends DefaultBuilder {
                 semanticError(ctx, "Function symbol '%s' not found.", ctx.INT_LITERAL().getText());
             }
             JTerm childTerm = accept(child);
-            return getTermFactory().createTerm(fct, childTerm);
+            return getTermFactory().createTerm(fct, java.util.Objects.requireNonNull(childTerm));
         }
         return toZNotation(ctx.getText());
     }
@@ -1942,7 +2021,9 @@ public class ExpressionBuilder extends DefaultBuilder {
         StringBuilder result = new StringBuilder();
         final Iterator<ProgramVariable> it = vars.iterator();
         while (it.hasNext()) {
-            result.append(it.next().getContainerType().getFullName());
+            ProgramVariable v = it.next();
+            result.append(Objects.requireNonNull(v.getContainerType(),
+                "a program variable must have a container type").getFullName());
             if (it.hasNext()) {
                 result.append(", ");
             }
@@ -1972,8 +2053,9 @@ public class ExpressionBuilder extends DefaultBuilder {
     }
 
     protected boolean isHeapTerm(JTerm term) {
-        return term != null
-                && term.sort() == getServices().getTypeConverter().getHeapLDT().targetSort();
+        return term != null && term.sort() == Objects.requireNonNull(
+            getServices().getTypeConverter().getHeapLDT(),
+            "the heap LDT must be registered").targetSort();
     }
 
     private boolean isSequenceTerm(JTerm reference) {

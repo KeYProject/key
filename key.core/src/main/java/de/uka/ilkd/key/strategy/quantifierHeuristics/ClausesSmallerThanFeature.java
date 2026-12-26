@@ -56,9 +56,9 @@ public class ClausesSmallerThanFeature extends SmallerThanFeature {
         final Term rightTerm = right.toTerm(app, pos, goal, mState);
 
         final ClauseCollector m1 = new ClauseCollector();
-        m1.collect(leftTerm);
+        m1.collect(Objects.requireNonNull(leftTerm));
         final ClauseCollector m2 = new ClauseCollector();
-        m2.collect(rightTerm);
+        m2.collect(Objects.requireNonNull(rightTerm));
 
         return lessThan(m1.getResult(), m2.getResult(), pos, goal);
     }

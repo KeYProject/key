@@ -132,8 +132,10 @@ public class WhileInvariantRule implements BuiltInRule {
 
 
     @Override
-    public LoopInvariantBuiltInRuleApp<?> createApp(PosInOccurrence pos, LogicServices services) {
-        return new LoopInvariantBuiltInRuleApp<>(this, pos, (TermServices) services);
+    public LoopInvariantBuiltInRuleApp<?> createApp(@Nullable PosInOccurrence pos,
+            LogicServices services) {
+        return new LoopInvariantBuiltInRuleApp<>(this, java.util.Objects.requireNonNull(pos),
+            (TermServices) services);
     }
 
     /**
@@ -228,10 +230,12 @@ public class WhileInvariantRule implements BuiltInRule {
             strictlyNothing = tb.strictlyNothing();
 
             // get instantiation
-            inst = instantiate(ruleApp, services);
+            inst = Objects.requireNonNull(instantiate(ruleApp, services),
+                "loop invariant rule application produced no instantiation");
 
             atPres = inst.inv.getInternalAtPres();
-            heapContext = ((IBuiltInRuleApp) ruleApp).getHeapContext();
+            heapContext = Objects.requireNonNull(((IBuiltInRuleApp) ruleApp).getHeapContext(),
+                "loop invariant rule application has no heap context");
 
             invTerm = conjunctInv(services, inst, atPres, heapContext);
             invFreeTerm = conjunctFreeInv(services, inst, atPres, heapContext);
@@ -290,28 +294,37 @@ public class WhileInvariantRule implements BuiltInRule {
             // This is needed because of the shallow access of \permission,
             // heap references that are deeper than top-level have to be replaced to, but with
             // heapBefore_....
-            permissionHeap = services.getTypeConverter().getHeapLDT().getPermissionHeap();
+            final HeapLDT heapLDT = Objects.requireNonNull(services.getTypeConverter().getHeapLDT(),
+                "no heap LDT for loop invariant rule");
+            final @Nullable LocationVariable permissionHeap = heapLDT.getPermissionHeap();
 
             if (permissionHeap != null && heapContext.contains(permissionHeap)) {
                 final LocationVariable baseHeap =
                     services.getTypeConverter().getHeapLDT().getHeap();
                 final JTerm baseHeapVar = services.getTermBuilder().var(baseHeap);
-                heapToBeforeLoop.get(permissionHeap).put(baseHeapVar,
-                    heapToBeforeLoop.get(baseHeap).get(baseHeapVar));
+                Objects.requireNonNull(heapToBeforeLoop.get(permissionHeap),
+                    "no before-loop map for heap " + permissionHeap).put(baseHeapVar,
+                        Objects.requireNonNull(heapToBeforeLoop.get(baseHeap),
+                            "no before-loop map for heap " + baseHeap).get(baseHeapVar));
             }
 
             for (ProgramVariable pv : localOuts) {
                 final String pvBeforeLoopName = tb.newName(pv.name() + "Before_LOOP");
                 final LocationVariable pvBeforeLoop =
                     new LocationVariable(new ProgramElementName(pvBeforeLoopName),
-                        pv.getTypeReference());
+                        Objects.requireNonNull(pv.getTypeReference(),
+                            "loop variable has no type reference"));
                 services.getNamespaces().programVariables().addSafely(pvBeforeLoop);
-                beforeLoopUpdate =
-                    tb.parallel(beforeLoopUpdate, tb.elementary(pvBeforeLoop, tb.var(pv)));
-                heapToBeforeLoop.get(services.getTypeConverter().getHeapLDT().getHeap()).put(
-                    tb.var(pv),
-                    tb.var(pvBeforeLoop));
+                beforeLoopUpdate = tb.parallel(Objects.requireNonNull(beforeLoopUpdate,
+                    "no update before loop available"),
+                    tb.elementary(pvBeforeLoop, tb.var(pv)));
+                Objects.requireNonNull(heapToBeforeLoop.get(heapLDT.getHeap()),
+                    "no before-loop map for the default heap").put(
+                        tb.var(pv), tb.var(pvBeforeLoop));
             }
+
+            beforeLoopUpdate = Objects.requireNonNull(beforeLoopUpdate,
+                "no update before loop available");
 
             // prepare anon update, frame condition, etc.
             var anonUpdate = createLocalAnonUpdate(localOuts, services);
@@ -319,6 +332,13 @@ public class WhileInvariantRule implements BuiltInRule {
             // Term anonAssumption = null;
             ImmutableList<AnonUpdateData> anonUpdateDatas = ImmutableList.nil();
             for (LocationVariable heap : heapContext) {
+                final JTerm modifiable = Objects.requireNonNull(modifiables.get(heap),
+                    "no modifiable clause for heap " + heap);
+                final JTerm freeModifiable = Objects.requireNonNull(freeModifiables.get(heap),
+                    "no free modifiable clause for heap " + heap);
+                final Map<JTerm, JTerm> beforeLoopMap = Objects.requireNonNull(
+                    heapToBeforeLoop.get(heap), "no before-loop map for heap " + heap);
+
                 final AnonUpdateData tAnon =
                     createAnonUpdate(heap, modifiables.get(heap), inst.inv, services);
                 anonUpdateDatas = anonUpdateDatas.append(tAnon);
@@ -405,7 +425,8 @@ public class WhileInvariantRule implements BuiltInRule {
 
         public static Instantiation instantiate(final LoopInvariantBuiltInRuleApp<?> app,
                 Services services) throws RuleAbortException {
-            final JTerm focusTerm = (JTerm) app.posInOccurrence().subTerm();
+            final JTerm focusTerm = (JTerm) Objects.requireNonNull(app.posInOccurrence(),
+                "no position in occurrence for loop invariant rule application").subTerm();
 
             // leading update?
             final Pair<JTerm, JTerm> update = applyUpdates(focusTerm, services);
@@ -468,7 +489,8 @@ public class WhileInvariantRule implements BuiltInRule {
         private static AnonUpdateData createAnonUpdate(LocationVariable heap, JTerm modifiable,
                 LoopSpecification inv, Services services) {
             final TermBuilder tb = services.getTermBuilder();
-            final HeapLDT heapLDT = services.getTypeConverter().getHeapLDT();
+            final HeapLDT heapLDT = Objects.requireNonNull(services.getTypeConverter().getHeapLDT(),
+                "no heap LDT for loop invariant rule");
             final Name loopHeapName = new Name(tb.newName(heap + "_After_LOOP"));
             final Function loopHeapFunc = new JFunction(loopHeapName, heapLDT.targetSort(), SKOLEM);
             services.getNamespaces().functions().addSafely(loopHeapFunc);
@@ -551,8 +573,11 @@ public class WhileInvariantRule implements BuiltInRule {
                 final JTerm guardTrueTerm) {
             final WhileInvariantTransformer wir = new WhileInvariantTransformer();
             final TermBuilder tb = services.getTermBuilder();
-            SVInstantiations svInst = SVInstantiations.EMPTY_SVINSTANTIATIONS.replace(null, null,
-                inst.innermostExecutionContext, null, services);
+            final PosInOccurrence posInOccurrence = Objects.requireNonNull(
+                ruleApp.posInOccurrence(),
+                "no position in occurrence for loop invariant rule application");
+            SVInstantiations svInst = createEmptyContextInstantiation(
+                inst.innermostExecutionContext, services);
             for (SchemaVariable sv : wir.neededInstantiations(inst.loop, svInst)) {
                 assert sv instanceof ProgramSV;
                 svInst =
@@ -587,6 +612,9 @@ public class WhileInvariantRule implements BuiltInRule {
                 Instantiation inst, Goal useGoal, final JavaBlock guardJb,
                 final JTerm guardFalseTerm) {
             final TermBuilder tb = services.getTermBuilder();
+            final PosInOccurrence posInOccurrence = Objects.requireNonNull(
+                ruleApp.posInOccurrence(),
+                "no position in occurrence for loop invariant rule application");
             JavaBlock useJavaBlock =
                 JavaTools.removeActiveStatement(inst.progPost.javaBlock(), services);
             var modality = (Modality) inst.progPost.op();
@@ -643,11 +671,16 @@ public class WhileInvariantRule implements BuiltInRule {
         /// \replacewith (==> inv );
         /// ```
         protected void prepareInvInitiallyValidBranch(Goal initGoal) {
+            final PosInOccurrence posInOccurrence = Objects.requireNonNull(
+                ruleApp.posInOccurrence(),
+                "no position in occurrence for loop invariant rule application");
             initGoal.setBranchLabel("Invariant Initially Valid");
             initGoal.changeFormula(
-                initFormula(termLabelState, inst, invTerm, reachableState, services, initGoal),
-                ruleApp.posInOccurrence());
-            TermLabelManager.refactorGoal(termLabelState, services, ruleApp.posInOccurrence(),
+                initFormula(termLabelState, inst, invTerm,
+                    Objects.requireNonNull(reachableState, "no reachable state formula"),
+                    services, initGoal),
+                posInOccurrence);
+            TermLabelManager.refactorGoal(termLabelState, services, posInOccurrence,
                 ruleApp.rule(),
                 initGoal, null, null);
         }
@@ -667,14 +700,19 @@ public class WhileInvariantRule implements BuiltInRule {
         /// ```
         protected void prepareBodyPreservesBranch(Goal bodyGoal) {
             final TermBuilder tb = services.getTermBuilder();
+            final PosInOccurrence posInOccurrence = Objects.requireNonNull(
+                ruleApp.posInOccurrence(),
+                "no position in occurrence for loop invariant rule application");
             bodyGoal.setBranchLabel(BODY_PRESERVES_INVARIANT_LABEL);
-            bodyGoal.addFormula(new SequentFormula(wellFormedAnon), true, false);
+            bodyGoal.addFormula(new SequentFormula(Objects.requireNonNull(wellFormedAnon,
+                "no well-formedness formula")), true, false);
 
             bodyGoal.addFormula(new SequentFormula(uAnonInv), true, false);
 
             JTerm guardTrueBody =
                 bodyTerm(termLabelState, services, ruleApp, applicationSequent, inst,
-                    invTerm, frameCondition, variantPO, bodyGoal, guardJb, guardTrueTerm);
+                    invTerm, Objects.requireNonNull(frameCondition, "no frame condition"),
+                    variantPO, bodyGoal, guardJb, guardTrueTerm);
 
             bodyGoal.changeFormula(
                 new SequentFormula(tb.applySequential(uBeforeLoopDefAnonVariant, guardTrueBody)),
@@ -690,8 +728,12 @@ public class WhileInvariantRule implements BuiltInRule {
         /// (#v1=FALSE -> \[{.. ...}\]post)),anon2))
         /// ```
         protected void prepareUseCaseBranch(Goal useGoal) {
+            final PosInOccurrence posInOccurrence = Objects.requireNonNull(
+                ruleApp.posInOccurrence(),
+                "no position in occurrence for loop invariant rule application");
             useGoal.setBranchLabel("Use Case");
-            useGoal.addFormula(new SequentFormula(wellFormedAnon), true, false);
+            useGoal.addFormula(new SequentFormula(Objects.requireNonNull(wellFormedAnon,
+                "no well-formedness formula")), true, false);
             useGoal.addFormula(new SequentFormula(uAnonInv), true, false);
             final TermBuilder tb = services.getTermBuilder();
 

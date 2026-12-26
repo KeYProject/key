@@ -79,7 +79,10 @@ public final class FieldTypeToSortCondition implements VariableCondition {
                     return null;
                 }
 
-                Sort targetSort = attribute.getKeYJavaType().getSort();
+                Sort targetSort = Objects.requireNonNull(
+                    Objects.requireNonNull(attribute.getKeYJavaType(),
+                        "no KeYJavaType for attribute " + attribute).getSort(),
+                    "no sort for attribute " + attribute);
 
                 return matchCond.setInstantiations(inst.add(
                     GenericSortCondition.createIdentityCondition(sort, targetSort), services));

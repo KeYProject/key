@@ -68,7 +68,8 @@ public class ConstructorNonInterferenceTest {
                         + ")].Non-interference"))
                     .findFirst().orElseThrow();
             Proof proof = env.createProof(contract.createProofObl(env.getInitConfig()));
-            env.getProofControl().startAndWaitForAutoMode(proof);
+            Objects.requireNonNull(env.getProofControl(), "proof control")
+                    .startAndWaitForAutoMode(proof);
             return proof.closed();
         } finally {
             env.dispose();

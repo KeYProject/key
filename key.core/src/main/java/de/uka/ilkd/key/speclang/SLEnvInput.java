@@ -313,7 +313,8 @@ public final class SLEnvInput extends AbstractEnvInput {
                 }
                 specRepos.addSpecs(DefaultImmutableSet.fromCollection(methodSpecs));
 
-                Type declaringType = pm.getContainerType().getJavaType();
+                Type declaringType = Objects.requireNonNull(pm.getContainerType(),
+                    "method without container type: " + pm.getName()).getJavaType();
 
                 // Create default contracts for all methods except KeY default methods (like <init>)
                 // and Object methods.

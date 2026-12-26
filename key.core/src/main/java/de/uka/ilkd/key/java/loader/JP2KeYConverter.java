@@ -194,8 +194,9 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         ArrayInitializer ai;
         ImmutableList<Expression> children;
         if (n.getInitializer().isPresent()) {
-            ai = visitArrayInitializerExpr(n.getInitializer().get(), type.getKeYJavaType());
-            children = null;
+            ai = visitArrayInitializerExpr(n.getInitializer().get(),
+                Objects.requireNonNull(type.getKeYJavaType()));
+            children = ImmutableList.asArray();
         } else {
             ai = null;
             // The sizes of the trailing dimensions may be absent (JLS 15.10.1).
@@ -234,7 +235,8 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
                 de.uka.ilkd.key.java.ast.abstraction.ArrayType array =
                     ((de.uka.ilkd.key.java.ast.abstraction.ArrayType) type.getJavaType());
                 expr = visitArrayInitializerExpr((ArrayInitializerExpr) node,
-                    array.getBaseType().getKeYJavaType());
+                    Objects.requireNonNull(
+                        java.util.Objects.requireNonNull(array).getBaseType().getKeYJavaType()));
             } else {
                 expr = accept(node);
             }
@@ -483,6 +485,10 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
     private ProgramTransformer instantiate(Class<? extends ProgramTransformer> transformer,
             List<?> args, Node n) {
         final Constructor<?> ctor = getMatchingConstructor(transformer, args, n);
+        final Object[] arguments = new Object[args.size()];
+        for (int i = 0; i < arguments.length; i++) {
+            arguments[i] = Objects.requireNonNull(args.get(i), "transformer argument");
+        }
         try {
             return (ProgramTransformer) ctor.newInstance(args.toArray());
         } catch (IllegalAccessException | InstantiationException e) {
@@ -580,7 +586,8 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         dist.put(from, 0);
         while (!work.isEmpty()) {
             final Class<?> current = work.removeFirst();
-            final int d = dist.get(current);
+            final int d = Objects.requireNonNull(dist.get(current),
+                "a class on the widening work list has a distance");
             if (current == to) {
                 return d;
             }
@@ -1508,9 +1515,9 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         final HeapLDT heapLDT = typeConverter.getTypeConverter().getHeapLDT();
         Sort heapSort = heapLDT == null ? JavaDLTheory.ANY : heapLDT.targetSort();
         final KeYJavaType containerType = getKeYJavaType(new ReferenceTypeImpl(containing));
-        // may be null for a void method
-        ProgramMethod method = new ProgramMethod(md, containerType, returnType.getKeYJavaType(), pi,
-            heapSort, heapLDT == null ? 1 : heapLDT.getAllHeaps().size() - 1);
+        ProgramMethod method = new ProgramMethod(md, containerType,
+            Objects.requireNonNull(returnType.getKeYJavaType()), pi, heapSort,
+            heapLDT == null ? 1 : heapLDT.getAllHeaps().size() - 1);
         return addToMapping(n, method);
     }
 
@@ -2186,7 +2193,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
             param = new CcatchBreakParameterDeclaration(pi, c);
         }
         StatementBlock block = accepto(n.getBlock());
-        return new Ccatch(pi, c, null, param, block);
+        return new Ccatch(pi, c, null, param, Objects.requireNonNull(block));
     }
 
     @Override
@@ -2205,7 +2212,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
             param = new CcatchContinueParameterDeclaration(pi, c);
         }
         StatementBlock block = accepto(n.getBlock());
-        return new Ccatch(pi, c, null, param, block);
+        return new Ccatch(pi, c, null, param, Objects.requireNonNull(block));
     }
 
     @Override
@@ -2223,7 +2230,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
                 new de.uka.ilkd.key.java.ast.declaration.Modifier[0],
                 typeRef, v, false);
         } else {
-            parameter = accept(n.parameter());
+            parameter = accept(Objects.requireNonNull(n.parameter()));
         }
 
         StatementBlock body = n.getBlock().isEmpty()
@@ -2248,7 +2255,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
             param = new CcatchReturnParameterDeclaration(pi, c);
         }
         StatementBlock block = accepto(n.getBlock());
-        return new Ccatch(pi, c, null, param, block);
+        return new Ccatch(pi, c, null, param, Objects.requireNonNull(block));
     }
 
     @Override
@@ -2371,9 +2378,8 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         List<Comment> c = createComments(n);
         TypeReference classContext = requireTypeReference(n.getContext());
         ReferencePrefix runtimeInstance = accepto(n.getInstance());
-        IProgramMethod methodContext =
-            resolveMethodSignature(classContext.getKeYJavaType(), n.getSignature(),
-                classContext.getKeYJavaType());
+        KeYJavaType kjt = Objects.requireNonNull(classContext.getKeYJavaType());
+        IProgramMethod methodContext = resolveMethodSignature(kjt, n.getSignature(), kjt);
         if (methodContext == null) {
             return reportError(n, "Failed to resolve method");
         }
@@ -2398,7 +2404,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
             // IProgramVariable expr = accept(n.getExpr());
             var loc = new LocationVariable(
                 services.getVariableNamer().getTemporaryNameProposal("x"),
-                services.getNamespaces().sorts().lookup("boolean"));
+                Objects.requireNonNull(services.getNamespaces().sorts().lookup("boolean")));
             TextualJMLMergePointDecl a = n.getData(MarkerStatementHelper.KEY_MERGE_POINT);
             return new MergePointStatement(pi, c, a, loc);
         } else {
@@ -2447,7 +2453,10 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
             KeYJavaType context) {
         final String name = sig.getName().asString();
         final ImmutableList<TypeReference> params = map(sig.getParamTypes());
-        List<KeYJavaType> paramTypes = params.stream().map(TypeReference::getKeYJavaType).toList();
+        List<KeYJavaType> paramTypes = params.stream()
+                .map(t -> Objects.requireNonNull(t.getKeYJavaType(),
+                    "type of a signature parameter"))
+                .toList();
         return services.getJavaInfo().getProgramMethod(type, name, paramTypes, context);
     }
 

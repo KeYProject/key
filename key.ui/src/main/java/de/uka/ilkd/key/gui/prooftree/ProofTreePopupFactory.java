@@ -66,7 +66,8 @@ public final class ProofTreePopupFactory {
         // (take care to not filter out any GUIBranchNodes accidentally!)
         Object o = tp.getLastPathComponent();
         if (o instanceof GUIProofTreeNode n) {
-            return !(n.getNode().getAppliedRuleApp() instanceof OneStepSimplifierRuleApp);
+            Node node = Objects.requireNonNull(n.getNode(), "No proof node available.");
+            return !(node.getAppliedRuleApp() instanceof OneStepSimplifierRuleApp);
         }
         return true;
     }

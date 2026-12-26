@@ -41,6 +41,8 @@ public class CreateObject extends ProgramTransformer {
             SVInstantiations svInst) {
 
         TypeReference classReference = ((New) pe).getTypeReference();
+        final KeYJavaType kjt = Objects.requireNonNull(classReference.getKeYJavaType(),
+            "no KeYJavaType for type reference " + classReference);
 
         if (!(classReference.getKeYJavaType().getJavaType() instanceof ClassDeclaration)) {
             // no implementation available

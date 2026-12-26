@@ -122,8 +122,8 @@ class ProofPruner {
         });
 
         // first leaf is closed -> add as goal and reopen
-        final Goal firstGoal =
-            firstLeaf.isClosed() ? proof.getClosedGoal(firstLeaf) : proof.getOpenGoal(firstLeaf);
+        final Goal firstGoal = Objects.requireNonNull(
+            firstLeaf.isClosed() ? proof.getClosedGoal(firstLeaf) : proof.getOpenGoal(firstLeaf));
         assert firstGoal != null;
         if (firstLeaf.isClosed()) {
             proof.reOpenGoal(firstGoal);
@@ -139,11 +139,12 @@ class ProofPruner {
         // Go from the first leaf that has been found to the cutting point. For each node on the
         // path,
         // remove the local rules from firstGoal that have been added by the considered node.
-        proof.traverseFromChildToParent(firstLeaf, cuttingPoint, (proof, visitedNode) -> {
-            for (final NoPosTacletApp app : visitedNode.getLocalIntroducedRules()) {
-                firstGoal.ruleAppIndex().removeNoPosTacletApp(app);
-                proof.getInitConfig().getJustifInfo().removeJustificationFor(app.taclet());
-            }
+        proof.traverseFromChildToParent(Objects.requireNonNull(firstLeaf), cuttingPoint,
+            (proof, visitedNode) -> {
+                for (final NoPosTacletApp app : visitedNode.getLocalIntroducedRules()) {
+                    firstGoal.ruleAppIndex().removeNoPosTacletApp(app);
+                    proof.getInitConfig().getJustifInfo().removeJustificationFor(app.taclet());
+                }
 
             firstGoal.pruneToParent();
 

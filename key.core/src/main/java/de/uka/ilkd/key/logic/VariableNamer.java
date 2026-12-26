@@ -318,11 +318,12 @@ public abstract class VariableNamer implements InstantiationProposer {
     private String getBaseNameProposal(Type type) {
         String result;
         if (type instanceof ArrayType) {
-            result = getBaseNameProposal(
-                ((ArrayType) type).getBaseType().getKeYJavaType().getJavaType());
+            result = getBaseNameProposal(Objects.requireNonNull(
+                Objects.requireNonNull(((ArrayType) type).getBaseType().getKeYJavaType(),
+                    "array base type has no KeY Java type").getJavaType()));
             result += "_arr";
         } else {
-            String name = type.getName();
+            String name = Objects.requireNonNull(type.getName(), "type has no name: " + type);
             name = MiscTools.filterAlphabetic(name);
             if (!name.isEmpty()) {
                 result = name.substring(0, 1).toLowerCase();
@@ -468,8 +469,10 @@ public abstract class VariableNamer implements InstantiationProposer {
                 if (inst instanceof Expression) {
                     final ExecutionContext ec = app.instantiations().getExecutionContext();
                     if (ec != null) {
-                        KeYJavaType kjt = ((Expression) inst).getKeYJavaType(this.services, ec);
-                        basename = getBaseNameProposal(kjt.getJavaType());
+                        KeYJavaType kjt = Objects.requireNonNull(
+                            ((Expression) inst).getKeYJavaType(this.services, ec),
+                            "expression has no KeYJavaType");
+                        basename = getBaseNameProposal(Objects.requireNonNull(kjt.getJavaType()));
                     } else {
                         // usually this should never be entered, but because of
                         // naming issues we do not want nullpointer exceptions
@@ -612,23 +615,28 @@ public abstract class VariableNamer implements InstantiationProposer {
             String name = "";
             while (templs.hasNext()) {
                 rwgt = (RewriteTacletGoalTemplate) templs.next();
-                JTerm t = findProgramInTerm(rwgt.replaceWith());
+                JTerm t = Objects.requireNonNull(findProgramInTerm(rwgt.replaceWith()));
                 ContextStatementBlock c = (ContextStatementBlock) t.javaBlock().program();
                 if (c.getStatementAt(0) instanceof LocalVariableDeclaration) {
                     VariableSpecification v =
                         ((LocalVariableDeclaration) c.getStatementAt(0)).getVariables().get(0);
 
                     if (v.hasInitializer()) {
-                        ProgramElement rhs = instantiateExpression(v.getInitializer(),
+                        ProgramElement rhs = instantiateExpression(
+                            Objects.requireNonNull(v.getInitializer(),
+                                "variable initializer missing"),
                             app.instantiations(), services);
                         name = ProofSaver.printProgramElement(rhs);
                         break;
                     } else if (c.getStatementAt(1) instanceof Assignment<?> p2
                             && JavaAstUtils.isCopyAssignment(p2)) {
-                        Expression lhs = p2.getExpressionAt(0);
+                        Expression lhs = Objects.requireNonNull(p2.getExpressionAt(0),
+                            "assignment has no left-hand side");
                         if (lhs.equals(sv)) {
-                            SchemaVariable rhs = (SchemaVariable) p2.getExpressionAt(1);
-                            name = app.instantiations().getInstantiation(rhs).toString();
+                            SchemaVariable rhs = (SchemaVariable) Objects.requireNonNull(
+                                p2.getExpressionAt(1), "assignment has no right-hand side");
+                            name = Objects.requireNonNull(
+                                app.instantiations().getInstantiation(rhs)).toString();
                             break;
                         }
                     }
@@ -660,7 +668,7 @@ public abstract class VariableNamer implements InstantiationProposer {
             Services services) {
         ProgramReplaceVisitor trans = new ProgramReplaceVisitor(e, services, svInst);
         trans.start();
-        return trans.result();
+        return Objects.requireNonNull(trans.result());
     }
 
 

@@ -83,7 +83,7 @@ final class SequentRewriter {
         this.normalForms = normalForms;
         tb = services.getTermBuilder();
         numbers = new IntegerTerms(services);
-        heapLDT = services.getTypeConverter().getHeapLDT();
+        heapLDT = Objects.requireNonNull(services.getTypeConverter().getHeapLDT(), "heap LDT");
         locSetLDT = services.getTypeConverter().getLocSetLDT();
         booleanLDT = services.getTypeConverter().getBooleanLDT();
         for (SequentFormula sequentFormula : sequent.antecedent()) {

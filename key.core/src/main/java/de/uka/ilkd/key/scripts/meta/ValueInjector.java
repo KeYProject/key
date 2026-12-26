@@ -135,7 +135,9 @@ public class ValueInjector {
 
         Set<Object> handledOptions = new HashSet<>();
         for (ProofScriptArgument arg : meta) {
-            handledOptions.addAll(injectIntoField(arg, arguments, obj));
+            for (Object handled : injectIntoField(arg, arguments, obj)) {
+                handledOptions.add(Objects.requireNonNull(handled, "handled argument"));
+            }
         }
 
         Optional<String> unhandled = arguments.namedArgs().keySet().stream()
@@ -268,9 +270,12 @@ public class ValueInjector {
         if (meta.isPositionalVarArgs()) {
             var source = (List<?>) val;
             var seq = new ArrayList<>();
-            var targetType = meta.getPositionalVarargs().as();
+            // the annotation declares the element class; the wildcard is erased here
+            @SuppressWarnings("unchecked")
+            final Class<Object> targetType =
+                (Class<Object>) Objects.requireNonNull(meta.getPositionalVarargs()).as();
             for (var o : source) {
-                seq.add(convert(o, targetType));
+                seq.add(convert(Objects.requireNonNull(o, "vararg value"), targetType));
             }
             return seq;
         }
@@ -278,9 +283,13 @@ public class ValueInjector {
         if (meta.isOptionalVarArgs()) {
             var source = (Map<String, ?>) val;
             var seq = new TreeMap<String, Object>();
-            var targetType = meta.getOptionalVarArgs().as();
+            // the annotation declares the value class of the map; the wildcard is erased here
+            @SuppressWarnings("unchecked")
+            final Class<Object> targetType =
+                (Class<Object>) Objects.requireNonNull(meta.getOptionalVarArgs()).as();
             for (var o : source.entrySet()) {
-                seq.put(o.getKey(), convert(o.getValue(), targetType));
+                seq.put(o.getKey(),
+                    convert(Objects.requireNonNull(o.getValue(), "vararg value"), targetType));
             }
             return seq;
         }

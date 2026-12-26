@@ -809,7 +809,8 @@ public interface AuxiliaryContract extends SpecificationElement {
         private Map<Label, JTerm> termifyFlags(final Map<Label, LocationVariable> flags) {
             final Map<Label, JTerm> result = new LinkedHashMap<>();
             for (Map.Entry<Label, LocationVariable> flag : flags.entrySet()) {
-                result.put(flag.getKey(), termifyVariable(flag.getValue()));
+                result.put(flag.getKey(),
+                    Objects.requireNonNull(termifyVariable(flag.getValue())));
             }
             return result;
         }
@@ -825,7 +826,7 @@ public interface AuxiliaryContract extends SpecificationElement {
             for (Map.Entry<LocationVariable, LocationVariable> remembranceVariable : remembranceVariables
                     .entrySet()) {
                 result.put(remembranceVariable.getKey(),
-                    termifyVariable(remembranceVariable.getValue()));
+                    Objects.requireNonNull(termifyVariable(remembranceVariable.getValue())));
             }
             return result;
         }
@@ -1033,9 +1034,10 @@ public interface AuxiliaryContract extends SpecificationElement {
         public Variables create() {
             createAndStoreFlags();
 
-            return new Variables(selfVar(method, new TypeRef(method.getContainerType()), false),
-                breakFlags,
-                continueFlags, returnFlag,
+            return new Variables(selfVar(method,
+                new TypeRef(Objects.requireNonNull(method.getContainerType(),
+                    "no container type")),
+                false), breakFlags, continueFlags, returnFlag,
                 // We don't need to (and shouldn't) make the variable names unique here.
                 // That is done in AuxiliaryContractBuilders.VariablesCreatorAndRegistrar
                 // when the contract is applied.
@@ -1105,7 +1107,8 @@ public interface AuxiliaryContract extends SpecificationElement {
          */
         private LocationVariable createFlag(final String name) {
             return createVariable(name,
-                new TypeRef(services.getJavaInfo().getKeYJavaType("boolean")));
+                new TypeRef(Objects.requireNonNull(services.getJavaInfo().getKeYJavaType("boolean"),
+                    "no boolean type")));
         }
 
         /**
@@ -1127,7 +1130,9 @@ public interface AuxiliaryContract extends SpecificationElement {
         private Map<LocationVariable, LocationVariable> createRemembranceHeaps(String suffix) {
             final Map<LocationVariable, LocationVariable> result =
                 new LinkedHashMap<>();
-            for (LocationVariable heap : services.getTypeConverter().getHeapLDT().getAllHeaps()) {
+            final HeapLDT heapLDT =
+                Objects.requireNonNull(services.getTypeConverter().getHeapLDT(), "no heap LDT");
+            for (LocationVariable heap : heapLDT.getAllHeaps()) {
                 result.put(heap, locationVariable(heap + suffix, heap.sort(), true));
             }
             return result;
@@ -1158,12 +1163,20 @@ public interface AuxiliaryContract extends SpecificationElement {
             if (first instanceof For) {
                 ImmutableList<LoopInitializer> inits = ((For) first).getInitializers();
                 ProgramVariableCollector collector =
-                    new ProgramVariableCollector(new StatementBlock(inits), services);
+                    new ProgramVariableCollector(new StatementBlock(
+                        Objects.requireNonNull(inits, "no loop initializers")), services);
                 collector.start();
 
+                final HeapLDT heapLDT =
+                    Objects.requireNonNull(services.getTypeConverter().getHeapLDT(),
+                        "no heap LDT");
+                final KeYJavaType heapVarType =
+                    Objects.requireNonNull(heapLDT.getHeap().getKeYJavaType(),
+                        "no heap variable type");
                 for (LocationVariable var : collector.result()) {
-                    if (!var.getKeYJavaType().equals(
-                        services.getTypeConverter().getHeapLDT().getHeap().getKeYJavaType())) {
+                    final KeYJavaType varType =
+                        Objects.requireNonNull(var.getKeYJavaType(), "no variable type: " + var);
+                    if (!varType.equals(heapVarType)) {
                         localOutVariables = localOutVariables.add(var);
                     }
                 }
@@ -1174,7 +1187,9 @@ public interface AuxiliaryContract extends SpecificationElement {
 
             for (ProgramVariable var : localOutVariables) {
                 result.put((LocationVariable) var,
-                    createVariable(var.name() + REMEMBRANCE_SUFFIX, var.getTypeReference()));
+                    createVariable(var.name() + REMEMBRANCE_SUFFIX,
+                        Objects.requireNonNull(var.getTypeReference(),
+                            "no variable type: " + var)));
             }
             return result;
         }
@@ -1209,12 +1224,21 @@ public interface AuxiliaryContract extends SpecificationElement {
                 if (first instanceof For) {
                     ImmutableList<LoopInitializer> inits = ((For) first).getInitializers();
                     ProgramVariableCollector collector =
-                        new ProgramVariableCollector(new StatementBlock(inits), services);
+                        new ProgramVariableCollector(new StatementBlock(
+                            Objects.requireNonNull(inits, "no loop initializers")), services);
                     collector.start();
 
+                    final HeapLDT heapLDT =
+                        Objects.requireNonNull(services.getTypeConverter().getHeapLDT(),
+                            "no heap LDT");
+                    final KeYJavaType heapVarType =
+                        Objects.requireNonNull(heapLDT.getHeap().getKeYJavaType(),
+                            "no heap variable type");
                     for (LocationVariable var : collector.result()) {
-                        if (!var.getKeYJavaType().equals(
-                            services.getTypeConverter().getHeapLDT().getHeap().getKeYJavaType())) {
+                        final KeYJavaType varType =
+                            Objects.requireNonNull(var.getKeYJavaType(),
+                                "no variable type: " + var);
+                        if (!varType.equals(heapVarType)) {
                             localInVariables = localInVariables.add(var);
                         }
                     }
@@ -1228,7 +1252,9 @@ public interface AuxiliaryContract extends SpecificationElement {
 
             for (LocationVariable var : localInVariables) {
                 result.put(var,
-                    createVariable(var.name() + OUTER_REMEMBRANCE_SUFFIX, var.getTypeReference()));
+                    createVariable(var.name() + OUTER_REMEMBRANCE_SUFFIX,
+                        Objects.requireNonNull(var.getTypeReference(),
+                            "no variable type: " + var)));
             }
             return result;
         }

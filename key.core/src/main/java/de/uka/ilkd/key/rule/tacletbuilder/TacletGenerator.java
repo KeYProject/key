@@ -148,7 +148,9 @@ public class TacletGenerator {
 
         ImmutableList<JOperatorSV> paramSVs = ImmutableList.nil();
         for (LocationVariable paramVar : paramVars) {
-            paramSVs = paramSVs.append(createSchemaVariable(paramVar));
+            paramSVs = paramSVs.append(
+                Objects.requireNonNull(createSchemaVariable(paramVar),
+                    "no schema variable for " + paramVar));
         }
         pvs = pvs.append(self).append(paramVars);
         svs = svs.append(selfSV).append(paramSVs);
@@ -165,7 +167,8 @@ public class TacletGenerator {
             vars = vars.append(tb.var(heapSV));
         }
         if (!target.isStatic()) {
-            vars = vars.append(tb.var(selfSV));
+            vars = vars.append(
+                tb.var(Objects.requireNonNull(selfSV, "no self schema variable for " + target)));
         }
         for (JOperatorSV sv : paramSVs) {
             vars = vars.append(tb.var(sv));
@@ -221,14 +224,17 @@ public class TacletGenerator {
         for (var heap : heaps) {
             if (target.getStateCount() >= 1) {
                 pvs = pvs.append(heap);
-                TermSV heapSV = createSchemaVariable(heap);
+                final TermSV heapSV = Objects.requireNonNull(createSchemaVariable(heap),
+                    "no schema variable for " + heap);
                 svs = svs.append(heapSV);
                 heapSVs.add(heapSV);
                 if (target.getStateCount() == 2) {
                     pvs = pvs.append(atPreVars.get(heap));
-                    heapSV = createSchemaVariable(atPreVars.get(heap));
-                    svs = svs.append(heapSV);
-                    heapSVs.add(heapSV);
+                    final TermSV atPreHeapSV =
+                        Objects.requireNonNull(createSchemaVariable(atPreVars.get(heap)),
+                            "no schema variable for the atPre heap");
+                    svs = svs.append(atPreHeapSV);
+                    heapSVs.add(atPreHeapSV);
                 }
             }
         }
@@ -236,7 +242,9 @@ public class TacletGenerator {
         final @Nullable TermSV selfSV = createSchemaVariable(self);
         ImmutableList<JOperatorSV> paramSVs = ImmutableList.nil();
         for (ProgramVariable paramVar : paramVars) {
-            paramSVs = paramSVs.append(createSchemaVariable(paramVar));
+            paramSVs = paramSVs.append(
+                Objects.requireNonNull(createSchemaVariable(paramVar),
+                    "no schema variable for " + paramVar));
         }
         pvs = pvs.append(self).append(paramVars);
         svs = svs.append(selfSV).append(paramSVs);
@@ -263,12 +271,17 @@ public class TacletGenerator {
              * \assumes ( ==> self = null )
              */
             // ifSeq = null;
-            final JTerm ifFormula = TB.equals(TB.var(selfSV), TB.NULL());
+            final JTerm ifFormula = TB.equals(
+                TB.var(Objects.requireNonNull(selfSV, "no self schema variable for " + target)),
+                TB.NULL());
             final SequentFormula ifCf = new SequentFormula(ifFormula);
             ifSeq = JavaDLSequentKit.createSuccSequent(ImmutableList.singleton(ifCf));
         } else {
             /* \assumes ( Sort.exactInstance(self) ==> ) */
-            final JTerm ifFormula = TB.exactInstance(kjt.getSort(), TB.var(selfSV));
+            final JTerm ifFormula =
+                TB.exactInstance(Objects.requireNonNull(kjt.getSort(), "no sort for " + kjt),
+                    TB.var(Objects.requireNonNull(selfSV,
+                        "no self schema variable for " + target)));
             final SequentFormula ifCf = new SequentFormula(ifFormula);
             ifSeq = JavaDLSequentKit.createAnteSequent(ImmutableList.singleton(ifCf));
         }
@@ -288,7 +301,9 @@ public class TacletGenerator {
                     wfFormula = TB.and(wfFormula, wf);
                 }
                 if (!target.isStatic()) {
-                    final JTerm crf = TB.created(TB.var(heapSV), TB.var(selfSV));
+                    final JTerm crf = TB.created(TB.var(heapSV),
+                        TB.var(Objects.requireNonNull(selfSV,
+                            "no self schema variable for " + target)));
                     if (createdFormula == null) {
                         createdFormula = crf;
                     } else {
@@ -296,7 +311,9 @@ public class TacletGenerator {
                     }
                 }
             }
-            final JTerm selfNull = target.isStatic() ? null : TB.equals(TB.var(selfSV), TB.NULL());
+            final JTerm selfNull = target.isStatic() ? null
+                    : TB.equals(TB.var(Objects.requireNonNull(selfSV,
+                        "no self schema variable for " + target)), TB.NULL());
             if (wfFormula != null) {
                 addForumlaTerm = TB.and(addForumlaTerm, wfFormula);
             }
@@ -373,7 +390,8 @@ public class TacletGenerator {
             tacletBuilder.addVarsNewDependingOn(skolemSV, heapSV);
         }
         if (!target.isStatic()) {
-            tacletBuilder.addVarsNewDependingOn(skolemSV, selfSV);
+            tacletBuilder.addVarsNewDependingOn(skolemSV, Objects.requireNonNull(selfSV,
+                "no self schema variable for " + target));
         }
         for (SchemaVariable paramSV : paramSVs) {
             tacletBuilder.addVarsNewDependingOn(skolemSV, paramSV);
@@ -396,7 +414,8 @@ public class TacletGenerator {
             vars = vars.append(TB.var(heapSV));
         }
         if (!target.isStatic()) {
-            vars = vars.append(TB.var(selfSV));
+            vars = vars.append(TB.var(Objects.requireNonNull(selfSV,
+                "no self schema variable for " + target)));
         }
         for (var sv : paramSVs) {
             vars = vars.append(TB.var(sv));
@@ -417,7 +436,8 @@ public class TacletGenerator {
             for (var heapSV : heapSVs) {
                 tacletBuilder.addVarsNotFreeIn(targetSV, heapSV);
                 final JTerm tReach =
-                    TB.reachableValue(TB.var(heapSV), TB.var(targetSV), target.getType());
+                    TB.reachableValue(TB.var(heapSV), TB.var(targetSV),
+                        Objects.requireNonNull(target.getType(), "no result type of " + target));
                 if (targetSVReachable == null) {
                     targetSVReachable = tReach;
                 } else {
@@ -425,7 +445,8 @@ public class TacletGenerator {
                 }
             }
             if (!target.isStatic()) {
-                tacletBuilder.addVarsNotFreeIn(targetSV, selfSV);
+                tacletBuilder.addVarsNotFreeIn(targetSV, Objects.requireNonNull(selfSV,
+                    "no self schema variable for " + target));
             }
             for (SchemaVariable paramSV : paramSVs) {
                 tacletBuilder.addVarsNotFreeIn(targetSV, paramSV);
@@ -461,7 +482,9 @@ public class TacletGenerator {
                 svs = svs.append(sv);
                 heapSVs.add(sv);
                 if (target.getStateCount() == 2) {
-                    pvs = pvs.append(atPreVars.get(heap));
+                    LocationVariable preHeap =
+                        Objects.requireNonNull(atPreVars.get(heap), "no pre-heap for " + heap);
+                    pvs = pvs.append(preHeap);
                     sv = SchemaVariableFactory.createTermSV(
                         new Name("sv_" + atPreVars.get(heap).name()), heap.sort(), false,
                         false);
@@ -471,12 +494,16 @@ public class TacletGenerator {
             }
         }
         final var selfSV = target.isStatic() ? null
-                : SchemaVariableFactory.createTermSV(new Name("sv_self"), kjt.getSort(), false,
+                : SchemaVariableFactory.createTermSV(new Name("sv_self"),
+                    Objects.requireNonNull(kjt.getSort(), "no sort for " + kjt), false,
                     false);
         final JOperatorSV[] paramSVs = new JOperatorSV[target.getNumParams()];
         for (int i = 0; i < paramSVs.length; i++) {
+            KeYJavaType paramType = Objects.requireNonNull(target.getParamType(i),
+                "no parameter type " + i + " of " + target);
             paramSVs[i] = SchemaVariableFactory.createTermSV(new Name("sv_p" + i),
-                target.getParamType(i).getSort(), false, false);
+                Objects.requireNonNull(paramType.getSort(), "no sort for " + paramType), false,
+                false);
         }
         // final SchemaVariable resultSV = SchemaVariableFactory.createTermSV(new Name("sv_r"),
         // target.getType().getSort(), false, false);
@@ -494,7 +521,9 @@ public class TacletGenerator {
                 wfFormula = TB.and(wfFormula, wf);
             }
             if (!target.isStatic()) {
-                final JTerm crf = TB.created(TB.var(heapSV), TB.var(selfSV));
+                final JTerm crf = TB.created(TB.var(heapSV),
+                    TB.var(Objects.requireNonNull(selfSV,
+                        "no self schema variable for " + target)));
                 if (createdFormula == null) {
                     createdFormula = crf;
                 } else {
@@ -502,7 +531,9 @@ public class TacletGenerator {
                 }
             }
         }
-        final JTerm selfNull = target.isStatic() ? null : TB.equals(TB.var(selfSV), TB.NULL());
+        final JTerm selfNull = target.isStatic() ? null
+                : TB.equals(TB.var(Objects.requireNonNull(selfSV,
+                    "no self schema variable for " + target)), TB.NULL());
         final JTerm mbyOK = originalMby != null ? TB.measuredByCheck(originalMby) : null;
 
         // create find
@@ -512,7 +543,8 @@ public class TacletGenerator {
             subs[i++] = TB.var(heapSV);
         }
         if (!target.isStatic()) {
-            subs[i++] = TB.var(selfSV);
+            subs[i++] =
+                TB.var(Objects.requireNonNull(selfSV, "no self schema variable for " + target));
         }
         for (int j = 0; j < paramSVs.length; j++) {
             subs[j + i] = TB.var(paramSVs[j]);
@@ -608,10 +640,15 @@ public class TacletGenerator {
                 .createProgramSV(new ProgramElementName("#res_sv"), ProgramSVSort.VARIABLE, false);
 
         final ImmutableList<KeYJavaType> sig = ImmutableList.<KeYJavaType>nil()
-                .append(target.getParamTypes().toArray(new KeYJavaType[target.getNumParams()]));
-        final IProgramMethod targetImpl = services.getJavaInfo().getProgramMethod(kjt,
-            ((ProgramMethod) target).getName(), sig, kjt);
+                .append(Objects.requireNonNull(target.getParamTypes(),
+                    "no parameter types of " + target));
+        final IProgramMethod targetImpl = Objects.requireNonNull(services.getJavaInfo()
+                .getProgramMethod(kjt, ((ProgramMethod) target).getName(), sig, kjt),
+            "no program method " + target + " in " + kjt);
 
+        // The receiver is null for static targets; MethodBodyStatement then substitutes the
+        // method's container type as context (see its constructor), so null is legitimate here.
+        @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
         final MethodBodyStatement mbs = new MethodBodyStatement(targetImpl, selfProgSV,
             resultProgSV, ImmutableList.of(paramProgSVs));
         final JavaBlock findBlock = JavaBlock.createJavaBlock(new ContextStatementBlock(mbs, null));
@@ -635,12 +672,17 @@ public class TacletGenerator {
 
         final JTerm[] updateSubs = new JTerm[target.arity()];
         int i = 0;
-        updateSubs[i++] = TB.var(services.getTypeConverter().getHeapLDT().getHeap());
+        updateSubs[i++] =
+            TB.var(Objects.requireNonNull(services.getTypeConverter().getHeapLDT(),
+                "no heap LDT").getHeap());
         if (target.getStateCount() == 2) {
-            updateSubs[i++] = TB.var(services.getTypeConverter().getHeapLDT().getHeap());
+            updateSubs[i++] =
+                TB.var(Objects.requireNonNull(services.getTypeConverter().getHeapLDT(),
+                    "no heap LDT").getHeap());
         }
         if (!target.isStatic()) {
-            updateSubs[i++] = TB.var(selfProgSV);
+            updateSubs[i++] = TB.var(Objects.requireNonNull(selfProgSV,
+                "no self program schema variable for " + target));
         }
         for (int j = 0; j < paramProgSVs.length; j++) {
             updateSubs[j + i] = TB.var(paramProgSVs[j]);
@@ -680,7 +722,8 @@ public class TacletGenerator {
         final OpReplacer replacer = new OpReplacer(replace, services.getTermFactory());
         // TB.getBaseHeap(services), TB.var(heapSV)
         // instantiate axiom with schema variables
-        final JTerm rawAxiom = replacer.replace(term);
+        final JTerm rawAxiom =
+            Objects.requireNonNull(replacer.replace(term), "no replacement result for " + term);
         final TermAndBoundVarPair schemaAxiom = replaceBoundLogicVars(rawAxiom, services);
 
         // limit observers
@@ -775,7 +818,8 @@ public class TacletGenerator {
             ImmutableList<@Nullable JOperatorSV> schemaVars,
             TermServices services) {
         final OpReplacer or = createOpReplacer(programVars, schemaVars, services);
-        final JTerm rawTerm = or.replace(term);
+        final JTerm rawTerm =
+            Objects.requireNonNull(or.replace(term), "no replacement result for " + term);
         final TermAndBoundVarPair schemaTerm = replaceBoundLogicVars(rawTerm, services);
         return schemaTerm;
     }
@@ -786,8 +830,11 @@ public class TacletGenerator {
             return null;
         } else {
             Name name = new Name("sv_" + programVar.name());
-            var schemaVar =
-                SchemaVariableFactory.createTermSV(name, programVar.getKeYJavaType().getSort());
+            var schemaVar = SchemaVariableFactory.createTermSV(name,
+                Objects.requireNonNull(
+                    Objects.requireNonNull(programVar.getKeYJavaType(),
+                        "no KeYJavaType for " + programVar).getSort(),
+                    "no sort for " + programVar));
             return schemaVar;
         }
     }
@@ -797,7 +844,8 @@ public class TacletGenerator {
             ImmutableList<LocationVariable> programVars) {
         ImmutableList<JOperatorSV> schemaVars = ImmutableList.nil();
         for (LocationVariable progVar : programVars) {
-            JOperatorSV schemaVar = createSchemaVariable(progVar);
+            JOperatorSV schemaVar = Objects.requireNonNull(createSchemaVariable(progVar),
+                "no schema variable for " + progVar);
             schemaVars = schemaVars.append(schemaVar);
         }
         return schemaVars;
@@ -815,7 +863,11 @@ public class TacletGenerator {
             @Nullable
             JOperatorSV schemaVar = schemaIt.next();
             if (progVar != null) {
-                map.put(progVar, schemaVar);
+                // programVars and schemaVars are appended pairwise, so a non-null program
+                // variable always has a non-null schema variable counterpart (null self entries
+                // are skipped here).
+                map.put(progVar, Objects.requireNonNull(schemaVar,
+                    "no schema variable for " + progVar));
             }
         }
         return new OpReplacer(map, services.getTermFactory());
@@ -871,7 +923,8 @@ public class TacletGenerator {
             }
         }
         final OpReplacer or = new OpReplacer(replaceMap, services.getTermFactory());
-        final JTerm newTerm = or.replace(intermediateRes.term);
+        final JTerm newTerm = Objects.requireNonNull(or.replace(intermediateRes.term),
+            "no replacement result for " + intermediateRes.term);
 
         return new TermAndBoundVarPair(newTerm, newSVs);
     }
@@ -902,7 +955,8 @@ public class TacletGenerator {
         boolean changedSub = false;
         for (int i = 0; i < newSubs.length; i++) {
             if (t.op().bindVarsAt(i)) {
-                newSubs[i] = or.replace(t.sub(i));
+                newSubs[i] = Objects.requireNonNull(or.replace(t.sub(i)),
+                    "no replacement result for " + t.sub(i));
             } else {
                 newSubs[i] = t.sub(i);
             }
@@ -989,7 +1043,8 @@ public class TacletGenerator {
             vars = vars.append(TB.var(heapSV));
         }
         if (!target.isStatic()) {
-            vars = vars.append(TB.var(selfSV));
+            vars = vars.append(TB.var(Objects.requireNonNull(selfSV,
+                "no self schema variable for " + target)));
         }
         for (var sv : paramSVs) {
             vars = vars.append(TB.var(sv));
@@ -1008,7 +1063,8 @@ public class TacletGenerator {
                 tacletBuilder.addVarsNotFreeIn(targetSV, heapSV);
             }
             if (!target.isStatic()) {
-                tacletBuilder.addVarsNotFreeIn(targetSV, selfSV);
+                tacletBuilder.addVarsNotFreeIn(targetSV, Objects.requireNonNull(selfSV,
+                    "no self schema variable for " + target));
             }
 
             for (var paramSV : paramSVs) {
@@ -1017,7 +1073,8 @@ public class TacletGenerator {
             JTerm targetLVReachable = null;
             for (var heapSV : heapSVs) {
                 final JTerm targetReachable =
-                    TB.reachableValue(TB.var(heapSV), TB.var(targetSV), target.getType());
+                    TB.reachableValue(TB.var(heapSV), TB.var(targetSV),
+                        Objects.requireNonNull(target.getType(), "no result type of " + target));
                 if (targetLVReachable == null) {
                     targetLVReachable = targetReachable;
                 } else {
@@ -1025,9 +1082,11 @@ public class TacletGenerator {
                 }
             }
 
-            axiomSatisfiable =
-                TB.ex(targetSV, TB.and(targetLVReachable, OpReplacer.replace(targetTerm,
-                    TB.var(targetSV), schemaAxiom, services.getTermFactory())));
+            axiomSatisfiable = TB.ex(targetSV,
+                TB.and(Objects.requireNonNull(targetLVReachable,
+                    "no reachability term for " + target),
+                    OpReplacer.replace(targetTerm, TB.var(targetSV), schemaAxiom,
+                        services.getTermFactory())));
         }
         return axiomSatisfiable;
     }
@@ -1041,7 +1100,10 @@ public class TacletGenerator {
         // or better: instance(finalClass, selfSV, services)?
         final TermBuilder TB = services.getTermBuilder();
         final JTerm exactInstance = target.isStatic() || finalClass ? TB.tt()
-                : TB.exactInstance(kjt.getSort(), TB.var(selfSV));
+                : TB.exactInstance(
+                    Objects.requireNonNull(kjt.getSort(), "no sort for " + kjt),
+                    TB.var(Objects.requireNonNull(selfSV,
+                        "no self schema variable for " + target)));
         return exactInstance;
     }
 

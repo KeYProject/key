@@ -88,7 +88,8 @@ public class PrettyPrinterRoundtripTest {
     @ParameterizedTest(name = "{0}")
     @MethodSource("getCases")
     public void roundtrip(String termString) {
-        services.getProof().getSettings().getChoiceSettings().updateWith(List.of(WITH_FINAL));
+        Proof proof = Objects.requireNonNull(services.getProof(), "no proof in services");
+        proof.getSettings().getChoiceSettings().updateWith(List.of(WITH_FINAL));
         JTerm term = io.parseExpression(termString);
         System.out.println("Original: " + term);
         LogicPrinter lp = LogicPrinter.purePrinter(new NotationInfo(), services);
@@ -103,7 +104,8 @@ public class PrettyPrinterRoundtripTest {
     @ParameterizedTest(name = "{0}")
     @MethodSource("getHeapCases")
     void roundtripWithoutFinal(String termString) {
-        services.getProof().getSettings().getChoiceSettings().updateWith(List.of(WITHOUT_FINAL));
+        Proof proof = Objects.requireNonNull(services.getProof(), "no proof in services");
+        proof.getSettings().getChoiceSettings().updateWith(List.of(WITHOUT_FINAL));
         JTerm term = io.parseExpression(termString);
         System.out.println("Original: " + term);
         LogicPrinter lp = LogicPrinter.purePrinter(new NotationInfo(), services);
@@ -128,7 +130,8 @@ public class PrettyPrinterRoundtripTest {
     static Services getServices() {
         try {
             URL url = PrettyPrinterRoundtripTest.class.getResource("roundTripTest.key");
-            Path keyFile = Paths.get(url.toURI());
+            Path keyFile =
+                Paths.get(Objects.requireNonNull(url, "roundTripTest.key resource").toURI());
             return HelperClassForTests.createServices(keyFile);
         } catch (URISyntaxException e) {
             throw new RuntimeException(e);

@@ -270,7 +270,8 @@ public abstract class KeyAst<T extends ParserRuleContext> {
             @Override
             public @Nullable Void visitProofCmd(JmlParser.ProofCmdContext ctx) {
                 if (ctx.obtain != null) {
-                    KeYJavaType type = io.translateType(ctx.typespec());
+                    KeYJavaType type = Objects.requireNonNull(io.translateType(ctx.typespec()),
+                        "an obtain command requires a resolvable type");
                     ProgramElementName name = new ProgramElementName(ctx.var.getText());
                     collectedVars =
                         collectedVars.prepend(new LocationVariable(name, new TypeRef(type), true));
@@ -435,8 +436,11 @@ public abstract class KeyAst<T extends ParserRuleContext> {
                     ctx.programSource(0).oneProgramSource().string_value(0);
                 String v = ParsingFacade.getValueDocumentation(value);
                 var location = Location.fromToken(ctx.start);
-                var keyFile = Paths.get(location.fileUri());
-                return keyFile.getParent().resolve(v);
+                var keyFile = Paths.get(Objects.requireNonNull(location.fileUri(),
+                    "expected a location with a file uri"));
+                final Path parent = Objects.requireNonNull(keyFile.getParent(),
+                    "expected a key file with a parent directory");
+                return parent.resolve(v);
             } catch (NullPointerException | IndexOutOfBoundsException e) {
                 {
                     return null;

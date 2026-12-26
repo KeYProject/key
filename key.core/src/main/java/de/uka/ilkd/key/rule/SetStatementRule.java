@@ -77,8 +77,8 @@ public final class SetStatementRule implements BuiltInRule {
     }
 
     @Override
-    public IBuiltInRuleApp createApp(PosInOccurrence occurrence, LogicServices services) {
-        return new SetStatementBuiltInRuleApp(this, occurrence);
+    public IBuiltInRuleApp createApp(@Nullable PosInOccurrence occurrence, LogicServices services) {
+        return new SetStatementBuiltInRuleApp(this, java.util.Objects.requireNonNull(occurrence));
     }
 
     @Override
@@ -90,7 +90,8 @@ public final class SetStatementRule implements BuiltInRule {
 
         final var services = goal.getOverlayServices();
         final TermBuilder tb = services.getTermBuilder();
-        final PosInOccurrence occurrence = ruleApp.posInOccurrence();
+        final PosInOccurrence occurrence = Objects.requireNonNull(ruleApp.posInOccurrence(),
+            "rule application needs a position");
         final JTerm formula = (JTerm) occurrence.subTerm();
         assert formula.op() instanceof UpdateApplication
                 : "Currently, this can only be applied if there is an update application in front of the modality";
@@ -103,7 +104,9 @@ public final class SetStatementRule implements BuiltInRule {
                     .filter(SetStatement.class::isInstance).map(SetStatement.class::cast)
                     .orElseThrow(() -> new RuleAbortException("not a JML set statement."));
 
-        final MethodFrame frame = JavaTools.getInnermostMethodFrame(target.javaBlock(), services);
+        final MethodFrame frame = Objects.requireNonNull(
+            JavaTools.getInnermostMethodFrame(target.javaBlock(), services),
+            "no method frame for " + target);
         final JTerm self = MiscTools.getSelfTerm(frame, services);
 
         var spec = services.getSpecificationRepository().getStatementSpec(setStatement);

@@ -137,7 +137,8 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
         } else if (activeStatement instanceof Assignment<?> ca
                 && JavaAstUtils.isCopyAssignment(ca)) {
             final Expression lhs = ca.getExpressionAt(0);
-            final New rhsCreation = passiveCreation(ca.getExpressionAt(1));
+            final New rhsCreation =
+                passiveCreation(java.util.Objects.requireNonNull(ca.getExpressionAt(1)));
             final Expression rhs = rhsCreation != null ? rhsCreation : ca.getExpressionAt(1);
             if ((rhs instanceof MethodReference
                     || rhs instanceof New && ((New) rhs).getTypeDeclarationCount() == 0)
@@ -152,12 +153,14 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
         }
 
         // constructor may not refer to anonymous class
-        if (mr instanceof New
-                && ((New) mr).getTypeReference().getKeYJavaType()
-                        .getJavaType() instanceof ClassDeclaration
-                && ((ClassDeclaration) ((New) mr).getTypeReference().getKeYJavaType().getJavaType())
-                        .isAnonymousClass()) {
-            return null;
+        if (mr instanceof New) {
+            final KeYJavaType type = Objects.requireNonNull(
+                ((New) mr).getTypeReference().getKeYJavaType(),
+                "no KeYJavaType for the constructor type reference");
+            if (type.getJavaType() instanceof ClassDeclaration classDeclaration
+                    && classDeclaration.isAnonymousClass()) {
+                return null;
+            }
         }
 
         // receiver must be simple
@@ -203,7 +206,8 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
             New n = (New) mr;
             ImmutableList<KeYJavaType> sig = ImmutableList.nil();
             for (Expression e : n.getArguments()) {
-                sig = sig.append(e.getKeYJavaType(services, ec));
+                sig = sig.append(Objects.requireNonNull(e.getKeYJavaType(services, sigEc),
+                    "no KeYJavaType for method argument"));
             }
 
             result = services.getJavaInfo().getConstructor(staticType, sig,
@@ -221,7 +225,9 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
         } else if (rp == null) {
             // the instance of the innermost enclosing class that has the method as a member
             return tc.enclosingInstance(
-                ((MethodReference) mr).determineStaticPrefixType(services, ec), ec);
+                ((MethodReference) mr).determineStaticPrefixType(services,
+                    java.util.Objects.requireNonNull(ec)),
+                ec);
         } else {
             return tc.convertToLogicElement(rp, ec);
         }
@@ -251,7 +257,9 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
         }
 
         // there must be applicable contracts for the operation
-        return getApplicableContracts(services, inst.pm, inst.staticType.getKeYJavaType(),
+        return getApplicableContracts(services, inst.pm,
+            Objects.requireNonNull(inst.staticType.getKeYJavaType(),
+                "no KeYJavaType for static type " + inst.staticType),
             inst.modality.kind());
     }
 
@@ -293,7 +301,8 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
         assert modifiable != null;
         final TermBuilder tb = services.getTermBuilder();
 
-        final HeapLDT heapLDT = services.getTypeConverter().getHeapLDT();
+        final HeapLDT heapLDT = Objects.requireNonNull(services.getTypeConverter().getHeapLDT(),
+            "no heap theory initialized");
         final Name methodHeapName = new Name(tb.newName(heap + "After_" + pm.getName()));
         final Function methodHeapFunc =
             new JFunction(methodHeapName, heapLDT.targetSort(), SKOLEM);
@@ -323,28 +332,40 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
             Map<LocationVariable, JTerm> heapAtPres,
             JTerm freeSpecPost, Services services) {
         final TermBuilder TB = services.getTermBuilder();
+        final HeapLDT heapLDT = Objects.requireNonNull(services.getTypeConverter().getHeapLDT(),
+            "no heap theory initialized");
         final JTerm result;
         if (pm.isConstructor()) {
             assert resultTerm == null;
-            assert selfTerm != null;
+            final JTerm ctorSelf = Objects.requireNonNull(selfTerm,
+                "no self term for a constructor contract");
             JTerm createdForm = null;
             for (LocationVariable heap : heapContext) {
                 if (heap == services.getTypeConverter().getHeapLDT().getSavedHeap()) {
                     continue;
                 }
-                final JTerm cr = TB.and(OpReplacer.replace(TB.var(heap), heapAtPres.get(heap),
-                    TB.not(TB.created(TB.var(heap), selfTerm)), services.getTermFactory(),
-                    services.getProof()), TB.created(TB.var(heap), selfTerm));
+                final JTerm cr = TB.and(
+                    OpReplacer.replace(TB.var(heap),
+                        Objects.requireNonNull(heapAtPres.get(heap),
+                            "no pre-heap term for " + heap),
+                        TB.not(TB.created(TB.var(heap), ctorSelf)), services.getTermFactory(),
+                        Objects.requireNonNull(services.getProof(),
+                            "the rule is not applied within a proof")),
+                    TB.created(TB.var(heap), ctorSelf));
                 if (createdForm == null) {
                     createdForm = cr;
                 } else {
                     createdForm = TB.and(createdForm, cr);
                 }
             }
-            result = TB.and(TB.not(TB.equals(selfTerm, TB.NULL())), createdForm,
-                TB.exactInstance(kjt.getSort(), selfTerm));
+            result = TB.and(TB.not(TB.equals(ctorSelf, TB.NULL())),
+                Objects.requireNonNull(createdForm, "no created form has been computed"),
+                TB.exactInstance(
+                    Objects.requireNonNull(kjt.getSort(), "no sort for the static type"),
+                    ctorSelf));
         } else if (resultTerm != null) {
-            result = TB.reachableValue(resultTerm, pm.getReturnType());
+            result = TB.reachableValue(resultTerm, Objects.requireNonNull(pm.getReturnType(),
+                "no return type for the program method"));
         } else {
             result = TB.tt();
         }
@@ -459,13 +480,16 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
         // collect further information
         final TypeReference staticType = getStaticPrefixType(mr, services, ec);
         assert staticType != null;
-        final IProgramMethod pm = getProgramMethod(mr, staticType.getKeYJavaType(), ec, services);
-        if (pm == null && mr instanceof New) {
+        final KeYJavaType staticKjt = Objects.requireNonNull(staticType.getKeYJavaType(),
+            "no KeYJavaType for static type " + staticType);
+        final IProgramMethod maybePm = getProgramMethod(mr, staticKjt, ec, services);
+        if (maybePm == null && mr instanceof New) {
             // no applicable constructor is accessible; the method expansion reports the error
             return null;
         }
-        assert pm != null : "Getting program method failed.\nReference: " + mr + ", static type: "
-            + staticType + ", execution context: " + ec;
+        final IProgramMethod pm = Objects.requireNonNull(maybePm,
+            "Getting program method failed.\nReference: " + mr + ", static type: " + staticType
+                + ", execution context: " + ec);
         final JTerm actualSelf = getActualSelf(mr, pm, ec, services);
         final ImmutableList<JTerm> actualParams = getActualParams(mr, ec, services);
 
@@ -502,7 +526,9 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
         // there must be applicable contracts for the operation
         final ImmutableSet<FunctionalOperationContract> contracts =
             getApplicableContracts(goal.proof().getServices(), inst.pm,
-                inst.staticType.getKeYJavaType(), inst.modality.kind());
+                Objects.requireNonNull(inst.staticType.getKeYJavaType(),
+                    "no KeYJavaType for static type " + inst.staticType),
+                inst.modality.kind());
         if (contracts.isEmpty()) {
             return false;
         }
@@ -518,7 +544,8 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
         // applying a contract here must not create circular dependencies
         // between proofs
         for (FunctionalOperationContract contract : contracts) {
-            if (goal.proof().mgt().isContractApplicable(contract)) {
+            if (Objects.requireNonNull(goal.proof().mgt(), "no proof management")
+                    .isContractApplicable(contract)) {
                 return true;
             }
         }
@@ -624,10 +651,18 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
      * @param tf the term factory
      * @return the resulting self term
      */
-    public static JTerm computeSelf(JTerm baseHeapTerm, Map<LocationVariable, JTerm> atPres,
-            LocationVariable baseHeap, Instantiation inst, JTerm resultTerm, TermFactory tf) {
-        return OpReplacer.replace(baseHeapTerm, atPres.get(baseHeap),
-            inst.pm.isConstructor() ? resultTerm : inst.actualSelf, tf);
+    public static @Nullable JTerm computeSelf(JTerm baseHeapTerm,
+            Map<LocationVariable, JTerm> atPres, LocationVariable baseHeap, Instantiation inst,
+            @Nullable JTerm resultTerm, TermFactory tf) {
+        final JTerm replacement = inst.pm.isConstructor() ? resultTerm : inst.actualSelf;
+        if (replacement == null) {
+            // OpReplacer.replace requires non-null arguments and returns null for
+            // a null input, so returning early is equivalent
+            return null;
+        }
+        return OpReplacer.replace(baseHeapTerm,
+            Objects.requireNonNull(atPres.get(baseHeap), "no pre-heap term for " + baseHeap),
+            replacement, tf);
     }
 
     /**
@@ -643,7 +678,9 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
     public static ImmutableList<JTerm> computeParams(JTerm baseHeapTerm,
             Map<LocationVariable, JTerm> atPres, LocationVariable baseHeap, Instantiation inst,
             TermFactory tf) {
-        return OpReplacer.replace(baseHeapTerm, atPres.get(baseHeap), inst.actualParams, tf);
+        return OpReplacer.replace(baseHeapTerm,
+            Objects.requireNonNull(atPres.get(baseHeap), "no pre-heap term for " + baseHeap),
+            inst.actualParams, tf);
     }
 
     /**
@@ -726,17 +763,21 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
         public UseOperationContractRuleApplier(Goal goal, RuleApp ruleApp) {
             this.goal = goal;
             this.ruleApp = ruleApp;
+            posInOccurrence = Objects.requireNonNull(ruleApp.posInOccurrence(),
+                "no position in occurrence");
             termLabelState = new TermLabelState();
             services = goal.getOverlayServices();
 
             // get instantiation
-            inst = instantiate((JTerm) ruleApp.posInOccurrence().subTerm(), services);
+            inst = Objects.requireNonNull(instantiate((JTerm) posInOccurrence.subTerm(), services),
+                "no instantiation");
             jb = inst.progPost.javaBlock();
             tb = services.getTermBuilder();
 
             // configure contract
-            contract = (FunctionalOperationContract) ((AbstractContractRuleApp<?>) ruleApp)
-                    .getInstantiation();
+            contract = (FunctionalOperationContract) Objects.requireNonNull(
+                ((AbstractContractRuleApp<?>) ruleApp).getInstantiation(),
+                "no contract instantiation for the rule application");
 
             if (!contract.getTarget().equals(inst.pm)) {
                 throw new IllegalStateException(
@@ -764,7 +805,8 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
             assert excVar != null;
             goal.addProgramVariable(excVar);
 
-            baseHeap = services.getTypeConverter().getHeapLDT().getHeap();
+            baseHeap = Objects.requireNonNull(services.getTypeConverter().getHeapLDT(),
+                "no heap theory initialized").getHeap();
             // translate the contract
             final JTerm baseHeapTerm = tb.getBaseHeap();
             contractParams = computeParams(baseHeapTerm, atPres, baseHeap, inst, tb.tf());
@@ -779,11 +821,15 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
             }
             globalDefs = contract.getGlobalDefs(baseHeap, baseHeapTerm, contractSelf,
                 contractParams, services);
-            originalPre = contract.getPre(heapContext, heapTerms, contractSelf, contractParams,
-                atPres, services);
+            originalPre = Objects.requireNonNull(
+                contract.getPre(heapContext, heapTerms, contractSelf, contractParams, atPres,
+                    services),
+                "no precondition of the contract");
             pre = globalDefs == null ? originalPre : tb.apply(globalDefs, originalPre);
-            originalPost = contract.getPost(heapContext, heapTerms, contractSelf,
-                contractParams, contractResult, tb.var(excVar), atPres, services);
+            originalPost = Objects.requireNonNull(
+                contract.getPost(heapContext, heapTerms, contractSelf, contractParams,
+                    contractResult, tb.var(excVar), atPres, services),
+                "no postcondition of the contract");
             JTerm originalFreePost = contract.getFreePost(heapContext, heapTerms, contractSelf,
                 contractParams, contractResult, tb.var(excVar), atPres, services);
             originalFreePost = originalFreePost != null ? originalFreePost : tb.tt();
@@ -811,7 +857,9 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
                         tb.var(heap), tb.var(heap),
                         tb.var(heap));
                 } else {
-                    tAnon = createAnonUpdate(heap, inst.pm, modifiables.get(heap), services);
+                    tAnon = createAnonUpdate(heap, inst.pm,
+                        Objects.requireNonNull(modifiables.get(heap), "no modifiable for " + heap),
+                        services);
                 }
                 anonUpdateDatas = anonUpdateDatas.append(tAnon);
                 if (anonAssumption == null) {
@@ -829,7 +877,9 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
                 } else {
                     wellFormedAnon = tb.and(wellFormedAnon, tb.wellFormed(tAnon.anonHeap));
                 }
-                final JTerm up = tb.elementary(atPreVars.get(heap), tb.var(heap));
+                final JTerm up = tb.elementary(
+                    Objects.requireNonNull(atPreVars.get(heap), "no at-pre variable for " + heap),
+                    tb.var(heap));
                 if (atPreUpdates == null) {
                     atPreUpdates = up;
                 } else {
@@ -838,15 +888,22 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
                 if (reachableState == null) {
                     reachableState = tb.wellFormed(heap);
                 } else {
-                    reachableState = tb.and(reachableState, tb.wellFormed(heap));
+                    reachableState = tb.and(java.util.Objects.requireNonNull(reachableState),
+                        tb.wellFormed(heap));
                 }
             }
 
             excNull = tb.equals(tb.var(excVar), tb.NULL());
             excCreated = tb.created(tb.var(excVar));
-            freePost = getFreePost(heapContext, inst.pm, inst.staticType.getKeYJavaType(),
+            freePost = getFreePost(heapContext, inst.pm,
+                Objects.requireNonNull(inst.staticType.getKeYJavaType(),
+                    "no KeYJavaType for static type " + inst.staticType),
                 contractResult, contractSelf, atPres, freeSpecPost, services);
             freeExcPost = inst.pm.isConstructor() ? freePost : tb.tt();
+            final JTerm anonAssumptionNonNull = Objects.requireNonNull(anonAssumption,
+                "no anonymous heap assumption has been computed");
+            final JTerm anonUpdateNonNull = Objects.requireNonNull(anonUpdate,
+                "no anonymous heap update has been computed");
             final JTerm enclosingInstanceStored = computeEnclosingInstanceStored(baseHeapTerm);
             final JTerm normalFreePost = enclosingInstanceStored == null ? freePost
                     : tb.and(freePost, enclosingInstanceStored);
@@ -908,23 +965,28 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
             // create "Pre" branch
             if (nullGoal != null) {
                 // see #1555
-                reachableState = tb.and(reachableState,
-                    tb.created(inst.pm.isConstructor() ? assumedNotNull : contractSelf));
+                reachableState = tb.and(java.util.Objects.requireNonNull(reachableState),
+                    tb.created(java.util.Objects.requireNonNull(
+                        inst.pm.isConstructor() ? assumedNotNull : contractSelf)));
             }
             if (!inst.pm.isStatic() && !inst.pm.isConstructor()) {
                 // the proof obligation of each atomic contract assumes this formula for self
                 for (KeYJavaType specifiedIn : specifyingClasses()) {
-                    reachableState = tb.and(reachableState,
-                        tb.enclosingInstancesNotNull(tb.getBaseHeap(), contractSelf, specifiedIn));
+                    reachableState = tb.and(java.util.Objects.requireNonNull(reachableState),
+                        tb.enclosingInstancesNotNull(tb.getBaseHeap(),
+                            java.util.Objects.requireNonNull(contractSelf), specifiedIn));
                 }
             }
             int i = 0;
             for (JTerm arg : contractParams) {
-                KeYJavaType argKJT = contract.getTarget().getParameterType(i++);
-                reachableState = tb.and(reachableState, tb.reachableValue(arg, argKJT));
+                KeYJavaType argKJT = Objects.requireNonNull(
+                    contract.getTarget().getParameterType(i++), "no parameter type");
+                reachableState = tb.and(
+                    Objects.requireNonNull(reachableState, "no reachable state computed"),
+                    tb.reachableValue(arg, argKJT));
             }
 
-            finalPreTerm = getFinalPreTerm();
+            final JTerm fp = Objects.requireNonNull(getFinalPreTerm(), "no final pre term");
             finalPreTerm =
                 TermLabelManager.refactorTerm(termLabelState, services, null, finalPreTerm,
                     ruleApp.rule(), preGoal, FINAL_PRE_TERM_HINT, null);
@@ -934,7 +996,7 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
 
             // create "Null Reference" branch
             if (nullGoal != null) {
-                createNullGoal(nullGoal, assumedNotNull);
+                createNullGoal(nullGoal, java.util.Objects.requireNonNull(assumedNotNull));
             }
 
 
@@ -943,8 +1005,9 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
         }
 
         protected void createPreGoal(Goal preGoal) {
-            preGoal.changeFormula(new SequentFormula(finalPreTerm), ruleApp.posInOccurrence());
-            TermLabelManager.refactorGoal(termLabelState, services, ruleApp.posInOccurrence(),
+            preGoal.changeFormula(new SequentFormula(Objects.requireNonNull(finalPreTerm,
+                "no final pre term")), posInOccurrence);
+            TermLabelManager.refactorGoal(termLabelState, services, posInOccurrence,
                 ruleApp.rule(),
                 preGoal, null, null);
         }
@@ -952,9 +1015,12 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
         /// create and add {@link RuleJustificationBySpec}
         protected void createRuleJustification() {
             final RuleJustificationBySpec just = new RuleJustificationBySpec(contract);
+            final InitConfig initConfig = Objects.requireNonNull(
+                goal.proof().getInitConfig(), "no initial configuration");
             final ComplexRuleJustificationBySpec cjust =
-                (ComplexRuleJustificationBySpec) goal.proof()
-                        .getInitConfig().getJustifInfo().getJustification(ruleApp.rule());
+                (ComplexRuleJustificationBySpec) Objects.requireNonNull(
+                    initConfig.getJustifInfo().getJustification(ruleApp.rule()),
+                    "no rule justification for " + ruleApp.rule().name());
             cjust.add(ruleApp, just);
         }
 
@@ -990,7 +1056,9 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
             final TypeConverter tc = services.getTypeConverter();
             final ReferencePrefix rp = inst.mr.getReferencePrefix();
             return rp instanceof Expression ? tc.convertToLogicElement(rp, ec)
-                    : tc.findThisForMemberClass(inst.pm.getContainerType(), ec);
+                    : tc.findThisForMemberClass(
+                        java.util.Objects.requireNonNull(inst.pm.getContainerType()),
+                        java.util.Objects.requireNonNull(ec));
         }
 
         /**
@@ -1009,9 +1077,11 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
             }
             final JTerm enclosingInstance = enclosingInstanceOfCreation();
             final JTerm enclosingInstanceBefore = enclosingInstance == null ? null
-                    : OpReplacer.replace(baseHeapTerm, atPres.get(baseHeap), enclosingInstance,
+                    : OpReplacer.replace(baseHeapTerm,
+                        java.util.Objects.requireNonNull(atPres.get(baseHeap)), enclosingInstance,
                         services.getTermFactory());
-            return StoredEnclosingInstances.of(inst.pm, contractSelf, enclosingInstanceBefore,
+            return StoredEnclosingInstances.of(inst.pm,
+                java.util.Objects.requireNonNull(contractSelf), enclosingInstanceBefore,
                 contractParams, services);
         }
 
@@ -1024,14 +1094,19 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
         protected void createNullGoal(Goal nullGoal, JTerm assumedNotNull) {
             final JTerm notNull = tb.not(tb.equals(assumedNotNull, tb.NULL()));
             nullGoal.changeFormula(new SequentFormula(tb.apply(inst.u, notNull, null)),
-                ruleApp.posInOccurrence());
-            TermLabelManager.refactorGoal(termLabelState, services, ruleApp.posInOccurrence(),
+                java.util.Objects.requireNonNull(ruleApp.posInOccurrence()));
+            TermLabelManager.refactorGoal(termLabelState, services,
+                java.util.Objects.requireNonNull(ruleApp.posInOccurrence()),
                 ruleApp.rule(), nullGoal, null, null);
         }
 
 
         protected void createExceptionalPostGoal(Goal excPostGoal) {
             // create "Exceptional Post" branch
+            final JTerm anonUpdateNn = Objects.requireNonNull(anonUpdate,
+                "no anonymous heap update for the exceptional post branch");
+            final JTerm wellFormedAnonNn = Objects.requireNonNull(wellFormedAnon,
+                "no well-formed anonymous heap term for the exceptional post branch");
             final StatementBlock excPostSB =
                 replaceStatement(jb, new StatementBlock(new Throw(excVar)));
             JavaBlock excJavaBlock = JavaBlock.createJavaBlock(excPostSB);
@@ -1040,7 +1115,7 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
             final JTerm originalExcPost = tb.apply(anonUpdate, tb.prog(instantiatedModality.kind(),
                 instantiatedModality.programBlock(), inst.progPost.sub(0),
                 TermLabelManager.instantiateLabels(termLabelState, services,
-                    ruleApp.posInOccurrence(),
+                    java.util.Objects.requireNonNull(ruleApp.posInOccurrence()),
                     ruleApp.rule(), ruleApp, excPostGoal, "ExceptionalPostModality", null,
                     tb.tf().createTerm(instantiatedModality,
                         ImmutableList.of(inst.progPost.sub(0)), null,
@@ -1056,13 +1131,17 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
 
         protected void createPostGoal(Goal postGoal) {
             // create "Post" branch
+            final JTerm anonUpdateNn = Objects.requireNonNull(anonUpdate,
+                "no anonymous heap update for the post branch");
+            final JTerm wellFormedAnonNn = Objects.requireNonNull(wellFormedAnon,
+                "no well-formed anonymous heap term for the post branch");
             final StatementBlock resultAssign;
             if (inst.actualResult == null) {
                 resultAssign = new StatementBlock();
             } else {
                 final Assignment<?> ca =
                     new BinaryAssignment(COPY, inst.actualResult,
-                        resultVar);
+                        Objects.requireNonNull(resultVar, "no result variable"));
                 resultAssign = new StatementBlock(ca);
             }
             final StatementBlock postSB = replaceStatement(jb, resultAssign);
@@ -1100,8 +1179,12 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
             } else {
                 mbyOk = tb.tt();
             }
-            finalPreTerm = tb.applySequential(new JTerm[] { inst.u, atPreUpdates },
-                tb.and(pre, reachableState, mbyOk));
+            final JTerm reachableStateNn = Objects.requireNonNull(reachableState,
+                "no reachable state term has been computed");
+            final JTerm atPreUpdatesNn =
+                Objects.requireNonNull(atPreUpdates, "no at-pre updates have been computed");
+            finalPreTerm = tb.applySequential(new JTerm[] { inst.u, atPreUpdatesNn },
+                tb.and(pre, reachableStateNn, mbyOk));
             return finalPreTerm;
         }
     }

@@ -204,7 +204,9 @@ public class OutputStreamProofSaver {
                 ps.println("\\proof {");
                 ps.println(writeLog());
                 ps.println("(autoModeTime \"" + proof.getAutoModeTime() + "\")\n");
-                node2Proof(proof.root(), ps);
+                final Node root =
+                    Objects.requireNonNull(proof.root(), "Every saved proof has a root node");
+                node2Proof(root, ps);
                 ps.println("}");
             }
         }

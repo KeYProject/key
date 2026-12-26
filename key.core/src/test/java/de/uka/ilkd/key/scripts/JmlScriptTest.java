@@ -51,6 +51,7 @@ public class JmlScriptTest {
             Path projectFile = tmpDir.resolve("project.key");
             createKeYFile(projectFile, identifier.replace(".java", ""));
             KeYEnvironment<DefaultUserInterfaceControl> env = KeYEnvironment.load(projectFile);
+            Proof proof = Objects.requireNonNull(env.getLoadedProof(), "no proof loaded");
             System.out.println(params.settings);
             if (params.settings != null && !params.settings.isEmpty()) {
                 for (Map.Entry<String, String> entry : params.settings.entrySet()) {
@@ -142,7 +143,8 @@ public class JmlScriptTest {
     }
 
     public static Stream<Arguments> filesProvider() throws URISyntaxException, IOException {
-        URL jmlUrl = JmlScriptTest.class.getResource("jml");
+        URL jmlUrl = Objects.requireNonNull(JmlScriptTest.class.getResource("jml"),
+            "the jml test directory must be on the class path");
         if (ONLY_CASE != null) {
             return Stream.of(Arguments.of(Paths.get(jmlUrl.toURI()).resolve(ONLY_CASE),
                 "single specified case: " + ONLY_CASE));
@@ -150,7 +152,8 @@ public class JmlScriptTest {
             return Files.list(Paths.get(jmlUrl.toURI()))
                     .filter(p -> p.toString().endsWith(".java"))
                     .sorted()
-                    .map(p -> Arguments.of(p, p.getFileName().toString()));
+                    .map(p -> Arguments.of(p, Objects.requireNonNull(p.getFileName(),
+                        "a listed case always has a name").toString()));
         }
     }
 

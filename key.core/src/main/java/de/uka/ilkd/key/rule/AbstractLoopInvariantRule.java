@@ -80,11 +80,14 @@ public abstract class AbstractLoopInvariantRule implements BuiltInRule {
             (LoopInvariantBuiltInRuleApp<?>) ruleApp;
 
         // Get the Instantiation object
-        final Instantiation inst = instantiate(loopRuleApp, services);
+        final Instantiation inst = Objects.requireNonNull(instantiate(loopRuleApp, services),
+            "loop invariant rule application produced no instantiation");
 
         // Get necessary parts of invariant and sequent
         final Map<LocationVariable, JTerm> atPres = inst.inv.getInternalAtPres();
-        final List<LocationVariable> heapContext = ((IBuiltInRuleApp) ruleApp).getHeapContext();
+        final List<LocationVariable> heapContext = Objects.requireNonNull(
+            ((IBuiltInRuleApp) ruleApp).getHeapContext(),
+            "loop invariant rule application has no heap context");
 
         final JTerm invTerm = conjunctInv(services, inst, atPres, heapContext);
         final JTerm invFreeTerm = conjunctFreeInv(services, inst, atPres, heapContext);
@@ -153,8 +156,9 @@ public abstract class AbstractLoopInvariantRule implements BuiltInRule {
     }
 
     @Override
-    public IBuiltInRuleApp createApp(PosInOccurrence pos, LogicServices services) {
-        return new LoopInvariantBuiltInRuleApp<>(this, pos, (TermServices) services);
+    public IBuiltInRuleApp createApp(@Nullable PosInOccurrence pos, LogicServices services) {
+        return new LoopInvariantBuiltInRuleApp<>(this, java.util.Objects.requireNonNull(pos),
+            (TermServices) services);
     }
 
     @Override
@@ -204,15 +208,21 @@ public abstract class AbstractLoopInvariantRule implements BuiltInRule {
             final String pvBeforeLoopName = tb.newName(pv.name() + "Before_LOOP");
             final LocationVariable pvBeforeLoop =
                 new LocationVariable(new ProgramElementName(pvBeforeLoopName),
-                    pv.getTypeReference());
+                    Objects.requireNonNull(pv.getTypeReference(),
+                        "loop variable has no type reference"));
             progVarNS.addSafely(pvBeforeLoop);
             beforeLoopUpdate =
-                tb.parallel(beforeLoopUpdate, tb.elementary(pvBeforeLoop, tb.var(pv)));
-            heapToBeforeLoop.get(services.getTypeConverter().getHeapLDT().getHeap()).put(tb.var(pv),
-                tb.var(pvBeforeLoop));
+                tb.parallel(Objects.requireNonNull(beforeLoopUpdate,
+                    "no update before loop available"),
+                    tb.elementary(pvBeforeLoop, tb.var(pv)));
+            Objects.requireNonNull(heapToBeforeLoop.get(
+                Objects.requireNonNull(services.getTypeConverter().getHeapLDT(),
+                    "no heap LDT for loop invariant rule").getHeap()),
+                "no before-loop map for the default heap")
+                    .put(tb.var(pv), tb.var(pvBeforeLoop));
         }
 
-        return beforeLoopUpdate;
+        return Objects.requireNonNull(beforeLoopUpdate, "no update before loop available");
     }
 
     /**
@@ -379,7 +389,8 @@ public abstract class AbstractLoopInvariantRule implements BuiltInRule {
             return cached;
         }
 
-        final JTerm focusTerm = (JTerm) app.posInOccurrence().subTerm();
+        final JTerm focusTerm = (JTerm) Objects.requireNonNull(app.posInOccurrence(),
+            "rule application needs a position").subTerm();
 
         // leading update?
         final Pair<JTerm, JTerm> update = splitUpdates(focusTerm, services);
@@ -438,7 +449,8 @@ public abstract class AbstractLoopInvariantRule implements BuiltInRule {
     protected static AnonUpdateData createAnonUpdate(LocationVariable heap, JTerm modifiable,
             LoopSpecification inv, Services services) {
         final TermBuilder tb = services.getTermBuilder();
-        final HeapLDT heapLDT = services.getTypeConverter().getHeapLDT();
+        final HeapLDT heapLDT = Objects.requireNonNull(services.getTypeConverter().getHeapLDT(),
+            "no heap LDT for loop invariant rule");
         final Name loopHeapName = new Name(tb.newName(heap + "_After_LOOP"));
         final Function loopHeapFunc =
             new JFunction(loopHeapName, heapLDT.targetSort(), SKOLEM);
@@ -514,25 +526,35 @@ public abstract class AbstractLoopInvariantRule implements BuiltInRule {
 
             wellFormedAnon = and(tb, wellFormedAnon, tb.wellFormed(tAnon.anonHeap));
 
-            final JTerm modifiable = modifiables.get(heap);
-            final JTerm freeModifiable = freeModifiables.get(heap);
+            final JTerm modifiable = Objects.requireNonNull(modifiables.get(heap),
+                "no modifiable clause for heap " + heap);
+            final JTerm freeModifiable = Objects.requireNonNull(freeModifiables.get(heap),
+                "no free modifiable clause for heap " + heap);
             final JTerm strictlyNothing = tb.strictlyNothing();
             final JTerm currentFrame;
             if (strictlyNothing.equalsModProperty(modifiable, IRRELEVANT_TERM_LABELS_PROPERTY)) {
                 if (strictlyNothing.equalsModProperty(freeModifiable,
                     IRRELEVANT_TERM_LABELS_PROPERTY)) {
-                    currentFrame = tb.frameStrictlyEmpty(tb.var(heap), heapToBeforeLoop.get(heap));
+                    currentFrame = tb.frameStrictlyEmpty(tb.var(heap),
+                        Objects.requireNonNull(heapToBeforeLoop.get(heap),
+                            "no before-loop map for heap " + heap));
                 } else {
-                    currentFrame =
-                        tb.frame(tb.var(heap), heapToBeforeLoop.get(heap), freeModifiable);
+                    currentFrame = tb.frame(tb.var(heap),
+                        Objects.requireNonNull(heapToBeforeLoop.get(heap),
+                            "no before-loop map for heap " + heap),
+                        freeModifiable);
                 }
             } else {
                 if (strictlyNothing.equalsModProperty(freeModifiable,
                     IRRELEVANT_TERM_LABELS_PROPERTY)) {
-                    currentFrame = tb.frame(tb.var(heap), heapToBeforeLoop.get(heap), modifiable);
+                    currentFrame = tb.frame(tb.var(heap),
+                        Objects.requireNonNull(heapToBeforeLoop.get(heap),
+                            "no before-loop map for heap " + heap),
+                        modifiable);
                 } else {
-                    currentFrame = tb.frame(
-                        tb.var(heap), heapToBeforeLoop.get(heap),
+                    currentFrame = tb.frame(tb.var(heap),
+                        Objects.requireNonNull(heapToBeforeLoop.get(heap),
+                            "no before-loop map for heap " + heap),
                         tb.union(modifiable, freeModifiable));
                 }
             }
@@ -541,8 +563,10 @@ public abstract class AbstractLoopInvariantRule implements BuiltInRule {
             reachableState = and(tb, reachableState, tb.wellFormed(heap));
         }
 
-        return new AdditionalHeapTerms(anonUpdate, wellFormedAnon, frameCondition, reachableState,
-            anonUpdateData);
+        return new AdditionalHeapTerms(anonUpdate,
+            Objects.requireNonNull(wellFormedAnon, "no well-formedness formula"),
+            Objects.requireNonNull(frameCondition, "no frame condition"),
+            Objects.requireNonNull(reachableState, "no reachable state formula"), anonUpdateData);
     }
 
     // -------------------------------------------------------------------------

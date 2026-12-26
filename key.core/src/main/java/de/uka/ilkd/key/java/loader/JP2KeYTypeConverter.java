@@ -170,8 +170,8 @@ public class JP2KeYTypeConverter {
      * @param type type to be converted, may be null
      * @return a keytype.
      */
-    public @NonNull KeYJavaType getKeYJavaType(ResolvedType type) {
-        return getKeYJavaType(type, false);
+    public KeYJavaType getKeYJavaType(ResolvedType type) {
+        return Objects.requireNonNull(getKeYJavaType(type, false), "converted KeYJavaType");
     }
 
     public KeYJavaType createKeYJavaType(ReferenceTypeImpl ref) {
@@ -228,7 +228,8 @@ public class JP2KeYTypeConverter {
         // TODO javaparser why does this use typeConverter? this seems like a loop since it gets
         // initialized by this step
         var primitiveType = PrimitiveType.getPrimitiveType(type.describe());
-        var result = getTypeConverter().getKeYJavaType(primitiveType);
+        var result = getTypeConverter().getKeYJavaType(
+            Objects.requireNonNull(primitiveType, "primitive type " + description));
         var sort = result.getSort();
         if (sort == null) {
             throw new RuntimeException("Cannot assign " + description + " a primitive sort.");
@@ -239,7 +240,8 @@ public class JP2KeYTypeConverter {
     private void addNullType(ResolvedType type) {
         var sort = getSortsNamespace().lookup(NullSort.NAME);
         if (sort == null) {
-            sort = new NullSort(getObjectType().getSort());
+            sort = new NullSort(
+                Objects.requireNonNull(getObjectType().getSort(), "sort of java.lang.Object"));
         }
         if (getSortsNamespace().lookup(sort.name()) == null) {
             getSortsNamespace().add(sort);
@@ -256,8 +258,10 @@ public class JP2KeYTypeConverter {
         var kjt = getKeYJavaType(componentType);
         // I may not use JavaInfo here because the classes may not yet be cached!
         Type elemType = kjt.getJavaType();
-        var arraySort = ArraySort.getArraySort(kjt.getSort(), elemType, getObjectType().getSort(),
-            getCloneableType().getSort(), getSerializableType().getSort());
+        var arraySort = ArraySort.getArraySort(
+            Objects.requireNonNull(kjt.getSort(), "element sort"), elemType,
+            getObjectType().getSort(), getCloneableType().getSort(),
+            getSerializableType().getSort());
         var result = new KeYJavaType(arraySort);
         if (getSortsNamespace().lookup(arraySort.name()) == null) {
             getSortsNamespace().add(arraySort);
@@ -301,7 +305,7 @@ public class JP2KeYTypeConverter {
                         .ifPresent(services.getJavaService().getConverter(null)::process);
             }
         }
-        return __objectType;
+        return Objects.requireNonNull(__objectType, "java.lang.Object type not initialized");
     }
 
     public KeYJavaType addReferenceType(ResolvedReferenceType type) {
@@ -314,7 +318,9 @@ public class JP2KeYTypeConverter {
         var sort = getSortsNamespace().lookup(new Name(type.describe()));
         if (sort == null) {
             if (ref.isInterface()) {
-                sort = createObjectSort(ref, directSuperSorts(ref).add(getObjectType().getSort()));
+                sort = createObjectSort(ref,
+                    directSuperSorts(ref).add(Objects.requireNonNull(getObjectType().getSort(),
+                        "sort of java.lang.Object")));
             } else {
                 sort = createObjectSort(ref, directSuperSorts(ref));
             }
@@ -341,11 +347,13 @@ public class JP2KeYTypeConverter {
     private ImmutableSet<Sort> directSuperSorts(ResolvedReferenceTypeDeclaration classType) {
         ImmutableSet<Sort> ss = DefaultImmutableSet.nil();
         for (var s : classType.getAncestors()) {
-            ss = ss.add(getKeYJavaType(s).getSort());
+            ss = ss.add(Objects.requireNonNull(getKeYJavaType(s).getSort(),
+                "sort of ancestor type " + s.describe()));
         }
 
         if (ss.isEmpty() && !classType.isJavaLangObject()) {
-            ss = ss.add(getObjectType().getSort());
+            ss = ss.add(
+                Objects.requireNonNull(getObjectType().getSort(), "sort of java.lang.Object"));
         }
         return ss;
     }
@@ -393,13 +401,19 @@ public class JP2KeYTypeConverter {
      */
     private ArrayDeclaration createArrayType(KeYJavaType baseType, KeYJavaType arrayType) {
         var sat = getSuperArrayType();
-        final FieldDeclaration length = ((SuperArrayDeclaration) sat.getJavaType()).length();
+        final SuperArrayDeclaration superArray = (SuperArrayDeclaration) Objects
+                .requireNonNull(sat.getJavaType(), "Java type of super array");
+        final FieldDeclaration length =
+            Objects.requireNonNull(superArray.length(), "length attribute of the super array");
         final TypeReference baseTypeRef;
 
         if (baseType.getJavaType() != null) {
             baseTypeRef = new TypeRef(baseType);
         } else {
-            baseTypeRef = new TypeRef(new ProgramElementName(baseType.getSort().name().toString()),
+            baseTypeRef = new TypeRef(new ProgramElementName(Objects
+                    .requireNonNull(baseType.getSort(), "sort of array base type")
+                    .name()
+                    .toString()),
                 ImmutableList.of(), 0, null, baseType);
         }
 
@@ -441,9 +455,10 @@ public class JP2KeYTypeConverter {
 
         Type base = baseType.getJavaType();
         int dimension = base instanceof ArrayType ? ((ArrayType) base).getDimension() + 1 : 1;
-        TypeRef parentReference =
-            new TypeRef(new ProgramElementName(String.valueOf(parent.getSort().name())),
-                ImmutableList.of(), dimension, null, parent);
+        TypeRef parentReference = new TypeRef(new ProgramElementName(
+            String.valueOf(Objects.requireNonNull(parent.getSort(), "sort of array type " + parent)
+                    .name())),
+            ImmutableList.of(), dimension, null, parent);
 
         // add methods
         // the only situation where base can be null is in case of a
@@ -457,6 +472,8 @@ public class JP2KeYTypeConverter {
         if (arrayMethodBuilder == null) {
             initArrayMethodBuilder();
         }
+        final CreateArrayMethodBuilder builder =
+            Objects.requireNonNull(arrayMethodBuilder, "implicit array method builder");
 
         final IProgramMethod prepare =
             arrayMethodBuilder.getPrepareArrayMethod(parentReference, length, defaultValue, fields);

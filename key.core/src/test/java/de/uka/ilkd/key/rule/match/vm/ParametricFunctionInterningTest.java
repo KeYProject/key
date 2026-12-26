@@ -92,9 +92,9 @@ public class ParametricFunctionInterningTest {
         final JTerm source = services.getTermBuilder().func(ParametricFunctionInstance.get(decl,
             ImmutableList.of(new GenericArgument(concrete)), services));
 
-        final MatchResultInfo mc = JavaMatchPlanBuilder.compiledProgram(pattern)
-                .match(source, EMPTY_MATCHCONDITIONS, services);
-        assertNotNull(mc, "a concrete parametric function instance must match an independently"
-            + " built equal one");
+        Objects.requireNonNull(JavaMatchPlanBuilder.compiledProgram(pattern)
+                .match(source, EMPTY_MATCHCONDITIONS, services),
+            "a concrete parametric function instance must match an independently"
+                + " built equal one");
     }
 }

@@ -425,7 +425,11 @@ public class NodeInfo {
                             }
                         }
                     }
-                    res = ProofSaver.printAnything(val, node.proof().getServices());
+                    res = Objects.requireNonNull(
+                        ProofSaver.printAnything(
+                            Objects.requireNonNull(val, "no branch label instantiation found"),
+                            node.proof().getServices()),
+                        "proof saver could not print the branch label instantiation");
                 }
                 m.appendReplacement(sb, res.replace("$", "\\$"));
             }

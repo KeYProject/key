@@ -275,8 +275,9 @@ public abstract class Taclet extends org.key_project.prover.rules.Taclet impleme
     public @Nullable SchemaVariable getNameCorrespondent(SchemaVariable p, Services services) {
         // should be synchronized
         if (svNameCorrespondences == null) {
-            final SVNameCorrespondenceCollector c =
-                new SVNameCorrespondenceCollector(services.getTypeConverter().getHeapLDT());
+            final SVNameCorrespondenceCollector c = new SVNameCorrespondenceCollector(
+                Objects.requireNonNull(services.getTypeConverter().getHeapLDT(),
+                    "heap logic data type not registered"));
             c.visit(this, true);
             svNameCorrespondences = c.getCorrespondences();
         }

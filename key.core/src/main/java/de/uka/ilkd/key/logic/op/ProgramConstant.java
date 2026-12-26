@@ -23,11 +23,14 @@ public final class ProgramConstant extends ProgramVariable {
 
     // the value of the initializer as a literal, if this variable is
     // a compile-time constant, <code>null</code> otherwise
-    private final Literal compileTimeConstant;
+    private final @Nullable Literal compileTimeConstant;
 
-    public ProgramConstant(ProgramElementName name, TypeReference t, KeYJavaType containingType,
-            boolean isStatic, Literal compileTimeConstant) {
-        super(name, t.getKeYJavaType().getSort(), t, containingType, isStatic, false, false);
+    public ProgramConstant(ProgramElementName name, TypeReference t,
+            @Nullable KeYJavaType containingType, boolean isStatic,
+            @Nullable Literal compileTimeConstant) {
+        super(name, Objects.requireNonNull(t.getKeYJavaType(), "no type for reference " + t)
+                .getSort(),
+            t, containingType, isStatic, false, false);
         this.compileTimeConstant = compileTimeConstant;
     }
 

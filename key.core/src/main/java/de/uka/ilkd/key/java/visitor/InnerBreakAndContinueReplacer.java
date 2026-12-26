@@ -192,7 +192,8 @@ public class InnerBreakAndContinueReplacer extends JavaASTVisitor {
             changeList.removeFirst();
             Expression guard = ((Guard) changeList.removeFirst()).getExpression();
             Statement body = (Statement) (changeList.isEmpty() ? null : changeList.removeFirst());
-            While newLoop = new While(guard, body, x.getPositionInfo());
+            // A while loop always has a body; the defensive null above cannot trigger.
+            While newLoop = new While(guard, Objects.requireNonNull(body), x.getPositionInfo());
             services.getSpecificationRepository().copyLoopInvariant(x, newLoop);
             addChild(newLoop);
             changed();
@@ -235,7 +236,10 @@ public class InnerBreakAndContinueReplacer extends JavaASTVisitor {
             Statement body = changeList.removeFirstOccurrence(Statement.class);
             Guard g = changeList.removeFirstOccurrence(Guard.class);
             Expression guard = g == null ? null : g.getExpression();
-            Do newLoop = new Do(guard, body, x.getPositionInfo());
+            // A do-while loop always has a guard and a body; the defensive nulls above cannot
+            // trigger.
+            Do newLoop = new Do(Objects.requireNonNull(guard), Objects.requireNonNull(body),
+                x.getPositionInfo());
             services.getSpecificationRepository().copyLoopInvariant(x, newLoop);
             addChild(newLoop);
             changed();
@@ -286,7 +290,10 @@ public class InnerBreakAndContinueReplacer extends JavaASTVisitor {
             if (x.getLabel() != null) {
                 l = (Label) changeList.removeFirst();
             }
-            addChild(new LabeledStatement(changeList, l, x.getPositionInfo()));
+            // A labeled statement always carries a label ({@code LabeledStatement#getLabel} is
+            // non-null), so the defensive branch cannot leave {@code l} null.
+            addChild(new LabeledStatement(changeList, Objects.requireNonNull(l),
+                x.getPositionInfo()));
             changed();
         } else {
             doDefaultAction(x);
@@ -378,7 +385,9 @@ public class InnerBreakAndContinueReplacer extends JavaASTVisitor {
             if (x.getExpression() != null) {
                 e = (Expression) changeList.removeFirst();
             }
-            addChild(new Case(changeList, e, x.getPositionInfo()));
+            // A case branch always carries an expression (a default branch is a {@link Default}
+            // node), so the defensive branch cannot leave {@code e} null.
+            addChild(new Case(changeList, Objects.requireNonNull(e), x.getPositionInfo()));
             changed();
         } else {
             doDefaultAction(x);

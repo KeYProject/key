@@ -70,7 +70,10 @@ public class BranchesCommand extends AbstractCommand {
     public void execute(ScriptCommandAst arguments) throws ScriptException, InterruptedException {
         var args = state().getValueInjector().inject(new BranchesCommand.Parameters(), arguments);
 
-        Stack<Integer> stack = state.getUserData().putIfAbsent(USER_DATA_BRANCH_STACK, Stack::new);
+        Stack<Integer> stack = Objects.requireNonNull(
+            state().getUserData().putIfAbsent(USER_DATA_BRANCH_STACK, Stack::new),
+            "branch stack not available");
+        Proof proof = Objects.requireNonNull(this.proof, "proof is not set");
 
         if (args.mode == null) {
             throw new ScriptException("For 'branches', a mode must be specified");
@@ -90,7 +93,9 @@ public class BranchesCommand extends AbstractCommand {
                 Node root = findNodeByNumber(proof, stack.peek());
                 Goal goal;
                 if (args.branch == null) {
-                    goal = findGoalByNode(state.getProof(), root.child(args.child));
+                    goal = findGoalByNode(state().getProof(),
+                        root.child(Objects.requireNonNull(args.child,
+                            "child index must be given")));
                 } else {
                     goal = findGoalByName(root, args.branch);
                 }
@@ -98,7 +103,8 @@ public class BranchesCommand extends AbstractCommand {
                 break;
             case "single":
                 root = findNodeByNumber(proof, stack.peek());
-                TacletApp ta = (TacletApp) root.getAppliedRuleApp();
+                TacletApp ta = Objects.requireNonNull((TacletApp) root.getAppliedRuleApp(),
+                    "applied rule app is not available");
                 ImmutableList<TacletGoalTemplate> templates = ta.taclet().goalTemplates();
 
                 int no = 0;
@@ -162,7 +168,7 @@ public class BranchesCommand extends AbstractCommand {
 
     private Node findNodeByNumber(Proof proof, int serial) throws ScriptException {
         Deque<Node> todo = new LinkedList<>();
-        todo.add(proof.root());
+        todo.add(Objects.requireNonNull(proof.root(), "proof root node is missing"));
         while (!todo.isEmpty()) {
             Node n = todo.remove();
             if (n.serialNr() == serial) {

@@ -68,8 +68,9 @@ public final class DropEffectlessStoresCondition implements VariableCondition {
     }
 
 
-    private static JTerm dropEffectlessStores(JTerm t, Services services) {
-        HeapLDT heapLDT = services.getTypeConverter().getHeapLDT();
+    private static @Nullable JTerm dropEffectlessStores(JTerm t, Services services) {
+        HeapLDT heapLDT = Objects.requireNonNull(services.getTypeConverter().getHeapLDT(),
+            "heap theory not registered");
         assert t.sort() == heapLDT.targetSort();
         return dropEffectlessStoresHelper(t, services, new LinkedHashSet<>(), heapLDT.getStore());
     }

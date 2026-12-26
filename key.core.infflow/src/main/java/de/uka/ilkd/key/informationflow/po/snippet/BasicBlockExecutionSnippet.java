@@ -100,11 +100,15 @@ class BasicBlockExecutionSnippet extends ReplaceAndRegisterMethod implements Fac
             poVars.exceptionParameter.op(ProgramVariable.class);
 
         // create block call
-        final Label[] labelsArray = (Label[]) d.get(BasicSnippetData.Key.LABELS);
+        final Label[] labelsArray =
+            (Label[]) java.util.Objects.requireNonNull(d.get(BasicSnippetData.Key.LABELS));
         final ImmutableList<Label> labels = ImmutableList.of(labelsArray);
         final AuxiliaryContract.Variables variables =
-            (AuxiliaryContract.Variables) d.get(BasicSnippetData.Key.BLOCK_VARS);
-        final StatementBlock block = (StatementBlock) d.get(BasicSnippetData.Key.TARGET_BLOCK);
+            (AuxiliaryContract.Variables) java.util.Objects
+                    .requireNonNull(d.get(BasicSnippetData.Key.BLOCK_VARS));
+        final StatementBlock block =
+            (StatementBlock) java.util.Objects.requireNonNull(
+                d.get(BasicSnippetData.Key.TARGET_BLOCK));
         final StatementBlock sb = new AuxiliaryContractBuilders.ValidityProgramConstructor(labels,
             block, variables, exceptionParameter, d.services).construct();
         final Statement s = new MethodFrame(null, context, sb);

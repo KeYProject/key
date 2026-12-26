@@ -264,8 +264,9 @@ public class LoopContractInternalRule extends AbstractLoopContractRule {
 
     @Override
     public LoopContractInternalBuiltInRuleApp<LoopContractInternalRule> createApp(
-            final PosInOccurrence occurrence, LogicServices services) {
-        return new LoopContractInternalBuiltInRuleApp<>(this, occurrence);
+            final @Nullable PosInOccurrence occurrence, LogicServices services) {
+        return new LoopContractInternalBuiltInRuleApp<>(this,
+            java.util.Objects.requireNonNull(occurrence));
     }
 
     @Override
@@ -275,9 +276,12 @@ public class LoopContractInternalRule extends AbstractLoopContractRule {
         LoopContractInternalBuiltInRuleApp<?> application =
             (LoopContractInternalBuiltInRuleApp<?>) ruleApp;
 
-        final Instantiation instantiation =
-            instantiate((JTerm) application.posInOccurrence().subTerm(), goal);
-        LoopContract contract = application.getContract();
+        final PosInOccurrence pio = Objects.requireNonNull(application.posInOccurrence(),
+            "loop contract app requires an occurrence");
+        final Instantiation instantiation = Objects.requireNonNull(
+            instantiate((JTerm) pio.subTerm(), goal), "no loop instantiation");
+        LoopContract contract = Objects.requireNonNull(application.getContract(),
+            "no loop contract set for rule application");
 
         assert contract.isOnBlock() && contract.getBlock().equals(instantiation.statement())
                 || !contract.isOnBlock() && contract.getLoop().equals(instantiation.statement());
@@ -286,7 +290,8 @@ public class LoopContractInternalRule extends AbstractLoopContractRule {
         contract = contract.replaceEnhancedForVariables(contract.getBlock(), services);
         contract.setInstantiationSelf(instantiation.self());
 
-        final List<LocationVariable> heaps = application.getHeapContext();
+        final List<LocationVariable> heaps = Objects.requireNonNull(application.getHeapContext(),
+            "no heap context for rule application");
         final ImmutableSet<LocationVariable> localInVariables =
             MiscTools.getLocalIns(instantiation.statement(), services);
         final ImmutableSet<LocationVariable> localOutVariables =
@@ -330,8 +335,12 @@ public class LoopContractInternalRule extends AbstractLoopContractRule {
         configurator.setUpPreconditionGoal(result.tail().head(), updates[0], assumptions);
         configurator.setUpUsageGoal(result.head(), updates,
             ArrayUtil.add(usageAssumptions, freePostcondition));
-        final LocationVariable exceptionParameter =
-            createLocalVariable("e", vars[0].exception.getTypeReference(), services);
+        final LocationVariable exceptionParameter = createLocalVariable("e",
+            Objects.requireNonNull(vars[0].exception.getTypeReference(),
+                "no type reference for exception variable"),
+            services);
+        // termify stores the (possibly absent) self term into AuxiliaryContract.Terms.self, which
+        // is @Nullable; see the method-level suppression above.
         configurator.setUpLoopValidityGoal(goal, contract, context, updates[1],
             nextRemembranceUpdate, anonOutHeaps, modifiableClauses,
             freeModifiableClauses,

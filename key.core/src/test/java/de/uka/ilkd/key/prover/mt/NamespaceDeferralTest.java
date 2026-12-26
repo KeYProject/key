@@ -63,8 +63,8 @@ public class NamespaceDeferralTest {
         String prevEnabled = System.getProperty(ParallelProver.PARALLEL_PROPERTY);
         String prevThreads = System.getProperty(ParallelProver.THREADS_PROPERTY);
         try {
-            Proof proof = env.getLoadedProof();
-            assertNotNull(proof);
+            Proof proof =
+                Objects.requireNonNull(env.getLoadedProof(), "the proof must have been loaded");
             int before = proof.getServices().getNamespaces().functions().elements().size();
 
             if (parallel) {
@@ -97,9 +97,9 @@ public class NamespaceDeferralTest {
     }
 
     private static Path corpusFile() throws Exception {
-        URL url = NamespaceDeferralTest.class.getResource(
-            "/de/uka/ilkd/key/prover/mt/equiv/" + FILE);
-        assertNotNull(url, () -> "Corpus file not on classpath: " + FILE);
+        URL url = Objects.requireNonNull(NamespaceDeferralTest.class.getResource(
+            "/de/uka/ilkd/key/prover/mt/equiv/" + FILE),
+            () -> "Corpus file not on classpath: " + FILE);
         return Paths.get(url.toURI());
     }
 }

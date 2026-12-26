@@ -34,7 +34,8 @@ class UninstantiatedNoPosTacletApp extends NoPosTacletApp {
     @Override
     protected @Nullable MatchConditions setupMatchConditions(@Nullable PosInOccurrence pos) {
         if (taclet() instanceof RewriteTaclet) {
-            return ((RewriteTaclet) taclet()).checkPrefix(pos,
+            return ((RewriteTaclet) taclet()).checkPrefix(
+                Objects.requireNonNull(pos, "rewrite taclet requires the position"),
                 MatchConditions.EMPTY_MATCHCONDITIONS);
         }
 

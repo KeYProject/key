@@ -98,8 +98,9 @@ public class ProofScriptEngine {
 
         // add the filename (if available) to the statemap.
         try {
-            URI url = commands.getFirst().location().fileUri();
-            stateMap.setBaseFileName(Paths.get(url));
+            URI url = Objects.requireNonNull(commands.getFirst().location(),
+                "no location recorded for the first command").fileUri();
+            stateMap.setBaseFileName(Paths.get(Objects.requireNonNull(url, "no file uri")));
         } catch (NullPointerException | InvalidPathException ignored) {
             // weigl: occurs on windows platforms, due to the fact
             // that the URI contains "<unknown>" from ANTLR4 when read by string
@@ -157,8 +158,11 @@ public class ProofScriptEngine {
                     break;
                 }
             } catch (Exception e) {
-                LOGGER.debug("GOALS: {}", proof.getSubtreeGoals(proof.root()).size());
-                proof.getSubtreeGoals(stateMap.getProof().root())
+                LOGGER.debug("GOALS: {}",
+                    proof.getSubtreeGoals(Objects.requireNonNull(proof.root(),
+                        "proof has no root node")).size());
+                proof.getSubtreeGoals(Objects.requireNonNull(stateMap.getProof().root(),
+                    "proof has no root node"))
                         .forEach(g -> LOGGER.debug("{}", g.sequent()));
 
                 LOGGER.debug("Commands: {}", commands.stream()

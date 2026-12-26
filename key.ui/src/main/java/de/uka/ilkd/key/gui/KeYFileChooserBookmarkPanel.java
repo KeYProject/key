@@ -229,7 +229,8 @@ public class KeYFileChooserBookmarkPanel extends JPanel {
     private static class BookmarkRenderer implements ListCellRenderer<BookmarkEntry> {
         private static final int LIMIT = 50;
         private final DefaultListCellRenderer renderer = new DefaultListCellRenderer();
-        private final Font baseFont = renderer.getFont();
+        private final Font baseFont = Objects.requireNonNull(renderer.getFont(),
+            "the default list cell renderer has a font");
 
         private String toString(File file) {
             StringBuilder sb = new StringBuilder();

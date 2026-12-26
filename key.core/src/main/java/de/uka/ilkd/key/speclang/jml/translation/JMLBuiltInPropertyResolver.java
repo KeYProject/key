@@ -45,10 +45,15 @@ public final class JMLBuiltInPropertyResolver extends SLExpressionResolver {
             return null;
         }
 
-        if (name.equals("length") && receiver.isTerm()
-                && receiver.getTerm().sort().equals(seqLDT.targetSort())) {
-            return new SLExpression(services.getTermBuilder().seqLen(receiver.getTerm()),
-                javaInfo.getPrimitiveKeYJavaType(PrimitiveType.JAVA_INT));
+        if (name.equals("length")) {
+            SLExpression recv = Objects.requireNonNull(receiver, "no receiver");
+            if (recv.isTerm()) {
+                JTerm term = Objects.requireNonNull(recv.getTerm(), "no receiver term");
+                if (term.sort().equals(seqLDT.targetSort())) {
+                    return new SLExpression(services.getTermBuilder().seqLen(term),
+                        javaInfo.getPrimitiveKeYJavaType(PrimitiveType.JAVA_INT));
+                }
+            }
         }
 
         return null;

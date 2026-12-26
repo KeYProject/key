@@ -106,7 +106,8 @@ public class RewriteCommand extends AbstractCommand {
         if (!failposInOccs.isEmpty()) {
 
             CutCommand.Parameters param = new CutCommand.Parameters();
-            param.formula = args.replace;
+            param.formula =
+                Objects.requireNonNull(args.replace, "No replacement term was given");
             CutCommand.execute(state(), param);
         }
 

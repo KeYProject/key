@@ -243,7 +243,8 @@ class Instantiation {
         }
         final long surcharge =
             getSurcharge(sub, refuted ? Origin.OWN_PATTERN : origin, matchedByOwnTerms);
-        instances.record(sub.getSubstitutedTerm(firstVar), cost + surcharge, origin);
+        instances.record(Objects.requireNonNull(sub.getSubstitutedTerm(firstVar)),
+            cost + surcharge, origin);
     }
 
     /**

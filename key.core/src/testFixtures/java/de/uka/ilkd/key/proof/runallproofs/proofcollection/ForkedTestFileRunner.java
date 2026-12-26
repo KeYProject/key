@@ -67,7 +67,7 @@ public abstract class ForkedTestFileRunner implements Serializable {
         try (ObjectInputStream objectInputStream =
             new ObjectInputStream(Files.newInputStream(path))) {
             Object result = objectInputStream.readObject();
-            return type.cast(result);
+            return java.util.Objects.requireNonNull(type.cast(result));
         }
     }
 

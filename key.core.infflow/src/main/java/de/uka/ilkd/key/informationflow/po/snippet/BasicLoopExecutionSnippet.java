@@ -108,8 +108,9 @@ public class BasicLoopExecutionSnippet extends ReplaceAndRegisterMethod implemen
         StatementBlock sb = (StatementBlock) inv.getLoop().getBody();
 
         final Assignment<?> guardVarDecl =
-            new BinaryAssignment(COPY, (LocationVariable) d.origVars.guard.op(),
-                inv.getLoop().getGuardExpression());
+            new BinaryAssignment(COPY,
+                (LocationVariable) java.util.Objects.requireNonNull(d.origVars.guard).op(),
+                java.util.Objects.requireNonNull(inv.getLoop().getGuardExpression()));
         final Statement guardVarMethodFrame = context == null ? guardVarDecl
                 : new MethodFrame(null, context, new StatementBlock(guardVarDecl));
 

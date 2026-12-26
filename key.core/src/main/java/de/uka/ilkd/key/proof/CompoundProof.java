@@ -81,7 +81,8 @@ public class CompoundProof extends ProofAggregate {
             return false;
         }
 
-        final CompoundProof other = (CompoundProof) o;
+        final CompoundProof other =
+            Objects.requireNonNull((CompoundProof) o, "equality target not null");
 
         for (int i = 0; i < proofs.size(); i++) {
             if (!proofs.get(i).equals(other.proofs.get(i))) {

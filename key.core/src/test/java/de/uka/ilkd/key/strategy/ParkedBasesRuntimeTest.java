@@ -77,7 +77,8 @@ public class ParkedBasesRuntimeTest {
         final Collection<RuleAppContainer> woken = parking.getAndClearWokenApplications();
         assertEquals(1, woken.size(), "the parked base must be woken");
         assertSame(base, woken.iterator().next(), "the woken base is the parked one");
-        assertTrue(parking.parkedMapForTests().isEmpty(),
+        assertTrue(
+            Objects.requireNonNull(parking.parkedMapForTests(), "the parked map exists").isEmpty(),
             "unindexing recomputes the base's keys and releases it from the map");
 
         parking.recordWakeKeysOf(completer, key.inAntecedent());
@@ -97,7 +98,9 @@ public class ParkedBasesRuntimeTest {
             key.inAntecedent());
         assertTrue(parking.getAndClearWokenApplications().isEmpty(),
             "no recorded change matches the parked key");
-        assertEquals(1, parking.parkedMapForTests().size(), "the base stays parked");
+        assertEquals(1,
+            Objects.requireNonNull(parking.parkedMapForTests(), "the parked map exists").size(),
+            "the base stays parked");
     }
 
     @Test
@@ -123,14 +126,14 @@ public class ParkedBasesRuntimeTest {
         final Iterator<RuleAppContainer> it = woken.iterator();
         assertSame(argHashBase, it.next(), "the ARG_HASH kind is collected first");
         assertSame(wholeHashBase, it.next(), "the WHOLE_HASH kind is collected last");
-        assertNotNull(parking.parkedMapForTests());
-        assertTrue(parking.parkedMapForTests().isEmpty(), "both bases left the map");
+        assertTrue(Objects.requireNonNull(parking.parkedMapForTests(),
+            "the parking map exists after a split").isEmpty(), "both bases left the map");
     }
 
     /** Parks the container under its single derived key and returns that key. */
     private static WakeKey park(ParkedBases parking, TacletAppContainer base) {
-        final List<WakeKey> keys = ParkedBases.parkKeys(base.getTacletApp());
-        assertNotNull(keys, "expected the application to be parkable");
+        final List<WakeKey> keys = Objects.requireNonNull(ParkedBases.parkKeys(base.getTacletApp()),
+            "expected the application to be parkable");
         assertEquals(1, keys.size(), "expected one precise park key");
         parking.parkForTests(keys.get(0), base);
         return keys.get(0);
@@ -138,8 +141,9 @@ public class ParkedBasesRuntimeTest {
 
     /** A container over the shipped taclet with one schema variable bound to the given term. */
     private static TacletAppContainer container(String tacletName, String svName, JTerm term) {
-        final Taclet taclet = env.getInitConfig().lookupActiveTaclet(new Name(tacletName));
-        assertNotNull(taclet, "shipped taclet " + tacletName + " not found");
+        final Taclet taclet = Objects.requireNonNull(
+            env.getInitConfig().lookupActiveTaclet(new Name(tacletName)),
+            "shipped taclet " + tacletName + " not found");
         NoPosTacletApp app = NoPosTacletApp.createNoPosTacletApp(taclet);
         SchemaVariable sv = null;
         for (SchemaVariable v : app.uninstantiatedVars()) {
@@ -147,9 +151,11 @@ public class ParkedBasesRuntimeTest {
                 sv = v;
             }
         }
-        assertNotNull(sv, "schema variable " + svName + " not found in " + tacletName);
-        final NoPosTacletApp bound =
-            (NoPosTacletApp) app.addCheckedInstantiation(sv, term, services, true);
+        final SchemaVariable svFinal = Objects.requireNonNull(sv,
+            "schema variable " + svName + " not found in " + tacletName);
+        final NoPosTacletApp bound = (NoPosTacletApp) Objects
+                .requireNonNull(app.addCheckedInstantiation(svFinal, term, services, true),
+                    "the checked instantiation must succeed");
         return new NoFindTacletAppContainer(bound, NumberRuleAppCost.getZeroCost(), true,
             NumberRuleAppCost.getZeroCost(), -1);
     }

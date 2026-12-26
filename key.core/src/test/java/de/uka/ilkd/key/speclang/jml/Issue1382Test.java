@@ -29,7 +29,9 @@ class Issue1382Test {
     @Timeout(180)
     void qualifiedNewOnNullThrowsNullPointerException() throws Exception {
         Path problem = Path.of(
-            Issue1382Test.class.getResource("/testcase/issues/1382/problem.key").toURI());
+            Objects.requireNonNull(
+                Issue1382Test.class.getResource("/testcase/issues/1382/problem.key"),
+                "the testcase must be on the classpath").toURI());
         try (KeYEnvironment<DefaultUserInterfaceControl> env =
             KeYEnvironment.load(problem, null, null, null)) {
             KeYJavaType type = env.getJavaInfo().getTypeByClassName("InnerClassOuterNull");
@@ -41,7 +43,8 @@ class Issue1382Test {
                         () -> new AssertionError("no contract for InnerClassOuterNull::foo"));
             ContractPO po = contract.createProofObl(env.getInitConfig());
             Proof proof = env.createProof(po);
-            env.getProofControl().startAndWaitForAutoMode(proof);
+            Objects.requireNonNull(env.getProofControl(), "the environment has a proof control")
+                    .startAndWaitForAutoMode(proof);
 
             assertTrue(proof.closed(),
                 "`o.new Inner()` with o == null must throw a NullPointerException; "

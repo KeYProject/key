@@ -46,7 +46,7 @@ public class DependencyContractCompletion implements InteractiveRuleApplicationC
         if (step == null) {
             return null;
         }
-        return cApp.setStep(step);
+        return java.util.Objects.requireNonNull(cApp.setStep(step));
     }
 
     /**

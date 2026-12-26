@@ -131,7 +131,13 @@ public class SMTFunction {
             return false;
         }
 
-        if (!this.id.equals(f.id)) {
+        final String thisId = Objects.requireNonNull(this.id, "id");
+        final List<SMTSort> thisDomainSorts =
+            Objects.requireNonNull(this.domainSorts, "domainSorts");
+        final List<SMTSort> otherDomainSorts =
+            Objects.requireNonNull(f.domainSorts, "domainSorts");
+
+        if (!thisId.equals(f.id)) {
             return false;
         }
 
@@ -169,11 +175,11 @@ public class SMTFunction {
 
     @Override
     public int hashCode() {
-        int ret = id.hashCode();
+        int ret = Objects.requireNonNull(id, "id").hashCode();
         int base = 10;
         int i = 1;
 
-        for (SMTSort sort : domainSorts) {
+        for (SMTSort sort : Objects.requireNonNull(domainSorts, "domainSorts")) {
             ret = ret + sort.getId().hashCode() * base ^ i;
             i++;
         }
@@ -186,10 +192,11 @@ public class SMTFunction {
 
         buff.append("(declare-fun ").append(id).append(" ").append("(");
         // if (domainSorts == null) return "domainSorts is null";
-        for (SMTSort s : domainSorts) {
+        for (SMTSort s : Objects.requireNonNull(domainSorts, "domainSorts")) {
             buff.append(s.getTopLevel().getId()).append(" ");
         }
-        buff.append(")" + " ").append(imageSort.getTopLevel().getId()).append(")");
+        buff.append(")" + " ").append(Objects.requireNonNull(imageSort, "imageSort")
+                .getTopLevel().getId()).append(")");
 
         return buff.toString();
 

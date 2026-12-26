@@ -47,18 +47,23 @@ public abstract class AbstractContractRuleApp<T extends BuiltInRule>
     public @Nullable AbstractContractRuleApp<T> check(Services services) {
         if (instantiation != null && posInOccurrence() != null) {
             IObserverFunction target = instantiation.getTarget();
-            IObserverFunction observerFunctionAtPos = getObserverFunction(services);
+            IObserverFunction observerFunctionAtPos =
+                Objects.requireNonNull(getObserverFunction(services),
+                    "no observer function for the applied contract rule");
             final SpecificationRepository specRepo = services.getSpecificationRepository();
 
             target = specRepo.unlimitObs(target);
             observerFunctionAtPos = specRepo.unlimitObs(observerFunctionAtPos);
 
             if (!target.equals(observerFunctionAtPos)) {
-
-                if (!specRepo.getOverridingTargets(observerFunctionAtPos.getContainerType(),
-                    observerFunctionAtPos).contains(
-                        new Pair<>(target.getContainerType(),
-                            target))) {
+                final KeYJavaType containerTypeAtPos = Objects.requireNonNull(
+                    observerFunctionAtPos.getContainerType(),
+                    "no container type for the observer function at the position");
+                final KeYJavaType targetContainerType = Objects.requireNonNull(
+                    target.getContainerType(),
+                    "no container type for the target observer function");
+                if (!specRepo.getOverridingTargets(containerTypeAtPos, observerFunctionAtPos)
+                        .contains(new Pair<>(targetContainerType, target))) {
                     return null;
                 }
             }

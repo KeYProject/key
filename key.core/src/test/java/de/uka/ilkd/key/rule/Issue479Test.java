@@ -30,7 +30,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class Issue479Test {
 
     private static Path testcase(String file) throws Exception {
-        Path p = Paths.get(Issue479Test.class.getResource("/testcase/issues/479/" + file).toURI());
+        Path p = Paths.get(Objects
+                .requireNonNull(Issue479Test.class.getResource("/testcase/issues/479/" + file),
+                    "the testcase file must be on the classpath")
+                .toURI());
         assertTrue(Files.isRegularFile(p), "missing testcase file: " + p);
         return p;
     }
@@ -38,7 +41,7 @@ class Issue479Test {
     private static boolean addLiteralsApplicable(Path problem) throws Exception {
         KeYEnvironment<?> env = KeYEnvironment.load(problem, null, null, null);
         try {
-            Proof proof = env.getLoadedProof();
+            Proof proof = Objects.requireNonNull(env.getLoadedProof(), "the proof must be loaded");
             for (Goal goal : proof.openGoals()) {
                 for (TacletApp app : goal.getAllTacletApps(env.getServices())) {
                     if (app.taclet().name().toString().equals("add_literals")) {

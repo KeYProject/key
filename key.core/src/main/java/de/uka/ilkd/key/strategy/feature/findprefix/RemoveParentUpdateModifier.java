@@ -21,8 +21,9 @@ import org.jspecify.annotations.NullMarked;
 public class RemoveParentUpdateModifier implements Modifier {
     @Override
     public PosInOccurrence modifyPosition(PosInOccurrence pos) {
-        if (!pos.isTopLevel() && pos.up().subTerm().op() instanceof UpdateApplication) {
-            return modifyPosition(pos.up());
+        if (!pos.isTopLevel()
+                && Objects.requireNonNull(pos.up()).subTerm().op() instanceof UpdateApplication) {
+            return modifyPosition(Objects.requireNonNull(pos.up()));
         } else {
             return pos;
         }

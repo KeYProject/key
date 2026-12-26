@@ -28,8 +28,8 @@ public class ParseLDTsTests {
     private void load(String resources) throws IOException {
         Services services = new Services(new JavaProfile());
         services.activateJava(null);
-        URL url = getClass().getResource(resources);
-        Assumptions.assumeTrue(url != null);
+        URL url = Objects.requireNonNull(getClass().getResource(resources),
+            "the rule file " + resources + " must be on the classpath");
         KeyIO io = new KeyIO(services);
         io.load(url).loadComplete();
     }

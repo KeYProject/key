@@ -259,20 +259,22 @@ public final class SMTSolverImplementation implements SMTSolver, Runnable {
         // Secondly: Translate the given problem
         String[] commands;
         try {
-            commands = translateToCommand(problem.getSequent());
+            commands = translateToCommand(Objects.requireNonNull(problem.getSequent(),
+                "sequent"));
         } catch (Throwable e) {
             interruptionOccurred(e);
             listener.processInterrupted(this, problem, e);
             setSolverState(SolverState.Stopped);
-            solverTimeout.cancel();
+            Objects.requireNonNull(solverTimeout, "solver timeout").cancel();
             return;
         }
 
         // Thirdly: start the external process.
         try {
             processLauncher.launch(commands);
-            processLauncher.getPipe().sendMessage(type.modifyProblem(problemString));
-            // processLauncher.getPipe().sendEOF();
+            // the pipe is only accessible after the process has been launched
+            Pipe pipe = Objects.requireNonNull(processLauncher.getPipe(), "pipe");
+            pipe.sendMessage(type.modifyProblem(problemString));
 
             String msg = processLauncher.getPipe().readMessage();
             while (msg != null) {
@@ -284,7 +286,7 @@ public final class SMTSolverImplementation implements SMTSolver, Runnable {
             Thread.currentThread().interrupt();
         } finally {
             // Close everything.
-            solverTimeout.cancel();
+            Objects.requireNonNull(solverTimeout, "solver timeout").cancel();
             setSolverState(SolverState.Stopped);
             listener.processStopped(this, problem);
             processLauncher.stop();
@@ -320,8 +322,10 @@ public final class SMTSolverImplementation implements SMTSolver, Runnable {
     }
 
     private String[] translateToCommand(Sequent sequent) throws IllegalFormulaException {
+        // the settings are attached by start() before the solver thread runs
+        SMTSettings settings = Objects.requireNonNull(smtSettings, "smt settings");
         if (getType() == SolverTypes.Z3_CE_SOLVER) {
-            Proof proof = problem.getGoal().proof();
+            Proof proof = Objects.requireNonNull(problem.getGoal(), "goal").proof();
             SpecificationRepository specrep = proof.getServices().getSpecificationRepository();
 
             Proof originalProof = null;
@@ -332,8 +336,10 @@ public final class SMTSolverImplementation implements SMTSolver, Runnable {
                 }
             }
 
-            KeYJavaType typeOfClassUnderTest =
-                specrep.getProofOblInput(originalProof).getContainerType();
+            ProofOblInput proofOblInput = Objects.requireNonNull(
+                specrep.getProofOblInput(Objects.requireNonNull(originalProof, "original proof")),
+                "proof obligation input");
+            KeYJavaType typeOfClassUnderTest = proofOblInput.getContainerType();
 
             SMTObjTranslator objTrans =
                 new SMTObjTranslator(smtSettings, services, typeOfClassUnderTest);

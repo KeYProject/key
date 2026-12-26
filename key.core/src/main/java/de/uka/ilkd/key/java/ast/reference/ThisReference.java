@@ -171,7 +171,7 @@ public class ThisReference extends JavaNonTerminalProgramElement
         if (prefix instanceof TypeReference qualifier) {
             return qualifier.getKeYJavaType();
         }
-        return ec.getTypeReference().getKeYJavaType();
+        return java.util.Objects.requireNonNull(ec).getTypeReference().getKeYJavaType();
     }
 
 }

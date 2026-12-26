@@ -171,9 +171,11 @@ public final class TacletDeclarationCollector {
         }
         for (var nvc : taclet.varsNew()) {
             collectGenericSorts(nvc.getSchemaVariable().sort(), result);
-            if (nvc instanceof de.uka.ilkd.key.rule.NewVarcond keyVarcond
-                    && keyVarcond.getType() != null) {
-                collectGenericSorts(keyVarcond.getType().getSort(), result);
+            if (nvc instanceof de.uka.ilkd.key.rule.NewVarcond keyVarcond) {
+                final KeYJavaType type = keyVarcond.getType();
+                if (type != null) {
+                    collectGenericSorts(java.util.Objects.requireNonNull(type.getSort()), result);
+                }
             }
         }
         for (NotFreeIn pair : taclet.varsNotFreeIn()) {
@@ -188,7 +190,8 @@ public final class TacletDeclarationCollector {
             collectGenericSortsFromObject(condition, result);
         }
         if (taclet.hasTrigger()) {
-            collectGenericSortsFromObject(taclet.getTrigger(), result);
+            collectGenericSortsFromObject(java.util.Objects.requireNonNull(taclet.getTrigger()),
+                result);
         }
         return result;
     }

@@ -76,7 +76,9 @@ public class DefaultSMTSettings implements SMTSettings {
 
     @Override
     public Path getSMTTemporaryFolder() {
-        return PathConfig.currentPaths.keyConfigDir.resolve("smt_formula");
+        return Objects.requireNonNull(PathConfig.currentPaths,
+            "key configuration paths not set; call setBaseKeyConfigDir first").keyConfigDir
+                .resolve("smt_formula");
     }
 
     @Override
@@ -87,7 +89,8 @@ public class DefaultSMTSettings implements SMTSettings {
                 return taclets;
             }
 
-            for (Taclet taclet : proof.getInitConfig().activatedTaclets()) {
+            for (Taclet taclet : Objects.requireNonNull(proof.getInitConfig(),
+                "the proof carries an init config while SMT translation runs").activatedTaclets()) {
                 if (pdSettings.getSupportedTaclets().contains(taclet.name().toString(), true)) {
                     taclets.add(taclet);
                 }

@@ -258,11 +258,26 @@ public class ClassDeclaration extends TypeDeclaration implements Statement {
         ImmutableList<KeYJavaType> types = ImmutableList.nil();
         if (implementing != null) {
             for (int i = implementing.getTypeReferenceCount() - 1; i >= 0; i--) {
-                types = types.prepend(implementing.getTypeReferenceAt(i).getKeYJavaType());
+                final KeYJavaType kjt = Objects.requireNonNull(
+                    implementing.getTypeReferenceAt(i).getKeYJavaType(),
+                    "implemented type must be resolvable");
+                types = types.prepend(kjt);
             }
         }
-        if (extending != null && !extending.getSupertypes().isEmpty()) {
-            types = types.prepend(extending.getSupertypes().get(0).getKeYJavaType());
+        // `extending` is honestly @Nullable (a class may have no explicit extends clause), but it
+        // is runtime-guaranteed non-null exactly when this branch runs, so capture it in a local
+        // for the flow-sensitive check; getSupertypes() is likewise never null for an Extends node
+        // (it has no parameterless constructor).
+        final Extends ext = extending;
+        if (ext != null) {
+            final ImmutableList<TypeReference> supertypes = Objects.requireNonNull(
+                ext.getSupertypes(), "extended type must have supertypes");
+            if (!supertypes.isEmpty()) {
+                final KeYJavaType kjt = Objects.requireNonNull(
+                    supertypes.get(0).getKeYJavaType(),
+                    "extended type must be resolvable");
+                types = types.prepend(kjt);
+            }
         }
         return types;
     }

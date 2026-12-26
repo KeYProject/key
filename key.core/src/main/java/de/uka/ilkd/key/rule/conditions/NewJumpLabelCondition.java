@@ -60,7 +60,8 @@ public final class NewJumpLabelCondition implements VariableCondition {
                 return null;
             }
             final List<ProgramElement> programs = collect(instantiations);
-            programs.add(instantiations.getContextInstantiation().program());
+            programs.add(Objects.requireNonNull(instantiations.getContextInstantiation(),
+                "no context instantiation").program());
             if (!isUnique((Label) instCandidate, programs, services)) {
                 return null;
             }

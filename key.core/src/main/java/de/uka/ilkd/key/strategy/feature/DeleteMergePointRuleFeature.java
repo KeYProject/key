@@ -40,7 +40,7 @@ public class DeleteMergePointRuleFeature implements Feature {
     @Override
     public RuleAppCost computeCost(RuleApp app,
             PosInOccurrence pos, ProofGoal<?> goal, MutableState mState) {
-        return ((de.uka.ilkd.key.proof.Goal) goal).node().parent()
+        return java.util.Objects.requireNonNull(((de.uka.ilkd.key.proof.Goal) goal).node().parent())
                 .getAppliedRuleApp() instanceof MergeRuleBuiltInRuleApp
                         ? NumberRuleAppCost.create(-50000)
                         : TopRuleAppCost.INSTANCE;
