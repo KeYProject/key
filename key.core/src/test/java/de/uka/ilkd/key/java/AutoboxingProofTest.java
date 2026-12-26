@@ -2426,4 +2426,105 @@ class AutoboxingProofTest {
         assertTrue(falseGoal, () -> "expected null/false branch, got: " + proof.openGoals());
     }
 
+    @Test
+    void castToWrapperUnboxesOnAssignment(@TempDir Path dir) throws Exception {
+        prove("CastToWrapperAssignment", clazz("CastToWrapperAssignment", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer a = Integer.valueOf(42);
+                    int i = (Integer) a;
+                    //@ assert i == 42;
+                }
+                """), dir);
+    }
+
+    @Test
+    void compoundAssignmentArrayElementWithBoxedIndex(@TempDir Path dir) throws Exception {
+        prove("BoxedIndexCompoundAssignment", clazz("BoxedIndexCompoundAssignment", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer idx = 0;
+                    Integer[] boxed = new Integer[] { 1 };
+                    boxed[idx] += 1;
+                    int[] primitives = new int[] { 1 };
+                    primitives[idx] += 1;
+                    int boxedValue = boxed[0];
+                    int primitiveValue = primitives[0];
+                    //@ assert boxedValue == 2;
+                    //@ assert primitiveValue == 2;
+                }
+                """), dir);
+    }
+
+    @Test
+    void incrementArrayElementWithBoxedIndex(@TempDir Path dir) throws Exception {
+        prove("BoxedIndexIncrement", clazz("BoxedIndexIncrement", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer idx = 0;
+                    Integer[] boxed = new Integer[] { 1 };
+                    boxed[idx]++;
+                    int[] primitives = new int[] { 1 };
+                    primitives[idx]++;
+                    int boxedValue = boxed[0];
+                    int primitiveValue = primitives[0];
+                    //@ assert boxedValue == 2;
+                    //@ assert primitiveValue == 2;
+                }
+                """), dir);
+    }
+
+    @Test
+    void castToWrapperUnboxesOnStaticFieldStore(@TempDir Path dir) throws Exception {
+        prove("CastToWrapperStaticFieldStore", clazz("CastToWrapperStaticFieldStore", """
+                static int staticField;
+
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer a = Integer.valueOf(42);
+                    staticField = (Integer) a;
+                    //@ assert staticField == 42;
+                }
+                """), dir);
+    }
+
+    @Test
+    void usedCompoundAndIncrementArrayWithBoxedIndex(@TempDir Path dir) throws Exception {
+        prove("UsedBoxedIndexArrayOps", clazz("UsedBoxedIndexArrayOps", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    Integer idx = 0;
+                    Integer[] boxed = new Integer[] { 1 };
+                    int[] primitives = new int[] { 1 };
+                    int boxedCompound = (boxed[idx] += 1);
+                    int boxedPost = boxed[idx]++;
+                    int boxedPre = ++boxed[idx];
+                    int primitiveCompound = (primitives[idx] += 1);
+                    int primitivePost = primitives[idx]++;
+                    int primitivePre = ++primitives[idx];
+                    //@ assert boxedCompound == 2;
+                    //@ assert boxedPost == 2;
+                    //@ assert boxedPre == 4;
+                    //@ assert primitiveCompound == 2;
+                    //@ assert primitivePost == 2;
+                    //@ assert primitivePre == 4;
+                }
+                """), dir);
+    }
+
 }
