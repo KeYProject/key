@@ -27,7 +27,6 @@ the feature under test (verified by loading each and inspecting the error):
 | Example | Rejected because |
 |---|---|
 | `generics-*` (plain, bounded, wildcard, method, diamond) | converter aborts with *"Unexpected type to convert"* on the type parameter/argument |
-| `local-class` | `Unsupported element: LocalClassDeclarationStmt` |
 | `static-import` | `Unsupported element: ImportDeclaration` (the `static` import) |
 | `lambda` | `Unsupported element: LambdaExpr` |
 | `method-reference` | `Unsupported element: MethodReferenceExpr` |
@@ -63,3 +62,8 @@ its surroundings.
   now supported for assignment, invocation, casting, numeric and boolean
   promotion, conditional, array and enhanced-for contexts; JML specification
   expressions and string concatenation are not covered.
+- `local-class` sits in `supported/` because the transformation pipeline hoists
+  local classes into nested classes (the Csiky transform) before
+  `JP2KeYConverter` runs. `lambda` and `method-reference` stay in `rejected/`
+  for now: the desugaring does not yet cover the field-initializer form used by
+  their examples.

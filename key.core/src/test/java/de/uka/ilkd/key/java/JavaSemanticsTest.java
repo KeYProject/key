@@ -91,4 +91,10 @@ public class JavaSemanticsTest extends ProblemFolderTest {
     Stream<DynamicTest> modifiedLocalVariables() throws Exception {
         return problems("modifiedLocalVariables");
     }
+
+    /** Evaluation of the receiver when creating a bound method reference. */
+    @TestFactory
+    Stream<DynamicTest> methodReferences() throws Exception {
+        return problems("methodReferences");
+    }
 }
