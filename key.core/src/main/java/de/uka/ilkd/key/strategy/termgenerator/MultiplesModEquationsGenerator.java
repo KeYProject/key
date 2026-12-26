@@ -62,8 +62,10 @@ public class MultiplesModEquationsGenerator implements TermGenerator {
             MutableState mState) {
         final Services services = (Services) goal.proof().getServices();
 
-        final Monomial sourceM = JMonomial.create(source.toTerm(app, pos, goal, mState), services);
-        final Monomial targetM = JMonomial.create(target.toTerm(app, pos, goal, mState), services);
+        final Monomial sourceM = JMonomial.create(
+            java.util.Objects.requireNonNull(source.toTerm(app, pos, goal, mState)), services);
+        final Monomial targetM = JMonomial.create(
+            java.util.Objects.requireNonNull(target.toTerm(app, pos, goal, mState)), services);
 
         if (targetM.divides(sourceM)) {
             return toIterator(JMonomial.toTerm(targetM.reduce(sourceM), services));

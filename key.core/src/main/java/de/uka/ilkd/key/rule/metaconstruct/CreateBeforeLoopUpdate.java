@@ -74,7 +74,8 @@ public final class CreateBeforeLoopUpdate extends AbstractTermTransformer {
             JTerm anonPermissionsHeapTerm,
             Services services) {
         final TermBuilder tb = services.getTermBuilder();
-        final HeapLDT heapLDT = services.getTypeConverter().getHeapLDT();
+        final HeapLDT heapLDT = Objects.requireNonNull(services.getTypeConverter().getHeapLDT(),
+            "no heap LDT");
 
         JTerm beforeLoopUpdate =
             tb.elementary((UpdateableOperator) anonHeapTerm.op(), tb.var(heapLDT.getHeap()));
@@ -87,7 +88,8 @@ public final class CreateBeforeLoopUpdate extends AbstractTermTransformer {
         if (isPermissions) {
             beforeLoopUpdate = tb.parallel(beforeLoopUpdate,
                 tb.elementary((UpdateableOperator) anonPermissionsHeapTerm.op(),
-                    tb.var(heapLDT.getPermissionHeap())));
+                    tb.var(Objects.requireNonNull(heapLDT.getPermissionHeap(),
+                        "no permission heap available"))));
         }
 
         return beforeLoopUpdate;

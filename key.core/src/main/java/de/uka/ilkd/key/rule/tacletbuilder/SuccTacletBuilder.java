@@ -117,7 +117,7 @@ public class SuccTacletBuilder extends FindTacletBuilder<SuccTaclet> {
         for (var vc : varsNewDependingOn) {
             rb.addVarsNewDependingOn(vc.first(), vc.second());
         }
-        rb.setFind((Sequent) find);
+        rb.setFind((Sequent) Objects.requireNonNull(find, "find sequent of " + name));
         rb.setChoices(choices);
         if (goal2Choices != null)
             rb.goal2Choices =

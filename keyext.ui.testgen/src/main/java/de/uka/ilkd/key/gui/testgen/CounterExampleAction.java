@@ -74,8 +74,14 @@ public class CounterExampleAction extends MainWindowAction implements PropertyCh
                     setEnabled(false);
                 } else {
                     final Node selNode = getMediator().getSelectedNode();
-                    // Can be applied only to root nodes
-                    setEnabled(haveZ3CE && selNode.childrenCount() == 0 && !selNode.isClosed());
+                    // Can be applied only to root nodes; the guard fires exactly when the
+                    // legacy code would NPE (Z3 CE enabled and no node selected yet)
+                    setEnabled(
+                        haveZ3CE
+                                && Objects
+                                        .requireNonNull(selNode, "a node is selected")
+                                        .childrenCount() == 0
+                                && !selNode.isClosed());
                 }
             }
 

@@ -29,7 +29,8 @@ public final class RunAllProofsFunctional {
     @TestFactory
     Stream<DynamicTest> data() throws IOException {
         var proofCollection = ProofCollections.automaticJavaDL();
-        var statisticsFile = proofCollection.getSettings().getStatisticsFile();
+        var statisticsFile = Objects.requireNonNull(
+            proofCollection.getSettings().getStatisticsFile(), "statistics file");
         statisticsFile.setUp();
 
         return RunAllProofsTest.data(proofCollection);

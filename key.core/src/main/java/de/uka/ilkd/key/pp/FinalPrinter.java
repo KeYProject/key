@@ -83,7 +83,10 @@ class FinalPrinter extends FieldPrinter {
     private boolean isFieldName(String variableName, JTerm objectTerm) {
         Sort sort = objectTerm.sort();
         JavaInfo javaInfo = services.getJavaInfo();
-        KeYJavaType kjt = javaInfo.getKeYJavaType(sort);
+        // The object term always has a Java sort whose KeYJavaType is registered in the services,
+        // so the lookup result is legitimately non-null here (mirrors FieldPrinter#isCanonicField).
+        KeYJavaType kjt = Objects.requireNonNull(javaInfo.getKeYJavaType(sort),
+            "no KeYJavaType for " + sort);
         ProgramVariable pv = javaInfo.getCanonicalFieldProgramVariable(variableName, kjt);
         return pv != null;
     }

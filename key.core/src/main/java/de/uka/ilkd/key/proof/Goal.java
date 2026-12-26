@@ -156,7 +156,8 @@ public final class Goal implements ProofGoal<Goal> {
      * @return {@code true} has applicable rules, {@code false} no rules are applicable.
      */
     public static boolean hasApplicableRules(Goal goal) {
-        return goal.getRuleAppManager().peekNext() != null;
+        return Objects.requireNonNull(goal.getRuleAppManager(),
+            "The goal has no rule application manager").peekNext() != null;
     }
 
     /**
@@ -173,7 +174,8 @@ public final class Goal implements ProofGoal<Goal> {
         if (goalStrategy == null) {
             goalStrategy = proof().getActiveStrategy();
         }
-        return goalStrategy;
+        return Objects.requireNonNull(goalStrategy,
+            "No strategy could be determined for this goal");
     }
 
     public void setGoalStrategy(Strategy<Goal> p_goalStrategy) {
@@ -500,7 +502,8 @@ public final class Goal implements ProofGoal<Goal> {
      * Rebuild all rule caches
      */
     public void clearAndDetachRuleAppIndex() {
-        getRuleAppManager().clearCache();
+        Objects.requireNonNull(getRuleAppManager(),
+            "The goal has no rule application manager").clearCache();
         ruleAppIndex.clearAndDetachCache();
     }
 
@@ -518,6 +521,8 @@ public final class Goal implements ProofGoal<Goal> {
      */
     @SuppressWarnings("unchecked")
     public Goal clone(Node node) {
+        final RuleApplicationManager<Goal> manager = Objects.requireNonNull(ruleAppManager,
+            "Cannot clone a goal without a rule application manager");
         Goal clone;
         if (node.sequent() != this.node.sequent()) {
             clone = new Goal(node, ruleAppIndex, appliedRuleApps, null, ruleAppManager.copy(),
@@ -634,7 +639,8 @@ public final class Goal implements ProofGoal<Goal> {
     }
 
     void pruneToParent() {
-        setNode(node().parent());
+        setNode(Objects.requireNonNull(node().parent(),
+            "Cannot prune to the parent of the proof root"));
         removeLastAppliedRuleApp();
         resetLocalSymbols();
     }
@@ -717,7 +723,7 @@ public final class Goal implements ProofGoal<Goal> {
 
         final ImmutableList<Goal> goalList;
         final long time = PerfScope.start();
-        ruleApp.checkApplicability();
+        java.util.Objects.requireNonNull(ruleApp).checkApplicability();
         addGoalListener(journal);
         ruleApp.registerSkolemConstants(localNamespaces.functions());
         addAppliedRuleApp(ruleApp);

@@ -204,7 +204,12 @@ public class SMTTermCall extends SMTTerm {
     @Override
     public SMTTermCall copy() {
 
-        SMTFunction f = new SMTFunction(func.getId(), func.getDomainSorts(), func.getImageSort());
+        // Copying a fully built term call means the function carries its id and sorts; the old code
+        // passed these to the SMTFunction constructor unconditionally (which dereferences them), so
+        // a null here would have failed the same way. The getters are nullable by design.
+        SMTFunction f = new SMTFunction(Objects.requireNonNull(func.getId(), "id"),
+            Objects.requireNonNull(func.getDomainSorts(), "domainSorts"),
+            Objects.requireNonNull(func.getImageSort(), "imageSort"));
 
         List<SMTTerm> newArgs = new LinkedList<>();
         for (SMTTerm t : args) {

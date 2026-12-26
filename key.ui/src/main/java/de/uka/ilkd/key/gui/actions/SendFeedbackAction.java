@@ -305,7 +305,14 @@ public class SendFeedbackAction extends AbstractAction {
              */
             Location url = ExceptionTools.getLocation(throwable);
             if (url != null) {
-                String content = IOUtil.readFrom(url.fileUri());
+                var fileUri =
+                    Objects.requireNonNull(url.fileUri(), "the exception has a source file URI");
+                String content = IOUtil.readFrom(fileUri);
+                if (content == null) {
+                    // {@code readFrom} fails to read the resource; the previous code crashed in
+                    // {@code getBytes} on such input, keep that behavior.
+                    throw new IOException("Could not read the exception source file.");
+                }
                 return content.getBytes(Charset.defaultCharset());
             }
             return new byte[0];

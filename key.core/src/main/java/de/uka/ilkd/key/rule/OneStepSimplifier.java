@@ -153,6 +153,14 @@ public final class OneStepSimplifier implements BuiltInRule {
         // store them in appsTakenOver and their taclets in result
         for (NoPosTacletApp app : allApps) {
             final Taclet tac = app.taclet();
+            final InitConfig initConfig = Objects.requireNonNull(proof.getInitConfig(),
+                "one step simplification requires the proof's init config");
+            // The justification may legitimately be absent (e.g. for built-in rules without a
+            // registered justification); such taclets are simply not eligible for one-step
+            // simplification, mirroring the long-standing behavior of skipping them.
+            final @Nullable RuleJustification justification =
+                initConfig.getJustifInfo().getJustification(tac);
+            final @Nullable ApplicationRestriction restriction = tac.applicationRestriction();
             if (!(tac instanceof RewriteTaclet) || !tac.hasReplaceWith()
                     || !tac.assumesSequent().isEmpty() || tac.goalTemplates().size() != 1
                     || !tac.goalTemplates().head().sequent().isEmpty() || !tac.varsNew().isEmpty()
@@ -256,7 +264,8 @@ public final class OneStepSimplifier implements BuiltInRule {
                     // some rule applications are missing.
                     for (Goal g : lastProof.allGoals()) {
                         g.ruleAppIndex().addNoPosTacletApp(appsTakenOver);
-                        g.getRuleAppManager().clearCache();
+                        Objects.requireNonNull(g.getRuleAppManager(),
+                            "each goal must have a rule app manager").clearCache();
                         g.ruleAppIndex().clearIndexes();
                     }
                 }
@@ -286,7 +295,9 @@ public final class OneStepSimplifier implements BuiltInRule {
     private @Nullable SequentFormula simplifyPos(Goal goal,
             Services services,
             PosInOccurrence pos,
-            int indexNr, Protocol protocol) {
+            int indexNr, @Nullable Protocol protocol) {
+        final TacletIndex[] currentIndices = Objects.requireNonNull(indices,
+            "the OSS indices must be set while simplifying");
         final ImmutableList<NoPosTacletApp> apps =
             indices[indexNr].getRewriteTaclet(pos, TacletFilter.TRUE, services);
         for (TacletApp app : apps) {
@@ -345,7 +356,9 @@ public final class OneStepSimplifier implements BuiltInRule {
             PosInOccurrence pos,
             int indexNr, @Nullable Protocol protocol) {
         final JTerm term = (JTerm) pos.subTerm();
-        final GenerationalCache<JTerm, JTerm> cache = notSimplifiableCaches[indexNr];
+        final GenerationalCache<JTerm, JTerm> cache =
+            Objects.requireNonNull(notSimplifiableCaches,
+                "the OSS caches must be set while simplifying")[indexNr];
         if (cache.get(term) != null) {
             return null;
         }
@@ -396,7 +409,9 @@ public final class OneStepSimplifier implements BuiltInRule {
             // missing)
             ImmutableList<TermLabel> labels =
                 TermLabelManager.instantiateLabels(new TermLabelState(), services, in, pos, this,
-                    ruleApp, goal, null, null, result);
+                    Objects.requireNonNull(ruleApp,
+                        "a replace-known step must be backed by a rule application"),
+                    goal, null, null, result);
             if (labels != null && !labels.isEmpty()) {
                 result = services.getTermBuilder().label(result, labels);
             }
@@ -451,13 +466,20 @@ public final class OneStepSimplifier implements BuiltInRule {
     private RuleApp makeReplaceKnownTacletApp(JTerm formula,
             boolean inAntecedent,
             PosInOccurrence pio) {
+        final Proof currentProof =
+            Objects.requireNonNull(lastProof, "no active OSS proof for a replace-known step");
+        final InitConfig initConfig =
+            Objects.requireNonNull(currentProof.getInitConfig(),
+                "the OSS proof must have an init config");
         FindTaclet taclet;
         if (pio.isInAntec()) {
-            taclet = (FindTaclet) lastProof.getInitConfig()
-                    .lookupActiveTaclet(new Name("replace_known_left"));
+            taclet = (FindTaclet) Objects.requireNonNull(
+                initConfig.lookupActiveTaclet(new Name("replace_known_left")),
+                "the taclet replace_known_left must be active");
         } else {
-            taclet = (FindTaclet) lastProof.getInitConfig()
-                    .lookupActiveTaclet(new Name("replace_known_right"));
+            taclet = (FindTaclet) Objects.requireNonNull(
+                initConfig.lookupActiveTaclet(new Name("replace_known_right")),
+                "the taclet replace_known_right must be active");
         }
 
         SVInstantiations svi = SVInstantiations.EMPTY_SVINSTANTIATIONS;
@@ -475,8 +497,9 @@ public final class OneStepSimplifier implements BuiltInRule {
         ImmutableList<AssumesFormulaInstantiation> ifInst = ImmutableList.nil();
         ifInst = ifInst.append(new AssumesFormulaInstDirect(pio.sequentFormula()));
         TacletApp ta = PosTacletApp.createPosTacletApp(taclet, svi, ifInst, applicatinPIO,
-            lastProof.getServices());
-        return ta;
+            currentProof.getServices());
+        return Objects.requireNonNull(ta,
+            "creating the replace-known taclet app must yield an application");
     }
 
     /**
@@ -498,7 +521,9 @@ public final class OneStepSimplifier implements BuiltInRule {
             return result;
         }
 
-        for (int i = 0; i < indices.length; i++) {
+        final TacletIndex[] currentIndices = Objects.requireNonNull(indices,
+            "the OSS indices must be set while simplifying");
+        for (int i = 0; i < currentIndices.length; i++) {
             PosInOccurrence pos =
                 new PosInOccurrence(cf, PosInTerm.getTopLevel(), inAntecedent);
             result = simplifyPosOrSub(goal, services, pos, i, protocol);
@@ -651,7 +676,8 @@ public final class OneStepSimplifier implements BuiltInRule {
 
         final Services services = goal.getOverlayServices();
 
-        final PosInOccurrence pos = ruleApp.posInOccurrence();
+        final PosInOccurrence pos = Objects.requireNonNull(ruleApp.posInOccurrence(),
+            "the OSS rule app must carry a position");
         assert pos != null && pos.isTopLevel();
 
         Protocol protocol = new Protocol();

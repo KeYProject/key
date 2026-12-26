@@ -181,7 +181,8 @@ public class SimpleSettingsPanel extends JPanel {
             @Override
             public @Nullable Color getBackground() {
                 JSpinner.DefaultEditor editor = (JSpinner.DefaultEditor) getEditor();
-                return editor.getTextField().getBackground();
+                return Objects.requireNonNull(editor.getTextField().getBackground(),
+                    "text field background");
             }
         };
         // spinner.setBackground(Color.WHITE); // without this, the background would be gray ...

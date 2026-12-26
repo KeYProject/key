@@ -175,7 +175,8 @@ public final class FramedByOwnershipFeature extends BinaryFeature {
         for (int i = firstParam; i < focus.arity(); i++) {
             paramTerms = paramTerms.append(focus.sub(i));
         }
-        final LocationVariable heap = services.getTypeConverter().getHeapLDT().getHeap();
+        final LocationVariable heap =
+            Objects.requireNonNull(services.getTypeConverter().getHeapLDT(), "heap LDT").getHeap();
         return contract.getDep(heap, false, heapTerm, selfTerm, paramTerms, null, services);
     }
 

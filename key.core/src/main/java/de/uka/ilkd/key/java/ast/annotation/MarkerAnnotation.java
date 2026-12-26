@@ -30,6 +30,6 @@ public class MarkerAnnotation extends Annotation {
 
     @Override
     public String toString() {
-        return "@" + type.getJavaType().toString();
+        return "@" + Objects.requireNonNull(type.getJavaType()).toString();
     }
 }

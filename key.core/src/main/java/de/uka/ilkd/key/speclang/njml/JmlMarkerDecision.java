@@ -94,6 +94,10 @@ public class JmlMarkerDecision {
      * @return true if lexer is at a comment, and not in front of a JML specification.
      */
     public boolean isComment(String expectedCommentStart) {
+        // the stream-based test requires the lexer; a missing lexer is an inconsistent state in
+        // which the previous code crashed with an NPE
+        final JmlLexer lexer =
+            Objects.requireNonNull(this.lexer, "lexer of the JML marker decision");
         int mark = lexer._input.mark();
         int startPos = lexer._input.index();
 

@@ -316,7 +316,10 @@ public abstract class LemmaGenerationAction extends MainWindowAction {
                     if (p != null || addAxioms) {
                         // add only the taclets to the goals if
                         // the proof obligations were added successfully.
-                        ImmutableList<Taclet> base = proof.getInitConfig().getTaclets();
+                        InitConfig initConfig =
+                            Objects.requireNonNull(proof.getInitConfig(),
+                                "No initial configuration for proof.");
+                        ImmutableList<Taclet> base = initConfig.getTaclets();
                         base = base.prependReverse(taclets);
                         proof.getInitConfig().setTaclets(base);
                         for (Taclet taclet : taclets) {

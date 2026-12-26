@@ -122,7 +122,8 @@ public class ProofScriptWorker extends SwingWorker<@Nullable Object, ProofScript
                 if (exec.command().startsWith("'echo ")) {
                     continue;
                 }
-                URI fileUri = exec.location().getFileUri();
+                final var location = java.util.Objects.requireNonNull(exec.location());
+                URI fileUri = location.getFileUri();
                 if (fileUri != null) {
                     message.append(fileUri).append(":");
                 }

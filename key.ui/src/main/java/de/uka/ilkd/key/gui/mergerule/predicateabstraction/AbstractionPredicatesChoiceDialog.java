@@ -374,11 +374,18 @@ public class AbstractionPredicatesChoiceDialog extends JDialog {
                 }
 
                 try {
+                    // the guards are crash-equivalent: with a null goal (test runs without a
+                    // proof) or after cancellation, the NPE is caught and displayed as before
+                    final Goal currentGoal =
+                        Objects.requireNonNull(goal, "No goal available for parsing.");
                     final AbstractionPredicate pred =
                         parsePredicate(currInput, goal.getLocalNamespaces());
                     abstrPredProblemsListData.clear();
 
-                    if (registeredPredicates.contains(pred)) {
+                    final ArrayList<AbstractionPredicate> predicates =
+                        Objects.requireNonNull(registeredPredicates,
+                            "registered predicates are cleared when the dialog is cancelled");
+                    if (predicates.contains(pred)) {
                         abstrPredProblemsListData.add("Predicate is already registered");
                     }
                 } catch (Exception e) {
@@ -672,7 +679,8 @@ public class AbstractionPredicatesChoiceDialog extends JDialog {
                         (DefaultListCellRenderer) super.getListCellRendererComponent(list, value,
                             index, isSelected, cellHasFocus);
                     result.setText(abstrPredToStringRepr(
-                        (Optional<AbstractPredicateAbstractionDomainElement>) value));
+                        (Optional<AbstractPredicateAbstractionDomainElement>) Objects
+                                .requireNonNull(value, "the predicate list has no null entries")));
                     return result;
                 }
             });
@@ -708,7 +716,8 @@ public class AbstractionPredicatesChoiceDialog extends JDialog {
                             isSelected, hasFocus, row, column);
                     @SuppressWarnings("unchecked")
                     final Optional<AbstractPredicateAbstractionDomainElement> maybeDomElem = //
-                        (Optional<AbstractPredicateAbstractionDomainElement>) value;
+                        (Optional<AbstractPredicateAbstractionDomainElement>) Objects
+                                .requireNonNull(value, "the predicate table has no null entries");
                     result.setText(abstrPredToStringRepr(maybeDomElem));
                     return result;
                 }

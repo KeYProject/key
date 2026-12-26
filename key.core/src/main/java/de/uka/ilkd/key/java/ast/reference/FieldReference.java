@@ -187,7 +187,8 @@ public class FieldReference extends VariableReference
      * are there "dots" in the prefix?
      */
     public boolean isSingleDeref() {
-        return prefix.getReferencePrefix() == null;
+        final ReferencePrefix p = Objects.requireNonNull(prefix, "no reference prefix");
+        return p.getReferencePrefix() == null;
     }
 
 }

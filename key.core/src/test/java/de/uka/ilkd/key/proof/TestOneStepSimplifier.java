@@ -16,7 +16,8 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 public class TestOneStepSimplifier {
-    public static final Path testCaseDirectory = FindResources.getTestCasesDirectory();
+    public static final Path testCaseDirectory = Objects
+            .requireNonNull(FindResources.getTestCasesDirectory(), "test cases must be available");
 
     @Test
     void loadWithRestriction() throws ProblemLoaderException {
@@ -26,8 +27,8 @@ public class TestOneStepSimplifier {
         // old proofs still load)
         KeYEnvironment<DefaultUserInterfaceControl> env =
             KeYEnvironment.load(testCaseDirectory.resolve("ossRestriction.proof"));
-        Assertions.assertNotNull(env.getLoadedProof());
-        Assertions.assertTrue(env.getLoadedProof().closed());
+        Assertions.assertTrue(
+            Objects.requireNonNull(env.getLoadedProof(), "loading must produce a proof").closed());
         env.dispose();
     }
 }

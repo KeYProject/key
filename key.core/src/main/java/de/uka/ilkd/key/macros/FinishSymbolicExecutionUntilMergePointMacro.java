@@ -110,7 +110,9 @@ public class FinishSymbolicExecutionUntilMergePointMacro extends StrategyProofMa
         blockElems.clear();
         alreadySeen.clear();
 
-        return new FilterSymbexStrategy(proof.getActiveStrategy());
+        // The active strategy is configured and set before createStrategy() runs; without it
+        // the symbolic execution below would have nothing to steer rule application.
+        return new FilterSymbexStrategy(Objects.requireNonNull(proof.getActiveStrategy()));
     }
 
     @Override
@@ -146,7 +148,9 @@ public class FinishSymbolicExecutionUntilMergePointMacro extends StrategyProofMa
 
             // Undo until a break condition is the first active statement again.
             while (!hasBreakPoint(lastNode.sequent().succedent())) {
-                lastNode = lastNode.parent();
+                // Climbing towards the root; an absent parent would equally have crashed the
+                // old code path (pruneProof(null)), so requireNonNull preserves the crash shape.
+                lastNode = Objects.requireNonNull(lastNode.parent());
                 proof.pruneProof(lastNode);
             }
 

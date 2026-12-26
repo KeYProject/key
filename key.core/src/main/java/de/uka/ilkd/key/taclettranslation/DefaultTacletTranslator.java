@@ -212,7 +212,7 @@ public class DefaultTacletTranslator extends AbstractSkeletonGenerator {
     }
 
     private int getPolarity(RewriteTaclet rwTaclet) {
-        var restr = rwTaclet.applicationRestriction();
+        ApplicationRestriction restr = Objects.requireNonNull(rwTaclet.applicationRestriction());
         if (restr.matches(ApplicationRestriction.ANTECEDENT_POLARITY)) {
             return -1;
         } else if (restr.matches(ApplicationRestriction.SUCCEDENT_POLARITY)) {

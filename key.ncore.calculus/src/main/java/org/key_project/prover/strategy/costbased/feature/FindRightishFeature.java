@@ -44,8 +44,7 @@ public class FindRightishFeature implements Feature {
         final PIOPathIterator it = pos.iterator();
 
         while (it.next() != -1) {
-            final Term subTerm = it.getSubTerm();
-            assert subTerm != null : "@AssumeAssertion(nullness): subterm should not be null";
+            final Term subTerm = Objects.requireNonNull(it.getSubTerm());
             final var op = subTerm.op();
             final int index = it.getChild();
             if (index == 0 && op == add || index == 1 && op == equals) {

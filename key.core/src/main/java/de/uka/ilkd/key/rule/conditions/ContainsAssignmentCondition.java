@@ -76,7 +76,10 @@ public class ContainsAssignmentCondition extends VariableConditionAdapter {
         if (instCandidate instanceof JTerm) {
             return true;
         } else {
-            pe = (ProgramElement) instCandidate;
+            // the schema variable must be instantiated with a program element here; a {@code null}
+            // instantiation would NPE in the visitor below, so fail fast with the same outcome
+            pe = Objects.requireNonNull((ProgramElement) instCandidate,
+                "no program element instantiation for " + var);
         }
 
         final ContainsAssignment visitor = new ContainsAssignment(pe, services);

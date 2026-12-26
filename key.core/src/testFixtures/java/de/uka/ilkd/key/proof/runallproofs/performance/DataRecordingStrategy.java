@@ -44,6 +44,14 @@ class DataRecordingStrategy extends JavaCardDLStrategy {
             new FunctionPerformanceData(instantiateAppDataDir, dataRecordingTestFile);
     }
 
+    private static StrategyProperties strategyPropertiesOf(Proof proof) {
+        ProofSettings settings = Objects.requireNonNull(
+            Objects.requireNonNull(proof.getInitConfig(), "init config of the proof")
+                    .getSettings(),
+            "settings of the init config");
+        return settings.getStrategySettings().getActiveStrategyProperties();
+    }
+
     @Override
     public @NonNull RuleAppCost computeCost(
             @NonNull RuleApp app, @NonNull PosInOccurrence pio,

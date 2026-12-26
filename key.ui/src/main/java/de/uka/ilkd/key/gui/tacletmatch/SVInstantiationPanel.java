@@ -228,7 +228,9 @@ public class SVInstantiationPanel extends JPanel {
                         event.acceptDrop(DnDConstants.ACTION_MOVE);
                         PosInSequent pis = (PosInSequent) t.getTransferData(
                             PosInSequentTransferable.POS_IN_SEQUENT_TRANSFER);
-                        JTerm term = (JTerm) pis.getPosInOccurrence().subTerm();
+                        var pio = Objects.requireNonNull(pis.getPosInOccurrence(),
+                            "the dropped term has a position in the sequent");
+                        JTerm term = (JTerm) pio.subTerm();
                         insertAtCaret(field.area, printTerm(term));
                         event.getDropTargetContext().dropComplete(true);
                     } else if (t.isDataFlavorSupported(DataFlavor.stringFlavor)) {
@@ -275,7 +277,7 @@ public class SVInstantiationPanel extends JPanel {
                 // empty/unfocused
                 if (getText().isEmpty() && !isFocusOwner()) {
                     g.setColor(TmStyle.muted());
-                    g.setFont(getFont());
+                    g.setFont(Objects.requireNonNull(getFont(), "the field has a font"));
                     Insets in = getInsets();
                     g.drawString("drop a term or type…", in.left + 1,
                         in.top + g.getFontMetrics().getAscent());

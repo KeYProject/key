@@ -25,7 +25,8 @@ public class Guard extends JavaNonTerminalProgramElement implements IGuard {
     }
 
     public Guard(ExtList children) {
-        expr = children.get(Expression.class);
+        expr = Objects.requireNonNull(children.get(Expression.class),
+            "a guard requires an expression");
     }
 
     public Guard(@Nullable PositionInfo pi, @Nullable List<Comment> o1, Expression expression) {

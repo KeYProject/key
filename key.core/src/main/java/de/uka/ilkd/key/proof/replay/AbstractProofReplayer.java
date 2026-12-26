@@ -82,7 +82,7 @@ public abstract class AbstractProofReplayer {
      */
     protected @Nullable ImmutableList<Goal> reApplyRuleApp(Node node, Goal openGoal)
             throws IntermediateProofReplayer.BuiltInConstructionException {
-        RuleApp ruleApp = node.getAppliedRuleApp();
+        RuleApp ruleApp = Objects.requireNonNull(node.getAppliedRuleApp());
         ImmutableList<Goal> nextGoals;
         if (ruleApp.rule() instanceof BuiltInRule) {
             IBuiltInRuleApp builtInRuleApp = constructBuiltinApp(node, openGoal);
@@ -110,7 +110,7 @@ public abstract class AbstractProofReplayer {
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private IBuiltInRuleApp constructBuiltinApp(Node originalStep, Goal currGoal)
             throws IntermediateProofReplayer.BuiltInConstructionException {
-        final RuleApp ruleApp = originalStep.getAppliedRuleApp();
+        final RuleApp ruleApp = Objects.requireNonNull(originalStep.getAppliedRuleApp());
         final String ruleName = ruleApp.rule().displayName();
 
         Contract currContract = null;
@@ -164,14 +164,22 @@ public abstract class AbstractProofReplayer {
 
             if (currContract instanceof OperationContract) {
                 var rule = proof.getServices().getProfile().getUseOperationContractRule();
-                contractApp = rule.createApp(pos).setContract(currContract);
+                contractApp = rule.createApp(Objects.requireNonNull(pos))
+                        .setContract(currContract);
             } else {
                 var rule = proof.getServices().getProfile().getUseDependencyContractRule();
-                // copy over the mysterious "step"
-                PosInOccurrence step =
-                    findInNewSequent(((UseDependencyContractApp<?>) ruleApp).step(),
-                        currGoal.sequent());
-                contractApp = rule.createApp(pos).setContract(currContract).setStep(step);
+                // an applied dependency-contract application always records the "step"; slicing
+                // may fail to locate it in the new sequent, in which case the application stays
+                // incomplete for tryToInstantiate to recompute the step later
+                PosInOccurrence step = findInNewSequent(
+                    Objects.requireNonNull(((UseDependencyContractApp<?>) ruleApp).step()),
+                    currGoal.sequent());
+                UseDependencyContractApp<?> dependencyApp =
+                    rule.createApp(Objects.requireNonNull(pos)).setContract(currContract);
+                contractApp = dependencyApp;
+                if (step != null) {
+                    contractApp = dependencyApp.setStep(step);
+                }
             }
 
             if (contractApp.check(currGoal.proof().getServices()) == null) {
@@ -188,7 +196,7 @@ public abstract class AbstractProofReplayer {
         }
 
         final ImmutableSet<IBuiltInRuleApp> ruleApps = IntermediateProofReplayer.collectAppsForRule(
-            ruleName, currGoal, pos);
+            ruleName, currGoal, Objects.requireNonNull(pos));
         if (ruleApps.size() != 1) {
             if (ruleApps.size() < 1) {
                 throw new IntermediateProofReplayer.BuiltInConstructionException(
@@ -286,8 +294,8 @@ public abstract class AbstractProofReplayer {
         }
 
         SVInstantiations instantantions = originalTacletApp.instantiations();
-        ourApp = IntermediateProofReplayer.constructInsts(ourApp, currGoal,
-            getInterestingInstantiations(instantantions), services);
+        ourApp = IntermediateProofReplayer.constructInsts(Objects.requireNonNull(ourApp),
+            currGoal, getInterestingInstantiations(instantantions), services);
 
         ImmutableList<AssumesFormulaInstantiation> ifFormulaList = ImmutableList.nil();
         List<Pair<PosInOccurrence, Boolean>> oldFormulas = RuleAppUtil

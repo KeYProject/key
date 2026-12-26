@@ -104,7 +104,7 @@ public abstract class LDT extends AbstractLDT {
      * Returns the sort associated with the LDT.
      */
     public final Sort targetSort() {
-        return sort;
+        return Objects.requireNonNull(sort, "LDT " + name() + " not found");
     }
 
     // -------------------------------------------------------------------------

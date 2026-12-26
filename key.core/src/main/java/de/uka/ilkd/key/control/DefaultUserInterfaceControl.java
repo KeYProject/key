@@ -75,7 +75,8 @@ public class DefaultUserInterfaceControl extends AbstractUserInterfaceControl {
         // TODO: Find out why the proof has to be registered. This method should just return null
         // and do nothing.
         initConfig.getServices().getSpecificationRepository().registerProof(proofOblInput,
-            proofList.getFirstProof());
+            Objects.requireNonNull(proofList.getFirstProof(),
+                "A loaded proof aggregate always contains a first proof"));
 
         // This has to be done to prive the proofList with the environment object.
         final ProofEnvironment env = new ProofEnvironment(initConfig);

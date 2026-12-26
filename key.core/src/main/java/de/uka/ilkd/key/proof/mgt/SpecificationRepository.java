@@ -144,7 +144,8 @@ public class SpecificationRepository {
             sb.append("_static_");
         }
 
-        for (KeYJavaType pType : obs.getParamTypes()) {
+        for (KeYJavaType pType : Objects.requireNonNull(obs.getParamTypes(),
+            "observer function has no parameter types")) {
             sb.append(pType.getFullName());
         }
 
@@ -224,7 +225,9 @@ public class SpecificationRepository {
     protected IObserverFunction getCanonicalFormForKJT(IObserverFunction obs, KeYJavaType kjt) {
         assert obs != null;
         assert kjt != null;
-        if (!(obs instanceof IProgramMethod pm) || obs.getContainerType().equals(kjt)) {
+        if (!(obs instanceof IProgramMethod pm)
+                || Objects.requireNonNull(obs.getContainerType(), "container type is required")
+                        .equals(kjt)) {
             return unlimitObs(obs);
         }
         if (pm.isConstructor()) {
@@ -233,15 +236,23 @@ public class SpecificationRepository {
         }
 
         // search through all locally available methods
-        final String name = pm.getMethodDeclaration().getName();
+        final String name = Objects.requireNonNull(pm.getMethodDeclaration(),
+            "method declaration of " + pm + " is null").getName();
         final int numParams = pm.getParameterDeclarationCount();
         final List<IProgramMethod> candidatePMs =
             services.getJavaInfo().getAllProgramMethods(kjt);
         outer: for (IProgramMethod candidatePM : candidatePMs) {
-            if (candidatePM.getMethodDeclaration().getName().equals(name)
+            final String candidateName = Objects.requireNonNull(
+                Objects.requireNonNull(candidatePM.getMethodDeclaration(),
+                    "method declaration of " + candidatePM + " is null").getName(),
+                "method declaration of " + candidatePM + " is null has no name");
+            if (candidateName.equals(name)
                     && candidatePM.getParameterDeclarationCount() == numParams) {
                 for (int i = 0; i < numParams; i++) {
-                    if (!candidatePM.getParameterType(i).equals(pm.getParameterType(i))) {
+                    if (!Objects.requireNonNull(candidatePM.getParameterType(i),
+                        "parameter type of " + candidatePM + " is null")
+                            .equals(Objects.requireNonNull(pm.getParameterType(i),
+                                "parameter type of " + pm + " is null"))) {
                         continue outer;
                     }
                 }
@@ -278,7 +289,9 @@ public class SpecificationRepository {
         final JavaInfo javaInfo = services.getJavaInfo();
         for (KeYJavaType sub : javaInfo.getAllSubtypes(kjt)) {
             assert sub != null;
-            final IProgramMethod subPM = (IProgramMethod) getCanonicalFormForKJT(pm, sub);
+            final IProgramMethod subPM = Objects.requireNonNull(
+                (IProgramMethod) getCanonicalFormForKJT(pm, sub),
+                "no canonical form for method " + pm + " in " + sub);
             result = result.prepend(new Pair<>(sub, subPM));
         }
 
@@ -353,7 +366,8 @@ public class SpecificationRepository {
         }
         RepresentsAxiom result = null;
         for (ClassAxiom ca : axioms.get(kjt)) {
-            if (ca instanceof RepresentsAxiom && (ca.getTarget().equals(ax.getTarget()))) {
+            if (ca instanceof RepresentsAxiom && (Objects.requireNonNull(ca.getTarget(),
+                "represents axiom has no target").equals(ax.getTarget()))) {
                 assert result == null : "More than one represents clause for " + ax.getTarget();
                 result = (RepresentsAxiom) ca;
             }
@@ -428,12 +442,14 @@ public class SpecificationRepository {
     protected void unregisterContract(Contract contract) {
         final KeYJavaType kjt = contract.getKJT();
         final Pair<KeYJavaType, IObserverFunction> tp = new Pair<>(kjt, contract.getTarget());
-        contracts.put(tp, contracts.get(tp).remove(contract));
+        contracts.put(tp, Objects.requireNonNull(contracts.get(tp),
+            "no contracts registered for " + tp).remove(contract));
         if (contract instanceof FunctionalOperationContract) {
             final Pair<KeYJavaType, IProgramMethod> tp2 =
                 new Pair<>(tp.first, (IProgramMethod) tp.second);
-            operationContracts.put(tp2,
-                operationContracts.get(tp2).remove((FunctionalOperationContract) contract));
+            operationContracts.put(tp2, Objects.requireNonNull(operationContracts.get(tp2),
+                "no operation contracts registered for " + tp2)
+                    .remove((FunctionalOperationContract) contract));
         }
         contractsByName.remove(contract.getName());
     }
@@ -587,8 +603,9 @@ public class SpecificationRepository {
      * Returns all registered (atomic) contracts for the passed target.
      */
     public ImmutableSet<Contract> getContracts(KeYJavaType kjt, IObserverFunction target) {
-        target =
-            getCanonicalFormForKJT(Objects.requireNonNull(target), Objects.requireNonNull(kjt));
+        target = Objects.requireNonNull(
+            getCanonicalFormForKJT(Objects.requireNonNull(target), Objects.requireNonNull(kjt)),
+            "no canonical form for target " + target + " in " + kjt);
         final Pair<KeYJavaType, IObserverFunction> pair = new Pair<>(kjt, target);
         final ImmutableSet<Contract> result = contracts.get(pair);
         return result == null ? DefaultImmutableSet.nil() : result;
@@ -599,7 +616,8 @@ public class SpecificationRepository {
      */
     public ImmutableSet<FunctionalOperationContract> getOperationContracts(KeYJavaType kjt,
             IProgramMethod pm) {
-        pm = (IProgramMethod) getCanonicalFormForKJT(pm, kjt);
+        pm = Objects.requireNonNull((IProgramMethod) getCanonicalFormForKJT(pm, kjt),
+            "no canonical form for operation " + pm + " in " + kjt);
         final Pair<KeYJavaType, IProgramMethod> pair = new Pair<>(kjt, pm);
         final ImmutableSet<FunctionalOperationContract> result = operationContracts.get(pair);
         return result == null ? DefaultImmutableSet.nil() : result;
@@ -705,7 +723,9 @@ public class SpecificationRepository {
                     .add(new Pair<>(contract.getKJT(), contract.getTarget()));
 
         registerContract(contract, impls);
-        if (!contractTargets.get(contract.getKJT()).contains(contract.getTarget())) {
+        if (!Objects.requireNonNull(contractTargets.get(contract.getKJT()),
+            "no contract targets registered for " + contract.getKJT())
+                .contains(contract.getTarget())) {
             throw new IllegalStateException(
                 "target " + contract.getTarget() + " missing for contract " + contract);
         }
@@ -743,7 +763,8 @@ public class SpecificationRepository {
             toCombine.toArray(new FunctionalOperationContract[toCombine.size()]);
         Arrays.sort(contractsArray, Comparator.comparing(SpecificationElement::getName));
 
-        return cf.union(contractsArray);
+        return Objects.requireNonNull(cf.union(contractsArray),
+            "cannot combine zero contracts");
     }
 
     /**
@@ -944,11 +965,15 @@ public class SpecificationRepository {
             // add query axioms for own class
             for (IProgramMethod pm : services.getJavaInfo().getAllProgramMethods(selfKjt)) {
                 if (!pm.isVoid() && !pm.isConstructor() && !pm.isImplicit() && !pm.isModel()) {
-                    pm = services.getJavaInfo().getToplevelPM(selfKjt, pm);
+                    pm = Objects.requireNonNull(
+                        services.getJavaInfo().getToplevelPM(selfKjt, pm),
+                        "no toplevel program method for " + pm);
 
                     var sb = new StringBuilder();
-                    for (KeYJavaType pd : pm.getParamTypes()) {
-                        sb.append(pd.getJavaType().getFullName());
+                    for (KeYJavaType pd : Objects.requireNonNull(pm.getParamTypes(),
+                        "no parameter types for " + pm)) {
+                        sb.append(Objects.requireNonNull(pd.getJavaType(),
+                            "no java type for parameter type " + pd).getFullName());
                         sb.append("_");
                     }
 
@@ -977,7 +1002,8 @@ public class SpecificationRepository {
                 final LocationVariable selfVar =
                     pm.isStatic() ? null : tb.selfVar(new TypeRef(kjt), false);
                 if (!pm.isVoid() && pm.isModel()) {
-                    pm = services.getJavaInfo().getToplevelPM(kjt, pm);
+                    pm = Objects.requireNonNull(services.getJavaInfo().getToplevelPM(kjt, pm),
+                        "no toplevel program method for " + pm);
                     ImmutableList<LocationVariable> paramVars = tb.paramVars(pm, false);
                     Map<LocationVariable, LocationVariable> atPreVars = new LinkedHashMap<>();
                     List<LocationVariable> heaps = HeapContext.getModifiableHeaps(services, false);
@@ -985,7 +1011,8 @@ public class SpecificationRepository {
                         atPreVars.put(heap,
                             tb.atPreVar(heap.name().toString(), heap.sort(), false));
                     }
-                    LocationVariable resultVar = tb.resultVar(pm, false);
+                    LocationVariable resultVar = Objects.requireNonNull(tb.resultVar(pm, false),
+                        "no result variable for model method " + pm);
 
                     // This assumes there is one operation contract for each
                     // model pm per class
@@ -1051,9 +1078,13 @@ public class SpecificationRepository {
                                 "Contract axiom for " + pm.getName() + " in " + kjt.getFullName(),
                                 pm,
                                 kjt, ModifierKind.PRIVATE, preFromContract,
-                                freePreFromContract,
-                                postFromContract, freePostFromContract, mbyFromContract, atPreVars,
-                                selfVar, resultVar, paramVars);
+                                Objects.requireNonNull(freePreFromContract,
+                                    "model method contract has no free pre"),
+                                Objects.requireNonNull(postFromContract,
+                                    "model method contract has no post"),
+                                Objects.requireNonNull(freePostFromContract,
+                                    "model method contract has no free post"),
+                                mbyFromContract, atPreVars, selfVar, resultVar, paramVars);
                             result = result.add(modelMethodContractAxiom);
                         }
                     }
@@ -1619,9 +1650,14 @@ public class SpecificationRepository {
         if (limited == null) {
             final String baseName =
                 ((ProgramElementName) obs.name()).getProgramName() + LIMIT_SUFFIX;
-            final Sort heapSort = services.getTypeConverter().getHeapLDT().targetSort();
-            limited = new ObserverFunction(baseName, obs.sort(), obs.getType(), heapSort,
-                obs.getContainerType(), obs.isStatic(), obs.getParamTypes(),
+            final Sort heapSort = Objects
+                    .requireNonNull(services.getTypeConverter().getHeapLDT(), "no heap LDT")
+                    .targetSort();
+            limited = new ObserverFunction(baseName, obs.sort(),
+                obs.getType(), heapSort,
+                Objects.requireNonNull(obs.getContainerType(), "no container type for " + obs),
+                obs.isStatic(),
+                Objects.requireNonNull(obs.getParamTypes(), "no parameter types for " + obs),
                 obs.getHeapCount(services), obs.getStateCount());
             unlimitedToLimited.put(obs, limited);
             limitedToUnlimited.put(limited, obs);
@@ -1719,7 +1755,8 @@ public class SpecificationRepository {
             final TermFactory termFactory = services.getTermFactory();
             final TermReplacementMap replacementMap = new TermReplacementMap(termFactory);
             if (self != null) {
-                replacementMap.replaceSelf(vars().selfVar, self, services);
+                replacementMap.replaceSelf(Objects.requireNonNull(vars().selfVar,
+                    "no self variable to resolve self in JML statement spec"), self, services);
             }
             replacementMap.replaceRemembranceLocalVariables(vars().atPreVars, vars().atPres,
                 services);
@@ -1727,7 +1764,7 @@ public class SpecificationRepository {
                 services);
             final OpReplacer replacer =
                 new OpReplacer(replacementMap, termFactory, services.getProof());
-            return replacer.replace(term);
+            return Objects.requireNonNull(replacer.replace(term), "no replacement for " + term);
         }
 
         /**
@@ -1747,12 +1784,19 @@ public class SpecificationRepository {
             var replacementMap = new TermReplacementMap(termFactory);
             replacementMap.replaceRemembranceLocalVariables(vars.atPreVars, atPres, services);
             var replacer = new OpReplacer(replacementMap, termFactory, services.getProof());
-            var newTerms = terms().map(replacer::replace);
-            return new JmlStatementSpec(
-                new ProgramVariableCollection(vars.selfVar, vars.paramVars, vars.resultVar,
-                    vars.excVar,
-                    vars.atPreVars, atPres, vars.atBeforeVars, vars.atBefores),
-                newTerms);
+            var newTerms = terms()
+                    .<JTerm>map(t -> Objects.requireNonNull(replacer.replace(t),
+                        "no replacement for " + t));
+            var newVars = new ProgramVariableCollection();
+            newVars.selfVar = vars.selfVar;
+            newVars.paramVars = vars.paramVars;
+            newVars.resultVar = vars.resultVar;
+            newVars.excVar = vars.excVar;
+            newVars.atPreVars = vars.atPreVars;
+            newVars.atPres = atPres;
+            newVars.atBeforeVars = vars.atBeforeVars;
+            newVars.atBefores = vars.atBefores;
+            return new JmlStatementSpec(newVars, newTerms);
         }
     }
 

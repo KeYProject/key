@@ -94,6 +94,11 @@ public class MergeRuleBuiltInRuleApp extends AbstractBuiltInRuleApp<MergeRule> {
         // merging is still possible, but then this method shouldn't be called
         // (completion task is done by the corresponding visual dialogs).
 
+        // The inherited pio field is declared nullable, but an application reaching this method
+        // (a merge point is the active statement) always carries a position; guard it once and
+        // shadow the field with the non-null local for all subsequent uses.
+        final PosInOccurrence pio = Objects.requireNonNull(this.pio);
+
         final ImmutableList<MergePartner> mergePartners =
             MergeRule.findPotentialMergePartners(goal, pio);
 
@@ -139,7 +144,7 @@ public class MergeRuleBuiltInRuleApp extends AbstractBuiltInRuleApp<MergeRule> {
         if (concreteRule.requiresDistinguishablePathConditions()
                 || concreteRule instanceof MergeWithLatticeAbstraction) {
             ImmutableList<SymbolicExecutionState> allStates = ImmutableList.nil();
-            allStates = allStates.prepend(mergePartnerStates);
+            allStates = allStates.prepend(Objects.requireNonNull(mergePartnerStates));
             allStates = allStates.prepend(thisSEState.toSymbolicExecutionState());
 
             for (SymbolicExecutionState state1 : allStates) {
@@ -185,7 +190,8 @@ public class MergeRuleBuiltInRuleApp extends AbstractBuiltInRuleApp<MergeRule> {
     public void setMergeNode(Node mergeNode) {
         this.mergeNode = mergeNode;
         this.thisSEState =
-            MergeRuleUtils.sequentToSETriple(mergeNode, super.pio, mergeNode.proof().getServices());
+            MergeRuleUtils.sequentToSETriple(mergeNode, Objects.requireNonNull(super.pio),
+                mergeNode.proof().getServices());
     }
 
     public void setDistinguishingFormula(JTerm distForm) {

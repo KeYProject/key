@@ -123,8 +123,10 @@ final class ArgumentAtoms {
         this.services = services;
         observerTerm = arguments.term();
         numbers = new IntegerTerms(services);
-        heapSort = services.getTypeConverter().getHeapLDT().targetSort();
-        fieldSort = services.getTypeConverter().getHeapLDT().getFieldSort();
+        final var heapLDT =
+            Objects.requireNonNull(services.getTypeConverter().getHeapLDT(), "heap LDT");
+        heapSort = heapLDT.targetSort();
+        fieldSort = heapLDT.getFieldSort();
         objectSort = services.getJavaInfo().objectSort();
         trueConstant = services.getTermBuilder().TRUE().op();
     }

@@ -52,7 +52,8 @@ public class LabeledStatement extends JavaStatement
         super(children, pos);
         name = label;
 
-        body = children.get(Statement.class);
+        body = Objects.requireNonNull(children.get(Statement.class),
+            "labeled statement needs a body statement");
         firstActiveChildPos = body instanceof StatementBlock
                 ? ((StatementBlock) body).isEmpty() ? PosInProgram.TOP : PosInProgram.ONE_ZERO
                 : PosInProgram.ONE;

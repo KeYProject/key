@@ -255,7 +255,10 @@ public class NoPosTacletApp extends TacletApp {
 
         MatchResultInfo res;
         if (taclet() instanceof final FindTaclet findTaclet) {
-            res = findTaclet.getMatcher().matchFind(termToBeMatched, mc, services);
+            res = Objects.requireNonNull(findTaclet.getMatcher(),
+                "taclet has no initialized matcher")
+                    .matchFind(Objects.requireNonNull(termToBeMatched,
+                        "no term to match and no position given"), mc, services);
             // the following check will partly be repeated within the
             // constructor; this could be optimised
             if (res == null || !checkVarCondNotFreeIn(findTaclet,
@@ -295,7 +298,8 @@ public class NoPosTacletApp extends TacletApp {
         }
 
         if (taclet() instanceof RewriteTaclet rewriteTaclet) {
-            mc = rewriteTaclet.checkPrefix(pos, mc);
+            mc = rewriteTaclet.checkPrefix(
+                Objects.requireNonNull(pos, "rewrite taclet requires the position"), mc);
         }
 
         return mc;

@@ -56,7 +56,10 @@ public class ArrayDeclaration extends TypeDeclaration implements ArrayType {
     }
 
     private static ExtList addLength(ExtList children, KeYJavaType superType) {
-        children.add(((SuperArrayDeclaration) superType.getJavaType()).length());
+        final SuperArrayDeclaration superArray = (SuperArrayDeclaration) Objects.requireNonNull(
+            superType.getJavaType(), "no Java type for array super type");
+        children.add(Objects.requireNonNull(superArray.length(),
+            "arrays always have a length field"));
         return children;
     }
 
@@ -67,7 +70,8 @@ public class ArrayDeclaration extends TypeDeclaration implements ArrayType {
      *        an ExtList with the basetype and member declarations of this type
      */
     public ArrayDeclaration(ExtList children, TypeReference baseType, KeYJavaType superType) {
-        this(children, baseType, createName(baseType), superType);
+        this(children, baseType, Objects.requireNonNull(createName(baseType),
+            "base type must be a valid Java type"), superType);
     }
 
     /**
@@ -93,7 +97,10 @@ public class ArrayDeclaration extends TypeDeclaration implements ArrayType {
     }
 
     public FieldDeclaration length() {
-        return ((SuperArrayDeclaration) superType.getJavaType()).length();
+        final SuperArrayDeclaration superArray =
+            (SuperArrayDeclaration) Objects.requireNonNull(superType.getJavaType(),
+                "no Java type for array super type");
+        return Objects.requireNonNull(superArray.length(), "arrays always have a length field");
     }
 
     /**
@@ -189,7 +196,8 @@ public class ArrayDeclaration extends TypeDeclaration implements ArrayType {
      * computes the dimension of this array
      */
     private int dimension() {
-        Type javaType = baseType.getKeYJavaType().getJavaType();
+        Type javaType = Objects.requireNonNull(baseType.getKeYJavaType(),
+            "no KeYJavaType for base type").getJavaType();
         if (javaType instanceof ArrayType) {
             return 1 + ((ArrayType) javaType).getDimension();
         } else {
@@ -199,7 +207,8 @@ public class ArrayDeclaration extends TypeDeclaration implements ArrayType {
 
     public static @Nullable ProgramElementName createName(TypeReference basetype) {
 
-        Type javaBasetype = basetype.getKeYJavaType().getJavaType();
+        Type javaBasetype = Objects.requireNonNull(basetype.getKeYJavaType(),
+            "no KeYJavaType for base type").getJavaType();
 
         if (javaBasetype == null) {
             // entered only if base type is class type
@@ -221,7 +230,11 @@ public class ArrayDeclaration extends TypeDeclaration implements ArrayType {
     public String getAlternativeNameRepresentation() {
         if (altNameRepresentation == null) {
             final StringBuilder alt = new StringBuilder();
-            Type baseType = this.baseType.getKeYJavaType().getJavaType();
+            final Type baseType = Objects.requireNonNull(
+                Objects.requireNonNull(this.baseType.getKeYJavaType(),
+                    "no KeYJavaType for base type")
+                        .getJavaType(),
+                "no Java type for base type");
 
             if (baseType instanceof ArrayType) {
                 alt.append(((ArrayType) baseType).getAlternativeNameRepresentation());
@@ -261,7 +274,7 @@ public class ArrayDeclaration extends TypeDeclaration implements ArrayType {
      * toString
      */
     public String toString() {
-        return name.toString().intern();
+        return java.util.Objects.requireNonNull(name).toString().intern();
     }
 
 }

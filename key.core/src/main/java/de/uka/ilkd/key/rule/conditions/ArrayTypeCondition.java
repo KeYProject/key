@@ -57,10 +57,12 @@ public final class ArrayTypeCondition extends VariableConditionAdapter {
         if (candidate instanceof JTerm termCandidate) {
             s = termCandidate.sort();
         } else if (candidate instanceof Expression candidateExpression) {
-            s = candidateExpression.getKeYJavaType(services, svInst.getExecutionContext())
-                    .getSort();
+            s = Objects.requireNonNull(
+                candidateExpression.getKeYJavaType(services, svInst.getExecutionContext()),
+                "no KeYJavaType for expression candidate").getSort();
         } else if (candidate instanceof TypeReference candidateTypeReference) {
-            s = candidateTypeReference.getKeYJavaType().getSort();
+            s = Objects.requireNonNull(candidateTypeReference.getKeYJavaType(),
+                "no KeYJavaType for type-reference candidate").getSort();
         }
 
         if (s == null) {

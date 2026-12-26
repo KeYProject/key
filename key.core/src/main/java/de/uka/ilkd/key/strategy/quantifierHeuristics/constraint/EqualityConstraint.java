@@ -170,7 +170,7 @@ public class EqualityConstraint implements Constraint {
                 t = instantiate(t, services);
             }
 
-            instantiationCache.put(p_mv, t);
+            Objects.requireNonNull(instantiationCache, "instantiation cache").put(p_mv, t);
         }
 
         return t;
@@ -573,7 +573,7 @@ public class EqualityConstraint implements Constraint {
             // cycle
             return TOP;
         } else if (map.containsKey(mv)) {
-            return unifyHelp(valueOf(mv), t, modifyThis, services);
+            return unifyHelp(Objects.requireNonNull(valueOf(mv)), t, modifyThis, services);
         }
 
         final EqualityConstraint newConstraint = getMutableConstraint(modifyThis);
@@ -764,8 +764,8 @@ public class EqualityConstraint implements Constraint {
                     return true;
                 }
             } else {
-                if (map.containsKey(metavariable)
-                        && hasCycle(mv, getDirectInstantiation(metavariable), services)) {
+                if (map.containsKey(metavariable) && hasCycle(mv,
+                    Objects.requireNonNull(getDirectInstantiation(metavariable)), services)) {
                     return true;
                 }
             }

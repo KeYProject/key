@@ -38,7 +38,8 @@ public class OpenFileAction extends MainWindowAction {
         int result = fc.showOpenDialog(mainWindow);
 
         if (result == JFileChooser.APPROVE_OPTION) {
-            Path file = fc.getSelectedFile().toPath();
+            Path file = Objects.requireNonNull(fc.getSelectedFile(),
+                "an approved selection has a file").toPath();
 
             // special case proof bundles -> allow to select the proof to load
             if (ProofSelectionDialog.isProofBundle(file)) {

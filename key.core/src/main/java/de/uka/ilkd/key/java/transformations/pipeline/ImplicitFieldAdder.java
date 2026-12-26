@@ -210,7 +210,8 @@ public class ImplicitFieldAdder extends JavaTransformerAbstract {
             // then just in one
             // strangely, the effect is not measurable for e.g. the class init. fields...
             for (final var v : vars) {
-                Type type = services.getType(v.getType());
+                Type type = Objects.requireNonNull(services.getType(v.getType()),
+                    "captured variable must have a materializable type");
                 td.addMember(createImplicitField(
                     type, // TODO weigl check for arrays&co.
                     PipelineConstants.FINAL_VAR_PREFIX + v.getName(), false, true));

@@ -29,7 +29,9 @@ class Issue1253Test {
 
     @BeforeAll
     static void load() throws Exception {
-        Path dir = Paths.get(Issue1253Test.class.getResource("/testcase/issues/1253").toURI());
+        Path dir = Paths.get(Objects.requireNonNull(
+            Issue1253Test.class.getResource("/testcase/issues/1253"),
+            "the testcase directory must be on the classpath").toURI());
         assertTrue(Files.isDirectory(dir), "missing testcase directory: " + dir);
         env = KeYEnvironment.load(dir, null, null, null);
     }

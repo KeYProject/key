@@ -53,7 +53,7 @@ public class Else extends BranchImp {
 
 
     public SourceElement getLastElement() {
-        return body.getLastElement();
+        return Objects.requireNonNull(body, "else body must not be null").getLastElement();
     }
 
     /**

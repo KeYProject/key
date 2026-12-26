@@ -129,7 +129,10 @@ public abstract class SMTTestCommons {
         ProofAggregate result = null;
         try {
             KeYUserProblemFile po =
-                new KeYUserProblemFile(file.getFileName().toString(), file, null, pro);
+                new KeYUserProblemFile(
+                    Objects.requireNonNull(file.getFileName(), "a problem file has a name")
+                            .toString(),
+                    file, null, pro);
             if (initializer == null) {
                 initializer = new ProblemInitializer(po.getProfile());
             }
@@ -140,6 +143,7 @@ public abstract class SMTTestCommons {
         } catch (Exception e) {
             fail("Error while loading problem file " + file + ":\n\n" + e.getMessage());
         }
-        return result;
+        return Objects.requireNonNull(result, "a successfully loaded proof aggregate");
+
     }
 }

@@ -30,8 +30,7 @@ public class EqTermFeature extends BinaryTermFeature {
 
     @Override
     protected boolean filter(Term term, MutableState mState, LogicServices services) {
-        final Term patternTerm = pattern.getContent(mState);
-        assert patternTerm != null : "@AssumeAssertion(nullness): pattern should not be null";
+        final Term patternTerm = Objects.requireNonNull(pattern.getContent(mState));
         return equalsProp.equalsModThisProperty(term, patternTerm);
     }
 }

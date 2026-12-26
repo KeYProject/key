@@ -136,7 +136,9 @@ public class ApplyScriptsMacro extends AbstractProofMacro {
          */
         JTerm resolve(Map<LocationVariable, JFunction> obtainMap, Services services) {
             OpReplacer pvr = new OpReplacer(obtainMap, services.getTermFactory());
-            JTerm result = pvr.replace(term);
+            // replace yields null only for a null input (see OpReplacer.replace); this term is a
+            // non-null record component and the obtain map holds no whole-term keys.
+            JTerm result = Objects.requireNonNull(pvr.replace(term));
             assertNoObtainVarsLeft(result, obtainMap);
             return result;
         }
@@ -236,7 +238,10 @@ public class ApplyScriptsMacro extends AbstractProofMacro {
             listener.taskStarted(new DefaultTaskStartedInfo(TaskStartedInfo.TaskKind.Other,
                 "Running attached script from goal " + goal.node().serialNr(), 0));
 
-            KeyAst.JMLProofScript proofScript = jmlAssert.getAssertionProof();
+            // getJmlAssert only returns a non-null assertion after checking that the assertion
+            // proof exists (see getJmlAssert), so the proof script is always present here.
+            KeyAst.JMLProofScript proofScript =
+                Objects.requireNonNull(jmlAssert.getAssertionProof());
             Map<ParserRuleContext, JTerm> termMap =
                 getTermMap(jmlAssert, getJavaBlock(goal), proof.getServices());
             // We heavily rely on that variables have been computed before, otherwise this will
@@ -320,7 +325,9 @@ public class ApplyScriptsMacro extends AbstractProofMacro {
     private JTerm correctSelfVar(int index, JavaBlock javaBlock,
             SpecificationRepository.JmlStatementSpec spec, Services services) {
         final MethodFrame frame = JavaTools.getInnermostMethodFrame(javaBlock, services);
-        final JTerm self = MiscTools.getSelfTerm(frame, services);
+        // The java block of a method-body goal always has an innermost method frame; getSelfTerm
+        // dereferences the frame, so a null frame would have raised an NPE here regardless.
+        final JTerm self = MiscTools.getSelfTerm(Objects.requireNonNull(frame), services);
         return spec.getTerm(services, self, index);
 
     }
@@ -422,7 +429,9 @@ public class ApplyScriptsMacro extends AbstractProofMacro {
                     value = update.replace((JTerm) value);
                 }
             }
-            named.put(argName, value);
+            // ScriptCommandAst rejects null argument values (see its javadoc); a missing map
+            // entry is the only source of null here and would break script execution anyway.
+            named.put(argName, Objects.requireNonNull(value));
         }
 
         return new ScriptCommandAst("__obtain", named, List.of(), Location.fromToken(ctx.start));
@@ -444,6 +453,9 @@ public class ApplyScriptsMacro extends AbstractProofMacro {
                     value = update.replace((JTerm) value);
                 }
             }
+            // ScriptCommandAst rejects null argument values (see its javadoc); a missing map
+            // entry is the only source of null here and would break script execution anyway.
+            value = Objects.requireNonNull(value);
             if (value instanceof JTerm term) {
                 value = new ObtainAwareTerm(term);
             }

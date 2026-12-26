@@ -130,7 +130,8 @@ public class RewriteTaclet extends FindTaclet {
 
         PIOPathIterator it = p_pos.iterator();
         while (it.next() != -1) {
-            final JTerm t = (JTerm) it.getSubTerm();
+            final JTerm t = (JTerm) Objects.requireNonNull(it.getSubTerm(),
+                "path iterator produced no subterm");
             var op = t.op();
             if (op instanceof Transformer) {
                 return null;
@@ -218,13 +219,15 @@ public class RewriteTaclet extends FindTaclet {
     @Override
     public RewriteTaclet setName(String s) {
         final TacletApplPart applPart =
-            new TacletApplPart(assumesSequent(), applicationRestriction(), varsNew(),
+            new TacletApplPart(assumesSequent(),
+                Objects.requireNonNull(applicationRestriction(), "applicationRestriction"),
+                varsNew(),
                 varsNotFreeIn(),
                 varsNewDependingOn(), getVariableConditions());
         final TacletAttributes attrs = new TacletAttributes(displayName(), trigger);
 
         return new RewriteTaclet(new Name(s), applPart, goalTemplates(), getRuleSets(), attrs,
-            (JTerm) find,
+            Objects.requireNonNull((JTerm) find, "find"),
             prefixMap, choices, getSurviveSymbExec(), tacletAnnotations);
     }
 }

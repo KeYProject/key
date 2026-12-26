@@ -17,7 +17,7 @@ class UnionTest {
         Union<Integer, String> union = Union.fromFirst(42);
         assertTrue(union.isFirst());
         assertFalse(union.isSecond());
-        assertEquals(42, union.getFirst());
+        assertEquals(42, Objects.requireNonNull(union.getFirst()));
         try {
             union.getSecond();
             fail("should have thrown exception");
@@ -46,7 +46,7 @@ class UnionTest {
         Union<Double, String> mapped = union.mapFirst(it -> it + 0.5);
         assertTrue(mapped.isFirst());
         assertFalse(mapped.isSecond());
-        assertEquals(42.5, mapped.getFirst());
+        assertEquals(42.5, Objects.requireNonNull(mapped.getFirst()));
         try {
             mapped.getSecond();
             fail("should have thrown exception");
@@ -61,7 +61,7 @@ class UnionTest {
         Union<Integer, Integer> mapped = union.mapSecond(String::length);
         assertTrue(mapped.isFirst());
         assertFalse(mapped.isSecond());
-        assertEquals(42, mapped.getFirst());
+        assertEquals(42, Objects.requireNonNull(mapped.getFirst()));
         try {
             mapped.getSecond();
             fail("should have thrown exception");
@@ -91,7 +91,7 @@ class UnionTest {
         Union<Integer, Integer> mapped = union.mapSecond(String::length);
         assertTrue(mapped.isSecond());
         assertFalse(mapped.isFirst());
-        assertEquals(11, mapped.getSecond());
+        assertEquals(11, Objects.requireNonNull(mapped.getSecond()));
         try {
             mapped.getFirst();
             fail("should have thrown exception");

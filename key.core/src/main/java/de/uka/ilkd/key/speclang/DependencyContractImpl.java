@@ -184,7 +184,8 @@ public final class DependencyContractImpl implements DependencyContract {
             if (result == null) {
                 result = p;
             } else {
-                result = services.getTermBuilder().and(result, p);
+                result = services.getTermBuilder().and(result,
+                    Objects.requireNonNull(p, "precondition"));
             }
         }
         return result;
@@ -230,12 +231,13 @@ public final class DependencyContractImpl implements DependencyContract {
             Services services) {
         JTerm result = null;
         for (LocationVariable heap : heapContext) {
-            final JTerm p =
-                getPre(heap, heapTerms.get(heap), selfTerm, paramTerms, atPres, services);
+            final JTerm p = getPre(heap, Objects.requireNonNull(heapTerms.get(heap), "heap term"),
+                selfTerm, paramTerms, atPres, services);
             if (result == null) {
                 result = p;
             } else {
-                result = services.getTermBuilder().and(result, p);
+                result = services.getTermBuilder().and(result,
+                    Objects.requireNonNull(p, "precondition"));
             }
         }
         return result;
@@ -346,7 +348,10 @@ public final class DependencyContractImpl implements DependencyContract {
                     LogicPrinter.quickPrintTerm(originalDep, services), false)).append("<br>");
             }
         }
-        final String mby = hasMby() ? LogicPrinter.quickPrintTerm(originalMby, services) : null;
+        final String mby =
+            hasMby() ? LogicPrinter.quickPrintTerm(
+                Objects.requireNonNull(originalMby, "measured-by"),
+                services) : null;
 
         if (includeHtmlMarkup) {
             return "<html>" + pres + deps
@@ -400,7 +405,9 @@ public final class DependencyContractImpl implements DependencyContract {
             }
         }
         OpReplacer or = new OpReplacer(map, services.getTermFactory(), services.getProof());
-        return or.replace(originalDeps.get(atPre ? originalAtPreVars.get(heap) : heap));
+        final LocationVariable depHeap =
+            atPre ? Objects.requireNonNull(originalAtPreVars, "atPre vars").get(heap) : heap;
+        return or.replace(originalDeps.get(depHeap));
     }
 
 
@@ -433,7 +440,9 @@ public final class DependencyContractImpl implements DependencyContract {
         }
 
         OpReplacer or = new OpReplacer(map, services.getTermFactory(), services.getProof());
-        return or.replace(originalDeps.get(atPre ? originalAtPreVars.get(heap) : heap));
+        final LocationVariable depHeap =
+            atPre ? Objects.requireNonNull(originalAtPreVars, "atPre vars").get(heap) : heap;
+        return or.replace(originalDeps.get(depHeap));
     }
 
     @Override
@@ -536,5 +545,12 @@ public final class DependencyContractImpl implements DependencyContract {
             }
         }
         return new OriginalVariables(originalSelfVar, null, null, atPreVars, originalParamVars);
+    }
+
+    /**
+     * Returns the heap LDT of the given services.
+     */
+    private static HeapLDT heapLDT(Services services) {
+        return Objects.requireNonNull(services.getTypeConverter().getHeapLDT(), "heap LDT");
     }
 }

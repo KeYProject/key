@@ -392,7 +392,8 @@ public final class CompilationUnitMerger {
         Set<String> keys = new LinkedHashSet<>();
         if (java instanceof EnumDeclaration javaEnum && jml instanceof EnumDeclaration jmlEnum) {
             for (EnumConstantDeclaration constant : jmlEnum.getEntries()) {
-                String key = JmlCorrespondence.key(constant);
+                String key = Objects.requireNonNull(JmlCorrespondence.key(constant),
+                    "enum constant key");
                 if (!keys.add(key)) {
                     issues.add(declaredTwice(key, constant, jmlUnit));
                     continue;

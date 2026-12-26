@@ -63,6 +63,6 @@ public abstract class ParametricLDT extends AbstractLDT {
      * Returns the sort associated with the LDT.
      */
     public final ParametricSortDecl targetSort() {
-        return sort;
+        return Objects.requireNonNull(sort, "no parametric sort for the LDT");
     }
 }

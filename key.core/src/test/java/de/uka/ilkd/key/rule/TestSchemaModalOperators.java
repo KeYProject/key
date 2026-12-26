@@ -151,17 +151,22 @@ public class TestSchemaModalOperators {
         RewriteTaclet t = rtb.getRewriteTaclet();
 
         JTerm goal = TB.prog(JModality.JavaModalityKind.DIA, JavaBlock.EMPTY_JAVABLOCK, TB.ff());
-        MatchResultInfo mc =
-            t.getMatcher().matchFind(goal, EMPTY_MATCHCONDITIONS, services);
-        assertNotNull(mc);
-        assertNotNull(mc.getInstantiations().getInstantiation(osv));
+        MatchResultInfo mc = Objects.requireNonNull(Objects
+                .requireNonNull(t.getMatcher(), "the taclet has a matcher")
+                .matchFind(goal, EMPTY_MATCHCONDITIONS, services),
+            "the taclet must match the modality");
+        assertNotNull(mc.getInstantiations().getInstantiation(osv), "osv is instantiated");
         assertTrue(mc.getInstantiations().isInstantiated(osv),
             "Schemamodality " + osv + " has not been instantiated");
-        assertSame(JModality.JavaModalityKind.DIA, mc.getInstantiations().getInstantiation(osv));
+        assertSame(JModality.JavaModalityKind.DIA, Objects
+                .requireNonNull(mc.getInstantiations().getInstantiation(osv),
+                    "osv is instantiated"));
 
         PosInOccurrence pos =
             new PosInOccurrence(new SequentFormula(goal), PosInTerm.getTopLevel(), true);
-        PosTacletApp tacletApp = PosTacletApp.createPosTacletApp(t, mc, pos, services);
+        PosTacletApp tacletApp = Objects
+                .requireNonNull(PosTacletApp.createPosTacletApp(t, mc, pos, services),
+                    "the taclet application must be valid");
         JTerm instReplace =
             (JTerm) t.getRewriteResult(TacletForTests.createGoal(), new TermLabelState(), services,
                 tacletApp).formula();
@@ -175,7 +180,8 @@ public class TestSchemaModalOperators {
         NoPosTacletApp testmodal1 = TacletForTests.lookupTaclet("testSchemaModal1");
         TacletIndex tacletIndex = TacletIndexKit.getKit().createTacletIndex();
         tacletIndex.add(testmodal1);
-        Goal goal = createGoal(proof[0].root(), tacletIndex);
+        Goal goal = createGoal(
+            Objects.requireNonNull(proof[0].root(), "root of proof[0]"), tacletIndex);
         PosInOccurrence applyPos =
             new PosInOccurrence(goal.sequent().succedent().getFirst(),
                 PosInTerm.getTopLevel(), false);
@@ -210,7 +216,8 @@ public class TestSchemaModalOperators {
         NoPosTacletApp testmodal2 = TacletForTests.lookupTaclet("testSchemaModal2");
         TacletIndex tacletIndex = TacletIndexKit.getKit().createTacletIndex();
         tacletIndex.add(testmodal2);
-        Goal goal = createGoal(proof[1].root(), tacletIndex);
+        Goal goal = createGoal(
+            Objects.requireNonNull(proof[1].root(), "root of proof[1]"), tacletIndex);
         PosInOccurrence applyPos =
             new PosInOccurrence(goal.sequent().succedent().getFirst(),
                 PosInTerm.getTopLevel(), false);
@@ -241,7 +248,8 @@ public class TestSchemaModalOperators {
         NoPosTacletApp testmodal3 = TacletForTests.lookupTaclet("testSchemaModal3");
         TacletIndex tacletIndex = TacletIndexKit.getKit().createTacletIndex();
         tacletIndex.add(testmodal3);
-        Goal goal = createGoal(proof[1].root(), tacletIndex);
+        Goal goal = createGoal(
+            Objects.requireNonNull(proof[1].root(), "root of proof[1]"), tacletIndex);
         PosInOccurrence applyPos =
             new PosInOccurrence(goal.sequent().succedent().getFirst(),
                 PosInTerm.getTopLevel(), false);

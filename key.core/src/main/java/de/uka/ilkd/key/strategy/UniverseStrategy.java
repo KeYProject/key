@@ -164,9 +164,7 @@ public class UniverseStrategy extends AbstractFeatureStrategy<Goal>
         final Namespace<@NonNull RuleSet> ns = nss.ruleSets();
         final RuleSet h = ns.lookup(new Name(p_name));
 
-        assert h != null : "Did not find the rule set " + p_name;
-
-        return h;
+        return Objects.requireNonNull(h, "Did not find the rule set " + p_name);
     }
 
     @Override

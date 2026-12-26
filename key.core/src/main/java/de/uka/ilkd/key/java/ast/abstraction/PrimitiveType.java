@@ -173,8 +173,8 @@ public final class PrimitiveType implements Type {
                 case "\\real" -> arrayElementName = new ProgramElementName("[R");
             }
         }
-        assert arrayElementName != null;
-        return arrayElementName;
+        return Objects.requireNonNull(arrayElementName,
+            "no array element name defined for primitive type " + name);
     }
 
     /**

@@ -120,7 +120,9 @@ public final class NotBlockedFeature extends BinaryTacletAppFeature {
         final int fingerprint = AppliedRuleAppsNameCache.focusFingerprint(unlimitedTerm);
         for (Taclet taclet : specRepos.limitObs(unlimited).second) {
             for (RuleApp applied : appliedRuleApps.get(goal.node(), taclet.name(), fingerprint)) {
-                if (isSameTerm(unlimitedTerm, (JTerm) applied.posInOccurrence().subTerm())) {
+                if (isSameTerm(unlimitedTerm, (JTerm) Objects
+                        .requireNonNull(applied.posInOccurrence(), "rule app position")
+                        .subTerm())) {
                     return true;
                 }
             }
@@ -243,7 +245,8 @@ public final class NotBlockedFeature extends BinaryTacletAppFeature {
             sequentEntry = cache.getSequentEntry(sequent, services);
             rewriter = sequentEntry.rewriter();
             numbers = new IntegerTerms(services);
-            heapSort = services.getTypeConverter().getHeapLDT().targetSort();
+            heapSort = Objects.requireNonNull(services.getTypeConverter().getHeapLDT(), "heap LDT")
+                    .targetSort();
             for (int i = 0; i < limitedTerm.arity(); i++) {
                 directions.add(computeDirection(i));
                 offsets.add(computeOffset(i));

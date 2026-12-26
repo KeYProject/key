@@ -91,7 +91,7 @@ public abstract class TextualJMLConstruct {
     }
 
     protected void setPosition(LabeledParserRuleContext ps) {
-        setPosition(ps.first);
+        setPosition(Objects.requireNonNull(ps.first, "no parser rule context"));
     }
 
 }

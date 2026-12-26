@@ -49,7 +49,8 @@ public final class InStrictFp extends VariableConditionAdapter {
             boolean strictfpClass = true;
 
             try {
-                Type t = ec.getTypeReference().getKeYJavaType().getJavaType();
+                Type t = Objects.requireNonNull(ec.getTypeReference().getKeYJavaType(),
+                    "no KeYJavaType in execution context").getJavaType();
                 if (t instanceof ClassDeclaration) {
                     strictfpClass = ((ClassDeclaration) t).isStrictFp();
                 } else {
@@ -59,7 +60,8 @@ public final class InStrictFp extends VariableConditionAdapter {
                 strictfpClass = false;
             }
 
-            final boolean isInStrictFp = strictfpClass || methodContext.isStrictFp();
+            final boolean isInStrictFp = strictfpClass
+                    || Objects.requireNonNull(methodContext, "no method context").isStrictFp();
             return negated != isInStrictFp;
         }
     }

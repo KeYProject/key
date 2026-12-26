@@ -29,8 +29,8 @@ class GeneralSettingsTest {
         var configuration = new Configuration();
         settings.writeSettings(configuration);
 
-        assertThat(configuration.getString(GeneralSettings.LAST_USED_PATH))
-                .isEqualTo(selectedFile.getAbsolutePath());
+        assertThat(Objects.requireNonNull(configuration.getString(GeneralSettings.LAST_USED_PATH),
+            "the last used path must be stored")).isEqualTo(selectedFile.getAbsolutePath());
 
         var reloaded = new GeneralSettings();
         reloaded.readSettings(configuration);

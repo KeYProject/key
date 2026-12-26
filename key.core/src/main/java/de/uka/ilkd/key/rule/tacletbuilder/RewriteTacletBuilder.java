@@ -57,7 +57,8 @@ public class RewriteTacletBuilder<T extends RewriteTaclet> extends FindTacletBui
             new TacletApplPart(assumesSeq, applicationRestriction, varsNew, varsNotFreeIn,
                 varsNewDependingOn,
                 variableConditions),
-            goals, ruleSets, attrs, (JTerm) find, prefixBuilder.getPrefixMap(),
+            goals, ruleSets, attrs, (JTerm) Objects.requireNonNull(find),
+            prefixBuilder.getPrefixMap(),
             choices, surviveSmbExec, tacletAnnotations);
         return (T) t;
     }
@@ -120,7 +121,7 @@ public class RewriteTacletBuilder<T extends RewriteTaclet> extends FindTacletBui
         for (var vc : varsNewDependingOn) {
             rb.addVarsNewDependingOn(vc.first(), vc.second());
         }
-        rb.setFind((JTerm) find);
+        rb.setFind((JTerm) Objects.requireNonNull(find));
         rb.setChoices(choices);
         if (goal2Choices != null)
             rb.goal2Choices =

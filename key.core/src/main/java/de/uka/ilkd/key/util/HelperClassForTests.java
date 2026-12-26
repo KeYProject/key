@@ -100,7 +100,8 @@ public class HelperClassForTests {
                 ProofSettings.DEFAULT_SETTINGS.getStrategySettings().getActiveStrategyProperties();
         }
 
-        return props.get(StrategyProperties.OSS_OPTIONS_KEY).equals(StrategyProperties.OSS_ON);
+        return Objects.requireNonNull(props.get(StrategyProperties.OSS_OPTIONS_KEY), "OSS option")
+                .equals(StrategyProperties.OSS_ON);
     }
 
     /**
@@ -186,13 +187,14 @@ public class HelperClassForTests {
                 // Load java file
                 environment = KeYEnvironment.load(javaFile, null, null, null);
                 // Search type
-                KeYJavaType containerKJT =
-                    environment.getJavaInfo().getTypeByClassName(containerTypeName);
+                KeYJavaType containerKJT = Objects.requireNonNull(
+                    environment.getJavaInfo().getTypeByClassName(containerTypeName),
+                    "container type " + containerTypeName + " not found");
                 // Assert.assertNotNull(containerKJT);
                 // Search observer function
                 ImmutableSet<IObserverFunction> targets =
                     environment.getSpecificationRepository().getContractTargets(containerKJT);
-                IObserverFunction target =
+                IObserverFunction target = Objects.requireNonNull(
                     CollectionUtil.search(targets,
                         element -> targetName.equals(element.toString()));
                 // Assert.assertNotNull(target);
@@ -268,7 +270,9 @@ public class HelperClassForTests {
     public static @Nullable IProgramMethod searchProgramMethod(Services services,
             String containerTypeName, final String methodFullName) {
         JavaInfo javaInfo = services.getJavaInfo();
-        KeYJavaType containerKJT = javaInfo.getTypeByClassName(containerTypeName);
+        KeYJavaType containerKJT = Objects.requireNonNull(
+            javaInfo.getTypeByClassName(containerTypeName),
+            "container type " + containerTypeName + " not found");
         // Assert.assertNotNull(containerKJT);
         Iterable<IProgramMethod> pms = javaInfo.getAllProgramMethods(containerKJT);
         IProgramMethod pm =
@@ -283,7 +287,8 @@ public class HelperClassForTests {
     }
 
     public static Services createServices(Path keyFile) {
-        return HelperClassForTests.parse(keyFile).getFirstProof().getServices();
+        return Objects.requireNonNull(HelperClassForTests.parse(keyFile).getFirstProof(), "proof")
+                .getServices();
     }
 
     public static Services createServices() {

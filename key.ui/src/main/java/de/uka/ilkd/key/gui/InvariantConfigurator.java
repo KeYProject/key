@@ -167,8 +167,14 @@ public class InvariantConfigurator {
                 leftPanel.add(new JSplitPane(JSplitPane.VERTICAL_SPLIT, new JScrollPane(loopRep),
                     new JScrollPane(errorPanel)));
 
-                final int charXWidth = loopRep.getFontMetrics(loopRep.getFont()).charWidth('X');
-                final int fontHeight = loopRep.getFontMetrics(loopRep.getFont()).getHeight();
+                final int charXWidth = loopRep
+                        .getFontMetrics(Objects.requireNonNull(loopRep.getFont(),
+                            "the loop presentation has a font"))
+                        .charWidth('X');
+                final int fontHeight = loopRep
+                        .getFontMetrics(Objects.requireNonNull(loopRep.getFont(),
+                            "the loop presentation has a font"))
+                        .getHeight();
                 leftPanel.setMinimumSize(new Dimension(charXWidth * 25, fontHeight * 10));
                 leftPanel.setPreferredSize(new Dimension(charXWidth * 40, fontHeight * 15));
 
@@ -243,6 +249,9 @@ public class InvariantConfigurator {
 
                 loopInvTexts[INV_IDX] = new LinkedHashMap<>();
                 final Map<LocationVariable, JTerm> atPres = loopInv.getInternalAtPres();
+                final HeapLDT heapLdt = Objects.requireNonNull(services.getTypeConverter()
+                        .getHeapLDT(),
+                    "heap LDT of the java services");
 
                 for (LocationVariable heap : services.getTypeConverter().getHeapLDT()
                         .getAllHeaps()) {
@@ -344,7 +353,8 @@ public class InvariantConfigurator {
                     mapLoopsToInvariants.put(loopInv.getLoop(), invariants);
                     index = invariants.size() - 1;
                 } else {
-                    invariants = mapLoopsToInvariants.get(loopInv.getLoop());
+                    invariants = Objects.requireNonNull(mapLoopsToInvariants.get(loopInv.getLoop()),
+                        "the loop was added to the map above");
                     // Check if the given invariant is in
                     // the list
                     if (!invariants.contains(loopInvTexts)) {
@@ -438,8 +448,14 @@ public class InvariantConfigurator {
 
                 JScrollPane rightPane = new JScrollPane(panel);
 
-                final int charXWidth = vararea.getFontMetrics(vararea.getFont()).charWidth('X');
-                final int fontHeight = vararea.getFontMetrics(vararea.getFont()).getHeight();
+                final int charXWidth = vararea
+                        .getFontMetrics(Objects.requireNonNull(vararea.getFont(),
+                            "the variant area has a font"))
+                        .charWidth('X');
+                final int fontHeight = vararea
+                        .getFontMetrics(Objects.requireNonNull(vararea.getFont(),
+                            "the variant area has a font"))
+                        .getHeight();
 
                 rightPane.setMinimumSize(new Dimension(charXWidth * 72, fontHeight * 15));
                 rightPane.setPreferredSize(new Dimension(charXWidth * 80, fontHeight * 20));
@@ -588,8 +604,10 @@ public class InvariantConfigurator {
 
                 JTabbedPane invPane = new JTabbedPane(JTabbedPane.BOTTOM);
                 JTabbedPane modPane = new JTabbedPane(JTabbedPane.BOTTOM);
-                for (LocationVariable heap : services.getTypeConverter().getHeapLDT()
-                        .getAllHeaps()) {
+                final HeapLDT heapLdt = Objects.requireNonNull(services.getTypeConverter()
+                        .getHeapLDT(),
+                    "heap LDT of the java services");
+                for (LocationVariable heap : heapLdt.getAllHeaps()) {
 
                     final LocationVariable baseHeap =
                         services.getTypeConverter().getHeapLDT().getHeap();
@@ -612,13 +630,16 @@ public class InvariantConfigurator {
                 heapPanes.add(invPane);
                 heapPanes.add(modPane);
                 JTextArea varErrorArea = createErrorTextField("Variant - Status",
-                    varMsgs.get(DEFAULT), varColors.get(DEFAULT));
+                    Objects.requireNonNull(varMsgs, "variant error messages").get(DEFAULT),
+                    Objects.requireNonNull(varColors, "variant error colors").get(DEFAULT));
                 panel.add(varErrorArea);
 
                 final int charXWidth =
-                    varErrorArea.getFontMetrics(varErrorArea.getFont()).charWidth('X');
+                    varErrorArea.getFontMetrics(Objects.requireNonNull(varErrorArea.getFont(),
+                        "the error area has a font")).charWidth('X');
                 final int fontHeight =
-                    varErrorArea.getFontMetrics(varErrorArea.getFont()).getHeight();
+                    varErrorArea.getFontMetrics(Objects.requireNonNull(varErrorArea.getFont(),
+                        "the error area has a font")).getHeight();
 
                 varErrorArea.setMinimumSize(new Dimension(charXWidth * 80, fontHeight * 5));
                 varErrorArea.setPreferredSize(new Dimension(charXWidth * 80, fontHeight * 10));
@@ -635,6 +656,9 @@ public class InvariantConfigurator {
                 Map<String, Color> modColors = new LinkedHashMap<>();
                 Map<String, String> varMsgs = new LinkedHashMap<>();
                 Map<String, Color> varColors = new LinkedHashMap<>();
+                final HeapLDT heapLdt = Objects.requireNonNull(services.getTypeConverter()
+                        .getHeapLDT(),
+                    "heap LDT of the java services");
 
                 for (LocationVariable heap : services.getTypeConverter().getHeapLDT()
                         .getAllHeaps()) {
@@ -838,8 +862,10 @@ public class InvariantConfigurator {
                 Map<String, Color> modCols = new LinkedHashMap<>();
                 Map<String, String> respErrors = new LinkedHashMap<>();
                 Map<String, Color> respCols = new LinkedHashMap<>();
-                for (LocationVariable heap : services.getTypeConverter().getHeapLDT()
-                        .getAllHeaps()) {
+                final HeapLDT heapLdt = Objects.requireNonNull(services.getTypeConverter()
+                        .getHeapLDT(),
+                    "heap LDT of the java services");
+                for (LocationVariable heap : heapLdt.getAllHeaps()) {
                     try {
                         invariantTerm.put(heap, parseInvariant(heap));
                         setOK(invErrors, invCols, heap.toString());
@@ -868,7 +894,8 @@ public class InvariantConfigurator {
                     int i = inputPane.getSelectedIndex();
                     // TODO Jonas: hier geht's bei der manuellen Regelanwendung vermutlich schief,
                     // wenn es nur freie Invarianten gibt
-                    if (invariants.get(i)[VAR_IDX].get(DEFAULT).isEmpty()) {
+                    if (Objects.requireNonNull(invariants.get(i)[VAR_IDX].get(DEFAULT),
+                        "variant text").isEmpty()) {
                         variantTerm = null;
                         if (requiresVariant) {
                             throw new ParserException(VARIANT_REQUIRED, null);
@@ -909,7 +936,8 @@ public class InvariantConfigurator {
                     for (Map.Entry<String, String> entry : invErrors.entrySet()) {
                         String k = entry.getKey();
                         String invError = entry.getValue();
-                        Color invCol = invCols.get(k);
+                        Color invCol = Objects.requireNonNull(invCols, "invariant error colors")
+                                .get(k);
                         JTabbedPane p = (JTabbedPane) errorPanel.getComponent(0);
                         JTextArea jta = (JTextArea) p.getComponent(p.indexOfTab(k));
                         jta.setForeground(invCol);
@@ -924,7 +952,8 @@ public class InvariantConfigurator {
                     for (Map.Entry<String, String> entry : modErrors.entrySet()) {
                         String k = entry.getKey();
                         String modError = entry.getValue();
-                        Color modCol = modCols.get(k);
+                        Color modCol = Objects.requireNonNull(modCols, "modifiable error colors")
+                                .get(k);
                         JTabbedPane p = (JTabbedPane) errorPanel.getComponent(1);
                         JTextArea jta = (JTextArea) p.getComponent(p.indexOfTab(k));
                         jta.setForeground(modCol);
@@ -937,7 +966,8 @@ public class InvariantConfigurator {
                 }
                 if (varErrors != null) {
                     String varError = varErrors.get(DEFAULT);
-                    Color varCol = varCols.get(DEFAULT);
+                    Color varCol =
+                        Objects.requireNonNull(varCols, "variant error colors").get(DEFAULT);
                     JTextArea jta = (JTextArea) errorPanel.getComponent(2);
                     jta.setForeground(varCol);
                     jta.setText(varError);
@@ -951,7 +981,8 @@ public class InvariantConfigurator {
                 storeButton.setEnabled(!errorFound);
 
                 if (!reeinit) {
-                    Container con = errorPanel.getParent();
+                    Container con = Objects.requireNonNull(errorPanel.getParent(),
+                        "the error panel is added to a container");
                     con.remove(errorPanel);
                     Dimension d = errorPanel.getPreferredSize();
                     errorPanel = createErrorPanel(invErrors, invCols, modErrors, modCols, varErrors,
@@ -970,8 +1001,9 @@ public class InvariantConfigurator {
              */
             protected JTerm parseInvariant(LocationVariable heap) {
                 index = inputPane.getSelectedIndex();
-                JTerm result =
-                    parser.parseExpression(invariants.get(index)[INV_IDX].get(heap.toString()));
+                JTerm result = parser.parseExpression(
+                    Objects.requireNonNull(invariants.get(index)[INV_IDX].get(heap.toString()),
+                        "invariant formula for " + heap));
                 if (result.sort() != JavaDLTheory.FORMULA) {
                     throw newUnexpectedTypeException(JavaDLTheory.FORMULA, result.sort());
                 }
@@ -985,7 +1017,9 @@ public class InvariantConfigurator {
             protected JTerm parseModifiable(LocationVariable heap) {
                 index = inputPane.getSelectedIndex();
                 final Sort locSetSort = services.getTypeConverter().getLocSetLDT().targetSort();
-                String string = invariants.get(index)[MOD_IDX].get(heap.toString());
+                String string =
+                    Objects.requireNonNull(invariants.get(index)[MOD_IDX].get(heap.toString()),
+                        "modifiable text for " + heap);
                 if (string.trim().equals("\\strictly_nothing")) {
                     // FIXME
                     // This is a hack that has been introduced to be able
@@ -1001,12 +1035,15 @@ public class InvariantConfigurator {
 
             protected ImmutableList<InfFlowSpec> parseInfFlowSpec(LocationVariable heap) {
                 index = inputPane.getSelectedIndex();
-                final String preExpsAsString =
-                    invariants.get(index)[IF_PRE_IDX].get(heap.toString());
-                final String postExpsAsString =
-                    invariants.get(index)[IF_POST_IDX].get(heap.toString());
-                final String newObjectsAsString =
-                    invariants.get(index)[IF_OO_IDX].get(heap.toString());
+                final String preExpsAsString = Objects
+                        .requireNonNull(invariants.get(index)[IF_PRE_IDX].get(heap.toString()),
+                            "info-flow pre expressions for " + heap);
+                final String postExpsAsString = Objects
+                        .requireNonNull(invariants.get(index)[IF_POST_IDX].get(heap.toString()),
+                            "info-flow post expressions for " + heap);
+                final String newObjectsAsString = Objects
+                        .requireNonNull(invariants.get(index)[IF_OO_IDX].get(heap.toString()),
+                            "info-flow new objects for " + heap);
                 // TODO: allow more than one term
                 JTerm preExps = parser.parseExpression(preExpsAsString);
                 // TODO: allow more than one term
@@ -1023,7 +1060,9 @@ public class InvariantConfigurator {
             protected JTerm parseVariant() {
                 index = inputPane.getSelectedIndex();
                 final Sort intSort = services.getTypeConverter().getIntegerLDT().targetSort();
-                JTerm result = parser.parseExpression(invariants.get(index)[VAR_IDX].get(DEFAULT));
+                JTerm result = parser.parseExpression(
+                    Objects.requireNonNull(invariants.get(index)[VAR_IDX].get(DEFAULT),
+                        "variant formula"));
                 if (result.sort() != intSort) {
                     throw newUnexpectedTypeException(intSort, result.sort());
                 }

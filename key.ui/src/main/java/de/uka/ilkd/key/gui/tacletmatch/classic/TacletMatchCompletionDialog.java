@@ -409,7 +409,9 @@ public class TacletMatchCompletionDialog extends ApplyTacletDialog {
                                 PosInSequent pis = (PosInSequent) transferable.getTransferData(
                                     PosInSequentTransferable.POS_IN_SEQUENT_TRANSFER);
 
-                                JTerm term = (JTerm) pis.getPosInOccurrence().subTerm();
+                                var pio = Objects.requireNonNull(pis.getPosInOccurrence(),
+                                    "the dropped term has a position in the sequent");
+                                JTerm term = (JTerm) pio.subTerm();
 
                                 // Reactivate this when the parser is fully capable again.
                                 // droppedString = LogicPrinter.quickPrintTerm(term,
@@ -600,7 +602,9 @@ public class TacletMatchCompletionDialog extends ApplyTacletDialog {
                                 event.acceptDrop(DnDConstants.ACTION_MOVE);
                                 PosInSequent pis = (PosInSequent) transferable.getTransferData(
                                     PosInSequentTransferable.POS_IN_SEQUENT_TRANSFER);
-                                JTerm term = (JTerm) pis.getPosInOccurrence().subTerm();
+                                var pio = Objects.requireNonNull(pis.getPosInOccurrence(),
+                                    "the dropped term has a position in the sequent");
+                                JTerm term = (JTerm) pio.subTerm();
                                 // Reactivate this when the parser is fully capable again.
                                 // String droppedString = LogicPrinter.quickPrintTerm(term,
                                 // mediator.getServices(),

@@ -161,21 +161,24 @@ public final class DiskFileRepo extends AbstractFileRepo {
         Path newFile = null;
 
         // Where is the file located (src, classpath, bootclasspath)?
-        if (isInJavaPath(javaFile)) { // src
-            newFile = resolveAndCopy(javaFile, getJavaPath(), Paths.get("src"));
-        } else if (isInBootClassPath(javaFile)) { // bootclasspath
-            newFile = resolveAndCopy(javaFile, getBootclasspath(), Paths.get("bootclasspath"));
-        } else if (getClasspath() != null) { // classpath
-            // search for matching classpath in the list
-            for (Path cp : getClasspath()) {
-                if (javaFile.startsWith(cp)) { // only consider directories in classpath
-                    // cp is always a directory
-                    // -> we put the file into the corresponding subdir in our classpath folder
-                    Path parent = cp.getParent();
+        if (javaPath != null && javaFile.startsWith(javaPath)) { // src
+            newFile = resolveAndCopy(javaFile, javaPath, Paths.get("src"));
+        } else if (bootclasspath != null && javaFile.startsWith(bootclasspath)) { // bootclasspath
+            newFile = resolveAndCopy(javaFile, bootclasspath, Paths.get("bootclasspath"));
+        } else {
+            var cpList = getClasspath();
+            if (cpList != null) { // classpath
+                // search for matching classpath in the list
+                for (Path cp : cpList) {
+                    if (javaFile.startsWith(cp)) { // only consider directories in classpath
+                        // cp is a directory on javaFile's path, so it always has a parent
+                        // -> we put the file into the corresponding subdir in our classpath folder
+                        Path parent = Objects.requireNonNull(cp.getParent());
 
-                    // we found the file location, so copy it
-                    newFile = resolveAndCopy(javaFile, parent, Paths.get("classpath"));
-                    break;
+                        // we found the file location, so copy it
+                        newFile = resolveAndCopy(javaFile, parent, Paths.get("classpath"));
+                        break;
+                    }
                 }
             }
         }
@@ -188,8 +191,10 @@ public final class DiskFileRepo extends AbstractFileRepo {
     }
 
     private InputStream getKeyFileInputStream(Path keyFile) throws IOException {
-        // compute the absolute target path (top level in repo)
-        Path absTarget = tmpDir.resolve(keyFile.getFileName());
+        // compute the absolute target path (top level in repo);
+        // a *.key/*.proof file always has a file name (a root path does not match the matcher)
+        Path absTarget =
+            tmpDir.resolve(Objects.requireNonNull(keyFile.getFileName()));
 
         // copy the key file to target path
         // IMPORTANT: Do not call adaptFileRefs here. This should be done when saving a repo.
@@ -205,7 +210,9 @@ public final class DiskFileRepo extends AbstractFileRepo {
 
     private InputStream getZipFileInputStream(Path zipFile) throws IOException {
         // copy to classpath folder (zip/jar may only occur in classpath)
-        Path newFile = resolveAndCopy(zipFile, zipFile.getParent(), Paths.get("classpath"));
+        // an archive file always has a parent directory (a root path does not match the matcher)
+        Path newFile = resolveAndCopy(zipFile, Objects.requireNonNull(zipFile.getParent()),
+            Paths.get("classpath"));
         // TODO: do we really want a FileInputStream here?
         return new FileInputStream(newFile.toFile());
     }
@@ -217,15 +224,18 @@ public final class DiskFileRepo extends AbstractFileRepo {
 
         // class file may be in subdirectories
         // search for matching classpath in the list
-        for (Path cp : getClasspath()) {
-            if (classFile.startsWith(cp)) { // only consider directories in classpath
-                // cp is always a directory
-                // -> we put the file into the corresponding subdir in our classpath folder
-                Path parent = cp.getParent();
+        var cpList = getClasspath();
+        if (cpList != null) {
+            for (Path cp : cpList) {
+                if (classFile.startsWith(cp)) { // only consider directories in classpath
+                    // cp is a directory on classFile's path, so it always has a parent
+                    // -> we put the file into the corresponding subdir in our classpath folder
+                    Path parent = Objects.requireNonNull(cp.getParent());
 
-                // we found the file location, so copy it
-                newFile = resolveAndCopy(classFile, parent, Paths.get("classpath"));
-                break;
+                    // we found the file location, so copy it
+                    newFile = resolveAndCopy(classFile, parent, Paths.get("classpath"));
+                    break;
+                }
             }
         }
 
@@ -297,8 +307,9 @@ public final class DiskFileRepo extends AbstractFileRepo {
          */
 
         if (path.isAbsolute()) {
-            // lookup translation in map, make relative to tmpDir
-            return tmpDir.relativize(map.get(path.normalize()));
+            // lookup translation in map, make relative to tmpDir;
+            // by the method's assumption the file has already been stored, so the entry exists
+            return tmpDir.relativize(Objects.requireNonNull(map.get(path.normalize())));
         } else {
             // already relative to tmpDir
             return path;
@@ -355,7 +366,10 @@ public final class DiskFileRepo extends AbstractFileRepo {
      */
     private void deleteDiskContent() throws IOException {
         if (!isDisposed() && !GeneralSettings.keepFileRepos) {
-            try (Stream<Path> s = Files.walk(tmpDir).sorted(Comparator.reverseOrder())) {
+            // tmpDir is set in the constructor and only cleared when the repo is disposed, so it is
+            // non-null here (the checker cannot refine across the isDisposed() call)
+            try (Stream<Path> s = Files.walk(Objects.requireNonNull(tmpDir))
+                    .sorted(Comparator.reverseOrder())) {
                 s.forEach(path -> {
                     try {
                         Files.deleteIfExists(path);

@@ -224,8 +224,9 @@ public abstract class FunctionalAuxiliaryContract<T extends AuxiliaryContract> i
         JTerm result = null;
 
         for (LocationVariable heap : heapContext) {
-            final JTerm p =
-                getPre(heap, heapTerms.get(heap), selfTerm, paramTerms, atPres, services);
+            final JTerm p = getPre(heap,
+                Objects.requireNonNull(heapTerms.get(heap), "no heap term for heap: " + heap),
+                selfTerm, paramTerms, atPres, services);
 
             if (result == null) {
                 result = p;

@@ -33,7 +33,8 @@ public final class LexicographicComparator<U> implements Comparator<Comparable<U
         }
         for (int i = 0; i < o1.length && i < o2.length; i++) {
             @SuppressWarnings("unchecked")
-            int c = o2[i].compareTo((U) o1[i]);
+            int c = Objects.requireNonNull(o2[i], "second element")
+                    .compareTo(Objects.requireNonNull((U) o1[i], "first element"));
             if (c != 0) {
                 return c;
             }

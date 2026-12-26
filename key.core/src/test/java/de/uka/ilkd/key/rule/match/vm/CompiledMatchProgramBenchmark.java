@@ -114,10 +114,13 @@ public class CompiledMatchProgramBenchmark {
             return null;
         }
         final ProofAggregate pa = HelperClassForTests.parse(path);
-        final Services services = pa.getFirstProof().getServices();
+        final Proof proof =
+            Objects.requireNonNull(pa.getFirstProof(), "the archive has the first proof");
+        final Services services = proof.getServices();
 
         final List<JTerm> corpus = new ArrayList<>();
-        for (SequentFormula sf : pa.getFirstProof().root().sequent()) {
+        final Node root = Objects.requireNonNull(proof.root(), "the proof has a root");
+        for (SequentFormula sf : root.sequent()) {
             collectSubterms((JTerm) sf.formula(), corpus);
         }
         for (String f : CORPUS_FORMULAS) {
@@ -130,6 +133,8 @@ public class CompiledMatchProgramBenchmark {
 
         final List<VMProgramInterpreter> interps = new ArrayList<>();
         final List<MatchProgram> comps = new ArrayList<>();
+        final var initConfig =
+            Objects.requireNonNull(proof.getInitConfig(), "the proof has an init config");
         int findTaclets = 0;
         for (Taclet t : pa.getFirstProof().getInitConfig().activatedTaclets()) {
             if (!(t instanceof FindTaclet ft)) {

@@ -79,9 +79,11 @@ public class AssumeCommand extends AbstractCommand {
         TacletApp app = NoPosTacletApp.createNoPosTacletApp(ASSUME_TACLET);
         SchemaVariable sv = app.uninstantiatedVars().iterator().next();
 
-        app = app.addCheckedInstantiation(sv, parameter.formula, state.getProof().getServices(),
-            true);
-        state.getFirstOpenAutomaticGoal().apply(app);
+        app = app.addCheckedInstantiation(sv,
+            Objects.requireNonNull(parameter.formula, "formula must be given"),
+            state().getProof().getServices(), true);
+        state().getFirstOpenAutomaticGoal()
+                .apply(Objects.requireNonNull(app, "taclet application is null"));
     }
 
     @Documentation(category = "Control",

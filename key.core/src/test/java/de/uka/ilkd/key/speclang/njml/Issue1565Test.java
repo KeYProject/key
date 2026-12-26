@@ -32,7 +32,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class Issue1565Test {
 
     private static Path testcase() throws Exception {
-        Path p = Paths.get(Issue1565Test.class.getResource("/testcase/issues/1565").toURI());
+        Path p = Paths.get(Objects.requireNonNull(
+            Issue1565Test.class.getResource("/testcase/issues/1565"),
+            "the testcase directory must be on the classpath").toURI());
         assertTrue(Files.isDirectory(p), "missing testcase directory: " + p);
         return p;
     }

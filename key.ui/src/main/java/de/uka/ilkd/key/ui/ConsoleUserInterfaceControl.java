@@ -149,7 +149,11 @@ public class ConsoleUserInterfaceControl extends AbstractMediatorUserInterfaceCo
             }
             System.exit(1);
         }
-        final int openGoals = proof.openGoals().size();
+        // proof is non-null here: the null branch above terminates the program with
+        // System.exit(1), which NullAway does not model as terminating.
+        final Proof loadedProof =
+            Objects.requireNonNull(proof, "no proof when the task finished");
+        final int openGoals = loadedProof.openGoals().size();
         if (info.getSource() instanceof ProverCore
                 || info.getSource() instanceof KeyAst.ProofScript) {
             printResults(openGoals, info, result);

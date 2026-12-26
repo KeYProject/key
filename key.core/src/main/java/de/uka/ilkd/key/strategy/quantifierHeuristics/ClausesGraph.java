@@ -64,7 +64,8 @@ public class ClausesGraph {
             changed = false;
 
             for (final Term clause : clauses) {
-                final ImmutableSet<Term> oldConnections = getConnections(clause);
+                final ImmutableSet<Term> oldConnections = Objects.requireNonNull(
+                    getConnections(clause), "a clause always has connections");
                 final ImmutableSet<Term> newConnections = getTransitiveConnections(oldConnections);
 
                 if (newConnections.size() > oldConnections.size()) {
@@ -78,7 +79,8 @@ public class ClausesGraph {
 
     private ImmutableSet<Term> getTransitiveConnections(ImmutableSet<Term> formulas) {
         for (Term formula : formulas) {
-            formulas = formulas.union(getConnections(formula));
+            formulas = formulas.union(Objects.requireNonNull(getConnections(formula),
+                "a clause always has connections"));
         }
         return formulas;
     }
@@ -102,7 +104,8 @@ public class ClausesGraph {
     boolean isFullGraph() {
         final Iterator<Term> it = clauses.iterator();
         if (it.hasNext()) {
-            return getConnections(it.next()).size() >= clauses.size();
+            return Objects.requireNonNull(getConnections(it.next()),
+                "a clause always has connections").size() >= clauses.size();
         }
         return true;
     }

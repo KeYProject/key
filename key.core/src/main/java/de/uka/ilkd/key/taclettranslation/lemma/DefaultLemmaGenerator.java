@@ -221,7 +221,8 @@ class DefaultLemmaGenerator implements LemmaGenerator {
      * schema variables.
      */
     private JTerm createSimpleInstantiation(Taclet owner, JOperatorSV sv, TermServices services) {
-        ImmutableSet<SchemaVariable> prefix = ((TacletPrefix) owner.getPrefix(sv)).prefix();
+        ImmutableSet<SchemaVariable> prefix =
+            ((TacletPrefix) Objects.requireNonNull(owner.getPrefix(sv))).prefix();
 
         Sort[] argSorts = computeArgSorts(prefix, services);
         JTerm[] args = computeArgs(owner, prefix, services);

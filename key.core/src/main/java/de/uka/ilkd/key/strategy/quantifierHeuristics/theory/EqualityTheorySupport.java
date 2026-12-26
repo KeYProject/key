@@ -186,7 +186,8 @@ final class EqualityTheorySupport implements QuantifierTheorySupport {
                     // make useful triggers
                     continue;
                 }
-                final JTerm solvedEquation = mv2qv.replace(tb.equals(tb.var(mv), solution));
+                final JTerm solvedEquation =
+                    Objects.requireNonNull(mv2qv.replace(tb.equals(tb.var(mv), solution)));
                 solvedEquations.add(solvedEquation);
                 solvedEquations.add(tb.equals(solvedEquation.sub(1), solvedEquation.sub(0)));
             }

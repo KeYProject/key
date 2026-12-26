@@ -66,7 +66,8 @@ public class MacroCommand extends AbstractCommand {
 
         final Services services = state().getProof().getServices();
         // look up macro name
-        ProofMacro macro = macroMap.get(args.macroName);
+        ProofMacro macro =
+            macroMap.get(Objects.requireNonNull(args.macroName, "no macro name given"));
         if (macro == null) {
             throw new ScriptException("Macro '" + args.macroName + "' not found");
         }
@@ -93,7 +94,9 @@ public class MacroCommand extends AbstractCommand {
 
         Goal g = state.getFirstOpenAutomaticGoal();
         ProofMacroFinishedInfo info =
-            ProofMacroFinishedInfo.getDefaultInfo(macro, state.getProof());
+            ProofMacroFinishedInfo.getDefaultInfo(macro, state().getProof());
+        final AbstractUserInterfaceControl ui =
+            Objects.requireNonNull(uiControl, "No user interface control is available");
         try {
             uiControl.taskStarted(
                 new DefaultTaskStartedInfo(TaskStartedInfo.TaskKind.Macro, macro.getName(), 0));
@@ -155,7 +158,7 @@ public class MacroCommand extends AbstractCommand {
                 String.format("Did not find a formula matching regex %s", matchRegEx));
         }
 
-        return pio;
+        return Objects.requireNonNull(pio, "No matching formula found");
     }
 
     /**

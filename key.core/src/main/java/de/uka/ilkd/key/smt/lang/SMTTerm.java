@@ -734,15 +734,15 @@ public abstract class SMTTerm {
     }
 
     public SMTTerm forall(SMTTermVariable var) {
-        return this.forall(toList(var), null);
+        return this.forall(Objects.requireNonNull(toList(var), "bindVars"), null);
     }
 
     public SMTTerm forall(SMTTermVariable var, SMTTerm pat) {
-        return this.forall(toList(var), toList(toList(pat)));
+        return this.forall(Objects.requireNonNull(toList(var), "bindVars"), toList(toList(pat)));
     }
 
     public SMTTerm forall(SMTTermVariable var, List<List<SMTTerm>> pats) {
-        return this.forall(toList(var), pats);
+        return this.forall(Objects.requireNonNull(toList(var), "bindVars"), pats);
     }
 
     public SMTTerm forall(List<SMTTermVariable> bindVars, @Nullable List<List<SMTTerm>> pats) {
@@ -795,11 +795,11 @@ public abstract class SMTTerm {
     }
 
     public SMTTerm exists(SMTTermVariable var) {
-        return this.exists(toList(var), null);
+        return this.exists(Objects.requireNonNull(toList(var), "bindVars"), null);
     }
 
     public SMTTerm exists(SMTTermVariable var, SMTTerm pat) {
-        return this.exists(toList(var), toList(toList(pat)));
+        return this.exists(Objects.requireNonNull(toList(var), "bindVars"), toList(toList(pat)));
     }
 
     public SMTTerm exists(List<SMTTermVariable> bindVars) {

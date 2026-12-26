@@ -163,7 +163,13 @@ public abstract class JavaNonTerminalProgramElement extends JavaProgramElement
             @Nullable MatchConditions matchCond, int offset) {
 
         for (int i = offset, sz = getChildCount(); i < sz; i++) {
-            matchCond = getChildAt(i).match(source, matchCond);
+            // per ProgramElement.match's contract the incoming conditions are never null once
+            // matching has started (all in-repo callers pass a non-null MatchConditions);
+            // a null value here could only stem from a matching failure, which is handled by
+            // the null checks around the invocation instead of being fed back into a child
+            final MatchConditions conditions =
+                Objects.requireNonNull(matchCond, "match conditions must not be null");
+            matchCond = getChildAt(i).match(source, conditions);
             if (matchCond == null) {
                 return null;
             }

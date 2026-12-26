@@ -66,7 +66,9 @@ public class MatchConditions extends MatchResultInfo {
     }
 
     public MatchConditions shrinkRenameTable() {
-        return new MatchConditions((SVInstantiations) instantiations, renameTable.parent());
+        final RenameTable parent = Objects.requireNonNull(renameTable.parent(),
+            "cannot shrink the root renaming table");
+        return new MatchConditions((SVInstantiations) instantiations, parent);
     }
 
 

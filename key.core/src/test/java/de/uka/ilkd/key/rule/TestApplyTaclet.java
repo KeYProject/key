@@ -117,7 +117,8 @@ public class TestApplyTaclet {
 
     @Test
     public void testSuccTacletWithoutIf() {
-        JTerm fma = (JTerm) proof[0].root().sequent().succedent().getFirst().formula();
+        Node root = Objects.requireNonNull(proof[0].root(), "root of proof[0]");
+        JTerm fma = (JTerm) root.sequent().succedent().getFirst().formula();
         NoPosTacletApp impright = TacletForTests.lookupTaclet("imp_right");
         TacletIndex tacletIndex = TacletIndexKit.getKit().createTacletIndex();
         tacletIndex.add(impright);
@@ -142,7 +143,8 @@ public class TestApplyTaclet {
 
     @Test
     public void testAddingRule() {
-        JTerm fma = (JTerm) proof[0].root().sequent().succedent().getFirst().formula();
+        Node root = Objects.requireNonNull(proof[0].root(), "root of proof[0]");
+        JTerm fma = (JTerm) root.sequent().succedent().getFirst().formula();
         NoPosTacletApp imprightadd =
             TacletForTests.lookupTaclet("TestApplyTaclet_imp_right_add");
         TacletIndex tacletIndex = TacletIndexKit.getKit().createTacletIndex();
@@ -167,6 +169,9 @@ public class TestApplyTaclet {
                 .getNoFindTaclet(new IHTacletFilter(true, ImmutableList.nil()), null);
         JTerm aimpb = TacletForTests.parseTerm("A -> B");
         assertEquals(1, nfapp.size(), "Cut Rule should be inserted to TacletIndex.");
+        SchemaVariable b =
+            Objects.requireNonNull(TacletForTests.getSchemaVariables().lookup(new Name("b")),
+                "schema variable b");
         assertEquals(
             nfapp.head().instantiations()
                     .getInstantiation(TacletForTests.getSchemaVariables().lookup(new Name("b"))),
@@ -190,6 +195,7 @@ public class TestApplyTaclet {
 
     @Test
     public void testSuccTacletAllRight() {
+        Node root = Objects.requireNonNull(proof[1].root(), "root of proof[1]");
         NoPosTacletApp allright = TacletForTests.lookupTaclet("all_right");
         TacletIndex tacletIndex = TacletIndexKit.getKit().createTacletIndex();
         tacletIndex.add(allright);
@@ -201,10 +207,13 @@ public class TestApplyTaclet {
             goal.ruleAppIndex().getTacletAppAt(TacletFilter.TRUE, applyPos, null);
         assertEquals(1, rApplist.size(), "Too many or zero rule applications.");
         TacletApp rApp = rApplist.head();
-        rApp = rApp.tryToInstantiate(TacletForTests.services());
+        rApp =
+            Objects.requireNonNull(rApp.tryToInstantiate(TacletForTests.services()),
+                "app after tryToInstantiate");
         assertTrue(rApp.completeExceptSkolemConstants(),
             "Rule App should be applicable, the skolem constants are created on application");
-        rApp = rApp.createSkolemConstants(goal);
+        rApp = Objects.requireNonNull(rApp.createSkolemConstants(goal),
+            "app after createSkolemConstants");
         assertTrue(rApp.complete(), "Rule App should be complete");
         ImmutableList<Goal> goals = applyTaclet(rApp, goal);
         assertEquals(1, goals.size(), "Too many or zero goals for all-right.");
@@ -221,7 +230,8 @@ public class TestApplyTaclet {
         NoPosTacletApp close = TacletForTests.lookupTaclet("close_goal");
         TacletIndex tacletIndex = TacletIndexKit.getKit().createTacletIndex();
         tacletIndex.add(close);
-        Goal goal = createGoal(proof[2].root(), tacletIndex);
+        Node root = Objects.requireNonNull(proof[2].root(), "root of proof[2]");
+        Goal goal = createGoal(root, tacletIndex);
         PosInOccurrence applyPos =
             new PosInOccurrence(goal.sequent().succedent().getFirst(),
                 PosInTerm.getTopLevel(), false);
@@ -254,7 +264,8 @@ public class TestApplyTaclet {
 
     @Test
     public void testAntecTacletWithoutIf() {
-        JTerm fma = (JTerm) proof[3].root().sequent().antecedent().getFirst().formula();
+        Node root = Objects.requireNonNull(proof[3].root(), "root of proof[3]");
+        JTerm fma = (JTerm) root.sequent().antecedent().getFirst().formula();
         NoPosTacletApp impleft = TacletForTests.lookupTaclet("imp_left");
         TacletIndex tacletIndex = TacletIndexKit.getKit().createTacletIndex();
         tacletIndex.add(impleft);
@@ -295,7 +306,8 @@ public class TestApplyTaclet {
             TacletForTests.lookupTaclet("TestApplyTaclet_contradiction");
         TacletIndex tacletIndex = TacletIndexKit.getKit().createTacletIndex();
         tacletIndex.add(contradiction);
-        Goal goal = createGoal(proof[0].root(), tacletIndex);
+        Node root = Objects.requireNonNull(proof[0].root(), "root of proof[0]");
+        Goal goal = createGoal(root, tacletIndex);
         PosInOccurrence pos =
             new PosInOccurrence(goal.sequent().succedent().getFirst(),
                 PosInTerm.getTopLevel().down(1).down(0).down(0), false);
@@ -319,16 +331,20 @@ public class TestApplyTaclet {
         TacletIndex tacletIndex = TacletIndexKit.getKit().createTacletIndex();
         JTerm t_c = TacletForTests.parseTerm("D");
         tacletIndex.add(cut);
-        Goal goal = createGoal(proof[0].root(), tacletIndex);
+        Node root = Objects.requireNonNull(proof[0].root(), "root of proof[0]");
+        Goal goal = createGoal(root, tacletIndex);
         PosInOccurrence pos =
             new PosInOccurrence(goal.sequent().succedent().getFirst(),
                 PosInTerm.getTopLevel(), false);
         ImmutableList<TacletApp> rApplist =
             goal.ruleAppIndex().getTacletAppAt(TacletFilter.TRUE, pos, null);
         assertEquals(1, rApplist.size(), "Too many or zero rule applications.");
-        TacletApp rApp = rApplist.head().addInstantiation(
-            TacletForTests.getSchemaVariables().lookup(new Name("b")), t_c, false,
-            proof[0].getServices());
+        SchemaVariable b =
+            Objects.requireNonNull(TacletForTests.getSchemaVariables().lookup(new Name("b")),
+                "schema variable b");
+        TacletApp rApp = Objects.requireNonNull(
+            rApplist.head().addInstantiation(b, t_c, false, proof[0].getServices()),
+            "app after addInstantiation");
         assertTrue(rApp.complete(), "Rule App should be complete");
         ImmutableList<Goal> goals = applyTaclet(rApp, goal);
         assertEquals(2, goals.size(), "Too many or too few goals.");
@@ -397,7 +413,9 @@ public class TestApplyTaclet {
     public void testIncompleteNoFindTacletApp() {
         NoPosTacletApp cut = TacletForTests.lookupTaclet("TestApplyTaclet_cut");
         assertFalse(cut.complete(), "TacletApp should not be complete, as b is not instantiated");
-        SchemaVariable b = TacletForTests.getSchemaVariables().lookup(new Name("b"));
+        SchemaVariable b =
+            Objects.requireNonNull(TacletForTests.getSchemaVariables().lookup(new Name("b")),
+                "schema variable b");
         assertTrue(cut.uninstantiatedVars().contains(b),
             "b should be in the set of not instantiated SVs");
     }
@@ -410,19 +428,28 @@ public class TestApplyTaclet {
             "ITacletApp should not be complete, as SVs are not instantiated");
 
         Services services = TacletForTests.services();
-        SchemaVariable b = TacletForTests.getSchemaVariables().lookup(new Name("b"));
-        SchemaVariable c = TacletForTests.getSchemaVariables().lookup(new Name("c"));
+        SchemaVariable b =
+            Objects.requireNonNull(TacletForTests.getSchemaVariables().lookup(new Name("b")),
+                "schema variable b");
+        SchemaVariable c =
+            Objects.requireNonNull(TacletForTests.getSchemaVariables().lookup(new Name("c")),
+                "schema variable c");
         assertEquals(orright.uninstantiatedVars(),
             DefaultImmutableSet.<SchemaVariable>nil().add(b).add(c),
             "b and c should be in the set of not instantiated SVs");
-        orright = orright.addInstantiation(b, TacletForTests.parseTerm("A"), false, services);
+        orright = Objects.requireNonNull(
+            orright.addInstantiation(b, TacletForTests.parseTerm("A"), false, services),
+            "or_right app after instantiating b");
         assertFalse(orright.complete(),
             "ITacletApp should not be complete, as B is not instantiated");
-        orright = orright.addInstantiation(c, TacletForTests.parseTerm("B"), false, services);
+        orright = Objects.requireNonNull(
+            orright.addInstantiation(c, TacletForTests.parseTerm("B"), false, services),
+            "or_right app after instantiating c");
         assertFalse(orright.complete(), "ITacletApp should not be complete, as Position unknown");
-        Sequent seq = proof[0].root().sequent();
-        orright = orright.setPosInOccurrence(
-            new PosInOccurrence(seq.succedent().get(0), PosInTerm.getTopLevel(), false), services);
+        Sequent seq = Objects.requireNonNull(proof[0].root(), "root of proof[0]").sequent();
+        orright = Objects.requireNonNull(orright.setPosInOccurrence(
+            new PosInOccurrence(seq.succedent().get(0), PosInTerm.getTopLevel(), false), services),
+            "or_right app with a position");
         assertTrue(orright.complete(),
             "ITacletApp should now be complete with Position set and SVs " + "instantiated");
     }
@@ -431,11 +458,16 @@ public class TestApplyTaclet {
     @Test
     public void testPrgTacletApp() {
         NoPosTacletApp wh0 = TacletForTests.lookupTaclet("TestApplyTaclet_while0");
-        SchemaVariable e2 = TacletForTests.getSchemaVariables().lookup(new Name("#e2"));
-        SchemaVariable p1 = TacletForTests.getSchemaVariables().lookup(new Name("#p1"));
+        SchemaVariable e2 =
+            Objects.requireNonNull(TacletForTests.getSchemaVariables().lookup(new Name("#e2")),
+                "schema variable #e2");
+        SchemaVariable p1 =
+            Objects.requireNonNull(TacletForTests.getSchemaVariables().lookup(new Name("#p1")),
+                "schema variable #p1");
         // wh0=wh0.addInstantiation(e2,TacletForTests.parseExpr("boolean", "false"));
         // wh0=wh0.addInstantiation(p1,TacletForTests.parsePrg("{if (false){}}"));
-        Sequent seq = proof[4].root().sequent();
+        Node root = Objects.requireNonNull(proof[4].root(), "root of proof[4]");
+        Sequent seq = root.sequent();
         PosInOccurrence pio =
             new PosInOccurrence(seq.succedent().get(0), PosInTerm.getTopLevel(), false);
         TacletIndex tacletIndex = TacletIndexKit.getKit().createTacletIndex();
@@ -464,7 +496,8 @@ public class TestApplyTaclet {
         // b==> , b==>b
         NoPosTacletApp cdr = TacletForTests.lookupTaclet("TestApplyTaclet_cut_direct_r");
 
-        Sequent seq = proof[1].root().sequent();
+        Node root = Objects.requireNonNull(proof[1].root(), "root of proof[1]");
+        Sequent seq = root.sequent();
         PosInOccurrence pio =
             new PosInOccurrence(seq.succedent().get(0), PosInTerm.getTopLevel(), false);
         TacletIndex tacletIndex = TacletIndexKit.getKit().createTacletIndex();
@@ -501,7 +534,8 @@ public class TestApplyTaclet {
         // also known as bug #176
         NoPosTacletApp hide_r = TacletForTests.lookupTaclet("TestApplyTaclet_hide_r");
 
-        Sequent seq = proof[1].root().sequent();
+        Node root = Objects.requireNonNull(proof[1].root(), "root of proof[1]");
+        Sequent seq = root.sequent();
         PosInOccurrence pio =
             new PosInOccurrence(seq.succedent().get(0), PosInTerm.getTopLevel(), false);
         TacletIndex tacletIndex = TacletIndexKit.getKit().createTacletIndex();
@@ -524,7 +558,8 @@ public class TestApplyTaclet {
         // bug #177
         NoPosTacletApp al = TacletForTests.lookupTaclet("and_left");
 
-        Sequent seq = proof[5].root().sequent();
+        Node root = Objects.requireNonNull(proof[5].root(), "root of proof[5]");
+        Sequent seq = root.sequent();
         PosInOccurrence pio =
             new PosInOccurrence(seq.antecedent().get(0), PosInTerm.getTopLevel(), true);
         TacletIndex tacletIndex = TacletIndexKit.getKit().createTacletIndex();
@@ -552,7 +587,8 @@ public class TestApplyTaclet {
         // bug #188
 
         NoPosTacletApp al = TacletForTests.lookupTaclet("and_left");
-        Sequent seq = proof[7].root().sequent();
+        Node root = Objects.requireNonNull(proof[7].root(), "root of proof[7]");
+        Sequent seq = root.sequent();
         PosInOccurrence pio =
             new PosInOccurrence(seq.antecedent().get(0), PosInTerm.getTopLevel(), true);
 
@@ -598,7 +634,8 @@ public class TestApplyTaclet {
         NoPosTacletApp apply_eq_nonrigid = TacletForTests.lookupTaclet("apply_eq_nonrigid");
         TacletIndex tacletIndex = TacletIndexKit.getKit().createTacletIndex();
         tacletIndex.add(apply_eq_nonrigid);
-        Goal goal = createGoal(proof[8].root(), tacletIndex);
+        Goal goal = createGoal(
+            Objects.requireNonNull(proof[8].root(), "root of proof[8]"), tacletIndex);
         PosInOccurrence pos =
             new PosInOccurrence(goal.sequent().succedent().getFirst(),
                 PosInTerm.getTopLevel(), false);
@@ -619,7 +656,8 @@ public class TestApplyTaclet {
         ImmutableList<Goal> goals = applyTaclet(appList.head(), goal);
         assertEquals(1, goals.size(), "Too many or zero goals.");
         Sequent seq = goals.head().sequent();
-        Sequent correctSeq = proof[9].root().sequent();
+        Sequent correctSeq =
+            Objects.requireNonNull(proof[9].root(), "root of proof[9]").sequent();
         assertEquals(seq, correctSeq, "Wrong result");
     }
 
@@ -630,7 +668,8 @@ public class TestApplyTaclet {
         NoPosTacletApp apply_eq_nonrigid = TacletForTests.lookupTaclet("apply_eq_nonrigid");
         TacletIndex tacletIndex = TacletIndexKit.getKit().createTacletIndex();
         tacletIndex.add(apply_eq_nonrigid);
-        Goal goal = createGoal(proof[10].root(), tacletIndex);
+        Goal goal = createGoal(
+            Objects.requireNonNull(proof[10].root(), "root of proof[10]"), tacletIndex);
         PosInOccurrence pos =
             new PosInOccurrence(goal.sequent().succedent().getFirst(),
                 PosInTerm.getTopLevel(), false);
@@ -669,14 +708,16 @@ public class TestApplyTaclet {
         assertEquals(2, goals.size(), "Expected two goals.");
 
         { // Goal one
-            var correctSeq =
-                proof[11].root().sequent().addFormula(ifformula, true, true).sequent();
+            var correctSeq = Objects
+                    .requireNonNull(proof[11].root(), "root of proof[11]")
+                    .sequent().addFormula(ifformula, true, true).sequent();
             assertEquals(goals.head().sequent(), correctSeq, "Wrong result");
         }
 
         { // Goal two
-            var correctSeq =
-                proof[10].root().sequent().addFormula(ifformula, false, true).sequent();
+            var correctSeq = Objects
+                    .requireNonNull(proof[10].root(), "root of proof[10]")
+                    .sequent().addFormula(ifformula, false, true).sequent();
             assertEquals(goals.tail().head().sequent(), correctSeq, "Wrong result");
         }
     }
@@ -689,7 +730,8 @@ public class TestApplyTaclet {
             TacletForTests.lookupTaclet("make_insert_eq_nonrigid");
         TacletIndex tacletIndex = TacletIndexKit.getKit().createTacletIndex();
         tacletIndex.add(make_insert_eq_nonrigid);
-        Goal goal = createGoal(proof[12].root(), tacletIndex);
+        Goal goal = createGoal(
+            Objects.requireNonNull(proof[12].root(), "root of proof[12]"), tacletIndex);
         PosInOccurrence pos =
             new PosInOccurrence(goal.sequent().antecedent().getFirst(),
                 PosInTerm.getTopLevel(), true);
@@ -716,7 +758,8 @@ public class TestApplyTaclet {
         assertEquals(1, goals.size(), "Expected one goal.");
 
         Sequent seq = goals.head().sequent();
-        Sequent correctSeq = proof[13].root().sequent();
+        Sequent correctSeq =
+            Objects.requireNonNull(proof[13].root(), "root of proof[13]").sequent();
         assertEquals(seq, correctSeq, "Wrong result");
     }
 
@@ -727,7 +770,8 @@ public class TestApplyTaclet {
             TacletForTests.lookupTaclet("TestApplyTaclet_wrap_blocks_two_empty_lists");
         TacletIndex tacletIndex = TacletIndexKit.getKit().createTacletIndex();
         tacletIndex.add(testApplyTaclet_wrap_blocks_two_empty_lists);
-        Goal goal = createGoal(proof[14].root(), tacletIndex);
+        Goal goal = createGoal(
+            Objects.requireNonNull(proof[14].root(), "root of proof[14]"), tacletIndex);
         PosInOccurrence pos =
             new PosInOccurrence(goal.sequent().succedent().getFirst(),
                 PosInTerm.getTopLevel(), false);
@@ -745,7 +789,8 @@ public class TestApplyTaclet {
 
         assertEquals(1, goals.size(), "Expected one goal.");
 
-        Sequent correctSeq = proof[15].root().sequent();
+        Sequent correctSeq =
+            Objects.requireNonNull(proof[15].root(), "root of proof[15]").sequent();
         assertEquals(correctSeq, goals.head().sequent(), "Wrong result");
     }
 
@@ -765,7 +810,9 @@ public class TestApplyTaclet {
         TacletIndex tacletIndex = TacletIndexKit.getKit().createTacletIndex();
         tacletIndex.add(test_catch_list0);
         tacletIndex.add(test_catch_list1);
-        Goal goal = createGoal(proof[p_proof].root(), tacletIndex);
+        Goal goal = createGoal(
+            Objects.requireNonNull(proof[p_proof].root(), "root of proof " + p_proof),
+            tacletIndex);
         PosInOccurrence pos =
             new PosInOccurrence(goal.sequent().succedent().getFirst(),
                 PosInTerm.getTopLevel(), false);
@@ -781,7 +828,9 @@ public class TestApplyTaclet {
 
         assertEquals(1, goals.size(), "Expected one goal.");
 
-        Sequent correctSeq = proof[p_proof + 1].root().sequent();
+        Sequent correctSeq = Objects
+                .requireNonNull(proof[p_proof + 1].root(), "root of proof " + (p_proof + 1))
+                .sequent();
 
         Sequent sequentFormulas = goals.head().sequent();
         JTerm resultFormula = (JTerm) sequentFormulas.getFormulaByNr(1).formula();
@@ -847,6 +896,7 @@ public class TestApplyTaclet {
         NoPosTacletApp app =
             TacletForTests.lookupTaclet("TestApplyTaclet_allPullOutBehindDiamond");
 
+        Node root = Objects.requireNonNull(proof[22].root(), "root of proof[22]");
         TacletIndex tacletIndex = TacletIndexKit.getKit().createTacletIndex();
         tacletIndex.add(app);
         Goal goal = createGoal(proof[22].root(), tacletIndex);
@@ -886,7 +936,8 @@ public class TestApplyTaclet {
 
         TacletIndex tacletIndex = TacletIndexKit.getKit().createTacletIndex();
         tacletIndex.add(app);
-        Goal goal = createGoal(proof[22].root(), tacletIndex);
+        Goal goal = createGoal(
+            Objects.requireNonNull(proof[22].root(), "root of proof[22]"), tacletIndex);
         PosInOccurrence pos =
             new PosInOccurrence(goal.sequent().succedent().getFirst(),
                 PosInTerm.getTopLevel(), false);
@@ -930,7 +981,8 @@ public class TestApplyTaclet {
 
         TacletIndex tacletIndex = TacletIndexKit.getKit().createTacletIndex();
         tacletIndex.add(app);
-        Goal goal = createGoal(proof[23].root(), tacletIndex);
+        Goal goal = createGoal(
+            Objects.requireNonNull(proof[23].root(), "root of proof[23]"), tacletIndex);
         PosInOccurrence pos =
             new PosInOccurrence(goal.sequent().succedent().getFirst(),
                 PosInTerm.getTopLevel(), false);
@@ -969,7 +1021,8 @@ public class TestApplyTaclet {
 
         TacletIndex tacletIndex = TacletIndexKit.getKit().createTacletIndex();
         tacletIndex.add(app);
-        Goal goal = createGoal(proof[24].root(), tacletIndex);
+        Goal goal = createGoal(
+            Objects.requireNonNull(proof[24].root(), "root of proof[24]"), tacletIndex);
         PosInOccurrence pos =
             new PosInOccurrence(goal.sequent().succedent().getFirst(),
                 PosInTerm.getTopLevel(), false);
@@ -1010,7 +1063,8 @@ public class TestApplyTaclet {
 
         TacletIndex tacletIndex = TacletIndexKit.getKit().createTacletIndex();
         tacletIndex.add(app);
-        Goal goal = createGoal(proof[25].root(), tacletIndex);
+        Goal goal = createGoal(
+            Objects.requireNonNull(proof[25].root(), "root of proof[25]"), tacletIndex);
         PosInOccurrence pos =
             new PosInOccurrence(goal.sequent().antecedent().getFirst(),
                 PosInTerm.getTopLevel(), true);
@@ -1056,7 +1110,8 @@ public class TestApplyTaclet {
         tacletIndex.add(app);
         tacletIndex.add(orRight);
 
-        Goal goal = createGoal(proof[26].root(), tacletIndex);
+        Goal goal = createGoal(
+            Objects.requireNonNull(proof[26].root(), "root of proof[26]"), tacletIndex);
         PosInOccurrence pos =
             new PosInOccurrence(goal.sequent().succedent().getFirst(),
                 PosInTerm.getTopLevel(), false);
@@ -1118,7 +1173,8 @@ public class TestApplyTaclet {
         tacletIndex.add(app);
         tacletIndex.add(orRight);
 
-        Goal goal = createGoal(proof[26].root(), tacletIndex);
+        Goal goal = createGoal(
+            Objects.requireNonNull(proof[26].root(), "root of proof[26]"), tacletIndex);
         PosInOccurrence pos =
             new PosInOccurrence(goal.sequent().succedent().getFirst(),
                 PosInTerm.getTopLevel(), false);
@@ -1179,7 +1235,8 @@ public class TestApplyTaclet {
         tacletIndex.add(app);
         tacletIndex.add(andLeft);
 
-        Goal goal = createGoal(proof[27].root(), tacletIndex);
+        Goal goal = createGoal(
+            Objects.requireNonNull(proof[27].root(), "root of proof[27]"), tacletIndex);
         PosInOccurrence pos =
             new PosInOccurrence(goal.sequent().antecedent().getFirst(),
                 PosInTerm.getTopLevel(), true);
@@ -1241,7 +1298,8 @@ public class TestApplyTaclet {
         tacletIndex.add(app);
         tacletIndex.add(andLeft);
 
-        Goal goal = createGoal(proof[27].root(), tacletIndex);
+        Goal goal = createGoal(
+            Objects.requireNonNull(proof[27].root(), "root of proof[27]"), tacletIndex);
         PosInOccurrence pos =
             new PosInOccurrence(goal.sequent().antecedent().getFirst(),
                 PosInTerm.getTopLevel(), true);
@@ -1297,7 +1355,9 @@ public class TestApplyTaclet {
     @Test
     void daniel() {
         Services services = TacletForTests.services();
-        NoPosTacletApp emptyMod = TacletForTests.getRules().lookup("TesTApplyTaclet_emptyModality");
+        NoPosTacletApp emptyMod = Objects
+                .requireNonNull(TacletForTests.getRules().lookup("TesTApplyTaclet_emptyModality"),
+                    "the TesTApplyTaclet_emptyModality rule must exist");
         var tacletIndex = TacletIndexKit.getKit().createTacletIndex();
         tacletIndex.add(emptyMod);
         var antec = parseTermForSemisequent("");
@@ -1305,7 +1365,8 @@ public class TestApplyTaclet {
         Sequent s = JavaDLSequentKit.createSequent(antec, succ);
         var proof = new Proof("Simple", TacletForTests.initConfig());
         proof.setRoot(new Node(proof, s));
-        var goal = createGoal(proof.root(), tacletIndex);
+        var goal = createGoal(Objects.requireNonNull(proof.root(), "the proof has a root"),
+            tacletIndex);
         var pos = new PosInOccurrence(goal.sequent().succedent().getFirst(),
             PosInTerm.getTopLevel().down(1), false);
         ImmutableList<TacletApp> rApplist =

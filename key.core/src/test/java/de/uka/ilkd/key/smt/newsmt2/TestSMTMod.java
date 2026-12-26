@@ -61,8 +61,8 @@ public class TestSMTMod {
         KeYEnvironment<DefaultUserInterfaceControl> env =
             KeYEnvironment.load(testCaseDirectory.resolve("smt/modSpec.key"));
         try {
-            Proof proof = env.getLoadedProof();
-            assertNotNull(proof);
+            Proof proof = Objects.requireNonNull(env.getLoadedProof(),
+                "the proof file must yield a loaded proof");
             assertEquals(1, proof.openGoals().size());
             Goal g = proof.openGoals().iterator().next();
             SMTSolverResult result;

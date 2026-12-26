@@ -192,7 +192,8 @@ public final class LoopContractExternalRule extends AbstractLoopContractRule
     @Override
     public LoopContractExternalBuiltInRuleApp<?> createApp(@Nullable PosInOccurrence pos,
             LogicServices services) {
-        return new LoopContractExternalBuiltInRuleApp<>(this, pos);
+        return new LoopContractExternalBuiltInRuleApp<>(this,
+            java.util.Objects.requireNonNull(pos));
     }
 
     @Override
@@ -229,16 +230,20 @@ public final class LoopContractExternalRule extends AbstractLoopContractRule
         LoopContractExternalBuiltInRuleApp<?> application =
             (LoopContractExternalBuiltInRuleApp<?>) ruleApp;
 
-        final Instantiation instantiation =
-            instantiate((JTerm) application.posInOccurrence().subTerm(), goal);
-        final LoopContract contract = application.getContract();
+        final PosInOccurrence pio = Objects.requireNonNull(application.posInOccurrence(),
+            "loop contract app requires an occurrence");
+        final Instantiation instantiation = Objects.requireNonNull(
+            instantiate((JTerm) pio.subTerm(), goal), "no loop instantiation");
+        final LoopContract contract = Objects.requireNonNull(application.getContract(),
+            "no loop contract set for rule application");
         contract.setInstantiationSelf(instantiation.self());
 
         assert contract.isOnBlock() && contract.getBlock().equals(instantiation.statement())
                 || !contract.isOnBlock() && contract.getLoop().equals(instantiation.statement());
 
         final var services = goal.getOverlayServices();
-        final List<LocationVariable> heaps = application.getHeapContext();
+        final List<LocationVariable> heaps = Objects.requireNonNull(application.getHeapContext(),
+            "no heap context for rule application");
         final ImmutableSet<LocationVariable> localInVariables =
             MiscTools.getLocalIns(instantiation.statement(), services);
         final ImmutableSet<LocationVariable> localOutVariables =
@@ -274,8 +279,11 @@ public final class LoopContractExternalRule extends AbstractLoopContractRule
         configurator.setUpUsageGoal(result.head(), updates,
             ArrayUtil.add(assumptions, freePostcondition));
 
-        final ComplexRuleJustificationBySpec cjust = (ComplexRuleJustificationBySpec) goal.proof()
-                .getInitConfig().getJustifInfo().getJustification(this);
+        final InitConfig initConfig = Objects.requireNonNull(goal.proof().getInitConfig(),
+            "no initial configuration");
+        final ComplexRuleJustificationBySpec cjust = Objects.requireNonNull(
+            (ComplexRuleJustificationBySpec) initConfig.getJustifInfo().getJustification(this),
+            "no rule justification for rule application");
 
         for (Contract c : contract.getFunctionalContracts()) {
             cjust.add(application, new RuleJustificationBySpec(c));

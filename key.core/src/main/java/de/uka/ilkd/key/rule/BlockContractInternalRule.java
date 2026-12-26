@@ -204,8 +204,9 @@ public class BlockContractInternalRule extends AbstractBlockContractRule {
 
     @Override
     public BlockContractInternalBuiltInRuleApp<? extends BlockContractInternalRule> createApp(
-            final PosInOccurrence occurrence, LogicServices services) {
-        return new BlockContractInternalBuiltInRuleApp<>(this, occurrence);
+            final @Nullable PosInOccurrence occurrence, LogicServices services) {
+        return new BlockContractInternalBuiltInRuleApp<>(this,
+            java.util.Objects.requireNonNull(occurrence));
     }
 
     @Override
@@ -214,15 +215,19 @@ public class BlockContractInternalRule extends AbstractBlockContractRule {
         assert ruleApp instanceof BlockContractInternalBuiltInRuleApp<?>;
         var application = (BlockContractInternalBuiltInRuleApp<?>) ruleApp;
 
-        final Instantiation instantiation =
-            instantiate((JTerm) application.posInOccurrence().subTerm(), goal);
-        final BlockContract contract = application.getContract();
+        final PosInOccurrence pio = Objects.requireNonNull(application.posInOccurrence(),
+            "block contract app requires an occurrence");
+        final Instantiation instantiation = Objects.requireNonNull(
+            instantiate((JTerm) pio.subTerm(), goal), "no instantiation for block contract");
+        final BlockContract contract = Objects.requireNonNull(application.getContract(),
+            "no block contract set for rule application");
         contract.setInstantiationSelf(instantiation.self());
         assert contract.getBlock().equals(instantiation.statement());
         final JTerm contextUpdate = instantiation.update();
 
         final var services = goal.getOverlayServices();
-        final List<LocationVariable> heaps = application.getHeapContext();
+        final List<LocationVariable> heaps = Objects.requireNonNull(application.getHeapContext(),
+            "no heap context for rule application");
         final ImmutableSet<LocationVariable> localInVariables =
             MiscTools.getLocalIns(instantiation.statement(), services);
         final ImmutableSet<LocationVariable> localOutVariables =
@@ -324,8 +329,10 @@ public class BlockContractInternalRule extends AbstractBlockContractRule {
             final ConditionsAndClausesBuilder conditionsAndClausesBuilder,
             final Services services) {
         Goal validityGoal = result.tail().tail().head();
-        final ProgramVariable exceptionParameter =
-            createLocalVariable("e", variables.exception.getTypeReference(), services);
+        final ProgramVariable exceptionParameter = createLocalVariable("e",
+            Objects.requireNonNull(variables.exception.getTypeReference(),
+                "no type reference for exception variable"),
+            services);
         configurator.setUpValidityGoal(validityGoal, new JTerm[] { updates[0], updates[1] },
             preconditions, new JTerm[] { assumptions[0], frameCondition }, exceptionParameter,
             conditionsAndClausesBuilder.terms);

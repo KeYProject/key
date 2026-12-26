@@ -81,8 +81,9 @@ public final class JavaTools {
             public ProgramElement go() {
                 stack.push(new ExtList());
                 walk(root());
-                ExtList el = stack.peek();
-                return el.get(ProgramElement.class);
+                ExtList el = Objects.requireNonNull(stack.peek(), "no program element stack");
+                return Objects.requireNonNull(el.get(ProgramElement.class),
+                    "no reconstructed element after walking the block");
             }
 
             @Override

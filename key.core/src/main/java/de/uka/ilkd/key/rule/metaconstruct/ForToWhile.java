@@ -98,8 +98,11 @@ public class ForToWhile extends ProgramTransformer {
             SVInstantiations svInst) {
 
         WhileLoopTransformation w = new ForToWhileTransformation(pe,
-            (ProgramElementName) svInst.getInstantiation(outerLabel),
-            (ProgramElementName) svInst.getInstantiation(innerLabel), services);
+            (ProgramElementName) Objects.requireNonNull(svInst.getInstantiation(outerLabel),
+                "no instantiation of " + outerLabel),
+            (ProgramElementName) Objects.requireNonNull(svInst.getInstantiation(innerLabel),
+                "no instantiation of " + innerLabel),
+            services);
 
         w.start();
         return new ProgramElement[] { w.result() };

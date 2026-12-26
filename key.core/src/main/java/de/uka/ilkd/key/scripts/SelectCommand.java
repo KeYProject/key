@@ -106,7 +106,8 @@ public class SelectCommand extends AbstractCommand {
             int childCount = node.childrenCount();
 
             if (filter.apply(node)) {
-                final Goal g = goalRetriever.apply(node);
+                final Goal g = Objects.requireNonNull(goalRetriever.apply(node),
+                    "No goal was found for this node");
                 if (g.isAutomatic()) {
                     return g;
                 }

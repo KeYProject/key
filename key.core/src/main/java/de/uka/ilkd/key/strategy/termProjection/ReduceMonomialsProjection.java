@@ -45,8 +45,10 @@ public class ReduceMonomialsProjection implements ProjectionToTerm {
         final Term divisorT = divisor.toTerm(app, pos, goal, mState);
 
         final Services services = ((Proof) goal.proof()).getServices();
-        final Monomial mDividend = JMonomial.create(dividendT, services);
-        final Monomial mDivisor = JMonomial.create(divisorT, services);
+        final Monomial mDividend =
+            JMonomial.create(java.util.Objects.requireNonNull(dividendT), services);
+        final Monomial mDivisor =
+            JMonomial.create(java.util.Objects.requireNonNull(divisorT), services);
 
         return JMonomial.toTerm(mDivisor.reduce(mDividend), services);
     }

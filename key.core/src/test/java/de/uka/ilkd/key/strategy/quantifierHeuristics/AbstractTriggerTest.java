@@ -39,7 +39,9 @@ abstract class AbstractTriggerTest {
             declare("k" + i, integer);
             declare("c" + i, bool);
         }
-        declare("h", services.getTypeConverter().getHeapLDT().targetSort());
+        declare("h",
+            Objects.requireNonNull(services.getTypeConverter().getHeapLDT(), "heap LDT")
+                    .targetSort());
         final Sort array = ArraySort.getArraySort(integer, services.getJavaInfo().objectSort(),
             services.getJavaInfo().cloneableSort(), services.getJavaInfo().serializableSort());
         declare("array", array);
@@ -77,7 +79,8 @@ abstract class AbstractTriggerTest {
         for (final Trigger trigger : TriggersSet.create(all, services).getAllTriggers()) {
             for (final Substitution match : trigger.getSubstitutionsFromTerms(
                 DefaultImmutableSet.<Term>nil().add(parse(target)), services)) {
-                instances.add(normalForm(match.getSubstitutedTerm(all.varsBoundHere(0).get(0))));
+                instances.add(normalForm(Objects.requireNonNull(
+                    match.getSubstitutedTerm(all.varsBoundHere(0).get(0)), "instance")));
             }
         }
         assertEquals(terms(expected), instances, target);

@@ -41,7 +41,9 @@ public class DocumentationGenerator {
         Collections.sort(categories);
 
         for (String category : categories) {
-            listCategory(category, commandsByCategory.get(category));
+            List<Map.Entry<String, ProofScriptCommand>> proofScriptCommands =
+                Objects.requireNonNull(commandsByCategory.get(category), "category must exist");
+            listCategory(category, proofScriptCommands);
         }
 
         List<Map.Entry<String, ProofScriptCommand>> uncategorized =

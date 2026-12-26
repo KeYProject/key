@@ -223,7 +223,10 @@ public class Proof implements ProofObject<Goal>, Named {
 
         localMgt = new ProofCorrectnessMgt(this);
 
-        initConfig.getSettings().getStrategySettings().addPropertyChangeListener(settingsListener);
+        final ProofSettings settings =
+            Objects.requireNonNull(initConfig.getSettings(),
+                "Proof settings must be present to register the settings listener");
+        settings.getStrategySettings().addPropertyChangeListener(settingsListener);
 
         pis = ProofIndependentSettings.DEFAULT_INSTANCE;
     }
@@ -232,6 +235,11 @@ public class Proof implements ProofObject<Goal>, Named {
      * initialises the strategies
      */
     private void initStrategy() {
+        final InitConfig configuration = Objects.requireNonNull(initConfig,
+            "Cannot initialize strategies without an init configuration");
+        final ProofSettings settings =
+            Objects.requireNonNull(configuration.getSettings(),
+                "Cannot initialize strategies without proof settings");
         StrategyProperties activeStrategyProperties =
             initConfig.getSettings().getStrategySettings().getActiveStrategyProperties();
 
@@ -240,10 +248,14 @@ public class Proof implements ProofObject<Goal>, Named {
         final Name strategy = initConfig.getSettings().getStrategySettings().getStrategy();
         if (profile.supportsStrategyFactory(strategy)) {
             setActiveStrategy(
-                profile.getStrategyFactory(strategy).create(this, activeStrategyProperties));
+                Objects.requireNonNull(profile.getStrategyFactory(strategy),
+                    "The profile provides no strategy factory for the active strategy")
+                        .create(this, activeStrategyProperties));
         } else {
             setActiveStrategy(
-                profile.getDefaultStrategyFactory().create(this, activeStrategyProperties));
+                Objects.requireNonNull(profile.getDefaultStrategyFactory(),
+                    "The profile provides no default strategy factory")
+                        .create(this, activeStrategyProperties));
         }
     }
 
@@ -325,8 +337,12 @@ public class Proof implements ProofObject<Goal>, Named {
             // contained in a static List
         }
         // remove setting listener from settings
-        initConfig.getSettings().getStrategySettings()
-                .removePropertyChangeListener(settingsListener);
+        final InitConfig config = Objects.requireNonNull(initConfig,
+            "Cannot remove the settings listener from an already disposed proof");
+        final PropertyChangeListener listener =
+            Objects.requireNonNull(settingsListener, "No settings listener is registered");
+        Objects.requireNonNull(config.getSettings(), "The proof has no settings")
+                .getStrategySettings().removePropertyChangeListener(listener);
         // set every reference (except the name) to null
         root = null;
         env = null;
@@ -394,7 +410,8 @@ public class Proof implements ProofObject<Goal>, Named {
      * returns the Services with the java service classes
      */
     public Services getServices() {
-        return initConfig.getServices();
+        return Objects.requireNonNull(initConfig,
+            "Proof.getServices() may not be called after the proof was disposed").getServices();
     }
 
     public long getAutoModeTime() {
@@ -411,7 +428,8 @@ public class Proof implements ProofObject<Goal>, Named {
      */
     public void setNamespaces(NamespaceSet ns) {
         getServices().setNamespaces(ns);
-        if (!root.leaf()) {
+        if (!Objects.requireNonNull(root, "Tried to set namespaces before the proof has a root")
+                .leaf()) {
             throw new IllegalStateException("Proof: ProgVars set too late");
         }
 
@@ -447,12 +465,14 @@ public class Proof implements ProofObject<Goal>, Named {
 
         // This could be seen as a hack; it's however important that OSS is
         // refreshed after strategy has been set, otherwise nothing will happen.
-        OneStepSimplifier.refreshOSS(root.proof());
+        OneStepSimplifier.refreshOSS(Objects.requireNonNull(root,
+            "Tried to refresh the one-step simplifier before the proof has a root").proof());
     }
 
 
     private void updateStrategyOnGoals() {
-        Strategy<Goal> ourStrategy = getActiveStrategy();
+        Strategy<Goal> ourStrategy = Objects.requireNonNull(getActiveStrategy(),
+            "Cannot update the goals without an active strategy");
 
         for (Goal goal : openGoals()) {
             goal.setGoalStrategy(ourStrategy);
@@ -501,7 +521,10 @@ public class Proof implements ProofObject<Goal>, Named {
 
 
     public ProofSettings getSettings() {
-        return initConfig.getSettings();
+        final InitConfig configuration = Objects.requireNonNull(initConfig,
+            "Proof.getSettings() may not be called after the proof was disposed");
+        return Objects.requireNonNull(configuration.getSettings(),
+            "The proof has no settings registered");
     }
 
     public ProofIndependentSettings getProofIndependentSettings() {
@@ -720,7 +743,8 @@ public class Proof implements ProofObject<Goal>, Named {
      */
     @Override
     public boolean closed() {
-        return root.isClosed() && openGoals.isEmpty();
+        return Objects.requireNonNull(root, "The proof does not have a root yet").isClosed()
+                && openGoals.isEmpty();
     }
 
     /**
@@ -728,7 +752,9 @@ public class Proof implements ProofObject<Goal>, Named {
      */
     public void setStepIndices() {
         int stepIndex = 0;
-        Iterator<Node> nodeIterator = this.root().subtreeIterator();
+        final Node proofRoot =
+            Objects.requireNonNull(this.root(), "Cannot set step indices without a proof root");
+        Iterator<Node> nodeIterator = proofRoot.subtreeIterator();
         while (nodeIterator.hasNext()) {
             Node node = nodeIterator.next();
             node.setStepIndex(stepIndex);
@@ -854,9 +880,11 @@ public class Proof implements ProofObject<Goal>, Named {
 
     public void traverseFromChildToParent(Node child, Node parent, ProofVisitor visitor) {
         do {
-            visitor.visit(this, child);
-            child = child.parent();
-        } while (child != parent);
+            final Node node = Objects.requireNonNull(current,
+                "Proof tree traversal reached the root's parent; the tree has no such node");
+            visitor.visit(this, node);
+            current = node.parent();
+        } while (current != parent);
     }
 
     /**
@@ -1132,7 +1160,7 @@ public class Proof implements ProofObject<Goal>, Named {
      * retrieves number of nodes
      */
     public int countNodes() {
-        return root.countNodes();
+        return Objects.requireNonNull(root, "The proof does not have a root yet").countNodes();
     }
 
     /**
@@ -1170,7 +1198,7 @@ public class Proof implements ProofObject<Goal>, Named {
      * retrieves number of branches
      */
     public int countBranches() {
-        return root.countBranches();
+        return Objects.requireNonNull(root, "The proof does not have a root yet").countBranches();
     }
 
     /**
@@ -1561,7 +1589,7 @@ public class Proof implements ProofObject<Goal>, Named {
     @SuppressWarnings("dereference.of.nullable")
     public StrategyFactory getActiveStrategyFactory() {
         Name activeStrategyName = getActiveStrategy() != null ? getActiveStrategy().name() : null;
-        return activeStrategyName != null
+        return Objects.requireNonNull(activeStrategyName != null
                 ? getServices().getProfile().getStrategyFactory(activeStrategyName)
                 : getServices().getProfile().getDefaultStrategyFactory();
 
@@ -1656,7 +1684,8 @@ public class Proof implements ProofObject<Goal>, Named {
         }
         for (Goal g : todo) {
             reOpenGoal(g);
-            ClosedBy c = g.node().lookup(ClosedBy.class);
+            ClosedBy c = Objects.requireNonNull(g.node().lookup(ClosedBy.class),
+                "Expected a proof-closing reference on the cached goal");
             g.node().deregister(c, ClosedBy.class);
             try {
                 new CopyingProofReplayer(c.proof(), this).copy(c.node(), g, c.nodesToSkip());

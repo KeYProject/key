@@ -32,7 +32,8 @@ public class ArrayLength extends ProgramTransformer {
     public ProgramElement[] transform(ProgramElement pe, Services services,
             SVInstantiations insts) {
         return new ProgramElement[] { KeYJavaASTFactory.fieldReference(services, "length",
-            (Expression) pe, insts.getExecutionContext()) };
+            (Expression) pe, Objects.requireNonNull(insts.getExecutionContext(),
+                "no execution context for array length")) };
     }
 
     @Override

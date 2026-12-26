@@ -115,7 +115,7 @@ class MultiTrigger implements Trigger {
             QuantifiableVariable key = entry.key();
             Term value = entry.value();
             if (rightMap.containsKey(key)) {
-                if (!(rightMap.get(key).equals(value))) {
+                if (!(Objects.requireNonNull(rightMap.get(key)).equals(value))) {
                     return null;
                 }
             }

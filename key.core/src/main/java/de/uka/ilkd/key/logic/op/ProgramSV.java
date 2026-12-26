@@ -356,7 +356,9 @@ public final class ProgramSV extends JOperatorSV
         if (instant == null || instant.equals(src)
                 || (instant instanceof JTerm && ((JTerm) instant).op().equals(src))) {
 
-            matchCond = addProgramInstantiation(src, matchCond, services);
+            final @Nullable MatchConditions newMatchCond = addProgramInstantiation(
+                Objects.requireNonNull(src, "no matched program element"), matchCond,
+                services);
 
             if (matchCond == null) {
                 // FAILED due to incompatibility with already found matchings

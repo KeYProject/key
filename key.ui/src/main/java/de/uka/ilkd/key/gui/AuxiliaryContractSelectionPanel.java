@@ -64,12 +64,16 @@ public abstract class AuxiliaryContractSelectionPanel<T extends AuxiliaryContrac
         final Services serv = services;
         contractList.setCellRenderer(new DefaultListCellRenderer() {
             private static final long serialVersionUID = 9088858130231994408L;
-            private final Font PLAINFONT = getFont().deriveFont(Font.PLAIN);
+            @SuppressWarnings("initialization.method.invocation.invalid")
+            // the renderer gets its font from the look and feel during construction
+            private final Font PLAINFONT = Objects.requireNonNull(getFont(),
+                "the renderer has a font").deriveFont(Font.PLAIN);
 
             public Component getListCellRendererComponent(JList<?> list, @Nullable Object value,
                     int index, boolean isSelected, boolean cellHasFocus) {
                 @SuppressWarnings("unchecked")
-                T contract = (T) value;
+                T contract = (T) Objects.requireNonNull(value,
+                    "the contract list has no null entries");
                 Component supComp = super.getListCellRendererComponent(list, value, index,
                     isSelected, cellHasFocus);
 

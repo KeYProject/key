@@ -62,21 +62,30 @@ class SequentRewriterTest {
                 .load(Files.writeString(dir.resolve("C.java"), "final class C { int x; int y; }"));
         services = env.getServices();
         tb = services.getTermBuilder();
-        final HeapLDT heapLDT = services.getTypeConverter().getHeapLDT();
-        final KeYJavaType type = services.getJavaInfo().getKeYJavaType("C");
+        final HeapLDT heapLDT =
+            Objects.requireNonNull(services.getTypeConverter().getHeapLDT(), "heap LDT");
+        final KeYJavaType type =
+            Objects.requireNonNull(services.getJavaInfo().getKeYJavaType("C"), "type C");
         intSort = services.getTypeConverter().getIntegerLDT().targetSort();
         booleanSort = services.getTypeConverter().getBooleanLDT().targetSort();
         x = tb.func(heapLDT.getFieldSymbolForPV(
-            (LocationVariable) services.getJavaInfo().getAttribute("x", type), services));
+            (LocationVariable) Objects.requireNonNull(
+                services.getJavaInfo().getAttribute("x", type),
+                "field x"),
+            services));
         y = tb.func(heapLDT.getFieldSymbolForPV(
-            (LocationVariable) services.getJavaInfo().getAttribute("y", type), services));
+            (LocationVariable) Objects.requireNonNull(
+                services.getJavaInfo().getAttribute("y", type),
+                "field y"),
+            services));
         created = tb.func(heapLDT.getCreated());
         heap = tb.getBaseHeap();
         h1 = createConstant("h1", heapLDT.targetSort());
         h2 = createConstant("h2", heapLDT.targetSort());
         anonHeap = createConstant("anonHeap", heapLDT.targetSort());
-        o = createConstant("o", type.getSort());
-        p = createConstant("p", type.getSort());
+        final Sort typeSort = Objects.requireNonNull(type.getSort(), "sort of C");
+        o = createConstant("o", typeSort);
+        p = createConstant("p", typeSort);
     }
 
     @AfterAll

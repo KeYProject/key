@@ -51,6 +51,9 @@ public class TestDeclarationProgramVariableCollector {
         if (down != 0) {
             return;
         }
+        // only cleared in tearDown after the very last test, when no further setUp runs
+        final JavaBlock @Nullable [] blocks =
+            Objects.requireNonNull(test_block, "cleared only after the last test ran");
         final JavaService r2k = TacletForTests.services().getJavaService();
         for (int i = 0; i < jblocks.length; i++) {
             test_block[i] = r2k.readBlockWithEmptyContext(jblocks[i], null);
@@ -82,6 +85,8 @@ public class TestDeclarationProgramVariableCollector {
 
     @Test
     public void testVisitor() {
+        final JavaBlock[] blocks =
+            Objects.requireNonNull(test_block, "set up in @BeforeEach setUp()");
         DeclarationProgramVariableCollector dpvc;
         for (int i = 0; i < jblocks.length; i++) {
             dpvc = new DeclarationProgramVariableCollector(test_block[i].program(),

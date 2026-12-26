@@ -62,7 +62,8 @@ public class MtJfrProbe {
         for (int i = 0; i < reps; i++) {
             KeYEnvironment<?> env = KeYEnvironment.load(keyFile);
             try {
-                Proof proof = env.getLoadedProof();
+                Proof proof =
+                    Objects.requireNonNull(env.getLoadedProof(), "the proof must have been loaded");
                 ProofStarter starter = new ProofStarter(false);
                 starter.init(proof);
                 long t0 = System.nanoTime();

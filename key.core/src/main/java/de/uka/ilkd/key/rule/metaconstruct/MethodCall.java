@@ -161,7 +161,8 @@ public final class MethodCall extends ProgramTransformer {
         for (int i = args.size() - 1; i >= 0; i--) {
             Expression argument = args.get(i);
             result =
-                result.prepend(services.getTypeConverter().getKeYJavaType(argument, execContext));
+                result.prepend(services.getTypeConverter().getKeYJavaType(argument,
+                    java.util.Objects.requireNonNull(execContext)));
         }
         return result;
     }
@@ -173,9 +174,14 @@ public final class MethodCall extends ProgramTransformer {
             return methRef.determineStaticPrefixType(services, execContext);
         } else if (refPrefix == null
                 || refPrefix instanceof ThisReference && refPrefix.getReferencePrefix() == null) {
-            return execContext.getTypeReference().getKeYJavaType();
+            return Objects.requireNonNull(Objects.requireNonNull(execContext,
+                "no execution context").getTypeReference().getKeYJavaType(),
+                "no KeYJavaType for the context class");
         } else if (refPrefix instanceof ThisReference) {
-            return ((TypeReference) refPrefix.getReferencePrefix()).getKeYJavaType();
+            ReferencePrefix nestedPrefix = Objects.requireNonNull(refPrefix.getReferencePrefix(),
+                "no reference prefix in " + refPrefix);
+            return Objects.requireNonNull(((TypeReference) nestedPrefix).getKeYJavaType(),
+                "no KeYJavaType for " + nestedPrefix);
             // ((ProgramVariable)
             // services.getTypeConverter().convertToLogicElement(refPrefix).op()).getKeYJavaType();
         } else if (refPrefix instanceof TypeRef) {
@@ -185,9 +191,12 @@ public final class MethodCall extends ProgramTransformer {
             }
             return t;
         } else if (refPrefix instanceof ProgramVariable) {
-            return ((ProgramVariable) refPrefix).getKeYJavaType();
+            return Objects.requireNonNull(((ProgramVariable) refPrefix).getKeYJavaType(),
+                "no KeYJavaType for " + refPrefix);
         } else if (refPrefix instanceof FieldReference) {
-            return ((FieldReference) refPrefix).getProgramVariable().getKeYJavaType();
+            return Objects.requireNonNull(
+                ((FieldReference) refPrefix).getProgramVariable().getKeYJavaType(),
+                "no KeYJavaType for " + refPrefix);
         } else if (refPrefix instanceof SuperReference) {
             return ((SuperReference) refPrefix).getKeYJavaType(services, execContext);
         } else {
@@ -220,10 +229,11 @@ public final class MethodCall extends ProgramTransformer {
                     mr.getMethodSignature(services, execContext), prefixType);
             }
         } else {
-            result = mr.method(services, prefixType, mr.getMethodSignature(services, execContext),
+            result = mr.method(services, prefixType,
+                mr.getMethodSignature(services, java.util.Objects.requireNonNull(execContext)),
                 prefixType);
         }
-        return result;
+        return Objects.requireNonNull(result, "no implementation of " + mr);
     }
 
     /**
@@ -254,22 +264,25 @@ public final class MethodCall extends ProgramTransformer {
             pvar = (ProgramVariable) svInst.getInstantiation(resultVar);
         }
 
-        execContext =
-            execContextSV == null ? svInst.getContextInstantiation().activeStatementContext()
-                    : (ExecutionContext) svInst.getInstantiation((SchemaVariable) execContextSV);
+        execContext = execContextSV == null
+                ? Objects.requireNonNull(svInst.getContextInstantiation(),
+                    "no context instantiation").activeStatementContext()
+                : (ExecutionContext) svInst.getInstantiation((SchemaVariable) execContextSV);
         methRef = (MethodReference) pe;
 
         ReferencePrefix refPrefix = methRef.getReferencePrefix();
         if (refPrefix == null) {
-            if (execContext.getRuntimeInstance() == null) {
-                refPrefix = execContext.getTypeReference();
+            ExecutionContext currentContext =
+                Objects.requireNonNull(execContext, "no execution context");
+            if (currentContext.getRuntimeInstance() == null) {
+                refPrefix = currentContext.getTypeReference();
             } else {
                 refPrefix = execContext.getRuntimeInstance();
             }
         }
 
         staticPrefixType = getStaticPrefixType(methRef.getReferencePrefix(), services);
-        pm = execContext == null
+        pm = Objects.requireNonNull(execContext == null
                 ? methRef.method(services, staticPrefixType,
                     methRef.getMethodSignature(services, null), staticPrefixType)
                 : methRef.method(services, staticPrefixType, execContext);
@@ -282,7 +295,9 @@ public final class MethodCall extends ProgramTransformer {
             // the instance of the innermost enclosing class that has the method as a member
             JTerm self = pm.isStatic() ? null
                     : services.getTypeConverter().enclosingInstance(
-                        methRef.determineStaticPrefixType(services, execContext), execContext);
+                        methRef.determineStaticPrefixType(services,
+                            java.util.Objects.requireNonNull(execContext)),
+                        execContext);
             if (self != null) {
                 newContext =
                     (ReferencePrefix) services.getTypeConverter().convertToProgramElement(self);
@@ -321,12 +336,15 @@ public final class MethodCall extends ProgramTransformer {
         Statement result;
         LOGGER.trace(
             "#methodCall: super invocation of method detected." + "Requires static resolving.");
-        result = KeYJavaASTFactory.methodBody(pvar, newContext, pm, arguments);
+        result = KeYJavaASTFactory.methodBody(pvar, java.util.Objects.requireNonNull(newContext),
+            pm, arguments);
         return result;
     }
 
-    private Statement handleInstanceInvocation(Services services, Statement result) {
-        if (pm.isPrivate() || (methRef.implicit() && methRef.getName()
+    private Statement handleInstanceInvocation(Services services) {
+        Statement result = null;
+        if (pm.isPrivate() || (methRef.implicit() && Objects.requireNonNull(methRef.getName(),
+            "no method name in " + methRef)
                 .equals(PipelineConstants.CONSTRUCTOR_NORMALFORM_IDENTIFIER))) {
             // private methods or constructor invocations are bound
             // statically
@@ -338,10 +356,13 @@ public final class MethodCall extends ProgramTransformer {
                 + "Requires dynamic resolving.");
             ImmutableList<KeYJavaType> imps =
                 services.getJavaInfo().getKeYProgModelInfo().findImplementations(staticPrefixType,
-                    methRef.getName(), getTypes(arguments, services));
+                    Objects.requireNonNull(methRef.getName(), "no method name in " + methRef),
+                    getTypes(arguments, services));
             if (imps.isEmpty()) {
                 imps = services.getJavaInfo().getKeYProgModelInfo().findImplementations(
-                    pm.getContainerType(), methRef.getName(), getTypes(arguments, services));
+                    Objects.requireNonNull(pm.getContainerType(), "no container type for " + pm),
+                    Objects.requireNonNull(methRef.getName(), "no method name in " + methRef),
+                    getTypes(arguments, services));
             }
             if (imps.isEmpty()) {
                 Type staticPrefix = staticPrefixType.getJavaType();
@@ -356,7 +377,7 @@ public final class MethodCall extends ProgramTransformer {
                 result = makeIfCascade(imps, services);
             }
         }
-        return result;
+        return Objects.requireNonNull(result, "no implementation to dispatch to for " + methRef);
     }
 
     // ***************** Dynamic Binding Construction Utilities ***************
@@ -369,12 +390,13 @@ public final class MethodCall extends ProgramTransformer {
         // bugfix for #1226 (first bugfix was in expand, but moved here and
         // modified it to avoid incompleteness issues)
         if (!meth.isStatic()) {
-
-            final Expression newContextAsExp = (Expression) newContext;
-            ReferencePrefix localContext = newContext;
+            ReferencePrefix localContext = Objects.requireNonNull(newContext,
+                "no invocation target for " + meth);
+            final Expression newContextAsExp = (Expression) localContext;
 
             LocalVariableDeclaration castedThisVar = null;
-            final KeYJavaType targetType = meth.getContainerType();
+            final KeYJavaType targetType = Objects.requireNonNull(meth.getContainerType(),
+                "no container type for " + meth);
             if (newContextAsExp.getKeYJavaType(services, execContext) != targetType) {
                 castedThisVar = KeYJavaASTFactory.declare(
                     new ProgramElementName(services.getTermBuilder().newName("target")),
@@ -413,12 +435,14 @@ public final class MethodCall extends ProgramTransformer {
     private IProgramMethod implementation(KeYJavaType t, Services services) {
         final JavaInfo javaInfo = services.getJavaInfo();
         final KeYJavaType declaring = pm.getContainerType();
-        if (!isClass(t) || !isClass(declaring) || !javaInfo.isSubtype(t, declaring)) {
+        if (!isClass(t) || !isClass(java.util.Objects.requireNonNull(declaring))
+                || !javaInfo.isSubtype(t, declaring)) {
             return getMethod(t, methRef, services);
         }
         // a class that is a supertype of the class t is t or one of its superclasses
         final List<KeYJavaType> chain = new ArrayList<>();
-        for (KeYJavaType c = t; !c.equals(declaring); c = javaInfo.getSuperclass(c)) {
+        for (KeYJavaType c = java.util.Objects.requireNonNull(t); !c.equals(declaring); c =
+            java.util.Objects.requireNonNull(javaInfo.getSuperclass(c))) {
             chain.add(0, c);
         }
         final List<IProgramMethod> overridden = new ArrayList<>();
@@ -427,12 +451,14 @@ public final class MethodCall extends ProgramTransformer {
         for (KeYJavaType c : chain) {
             final IProgramMethod m =
                 javaInfo.getProgramMethod(c, pm.getName(), pm.getParamTypes(), c);
-            if (m == null || !m.getContainerType().equals(c) || m.isPrivate() || m.isStatic()) {
+            if (m == null || !java.util.Objects.requireNonNull(m.getContainerType()).equals(c)
+                    || m.isPrivate() || m.isStatic()) {
                 continue;
             }
             for (IProgramMethod o : overridden) {
                 if (o.isPublic() || o.isProtected()
-                        || javaInfo.samePackage(c, o.getContainerType())) {
+                        || javaInfo.samePackage(c,
+                            java.util.Objects.requireNonNull(o.getContainerType()))) {
                     result = m;
                     break;
                 }
@@ -450,8 +476,9 @@ public final class MethodCall extends ProgramTransformer {
     }
 
     private Expression makeIOf(Type t) {
-        Debug.assertTrue(newContext != null);
-        return KeYJavaASTFactory.instanceOf((Expression) newContext, (KeYJavaType) t);
+        return KeYJavaASTFactory.instanceOf(
+            (Expression) Objects.requireNonNull(newContext, "no receiver for the dispatch test"),
+            (KeYJavaType) t);
     }
 
     /**
@@ -473,7 +500,8 @@ public final class MethodCall extends ProgramTransformer {
 
     private VariableSpecification[] createParamSpecs(Services services) {
 
-        MethodDeclaration methDecl = pm.getMethodDeclaration();
+        MethodDeclaration methDecl =
+            Objects.requireNonNull(pm.getMethodDeclaration(), "no method declaration for " + pm);
         int params = methDecl.getParameterDeclarationCount();
         VariableSpecification[] varSpecs = new VariableSpecification[params];
         for (int i = 0; i < params; i++) {
@@ -484,7 +512,8 @@ public final class MethodCall extends ProgramTransformer {
 
             final IProgramVariable paramVar = KeYJavaASTFactory.localVariable(services,
                 originalParamVar.getProgramElementName().toString(),
-                originalParamVar.getTypeReference());
+                Objects.requireNonNull(originalParamVar.getTypeReference(),
+                    "no type reference for " + originalParamVar));
 
             // this condition checks whether this is the last formal parameter
             // and is used
@@ -539,7 +568,8 @@ public final class MethodCall extends ProgramTransformer {
      */
     private Expression makeVariableArgument(VariableSpecification originalSpec) {
 
-        int params = pm.getMethodDeclaration().getParameterDeclarationCount();
+        int params = Objects.requireNonNull(pm.getMethodDeclaration(),
+            "no method declaration for " + pm).getParameterDeclarationCount();
         int args = methRef.getArguments().size();
         Expression[] exps = new Expression[args - params + 1];
 
@@ -552,7 +582,8 @@ public final class MethodCall extends ProgramTransformer {
         // for some reason this does not work, but type itself is a KJT ???
         // KeYJavaType kjt = services.getJavaInfo().getKeYJavaType(type);
         KeYJavaType kjt = (KeYJavaType) type;
-        ArrayType arrayTy = (ArrayType) kjt.getJavaType();
+        ArrayType arrayTy =
+            (ArrayType) Objects.requireNonNull(kjt.getJavaType(), "no array type for " + kjt);
 
         TypeReference baseTyRef = arrayTy.getBaseType();
 
@@ -563,12 +594,15 @@ public final class MethodCall extends ProgramTransformer {
     }
 
     private Statement[] createParamAssignments(VariableSpecification[] specs) {
-        MethodDeclaration methDecl = pm.getMethodDeclaration();
+        MethodDeclaration methDecl =
+            Objects.requireNonNull(pm.getMethodDeclaration(), "no method declaration for " + pm);
         Statement[] paramDecl = new Statement[specs.length];
         for (int i = 0; i < specs.length; i++) {
             ParameterDeclaration parDecl = methDecl.getParameterDeclarationAt(i);
             paramDecl[i] = KeYJavaASTFactory.declare(parDecl.getModifiers(),
-                parDecl.getTypeReference(), specs[i]);
+                Objects.requireNonNull(parDecl.getTypeReference(),
+                    "no type reference for " + parDecl),
+                specs[i]);
         }
         return paramDecl;
     }
@@ -596,8 +630,11 @@ public final class MethodCall extends ProgramTransformer {
      * @return true iff exp is assign compatible with type
      */
     private boolean assignmentCompatible(Expression exp, Type type, Services services) {
-        Sort expSort = exp.getKeYJavaType(services, execContext).getSort();
-        Sort typeSort = ((KeYJavaType) type).getSort();
+        KeYJavaType expKjt = Objects.requireNonNull(exp.getKeYJavaType(services, execContext),
+            "no KeYJavaType for " + exp);
+        Sort expSort = Objects.requireNonNull(expKjt.getSort(), "no sort for " + expKjt);
+        Sort typeSort =
+            Objects.requireNonNull(((KeYJavaType) type).getSort(), "no sort for " + type);
         /* was: services.getJavaInfo().getKeYJavaType(type); */
         return expSort.extendsTrans(typeSort);
     }

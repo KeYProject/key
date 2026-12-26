@@ -111,7 +111,10 @@ public final class AddAnnotationCondition implements VariableCondition {
         }
 
         if (inst instanceof ProgramVariable variable) {
-            TypeReference tRef = addAnnotation(variable.getTypeReference(), annotation);
+            TypeReference tRef = addAnnotation(
+                Objects.requireNonNull(variable.getTypeReference(),
+                    "program variable has no type reference"),
+                annotation);
             LocationVariable replacement = newFromTypeRef(
                 variable, (Services) logicServices, tRef);
 
@@ -139,7 +142,7 @@ public final class AddAnnotationCondition implements VariableCondition {
             tRef.getAnnotations().append(annotation),
             tRef.getDimensions(),
             tRef.getReferencePrefix(),
-            tRef.getKeYJavaType());
+            Objects.requireNonNull(tRef.getKeYJavaType(), "no KeYJavaType for " + tRef));
     }
 
     private static LocationVariable newFromTypeRef(ProgramVariable v, Services services,
@@ -158,8 +161,8 @@ public final class AddAnnotationCondition implements VariableCondition {
             Arrays.asList(n.getComments()),
             n.getArguments(),
             tRef,
-            n.getClassDeclaration(),
-            n.getReferencePrefix());
+            java.util.Objects.requireNonNull(n.getClassDeclaration()),
+            java.util.Objects.requireNonNull(n.getReferencePrefix()));
     }
 
     @Override

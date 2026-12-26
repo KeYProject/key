@@ -82,6 +82,8 @@ public abstract class DefaultProver<Goal extends ProofGoal<Goal>>
             final GoalChooser<Goal> goalChooser,
             final StopCondition<Goal> stopCondition) {
         assert proof != null : "@AssumeAssertion(nullness): proof cannot be null";
+        final ProofObject<Goal> proofNonNull =
+            Objects.requireNonNull(proof, "proof cannot be null");
         long time = System.currentTimeMillis();
         SingleRuleApplicationInfo srInfo = null;
 

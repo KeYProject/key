@@ -119,14 +119,16 @@ public final class MayExpandMethodCondition extends VariableConditionAdapter {
     public boolean check(@Nullable SchemaVariable var, @Nullable SyntaxElement subst,
             SVInstantiations svInst,
             Services services) {
-        Map<String, String> tacletOptions =
-            services.getProof().getSettings().getChoiceSettings().getDefaultChoices();
+        Map<String, String> tacletOptions = Objects.requireNonNull(services.getProof(),
+            "no proof available for method expansion")
+                .getSettings().getChoiceSettings().getDefaultChoices();
 
         if (tacletOptions.getOrDefault(TACLET_OPTION_KEY, "").equals(RELAXED_VALUE)) {
             return !negation;
         }
 
-        ExecutionContext ec = svInst.getContextInstantiation().activeStatementContext();
+        ExecutionContext ec = Objects.requireNonNull(svInst.getContextInstantiation(),
+            "no context instantiation").activeStatementContext();
         ReferencePrefix rp = null;
         if (receiver != null) {
             rp = svInst.getInstantiation(receiver);
@@ -135,9 +137,10 @@ public final class MayExpandMethodCondition extends VariableConditionAdapter {
         MethodName mn = svInst.getInstantiation(methname);
 
         ImmutableList<Expression> ar =
-            toExpArray(svInst.getInstantiation(args));
+            toExpArray(java.util.Objects.requireNonNull(svInst.getInstantiation(args)));
         if (var == args) {
-            ar = toExpArray((ImmutableList<? extends ProgramElement>) subst);
+            ar = toExpArray(
+                java.util.Objects.requireNonNull((ImmutableList<? extends ProgramElement>) subst));
         }
 
         if (mn == null) {
@@ -154,7 +157,9 @@ public final class MayExpandMethodCondition extends VariableConditionAdapter {
             // no receiver: the innermost enclosing class that has the method as a member
             prefixType = mr.determineStaticPrefixType(services, ec);
         } else {
-            prefixType = services.getTypeConverter().getKeYJavaType((Expression) rp, ec);
+            prefixType = services.getTypeConverter().getKeYJavaType(
+                Objects.requireNonNull((Expression) rp, "no receiver to determine the prefix type"),
+                java.util.Objects.requireNonNull(ec));
         }
 
         if (ec != null) {
@@ -186,11 +191,13 @@ public final class MayExpandMethodCondition extends VariableConditionAdapter {
             return true;
         }
 
-        Type type = method.getContainerType().getJavaType();
+        Type type = Objects.requireNonNull(method.getContainerType(),
+            "no container type of " + method).getJavaType();
         assert type instanceof ClassType
                 : "Calling a method on sth that does not have a class type";
 
-        ClassType classType = (ClassType) type;
+        final ClassType classType = (ClassType) Objects.requireNonNull(type,
+            "no java type of " + method);
 
         return classType.isFinal();
     }

@@ -96,7 +96,9 @@ public class ClassPreparationMethodBuilder extends JavaTransformerAbstract {
                                 new AssignExpr(
                                     new KeyPassiveExpression(
                                         new NameExpr(ident.clone())),
-                                    services.getDefaultValue(variable.getType()),
+                                    Objects.requireNonNull(
+                                        services.getDefaultValue(variable.getType()),
+                                        "no default value for static final field"),
                                     AssignExpr.Operator.ASSIGN)));
                     }
                 }

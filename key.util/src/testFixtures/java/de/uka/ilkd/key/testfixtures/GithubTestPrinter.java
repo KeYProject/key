@@ -27,6 +27,7 @@ public class GithubTestPrinter implements TestWatcher, BeforeAllCallback, AfterA
         if (DISABLED) {
             return;
         }
+        final Throwable reason = Objects.requireNonNull(cause, "cause");
         System.out.format("::error title=Test aborted %s::Test %s#%s aborted due to \"%s: %s\"%n",
             context.getDisplayName(),
             context.getRequiredTestClass().getName(),
@@ -51,6 +52,7 @@ public class GithubTestPrinter implements TestWatcher, BeforeAllCallback, AfterA
         if (DISABLED) {
             return;
         }
+        final Throwable reason = Objects.requireNonNull(cause, "cause");
         System.out.format("::error title=Test failed %s::Test %s#%s aborted due to \"%s: %s\"%n",
             context.getDisplayName(),
             context.getRequiredTestClass().getName(),

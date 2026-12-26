@@ -84,8 +84,8 @@ public class AssumptionGenerator implements TacletTranslator, VariablePool {
         // step: translate the generics sorts.
         result = new LinkedList<>();
         for (JTerm te : result2) {
-            result.addAll(
-                genericTranslator.translate(te, sorts, t, conditions, services, maxGeneric));
+            result.addAll(genericTranslator.translate(te, sorts, t,
+                Objects.requireNonNull(conditions), services, maxGeneric));
         }
 
         return new AssumptionFormula(t, result, "", conditions);

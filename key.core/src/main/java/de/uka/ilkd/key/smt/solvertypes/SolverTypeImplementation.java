@@ -292,7 +292,7 @@ public final class SolverTypeImplementation implements SolverType {
     }
 
     private static boolean checkEnvVariable(String cmd) {
-        String path = System.getenv("PATH");
+        String path = Objects.requireNonNull(System.getenv("PATH"), "no PATH variable");
         String[] paths = path.split(File.pathSeparator);
         for (String parent : paths) {
             Path parentPath = Paths.get(parent);
@@ -534,7 +534,7 @@ public final class SolverTypeImplementation implements SolverType {
         if (!matcher.find()) {
             return null;
         }
-        String[] parts = matcher.group(1).split("\\.");
+        String[] parts = Objects.requireNonNull(matcher.group(1), "version").split("\\.");
         int[] result = new int[parts.length];
         for (int i = 0; i < parts.length; i++) {
             try {

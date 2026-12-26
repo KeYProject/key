@@ -28,7 +28,9 @@ public class DoubleHandler extends LDTHandler {
         super(services);
 
         DoubleLDT doubleLDT = services.getTypeConverter().getDoubleLDT();
-        KeYJavaType doubleKjt = services.getJavaInfo().getKeYJavaType(PrimitiveType.JAVA_DOUBLE);
+        KeYJavaType doubleKjt = Objects.requireNonNull(
+            services.getJavaInfo().getKeYJavaType(PrimitiveType.JAVA_DOUBLE),
+            "double KJT not registered");
 
         opMap.put(ADD, new TypedOperator(doubleKjt, doubleLDT.getAdd()));
         opMap.put(SUBTRACT, new TypedOperator(doubleKjt, doubleLDT.getSub()));

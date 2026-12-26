@@ -44,7 +44,8 @@ public class RealLDTTest {
 
         for (String s : values) {
             final RealLiteral in = new RealLiteral(s);
-            final RealLiteral out = roundTrip(services, in);
+            final RealLiteral out = Objects.requireNonNull(roundTrip(services, in),
+                "real literal term must decode back to a real literal");
             assertEquals(in, out, () -> "real literal '" + s + "' did not round-trip");
             assertEquals(in.getValue(), out.getValue(),
                 () -> "printed form of '" + s + "' changed on round-trip");
@@ -74,7 +75,8 @@ public class RealLDTTest {
         final BigInteger hugeScale = BigInteger.valueOf(Integer.MAX_VALUE).add(BigInteger.TEN);
         final RealLiteral in = new RealLiteral(BigInteger.valueOf(7), hugeScale);
 
-        final RealLiteral out = roundTrip(services, in);
+        final RealLiteral out = Objects.requireNonNull(roundTrip(services, in),
+            "huge-scale real term must decode back to a real literal");
 
         assertEquals(in, out, "huge-scale real did not round-trip");
         assertEquals(hugeScale, out.getScale(), "scale was truncated");

@@ -102,7 +102,8 @@ public final class KeYUserProblemFile extends KeYFile implements ProofOblInput {
         if (initConfig == null) {
             throw new IllegalStateException("InitConfig not set.");
         }
-        ProofSettings settings = getPreferences();
+        ProofSettings settings = Objects.requireNonNull(getPreferences(),
+            "KeYUserProblemFile: preferences not set.");
         initConfig.setSettings(settings);
 
         ChoiceInformation ci = getParseContext().getChoices();
@@ -115,9 +116,10 @@ public final class KeYUserProblemFile extends KeYFile implements ProofOblInput {
 
         // read in-code specifications
         SLEnvInput slEnvInput = new SLEnvInput(readJavaPath(), readClassPath(), readBootClassPath(),
-            getProfile(), null);
-        slEnvInput.setInitConfig(initConfig);
-        warnings = warnings.union(slEnvInput.read());
+            getProfile(), List.of());
+        slEnvInput.setInitConfig(Objects.requireNonNull(initConfig, "InitConfig not set."));
+        warnings = warnings.union(Objects.requireNonNull(slEnvInput.read(),
+            "SLEnvInput returned no warnings."));
 
         // read contracts
         warnings = warnings.union(readContracts());
@@ -173,11 +175,13 @@ public final class KeYUserProblemFile extends KeYFile implements ProofOblInput {
     @Override
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public ProofAggregate getPO() {
-        assert problem != null;
+        final Sequent sequent = Objects.requireNonNull(problem, "no problem sequent");
         String name = name();
-        ProofSettings settings = getPreferences();
+        ProofSettings settings = Objects.requireNonNull(getPreferences(),
+            "KeYUserProblemFile: preferences not set.");
         initConfig.setSettings(settings);
-        Proof proof = new Proof(name, problem, getParseContext().getProblemHeader(),
+        Proof proof = new Proof(name, sequent,
+            Objects.requireNonNull(getParseContext().getProblemHeader(), "no problem header"),
             initConfig.createTacletIndex(), initConfig.createBuiltInRuleIndex(), initConfig);
         proof.setProofFile(file.file());
         return ProofAggregate.createProofAggregate(proof, name);

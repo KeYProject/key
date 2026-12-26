@@ -73,8 +73,13 @@ public class EnhancedFor extends LoopStatement implements VariableScope {
      *        a list of parameters
      */
     public EnhancedFor(ExtList children) {
-        super(children.get(ILoopInit.class), children.get(IGuard.class), null,
-            children.get(Statement.class), children);
+        super(Objects.requireNonNull(children.get(ILoopInit.class),
+            "enhanced for loop needs a loop initializer"),
+            Objects.requireNonNull(children.get(IGuard.class), "enhanced for loop needs a guard"),
+            null,
+            Objects.requireNonNull(children.get(Statement.class),
+                "enhanced for loop needs a body statement"),
+            children);
     }
 
     /**
@@ -107,6 +112,7 @@ public class EnhancedFor extends LoopStatement implements VariableScope {
      * @return the local variable declaration.
      */
     public LocalVariableDeclaration getVariableDeclaration() {
-        return (LocalVariableDeclaration) getInitializers().get(0);
+        return (LocalVariableDeclaration) Objects.requireNonNull(getInitializers(),
+            "an enhanced for loop always has exactly one initializer").get(0);
     }
 }

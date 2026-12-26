@@ -51,9 +51,11 @@ public class SettingsUi extends JPanel {
             private static final long serialVersionUID = 1770380144400699946L;
 
             @Override
-            public Component getTreeCellRendererComponent(JTree tree, Object value, boolean sel,
-                    boolean expanded, boolean leaf, int row, boolean hasFocus) {
-                SettingsTreeNode node = (SettingsTreeNode) value;
+            @SuppressWarnings("argument.type.incompatible")
+            public Component getTreeCellRendererComponent(JTree tree, @Nullable Object value,
+                    boolean sel, boolean expanded, boolean leaf, int row, boolean hasFocus) {
+                SettingsTreeNode node =
+                    (SettingsTreeNode) Objects.requireNonNull(value, "the tree has no null nodes");
                 SettingsProvider panel = node.provider;
                 JLabel lbl;
                 if (panel == null) {

@@ -60,7 +60,10 @@ public class ProofBundleSaver extends ProofSaver {
 
         // save the proof file to the FileRepo (stream is closed by the save method!)
         final var path = Paths.get(proofFileName);
-        save(path.toAbsolutePath().getParent(), repo.createOutputStream(path));
+        final Path parent = path.toAbsolutePath().getParent();
+        final OutputStream out = repo.createOutputStream(path);
+        save(Objects.requireNonNull(parent, "The base path of the proof file must not be null"),
+            Objects.requireNonNull(out, "No output stream for the proof file"));
 
         // save proof bundle with the help of the FileRepo
         ((AbstractFileRepo) repo).saveProof(file);

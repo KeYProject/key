@@ -43,7 +43,7 @@ public class IdentitySequentPrintFilter extends SequentPrintFilter {
      */
     public ImmutableList<SequentPrintFilterEntry> getFilteredAntec() {
         filterSequent();
-        return antec;
+        return Objects.requireNonNull(antec, "filter has no filtered antecedent");
     }
 
     /**
@@ -54,7 +54,7 @@ public class IdentitySequentPrintFilter extends SequentPrintFilter {
      */
     public ImmutableList<SequentPrintFilterEntry> getFilteredSucc() {
         filterSequent();
-        return succ;
+        return Objects.requireNonNull(succ, "filter has no filtered succedent");
     }
 
     /**

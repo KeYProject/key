@@ -120,14 +120,15 @@ public final class RepresentsAxiom extends ClassAxiom {
             Services services) {
         assert heapVar != null;
         // assert (selfVar == null) == target.isStatic();
-        final Map<ProgramVariable, JAbstractSortedOperator> map =
-            new LinkedHashMap<>();
-        map.put(services.getTypeConverter().getHeapLDT().getHeap(), heapVar);
+        final HeapLDT heapLDT =
+            Objects.requireNonNull(services.getTypeConverter().getHeapLDT(), "heap LDT");
+        final Map<ProgramVariable, JAbstractSortedOperator> map = new LinkedHashMap<>();
+        map.put(heapLDT.getHeap(), heapVar);
         if (selfVar != null) {
             map.put(originalSelfVar, selfVar);
         }
         final OpReplacer or = new OpReplacer(map, services.getTermFactory(), services.getProof());
-        return or.replace(originalRep);
+        return Objects.requireNonNull(or.replace(originalRep), "no replacement for term");
     }
 
     @Override

@@ -42,9 +42,15 @@ public class IntegerHandler extends LDTHandler {
 
         this.specMathMode = specMathMode;
 
-        var intKjt = services.getJavaInfo().getKeYJavaType(PrimitiveType.JAVA_INT);
-        var longKjt = services.getJavaInfo().getKeYJavaType(PrimitiveType.JAVA_LONG);
-        var bigIntKjt = services.getJavaInfo().getKeYJavaType(PrimitiveType.JAVA_BIGINT);
+        var intKjt = Objects.requireNonNull(
+            services.getJavaInfo().getKeYJavaType(PrimitiveType.JAVA_INT),
+            "int KJT not registered");
+        var longKjt = Objects.requireNonNull(
+            services.getJavaInfo().getKeYJavaType(PrimitiveType.JAVA_LONG),
+            "long KJT not registered");
+        var bigIntKjt = Objects.requireNonNull(
+            services.getJavaInfo().getKeYJavaType(PrimitiveType.JAVA_BIGINT),
+            "bigint KJT not registered");
 
         var intLDT = services.getTypeConverter().getIntegerLDT();
         Map<JMLOperator, TypedOperator> jmlIntMap = new EnumMap<>(JMLOperator.class);
@@ -185,8 +191,10 @@ public class IntegerHandler extends LDTHandler {
     public EnumSet<SpecMathMode> supportingModes(JMLOperator op) {
         var modes = EnumSet.noneOf(SpecMathMode.class);
         // JAVA mode dispatches to the plain int/long tables
-        if (opCategories.get(PrimitiveType.JAVA_INT).containsKey(op)
-                || opCategories.get(PrimitiveType.JAVA_LONG).containsKey(op)) {
+        if (Objects.requireNonNull(opCategories.get(PrimitiveType.JAVA_INT),
+            "int operator table missing").containsKey(op)
+                || Objects.requireNonNull(opCategories.get(PrimitiveType.JAVA_LONG),
+                    "long operator table missing").containsKey(op)) {
             modes.add(SpecMathMode.JAVA);
         }
         // SAFE mode dispatches to the overflow-checked int/long tables

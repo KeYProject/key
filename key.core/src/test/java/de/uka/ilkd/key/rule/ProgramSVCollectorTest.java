@@ -33,7 +33,8 @@ public class ProgramSVCollectorTest {
         KeYEnvironment<DefaultUserInterfaceControl> environment =
             KeYEnvironment.load(file, null, null, null);
         try {
-            Proof proof = environment.getLoadedProof();
+            Proof proof =
+                Objects.requireNonNull(environment.getLoadedProof(), "the proof must be loaded");
             ProofStarter starter = new ProofStarter(false);
             starter.init(proof);
             starter.start();

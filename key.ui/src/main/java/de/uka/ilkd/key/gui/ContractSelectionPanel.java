@@ -97,12 +97,13 @@ public class ContractSelectionPanel extends JPanel {
              *
              */
             private static final long serialVersionUID = 9066658130231994408L;
-            private final Font PLAINFONT = getFont().deriveFont(Font.PLAIN);
+            private final Font PLAINFONT = Objects.requireNonNull(getFont(),
+                "the renderer has a font").deriveFont(Font.PLAIN);
 
-            public Component getListCellRendererComponent(JList<?> list, Object value, int index,
-                    boolean isSelected, boolean cellHasFocus) {
-                assert value != null;
-                Contract contract = (Contract) value;
+            public Component getListCellRendererComponent(JList<?> list, @Nullable Object value,
+                    int index, boolean isSelected, boolean cellHasFocus) {
+                Contract contract = (Contract) Objects.requireNonNull(value,
+                    "the contract list has no null entries");
                 Component supComp = super.getListCellRendererComponent(list, value, index,
                     isSelected, cellHasFocus);
 
@@ -119,7 +120,9 @@ public class ContractSelectionPanel extends JPanel {
                     Proof p = getClosedProof(c);
 
                     if (p != null) {
-                        for (Contract used : p.mgt().getUsedContracts()) {
+                        ProofCorrectnessMgt mgt =
+                            Objects.requireNonNull(p.mgt(), "no proof management");
+                        for (Contract used : mgt.getUsedContracts()) {
                             appliedContracts.add(used);
                         }
                     }
@@ -136,7 +139,9 @@ public class ContractSelectionPanel extends JPanel {
                         Proof p = getClosedProof(c);
 
                         if (p != null) {
-                            for (Contract used : p.mgt().getUsedContracts()) {
+                            ProofCorrectnessMgt mgt =
+                                Objects.requireNonNull(p.mgt(), "no proof management");
+                            for (Contract used : mgt.getUsedContracts()) {
                                 appliedContracts.add(used);
                             }
                         }

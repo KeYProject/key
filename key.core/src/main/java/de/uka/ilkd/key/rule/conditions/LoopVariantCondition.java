@@ -46,7 +46,9 @@ public class LoopVariantCondition implements VariableCondition {
             return matchCond;
         }
 
-        final LoopStatement loop = (LoopStatement) svInst.getInstantiation(loopStmtSV);
+        final LoopStatement loop = Objects.requireNonNull(
+            (LoopStatement) svInst.getInstantiation(loopStmtSV),
+            "no instantiation of " + loopStmtSV);
         final LoopSpecification loopSpec = services.getSpecificationRepository().getLoopSpec(loop);
 
         if (loopSpec == null) {

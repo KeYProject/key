@@ -42,6 +42,7 @@ public class NumberConstantsHandler implements SMTHandler {
 
     @Override
     public SExpr handle(MasterHandler trans, Term term) {
+        Services services = Objects.requireNonNull(this.services, "services");
         if (term.sub(0).op() == negNumberSign) {
             String s = services.getTypeConverter().getIntegerLDT().convertToDecimalString(term);
             return new SExpr("-", IntegerOpHandler.INT, s.substring(1));

@@ -106,8 +106,9 @@ public final class SameObserverCondition implements VariableCondition {
             return null;
         }
 
-        KeYJavaType kjt = obs1.isStatic() ? obs1.getContainerType()
-                : services.getTypeConverter().getKeYJavaType(term1.sub(1));
+        KeYJavaType kjt = Objects.requireNonNull(obs1.isStatic() ? obs1.getContainerType()
+                : services.getTypeConverter().getKeYJavaType(term1.sub(1)),
+            "no KeYJavaType for observer " + obs1);
 
         ImmutableSet<Contract> contracts =
             UseDependencyContractRule.getApplicableContracts(services, kjt, obs1);

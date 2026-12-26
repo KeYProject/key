@@ -29,7 +29,9 @@ public class TestJMLParserAssociativity extends AbstractTestTermParser {
          * containerType and self variable are not relevant for the tests currently and can be
          * changed if needed.
          */
-        KeYJavaType containerType = services.getJavaInfo().getKeYJavaType("testTermParserHeap.A");
+        KeYJavaType containerType = Objects
+                .requireNonNull(services.getJavaInfo().getKeYJavaType("testTermParserHeap.A"),
+                    "the test class type must exist");
         var self = (LocationVariable) services.getJavaInfo()
                 .getCanonicalFieldProgramVariable("next", containerType);
         JmlIO io = new JmlIO(getServices()).classType(containerType)

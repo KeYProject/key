@@ -49,10 +49,8 @@ public class AtomsSmallerThanFeature<GOAL extends ProofGoal<GOAL>>
     @Override
     protected boolean filter(ITacletApp app, PosInOccurrence pos,
             ProofGoal<?> goal, MutableState mState) {
-        final Term leftTerm = left.toTerm(app, pos, goal, mState);
-        final Term rightTerm = right.toTerm(app, pos, goal, mState);
-        assert leftTerm != null && rightTerm != null
-                : "@AssumeAssertion(nullness): Instantiations should not be null";
+        final Term leftTerm = Objects.requireNonNull(left.toTerm(app, pos, goal, mState));
+        final Term rightTerm = Objects.requireNonNull(right.toTerm(app, pos, goal, mState));
         return lessThan(collectAtoms(leftTerm), collectAtoms(rightTerm), pos, goal);
     }
 

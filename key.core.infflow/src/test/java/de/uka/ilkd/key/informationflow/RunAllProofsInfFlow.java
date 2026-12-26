@@ -27,7 +27,8 @@ public final class RunAllProofsInfFlow {
     @TestFactory
     Stream<DynamicTest> data() throws IOException {
         var proofCollection = InfFlowProofCollection.automaticInfFlow();
-        StatisticsFile statisticsFile = proofCollection.getSettings().getStatisticsFile();
+        var statisticsFile = Objects.requireNonNull(
+            proofCollection.getSettings().getStatisticsFile(), "statistics file");
         statisticsFile.setUp();
         Assumptions.assumeTrue(proofCollection != null);
         return RunAllProofsTest.data(proofCollection);

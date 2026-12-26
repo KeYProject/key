@@ -88,12 +88,13 @@ public abstract class TypeReferenceImp extends JavaNonTerminalProgramElement
 
 
     public SourceElement getFirstElement() {
-        return (prefix == null) ? name : prefix.getFirstElement();
+        return (prefix == null) ? Objects.requireNonNull(name) : prefix.getFirstElement();
     }
 
     @Override
     public SourceElement getFirstElementIncludingBlocks() {
-        return (prefix == null) ? name : prefix.getFirstElementIncludingBlocks();
+        return (prefix == null) ? Objects.requireNonNull(name)
+                : prefix.getFirstElementIncludingBlocks();
     }
 
     /**

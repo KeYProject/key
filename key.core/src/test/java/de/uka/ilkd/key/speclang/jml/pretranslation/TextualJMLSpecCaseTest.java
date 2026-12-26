@@ -34,8 +34,12 @@ class TextualJMLSpecCaseTest {
     @Test
     void copiesKeepTheParameterNames() {
         TextualJMLSpecCase specCase = specCaseWithParameter("v");
-        assertEquals(List.of("v"), specCase.copy().getParameterNames().toList());
-        assertEquals(List.of("v"), new TextualJMLSpecCase(specCase).getParameterNames().toList());
+        assertEquals(List.of("v"),
+            Objects.requireNonNull(specCase.copy().getParameterNames(), "parameter names")
+                    .toList());
+        assertEquals(List.of("v"),
+            Objects.requireNonNull(new TextualJMLSpecCase(specCase).getParameterNames(),
+                "parameter names").toList());
         assertEquals(specCase, specCase.copy());
     }
 

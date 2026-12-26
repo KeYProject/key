@@ -45,7 +45,8 @@ public class LoadedProofSettingsTest {
 
         final KeYEnvironment<?> env = KeYEnvironment.load(problem);
         try {
-            final ProofSettings embedded = env.getLoadedProof().getSettings();
+            final ProofSettings embedded =
+                Objects.requireNonNull(env.getLoadedProof(), "loaded proof").getSettings();
             final StrategyProperties properties =
                 embedded.getStrategySettings().getActiveStrategyProperties();
             assertEquals(99, embedded.getStrategySettings().getMaxSteps());

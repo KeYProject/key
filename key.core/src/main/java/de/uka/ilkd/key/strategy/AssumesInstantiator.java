@@ -130,7 +130,7 @@ public class AssumesInstantiator {
      */
     private ImmutableList<AssumesFormulaInstantiation> selectNewFormulas(boolean p_antec) {
         final ImmutableList<AssumesFormulaInstantiation> allSequentFormulas =
-            getAllSequentFormulas(p_antec);
+            java.util.Objects.requireNonNull(getAllSequentFormulas(p_antec));
         final AssumesFormulaInstantiation[] res =
             new AssumesFormulaInstantiation[allSequentFormulas.size()];
 
@@ -234,9 +234,11 @@ public class AssumesInstantiator {
         final boolean lastIfFormula =
             p_ifSeqTail.size() == 1 && (p_ifSeqTail2nd == null || p_ifSeqTail2nd.isEmpty());
         final ImmutableList<AssumesFormulaInstantiation> formulas =
-            getSequentFormulas(antec, !lastIfFormula || p_alreadyMatchedNewFor);
-        final AssumesMatchResult mr = getTaclet().getMatcher().matchAssumes(formulas,
-            p_ifSeqTail.head().formula(), p_matchCond, getServices());
+            java.util.Objects.requireNonNull(
+                getSequentFormulas(antec, !lastIfFormula || p_alreadyMatchedNewFor));
+        final AssumesMatchResult mr = Objects.requireNonNull(getTaclet().getMatcher(),
+            "taclet has no matcher").matchAssumes(formulas, p_ifSeqTail.head().formula(),
+                p_matchCond, getServices());
 
         // For each matching formula call the method again to match
         // the remaining terms
@@ -258,8 +260,10 @@ public class AssumesInstantiator {
 
     private NoPosTacletApp setAllInstantiations(MatchConditions p_matchCond,
             ImmutableList<AssumesFormulaInstantiation> p_alreadyMatched) {
-        return NoPosTacletApp.createNoPosTacletApp(getTaclet(), p_matchCond.getInstantiations(),
-            p_alreadyMatched, getServices());
+        return Objects.requireNonNull(
+            NoPosTacletApp.createNoPosTacletApp(getTaclet(), p_matchCond.getInstantiations(),
+                p_alreadyMatched, getServices()),
+            "no taclet app for all assumed formula instantiations");
     }
 
     /**

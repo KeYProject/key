@@ -156,14 +156,20 @@ public class TacletProofObligationInput implements IPersistablePO {
 
         if (tacletFile == null) {
             // prove a KeY taclet
-            loader = new TacletLoader.KeYsTacletsLoader(null, null, environmentConfig.getProfile());
+            loader = new TacletLoader.KeYsTacletsLoader(null, null,
+                Objects.requireNonNull(
+                    Objects.requireNonNull(environmentConfig, "no environment config").getProfile(),
+                    "no profile"));
         } else {
             final ProblemInitializer problemInitializer =
-                new ProblemInitializer(environmentConfig.getProfile());
+                new ProblemInitializer(Objects.requireNonNull(
+                    Objects.requireNonNull(environmentConfig, "no environment config").getProfile(),
+                    "no profile"));
             // bugfix: All files are loaded relative to the basedir of the loaded file
             loader = new TacletLoader.TacletFromFileLoader(null, null, problemInitializer,
-                Paths.get(baseDir, tacletFile),
-                fileCollection(axiomFiles), environmentConfig);
+                Paths.get(Objects.requireNonNull(baseDir, "no base directory"),
+                    Objects.requireNonNull(tacletFile, "no taclet file")),
+                fileCollection(Objects.requireNonNull(axiomFiles)), environmentConfig);
         }
 
         ProofEnvironment proofEnv = createProofEnvironment();
@@ -180,14 +186,14 @@ public class TacletProofObligationInput implements IPersistablePO {
     }
 
     private ProofEnvironment createProofEnvironment() {
-        return new ProofEnvironment(environmentConfig);
+        return new ProofEnvironment(Objects.requireNonNull(environmentConfig));
     }
 
 
     private Collection<Path> fileCollection(String[] strings) {
         ArrayList<Path> result = new ArrayList<>();
         for (String string : strings) {
-            result.add(Paths.get(baseDir, string));
+            result.add(Paths.get(Objects.requireNonNull(baseDir, "no base directory"), string));
         }
         return result;
     }
@@ -198,7 +204,7 @@ public class TacletProofObligationInput implements IPersistablePO {
     @Override
     public ProofAggregate getPO() throws ProofInputException {
         assert proofObligation != null : "readProblem should have been called first";
-        return proofObligation;
+        return Objects.requireNonNull(proofObligation);
     }
 
     @Override

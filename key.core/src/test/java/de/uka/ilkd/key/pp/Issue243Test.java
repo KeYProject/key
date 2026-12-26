@@ -30,7 +30,9 @@ class Issue243Test {
 
         Sequent seq = io.load("""
                 \\problem { ==> true, false }
-                """).loadCompleteProblem().getProblem();
+                """);
+        Sequent seq = Objects.requireNonNull(loader.loadCompleteProblem().getProblem(),
+            "problem is present in the test source");
 
         String semi = LogicPrinter.quickPrintSemisequent(seq.succedent(), services);
         String full = LogicPrinter.quickPrintSequent(seq, services);

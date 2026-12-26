@@ -242,7 +242,10 @@ public class InterfaceDeclaration extends TypeDeclaration {
         ImmutableList<KeYJavaType> types = ImmutableList.<KeYJavaType>nil();
         if (extending != null) {
             for (int i = extending.getTypeReferenceCount() - 1; i >= 0; i--) {
-                types = types.prepend(extending.getTypeReferenceAt(i).getKeYJavaType());
+                final KeYJavaType kjt = Objects.requireNonNull(
+                    extending.getTypeReferenceAt(i).getKeYJavaType(),
+                    "extended type must be resolvable");
+                types = types.prepend(kjt);
             }
         }
         return types;

@@ -78,7 +78,8 @@ public class ExecutionContext
      */
     public ExecutionContext(ExtList children) {
         super(children);
-        this.classContext = children.get(TypeReference.class);
+        this.classContext = Objects.requireNonNull(children.get(TypeReference.class),
+            "missing class context");
         children.remove(this.classContext);
         this.methodContext = children.get(IProgramMethod.class);
         this.runtimeInstance = children.get(ReferencePrefix.class);

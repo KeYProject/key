@@ -163,8 +163,9 @@ final class HeapRootFinder {
         Edge e = parent.get(node);
         chain.add(brief(node));
         while (e != null && e.parent() != null) {
-            chain.add(e.label() + "  ->  " + brief(e.parent()));
-            node = e.parent();
+            Object child = Objects.requireNonNull(e.parent(), "checked by the loop condition");
+            chain.add(e.label() + "  ->  " + brief(child));
+            node = child;
             e = parent.get(node);
         }
         if (e != null) {

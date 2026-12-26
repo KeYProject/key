@@ -181,8 +181,9 @@ public final class ProblemInitializer {
         reportStatus("Read LDT Includes", in.getIncludes().size());
 
         for (String name : in.getLDTIncludes()) {
-            keyFile[i] =
-                new KeYFile(name, in.get(name), progMon, initConfig.getProfile(), fileRepo);
+            keyFile[i] = new KeYFile(name,
+                Objects.requireNonNull(in.get(name), "Referenced LDT include not found: " + name),
+                progMon, initConfig.getProfile(), fileRepo);
             i++;
             setProgress(i);
         }
@@ -190,7 +191,8 @@ public final class ProblemInitializer {
         LDTInput ldtInp = new LDTInput(keyFile, (status, progress) -> {
             ProblemInitializer.this.reportStatus(status);
             ProblemInitializer.this.setProgress(progress);
-        }, initConfig.getProfile());
+        }, Objects.requireNonNull(initConfig.getProfile(),
+            "The init config always provides a profile"));
 
         // read the LDTInput
         readEnvInput(ldtInp, initConfig);
@@ -212,7 +214,10 @@ public final class ProblemInitializer {
         int i = 0;
         for (String fileName : in.getIncludes()) {
             KeYFile keyFile =
-                new KeYFile(fileName, in.get(fileName), progMon, envInput.getProfile(), fileRepo);
+                new KeYFile(fileName,
+                    Objects.requireNonNull(in.get(fileName),
+                        "Referenced include not found: " + fileName),
+                    progMon, envInput.getProfile(), fileRepo);
             readEnvInput(keyFile, initConfig);
             setProgress(++i);
         }
@@ -704,11 +709,13 @@ public final class ProblemInitializer {
             setUpProofHelper(po, pa);
 
             if (Debug.ENABLE_DEBUG) {
-                print(pa.getFirstProof());
+                print(Objects.requireNonNull(pa.getFirstProof(),
+                    "A loaded proof aggregate always contains a first proof"));
             }
 
             // done
-            proofCreated(pa);
+            proofCreated(Objects.requireNonNull(pa,
+                "The proof aggregate is non-null: setUpProofHelper already rejected null"));
             return pa;
         } catch (Exception e) {
             // This has been generalised from ProofInputException to not miss exceptions

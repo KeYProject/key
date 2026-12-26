@@ -97,11 +97,10 @@ public class ParserMessageTest {
             exception = e;
         }
 
-        location = ExceptionTools.getLocation(exception);
+        location = Objects.requireNonNull(ExceptionTools.getLocation(exception),
+            "Cannot recover error location from Exception: " + exception);
 
-        assertNotNull(location, "Cannot recover error location from Exception: " + exception);
-
-        assertNotNull(location.getFileUri(),
+        var fileUri = Objects.requireNonNull(location.getFileUri(),
             "Couldn't recreate file URL from received exception.");
 
         assertEquals(javaFile.toAbsolutePath(), Paths.get(location.getFileUri()),
@@ -116,6 +115,8 @@ public class ParserMessageTest {
             "First line of file " + javaFile + " must start with \"//MSG *regexp*\", "
                 + "to specify a regular expression for the " + "expected parser message.");
         String parserMessageRegExp = firstLine.substring(6);
+        String message =
+            Objects.requireNonNull(exception.getMessage(), "the exception has a message");
 
         assertTrue(exception.getMessage().matches(parserMessageRegExp),
             "Message of ProblemLoaderException doesn't match regular expression, "

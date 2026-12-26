@@ -138,6 +138,7 @@ public final class ArgumentsLifter {
             }
 
             if (meta.isPositionalVarArgs()) {
+                PositionalVarargs varargs = Objects.requireNonNull(meta.getPositionalVarargs());
                 sb.append("* `%s...` (%s): %s".formatted(
                     meta.getName(),
                     meta.getPositionalVarargs().as(),
@@ -146,6 +147,7 @@ public final class ArgumentsLifter {
             }
 
             if (meta.isOptionalVarArgs()) {
+                OptionalVarargs varargs = Objects.requireNonNull(meta.getOptionalVarArgs());
                 sb.append("* `%s...`: *(options prefixed by `%s`, type %s)*:<br>%s".formatted(
                     meta.getName(), meta.getOptionalVarArgs().prefix(),
                     meta.getOptionalVarArgs().as().getSimpleName(),

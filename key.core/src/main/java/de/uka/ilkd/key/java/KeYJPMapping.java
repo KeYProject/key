@@ -118,7 +118,7 @@ public class KeYJPMapping {
     public ResolvedType resolveType(KeYJavaType pe) {
         var res = typeMapRev.get(pe);
         Debug.assertTrue(res != null, "Model Element not known", pe);
-        return res;
+        return Objects.requireNonNull(res, "Model Element not known: " + pe);
     }
 
     public @Nullable ProgramElement nodeToKeY(Node rm) {

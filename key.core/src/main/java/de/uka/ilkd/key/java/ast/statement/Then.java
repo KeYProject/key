@@ -50,7 +50,8 @@ public final class Then extends BranchImp {
      */
     public Then(ExtList children) {
         super(children);
-        body = children.get(Statement.class);
+        body = Objects.requireNonNull(children.get(Statement.class),
+            "then branch requires a body");
     }
 
     /**
@@ -65,16 +66,17 @@ public final class Then extends BranchImp {
 
 
     public SourceElement getFirstElement() {
-        return body.getFirstElement();
+        return Objects.requireNonNull(body, "then branch requires a body").getFirstElement();
     }
 
     @Override
     public SourceElement getFirstElementIncludingBlocks() {
-        return body.getFirstElementIncludingBlocks();
+        return Objects.requireNonNull(body, "then branch requires a body")
+                .getFirstElementIncludingBlocks();
     }
 
     public SourceElement getLastElement() {
-        return body.getLastElement();
+        return Objects.requireNonNull(body, "then branch requires a body").getLastElement();
     }
 
 

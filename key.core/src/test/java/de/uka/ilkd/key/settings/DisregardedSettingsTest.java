@@ -25,7 +25,8 @@ public class DisregardedSettingsTest {
     @Test
     void disregardedProofIndependentSettingsAreNotWritten() throws IOException {
         Assumptions.assumeTrue(PathConfig.DISREGARD_SETTINGS);
-        final Path file = PathConfig.currentPaths.proofIndependentSettings;
+        final Path file = Objects.requireNonNull(PathConfig.currentPaths,
+            "current paths").proofIndependentSettings;
         final FileState before = FileState.of(file);
         ProofIndependentSettings.DEFAULT_INSTANCE.saveSettings();
         before.assertUnchanged(file);

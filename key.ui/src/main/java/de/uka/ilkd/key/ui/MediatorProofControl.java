@@ -207,7 +207,8 @@ public class MediatorProofControl extends AbstractProofControl {
             // selected -- single-core or multi-core. Historically this was hardcoded to
             // ApplyStrategy
             // only because no alternative engine existed.
-            final Profile profile = proof.getInitConfig().getProfile();
+            final Profile profile = java.util.Objects.requireNonNull(
+                java.util.Objects.requireNonNull(proof.getInitConfig()).getProfile());
             this.applyStrategy = AutoProvers.create(
                 profile.<Goal>getSelectedGoalChooserBuilder().create(), profile);
             if (ptl != null) {

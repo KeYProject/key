@@ -24,6 +24,7 @@ public class SLWarningException extends SLTranslationException {
     }
 
     public PositionedString getWarning() {
-        return new PositionedString(getMessage(), location);
+        return new PositionedString(Objects.requireNonNull(getMessage(), "no warning message"),
+            location);
     }
 }

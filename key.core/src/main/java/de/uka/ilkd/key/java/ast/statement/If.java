@@ -50,9 +50,12 @@ public class If extends BranchStatement implements ExpressionContainer {
      */
     public If(ExtList children) {
         super(children);
-        thenBranch = children.get(Then.class);
+        thenBranch = Objects.requireNonNull(children.get(Then.class),
+            "Then-branch of if-statement cannot be null.");
         elseBranch = children.get(Else.class);
-        expression = children.get(Expression.class);
+        expression =
+            Objects.requireNonNull(children.get(Expression.class),
+                "Guard of if-statement cannot be null.");
         checkValidity();
     }
 

@@ -69,11 +69,13 @@ public class ColorSettingsProvider extends SimpleSettingsPanel implements Settin
             @Override
             public Component getTableCellRendererComponent(JTable table, @Nullable Object value,
                     boolean isSelected, boolean hasFocus, int row, int column) {
-                Color c = (Color) value;
+                Color c = (Color) Objects.requireNonNull(value,
+                    "the colour table has no null entries");
                 String s = ColorSettings.toHex(c);
                 JLabel lbl = (JLabel) super.getTableCellRendererComponent(table, s, isSelected,
                     hasFocus, row, column);
-                lbl.setIcon(drawRect(c, lbl.getFont().getSize()));
+                lbl.setIcon(drawRect(c,
+                    Objects.requireNonNull(lbl.getFont(), "the label has a font").getSize()));
                 return lbl;
             }
 

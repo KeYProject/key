@@ -82,7 +82,7 @@ public final class ProofFingerprint {
     public static ProofFingerprint of(Proof proof) {
         Objects.requireNonNull(proof, "proof");
         StringBuilder ordered = new StringBuilder();
-        String canonical = digest(proof.root(), ordered);
+        String canonical = digest(Objects.requireNonNull(proof.root(), "root of proof"), ordered);
         return new ProofFingerprint(proof.closed(), proof.openGoals().size(),
             proof.closedGoals().size(), proof.countNodes(), proof.countBranches(),
             sha256(ordered.toString()), canonical);
@@ -136,7 +136,9 @@ public final class ProofFingerprint {
                 }
             }
         }
-        return rootDigest;
+        // Do not concatenate the node here: Node.toString() recursively walks the whole proof
+        // tree and would overflow the stack on deep proof trees even when the digest is present.
+        return Objects.requireNonNull(rootDigest, "no digest computed for proof root");
     }
 
     /** Per-node bookkeeping for the explicit-stack traversal in {@link #digest}. */

@@ -125,7 +125,7 @@ public class DelayedCutProcessor implements Runnable {
         }
         // do not change the order of the following two statements!
         RuleApp firstAppliedRuleApp = node.getAppliedRuleApp();
-        ImmutableList<Node> subtrees = proof.pruneProof(node, false);
+        ImmutableList<Node> subtrees = Objects.requireNonNull(proof.pruneProof(node, false));
 
         DelayedCut delayedCut =
             new DelayedCut(proof, node, descisionPredicate, subtrees, mode, firstAppliedRuleApp);
@@ -170,7 +170,11 @@ public class DelayedCutProcessor implements Runnable {
 
         app = app.addCheckedInstantiation(app.uninstantiatedVars().iterator().next(),
             cut.getFormula(), cut.getServices(), true);
-        return goal.apply(app);
+        ImmutableList<Goal> goals = goal.apply(Objects.requireNonNull(app));
+        if (goals == null) {
+            throw new IllegalStateException("Cut rule application was not applicable to the goal");
+        }
+        return goals;
     }
 
     private ImmutableList<Goal> apply(final String tacletName, Goal goal,
@@ -187,8 +191,14 @@ public class DelayedCutProcessor implements Runnable {
         assert apps.size() == 1;
         NoPosTacletApp app = apps.head();
 
-        PosTacletApp app2 = app.setPosInOccurrence(pio, goal.proof().getServices());
-        return goal.apply(app2);
+        PosTacletApp app2 = Objects.requireNonNull(
+            app.setPosInOccurrence(pio, goal.proof().getServices()));
+        ImmutableList<Goal> goals = goal.apply(app2);
+        if (goals == null) {
+            throw new IllegalStateException(
+                "Taclet " + tacletName + " was not applicable to the goal");
+        }
+        return goals;
     }
 
     /**
@@ -259,7 +269,7 @@ public class DelayedCutProcessor implements Runnable {
         int currentNumber = 0;
         while (!pairs.isEmpty()) {
 
-            NodeGoalPair pair = pairs.pollLast();
+            NodeGoalPair pair = Objects.requireNonNull(pairs.pollLast());
 
             RuleApp app = createNewRuleApp(pair, cut.getServices());
 
@@ -298,7 +308,7 @@ public class DelayedCutProcessor implements Runnable {
         }
 
         LinkedList<Goal> goals = new LinkedList<>();
-        ImmutableList<Goal> childs = goal.apply(app);
+        ImmutableList<Goal> childs = goal.apply(Objects.requireNonNull(app));
 
         // if the rule is a SMT rule, <code>childs</code> can be null.
         // if(childs == null){
@@ -323,8 +333,8 @@ public class DelayedCutProcessor implements Runnable {
      * Based on an old rule application a new rule application is built. Mainly the position is
      * updated.
      */
-    private RuleApp createNewRuleApp(NodeGoalPair pair, Services services) {
-        RuleApp oldRuleApp = pair.node.getAppliedRuleApp();
+    private @Nullable RuleApp createNewRuleApp(NodeGoalPair pair, Services services) {
+        RuleApp oldRuleApp = Objects.requireNonNull(pair.node.getAppliedRuleApp());
 
         PosInOccurrence newPos = translate(pair, services);
         try {
@@ -335,11 +345,11 @@ public class DelayedCutProcessor implements Runnable {
 
         if (oldRuleApp instanceof PosTacletApp app) {
             return PosTacletApp.createPosTacletApp((FindTaclet) app.taclet(), app.instantiations(),
-                app.assumesFormulaInstantiations(), newPos, services);
+                app.assumesFormulaInstantiations(), Objects.requireNonNull(newPos), services);
         }
 
         if (oldRuleApp instanceof IBuiltInRuleApp app) {
-            return app.replacePos(newPos);
+            return app.replacePos(Objects.requireNonNull(newPos));
         }
 
         return oldRuleApp;
@@ -422,7 +432,7 @@ public class DelayedCutProcessor implements Runnable {
             return leafNumber;
         }
         while (iterator.hasNext()) {
-            Goal matchedGoal = goals.pollFirst();
+            Goal matchedGoal = Objects.requireNonNull(goals.pollFirst());
             Node child = iterator.next();
 
             if (!child.leaf()) {
@@ -446,7 +456,8 @@ public class DelayedCutProcessor implements Runnable {
         ImmutableList<NodeGoalPair> list = ImmutableList.nil();
         for (NodeGoalPair pair : openLeaves) {
             list =
-                list.append(new NodeGoalPair(pair.node, pair.goal.apply(cut.getHideApp()).head()));
+                list.append(new NodeGoalPair(pair.node,
+                    pair.goal.apply(Objects.requireNonNull(cut.getHideApp())).head()));
         }
         cut.setGoalsAfterUncovering(list);
     }

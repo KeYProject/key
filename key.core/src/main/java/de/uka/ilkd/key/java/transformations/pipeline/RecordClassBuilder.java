@@ -361,7 +361,9 @@ public class RecordClassBuilder extends JavaTransformerAbstract {
                 }
             }
             concatBuilder.addStr("]");
-            toString.getBody().get().addStatement(new ReturnStmt(concatBuilder.expr));
+            toString.getBody().get().addStatement(
+                new ReturnStmt(Objects.requireNonNull(concatBuilder.expr,
+                    "toString() body is always non-empty")));
             addGenerated(JavaTransformer.implicitlyDeclared(toString));
         }
     }

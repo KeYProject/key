@@ -1283,7 +1283,8 @@ class AutoboxingSemanticsTest {
         try {
             Contract contract = env.getProofContracts().stream()
                     .filter(candidate -> candidate.getTarget() instanceof IProgramMethod method
-                            && method.getMethodDeclaration().getName().equals("m"))
+                            && Objects.requireNonNull(method.getMethodDeclaration(),
+                                "method declaration").getName().equals("m"))
                     .findFirst()
                     .orElseThrow(() -> new AssertionError(
                         "no contract for method m in " + c.name()));

@@ -101,7 +101,8 @@ public final class HasAnnotationCondition extends VariableConditionAdapter {
             ImmutableList<Field> fields = classDecl.getAllFields(services);
 
             return fields.stream()
-                    .filter(f -> f.getName().split("::")[1].equals(name.attributeName()))
+                    .filter(f -> Objects.requireNonNull(f.getName(), "unnamed field " + f)
+                            .split("::")[1].equals(name.attributeName()))
                     .findFirst()
                     .map(f -> f.getProgramVariable().getTypeReference())
                     .orElse(null);

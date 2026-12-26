@@ -68,7 +68,8 @@ public final class TypeCondition extends VariableConditionAdapter {
             // instantiation not yet complete
             return true;
         }
-        final Sort s = resolver.resolveSort(p_var, candidate, svInst, services);
+        final Sort s = Objects.requireNonNull(
+            resolver.resolveSort(p_var, candidate, svInst, services), "no sort resolved");
 
         Sort objectSort = services.getJavaInfo().objectSort();
 

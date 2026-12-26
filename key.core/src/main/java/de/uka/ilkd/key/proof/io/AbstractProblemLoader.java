@@ -314,7 +314,8 @@ public abstract class AbstractProblemLoader {
         try {
             if (poContainer == null) {
                 if (askUiToSelectAProofObligationIfNotDefinedByLoadedFile) {
-                    selectAndLoadProof(control, initConfig);
+                    // the init config is always set by loadEnvironment() before this point
+                    selectAndLoadProof(control, Objects.requireNonNull(initConfig));
                 }
             } else {
                 proofList = createProof(poContainer);
@@ -558,7 +559,7 @@ public abstract class AbstractProblemLoader {
      */
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     protected InitConfig createInitConfig() throws ProofInputException {
-        return problemInitializer.prepare(envInput);
+        return problemInitializer.prepare(Objects.requireNonNull(envInput));
     }
 
     /**
@@ -611,7 +612,7 @@ public abstract class AbstractProblemLoader {
             ServiceLoader.load(ProofObligationLoader.class);
         for (ProofObligationLoader poloader : loader) {
             if (poloader.handles(poClass)) {
-                return poloader.loadFrom(initConfig, proofObligation);
+                return poloader.loadFrom(Objects.requireNonNull(initConfig), proofObligation);
             }
         }
         throw new IllegalArgumentException(
@@ -640,7 +641,8 @@ public abstract class AbstractProblemLoader {
         if (contract == null) {
             throw new RuntimeException("Contract not found: " + baseContractName);
         } else {
-            return new LoadedPOContainer(contract.createProofObl(initConfig), proofNum);
+            return new LoadedPOContainer(
+                contract.createProofObl(Objects.requireNonNull(initConfig)), proofNum);
         }
     }
 
@@ -655,7 +657,8 @@ public abstract class AbstractProblemLoader {
     protected ProofAggregate createProof(LoadedPOContainer poContainer) throws ProofInputException {
 
         ProofAggregate proofList =
-            problemInitializer.startProver(initConfig, poContainer.getProofOblInput());
+            problemInitializer.startProver(Objects.requireNonNull(initConfig),
+                poContainer.getProofOblInput());
 
         for (Proof p : proofList.getProofs()) {
             // register proof

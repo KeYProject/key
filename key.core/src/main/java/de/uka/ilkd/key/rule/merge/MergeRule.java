@@ -177,7 +177,9 @@ public class MergeRule implements BuiltInRule {
             mergedState = noClash.first;
             state = noClash.second;
 
-            mergePartnerNodesToStates.put(state.getCorrespondingNode(), state);
+            // Partner states always carry their (non-null) goal node as corresponding node.
+            mergePartnerNodesToStates.put(Objects.requireNonNull(state.getCorrespondingNode()),
+                state);
 
             MergeStateEntry mergeResult =
                 mergeStates(mergeRule, mergedState, state, thisSEState.programCounter(),
@@ -201,6 +203,10 @@ public class MergeRule implements BuiltInRule {
 
         // Close partner goals
         for (MergePartner mergePartner : mergePartners) {
+            // The state of every merge partner was stored in the map keyed by its goal's node in
+            // the merge loop above, so the entry is never absent here.
+            final SymbolicExecutionState mergePartnerState = Objects.requireNonNull(
+                mergePartnerNodesToStates.get(mergePartner.getGoal().node()));
             closeMergePartnerGoal(newGoal.node(), mergePartner.getGoal(), mergePartner.getPio(),
                 mergedState, mergePartnerNodesToStates.get(mergePartner.getGoal().node()),
                 thisSEState.programCounter(), newNames);
@@ -661,8 +667,8 @@ public class MergeRule implements BuiltInRule {
     }
 
     @Override
-    public IBuiltInRuleApp createApp(PosInOccurrence pio, LogicServices services) {
-        return new MergeRuleBuiltInRuleApp(this, pio);
+    public IBuiltInRuleApp createApp(@Nullable PosInOccurrence pio, LogicServices services) {
+        return new MergeRuleBuiltInRuleApp(this, java.util.Objects.requireNonNull(pio));
     }
 
     /**

@@ -66,6 +66,7 @@ public class FinishAuxiliaryLoopComputationMacro extends AbstractFinishAuxiliary
             (InfFlowLoopInvariantBuiltInRuleApp) initiatingGoal.node().parent().getAppliedRuleApp();
         LoopSpecification loopInv = loopInvRuleApp.retrieveLoopInvariantFromSpecification(services);
         loopInv = loopInv != null ? loopInv : loopInvRuleApp.getSpec();
+        loopInv = Objects.requireNonNull(loopInv, "loop invariant of the rule app");
         IFProofObligationVars ifVars = loopInvRuleApp.getInformationFlowProofObligationVars();
         ifVars = ifVars.labelHeapAtPreAsAnonHeapFunc();
 
@@ -76,7 +77,9 @@ public class FinishAuxiliaryLoopComputationMacro extends AbstractFinishAuxiliary
         final LoopInfFlowUnfoldTacletBuilder tacletBuilder =
             new LoopInfFlowUnfoldTacletBuilder(services);
         tacletBuilder.setLoopInv(loopInv);
-        tacletBuilder.setExecutionContext(loopInvRuleApp.getExecutionContext());
+        tacletBuilder.setExecutionContext(
+            Objects.requireNonNull(loopInvRuleApp.getExecutionContext(),
+                "execution context of the rule app"));
         tacletBuilder.setInfFlowVars(ifVars);
         tacletBuilder.setReplacewith(result);
         tacletBuilder.setGuard(loopInvExecPO.getGuard());

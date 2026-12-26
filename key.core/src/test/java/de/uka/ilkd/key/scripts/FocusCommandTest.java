@@ -31,7 +31,7 @@ public class FocusCommandTest {
                 \\proofScript { macro "prop-simp"; }
                 """);
         KeYEnvironment<DefaultUserInterfaceControl> env = KeYEnvironment.load(temp);
-        Proof p = env.getLoadedProof();
+        Proof p = Objects.requireNonNull(env.getLoadedProof(), "no proof loaded");
         var script = ParsingFacade.parseScript("macro \"nosplit-prop\"; focus (i=1 ==> i = 4);");
         ProofScriptEngine pse = new ProofScriptEngine(p);
         pse.execute(env.getUi(), script);
@@ -52,7 +52,7 @@ public class FocusCommandTest {
                     """);
 
         KeYEnvironment<DefaultUserInterfaceControl> env = KeYEnvironment.load(temp);
-        Proof p = env.getLoadedProof();
+        Proof p = Objects.requireNonNull(env.getLoadedProof(), "no proof loaded");
         var script = ParsingFacade.parseScript("macro \"nosplit-prop\"; focus (i=1 ==> i = 3);");
         ProofScriptEngine pse = new ProofScriptEngine(p);
         pse.execute(env.getUi(), script);

@@ -174,8 +174,11 @@ public final class FeatureStatelessnessLintTest {
     }
 
     private static Set<String> scannedClassNames() throws Exception {
-        final URL codeSource =
-            de.uka.ilkd.key.proof.Goal.class.getProtectionDomain().getCodeSource().getLocation();
+        final URL codeSource = Objects.requireNonNull(
+            Objects.requireNonNull(de.uka.ilkd.key.proof.Goal.class.getProtectionDomain()
+                    .getCodeSource(),
+                "the class has a code source").getLocation(),
+            "the code source has a location");
         final Path classesRoot = Path.of(codeSource.toURI());
         if (!Files.isDirectory(classesRoot)) {
             throw new IllegalStateException("expected a classes directory, got: " + classesRoot);
@@ -183,8 +186,17 @@ public final class FeatureStatelessnessLintTest {
         // the strategy machinery lives in key.core and in key.ncore.calculus; scan both class roots
         final List<Path> roots = new ArrayList<>();
         roots.add(classesRoot);
-        final Path ncoreCalculus = classesRoot.getParent().getParent().getParent().getParent()
-                .getParent().resolve("key.ncore.calculus/build/classes/java/main");
+        final Path buildDir = Objects.requireNonNull(classesRoot.getParent(),
+            "the java/main classes dir has a parent");
+        final Path moduleDir = Objects.requireNonNull(buildDir.getParent(),
+            "the classes dir has a parent");
+        final Path moduleRoot = Objects.requireNonNull(moduleDir.getParent(),
+            "the build dir has a parent");
+        final Path repoRoot = Objects.requireNonNull(moduleRoot.getParent(),
+            "the module dir has a parent");
+        final Path ncoreCalculus = Objects.requireNonNull(repoRoot.getParent(),
+            "the module root has a parent")
+                .resolve("key.ncore.calculus/build/classes/java/main");
         if (Files.isDirectory(ncoreCalculus)) {
             roots.add(ncoreCalculus);
         }

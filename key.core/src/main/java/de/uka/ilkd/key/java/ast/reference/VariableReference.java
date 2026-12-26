@@ -134,8 +134,8 @@ public class VariableReference extends JavaNonTerminalProgramElement
      * @return the KeY java type
      */
     public KeYJavaType getKeYJavaType(Services javaServ,
-            ExecutionContext ec) {
-        return getKeYJavaType();
+            @Nullable ExecutionContext ec) {
+        return Objects.requireNonNull(getKeYJavaType(), "variable has no KeYJavaType");
     }
 
     public @Nullable KeYJavaType getKeYJavaType(Services javaServ) {

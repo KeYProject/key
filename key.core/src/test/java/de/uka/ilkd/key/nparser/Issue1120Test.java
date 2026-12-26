@@ -34,7 +34,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class Issue1120Test {
 
     private static Path testcase(String resource) throws Exception {
-        Path p = Paths.get(Issue1120Test.class.getResource("/" + resource).toURI());
+        Path p = Paths.get(Objects.requireNonNull(Issue1120Test.class.getResource("/" + resource),
+            "the testcase must be on the classpath").toURI());
         assertThat(Files.exists(p)).as("missing testcase: %s", p).isTrue();
         return p;
     }

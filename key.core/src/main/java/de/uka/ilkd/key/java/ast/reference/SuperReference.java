@@ -192,9 +192,12 @@ public class SuperReference extends JavaNonTerminalProgramElement implements Ref
      */
     public KeYJavaType getKeYJavaType(Services javaServ, ExecutionContext ec) {
         final KeYJavaType type =
-            (prefix instanceof TypeReference t ? t : ec.getTypeReference()).getKeYJavaType();
-        return prefix != null && javaServ.getJavaInfo().isInterface(type) ? type
-                : javaServ.getJavaInfo().getSuperclass(type);
+            (prefix instanceof TypeReference t ? t
+                    : java.util.Objects.requireNonNull(ec).getTypeReference()).getKeYJavaType();
+        return prefix != null
+                && javaServ.getJavaInfo().isInterface(java.util.Objects.requireNonNull(type)) ? type
+                        : javaServ.getJavaInfo()
+                                .getSuperclass(java.util.Objects.requireNonNull(type));
     }
 
 }

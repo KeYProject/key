@@ -59,8 +59,12 @@ public class OneStepProofMacro extends StrategyProofMacro {
 
     @Override
     protected Strategy<@NonNull Goal> createStrategy(Proof proof,
-            PosInOccurrence posInOcc) {
-        return new OneStepStrategy(proof.getActiveStrategy());
+            @Nullable PosInOccurrence posInOcc) {
+        // The active strategy is configured and set before createStrategy() runs; without it
+        // the one-step strategy below would have nothing to steer rule application.
+        return new OneStepStrategy(Objects.requireNonNull(
+            proof.getActiveStrategy(),
+            "the proof carries an active strategy while the macro runs"));
     }
 
 

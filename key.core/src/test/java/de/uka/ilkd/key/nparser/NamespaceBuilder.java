@@ -35,7 +35,7 @@ public class NamespaceBuilder {
         if (nss.sorts().lookup(group) == null) {
             addSort(group);
         }
-        return nss.sorts().lookup(group);
+        return Objects.requireNonNull(nss.sorts().lookup(group), "sort " + group + " expected");
     }
 
     public NamespaceBuilder addVariable(String name, String sort) {

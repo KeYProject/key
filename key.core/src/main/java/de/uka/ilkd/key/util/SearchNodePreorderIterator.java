@@ -66,8 +66,10 @@ public class SearchNodePreorderIterator {
      * Computes the next element and updates {@link #next()}.
      */
     protected void updateNext() {
-        if (!next.leaf()) {
-            next = next.child(0);
+        // the iteration protocol guarantees a current node when stepping (hasNext checked next)
+        Node current = Objects.requireNonNull(next, "current node");
+        if (!current.leaf()) {
+            next = current.child(0);
         } else {
             Node parent = next.parent();
             while (parent != null) {

@@ -42,6 +42,7 @@ public class TestContextStatementBlock {
 
     @Test
     public void testContextTermInstantiation() {
+        final JavaBlock block = Objects.requireNonNull(blockOne, "set up in @BeforeEach setUp()");
         ExtList statementList = new ExtList();
         StatementBlock stContainer = (StatementBlock) blockOne.program();
         int size = stContainer.getChildCount();

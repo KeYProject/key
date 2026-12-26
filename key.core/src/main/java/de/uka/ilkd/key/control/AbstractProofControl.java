@@ -635,7 +635,8 @@ public abstract class AbstractProofControl implements ProofControl {
         if (focus != null) {
             // exchange the rule app manager of that goal to filter rule apps
 
-            final RuleApplicationManager<Goal> realManager = goal.getRuleAppManager();
+            final RuleApplicationManager<Goal> realManager = Objects.requireNonNull(
+                goal.getRuleAppManager(), "A goal under focused auto mode needs an active manager");
             goal.setRuleAppManager(null);
             final RuleApplicationManager<Goal> focusManager =
                 new FocussedRuleApplicationManager(realManager, goal, focus);

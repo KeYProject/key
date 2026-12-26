@@ -73,8 +73,12 @@ public final class LocSetLDT extends LDT {
         disjoint = getInstantiatedFunction("disjoint", services);
         createdInHeap = addFunction(services, "createdInHeap");
         pair = getInstantiatedFunction("pair", services, ImmutableList.fromList(List.of(
-            new GenericArgument(services.getNamespaces().sorts().lookup("java.lang.Object")),
-            new GenericArgument(services.getNamespaces().sorts().lookup("Field")))));
+            new GenericArgument(Objects.requireNonNull(
+                services.getNamespaces().sorts().lookup("java.lang.Object"),
+                "LocSetLDT: sort 'java.lang.Object' not found")),
+            new GenericArgument(Objects.requireNonNull(
+                services.getNamespaces().sorts().lookup("Field"),
+                "LocSetLDT: sort 'Field' not found")))));
     }
 
     private Function getInstantiatedFunction(String name, Services services,
@@ -88,8 +92,9 @@ public final class LocSetLDT extends LDT {
             name,
             services,
             ImmutableList.fromList(List.of(
-                new GenericArgument(
-                    services.getNamespaces().sortAliases().lookup("Loc").aliasedSort()))));
+                new GenericArgument(Objects.requireNonNull(
+                    services.getNamespaces().sortAliases().lookup("Loc"),
+                    "LocSetLDT: sort alias 'Loc' not found").aliasedSort()))));
     }
 
     public Function getEmpty() {

@@ -212,7 +212,8 @@ public final class TypeComparisonCondition extends VariableConditionAdapter {
         }
 
         // result cached?
-        Boolean result = lookupInCache(fstSort, sndSort, services.getCaches());
+        Boolean result = lookupInCache(Objects.requireNonNull(fstSort),
+            Objects.requireNonNull(sndSort), services.getCaches());
 
         // if not, compute it
         if (result == null) {

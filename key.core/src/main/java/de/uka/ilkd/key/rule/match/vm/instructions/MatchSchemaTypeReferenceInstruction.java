@@ -36,7 +36,8 @@ public final class MatchSchemaTypeReferenceInstruction implements MatchInstructi
     public @Nullable MatchResultInfo match(SyntaxElement actualElement,
             MatchResultInfo matchConditions, LogicServices services) {
         if (actualElement instanceof TypeReference tr
-                && pattern.getName().equals(tr.getName())
+                && Objects.requireNonNull(pattern.getName(),
+                    "schema type reference has no name").equals(tr.getName())
                 && tr.getDimensions() == pattern.getDimensions()) {
             return matchConditions;
         }

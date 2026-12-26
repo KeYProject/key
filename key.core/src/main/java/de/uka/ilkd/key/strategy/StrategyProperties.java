@@ -377,7 +377,8 @@ public final class StrategyProperties extends Properties {
             // remove this line if always satisfied. add another assignment if not.
             assert o.equals(getUniqueString(o));
         }
-        return o;
+        return Objects.requireNonNull(o,
+            "no default value registered for strategy property " + key);
     }
 
     /**

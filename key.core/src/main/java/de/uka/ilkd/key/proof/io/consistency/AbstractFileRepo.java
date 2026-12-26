@@ -38,14 +38,16 @@ public abstract class AbstractFileRepo implements FileRepo {
     /**
      * The URL to KeY's built-in rules (used to prevent built-in rules from getting copied).
      */
-    protected static final URL RULES_URL =
-        KeYResourceManager.getManager().getResourceFile(Proof.class, "rules/");
+    protected static final URL RULES_URL = Objects.requireNonNull(
+        KeYResourceManager.getManager().getResourceFile(Proof.class, "rules/"),
+        "built-in rules directory is an essential part of KeY");
 
     /**
      * The URL to KeY's built-in Java classes (used to prevent these classes from getting copied).
      */
-    protected static final URL REDUX_URL =
-        KeYResourceManager.getManager().getResourceFile(JavaService.class, "JavaRedux/");
+    protected static final URL REDUX_URL = Objects.requireNonNull(
+        KeYResourceManager.getManager().getResourceFile(JavaService.class, "JavaRedux/"),
+        "built-in Java class stubs are an essential part of KeY");
 
     /**
      * This matcher matches *.java files.
@@ -143,7 +145,7 @@ public abstract class AbstractFileRepo implements FileRepo {
      * @throws IOException if an I/O error occurs (e.g. user has no permission to write target)
      */
     protected static void createDirsAndCopy(Path source, Path target) throws IOException {
-        Files.createDirectories(target.getParent());
+        Files.createDirectories(Objects.requireNonNull(target.getParent()));
         Files.copy(source, target);
     }
 
@@ -278,7 +280,7 @@ public abstract class AbstractFileRepo implements FileRepo {
         }
 
         // create actual ZIP file (plus its directory if not existent)
-        Files.createDirectories(savePath.getParent());
+        Files.createDirectories(Objects.requireNonNull(savePath.getParent()));
         Files.createFile(savePath);
 
         // write files to ZIP
@@ -358,7 +360,8 @@ public abstract class AbstractFileRepo implements FileRepo {
         // TODO: adapt include/includeFile (e.g. for Taclets)
         // TODO: may replace/filter too much (e.g. in comments)
 
-        try (InputStream is = getInputStreamInternal(p); // get concrete source from repo
+        try (InputStream is = Objects.requireNonNull(getInputStreamInternal(p),
+            "file " + p + " is not stored in the repository");
                 Stream<String> lines =
                     new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8)).lines()) {
 
@@ -404,7 +407,7 @@ public abstract class AbstractFileRepo implements FileRepo {
                 cp = getSaveName(t);
             } else {
                 // t denotes a directory in classpath -> add "classpath/dir_name"
-                cp = Paths.get("classpath").resolve(t.getFileName());
+                cp = Paths.get("classpath").resolve(Objects.requireNonNull(t.getFileName()));
             }
 
             // replace separator by '/' to avoid problems on Windows

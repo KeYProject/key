@@ -24,8 +24,9 @@ public class DefaultConstructor implements Constructor {
 
     // ???use ProgramElementName instead of name?????
     public DefaultConstructor(ExtList children) {
-        name = children.get(String.class);
-        parentIsPublic = children.get(Boolean.class);
+        name = Objects.requireNonNull(children.get(String.class),
+            "default constructor must declare a name");
+        parentIsPublic = Boolean.TRUE.equals(children.get(Boolean.class));
     }
 
     /**

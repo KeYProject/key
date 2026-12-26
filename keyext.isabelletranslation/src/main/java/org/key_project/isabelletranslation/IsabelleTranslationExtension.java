@@ -47,7 +47,9 @@ public class IsabelleTranslationExtension implements KeYGuiExtension, KeYGuiExte
                 KeYMediator mediator, ContextMenuKind<T> kind, @Nullable T object) {
             if (kind != ContextMenuKind.SEQUENT_VIEW)
                 return Collections.emptyList();
-            var pos = (PosInSequent) object;
+            // the sequent view menu is only opened on a selected position
+            var pos = (PosInSequent) Objects.requireNonNull(object,
+                "the menu is opened on a sequent position");
             if (pos.getPosInOccurrence() != null || mediator.getSelectedGoal() == null) {
                 return List.of();
             }

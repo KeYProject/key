@@ -74,7 +74,8 @@ public class InnerVariableNamer extends VariableNamer {
 
         LocationVariable newvar = var;
         if (!newname.equals(name)) {
-            newvar = new LocationVariable(newname, var.getTypeReference());
+            newvar = new LocationVariable(newname,
+                Objects.requireNonNull(var.getTypeReference(), "type of " + var));
             map.put(var, newvar);
             renamingHistory = map;
         }

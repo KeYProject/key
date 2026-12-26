@@ -130,7 +130,8 @@ public class MethodDeclaration extends JavaDeclaration
     public MethodDeclaration(ExtList children, boolean parentIsInterfaceDeclaration,
             Comment @Nullable [] voidComments) {
         super(children);
-        returnType = children.get(TypeReference.class);
+        returnType = Objects.requireNonNull(children.get(TypeReference.class),
+            "a method declaration requires a return type");
         this.voidComments = voidComments;
         name = children.get(ProgramElementName.class);
         this.parameters =
@@ -365,7 +366,7 @@ public class MethodDeclaration extends JavaDeclaration
 
     @Override
     public final String getName() {
-        return (name == null) ? null : name.toString();
+        return java.util.Objects.requireNonNull(name).toString();
     }
 
 

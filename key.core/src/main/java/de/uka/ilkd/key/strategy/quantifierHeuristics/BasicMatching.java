@@ -104,7 +104,8 @@ class BasicMatching {
         for (final var binding : bindings.metavariables()) {
             if (binding.key() instanceof IfThenElseMetavariable metavariable
                     && !metavariable.matches(binding.value(), substitution, expansion -> true,
-                        services)) {
+                        Objects.requireNonNull(services,
+                            "theories for if-then-else metavariable"))) {
                 return null;
             }
         }

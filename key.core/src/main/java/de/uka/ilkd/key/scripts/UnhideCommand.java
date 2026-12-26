@@ -54,6 +54,8 @@ public class UnhideCommand extends AbstractCommand {
     public void execute(ScriptCommandAst arguments) throws ScriptException, InterruptedException {
         var args = state().getValueInjector().inject(new Parameters(), arguments);
         Goal goal = state().getFirstOpenAutomaticGoal();
+        Services services = Objects.requireNonNull(service, "proof services are not set");
+        Sequent sequent = Objects.requireNonNull(args.sequent, "sequent must be given");
 
         Set<Term> antes = new HashSet<>();
         args.sequent.antecedent().forEach(sf -> antes.add(sf.formula()));

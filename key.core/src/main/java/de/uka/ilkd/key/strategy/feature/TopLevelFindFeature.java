@@ -74,7 +74,7 @@ public final class TopLevelFindFeature extends BinaryTacletAppFeature {
         // ALLOW: accept iff everything above the focus is an update application
         final PIOPathIterator it = pos.iterator();
         while (it.next() != -1) {
-            if (!(it.getSubTerm().op() instanceof UpdateApplication)) {
+            if (!(Objects.requireNonNull(it.getSubTerm()).op() instanceof UpdateApplication)) {
                 return false;
             }
         }

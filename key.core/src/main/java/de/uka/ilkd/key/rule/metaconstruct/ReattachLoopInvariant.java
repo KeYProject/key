@@ -37,8 +37,10 @@ public class ReattachLoopInvariant extends ProgramTransformer {
     @Override
     public ProgramElement[] transform(ProgramElement pe, Services services,
             SVInstantiations svInst) {
-        final ProgramElement context = //
-            svInst.getContextInstantiation().program();
+        final ContextStatementBlockInstantiation contextInstantiation =
+            Objects.requireNonNull(svInst.getContextInstantiation(),
+                "no context instantiation");
+        final ProgramElement context = contextInstantiation.program();
 
         if (context != null) {
             final Statement activeStmt =

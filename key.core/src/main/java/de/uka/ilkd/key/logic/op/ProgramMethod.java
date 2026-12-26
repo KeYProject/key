@@ -67,8 +67,9 @@ public final class ProgramMethod extends ObserverFunction
 
     public ProgramMethod(MethodDeclaration method, KeYJavaType container, KeYJavaType kjt,
             PositionInfo pi, Sort heapSort, int heapCount) {
-        super(method.getProgramElementName().toString(), kjt.getSort(), kjt, heapSort, container,
-            method.isStatic(), getParamTypes(method), heapCount, method.getStateCount());
+        super(method.getProgramElementName().toString(), Objects.requireNonNull(kjt.getSort(),
+            "no sort for the method's KeYJavaType"), kjt, heapSort, container, method.isStatic(),
+            getParamTypes(method), heapCount, method.getStateCount());
         this.method = method;
         this.returnType = kjt;
         this.pi = pi;
@@ -87,8 +88,10 @@ public final class ProgramMethod extends ObserverFunction
     private static ImmutableList<KeYJavaType> getParamTypes(MethodDeclaration md) {
         KeYJavaType[] result = new KeYJavaType[md.getParameterDeclarationCount()];
         for (int i = 0; i < result.length; i++) {
-            result[i] = md.getParameterDeclarationAt(i).getVariableSpecification()
-                    .getProgramVariable().getKeYJavaType();
+            result[i] = Objects.requireNonNull(
+                md.getParameterDeclarationAt(i).getVariableSpecification().getProgramVariable()
+                        .getKeYJavaType(),
+                "no KeYJavaType for the parameter program variable");
         }
         return ImmutableList.of(result);
     }

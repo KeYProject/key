@@ -68,7 +68,8 @@ public class ExplorationExtension implements KeYGuiExtension, KeYGuiExtension.Co
                 return Collections.emptyList();
             }
 
-            var pos = (PosInSequent) object;
+            // the sequent view menu is only opened on a selected position
+            var pos = (PosInSequent) Objects.requireNonNull(object, "selected sequent position");
             return Arrays.asList(new AddFormulaToAntecedentAction(),
                 new AddFormulaToSuccedentAction(), new EditFormulaAction(pos),
                 new DeleteFormulaAction(pos));

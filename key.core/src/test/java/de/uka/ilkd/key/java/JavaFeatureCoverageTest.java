@@ -52,7 +52,8 @@ public class JavaFeatureCoverageTest {
     @TestFactory
     public Stream<DynamicTest> supportedFeaturesStayParseable() throws Exception {
         return featureDirs("supported")
-                .map(dir -> DynamicTest.dynamicTest(dir.getFileName().toString(),
+                .map(dir -> DynamicTest.dynamicTest(Objects.requireNonNull(dir.getFileName(),
+                    "a feature directory always has a name").toString(),
                     () -> {
                         Throwable error = tryLoad(dir);
                         if (error != null) {
@@ -72,7 +73,8 @@ public class JavaFeatureCoverageTest {
     @TestFactory
     public Stream<DynamicTest> unsupportedFeaturesStayRejected() throws Exception {
         return featureDirs("rejected")
-                .map(dir -> DynamicTest.dynamicTest(dir.getFileName().toString(),
+                .map(dir -> DynamicTest.dynamicTest(Objects.requireNonNull(dir.getFileName(),
+                    "a feature directory always has a name").toString(),
                     () -> {
                         Throwable error = tryLoad(dir);
                         if (error == null) {
@@ -86,6 +88,12 @@ public class JavaFeatureCoverageTest {
     }
 
     // --- helpers -----------------------------------------------------------------------------
+
+    /** The plain name of a feature directory. */
+    private static String dirName(Path dir) {
+        return Objects.requireNonNull(dir.getFileName(), "a feature directory always has a name")
+                .toString();
+    }
 
     private static Stream<Path> featureDirs(String kind) throws IOException, URISyntaxException {
         Path base = coverageRoot().resolve(kind);

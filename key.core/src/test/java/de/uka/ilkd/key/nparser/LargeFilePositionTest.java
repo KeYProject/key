@@ -46,8 +46,8 @@ public class LargeFilePositionTest {
             KeYEnvironment.load(big);
             fail("expected a parse error");
         } catch (Throwable t) {
-            Location loc = ExceptionTools.getLocation(t);
-            assertNotNull(loc, "a location is expected");
+            Location loc = Objects.requireNonNull(ExceptionTools.getLocation(t),
+                "a location is expected");
             int reported = loc.getPosition().line();
             // The error must be reported right around line 402, definitely not near the top.
             assertTrue(Math.abs(reported - errorLine) <= 1,

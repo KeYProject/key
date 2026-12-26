@@ -82,6 +82,8 @@ public class MethodResolutionTest {
 
     @Test
     public void testShadowingPrivateMethodFromOutsideClass() {
+        final JavaParserFactory parser =
+            Objects.requireNonNull(factory, "initialized in @BeforeAll init()");
         var cuA =
             factory.parseCompilationUnit(new StringReader(CLASSES_A)).getResult().orElseThrow();
         var cuB =

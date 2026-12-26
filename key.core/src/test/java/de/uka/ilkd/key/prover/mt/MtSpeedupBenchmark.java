@@ -167,7 +167,8 @@ public class MtSpeedupBenchmark {
             System.setProperty(ParallelProver.PARALLEL_PROPERTY, "false");
         }
         try {
-            Proof proof = env.getLoadedProof();
+            Proof proof =
+                Objects.requireNonNull(env.getLoadedProof(), "the proof must have been loaded");
             ProofStarter starter = new ProofStarter(false);
             starter.init(proof);
             // Optional step-budget override: some proofs need more rule applications than the

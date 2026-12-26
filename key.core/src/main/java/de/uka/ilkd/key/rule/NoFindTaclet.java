@@ -81,9 +81,10 @@ public class NoFindTaclet extends Taclet {
     @Override
     public @NonNull NoFindTaclet setName(@NonNull String s) {
         final TacletApplPart applPart =
-            new TacletApplPart(assumesSequent(), applicationRestriction(), varsNew(),
-                varsNotFreeIn(),
-                varsNewDependingOn(), getVariableConditions());
+            new TacletApplPart(assumesSequent(),
+                Objects.requireNonNull(applicationRestriction(),
+                    "no-find taclets require an \\inSequentState application restriction"),
+                varsNew(), varsNotFreeIn(), varsNewDependingOn(), getVariableConditions());
         final TacletAttributes attrs = new TacletAttributes(displayName(), trigger);
 
         return new NoFindTaclet(new Name(s), applPart, goalTemplates(), getRuleSets(), attrs,

@@ -130,7 +130,9 @@ public class ConstructorCall extends ProgramTransformer {
             SVInstantiations svInst) {
 
         final New constructorReference = (New) pe;
-        final KeYJavaType classType = constructorReference.getTypeReference().getKeYJavaType();
+        final KeYJavaType classType = Objects.requireNonNull(
+            constructorReference.getTypeReference().getKeYJavaType(),
+            "no KeYJavaType for type reference " + constructorReference.getTypeReference());
 
         if (!(classType.getJavaType() instanceof ClassDeclaration)) {
             // no implementation available
@@ -150,7 +152,7 @@ public class ConstructorCall extends ProgramTransformer {
             final KeYJavaType classType, SVInstantiations svInst, Services services) {
         assert (newObjectVar == null) != (newObjectSV == null);
 
-        final ProgramVariable newObject = newObjectSV == null
+        final ProgramVariable newObject = Objects.requireNonNull(newObjectSV == null
                 ? newObjectVar
                 : (ProgramVariable) svInst.getInstantiation(newObjectSV);
         final ExecutionContext ec = svInst.getExecutionContext();
@@ -164,7 +166,9 @@ public class ConstructorCall extends ProgramTransformer {
                 (Expression) (constructorReference.getReferencePrefix() instanceof Expression
                         ? constructorReference.getReferencePrefix()
                         : services.getTypeConverter().convertToProgramElement(
-                            services.getTypeConverter().findThisForMemberClass(classType, ec)));
+                            java.util.Objects.requireNonNull(services.getTypeConverter()
+                                    .findThisForMemberClass(classType,
+                                        java.util.Objects.requireNonNull(ec)))));
             argumentVariables
                     .add(EvaluateArgs.evaluate(enclosingThis, evaluatedArgs, services, ec));
         }
@@ -177,9 +181,11 @@ public class ConstructorCall extends ProgramTransformer {
                     argumentVariables.stream().map(ProgramVariable::getKeYJavaType).toList(), ec,
                     services);
         final List<ProgramVariable> initArguments =
-            variableArityArguments(init, argumentVariables, evaluatedArgs, services, ec);
-        final MethodBodyStatement mbs = KeYJavaASTFactory.methodBody(null, newObject, init,
-            initArguments.toArray(new ProgramVariable[0]));
+            variableArityArguments(java.util.Objects.requireNonNull(init), argumentVariables,
+                evaluatedArgs, services, ec);
+        final MethodBodyStatement mbs =
+            KeYJavaASTFactory.methodBody(null, newObject, java.util.Objects.requireNonNull(init),
+                initArguments.toArray(new ProgramVariable[0]));
         // the assignment statements + the method body statement +
         // <allocateArea> for memory areas
 
@@ -237,7 +243,8 @@ public class ConstructorCall extends ProgramTransformer {
             List<ProgramVariable> arguments, List<Statement> evaluated, Services services,
             @Nullable ExecutionContext ec) {
         final MethodDeclaration declaration = init.getMethodDeclaration();
-        final int params = declaration.getParameterDeclarationCount();
+        final int params =
+            java.util.Objects.requireNonNull(declaration).getParameterDeclarationCount();
         if (!declaration.isVarArgMethod()) {
             return arguments;
         }
@@ -245,14 +252,18 @@ public class ConstructorCall extends ProgramTransformer {
             (KeYJavaType) declaration.getParameterDeclarationAt(params - 1)
                     .getVariableSpecification()
                     .getType();
-        if (arguments.size() == params && arguments.get(params - 1).getKeYJavaType().getSort()
-                .extendsTrans(arrayType.getSort())) {
+        if (arguments.size() == params && java.util.Objects.requireNonNull(
+            java.util.Objects.requireNonNull(arguments.get(params - 1).getKeYJavaType())
+                    .getSort())
+                .extendsTrans(java.util.Objects.requireNonNull(
+                    java.util.Objects.requireNonNull(arrayType).getSort()))) {
             return arguments;
         }
         final Expression[] elements =
             arguments.subList(params - 1, arguments.size()).toArray(new Expression[0]);
         final NewArray array = KeYJavaASTFactory.newArray(
-            ((ArrayType) arrayType.getJavaType()).getBaseType(), 1,
+            java.util.Objects.requireNonNull(((ArrayType) arrayType.getJavaType())).getBaseType(),
+            1,
             KeYJavaASTFactory.arrayInitializer(elements, arrayType), arrayType);
         final List<ProgramVariable> result = new ArrayList<>(arguments.subList(0, params - 1));
         result.add(EvaluateArgs.evaluate(array, evaluated, services, ec));

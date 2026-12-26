@@ -61,8 +61,10 @@ public abstract class InitArray extends ProgramTransformer {
 
         KeYJavaType aType = p_creationExpression.getKeYJavaType();
 
-        Debug.assertTrue(aType.getJavaType() instanceof ArrayType,
-            "Very strange are arrays of type ", aType.getJavaType());
+        if (aType.getJavaType() instanceof ArrayType at) {
+            return Objects.requireNonNull(at.getBaseType().getKeYJavaType(),
+                "no KeYJavaType for base type of " + aType);
+        }
 
         return ((ArrayType) aType.getJavaType()).getBaseType().getKeYJavaType();
     }
@@ -129,7 +131,8 @@ public abstract class InitArray extends ProgramTransformer {
             return;
         }
 
-        KeYJavaType elementType = p_initializers[0].getKeYJavaType();
+        KeYJavaType elementType = Objects.requireNonNull(p_initializers[0].getKeYJavaType(),
+            "no KeYJavaType for initializer " + p_initializers[0]);
         TypeReference baseType = p_creationExpression.getTypeReference();
 
         int i = p_initializers.length;

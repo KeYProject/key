@@ -279,7 +279,8 @@ public class TermTacletAppIndex {
             return updateCompleteRebuild(pos, services, tacletIndex, listener, indexCache);
         }
 
-        final Term newTerm = pathToModification.getSubTerm();
+        final Term newTerm =
+            Objects.requireNonNull(pathToModification.getSubTerm(), "no subterm to index");
 
         final TermTacletAppIndex cached = indexCache.getIndexForTerm(newTerm);
         if (cached != null) {
@@ -341,7 +342,8 @@ public class TermTacletAppIndex {
             ITermTacletAppIndexCache indexCache) {
         ImmutableList<TermTacletAppIndex> newSubIndices = subtermIndices;
 
-        final Term newTerm = pathToModification.getSubTerm();
+        final Term newTerm =
+            Objects.requireNonNull(pathToModification.getSubTerm(), "no subterm to index");
         final int child = pathToModification.getChild();
 
         if (newTerm.op() instanceof UpdateApplication) {

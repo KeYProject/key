@@ -84,7 +84,7 @@ public final class ProgVarReplacer {
             SVInstantiations newInsts = replace(insts);
 
             if (newInsts != insts) {
-                NoPosTacletApp newNoPosTacletApp =
+                NoPosTacletApp newNoPosTacletApp = Objects.requireNonNull(
                     NoPosTacletApp.createNoPosTacletApp(noPosTacletApp.taclet(), newInsts,
                         noPosTacletApp.assumesFormulaInstantiations(), services);
                 appsToBeRemoved = appsToBeRemoved.add(noPosTacletApp);
@@ -272,7 +272,8 @@ public final class ProgVarReplacer {
      */
     private JTerm replaceProgramVariableInLHSOfElementaryUpdate(JTerm t) {
         final JTerm newTerm = services.getTermBuilder().elementary(
-            map.get(((ElementaryUpdate) t.op()).lhs()),
+            Objects.requireNonNull(map.get(((ElementaryUpdate) t.op()).lhs()),
+                "LHS location variable must be present in the replacement map"),
             standardReplace(t.sub(0)));
         return newTerm;
     }

@@ -124,7 +124,7 @@ public class TestGoal {
         assertNotNull(initConfig.getJustifInfo().getJustification(onFirst));
         assertNotNull(initConfig.getJustifInfo().getJustification(onResidual));
 
-        proof.pruneProof(proof.root());
+        proof.pruneProof(Objects.requireNonNull(proof.root(), "the proof has a root node"));
 
         assertNull(initConfig.getJustifInfo().getJustification(onFirst),
             "justification of taclet introduced on the firstLeaf branch must be removed on prune");

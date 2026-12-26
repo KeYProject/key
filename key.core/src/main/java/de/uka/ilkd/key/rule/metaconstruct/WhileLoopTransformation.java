@@ -375,7 +375,8 @@ public class WhileLoopTransformation extends JavaASTVisitor {
                 // Keep the PositionInfo because it is required for symbolic
                 // execution tree extraction and this assignment is the only
                 // unique representation of the replaced continue
-                addChild(KeYJavaASTFactory.breakStatement(breakInnerLabel.getLabel(),
+                addChild(KeYJavaASTFactory.breakStatement(Objects.requireNonNull(
+                    breakInnerLabel.getLabel(), "no label in " + breakInnerLabel),
                     x.getPositionInfo()));
                 changed();
             }
@@ -485,7 +486,8 @@ public class WhileLoopTransformation extends JavaASTVisitor {
             body = (Statement) changeList.removeFirst();
             For remainder = KeYJavaASTFactory.forLoop(x.getGuard(), unchangedUpdates, x.getBody());
             if (innerLabelNeeded() && breakInnerLabel != null) {
-                body = KeYJavaASTFactory.labeledStatement(breakInnerLabel.getLabel(), body,
+                body = KeYJavaASTFactory.labeledStatement(Objects.requireNonNull(
+                    breakInnerLabel.getLabel(), "no label in " + breakInnerLabel), body,
                     PositionInfo.UNDEFINED);
             }
             final int updateSize = updates == null ? 0 : updates.size();
@@ -495,13 +497,16 @@ public class WhileLoopTransformation extends JavaASTVisitor {
             final Statement[] outerBlockStatements = new Statement[initSize + 1];
             if (inits != null) {
                 for (int copyStatements = 0; copyStatements < initSize; copyStatements++) {
-                    outerBlockStatements[copyStatements] = inits.getInits().get(copyStatements);
+                    outerBlockStatements[copyStatements] =
+                        Objects.requireNonNull(inits.getInits(), "no loop inits in " + inits)
+                                .get(copyStatements);
                 }
             }
             outerBlockStatements[initSize] =
                 KeYJavaASTFactory.ifThen(guard.getExpression(), innerBlockStatements);
             if (outerLabelNeeded() && breakOuterLabel != null) {
-                addChild(KeYJavaASTFactory.labeledStatement(breakOuterLabel.getLabel(),
+                addChild(KeYJavaASTFactory.labeledStatement(Objects.requireNonNull(
+                    breakOuterLabel.getLabel(), "no label in " + breakOuterLabel),
                     outerBlockStatements, PositionInfo.UNDEFINED));
             } else {
                 addChild(KeYJavaASTFactory.block(outerBlockStatements));
@@ -532,7 +537,7 @@ public class WhileLoopTransformation extends JavaASTVisitor {
      */
     @Override
     public void performActionOnEnhancedFor(EnhancedFor x) {
-        ExtList changeList = stack.peek();
+        ExtList changeList = Objects.requireNonNull(stack.peek(), "the transformation stack");
         if (replaceBreakWithNoLabel == 0) {
             // the outermost loop
             LOGGER.error("Enhanced for loops may not be toplevel in WhileLoopTransformation");
@@ -573,23 +578,30 @@ public class WhileLoopTransformation extends JavaASTVisitor {
             Statement body = (Statement) (changeList.isEmpty() ? null : changeList.removeFirst());
 
             // rename all occ. variables in the body (same name but different object)
-            ProgVarReplaceVisitor replacer = new ProgVarReplaceVisitor(body,
+            ProgVarReplaceVisitor replacer = new ProgVarReplaceVisitor(
+                Objects.requireNonNull(body, "no loop body in " + x),
                 new LinkedHashMap<>(), true, services);
             replacer.start();
             body = (Statement) replacer.result();
 
             if (innerLabelNeeded() && breakInnerLabel != null) {
                 // an unlabeled continue needs to be handled with (replaced)
-                body = KeYJavaASTFactory.labeledStatement(breakInnerLabel.getLabel(), body,
+                body = KeYJavaASTFactory.labeledStatement(Objects.requireNonNull(
+                    breakInnerLabel.getLabel(), "no label in " + breakInnerLabel),
+                    Objects.requireNonNull(body, "no loop body in " + x),
                     PositionInfo.UNDEFINED);
             }
             Then then = null;
-            StatementBlock block = KeYJavaASTFactory.block(body, (Statement) root());
+            StatementBlock block =
+                KeYJavaASTFactory.block(Objects.requireNonNull(body, "no loop body in " + x),
+                    (Statement) root());
             if (outerLabelNeeded() && breakOuterLabel != null) {
                 // an unlabeled break occurs in the
                 // while loop therefore we need a labeled statement
                 then = KeYJavaASTFactory.thenBlock(KeYJavaASTFactory.labeledStatement(
-                    breakOuterLabel.getLabel(), block, PositionInfo.UNDEFINED));
+                    Objects.requireNonNull(breakOuterLabel.getLabel(),
+                        "no label in " + breakOuterLabel),
+                    block, PositionInfo.UNDEFINED));
 
             } else {
                 then = KeYJavaASTFactory.thenBlock(block);
@@ -603,7 +615,8 @@ public class WhileLoopTransformation extends JavaASTVisitor {
                 Expression guard = ((Guard) changeList.removeFirst()).getExpression();
                 Statement body =
                     (Statement) (changeList.isEmpty() ? null : changeList.removeFirst());
-                While newLoop = KeYJavaASTFactory.whileLoop(guard, body, x.getPositionInfo());
+                While newLoop = KeYJavaASTFactory.whileLoop(guard,
+                    Objects.requireNonNull(body, "no loop body in " + x), x.getPositionInfo());
                 services.getSpecificationRepository().copyLoopInvariant(x, newLoop);
 
                 ImmutableSet<LoopContract> lcs =
@@ -635,7 +648,9 @@ public class WhileLoopTransformation extends JavaASTVisitor {
             Statement unwindedBody = null;
             if (innerLabelNeeded() && breakInnerLabel != null) {
                 // an unlabeled continue needs to be handled with (replaced)
-                unwindedBody = KeYJavaASTFactory.labeledStatement(breakInnerLabel.getLabel(), body,
+                unwindedBody = KeYJavaASTFactory.labeledStatement(Objects.requireNonNull(
+                    breakInnerLabel.getLabel(), "no label in " + breakInnerLabel),
+                    Objects.requireNonNull(body, "no loop body in " + x),
                     PositionInfo.UNDEFINED);
             } else {
                 unwindedBody = body;
@@ -643,13 +658,15 @@ public class WhileLoopTransformation extends JavaASTVisitor {
             Statement resultStatement = null;
             While newLoop = KeYJavaASTFactory.whileLoop(guard, x.getBody(), x.getPositionInfo());
             services.getSpecificationRepository().copyLoopInvariant(x, newLoop);
-            StatementBlock block = KeYJavaASTFactory.block(unwindedBody, newLoop);
+            StatementBlock block = KeYJavaASTFactory.block(
+                Objects.requireNonNull(unwindedBody, "no unwound body"), newLoop);
 
             if (outerLabelNeeded() && breakOuterLabel != null) {
                 // an unlabeled break occurs in the
                 // body therefore we need a labeled statement
-                resultStatement = KeYJavaASTFactory.labeledStatement(breakOuterLabel.getLabel(),
-                    block, PositionInfo.UNDEFINED);
+                resultStatement = KeYJavaASTFactory.labeledStatement(Objects.requireNonNull(
+                    breakOuterLabel.getLabel(), "no label in " + breakOuterLabel), block,
+                    PositionInfo.UNDEFINED);
             } else {
                 resultStatement = block;
             }
@@ -661,7 +678,9 @@ public class WhileLoopTransformation extends JavaASTVisitor {
                 Statement body = changeList.removeFirstOccurrence(Statement.class);
                 Guard g = changeList.removeFirstOccurrence(Guard.class);
                 Expression guard = g == null ? null : g.getExpression();
-                Do newLoop = KeYJavaASTFactory.doLoop(guard, body, x.getPositionInfo());
+                Do newLoop = KeYJavaASTFactory.doLoop(
+                    Objects.requireNonNull(guard, "no guard in " + x),
+                    Objects.requireNonNull(body, "no loop body in " + x), x.getPositionInfo());
                 services.getSpecificationRepository().copyLoopInvariant(x, newLoop);
                 addChild(newLoop);
                 changed();
@@ -713,7 +732,8 @@ public class WhileLoopTransformation extends JavaASTVisitor {
             if (x.getLabel() != null) {
                 l = (Label) changeList.removeFirst();
             }
-            addChild(KeYJavaASTFactory.labeledStatement(changeList, l, x.getPositionInfo()));
+            addChild(KeYJavaASTFactory.labeledStatement(changeList,
+                Objects.requireNonNull(l, "no label in " + x), x.getPositionInfo()));
             changed();
         } else {
             doDefaultAction(x);

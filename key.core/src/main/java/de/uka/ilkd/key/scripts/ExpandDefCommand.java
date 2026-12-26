@@ -99,11 +99,13 @@ public class ExpandDefCommand extends AbstractCommand {
         if (p.on != null) {
             apps = apps.filter(
                 it -> it instanceof PosTacletApp &&
-                        p.on.matches(it.posInOccurrence()));
+                        on.matches(Objects.requireNonNull(it.posInOccurrence(),
+                            "position in occurrence is missing")));
         } else if (p.formula != null) {
             apps = apps.filter(
                 it -> it instanceof PosTacletApp &&
-                        p.formula.matchesToplevel(it.posInOccurrence().sequentFormula()));
+                        formula.matchesToplevel(Objects.requireNonNull(it.posInOccurrence(),
+                            "position in occurrence is missing").sequentFormula()));
         } else {
             throw new ScriptException("Either 'formula' or 'on' must be specified");
         }

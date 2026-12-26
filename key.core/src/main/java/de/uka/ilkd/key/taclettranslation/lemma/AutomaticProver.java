@@ -108,7 +108,7 @@ public class AutomaticProver {
                     if (app == null) {
                         openGoals.removeFirst();
                     } else {
-                        ImmutableList<Goal> goals = goal.apply(app);
+                        ImmutableList<Goal> goals = Objects.requireNonNull(goal.apply(app));
                         for (Goal res : goals) {
                             if (!res.equals(goal)) {
                                 openGoals.add(res);
@@ -133,8 +133,9 @@ public class AutomaticProver {
             }
         }
 
-        private RuleApp getNextApp(Goal goal) {
-            RuleApp app = goal.getRuleAppManager().next();
+        private @Nullable RuleApp getNextApp(Goal goal) {
+            var ruleAppManager = Objects.requireNonNull(goal.getRuleAppManager());
+            RuleApp app = ruleAppManager.next();
             if (app == null) {
                 goal.ruleAppIndex().scanBuiltInRules(goal);
                 app = goal.getRuleAppManager().next();

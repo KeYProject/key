@@ -130,7 +130,7 @@ public abstract class TacletLoader {
                 @Nullable ProblemInitializerListener listener,
                 ProblemInitializer problemInitializer, Path fileForTaclets,
                 Collection<Path> filesForAxioms, InitConfig initConfig) {
-            super(pm, listener, initConfig.getProfile());
+            super(pm, listener, Objects.requireNonNull(initConfig.getProfile()));
             this.fileForTaclets = fileForTaclets;
             this.filesForAxioms = filesForAxioms;
             this.problemInitializer = problemInitializer;
@@ -147,8 +147,9 @@ public abstract class TacletLoader {
             this.problemInitializer = problemInitializer;
         }
 
-        public TacletFromFileLoader(TacletFromFileLoader loader, InitConfig initConfig) {
-            this(loader.monitor, loader.listener, makeProblemInitializer(loader, initConfig),
+        public TacletFromFileLoader(TacletFromFileLoader loader, @Nullable InitConfig initConfig) {
+            this(loader.monitor, loader.listener,
+                makeProblemInitializer(loader, Objects.requireNonNull(initConfig)),
                 loader.profile, loader.fileForTaclets, loader.filesForAxioms);
             assert initConfig == null || loader.profile == initConfig.getProfile();
             this.initConfig = initConfig;
@@ -161,8 +162,10 @@ public abstract class TacletLoader {
         }
 
         private void prepareKeYFile(Path file) throws ProofInputException {
-            KeYFile keyFileDefs =
-                new KeYFile(file.getFileName().toString(), file, monitor, profile);
+            KeYFile keyFileDefs = new KeYFile(
+                Objects.requireNonNull(file.getFileName(), "no file name").toString(), file,
+                monitor,
+                profile);
             if (initConfig != null) {
                 problemInitializer.readEnvInput(keyFileDefs, initConfig);
             } else {
@@ -182,7 +185,8 @@ public abstract class TacletLoader {
 
             prepareKeYFile(fileForTaclets);
 
-            ImmutableList<Taclet> listAfter = initConfig.getTaclets();
+            ImmutableList<Taclet> listAfter =
+                Objects.requireNonNull(initConfig, "init config").getTaclets();
 
             // weigl: This implementation is no good. It assumes that the new Taclets are
             // prepended to the Taclet lists. This does have to be the case!

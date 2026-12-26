@@ -60,8 +60,9 @@ public class ConstructorNormalformBuilder extends JavaTransformerAbstract {
         final NodeList<Modifier> access = TransformationPipelineServices.accessModifiers(cd);
         // attach Java original
         if (!cd.isInterface() && cd.getConstructors().isEmpty()) {
-            JavaTransformer.implicitlyDeclared(cd.addConstructor())
-                    .setModifiers(TransformationPipelineServices.cloneList(access));
+            JavaTransformer.implicitlyDeclared(cd.addConstructor()).setModifiers(
+                Objects.requireNonNull(TransformationPipelineServices.cloneList(access),
+                    "cloned modifiers"));
         }
         // create empty default constructor template for normalform()
         final ConstructorDeclaration constructor = new ConstructorDeclaration();
@@ -117,10 +118,14 @@ public class ConstructorNormalformBuilder extends JavaTransformerAbstract {
         }
 
         // transfer the modification
-        mods.addAll(TransformationPipelineServices.cloneList(cons.getModifiers()));
+        mods.addAll(Objects.requireNonNull(
+            TransformationPipelineServices.cloneList(cons.getModifiers()),
+            "constructor modifiers are always present"));
 
         // transfer the parameters
-        parameters.addAll(TransformationPipelineServices.cloneList(cons.getParameters()));
+        parameters.addAll(Objects.requireNonNull(
+            TransformationPipelineServices.cloneList(cons.getParameters()),
+            "constructor parameters are always present"));
 
         // transfer constructor body
         BlockStmt origBody = cons.body();
@@ -136,7 +141,10 @@ public class ConstructorNormalformBuilder extends JavaTransformerAbstract {
             }
 
             for (var v : outerVars) {
-                parameters.add(new Parameter(services.getType(v.getType()), v.getName()));
+                parameters.add(new Parameter(
+                    Objects.requireNonNull(services.getType(v.getType()),
+                        "outer variable type must resolve"),
+                    v.getName()));
             }
         }
 
@@ -185,8 +193,9 @@ public class ConstructorNormalformBuilder extends JavaTransformerAbstract {
                                 .map(TransformationPipelineServices::cloneList)
                                 .orElse(new NodeList<>());
 
-                    final NodeList<Expression> params =
-                        TransformationPipelineServices.cloneList(constructorCall.getArguments());
+                    final NodeList<Expression> params = Objects.requireNonNull(
+                        TransformationPipelineServices.cloneList(constructorCall.getArguments()),
+                        "explicit constructor invocation has an argument list");
                     if (implictParameter != null)
                         params.add(0, implictParameter.getNameAsExpression());
 
@@ -215,14 +224,15 @@ public class ConstructorNormalformBuilder extends JavaTransformerAbstract {
                                 PrimitiveType.booleanType(), "$superEnclosingChecked",
                                 new FieldAccessExpr(local.clone(),
                                     PipelineConstants.IMPLICIT_CREATED)))));
-                        args.add(0, local.clone());
+                        java.util.Objects.requireNonNull(args).add(0, local.clone());
                     } else if (innerSuperclass != null) {
-                        args.add(0, superEnclosingInstance(cd, innerSuperclass, etId));
+                        java.util.Objects.requireNonNull(args).add(0,
+                            superEnclosingInstance(cd, innerSuperclass, etId));
                     }
                     var expr = new MethodCallExpr(new SuperExpr(),
                         null,
                         PipelineConstants.CONSTRUCTOR_NORMALFORM_IDENTIFIER,
-                        args);
+                        java.util.Objects.requireNonNull(args));
                     body.replace(constructorCall, new ExpressionStmt(expr));
                     addInitializers(cd, body, superIndex);
                 }

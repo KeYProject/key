@@ -105,7 +105,7 @@ public class PoolSyntaxElementCursor {
         // cannot be null as then hasNext would have returned false (and top would be -1)
         final SyntaxElement current = elements[top];
         assert current != null;
-        return current;
+        return Objects.requireNonNull(current);
     }
 
     private /* @ helper @ */ void gotoNextHelper() {
@@ -116,6 +116,7 @@ public class PoolSyntaxElementCursor {
             final SyntaxElement se = elements[top];
             final int pos = nextChild[top];
             assert se != null;
+            final SyntaxElement seNonNull = Objects.requireNonNull(se);
             @SuppressWarnings("nullness") // se cannot be null, if elements[top] is null then we
                                           // iterated over the whole term and top is < 0
             final int childCount = se.getChildCount();

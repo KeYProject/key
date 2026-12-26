@@ -41,15 +41,17 @@ class JmlFileModelInvarianceTest {
 
     @TestFactory
     Stream<DynamicTest> jmlFilesDoNotChangeTheJavaProgram() throws Exception {
-        Path cases = Path.of(JmlFileModelInvarianceTest.class
-                .getResource("/testcase/issues/779").toURI());
+        Path cases = Path.of(Objects.requireNonNull(
+            JmlFileModelInvarianceTest.class.getResource("/testcase/issues/779"),
+            "test resources").toURI());
         List<Path> withJml;
         try (Stream<Path> folders = Files.list(cases)) {
             withJml = folders.filter(it -> Files.exists(it.resolve("problem.key")))
                     .filter(JmlFileModelInvarianceTest::hasJmlFile).sorted().toList();
         }
-        return withJml.stream().map(folder -> DynamicTest
-                .dynamicTest(folder.getFileName().toString(), () -> sameModel(folder)));
+        return withJml.stream().map(folder -> DynamicTest.dynamicTest(
+            Objects.requireNonNull(folder.getFileName(), "folder name").toString(),
+            () -> sameModel(folder)));
     }
 
     private void sameModel(Path folder) throws Exception {
@@ -58,7 +60,8 @@ class JmlFileModelInvarianceTest {
             // an error case: the .jml file is rejected
             return;
         }
-        Path copy = copies.resolve(folder.getFileName());
+        final Path folderName = Objects.requireNonNull(folder.getFileName(), "folder name");
+        Path copy = copies.resolve(folderName);
         try (Stream<Path> files = Files.walk(folder)) {
             for (Path file : files.toList()) {
                 Path target = copy.resolve(folder.relativize(file).toString());
@@ -106,7 +109,9 @@ class JmlFileModelInvarianceTest {
             if (member instanceof FieldDeclaration field && (field.isGhost() || field.isModel())) {
                 field.getFieldSpecifications().forEach(it -> ghosts.add(it.getProgramName()));
             } else if (member instanceof IProgramMethod method) {
-                StatementBlock body = method.getMethodDeclaration().getBody();
+                StatementBlock body = Objects
+                        .requireNonNull(method.getMethodDeclaration(), "method declaration")
+                        .getBody();
                 String text = body == null ? "none" : body.toString().replaceAll("\\s+", " ");
                 if (text.matches("\\{ //@ set [^;]*; }")) {
                     ghostInitializers.add(method.getName());
@@ -118,20 +123,29 @@ class JmlFileModelInvarianceTest {
             if (member instanceof FieldDeclaration field && !field.isGhost() && !field.isModel()) {
                 out.append("\n  field ").append(field.getFieldSpecifications().stream()
                         .map(FieldSpecification::getProgramName).toList())
-                        .append(" : ").append(field.getTypeReference().getName())
+                        .append(" : ")
+                        .append(Objects.requireNonNull(field.getTypeReference(),
+                            "field type reference").getName())
                         .append(access(field));
-            } else if (member instanceof IProgramMethod method
-                    && !method.getMethodDeclaration().isModel()
-                    && !ghostInitializers.contains(method.getName())) {
-                MethodDeclaration body = method.getMethodDeclaration();
-                String text = body.getBody() == null ? "none"
-                        : body.getBody().toString().replaceAll("\\s+", " ")
-                                .replaceAll("//@ set [^;]*; ", "");
-                for (String ghost : ghosts) {
-                    text = text.replaceAll("this\\." + ghost + " = [^;]*; ", "");
-                }
-                for (String initializer : ghostInitializers) {
-                    text = text.replace(initializer + "(); ", "");
+            } else if (member instanceof IProgramMethod method) {
+                MethodDeclaration body = Objects
+                        .requireNonNull(method.getMethodDeclaration(), "method declaration");
+                if (!body.isModel() && !ghostInitializers.contains(method.getName())) {
+                    StatementBlock bodyBlock = body.getBody();
+                    String text = bodyBlock == null ? "none"
+                            : bodyBlock.toString().replaceAll("\\s+", " ")
+                                    .replaceAll("//@ set [^;]*; ", "");
+                    for (String ghost : ghosts) {
+                        text = text.replaceAll("this\\." + ghost + " = [^;]*; ", "");
+                    }
+                    for (String initializer : ghostInitializers) {
+                        text = text.replace(initializer + "(); ", "");
+                    }
+                    out.append("\n  method ").append(method.getName())
+                            .append(method.getParamTypes()).append(access(body))
+                            .append(body.isFinal() ? " final" : "")
+                            .append(body.isAbstract() ? " abstract" : "").append(" body=")
+                            .append(text);
                 }
                 out.append("\n  method ").append(method.getName()).append(method.getParamTypes())
                         .append(access(body)).append(body.isFinal() ? " final" : "")

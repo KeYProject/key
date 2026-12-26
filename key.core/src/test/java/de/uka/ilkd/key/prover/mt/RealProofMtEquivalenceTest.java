@@ -91,8 +91,8 @@ public class RealProofMtEquivalenceTest {
     })
     void parallelMatchesSingleThreadedOnRealProof(String relPath, boolean provable)
             throws Exception {
-        Path examples = FindResources.getExampleDirectory();
-        Assumptions.assumeTrue(examples != null, "examples directory not found");
+        final Path examples = Objects.requireNonNull(FindResources.getExampleDirectory(),
+            "examples directory not found");
         Path keyFile = examples.resolve(relPath);
         Assumptions.assumeTrue(Files.exists(keyFile), () -> "missing example: " + keyFile);
 
@@ -121,8 +121,8 @@ public class RealProofMtEquivalenceTest {
             MtSwitch.assertSingleThreaded();
         }
         try {
-            Proof proof = env.getLoadedProof();
-            assertNotNull(proof, () -> "no proof loaded for " + keyFile);
+            Proof proof = Objects.requireNonNull(env.getLoadedProof(),
+                () -> "no proof loaded for " + keyFile);
             ProofStarter starter = new ProofStarter(false);
             starter.init(proof);
             starter.start();

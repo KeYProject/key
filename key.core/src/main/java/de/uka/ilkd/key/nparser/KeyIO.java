@@ -283,7 +283,9 @@ public class KeyIO {
             if (resource != null) {
                 ctx = parseFiles(resource);
             } else {
-                KeyAst.File c = ParsingFacade.parseFile(content);
+                CharStream in =
+                    Objects.requireNonNull(content, "content stream must not be null");
+                KeyAst.File c = ParsingFacade.parseFile(in);
                 ctx.add(c);
             }
             long stop = System.currentTimeMillis();

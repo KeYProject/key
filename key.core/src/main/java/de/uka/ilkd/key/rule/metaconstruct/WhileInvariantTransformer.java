@@ -90,7 +90,7 @@ public final class WhileInvariantTransformer {
         ReplaceWhileLoop removeWhile = new ReplaceWhileLoop(root, null, services);
         removeWhile.start();
 
-        body = removeWhile.getTheLoop();
+        body = Objects.requireNonNull(removeWhile.getTheLoop(), "no loop in " + root);
 
         // some initialisations...
 
@@ -148,7 +148,8 @@ public final class WhileInvariantTransformer {
                 getNewLocalvariable("break_" + breakCounter++, "boolean", services);
             b.setProgramVariable(newVar);
             stmnt.add(KeYJavaASTFactory.declare(newVar, BooleanLiteral.FALSE,
-                new TypeRef(javaInfo.getKeYJavaType("boolean"))));
+                new TypeRef(Objects.requireNonNull(
+                    javaInfo.getKeYJavaType("boolean"), "no boolean type"))));
             numberOfBreaks++;
             Statement s;
             if (b.getBreak().getLabel() != null) {
@@ -186,7 +187,9 @@ public final class WhileInvariantTransformer {
                 post, rule, ruleApp, goal, applicationPos, services));
 
             if (returnType != null) {
-                stmnt.add(KeYJavaASTFactory.declare(returnExpression, new TypeRef(returnType)));
+                stmnt.add(KeYJavaASTFactory.declare(
+                    Objects.requireNonNull(returnExpression, "no return expression"),
+                    new TypeRef(returnType)));
             }
         }
 
@@ -200,10 +203,12 @@ public final class WhileInvariantTransformer {
 
         // we catch all exceptions
         stmnt.add(KeYJavaASTFactory.declare(excFlag, BooleanLiteral.FALSE,
-            new TypeRef(javaInfo.getKeYJavaType("boolean"))));
+            new TypeRef(Objects.requireNonNull(
+                javaInfo.getKeYJavaType("boolean"), "no boolean type"))));
         excFlagTerm = typeConv.convertToLogicElement(excFlag);
         stmnt.add(KeYJavaASTFactory.declare(thrownException,
-            new TypeRef(javaInfo.getKeYJavaType("java.lang.Throwable"))));
+            new TypeRef(Objects.requireNonNull(
+                javaInfo.getKeYJavaType("java.lang.Throwable"), "no Throwable type"))));
 
         resultSubterms.add(normalCaseAndContinue(termLabelState, services, applicationPos, rule,
             ruleApp, goal, applicationSequent, contFlagTerm, returnFlagTerm, breakFlagTerm,
@@ -274,7 +279,9 @@ public final class WhileInvariantTransformer {
     private ProgramVariable getNewLocalvariable(String varNameBase, String varType,
             Services services) {
 
-        return getNewLocalvariable(varNameBase, javaInfo.getKeYJavaType(varType), services);
+        return getNewLocalvariable(varNameBase,
+            Objects.requireNonNull(javaInfo.getKeYJavaType(varType), "no type for " + varType),
+            services);
 
     }
 
@@ -335,7 +342,8 @@ public final class WhileInvariantTransformer {
 
     private Statement returnFlagDecl(ProgramVariable returnFlag, SVInstantiations svInst) {
         return KeYJavaASTFactory.declare(returnFlag, BooleanLiteral.FALSE,
-            new TypeRef(javaInfo.getKeYJavaType("boolean")));
+            new TypeRef(Objects.requireNonNull(
+                javaInfo.getKeYJavaType("boolean"), "no boolean type")));
     }
 
     private JTerm returnCase(TermLabelState termLabelState, ProgramVariable returnFlag,
@@ -359,12 +367,14 @@ public final class WhileInvariantTransformer {
 
     private Statement breakFlagDecl(ProgramVariable breakFlag) {
         return KeYJavaASTFactory.declare(breakFlag, BooleanLiteral.FALSE,
-            new TypeRef(javaInfo.getKeYJavaType("boolean")));
+            new TypeRef(Objects.requireNonNull(
+                javaInfo.getKeYJavaType("boolean"), "no boolean type")));
     }
 
     private Statement contFlagDecl(ProgramVariable contFlag) {
         return KeYJavaASTFactory.declare(contFlag, BooleanLiteral.FALSE,
-            new TypeRef(javaInfo.getKeYJavaType("boolean")));
+            new TypeRef(Objects.requireNonNull(
+                javaInfo.getKeYJavaType("boolean"), "no boolean type")));
     }
 
     private JTerm breakCase(TermLabelState termLabelState, ProgramVariable breakFlag, JTerm post,
@@ -475,7 +485,9 @@ public final class WhileInvariantTransformer {
         ReplaceWhileLoop replaceWhile = new ReplaceWhileLoop(root, block, javaInfo.getServices());
         replaceWhile.start();
 
-        return JavaBlock.createJavaBlock((StatementBlock) replaceWhile.result());
+        return JavaBlock.createJavaBlock(
+            (StatementBlock) Objects.requireNonNull(replaceWhile.result(),
+                "no replacement result"));
 
     }
 }

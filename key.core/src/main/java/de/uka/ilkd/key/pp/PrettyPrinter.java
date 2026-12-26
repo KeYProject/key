@@ -273,7 +273,8 @@ public class PrettyPrinter implements Visitor {
 
     @Override
     public void performActionOnProgramMethod(IProgramMethod x) {
-        layouter.print(x.getMethodDeclaration().getProgramElementName().toString());
+        layouter.print(Objects.requireNonNull(x.getMethodDeclaration(),
+            "program method has no declaration").getProgramElementName().toString());
     }
 
     @Override
@@ -594,7 +595,11 @@ public class PrettyPrinter implements Visitor {
         if (type == null) {
             layouter.print("unknown");
         } else if (type instanceof ArrayDeclaration arr) {
-            performActionOnType(arr.getBaseType().getKeYJavaType().getJavaType());
+            // main passes the base Java type through to performActionOnType even when
+            // absent; null is printed as "unknown". Only a missing KeYJavaType itself
+            // (which main would dereference) is treated as an error here.
+            performActionOnType(Objects.requireNonNull(arr.getBaseType().getKeYJavaType(),
+                "array base type has no KeY Java type").getJavaType());
             layouter.print("[]");
         } else {
             layouter.print(type.getFullName());
@@ -682,7 +687,9 @@ public class PrettyPrinter implements Visitor {
     public void performActionOnCompilationUnit(CompilationUnit x) {
         boolean hasPackageSpec = x.getPackageSpecification() != null;
         if (hasPackageSpec) {
-            performActionOnPackageSpecification(x.getPackageSpecification());
+            performActionOnPackageSpecification(
+                Objects.requireNonNull(x.getPackageSpecification(),
+                    "compilation unit is missing its package specification"));
         }
         boolean hasImports = (x.getImports() != null) && (!x.getImports().isEmpty());
         if (hasImports) {
@@ -840,13 +847,16 @@ public class PrettyPrinter implements Visitor {
 
     @Override
     public void performActionOnVariableDeclaration(@Nullable VariableDeclaration x) {
+        final VariableDeclaration varDecl =
+            Objects.requireNonNull(x, "variable declaration must not be null");
         layouter.beginI();
         ImmutableList<Modifier> modifiers = x.getModifiers();
         if (modifiers != null && !modifiers.isEmpty()) {
             writeKeywordList(modifiers);
             layouter.print(" ");
         }
-        x.getTypeReference().visit(this);
+        Objects.requireNonNull(varDecl.getTypeReference(),
+            "variable declaration has no type").visit(this);
         layouter.print(" ");
         ImmutableList<? extends VariableSpecification> varSpecs = x.getVariables();
         if (varSpecs != null) {
@@ -1058,7 +1068,8 @@ public class PrettyPrinter implements Visitor {
         layouter.print(" :");
         layouter.brk();
 
-        x.getGuardExpression().visit(this);
+        Objects.requireNonNull(x.getGuardExpression(),
+            "enhanced for has no iterated expression").visit(this);
 
         endMultilineBracket();
 
@@ -1137,7 +1148,8 @@ public class PrettyPrinter implements Visitor {
         endMultilineBracket();
 
         if (includeBranches) {
-            boolean newBlock = handleBlockOrSingleStatement(x.getThen().getBody());
+            boolean newBlock = handleBlockOrSingleStatement(Objects.requireNonNull(
+                x.getThen().getBody(), "then branch requires a body"));
             if (x.getElse() != null) {
                 handleContinuationAfterNewBlock(newBlock);
             }
@@ -1496,13 +1508,16 @@ public class PrettyPrinter implements Visitor {
         layouter.print(x.getName());
         layouter.print("(");
         boolean afterFirst = false;
-        for (ParameterDeclaration pd : x.getParameters()) {
+        ImmutableList<ParameterDeclaration> parameters = Objects.requireNonNull(x.getParameters(),
+            "method has no parameter list");
+        for (ParameterDeclaration pd : parameters) {
             if (afterFirst) {
                 layouter.print(", ");
             } else {
                 afterFirst = true;
             }
-            performActionOnTypeReference(pd.getTypeReference(), true);
+            performActionOnTypeReference(Objects.requireNonNull(pd.getTypeReference(),
+                "parameter " + pd + " has no type"), true);
         }
         layouter.print(")");
     }
@@ -1560,7 +1575,8 @@ public class PrettyPrinter implements Visitor {
 
     @Override
     public void performActionOnThen(Then x) {
-        handleBlockOrSingleStatement(x.getBody());
+        handleBlockOrSingleStatement(
+            Objects.requireNonNull(x.getBody(), "then branch requires a body"));
     }
 
     @Override
@@ -1577,7 +1593,8 @@ public class PrettyPrinter implements Visitor {
             layouter.print(" ");
             performActionOnIf((If) body);
         } else {
-            handleBlockOrSingleStatement(body);
+            handleBlockOrSingleStatement(
+                Objects.requireNonNull(body, "else body must not be null"));
         }
     }
 
@@ -1734,7 +1751,8 @@ public class PrettyPrinter implements Visitor {
         if (x.hasParameterDeclaration()) {
             performActionOnParameterDeclaration(x.getParameterDeclaration());
         } else if (x.hasNonStdParameterDeclaration()) {
-            x.getNonStdParameterDeclaration().visit(this);
+            Objects.requireNonNull(x.getNonStdParameterDeclaration(),
+                "ccatch non-standard parameter declaration must not be null").visit(this);
         }
         endMultilineBracket();
         layouter.print(" ");

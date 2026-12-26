@@ -98,7 +98,7 @@ public class IntermediatePresentationProofFileParser implements IProofFileParser
                     currNode = newNode;
                     stack.push(newNode);
                 } else {
-                    stack.push(currNode);
+                    stack.push(Objects.requireNonNull(currNode));
                     currNode.addChild(newNode);
                     currNode = newNode;
                 }
@@ -259,8 +259,9 @@ public class IntermediatePresentationProofFileParser implements IProofFileParser
             case ASSUMES_INST_BUILT_IN -> { // ifInst (for built in rules)
                 BuiltinRuleInformation builtinInfo = (BuiltinRuleInformation) ruleInfo;
                 builtinInfo.builtinIfInsts =
-                    builtinInfo.builtinIfInsts.append(new Pair<>(
-                        builtinInfo.currIfInstFormula, builtinInfo.currIfInstPosInTerm));
+                    builtinInfo.builtinIfInsts.append(new Pair<Integer, PosInTerm>(
+                        builtinInfo.currIfInstFormula,
+                        Objects.requireNonNull(builtinInfo.currIfInstPosInTerm)));
             }
             default -> {
             }

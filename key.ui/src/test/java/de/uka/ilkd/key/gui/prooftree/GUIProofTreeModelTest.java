@@ -62,12 +62,14 @@ public class GUIProofTreeModelTest {
         Assumptions.assumeTrue(PathConfig.DISREGARD_SETTINGS,
             "run with -D" + PathConfig.DISREGARD_SETTINGS_PROPERTY + "=true");
         env = KeYEnvironment.load(EXAMPLE_DIR.resolve(EXAMPLE));
-        proof = env.getLoadedProof();
+        proof = Objects.requireNonNull(env.getLoadedProof(), "loaded proof");
         proof.getSettings().getStrategySettings().setMaxSteps(MAX_STEPS);
-        env.getProofControl().startAndWaitForAutoMode(proof);
+        Objects.requireNonNull(env.getProofControl(), "proof control")
+                .startAndWaitForAutoMode(proof);
         assertFalse(proof.closed());
         boolean closedBranch = false;
-        for (Iterator<Node> it = proof.root().subtreeIterator(); it.hasNext();) {
+        for (Iterator<Node> it = Objects.requireNonNull(proof.root(), "proof root")
+                .subtreeIterator(); it.hasNext();) {
             closedBranch |= it.next().isClosed();
         }
         assertTrue(closedBranch);
@@ -115,7 +117,8 @@ public class GUIProofTreeModelTest {
      */
     private void assertPathsDoNotDependOnRequestedChildren(int minDepth) {
         int maxLength = 0;
-        for (Iterator<Node> it = proof.root().subtreeIterator(); it.hasNext();) {
+        for (Iterator<Node> it = Objects.requireNonNull(proof.root(), "proof root")
+                .subtreeIterator(); it.hasNext();) {
             final Node node = it.next();
             if (isHidden(node)) {
                 continue;

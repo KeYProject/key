@@ -111,6 +111,12 @@ public class CreateTacletForTests extends AbstractTestTermParser {
 
     public void createNatTaclets() {
         // decls for nat
+        Sort nat = Objects
+                .requireNonNull(this.nat, "the nat sort must have been declared in setUp");
+        TermFactory tf = Objects
+                .requireNonNull(this.tf, "the term factory must have been created");
+        NamespaceSet nss = Objects
+                .requireNonNull(this.nss, "the namespace set must have been created");
         func_0 = new JFunction(new Name("zero"), nat, new Sort[] {});
         func_eq = new JFunction(new Name("="), JavaDLTheory.FORMULA, nat, nat);
         func_plus = new JFunction(new Name("+"), nat, nat, nat);
@@ -239,6 +245,8 @@ public class CreateTacletForTests extends AbstractTestTermParser {
 
     public void setUp() throws IOException {
         nss = new NamespaceSet();
+        TermFactory tf = Objects
+                .requireNonNull(this.tf, "the term factory must have been created");
 
         parseDecls("""
                 \\sorts { Nat; testSort1; }
@@ -249,10 +257,13 @@ public class CreateTacletForTests extends AbstractTestTermParser {
                 }
                 """);
 
-        sort1 = nss.sorts().lookup(new Name("testSort1"));
-        nat = nss.sorts().lookup(new Name("Nat"));
+        sort1 = Objects.requireNonNull(nss.sorts().lookup(new Name("testSort1")),
+            "the testSort1 sort must exist");
+        nat = Objects
+                .requireNonNull(nss.sorts().lookup(new Name("Nat")), "the Nat sort must exist");
 
-        b = (SchemaVariable) nss.variables().lookup(new Name("b"));
+        b = (SchemaVariable) Objects
+                .requireNonNull(nss.variables().lookup(new Name("b")), "the schema variable b");
 
         // createTaclets
         createTaclets();
@@ -263,9 +274,12 @@ public class CreateTacletForTests extends AbstractTestTermParser {
         String test1 = "\\predicates {A; B; } (A -> B) -> (!(!(A -> B)))";
         JTerm t_test1 = null;
         try {
-            t_test1 =
-                (JTerm) io.load(test1).loadDeclarations().loadProblem().getProblem().succedent()
-                        .get(0).formula();
+            Sequent problem = Objects
+                    .requireNonNull(
+                        io.load(test1).loadDeclarations().loadProblem().getProblem(),
+                        "the problem must have been parsed");
+            t_test1 = Objects.requireNonNull((JTerm) problem.succedent().get(0).formula(),
+                "the parsed problem must have a succedent formula");
         } catch (Exception e) {
             LOGGER.error("Parser Error or Input Error", e);
             fail("Parser Error");

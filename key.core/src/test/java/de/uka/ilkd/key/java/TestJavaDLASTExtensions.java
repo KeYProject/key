@@ -43,7 +43,9 @@ public class TestJavaDLASTExtensions {
      * its (now no longer hidden) message mentions the unresolvable type.
      */
     private static void assertUnsolvedType(BuildingException ex) {
-        Assertions.assertTrue(ExceptionTools.getMessage(ex).contains("Cannot resolve"),
+        final String message = Objects.requireNonNull(ExceptionTools.getMessage(ex),
+            "the BuildingException must carry a message");
+        Assertions.assertTrue(message.contains("Cannot resolve"),
             "the message should expose the unresolved symbol in user-facing wording, but was: "
                 + ExceptionTools.getMessage(ex));
         boolean hasUnsolvedCause = false;

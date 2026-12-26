@@ -115,9 +115,10 @@ public class ProveTest {
             LOGGER.info("({}) Proving done", caseId);
             env = pair.first;
             var script = pair.second;
-            loadedProof = env.getLoadedProof();
+            loadedProof = Objects.requireNonNull(env.getLoadedProof(), "loaded proof");
 
-            AbstractProblemLoader.ReplayResult replayResult = env.getReplayResult();
+            AbstractProblemLoader.ReplayResult replayResult = Objects.requireNonNull(
+                env.getReplayResult(), "replay result of the loaded proof");
             if (replayResult.hasErrors() && verbose) {
                 LOGGER.info("({}) {} Error(s) while loading", caseId, replayResult.getErrorList());
                 for (Throwable error : replayResult.getErrorList()) {
@@ -144,8 +145,9 @@ public class ProveTest {
                         (closed ? "closed." : "open goal(s)"));
                     appendStatistics(loadedProof, keyFile.toFile());
 
-                    var path = Paths.get("proofs",
-                        loadedProof.getProofFile().getFileName() + ".proof.xml");
+                    var loadedProofFile = Objects.requireNonNull(
+                        loadedProof.getProofFile(), "proof file of the loaded proof");
+                    var path = Paths.get("proofs", loadedProofFile.getFileName() + ".proof.xml");
                     saveProofXml(loadedProof, path);
 
                     if (success) {
@@ -182,7 +184,8 @@ public class ProveTest {
     private static void toXml(PrintWriter out, Node node) {
         Name name1;
         try {
-            name1 = node.getAppliedRuleApp().rule().name();
+            name1 = Objects.requireNonNull(node.getAppliedRuleApp(), "applied rule app").rule()
+                    .name();
         } catch (NullPointerException e) {
             name1 = new Name("<null>");
         }
@@ -234,10 +237,12 @@ public class ProveTest {
         // Run KeY prover.
         if (script == null) {
             // auto mode
-            env.getProofControl().startAndWaitForAutoMode(loadedProof);
+            Objects.requireNonNull(env.getProofControl(), "proof control of the KeY environment")
+                    .startAndWaitForAutoMode(loadedProof);
         } else {
             // ... script
-            ProofScriptEngine pse = new ProofScriptEngine(env.getLoadedProof());
+            ProofScriptEngine pse = new ProofScriptEngine(
+                Objects.requireNonNull(env.getLoadedProof(), "loaded proof"));
             pse.execute(env.getUi(), script);
         }
     }
@@ -267,7 +272,8 @@ public class ProveTest {
         try {
             proofLoadEnvironment = KeYEnvironment.load(proofFile);
 
-            AbstractProblemLoader.ReplayResult result = proofLoadEnvironment.getReplayResult();
+            AbstractProblemLoader.ReplayResult result = Objects.requireNonNull(
+                proofLoadEnvironment.getReplayResult(), "replay result");
             if (result.hasErrors()) {
                 List<Throwable> errorList = result.getErrorList();
                 for (Throwable ex : errorList) {
@@ -276,7 +282,8 @@ public class ProveTest {
                 throw errorList.getFirst();
             }
 
-            reloadedProof = proofLoadEnvironment.getLoadedProof();
+            reloadedProof =
+                Objects.requireNonNull(proofLoadEnvironment.getLoadedProof(), "loaded proof");
             return reloadedProof.closed();
         } catch (Throwable t) {
             throw new Exception(

@@ -108,6 +108,10 @@ public abstract class FindTacletExecutor extends TacletExecutor {
         final Iterator<Goal> goalIt = newGoals.iterator();
         final Iterator<SequentChangeInfo> newSequentsIt =
             newSequentsForGoals.iterator();
+        // A complete find-taclet application always has a position
+        // (see {@link TacletApp#complete()}).
+        final PosInOccurrence pio = Objects.requireNonNull(tacletApp.posInOccurrence(),
+            "taclet application has no position to apply to");
 
         for (var gt : taclet.goalTemplates()) {
             final Goal currentGoal = goalIt.next();
@@ -189,6 +193,10 @@ public abstract class FindTacletExecutor extends TacletExecutor {
 
         ImmutableList<SequentChangeInfo> result = ImmutableList.nil();
         final Iterator<SequentChangeInfo> it = newSequentsForGoals.iterator();
+        // A complete find-taclet application always has a position
+        // (see {@link TacletApp#complete()}).
+        final PosInOccurrence pio = Objects.requireNonNull(tacletApp.posInOccurrence(),
+            "taclet application has no position to apply to");
         for (var gt : taclet.goalTemplates()) {
             final SequentChangeInfo currentSequent = it.next();
             applyReplacewith(gt, termLabelState, currentSequent, tacletApp.posInOccurrence(), mc,

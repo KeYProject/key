@@ -166,7 +166,10 @@ public final class BlockContractImpl extends AbstractAuxiliaryContractImpl
         Map<LocationVariable, JTerm> newFreeModifiableClauses = freeModifiableClauses.entrySet()
                 .stream()
                 .collect(MapUtil.collector(Map.Entry::getKey, entry -> op.apply(entry.getValue())));
-        JTerm newMeasuredBy = op.apply(measuredBy);
+        JTerm newMeasuredBy = measuredBy == null ? null : op.apply(measuredBy);
+        ImmutableList<InfFlowSpec> newInfFlowSpecs = Objects.requireNonNull(infFlowSpecs,
+            "info flow specs").stream().map(spec -> spec.map(op))
+                .collect(ImmutableList.collector());
 
         return update(block, newPreconditions, newFreePreconditions, newPostconditions,
             newFreePostconditions, newModifiableClauses, newFreeModifiableClauses,
@@ -288,7 +291,8 @@ public final class BlockContractImpl extends AbstractAuxiliaryContractImpl
                 ImmutableList<InfFlowSpec> infFlowSpecs, Variables variables,
                 boolean transactionApplicable, Map<LocationVariable, Boolean> hasModifiable,
                 Map<LocationVariable, Boolean> hasFreeModifiable) {
-            return new BlockContractImpl(baseName, block, labels, method, modalityKind,
+            return new BlockContractImpl(baseName, Objects.requireNonNull(block, "block"), labels,
+                method, modalityKind,
                 preconditions, freePreconditions, measuredBy,
                 postconditions, freePostconditions, modifiableClauses, freeModifiableClauses,
                 infFlowSpecs, variables, transactionApplicable, hasModifiable, hasFreeModifiable,
@@ -343,7 +347,8 @@ public final class BlockContractImpl extends AbstractAuxiliaryContractImpl
             Map<LocationVariable, Boolean> hasModifiable = new LinkedHashMap<>();
             Map<LocationVariable, Boolean> hasFreeModifiable =
                 new LinkedHashMap<LocationVariable, Boolean>();
-            for (LocationVariable heap : services.getTypeConverter().getHeapLDT().getAllHeaps()) {
+            for (LocationVariable heap : Objects.requireNonNull(
+                services.getTypeConverter().getHeapLDT(), "heap LDT").getAllHeaps()) {
                 boolean hm = false;
                 boolean hfm = false;
 

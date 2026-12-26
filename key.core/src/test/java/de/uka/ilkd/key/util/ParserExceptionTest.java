@@ -82,8 +82,12 @@ public abstract class ParserExceptionTest {
             List<Arguments> list = List.of(Arguments.of(dir.resolve(fixedFile), fixedFile));
             return list.stream();
         }
-        return Files.walk(dir).filter(it -> it.getFileName().toString().endsWith(extension))
-                .map(it -> Arguments.of(it, it.getFileName()));
+        return Files.walk(dir)
+                .filter(it -> Objects.requireNonNull(it.getFileName(),
+                    "a path below the test directory always has a file name").toString()
+                        .endsWith(extension))
+                .map(it -> Arguments.of(it, Objects.requireNonNull(it.getFileName(),
+                    "a path below the test directory always has a file name")));
     }
 
     protected abstract void tryLoadFile(Path file) throws Exception;
@@ -97,7 +101,8 @@ public abstract class ParserExceptionTest {
         for (String line : lines) {
             Matcher m = PROP_LINE.matcher(line);
             if (m.matches()) {
-                props.put(m.group(1), m.group(2));
+                props.put(Objects.requireNonNull(m.group(1)),
+                    Objects.requireNonNull(m.group(2)));
             } else {
                 break;
             }
@@ -122,10 +127,12 @@ public abstract class ParserExceptionTest {
         } catch (Throwable e) {
             Throwable error = e;
             if (error instanceof ProblemLoaderException) {
-                error = error.getCause();
+                error = Objects.requireNonNull(error.getCause(),
+                    "expected a cause for the exception");
             }
             if ("true".equals(props.getProperty("verbose"))) {
-                LOGGER.info("Exception raised while parsing {}", file.getFileName(), error);
+                LOGGER.info("Exception raised while parsing {}",
+                    Objects.requireNonNull(file.getFileName()), error);
             }
 
             try {
@@ -143,7 +150,8 @@ public abstract class ParserExceptionTest {
                     }
                 }
 
-                String actualMessage = ExceptionTools.getMessage(error);
+                String actualMessage =
+                    Objects.requireNonNull(ExceptionTools.getMessage(error), "expected a message");
                 String msg = props.getProperty("msgContains");
                 String errMsg = e.getMessage();
                 if (msg != null) {
@@ -184,7 +192,7 @@ public abstract class ParserExceptionTest {
             } catch (AssertionFailedError assertionFailedError) {
                 // in case of a failed assertion log the stacktrace
                 LOGGER.info("Original stacktrace leading to failed junit assertion in {}",
-                    file.getFileName(), error);
+                    Objects.requireNonNull(file.getFileName()), error);
                 // e.printStackTrace();
                 throw assertionFailedError;
             }

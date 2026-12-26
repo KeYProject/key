@@ -134,8 +134,9 @@ public class ContextStatementBlock extends StatementBlock {
         return true;
     }
 
-    public MatchConditions match(SourceData source, MatchConditions matchCond) {
-        return match(source, matchCond, null);
+    public @Nullable MatchConditions match(SourceData source,
+            @Nullable MatchConditions matchCond) {
+        return match(source, Objects.requireNonNull(matchCond, "missing match conditions"), null);
     }
 
     /**
@@ -167,7 +168,8 @@ public class ContextStatementBlock extends StatementBlock {
             return null;
         }
 
-        final ProgramElement src = newSource.getSource();
+        final ProgramElement src =
+            Objects.requireNonNull(newSource.getSource(), "context block has no source element");
         final Services services = source.getServices();
 
         ExecutionContext lastExecutionContext = null;

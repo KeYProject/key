@@ -32,11 +32,12 @@ class BuildingExceptionsTest {
         var ex = new BuildingExceptions(List.of(located));
 
         // the message must contain the actual reason and not just a vague header
-        assertTrue(ex.getMessage().contains("something went wrong"),
-            "message should contain the reason, but was: " + ex.getMessage());
-        assertTrue(ex.getMessage().contains("file:///tmp/test.key"),
-            "message should mention the source, but was: " + ex.getMessage());
-        assertFalse(ex.getMessage().startsWith("Multiple errors"),
+        String message = Objects.requireNonNull(ex.getMessage(), "the exception has a message");
+        assertTrue(message.contains("something went wrong"),
+            "message should contain the reason, but was: " + message);
+        assertTrue(message.contains("file:///tmp/test.key"),
+            "message should mention the source, but was: " + message);
+        assertFalse(message.startsWith("Multiple errors"),
             "a single issue should not be reported as 'Multiple errors'");
 
         // The location used to be lost entirely (BuildingExceptions was not HasLocation).
@@ -44,13 +45,13 @@ class BuildingExceptionsTest {
         assertNotNull(loc);
         assertEquals(12, loc.getPosition().line());
         assertEquals(7, loc.getPosition().column());
-        assertTrue(loc.fileUri().toString().endsWith("/tmp/test.key"),
-            "unexpected file uri: " + loc.fileUri());
+        URI fileUri = Objects.requireNonNull(loc.fileUri(), "the location carries a file uri");
+        assertTrue(fileUri.toString().endsWith("/tmp/test.key"),
+            "unexpected file uri: " + fileUri);
 
         // ExceptionTools must also be able to extract that location now.
         assertDoesNotThrow(() -> {
-            Location viaTools = ExceptionTools.getLocation(ex);
-            assertNotNull(viaTools);
+            Location viaTools = Objects.requireNonNull(ExceptionTools.getLocation(ex));
             assertEquals(12, viaTools.getPosition().line());
         });
     }
@@ -60,9 +61,10 @@ class BuildingExceptionsTest {
         var i1 = new BuildingIssue("first", null, false, Position.newOneBased(1, 1), "a.key");
         var i2 = new BuildingIssue("second", null, false, Position.newOneBased(2, 2), "a.key");
         var ex = new BuildingExceptions(List.of(i1, i2));
-        assertTrue(ex.getMessage().contains("2 errors occurred"),
-            "message should count the issues, but was: " + ex.getMessage());
-        assertTrue(ex.getMessage().contains("first") && ex.getMessage().contains("second"));
+        String message = Objects.requireNonNull(ex.getMessage(), "the exception has a message");
+        assertTrue(message.contains("2 errors occurred"),
+            "message should count the issues, but was: " + message);
+        assertTrue(message.contains("first") && message.contains("second"));
     }
 
     @Test

@@ -251,7 +251,8 @@ public class OpReplacer {
         boolean changedSubTerm = false;
         for (int i = 0; i < arity; i++) {
             JTerm subTerm = term.sub(i);
-            newSubTerms[i] = replace(subTerm);
+            final JTerm replacedSubTerm = Objects.requireNonNull(replace(subTerm));
+            newSubTerms[i] = replacedSubTerm;
 
             if (newSubTerms[i] != subTerm) {
                 changedSubTerm = true;
@@ -281,7 +282,7 @@ public class OpReplacer {
     public ImmutableList<JTerm> replace(ImmutableList<JTerm> terms) {
         ImmutableList<JTerm> result = ImmutableList.nil();
         for (final JTerm term : terms) {
-            result = result.append(replace(term));
+            result = result.append(Objects.requireNonNull(replace(term)));
         }
         return result;
     }
@@ -318,7 +319,7 @@ public class OpReplacer {
     public ImmutableSet<JTerm> replace(ImmutableSet<JTerm> terms) {
         ImmutableSet<JTerm> result = DefaultImmutableSet.nil();
         for (final JTerm term : terms) {
-            result = result.add(replace(term));
+            result = result.add(Objects.requireNonNull(replace(term)));
         }
         return result;
     }
@@ -335,7 +336,7 @@ public class OpReplacer {
         Map<Operator, JTerm> result = new LinkedHashMap<>();
 
         for (Map.Entry<Operator, JTerm> entry : myMap.entrySet()) {
-            result.put(replace(entry.getKey()), replace(entry.getValue()));
+            result.put(replace(entry.getKey()), Objects.requireNonNull(replace(entry.getValue())));
         }
         return result;
     }

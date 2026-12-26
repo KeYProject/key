@@ -457,7 +457,8 @@ public class TriggersSet {
                 // The derived triggers of an earlier occurrence are registered once; this
                 // literal counts them as its own, classified against this clause's variables.
                 for (final JTerm derivedTerm : derived) {
-                    found.add(termToTrigger.get(derivedTerm), isElement(derivedTerm));
+                    found.add(Objects.requireNonNull(termToTrigger.get(derivedTerm),
+                        "derived triggers are registered before reuse"), isElement(derivedTerm));
                 }
             }
             // A preferred-enclosing candidate is registered like any other, but leaves the

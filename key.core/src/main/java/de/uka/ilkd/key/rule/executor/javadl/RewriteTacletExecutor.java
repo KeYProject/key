@@ -97,13 +97,16 @@ public class RewriteTacletExecutor extends FindTacletExecutor {
             Services services, TacletApp app) {
         assert taclet.goalTemplates().size() == 1;
         assert taclet.goalTemplates().head().sequent().isEmpty();
-        assert !taclet
-                .applicationRestriction().matches(ApplicationRestriction.IN_SEQUENT_STATE);
+        assert !Objects.requireNonNull(taclet.applicationRestriction(),
+            "a rewrite taclet has an application restriction")
+                .matches(ApplicationRestriction.IN_SEQUENT_STATE);
         assert app.complete();
         final RewriteTacletGoalTemplate gt =
             (RewriteTacletGoalTemplate) taclet.goalTemplates().head();
-        return applyReplacewithHelper(goal, termLabelState, gt, app.posInOccurrence(), services,
-            app.matchConditions(), app);
+        return applyReplacewithHelper(goal, termLabelState, gt,
+            Objects.requireNonNull(app.posInOccurrence(),
+                "a complete rewrite taclet application has a position"),
+            services, app.matchConditions(), app);
     }
 
 

@@ -346,9 +346,11 @@ public class PosTableLayouter extends Layouter<PosTableLayouter.Mark> {
          * Receive a mark and act appropriately.
          */
         @Override
-        public void mark(Mark pair) {
-            MarkType markType = pair.type;
-            int parameter = pair.parameter;
+        @SuppressWarnings("dereference.of.nullable")
+        public void mark(@Nullable Mark pair) {
+            Mark mark = Objects.requireNonNull(pair, "a mark must be present");
+            MarkType markType = mark.type;
+            int parameter = mark.parameter;
 
             // IMPLEMENTATION NOTE
             //

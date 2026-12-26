@@ -86,7 +86,7 @@ public class SimpleFileRepo extends AbstractFileRepo {
 
     private Path getZipFilePath(Path zipFile) {
         // zip/jar may only occur in classpath
-        Path rel = zipFile.getFileName();
+        Path rel = Objects.requireNonNull(zipFile.getFileName());
         return Paths.get("classpath").resolve(rel);
     }
 

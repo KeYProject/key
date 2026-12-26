@@ -24,8 +24,7 @@ public class TriggerVarInstantiatedFeature extends BinaryTacletAppFeature {
     @Override
     protected boolean filter(ITacletApp app, PosInOccurrence pos, ProofGoal<?> goal,
             MutableState mState) {
-        final Trigger trigger = app.taclet().getTrigger();
-        assert trigger != null : "@AssumeAssertion(nullness): Trigger should not be null";
+        final Trigger trigger = Objects.requireNonNull(app.taclet().getTrigger());
 
         SVInstantiationProjection instProj =
             SVInstantiationProjection.create(trigger.triggerVar().name(), false);

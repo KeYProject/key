@@ -205,7 +205,8 @@ final class AutoboxingRewriter {
         if (actual.isPrimitive()) {
             String primitive = actual.asPrimitive().describe();
             if (target.kind() == Kind.WRAPPER) {
-                WrapperType wrapper = target.wrapper();
+                WrapperType wrapper =
+                    Objects.requireNonNull(target.wrapper(), "wrapper target");
                 if (!primitive.equals(wrapper.primitiveName())) {
                     // A cast only allows an exact boxing conversion, not the constant narrowing
                     // that an assignment context allows (JLS 5.5). Leave illegal casts alone.
@@ -229,7 +230,9 @@ final class AutoboxingRewriter {
         } else if (actual.isReferenceType()) {
             WrapperType wrapper = wrapperOf(actual);
             if (wrapper != null && target.kind() == Kind.PRIMITIVE) {
-                if (!WrapperType.isWidening(wrapper.primitiveName(), target.primitive())) {
+                final String targetPrimitive =
+                    Objects.requireNonNull(target.primitive(), "primitive target");
+                if (!WrapperType.isWidening(wrapper.primitiveName(), targetPrimitive)) {
                     // A cast only allows an unboxing conversion followed by a widening primitive
                     // conversion (JLS 5.5). Leave illegal casts alone.
                     return;
@@ -500,15 +503,18 @@ final class AutoboxingRewriter {
 
         Expression lhsRead = boxedLhs
                 ? new FieldAccessExpr(assign.getTarget().clone(),
-                    wrapperOf(targetType).valueFieldName())
+                    Objects.requireNonNull(wrapperOf(targetType), "wrapper type")
+                            .valueFieldName())
                 : assign.getTarget().clone();
         Expression promotedLhs = widenPrimitive(lhsRead, lhsPrimitive, lhsPromoted);
         Expression rhs =
             widenOperand(assign.getValue().clone(), rhsType, rhsPrimitive, rhsPromoted);
         Expression operation = new BinaryExpr(promotedLhs, rhs, binaryOperator);
         Expression narrowed = cast(lhsPrimitive, operation);
-        Expression value =
-            boxedLhs ? boxPrimitive(wrapperOf(targetType), narrowed) : narrowed;
+        Expression value = boxedLhs
+                ? boxPrimitive(Objects.requireNonNull(wrapperOf(targetType), "wrapper type"),
+                    narrowed)
+                : narrowed;
         assign.setOperator(AssignExpr.Operator.ASSIGN);
         assign.setValue(value);
     }
@@ -748,7 +754,7 @@ final class AutoboxingRewriter {
         for (String part : wrapper.wrapperName().split("\\.")) {
             name = name == null ? new NameExpr(part) : new FieldAccessExpr(name, part);
         }
-        return name;
+        return Objects.requireNonNull(name, "wrapper class name");
     }
 
     /** Returns the wrapper class as a type with its qualified name. */
@@ -757,7 +763,7 @@ final class AutoboxingRewriter {
         for (String part : wrapper.wrapperName().split("\\.")) {
             type = new ClassOrInterfaceType(type, part);
         }
-        return type;
+        return Objects.requireNonNull(type, "wrapper class type");
     }
 
     private static Expression boxPrimitive(WrapperType wrapper, Expression primitive) {
@@ -1552,7 +1558,8 @@ final class AutoboxingRewriter {
             String actualPrimitive = actualType.asPrimitive().describe();
             return switch (target.kind()) {
                 case PRIMITIVE -> expression;
-                case WRAPPER -> box(expression, actualPrimitive, target.wrapper());
+                case WRAPPER -> box(expression, actualPrimitive,
+                    Objects.requireNonNull(target.wrapper(), "wrapper target"));
                 case REFERENCE -> {
                     WrapperType natural = WrapperType.forPrimitive(actualPrimitive);
                     yield natural == null ? expression : box(expression, actualPrimitive, natural);

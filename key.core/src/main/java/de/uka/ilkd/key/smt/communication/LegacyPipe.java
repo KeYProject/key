@@ -142,17 +142,17 @@ class LegacyPipe implements Pipe {
         stdoutReceiver = new Receiver(stdout, MessageType.OUTPUT, "receiver for normal messages");
         stderrReceiver = new Receiver(stderr, MessageType.ERROR, "receiver for stderr messages");
 
-        stdoutReceiver.setDaemon(true);
-        stdoutReceiver.start();
+        Objects.requireNonNull(stdoutReceiver, "stdout receiver").setDaemon(true);
+        Objects.requireNonNull(stdoutReceiver, "stdout receiver").start();
 
-        stderrReceiver.setDaemon(true);
-        stderrReceiver.start();
+        Objects.requireNonNull(stderrReceiver, "stderr receiver").setDaemon(true);
+        Objects.requireNonNull(stderrReceiver, "stderr receiver").start();
     }
 
     public void close() {
-        stdoutReceiver.interrupt();
-        stderrReceiver.interrupt();
-        process.destroy();
+        Objects.requireNonNull(stdoutReceiver, "stdout receiver").interrupt();
+        Objects.requireNonNull(stderrReceiver, "stderr receiver").interrupt();
+        Objects.requireNonNull(process, "process").destroy();
     }
 
     @Override
@@ -161,14 +161,15 @@ class LegacyPipe implements Pipe {
     }
 
     public void join() throws InterruptedException {
-        stdoutReceiver.join();
-        stderrReceiver.join();
+        Objects.requireNonNull(stdoutReceiver, "stdout receiver").join();
+        Objects.requireNonNull(stderrReceiver, "stderr receiver").join();
     }
 
     @Override
     public synchronized void sendMessage(@NonNull String message) throws IOException {
-        outputWriter.write(message + System.lineSeparator());
-        outputWriter.flush();
+        OutputStreamWriter writer = Objects.requireNonNull(outputWriter, "output writer");
+        writer.write(message + System.lineSeparator());
+        writer.flush();
     }
 
 
@@ -195,7 +196,8 @@ class LegacyPipe implements Pipe {
     }
 
     public boolean isAlive() {
-        return stderrReceiver.alive && stdoutReceiver.alive;
+        return Objects.requireNonNull(stderrReceiver, "stderr receiver").alive
+                && Objects.requireNonNull(stdoutReceiver, "stdout receiver").alive;
     }
 
     public @NonNull SolverCommunication getSolverCommunication() {

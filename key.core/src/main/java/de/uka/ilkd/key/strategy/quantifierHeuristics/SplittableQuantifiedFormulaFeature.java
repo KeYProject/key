@@ -38,10 +38,12 @@ public class SplittableQuantifiedFormulaFeature extends BinaryFeature {
         }
 
         if (analyser.binOp == Junctor.AND) {
-            return TriggerUtils.intersect(analyser.left.freeVars(),
-                analyser.right.freeVars(), analyser.existentialVars).isEmpty();
+            return TriggerUtils.intersect(Objects.requireNonNull(analyser.left).freeVars(),
+                Objects.requireNonNull(analyser.right).freeVars(), analyser.existentialVars)
+                    .isEmpty();
         } else if (analyser.binOp == Junctor.OR) {
-            return TriggerUtils.intersect(analyser.left.freeVars(), analyser.right.freeVars())
+            return TriggerUtils.intersect(Objects.requireNonNull(analyser.left).freeVars(),
+                Objects.requireNonNull(analyser.right).freeVars())
                     .union(analyser.existentialVars).size() == analyser.existentialVars.size();
         }
 

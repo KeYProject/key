@@ -33,7 +33,7 @@ public class QuanEliminationAnalyser {
             return Integer.MAX_VALUE;
         }
 
-        PosInOccurrence quantPIO = matrixPIO.up();
+        PosInOccurrence quantPIO = Objects.requireNonNull(matrixPIO.up());
         Term quantTerm = quantPIO.subTerm();
         final boolean ex;
         if (quantTerm.op() == Quantifier.EX) {
@@ -60,7 +60,7 @@ public class QuanEliminationAnalyser {
             if (quantPIO.isTopLevel()) {
                 return Integer.MAX_VALUE;
             }
-            quantPIO = quantPIO.up();
+            quantPIO = Objects.requireNonNull(quantPIO.up());
             quantTerm = quantPIO.subTerm();
 
             if (quantTerm.op() != (ex ? Quantifier.EX : Quantifier.ALL)) {
@@ -101,7 +101,7 @@ public class QuanEliminationAnalyser {
     private PosInOccurrence walkUpMatrix(
             PosInOccurrence pio) {
         while (!pio.isTopLevel()) {
-            final PosInOccurrence parent = pio.up();
+            final PosInOccurrence parent = Objects.requireNonNull(pio.up());
             final var parentOp = parent.subTerm().op();
             if (parentOp != Junctor.AND && parentOp != Junctor.OR) {
                 return pio;

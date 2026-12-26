@@ -412,9 +412,9 @@ public class TestCaseGenerator {
     }
 
     public TypeName inferSort(Map<String, Sort> typeInfMap, String progVar) {
-        if (typeInfMap.containsKey(progVar)) {
-            var sort = typeInfMap.get(progVar);
-            return getSafeType(sort);
+        Sort sort = typeInfMap.get(progVar);
+        if (sort != null) {
+            return Objects.requireNonNull(getSafeType(sort), "type for " + sort);
         }
         LOGGER.warn("Warning: inferSort did not find:  {}", progVar);
         return ClassName.get("", "NOTYPE");
@@ -502,9 +502,13 @@ public class TestCaseGenerator {
                 }
 
                 ms.addComment("Generated in getRemainingConstants");
-                ms.addStatement("$T $L = $L", getSafeType(c.sort()), c, init);
-                ms.addStatement("$T $L = $L", getSafeType(c.sort()), getPreName(c.toString()),
+                ms.addStatement("$T $L = $L",
+                    java.util.Objects.requireNonNull(getSafeType(c.sort()), "type for " + c.sort()),
+                    c,
                     init);
+                ms.addStatement("$T $L = $L",
+                    java.util.Objects.requireNonNull(getSafeType(c.sort()), "type for " + c.sort()),
+                    getPreName(c.toString()), init);
             }
         }
     }
@@ -565,7 +569,10 @@ public class TestCaseGenerator {
                 } else if (o.getSort() == null || o.getSort().toString().equals("Null")) {
                     right = "null";
                 } else {
-                    if (settings.isUseRFL()) {
+                    type = Objects.requireNonNull(getSafeType(sort), "type for " + sort);
+                    if (type instanceof ArrayTypeName arrayTypeName) {
+                        right = "new " + arrayTypeName.componentType + "[" + o.getLength() + "]";
+                    } else if (settings.isUseRFL()) {
                         right = "RFL.new" + ReflectionClassCreator.cleanTypeName(type) + "()";
                         rflCreator.addSort(type);
                         LOGGER.debug("Adding sort (create Object): {}", type);
@@ -672,8 +679,9 @@ public class TestCaseGenerator {
                     }
 
                 }
-                if (o.getSort() != null && o.getSort() instanceof ArraySort) {
-                    var safeType = (ArrayTypeName) getSafeType(o.getSort());
+                if (objSort != null && objSort instanceof ArraySort) {
+                    var safeType = (ArrayTypeName) Objects
+                            .requireNonNull(getSafeType(objSort), "type for " + objSort);
                     var elementType = safeType.componentType;
                     rflCreator.addSort(safeType);
                     LOGGER.debug("Added sort (init array fields): {}", safeType);

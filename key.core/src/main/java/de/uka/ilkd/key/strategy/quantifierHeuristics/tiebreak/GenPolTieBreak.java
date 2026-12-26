@@ -83,7 +83,8 @@ public final class GenPolTieBreak extends PolarityOccurrenceTieBreak {
         }
         final Map<Term, Integer> ranks = new LinkedHashMap<>();
         for (final var e : intro.entrySet()) {
-            ranks.put(e.getKey(), e.getValue() < 0 ? 0 : rankOf.get(e.getValue()));
+            ranks.put(e.getKey(),
+                e.getValue() < 0 ? 0 : Objects.requireNonNull(rankOf.get(e.getValue())));
         }
         return ranks;
     }

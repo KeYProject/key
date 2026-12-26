@@ -38,7 +38,8 @@ public class AddFormulaToSuccedentAction extends ExplorationAction {
             return;
         }
         ProofExplorationService service = ProofExplorationService.get(getMediator());
-        Node toBeSelected = service.soundAddition(getMediator().getSelectedGoal(), t, false);
+        Node toBeSelected = service.soundAddition(
+            java.util.Objects.requireNonNull(getMediator().getSelectedGoal()), t, false);
         getMediator().getSelectionModel().setSelectedNode(toBeSelected);
     }
 }

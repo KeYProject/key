@@ -88,7 +88,10 @@ public class AutoPilotPrepareProofMacro extends StrategyProofMacro {
         private final ModalityCache modalityCache = new ModalityCache();
 
         public AutoPilotStrategy(Proof proof) {
-            this.delegate = proof.getActiveStrategy();
+            // The active strategy is configured and set before this filter wraps it; without it
+            // the filtering below would have nothing to delegate to.
+            this.delegate = Objects.requireNonNull(proof.getActiveStrategy(),
+                "the proof carries an active strategy while the macro runs");
         }
 
         @Override

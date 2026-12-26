@@ -48,7 +48,10 @@ public class RunAllProofsTestWithComputeCostProfiling {
     Stream<DynamicTest> data() throws Exception {
         ProofCollection proofCollection = ProofCollections.automaticJavaDL();
         // TODO weigl parseIndexFile("index/automaticJAVADL.txt", DataRecordingParser::new);
-        proofCollection.getSettings().getStatisticsFile().setUp();
+        var statisticsFile =
+            Objects.requireNonNull(proofCollection.getSettings().getStatisticsFile(),
+                "statistics file");
+        statisticsFile.setUp();
         initDirectories(proofCollection.getSettings().runStart);
         return RunAllProofsTest.data(proofCollection);
     }

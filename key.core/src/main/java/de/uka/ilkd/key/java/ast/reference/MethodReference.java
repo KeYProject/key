@@ -83,7 +83,7 @@ public class MethodReference extends JavaNonTerminalProgramElement
 
     public MethodReference(ExtList children, MethodName n, @Nullable ReferencePrefix p) {
         this(ImmutableList.of(children.collect(Expression.class)), n, p,
-            children.get(PositionInfo.class));
+            java.util.Objects.requireNonNull(children.get(PositionInfo.class)));
     }
 
     public MethodReference(ExtList children, MethodName n, ReferencePrefix p, PositionInfo pos,
@@ -317,12 +317,15 @@ public class MethodReference extends JavaNonTerminalProgramElement
     public KeYJavaType determineStaticPrefixType(Services services, ExecutionContext ec) {
         KeYJavaType prefixType;
         if (prefix == null) {
-            prefixType = classToSearch(services, ec);
+            prefixType = classToSearch(services, java.util.Objects.requireNonNull(ec));
         } else {
             if (prefix instanceof Expression) {
-                prefixType = ((Expression) prefix).getKeYJavaType(services, ec);
+                prefixType =
+                    Objects.requireNonNull(((Expression) prefix).getKeYJavaType(services, ec),
+                        "no KeYJavaType for the prefix");
             } else {
-                prefixType = ((TypeReference) prefix).getKeYJavaType();
+                prefixType = Objects.requireNonNull(((TypeReference) prefix).getKeYJavaType(),
+                    "no KeYJavaType for the prefix");
             }
         }
         return prefixType;
@@ -346,7 +349,7 @@ public class MethodReference extends JavaNonTerminalProgramElement
             return found.owner();
         }
         final KeYJavaType context = ec.getTypeReference().getKeYJavaType();
-        final IProgramMethod pm = lookup(services, context, ec);
+        final IProgramMethod pm = lookup(services, java.util.Objects.requireNonNull(context), ec);
         return pm == null ? context : pm.getContainerType();
     }
 
@@ -362,11 +365,13 @@ public class MethodReference extends JavaNonTerminalProgramElement
     private EnclosingClasses.@Nullable Found<IProgramMethod> memberOfEnclosingClass(
             Services services, ExecutionContext ec) {
         final JavaInfo javaInfo = services.getJavaInfo();
-        return javaInfo.enclosingClasses().innermost(ec.getTypeReference().getKeYJavaType(),
+        return javaInfo.enclosingClasses().innermost(
+            java.util.Objects.requireNonNull(ec.getTypeReference().getKeYJavaType()),
             type -> {
                 final IProgramMethod pm = lookup(services, type, ec);
-                return pm != null && javaInfo.isMember(type, pm, pm.getContainerType()) ? pm
-                        : null;
+                return pm != null && javaInfo.isMember(type, pm,
+                    java.util.Objects.requireNonNull(pm.getContainerType())) ? pm
+                            : null;
             });
     }
 
@@ -374,7 +379,8 @@ public class MethodReference extends JavaNonTerminalProgramElement
     private @Nullable IProgramMethod lookup(Services services, KeYJavaType type,
             ExecutionContext ec) {
         return services.getJavaInfo().getProgramMethod(type, name.toString(),
-            getMethodSignature(services, ec), ec.getTypeReference().getKeYJavaType());
+            getMethodSignature(services, ec),
+            java.util.Objects.requireNonNull(ec.getTypeReference().getKeYJavaType()));
     }
 
     /**
@@ -417,8 +423,9 @@ public class MethodReference extends JavaNonTerminalProgramElement
     }
 
     public boolean implicit() {
-        return getProgramElementName().toString()
-                .charAt(0) == JavaDLFieldNames.IMPLICIT_NAME_PREFIX;
+        final ProgramElementName peName = Objects.requireNonNull(getProgramElementName(),
+            "method has no program element name");
+        return peName.toString().charAt(0) == JavaDLFieldNames.IMPLICIT_NAME_PREFIX;
     }
 
     public MethodName getMethodName() {
@@ -436,13 +443,16 @@ public class MethodReference extends JavaNonTerminalProgramElement
         v.performActionOnMethodReference(this);
     }
 
-    public KeYJavaType getKeYJavaType(Services services, ExecutionContext ec) {
-        IProgramMethod meth = method(services, determineStaticPrefixType(services, ec), ec);
+    public KeYJavaType getKeYJavaType(Services services, @Nullable ExecutionContext ec) {
+        final ExecutionContext context = Objects.requireNonNull(ec,
+            "execution context required for method reference");
+        IProgramMethod meth = method(services, determineStaticPrefixType(services, context),
+            context);
         if (meth == null) {
             throw new IllegalStateException(
                 "Could not determine type for method " + name.toString());
         }
-        return meth.getReturnType();
+        return Objects.requireNonNull(meth.getReturnType(), "method has no return type");
 
     }
 

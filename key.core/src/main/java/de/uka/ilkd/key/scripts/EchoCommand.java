@@ -30,7 +30,8 @@ public class EchoCommand extends AbstractCommand {
 
         var obs = state().getObserver();
         if (obs != null) {
-            obs.accept(new ProofScriptEngine.EchoMessage(params.message));
+            obs.accept(new ProofScriptEngine.EchoMessage(
+                Objects.requireNonNull(params.message, "message must be given")));
         }
     }
 

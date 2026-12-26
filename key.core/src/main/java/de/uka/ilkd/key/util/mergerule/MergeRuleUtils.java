@@ -647,7 +647,7 @@ public class MergeRuleUtils {
     public static Node getIntroducingNodeforLocVar(LocationVariable var, Node node) {
 
         while (!node.root() && node.getLocalProgVars().contains(var)) {
-            node = node.parent();
+            node = Objects.requireNonNull(node.parent());
         }
 
         return node;
@@ -854,8 +854,11 @@ public class MergeRuleUtils {
         replVisitor1.start();
         replVisitor2.start();
 
-        return replVisitor1.result().equalsModProperty(replVisitor2.result(),
-            RENAMING_SOURCE_ELEMENT_PROPERTY,
+        ProgramElement replaced1 =
+            Objects.requireNonNull(replVisitor1.result(), "replaced program");
+        ProgramElement replaced2 =
+            Objects.requireNonNull(replVisitor2.result(), "replaced program");
+        return replaced1.equalsModProperty(replaced2, RENAMING_SOURCE_ELEMENT_PROPERTY,
             new NameAbstractionTable());
     }
 
@@ -1347,7 +1350,8 @@ public class MergeRuleUtils {
                 "An abstraction predicate must contain exactly one placeholder.");
         }
 
-        return AbstractionPredicate.create(formula, usedPlaceholder, services);
+        return AbstractionPredicate.create(formula,
+            Objects.requireNonNull(usedPlaceholder), services);
     }
 
     // /////////////////////////////////////////////////
@@ -1407,7 +1411,7 @@ public class MergeRuleUtils {
     public static LocationVariable rename(Name newName, LocationVariable lv) {
         if (lv.getKeYJavaType() != null) {
             return new LocationVariable(new ProgramElementName(newName.toString()),
-                lv.getTypeReference(),
+                Objects.requireNonNull(lv.getTypeReference(), "type reference of " + lv),
                 lv.getContainerType(), lv.isStatic(), lv.isModel());
         } else {
             return new LocationVariable(new ProgramElementName(newName.toString()), lv.sort());
@@ -1542,8 +1546,9 @@ public class MergeRuleUtils {
             Services services,
             boolean doSplit,
             String sideProofName, int timeout) throws ProofInputException {
-        final ProofEnvironment sideProofEnv =
-            SideProofUtil.cloneProofEnvironmentWithOwnOneStepSimplifier(services.getProof());
+        final ProofEnvironment sideProofEnv = SideProofUtil
+                .cloneProofEnvironmentWithOwnOneStepSimplifier(
+                    Objects.requireNonNull(services.getProof()));
 
         ProofStarter proofStarter = SideProofUtil.createSideProof(sideProofEnv, // Proof
             // environment

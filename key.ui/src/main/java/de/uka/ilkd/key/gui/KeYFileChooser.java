@@ -143,7 +143,7 @@ public final class KeYFileChooser extends JFileChooser {
      */
     public KeYFileChooserBookmarkPanel addBookmarkPanel(List<File> recentFiles) {
         var p = new KeYFileChooserBookmarkPanel(this, recentFiles);
-        getAccessory().add(p);
+        Objects.requireNonNull(getAccessory(), "an accessory panel was set above").add(p);
         return p;
     }
 

@@ -54,7 +54,8 @@ public class LiteralsSmallerThanFeature extends SmallerThanFeature {
         final Term leftTerm = left.toTerm(app, pos, goal, mState);
         final Term rightTerm = right.toTerm(app, pos, goal, mState);
 
-        return compareTerms(leftTerm, rightTerm, pos, goal);
+        return compareTerms(Objects.requireNonNull(leftTerm), Objects.requireNonNull(rightTerm),
+            pos, goal);
     }
 
     protected boolean compareTerms(Term leftTerm, Term rightTerm,
@@ -226,7 +227,8 @@ public class LiteralsSmallerThanFeature extends SmallerThanFeature {
 
         @Override
         public Term next() {
-            final Term res = nextMonomial;
+            // hasNext() is the protocol witness that nextMonomial is non-null.
+            final Term res = Objects.requireNonNull(nextMonomial);
             nextMonomial = null;
             findNextMonomial();
             return res;

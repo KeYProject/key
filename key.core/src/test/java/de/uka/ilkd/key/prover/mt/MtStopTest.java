@@ -74,8 +74,8 @@ public class MtStopTest {
     @Timeout(120)
     void interruptingTheRunLeavesNoWorkerAliveWhenStartReturns() throws Exception {
         // A real, sizeable proof so the run is still going when we interrupt it ~400 ms in.
-        Path examples = FindResources.getExampleDirectory();
-        Assumptions.assumeTrue(examples != null, "examples directory not found");
+        final Path examples = Objects.requireNonNull(FindResources.getExampleDirectory(),
+            "examples directory not found");
         Path keyFile = examples.resolve("standard_key/java_dl/symmArray.key");
         Assumptions.assumeTrue(Files.exists(keyFile), "symmArray example missing");
 
@@ -87,7 +87,8 @@ public class MtStopTest {
 
         KeYEnvironment<?> env = KeYEnvironment.load(keyFile);
         try {
-            Proof proof = env.getLoadedProof();
+            Proof proof =
+                Objects.requireNonNull(env.getLoadedProof(), "the proof must have been loaded");
             ProofStarter starter = new ProofStarter(false);
             starter.init(proof);
 

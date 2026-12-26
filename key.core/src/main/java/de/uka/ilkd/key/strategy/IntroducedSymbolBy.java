@@ -54,11 +54,13 @@ public class IntroducedSymbolBy extends BinaryTacletAppFeature {
                 if (ta.taclet().getRuleSets().contains(new RuleSet(ruleSetName))) {
                     final Object svInstValue = ta.instantiations().lookupValue(schemaVar);
                     if (svInstValue instanceof JTerm svInstAsTerm) {
-                        return term.toTerm(app, pos, goal, mState).op() == svInstAsTerm.op();
+                        final Term introducedTerm =
+                            Objects.requireNonNull(term.toTerm(app, pos, goal, mState));
+                        return introducedTerm.op() == svInstAsTerm.op();
                     }
                 }
             }
-            n = n.parent();
+            n = Objects.requireNonNull(n.parent());
         }
         return false;
     }

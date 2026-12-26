@@ -70,7 +70,10 @@ public final class RunSmallProofsMt2wTest {
     @TestFactory
     Stream<DynamicTest> data() throws IOException {
         var proofCollection = ProofCollections.smallMultiThreaded();
-        proofCollection.getSettings().getStatisticsFile().setUp();
+        var statisticsFile =
+            Objects.requireNonNull(proofCollection.getSettings().getStatisticsFile(),
+                "statistics file");
+        statisticsFile.setUp();
         // append the multi-core advice block to every failure, so a developer who has never
         // worked with the multi-core prover knows what to look for
         return RunAllProofsTest.data(proofCollection)

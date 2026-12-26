@@ -258,7 +258,8 @@ class FinalFieldCodeValidator {
      * {@code this} is the object under construction.
      */
     private KeYJavaType currentClass() {
-        return methodStack.peek().getContainerType();
+        return Objects.requireNonNull(methodStack.peek(), "no method on the stack")
+                .getContainerType();
     }
 
     /**
@@ -270,7 +271,8 @@ class FinalFieldCodeValidator {
     private boolean isObjectUnderConstruction(SyntaxElement element) {
         return element instanceof ThisReference reference
                 && (!(reference.getReferencePrefix() instanceof TypeReference qualifier)
-                        || qualifier.getKeYJavaType().equals(currentClass()));
+                        || java.util.Objects.requireNonNull(qualifier.getKeYJavaType())
+                                .equals(currentClass()));
     }
 
     /**
@@ -295,7 +297,8 @@ class FinalFieldCodeValidator {
      */
     private boolean passesThisAsEnclosingInstance(New creation) {
         final KeYJavaType created = creation.getTypeReference().getKeYJavaType();
-        if (!(created.getJavaType() instanceof ClassDeclaration classType)
+        if (!(java.util.Objects.requireNonNull(created)
+                .getJavaType() instanceof ClassDeclaration classType)
                 || !classType.isInnerClass() || classType.isStatic()) {
             return false;
         }
@@ -323,7 +326,10 @@ class FinalFieldCodeValidator {
         }
         if (assignee instanceof FieldReference fr) {
             // it is ok to assign to this.finalfield!
-            validateProgramElement(fr.getReferencePrefix());
+            // The prefix of an assigned field is always present: an implicit 'this' prefix is
+            // materialized by the parser, and an unqualified static-field write cannot occur in
+            // constructor code (the recursive walk required a non-null element here before).
+            validateProgramElement(Objects.requireNonNull(fr.getReferencePrefix()));
         } else {
             validateProgramElement(assignee);
         }
@@ -335,7 +341,8 @@ class FinalFieldCodeValidator {
     private void validateFieldReference(FieldReference fieldReference) {
         ReferencePrefix prefix = fieldReference.getReferencePrefix();
         ProgramVariable field = fieldReference.getProgramVariable();
-        if (field.isFinal() && isObjectUnderConstruction(prefix)) {
+        if (field.isFinal()
+                && isObjectUnderConstruction(java.util.Objects.requireNonNull(prefix))) {
             throw new FinalViolationException("Final field " + field + " is read.", fieldReference);
         }
         validateChildren(fieldReference);

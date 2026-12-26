@@ -93,8 +93,12 @@ public final class UnaryAssignment extends Operator
      * @param ec the ExecutionContext in which the expression is evaluated
      * @return the type of the assignment expression
      */
-    public KeYJavaType getKeYJavaType(Services javaServ, ExecutionContext ec) {
-        return getExpressionAt(0).getKeYJavaType(javaServ, ec);
+    public KeYJavaType getKeYJavaType(Services javaServ, @Nullable ExecutionContext ec) {
+        // Expression.getKeYJavaType is honestly @Nullable, but the operand of a type-checked
+        // assignment always resolves (TypeConverter requires it), and Operator's abstract
+        // contract here is @NonNull, so narrow at the deref.
+        return Objects.requireNonNull(getExpressionAt(0).getKeYJavaType(javaServ, ec),
+            "no KeYJavaType for the operand");
     }
 
 
@@ -128,7 +132,7 @@ public final class UnaryAssignment extends Operator
         String base = super.reuseSignature(services, ec);
         Expression rhs;
         try {
-            rhs = children.get(1);
+            rhs = java.util.Objects.requireNonNull(children).get(1);
         } catch (ArrayIndexOutOfBoundsException e) {
             // no second argument, e.g. PostIncrement
             return base;

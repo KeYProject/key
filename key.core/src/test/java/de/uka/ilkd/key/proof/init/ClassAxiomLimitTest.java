@@ -659,9 +659,12 @@ class ClassAxiomLimitTest {
                 }
                 """;
         final Map<String, String> axioms = prove(source, dir).axioms();
-        assertEquals("[] once", getLimits(axioms.get("Contract_axiom_for_size_in_C")));
-        assertEquals("[sum] once", getLimits(axioms.get("Contract_axiom_for_sum_in_C")));
-        assertEquals("[]", getLimits(axioms.get("Contract_axiom_for_square_in_C")));
+        assertEquals("[] once", getLimits(
+            Objects.requireNonNull(axioms.get("Contract_axiom_for_size_in_C"), "size axiom")));
+        assertEquals("[sum] once", getLimits(
+            Objects.requireNonNull(axioms.get("Contract_axiom_for_sum_in_C"), "sum axiom")));
+        assertEquals("[]", getLimits(Objects.requireNonNull(
+            axioms.get("Contract_axiom_for_square_in_C"), "square axiom")));
     }
 
     @Test

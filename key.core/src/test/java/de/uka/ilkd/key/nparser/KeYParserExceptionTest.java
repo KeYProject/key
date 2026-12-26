@@ -45,7 +45,9 @@ public class KeYParserExceptionTest extends ParserExceptionTest {
     /// FIXME weigl: this seems to be broken and should always result into NPE.
     // I could not observe that this fails because of an NPE (MU)
     public static Stream<Arguments> getFiles() throws URISyntaxException, IOException {
-        URL fileURL = KeYParserExceptionTest.class.getResource("exceptional");
+        URL fileURL =
+            Objects.requireNonNull(KeYParserExceptionTest.class.getResource("exceptional"),
+                "the exceptional test directory must be on the classpath");
         return getFiles(FIX_FILE, fileURL, ".key");
     }
 

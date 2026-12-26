@@ -65,7 +65,8 @@ public class JFOLStrategy extends FOLStrategy<Goal> implements ComponentStrategy
 
     private static Feature oneStepSimplificationFeature(Proof proof, Feature cost) {
         SetRuleFilter filter = new SetRuleFilter();
-        filter.addRuleToSet(MiscTools.findOneStepSimplifier(proof));
+        filter.addRuleToSet(
+            java.util.Objects.requireNonNull(MiscTools.findOneStepSimplifier(proof)));
         return ConditionalFeature.createConditional(filter, cost);
     }
 
@@ -96,7 +97,7 @@ public class JFOLStrategy extends FOLStrategy<Goal> implements ComponentStrategy
     @Override
     protected void setupSplitting(RuleSetDispatchFeature d) {
         super.setupSplitting(d);
-        var heapLDT = getServices().getTypeConverter().getHeapLDT();
+        var heapLDT = Objects.requireNonNull(getServices().getTypeConverter().getHeapLDT());
         var vf = new ValueTermFeature(op(heapLDT.getNull()));
         ProjectionToTerm cutFormula = instOf("cutFormula");
         bindRuleSet(d, "cut_direct",

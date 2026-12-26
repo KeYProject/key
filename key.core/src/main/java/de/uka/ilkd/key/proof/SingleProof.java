@@ -39,7 +39,8 @@ public class SingleProof extends ProofAggregate {
         if (!super.equals(o)) {
             return false;
         }
-        final SingleProof other = (SingleProof) o;
+        final SingleProof other =
+            Objects.requireNonNull((SingleProof) o, "equality target not null");
 
         return proof == other.proof;
     }

@@ -94,7 +94,9 @@ public class TestTacletParser {
     //
 
     private SchemaVariable lookup_schemavar(String name) {
-        return schemaVariableNS.lookup(new Name(name));
+        Namespace<SchemaVariable> ns = Objects
+                .requireNonNull(schemaVariableNS, "the schema namespace must have been parsed");
+        return Objects.requireNonNull(ns.lookup(new Name(name)), "schema variable " + name);
     }
 
 
@@ -102,7 +104,8 @@ public class TestTacletParser {
         KeyIO.Loader l = io.load(s);
         l.loadComplete();
         schemaVariableNS = l.getSchemaNamespace();
-        io.setSchemaNamespace(schemaVariableNS);
+        io.setSchemaNamespace(
+            Objects.requireNonNull(schemaVariableNS, "the schema namespace must be provided"));
     }
 
     public JTerm parseTerm(String s) {

@@ -557,32 +557,37 @@ public class TransformationPipelineServices {
             if (classDeclarations == null) {
                 init();
             }
-            return classDeclarations;
+            return Objects.requireNonNull(classDeclarations,
+                "classDeclarations are initialized by init()");
         }
 
         private void init() {
             class FindTypes extends VoidVisitorAdapter<Void> {
                 @Override
                 public void visit(EnumDeclaration n, Void arg) {
-                    classDeclarations.add(n);
+                    Objects.requireNonNull(classDeclarations,
+                        "classDeclarations are initialized by init()").add(n);
                     super.visit(n, arg);
                 }
 
                 @Override
                 public void visit(ClassOrInterfaceDeclaration n, Void arg) {
-                    classDeclarations.add(n);
+                    Objects.requireNonNull(classDeclarations,
+                        "classDeclarations are initialized by init()").add(n);
                     super.visit(n, arg);
                 }
 
                 @Override
                 public void visit(RecordDeclaration n, Void arg) {
-                    classDeclarations.add(n);
+                    Objects.requireNonNull(classDeclarations,
+                        "classDeclarations are initialized by init()").add(n);
                     super.visit(n, arg);
                 }
 
                 @Override
                 public void visit(AnnotationDeclaration n, Void arg) {
-                    classDeclarations.add(n);
+                    Objects.requireNonNull(classDeclarations,
+                        "classDeclarations are initialized by init()").add(n);
                     super.visit(n, arg);
                 }
             }

@@ -45,7 +45,7 @@ public record SLParameters(ImmutableList<SLExpression> parameters) {
                     }
                 }
             }
-            result = result.append(type);
+            result = result.append(Objects.requireNonNull(type, "no parameter type"));
         }
         return result;
     }

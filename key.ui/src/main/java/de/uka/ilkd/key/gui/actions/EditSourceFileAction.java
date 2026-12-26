@@ -290,7 +290,8 @@ public class EditSourceFileAction extends KeyAction {
                     "Position not available", JOptionPane.ERROR_MESSAGE);
                 return;
             }
-            final URI uri = location.getFileUri();
+            // Checked for nullness above; the guard keeps the crash-equivalent NPE explicit.
+            final URI uri = Objects.requireNonNull(location.getFileUri());
 
             // indicate edit/readonly in dialog title
             String prefix;

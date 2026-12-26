@@ -117,7 +117,8 @@ public class BuildingException extends RuntimeException implements HasLocation {
      * {@link #getLocation()} to avoid reporting the position twice.
      */
     public String getRawMessage() {
-        return rawMessage != null ? rawMessage : getMessage();
+        return rawMessage != null ? rawMessage
+                : Objects.requireNonNull(getMessage(), "no raw message");
     }
 
     private static String getPosition(@Nullable Token t) {

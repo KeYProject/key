@@ -82,7 +82,8 @@ public class AntecSuccTacletGoalTemplate extends TacletGoalTemplate {
         if (!super.equals(o)) {
             return false;
         }
-        final AntecSuccTacletGoalTemplate other = (AntecSuccTacletGoalTemplate) o;
+        final AntecSuccTacletGoalTemplate other = (AntecSuccTacletGoalTemplate) Objects
+                .requireNonNull(o, "super.equals guarantees a non-null argument");
         return replacewith.equals(other.replacewith);
     }
 

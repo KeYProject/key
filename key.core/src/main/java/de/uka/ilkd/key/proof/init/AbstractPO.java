@@ -192,9 +192,10 @@ public abstract class AbstractPO implements IPersistablePO {
     protected JTerm generateEnclosingInstancesNotNull(IProgramMethod pm, ProgramVariable selfVar,
             @Nullable KeYJavaType type) {
         if (selfVar == null || pm.isConstructor() || type == null) {
-            return tb.tt();
+            return java.util.Objects.requireNonNull(tb).tt();
         }
-        return tb.enclosingInstancesNotNull(tb.getBaseHeap(), tb.var(selfVar), type);
+        return java.util.Objects.requireNonNull(tb).enclosingInstancesNotNull(tb.getBaseHeap(),
+            tb.var(selfVar), type);
     }
 
     /**
@@ -209,9 +210,10 @@ public abstract class AbstractPO implements IPersistablePO {
     protected JTerm generateEnclosingThisCreated(List<LocationVariable> heaps,
             ProgramVariable enclosingThisVar, Services services) {
         if (enclosingThisVar == null) {
-            return tb.tt();
+            return java.util.Objects.requireNonNull(tb).tt();
         }
-        return tb.and(tb.not(tb.equals(tb.var(enclosingThisVar), tb.NULL())),
+        return java.util.Objects.requireNonNull(tb).and(
+            tb.not(tb.equals(tb.var(enclosingThisVar), tb.NULL())),
             generateCreated(heaps, enclosingThisVar, services));
     }
 
@@ -225,12 +227,16 @@ public abstract class AbstractPO implements IPersistablePO {
      */
     private JTerm generateCreated(List<LocationVariable> heaps, ProgramVariable var,
             Services services) {
+        // the term builder is assigned by postInit() before this helper is invoked
+        final TermBuilder tb = java.util.Objects.requireNonNull(this.tb, "term builder");
         JTerm created = null;
         for (LocationVariable heap : heaps) {
-            if (heap == services.getTypeConverter().getHeapLDT().getSavedHeap()) {
+            if (heap == java.util.Objects.requireNonNull(services.getTypeConverter().getHeapLDT())
+                    .getSavedHeap()) {
                 continue;
             }
-            final JTerm cr = tb.created(tb.var(heap), tb.var(var));
+            final JTerm cr =
+                java.util.Objects.requireNonNull(tb).created(tb.var(heap), tb.var(var));
             if (created == null) {
                 created = cr;
             } else {
@@ -418,7 +424,8 @@ public abstract class AbstractPO implements IPersistablePO {
                 limited = DefaultImmutableSet.nil();
             } else {
                 result = null;
-                limited = cyclesOfDefinitions.get(getTarget(axiom));
+                limited = Objects.requireNonNull(cyclesOfDefinitions.get(getTarget(axiom)),
+                    "cycles of definitions for " + axiom);
             }
             return cycle.contains(getTarget(axiom)) && axiom.getUsedObservers(services,
                 observer -> observer.subs().exists(

@@ -38,6 +38,7 @@ public class AssumptionProjection implements ProjectionToTerm {
                     + " but got "
                     + app;
 
-        return tapp.assumesFormulaInstantiations().skip(no).head().getSequentFormula().formula();
+        return java.util.Objects.requireNonNull(tapp.assumesFormulaInstantiations())
+                .skip(no).head().getSequentFormula().formula();
     }
 }

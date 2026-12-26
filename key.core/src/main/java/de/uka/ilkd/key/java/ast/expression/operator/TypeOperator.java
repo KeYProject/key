@@ -47,7 +47,8 @@ public abstract class TypeOperator extends Operator implements TypeReferenceCont
      */
     protected TypeOperator(ExtList children) {
         super(children);
-        typeReference = children.get(TypeReference.class);
+        typeReference = Objects.requireNonNull(children.get(TypeReference.class),
+            "a type operator requires a type reference");
     }
 
     /**
@@ -60,7 +61,8 @@ public abstract class TypeOperator extends Operator implements TypeReferenceCont
      */
     protected TypeOperator(ExtList children, PositionInfo pi) {
         super(children);
-        typeReference = children.get(TypeReference.class);
+        typeReference = Objects.requireNonNull(children.get(TypeReference.class),
+            "a type operator requires a type reference");
     }
 
     protected TypeOperator(Expression unaryChild, TypeReference typeref) {
@@ -124,7 +126,8 @@ public abstract class TypeOperator extends Operator implements TypeReferenceCont
     }
 
     public KeYJavaType getKeYJavaType(Services javaServ) {
-        return getTypeReference().getKeYJavaType();
+        return Objects.requireNonNull(getTypeReference().getKeYJavaType(),
+            "KeYJavaType of the type reference");
     }
 
 

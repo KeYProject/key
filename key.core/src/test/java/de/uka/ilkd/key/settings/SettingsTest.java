@@ -50,8 +50,8 @@ class SettingsTest {
         assertEquals("this is a multi\n        linestring\n        string",
             config.getString("mlstring"));
         assertEquals(List.of("a", "b", "c"), config.getStringList("stringlist"));
-        var s = config.getTable("subconfig");
-        assertNotNull(s);
+        var s = Objects.requireNonNull(config.getTable("subconfig"));
+
         assertEquals("A", s.getString("a"));
         assertEquals("B", s.getString("b"));
         assertEquals("C", s.getString("c"));

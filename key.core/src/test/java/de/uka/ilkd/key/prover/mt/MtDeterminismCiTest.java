@@ -71,8 +71,8 @@ public class MtDeterminismCiTest {
 
     @Test
     public void proofsAreBitStableAtFourWorkersAndEqualTheSequentialProof() throws Exception {
-        final Path examples = FindResources.getExampleDirectory();
-        assertNotNull(examples, "examples directory not found");
+        final Path examples = Objects.requireNonNull(FindResources.getExampleDirectory(),
+            "examples directory not found");
         for (final String rel : PROOFS) {
             final Path keyFile = examples.resolve(rel);
             assertTrue(Files.exists(keyFile), () -> "missing example proof " + rel);
@@ -123,7 +123,8 @@ public class MtDeterminismCiTest {
         ProofSettings.DEFAULT_SETTINGS.loadSettingsFromPropertyString(settingsSnapshot);
         final KeYEnvironment<?> env = KeYEnvironment.load(keyFile);
         try {
-            final Proof proof = env.getLoadedProof();
+            final Proof proof =
+                Objects.requireNonNull(env.getLoadedProof(), "the proof must have been loaded");
             final ProofStarter starter = new ProofStarter(false);
             starter.init(proof);
             starter.setMaxRuleApplications(MAX_STEPS);

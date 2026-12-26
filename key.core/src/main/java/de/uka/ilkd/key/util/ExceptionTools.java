@@ -117,7 +117,8 @@ public final class ExceptionTools {
             if (e instanceof ProblemLoaderException ple && !ple.getSubExceptions().isEmpty()) {
                 // e.g. a partial proof replay: report every rule application that failed, led by
                 // the summary, instead of only the first.
-                result.add(new PositionedString(ple.getMessage(), safeLocation(ple)));
+                result.add(new PositionedString(Objects.requireNonNull(ple.getMessage(), "message"),
+                    safeLocation(ple)));
                 for (Throwable sub : ple.getSubExceptions()) {
                     result.add(new PositionedString(subErrorText(sub), safeLocation(sub)));
                 }
@@ -176,7 +177,8 @@ public final class ExceptionTools {
      */
     private static String subErrorText(Throwable sub) {
         String own = sub.getMessage();
-        return (own != null && !own.isBlank()) ? own : getMessage(sub);
+        return (own != null && !own.isBlank()) ? own
+                : Objects.requireNonNull(getMessage(sub), "message");
     }
 
     public static String getNiceMessage(InputMismatchException ime) {

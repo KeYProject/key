@@ -59,7 +59,7 @@ public class RootsGenerator implements TermGenerator {
         final Services services = (Services) goal.proof().getServices();
         final IntegerLDT numbers = services.getTypeConverter().getIntegerLDT();
 
-        final Term powerRel = powerRelation.toTerm(app, pos, goal, mState);
+        final Term powerRel = Objects.requireNonNull(powerRelation.toTerm(app, pos, goal, mState));
 
         final var op = powerRel.op();
 

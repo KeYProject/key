@@ -114,6 +114,8 @@ public class GenerateUnitTests {
         vars.put("packageName", packageName);
         vars.put("baseDirectory", settings.getBaseDirectory().getAbsolutePath()
                 .replaceAll("\\\\", "/"));
+        var statisticsFile =
+            Objects.requireNonNull(settings.getStatisticsFile(), "statistics file");
         vars.put("statisticsFile",
             settings.getStatisticsFile().getStatisticsFile().getAbsolutePath()
                     .replaceAll("\\\\", "/"));
@@ -140,7 +142,8 @@ public class GenerateUnitTests {
 
         for (TestFile file : unit.getTestFiles()) {
             Path keyFile = file.getKeYFile();
-            String testName = keyFile.getFileName().toString()
+            String testName = Objects.requireNonNull(keyFile.getFileName(),
+                "a test file always has a name").toString()
                     .replaceAll("\\.java", "")
                     .replaceAll("\\.key", "")
                     .replaceAll("[^a-zA-Z0-9]+", "_");
@@ -180,7 +183,7 @@ public class GenerateUnitTests {
         Matcher m = regex.matcher(TEMPLATE_CONTENT);
         StringBuilder sb = new StringBuilder();
         while (m.find()) {
-            String key = m.group(1);
+            String key = Objects.requireNonNull(m.group(1));
             m.appendReplacement(sb, vars.getOrDefault(key, "/*not-found*/"));
         }
         m.appendTail(sb);

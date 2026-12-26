@@ -35,7 +35,8 @@ public class SMTTestSettings implements de.uka.ilkd.key.smt.SMTSettings {
 
     @Override
     public Path getSMTTemporaryFolder() {
-        return PathConfig.currentPaths.keyConfigDir.resolve("smt_formula");
+        return Objects.requireNonNull(PathConfig.currentPaths, "current paths").keyConfigDir
+                .resolve("smt_formula");
     }
 
     @Override

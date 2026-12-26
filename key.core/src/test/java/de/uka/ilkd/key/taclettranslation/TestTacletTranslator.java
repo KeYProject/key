@@ -59,7 +59,9 @@ public class TestTacletTranslator {
 
     private JTerm parseTerm(String s) {
         KeyAst.Term ctx = ParsingFacade.parseExpression(CharStreams.fromString(s));
-        return (JTerm) ctx.accept(new ExpressionBuilder(services, nss, lastSchemaNamespace));
+        return (JTerm) ctx.accept(new ExpressionBuilder(services, nss,
+            Objects.requireNonNull(lastSchemaNamespace,
+                "a taclet must have been parsed before terms are parsed")));
     }
 
     private Taclet parseTaclet(String s) {

@@ -85,8 +85,9 @@ public class DoBreak extends ProgramTransformer {
         } else {
             breakStmnt = (Break) ((StatementBlock) lst.getChildAt(1)).getChildAt(0);
         }
-        return new ProgramElement[] {
-            doBreak((NonTerminalProgramElement) pe, breakStmnt.getLabel(), breakStmnt) };
+        return new ProgramElement[] { Objects.requireNonNull(
+            doBreak((NonTerminalProgramElement) pe, breakStmnt.getLabel(), breakStmnt),
+            "a labelled break always transforms to a statement") };
     }
 
     @Override
