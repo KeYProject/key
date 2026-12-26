@@ -671,11 +671,11 @@ public class SolverListener implements SolverLauncherListener {
         }
 
         @Override
+        @SuppressWarnings({ "nullness:argument.type.incompatible", "NullAway" })
         public void additionalInformationChosen(Object obj) {
             if (obj instanceof String) {
                 JOptionPane.showOptionDialog(progressDialog, obj, "Warning",
-                    JOptionPane.DEFAULT_OPTION, JOptionPane.WARNING_MESSAGE, null, new Object[0],
-                    null);
+                    JOptionPane.DEFAULT_OPTION, JOptionPane.WARNING_MESSAGE, null, null, null);
             } else if (obj instanceof InternSMTProblem) {
                 showInformation((InternSMTProblem) obj);
             }

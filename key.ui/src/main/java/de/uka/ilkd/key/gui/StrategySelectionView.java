@@ -738,12 +738,13 @@ public final class StrategySelectionView extends JPanel implements TabPanel {
         menu.show(invoker, 0, invoker.getHeight());
     }
 
+    @SuppressWarnings({ "nullness:argument.type.incompatible", "NullAway" })
     private void saveCurrentAs() {
         if (mediator == null || mediator.getSelectedProof() == null) {
             return;
         }
         Object input = JOptionPane.showInputDialog(this, "Preset name:", "Save strategy preset",
-            JOptionPane.PLAIN_MESSAGE, null, new Object[0], "");
+            JOptionPane.PLAIN_MESSAGE, null, null, "");
         if (input == null) {
             return;
         }
@@ -779,6 +780,7 @@ public final class StrategySelectionView extends JPanel implements TabPanel {
         rebuildPresetCombo(StrategyPresetsSettings.STASH_NAME);
     }
 
+    @SuppressWarnings({ "nullness:argument.type.incompatible", "NullAway" })
     private void renameSelected() {
         PresetEntry selected =
             (PresetEntry) components.getStrategyPredefSettingsCmb().getSelectedItem();
@@ -786,7 +788,7 @@ public final class StrategySelectionView extends JPanel implements TabPanel {
             return;
         }
         Object input = JOptionPane.showInputDialog(this, "New name:", "Rename strategy preset",
-            JOptionPane.PLAIN_MESSAGE, null, new Object[0], selected.name());
+            JOptionPane.PLAIN_MESSAGE, null, null, selected.name());
         if (input == null) {
             return;
         }

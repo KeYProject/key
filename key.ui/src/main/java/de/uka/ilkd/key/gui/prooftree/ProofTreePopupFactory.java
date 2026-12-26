@@ -458,6 +458,7 @@ public final class ProofTreePopupFactory {
         }
 
         @Override
+        @SuppressWarnings({ "nullness:argument.type.incompatible", "NullAway" })
         public void actionPerformed(ActionEvent e) {
             // display a dialog to attach text to the node
             final Icon editIcon = IconFactory.editFile(20);
@@ -473,7 +474,7 @@ public final class ProofTreePopupFactory {
             }
             final String newNotes = (String) JOptionPane.showInputDialog(context.proofTreeView,
                 null, "Annotate this proof node", JOptionPane.PLAIN_MESSAGE, editIcon,
-                new Object[0], origNotes);
+                null, origNotes);
             if (newNotes != null) {
                 if (newNotes.length() == 0) {
                     invokedNode.getNodeInfo().setNotes(null);

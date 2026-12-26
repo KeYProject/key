@@ -353,10 +353,11 @@ public final class KeYFileChooser extends JFileChooser {
         return result;
     }
 
+    @SuppressWarnings({ "nullness:argument.type.incompatible", "NullAway" })
     private int showOverwriteDialog(File file) {
         return JOptionPane.showOptionDialog(this,
             "File " + file.getAbsolutePath() + " already exists. Overwrite?", "Save warning",
-            JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE, null, new Object[0], null);
+            JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE, null, null, null);
     }
 
     /**

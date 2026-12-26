@@ -739,13 +739,14 @@ public final class CurrentGoalViewMenu extends SequentViewMenu<CurrentGoalView> 
         }
 
         @Override
+        @SuppressWarnings({ "nullness:argument.type.incompatible", "NullAway" })
         protected void apply(@NonNull PosInOccurrence occ) {
             // trim string, otherwise the main window gets too large (bug #1430)
             final String oldTerm = occ.subTerm().toString();
             final String term = oldTerm.length() > 200 ? oldTerm.substring(0, 200) : oldTerm;
             String abbreviation = (String) JOptionPane.showInputDialog(CurrentGoalViewMenu.this,
                 "Enter abbreviation for term: \n" + term, "New Abbreviation",
-                JOptionPane.QUESTION_MESSAGE, null, new Object[0], "");
+                JOptionPane.QUESTION_MESSAGE, null, null, "");
 
             if (abbreviation == null)
                 return;
@@ -834,14 +835,14 @@ public final class CurrentGoalViewMenu extends SequentViewMenu<CurrentGoalView> 
         }
 
         @Override
+        @SuppressWarnings({ "nullness:argument.type.incompatible", "NullAway" })
         protected void apply(@NonNull PosInOccurrence occ) {
             String currentAbbrev =
                 mediator.getNotationInfo().getAbbrevMap().getAbbrev((JTerm) occ.subTerm());
             String initialValue = currentAbbrev == null ? "" : currentAbbrev.substring(1);
             String abbreviation = (String) JOptionPane.showInputDialog(CurrentGoalViewMenu.this,
                 "Enter abbreviation for term: \n" + occ.subTerm().toString(),
-                "Change Abbreviation", JOptionPane.QUESTION_MESSAGE, null, new Object[0],
-                initialValue);
+                "Change Abbreviation", JOptionPane.QUESTION_MESSAGE, null, null, initialValue);
             try {
                 if (abbreviation != null) {
                     if (invalidAbbreviation(abbreviation)) {
