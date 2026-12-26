@@ -1,0 +1,8 @@
+name: ruleInst
+key: |
+  \predicates { p(int); }
+  \problem { (\forall int x; p(x)) ==> p(0) }
+script: |
+  rule "allLeftHide" on: "\forall int x; p(x)" inst_t: (0);
+goals:
+  - p(0) ==> p(0)
