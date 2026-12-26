@@ -101,10 +101,6 @@ class BasicBlockExecutionSnippet extends ReplaceAndRegisterMethod implements Fac
     private JavaBlock buildJavaBlock(BasicSnippetData d, ProofObligationVars poVars) {
         final ExecutionContext context =
             (ExecutionContext) d.get(BasicSnippetData.Key.EXECUTION_CONTEXT);
-        if (context == null) {
-            throw new NullPointerException(
-                "No execution context for the block symbolic execution block.");
-        }
         final ProgramVariable exceptionParameter =
             poVars.exceptionParameter.op(ProgramVariable.class);
 
@@ -120,7 +116,7 @@ class BasicBlockExecutionSnippet extends ReplaceAndRegisterMethod implements Fac
                 d.get(BasicSnippetData.Key.TARGET_BLOCK));
         final StatementBlock sb = new AuxiliaryContractBuilders.ValidityProgramConstructor(labels,
             block, variables, exceptionParameter, d.services).construct();
-        final Statement s = new MethodFrame(null, context, sb);
+        final Statement s = context == null ? sb : new MethodFrame(null, context, sb);
         final JavaBlock result = JavaBlock.createJavaBlock(new StatementBlock(s));
 
         return result;

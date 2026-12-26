@@ -233,10 +233,6 @@ public class InfFlowBlockContractInternalRule extends BlockContractInternalRule 
             exceptionParameter, baseHeap, localVarsAtPre, localVarsAtPost, services, tb);
         final IFProofObligationVars ifVars = new IFProofObligationVars(instantiationVars, services);
         final ExecutionContext execContext = instantiation.context();
-        if (execContext == null) {
-            throw new NullPointerException(
-                "No execution context for the information flow block contract application.");
-        }
         application.update(ifVars, execContext);
 
         // generate information flow contract application predicate and associated taclet
@@ -366,7 +362,7 @@ public class InfFlowBlockContractInternalRule extends BlockContractInternalRule 
 
     protected static void addProofObligation(final Goal infFlowGoal, final InfFlowProof proof,
             final BlockContract contract, final IFProofObligationVars ifVars,
-            final ExecutionContext ec, final Services services) {
+            final @Nullable ExecutionContext ec, final Services services) {
         // create proof obligation
         InfFlowPOSnippetFactory infFlowFactory =
             POSnippetFactory.getInfFlowFactory(contract, ifVars.c1, ifVars.c2, ec, services);
@@ -572,9 +568,10 @@ public class InfFlowBlockContractInternalRule extends BlockContractInternalRule 
          * Sets the proof obligation variables and execution context to new values.
          *
          * @param vars new proof obligation variables.
-         * @param context new execution context.
+         * @param context new execution context, may be {@code null} for frame-less modalities.
          */
-        public void update(IFProofObligationVars vars, ExecutionContext context) {
+        @SuppressWarnings({ "NullAway", "assignment.type.incompatible" })
+        public void update(IFProofObligationVars vars, @Nullable ExecutionContext context) {
             this.infFlowVars = vars;
             this.context = context;
         }

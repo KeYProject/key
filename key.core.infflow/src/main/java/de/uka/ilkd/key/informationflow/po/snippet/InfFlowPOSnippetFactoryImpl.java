@@ -18,6 +18,7 @@ import de.uka.ilkd.key.speclang.infflow.InformationFlowContract;
 import org.key_project.logic.TermCreationException;
 
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -57,7 +58,7 @@ class InfFlowPOSnippetFactoryImpl implements InfFlowPOSnippetFactory {
     }
 
     InfFlowPOSnippetFactoryImpl(BlockContract contract, ProofObligationVars vars1,
-            ProofObligationVars vars2, ExecutionContext context, Services services) {
+            ProofObligationVars vars2, @Nullable ExecutionContext context, Services services) {
         this.data = new BasicSnippetData(contract, context, services);
         this.poVars1 = vars1.labelHeapAtPreAsAnonHeapFunc();
         this.poVars2 = vars2.labelHeapAtPreAsAnonHeapFunc();
@@ -65,7 +66,7 @@ class InfFlowPOSnippetFactoryImpl implements InfFlowPOSnippetFactory {
     }
 
     InfFlowPOSnippetFactoryImpl(LoopSpecification invariant, ProofObligationVars vars1,
-            ProofObligationVars vars2, ExecutionContext context, JTerm guardTerm,
+            ProofObligationVars vars2, @Nullable ExecutionContext context, JTerm guardTerm,
             Services services) {
         this.data = new BasicSnippetData(invariant, context, guardTerm, services);
         this.poVars1 = vars1.labelHeapAtPreAsAnonHeapFunc();

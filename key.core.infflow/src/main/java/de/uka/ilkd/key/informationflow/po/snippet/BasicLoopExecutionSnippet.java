@@ -112,10 +112,6 @@ public class BasicLoopExecutionSnippet extends ReplaceAndRegisterMethod implemen
 
     private Pair<JavaBlock, JavaBlock> buildJavaBlock(BasicSnippetData d) {
         ExecutionContext context = (ExecutionContext) d.get(BasicSnippetData.Key.EXECUTION_CONTEXT);
-        if (context == null) {
-            throw new NullPointerException(
-                "No execution context for the loop symbolic execution block.");
-        }
 
         // create loop call
         LoopSpecification inv = (LoopSpecification) d.get(BasicSnippetData.Key.LOOP_INVARIANT);
@@ -135,7 +131,7 @@ public class BasicLoopExecutionSnippet extends ReplaceAndRegisterMethod implemen
         // create java block
         final JavaBlock guardJb =
             JavaBlock.createJavaBlock(new StatementBlock(guardVarMethodFrame));
-        final Statement s = new MethodFrame(null, context, sb);
+        final Statement s = context == null ? sb : new MethodFrame(null, context, sb);
         final JavaBlock res = JavaBlock.createJavaBlock(new StatementBlock(s));
 
         return new Pair<>(res, guardJb);

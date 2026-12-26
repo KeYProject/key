@@ -44,7 +44,7 @@ public final class InfFlowBlockContractTacletBuilder
     }
 
 
-    public void setExecutionContext(ExecutionContext context) {
+    public void setExecutionContext(@Nullable ExecutionContext context) {
         this.executionContext = context;
     }
 
@@ -57,7 +57,7 @@ public final class InfFlowBlockContractTacletBuilder
     @Override
     JTerm generateSchemaAssumes(ProofObligationVars schemaDataAssumes, Services services) {
         BasicPOSnippetFactory fAssumes = POSnippetFactory.getBasicFactory(requireBlockContract(),
-            schemaDataAssumes, requireExecutionContext(), services);
+            schemaDataAssumes, executionContext, services);
         return fAssumes.create(BasicPOSnippetFactory.Snippet.BLOCK_CALL_RELATION);
     }
 
@@ -65,7 +65,7 @@ public final class InfFlowBlockContractTacletBuilder
     @Override
     JTerm generateSchemaFind(ProofObligationVars schemaDataFind, Services services) {
         BasicPOSnippetFactory fFind = POSnippetFactory.getBasicFactory(requireBlockContract(),
-            schemaDataFind, requireExecutionContext(), services);
+            schemaDataFind, executionContext, services);
         return fFind.create(BasicPOSnippetFactory.Snippet.BLOCK_CALL_RELATION);
     }
 
@@ -73,7 +73,7 @@ public final class InfFlowBlockContractTacletBuilder
     @Override
     JTerm getContractApplPred(ProofObligationVars appData) {
         BasicPOSnippetFactory f = POSnippetFactory.getBasicFactory(requireBlockContract(),
-            appData, requireExecutionContext(), services);
+            appData, executionContext, services);
         return f.create(BasicPOSnippetFactory.Snippet.BLOCK_CALL_RELATION);
     }
 
@@ -88,7 +88,7 @@ public final class InfFlowBlockContractTacletBuilder
         ImmutableList<JTerm> contractsApplications = ImmutableList.nil();
         for (BlockContract cont : ifContracts) {
             InfFlowPOSnippetFactory f = POSnippetFactory.getInfFlowFactory(cont, contAppData,
-                contAppData2, requireExecutionContext(), services);
+                contAppData2, executionContext, services);
             contractsApplications = contractsApplications
                     .append(f.create(InfFlowPOSnippetFactory.Snippet.INF_FLOW_CONTRACT_APPL));
         }
@@ -119,15 +119,5 @@ public final class InfFlowBlockContractTacletBuilder
                 "No block contract for building the information flow block contract taclet.");
         }
         return c;
-    }
-
-
-    private ExecutionContext requireExecutionContext() {
-        final ExecutionContext context = executionContext;
-        if (context == null) {
-            throw new NullPointerException(
-                "No execution context for building the information flow block contract taclet.");
-        }
-        return context;
     }
 }

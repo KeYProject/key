@@ -19,6 +19,7 @@ import de.uka.ilkd.key.speclang.infflow.InformationFlowContract;
 import org.key_project.logic.TermCreationException;
 
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -63,7 +64,7 @@ class BasicPOSnippetFactoryImpl implements BasicPOSnippetFactory {
     }
 
     BasicPOSnippetFactoryImpl(LoopSpecification invariant, ProofObligationVars poVars,
-            ExecutionContext context, JTerm guardTerm, Services services) {
+            @Nullable ExecutionContext context, JTerm guardTerm, Services services) {
         this.data = new BasicSnippetData(invariant, context, guardTerm, services);
         this.poVars = poVars;
         registerFactoryMethods(this.factoryMethods);
@@ -79,7 +80,7 @@ class BasicPOSnippetFactoryImpl implements BasicPOSnippetFactory {
 
 
     BasicPOSnippetFactoryImpl(BlockContract contract, ProofObligationVars poVars,
-            ExecutionContext context, Services services) {
+            @Nullable ExecutionContext context, Services services) {
         this.data = new BasicSnippetData(contract, context, services);
         this.poVars = poVars;
         registerFactoryMethods(this.factoryMethods);

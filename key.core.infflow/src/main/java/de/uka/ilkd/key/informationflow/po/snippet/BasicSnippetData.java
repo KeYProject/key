@@ -157,8 +157,8 @@ public class BasicSnippetData {
             contract.getExc(), heap);
     }
 
-    BasicSnippetData(LoopSpecification invariant, ExecutionContext context, JTerm guardTerm,
-            Services services) {
+    BasicSnippetData(LoopSpecification invariant, @Nullable ExecutionContext context,
+            JTerm guardTerm, Services services) {
         this.hasMby = false;
         this.services = services;
         this.tb = services.getTermBuilder();
@@ -224,7 +224,8 @@ public class BasicSnippetData {
     }
 
 
-    BasicSnippetData(BlockContract contract, ExecutionContext context, Services services) {
+    BasicSnippetData(BlockContract contract, @Nullable ExecutionContext context,
+            Services services) {
         this.hasMby = false; // Mby of block contracts is not further considered
         this.services = services;
         this.tb = services.getTermBuilder();

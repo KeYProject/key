@@ -14,6 +14,7 @@ import de.uka.ilkd.key.speclang.LoopSpecification;
 import de.uka.ilkd.key.speclang.infflow.InformationFlowContract;
 
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 
 /**
@@ -28,7 +29,7 @@ public class POSnippetFactory {
     }
 
     public static BasicPOSnippetFactory getBasicFactory(LoopSpecification invariant,
-            ProofObligationVars vars, ExecutionContext context, JTerm guardTerm,
+            ProofObligationVars vars, @Nullable ExecutionContext context, JTerm guardTerm,
             Services services) {
         return new BasicPOSnippetFactoryImpl(invariant, vars, context, guardTerm, services);
     }
@@ -39,7 +40,7 @@ public class POSnippetFactory {
     }
 
     public static BasicPOSnippetFactory getBasicFactory(BlockContract contract,
-            ProofObligationVars vars, ExecutionContext context, Services services) {
+            ProofObligationVars vars, @Nullable ExecutionContext context, Services services) {
         return new BasicPOSnippetFactoryImpl(contract, vars, context, services);
     }
 
@@ -49,8 +50,8 @@ public class POSnippetFactory {
     }
 
     public static InfFlowPOSnippetFactory getInfFlowFactory(LoopSpecification invariant,
-            ProofObligationVars vars1, ProofObligationVars vars2, ExecutionContext context,
-            JTerm guardTerm, Services services) {
+            ProofObligationVars vars1, ProofObligationVars vars2,
+            @Nullable ExecutionContext context, JTerm guardTerm, Services services) {
         return new InfFlowPOSnippetFactoryImpl(invariant, vars1, vars2, context, guardTerm,
             services);
     }
@@ -61,8 +62,8 @@ public class POSnippetFactory {
     }
 
     public static InfFlowPOSnippetFactory getInfFlowFactory(BlockContract contract,
-            ProofObligationVars vars1, ProofObligationVars vars2, ExecutionContext context,
-            Services services) {
+            ProofObligationVars vars1, ProofObligationVars vars2,
+            @Nullable ExecutionContext context, Services services) {
         return new InfFlowPOSnippetFactoryImpl(contract, vars1, vars2, context, services);
     }
 
