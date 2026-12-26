@@ -6,21 +6,41 @@ package de.uka.ilkd.key.java;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.function.Predicate;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
+import de.uka.ilkd.key.java.ast.ProgramElement;
+import de.uka.ilkd.key.java.ast.declaration.LocalVariableDeclaration;
+import de.uka.ilkd.key.java.ast.reference.ExecutionContext;
+import de.uka.ilkd.key.java.ast.statement.EnhancedFor;
+import de.uka.ilkd.key.java.ast.statement.For;
+import de.uka.ilkd.key.java.visitor.JavaASTCollector;
+import de.uka.ilkd.key.logic.JTerm;
+import de.uka.ilkd.key.logic.PosInProgram;
+import de.uka.ilkd.key.logic.TermBuilder;
 import de.uka.ilkd.key.logic.op.IProgramMethod;
+import de.uka.ilkd.key.logic.op.ProgramVariable;
 import de.uka.ilkd.key.proof.Proof;
+import de.uka.ilkd.key.proof.mgt.SpecificationRepository;
+import de.uka.ilkd.key.rule.inst.SVInstantiations;
+import de.uka.ilkd.key.rule.metaconstruct.AutoboxingEnhancedForElimination;
 import de.uka.ilkd.key.settings.Configuration;
 import de.uka.ilkd.key.settings.ProofIndependentSettings;
 import de.uka.ilkd.key.settings.ProofSettings;
+import de.uka.ilkd.key.speclang.LoopContract;
 import de.uka.ilkd.key.strategy.StrategyProperties;
 import de.uka.ilkd.key.util.ProofStarter;
+
+import org.key_project.util.collection.ImmutableSet;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -354,6 +374,135 @@ class AutoboxingEnhancedForTest {
                     return count;
                 }
                 """), dir);
+    }
+
+    @Test
+    void enhancedForBoxingLoopContractRetargeting(@TempDir Path dir) throws Exception {
+        assertRetargetedLoopContract("EnhancedForBoxingContractRetarget",
+            clazz("EnhancedForBoxingContractRetarget", """
+                    /*@ normal_behavior
+                      @ requires arr != null;
+                      @ ensures \\result == arr.length;
+                      @ assignable \\nothing;
+                      @*/
+                    public static int m(int[] arr) {
+                        int count = 0;
+
+                        /*@ loop_contract normal_behavior
+                          @ requires arr != null && 0 <= \\index && \\index <= arr.length;
+                          @ requires count == \\index;
+                          @ ensures count == arr.length;
+                          @ assignable \\nothing;
+                          @ decreases arr.length - \\index;
+                          @*/
+                        for (Integer el : arr) {
+                            count++;
+                        }
+
+                        return count;
+                    }
+                    """), dir);
+    }
+
+    @Test
+    void enhancedForUnboxingLoopContractRetargeting(@TempDir Path dir) throws Exception {
+        assertRetargetedLoopContract("EnhancedForUnboxingContractRetarget",
+            clazz("EnhancedForUnboxingContractRetarget", """
+                    /*@ normal_behavior
+                      @ requires arr != null;
+                      @ ensures \\result == arr.length;
+                      @ assignable \\nothing;
+                      @*/
+                    public static int m(Integer[] arr) {
+                        int count = 0;
+
+                        /*@ loop_contract normal_behavior
+                          @ requires arr != null && 0 <= \\index && \\index <= arr.length;
+                          @ requires (\\forall int i; 0 <= i && i < arr.length; arr[i] != null);
+                          @ requires count == \\index;
+                          @ ensures count == arr.length;
+                          @ assignable \\nothing;
+                          @ decreases arr.length - \\index;
+                          @*/
+                        for (int el : arr) {
+                            count++;
+                        }
+
+                        return count;
+                    }
+                    """), dir);
+    }
+
+    private static void assertRetargetedLoopContract(String className, String source, Path dir)
+            throws Exception {
+        Path sub = Files.createDirectories(dir.resolve(className));
+        Path file = sub.resolve(className + ".java");
+        Files.writeString(file, source);
+        KeYEnvironment<?> env = KeYEnvironment.load(file);
+        try {
+            Services services = env.getServices();
+            IProgramMethod pm = env.getProofContracts().stream()
+                    .filter(c -> c.getTarget() instanceof IProgramMethod method
+                            && method.getMethodDeclaration().getName().equals("m"))
+                    .map(c -> (IProgramMethod) c.getTarget())
+                    .findFirst()
+                    .orElseThrow(() -> new AssertionError("no contract for m"));
+            SpecificationRepository repository = services.getSpecificationRepository();
+
+            JavaASTCollector loopCollector =
+                new JavaASTCollector(pm.getBody(), EnhancedFor.class);
+            loopCollector.start();
+            assertEquals(1, loopCollector.getNodes().size());
+            EnhancedFor original = (EnhancedFor) loopCollector.getNodes().get(0);
+            assertEquals(1, repository.getLoopContracts(original).size());
+
+            ExecutionContext ec =
+                KeYJavaASTFactory.executionContext(pm.getContainerType(), pm, null);
+            SVInstantiations svInst = SVInstantiations.EMPTY_SVINSTANTIATIONS.add(
+                PosInProgram.TOP, PosInProgram.TOP, ec, original, services);
+            ProgramElement[] transformedElements =
+                new AutoboxingEnhancedForElimination(original).transform(original, services,
+                    svInst);
+            assertEquals(1, transformedElements.length);
+
+            JavaASTCollector forCollector =
+                new JavaASTCollector(transformedElements[0], For.class);
+            forCollector.start();
+            assertEquals(1, forCollector.getNodes().size());
+            For transformed = (For) forCollector.getNodes().get(0);
+
+            ImmutableSet<LoopContract> retargetedContracts =
+                repository.getLoopContracts(transformed);
+            assertEquals(1, retargetedContracts.size());
+            LoopContract retargeted = retargetedContracts.iterator().next();
+            assertFalse(retargeted.isOnBlock());
+            assertSame(transformed, retargeted.getLoop());
+            assertTrue(repository.getLoopContracts(retargeted.getBlock()).isEmpty());
+
+            LocalVariableDeclaration indexDeclaration =
+                (LocalVariableDeclaration) transformed.getInitializers().get(0);
+            ProgramVariable index =
+                (ProgramVariable) indexDeclaration.getVariables().get(0).getProgramVariable();
+            final TermBuilder tb = services.getTermBuilder();
+            JTerm precondition = retargeted.getPrecondition(
+                services.getTypeConverter().getHeapLDT().getHeap(), services);
+            assertTrue(containsTerm(precondition, term -> term.equals(tb.var(index))));
+            assertFalse(containsTerm(precondition, term -> term.equals(tb.index())));
+        } finally {
+            env.dispose();
+        }
+    }
+
+    private static boolean containsTerm(JTerm term, Predicate<JTerm> predicate) {
+        if (predicate.test(term)) {
+            return true;
+        }
+        for (JTerm sub : term.subs()) {
+            if (containsTerm(sub, predicate)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Test
