@@ -24,3 +24,17 @@ The entry point is `org.key_project.key.cli.Main` (a picocli root command). Subc
 
 All subcommands share the §1 exit-code contract and report every CLI-level error as a single
 line-oriented `KEY_ERROR` on stderr.
+
+The module also provides the standalone replay diagnostic
+`org.key_project.key.cli.replay.ProofReplayDump`:
+
+```bash
+java -cp key.cli/build/libs/key-cli-<version>.jar \
+    org.key_project.key.cli.replay.ProofReplayDump \
+    [--format script|json] [--steps all|interactive] [--output FILE] <proof>
+```
+
+It loads a saved proof and emits either an executable KeY proof script (`rule` commands with
+position/formula matchers and term instantiations; `--steps interactive` keeps only
+`userinteraction` nodes) or the legacy diagnostic JSON of interactive steps. Without flags an
+all-steps script is written to stdout (or to the optional output file).
