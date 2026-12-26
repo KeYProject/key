@@ -50,6 +50,12 @@ public class ResolvedLogicalType
         return Collections.emptySet();
     }
 
+    /**
+     * {@inheritDoc}
+     * <p>
+     * The logical sort of the resolved type is present for every integral primitive type; the
+     * dereference of the (nullable) sort is suppressed with a scoped key.
+     */
     @Override
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public boolean isAssignableBy(ResolvedType type) {
@@ -140,6 +146,10 @@ public class ResolvedLogicalType
     }
 
 
+    /**
+     * The logical sort of the resolved type is present for every integral primitive type; the
+     * dereference of the (nullable) sort is suppressed with a scoped key.
+     */
     @Override
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public boolean isAssignableToPrimitive(ResolvedPrimitiveType primitiveType) {

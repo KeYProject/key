@@ -63,6 +63,15 @@ public class SequentViewSearchBar extends SearchBar {
     private JCheckBox regExpCheckBox;
     private JComboBox<SearchMode> searchModeBox;
 
+    /**
+     * Creates the search bar for the given sequent view.
+     *
+     * <p>
+     * The check-box and mode selection are created later in {@link #createUI()}, which is invoked
+     * from the {@link SearchBar} superclass constructor before {@code this} is fully initialized
+     * (EISOP initialization check on the uninitialized fields), suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "nullness:initialization.fields.uninitialized", "NullAway" })
     public SequentViewSearchBar(SequentView sequentView) {
         this.sequentView = sequentView;
         searchResults = new ArrayList<>();

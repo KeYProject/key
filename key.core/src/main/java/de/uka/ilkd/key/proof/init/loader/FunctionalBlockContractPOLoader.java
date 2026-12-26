@@ -24,6 +24,10 @@ public class FunctionalBlockContractPOLoader implements ProofObligationLoader {
      * @param initConfig The already load {@link InitConfig}.
      * @param properties The settings of the proof obligation to instantiate.
      * @return The instantiated proof obligation.
+     *         <p>
+     *         The contract name of a persisted block-contract obligation is always present in its
+     *         settings; the dereferences of the (nullable) contract name are suppressed with a
+     *         scoped key.
      */
     @Override
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })

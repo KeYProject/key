@@ -82,6 +82,18 @@ public class AssumesSelectionPanel extends JPanel {
 
     private boolean manualMode;
 
+    /**
+     * Creates the assumes-selection panel for the given model.
+     *
+     * <p>
+     * The panel binds its services, lays itself out and builds its cards while the receiver is
+     * still under initialization (EISOP initialization check), including passing the
+     * under-construction receiver to its own {@link BoxLayout}; the effects only take place
+     * after construction completes, and the mediator always provides services while the panel
+     * is in use, suppressed with scoped keys.
+     */
+    @SuppressWarnings({ "method.invocation.invalid",
+        "argument.type.incompatible" })
     public AssumesSelectionPanel(TacletInstantiationModel model, KeYMediator mediator,
             Runnable onChange) {
         this.model = model;
@@ -162,7 +174,9 @@ public class AssumesSelectionPanel extends JPanel {
         }
         JList<AssumesFormulaInstantiation> list = new JList<>(lm) {
             @Override
-            public String getToolTipText(MouseEvent e) {
+            @SuppressWarnings("override.return.invalid")
+            // Swing permits a null tooltip, which means "no tooltip"
+            public @Nullable String getToolTipText(MouseEvent e) {
                 int idx = locationToIndex(e.getPoint());
                 return idx >= 0 ? TmText.htmlTooltip(text(getModel().getElementAt(idx))) : null;
             }

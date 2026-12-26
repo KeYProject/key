@@ -24,6 +24,11 @@ public class SystemInfoAction extends MainWindowAction {
     private static final int TEXT_ROWS = 20;
     private static final int TEXT_COLS = 60;
 
+    /**
+     * The action-configuration setter is called on {@code this} while the receiver is still under
+     * initialization (EISOP initialization check); safe here, suppressed with a scoped key.
+     */
+    @SuppressWarnings("nullness:method.invocation.invalid")
     public SystemInfoAction(MainWindow mainWindow) {
         super(mainWindow);
         setName("System Info");
@@ -83,7 +88,6 @@ public class SystemInfoAction extends MainWindowAction {
             return sb.toString();
         }
     }
-
 
     @SuppressWarnings("finally")
     private String getEnv() {

@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.prover.mt;
 
 import java.nio.file.Path;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.proof.Node;
@@ -34,6 +35,9 @@ import static org.junit.jupiter.api.Assertions.*;
  * candidate reporting depend on which goal indexed a term first), which under multiple workers
  * turns into run-to-run nondeterminism of the proof shape.
  */
+// The settings snapshot is taken in @BeforeAll; the Initialization Checker cannot see the
+// JUnit lifecycle.
+@SuppressWarnings("initialization.static.field.uninitialized")
 public class ParallelProverDeterminismTest {
 
     /**
@@ -73,7 +77,9 @@ public class ParallelProverDeterminismTest {
         ProofSettings.DEFAULT_SETTINGS.loadSettingsFromPropertyString(settingsBaseline);
     }
 
-    private static void restoreProperty(String key, String value) {
+    // the previous value is null when the property was not set before the test
+    @SuppressWarnings("clear.system.property")
+    private static void restoreProperty(String key, @Nullable String value) {
         if (value == null) {
             System.clearProperty(key);
         } else {

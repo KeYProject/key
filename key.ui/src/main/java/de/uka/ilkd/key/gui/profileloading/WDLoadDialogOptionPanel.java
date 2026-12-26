@@ -59,7 +59,6 @@ public class WDLoadDialogOptionPanel implements KeYGuiExtension, KeYGuiExtension
                 Farhad Mehta, and Arsenii Rudich.
                 """;
 
-
         private static final String DESCRIPTION_Y_WD_SEMANTIC = """
                 Complete and along the lines of classical logic, where the
                 order of terms/formulas is irrelevant. This operator is not as

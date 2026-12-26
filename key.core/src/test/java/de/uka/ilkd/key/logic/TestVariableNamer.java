@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.logic;
 
 import java.util.Collections;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.Statement;
@@ -41,6 +42,9 @@ import static de.uka.ilkd.key.java.ast.expression.UnaryAssignment.UnaryAssignmen
 import static org.junit.jupiter.api.Assertions.*;
 
 
+// The final fields are built by helper methods in their initializers; the Initialization
+// Checker cannot model that the helpers only read already-initialized state.
+@SuppressWarnings("initialization.method.invocation.invalid")
 public class TestVariableNamer {
 
 

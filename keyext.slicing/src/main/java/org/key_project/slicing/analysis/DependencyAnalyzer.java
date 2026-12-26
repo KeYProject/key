@@ -592,7 +592,8 @@ public final class DependencyAnalyzer {
     /**
      * Checks whether the two provided nodes can be merged into a single node.
      *
-     * @param apps list of all similar rule applications
+     * @param apps list of all similar rule applications (may contain {@code null} entries for
+     *        steps that have been merged away)
      * @param idxA index of first node in <code>apps</code>
      * @param stepA first node
      * @param stepB second node
@@ -717,7 +718,8 @@ public final class DependencyAnalyzer {
      * Checks whether any proof steps use an input formula consumed by <code>stepA</code> or
      * <code>stepB</code>. In that case, the two steps may not be merged.
      *
-     * @param apps list of all similar apps
+     * @param apps list of all similar apps (may contain {@code null} entries for steps that have
+     *        been merged away)
      * @param idxA index of stepA
      * @param stepA first proof step
      * @param stepB second proof step

@@ -197,6 +197,11 @@ public class SMTObjTranslator implements SMTTranslator {
      */
     private static final boolean GUARD_OVERFLOW = true;
 
+    // the initialization checker cannot follow the helper methods below, which populate the
+    // remaining fields; the helpers are safe as they only fill caches and touch no uninitialized
+    // state of the receiver
+    @SuppressWarnings({ "initialization.method.invocation.invalid",
+        "initialization.fields.uninitialized" })
     public SMTObjTranslator(SMTSettings settings, Services services,
             @Nullable KeYJavaType typeOfClassUnderTest) {
         super();
@@ -1208,7 +1213,8 @@ public class SMTObjTranslator implements SMTTranslator {
             } else if (isFalseConstant(fun, services)) {
                 return SMTTerm.FALSE;
             } else if (fun == services.getTypeConverter().getIntegerLDT().getNeg()) {
-                SMTTerm left = new SMTTermNumber(0, settings.getIntBound(), sorts.get(BINT_SORT));
+                SMTTerm left =
+                    new SMTTermNumber(0, settings.getIntBound(), sorts.get(BINT_SORT));
                 SMTTerm right = translateTerm(term.sub(0));
                 return left.minus(right);
             } else {

@@ -15,6 +15,7 @@ import java.awt.event.KeyEvent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import javax.swing.*;
 import javax.swing.border.Border;
@@ -74,6 +75,17 @@ public class SVInstantiationPanel extends JPanel {
     /** debounce for refreshing the status/preview while typing */
     private @Nullable Timer refreshTimer;
 
+    /**
+     * Creates the schema-variable instantiation panel for the given model.
+     *
+     * <p>
+     * The panel lays itself out, sets its border and builds its rows while the receiver is still
+     * under initialization (EISOP initialization check), including passing the
+     * under-construction receiver to its own {@link BoxLayout}; the effects only take place
+     * after construction completes, suppressed with scoped keys.
+     */
+    @SuppressWarnings({ "method.invocation.invalid",
+        "argument.type.incompatible" })
     public SVInstantiationPanel(TacletInstantiationModel model, KeYMediator mediator,
             Runnable onChange) {
         this.tableModel = model.tableModel();
@@ -252,7 +264,16 @@ public class SVInstantiationPanel extends JPanel {
         });
     }
 
-    private static void insertAtCaret(JTextComponent field, String s) {
+    /**
+     * Inserts text at the caret position of the field.
+     *
+     * <p>
+     * Inserting without special attributes passes {@code null} as the attribute set, which the
+     * document treats as "use the current attributes"; the JDK declares a non-null parameter,
+     * so the deliberate {@code null} is suppressed with a scoped key.
+     */
+    @SuppressWarnings("argument.type.incompatible")
+    private static void insertAtCaret(JTextComponent field, @Nullable String s) {
         if (s == null) {
             return;
         }
@@ -290,6 +311,16 @@ public class SVInstantiationPanel extends JPanel {
         private final Border defaultBorder;
         private boolean expanded;
 
+        /**
+         * Creates an instantiation field.
+         *
+         * <p>
+         * The field configures its tab keys, borders, height and its toggle/edit buttons while
+         * the receiver is still under initialization (EISOP initialization check); the button
+         * actions only fire after construction completes, when the field is fully initialized,
+         * suppressed with a scoped key.
+         */
+        @SuppressWarnings("method.invocation.invalid")
         SvField(String value) {
             area.setText(value);
             area.setFont(TmStyle.mono(area));

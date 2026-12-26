@@ -47,6 +47,11 @@ import org.jspecify.annotations.Nullable;
  *
  * @author lanzinger
  */
+@NullMarked
+// The NodeInfoVisualizer superclass constructor calls the overrides below while the receiver is
+// still under initialization; the constructor javadoc explains the pattern.
+@SuppressWarnings({ "initialization.fields.uninitialized", "method.invocation.invalid",
+    "argument.type.incompatible" })
 public final class OriginTermLabelVisualizer extends NodeInfoVisualizer {
 
     private static final long serialVersionUID = -9190616436091589798L;
@@ -107,6 +112,10 @@ public final class OriginTermLabelVisualizer extends NodeInfoVisualizer {
      *
      * @see #updateNodeLink()
      */
+    // the action body only runs after construction, but the EISOP initialization check treats the
+    // enclosing instance and the still-unassigned fields as uninitialized; the null option array
+    // asks Swing for the default Yes/No buttons, suppressed with scoped keys
+    @SuppressWarnings({ "method.invocation.invalid", "argument.type.incompatible" })
     private final Action nodeLinkAction = new AbstractAction() {
         private static final long serialVersionUID = -5322782759362752086L;
 
@@ -137,6 +146,11 @@ public final class OriginTermLabelVisualizer extends NodeInfoVisualizer {
 
     /**
      * Listens to rule application to call {@link #updateNodeLink()}.
+     * <p>
+     * The lambda invokes {@link #updateNodeLink()} on the receiver while the field is being
+     * initialized (EISOP initialization check); the listener only fires after construction
+     * completes, suppressed with a scoped key. The field is nulled in {@link #dispose()} to
+     * release the reference.
      */
     @SuppressWarnings("method.invocation.invalid")
     private @Nullable RuleAppListener ruleAppListener = event -> updateNodeLink();
@@ -144,7 +158,10 @@ public final class OriginTermLabelVisualizer extends NodeInfoVisualizer {
     /**
      * Listens to changes to the proof to call {@link #updateNodeLink()}.
      */
-    private ProofTreeListener proofTreeListener = new ProofTreeAdapter() {
+    // the listener only fires after construction, which the EISOP initialization check cannot see
+    // from this field initializer
+    @SuppressWarnings("method.invocation.invalid")
+    private @Nullable ProofTreeListener proofTreeListener = new ProofTreeAdapter() {
 
         @Override
         public void proofStructureChanged(ProofTreeEvent e) {
@@ -170,7 +187,10 @@ public final class OriginTermLabelVisualizer extends NodeInfoVisualizer {
     /**
      * Listens to changes to the proof to call {@link #updateNodeLink()}.
      */
-    private ProofDisposedListener proofDisposedListener = new ProofDisposedListener() {
+    // the listener only fires after construction, which the EISOP initialization check cannot see
+    // from this field initializer
+    @SuppressWarnings("method.invocation.invalid")
+    private @Nullable ProofDisposedListener proofDisposedListener = new ProofDisposedListener() {
 
         @Override
         public void proofDisposing(ProofDisposedEvent e) {}
@@ -181,14 +201,20 @@ public final class OriginTermLabelVisualizer extends NodeInfoVisualizer {
         }
     };
 
-    /** services */
-    private Services services;
+    /**
+     * Services are only available while the visualizer is alive; the field is nulled in
+     * {@link #dispose()} to release the reference.
+     */
+    private @Nullable Services services;
 
     /** The position of the term being shown in this window. */
     private @Nullable PosInOccurrence termPio;
 
-    /** The sequent containing the term being shown in this window. */
-    private Sequent sequent;
+    /**
+     * The sequent containing the term being shown in this window; nulled in {@link #dispose()}
+     * to release the reference.
+     */
+    private @Nullable Sequent sequent;
 
     /**
      * Creates a new {@link OriginTermLabelVisualizer}.
@@ -197,6 +223,11 @@ public final class OriginTermLabelVisualizer extends NodeInfoVisualizer {
      * @param node the node representing the proof state for which the term's origins shall be
      *        visualized.
      * @param services services.
+     *        <p>
+     *        The constructor leaves {@code view}, {@code tree} and {@code nodeLinkButton} unset
+     *        until
+     *        the private init methods run and configures visible components while the receiver is
+     *        still under initialization (EISOP initialization check), suppressed with scoped keys.
      */
     public OriginTermLabelVisualizer(@Nullable PosInOccurrence pos, Node node,
             Services services) {
@@ -282,6 +313,8 @@ public final class OriginTermLabelVisualizer extends NodeInfoVisualizer {
 
         view.removeUserSelectionHighlight();
 
+        // These fields are only nulled to release the references once the visualizer is
+        // disposed; no code path reads them afterwards.
         ruleAppListener = null;
         proofTreeListener = null;
         proofDisposedListener = null;
@@ -703,7 +736,14 @@ public final class OriginTermLabelVisualizer extends NodeInfoVisualizer {
         private InitialPositionTable posTable = new InitialPositionTable();
         private final Node node;
 
-        TermView(PosInOccurrence pos, Node node,
+        /**
+         * The view configures itself with printer and filter calls while the receiver is still
+         * under initialization (EISOP initialization check); the effects only take place after
+         * construction completes, suppressed with a scoped key. Services can only be {@code null}
+         * after the visualizer was disposed.
+         */
+        @SuppressWarnings("method.invocation.invalid")
+        TermView(@Nullable PosInOccurrence pos, Node node,
                 MainWindow mainWindow) {
             super(mainWindow);
             this.node = node;
@@ -730,6 +770,15 @@ public final class OriginTermLabelVisualizer extends NodeInfoVisualizer {
             return pio == null ? null : PosInSequent.createCfmaPos(pio);
         }
 
+        /**
+         * Returns the tool tip text for the given event.
+         *
+         * <p>
+         * No tool tip is shown when the position does not lie on a formula, reported as
+         * {@code null}; the JDK declares a non-null return although {@code null} is how
+         * {@link ToolTipManager} disables a tool tip, suppressed with a scoped key.
+         */
+        @SuppressWarnings("override.return.invalid")
         @Override
         public @Nullable String getToolTipText(MouseEvent event) {
             PosInSequent pis = getPosInSequent(event.getPoint());

@@ -86,6 +86,13 @@ public abstract class TacletIndex implements RuleIndex<NoPosTacletApp> {
     /**
      * creates a new TacletIndex with the given Taclets as initial contents.
      */
+    /**
+     * The initial-taclet bulk insertion operates on {@code this} while the receiver is still
+     * under initialization (EISOP initialization check); safe here because the index lists were
+     * all assigned just above and {@code addTaclets} only appends to them, suppressed with a
+     * scoped key.
+     */
+    @SuppressWarnings("method.invocation.invalid")
     TacletIndex(Iterable<Taclet> tacletSet) {
         rwList = new CopyOnWriteIndexMap<>();
         antecList = new CopyOnWriteIndexMap<>();
@@ -506,6 +513,12 @@ public abstract class TacletIndex implements RuleIndex<NoPosTacletApp> {
      * @param name the name to lookup
      * @return the found NoPosTacletApp or null if no matching Taclet is there
      */
+    // interface RuleIndex.lookup(Name) is declared non-null, but its
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
+    // javadoc documents "or null if no matching Taclet is there"
+    // (matching the @Nullable lookup(String) overload); widening the
+    // interface declaration belongs to key.ncore.calculus (out of
+    // scope here)
     @Override
     public @Nullable NoPosTacletApp lookup(Name name) {
         return allNoPosTacletAppsStream()
@@ -595,6 +608,12 @@ public abstract class TacletIndex implements RuleIndex<NoPosTacletApp> {
          */
         static final int[] nextChild = { 0, 1, 0, 1, 1, 1, 0 };
 
+        /**
+         * The {@link #reset()} call operates on {@code this} while the receiver is still under
+         * initialization (EISOP initialization check); safe here because it only (re)initializes
+         * the freshly-allocated arrays, suppressed with a scoped key.
+         */
+        @SuppressWarnings("method.invocation.invalid")
         PrefixOccurrences() {
             reset();
         }

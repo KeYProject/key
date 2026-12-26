@@ -17,6 +17,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Stream;
@@ -183,7 +184,8 @@ public final class FeatureStatelessnessLintTest {
         if (!Files.isDirectory(classesRoot)) {
             throw new IllegalStateException("expected a classes directory, got: " + classesRoot);
         }
-        // the strategy machinery lives in key.core and in key.ncore.calculus; scan both class roots
+        // the strategy machinery lives in key.core and in key.ncore.calculus; scan both class
+        // roots. The layout is fixed (key.core/build/classes/java/main), so every parent exists.
         final List<Path> roots = new ArrayList<>();
         roots.add(classesRoot);
         final Path buildDir = Objects.requireNonNull(classesRoot.getParent(),

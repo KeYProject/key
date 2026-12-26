@@ -36,6 +36,7 @@ import de.uka.ilkd.key.proof.ProofEvent;
 import de.uka.ilkd.key.proof.RuleAppListener;
 import de.uka.ilkd.key.proof.event.ProofDisposedEvent;
 import de.uka.ilkd.key.proof.event.ProofDisposedListener;
+import de.uka.ilkd.key.proof.proofevent.RuleAppInfo;
 import de.uka.ilkd.key.proof.reference.ClosedBy;
 import de.uka.ilkd.key.proof.reference.CopyReferenceResolver;
 import de.uka.ilkd.key.proof.reference.ReferenceSearcher;
@@ -71,7 +72,7 @@ public class CachingExtension
     private static final Logger LOGGER = LoggerFactory.getLogger(CachingExtension.class);
 
     /**
-     * The mediator.
+     * The mediator, set in {@link #preInit}.
      */
     private @Nullable KeYMediator mediator;
     /**

@@ -25,6 +25,7 @@ import de.uka.ilkd.key.gui.extension.api.KeYGuiExtension;
 import de.uka.ilkd.key.gui.extension.impl.KeYGuiExtensionFacade;
 import de.uka.ilkd.key.gui.notification.events.GeneralFailureEvent;
 import de.uka.ilkd.key.gui.utilities.Cached;
+import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.pp.*;
 import de.uka.ilkd.key.proof.Node;
 import de.uka.ilkd.key.settings.ProofIndependentSettings;
@@ -151,6 +152,14 @@ public abstract class SequentView extends JEditorPane {
     private @Nullable Range userSelectionHighlightRange = null;
     private @Nullable PosInSequent userSelectionHighlightPis = null;
 
+    /**
+     * The window configuration below operates on {@code this} while the receiver is still under
+     * initialization (EISOP initialization check): the method calls and the {@code this}-passing
+     * constructor arguments only take effect after construction completes or are deferred into
+     * listeners, suppressed with scoped keys.
+     */
+    @SuppressWarnings({ "nullness:method.invocation.invalid",
+        "nullness:argument.type.incompatible", "nullness:assignment.type.incompatible" })
     protected SequentView(MainWindow mainWindow) {
         this.mainWindow = mainWindow;
 
@@ -213,6 +222,12 @@ public abstract class SequentView extends JEditorPane {
         Config.DEFAULT.removeConfigChangeListener(configChangeListener);
     }
 
+    /**
+     * {@code JComponent.getToolTipText(MouseEvent)} may legitimately return {@code null} per its
+     * Javadoc contract; the annotated JDK shipped with the nullness checker declares a non-null
+     * return type, so the {@code @Nullable} override needs a scoped suppression.
+     */
+    @SuppressWarnings("nullness:override.return.invalid")
     @Override
     public @Nullable String getToolTipText(MouseEvent event) {
         if (!ProofIndependentSettings.DEFAULT_INSTANCE.getViewSettings()
@@ -349,6 +364,9 @@ public abstract class SequentView extends JEditorPane {
 
     /**
      * Get the PosInSequent object for the last observed and highlighted mouse position.
+     *
+     * @return the position, or {@code null} if the last observed mouse position does not map to
+     *         a position in the displayed sequent
      */
     public @Nullable PosInSequent getLastPosInSequent() {
         if (lastMousePosition.equals(OUTSIDE_MOUSE_POSITION)) {
@@ -651,7 +669,7 @@ public abstract class SequentView extends JEditorPane {
     }
 
     /**
-     * @param point a point.
+     * @param point a point, or {@code null} to ask whether no highlight is active.
      * @return {@code true} if and only if the argument points to the user selection.
      * @see #setUserSelectionHighlight(PosInSequent)
      * @see #setUserSelectionHighlight(Point)
@@ -685,7 +703,6 @@ public abstract class SequentView extends JEditorPane {
             LOGGER.debug("Error while setting permanent highlight", e);
         }
     }
-
 
     public void highlight(Point p) {
         if (p == null) {

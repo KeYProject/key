@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.gui.actions.useractions;
 
 import de.uka.ilkd.key.core.KeYMediator;
+import de.uka.ilkd.key.proof.Goal;
 import de.uka.ilkd.key.proof.Proof;
 
 import org.key_project.prover.sequent.PosInOccurrence;
@@ -34,7 +35,6 @@ public class FocussedAutoModeUserAction extends ProofModifyingUserAction {
         super(mediator, proof);
         this.focus = focus;
     }
-
 
     @Override
     public String name() {

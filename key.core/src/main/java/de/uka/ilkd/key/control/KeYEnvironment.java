@@ -7,6 +7,7 @@ package de.uka.ilkd.key.control;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Properties;
 import java.util.function.Consumer;
 
@@ -225,7 +226,7 @@ public class KeYEnvironment<U extends UserInterfaceControl> implements AutoClose
      * Loads the given location and returns all required references as {@link KeYEnvironment}. The
      * {@code MainWindow} is not involved in the whole process.
      *
-     * @param profile The {@link Profile} to use.
+     * @param profile The {@link Profile} to use, or {@code null} to use the default profile.
      * @param location The location to load.
      * @param classPaths The class path entries to use.
      * @param bootClassPath The boot class path to use.
@@ -249,7 +250,7 @@ public class KeYEnvironment<U extends UserInterfaceControl> implements AutoClose
      * Loads the given location and returns all required references as {@link KeYEnvironment}. The
      * {@code MainWindow} is not involved in the whole process.
      *
-     * @param profile The {@link Profile} to use.
+     * @param profile The {@link Profile} to use, or {@code null} to use the default profile.
      * @param location The location to load.
      * @param classPaths The class path entries to use.
      * @param bootClassPath The boot class path to use.
@@ -280,7 +281,7 @@ public class KeYEnvironment<U extends UserInterfaceControl> implements AutoClose
      * Loads the given location and returns all required references as {@link KeYEnvironment}. The
      * {@code MainWindow} is not involved in the whole process.
      *
-     * @param profile The {@link Profile} to use.
+     * @param profile The {@link Profile} to use, or {@code null} to use the default profile.
      * @param location The location to load.
      * @param classPaths The class path entries to use.
      * @param bootClassPath The boot class path to use.

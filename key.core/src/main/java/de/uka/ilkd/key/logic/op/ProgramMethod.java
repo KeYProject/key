@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.logic.op;
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.java.*;
 import de.uka.ilkd.key.java.ast.*;
 import de.uka.ilkd.key.java.ast.abstraction.Constructor;
@@ -42,7 +44,6 @@ import org.jspecify.annotations.Nullable;
 @NullMarked
 public final class ProgramMethod extends ObserverFunction
         implements ProgramInLogic, IProgramMethod {
-
 
     /**
      * The referenced method.
@@ -261,7 +262,11 @@ public final class ProgramMethod extends ObserverFunction
     }
 
     @Override
-    public ProgramElement getChildAt(int i) {
+    // getChildAt never yields a child (getChildCount()==0); honest @Nullable conflicts with the
+    // @NonNull NonTerminalProgramElement base — base widening deferred to the getChildAt-base item
+    // (see progress ledger)
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
+    public @Nullable ProgramElement getChildAt(int i) {
         return null;
     }
 

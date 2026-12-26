@@ -6,6 +6,7 @@ package de.uka.ilkd.key.smt;
 
 import java.util.Collection;
 import java.util.LinkedList;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.JTerm;
@@ -64,6 +65,12 @@ public class SMTProblem {
         return solvers;
     }
 
+    /**
+     * The term conversion operates on {@code this} while the receiver is still under
+     * initialization (EISOP initialization check); safe here because it only reads the
+     * {@link #goal} assigned just above, suppressed with a scoped key.
+     */
+    @SuppressWarnings("method.invocation.invalid")
     public SMTProblem(Goal goal) {
         this.goal = goal;
         this.node = goal.node();

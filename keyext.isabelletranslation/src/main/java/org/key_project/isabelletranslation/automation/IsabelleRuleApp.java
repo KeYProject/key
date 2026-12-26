@@ -34,6 +34,14 @@ public class IsabelleRuleApp extends AbstractExternalSolverRuleApp<IsabelleRule>
         this(rule, pio, ifInsts, successfulSolverName, "Isabelle: " + successfulSolverName);
     }
 
+    /**
+     * The {@code pio} argument may be {@code null} at runtime ("apply without a specific proof
+     * position", the whole built-in-rule-app hierarchy stores it in a {@code @Nullable} field,
+     * see {@link de.uka.ilkd.key.rule.AbstractBuiltInRuleApp#posInOccurrence()}); the
+     * {@link AbstractExternalSolverRuleApp} constructor cannot express this, suppressed with a
+     * scoped key.
+     */
+    @SuppressWarnings("nullness:argument.type.incompatible")
     private IsabelleRuleApp(IsabelleRule rule, @Nullable PosInOccurrence pio,
             ImmutableList<PosInOccurrence> ifInsts, String successfulSolverName, String title) {
         super(rule, pio, ifInsts, successfulSolverName, title);
@@ -52,6 +60,8 @@ public class IsabelleRuleApp extends AbstractExternalSolverRuleApp<IsabelleRule>
 
     @Override
     public IsabelleRuleApp tryToInstantiate(Goal goal) {
+        // the position is optional for built-in rules (pio is @Nullable) and
+        // IsabelleRule.createApp accepts it as such
         IsabelleRuleApp app = IsabelleRule.INSTANCE.createApp(pio, goal.proof().getServices());
         Sequent seq = goal.sequent();
         List<PosInOccurrence> ifInsts = new ArrayList<>();

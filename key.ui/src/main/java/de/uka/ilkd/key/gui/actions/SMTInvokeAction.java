@@ -45,6 +45,11 @@ public class SMTInvokeAction extends MainWindowAction {
      * @param solverUnion the solvers/solver types to be started by this action
      * @param mainWindow the main window this action belongs to
      */
+    /**
+     * The action-configuration setter is called on {@code this} while the receiver is still under
+     * initialization (EISOP initialization check); safe here, suppressed with a scoped key.
+     */
+    @SuppressWarnings("nullness:method.invocation.invalid")
     public SMTInvokeAction(SolverTypeCollection solverUnion, MainWindow mainWindow) {
         super(mainWindow);
         this.mediator = mainWindow.getMediator();

@@ -19,6 +19,7 @@ package de.uka.ilkd.key.java.transformations.pipeline;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -80,6 +81,11 @@ public class ConstructorNormalformBuilder extends JavaTransformerAbstract {
      *        the TypeDeclaration<?> where the cons is declared
      * @param cons
      *        the Constructor to be transformed
+     *        <p>
+     *        The parameter list of a constructor call is present once the explicit and implicit
+     *        parameters were combined; the dereference of the (nullable) parameter list is
+     *        suppressed
+     *        with a scoped key.
      */
     @SuppressWarnings("dereference.of.nullable")
     private void normalform(ClassOrInterfaceDeclaration cd, ConstructorDeclaration cons) {

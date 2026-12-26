@@ -29,7 +29,7 @@ public class Return extends ExpressionJumpStatement {
      * Expression jump statement.
      *
      * @param expr
-     *        an Expression used to jump
+     *        an Expression used to jump, or {@code null} for a bare {@code return;}
      */
     public Return(@Nullable Expression expr) {
         super(expr);

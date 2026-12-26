@@ -373,6 +373,13 @@ public class Configuration {
         return getSection(name);
     }
 
+    /**
+     * The value may legitimately be {@code null}: this public API deliberately accepts an absent
+     * value which is stored as {@code null} in the backing map, and the typed accessors treat a
+     * {@code null} value like a missing entry. The map's value type stays non-null for those
+     * accessors, hence the scoped suppression on the {@link Map#put} call.
+     */
+    @SuppressWarnings("argument.type.incompatible")
     public @Nullable Object set(String name, @Nullable Object obj) {
         return data.put(name, obj);
     }
@@ -409,6 +416,11 @@ public class Configuration {
         return set(name, (Object) Arrays.asList(seq));
     }
 
+    /**
+     * The map view carries {@code @KeyFor} annotations on its keys which the declared return
+     * type does not; the difference is suppressed with a scoped key.
+     */
+    @SuppressWarnings("return.type.incompatible")
     public Set<Map.Entry<String, Object>> getEntries() {
         return data.entrySet();
     }
@@ -454,6 +466,11 @@ public class Configuration {
     }
 
     /// Returns the set of known keys
+    /**
+     * The key view carries {@code @KeyFor} annotations on its elements which the declared return
+     * type does not; the difference is suppressed with a scoped key.
+     */
+    @SuppressWarnings("return.type.incompatible")
     public Set<String> keys() {
         return this.data.keySet();
     }
@@ -525,7 +542,11 @@ public class Configuration {
             return this;
         }
 
-        public ConfigurationWriter printValue(Object value) {
+        /**
+         * A {@code null} value is serialized as the literal {@code "null"}, see the final branch; a
+         * map entry or collection element may legitimately be absent.
+         */
+        public ConfigurationWriter printValue(@Nullable Object value) {
             if (value instanceof String) {
                 // TODO What about '"' inside value?
                 out.format("\"%s\"", value);

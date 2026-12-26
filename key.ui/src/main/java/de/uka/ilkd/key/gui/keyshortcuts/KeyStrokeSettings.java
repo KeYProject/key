@@ -121,6 +121,14 @@ public class KeyStrokeSettings extends AbstractPropertiesSettings {
         // defineDefault(HelpFacade.ACTION_OPEN_HELP.getClass(), KeyEvent.VK_F1, 0);
     }
 
+    /**
+     * {@code save()} and the shutdown-hook method reference receive {@code this} while it is
+     * still under initialization (EISOP initialization check); the settings properties are
+     * already assigned by {@code super(...)} so the calls only touch initialized state, and the
+     * shutdown hook thread only fires after construction, suppressed with scoped keys.
+     */
+    @SuppressWarnings({ "nullness:method.invocation.invalid",
+        "nullness:methodref.receiver.bound.invalid" })
     private KeyStrokeSettings(Properties init) {
         super(""); // no category, separate file
         this.properties.putAll(DEFAULT_KEYSTROKES);
@@ -133,6 +141,12 @@ public class KeyStrokeSettings extends AbstractPropertiesSettings {
         Runtime.getRuntime().addShutdownHook(new Thread(this::save));
     }
 
+    /**
+     * See the {@code KeyStrokeSettings(Properties)} constructor; additionally {@code readSettings}
+     * operates on the already-initialized properties, suppressed with scoped keys.
+     */
+    @SuppressWarnings({ "nullness:method.invocation.invalid",
+        "nullness:methodref.receiver.bound.invalid" })
     public KeyStrokeSettings(Configuration config) {
         super("");
         this.properties.putAll(DEFAULT_KEYSTROKES);

@@ -35,6 +35,11 @@ public abstract class AbstractEnvInput implements EnvInput {
     // constructors
     // -------------------------------------------------------------------------
 
+    /**
+     * The {@link InitConfig} is bound later by the loader via {@link #setInitConfig(InitConfig)}
+     * once the environment is built; the difference is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "initialization.fields.uninitialized" })
     protected AbstractEnvInput(String name, @Nullable Path javaPath,
             List<Path> classPath,
             @Nullable Path bootClassPath,

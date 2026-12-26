@@ -5,11 +5,13 @@
 package de.uka.ilkd.key.pp;
 
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.equality.RenamingTermProperty;
 import de.uka.ilkd.key.nparser.KeyIO;
+import de.uka.ilkd.key.proof.Proof;
 
 import org.key_project.logic.Choice;
 
@@ -25,6 +27,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * @author Mattias Ulbrich
  */
 
+// The printer and the services are created in @BeforeAll; the Initialization Checker
+// cannot see the JUnit lifecycle.
+@SuppressWarnings("initialization.static.field.uninitialized")
 public class FinalPrinterTest {
 
     public static final Choice WITHOUT_FINAL = new Choice("finalFields", "onHeap");
@@ -38,6 +43,8 @@ public class FinalPrinterTest {
     }
 
     @AfterAll
+    // io is released after all tests and never read again
+    @SuppressWarnings({ "NullAway", "assignment.type.incompatible" })
     public static void tearDown() {
         io = null;
     }

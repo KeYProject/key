@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.speclang;
 
 import java.nio.file.Path;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.JavaInfo;
 import de.uka.ilkd.key.java.Services;
@@ -34,6 +35,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  *
  * @author Wolfram Pfeifer
  */
+// JUnit creates the test state before the tests run; the Initialization Checker cannot
+// see that lifecycle.
+@SuppressWarnings("initialization.field.uninitialized")
 public class ContractFactoryTest {
     /**
      * the filename of the key file which is needed to create Services and JavaInfo
@@ -45,12 +49,14 @@ public class ContractFactoryTest {
     private JavaInfo javaInfo;
 
     /** services needed for translation */
+    @SuppressWarnings("NullAway") // assigned in setUp() before any test reads it
     private Services services;
 
     /** service for JML translation */
     private PreParser preParser;
 
     /** context information needed for JmlIO/parser */
+    @SuppressWarnings("NullAway") // assigned in setUp() before any test reads it
     private KeYJavaType testClassType;
 
     /**

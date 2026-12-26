@@ -11,6 +11,7 @@ import de.uka.ilkd.key.rule.RewriteTaclet;
 import org.key_project.logic.ChoiceExpr;
 import org.key_project.logic.Name;
 import org.key_project.logic.op.sv.SchemaVariable;
+import org.key_project.prover.rules.ApplicationRestriction;
 import org.key_project.prover.rules.Rule;
 import org.key_project.prover.rules.RuleSet;
 import org.key_project.prover.rules.TacletAnnotation;
@@ -69,6 +70,19 @@ public class InfFlowContractAppTaclet extends RewriteTaclet {
             choices, surviveSymbExec, tacletAnnotations);
     }
 
+    /**
+     * The abstract declaration in the prover Taclet root declares
+     * {@code createAndInitializeExecutor} with an {@code @UnderInitialization}
+     * receiver, while the intermediate RewriteTaclet override (which is not
+     * annotated) has an initialized implicit receiver. An explicit receiver on
+     * this override cannot satisfy both: javac requires the concrete class
+     * receiver (making EISOP report a mismatch with the initialized
+     * intermediate), while an inherited default receiver mismatches the
+     * under-initialized root declaration. The executor is constructed and
+     * assigned exactly like RewriteTaclet does after all fields the executor
+     * reads are set, so the receiver state carries no nullness risk.
+     */
+    @SuppressWarnings("override.receiver.invalid")
     @Override
     @EnsuresNonNull("executor")
     protected void createAndInitializeExecutor() {

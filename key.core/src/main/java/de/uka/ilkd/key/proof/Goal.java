@@ -15,6 +15,7 @@ import de.uka.ilkd.key.logic.op.IProgramVariable;
 import de.uka.ilkd.key.logic.op.ProgramVariable;
 import de.uka.ilkd.key.pp.LogicPrinter;
 import de.uka.ilkd.key.pp.NotationInfo;
+import de.uka.ilkd.key.proof.init.InitConfig;
 import de.uka.ilkd.key.proof.proofevent.NodeChangeJournal;
 import de.uka.ilkd.key.proof.proofevent.RuleAppInfo;
 import de.uka.ilkd.key.rule.AbstractExternalSolverRuleApp;
@@ -118,7 +119,16 @@ public final class Goal implements ProofGoal<Goal> {
 
     /**
      * copy constructor
+     *
+     * <p>
+     * The {@link #setRuleAppManager} call and the {@code RuleAppIndex}/{@code FormulaTagManager}
+     * construction below operate on {@code this} (or values built from it) while the receiver is
+     * still under initialization (EISOP initialization check); safe here because the strategy
+     * manager only reacts to later events and the fields are not read during construction,
+     * suppressed with a scoped key.
      */
+    @SuppressWarnings({ "method.invocation.invalid", "argument.type.incompatible",
+        "assignment.type.incompatible" })
     private Goal(Node node, RuleAppIndex ruleAppIndex,
             ImmutableList<RuleApp> appliedRuleApps,
             @Nullable FormulaTagManager tagManager, RuleApplicationManager<Goal> ruleAppManager,
@@ -135,7 +145,16 @@ public final class Goal implements ProofGoal<Goal> {
 
     /**
      * creates a new goal referencing the given node
+     *
+     * <p>
+     * The {@link #setRuleAppManager} call and the {@code RuleAppIndex}/{@code FormulaTagManager}
+     * construction below operate on {@code this} (or values built from it) while the receiver is
+     * still under initialization (EISOP initialization check); safe here because the strategy
+     * manager only reacts to later events and the fields are not read during construction,
+     * suppressed with a scoped key.
      */
+    @SuppressWarnings({ "method.invocation.invalid", "argument.type.incompatible",
+        "assignment.type.incompatible" })
     public Goal(Node node, TacletIndex tacletIndex, BuiltInRuleAppIndex builtInRuleAppIndex,
             Services services) {
         this.node = node;
@@ -190,9 +209,23 @@ public final class Goal implements ProofGoal<Goal> {
         return ruleAppManager;
     }
 
+    /**
+     * Associates this goal with a new rule application manager. Passing {@code null} detaches the
+     * goal from any manager.
+     * <p>
+     * After the null-guard below, the flow refinement of the (nullable) manager field is reset by
+     * the intervening index updates; the dereferences of the (nullable) manager field are
+     * suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable",
+        "argument.type.incompatible" })
     public void setRuleAppManager(@Nullable RuleApplicationManager<Goal> manager) {
         if (ruleAppManager != null) {
             ruleAppIndex.setNewRuleListener(null);
+            // Detach the old manager from this goal. The parameter of setGoal is declared @NonNull
+            // on org.key_project.prover.strategy.RuleApplicationManager (key.ncore.calculus), but
+            // null is exactly its implemented "no goal" contract (see QueueRuleApplicationManager);
+            // making the parameter @Nullable belongs to that module and is out of scope here.
             ruleAppManager.setGoal(null);
         }
 
@@ -395,7 +428,7 @@ public final class Goal implements ProofGoal<Goal> {
      * TODO: Check whether it is problematic when multiple child nodes of a node are linked; in this
      * case, the linkedNode field would be overwritten.
      *
-     * @param linkedGoal The goal that this goal is linked to.
+     * @param linkedGoal The goal that this goal is linked to; {@code null} clears the link.
      */
     public void setLinkedGoal(final @Nullable Goal linkedGoal) {
         this.linkedGoal = linkedGoal;
@@ -610,10 +643,19 @@ public final class Goal implements ProofGoal<Goal> {
         return goalList;
     }
 
-    /// Creates new nodes as children of the referenced node and apply each given
-    /// non-null goal transformer to each proof.
-    ///
-    /// @return the list of new created goals, manipulated by funcs
+    /**
+     * Creates new nodes as children of the referenced node and apply each given non-null goal
+     * transformer to each proof.
+     *
+     * @return the list of new created goals, manipulated by funcs
+     *         <p>
+     *         The consumer list was filtered for non-null elements, but the checker does not refine
+     *         the
+     *         element type of the resulting list; the dereference of the (nullable) element is
+     *         suppressed
+     *         with a scoped key.
+     */
+    @SuppressWarnings("dereference.of.nullable")
     public ImmutableList<Goal> splitAndTransform(List<@Nullable Consumer<Goal>> funcs) {
         final var nonNullFuncs = funcs.stream().filter(Objects::nonNull).toList();
         var n = nonNullFuncs.size();

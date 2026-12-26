@@ -72,6 +72,12 @@ public abstract class AbstractBlastingMacro extends StrategyProofMacro {
         return super.applyTo(uic, proof, goals, posInOcc, listener);
     }
 
+    /**
+     * The heap LDT is always registered in the {@link Services} of a fully initialized KeY
+     * environment (see {@link de.uka.ilkd.key.java.TypeConverter#getHeapLDT()}); the dereference is
+     * suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     protected void addInvariantFormula(Goal goal) {
         Sort nullSort = goal.proof().getServices().getTypeConverter().getHeapLDT().getNull().sort();
 
@@ -109,6 +115,12 @@ public abstract class AbstractBlastingMacro extends StrategyProofMacro {
         return false;
     }
 
+    /**
+     * The heap LDT is always registered in the {@link Services} of a fully initialized KeY
+     * environment (see {@link de.uka.ilkd.key.java.TypeConverter#getHeapLDT()}); the dereference is
+     * suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private List<SequentFormula> createFormulae(Services services,
             Set<Sort> sorts) {
         List<SequentFormula> result = new LinkedList<>();

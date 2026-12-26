@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.rule;
 
 import java.util.Collections;
+import java.util.Objects;
 import java.util.Set;
 
 import de.uka.ilkd.key.java.Services;
@@ -237,6 +238,10 @@ public class PosTacletApp extends TacletApp {
         return pos;
     }
 
+    /**
+     * Compares this application for equality with the given object, including the occurrence
+     * position.
+     */
     @Override
     public boolean equals(@Nullable Object o) {
         if (!super.equals(o)) {
@@ -248,6 +253,10 @@ public class PosTacletApp extends TacletApp {
         return other.posInOccurrence().equals(posInOccurrence());
     }
 
+    /**
+     * The occurrence position of a positioned application is non-null after the closure of this
+     * app.
+     */
     @Override
     public int hashCode() {
         return super.hashCode() + 13 * posInOccurrence().hashCode();

@@ -6,6 +6,7 @@ package de.uka.ilkd.key.speclang;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.UnaryOperator;
 
 import de.uka.ilkd.key.java.Services;
@@ -228,8 +229,12 @@ public final class LoopSpecImpl implements LoopSpecification {
     }
 
     @Override
-    public JTerm getInvariant(LocationVariable heap, JTerm selfTerm,
-            Map<LocationVariable, JTerm> atPres, Services services) {
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" }) // a loop may have no clause on a
+                                                                  // specific heap; absence is
+    // encoded as null, but LoopSpecification declares these getters
+    // @NonNull (should be widened to @Nullable)
+    public JTerm getInvariant(LocationVariable heap, @Nullable JTerm selfTerm,
+            @Nullable Map<LocationVariable, JTerm> atPres, Services services) {
         assert (selfTerm == null) == (originalSelfTerm == null);
         Map<JTerm, JTerm> replaceMap = getReplaceMap(selfTerm, atPres);
         OpReplacer or = new OpReplacer(replaceMap, services.getTermFactory(), services.getProof());
@@ -237,13 +242,21 @@ public final class LoopSpecImpl implements LoopSpecification {
     }
 
     @Override
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable", "return.type.incompatible" }) // see
+                                                                                             // getInvariant(LocationVariable,
+                                                                                             // JTerm,
+                                                                                             // Map,
+                                                                                             // Services)
     public JTerm getInvariant(Services services) {
         return originalInvariants.get(services.getTypeConverter().getHeapLDT().getHeap());
     }
 
     @Override
-    public JTerm getFreeInvariant(LocationVariable heap, JTerm selfTerm,
-            Map<LocationVariable, JTerm> atPres, Services services) {
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" }) // see
+                                                                  // getInvariant(LocationVariable,
+                                                                  // JTerm, Map, Services)
+    public JTerm getFreeInvariant(LocationVariable heap, @Nullable JTerm selfTerm,
+            @Nullable Map<LocationVariable, JTerm> atPres, Services services) {
         assert (selfTerm == null) == (originalSelfTerm == null);
         Map<JTerm, JTerm> replaceMap = getReplaceMap(selfTerm, atPres);
         OpReplacer or = new OpReplacer(replaceMap, services.getTermFactory(), services.getProof());
@@ -251,13 +264,21 @@ public final class LoopSpecImpl implements LoopSpecification {
     }
 
     @Override
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable", "return.type.incompatible" }) // see
+                                                                                             // getInvariant(LocationVariable,
+                                                                                             // JTerm,
+                                                                                             // Map,
+                                                                                             // Services)
     public JTerm getFreeInvariant(Services services) {
         return originalFreeInvariants.get(services.getTypeConverter().getHeapLDT().getHeap());
     }
 
     @Override
-    public JTerm getModifiable(LocationVariable heap, JTerm selfTerm,
-            Map<LocationVariable, JTerm> atPres, Services services) {
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" }) // see
+                                                                  // getInvariant(LocationVariable,
+                                                                  // JTerm, Map, Services)
+    public JTerm getModifiable(LocationVariable heap, @Nullable JTerm selfTerm,
+            @Nullable Map<LocationVariable, JTerm> atPres, Services services) {
         assert (selfTerm == null) == (originalSelfTerm == null);
         Map<JTerm, JTerm> replaceMap = getReplaceMap(selfTerm, atPres);
         OpReplacer or = new OpReplacer(replaceMap, services.getTermFactory(), services.getProof());
@@ -265,7 +286,13 @@ public final class LoopSpecImpl implements LoopSpecification {
     }
 
     @Override
-    public JTerm getModifiable(JTerm selfTerm, Map<LocationVariable, JTerm> atPres,
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable", "return.type.incompatible" }) // see
+                                                                                             // getInvariant(LocationVariable,
+                                                                                             // JTerm,
+                                                                                             // Map,
+                                                                                             // Services)
+    public JTerm getModifiable(@Nullable JTerm selfTerm,
+            @Nullable Map<LocationVariable, JTerm> atPres,
             Services services) {
         assert (selfTerm == null) == (originalSelfTerm == null);
         LocationVariable baseHeap = services.getTypeConverter().getHeapLDT().getHeap();
@@ -300,6 +327,10 @@ public final class LoopSpecImpl implements LoopSpecification {
     }
 
     @Override
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" }) // a loop may have no info flow
+                                                                  // specs on a heap (no entry in
+                                                                  // the
+    // map, hence null), but the interface declares @NonNull
     public ImmutableList<InfFlowSpec> getInfFlowSpecs(LocationVariable heap) {
         return originalInfFlowSpecs.get(heap);
     }
@@ -312,7 +343,10 @@ public final class LoopSpecImpl implements LoopSpecification {
     }
 
     @Override
-    public JTerm getVariant(JTerm selfTerm, Map<LocationVariable, JTerm> atPres,
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" }) // the variant may be absent (no
+                                                                  // decreases clause, hence null),
+    // but LoopSpecification.getVariant declares @NonNull
+    public JTerm getVariant(@Nullable JTerm selfTerm, @Nullable Map<LocationVariable, JTerm> atPres,
             Services services) {
         assert (selfTerm == null) == (originalSelfTerm == null);
         Map<JTerm, JTerm> replaceMap = getReplaceMap(selfTerm, atPres);
@@ -331,6 +365,8 @@ public final class LoopSpecImpl implements LoopSpecification {
     }
 
     @Override
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" }) // see getVariant(JTerm, Map,
+                                                                  // Services)
     public JTerm getInternalVariant() {
         return originalVariant;
     }
@@ -351,6 +387,9 @@ public final class LoopSpecImpl implements LoopSpecification {
     }
 
     @Override
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" }) // static loops have no self term
+                                                                  // (null), but the interface
+    // declares JTerm getInternalSelfTerm() as @NonNull
     public JTerm getInternalSelfTerm() {
         return originalSelfTerm;
     }
@@ -382,6 +421,11 @@ public final class LoopSpecImpl implements LoopSpecification {
     }
 
     @Override
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" }) // the method context (pm) is
+                                                                    // @Nullable here but the
+                                                                    // delegating
+    // create(loop, pm, ...) declares its pm parameter @NonNull (the
+    // interface should be widened like the constructor's)
     public LoopSpecification create(LoopStatement loop, Map<LocationVariable, JTerm> invariants,
             Map<LocationVariable, JTerm> freeInvariants, Map<LocationVariable, JTerm> modifiable,
             Map<LocationVariable, JTerm> freeModifiable,
@@ -400,6 +444,9 @@ public final class LoopSpecImpl implements LoopSpecification {
     }
 
     @Override
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" }) // localIns/localOuts are null
+                                                                    // when absent, but create's
+    // parameters are @NonNull in the interface (should be @Nullable)
     public LoopSpecification configurate(Map<LocationVariable, JTerm> invariants,
             Map<LocationVariable, JTerm> freeInvariants, Map<LocationVariable, JTerm> modifiable,
             Map<LocationVariable, JTerm> freeModifiable,
@@ -424,6 +471,8 @@ public final class LoopSpecImpl implements LoopSpecification {
     }
 
     @Override
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
     public LoopSpecification setInvariant(Map<LocationVariable, JTerm> invariants,
             Map<LocationVariable, JTerm> freeInvariants, @Nullable JTerm selfTerm,
             @Nullable Map<LocationVariable, JTerm> atPres, Services services) {

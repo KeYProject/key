@@ -19,6 +19,7 @@ import org.key_project.prover.rules.matcher.vm.instruction.MatchInstruction;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
+
 /**
  * Matches the Java program of a modality whose program is a {@link ContextStatementBlock} (the
  * {@code .. ... } pattern that is ubiquitous in symbolic-execution taclets). The context

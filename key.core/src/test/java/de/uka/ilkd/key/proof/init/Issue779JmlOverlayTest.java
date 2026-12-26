@@ -7,6 +7,7 @@ package de.uka.ilkd.key.proof.init;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Properties;
 
 import de.uka.ilkd.key.control.DefaultUserInterfaceControl;

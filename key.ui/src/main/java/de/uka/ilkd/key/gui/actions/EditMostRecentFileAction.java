@@ -19,7 +19,6 @@ import org.jspecify.annotations.NullMarked;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-
 /**
  * Opens the last opened file in an editor (well, it tries)
  */
@@ -31,6 +30,12 @@ public final class EditMostRecentFileAction extends MainWindowAction
 
     private static final long serialVersionUID = -6214327707255790570L;
 
+    /**
+     * The action-configuration calls and the listener registration below operate on {@code this}
+     * while the receiver is still under initialization (EISOP initialization check); safe here
+     * since these configure the local action only, suppressed with a scoped key.
+     */
+    @SuppressWarnings("nullness:method.invocation.invalid")
     public EditMostRecentFileAction(MainWindow mainWindow) {
         super(mainWindow);
 

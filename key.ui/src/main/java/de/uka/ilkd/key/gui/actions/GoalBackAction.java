@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.gui.actions;
 
 import java.awt.event.ActionEvent;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.AutoModeListener;
 import de.uka.ilkd.key.core.KeYSelectionEvent;
@@ -86,6 +87,9 @@ public final class GoalBackAction extends MainWindowAction {
             }
 
             @Override
+            // deliberate null event: the listener re-queries the selection model and ignores the
+            // event itself
+            @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
             public void selectedProofChanged(KeYSelectionEvent<Proof> e) {
                 selectedNodeChanged(null);
             }
@@ -105,6 +109,9 @@ public final class GoalBackAction extends MainWindowAction {
             }
 
             @Override
+            // deliberate null event: the listener re-queries the selection model and ignores the
+            // event itself
+            @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
             public void autoModeStopped(ProofEvent e) {
                 getMediator().addKeYSelectionListener(selListener);
                 selListener.selectedNodeChanged(null);

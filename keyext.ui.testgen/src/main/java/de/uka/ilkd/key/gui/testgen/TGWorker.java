@@ -17,6 +17,8 @@ import de.uka.ilkd.key.proof.ProofAggregate;
 import de.uka.ilkd.key.proof.SingleProof;
 import de.uka.ilkd.key.proof.init.InitConfig;
 import de.uka.ilkd.key.proof.init.ProofInputException;
+import de.uka.ilkd.key.proof.init.ProofOblInput;
+import de.uka.ilkd.key.proof.mgt.ProofEnvironment;
 import de.uka.ilkd.key.proof.mgt.SpecificationRepository;
 import de.uka.ilkd.key.testgen.smt.testgen.AbstractTestGenerator;
 import de.uka.ilkd.key.testgen.smt.testgen.StopRequest;
@@ -35,6 +37,13 @@ public class TGWorker extends SwingWorker<Void, Void> implements InterruptListen
     private final MainWindowTestGenerator testGenerator;
     private @Nullable Proof originalProof;
 
+    /**
+     * The getter calls below happen on {@code this} while the receiver is still under
+     * initialization (EISOP initialization check); safe here, suppressed with a scoped key.
+     * The selected proof is required: this worker is only started with a loaded proof (the
+     * explicit NPE is crash-equivalent to the pre-existing latent NPE in the auto-mode calls).
+     */
+    @SuppressWarnings("nullness:method.invocation.invalid")
     public TGWorker(TGInfoDialog tgInfoDialog) {
         this.tgInfoDialog = tgInfoDialog;
         this.originalProof = getMediator().getSelectedProof();

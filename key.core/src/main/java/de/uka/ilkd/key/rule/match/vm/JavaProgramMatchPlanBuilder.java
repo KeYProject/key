@@ -560,6 +560,8 @@ public final class JavaProgramMatchPlanBuilder {
          * its AST matcher does not null-check; failing cleanly here is deliberate. No shipped
          * taclet has such a shape.)
          */
+        // EISOP: this legacy code path carries null in slots declared non-null
+        @SuppressWarnings("assignment.type.incompatible")
         private static @Nullable MatchConditions matchActiveStatements(
                 ProgramChildCursor newSource, MatchConditions matchCond, Services services,
                 ProgramChildSequence activeSequence) {

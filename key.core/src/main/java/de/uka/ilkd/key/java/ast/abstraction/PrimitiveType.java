@@ -8,6 +8,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.ast.expression.literal.*;
 import de.uka.ilkd.key.java.ast.expression.literal.Literal;
@@ -88,10 +89,14 @@ public final class PrimitiveType implements Type {
     }
 
     private final String name;
-    private final Literal defaultValue;
-    private final Name ldtName;
+    private final @Nullable Literal defaultValue;
+    // ldtName is optional: PROGRAM_SV (cf. {@link #PROGRAM_SV}) and dynamically loaded "\dl_" types
+    // have no corresponding LDT; the Javadoc of {@link #getCorrespondingLDTName()} documents this.
+    private final @Nullable Name ldtName;
 
-    private PrimitiveType(String name, Literal defaultValue, Name ldtName) {
+    // defaultValue is optional: PROGRAM_SV and dynamically-loaded "\dl_" types have no default
+    // value (getDefaultValue() is @Nullable on the Type interface, as in NullType).
+    private PrimitiveType(String name, @Nullable Literal defaultValue, @Nullable Name ldtName) {
         this.defaultValue = defaultValue;
         this.name = name.intern();
         this.ldtName = ldtName;

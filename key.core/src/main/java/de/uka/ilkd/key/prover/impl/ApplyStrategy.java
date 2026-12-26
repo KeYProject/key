@@ -6,6 +6,8 @@ package de.uka.ilkd.key.prover.impl;
 
 
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.proof.*;
 import de.uka.ilkd.key.settings.ProofSettings;
 import de.uka.ilkd.key.settings.StrategySettings;
@@ -110,6 +112,9 @@ public class ApplyStrategy extends DefaultProver<Goal> {
         return start(proof, goals, maxSteps, timeout, stopAtFirstNonCloseableGoal);
     }
 
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" }) // legacy AST node may be
+                                                                  // uninitialised; null means
+                                                                  // absent
     private Proof proof() {
         return (Proof) proof;
     }
@@ -189,8 +194,10 @@ public class ApplyStrategy extends DefaultProver<Goal> {
      * defined in the proof's {@link StrategySettings} or the default one of this
      * {@link ApplyStrategy#defaultGoalChooser} otherwise.
      *
-     * @param proof The {@link Proof} for which an {@link GoalChooser} is required.
-     * @return The {@link GoalChooser} to use.
+     * @param proof The {@link Proof} for which an {@link GoalChooser} is required. May be
+     *        {@code null} (a fresh prover that has not run yet, e.g. when {@link #clear()} resets
+     *        it); the default goal chooser is returned in that case.
+     * @return The {@link GoalChooser} to use. Never {@code null}.
      */
     private GoalChooser<Goal> getGoalChooserForProof(Proof proof) {
         GoalChooser<Goal> chooser = null;

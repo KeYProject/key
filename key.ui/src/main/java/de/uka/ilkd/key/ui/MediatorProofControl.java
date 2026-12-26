@@ -21,6 +21,7 @@ import de.uka.ilkd.key.gui.notification.events.GeneralInformationEvent;
 import de.uka.ilkd.key.macros.ProofMacro;
 import de.uka.ilkd.key.proof.*;
 import de.uka.ilkd.key.proof.init.Profile;
+import de.uka.ilkd.key.proof.io.AutoSaver;
 import de.uka.ilkd.key.prover.impl.AutoProvers;
 import de.uka.ilkd.key.rule.Taclet;
 import de.uka.ilkd.key.strategy.StrategyProperties;
@@ -272,6 +273,9 @@ public class MediatorProofControl extends AbstractProofControl {
         protected ProofSearchInformation<Goal> doInBackground() {
             backgroundStarted = true;
             try {
+                // STOPMODE_OPTIONS_KEY is registered in StrategyProperties' DEFAULT_MAP and copied
+                // into every instance, so getProperty can never return null here
+                @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
                 boolean stopMode =
                     proof.getSettings().getStrategySettings().getActiveStrategyProperties()
                             .getProperty(StrategyProperties.STOPMODE_OPTIONS_KEY)

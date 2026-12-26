@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.WeakHashMap;
 import javax.swing.*;
@@ -98,6 +99,17 @@ public class ActionHistoryExtension implements UserActionListener,
         }
     }
 
+    /**
+     * Creates the extension and registers it with the mediator.
+     *
+     * <p>
+     * The registration calls and the button configuration bind {@code this} while the receiver
+     * is still under initialization (EISOP initialization check); the listeners only fire after
+     * construction completes, and the buttons are only used through the toolbar afterwards,
+     * suppressed with scoped keys.
+     */
+    @SuppressWarnings({ "nullness:argument.type.incompatible",
+        "nullness:methodref.receiver.bound.invalid" })
     public ActionHistoryExtension(MainWindow window, KeYMediator mediator) {
         mediator.addUserActionListener(this);
         mediator.addKeYSelectionListener(this);

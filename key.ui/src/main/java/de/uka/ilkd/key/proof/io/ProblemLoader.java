@@ -41,8 +41,16 @@ public final class ProblemLoader extends AbstractProblemLoader {
 
     private final KeYMediator mediator;
 
-    public ProblemLoader(Path file, List<Path> classPath, Path bootClassPath, List<Path> includes,
-            Profile profileOfNewProofs, boolean forceNewProfileOfNewProofs, KeYMediator mediator,
+    /**
+     * The legacy {@link AbstractProblemLoader} declares its {@code poPropertiesToForce} parameter
+     * {@code @NonNull}, but forcing problem options is optional and the existing callers pass a
+     * possibly-{@code null} value, which the loader tolerates (it only consults the properties
+     * when forcing is requested), suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "argument.type.incompatible", "NullAway" })
+    public ProblemLoader(Path file, @Nullable List<Path> classPath, @Nullable Path bootClassPath,
+            @Nullable List<Path> includes, Profile profileOfNewProofs,
+            boolean forceNewProfileOfNewProofs, KeYMediator mediator,
             boolean askUiToSelectAProofObligationIfNotDefinedByLoadedFile,
             @Nullable Properties poPropertiesToForce, @Nullable ProverTaskListener ptl) {
         super(file, classPath, bootClassPath, includes, profileOfNewProofs,
@@ -98,8 +106,6 @@ public final class ProblemLoader extends AbstractProblemLoader {
             ptl.taskFinished(tfi);
         }
     }
-
-
 
     @Override
     protected void selectAndLoadProof(ProblemLoaderControl control, InitConfig initConfig) {

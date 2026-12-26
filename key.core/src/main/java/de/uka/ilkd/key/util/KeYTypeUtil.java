@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.util;
 
 import java.util.Iterator;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.abstraction.ArrayType;

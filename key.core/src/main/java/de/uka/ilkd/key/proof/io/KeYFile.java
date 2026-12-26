@@ -94,7 +94,8 @@ public class KeYFile implements EnvInput {
      * @param file the physical rule source of the .key file
      * @param monitor monitor for reporting progress
      * @param profile the profile
-     * @param fileRepo the FileRepo which will store the file
+     * @param fileRepo the FileRepo which will store the file, or null if no consistency tracking is
+     *        desired
      */
     public KeYFile(String name, RuleSource file, @Nullable ProgressMonitor monitor,
             @Nullable Profile profile, @Nullable FileRepo fileRepo) {
@@ -135,7 +136,8 @@ public class KeYFile implements EnvInput {
      * @param file the file to find it
      * @param fileRepo the FileRepo which will store the file
      * @param monitor a possibly null reference to a monitor for the loading progress
-     * @param profile the KeY profile under which the file is to be load
+     * @param profile the KeY profile under which the file is to be load, or {@code null} to
+     *        respect the profile declared in the file
      * @param compressed <code>true</code> iff the file has compressed content
      */
     public KeYFile(String name, Path file, FileRepo fileRepo, @Nullable ProgressMonitor monitor,
@@ -179,7 +181,23 @@ public class KeYFile implements EnvInput {
         return fileCtx;
     }
 
-    protected ProofSettings getPreferences() {
+    /**
+     * Returns the proof preferences, reading and installing them into the init config on first
+     * access.
+     *
+     * @return The proof preferences (may be {@code null} if none are stored).
+     *         <p>
+     *         The init config is set before the preferences are read; the dereferences of the
+     *         (nullable)
+     *         init-config field are suppressed with a scoped key. The preferences read from the
+     *         file may
+     *         likewise be {@code null} (none stored, e.g. for directory inputs); they are stored
+     *         as-is, so
+     *         the {@code setSettings} argument type mismatch is suppressed as well.
+     */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable",
+        "argument.type.incompatible" })
+    protected @Nullable ProofSettings getPreferences() {
         if (initConfig.getSettings() == null) {
             var settings = readPreferences();
             initConfig.setSettings(settings);
@@ -246,6 +264,11 @@ public class KeYFile implements EnvInput {
         return path.replace('\\', '/');
     }
 
+    /**
+     * The parsed file is a regular {@code .key} file whose parent directory is guaranteed to be
+     * non-{@code null}; the dereferences of the (nullable) parent-directory paths are suppressed
+     * with a scoped key.
+     */
     @Override
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public @Nullable Path readBootClassPath() {
@@ -288,6 +311,13 @@ public class KeYFile implements EnvInput {
     }
 
 
+    /**
+     * The parsed file is a regular {@code .key} file whose parent directory is guaranteed to be
+     * non-{@code null}; the dereference of the (nullable) parent-directory path is suppressed
+     * with a scoped key. A {@code \classpath} declaration without a value yields a {@code null}
+     * entry that is deliberately kept in the returned list; the argument suppression is scoped
+     * to that case.
+     */
     @Override
     @SuppressWarnings({ "NullAway", "dereference.of.nullable",
         "argument.type.incompatible" })
@@ -356,6 +386,12 @@ public class KeYFile implements EnvInput {
      * reads sort, function and predicate declarations
      *
      * @return list of parser warnings
+     *         <p>
+     *         Although {@code initConfig} is null-checked at the entry, the subsequent parser
+     *         access is
+     *         seen as potentially re-assigning the field; the dereferences are suppressed with a
+     *         scoped
+     *         key.
      */
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public ImmutableSet<PositionedString> readExtendedSignature() {
@@ -377,6 +413,9 @@ public class KeYFile implements EnvInput {
      * reads contracts and rule definitions
      *
      * @return list of parser warnings
+     *         <p>
+     *         The init config is set before contracts are read; the dereferences of the (nullable)
+     *         init-config field are suppressed with a scoped key.
      */
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public ImmutableSet<PositionedString> readContracts() {
@@ -390,6 +429,15 @@ public class KeYFile implements EnvInput {
         return DefaultImmutableSet.nil();
     }
 
+    /**
+     * Returns the problem finder, creating it from the init config on first access.
+     *
+     * @return The problem finder.
+     *         <p>
+     *         The init config is set before the problem finder is created; the dereferences of the
+     *         (nullable) init-config field are suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     protected @NonNull ProblemFinder getProblemFinder() {
         if (problemFinder == null) {
             problemFinder = new ProblemFinder(initConfig.getServices(), initConfig.namespaces());
@@ -402,6 +450,9 @@ public class KeYFile implements EnvInput {
     /**
      * reads the sorts declaration of the .key file only, modifying the sort namespace of the
      * initial configuration
+     * <p>
+     * The init config is set before sorts are read; the dereferences of the (nullable)
+     * init-config field are suppressed with a scoped key.
      */
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public Collection<PositionedString> readSorts() {
@@ -421,6 +472,10 @@ public class KeYFile implements EnvInput {
      * namespaces of the respective taclet options.
      *
      * @return warnings during the interpretation of the AST constructs
+     *         <p>
+     *         The init config is set before functions and predicates are read; the dereferences of
+     *         the
+     *         (nullable) init-config field are suppressed with a scoped key.
      */
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public List<PositionedString> readFuncAndPred() {
@@ -439,6 +494,9 @@ public class KeYFile implements EnvInput {
      * the initial configuration
      *
      * @return list of issues that occurred during parsing the taclets
+     *         <p>
+     *         The init config is set before rules are read; the dereferences of the (nullable)
+     *         init-config field are suppressed with a scoped key.
      */
     @SuppressWarnings({ "NullAway", "dereference.of.nullable", "argument.type.incompatible" })
     public List<BuildingIssue> readRules() {

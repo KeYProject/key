@@ -40,12 +40,22 @@ public class ProblemFinder extends ExpressionBuilder {
         super(services, nss);
     }
 
+    /**
+     * The overridden declaration requires a non-null return type, but this implementation may
+     * legitimately return {@code null}; the difference is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public @Nullable Object visitFile(JavaKeYParser.FileContext ctx) {
         each(ctx.problem());
         return null;
     }
 
+    /**
+     * The overridden declaration requires a non-null return type, but this implementation may
+     * legitimately return {@code null}; the difference is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public @Nullable KeYJavaType visitArrayopid(JavaKeYParser.ArrayopidContext ctx) {
         return accept(ctx.typemapping());
@@ -64,7 +74,13 @@ public class ProblemFinder extends ExpressionBuilder {
      *        the parse tree
      * @return a term if {@code \problem} entry exists.
      * @throws BuildingException
-     *         if the
+     *         if the proof-obligation property file cannot be loaded.
+     *         <p>
+     *         The overridden declaration requires a non-null return type, but this implementation
+     *         may legitimately return {@code null}; the checker additionally infers a
+     *         {@code @KeyForBottom} annotation on the {@code Properties.forEach} lambda
+     *         parameters, which is not a legal location for that annotation. Both differences are
+     *         suppressed with scoped keys.
      */
     @SuppressWarnings({ "override.return.invalid",
         "type.invalid.annotations.on.location", "NullAway" })
@@ -108,6 +124,11 @@ public class ProblemFinder extends ExpressionBuilder {
         return null;
     }
 
+    /**
+     * The overridden declaration requires a non-null return type, but this implementation may
+     * legitimately return {@code null}; the difference is suppressed with a scoped key.
+     */
+    @SuppressWarnings("override.return.invalid")
     @Override
     public @Nullable Sequent visitTermorseq(JavaKeYParser.TermorseqContext ctx) {
         var obj = super.visitTermorseq(ctx);

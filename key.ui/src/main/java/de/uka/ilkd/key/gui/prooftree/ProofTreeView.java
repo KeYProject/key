@@ -55,6 +55,11 @@ import org.slf4j.LoggerFactory;
  * The proof tree view, showing the nodes of the proof.
  * Usually shown as a tab in the lower left panel.
  */
+@NullMarked
+// The view builds its Swing children in the constructor and receives the mediator via
+// setMediator() afterwards; the Initialization Checker cannot model that pattern.
+@SuppressWarnings({ "initialization.fields.uninitialized",
+    "initialization.method.invocation.invalid" })
 public class ProofTreeView extends JPanel implements TabPanel {
     public static final ColorSettings.ColorProperty GRAY_COLOR =
         ColorSettings.define("[proofTree]gray", "", Color.DARK_GRAY, Color.LIGHT_GRAY);
@@ -167,6 +172,12 @@ public class ProofTreeView extends JPanel implements TabPanel {
             }
         };
 
+    /**
+     * The lambda body calls {@link #setProofTreeFont()} on {@code this} while the receiver is
+     * still under initialization (EISOP initialization check); safe here since the change listener
+     * only fires after construction completes, suppressed with a scoped key.
+     */
+    @SuppressWarnings("method.invocation.invalid")
     private final ConfigChangeListener configChangeListener = e -> setProofTreeFont();
 
     /**
@@ -186,15 +197,36 @@ public class ProofTreeView extends JPanel implements TabPanel {
      * Creates a new proof tree container.
      *
      * @param m the mediator
+     *
+     *        The {@code this}-configuration calls, the listener registrations and the
+     *        extension-keyboard
+     *        installation below happen while the receiver is still under initialization (EISOP
+     *        initialization check); safe here since all registered listeners and extensions only
+     *        react
+     *        to events after construction completes. The cell-renderer and search-panel arguments
+     *        are
+     *        similarly bound to {@code this} before it is fully initialized and the renderer
+     *        argument
+     *        stays {@code null} only when {@code JTree}'s built-in renderer (always a
+     *        {@link DefaultTreeCellRenderer}) was already replaced, which the constructor never
+     *        does,
+     *        suppressed with scoped keys. The {@code mediator} field is assigned inside
+     *        {@link #setMediator(KeYMediator)} which the checker cannot track back into this
+     *        constructor, so the uninitialized-field check is suppressed as well.
      */
     // InputEvent.CTRL_MASK is deprecated in favour of CTRL_DOWN_MASK, but switching the modifier
     // set changes KeyStroke matching for these pre-existing bindings.
-    @SuppressWarnings("deprecation")
+    @SuppressWarnings({ "deprecation", "argument.type.incompatible",
+        "assignment.type.incompatible" })
+    // the constructor hands "this" (under initialization) to helpers that only store it
     public ProofTreeView(KeYMediator m) {
         proofListener = new GUIProofTreeProofListener();
         guiListener = new GUIProofTreeGUIListener();
         delegateView = new JTree(new DefaultMutableTreeNode("No proof loaded")) {
             @Override
+            @SuppressWarnings({ "override.return.invalid", "dereference.of.nullable" })
+            // Swing permits a null tooltip; the outer view field is assigned right after the
+            // anonymous tree is created and is only read when the tooltip is requested
             public @Nullable String getToolTipText(MouseEvent mouseEvent) {
                 /*
                  * For performance reasons, we want to make sure that the tooltips are only rendered
@@ -1015,7 +1047,6 @@ public class ProofTreeView extends JPanel implements TabPanel {
                 BorderFactory.createEmptyBorder(6, 0, 0, 0));
         }
 
-
         final var panel = new JPanel(new BorderLayout(0, 8));
         panel.add(inputPanel, BorderLayout.NORTH);
         panel.add(centerComponent, BorderLayout.CENTER);
@@ -1490,6 +1521,12 @@ public class ProofTreeView extends JPanel implements TabPanel {
     public class ProofRenderer extends DefaultTreeCellRenderer {
         private final List<Styler<GUIAbstractTreeNode>> stylers = new LinkedList<>();
 
+        /**
+         * The method reference below binds {@code this} while the renderer is still under
+         * initialization (EISOP initialization check); safe here since {@link #render} is only
+         * invoked after construction completes, suppressed with a scoped key.
+         */
+        @SuppressWarnings("methodref.receiver.bound.invalid")
         public ProofRenderer() {
             stylers.add(this::render);
         }
@@ -1773,7 +1810,8 @@ public class ProofTreeView extends JPanel implements TabPanel {
      *
      * @param model the {@link GUIProofTreeModel} of the proof
      * @param expansionState the expanded tree paths
-     * @param selectionPath the path to the currently selected node
+     * @param selectionPath the path to the currently selected node, or {@code null} if none was
+     *        selected
      * @param scrollState the state of the scroll pane
      */
     record ProofTreeViewState(GUIProofTreeModel model,

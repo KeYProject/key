@@ -41,7 +41,6 @@ public class InformationWindow extends JDialog {
                    - Finite type instances: Example: There is no maximum integer.
                    - Removal of axioms. Example: There is a location set which contains location (o, f)""";
 
-
     public static class Information {
         private final String content;
         private final String title;
@@ -70,6 +69,14 @@ public class InformationWindow extends JDialog {
     private JTabbedPane tabbedPane;
     private Model model;
 
+    /**
+     * The ctor configures and displays the window while the receiver is still under initialization
+     * (EISOP initialization check); {@code model} is only set when a counterexample was found and
+     * {@code tabbedPane} is created by {@link #getTabbedPane()} before it is used, suppressed
+     * with scoped keys.
+     */
+    @SuppressWarnings({ "nullness:initialization.fields.uninitialized",
+        "nullness:method.invocation.invalid", "NullAway" })
     public InformationWindow(Dialog parent, SMTSolver solver, Collection<Information> information,
             String title) {
         super(parent);
@@ -141,13 +148,11 @@ public class InformationWindow extends JDialog {
         return scrPreview;
     }
 
-
     private JTabbedPane getTabbedPane() {
         if (tabbedPane == null) {
             tabbedPane = new JTabbedPane();
         }
         return tabbedPane;
     }
-
 
 }

@@ -10,12 +10,14 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.JavaInfo;
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.TypeConverter;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.abstraction.PrimitiveType;
+import de.uka.ilkd.key.java.ast.declaration.ParameterDeclaration;
 import de.uka.ilkd.key.java.ast.reference.TypeRef;
 import de.uka.ilkd.key.java.ast.reference.TypeReference;
 import de.uka.ilkd.key.java.transformations.pipeline.PipelineConstants;
@@ -349,6 +351,8 @@ public class TermBuilder {
      * if the method is no constructor or its class has no enclosing instance. Take care to
      * register it in the namespaces!
      */
+    // null means "not applicable" here
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public LocationVariable enclosingThisVar(IProgramMethod pm, KeYJavaType classType,
             boolean makeNameUnique) {
         if (!pm.isConstructor()) {

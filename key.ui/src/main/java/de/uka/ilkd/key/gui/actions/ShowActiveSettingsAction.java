@@ -15,6 +15,7 @@ import javax.swing.tree.TreePath;
 import de.uka.ilkd.key.gui.MainWindow;
 import de.uka.ilkd.key.gui.fonticons.IconFactory;
 import de.uka.ilkd.key.gui.smt.OptionContentNode;
+import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.settings.ProofIndependentSettings;
 import de.uka.ilkd.key.settings.ProofSettings;
 
@@ -25,6 +26,11 @@ import org.jspecify.annotations.NullMarked;
  */
 @NullMarked
 public class ShowActiveSettingsAction extends MainWindowAction {
+    /**
+     * The action-configuration setters are called on {@code this} while the receiver is still
+     * under initialization (EISOP initialization check); safe here, suppressed with a scoped key.
+     */
+    @SuppressWarnings("nullness:method.invocation.invalid")
     public ShowActiveSettingsAction(MainWindow mainWindow) {
         super(mainWindow);
         setName("Show All Active Settings");
@@ -62,6 +68,13 @@ public class ShowActiveSettingsAction extends MainWindowAction {
     private class ViewSettingsDialog extends JDialog {
         private final JTree optionTree = new JTree();
 
+        /**
+         * The {@code JDialog} configuration calls below operate on {@code this} while the receiver
+         * is still under initialization (EISOP initialization check); safe here because the
+         * dialog is only shown after construction completes ({@link #setVisible(boolean)} is
+         * called by the caller), suppressed with a scoped key.
+         */
+        @SuppressWarnings("nullness:method.invocation.invalid")
         public ViewSettingsDialog(TreeModel model, JComponent startComponent) {
             super(mainWindow);
 

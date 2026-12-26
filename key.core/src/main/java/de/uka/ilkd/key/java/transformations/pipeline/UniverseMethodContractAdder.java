@@ -6,6 +6,7 @@ package de.uka.ilkd.key.java.transformations.pipeline;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLConstruct;
 import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLSpecCase;

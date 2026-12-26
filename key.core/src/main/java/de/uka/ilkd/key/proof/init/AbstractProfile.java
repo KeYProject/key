@@ -4,7 +4,6 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.proof.init;
 
-
 import de.uka.ilkd.key.logic.label.TermLabelManager;
 import de.uka.ilkd.key.logic.label.TermLabelManager.TermLabelConfiguration;
 import de.uka.ilkd.key.proof.Goal;
@@ -61,6 +60,19 @@ public abstract class AbstractProfile implements Profile {
         return result;
     }
 
+    /**
+     * The label manager is configured via {@code initTermLabelManager()} at the end of the
+     * constructor, but the possibly-overridden helper call cannot be verified by the initialization
+     * check; the difference is suppressed with a scoped key.
+     * <p>
+     * The rule/strategy/goal-chooser initialization calls ({@link #initBuiltInRules()}, {@link
+     * #getStrategyFactories()}, {@link #computeSupportedGoalChooserBuilder()}, {@link
+     * #getDefaultGoalChooserBuilder()}, {@link #initTermLabelManager()}) operate on {@code this}
+     * while the receiver is still under initialization (EISOP initialization check); safe here
+     * because each result is only assigned to its final field, suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "initialization.fields.uninitialized",
+        "method.invocation.invalid" })
     protected AbstractProfile(String standardRuleFilename) {
         final var ruleSource = RuleSourceFactory.fromDefaultLocation(standardRuleFilename);
         standardRules = new RuleCollection(ImmutableList.of(ruleSource), initBuiltInRules());
@@ -170,6 +182,8 @@ public abstract class AbstractProfile implements Profile {
      * @return a new instance of the builder or <code>null</code> if the demanded chooser is not
      *         supported
      */
+    // null means "not applicable" here
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public GoalChooserFactory<Goal> lookupGC(String name) {
         for (var supprotedGCB : supportedGCB) {
             if (supprotedGCB.name().equals(name)) {

@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.speclang.jml;
 
 import java.nio.file.Path;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.DefaultUserInterfaceControl;
 import de.uka.ilkd.key.control.KeYEnvironment;
@@ -23,6 +24,8 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
  * Reproducer for issue #1044: proving the constructor of a non-static inner class causes an
  * {@link AssertionError} while executing {@code new Outer.Inner()}.
  */
+// The test assumes the loaded Java model is fully initialised (non-null lookups).
+@SuppressWarnings("NullAway")
 class Issue1044Test {
 
     @Test

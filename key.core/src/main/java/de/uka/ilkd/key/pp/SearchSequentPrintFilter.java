@@ -94,6 +94,12 @@ public abstract class SearchSequentPrintFilter extends SequentPrintFilter {
 
     /**
      * creates a pattern with the current search string and regex option
+     * <p>
+     * The search string may not be set when the filter is created before any search was entered;
+     * the numeric overload throws on that state as it does on a malformed pattern expression (the
+     * malformed case is caught here, the {@code null} case propagates exactly as it did before the
+     * nullness analysis). Passing the (nullable-typed) search string into the numeric overload is
+     * suppressed scoped on this method.
      *
      * @return a brand new shiny pattern
      */

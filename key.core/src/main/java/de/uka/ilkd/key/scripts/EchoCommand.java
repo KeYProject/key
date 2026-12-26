@@ -5,6 +5,8 @@
 package de.uka.ilkd.key.scripts;
 
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.scripts.meta.Argument;
 import de.uka.ilkd.key.scripts.meta.Documentation;
 

@@ -50,7 +50,6 @@ public final class ExampleChooser extends JDialog {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(ExampleChooser.class);
 
-
     /**
      * This class is a singleton class and this its only instance.
      */
@@ -76,6 +75,16 @@ public final class ExampleChooser extends JDialog {
     // constructors
     // -------------------------------------------------------------------------
 
+    /**
+     * Creates the example chooser dialog.
+     *
+     * <p>
+     * The dialog builds its list, description pane and buttons and shows itself while the
+     * receiver is still under initialization (EISOP initialization check); the listeners only
+     * fire once the dialog is displayed at the end of construction, suppressed with a scoped
+     * key.
+     */
+    @SuppressWarnings("method.invocation.invalid")
     private ExampleChooser(Path examplesDir) {
         super(MainWindow.getInstance(), "Load Example", true);
         assert examplesDir != null;
@@ -98,6 +107,8 @@ public final class ExampleChooser extends JDialog {
         exampleList.addTreeSelectionListener(e -> updateDescription());
         exampleList.addMouseListener(new MouseAdapter() {
             @Override
+            @SuppressWarnings("dereference.of.nullable")
+            // loadButton is created before the tree is shown and never nulled afterwards
             public void mouseClicked(MouseEvent e) {
                 // row is -1 when the user does not click on an entry but on the background
                 int row = exampleList.getRowForLocation(e.getX(), e.getY());
@@ -173,7 +184,6 @@ public final class ExampleChooser extends JDialog {
         buttonPanel.add(cancelButton);
         GuiUtilities.attachClickOnEscListener(cancelButton);
 
-
         // select first example
         DefaultMutableTreeNode firstLeaf =
             ((DefaultMutableTreeNode) model.getRoot()).getFirstLeaf();
@@ -185,7 +195,6 @@ public final class ExampleChooser extends JDialog {
         getContentPane().setLayout(new BoxLayout(getContentPane(), BoxLayout.Y_AXIS));
         setSize(800, 400);
     }
-
 
     // -------------------------------------------------------------------------
     // internal methods
@@ -213,7 +222,6 @@ public final class ExampleChooser extends JDialog {
             return "<Error reading file: " + f + ">";
         }
     }
-
 
     private void updateDescription() {
 

@@ -28,6 +28,10 @@ public class CopyReferenceResolver {
      * @param referencedFrom filter, if not null copy only from that proof
      * @param callbackTotal callback that gets the total number of branches to complete
      * @param callbackBranch callback notified every time a branch has been copied
+     *        <p>
+     *        A cached goal of a reference always carries its originating proof; the dereference of
+     *        the
+     *        (nullable) proof of the cache entry is suppressed with a scoped key.
      */
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public static void copyCachedGoals(

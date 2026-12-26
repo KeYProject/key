@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.rule.match.vm.instructions;
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.java.ast.reference.SchemaTypeReference;
 import de.uka.ilkd.key.java.ast.reference.TypeReference;
 
@@ -14,6 +16,7 @@ import org.key_project.prover.rules.matcher.vm.instruction.MatchInstruction;
 
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
+
 
 /**
  * Matches a {@link SchemaTypeReference} against the source element, replicating

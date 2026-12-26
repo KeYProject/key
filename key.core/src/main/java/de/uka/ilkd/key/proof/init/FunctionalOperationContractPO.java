@@ -177,6 +177,10 @@ public class FunctionalOperationContractPO extends AbstractOperationPO implement
 
     /**
      * {@inheritDoc}
+     * <p>
+     * The {@link #tb} term builder is assigned by {@code postInit()} before this helper is invoked
+     * (see the field declaration in {@link AbstractPO}); the dereferences are suppressed with a
+     * scoped key.
      */
     @Override
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
@@ -204,6 +208,11 @@ public class FunctionalOperationContractPO extends AbstractOperationPO implement
 
     /**
      * {@inheritDoc}
+     * The contract may yield {@code null} pre terms for trivial cases, but the overridden
+     * declaration requires a non-null term; the difference is suppressed with a scoped key. A
+     * contract may also declare only a free precondition, in which case {@code pre} is
+     * {@code null} inside the {@code and} call; the pre-existing code would fail there anyway,
+     * so that argument mismatch is suppressed with a scoped key too.
      */
     @SuppressWarnings({
         "NullAway",
@@ -221,6 +230,8 @@ public class FunctionalOperationContractPO extends AbstractOperationPO implement
 
     /**
      * {@inheritDoc}
+     * The contract may yield {@code null} post terms for trivial cases, but the overridden
+     * declaration requires a non-null term; the difference is suppressed with a scoped key.
      */
     @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     @Override
@@ -241,6 +252,11 @@ public class FunctionalOperationContractPO extends AbstractOperationPO implement
 
     /**
      * {@inheritDoc}
+     * The overridden declaration requires a non-null return type, but this implementation may
+     * legitimately return {@code null}; the difference is suppressed with a scoped key. The
+     * {@link #tb} term builder is assigned by {@code postInit()} before this helper is invoked (see
+     * the field declaration in {@link AbstractPO}); its dereferences are suppressed with a scoped
+     * key too.
      */
     @SuppressWarnings({ "NullAway", "override.return.invalid",
         "dereference.of.nullable" })
@@ -299,6 +315,13 @@ public class FunctionalOperationContractPO extends AbstractOperationPO implement
 
     /**
      * {@inheritDoc}
+     * The accumulator is {@code @Nullable} during the build; the invariants of the method guarantee
+     * a non-null result, so the difference is suppressed with a scoped key. If no AtPre variables
+     * are declared the accumulator may still be {@code null} during the copy-of-arguments pass; the
+     * pre-existing code would fail there anyway, so the argument mismatch is suppressed with a
+     * scoped key too. The {@link #tb} term builder is assigned by {@code postInit()} before this
+     * helper is invoked (see the field declaration in {@link AbstractPO}); its dereferences are
+     * suppressed with a scoped key too.
      */
     @SuppressWarnings({
         "NullAway",
@@ -345,9 +368,6 @@ public class FunctionalOperationContractPO extends AbstractOperationPO implement
         return contract;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public @Nullable JTerm getMbyAtPre() {
         return mbyAtPre;

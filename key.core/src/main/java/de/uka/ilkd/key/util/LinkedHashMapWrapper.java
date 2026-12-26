@@ -15,7 +15,6 @@ import org.key_project.util.collection.Pair;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
-
 /**
  * This class is a wrapper for {@link LinkedHashMap} where the keys are elements that implement
  * {@link EqualsModProperty}.
@@ -58,6 +57,12 @@ public class LinkedHashMapWrapper<K extends EqualsModProperty<K>, V> {
      * @param value the value corresponding to {@code key}
      * @param property the {@link Property< JTerm >} that is used internally for equality checks and
      *        hash codes
+     *
+     *        <p>
+     *        The seed insertion operates on {@code this} while the receiver is still under
+     *        initialization
+     *        (EISOP initialization check); safe here because the map was just constructed empty and
+     *        {@link #put} only stores into it, suppressed with a scoped key.
      */
     @SuppressWarnings("method.invocation.invalid")
     public LinkedHashMapWrapper(K key, V value, Property<? super K> property) {
@@ -76,6 +81,12 @@ public class LinkedHashMapWrapper<K extends EqualsModProperty<K>, V> {
      * @param values the array of values corresponding to the keys
      * @param property the {@link Property< JTerm >} that is used internally for equality checks and
      *        hash codes
+     *
+     *        <p>
+     *        The seed insertion operates on {@code this} while the receiver is still under
+     *        initialization
+     *        (EISOP initialization check); safe here because the map was just constructed empty and
+     *        {@link #putAll} only stores into it, suppressed with a scoped key.
      */
     @SuppressWarnings("method.invocation.invalid")
     public LinkedHashMapWrapper(K[] keys, V[] values, Property<? super K> property) {
@@ -94,6 +105,12 @@ public class LinkedHashMapWrapper<K extends EqualsModProperty<K>, V> {
      * @param values the iterable of values corresponding to the keys
      * @param property the {@link Property< JTerm >} that is used internally for equality checks and
      *        hash codes
+     *
+     *        <p>
+     *        The seed insertion operates on {@code this} while the receiver is still under
+     *        initialization
+     *        (EISOP initialization check); safe here because the map was just constructed empty and
+     *        {@link #putAll} only stores into it, suppressed with a scoped key.
      */
     @SuppressWarnings("method.invocation.invalid")
     public LinkedHashMapWrapper(Iterable<K> keys, Iterable<V> values,
@@ -146,6 +163,13 @@ public class LinkedHashMapWrapper<K extends EqualsModProperty<K>, V> {
      * <p>
      * If the map previously contained a mapping for the key, the old value is replaced by the given
      * value.
+     * <p>
+     * The {@code value} argument is {@code @Nullable} on purpose: values are forwarded to the
+     * wrapping {@link LinkedHashMap}, whose generic value type {@code V} is non-null but which
+     * deliberately tolerates {@code null} values as "missing value" markers (see
+     * {@link LinkedHashMap#putAll(Object[], Object[])}). The final argument to the map is
+     * suppressed because a {@code null} value is part of this wrapper's documented contract,
+     * mirroring the map's own null-marker suppression.
      *
      * @param key the key to be inserted
      * @param value the value corresponding to {@code key}
@@ -339,6 +363,17 @@ public class LinkedHashMapWrapper<K extends EqualsModProperty<K>, V> {
             return keyIt.hasNext();
         }
 
+        /**
+         * The pair's second component may legitimately be {@code null}: this wrapper stores
+         * {@code null} as a "missing value" marker for keys without a value (see
+         * {@link #putAll(Object[], Object[])}), so the map yields a value typed
+         * {@code V extends \@Nullable Object} through the non-null-annotated accessor
+         * inherited from {@link java.util.LinkedHashMap}. The {@link Pair} constructor,
+         * however, demands a non-null value; the value argument is suppressed because a
+         * {@code null} value is part of this wrapper's documented contract (the key argument
+         * is a freshly read, provably non-null local).
+         */
+        @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
         @Override
         public Pair<K, V> next() {
             last = keyIt.next();

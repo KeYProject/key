@@ -8,6 +8,7 @@ import java.nio.file.Path;
 
 import de.uka.ilkd.key.control.DefaultUserInterfaceControl;
 import de.uka.ilkd.key.control.KeYEnvironment;
+import de.uka.ilkd.key.control.ProofControl;
 import de.uka.ilkd.key.proof.io.ProblemLoaderControl;
 import de.uka.ilkd.key.settings.GeneralSettings;
 
@@ -24,8 +25,7 @@ public class IssueRenamingTest {
     void loadsAndSlicesCorrectly() throws Exception {
         GeneralSettings.noPruningClosed = false;
 
-        var file = testCaseDirectory.resolve(
-            "issues/renaming/Bet_behavior.proof.gz");
+        var file = testCaseDirectory.resolve("issues/renaming/Bet_behavior.proof.gz");
         var env = KeYEnvironment.load(file);
         var proof = env.getLoadedProof();
         var tracker = new DependencyTracker(proof);

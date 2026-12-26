@@ -39,7 +39,8 @@ public class StateVars {
 
     public final ImmutableList<JTerm> termList;
 
-    public final ImmutableList<JTerm> paddedTermList;
+    /** Contains all {@link #termList} terms plus possibly <code>null</code> padding entries. */
+    public final ImmutableList<@Nullable JTerm> paddedTermList;
 
     public final @Nullable JTerm self;
 

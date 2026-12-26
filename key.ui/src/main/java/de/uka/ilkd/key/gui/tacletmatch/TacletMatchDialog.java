@@ -66,6 +66,18 @@ public class TacletMatchDialog extends ApplyTacletDialog {
     /** single-line footer status (icon + message) */
     private @Nullable JLabel statusLabel;
 
+    /**
+     * Creates the taclet match dialog.
+     *
+     * <p>
+     * The dialog names, lays out, packs and positions itself while the receiver is still under
+     * initialization (EISOP initialization check), and passes the under-construction receiver
+     * to the main window's preference loader; the settings only take effect once the dialog is
+     * shown at the end of construction, suppressed with scoped keys. The status label is
+     * created lazily by {@link #createFooter()} and guarded on every read.
+     */
+    @SuppressWarnings({ "nullness:method.invocation.invalid",
+        "nullness:argument.type.incompatible" })
     public TacletMatchDialog(MainWindow parent, TacletInstantiationModel[] model, Goal goal,
             KeYMediator mediator) {
         super(parent, model, mediator);
@@ -292,6 +304,17 @@ public class TacletMatchDialog extends ApplyTacletDialog {
         }
     }
 
+    /**
+     * Sets the status line of the dialog.
+     *
+     * @param s the status text, or {@code null}/{@code empty} to clear the status.
+     *
+     *        <p>
+     *        Clearing the status also removes the icon, which is what the JDK's
+     *        {@link JLabel#setIcon(Icon)} reports as a {@code null} argument; a cleared icon is
+     *        deliberate, suppressed with a scoped key.
+     */
+    @SuppressWarnings("nullness:argument.type.incompatible")
     @Override
     protected void setStatus(String s) {
         if (statusLabel == null) {

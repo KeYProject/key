@@ -76,6 +76,10 @@ public class HelperClassForTests {
     }
 
 
+    // A null monitor is allowed: KeYUserProblemFile's javadoc documents a "possibly null" monitor
+    // that KeYFile stores in a @Nullable field; the constructor's @NonNull annotation lags the
+    // runtime contract, so pass null through exactly as main does.
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public static ProofAggregate parseThrowException(Path file, Profile profile)
             throws ProofInputException {
         KeYUserProblemFile po =
@@ -265,7 +269,7 @@ public class HelperClassForTests {
      * @param services The {@link Services} to search in.
      * @param containerTypeName The name of the type which contains the method.
      * @param methodFullName The method name to search.
-     * @return The first found {@link IProgramMethod} in the type.
+     * @return The first found {@link IProgramMethod} in the type, or {@code null} if none matches.
      */
     public static @Nullable IProgramMethod searchProgramMethod(Services services,
             String containerTypeName, final String methodFullName) {
@@ -306,8 +310,9 @@ public class HelperClassForTests {
         return field;
     }
 
-    @SuppressWarnings("unchecked") // reflection cannot be checked statically; callers declare the
-    // expected type via the type parameter
+    // reflection cannot be checked statically and the reflected value may be null; callers
+    // declare the expected type via the type parameter
+    @SuppressWarnings({ "unchecked", "return.type.incompatible" })
     public static <T> T get(Object o, String fieldName)
             throws NoSuchFieldException, IllegalAccessException {
         final Field field = field(o, fieldName);

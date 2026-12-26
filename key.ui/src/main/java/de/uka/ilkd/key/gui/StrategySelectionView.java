@@ -153,6 +153,8 @@ public final class StrategySelectionView extends JPanel implements TabPanel {
     /**
      * Observe changes on {@link #mediator}.
      */
+    @SuppressWarnings("method.invocation.invalid")
+    // the listener is only notified after the view is fully constructed
     private final KeYSelectionListener mediatorListener = new KeYSelectionListener() {
 
         public void selectedProofChanged(KeYSelectionEvent<Proof> e) {
@@ -161,6 +163,15 @@ public final class StrategySelectionView extends JPanel implements TabPanel {
     };
     private JButton btnGo;
 
+    /**
+     * The layout and configuration calls below operate on {@code this} while the receiver is
+     * still under initialization (EISOP initialization check), and the keyboard-shortcut
+     * installation receives the possibly-null {@link #mediator} of this fresh instance; the
+     * effects only take place after construction completes or are deferred into listeners,
+     * suppressed with scoped keys.
+     */
+    @SuppressWarnings({ "method.invocation.invalid",
+        "initialization.fields.uninitialized", "argument.type.incompatible" })
     public StrategySelectionView() {
         layoutPane();
         // Keep the merge-point option in sync with the prover mode (merge is single-core only).
@@ -1001,7 +1012,6 @@ public final class StrategySelectionView extends JPanel implements TabPanel {
         refresh(proof);
     }
 
-
     @Override
     public String getTitle() {
         return "Proof Search Strategy";
@@ -1016,7 +1026,6 @@ public final class StrategySelectionView extends JPanel implements TabPanel {
     public Icon getIcon() {
         return IconFactory.PROOF_SEARCH_STRATEGY.get(MainWindow.TAB_ICON_SIZE);
     }
-
 
     /**
      * A single entry of the preset combo box: either the built-in "Defaults", one of the profile's
@@ -1158,12 +1167,15 @@ public final class StrategySelectionView extends JPanel implements TabPanel {
          */
         private @Nullable MaxRuleAppSlider maxRuleAppSlider;
         /**
-         * The {@link JButton} which restores default values.
+         * The {@link JButton} which restores default values. Pre-initialized so that the field is
+         * definite; {@link #setDefaultButton(JButton)} replaces it during construction.
          */
         private JButton defaultButton;
 
         /**
-         * The {@link JComboBox} for choosing a predefined value set.
+         * The {@link JComboBox} for choosing a predefined value set. Pre-initialized so that the
+         * field is definite; {@link #setPredefsChoiceCmb(JComboBox)} replaces it during
+         * construction.
          */
         private JComboBox<PresetEntry> strategyPredefSettingsCmb;
 

@@ -121,6 +121,10 @@ public class AbstractionPredicatesChoiceDialog extends JDialog {
 
     /**
      * Constructs a new {@link AbstractionPredicatesChoiceDialog}.
+     * <p>
+     * The dialog configures itself with size, location, close-behavior and content-pane calls
+     * while the receiver is still under initialization (EISOP initialization check); the
+     * effects only take place after construction completes, suppressed with a scoped key.
      */
     @SuppressWarnings("method.invocation.invalid")
     private AbstractionPredicatesChoiceDialog() {
@@ -280,6 +284,9 @@ public class AbstractionPredicatesChoiceDialog extends JDialog {
 
         txtPlaceholderInput.addKeyListener(new KeyAdapter() {
             @Override
+            @SuppressWarnings("NullAway") // the problems renderer appends the message to a
+                                          // StringBuilder, which renders a null message as "null";
+                                          // widening the list element type would ripple
             public void keyReleased(KeyEvent evt) {
                 final String currInput = txtPlaceholderInput.getText();
 
@@ -365,6 +372,9 @@ public class AbstractionPredicatesChoiceDialog extends JDialog {
 
         txtAbstrPredInput.addKeyListener(new KeyAdapter() {
             @Override
+            @SuppressWarnings("NullAway") // the problems renderer appends the message to a
+                                          // StringBuilder, which renders a null message as "null";
+                                          // widening the list element type would ripple
             public void keyReleased(KeyEvent evt) {
                 final String currInput = txtAbstrPredInput.getText();
 

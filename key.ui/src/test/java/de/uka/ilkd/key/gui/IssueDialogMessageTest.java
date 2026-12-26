@@ -9,6 +9,7 @@ import java.nio.file.Path;
 import java.util.Set;
 import javax.swing.text.Document;
 import javax.swing.text.PlainDocument;
+import javax.swing.text.SimpleAttributeSet;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
 

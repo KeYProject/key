@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.rule.tacletbuilder;
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.rule.RewriteTaclet;
 
@@ -98,8 +100,9 @@ public class RewriteTacletBuilder<T extends RewriteTaclet> extends FindTacletBui
         return getRewriteTaclet();
     }
 
-    @SuppressWarnings("unchecked") // the cloned map preserves HashMap<TacletGoalTemplate,
-    // ChoiceExpr>; the clone() API only exposes Object
+    @SuppressWarnings({ "unchecked", "NullAway", "argument.type.incompatible" }) // the
+    // cloned map preserves HashMap<TacletGoalTemplate, ChoiceExpr>; the clone() API only exposes
+    // Object
     @Override
     public RewriteTacletBuilder<T> copy() {
         var rb = new RewriteTacletBuilder<T>().setFind((JTerm) getFind());

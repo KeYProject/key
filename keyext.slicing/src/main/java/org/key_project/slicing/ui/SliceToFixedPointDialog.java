@@ -27,6 +27,7 @@ import de.uka.ilkd.key.gui.configuration.Config;
 import de.uka.ilkd.key.proof.Node;
 import de.uka.ilkd.key.proof.Proof;
 
+import org.key_project.prover.rules.RuleApp;
 import org.key_project.slicing.analysis.AnalysisResults;
 
 import org.jspecify.annotations.NullMarked;
@@ -85,6 +86,11 @@ public class SliceToFixedPointDialog extends JDialog implements KeYSelectionList
 
     /**
      * Construct a new dialog.
+     * <p>
+     * The listener registrations and UI calls below operate on {@code this} while the receiver is
+     * still under initialization (EISOP initialization check); safe here since the dialog is
+     * completed before it becomes visible and the listener callbacks only run after the
+     * constructor has completed, suppressed with scoped keys.
      *
      * @param mediator KeY mediator
      * @param window main window

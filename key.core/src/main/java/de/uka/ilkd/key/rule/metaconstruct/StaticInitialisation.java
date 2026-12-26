@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.rule.metaconstruct;
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.java.KeYJavaASTFactory;
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.ProgramElement;
@@ -25,6 +27,9 @@ import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 @TransformerMeta(name = "#staticInitialisation")
+@NullMarked
+// EISOP: this legacy code path carries null in slots declared non-null
+@SuppressWarnings("override.return.invalid")
 public class StaticInitialisation extends ProgramTransformer {
 
     public StaticInitialisation(Expression expr) {
@@ -32,6 +37,14 @@ public class StaticInitialisation extends ProgramTransformer {
 
     }
 
+    /*
+     * A null result signals that no static initialisation is necessary (the program replace
+     * visitor ProgramReplaceVisitor#performActionOnProgramMetaConstruct handles this by
+     * dropping the meta construct), which the ProgramTransformer API cannot express; likewise
+     * the null execution context passed to MethodReference#getMethodSignature above the
+     * diamond is deliberate. So the @Nullable contract violations here are intentional.
+     */
+    @SuppressWarnings("NullAway")
     @Override
     public ProgramElement @Nullable [] transform(ProgramElement pe, Services services,
             SVInstantiations insts) {

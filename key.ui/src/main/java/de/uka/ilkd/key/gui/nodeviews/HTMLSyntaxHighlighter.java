@@ -144,7 +144,6 @@ public class HTMLSyntaxHighlighter {
     private static final String SEQUENT_ARROW_REPLACEMENT =
         "<span class=\"sequent_arrow_highlight\">$1</span>";
 
-
     private static final StyleSheet light = new StyleSheet();
     private static final StyleSheet dark = new StyleSheet();
 
@@ -170,7 +169,6 @@ public class HTMLSyntaxHighlighter {
         ColorSettings.define("[sequentView]sequent_arrow_color", "",
             new Color(0x6A, 0x3E, 0x3E),
             new Color(100, 100, 250));
-
 
     static {
         final var lightString = """
@@ -209,7 +207,6 @@ public class HTMLSyntaxHighlighter {
             SEQUENT_ARROW_COLOR.getDarkValue().getRGB() & 0xFFFFFF);
         dark.addRule(darkString);
     }
-
 
     /**
      * Adds CSS rules to the given document.

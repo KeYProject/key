@@ -7,6 +7,7 @@ package de.uka.ilkd.key.prover.mt;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Iterator;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.proof.Node;
@@ -38,6 +39,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * statements &mdash; instead of waiting for a merge that can never happen. Without that fallback
  * every goal reaching a merge point waits forever and the run stalls with the goals stuck there.
  */
+// The settings snapshot is taken in @BeforeAll; the Initialization Checker cannot see the
+// JUnit lifecycle.
+@SuppressWarnings("initialization.static.field.uninitialized")
 public class MtMergePointTest {
 
     private static final int WORKERS = 2;
@@ -119,7 +123,9 @@ public class MtMergePointTest {
         }
     }
 
-    private static void restore(String key, String previous) {
+    // the previous value is null when the property was not set before the test
+    @SuppressWarnings("clear.system.property") // only test-local keys
+    private static void restore(String key, @Nullable String previous) {
         if (previous == null) {
             System.clearProperty(key);
         } else {

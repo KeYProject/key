@@ -4,9 +4,9 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.gui.settings;
 
-
 import java.awt.*;
 import java.text.Format;
+import java.util.Objects;
 import javax.swing.*;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
@@ -126,7 +126,6 @@ public class SimpleSettingsPanel extends JPanel {
         area.getDocument().addDocumentListener(new DocumentValidatorAdapter(area, validator));
         return area;
     }
-
 
     protected JTextField createTextField(String text, final @Nullable Validator<String> validator) {
         JTextField field = new JTextField(text);

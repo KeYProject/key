@@ -6,6 +6,7 @@ package de.uka.ilkd.key.rule.metaconstruct;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.JavaInfo;
 import de.uka.ilkd.key.java.KeYJavaASTFactory;
@@ -137,7 +138,13 @@ public final class MethodCall extends ProgramTransformer {
      * @param name Method name.
      * @param ec The Schema Variable.
      */
-    protected MethodCall(Name name, ProgramSV ec, SchemaVariable result, ProgramElement body) {
+    // The scratch fields below (methRef, pm, newContext, pvar, execContext, arguments,
+    // staticPrefixType) are filled by transformImpl before they are read; the fresh per-call
+    // copy (see transform) is never exposed before that.
+    @SuppressWarnings({ "NullAway", "assignment.type.incompatible",
+        "initialization.fields.uninitialized" })
+    protected MethodCall(Name name, @Nullable ProgramSV ec, @Nullable SchemaVariable result,
+            ProgramElement body) {
         super(name, body);
         this.resultVar = result;
         this.execContextSV = ec;
@@ -257,6 +264,8 @@ public final class MethodCall extends ProgramTransformer {
                 .transformImpl(pe, services, svInst);
     }
 
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
     private ProgramElement[] transformImpl(ProgramElement pe, Services services,
             SVInstantiations svInst) {
         LOGGER.trace("#methodCall: called for {}", pe);
@@ -299,8 +308,8 @@ public final class MethodCall extends ProgramTransformer {
                             java.util.Objects.requireNonNull(execContext)),
                         execContext);
             if (self != null) {
-                newContext =
-                    (ReferencePrefix) services.getTypeConverter().convertToProgramElement(self);
+                newContext = (ReferencePrefix) services.getTypeConverter()
+                        .convertToProgramElement(self);
             }
         } else if (newContext instanceof ThisReference || newContext instanceof SuperReference) {
             newContext = (ReferencePrefix) services.getTypeConverter().convertToProgramElement(
@@ -412,7 +421,8 @@ public final class MethodCall extends ProgramTransformer {
             }
 
         } else {
-            result = KeYJavaASTFactory.methodBody(pvar, newContext, meth, arguments);
+            result = KeYJavaASTFactory.methodBody(pvar,
+                newContext, meth, arguments);
         }
         return result;
 

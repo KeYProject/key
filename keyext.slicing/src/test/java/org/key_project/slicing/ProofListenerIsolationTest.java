@@ -7,6 +7,8 @@ package org.key_project.slicing;
 import java.nio.file.Path;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
+import de.uka.ilkd.key.control.ProofControl;
+import de.uka.ilkd.key.proof.Node;
 import de.uka.ilkd.key.proof.RuleAppListener;
 import de.uka.ilkd.key.settings.GeneralSettings;
 

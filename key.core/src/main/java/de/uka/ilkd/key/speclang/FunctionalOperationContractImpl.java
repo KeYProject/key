@@ -23,6 +23,7 @@ import de.uka.ilkd.key.logic.*;
 import de.uka.ilkd.key.logic.op.*;
 import de.uka.ilkd.key.pp.LogicPrinter;
 import de.uka.ilkd.key.pp.NotationInfo;
+import de.uka.ilkd.key.pp.PosTableLayouter;
 import de.uka.ilkd.key.proof.OpReplacer;
 import de.uka.ilkd.key.proof.init.ContractPO;
 import de.uka.ilkd.key.proof.init.FunctionalOperationContractPO;
@@ -343,6 +344,9 @@ public class FunctionalOperationContractImpl implements FunctionalOperationContr
         return getReplaceMap(heap, heapTerm, selfTerm, paramTerms, null, null, null, services);
     }
 
+    // The deprecated atPre argument may legitimately be null for contracts without an atPre clause
+    // (see the @Nullable atPre-related getters of the interface); the term maps below store such
+    // nulls as-is, which the replacement-map construction tolerates.
     @Deprecated
     @SuppressWarnings("argument.type.incompatible")
     protected Map<JTerm, JTerm> getReplaceMap(LocationVariable heap, JTerm heapTerm,
@@ -369,6 +373,11 @@ public class FunctionalOperationContractImpl implements FunctionalOperationContr
      * @param atPres a map of pre-heaps to their variable terms
      * @param services the services object
      * @return the replacement map
+     *         <p>
+     *         The heap LDT is always registered in the {@link Services} of a fully initialized KeY
+     *         environment (see {@link de.uka.ilkd.key.java.TypeConverter#getHeapLDT()}); the
+     *         dereference
+     *         is suppressed with a scoped key.
      */
     @SuppressWarnings("dereference.of.nullable")
     protected Map<JTerm, JTerm> getReplaceMap(Map<LocationVariable, JTerm> heapTerms,
@@ -705,6 +714,17 @@ public class FunctionalOperationContractImpl implements FunctionalOperationContr
             NotationInfo.DEFAULT_HIDE_PACKAGE_PREFIX);
     }
 
+    /**
+     * Builds the plain or HTML text of the given functional contract.
+     * <p>
+     * The clause maps built below may legitimately hold {@code null} values: the contract getters
+     * (e.g. {@code getPre}, {@code getPost}, {@code getFreePost}, {@code getModifiable},
+     * {@code getRepresentsAxiom}) return {@code null} for heaps without the corresponding clause,
+     * and {@code atPres} entries may be absent for the given {@code heapContext}. The downstream
+     * text generation ({@link #getClauseText}, {@link #getModifiableText}) explicitly skips
+     * {@code null} clauses, so the resulting entries are stored as-is.
+     */
+    @SuppressWarnings("argument.type.incompatible")
     public static String getText(FunctionalOperationContract contract,
             ImmutableList<JTerm> contractParams, @Nullable JTerm resultTerm,
             @Nullable JTerm contractSelf,
@@ -1396,18 +1416,24 @@ public class FunctionalOperationContractImpl implements FunctionalOperationContr
             @Nullable JTerm selfTerm,
             ImmutableList<JTerm> paramTerms, Services services) {
         return getAnyModifiable(heap, this.originalModifiables.get(heap), heapTerm, selfTerm,
-            paramTerms,
-            services);
+            paramTerms, services);
     }
 
     @Override
     public @Nullable JTerm getFreeModifiable(LocationVariable heap, JTerm heapTerm,
             @Nullable JTerm selfTerm, ImmutableList<JTerm> paramTerms, Services services) {
         return getAnyModifiable(heap, this.originalFreeModifiables.get(heap), heapTerm, selfTerm,
-            paramTerms,
-            services);
+            paramTerms, services);
     }
 
+    /**
+     * The lookup for an {@code atPre} variable may legitimately miss for heaps that have no
+     * pre-heap (cf. {@link ContractFactory}, where a missing atPre variable marks a non-pre
+     * heap); the dependency term then falls through to {@code null} via
+     * {@link OpReplacer#replace(de.uka.ilkd.key.logic.JTerm)}, which {@code getDep}'s
+     * {@code @Nullable} contract allows.
+     */
+    @SuppressWarnings("argument.type.incompatible")
     @Override
     public @Nullable JTerm getDep(LocationVariable heap, boolean atPre,
             @Nullable LocationVariable selfVar,
@@ -1442,6 +1468,14 @@ public class FunctionalOperationContractImpl implements FunctionalOperationContr
         return or.replace(originalDeps.get(atPre ? originalAtPreVars.get(heap) : heap));
     }
 
+    /**
+     * The lookup for an {@code atPre} variable may legitimately miss for heaps that have no
+     * pre-heap (cf. {@link ContractFactory}, where a missing atPre variable marks a non-pre
+     * heap); the dependency term then falls through to {@code null} via
+     * {@link OpReplacer#replace(de.uka.ilkd.key.logic.JTerm)}, which {@code getDep}'s
+     * {@code @Nullable} contract allows.
+     */
+    @SuppressWarnings("argument.type.incompatible")
     @Override
     public @Nullable JTerm getDep(LocationVariable heap, boolean atPre, JTerm heapTerm,
             @Nullable JTerm selfTerm,

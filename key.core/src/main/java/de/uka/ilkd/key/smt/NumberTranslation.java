@@ -6,6 +6,7 @@ package de.uka.ilkd.key.smt;
 
 
 import java.math.BigInteger;
+import java.util.Objects;
 
 import de.uka.ilkd.key.util.Debug;
 

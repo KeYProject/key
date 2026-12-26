@@ -236,10 +236,17 @@ public class KeYSelectionModel {
         private static final int POS_GOAL_LIST = 2;
 
         private int currentPos = POS_START;
-        private Goal nextOne;
-        private Iterator<Goal> goalIt;
-        private Iterator<Node> nodeIt;
+        private @Nullable Goal nextOne;
+        private @Nullable Iterator<Goal> goalIt;
+        private @Nullable Iterator<Node> nodeIt;
 
+        /**
+         * The {@code findNext} call below operates on {@code this} while the receiver is still
+         * under initialization (EISOP initialization check); safe here since the constructor
+         * fields are assigned as the iterator walks the (already-set) outer selection state and
+         * all accesses go through {@link #findNext}, suppressed with a scoped key.
+         */
+        @SuppressWarnings("nullness:method.invocation.invalid")
         public DefaultSelectionIterator() {
             findNext();
         }

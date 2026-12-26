@@ -6,6 +6,7 @@ package de.uka.ilkd.key.control;
 
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Objects;
 import java.util.Properties;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -52,7 +53,9 @@ public abstract class AbstractUserInterfaceControl
     private final List<ProverTaskListener> proverTaskListener = new CopyOnWriteArrayList<>();
 
     /**
-     * Constructor.
+     * The listener registration operates on {@code this} while the receiver is still under
+     * initialization (EISOP initialization check); safe here because the listener only ever
+     * reacts to later events, suppressed with a scoped key.
      */
     @SuppressWarnings("method.invocation.invalid")
     protected AbstractUserInterfaceControl() {
@@ -212,6 +215,17 @@ public abstract class AbstractUserInterfaceControl
 
     /**
      * {@inheritDoc}
+     * <p>
+     * A partially-loaded problem's proof is disposed on failure only when it was actually created
+     * (checked on the same loader); the dereferences of the (nullable) loaded proof are suppressed
+     * with a scoped key.
+     * <p>
+     * The loader's constructors accept absent values for the optional class path, boot class path,
+     * global includes, profile of new proofs and proof-obligation properties (the problem loader
+     * treats each as optional, cf. {@link AbstractProblemLoader#setClassPath} and the null-guard on
+     * its {@code poPropertiesToForce}); and the failing loader is itself {@code null} when its own
+     * construction threw. Passing these values to the loader and exception constructors is
+     * suppressed with a scoped key.
      */
     @Override
     @SuppressWarnings({ "NullAway", "argument.type.incompatible",
@@ -265,6 +279,13 @@ public abstract class AbstractUserInterfaceControl
     @Override
     public void loadingStarted(AbstractProblemLoader loader) {}
 
+    /**
+     * {@inheritDoc}
+     * <p>
+     * The proof list and its proof-obligation container are passed together by the loading
+     * pipeline whenever the list is non-null; the dereference of the (nullable) container is
+     * suppressed with a scoped key.
+     */
     @Override
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public void loadingFinished(AbstractProblemLoader loader,

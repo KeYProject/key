@@ -7,6 +7,7 @@ package org.key_project.slicing.ui;
 import java.awt.*;
 import java.awt.event.WindowEvent;
 import java.awt.event.WindowListener;
+import java.awt.image.BufferedImage;
 import java.util.concurrent.ExecutionException;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -36,6 +37,11 @@ public class PreviewDialog extends JDialog implements WindowListener {
     /**
      * Create a new preview dialog to show the graph provided in DOT syntax.
      * Automatically starts dot, displays resulting image once complete.
+     * <p>
+     * The UI calls below operate on {@code this} while the receiver is still under initialization
+     * (EISOP initialization check); safe here since the dialog is shown only after its content is
+     * set up and the worker callbacks only fire after the constructor has completed, suppressed
+     * with scoped keys.
      *
      * @param window parent window
      * @param dot graph in DOT format

@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.strategy;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 import de.uka.ilkd.key.control.DefaultUserInterfaceControl;
@@ -43,7 +44,6 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -55,6 +55,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * match has fixed a schema variable to a concrete term. Here real taclets are instantiated by
  * hand and the two sides are compared directly.
  */
+// The fixtures are assigned in @BeforeAll; the Initialization Checker cannot see that lifecycle.
+@SuppressWarnings("initialization.static.field.uninitialized")
 public class QueueRuleApplicationManagerSelfWakeTest {
 
     private static KeYEnvironment<DefaultUserInterfaceControl> env;

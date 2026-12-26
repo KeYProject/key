@@ -21,14 +21,10 @@ public class InspectorForFormulas implements CheckedUserInputInspector {
 
     private final Services services;
 
-
-
     public InspectorForFormulas(Services services) {
         super();
         this.services = services;
     }
-
-
 
     @Override
     public @Nullable String check(String toBeChecked) {

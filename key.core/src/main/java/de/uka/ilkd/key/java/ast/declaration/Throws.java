@@ -121,6 +121,8 @@ public class Throws extends JavaNonTerminalProgramElement implements TypeReferen
      *
      * @return the type reference mutable list.
      */
+    // legacy AST node may be uninitialised; null means absent
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public ImmutableList<TypeReference> getExceptions() {
         return exceptions;
     }

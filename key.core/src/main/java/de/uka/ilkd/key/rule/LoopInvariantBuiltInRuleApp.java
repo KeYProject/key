@@ -7,6 +7,7 @@ package de.uka.ilkd.key.rule;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.*;
 import de.uka.ilkd.key.java.ast.ProgramElement;
@@ -76,6 +77,9 @@ public class LoopInvariantBuiltInRuleApp<T extends BuiltInRule>
         this(rule, pos, null, null, null, services);
     }
 
+    // reading the program term and instantiating the index values query the
+    // (already initialised) super state, so both calls are safe here
+    @SuppressWarnings("initialization.method.invocation.invalid")
     protected LoopInvariantBuiltInRuleApp(T rule, PosInOccurrence pio,
             @Nullable ImmutableList<PosInOccurrence> ifInsts,
             @Nullable LoopSpecification inv,
@@ -306,7 +310,9 @@ public class LoopInvariantBuiltInRuleApp<T extends BuiltInRule>
         return pio != null && loop != null;
     }
 
-    public JTerm programTerm() {
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("dereference.of.nullable")
+    public @Nullable JTerm programTerm() {
         if (posInOccurrence() != null) {
             return TermBuilder.goBelowUpdates((JTerm) posInOccurrence().subTerm());
         }

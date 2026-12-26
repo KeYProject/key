@@ -29,7 +29,8 @@ public class CountingBufferedReader extends BufferedReader {
         step = 1;
     }
 
-    public CountingBufferedReader(InputStream in, ProgressMonitor monitor, int step) {
+    /// A {@code null} monitor disables progress reporting (see {@link #read()}).
+    public CountingBufferedReader(InputStream in, @Nullable ProgressMonitor monitor, int step) {
         this(in);
         this.step = (step == 0 ? 1 : step);
         this.monitor = monitor;

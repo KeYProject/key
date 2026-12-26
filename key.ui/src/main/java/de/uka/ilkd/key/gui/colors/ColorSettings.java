@@ -42,6 +42,14 @@ public class ColorSettings {
     private final Map<String, Object> properties = new TreeMap<>();
     private final List<ColorProperty> propertyEntries = new ArrayList<>(64);
 
+    /**
+     * The ctor registers the shutdown hook while the receiver is still under initialization (EISOP
+     * initialization check); the hook only fires when the JVM shuts down, long after the settings
+     * have been fully constructed, and the change support bound to the under-construction
+     * receiver is only used after construction completes, suppressed with scoped keys.
+     */
+    @SuppressWarnings({ "nullness:argument.type.incompatible",
+        "nullness:methodref.receiver.bound.invalid", "nullness:assignment.type.incompatible" })
     public ColorSettings(Configuration load) {
         // props.forEach((k, v) -> this.properties.put(k.toString(), v));
         load.getEntries().forEach(entry -> properties.put(entry.getKey(), entry.getValue()));

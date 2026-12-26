@@ -6,6 +6,7 @@ package de.uka.ilkd.key.java.visitor;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.*;
 import de.uka.ilkd.key.java.ast.*;
@@ -154,6 +155,11 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
     }
 
     // eee
+    // The guard and body may legitimately be absent when a sub-transformation removed them from
+    // the change list (the guard is explicitly null-tolerated above); such missing children are
+    // stored as-is by LoopStatement and remain traversable via getChildCount(). The position, by
+    // contrast, is never null here (refilled with PositionInfo.UNDEFINED when not preserved).
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     @Override
     public void performActionOnWhile(While x) {
         ExtList changeList = stack.peek();
@@ -182,6 +188,9 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
 
     // Bugfix in 2021: This has been made similar to the while case.
     // (without fully understanding the former)
+    // guard, updates and body may legitimately be absent when a sub-transformation removed them
+    // from the change list; missing loop parts are stored as null children by LoopStatement.
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     @Override
     public void performActionOnFor(final For x) {
         ExtList changeList = stack.peek();
@@ -209,6 +218,11 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
     }
 
     // eee
+    // The guard and body may legitimately be absent when a sub-transformation removed them from
+    // the change list (the guard is explicitly null-tolerated above); such missing children are
+    // stored as-is by LoopStatement. The position is never null here (refilled with
+    // PositionInfo.UNDEFINED when position info is not preserved).
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     @Override
     public void performActionOnDo(Do x) {
         ExtList changeList = stack.peek();
@@ -258,6 +272,9 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
     }
 
     // eee
+    // A schema program variable (ProgramSV) has no KeYJavaType, so getKeYJavaType() may be null;
+    // VariableSpecification deliberately stores such a null type (see its constructor javadoc).
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     @Override
     public void performActionOnVariableSpecification(VariableSpecification x) {
         ExtList changeList = stack.peek();
@@ -354,6 +371,9 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
     @Override
     public void performActionOnTypeReference(final TypeReference x) {
         DefaultAction def = new DefaultAction(x) {
+            // A schematic type reference may carry no KeYJavaType at parse time; TypeRef stores
+            // such a null type as-is (cf. the VariableSpecification handling below).
+            @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
             @Override
             ProgramElement createNewElement(ExtList changeList) {
                 return new TypeRef(changeList, x.getKeYJavaType(), x.getDimensions());
@@ -374,6 +394,10 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
     }
 
     // eee
+    // The case expression may legitimately be absent (an expression-less case, or the label
+    // expression removed by a sub-transformation, see the null-tolerance above); the position is
+    // never null here (refilled with PositionInfo.UNDEFINED when position info is not preserved).
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     @Override
     public void performActionOnCase(Case x) {
         Expression e = null;
@@ -520,6 +544,10 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
     }
 
     // eee
+    // The label may legitimately be absent when a sub-transformation removed it (see the
+    // null-tolerance above); the position is never null here (refilled with
+    // PositionInfo.UNDEFINED when position info is not preserved).
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     @Override
     public void performActionOnLabeledStatement(LabeledStatement x) {
         Label l = null;
@@ -687,6 +715,9 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
         DefaultAction def = new DefaultAction(x) {
             final NewArray y = (NewArray) pe;
 
+            // An array creation may have no initializer (e.g. a multi-dimensional array of
+            // arrays); NewArray stores the absent initializer as null.
+            @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
             @Override
             ProgramElement createNewElement(ExtList children) {
                 ArrayInitializer arrInit = children.get(ArrayInitializer.class);
@@ -701,6 +732,10 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
     @Override
     public void performActionOnNew(New x) {
         DefaultAction def = new DefaultAction(x) {
+            // walk() always pushes a PositionInfo first (refilled with PositionInfo.UNDEFINED
+            // when position info is not preserved), and the access path is legitimately null when
+            // the constructor call has no explicit prefix; New stores an @Nullable access path.
+            @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
             @Override
             ProgramElement createNewElement(ExtList children) {
                 PositionInfo pi = children.removeFirstOccurrence(PositionInfo.class);
@@ -725,6 +760,9 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
     @Override
     public void performActionOnArrayReference(ArrayReference x) {
         DefaultAction def = new DefaultAction(x) {
+            // The access path is legitimately null when the array element is referenced without
+            // a prefix, and walk() always pushes the PositionInfo first (so pos is never null).
+            @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
             @Override
             ProgramElement createNewElement(ExtList children) {
                 PositionInfo pos = children.removeFirstOccurrence(PositionInfo.class);
@@ -759,6 +797,9 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
     @Override
     public void performActionOnSuperConstructorReference(SuperConstructorReference x) {
         DefaultAction def = new DefaultAction(x) {
+            // The access path is legitimately null when the super call has no prefix, and walk()
+            // always pushes the PositionInfo first (so pos is never null).
+            @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
             @Override
             ProgramElement createNewElement(ExtList children) {
                 PositionInfo pos = children.removeFirstOccurrence(PositionInfo.class);
@@ -926,6 +967,9 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
     @Override
     public void performActionOnForUpdates(final ForUpdates x) {
         DefaultAction def = new DefaultAction(x) {
+            // walk() always pushes a PositionInfo first (refilled with PositionInfo.UNDEFINED
+            // when position info is not preserved), so pi is never null here.
+            @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
             @Override
             ProgramElement createNewElement(ExtList changeList) {
                 PositionInfo pi;
@@ -954,6 +998,9 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
     @Override
     public void performActionOnLoopInit(LoopInit x) {
         DefaultAction def = new DefaultAction(x) {
+            // walk() always pushes a PositionInfo first (refilled with PositionInfo.UNDEFINED
+            // when position info is not preserved), so pi is never null here.
+            @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
             @Override
             ProgramElement createNewElement(ExtList changeList) {
                 final PositionInfo pi;
@@ -1038,6 +1085,9 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
     @Override
     public void performActionOnJmlAssert(JmlAssert x) {
         DefaultAction def = new DefaultAction(x) {
+            // the optional label is absent for most asserts; it is stored as null in the child
+            // list and JmlAssert's ExtList constructor reads it as nullable
+            @SuppressWarnings("argument.type.incompatible")
             @Override
             ProgramElement createNewElement(ExtList changeList) {
                 changeList.add(x.getKind());

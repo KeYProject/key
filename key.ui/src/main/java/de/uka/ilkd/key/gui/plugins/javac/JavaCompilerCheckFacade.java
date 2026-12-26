@@ -100,6 +100,11 @@ public class JavaCompilerCheckFacade {
      * initiates the compilation check on the target Java source (the Java program to be verified)
      * in a separate process (with another java runtime)
      *
+     * <p>
+     * A diagnostic without a file reports a {@code null} file URI, which is materialized as the
+     * location's {@code null} URI; the location model declares a non-null URI while a missing
+     * file is the documented value for source-less diagnostics, suppressed with a scoped key.
+     *
      * @param bootClassPath the {@link Path} referring to the path containing the core Java classes
      * @param classPath the {@link List} of {@link Path}s referring to the directory that make up
      *        the target Java programs classpath
@@ -178,6 +183,11 @@ public class JavaCompilerCheckFacade {
 
     /**
      * initiates the compilation check on the target Java source (the Java program to be verified)
+     *
+     * <p>
+     * A diagnostic without a file reports a {@code null} file URI, which is materialized as the
+     * location's {@code null} URI; the location model declares a non-null URI while a missing
+     * file is the documented value for source-less diagnostics, suppressed with a scoped key.
      *
      * @param bootClassPath the {@link Path} referring to the path containing the core Java classes
      * @param classPath the {@link List} of {@link Path}s referring to the directory that make up
@@ -356,7 +366,6 @@ class JavaFileManagerDelegate implements StandardJavaFileManager {
         return fileManager.getJavaFileObjectsFromFiles(files);
     }
 
-
     @Override
     @Deprecated(since = "13")
     public Iterable<? extends JavaFileObject> getJavaFileObjectsFromPaths(
@@ -468,7 +477,6 @@ class JavaFileManagerDelegate implements StandardJavaFileManager {
         return fileManager.getJavaFileForOutput(location, className, kind, sibling);
     }
 
-
     @Override
     public FileObject getFileForInput(Location location, String packageName, String relativeName)
             throws IOException {
@@ -480,7 +488,6 @@ class JavaFileManagerDelegate implements StandardJavaFileManager {
             FileObject sibling) throws IOException {
         return fileManager.getFileForOutput(location, packageName, relativeName, sibling);
     }
-
 
     @Override
     public void flush() throws IOException {

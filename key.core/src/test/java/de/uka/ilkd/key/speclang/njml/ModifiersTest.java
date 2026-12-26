@@ -6,6 +6,7 @@ package de.uka.ilkd.key.speclang.njml;
 
 import java.io.IOException;
 import java.net.URISyntaxException;
+import java.util.Objects;
 import java.util.function.Function;
 
 import de.uka.ilkd.key.java.JavaService;
@@ -22,7 +23,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class ModifiersTest {
-    private static JavaService java = null;
+    // lazily filled in setUp(); null until then
+    private static @Nullable JavaService java = null;
 
     @BeforeEach
     public void setUp() throws URISyntaxException, IOException {

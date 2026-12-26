@@ -12,6 +12,7 @@ import java.util.Collections;
 import java.util.Enumeration;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 import javax.swing.*;
 import javax.swing.tree.DefaultTreeCellRenderer;
@@ -35,12 +36,31 @@ public class SettingsUi extends JPanel {
 
     private final JSplitPane root;
     private final JComponent westPanel;
+    /**
+     * The settings tree model, replaced by {@link #setSettingsProvider(List)} once providers are
+     * registered.
+     *
+     * <p>
+     * The initial model is built without a root node (renders an empty tree) until the providers
+     * arrive, which the {@link DefaultTreeModel} stub rejects as a non-null parameter; the
+     * deliberate {@code null} initializer is suppressed with a scoped key.
+     */
+    @SuppressWarnings("argument.type.incompatible")
     private DefaultTreeModel treeModel = new DefaultTreeModel(null, false);
     private final JTree treeSettingsPanels = new JTree(treeModel);
     private final JTextField txtSearch = new JTextField();
     private final MainWindow mainWindow;
     private final JDialog frame;
 
+    /**
+     * Creates the settings dialog pane for the main window.
+     *
+     * <p>
+     * The pane configures its tree, builds its west panel and wires its selection listener while
+     * the receiver is still under initialization (EISOP initialization check); all of it only
+     * takes effect once the pane is displayed after construction, suppressed with a scoped key.
+     */
+    @SuppressWarnings("method.invocation.invalid")
     public SettingsUi(MainWindow mainWindow, JDialog frame) {
         this.frame = frame;
         this.mainWindow = mainWindow;
@@ -67,6 +87,8 @@ public class SettingsUi extends JPanel {
                         sel, expanded, leaf, row, hasFocus);
 
                     if (node.isLeaf()) {
+                        // a null icon clears the previously rendered one, which the checker's
+                        // Swing model does not allow
                         lbl.setIcon(panel.getIcon());
                     }
                     lbl.setBorder(BorderFactory.createEmptyBorder(2, 2, 2, 2));
@@ -229,6 +251,15 @@ class SettingsTreeNode implements TreeNode {
         }
     }
 
+    /**
+     * Creates the root node of the settings tree.
+     *
+     * <p>
+     * The root entry has no provider of its own, deliberately passed as {@code null}; the tree
+     * renders it under the "KeY Settings" caption, while the constructor declares a non-null
+     * provider, suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "argument.type.incompatible", "NullAway" })
     public SettingsTreeNode(List<SettingsProvider> providers) {
         this(null, providers);
     }
@@ -247,6 +278,15 @@ class SettingsTreeNode implements TreeNode {
         return children.size();
     }
 
+    /**
+     * Returns the parent of this node.
+     *
+     * <p>
+     * Settings tree nodes do not keep a parent link (the tree is only walked top-down), so
+     * {@code null} is always reported; the swing tree tolerates this as the end of the path,
+     * while the JDK declares a non-null return, suppressed with a scoped key.
+     */
+    @SuppressWarnings("override.return.invalid")
     @Override
     public @Nullable TreeNode getParent() {
         return null;

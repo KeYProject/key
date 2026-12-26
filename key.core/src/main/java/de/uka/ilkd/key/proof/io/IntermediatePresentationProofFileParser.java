@@ -8,6 +8,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.axiom_abstraction.predicateabstraction.AbstractPredicateAbstractionLattice;
 import de.uka.ilkd.key.proof.Proof;
@@ -86,6 +87,12 @@ public class IntermediatePresentationProofFileParser implements IProofFileParser
         this.proof = proof;
     }
 
+    /**
+     * The parser state machine guarantees that the {@code ruleInfo} and {@code currNode} fields
+     * are set and consistent whenever {@code beginExpr} is invoked on a structural element; the
+     * dereferences of these fields (and of narrowed casts on them) are suppressed with a scoped
+     * key. The {@code unchecked} suppression covers the parser-overloaded generic containers.
+     */
     @Override
     @SuppressWarnings({ "unchecked", "NullAway", "dereference.of.nullable" })
     public void beginExpr(ProofElementID eid, String str) {
@@ -233,6 +240,12 @@ public class IntermediatePresentationProofFileParser implements IProofFileParser
 
     }
 
+    /**
+     * The parser state machine guarantees that the {@code ruleInfo} and {@code currNode} fields
+     * are set and consistent whenever {@code endExpr} is invoked on a structural element; the
+     * dereferences of these fields (and of narrowed casts on them) are suppressed with a scoped
+     * key.
+     */
     @Override
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public void endExpr(ProofElementID eid, int lineNr) {
@@ -294,6 +307,10 @@ public class IntermediatePresentationProofFileParser implements IProofFileParser
     }
 
     /**
+     * The parser state machine guarantees that {@code ruleInfo} holds a
+     * {@code TacletInformation} when a taclet application is to be constructed; the dereference
+     * of the narrowed cast is suppressed with a scoped key.
+     *
      * @return An intermediate taclet application generated from previously parsed information.
      */
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
@@ -306,6 +323,10 @@ public class IntermediatePresentationProofFileParser implements IProofFileParser
     }
 
     /**
+     * The parser state machine guarantees that {@code ruleInfo} holds a
+     * {@code BuiltinRuleInformation} when a built-in application is to be constructed; the
+     * dereference of the narrowed cast is suppressed with a scoped key.
+     *
      * @return An intermediate built-in rule application generated from previously parsed
      *         information.
      */
@@ -343,6 +364,10 @@ public class IntermediatePresentationProofFileParser implements IProofFileParser
     }
 
     /**
+     * The parser state machine guarantees that {@code ruleInfo} holds a
+     * {@code BuiltinRuleInformation} while if-instantiations of a built-in rule are parsed; the
+     * dereference of the narrowed cast is suppressed with a scoped key.
+     *
      * @return True iff we are currently parsing a built-in rule and are inside an if-insts sub
      *         expression.
      */

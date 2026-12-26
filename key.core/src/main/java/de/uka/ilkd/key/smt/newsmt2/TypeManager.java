@@ -7,6 +7,7 @@ package de.uka.ilkd.key.smt.newsmt2;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 import de.uka.ilkd.key.java.Services;

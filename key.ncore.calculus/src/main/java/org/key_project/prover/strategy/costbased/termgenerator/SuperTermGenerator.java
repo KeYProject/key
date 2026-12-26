@@ -5,6 +5,7 @@
 package org.key_project.prover.strategy.costbased.termgenerator;
 
 import java.util.Iterator;
+import java.util.Objects;
 
 import org.key_project.logic.LogicServices;
 import org.key_project.logic.Term;

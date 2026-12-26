@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.java;
 
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.ast.*;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
@@ -473,7 +474,7 @@ public abstract class KeYJavaASTFactory {
      * return e
      * </pre>
      *
-     * @param e the return {@link Expression}
+     * @param e the return {@link Expression}, or {@code null} for a bare {@code return;}
      * @return a new {@link Return} statement with expression <code>e</code>
      */
     public static Return returnClause(@Nullable Expression e) {
@@ -1373,7 +1374,8 @@ public abstract class KeYJavaASTFactory {
      * {@link IProgramVariable#getKeYJavaType()}.
      *
      * @param variable the named and typed {@link IProgramVariable} to be declared
-     * @param init the {@link Expression} <code>variable</code> is initialized with
+     * @param init the {@link Expression} <code>variable</code> is initialized with, or
+     *        <code>null</code> if it is declared without initialization
      * @return a new {@link LocalVariableDeclaration} of <code>variable</code>
      */
     public static LocalVariableDeclaration declare(final IProgramVariable variable,

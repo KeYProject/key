@@ -9,6 +9,7 @@ import java.awt.event.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Objects;
 import javax.swing.*;
 import javax.swing.event.MouseInputAdapter;
 
@@ -97,9 +98,19 @@ class CheckConfigDialog extends JDialog {
      * @author Wolfram Pfeifer
      */
     private class BlockingGlassPane extends JComponent {
+        /**
+         * The {@code this}-modifying listener/cursor calls below happen while the receiver is
+         * still under initialization (EISOP initialization check); safe here since the pane's
+         * state is fully default-initialized and the listeners only fire after construction,
+         * suppressed with a scoped key.
+         */
+        @SuppressWarnings("nullness:method.invocation.invalid")
         BlockingGlassPane() {
             addMouseListener(new MouseInputAdapter() {
                 @Override
+                // the pane is only displayed after construction, which the EISOP initialization
+                // check cannot see from this listener registered in the constructor
+                @SuppressWarnings("argument.type.incompatible")
                 public void mouseClicked(MouseEvent e) {
                     // This is not optimal, e.g., it does not update the GUI (i.e. pressed state of
                     // the button). A proper forwarding of the events to the underlying stop button
@@ -177,6 +188,21 @@ class CheckConfigDialog extends JDialog {
         }
     }
 
+    /**
+     * Creates the configuration dialog for the check command.
+     * <p>
+     * The window-configuration setters and the {@code this}-passing listener registrations below
+     * happen while the receiver is still under initialization (EISOP initialization check); safe
+     * here since the dialog's fields are fully initialized above and the listeners/actions only
+     * fire after the constructor completes (all registered widgets are contained in this dialog),
+     * suppressed with scoped keys.
+     *
+     * @param parent the parent frame, or {@code null} for a standalone dialog
+     * @param title the dialog title
+     * @param modal whether the dialog is modal
+     */
+    @SuppressWarnings({ "nullness:argument.type.incompatible",
+        "nullness:method.invocation.invalid" })
     public CheckConfigDialog(Frame parent, String title, boolean modal) {
         super(parent, title, modal);
 

@@ -9,6 +9,7 @@ import java.io.Reader;
 import java.net.URI;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 
 import org.key_project.util.parsing.Location;
 import org.key_project.util.parsing.Position;

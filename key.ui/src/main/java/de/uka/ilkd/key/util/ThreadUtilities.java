@@ -20,7 +20,6 @@ public final class ThreadUtilities {
     private ThreadUtilities() {
     }
 
-
     /**
      * Invoke a runnable object on the AWT event thread and wait for the execution to finish.
      *

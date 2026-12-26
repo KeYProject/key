@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.java.visitor;
 
 import java.rmi.UnexpectedException;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.ast.JavaNonTerminalProgramElement;
 import de.uka.ilkd.key.java.ast.ProgramElement;

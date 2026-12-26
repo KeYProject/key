@@ -6,6 +6,7 @@ package de.uka.ilkd.key.speclang.njml;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.Label;
@@ -181,6 +182,8 @@ public class JmlIO {
     /**
      * Interpret the given parse tree as an JML expression in the current context.
      */
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("return.type.incompatible")
     private Object interpret(ParserRuleContext ctx) {
         // the source name of the lexer is the URI of the file of the JML text
         String sourceName = ctx.getStart() == null ? null

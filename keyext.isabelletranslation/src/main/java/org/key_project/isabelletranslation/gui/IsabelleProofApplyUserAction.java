@@ -15,6 +15,7 @@ import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.rule.IBuiltInRuleApp;
 
 import org.key_project.isabelletranslation.automation.IsabelleProblem;
+import org.key_project.isabelletranslation.automation.IsabelleResult;
 import org.key_project.isabelletranslation.automation.IsabelleRule;
 import org.key_project.isabelletranslation.automation.IsabelleSolver;
 

@@ -119,6 +119,9 @@ public class OutputStreamProofSaver {
      * Write users and KeY versions to buffer.
      *
      * @return a buffer containing user and KeY version.
+     *         <p>
+     *         The log lists are lazily created at the entry of this method; the dereferences of the
+     *         (nullable) log fields are suppressed with a scoped key.
      */
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public StringBuffer writeLog() {
@@ -149,6 +152,17 @@ public class OutputStreamProofSaver {
         return String.format("\\settings %s \n", ps.settingsToString());
     }
 
+    /**
+     * Writes the proof in the intermediate proof format to the given output stream.
+     *
+     * @param basePath The path against which relative paths are resolved.
+     * @param out The output stream to write to.
+     * @throws IOException If writing fails.
+     *         <p>
+     *         Every saved proof has a root node; the dereference of the (nullable) root node is
+     *         suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public void save(Path basePath, OutputStream out) throws IOException {
         CopyReferenceResolver.copyCachedGoals(proof, null, null, null);
         try (PrintWriter ps = new PrintWriter(out, true, StandardCharsets.UTF_8)) {
@@ -452,6 +466,9 @@ public class OutputStreamProofSaver {
      * @param output the writer in which the rule is printed
      *
      * @throws IOException an exception thrown when printing fails
+     * <p>
+     * The merge node corresponding to a close-after-merge application is always present at save
+     * time; the dereference of the (nullable) merge node is suppressed with a scoped key.
      */
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private void printSingleCloseAfterMergeRuleApp(CloseAfterMergeRuleBuiltInRuleApp closeApp,
@@ -477,6 +494,12 @@ public class OutputStreamProofSaver {
      * @param appliedRuleApp the rule application to be printed
      * @param output the writer in which the rule is printed
      * @throws IOException an exception thrown when printing fails
+     *         <p>
+     *         The proof's init config and its rule justification are always present at save time;
+     *         the
+     *         dereferences of the (nullable) init config and justification are suppressed with a
+     *         scoped
+     *         key.
      */
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private void printRuleJustification(IBuiltInRuleApp appliedRuleApp, Appendable output)
@@ -500,6 +523,9 @@ public class OutputStreamProofSaver {
      * @param prefix a string which the printed rule is concatenated to
      * @param output the writer in which the rule is printed
      * @throws IOException an exception thrown when printing fails
+     *         <p>
+     *         A contract-rule application always carries a program term; the dereference of the
+     *         (nullable) program term is suppressed with a scoped key.
      */
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private void printSingleBuiltInRuleApp(IBuiltInRuleApp appliedRuleApp, Node node, String prefix,

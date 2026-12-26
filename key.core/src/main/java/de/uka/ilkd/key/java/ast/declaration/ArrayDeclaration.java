@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.java.ast.declaration;
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.java.ast.ProgramElement;
 import de.uka.ilkd.key.java.ast.abstraction.*;
 import de.uka.ilkd.key.java.ast.expression.literal.NullLiteral;
@@ -46,6 +48,12 @@ public class ArrayDeclaration extends TypeDeclaration implements ArrayType {
 
     private @Nullable String altNameRepresentation;
 
+    /**
+     * The dimension computation operates on {@code this} while the receiver is still under
+     * initialization (EISOP initialization check); safe here since it only reads the
+     * {@link #children} provided by {@code super(...)}, suppressed with a scoped key.
+     */
+    @SuppressWarnings("method.invocation.invalid")
     private ArrayDeclaration(ExtList children, TypeReference baseType, ProgramElementName name,
             KeYJavaType superType) {
         super(addLength(children, superType), name, name, false);

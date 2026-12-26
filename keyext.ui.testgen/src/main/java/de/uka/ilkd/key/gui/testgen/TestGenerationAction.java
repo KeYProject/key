@@ -19,6 +19,7 @@ import de.uka.ilkd.key.proof.Node;
 import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.proof.ProofEvent;
 import de.uka.ilkd.key.settings.ProofIndependentSettings;
+import de.uka.ilkd.key.smt.solvertypes.SolverType;
 import de.uka.ilkd.key.smt.solvertypes.SolverTypes;
 
 
@@ -36,6 +37,12 @@ public class TestGenerationAction extends MainWindowAction implements PropertyCh
     private static final String TOOLTIP_EXTRA = ". Install Z3 to enable this functionality!";
     private boolean haveZ3CE = false;
 
+    /**
+     * The setters below are called on {@code this} while the receiver is still under
+     * initialization (EISOP initialization check); safe here since all fields are set before
+     * the calls, suppressed with a scoped key.
+     */
+    @SuppressWarnings("nullness:method.invocation.invalid")
     public TestGenerationAction(MainWindow mainWindow) {
         super(mainWindow);
         setName(NAME);

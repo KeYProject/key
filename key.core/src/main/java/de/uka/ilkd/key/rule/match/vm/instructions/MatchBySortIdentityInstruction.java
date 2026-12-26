@@ -15,6 +15,7 @@ import org.key_project.prover.rules.matcher.vm.instruction.MatchInstruction;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
+
 /**
  * Matches a GenericArgument by the identity of its sort
  */

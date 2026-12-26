@@ -6,6 +6,7 @@ package de.uka.ilkd.key.proof;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.TermFactory;
@@ -155,7 +156,7 @@ public class OpReplacer {
      * @param with the replacement sub-term.
      * @param in the term in which to perform the replacement.
      * @param tf a term factory.
-     * @param proof the currently loaded proof.
+     * @param proof the currently loaded proof (may be {@code null}).
      * @return a term with all occurences of the sub-term replaced.
      */
     public static JTerm replace(JTerm toReplace, JTerm with, JTerm in, TermFactory tf,
@@ -175,7 +176,7 @@ public class OpReplacer {
      * @param with the replacement sub-term.
      * @param in the terms in which to perform the replacement.
      * @param tf a term factory.
-     * @param proof the currently loaded proof.
+     * @param proof the currently loaded proof (may be {@code null}).
      * @return the terms with all occurences of the sub-term replaced.
      */
     public static ImmutableList<JTerm> replace(JTerm toReplace, JTerm with, ImmutableList<JTerm> in,
@@ -195,7 +196,7 @@ public class OpReplacer {
      * @param with the replacement operator.
      * @param in the term in which to perform the replacement.
      * @param tf a term factory.
-     * @param proof the currently loaded proof.
+     * @param proof the currently loaded proof (may be {@code null}).
      * @return a term with all occurences of the operator replaced.
      */
     public static JTerm replace(Operator toReplace, Operator with, JTerm in, TermFactory tf,

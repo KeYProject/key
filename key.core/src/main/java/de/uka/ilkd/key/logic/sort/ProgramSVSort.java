@@ -6,6 +6,7 @@ package de.uka.ilkd.key.logic.sort;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.*;
@@ -280,6 +281,16 @@ public abstract class ProgramSVSort extends SortImpl {
 
     // --------------------------------------------------------------------------
 
+    /**
+     * Constructor.
+     * <p>
+     * Registers this sort in {@link #NAME2SORT} while the receiver is still
+     * {@code @UnderInitialization}. All registrations happen during class initialization (every
+     * {@code new XSort()} runs in a static field initializer), and any reader of the map triggers
+     * and therefore blocks on the same class initializer, so a half-built sort is never observable;
+     * hence the sanctioned constructor-leak-into-registry suppression.
+     */
+    @SuppressWarnings("argument.type.incompatible")
     protected ProgramSVSort(Name name) {
         super(name, DefaultImmutableSet.nil(), false);
         NAME2SORT.put(name, this);

@@ -12,6 +12,7 @@ import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Objects;
 import javax.swing.*;
 import javax.swing.border.TitledBorder;
 import javax.swing.text.BadLocationException;
@@ -82,7 +83,12 @@ public class EditSourceFileAction extends KeyAction {
      * @param parent the parent
      * @param exception the exception
      */
-    public EditSourceFileAction(final Window parent, final Throwable exception) {
+    /**
+     * The action-configuration setters are called on {@code this} while the receiver is still
+     * under initialization (EISOP initialization check); safe here, suppressed with a scoped key.
+     */
+    @SuppressWarnings("nullness:method.invocation.invalid")
+    public EditSourceFileAction(final Window parent, final @Nullable Throwable exception) {
         setName("Edit File");
         setIcon(IconFactory.editFile(16));
         this.parent = parent;
@@ -100,8 +106,13 @@ public class EditSourceFileAction extends KeyAction {
      * @param location the location to open and place the caret at
      * @param message the message to show next to the source
      */
-    public EditSourceFileAction(final Window parent, final Location location,
-            final String message) {
+    /**
+     * The action-configuration setters are called on {@code this} while the receiver is still
+     * under initialization (EISOP initialization check); safe here, suppressed with a scoped key.
+     */
+    @SuppressWarnings("nullness:method.invocation.invalid")
+    public EditSourceFileAction(final Window parent, final @Nullable Location location,
+            final @Nullable String message) {
         setName("Edit File");
         setIcon(IconFactory.editFile(16));
         this.parent = parent;

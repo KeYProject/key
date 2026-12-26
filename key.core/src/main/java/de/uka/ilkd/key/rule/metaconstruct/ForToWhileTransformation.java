@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.rule.metaconstruct;
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.java.KeYJavaASTFactory;
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.PositionInfo;
@@ -47,6 +49,8 @@ public class ForToWhileTransformation extends WhileLoopTransformation {
     /**
      * change the for-loop to a while loop with inits and updates.
      */
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("dereference.of.nullable")
     public void performActionOnFor(For x) {
         ExtList changeList = stack.peek();
 

@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.parser;
 
 import java.io.IOException;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.JavaService;
 import de.uka.ilkd.key.java.Services;
@@ -26,6 +27,8 @@ import org.slf4j.LoggerFactory;
 import static de.uka.ilkd.key.logic.equality.RenamingTermProperty.RENAMING_TERM_PROPERTY;
 import static org.junit.jupiter.api.Assertions.*;
 
+// The fixtures are assigned in @BeforeEach; the Initialization Checker cannot see that lifecycle.
+@SuppressWarnings("initialization.fields.uninitialized")
 public class TestTermParser extends AbstractTestTermParser {
     private static final Logger LOGGER = LoggerFactory.getLogger(TestTermParser.class);
 

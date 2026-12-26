@@ -4,7 +4,6 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.gui.settings;
 
-
 import java.awt.*;
 import java.io.File;
 import java.util.Arrays;
@@ -37,6 +36,16 @@ import org.jspecify.annotations.Nullable;
 public abstract class SettingsPanel extends SimpleSettingsPanel {
     private static final long serialVersionUID = 3465371513326517504L;
 
+    /**
+     * Creates the panel and configures the three-column grid.
+     *
+     * <p>
+     * The grid insets leave the top, left and bottom margins at their layout default by passing
+     * {@code null}, which the layout library treats as "no explicit inset"; the library stub
+     * declares non-null parameters, so the deliberate {@code null}s are suppressed with a scoped
+     * key.
+     */
+    @SuppressWarnings("nullness:argument.type.incompatible")
     protected SettingsPanel() {
         pCenter.setLayout(new MigLayout(
             // set up rows:
@@ -115,7 +124,6 @@ public abstract class SettingsPanel extends SimpleSettingsPanel {
 
     }
 
-
     /**
      * @param title
      * @param info
@@ -129,7 +137,6 @@ public abstract class SettingsPanel extends SimpleSettingsPanel {
         addRowWithHelp(info, new JLabel(), checkBox);
         return checkBox;
     }
-
 
     /**
      * @param title
@@ -245,7 +252,6 @@ public abstract class SettingsPanel extends SimpleSettingsPanel {
         addRowWithHelp(helpText, label, component);
     }
 
-
     protected JTextArea addTextArea(String title, String text, String info,
             final @Nullable Validator<String> validator) {
         JScrollPane field = createTextArea(text, validator);
@@ -260,7 +266,6 @@ public abstract class SettingsPanel extends SimpleSettingsPanel {
         return field;
     }
 
-
     /**
      * @param title
      * @param text
@@ -274,7 +279,6 @@ public abstract class SettingsPanel extends SimpleSettingsPanel {
         addTitledComponent(title, field, info);
         return field;
     }
-
 
     protected JTextField addTextField(String title, String text, String info,
             final Validator<String> validator, JComponent additionalActions) {

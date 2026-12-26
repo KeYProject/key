@@ -20,6 +20,7 @@ import de.uka.ilkd.key.proof.ProofEvent;
 import de.uka.ilkd.key.proof.ProofTreeEvent;
 import de.uka.ilkd.key.proof.ProofTreeListener;
 import de.uka.ilkd.key.proof.RuleAppListener;
+import de.uka.ilkd.key.proof.init.InitConfig;
 import de.uka.ilkd.key.proof.mgt.RuleJustificationByAddRules;
 import de.uka.ilkd.key.proof.proofevent.NodeChangeAddFormula;
 import de.uka.ilkd.key.proof.proofevent.NodeChangeRemoveFormula;
@@ -90,6 +91,11 @@ public class DependencyTracker implements RuleAppListener, ProofTreeListener {
     /**
      * Construct a new tracker for a proof.
      * This tracker is added as a RuleAppListener and ProofTreeListener to the proof.
+     * <p>
+     * The {@code this}-passing registrations below happen while the receiver is still under
+     * initialization (EISOP initialization check); safe here since the tracker's state is fully
+     * default-initialized before any of its listeners can fire (no rule is applied and no tree
+     * event is fired while the proof is registered), suppressed with scoped keys.
      *
      * @param proof the proof to track
      */

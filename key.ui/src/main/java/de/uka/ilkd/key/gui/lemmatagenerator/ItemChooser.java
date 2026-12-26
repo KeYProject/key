@@ -48,15 +48,19 @@ class ItemChooser<T> extends JPanel {
     // this data structure is shared with suppliedList and selectedList.
     private final List<ItemFilter<T>> userFilter = new LinkedList<>();
 
-
     public interface ItemFilter<T> {
         boolean include(T itemData);
     }
 
-
-
     static private final Dimension MAX = new Dimension(Integer.MAX_VALUE, Integer.MAX_VALUE);
 
+    /**
+     * The panel configures its layout, size and content panel while the receiver is still under
+     * initialization (EISOP initialization check) and passes itself to {@link BoxLayout}; the
+     * effects only take place after construction completes, suppressed with scoped keys.
+     */
+    @SuppressWarnings({ "nullness:method.invocation.invalid",
+        "nullness:argument.type.incompatible" })
     ItemChooser(String searchTitle) {
         this.searchTitle = searchTitle;
         this.setMaximumSize(MAX);
@@ -84,8 +88,6 @@ class ItemChooser<T> extends JPanel {
         }
         return contentPanel;
     }
-
-
 
     private JPanel getMiddlePanel() {
         if (middlePanel == null) {
@@ -120,8 +122,6 @@ class ItemChooser<T> extends JPanel {
 
     }
 
-
-
     private void cut(SelectionPanel<T> srcList, SelectionPanel<T> destList) {
         List<TableItem<T>> tableItems = srcList.getSelectedItems();
         for (TableItem<T> item : tableItems) {
@@ -139,10 +139,7 @@ class ItemChooser<T> extends JPanel {
         srcList.update();
         destList.update();
 
-
     }
-
-
 
     private SelectionPanel<T> getSuppliedList() {
         if (suppliedList == null) {
@@ -158,7 +155,6 @@ class ItemChooser<T> extends JPanel {
         return selectedList;
     }
 
-
     public void setItems(List<T> dataForItems, String columnName) {
 
         items = new LinkedList<>();
@@ -172,15 +168,11 @@ class ItemChooser<T> extends JPanel {
             model.addRow(new Object[] { item });
         }
 
-
-
         getSuppliedList().setModel(model);
         getSelectedList().setModel(model);
         getSuppliedList().selectAll();
 
     }
-
-
 
     public List<T> getDataOfSelectedItems() {
 
@@ -230,7 +222,6 @@ class ItemChooser<T> extends JPanel {
         filtersForMovingItems.remove(filter);
     }
 
-
     public void update() {
         getSelectedList().update();
         getSuppliedList().update();
@@ -254,10 +245,7 @@ class SelectionPanel<T> extends JPanel {
     private String findPattern = "";
     private final List<ItemFilter<T>> userFilters;
 
-
-
     static private final Dimension MAX = new Dimension(Integer.MAX_VALUE, Integer.MAX_VALUE);
-
 
     private JScrollPane getScrollPane() {
         if (scrollPane == null) {
@@ -270,6 +258,14 @@ class SelectionPanel<T> extends JPanel {
         return scrollPane;
     }
 
+    /**
+     * The panel creates its filter, layout, scroll pane, search field and borders while the
+     * receiver is still under initialization (EISOP initialization check) and passes itself to
+     * {@link BoxLayout}; the effects only take place after construction completes, suppressed
+     * with scoped keys.
+     */
+    @SuppressWarnings({ "nullness:method.invocation.invalid",
+        "nullness:argument.type.incompatible" })
     public SelectionPanel(String title, String searchTitle, Side side,
             List<ItemFilter<T>> filters) {
         this.side = side;
@@ -286,7 +282,6 @@ class SelectionPanel<T> extends JPanel {
         box.add(getTextField());
         this.add(box);
         this.setBorder(BorderFactory.createTitledBorder(title));
-
 
     }
 
@@ -310,8 +305,6 @@ class SelectionPanel<T> extends JPanel {
         return textField;
     }
 
-
-
     void addItems(List<TacletInfo> infoList) {
         for (TacletInfo info : infoList) {
             getModel().addRow(new Object[] { info });
@@ -326,7 +319,6 @@ class SelectionPanel<T> extends JPanel {
         findPattern = textField.getText().toLowerCase();
         update();
 
-
     }
 
     private JTable getList() {
@@ -334,8 +326,6 @@ class SelectionPanel<T> extends JPanel {
             list = new JTable();
             ItemModel model = new ItemModel("");
             setModel(model);
-
-
 
         }
 
@@ -346,7 +336,6 @@ class SelectionPanel<T> extends JPanel {
     DefaultTableModel getModel() {
         return (DefaultTableModel) getList().getModel();
     }
-
 
     List<T> getSelectedValues() {
 
@@ -404,16 +393,13 @@ class SelectionPanel<T> extends JPanel {
 
     }
 
-
     void setModel(ItemModel model) {
-
 
         getList().setSelectionModel(new DefaultListSelectionModel());
         TableRowSorter<ItemModel> sorter = new TableRowSorter<>(model);
         getList().setModel(model);
         sorter.setMaxSortKeys(1);
         sorter.setSortsOnUpdates(true);
-
 
         sorter.setRowFilter(filter);
         sorter.setComparator(0, Comparator
@@ -428,7 +414,6 @@ class SelectionPanel<T> extends JPanel {
         getList().clearSelection();
     }
 
-
     public Side getSide() {
         return side;
     }
@@ -437,8 +422,6 @@ class SelectionPanel<T> extends JPanel {
     public void update() {
         ((TableRowSorter<ItemModel>) getList().getRowSorter()).setRowFilter(filter);
     }
-
-
 
 }
 
@@ -449,6 +432,12 @@ class SelectionPanel<T> extends JPanel {
 class ItemModel extends DefaultTableModel {
     private static final long serialVersionUID = 1L;
 
+    /**
+     * The model adds its column while the receiver is still under initialization (EISOP
+     * initialization check); the effect only takes place after construction completes,
+     * suppressed with a scoped key.
+     */
+    @SuppressWarnings("nullness:method.invocation.invalid")
     ItemModel(String columnName) {
         this.addColumn(columnName);
 

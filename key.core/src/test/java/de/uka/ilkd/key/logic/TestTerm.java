@@ -28,6 +28,9 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 
+// JUnit initializes these fields per test (@BeforeEach); the Initialization Checker
+// cannot see that lifecycle.
+@SuppressWarnings("initialization.field.uninitialized")
 public class TestTerm {
 
     private TermBuilder tb;
@@ -62,6 +65,9 @@ public class TestTerm {
         tf = tb.tf();
     }
 
+    // the test terms deliberately carry no substitution and no attributes,
+    // hence the null arguments to the 4-argument createTerm
+    @SuppressWarnings("NullAway")
     private JTerm t1() {
         JTerm t_x = tf.createTerm(x);
         return tf.createTerm(p, new JTerm[] { t_x }, null, null);
@@ -91,6 +97,8 @@ public class TestTerm {
         JTerm t_y = tf.createTerm(y);
         assertEquals(0, t_y.depth());
         // p(f(y)): a chain of three operators has depth 2
+        // (the term deliberately carries no substitution and no attributes)
+        @SuppressWarnings("NullAway")
         JTerm deep = tf.createTerm(p, new JTerm[] { t3() }, null, null);
         assertEquals(2, deep.depth());
         // p(f(y)) & p(x): the depth of a term is the maximum over all its subterms plus one,
@@ -189,6 +197,8 @@ public class TestTerm {
     @Test
     public void testEqualsModRenaming() {
 
+        // the terms deliberately carry no substitution and no attributes
+        @SuppressWarnings("NullAway")
         final JTerm px = tf.createTerm(p, new JTerm[] { tf.createTerm(x) }, null, null);
         final JTerm quant1 = tb.all(z, tb.all(zz, tb.all(x, px)));
 

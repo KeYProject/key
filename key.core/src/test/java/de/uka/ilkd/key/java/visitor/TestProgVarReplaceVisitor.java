@@ -6,6 +6,7 @@ package de.uka.ilkd.key.java.visitor;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.KeYJavaASTFactory;
 import de.uka.ilkd.key.java.Services;
@@ -31,6 +32,9 @@ import static org.junit.jupiter.api.Assertions.assertSame;
  * Tests that {@link ProgVarReplaceVisitor} keeps and renames the prefix of a node when it rebuilds
  * the node. The prefix {@code q} is replaced by {@code r} and the argument {@code a} by {@code b}.
  */
+// The test assumes the loaded Java model is fully initialised (non-null lookups), and the
+// fixtures are assigned in @BeforeEach, which the Initialization Checker cannot see.
+@SuppressWarnings({ "NullAway", "initialization.field.uninitialized" })
 public class TestProgVarReplaceVisitor {
     private Services services;
     private KeYJavaType object;

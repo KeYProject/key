@@ -22,7 +22,6 @@ import org.key_project.util.collection.ImmutableList;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
-
 /**
  * An assignment is an operator with side-effects.
  */
@@ -90,7 +89,7 @@ public final class UnaryAssignment extends Operator
      * retrieves the type of the assignment expression
      *
      * @param javaServ the Services offering access to the Java model
-     * @param ec the ExecutionContext in which the expression is evaluated
+     * @param ec the ExecutionContext in which the expression is evaluated (may be {@code null})
      * @return the type of the assignment expression
      */
     public KeYJavaType getKeYJavaType(Services javaServ, @Nullable ExecutionContext ec) {

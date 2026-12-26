@@ -12,7 +12,9 @@ import javax.swing.*;
 import de.uka.ilkd.key.core.KeYMediator;
 import de.uka.ilkd.key.gui.MainWindow;
 import de.uka.ilkd.key.gui.actions.MainWindowAction;
+import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.proof.Goal;
+import de.uka.ilkd.key.proof.Proof;
 
 import org.key_project.isabelletranslation.IsabelleTranslationSettings;
 import org.key_project.isabelletranslation.automation.IsabelleLauncher;
@@ -33,6 +35,12 @@ public class IsabelleTranslationAction extends MainWindowAction {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(IsabelleTranslationAction.class);
 
+    /**
+     * The {@code setName} call below operates on {@code this} while the receiver is still under
+     * initialization (EISOP initialization check); safe here since the change is purely local,
+     * suppressed with a scoped key.
+     */
+    @SuppressWarnings("nullness:method.invocation.invalid")
     public IsabelleTranslationAction(MainWindow mainWindow) {
         super(mainWindow);
         setName("Translate to Isabelle");

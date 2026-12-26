@@ -12,7 +12,6 @@ import de.uka.ilkd.key.java.ast.StatementBlock;
 import de.uka.ilkd.key.ldt.JavaDLTheory;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.TermBuilder;
-import de.uka.ilkd.key.logic.op.IObserverFunction;
 import de.uka.ilkd.key.logic.op.IProgramMethod;
 import de.uka.ilkd.key.logic.op.JFunction;
 import de.uka.ilkd.key.speclang.LoopSpecification;

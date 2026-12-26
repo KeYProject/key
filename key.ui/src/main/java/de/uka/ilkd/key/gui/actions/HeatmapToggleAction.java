@@ -27,6 +27,14 @@ public class HeatmapToggleAction extends MainWindowAction {
     public static final Icon ICON_SELECTED = IconFactory.HEATMAP_DEACTIVATE.get();
     public static final Icon ICON_NOT_SELECTED = IconFactory.HEATMAP_ACTIVATE.get();
 
+    /**
+     * The action-configuration calls, the property-change and selection-listener registrations and
+     * the mediator queries below operate on {@code this} while the receiver is still under
+     * initialization (EISOP initialization check); safe here since these configure the local
+     * action only and the registered listeners only fire after construction completes, suppressed
+     * with a scoped key.
+     */
+    @SuppressWarnings("method.invocation.invalid")
     public HeatmapToggleAction(MainWindow mainWindow) {
         super(mainWindow);
         setName("Toggle Heatmap");
@@ -54,6 +62,9 @@ public class HeatmapToggleAction extends MainWindowAction {
             }
 
             @Override
+            // deliberate null event: the listener re-queries the selection model and ignores the
+            // event itself
+            @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
             public void selectedProofChanged(KeYSelectionEvent<Proof> e) {
                 selectedNodeChanged(null);
             }

@@ -4,13 +4,13 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.ui;
 
-
 import java.io.*;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.AbstractProofControl;
 import de.uka.ilkd.key.control.TermLabelVisibilityManager;
@@ -72,11 +72,9 @@ public class ConsoleUserInterfaceControl extends AbstractMediatorUserInterfaceCo
     // for a progress bar
     int progressMax = 0;
 
-
     // flag to indicate that a file should merely be loaded not proved. (for
     // "reload" testing)
     private final boolean loadOnly;
-
 
     /**
      * Current key problem file that is attempted to be proven.
@@ -92,6 +90,14 @@ public class ConsoleUserInterfaceControl extends AbstractMediatorUserInterfaceCo
      */
     public boolean allProofsSuccessful = true;
 
+    /**
+     * The console UI creates its mediator while the receiver is still under initialization
+     * (EISOP initialization check) and passes itself to the {@link KeYMediator} constructor;
+     * the mediator only observes the UI after construction completes, suppressed with scoped
+     * keys.
+     */
+    @SuppressWarnings({ "nullness:assignment.type.incompatible",
+        "nullness:argument.type.incompatible" })
     public ConsoleUserInterfaceControl(boolean loadOnly) {
         this.mediator = new KeYMediator(this);
         this.loadOnly = loadOnly;
@@ -198,7 +204,6 @@ public class ConsoleUserInterfaceControl extends AbstractMediatorUserInterfaceCo
             }
         }
     }
-
 
     @Override
     public void taskStarted(TaskStartedInfo info) {

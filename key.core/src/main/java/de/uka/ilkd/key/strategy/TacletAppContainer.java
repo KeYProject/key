@@ -7,6 +7,7 @@ package de.uka.ilkd.key.strategy;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.proof.Goal;
@@ -95,6 +96,9 @@ public abstract class TacletAppContainer extends RuleAppContainer {
         return instantiator.getResults();
     }
 
+    // a null position (a no-find taclet) is legitimately handed to the strategy's cost
+    // computation, which tolerates it; the parameter is still declared @NonNull there.
+    @SuppressWarnings({ "NullAway", "return.type.incompatible", "argument.type.incompatible" })
     protected static TacletAppContainer createContainer(NoPosTacletApp p_app,
             @Nullable PosInOccurrence p_pio,
             Goal p_goal, boolean p_initial) {
@@ -171,6 +175,10 @@ public abstract class TacletAppContainer extends RuleAppContainer {
     /**
      * Use the method <code>instantiateApp</code> of the strategy for choosing the values of schema
      * variables that have not been instantiated so far
+     * <p>
+     * No-find taclets have no position, which is legitimately handed to the strategy's
+     * {@code instantiateApp}; the parameter is still declared non-null there, so the call is
+     * suppressed with a scoped key.
      */
     @SuppressWarnings({ "NullAway", "return.type.incompatible",
         "argument.type.incompatible" })
@@ -244,6 +252,10 @@ public abstract class TacletAppContainer extends RuleAppContainer {
      * the
      * full cost would be {@link TopRuleAppCost}, so {@code null} is returned (drop the app).
      * Otherwise, and whenever reuse is disabled/inapplicable, falls back to the normal recompute.
+     * <p>
+     * No-find taclets have no position, which is legitimately handed to the cost features and to
+     * {@code computeCost}; the parameters are still declared non-null there, so the calls are
+     * suppressed with a scoped key.
      */
     @SuppressWarnings({ "NullAway", "return.type.incompatible",
         "argument.type.incompatible" })
@@ -391,6 +403,10 @@ public abstract class TacletAppContainer extends RuleAppContainer {
 
     /**
      * Create a <code>RuleApp</code> that is suitable to be applied or <code>null</code>.
+     * <p>
+     * No-find taclets have no position, which is legitimately handed to the strategy's
+     * {@code isApprovedApp}; the parameter is still declared non-null there, so the call is
+     * suppressed with a scoped key.
      */
     @SuppressWarnings({ "NullAway", "return.type.incompatible",
         "argument.type.incompatible" })

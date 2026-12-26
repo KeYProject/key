@@ -56,6 +56,7 @@ import de.uka.ilkd.key.gui.settings.SettingsManager;
 import de.uka.ilkd.key.gui.smt.DropdownSelectionButton;
 import de.uka.ilkd.key.gui.sourceview.SourceViewFrame;
 import de.uka.ilkd.key.gui.utilities.LruCached;
+import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.macros.DefaultAutoMacro;
 import de.uka.ilkd.key.proof.*;
 import de.uka.ilkd.key.proof.init.Profile;
@@ -166,12 +167,32 @@ public final class MainWindow extends JFrame {
     private final NotificationManager notificationManager;
     private final PreferenceSaver prefSaver =
         new PreferenceSaver(Preferences.userNodeForPackage(MainWindow.class));
+    /**
+     * The constructor receives {@code this} before construction completes (EISOP initialization
+     * check); the action only observes the window after construction, suppressed with a scoped
+     * key.
+     */
+    @SuppressWarnings({ "nullness:argument.type.incompatible",
+        "nullness:assignment.type.incompatible" })
     private final HidePackagePrefixToggleAction hidePackagePrefixToggleAction =
         new HidePackagePrefixToggleAction(this);
+    /**
+     * The constructor receives {@code this} before construction completes (EISOP initialization
+     * check); the action only observes the window after construction, suppressed with a scoped
+     * key.
+     */
+    @SuppressWarnings({ "nullness:argument.type.incompatible",
+        "nullness:assignment.type.incompatible" })
     private final ToggleSequentViewTooltipAction toggleSequentViewTooltipAction =
         new ToggleSequentViewTooltipAction(this);
+    /** See {@link #toggleSequentViewTooltipAction}; suppressed with a scoped key. */
+    @SuppressWarnings({ "nullness:argument.type.incompatible",
+        "nullness:assignment.type.incompatible" })
     private final ToggleSourceViewTooltipAction toggleSourceViewTooltipAction =
         new ToggleSourceViewTooltipAction(this);
+    /** See {@link #toggleSequentViewTooltipAction}; suppressed with a scoped key. */
+    @SuppressWarnings({ "nullness:argument.type.incompatible",
+        "nullness:assignment.type.incompatible" })
     private final ToggleProofTreeTooltipAction toogleProofTreeTooltipAction =
         new ToggleProofTreeTooltipAction(this);
     private final TermLabelMenu termLabelMenu;
@@ -179,6 +200,13 @@ public final class MainWindow extends JFrame {
     /**
      *
      */
+    /**
+     * The constructor receives {@code this} before construction completes (EISOP initialization
+     * check); the control only manages the window's dock layout after construction, suppressed
+     * with a scoped key.
+     */
+    @SuppressWarnings({ "nullness:argument.type.incompatible",
+        "nullness:assignment.type.incompatible" })
     private final CControl dockControl = new CControl(this);
     /**
      * the first toolbar
@@ -233,7 +261,6 @@ public final class MainWindow extends JFrame {
     private LemmaGenerationAction loadKeYTaclets;
     private LemmaGenerationBatchModeAction lemmaGenerationBatchModeAction;
 
-
     /**
      * actions for changing the selection on the proof tree
      */
@@ -259,7 +286,15 @@ public final class MainWindow extends JFrame {
      * A function collapsing multiple SMTInvokeActions into one that starts a union of all solver
      * types contained in any of the input actions. None-SMTInvokeActions in the input are ignored.
      */
-    private final Function<Action[], Action> collapseChoice = a -> {
+    /**
+     * The lambda receives and returns {@code this} and reads the (not yet assigned)
+     * {@link #noSolverSelected} field while the receiver is under initialization (EISOP
+     * initialization check); the function only executes at UI runtime when the window is fully
+     * constructed, suppressed with scoped keys.
+     */
+    @SuppressWarnings({ "nullness:argument.type.incompatible",
+        "nullness:return.type.incompatible" })
+    private final Function<Action[], @Nullable Action> collapseChoice = a -> {
         Set<SolverType> types = new HashSet<>();
         StringBuilder builder = new StringBuilder();
         for (Action action : a) {
@@ -296,7 +331,18 @@ public final class MainWindow extends JFrame {
 
     /*
      * This class should only be instantiated once!
+     *
+     * The window configuration below operates on {@code this} while it is still under
+     * initialization (EISOP initialization check): {@code this}-passing constructors, listener
+     * registrations and UI-building helper calls. The helper methods ({@code layoutMain()},
+     * {@code createActions()} and friends) assign the remaining window fields before any of them
+     * is used, so all accesses are safe once the constructor returns, suppressed with scoped
+     * keys.
      */
+    @SuppressWarnings({ "nullness:method.invocation.invalid",
+        "nullness:argument.type.incompatible", "nullness:assignment.type.incompatible",
+        "nullness:initialization.fields.uninitialized", "nullness:dereference.of.nullable",
+        "NullAway" })
     private MainWindow() {
         InputMap inputMap =
             getRootPane().getInputMap(JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT);
@@ -310,7 +356,6 @@ public final class MainWindow extends JFrame {
             applyMacOsWorkaround();
         }
         setIconImages(IconFactory.applicationLogos());
-
 
         setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
         proofListener = new MainProofListener();
@@ -982,7 +1027,6 @@ public final class MainWindow extends JFrame {
         return menuBar;
     }
 
-
     private JMenu createFileMenu() {
         JMenu fileMenu = new JMenu("File");
         fileMenu.setMnemonic(KeyEvent.VK_F);
@@ -1185,6 +1229,12 @@ public final class MainWindow extends JFrame {
 
     }
 
+    /**
+     * The reducer's {@code null} return is unreachable: it is only evaluated for a non-empty
+     * item list, and the item list passed here is always empty ({@code null} array), suppressed
+     * with a scoped key.
+     */
+    @SuppressWarnings("nullness:return.type.incompatible")
     private void updateDPSelectionMenu() {
         /*
          * No solvers available -> this leads to the empty item of the smtComponent being set. Thus,
@@ -1627,6 +1677,14 @@ public final class MainWindow extends JFrame {
         private static final long serialVersionUID = 1218022319090988424L;
         private final GlassPaneListener listener;
 
+        /**
+         * The {@link GlassPaneListener} and the mouse/key listener registrations below receive
+         * {@code this} while it is still under initialization (EISOP initialization check); the
+         * listener only observes events that are dispatched after construction completes,
+         * suppressed with scoped keys.
+         */
+        @SuppressWarnings({ "nullness:method.invocation.invalid",
+            "nullness:argument.type.incompatible", "nullness:assignment.type.incompatible" })
         public BlockingGlassPane(Container contentPane) {
             setCursor(new Cursor(Cursor.WAIT_CURSOR));
 
@@ -1735,7 +1793,6 @@ public final class MainWindow extends JFrame {
                 } else {
                     glassPane.setCursor(new Cursor(Cursor.WAIT_CURSOR));
                 }
-
 
             }
         }

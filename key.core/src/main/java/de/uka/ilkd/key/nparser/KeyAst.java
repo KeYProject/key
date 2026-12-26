@@ -12,6 +12,7 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.reference.TypeRef;
@@ -267,6 +268,11 @@ public abstract class KeyAst<T extends ParserRuleContext> {
                 this.io = io;
             }
 
+            // The ANTLR-generated JmlParserBaseVisitor declares visitProofCmd as returning its
+            // unbound type parameter T (here Void). Void has no non-null value, so the generated
+            // superclass cannot even be implemented for T = Void without returning null; the
+            // override honestly declares its @Nullable result.
+            @SuppressWarnings("NullAway")
             @Override
             public @Nullable Void visitProofCmd(JmlParser.ProofCmdContext ctx) {
                 if (ctx.obtain != null) {
@@ -283,6 +289,10 @@ public abstract class KeyAst<T extends ParserRuleContext> {
         private static class TermCollectionVisitor extends JmlParserBaseVisitor<Void> {
             private ImmutableList<JmlParser.ExpressionContext> collectedTerms = ImmutableList.of();
 
+            // Same generated-superclass constraint as visitProofCmd above: the ANTLR-generated
+            // JmlParserBaseVisitor declares visitExpression to return the unbound type parameter T,
+            // which has no non-null value when instantiated with Void.
+            @SuppressWarnings("NullAway")
             @Override
             public @Nullable Void visitExpression(JmlParser.ExpressionContext ctx) {
                 collectedTerms = collectedTerms.prepend(ctx);
@@ -290,7 +300,9 @@ public abstract class KeyAst<T extends ParserRuleContext> {
             }
         }
 
-        private ImmutableList<LocationVariable> obtainedProgramVars;
+        // Lazily filled cache of the program variables obtained by \obtain commands; null until
+        // getObtainedProgramVars() runs the visitor for the first time.
+        private @Nullable ImmutableList<LocationVariable> obtainedProgramVars;
 
         public JMLProofScript(JmlParser.@NonNull AssertionProofContext ctx) {
             super(ctx);
@@ -385,7 +397,12 @@ public abstract class KeyAst<T extends ParserRuleContext> {
             return cmds.stream().map(it -> asAst(file, it)).toList();
         }
 
-        public static @NonNull ScriptBlock asAst(URI file,
+        /**
+         * Translates the given proof-script code block into a {@link ScriptBlock}. The {@code file}
+         * is only used for error reporting and may be {@code null} when the script was parsed from
+         * an in-memory source.
+         */
+        public static @NonNull ScriptBlock asAst(@Nullable URI file,
                 JavaKeYParser.ProofScriptCodeBlockContext ctx) {
             var loc = new Location(file, Position.fromToken(ctx.start));
             final var proofScriptCommandContexts = ctx.proofScript().proofScriptCommand();
@@ -449,6 +466,12 @@ public abstract class KeyAst<T extends ParserRuleContext> {
         }
 
         /// Prints the definitions, independent of paths, to the given {@link PrintWriter}.
+        // The ANTLR-generated JavaKeYParserBaseVisitor<T> declares T without a @Nullable upper
+        // bound, so the null-returning print-only overrides below cannot be typed honestly without
+        // editing the generated superclass: the visitor is instantiated with the raw upper bound
+        // Object, and the @Nullable return types of the overrides (they never produce a result)
+        // necessarily conflict with the generated T = Object signatures. Each override is
+        // suppressed individually (NullAway and override.return.invalid).
         public void printDefinitions(PrintWriter out) {
             ctx.accept(new JavaKeYParserBaseVisitor<Object>() {
                 @SuppressWarnings({ "NullAway", "override.return.invalid" })

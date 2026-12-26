@@ -43,6 +43,11 @@ class NewTranslationOptions extends SettingsPanel implements SettingsProvider {
      * *currently* known to the SMTHandlerServices instance. Hence, either the creation of this
      * object needs to take place only after the necessary smt properties are known or it needs to
      * be created anew when new smt properties become known.
+     *
+     * <p>
+     * The header and the components are configured while the receiver is still under
+     * initialization (EISOP initialization check); they are only rendered after construction
+     * completes, suppressed with a scoped key.
      */
     @SuppressWarnings("nullness:method.invocation.invalid")
     public NewTranslationOptions() {
@@ -68,7 +73,6 @@ class NewTranslationOptions extends SettingsPanel implements SettingsProvider {
             throw new RuntimeException(ex);
         }
     }
-
 
     @Override
     public String getDescription() {

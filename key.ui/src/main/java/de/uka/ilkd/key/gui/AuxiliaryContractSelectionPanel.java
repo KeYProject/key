@@ -7,6 +7,7 @@ package de.uka.ilkd.key.gui;
 import java.awt.*;
 import java.awt.event.MouseListener;
 import java.util.List;
+import java.util.Objects;
 import javax.swing.*;
 import javax.swing.border.TitledBorder;
 
@@ -37,6 +38,12 @@ public abstract class AuxiliaryContractSelectionPanel<T extends AuxiliaryContrac
     protected final JList<T> contractList;
     private final TitledBorder border;
 
+    /**
+     * The {@link BoxLayout} constructor receives {@code this} while the panel is still under
+     * initialization (EISOP initialization check); the layout is only computed when the panel is
+     * displayed, i.e. after construction completes, suppressed with a scoped key.
+     */
+    @SuppressWarnings("argument.type.incompatible")
     protected AuxiliaryContractSelectionPanel(final Services services,
             final boolean multipleSelection) {
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));

@@ -33,7 +33,8 @@ final class HeapRootFinder {
     private HeapRootFinder() {}
 
     /** edge to the object that referenced this one, plus a human label for the edge. */
-    private record Edge(Object parent, String label) {
+    // parent is null for the seeded chain roots
+    private record Edge(@Nullable Object parent, String label) {
     }
 
     static void reportPath(Object target) {
@@ -201,7 +202,9 @@ final class HeapRootFinder {
         }
     }
 
-    private static Object readStatic(Field f) {
+    // the reflection API requires a null receiver to read a static field
+    @SuppressWarnings("argument.type.incompatible")
+    private static @Nullable Object readStatic(Field f) {
         try {
             f.setAccessible(true);
             return f.get(null);

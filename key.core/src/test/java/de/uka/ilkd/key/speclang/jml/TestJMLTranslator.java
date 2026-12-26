@@ -26,6 +26,7 @@ import org.key_project.logic.Name;
 import org.key_project.logic.op.Function;
 import org.key_project.logic.op.Operator;
 import org.key_project.logic.op.QuantifiableVariable;
+import org.key_project.logic.sort.Sort;
 import org.key_project.util.collection.ImmutableList;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -39,9 +40,16 @@ import static java.lang.String.format;
 import static org.junit.jupiter.api.Assertions.*;
 
 
+// JUnit creates the test state before the tests run; the Initialization Checker cannot
+// see that lifecycle.
+@SuppressWarnings({ "initialization.field.uninitialized",
+    "initialization.static.field.uninitialized" })
 public class TestJMLTranslator {
     public static final Path testFile = HelperClassForTests.TESTCASE_DIRECTORY
             .resolve("speclang").resolve("testFile.key");
+    // assigned once in setUp(); JUnit-lifecycle assignment is invisible to NullAway's field
+    // initialization analysis
+    @SuppressWarnings("NullAway")
     private static TermBuilder TB;
     @SuppressWarnings("NullAway")
     private static JavaInfo javaInfo;

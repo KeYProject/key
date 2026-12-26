@@ -164,7 +164,9 @@ public class SyntaxErrorReporter extends BaseErrorListener {
         final Token offendingSymbol;
         final int charPositionInLine;
         final String msg;
-        final URI source;
+        // The source URI may be unknown (e.g. for synthetic token streams); a null file URI is
+        // already tolerated by Location (cf. ExceptionTools/LabeledParserRuleContext).
+        final @Nullable URI source;
         final String stack;
 
         public SyntaxError(Recognizer<?, ?> recognizer, int line, Token offendingSymbol,

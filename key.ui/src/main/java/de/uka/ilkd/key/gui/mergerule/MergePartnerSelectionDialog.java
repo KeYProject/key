@@ -100,6 +100,13 @@ public class MergePartnerSelectionDialog extends JDialog {
     private JButton okButton = null;
     private JButton chooseAllButton = null;
 
+    /**
+     * The dialog configures itself with layout, content-pane and listener calls while the
+     * receiver is still under initialization (EISOP initialization check); the effects only
+     * take place after construction completes or are deferred into listeners, suppressed with
+     * a scoped key.
+     */
+    @SuppressWarnings("nullness:method.invocation.invalid")
     private MergePartnerSelectionDialog() {
         super(MAIN_WINDOW_INSTANCE, "Select partner node for merge operation", true);
 

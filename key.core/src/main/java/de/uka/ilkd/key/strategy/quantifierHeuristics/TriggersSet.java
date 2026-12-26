@@ -9,6 +9,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.JTerm;
@@ -90,6 +91,13 @@ public class TriggersSet {
      */
     private final List<? extends TriggerSupport> supports;
 
+    /**
+     * The trigger-construction helpers below operate on {@code this} while the receiver is still
+     * under initialization (EISOP initialization check); safe here because the fields they
+     * populate are assigned in sequence and only read after construction, suppressed with a
+     * scoped key.
+     */
+    @SuppressWarnings("method.invocation.invalid")
     private TriggersSet(JTerm allTerm, Services services, boolean classic) {
         this.allTerm = allTerm;
         this.classic = classic;

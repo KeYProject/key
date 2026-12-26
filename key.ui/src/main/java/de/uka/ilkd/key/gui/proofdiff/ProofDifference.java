@@ -190,7 +190,14 @@ public class ProofDifference {
         return findPairs(getLeftAntec(), getRightAntec());
     }
 
-    record Matching(String left, String right, int distance) {
+    /**
+     * A pair of (possibly unmatched) formulas with their edit distance.
+     *
+     * @param left the formula of the left sequent; {@code null} when unmatched
+     * @param right the formula of the right sequent; {@code null} when unmatched
+     * @param distance the edit distance between the two formulas
+     */
+    record Matching(@Nullable String left, @Nullable String right, int distance) {
 
         @Override
         public String toString() {

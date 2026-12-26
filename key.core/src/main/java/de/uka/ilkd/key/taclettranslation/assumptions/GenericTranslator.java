@@ -7,6 +7,7 @@ package de.uka.ilkd.key.taclettranslation.assumptions;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedList;
+import java.util.Objects;
 import java.util.Set;
 
 import de.uka.ilkd.key.java.Services;

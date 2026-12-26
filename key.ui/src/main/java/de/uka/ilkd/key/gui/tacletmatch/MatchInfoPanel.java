@@ -61,6 +61,17 @@ public class MatchInfoPanel extends JPanel {
      */
     private final Map<SchemaVariable, Integer> svColors = new LinkedHashMap<>();
 
+    /**
+     * Creates the match-info panel for the given application model.
+     *
+     * <p>
+     * The panel lays itself out, binds its mediator and builds its rows while the receiver is
+     * still under initialization (EISOP initialization check), including passing the
+     * under-construction receiver to its own {@link BoxLayout}; the effects only take place
+     * after construction completes, suppressed with scoped keys.
+     */
+    @SuppressWarnings({ "nullness:method.invocation.invalid",
+        "nullness:argument.type.incompatible" })
     public MatchInfoPanel(TacletInstantiationModel model, KeYMediator mediator) {
         this.mediator = mediator;
 

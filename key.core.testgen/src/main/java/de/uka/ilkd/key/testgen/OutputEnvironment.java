@@ -7,7 +7,6 @@ package de.uka.ilkd.key.testgen;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Objects;
 
 /**
  * This class manages the different paths in the output folder.

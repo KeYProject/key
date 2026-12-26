@@ -7,6 +7,7 @@ package de.uka.ilkd.key.prover.mt;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
@@ -51,6 +52,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * the property holds and the GUI listeners are only re-attached once the proof is quiescent.
  *
  */
+// The settings snapshot is taken in @BeforeAll; the Initialization Checker cannot see the
+// JUnit lifecycle.
+@SuppressWarnings("initialization.static.field.uninitialized")
 public class MtStopTest {
 
     /**
@@ -169,7 +173,9 @@ public class MtStopTest {
                 .collect(Collectors.toList());
     }
 
-    private static void restore(String key, String previous) {
+    // the previous value is null when the property was not set before the test
+    @SuppressWarnings("clear.system.property") // only test-local keys
+    private static void restore(String key, @Nullable String previous) {
         if (previous == null) {
             System.clearProperty(key);
         } else {

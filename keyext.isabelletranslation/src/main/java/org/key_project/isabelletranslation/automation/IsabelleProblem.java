@@ -7,6 +7,7 @@ package org.key_project.isabelletranslation.automation;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.Path;
 
 import de.uka.ilkd.key.proof.Goal;
 

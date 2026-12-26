@@ -6,6 +6,7 @@ package de.uka.ilkd.key.logic;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Objects;
 import java.util.Set;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
@@ -41,6 +42,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * @author mulbrich
  * @since 2017-03
  */
+// JUnit initializes these fields per test (@BeforeEach); the Initialization Checker
+// cannot see that lifecycle.
+@SuppressWarnings("initialization.field.uninitialized")
 public class TestLocalSymbols {
     private static final Path TEST_RESOURCES_DIR_PREFIX =
         HelperClassForTests.TESTCASE_DIRECTORY.resolve("localSymbols/");
@@ -124,6 +128,7 @@ public class TestLocalSymbols {
     }
 
     // there was a bug.
+    // the null user interface control in execute is deliberate: the script runs headlessly
     @Test
     @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     public void testDoubleInstantiation() throws Exception {

@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.rule;
 
 import java.io.IOException;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.ldt.JavaDLTheory;
@@ -29,15 +30,19 @@ import org.key_project.util.collection.ImmutableList;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import static org.junit.jupiter.api.Assertions.fail;
-
 /**
  * create Taclet for test cases.
  */
+// the fixture state is assigned in setUp()/createTaclets() before use; neither
+// initialization checker can see that.
+@SuppressWarnings({ "NullAway.Init", "initialization.field.uninitialized",
+    "initialization.static.field.uninitialized", "initialization.fields.uninitialized" })
 public class CreateTacletForTests extends AbstractTestTermParser {
     private static final Logger LOGGER = LoggerFactory.getLogger(CreateTacletForTests.class);
+    // set up in setUp() before use
     private Sort nat;
 
+    // set up in createTaclets()/setUp() before use
     public static AntecTaclet impleft;
     public static SuccTaclet impright;
     public static SuccTaclet imprightadd;

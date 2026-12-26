@@ -34,6 +34,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  */
 public class AbstractTestTermParser {
 
+    // vestigial: kept for API compatibility with subclasses, never assigned
+    @Nullable
     private static Services SERVICES = null;
 
     protected final TermFactory tf;
@@ -42,6 +44,9 @@ public class AbstractTestTermParser {
     protected final Services services;
     protected KeyIO io;
 
+    @SuppressWarnings("initialization.method.invocation.invalid")
+    // the constructor deliberately calls the overridable getServices() so that each test class
+    // supplies its own fixture; the implementations only read static test resources
     public AbstractTestTermParser() {
         services = getServices();
         tb = services.getTermBuilder();

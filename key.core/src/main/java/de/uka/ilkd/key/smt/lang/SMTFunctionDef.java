@@ -6,6 +6,7 @@ package de.uka.ilkd.key.smt.lang;
 
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Objects;
 
 import org.jspecify.annotations.NullMarked;
 

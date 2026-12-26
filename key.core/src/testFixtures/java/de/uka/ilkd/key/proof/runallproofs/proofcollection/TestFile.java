@@ -9,10 +9,11 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.DefaultUserInterfaceControl;
 import de.uka.ilkd.key.control.KeYEnvironment;
-import de.uka.ilkd.key.nparser.KeyAst;
+import de.uka.ilkd.key.nparser.KeyAst.ProofScript;
 import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.proof.io.AbstractProblemLoader.ReplayResult;
 import de.uka.ilkd.key.proof.io.ProblemLoaderException;
@@ -85,6 +86,7 @@ public class TestFile implements Serializable {
         return ret;
     }
 
+    @SuppressWarnings("method.invocation.invalid") // validates the key file while constructing
     protected TestFile(TestProperty testProperty, String path, ProofCollectionSettings settings)
             throws IOException {
         this.path = path;

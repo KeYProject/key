@@ -19,10 +19,23 @@ public class ProgramElementReplacer extends CreatingASTVisitor {
     private ProgramElement newElement;
     private boolean done;
 
+    /**
+     * The elements to replace are supplied per call to {@link #replace(ProgramElement,
+     * ProgramElement)}; the constructor cannot assign them, so the difference is suppressed with a
+     * scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "initialization.fields.uninitialized" })
     public ProgramElementReplacer(JavaProgramElement program, Services services) {
         super(program, false, services);
     }
 
+    /**
+     * Replaces the old top-level element by the given replacement element.
+     * <p>
+     * The element to replace is present whenever a replacement is requested; the dereference of
+     * the (nullable) element is suppressed with a scoped key.
+     */
+    @SuppressWarnings("dereference.of.nullable")
     public ProgramElement replace(ProgramElement oldElement, ProgramElement newElement) {
         this.oldElement = oldElement;
         this.newElement = newElement;

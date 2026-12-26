@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.strategy.quantifierHeuristics;
 
 import java.util.Iterator;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.ldt.IntegerLDT;
@@ -199,6 +200,9 @@ public class LiteralsSmallerThanFeature extends SmallerThanFeature {
         private @Nullable Term polynomial;
         private @Nullable Term nextMonomial = null;
 
+        // the constructor only calls helper methods that fill its own caches; the EISOP
+        // initialization check cannot model them, so the calls are suppressed
+        @SuppressWarnings({ "method.invocation.invalid" })
         private MonomialIterator(Term polynomial) {
             this.polynomial = polynomial;
             findNextMonomial();

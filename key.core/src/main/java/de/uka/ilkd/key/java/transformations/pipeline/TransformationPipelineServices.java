@@ -215,6 +215,13 @@ public class TransformationPipelineServices {
         return new ClassOrInterfaceType(null, decl.getName(), null);
     }
 
+    /**
+     * The component type of a resolved array type always materializes here: it is either an array
+     * itself, a reference type, or a primitive type, each handled by a branch above, so this
+     * method cannot return {@code null} for it. The {@code @Nullable} return type only reflects
+     * the fall-through for non-Java types.
+     */
+    @SuppressWarnings("argument.type.incompatible")
     public @Nullable Type getType(ResolvedType type) {
         if (type.isArray()) {
             // TODO weigl type.arrayLevel()
@@ -442,6 +449,8 @@ public class TransformationPipelineServices {
      * @param replacement the node that replaces it
      * @return the replacement
      */
+    // the wildcard DataKey in getDataKeys() cannot infer the type parameter of copyData
+    @SuppressWarnings("type.arguments.not.inferred")
     public static <N extends Node> N withData(Node replaced, N replacement) {
         for (DataKey<?> key : replaced.getDataKeys()) {
             copyData(key, replaced, replacement);

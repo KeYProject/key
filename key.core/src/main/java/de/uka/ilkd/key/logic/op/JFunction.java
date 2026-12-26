@@ -38,7 +38,15 @@ public class JFunction extends Function implements Sorted, Operator {
     // -------------------------------------------------------------------------
 
     /**
-     * Creates a function symbol with the specified signature and kind
+     * Creates a function symbol with the specified signature and kind.
+     *
+     * <p>
+     * A {@code null} {@code whereToBind} is the designed "no binding" marker used for all
+     * symbols that are not binders. The key.ncore {@link Function} superclass constructor
+     * leaves its {@code whereToBind} parameter unannotated although its package
+     * ({@code org.key_project.logic.op}) is {@code @NullMarked}, so it counts as
+     * {@code @NonNull} here; the warning is suppressed for that reason. An honest
+     * {@code @Nullable} widening of the superclass parameter is tracked as follow-up work.
      *
      * @param name the Name of the function symbol
      * @param sort the Sort of the function symbol

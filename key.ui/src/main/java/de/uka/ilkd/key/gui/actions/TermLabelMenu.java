@@ -48,11 +48,22 @@ public class TermLabelMenu extends JMenu {
 
     /**
      * Observes changes on {@link #visibleTermLabels}.
+     * <p>
+     * The bound method reference binds {@code this} while the receiver is still under
+     * initialization (EISOP initialization check); safe here since the listener only ever fires
+     * after construction completes, suppressed with a scoped key.
      */
     @SuppressWarnings("nullness:methodref.receiver.bound.invalid")
     private final TermLabelVisibilityManagerListener termLabelVisibilityManagerListener =
         this::handleVisibleLabelsChanged;
 
+    /**
+     * The menu-configuration calls, the listener registration and the {@link #rebuildMenu()} call
+     * below operate on {@code this} while the receiver is still under initialization (EISOP
+     * initialization check); safe here since these configure the local menu and the listeners
+     * only react to later events, suppressed with a scoped key.
+     */
+    @SuppressWarnings("nullness:method.invocation.invalid")
     public TermLabelMenu(final MainWindow mainWindow) {
         this.mainWindow = mainWindow;
         setText(TERM_LABEL_MENU);
@@ -192,6 +203,12 @@ public class TermLabelMenu extends JMenu {
          */
         private static final long serialVersionUID = 8766949321781919880L;
 
+        /**
+         * The action-configuration setters below operate on {@code this} while the receiver is
+         * still under initialization (EISOP initialization check); safe here, suppressed with a
+         * scoped key.
+         */
+        @SuppressWarnings("nullness:method.invocation.invalid")
         private DisplayLabelsCheckBox(MainWindow mainWindow) {
             super(mainWindow, LABEL, true);
             setTooltip(TOOL_TIP);
@@ -229,6 +246,14 @@ public class TermLabelMenu extends JMenu {
         // This String is used as ToolTipText in case the CheckBox is enabled.
         private String enabledToolTipText;
 
+        /**
+         * The action-configuration calls and the preference handling below operate on
+         * {@code this} while the receiver is still under initialization (EISOP initialization
+         * check); safe here since these configure the local check box only, suppressed with
+         * scoped keys.
+         */
+        @SuppressWarnings({ "nullness:method.invocation.invalid",
+            "nullness:argument.type.incompatible" })
         TermLabelCheckBox(Name labelName) {
             super(mainWindow, labelName.toString(), true);
             this.labelName = labelName;

@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.rule;
 
 import java.io.File;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.StatementBlock;
@@ -42,6 +43,9 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * tests if match checks the variable conditions in Taclets.
  */
+// JUnit creates the test state per test (@BeforeEach/@BeforeAll); the Initialization
+// Checker cannot see that lifecycle.
+@SuppressWarnings("initialization.field.uninitialized")
 public class TestMatchTaclet {
 
     public static final MatchResultInfo EMPTY_MATCHCONDITIONS =
@@ -56,6 +60,8 @@ public class TestMatchTaclet {
     FindTaclet all_left;
     FindTaclet assign_n;
     TacletApp close_rule;
+    // only ever set to null in tearDown(), never read
+    @Nullable
     JTerm matchExc;
     Taclet[] conflict;
     Services services;
@@ -102,6 +108,8 @@ public class TestMatchTaclet {
     }
 
     @AfterEach
+    // deliberate null reset after each test
+    @SuppressWarnings({ "NullAway", "assignment.type.incompatible" })
     public void tearDown() {
         if_addrule_conflict = null;
         find_addrule_conflict = null;

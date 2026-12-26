@@ -9,8 +9,10 @@ import javax.swing.AbstractAction;
 
 import de.uka.ilkd.key.gui.MainWindow;
 import de.uka.ilkd.key.gui.actions.MainWindowAction;
+import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.ldt.JavaDLTheory;
 import de.uka.ilkd.key.pp.PosInSequent;
+import de.uka.ilkd.key.proof.Node;
 import de.uka.ilkd.key.settings.ProofIndependentSettings;
 import de.uka.ilkd.key.settings.TermLabelSettings;
 
@@ -35,6 +37,12 @@ public class ShowOriginAction extends MainWindowAction {
      * Creates a new {@link ShowOriginAction}.
      *
      * @param pos the position of the term whose origin shall be shown.
+     *
+     *        <p>
+     *        The action names itself, binds its settings listener and accelerator while the
+     *        receiver is still under initialization (EISOP initialization check); the listener
+     *        only fires once the action is displayed after construction, suppressed with a
+     *        scoped key.
      */
     @SuppressWarnings("nullness:method.invocation.invalid")
     public ShowOriginAction(@Nullable PosInSequent pos) {

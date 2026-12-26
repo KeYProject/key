@@ -27,6 +27,8 @@ public class CcatchBreakLabelParameterDeclaration extends CcatchNonstandardParam
 
     private final @Nullable Label label;
 
+    // The label is optional (a "\Break label" clause without a label is constructed from an
+    // ExtList that contains no Label), so the field and getter are honestly @Nullable.
     public CcatchBreakLabelParameterDeclaration(ExtList children) {
         label = children.get(Label.class);
     }

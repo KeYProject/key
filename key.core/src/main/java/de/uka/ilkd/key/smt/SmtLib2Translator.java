@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.smt;
 
 import java.util.ArrayList;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 

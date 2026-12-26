@@ -37,7 +37,6 @@ public final class GuiUtilities {
         toolkit.getSystemClipboard().setContents(ss, ss);
     }
 
-
     /**
      * Center a component on the screen.
      *

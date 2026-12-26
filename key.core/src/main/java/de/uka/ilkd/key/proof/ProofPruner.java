@@ -39,6 +39,18 @@ class ProofPruner {
      *
      * @param cuttingPoint the node where to prune
      * @return the subtrees whose common root was the given {@code cuttingPoint}
+     *         <p>
+     *         The proof of the pruner, the parent of a visited node above the cut, the first leaf
+     *         and the
+     *         first goal encountered, and the pruned proof's init config are all guaranteed to be
+     *         present
+     *         at the point of use; the dereferences of the corresponding (nullable) values are
+     *         suppressed
+     *         with a scoped key.
+     *         <p>
+     *         The parent's applied rule app may be absent (e.g. for a parent visited right after a
+     *         set-back); as in the pre-nullness code, the possibly-null app is passed through and
+     *         {@link ProofCorrectnessMgt#ruleUnApplied} tolerates it.
      */
     @SuppressWarnings({ "NullAway", "dereference.of.nullable",
         "argument.type.incompatible" })
@@ -146,19 +158,22 @@ class ProofPruner {
                     proof.getInitConfig().getJustifInfo().removeJustificationFor(app.taclet());
                 }
 
-            firstGoal.pruneToParent();
+                firstGoal.pruneToParent();
 
-            // Replay a node's strategy-info undos in REVERSE (LIFO) order. They are absolute
-            // restore-previous operations, so several registered at the same node (e.g. QueryExpand
-            // recording more than one first-seen query while scanning the subterms of one sequent)
-            // must unwind last-in-first-out to reach the pre-node state; forward replay would leave
-            // the map at the second-registered value instead of the original.
-            final List<StrategyInfoUndoMethod> undoMethods =
-                visitedNode.getStrategyInfoUndoMethods();
-            for (int i = undoMethods.size() - 1; i >= 0; i--) {
-                firstGoal.undoStrategyInfoAdd(undoMethods.get(i));
-            }
-        });
+                // Replay a node's strategy-info undos in REVERSE (LIFO) order. They are absolute
+                // restore-previous operations, so several registered at the same node (e.g.
+                // QueryExpand
+                // recording more than one first-seen query while scanning the subterms of one
+                // sequent)
+                // must unwind last-in-first-out to reach the pre-node state; forward replay would
+                // leave
+                // the map at the second-registered value instead of the original.
+                final List<StrategyInfoUndoMethod> undoMethods =
+                    visitedNode.getStrategyInfoUndoMethods();
+                for (int i = undoMethods.size() - 1; i >= 0; i--) {
+                    firstGoal.undoStrategyInfoAdd(undoMethods.get(i));
+                }
+            });
 
 
         // do some cleaning and refreshing: Clearing indices, caches....
@@ -175,6 +190,17 @@ class ProofPruner {
         return subtrees;
     }
 
+    /**
+     * Refreshes the rule-index caches of the given goal, dropping the applied rule of its node.
+     *
+     * @param goal The goal to refresh.
+     * @param node The node whose applied rule is cleared.
+     *        <p>
+     *        Every goal of the pruned proof has a rule-app manager when it is refreshed; the
+     *        dereference
+     *        of the (nullable) rule-app manager is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private void refreshGoal(Goal goal, Node node) {
         goal.getRuleAppManager().clearCache();
         goal.ruleAppIndex().clearIndexes();

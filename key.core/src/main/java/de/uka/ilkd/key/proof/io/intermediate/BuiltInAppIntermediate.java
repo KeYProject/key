@@ -62,6 +62,8 @@ public class BuiltInAppIntermediate extends AppIntermediate {
      * (non-Javadoc)
      *
      * @see de.uka.ilkd.key.proof.io.intermediate.AppIntermediate#getNewNames()
+     * The overridden declaration requires a non-null return type, but this implementation may
+     * legitimately return {@code null}; the difference is suppressed with a scoped key.
      */
     @SuppressWarnings({ "NullAway", "override.return.invalid" })
     @Override

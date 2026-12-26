@@ -67,7 +67,6 @@ public abstract class NotificationTask {
         }
     }
 
-
     /**
      *
      * called to execute the notification task

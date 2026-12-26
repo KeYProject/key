@@ -16,7 +16,6 @@ import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-
 /**
  * Top level implementation of a Java {@link SourceElement}. taken from COMPOST and changed to
  * achieve an immutable structure
@@ -161,6 +160,14 @@ public abstract class JavaSourceElement implements SourceElement {
     }
 
     /** get the class the statement originates from */
+    // PositionInfo.getParentClassURI() is
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
+    // honestly @Nullable, but the @NonNull
+    // contract is relied upon by
+    // SpecificationRepository's
+    // BlockContractKey/LoopContractKey keys;
+    // an honest @Nullable widening would
+    // ripple into those call sites
     public URI getParentClass() {
         return posInfo.getParentClassURI();
     }

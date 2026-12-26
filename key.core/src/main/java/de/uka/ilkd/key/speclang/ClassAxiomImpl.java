@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.speclang;
 
 
+import java.util.Objects;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 

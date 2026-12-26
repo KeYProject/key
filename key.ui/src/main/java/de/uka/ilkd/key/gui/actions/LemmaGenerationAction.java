@@ -7,6 +7,7 @@ package de.uka.ilkd.key.gui.actions;
 import java.awt.event.ActionEvent;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Objects;
 import javax.swing.*;
 
 import de.uka.ilkd.key.gui.IssueDialog;
@@ -17,6 +18,7 @@ import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.proof.Goal;
 import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.proof.ProofAggregate;
+import de.uka.ilkd.key.proof.init.InitConfig;
 import de.uka.ilkd.key.proof.init.ProblemInitializer;
 import de.uka.ilkd.key.proof.init.Profile;
 import de.uka.ilkd.key.rule.Taclet;
@@ -43,8 +45,14 @@ public abstract class LemmaGenerationAction extends MainWindowAction {
 
     private static final long serialVersionUID = 1L;
 
-
-
+    /**
+     * The action-configuration calls and the {@code enableWhenProofLoaded(this)} registration
+     * operate on {@code this} while the receiver is still under initialization (EISOP
+     * initialization check); safe here since the listener only reacts to later selection events,
+     * suppressed with scoped keys.
+     */
+    @SuppressWarnings({ "nullness:method.invocation.invalid",
+        "nullness:argument.type.incompatible" })
     protected LemmaGenerationAction(MainWindow mainWindow) {
         super(mainWindow);
 
@@ -79,8 +87,6 @@ public abstract class LemmaGenerationAction extends MainWindowAction {
 
     private abstract static class AbstractLoaderListener implements LoaderListener {
         private final MainWindow mainWindow;
-
-
 
         private AbstractLoaderListener(MainWindow mainWindow) {
             super();
@@ -127,7 +133,6 @@ public abstract class LemmaGenerationAction extends MainWindowAction {
 
     public static class ProveKeYTaclets extends LemmaGenerationAction {
 
-
         private static final long serialVersionUID = 1L;
 
         public ProveKeYTaclets(MainWindow mainWindow) {
@@ -141,7 +146,6 @@ public abstract class LemmaGenerationAction extends MainWindowAction {
             TacletLoader tacletLoader =
                 new TacletLoader.KeYsTacletsLoader(mainWindow.getUserInterface(),
                     mainWindow.getUserInterface(), mainWindow.getMediator().getProfile());
-
 
             LoaderListener listener = new AbstractLoaderListener(mainWindow) {
                 @Override
@@ -220,8 +224,6 @@ public abstract class LemmaGenerationAction extends MainWindowAction {
                 mainWindow.getUserInterface(), mainWindow.getUserInterface(), problemInitializer,
                 profile, fileForLemmata, filesForAxioms);
 
-
-
             LoaderListener listener = new AbstractLoaderListener(mainWindow) {
                 @Override
                 public void doStopped(Throwable exception) {
@@ -290,7 +292,8 @@ public abstract class LemmaGenerationAction extends MainWindowAction {
             List<Path> filesForAxioms = chooser.getFilesForAxioms();
             final ProblemInitializer problemInitializer =
                 new ProblemInitializer(mainWindow.getUserInterface(),
-                    new Services(proof.getServices().getProfile()), mainWindow.getUserInterface());
+                    new Services(proof.getServices().getProfile()),
+                    mainWindow.getUserInterface());
 
             TacletLoader tacletLoader = new TacletLoader.TacletFromFileLoader(
                 mainWindow.getUserInterface(), mainWindow.getUserInterface(), problemInitializer,

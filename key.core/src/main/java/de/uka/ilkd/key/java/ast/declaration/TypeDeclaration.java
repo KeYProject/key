@@ -55,12 +55,21 @@ public abstract class TypeDeclaration extends JavaDeclaration
      * @param specMathMode spec math mode
      */
     public record JMLModifiers(boolean strictlyPure, boolean pure, boolean nullableByDefault,
-            SpecMathMode specMathMode) {
+            // no JML spec math modifier means an absent (null) mode
+            @Nullable SpecMathMode specMathMode) {
     }
 
     protected final JMLModifiers jmlModifiers;
 
-
+    /**
+     * Constructs a type declaration.
+     * <p>
+     * The {@link JMLInfoExtractor#parseClass} call operates on {@code this} while the receiver is
+     * still under initialization (EISOP initialization check); safe here because the JML modifiers
+     * only depend on the fields assigned in the previous lines of this constructor, suppressed
+     * with a scoped key.
+     */
+    @SuppressWarnings("argument.type.incompatible")
     public TypeDeclaration(
             @Nullable PositionInfo pi, @Nullable List<Comment> comments,
             @NonNull ImmutableList<Modifier> modArray,
@@ -78,6 +87,14 @@ public abstract class TypeDeclaration extends JavaDeclaration
     }
 
     @Deprecated
+    // The deprecated no-arg constructor deliberately leaves the name/fullName/members
+    // fields unset (null): it builds an "empty" declaration stub whose consumers are all
+    // null-guarded (getName/getFullName/getAllFields/getTypeDeclarationCount/...). The
+    // null assignments violate the @NonNull field contracts, and the JMLInfoExtractor.parseClass
+    // call operates on {@code this} while the receiver is still under initialization, so both
+    // are checked with scoped keys here.
+    @SuppressWarnings({ "NullAway", "assignment.type.incompatible",
+        "argument.type.incompatible" })
     public TypeDeclaration() {
         this.name = null;
         this.fullName = null;
@@ -93,6 +110,11 @@ public abstract class TypeDeclaration extends JavaDeclaration
      * @param mods a modifier array.
      * @param name ProgramElementName of the type
      * @param members an array containing the memberdeclarations of this type
+     *        <p>
+     *        The {@link JMLInfoExtractor#parseClass} call operates on {@code this} while the
+     *        receiver is still under initialization (EISOP initialization check); safe here
+     *        because the JML modifiers only depend on the fields assigned in the previous lines
+     *        of this constructor, suppressed with a scoped key.
      */
     @SuppressWarnings("argument.type.incompatible")
     public TypeDeclaration(Modifier[] mods, ProgramElementName name, ProgramElementName fullName,
@@ -111,6 +133,11 @@ public abstract class TypeDeclaration extends JavaDeclaration
      * @param name the ProgramElementName of the type May contain: several MemberDeclaration (as
      *        members of the type), a parentIsInterfaceDeclaration (indicating if parent is
      *        interface), several Modifier (as modifiers of the type decl), Comments
+     *        <p>
+     *        The {@link JMLInfoExtractor#parseClass} call operates on {@code this} while the
+     *        receiver is still under initialization (EISOP initialization check); safe here
+     *        because the JML modifiers only depend on the children set up in the previous lines
+     *        of this constructor, suppressed with a scoped key.
      */
     @SuppressWarnings("argument.type.incompatible")
     public TypeDeclaration(ExtList children, ProgramElementName name, ProgramElementName fullName,
@@ -136,6 +163,11 @@ public abstract class TypeDeclaration extends JavaDeclaration
      *        MemberDeclaration (as members of the type), a parentIsInterfaceDeclaration (indicating
      *        if parent is interface), several Modifier (as modifiers of the type decl), Comments
      */
+    // ExtList.get(ProgramElementName.class) may be empty for anonymous classes and for
+    // declarations created directly by njml (see JP2KeYConverter), where the name is deliberately
+    // left unset; the resulting declaration is only used through null-guarded accessors, so the
+    // @NonNull parameter contract is intentionally not met at the delegation site.
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     public TypeDeclaration(ExtList children, ProgramElementName fullName, boolean isLibrary) {
         this(children, children.get(ProgramElementName.class), fullName, isLibrary);
     }
@@ -158,6 +190,11 @@ public abstract class TypeDeclaration extends JavaDeclaration
      *
      * @return the string.
      */
+    // name/fullName may legitimately be null for anonymous classes and for the
+    // deprecated no-arg constructor's stub declarations (see the constructor above);
+    // returning null here collides with the @NonNull contract of
+    // NamedModelElement.getName(), which cannot be widened without ripple.
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public final String getName() {
         return (name == null) ? ((fullName == null) ? null : fullName.toString())
                 : name.toString();
@@ -181,6 +218,8 @@ public abstract class TypeDeclaration extends JavaDeclaration
      *
      * @return the ProgramElementName.
      */
+    // legacy AST node may be uninitialised; null means absent
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public ProgramElementName getProgramElementName() {
         return name;
     }

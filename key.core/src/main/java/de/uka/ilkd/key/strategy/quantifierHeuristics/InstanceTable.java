@@ -124,6 +124,8 @@ final class InstanceTable {
     }
 
     /** The recorded instances, in the order they were first offered. */
+    // the keys carry an EISOP side-effect annotation, which is not part of the plain element type
+    @SuppressWarnings("return.type.incompatible")
     SequencedSet<Term> instances() {
         return entries.sequencedKeySet();
     }

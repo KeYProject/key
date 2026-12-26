@@ -58,5 +58,4 @@ public class GeneralInformationEvent extends NotificationEvent {
         return informationMessage;
     }
 
-
 }

@@ -5,6 +5,7 @@
 package org.key_project.isabelletranslation.automation;
 
 import de.uka.ilkd.key.proof.Goal;
+import de.uka.ilkd.key.proof.init.InitConfig;
 import de.uka.ilkd.key.rule.AbstractExternalSolverRuleApp;
 import de.uka.ilkd.key.rule.ExternalSolverRule;
 

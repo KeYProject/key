@@ -32,6 +32,7 @@ import de.uka.ilkd.key.gui.fonticons.FontAwesomeSolid;
 import de.uka.ilkd.key.gui.fonticons.IconFactory;
 import de.uka.ilkd.key.gui.fonticons.IconFontProvider;
 import de.uka.ilkd.key.gui.prooftree.DisableGoal;
+import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.label.TermLabel;
 import de.uka.ilkd.key.pp.LogicPrinter;
 import de.uka.ilkd.key.pp.SequentViewLogicPrinter;
@@ -80,6 +81,16 @@ public class GoalList extends JList<Goal> implements TabPanel {
      */
     private final GoalListGUIListener guiListener;
 
+    /**
+     * The list configures itself with selection mode, model, renderer, listeners, keyboard
+     * shortcuts and mediator registration while the receiver is still under initialization
+     * (EISOP initialization check) and passes itself to
+     * {@link KeYGuiExtensionFacade#installKeyboardShortcuts} as component; the effects only
+     * take place after construction completes, suppressed with scoped keys. The mediator is
+     * bound via {@link #setMediator(KeYMediator)}.
+     */
+    @SuppressWarnings({ "nullness:method.invocation.invalid",
+        "nullness:argument.type.incompatible" })
     public GoalList(KeYMediator mediator) {
         interactiveListener = new GoalListInteractiveListener();
         selectionListener = new GoalListSelectionListener();

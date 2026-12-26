@@ -18,6 +18,7 @@
 package de.uka.ilkd.key.java.ast.statement;
 
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.ast.*;
 import de.uka.ilkd.key.java.visitor.Visitor;
@@ -35,9 +36,14 @@ import org.jspecify.annotations.Nullable;
 
 @NullMarked
 public final class Then extends BranchImp {
-    private final Statement body;
+    private final @Nullable Statement body;
 
-    public Then(PositionInfo pi, List<Comment> comments, Statement body) {
+    // BranchImp's (PositionInfo, List<Comment>) constructor is over-narrow: it merely forwards to
+    // the @Nullable-annotated JavaNonTerminalProgramElement ctor, but BranchImp is outside this
+    // wave's file set and cannot be widened here; the convenience ctor Then(Statement) also
+    // legitimately passes null, so these params stay @Nullable and the check is scoped here.
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+    public Then(@Nullable PositionInfo pi, @Nullable List<Comment> comments, Statement body) {
         super(pi, comments);
         this.body = body;
     }

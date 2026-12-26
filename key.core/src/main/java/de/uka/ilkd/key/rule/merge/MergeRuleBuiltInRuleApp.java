@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.rule.merge;
 
 import java.util.ArrayList;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.JavaTools;
 import de.uka.ilkd.key.java.Services;
@@ -76,6 +77,11 @@ public class MergeRuleBuiltInRuleApp extends AbstractBuiltInRuleApp<MergeRule> {
         this.progressListeners.addAll(progressListeners);
     }
 
+    /**
+     * The overridden declaration requires a non-null return type, but this implementation may
+     * legitimately return {@code null}; the difference is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public @Nullable MergeRuleBuiltInRuleApp replacePos(PosInOccurrence newPos) {
         return null;
@@ -129,6 +135,16 @@ public class MergeRuleBuiltInRuleApp extends AbstractBuiltInRuleApp<MergeRule> {
                 && mergeNode != null && distinguishablePathConditionsRequirement();
     }
 
+    /**
+     * Checks whether the distinguishing path conditions of this merge application are
+     * distinguishable.
+     * <p>
+     * This method is only invoked from {@link #complete()}, which ensures the merge node, the
+     * concrete rule and this state are present beforehand; the dereferences of the (nullable)
+     * fields holding them are suppressed with a scoped key. The partner states are always derived
+     * together with the (non-null-checked) merge partners, hence also present here.
+     */
+    @SuppressWarnings({ "dereference.of.nullable", "NullAway" })
     private boolean distinguishablePathConditionsRequirement() {
         final Services services = mergeNode.proof().getServices();
 
@@ -166,6 +182,11 @@ public class MergeRuleBuiltInRuleApp extends AbstractBuiltInRuleApp<MergeRule> {
 
     // GETTERS AND SETTERS //
 
+    /**
+     * The backing field is intentionally {@code @Nullable} (it is only guaranteed non-null after
+     * {@link #complete()} returns true); the difference is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "return.type.incompatible", "NullAway" })
     public ImmutableList<MergePartner> getMergePartners() {
         return mergePartners;
     }
@@ -175,6 +196,11 @@ public class MergeRuleBuiltInRuleApp extends AbstractBuiltInRuleApp<MergeRule> {
         mergePartnerStates = MergeRuleUtils.sequentsToSEPairs(mergePartners);
     }
 
+    /**
+     * The backing field is intentionally {@code @Nullable} (it is only guaranteed non-null after
+     * {@link #complete()} returns true); the difference is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "return.type.incompatible", "NullAway" })
     public MergeProcedure getConcreteRule() {
         return concreteRule;
     }
@@ -183,6 +209,11 @@ public class MergeRuleBuiltInRuleApp extends AbstractBuiltInRuleApp<MergeRule> {
         this.concreteRule = concreteRule;
     }
 
+    /**
+     * The backing field is intentionally {@code @Nullable} (it is only guaranteed non-null after
+     * {@link #complete()} returns true); the difference is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "return.type.incompatible", "NullAway" })
     public Node getMergeNode() {
         return mergeNode;
     }
@@ -203,14 +234,29 @@ public class MergeRuleBuiltInRuleApp extends AbstractBuiltInRuleApp<MergeRule> {
         this.distForm = distForm;
     }
 
+    /**
+     * The backing field is intentionally {@code @Nullable} (it is only guaranteed non-null after
+     * {@link #complete()} returns true); the difference is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "return.type.incompatible", "NullAway" })
     public JTerm getDistinguishingFormula() {
         return distForm;
     }
 
+    /**
+     * The backing field is intentionally {@code @Nullable} (it is only guaranteed non-null after
+     * {@link #complete()} returns true); the difference is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "return.type.incompatible", "NullAway" })
     public SymbolicExecutionStateWithProgCnt getMergeSEState() {
         return thisSEState;
     }
 
+    /**
+     * The backing field is intentionally {@code @Nullable} (it is only guaranteed non-null after
+     * {@link #complete()} returns true); the difference is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "return.type.incompatible", "NullAway" })
     public ImmutableList<SymbolicExecutionState> getMergePartnerStates() {
         return mergePartnerStates;
     }

@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.java.ast.expression.operator;
 
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.Comment;
@@ -75,6 +76,10 @@ public abstract class TypeOperator extends Operator implements TypeReferenceCont
         typeReference = typeref;
     }
 
+    // No TypeOperator subclass calls this constructor; it produces an "empty" operator stub with
+    // no type reference. The {@code typeReference} field stays @NonNull (see
+    // {@link #getTypeReference()}) and is left null here only for this degenerate instance.
+    @SuppressWarnings({ "NullAway", "assignment.type.incompatible" })
     protected TypeOperator() {
         typeReference = null;
     }

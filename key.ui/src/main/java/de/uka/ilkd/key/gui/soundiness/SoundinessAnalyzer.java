@@ -14,6 +14,7 @@ import de.uka.ilkd.key.gui.settings.TacletOptionsSettings;
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.proof.Statistics;
+import de.uka.ilkd.key.proof.mgt.ProofCorrectnessMgt;
 import de.uka.ilkd.key.proof.mgt.ProofStatus;
 import de.uka.ilkd.key.proof.mgt.SpecificationRepository;
 import de.uka.ilkd.key.proof.reference.ClosedBy;
@@ -245,7 +246,6 @@ public final class SoundinessAnalyzer {
         }
         html.append("</ul></p>");
 
-
         // Compartment 5: Source Analysis
         // html.append("<h2>5. Source Analysis</h2>");
         // if (sourceStats.javaFileCount() == 0 && sourceStats.keyFileCount() == 0) {
@@ -287,7 +287,6 @@ public final class SoundinessAnalyzer {
         //
         // html.append("</ul>");
         // }
-
 
         html.append("</body></html>");
         return html.toString();
@@ -390,7 +389,6 @@ public final class SoundinessAnalyzer {
         // "Increase step limit for more complex proofs"
         // ));
         // }
-
 
         return warnings;
     }

@@ -289,6 +289,16 @@ public abstract class AbstractPropertiesSettings extends AbstractSettings {
             }
         }
 
+        /**
+         * Delegates to the property-specific conversion function injected by the {@code
+         * create*Property} factories. The null semantics live in that function: null passes
+         * through for {@code String}/{@code Boolean}/{@code List} properties (the caller ignores
+         * the {@code null} result) but crashes for numeric/collection ones. This matches main's
+         * behavior exactly; no single annotation can express it uniformly (widening the function
+         * type to {@code Function<@Nullable Object, T>} is rejected against the lambdas that cast
+         * the argument, and guarding the null would turn main's null-tolerant pass-through into a
+         * fatal error).
+         */
         @Override
         @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
         public T fromObject(@Nullable Object o) {

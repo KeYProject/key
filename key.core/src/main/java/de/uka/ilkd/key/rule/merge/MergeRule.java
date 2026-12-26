@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.ldt.JavaDLTheory;
@@ -609,7 +610,7 @@ public class MergeRule implements BuiltInRule {
      * require that phi does not contain a Java block.
      *
      * @param goal Current goal.
-     * @param pio Position of selected sequent formula.
+     * @param pio Position of selected sequent formula; {@code null} is treated as not admissible.
      * @param doMergePartnerCheck Checks for available merge partners iff this flag is set to true.
      * @return true iff a suitable top level formula for merging.
      */
@@ -677,6 +678,10 @@ public class MergeRule implements BuiltInRule {
      * @param goal Current goal to merge.
      * @param pio Position of update-program counter formula in goal.
      * @return A list of suitable merge partners. May be empty if none exist.
+     *         <p>
+     *         The proof of a goal under merge search is present; the dereference of the (nullable)
+     *         proof
+     *         of the services is suppressed with a scoped key.
      */
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public static ImmutableList<MergePartner> findPotentialMergePartners(Goal goal,

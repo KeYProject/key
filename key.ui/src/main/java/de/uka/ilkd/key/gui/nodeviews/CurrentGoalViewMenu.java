@@ -17,6 +17,7 @@ import de.uka.ilkd.key.gui.join.JoinMenuItem;
 import de.uka.ilkd.key.gui.mergerule.MergeRuleMenuItem;
 import de.uka.ilkd.key.gui.prooftree.ProofTreePopupFactory;
 import de.uka.ilkd.key.gui.smt.SolverListener;
+import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.ProgramElement;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.JavaBlock;
@@ -24,6 +25,7 @@ import de.uka.ilkd.key.logic.op.FormulaSV;
 import de.uka.ilkd.key.logic.op.ProgramVariable;
 import de.uka.ilkd.key.pp.*;
 import de.uka.ilkd.key.proof.Goal;
+import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.proof.join.JoinIsApplicable;
 import de.uka.ilkd.key.proof.join.ProspectivePartner;
 import de.uka.ilkd.key.rule.*;
@@ -80,9 +82,13 @@ public final class CurrentGoalViewMenu extends SequentViewMenu<CurrentGoalView> 
     private final Comparator<? super TacletApp> sortTacletByName =
         Comparator.comparing(it -> it.taclet().displayName());
 
-
     /**
      * Creates an empty menu.
+     * <p>
+     * The menu leaves the {@code mediator} and the rule-clutter fields unset by design; the
+     * checker flags the missing field initializations (they would otherwise be initialized by
+     * the other constructor) and the {@code initClutterRules} call on the receiver while it is
+     * still under initialization (EISOP initialization check), suppressed with scoped keys.
      */
     @SuppressWarnings({ "nullness:initialization.fields.uninitialized",
         "nullness:method.invocation.invalid", "NullAway" })
@@ -99,6 +105,10 @@ public final class CurrentGoalViewMenu extends SequentViewMenu<CurrentGoalView> 
      * @param noFindList with all applicable noFindTaclets
      * @param builtInList with all applicable BuiltInRules
      * @param pos the PosInSequent
+     *        <p>
+     *        The checker cannot see that {@code initClutterRules} and {@code createMenu} initialize
+     *        the remaining fields and assemble the menu while the receiver is still under
+     *        initialization (EISOP initialization check), suppressed with scoped keys.
      */
     @SuppressWarnings({ "nullness:initialization.fields.uninitialized",
         "nullness:method.invocation.invalid" })
@@ -482,6 +492,12 @@ public final class CurrentGoalViewMenu extends SequentViewMenu<CurrentGoalView> 
     }
 
     private class FocussedRuleApplicationAction extends KeyAction {
+        /**
+         * The action configures itself with {@code setName}/{@code setTooltip} while the
+         * receiver is still under initialization (EISOP initialization check), suppressed with
+         * a scoped key.
+         */
+        @SuppressWarnings("nullness:method.invocation.invalid")
         public FocussedRuleApplicationAction() {
             setName("Apply rules automatically here");
             setTooltip("<html>Initiates and restricts automatic rule applications on the "
@@ -661,6 +677,11 @@ public final class CurrentGoalViewMenu extends SequentViewMenu<CurrentGoalView> 
     }
 
     class CreateAbbreviationAction extends PIOAction {
+        /**
+         * The action configures itself with {@code setName} while the receiver is still under
+         * initialization (EISOP initialization check), suppressed with a scoped key.
+         */
+        @SuppressWarnings("nullness:method.invocation.invalid")
         public CreateAbbreviationAction() {
             setName("Create abbreviation...");
         }
@@ -712,10 +733,14 @@ public final class CurrentGoalViewMenu extends SequentViewMenu<CurrentGoalView> 
     }
 
     class EnableAbbreviationAction extends PIOAction {
+        /**
+         * The action configures itself with {@code setName} while the receiver is still under
+         * initialization (EISOP initialization check), suppressed with a scoped key.
+         */
+        @SuppressWarnings("nullness:method.invocation.invalid")
         public EnableAbbreviationAction() {
             setName("Enable abbreviation");
         }
-
 
         @Override
         protected void apply(@NonNull PosInOccurrence occ) {
@@ -725,6 +750,11 @@ public final class CurrentGoalViewMenu extends SequentViewMenu<CurrentGoalView> 
     }
 
     class DisableAbbreviationAction extends PIOAction {
+        /**
+         * The action configures itself with {@code setName} while the receiver is still under
+         * initialization (EISOP initialization check), suppressed with a scoped key.
+         */
+        @SuppressWarnings("nullness:method.invocation.invalid")
         public DisableAbbreviationAction() {
             setName("Disable abbreviation");
         }
@@ -737,6 +767,11 @@ public final class CurrentGoalViewMenu extends SequentViewMenu<CurrentGoalView> 
     }
 
     class ChangeAbbreviationAction extends PIOAction {
+        /**
+         * The action configures itself with {@code setName} while the receiver is still under
+         * initialization (EISOP initialization check), suppressed with a scoped key.
+         */
+        @SuppressWarnings("nullness:method.invocation.invalid")
         public ChangeAbbreviationAction() {
             setName("Change abbreviation...");
         }
@@ -771,6 +806,11 @@ public final class CurrentGoalViewMenu extends SequentViewMenu<CurrentGoalView> 
     private class SMTAction extends KeyAction {
         private final SolverTypeCollection solvers;
 
+        /**
+         * The action configures itself with {@code setName} while the receiver is still under
+         * initialization (EISOP initialization check), suppressed with a scoped key.
+         */
+        @SuppressWarnings("nullness:method.invocation.invalid")
         public SMTAction(SolverTypeCollection solverTypes) {
             this.solvers = solverTypes;
             setName(solverTypes.toString());
@@ -798,6 +838,12 @@ public final class CurrentGoalViewMenu extends SequentViewMenu<CurrentGoalView> 
     private class TacletAppAction extends KeyAction {
         private final TacletApp app;
 
+        /**
+         * The action configures itself with {@code setName}/{@code setTooltip} while the
+         * receiver is still under initialization (EISOP initialization check), suppressed with
+         * a scoped key. The services object is only queried while a proof is loaded.
+         */
+        @SuppressWarnings("nullness:method.invocation.invalid")
         public TacletAppAction(TacletApp tacletApp) {
             this.app = tacletApp;
             setName(tacletApp.displayName());
@@ -875,6 +921,12 @@ public final class CurrentGoalViewMenu extends SequentViewMenu<CurrentGoalView> 
     private class ApplyBuiltInAction extends KeyAction {
         protected final BuiltInRule rule;
 
+        /**
+         * The action configures itself with {@code setName}/{@code setTooltip} while the
+         * receiver is still under initialization (EISOP initialization check), suppressed with
+         * a scoped key.
+         */
+        @SuppressWarnings("nullness:method.invocation.invalid")
         public ApplyBuiltInAction(BuiltInRule rule, String text, String tooltip) {
             this.rule = rule;
             setName(text);

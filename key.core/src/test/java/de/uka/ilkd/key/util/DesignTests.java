@@ -15,6 +15,7 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.LinkedList;
+import java.util.Objects;
 
 import de.uka.ilkd.key.logic.JTerm;
 
@@ -31,6 +32,8 @@ import org.slf4j.LoggerFactory;
 /**
  * This class tests, if design principles have been hurt. Therefore, it makes use of reflection.
  */
+// The fixture is assigned in @BeforeEach; the Initialization Checker cannot see that lifecycle.
+@SuppressWarnings("initialization.fields.uninitialized")
 public class DesignTests {
 
     private static final Path BINARY_PATH;
@@ -79,6 +82,9 @@ public class DesignTests {
     /**
      * Creates an instance used to test if design principles have been hurt.
      */
+    // JUnit initializes the collected classes in @BeforeEach; the Initialization Checker
+    // cannot see that lifecycle.
+    @SuppressWarnings("initialization.fields.uninitialized")
     public DesignTests() {
     }
 

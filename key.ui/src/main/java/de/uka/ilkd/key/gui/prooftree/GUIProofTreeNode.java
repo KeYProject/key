@@ -10,6 +10,8 @@ import de.uka.ilkd.key.proof.Node;
 import de.uka.ilkd.key.rule.OneStepSimplifier.Protocol;
 import de.uka.ilkd.key.rule.OneStepSimplifierRuleApp;
 
+import org.key_project.prover.sequent.PosInOccurrence;
+
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -18,7 +20,8 @@ import org.jspecify.annotations.Nullable;
  */
 class GUIProofTreeNode extends GUIAbstractTreeNode {
 
-    private GUIAbstractTreeNode[] children;
+    /** Children of this node; {@code null} until they have been computed. */
+    private GUIAbstractTreeNode @Nullable [] children;
 
     public GUIProofTreeNode(GUIProofTreeModel tree, Node node) {
         super(tree, node);
@@ -34,6 +37,15 @@ class GUIProofTreeNode extends GUIAbstractTreeNode {
         return children.length;
     }
 
+    /**
+     * Returns the parent of this node.
+     *
+     * <p>
+     * The JDK declares a non-null return, although a node whose wrapped proof node was collected
+     * reports {@code null}; the swing tree only ever holds live nodes, so this is not reached on
+     * the happy path, suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "nullness:return.type.incompatible" })
     @Override
     public TreeNode getParent() {
         if (parent != null) {

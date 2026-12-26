@@ -48,6 +48,8 @@ public class ProofScriptEngine {
     private EngineState stateMap;
 
 
+    // the engine state receives this engine during construction; it only stores the reference
+    @SuppressWarnings({ "argument.type.incompatible", "assignment.type.incompatible" })
     public ProofScriptEngine(Proof proof) {
         super();
         this.stateMap = new EngineState(proof, this);
@@ -196,7 +198,7 @@ public class ProofScriptEngine {
     /**
      * Set the routine that is executed before every successfully executed command.
      *
-     * @param monitor the monitor to set
+     * @param monitor the monitor to set, or null to disable command monitoring
      */
     public void setCommandMonitor(@Nullable Consumer<Message> monitor) {
         this.stateMap.setObserver(monitor);

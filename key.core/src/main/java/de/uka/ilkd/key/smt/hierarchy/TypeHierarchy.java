@@ -46,6 +46,9 @@ public class TypeHierarchy {
      */
     private final Services services;
 
+    // the constructor only adds the sorts to its own caches, which the EISOP initialization
+    // check cannot model
+    @SuppressWarnings("method.invocation.invalid")
     public TypeHierarchy(Services services) {
         this.services = services;
 

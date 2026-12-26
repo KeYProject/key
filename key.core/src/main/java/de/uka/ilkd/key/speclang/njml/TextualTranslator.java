@@ -6,6 +6,7 @@ package de.uka.ilkd.key.speclang.njml;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.transformations.pipeline.JMLTransformer;
 import de.uka.ilkd.key.ldt.HeapLDT;
@@ -38,7 +39,13 @@ import static de.uka.ilkd.key.speclang.njml.Translator.raiseError;
  * into a {@link TextualJMLModifierList} construct,
  * which is then attached to the appropriate element by the {@link JMLTransformer}.
  */
-class TextualTranslator extends JmlParserBaseVisitor<Object> {
+@NullMarked
+// NullAway: the parser visitor must be able to return {@code null} for absent/unmatched
+// constructs, but a @Nullable type argument cannot be expressed because the (generated)
+// JmlParserBaseVisitor's type variable has no @Nullable upper bound
+@SuppressWarnings({ "NullAway", "argument.type.incompatible", "dereference.of.nullable",
+    "return.type.incompatible" })
+class TextualTranslator extends JmlParserBaseVisitor<@Nullable Object> {
 
     private final boolean attachOriginLabel;
 
@@ -491,8 +498,9 @@ class TextualTranslator extends JmlParserBaseVisitor<Object> {
         }
     }
 
-    @SuppressWarnings("unchecked")
-    private <T> T accept(ParserRuleContext ctx) {
+    @SuppressWarnings({ "NullAway", "return.type.incompatible", "unchecked" })
+    // NullAway: generic helper must be able to return null for absent (nullable) contexts
+    private <T> T accept(@Nullable ParserRuleContext ctx) {
         if (ctx == null) {
             return null;
         }

@@ -7,6 +7,7 @@ package de.uka.ilkd.key.pp;
 import java.util.Iterator;
 
 import de.uka.ilkd.key.pp.IdentitySequentPrintFilter.IdentityFilterEntry;
+import de.uka.ilkd.key.proof.calculus.JavaDLSequentKit;
 
 import org.key_project.prover.sequent.Sequent;
 import org.key_project.prover.sequent.SequentFormula;
@@ -86,6 +87,9 @@ public abstract class SequentPrintFilter {
     /**
      * converts the complete original sequent into antecedent/succendent lists of print filter
      * entries.
+     * <p>
+     * The antecedent and succedent filter lists are re-initialized before they are appended to
+     * below; the dereferences of the (nullable) list fields are suppressed with a scoped key.
      */
     @SuppressWarnings("dereference.of.nullable")
     protected void filterIdentity() {

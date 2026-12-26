@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.strategy;
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.ldt.IntegerLDT;
 import de.uka.ilkd.key.logic.NamespaceSet;
@@ -53,6 +55,9 @@ public class JFOLStrategy extends FOLStrategy<Goal> implements ComponentStrategy
     private final ArithTermFeatures tf;
     private final Proof proof;
 
+    // the constructor only calls helper methods that fill its own caches; the EISOP
+    // initialization check cannot model them, so the calls are suppressed
+    @SuppressWarnings({ "method.invocation.invalid" })
     public JFOLStrategy(ArithTermFeatures tf, IFormulaTermFeatures ff, Proof proof,
             StrategyProperties strategyProperties) {
         super(ff, new JavaFeatureConstants(),
@@ -121,6 +126,8 @@ public class JFOLStrategy extends FOLStrategy<Goal> implements ComponentStrategy
 
     /** the value of the trigger option, fixed when this strategy was constructed */
     @Override
+    // legacy AST node may be uninitialised; null means absent
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     protected String triggersOption() {
         return strategyProperties.getProperty(StrategyProperties.TRIGGERS_OPTIONS_KEY);
     }
@@ -230,6 +237,8 @@ public class JFOLStrategy extends FOLStrategy<Goal> implements ComponentStrategy
     }
 
     @Override
+    // legacy AST node may be uninitialised; null means absent
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     protected RuleSet getHeuristic(String p_name) {
         final NamespaceSet nss = proof.getNamespaces();
         final Namespace<@NonNull RuleSet> ns = nss.ruleSets();

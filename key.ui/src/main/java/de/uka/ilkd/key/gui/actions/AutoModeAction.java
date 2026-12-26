@@ -37,6 +37,8 @@ public class AutoModeAction extends MainWindowAction {
 
     private @Nullable Proof associatedProof;
 
+    @SuppressWarnings("method.invocation.invalid")
+    // the listeners are only notified after the action is fully constructed
     private final ProofTreeListener ptl = new ProofTreeAdapter() {
 
         @Override
@@ -69,6 +71,14 @@ public class AutoModeAction extends MainWindowAction {
         this(mainWindow, IconFactory.automationWithOverlay(MainWindow.TOOLBAR_ICON_SIZE, ""));
     }
 
+    /**
+     * The action-configuration calls, the mediator queries and the listener registrations below
+     * operate on {@code this} while the receiver is still under initialization (EISOP
+     * initialization check); safe here since these configure the local action only and the
+     * registered listeners and the proof-control only react to later events, suppressed with a
+     * scoped key.
+     */
+    @SuppressWarnings("method.invocation.invalid")
     public AutoModeAction(MainWindow mainWindow, Icon startIcon) {
         super(mainWindow);
         associatedProof = getMediator().getSelectedProof();

@@ -7,6 +7,7 @@ package de.uka.ilkd.key.strategy.termgenerator;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
+import java.util.Objects;
 import java.util.Set;
 
 import de.uka.ilkd.key.java.Services;

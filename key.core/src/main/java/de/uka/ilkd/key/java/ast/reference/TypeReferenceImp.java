@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.java.ast.reference;
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.java.ast.*;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.annotation.Annotation;
@@ -42,7 +44,8 @@ public abstract class TypeReferenceImp extends JavaNonTerminalProgramElement
     protected final int dimensions;
 
     /**
-     * Name.
+     * Name. Nullable because the {@link ExtList} constructor tolerates a missing
+     * {@code ProgramElementName} child (cf. {@link #getName()}).
      */
     protected final @Nullable ProgramElementName name;
 
@@ -237,7 +240,12 @@ public abstract class TypeReferenceImp extends JavaNonTerminalProgramElement
      * @return the identifier.
      */
 
-    public ProgramElementName getProgramElementName() {
+    // The name of a type reference is genuinely nullable (see the {@link ExtList} constructor),
+    // but the {@link MemberReference}/{@link de.uka.ilkd.key.java.ast.NamedProgramElement}
+    // contract demands @NonNull here; the interfaces cannot be widened without ripple into
+    // e.g. EqualityModuloProofIrrelevancy (cf. LabeledStatement#getProgramElementName()).
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
+    public @Nullable ProgramElementName getProgramElementName() {
         return name;
     }
 

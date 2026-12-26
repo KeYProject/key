@@ -36,6 +36,7 @@ import de.uka.ilkd.key.ui.MediatorProofControl;
 import org.key_project.prover.proof.rulefilter.TacletFilter;
 import org.key_project.prover.rules.RuleApp;
 import org.key_project.prover.rules.Taclet;
+import org.key_project.prover.sequent.PosInOccurrence;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableSet;
 
@@ -60,7 +61,11 @@ import org.slf4j.LoggerFactory;
     optional = true)
 @NullMarked
 public class KeyboardTacletExtension implements KeYGuiExtension, KeYGuiExtension.LeftPanel {
-    private KeyboardTacletPanel panel;
+    /**
+     * The panel is bound by {@link #getPanels(MainWindow, KeYMediator)} after the selection
+     * listener is registered; before that it is {@code null}.
+     */
+    private @Nullable KeyboardTacletPanel panel;
 
     @Override
     public @NonNull Collection<TabPanel> getPanels(@NonNull MainWindow window,
@@ -103,11 +108,24 @@ class KeyboardTacletPanel extends JPanel implements TabPanel {
     private @Nullable KeyboardTacletModel model;
     private final Box pCenter = new Box(BoxLayout.Y_AXIS);
     private @Nullable Goal lastGoal;
+    /**
+     * The listener invokes {@link #updateCurrentPrefix()} and {@link #relayout()} when a
+     * property change fires; the checker flags the calls on the receiver while the field is
+     * being initialized (EISOP initialization check), suppressed with a scoped key.
+     */
+    @SuppressWarnings("nullness:method.invocation.invalid")
     private final PropertyChangeListener updateListener = (f) -> {
         updateCurrentPrefix();
         relayout();
     };
 
+    /**
+     * The panel configures itself with layout, listener and model calls while the receiver is
+     * still under initialization (EISOP initialization check); the effects only take place
+     * after construction completes or are deferred into listeners, suppressed with a scoped
+     * key. The services object is only queried while a proof is loaded.
+     */
+    @SuppressWarnings("nullness:method.invocation.invalid")
     public KeyboardTacletPanel(MainWindow mainWindow) {
         this.mainWindow = mainWindow;
         this.services = mainWindow.getMediator().getServices();
@@ -162,7 +180,6 @@ class KeyboardTacletPanel extends JPanel implements TabPanel {
             updateListener.propertyChange(e);
         });
     }
-
 
     private void checkForApplicability() {
         if (model != null) {
@@ -338,6 +355,12 @@ class KeyboardTacletPanel extends JPanel implements TabPanel {
     }
 
     private class ActivateAction extends KeyAction {
+        /**
+         * The action configures itself with {@code setName}/{@code setSelected} while the
+         * receiver is still under initialization (EISOP initialization check), suppressed with
+         * a scoped key.
+         */
+        @SuppressWarnings("nullness:method.invocation.invalid")
         public ActivateAction() {
             setName("Active");
             setSelected(false);
@@ -351,6 +374,12 @@ class KeyboardTacletPanel extends JPanel implements TabPanel {
 
     private class FilterMouseAction extends KeyAction {
 
+        /**
+         * The action configures itself with {@code setSelected}/{@code setName} while the
+         * receiver is still under initialization (EISOP initialization check), suppressed with
+         * a scoped key.
+         */
+        @SuppressWarnings("nullness:method.invocation.invalid")
         public FilterMouseAction() {
             setSelected(true);
             setName("Filter taclets by mouse position");
@@ -363,6 +392,12 @@ class KeyboardTacletPanel extends JPanel implements TabPanel {
     }
 
     private static class DirectModeAction extends KeyAction {
+        /**
+         * The action configures itself with {@code setName}/{@code setSelected} while the
+         * receiver is still under initialization (EISOP initialization check), suppressed with
+         * a scoped key.
+         */
+        @SuppressWarnings("nullness:method.invocation.invalid")
         public DirectModeAction() {
             setName("Apply directly on unique match.");
             setSelected(true);
@@ -375,6 +410,12 @@ class KeyboardTacletPanel extends JPanel implements TabPanel {
     }
 
     private class OnlyCompleteTacletsAction extends KeyAction {
+        /**
+         * The action configures itself with {@code setName}/{@code setSelected} while the
+         * receiver is still under initialization (EISOP initialization check), suppressed with
+         * a scoped key.
+         */
+        @SuppressWarnings("nullness:method.invocation.invalid")
         public OnlyCompleteTacletsAction() {
             setName("Show only completed taclets");
             setSelected(false);
@@ -398,11 +439,25 @@ class KeyboardTacletModel {
     public static final String PROP_CURRENT_POS = "currentPos";
     private final Map<String, List<RuleApp>> taclets;
     private final Map<String, String> prefixTable;
+    /**
+     * The support object is constructed with the receiver as its source while the receiver is
+     * still under initialization (EISOP initialization check); the source reference is only
+     * used to fire later events, suppressed with a scoped key.
+     */
+    @SuppressWarnings("nullness:assignment.type.incompatible")
     private final PropertyChangeSupport propertyChangeSupport = new PropertyChangeSupport(this);
 
     private String currentPrefix;
     private int currentPos;
 
+    /**
+     * The constructor copies the taclets, resets the prefix/position state via
+     * {@code reset()} and registers itself with a {@code PropertyChangeSupport} while the
+     * receiver is still under initialization (EISOP initialization check); the effects only
+     * take place after construction completes, suppressed with scoped keys.
+     */
+    @SuppressWarnings({ "nullness:initialization.fields.uninitialized",
+        "nullness:method.invocation.invalid", "nullness:assignment.type.incompatible", "NullAway" })
     KeyboardTacletModel(List<RuleApp> taclets) {
         reset();
         this.taclets = new HashMap<>();

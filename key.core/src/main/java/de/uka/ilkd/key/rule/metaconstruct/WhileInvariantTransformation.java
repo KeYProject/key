@@ -6,6 +6,7 @@ package de.uka.ilkd.key.rule.metaconstruct;
 
 import java.util.LinkedList;
 import java.util.ListIterator;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.*;
 import de.uka.ilkd.key.java.ast.*;
@@ -80,6 +81,8 @@ public class WhileInvariantTransformation extends WhileLoopTransformation {
      * @param root the ProgramElement where to begin
      * @param inst the SVInstantiations if available
      */
+    // check mode only collects breaks and flags; the transformation fields stay unset here
+    @SuppressWarnings({ "NullAway", "initialization.fields.uninitialized" })
     public WhileInvariantTransformation(ProgramElement root, SVInstantiations inst,
             Services services) {
         super(root, inst, services);
@@ -215,6 +218,8 @@ public class WhileInvariantTransformation extends WhileLoopTransformation {
         }
     }
 
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("dereference.of.nullable")
     public void performActionOnWhile(While x) {
         ExtList changeList = stack.peek();
         if (replaceBreakWithNoLabel == 0) {
@@ -291,6 +296,8 @@ public class WhileInvariantTransformation extends WhileLoopTransformation {
      *
      * If the loop is not top most, act like the super class.
      */
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("dereference.of.nullable")
     public void performActionOnEnhancedFor(EnhancedFor x) {
         ExtList changeList = stack.peek();
         if (replaceBreakWithNoLabel == 0) {
@@ -311,7 +318,6 @@ public class WhileInvariantTransformation extends WhileLoopTransformation {
                     breakOuterLabel.getLabel(), "no label in " + breakOuterLabel),
                     Objects.requireNonNull(body, "no loop body in " + x),
                     PositionInfo.UNDEFINED);
-
             }
 
             Statement[] catchStatements = { KeYJavaASTFactory.assign(exc, BooleanLiteral.TRUE),

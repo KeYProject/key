@@ -11,6 +11,7 @@ import java.util.function.UnaryOperator;
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.declaration.ModifierKind;
+import de.uka.ilkd.key.ldt.HeapLDT;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.TermBuilder;
 import de.uka.ilkd.key.logic.TermServices;
@@ -22,6 +23,7 @@ import de.uka.ilkd.key.speclang.jml.JMLInfoExtractor;
 
 import org.key_project.logic.Name;
 import org.key_project.logic.op.Function;
+import org.key_project.logic.sort.Sort;
 import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.NullMarked;
@@ -227,6 +229,7 @@ public final class MethodWellDefinedness extends WellDefinednessCheck {
             for (var pv : params) {
                 paramVars = paramVars.append(pv);
             }
+            // a static method has no self variable, and getMby is specified to accept null
             final JTerm mby = contract.getMby(self, paramVars, services);
             mbyAtPreDef = TB.equals(mbyAtPre, mby);
         } else {

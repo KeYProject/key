@@ -34,7 +34,7 @@ public class Cached<A, T> {
      * Gets a possibly cached value
      *
      * @param args the arguments
-     * @return the value
+     * @return the value, or {@code null} if the cached computation produced {@code null}
      */
     public @Nullable T get(A args) {
         if (Objects.equals(args, this.args)) {

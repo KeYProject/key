@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.pp;
 
 import java.util.NoSuchElementException;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.JavaInfo;
 import de.uka.ilkd.key.java.Services;

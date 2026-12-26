@@ -4,7 +4,6 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package org.key_project.ui.util;
 
-
 import java.awt.*;
 import java.io.IOException;
 import java.net.URI;
@@ -33,7 +32,6 @@ import org.slf4j.LoggerFactory;
 public final class SwingUtil {
     public static final Logger LOGGER = LoggerFactory.getLogger(SwingUtil.class);
     private static final String NOTIFICATION_ERROR = "failed to show notification ";
-
 
     private SwingUtil() {
     }

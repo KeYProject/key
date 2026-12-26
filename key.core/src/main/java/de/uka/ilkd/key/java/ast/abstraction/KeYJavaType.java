@@ -50,12 +50,24 @@ public class KeYJavaType implements Type {
         this.sort = Objects.requireNonNull(sort);
     }
 
-    /** creates a new KeYJavaType */
+    /**
+     * Creates a new KeYJavaType from the given sort; the {@link #setSort} call operates on
+     * {@code this} while the receiver is still under initialization (EISOP initialization
+     * check), safe here because it only assigns the freshly-constructed {@code sort} instance
+     * field, suppressed with a scoped key.
+     */
+    @SuppressWarnings("method.invocation.invalid")
     public KeYJavaType(Sort sort) {
         setSort(Objects.requireNonNull(sort));
     }
 
-    /** creates a new KeYJavaType */
+    /**
+     * Creates a new KeYJavaType from the given type; the {@link #setJavaType} call operates on
+     * {@code this} while the receiver is still under initialization (EISOP initialization
+     * check), safe here because it only assigns the freshly-constructed {@code type} instance
+     * field, suppressed with a scoped key.
+     */
+    @SuppressWarnings("method.invocation.invalid")
     public KeYJavaType(Type type) {
         setJavaType(Objects.requireNonNull(type));
     }
@@ -160,6 +172,8 @@ public class KeYJavaType implements Type {
      *
      * @return the package reference, or null
      */
+    // legacy AST node may be uninitialised; null means absent
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public PackageReference createPackagePrefix() {
         final String fullName = getFullName();
         final String name = getName();

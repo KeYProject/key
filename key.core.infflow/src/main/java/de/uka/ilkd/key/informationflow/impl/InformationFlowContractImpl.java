@@ -644,6 +644,14 @@ public final class InformationFlowContractImpl implements InformationFlowContrac
     }
 
 
+    /**
+     * Deliberately returns {@code null}: information flow contracts do not
+     * track the original variables of a represented functional contract.
+     * The base {@link Contract#getOrigVars()} is not nullness-annotated and
+     * cannot be widened from this module without rippling nullability checks
+     * into the key.core.wd well-definedness code, which dereferences the
+     * result.
+     */
     @Override
     @SuppressWarnings({ "NullAway", "override.return.invalid" })
     public @Nullable OriginalVariables getOrigVars() {

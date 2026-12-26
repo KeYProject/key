@@ -67,12 +67,17 @@ public class LemmataHandler implements TacletFilter {
         Path file = options.getPathOfRuleFile();
         Collection<Path> filesForAxioms = createFilesForAxioms(options.getFilesForAxioms());
 
+        /*
+         * The lemma generation runs as a batch job without interactive progress display, so no
+         * progress monitor is passed; the initializer declares a non-null monitor while the
+         * batch mode accepts a null monitor for quiet operation, suppressed with a scoped key.
+         */
+        @SuppressWarnings("nullness:argument.type.incompatible")
         final ProblemInitializer problemInitializer =
             new ProblemInitializer(null, new Services(profile), new Listener());
 
         TacletLoader tacletLoader = new TacletLoader.TacletFromFileLoader(
             null, new Listener(), problemInitializer, profile, file, filesForAxioms);
-
 
         LoaderListener loaderListener = new LoaderListener() {
 
@@ -104,18 +109,15 @@ public class LemmataHandler implements TacletFilter {
             @Override
             public void progressStarted(Object sender) {
 
-
             }
 
             @Override
             public void reportStatus(Object sender, String string) {
 
-
             }
 
             @Override
             public void resetStatus(Object sender) {
-
 
             }
         };
@@ -133,8 +135,6 @@ public class LemmataHandler implements TacletFilter {
         }
         return list;
     }
-
-
 
     private void handleException(Throwable exception) {
         printException(exception);

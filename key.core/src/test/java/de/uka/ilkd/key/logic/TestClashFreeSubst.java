@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.logic;
 
 import java.io.IOException;
+import java.util.Objects;
 import java.util.Stack;
 
 import de.uka.ilkd.key.java.JavaService;
@@ -28,6 +29,9 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+// JUnit initializes these fields per test (@BeforeEach); the Initialization Checker
+// cannot see that lifecycle.
+@SuppressWarnings("initialization.field.uninitialized")
 public class TestClashFreeSubst extends AbstractTestTermParser {
 
     TermFactory tf;
@@ -133,6 +137,8 @@ public class TestClashFreeSubst extends AbstractTestTermParser {
             subStack = new Stack<>();
         }
 
+        // the normalized terms deliberately carry no attributes, hence the null argument
+        @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
         public void visit(final Term p_visited) {
             final JTerm visited = (JTerm) p_visited;
             Operator op = visited.op();

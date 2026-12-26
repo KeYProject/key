@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.gui.actions;
 
 import java.awt.event.ActionEvent;
+import java.io.File;
 import java.nio.file.Path;
 import java.util.Collections;
 import javax.swing.*;
@@ -25,6 +26,11 @@ import org.jspecify.annotations.NullMarked;
  */
 @NullMarked
 public class OpenSingleJavaFileAction extends MainWindowAction {
+    /**
+     * The action-configuration setters are called on {@code this} while the receiver is still
+     * under initialization (EISOP initialization check); safe here, suppressed with a scoped key.
+     */
+    @SuppressWarnings("nullness:method.invocation.invalid")
     public OpenSingleJavaFileAction(MainWindow mainWindow) {
         super(mainWindow);
         setName("Open Single Java File...");
@@ -39,7 +45,6 @@ public class OpenSingleJavaFileAction extends MainWindowAction {
         fc.setAcceptAllFileFilterUsed(false);
         fc.setFileSelectionMode(KeYFileChooser.FILES_ONLY);
         int result = fc.showOpenDialog(mainWindow);
-
 
         if (result == JFileChooser.APPROVE_OPTION) {
             Path file = fc.getSelectedFile().toPath();

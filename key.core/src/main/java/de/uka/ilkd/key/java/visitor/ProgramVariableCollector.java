@@ -44,6 +44,11 @@ public class ProgramVariableCollector extends JavaASTVisitor {
     /**
      * collects all program variables occurring in the AST <tt>root</tt> using this constructor is
      * equivalent to <tt>ProggramVariableCollector(root, false)</tt>
+     * <p>
+     * The {@link #collectHeapVariables} pre-population operates on {@code this} while the
+     * receiver is still under initialization (EISOP initialization check); safe here because it
+     * only reads the {@code services} set up by {@code super(...)} and writes the collector
+     * result, suppressed with a scoped key.
      *
      * @param root
      *        the ProgramElement which is the root of the AST
@@ -57,6 +62,12 @@ public class ProgramVariableCollector extends JavaASTVisitor {
         collectHeapVariables();
     }
 
+    /**
+     * The heap LDT is always registered in the {@link Services} of a fully initialized KeY
+     * environment (see {@link de.uka.ilkd.key.java.TypeConverter#getHeapLDT()}); the dereference
+     * of the hoisted look-up is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     protected void collectHeapVariables() {
         HeapLDT ldt = services.getTypeConverter().getHeapLDT();
         for (LocationVariable heap : ldt.getAllHeaps()) {
@@ -110,6 +121,11 @@ public class ProgramVariableCollector extends JavaASTVisitor {
         result.addAll(tpvc.result());
     }
 
+    /**
+     * The heap LDT is always registered in the {@link Services} of a fully initialized KeY
+     * environment (see {@link de.uka.ilkd.key.java.TypeConverter#getHeapLDT()}); the per-heap
+     * dereferences are suppressed with a scoped key.
+     */
     @Override
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public void performActionOnLoopInvariant(LoopSpecification x) {
@@ -179,6 +195,11 @@ public class ProgramVariableCollector extends JavaASTVisitor {
         result.addAll(tpvc.result());
     }
 
+    /**
+     * The heap LDT is always registered in the {@link Services} of a fully initialized KeY
+     * environment (see {@link de.uka.ilkd.key.java.TypeConverter#getHeapLDT()}); the per-heap
+     * dereferences are suppressed with a scoped key.
+     */
     @Override
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public void performActionOnBlockContract(BlockContract x) {
@@ -226,6 +247,11 @@ public class ProgramVariableCollector extends JavaASTVisitor {
         result.addAll(collector.result());
     }
 
+    /**
+     * The heap LDT is always registered in the {@link Services} of a fully initialized KeY
+     * environment (see {@link de.uka.ilkd.key.java.TypeConverter#getHeapLDT()}); the per-heap
+     * dereferences are suppressed with a scoped key.
+     */
     @Override
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public void performActionOnLoopContract(LoopContract x) {

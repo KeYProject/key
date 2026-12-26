@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.WeakHashMap;
 
 import de.uka.ilkd.key.logic.op.Junctor;
@@ -136,6 +137,14 @@ public class SymbolicExecutionOnlyMacro extends StrategyProofMacro {
             "the proof carries an active strategy while the macro runs"));
     }
 
+    /**
+     * Whether the given rule application is admitted under symbolic-execution-only mode.
+     * <p>
+     * The occurrence position of an admitted rule application is guaranteed to carry a term for
+     * the special-cased rules; the dereferences of the (nullable) position are suppressed with a
+     * scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public static boolean isAdmittedRule(RuleApp ruleApp) {
         Rule rule = ruleApp.rule();
         String name = rule.name().toString();

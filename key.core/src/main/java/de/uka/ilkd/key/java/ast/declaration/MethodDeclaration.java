@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.java.ast.declaration;
 
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.ast.*;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
@@ -80,7 +81,8 @@ public class MethodDeclaration extends JavaDeclaration
      */
     public record JMLModifiers(
             boolean pure, boolean strictlyPure, boolean helper,
-            SpecMathMode specMathMode) {
+            // no JML spec math modifier means an absent (null) mode
+            @Nullable SpecMathMode specMathMode) {
     }
 
 
@@ -91,6 +93,39 @@ public class MethodDeclaration extends JavaDeclaration
     protected final boolean parentIsInterfaceDeclaration;
 
 
+    /**
+     * Constructs a method declaration from its attributes.
+     * <p>
+     * The {@link JMLInfoExtractor#parseMethod} call receives {@code this} before the
+     * constructor has finished, leaving the receiver
+     * {@code @UnderInitialization(JavaDeclaration.class)}. The parse only reads the modifiers
+     * (already initialized by {@link JavaDeclaration}'s constructor) and writes the result to
+     * {@link #jmlModifiers}, so the call is safe and the warning is suppressed.
+     *
+     * @param pi
+     *        the position information
+     * @param comments
+     *        the comments
+     * @param modArray
+     *        the modifiers
+     * @param returnType
+     *        the return type, or {@code null} for a void method
+     * @param voidComments
+     *        comments for a void return type, or {@code null}
+     * @param name
+     *        the method name
+     * @param parameters
+     *        the method parameters
+     * @param exceptions
+     *        the {@link Throws} clause, or {@code null}
+     * @param body
+     *        the method body, or {@code null}
+     * @param parentIsInterfaceDeclaration
+     *        whether the parent is an interface declaration
+     * @param attachedJml
+     *        the attached JML constructs
+     */
+    @SuppressWarnings("argument.type.incompatible")
     public MethodDeclaration(
             PositionInfo pi, List<Comment> comments,
             @NonNull ImmutableList<Modifier> modArray,
@@ -113,6 +148,12 @@ public class MethodDeclaration extends JavaDeclaration
 
     /**
      * Method declaration.
+     * <p>
+     * The {@link JMLInfoExtractor#parseMethod} call receives {@code this} before the
+     * constructor has finished, leaving the receiver
+     * {@code @UnderInitialization(JavaDeclaration.class)}. The parse only reads the modifiers
+     * (already initialized by {@link JavaDeclaration}'s constructor) and writes the result to
+     * {@link #jmlModifiers}, so the call is safe and the warning is suppressed.
      *
      * @param children
      *        an ExtList of children. Must include: a TypeReference (as a reference to the
@@ -183,6 +224,12 @@ public class MethodDeclaration extends JavaDeclaration
 
     /**
      * Method declaration.
+     * <p>
+     * The {@link JMLInfoExtractor#parseMethod} call receives {@code this} before the
+     * constructor has finished, leaving the receiver
+     * {@code @UnderInitialization(JavaDeclaration.class)}. The parse only reads the modifiers
+     * (already initialized by {@link JavaDeclaration}'s constructor) and writes the result to
+     * {@link #jmlModifiers}, so the call is safe and the warning is suppressed.
      *
      * @param modifiers
      *        a modifier array
@@ -222,6 +269,8 @@ public class MethodDeclaration extends JavaDeclaration
 
 
     @Override
+    // legacy AST node may be uninitialised; null means absent
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public ProgramElementName getProgramElementName() {
         return name;
     }

@@ -13,6 +13,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.IOException;
 import java.util.Map;
+import java.util.Objects;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.TitledBorder;
@@ -75,6 +76,15 @@ public class TacletMatchCompletionDialog extends ApplyTacletDialog {
 
     private final MainWindow mainWindow;
 
+    /**
+     * The dialog configures itself with title, layout, status, preference and visibility calls
+     * while the receiver is still under initialization (EISOP initialization check) and passes
+     * itself to {@link MainWindow#loadPreferences} as component; the effects only take place
+     * after construction completes, suppressed with scoped keys. The {@code alternatives} and
+     * {@code tablePane} fields are bound by the private layout methods.
+     */
+    @SuppressWarnings({ "nullness:initialization.fields.uninitialized",
+        "nullness:method.invocation.invalid", "nullness:argument.type.incompatible", "NullAway" })
     public TacletMatchCompletionDialog(MainWindow parent, TacletInstantiationModel[] model,
             Goal goal, KeYMediator mediator) {
         super(parent, model, mediator);
@@ -120,7 +130,6 @@ public class TacletMatchCompletionDialog extends ApplyTacletDialog {
             }
         }
     }
-
 
     /**
      * update the status by the current model element.
@@ -259,7 +268,6 @@ public class TacletMatchCompletionDialog extends ApplyTacletDialog {
         }
     }
 
-
     /**
      * save the preferences of this window prior to closing it.
      */
@@ -271,9 +279,7 @@ public class TacletMatchCompletionDialog extends ApplyTacletDialog {
         super.closeDlg();
     }
 
-
     class ButtonListener implements ActionListener {
-
 
         public ButtonListener() {
         }
@@ -308,7 +314,6 @@ public class TacletMatchCompletionDialog extends ApplyTacletDialog {
                 ed.requestFocus();
             }
         }
-
 
         public void actionPerformed(ActionEvent e) {
             if (e.getSource() == cancelButton) {
@@ -368,6 +373,15 @@ public class TacletMatchCompletionDialog extends ApplyTacletDialog {
          */
         private @Nullable TacletIfSelectionDialog ifSelectionPanel;
 
+        /**
+         * The table registers itself with the model, configures editors and installs the
+         * drag-and-drop support while the receiver is still under initialization (EISOP
+         * initialization check) and passes itself to the drop target, resizer and to
+         * {@code addModelChangeListener}; the effects only take place after construction
+         * completes, suppressed with scoped keys.
+         */
+        @SuppressWarnings({ "nullness:method.invocation.invalid",
+            "nullness:argument.type.incompatible" })
         private DataTable(TacletMatchCompletionDialog owner, int modelNr, KeYMediator mediator) {
 
             super(owner.model[modelNr].tableModel());
@@ -379,7 +393,6 @@ public class TacletMatchCompletionDialog extends ApplyTacletDialog {
 
             // And now the Drag'n'drop stuff ...
             DropTarget aDropTarget = new DropTarget(this, new DropTargetListener() {
-
 
                 public void dragEnter(DropTargetDragEvent event) {}
 
@@ -455,18 +468,15 @@ public class TacletMatchCompletionDialog extends ApplyTacletDialog {
                 public void dropActionChanged(DropTargetDragEvent dtde) {}
             });
 
-
             this.setDropTarget(aDropTarget);
             new TableRowResizer(this);
 
         } // end constructor
 
-
         /** Provide sane single-click editing in table */
         public javax.swing.table.TableCellEditor getCellEditor(int row, int col) {
             return iEditor;
         }
-
 
         public TableCellRenderer getCellRenderer(int row, int col) {
             return iRenderer;
@@ -542,6 +552,12 @@ public class TacletMatchCompletionDialog extends ApplyTacletDialog {
             final JPanel editPanel;
             final JTextArea textarea;
 
+            /**
+             * The editor configures itself with the click-count and drop-target calls while the
+             * receiver is still under initialization (EISOP initialization check); the effects
+             * only take place after construction completes, suppressed with a scoped key.
+             */
+            @SuppressWarnings("nullness:method.invocation.invalid")
             public InputEditor(JTextArea ta) {
                 super(new JCheckBox()); // Unfortunately, the constructor
                 // expects a check box, combo box,
@@ -597,7 +613,6 @@ public class TacletMatchCompletionDialog extends ApplyTacletDialog {
                         if (transferable.isDataFlavorSupported(
                             PosInSequentTransferable.POS_IN_SEQUENT_TRANSFER)) {
 
-
                             try {
                                 event.acceptDrop(DnDConstants.ACTION_MOVE);
                                 PosInSequent pis = (PosInSequent) transferable.getTransferData(
@@ -621,8 +636,6 @@ public class TacletMatchCompletionDialog extends ApplyTacletDialog {
                                 event.rejectDrop();
                             }
 
-
-
                         } else if (transferable.isDataFlavorSupported(DataFlavor.stringFlavor)) {
                             event.acceptDrop(DnDConstants.ACTION_MOVE);
                             try {
@@ -640,8 +653,6 @@ public class TacletMatchCompletionDialog extends ApplyTacletDialog {
                         }
 
                     }
-
-
 
                     public void dropActionChanged(DropTargetDragEvent dtde) {}
                 });
@@ -671,7 +682,6 @@ public class TacletMatchCompletionDialog extends ApplyTacletDialog {
             public void requestFocus() {
                 textarea.requestFocus();
             }
-
 
             public Component getTableCellEditorComponent(JTable table, Object value,
                     boolean isSelected, int row, int column) {

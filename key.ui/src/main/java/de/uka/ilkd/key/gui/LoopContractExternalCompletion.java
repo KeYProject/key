@@ -17,6 +17,7 @@ import de.uka.ilkd.key.rule.LoopContractExternalRule;
 import de.uka.ilkd.key.speclang.HeapContext;
 import de.uka.ilkd.key.speclang.LoopContract;
 
+import org.key_project.prover.sequent.PosInOccurrence;
 import org.key_project.util.collection.ImmutableSet;
 
 import org.jspecify.annotations.NullMarked;
@@ -51,7 +52,8 @@ public class LoopContractExternalCompletion implements InteractiveRuleApplicatio
         final Instantiation instantiation = LoopContractExternalRule.INSTANCE
                 .instantiate((JTerm) application.posInOccurrence().subTerm(), goal);
         final ImmutableSet<LoopContract> contracts =
-            LoopContractExternalRule.INSTANCE.getApplicableContracts(instantiation, goal, services);
+            LoopContractExternalRule.INSTANCE
+                    .getApplicableContracts(instantiation, goal, services);
         final AuxiliaryContractConfigurator<LoopContract> configurator =
             new AuxiliaryContractConfigurator<>("Loop Contract Configurator",
                 new LoopContractSelectionPanel(services, true), mainWindow, services,

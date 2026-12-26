@@ -118,6 +118,9 @@ public class LDTInput implements EnvInput {
      * declared sorts in all rules.
      *
      * @return a list of warnings during the parsing the process
+     *         <p>
+     *         The init config of a loading problem file is present while its content is read; the
+     *         dereference of the (nullable) init config is suppressed with a scoped key.
      */
     @Override
     @SuppressWarnings("dereference.of.nullable")

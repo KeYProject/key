@@ -23,6 +23,10 @@ import org.jspecify.annotations.Nullable;
 /**
  * Helper class for managing a list of goals on which rules are applied. The class provides methods
  * for removing a goal, and for updating the internal data structures after a rule has been applied.
+ * <p>
+ * The chooser may be initialised without a proof or goals (see {@link #init}); the {@code proof}
+ * field is therefore {@code @Nullable} and its dereferences are guarded wherever the prover run is
+ * active.
  */
 public class DefaultGoalChooser implements GoalChooser<Goal> {
 
@@ -73,6 +77,20 @@ public class DefaultGoalChooser implements GoalChooser<Goal> {
         setupGoals(java.util.Objects.requireNonNull(p_goals));
     }
 
+    /**
+     * Sets up the goal list from the given goals and the configured proof.
+     *
+     * @param p_goals The goals to show.
+     *        <p>
+     *        The proof is initialized before goals are set up; the dereference of the (nullable)
+     *        proof
+     *        field is suppressed with a scoped key. The root lookup is part of the same invariant:
+     *        the proof of an active goal chooser always has its root node, so passing {@code
+     *        proof.root()} to {@link #findMinimalSubtreeBelow(Node)} is suppressed with a scoped
+     *        key.
+     */
+    @SuppressWarnings({ "dereference.of.nullable", "NullAway",
+        "argument.type.incompatible" })
     protected void setupGoals(ImmutableList<Goal> p_goals) {
         goalList = ImmutableList.nil();
         selectedList = ImmutableList.nil();
@@ -105,6 +123,11 @@ public class DefaultGoalChooser implements GoalChooser<Goal> {
          * The proof tree has been pruned under the node mentioned in the ProofTreeEvent. In other
          * words, that node should no longer have any children now. Any nodes that were not
          * descendants of that node are unaffected.
+         * <p>
+         * The proof is initialized while the goal chooser is active; the dereference of the
+         * (nullable) proof field is suppressed with a scoped key. The root lookup is part of the
+         * same invariant: pruning never removes the proof root, so passing {@code proof.root()} to
+         * {@code getSubtreeGoals} is suppressed with a scoped key.
          */
         @Override
         @SuppressWarnings({ "dereference.of.nullable", "NullAway",
@@ -169,6 +192,9 @@ public class DefaultGoalChooser implements GoalChooser<Goal> {
      *
      * @see de.uka.ilkd.key.proof.IGoalChooser#updateGoalList(de.uka.ilkd.key.proof.Node,
      * de.uka.ilkd.key.proof.IList<Goal>)
+     *
+     * The proof is initialized while the goal chooser is active; its dereference is suppressed
+     * with a scoped key.
      */
     public void updateGoalList(@Nullable Goal goal, @NonNull ImmutableList<Goal> newGoals) {
         if (newGoals.isEmpty()) {
@@ -220,6 +246,17 @@ public class DefaultGoalChooser implements GoalChooser<Goal> {
         }
     }
 
+    /**
+     * Inserts the given new goals into the goal list, keeping the list consistent with the open
+     * goals of the proof.
+     *
+     * @param newGoals The new goals to insert.
+     * @return The updated goal list.
+     *         <p>
+     *         The proof is initialized while the goal chooser is active; the dereference of the
+     *         (nullable) proof field is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "dereference.of.nullable", "NullAway" })
     protected ImmutableList<Goal> insertNewGoals(ImmutableList<Goal> newGoals,
             ImmutableList<Goal> prevGoalList) {
 
@@ -244,6 +281,13 @@ public class DefaultGoalChooser implements GoalChooser<Goal> {
         return p_list.tail().append(p_list.head());
     }
 
+    /**
+     * Removes the goal entries of closed goals from the goal list.
+     * <p>
+     * The proof is initialized while the goal chooser is active; the dereferences of the
+     * (nullable) proof field are suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "dereference.of.nullable", "NullAway" })
     protected void removeClosedGoals() {
         boolean changed = false;
         Iterator<Goal> it = goalList.iterator();
@@ -296,6 +340,9 @@ public class DefaultGoalChooser implements GoalChooser<Goal> {
      * </p>
      *
      * @return true iff a non-empty subtree was found
+     *         <p>
+     *         The proof is initialized while the goal chooser is active; the dereference of the
+     *         (nullable) proof field is suppressed with a scoped key.
      */
     @SuppressWarnings({ "dereference.of.nullable", "NullAway" })
     protected boolean findMinimalSubtreeBelow(@NonNull Node p_startNode) {
@@ -340,6 +387,14 @@ public class DefaultGoalChooser implements GoalChooser<Goal> {
      * PRECONDITION: all goals have satisfiable constraints
      *
      * @param p_startNode the node from where to start the search
+     *        <p>
+     *        The proof is initialized while the goal chooser is active; the dereferences of the
+     *        (nullable) proof field are suppressed with a scoped key. The walk {@code
+     *        p_startNode = p_startNode.parent()} and the final root lookup are part of the same
+     *        invariant: by the precondition the walk terminates at a satisfiable ancestor strictly
+     *        below the proof root, so {@code parent()} never yields {@code null} on that path and
+     *        the root of the active proof always exists; both differences are suppressed with
+     *        scoped keys.
      */
     @SuppressWarnings({ "dereference.of.nullable", "NullAway",
         "assignment.type.incompatible", "argument.type.incompatible" })

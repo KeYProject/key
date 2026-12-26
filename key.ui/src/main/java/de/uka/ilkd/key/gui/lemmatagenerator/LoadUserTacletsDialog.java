@@ -8,6 +8,8 @@ import java.awt.CardLayout;
 import java.awt.Color;
 import java.awt.Container;
 import java.awt.Dimension;
+import java.awt.LayoutManager;
+import java.io.File;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.stream.IntStream;
@@ -20,7 +22,6 @@ import de.uka.ilkd.key.settings.ProofIndependentSettings;
 
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
-
 
 /**
  * @author Benjamin Niedermann
@@ -82,7 +83,13 @@ public class LoadUserTacletsDialog extends JPanel {
         private @Nullable JTextField fileField;
         private final @Nullable String title;
 
-        public UserTacletFileBox(String title) {
+        /**
+         * The box configures its border and child components via the lazy getters while the
+         * receiver is still under initialization (EISOP initialization check); the effects only
+         * take place after construction completes, suppressed with a scoped key.
+         */
+        @SuppressWarnings("nullness:method.invocation.invalid")
+        public UserTacletFileBox(@Nullable String title) {
 
             super(BoxLayout.Y_AXIS);
             this.title = title;
@@ -169,6 +176,14 @@ public class LoadUserTacletsDialog extends JPanel {
      * Creates a new dialog for loading user-defined taclets
      *
      * @param mode either {@link Mode#PROVE} or {@link Mode#LOAD}
+     *        <p>
+     *        The dialog configures its layout, borders and child panels via the lazy getters while
+     *        the
+     *        receiver is still under initialization (EISOP initialization check) and passes itself
+     *        to
+     *        {@code BoxLayout} as container; the effects only take place after construction
+     *        completes,
+     *        suppressed with scoped keys.
      */
     @SuppressWarnings({ "nullness:method.invocation.invalid",
         "nullness:argument.type.incompatible" })

@@ -56,7 +56,13 @@ public class ExplorationStepsList extends JPanel implements TabPanel {
     private transient @Nullable Proof currentProof;
     private boolean enabled;
 
-
+    /**
+     * The initialization of the {@link #ruleAppListener} and the call to {@link #initialize()}
+     * happen on {@code this} while the receiver is still under construction (EISOP
+     * initialization check); safe here since all fields are set before the calls, suppressed
+     * with a scoped key.
+     */
+    @SuppressWarnings("nullness:method.invocation.invalid")
     public ExplorationStepsList(MainWindow window) throws HeadlessException {
         this.mediator = window.getMediator();
         initialize();
@@ -358,6 +364,12 @@ public class ExplorationStepsList extends JPanel implements TabPanel {
 
     // region Actions
     private class PruneExplorationAction extends KeyAction {
+        /**
+         * The {@link #setName(String)} call happens on {@code this} while the receiver is
+         * still under initialization (EISOP initialization check); safe here, suppressed with
+         * a scoped key.
+         */
+        @SuppressWarnings("nullness:method.invocation.invalid")
         public PruneExplorationAction() {
             setName("Prune selected exploration");
         }
@@ -393,6 +405,12 @@ public class ExplorationStepsList extends JPanel implements TabPanel {
     }
 
     private class JumpToNodeAction extends KeyAction {
+        /**
+         * The {@link #setName(String)} call happens on {@code this} while the receiver is
+         * still under initialization (EISOP initialization check); safe here, suppressed with
+         * a scoped key.
+         */
+        @SuppressWarnings("nullness:method.invocation.invalid")
         public JumpToNodeAction() {
             setName("Jump To Node");
         }

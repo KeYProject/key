@@ -7,6 +7,7 @@ package de.uka.ilkd.key.smt.test;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.logic.TermServices;
@@ -34,10 +35,12 @@ public abstract class SMTTestCommons {
     protected static final Path FOLDER = HelperClassForTests.TESTCASE_DIRECTORY
             .resolve("smt")
             .resolve("tacletTranslation");
-    protected static ProblemInitializer initializer = null;
+    // set lazily by parse(); null until the first call
+    protected static @Nullable ProblemInitializer initializer = null;
     protected static final Profile profile = new JavaProfile();
 
-    private TermServices services;
+    // set by parse(); null until the first call
+    private @Nullable TermServices services;
 
     protected @Nullable TermServices getServices() {
         return services;

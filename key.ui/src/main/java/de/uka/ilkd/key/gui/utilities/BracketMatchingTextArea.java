@@ -94,6 +94,9 @@ public class BracketMatchingTextArea extends JTextArea implements CaretListener 
     /**
      * Constructs a new TextArea. A default model is set, the initial string is null, and
      * rows/columns are set to 0.
+     * <p>
+     * The text area configures itself and its highlighting while the receiver is still under
+     * initialization (EISOP initialization check); suppressed with a scoped key.
      */
     @SuppressWarnings("nullness:method.invocation.invalid")
     public BracketMatchingTextArea() {
@@ -110,8 +113,19 @@ public class BracketMatchingTextArea extends JTextArea implements CaretListener 
      * @param rows the number of rows >= 0
      * @param columns the number of columns >= 0
      * @exception IllegalArgumentException if the rows or columns arguments are negative.
+     *            <p>
+     *            The text area delegates a possibly {@code null} model and text to
+     *            {@link JTextArea}, which
+     *            accepts {@code null} for both per the Swing contract, and configures itself and
+     *            its
+     *            highlighting while the receiver is still under initialization (EISOP
+     *            initialization
+     *            check); suppressed with scoped keys.
      */
-    public BracketMatchingTextArea(Document doc, String text, int rows, int columns) {
+    @SuppressWarnings({ "nullness:method.invocation.invalid",
+        "nullness:argument.type.incompatible" })
+    public BracketMatchingTextArea(@Nullable Document doc, @Nullable String text, int rows,
+            int columns) {
         super(doc, text, rows, columns);
         init();
     }
@@ -121,8 +135,17 @@ public class BracketMatchingTextArea extends JTextArea implements CaretListener 
      * arguments (null, 0, 0).
      *
      * @param doc the model to use
+     *        <p>
+     *        The text area delegates a possibly {@code null} model to {@link JTextArea}, which
+     *        accepts
+     *        {@code null} per the Swing contract, and configures itself and its highlighting while
+     *        the
+     *        receiver is still under initialization (EISOP initialization check); suppressed with
+     *        scoped keys.
      */
-    public BracketMatchingTextArea(Document doc) {
+    @SuppressWarnings({ "nullness:method.invocation.invalid",
+        "nullness:argument.type.incompatible" })
+    public BracketMatchingTextArea(@Nullable Document doc) {
         super(doc);
         init();
     }
@@ -134,6 +157,10 @@ public class BracketMatchingTextArea extends JTextArea implements CaretListener 
      * @param rows the number of rows >= 0
      * @param columns the number of columns >= 0
      * @exception IllegalArgumentException if the rows or columns arguments are negative.
+     *            <p>
+     *            The text area configures itself and its highlighting while the receiver is still
+     *            under
+     *            initialization (EISOP initialization check); suppressed with a scoped key.
      */
     @SuppressWarnings("nullness:method.invocation.invalid")
     public BracketMatchingTextArea(int rows, int columns) {
@@ -149,8 +176,18 @@ public class BracketMatchingTextArea extends JTextArea implements CaretListener 
      * @param rows the number of rows >= 0
      * @param columns the number of columns >= 0
      * @exception IllegalArgumentException if the rows or columns arguments are negative.
+     *            <p>
+     *            The text area delegates a possibly {@code null} text to {@link JTextArea}, which
+     *            accepts
+     *            {@code null} per the Swing contract, and configures itself and its highlighting
+     *            while the
+     *            receiver is still under initialization (EISOP initialization check); suppressed
+     *            with
+     *            scoped keys.
      */
-    public BracketMatchingTextArea(String text, int rows, int columns) {
+    @SuppressWarnings({ "nullness:method.invocation.invalid",
+        "nullness:argument.type.incompatible" })
+    public BracketMatchingTextArea(@Nullable String text, int rows, int columns) {
         super(text, rows, columns);
         init();
     }
@@ -160,8 +197,17 @@ public class BracketMatchingTextArea extends JTextArea implements CaretListener 
      * rows/columns are set to 0.
      *
      * @param text the text to be displayed, or null
+     *        <p>
+     *        The text area delegates a possibly {@code null} text to {@link JTextArea}, which
+     *        accepts
+     *        {@code null} per the Swing contract, and configures itself and its highlighting while
+     *        the
+     *        receiver is still under initialization (EISOP initialization check); suppressed with
+     *        scoped keys.
      */
-    public BracketMatchingTextArea(String text) {
+    @SuppressWarnings({ "nullness:method.invocation.invalid",
+        "nullness:argument.type.incompatible" })
+    public BracketMatchingTextArea(@Nullable String text) {
         super(text);
         init();
     }

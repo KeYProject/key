@@ -17,6 +17,7 @@ import javax.swing.text.Highlighter.HighlightPainter;
 import de.uka.ilkd.key.gui.MainWindow;
 import de.uka.ilkd.key.gui.colors.ColorSettings;
 import de.uka.ilkd.key.gui.utilities.LexerHighlighter;
+import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.pp.*;
 import de.uka.ilkd.key.proof.Node;
 import de.uka.ilkd.key.proof.Proof;
@@ -56,7 +57,6 @@ public final class InnerNodeView extends SequentView implements ProofDisposedLis
 
     private static final long serialVersionUID = -6542881446084654358L;
 
-
     private InitialPositionTable posTable;
 
     private final InnerNodeViewListener listener;
@@ -70,7 +70,16 @@ public final class InnerNodeView extends SequentView implements ProofDisposedLis
         this(node.proof(), node, node.getAppliedRuleApp(), node.sequent(), mainWindow);
     }
 
-    public InnerNodeView(Proof proof, Node node, RuleApp ruleApp,
+    /**
+     * The ctor wires the proof-disposed listener, the view listener and the printer while the
+     * receiver is still under initialization (EISOP initialization check); the listeners only
+     * fire after the view has been constructed and {@code posTable} is computed by
+     * {@link #printSequent()} before it is used, suppressed with scoped keys.
+     */
+    @SuppressWarnings({ "nullness:initialization.fields.uninitialized",
+        "nullness:method.invocation.invalid", "nullness:argument.type.incompatible",
+        "nullness:assignment.type.incompatible", "NullAway" })
+    public InnerNodeView(Proof proof, Node node, @Nullable RuleApp ruleApp,
             Sequent sequent,
             MainWindow mainWindow) {
         super(mainWindow);

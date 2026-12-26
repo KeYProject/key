@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.rule;
 
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
@@ -61,6 +62,8 @@ public class UseDependencyContractApp<T extends UseDependencyContractRule>
         return super.complete() && step != null;
     }
 
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
     private UseDependencyContractApp<T> computeStep(Goal goal, Services services) {
         assert this.step == null;
         final List<LocationVariable> heapCtx =

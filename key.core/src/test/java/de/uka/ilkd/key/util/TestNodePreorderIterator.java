@@ -6,6 +6,7 @@ package de.uka.ilkd.key.util;
 
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.proof.Node;
@@ -188,7 +189,7 @@ public class TestNodePreorderIterator {
         private final int expectedSerialNr;
 
         /**
-         * The expected children.
+         * The expected children; an empty array for nodes without children.
          */
         private ExpectedNode[] expectedChildren;
 
@@ -224,7 +225,7 @@ public class TestNodePreorderIterator {
         /**
          * Returns the expected children.
          *
-         * @return The expected children.
+         * @return The expected children; an empty array for nodes without children.
          */
         public ExpectedNode[] getExpectedChildren() {
             return expectedChildren;

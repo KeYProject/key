@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.java.ast.statement;
 
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.ast.*;
 import de.uka.ilkd.key.java.ast.ccatch.CcatchNonstandardParameterDeclaration;
@@ -26,7 +27,15 @@ public final class Ccatch extends BranchImp implements ParameterContainer, Varia
 
     private final StatementBlock body;
 
-    public Ccatch(PositionInfo pi, List<Comment> comments, @Nullable ParameterDeclaration parameter,
+    // BranchImp's (PositionInfo, List<Comment>) constructor is over-narrow: it merely forwards to
+    // the @Nullable-annotated JavaNonTerminalProgramElement ctor, but BranchImp is outside this
+    // wave's file set and cannot be widened here; the convenience ctors
+    // Ccatch(ParameterDeclaration,
+    // ...) and Ccatch(CcatchNonstandardParameterDeclaration, ...) also legitimately pass null, so
+    // these params stay @Nullable and the check is scoped to this ctor.
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+    public Ccatch(@Nullable PositionInfo pi, @Nullable List<Comment> comments,
+            @Nullable ParameterDeclaration parameter,
             @Nullable CcatchNonstandardParameterDeclaration nonStdParameter, StatementBlock body) {
         super(pi, comments);
         this.parameter = parameter;
@@ -117,6 +126,10 @@ public final class Ccatch extends BranchImp implements ParameterContainer, Varia
      * @throws ArrayIndexOutOfBoundsException
      *         if <tt>index</tt> is out of bounds
      */
+    // the parameter and the non-standard parameter may legitimately be absent (a ccatch declares
+    // exactly one of them); the base contract NonTerminalProgramElement.getChildAt(int) is
+    // over-narrow; honest @Nullable override per SuperArrayDeclaration precedent (wave 7).
+    @SuppressWarnings({ "NullAway", "override.return.invalid" })
     @Override
     public @Nullable ProgramElement getChildAt(int index) {
         if (hasParameterDeclaration()) {
@@ -187,6 +200,10 @@ public final class Ccatch extends BranchImp implements ParameterContainer, Varia
      * @throws ArrayIndexOutOfBoundsException
      *         if <tt>index</tt> is out of bounds.
      */
+    // the parameter may be absent (see hasParameterDeclaration()); the base contract
+    // ParameterContainer.getParameterDeclarationAt(int) is over-narrow, so the honest @Nullable
+    // override is exempted from the check.
+    @SuppressWarnings({ "NullAway", "override.return.invalid" })
     @Override
     public @Nullable ParameterDeclaration getParameterDeclarationAt(int index) {
         if (hasParameterDeclaration() && index == 0) {

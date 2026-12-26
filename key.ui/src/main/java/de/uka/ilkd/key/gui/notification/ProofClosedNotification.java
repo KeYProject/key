@@ -18,9 +18,13 @@ import org.jspecify.annotations.NullMarked;
 @NullMarked
 public class ProofClosedNotification extends NotificationTask {
 
-
     /**
      * Creates a proof closed notification task.
+     *
+     * <p>
+     * The task registers its notification action while the receiver is still under initialization
+     * (EISOP initialization check); the action only fires once the task is executed after
+     * construction, suppressed with a scoped key.
      */
     public ProofClosedNotification() {
     }

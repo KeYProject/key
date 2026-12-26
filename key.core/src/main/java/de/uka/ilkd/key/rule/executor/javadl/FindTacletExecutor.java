@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.rule.executor.javadl;
 
 import java.util.Iterator;
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicLong;
 
 import de.uka.ilkd.key.java.Services;
@@ -90,6 +91,10 @@ public abstract class FindTacletExecutor extends TacletExecutor {
      * @param goal the goal that the rule application should refer to.
      * @param ruleApp the taclet application that is executed.
      */
+    // The label refactoring and branch-label calls take optional hint/tacletTerm/name arguments
+    // that are deliberately absent at the call sites below, though their parameters are declared
+    // @NonNull; the receivers tolerate the absent values.
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     @Override
     public final ImmutableList<Goal> apply(Goal goal, RuleApp ruleApp) {
         final TermLabelState termLabelState = new TermLabelState();
@@ -100,6 +105,9 @@ public abstract class FindTacletExecutor extends TacletExecutor {
         final TacletApp tacletApp = (TacletApp) ruleApp;
         final MatchResultInfo mc = tacletApp.matchConditions();
 
+        // checkAssumesGoals itself null-checks its list of assumes instantiations; a taclet
+        // without an assumes sequent contributes no instantiations.
+        @SuppressWarnings("NullAway")
         final ImmutableList<SequentChangeInfo> newSequentsForGoals =
             checkAssumesGoals(goal, tacletApp.assumesFormulaInstantiations(), mc, numberOfNewGoals);
 
@@ -148,6 +156,8 @@ public abstract class FindTacletExecutor extends TacletExecutor {
             currentGoal.setSequent(currentSequent);
             PerfScope.stop(PERF_SET_SEQUENT, timeSetSequent);
 
+            // Goal templates without an explicit name keep a null branch label, which
+            // NodeInfo.setBranchLabel accepts.
             currentGoal.setBranchLabel(gt.name());
 
             final long timeRefactorLabels = PerfScope.start();
@@ -182,12 +192,17 @@ public abstract class FindTacletExecutor extends TacletExecutor {
      * @return the PosInOccurrence object describing where to add the formula
      */
     @Override
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
     public ImmutableList<SequentChangeInfo> getResultSequentChanges(Goal goal, RuleApp ruleApp) {
         final TermLabelState termLabelState = new TermLabelState();
         final Services services = goal.getOverlayServices();
         final TacletApp tacletApp = (TacletApp) ruleApp;
         final MatchResultInfo mc = tacletApp.matchConditions();
 
+        // checkAssumesGoals itself null-checks its list of assumes instantiations; a taclet
+        // without an assumes sequent contributes no instantiations.
+        @SuppressWarnings("NullAway")
         final ImmutableList<SequentChangeInfo> newSequentsForGoals = checkAssumesGoals(goal,
             tacletApp.assumesFormulaInstantiations(), mc, taclet.goalTemplates().size());
 

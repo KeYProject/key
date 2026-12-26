@@ -83,22 +83,27 @@ public class IsabelleLauncherProgressDialogMediator implements IsabelleLauncherL
     private int finishedCounter = 0;
 
     /**
-     * The solvers started by the launcher
+     * The solvers started by the launcher.
+     * Only set by {@link #prepareDialog(Collection)} when the launcher starts.
      */
     private @Nullable Collection<IsabelleSolver> solvers;
 
     /**
-     * The {@link IsabelleProgressModel} associated with the launcher
+     * The {@link IsabelleProgressModel} associated with the launcher.
+     * Only set by {@link #prepareDialog(Collection)} when the launcher starts.
      */
     private @Nullable IsabelleProgressModel progressModel;
 
     /**
-     * Stores which solvers have processed their problem
+     * Stores which solvers have processed their problem.
+     * Populated by {@link #prepareDialog(Collection)} when the launcher starts; the empty initial
+     * array keeps the field non-null before that point.
      */
     private boolean[][] finishedSolvers;
 
     /**
-     * The dialog used
+     * The dialog used.
+     * Only set by {@link #prepareDialog(Collection)} when the launcher starts.
      */
     private @Nullable IsabelleProgressDialog progressDialog;
 

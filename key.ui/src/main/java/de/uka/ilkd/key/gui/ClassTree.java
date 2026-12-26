@@ -21,6 +21,8 @@ import de.uka.ilkd.key.logic.op.IProgramMethod;
 import de.uka.ilkd.key.logic.op.ObserverFunction;
 import de.uka.ilkd.key.util.KeYTypeUtil;
 
+import org.key_project.logic.sort.Sort;
+import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableSet;
 import org.key_project.util.collection.Pair;
 
@@ -41,6 +43,13 @@ public class ClassTree extends JTree {
     // constructors
     // -------------------------------------------------------------------------
 
+    /**
+     * The tree configuration calls below operate on {@code this} while the receiver is still
+     * under initialization (EISOP initialization check); the effects only take place after
+     * construction completes, suppressed with a scoped key. The icon map holds {@code null}
+     * values for contract targets whose proof has not been started yet.
+     */
+    @SuppressWarnings("method.invocation.invalid")
     public ClassTree(boolean addContractTargets, boolean skipLibraryClasses, Services services,
             Map<Pair<KeYJavaType, IObserverFunction>, @Nullable Icon> targetIcons) {
         super(new DefaultTreeModel(createTree(addContractTargets, skipLibraryClasses, services)));
@@ -78,13 +87,10 @@ public class ClassTree extends JTree {
         });
     }
 
-
     public ClassTree(boolean addContractTargets, boolean skipLibraryClasses, Services services) {
         this(addContractTargets, skipLibraryClasses, services,
             new LinkedHashMap<>());
     }
-
-
 
     // -------------------------------------------------------------------------
     // internal methods
@@ -119,7 +125,6 @@ public class ClassTree extends JTree {
         }
         return null;
     }
-
 
     private static void insertIntoTree(DefaultMutableTreeNode rootNode, KeYJavaType kjt,
             boolean addContractTargets, Services services) {
@@ -185,7 +190,6 @@ public class ClassTree extends JTree {
         }
     }
 
-
     private static void compressLinearPaths(DefaultMutableTreeNode root) {
 
         int numChildren = root.getChildCount();
@@ -207,8 +211,6 @@ public class ClassTree extends JTree {
             }
         }
     }
-
-
 
     /**
      * <p>
@@ -248,7 +250,6 @@ public class ClassTree extends JTree {
         }
         return sb.toString();
     }
-
 
     private static DefaultMutableTreeNode createTree(boolean addContractTargets,
             boolean skipLibraryClasses, Services services) {
@@ -354,8 +355,6 @@ public class ClassTree extends JTree {
         return null;
     }
 
-
-
     // -------------------------------------------------------------------------
     // public interface
     // -------------------------------------------------------------------------
@@ -364,11 +363,9 @@ public class ClassTree extends JTree {
         open(kjt, null);
     }
 
-
     public void select(KeYJavaType kjt, IObserverFunction target) {
         open(kjt, target);
     }
-
 
     public DefaultMutableTreeNode getRootNode() {
         return (DefaultMutableTreeNode) getModel().getRoot();
@@ -383,8 +380,6 @@ public class ClassTree extends JTree {
         DefaultMutableTreeNode node = getSelectedNode();
         return node != null ? (Entry) node.getUserObject() : null;
     }
-
-
 
     // -------------------------------------------------------------------------
     // inner classes

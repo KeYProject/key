@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.parser;
 
 import java.util.Arrays;
+import java.util.Objects;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -152,6 +153,8 @@ public class TestIntLiteralParsing extends AbstractTestTermParser {
     private static KeYJavaType containerType;
     private static LocationVariable self;
 
+    @SuppressWarnings("initialization.method.invocation.invalid")
+    // getServices() only reads static test resources; it does not touch this instance
     public TestIntLiteralParsing() {
         containerType = Objects
                 .requireNonNull(services.getJavaInfo().getKeYJavaType("testTermParserHeap.A"),

@@ -12,6 +12,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Properties;
 
 import de.uka.ilkd.key.util.KeYResourceManager;
@@ -102,6 +103,11 @@ public class ProofSettings {
 
     /**
      * the default listener to settings
+     *
+     * <p>
+     * The listener lambda calls {@link #saveSettings()} on {@code this} while the receiver is
+     * still being constructed (EISOP initialization check); safe here because the listener only
+     * fires on later property-change events, suppressed with a scoped key.
      */
     @SuppressWarnings("method.invocation.invalid")
     private final PropertyChangeListener listener = e -> saveSettings();
@@ -119,6 +125,11 @@ public class ProofSettings {
     /**
      * create a proof settings object. When you add a new settings object, PLEASE UPDATE THE LIST
      * ABOVE AND USE THOSE CONSTANTS INSTEAD OF USING INTEGERS DIRECTLY
+     *
+     * <p>
+     * The settings registrations operate on {@code this} while the receiver is still under
+     * initialization (EISOP initialization check); safe here because each settings object is
+     * fully constructed at its declaration, suppressed with a scoped key.
      */
     @SuppressWarnings("method.invocation.invalid")
     private ProofSettings() {

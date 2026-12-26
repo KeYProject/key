@@ -33,6 +33,7 @@ import de.uka.ilkd.key.proof.init.InitConfig;
 import de.uka.ilkd.key.proof.init.ProblemInitializer;
 import de.uka.ilkd.key.proof.init.ProofInputException;
 import de.uka.ilkd.key.proof.init.ProofOblInput;
+import de.uka.ilkd.key.proof.mgt.ProofCorrectnessMgt;
 import de.uka.ilkd.key.proof.mgt.ProofEnvironment;
 import de.uka.ilkd.key.proof.mgt.ProofStatus;
 import de.uka.ilkd.key.proof.mgt.SpecificationRepository;
@@ -182,6 +183,8 @@ public final class ProofManagementDialog extends JDialog {
         // create contract panel by method
         contractPanelByMethod = new ContractSelectionPanel(initConfig.getServices(), false);
         contractPanelByMethod.addMouseListener(new MouseAdapter() {
+            // startButton is set in the constructor before this listener can fire
+            @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
             @Override
             public void mouseClicked(MouseEvent e) {
                 if (e.getClickCount() == 2) {
@@ -195,6 +198,8 @@ public final class ProofManagementDialog extends JDialog {
         // create contract panel by proof
         contractPanelByProof = new ContractSelectionPanel(initConfig.getServices(), false);
         contractPanelByProof.addMouseListener(new MouseAdapter() {
+            // startButton is set in the constructor before this listener can fire
+            @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
             @Override
             public void mouseClicked(MouseEvent e) {
                 updateStartButton();
@@ -359,7 +364,6 @@ public final class ProofManagementDialog extends JDialog {
         if (previouslySelectedContracts != null) {
             dialog.select(previouslySelectedContracts);
         }
-
 
         dialog.updateGlobalStatus();
 
@@ -544,7 +548,6 @@ public final class ProofManagementDialog extends JDialog {
         validate();
     }
 
-
     private boolean isInstanceMethodOfAbstractClass(KeYJavaType p_class, IObserverFunction obs) {
         return p_class.getJavaType() instanceof InterfaceDeclaration
                 || (p_class.getSort().isAbstract() && !obs.isStatic());
@@ -582,7 +585,6 @@ public final class ProofManagementDialog extends JDialog {
 
         Services services = initConfig.getServices();
         SpecificationRepository specRepos = services.getSpecificationRepository();
-
 
         var kjts = services.getJavaInfo().getAllKeYJavaTypes();
         for (KeYJavaType kjt : kjts) {
@@ -659,7 +661,6 @@ public final class ProofManagementDialog extends JDialog {
         updateStartButton();
     }
 
-
     // -------------------------------------------------------------------------
     // inner classes
     // -------------------------------------------------------------------------
@@ -680,7 +681,6 @@ public final class ProofManagementDialog extends JDialog {
         }
 
     }
-
 
     /**
      * Stores the identification of a {@link Contract}, i.e. type, method, contract name.

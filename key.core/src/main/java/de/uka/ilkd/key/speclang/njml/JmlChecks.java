@@ -47,7 +47,12 @@ public final class JmlChecks {
 }
 
 
-class AbstractCheck extends JmlParserBaseVisitor<Void> implements JmlCheck {
+@NullMarked
+// NullAway: the parser visitor must be able to return {@code null} for checks that do not apply,
+// but a @Nullable type argument cannot be expressed because the (generated) JmlParserBaseVisitor's
+// type variable has no @Nullable upper bound
+@SuppressWarnings("NullAway")
+class AbstractCheck extends JmlParserBaseVisitor<@Nullable Void> implements JmlCheck {
     private final List<PositionedString> warnings = new LinkedList<>();
 
     @Override

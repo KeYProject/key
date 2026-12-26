@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.ldt;
 
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.abstraction.Type;

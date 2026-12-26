@@ -17,6 +17,8 @@ import de.uka.ilkd.key.logic.ProgramElementName;
 import de.uka.ilkd.key.logic.op.ProgramVariable;
 import de.uka.ilkd.key.pp.PosInSequent;
 
+import org.key_project.prover.sequent.PosInOccurrence;
+
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
@@ -34,7 +36,8 @@ public class SequentViewMenu<T extends SequentView> extends JMenu {
     private @Nullable PosInSequent pos;
 
     /**
-     * The sequent view associated with this menu.
+     * The sequent view associated with this menu; {@code null} for an empty menu that has not been
+     * attached to a view yet.
      */
     private @Nullable T sequentView;
 
@@ -106,8 +109,13 @@ public class SequentViewMenu<T extends SequentView> extends JMenu {
         add(new JMenuItem(actionNameCreationInfo));
     }
 
-
     class CopyToClipboardAction extends KeyAction {
+        /**
+         * The action-configuration setters are called on {@code this} while the receiver is still
+         * under initialization (EISOP initialization check); safe here, suppressed with a scoped
+         * key.
+         */
+        @SuppressWarnings("nullness:method.invocation.invalid")
         public CopyToClipboardAction() {
             setName("Copy to clipboard");
         }
@@ -119,6 +127,12 @@ public class SequentViewMenu<T extends SequentView> extends JMenu {
     }
 
     class NameCreationInfoAction extends KeyAction {
+        /**
+         * The action-configuration setters are called on {@code this} while the receiver is still
+         * under initialization (EISOP initialization check); safe here, suppressed with a scoped
+         * key.
+         */
+        @SuppressWarnings("nullness:method.invocation.invalid")
         public NameCreationInfoAction() {
             setName("View name creation info");
         }

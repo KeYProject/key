@@ -278,6 +278,15 @@ public final class KeYGuiExtensionFacade {
         return menu;
     }
 
+    /**
+     * Loads all registered extensions into the extension list.
+     *
+     * <p>
+     * The diamond constructor call {@code new Extension<>(...)} on a
+     * {@code Class<? extends KeYGuiExtension>} identifier crashes this EISOP fork's capture
+     * conversion (BugInCF, reportable only as a top-level error), so the wildcard is erased by
+     * {@link #providerClass(ServiceLoader.Provider)} before the extension handle is built.
+     */
     private static void loadExtensions() {
         extensions = ServiceLoader.load(KeYGuiExtension.class).stream()
                 .map(ServiceLoader.Provider::type).filter(KeYGuiExtensionFacade::isNotForbidden)
@@ -342,23 +351,38 @@ public final class KeYGuiExtensionFacade {
         return getExtensionInstances(KeYGuiExtension.Startup.class);
     }
 
-
     // region keyboard shortcuts
     public static List<KeYGuiExtension.KeyboardShortcuts> getKeyboardShortcutsExtensions() {
         return getExtensionInstances(KeYGuiExtension.KeyboardShortcuts.class);
     }
 
-    public static Stream<Action> getKeyboardShortcuts(KeYMediator mediator, String componentId,
-            JComponent component) {
+    /**
+     * Returns the keyboard shortcut actions contributed for the given component.
+     *
+     * @param mediator the mediator, or {@code null} when the requesting component was constructed
+     *        before a mediator was available
+     * @param componentId the id of the component requesting the shortcuts
+     * @param component the component requesting the shortcuts
+     * @return the shortcut actions sorted by priority
+     */
+    public static Stream<Action> getKeyboardShortcuts(@Nullable KeYMediator mediator,
+            String componentId, JComponent component) {
         return getKeyboardShortcutsExtensions().stream()
                 .flatMap(it -> it.getShortcuts(mediator, componentId, component).stream())
                 .sorted(new ActionPriorityComparator());
     }
 
     /**
-     * @param mediator
+     * @param mediator the mediator, or {@code null} when the requesting component was constructed
+     *        before a mediator was available
      * @param component
      * @param componentId
+     *
+     *        <p>
+     *        The keyboard values are taken from the {@link Action} value table, whose values the
+     *        checker models as {@code @UnknownInitialization} although they are fully initialized
+     *        when the action is installed; the swing model's non-null parameters are satisfied
+     *        with the values read from the table, suppressed with a scoped key.
      */
     @SuppressWarnings("nullness:argument.type.incompatible")
     public static void installKeyboardShortcuts(@Nullable KeYMediator mediator,
@@ -401,7 +425,6 @@ public final class KeYGuiExtensionFacade {
                 .collect(Collectors.toList());
     }
     // endregion
-
 
     public static Stream<String> getTermInfoStrings(MainWindow mainWindow, PosInSequent mousePos) {
         return getExtensionInstances(KeYGuiExtension.TermInfo.class).stream()

@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.java.ast.expression;
 
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.*;
 import de.uka.ilkd.key.java.ast.*;

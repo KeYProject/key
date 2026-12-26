@@ -21,6 +21,7 @@ import de.uka.ilkd.key.proof.init.DefaultProfileResolver;
 import de.uka.ilkd.key.proof.init.Profile;
 import de.uka.ilkd.key.settings.Configuration;
 import de.uka.ilkd.key.settings.PathConfig;
+import de.uka.ilkd.key.settings.PathConfig.KeyPaths;
 
 import com.google.common.html.HtmlEscapers;
 import org.jspecify.annotations.NullMarked;
@@ -263,7 +264,6 @@ public class RecentFileMenu {
         }
     }
 
-
     /**
      * write the recent file names to the given properties file. the file will be read (if it
      * exists) and then re-written so no information will be lost.
@@ -396,6 +396,12 @@ public class RecentFileMenu {
     private class RecentFileAction extends KeyAction {
         private final RecentFileEntry fileEntry;
 
+        /**
+         * The action-configuration setters are called on {@code this} while the receiver is still
+         * under initialization (EISOP initialization check); safe here, suppressed with a scoped
+         * key.
+         */
+        @SuppressWarnings("method.invocation.invalid")
         public RecentFileAction(RecentFileEntry fileEntry) {
             this.fileEntry = fileEntry;
             setName(fileEntry.getAbsolutePath());

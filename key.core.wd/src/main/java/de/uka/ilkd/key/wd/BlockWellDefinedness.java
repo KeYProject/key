@@ -47,12 +47,16 @@ public class BlockWellDefinedness extends StatementWellDefinedness {
     }
 
     /**
-     * Creates a contract to check well-definedness of a block contract
+     * Creates a contract to check well-definedness of a block contract.
      *
      * @param block the block belonging to the block contract
-     * @param variables the variables of the block contract
+     * @param variables the variables of the block contract, may be {@code null}
      * @param params the parameters of the block
      * @param services the services instance
+     *        <p>
+     *        The setter invocations below happen while {@code this} is still under construction;
+     *        they
+     *        are safe since all involved methods are final, suppressed with a scoped key.
      */
     @SuppressWarnings("method.invocation.invalid")
     public BlockWellDefinedness(BlockContract block, BlockContract.@Nullable Variables variables,

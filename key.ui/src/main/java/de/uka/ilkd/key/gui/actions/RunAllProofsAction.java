@@ -66,7 +66,6 @@ public class RunAllProofsAction extends MainWindowAction {
      */
     private List<Path> files;
 
-
     /**
      * Loads the key file given in the file by environment variable {@link #ENV_VARIABLE}. If the
      * content of {@link #ENV_VARIABLE} ({@link #RUN_ALL_PROOFS_UI}) is null, then
@@ -99,6 +98,13 @@ public class RunAllProofsAction extends MainWindowAction {
         }
     }
 
+    /**
+     * The action-configuration calls in this constructor operate on {@code this} while the
+     * receiver is still under initialization (EISOP initialization check); safe here, suppressed
+     * with a scoped key. The examples directory lookup must succeed: this action runs the
+     * pre-defined example proofs and is only constructed after {@code PathConfig} setup.
+     */
+    @SuppressWarnings("nullness:method.invocation.invalid")
     public RunAllProofsAction(MainWindow mainWindow) {
         super(mainWindow);
 
@@ -117,6 +123,13 @@ public class RunAllProofsAction extends MainWindowAction {
             "Open and run a pre-defined set of proofs for GUI testing. Enabled with KeY debug flag");
     }
 
+    /**
+     * The problem loader is created with deliberately {@code null} class path, boot class path
+     * and includes: a {@code null} value selects the defaults (empty/classpath-based) per
+     * {@code JavaModel}/{@code SLEnvInput} semantics, as used by all other problem-loading entry
+     * points; the legacy parameters are annotated {@code @NonNull}, suppressed with a scoped key.
+     */
+    @SuppressWarnings("nullness:argument.type.incompatible")
     @Override
     public void actionPerformed(ActionEvent e) {
         WindowUserInterfaceControl ui = mainWindow.getUserInterface();

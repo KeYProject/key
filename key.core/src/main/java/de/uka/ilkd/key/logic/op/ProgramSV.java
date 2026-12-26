@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.logic.op;
 
 import java.util.ArrayList;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.*;
 import de.uka.ilkd.key.java.ast.*;
@@ -140,6 +141,11 @@ public final class ProgramSV extends JOperatorSV
         return 0;
     }
 
+    /**
+     * The overridden declaration requires a non-null return type, but this implementation may
+     * legitimately return {@code null}; the difference is suppressed with a scoped key.
+     */
+    @SuppressWarnings("override.return.invalid")
     @Override
     public @Nullable Expression getExpressionAt(int index) {
         return null;
@@ -332,6 +338,8 @@ public final class ProgramSV extends JOperatorSV
         if (match == null) {
             return false;
         }
+        // the execution context may be absent (e.g. matching outside an enclosing program);
+        // canStandFor does not require it
         return ((ProgramSVSort) sort()).canStandFor(match, ec, services);
     }
 
@@ -375,6 +383,8 @@ public final class ProgramSV extends JOperatorSV
     }
 
     @Override
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" }) // null means "not applicable"
+                                                                  // here
     public MethodDeclaration getMethodDeclaration() {
         return null;
     }

@@ -18,6 +18,7 @@ import de.uka.ilkd.key.proof.init.InitConfig;
 import de.uka.ilkd.key.proof.init.ProblemInitializer;
 import de.uka.ilkd.key.proof.init.ProofInputException;
 import de.uka.ilkd.key.proof.init.ProofOblInput;
+import de.uka.ilkd.key.proof.mgt.ProofCorrectnessMgt;
 import de.uka.ilkd.key.speclang.Contract;
 import de.uka.ilkd.key.util.KeYTypeUtil;
 
@@ -41,6 +42,17 @@ public class ConsoleProofObligationSelector implements ProofObligationSelector {
 
     protected List<Contract> contracts;
 
+    /**
+     * Creates the console proof-obligation selector.
+     *
+     * <p>
+     * The contract list is initialized by {@link #initializeContractsArray()} while the receiver
+     * is still under initialization (EISOP initialization check); the EISOP initialization check
+     * cannot see the assignment inside the delegated call, so both the field and the delegated
+     * call are suppressed with scoped keys.
+     */
+    @SuppressWarnings({ "nullness:initialization.fields.uninitialized",
+        "nullness:method.invocation.invalid" })
     public ConsoleProofObligationSelector(ConsoleUserInterfaceControl ui, InitConfig initConfig) {
         this.ui = ui;
         this.mediator = ui.getMediator();
@@ -64,7 +76,6 @@ public class ConsoleProofObligationSelector implements ProofObligationSelector {
             this.contracts.add(c);
         }
     }
-
 
     protected void printAvailableProofObligations() {
         LOGGER.info("Available Contracts: ");
@@ -108,7 +119,6 @@ public class ConsoleProofObligationSelector implements ProofObligationSelector {
             mediator.getSelectionModel().setSelectedProof(proof);
         }
 
-
     }
 
     private @Nullable Proof findPreferablyClosedProof(ProofOblInput po) {
@@ -138,14 +148,12 @@ public class ConsoleProofObligationSelector implements ProofObligationSelector {
         return true;
     }
 
-
     private Contract selectContract() {
         printAvailableProofObligations();
 
         LOGGER.info("Choose PO, enter number between 0 and " + (contracts.size() - 1));
         int cNr = readContractNumber();
         return contracts.get(cNr);
-
 
     }
 
@@ -174,6 +182,5 @@ public class ConsoleProofObligationSelector implements ProofObligationSelector {
             new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
         return Integer.parseInt(br.readLine());
     }
-
 
 }

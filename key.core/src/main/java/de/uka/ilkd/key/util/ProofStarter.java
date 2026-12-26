@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.util;
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.nparser.KeyAst;
@@ -62,6 +64,13 @@ public class ProofStarter {
             this(seq, env, null);
         }
 
+        /**
+         * @param seq the sequent to prove
+         * @param env the proof environment
+         * @param proofName the name of the proof (may be {@code null})
+         */
+        @SuppressWarnings({ "NullAway", "return.type.incompatible",
+            "argument.type.incompatible" }) // printAnything tolerates a missing Services (null env)
         public UserProvidedInput(Sequent seq, ProofEnvironment env, @Nullable String proofName) {
             this.seq = seq;
             this.env = env;

@@ -85,6 +85,12 @@ public class ProofIndependentSettings {
 
     private final List<Settings> settings = new LinkedList<>();
 
+    /**
+     * The listener lambda calls {@link #saveSettings()} on {@code this} while the receiver is
+     * still being constructed (EISOP initialization check); safe here because the listener only
+     * fires on later property-change events, suppressed with a scoped key.
+     */
+    @SuppressWarnings("method.invocation.invalid")
     private final PropertyChangeListener settingsListener = e -> {
         if (!loading) {
             saveSettings();
@@ -93,6 +99,12 @@ public class ProofIndependentSettings {
     private @Nullable Properties lastReadProperties;
     private @Nullable Configuration lastReadConfiguration;
 
+    /**
+     * The settings registrations operate on {@code this} while the receiver is still under
+     * initialization (EISOP initialization check); safe here because each settings object is
+     * fully constructed before registration, suppressed with a scoped key.
+     */
+    @SuppressWarnings("method.invocation.invalid")
     private ProofIndependentSettings(boolean disregardSettings) {
         this.disregardSettings = disregardSettings;
         addSettings(smtSettings);

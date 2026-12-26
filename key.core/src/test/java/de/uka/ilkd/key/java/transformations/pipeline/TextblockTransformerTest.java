@@ -6,6 +6,7 @@ package de.uka.ilkd.key.java.transformations.pipeline;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Objects;
 
 import org.key_project.util.java.IOUtil;
 
@@ -16,7 +17,6 @@ import com.github.javaparser.ast.CompilationUnit;
 import com.google.common.truth.Truth;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.fail;
 
 /**

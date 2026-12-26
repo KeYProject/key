@@ -80,8 +80,13 @@ public final class ProblemInitializer {
     // constructors
     // -------------------------------------------------------------------------
 
-    public ProblemInitializer(ProgressMonitor mon, Services services,
-            ProblemInitializerListener listener) {
+    /**
+     * @param mon the progress monitor; may be {@code null} when no progress reporting is desired
+     * @param services the services of the profile to use
+     * @param listener the listener for progress and result events; may be {@code null}
+     */
+    public ProblemInitializer(@Nullable ProgressMonitor mon, Services services,
+            @Nullable ProblemInitializerListener listener) {
         this.services = services;
         this.progMon = mon;
         this.listener = listener;
@@ -227,6 +232,10 @@ public final class ProblemInitializer {
      * Returns the {@code .java} and {@code .jml} files in a Java source folder and its
      * subfolders. A {@code .jml} file specifies the class of the {@code .java} file with the same
      * name (JML RM §17.1). Helper for readJava().
+     * <p>
+     * The files walked in a Java directory are regular files whose file name is never
+     * {@code null}; the dereference of the (nullable) file-name path is suppressed with a scoped
+     * key.
      */
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private Collection<Path> getClasses(Path javaRoot) throws ProofInputException {
@@ -249,6 +258,9 @@ public final class ProblemInitializer {
 
     /**
      * Helper for readEnvInput().
+     * <p>
+     * The included files are regular files whose file name is never {@code null}; the dereference
+     * of the (nullable) file-name path is suppressed with a scoped key.
      */
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private void readJava(EnvInput envInput, InitConfig initConfig) throws ProofInputException {
@@ -400,6 +412,9 @@ public final class ProblemInitializer {
     /**
      * Ensures that the passed proof's namespaces contain all functions and program variables used
      * in its root sequent.
+     * <p>
+     * Every opened proof has a root node; the dereference of the (nullable) root node is
+     * suppressed with a scoped key.
      */
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private void populateNamespaces(Proof proof) {
@@ -421,7 +436,19 @@ public final class ProblemInitializer {
         return initConfig;
     }
 
-    private void setUpProofHelper(ProofOblInput problem, ProofAggregate pl)
+    /**
+     * Registers the rules of all proofs contained in the loaded proof aggregate.
+     *
+     * @param problem The proof obligation that was loaded.
+     * @param pl The proof aggregate whose proofs are set up, or {@code null} if loading failed.
+     * @throws ProofInputException If no proof could be set up.
+     *         <p>
+     *         Each loaded proof has an init config and a profile; the dereferences of the
+     *         (nullable)
+     *         init configs and the profile are suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
+    private void setUpProofHelper(ProofOblInput problem, @Nullable ProofAggregate pl)
             throws ProofInputException {
         if (pl == null) {
             throw new ProofInputException("No proof");
@@ -507,6 +534,9 @@ public final class ProblemInitializer {
 
     /**
      * Creates an initConfig / a proof environment and reads an EnvInput into it
+     * <p>
+     * The profile of the created init config is always set; the dereference of the (nullable)
+     * profile is suppressed with a scoped key.
      */
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public InitConfig prepare(EnvInput envInput) throws ProofInputException {
@@ -640,6 +670,20 @@ public final class ProblemInitializer {
                             : null);
     }
 
+    /**
+     * Prepares the init config for the given reference config by reading the environment input
+     * and registering the symbols of the Java model.
+     *
+     * @param envInput The environment input to read.
+     * @param referenceConfig The init config to prepare.
+     * @return The prepared init config.
+     * @throws ProofInputException If the environment input cannot be read.
+     *         <p>
+     *         The heap LDT of a prepared init config is always present (the assertion at its
+     *         retrieval is
+     *         an internal check); the dereference is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private InitConfig prepare(EnvInput envInput, InitConfig referenceConfig)
             throws ProofInputException {
         // create initConfig
@@ -693,6 +737,19 @@ public final class ProblemInitializer {
     // public interface
     // -------------------------------------------------------------------------
 
+    /**
+     * Loads the proof obligation into the init config and reports the resulting proof aggregate.
+     *
+     * @param initConfig The init config to load the obligation into.
+     * @param po The proof obligation to load.
+     * @return The loaded proof aggregate.
+     * @throws ProofInputException If the obligation cannot be loaded.
+     *         <p>
+     *         The proof obligation always yields a proof aggregate after being read; the
+     *         dereference of
+     *         the (nullable) aggregate is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public ProofAggregate startProver(InitConfig initConfig, ProofOblInput po)
             throws ProofInputException {
         progressStarted(this);
