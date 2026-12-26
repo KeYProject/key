@@ -66,7 +66,7 @@ class BasicMatching {
     static ImmutableSet<Substitution> getSubstitutions(Term trigger, Term targetTerm,
             Services services) {
         ImmutableSet<Substitution> allsubs = DefaultImmutableSet.nil();
-        if (targetTerm.freeVars().size() > 0 || targetTerm.op() instanceof Quantifier) {
+        if (!targetTerm.freeVars().isEmpty() || targetTerm.op() instanceof Quantifier) {
             return allsubs;
         }
         final Substitution subst = match(trigger, targetTerm, services);
