@@ -496,8 +496,8 @@ public final class JMLTransformer extends JavaTransformerAbstract {
             if (member instanceof JmlDocDeclaration bd) {
                 String concatenatedComment = sanitizer.asString(bd.getJmlComments());
 
-                // The preparser split along the grammar rules in KeYParser.g4, and gives you a list
-                // of JML entities.
+                // The preparser split along the grammar rules in JavaKeYParser.g4, and gives you a
+                // list of JML entities.
                 PreParser pp = TransformationPipelineServices.getPreParser();
                 // We might have multiple textual constructs now, because the single comment could
                 // contain multiple JML entities (e.g. method contract and ghost field declaration)

@@ -1,5 +1,5 @@
 parser grammar JavaKeYParser;
-import KeYParser;
+import KeYGlobalDeclParser;
 
 @header {
   import de.uka.ilkd.key.util.parsing.*;
@@ -13,8 +13,81 @@ public boolean allowMatchId = false; // used in proof script parsing
 
 options { tokenVocab=JavaKeYLexer; } // use tokens from STLexer.g4
 
+file
+   : DOC_COMMENT* (profile? preferences? decls problem? proof?) EOF
+   ;
+
 problem
    : (PROBLEM LBRACE (t = termorseq) RBRACE | CHOOSECONTRACT (chooseContract = string_value SEMI)? | PROOFOBLIGATION (proofObligation = cvalue)? SEMI?) proofScriptEntry?
+   ;
+
+profile
+   : PROFILE name = string_value SEMI
+   ;
+
+preferences
+   : KEYSETTINGS (LBRACE s = string_value? RBRACE | c = cvalue) // LBRACE, RBRACE included in cvalue#table
+   ;
+
+proofScriptEntry
+:
+  PROOFSCRIPT
+    ( STRING_LITERAL SEMI?
+    | LBRACE proofScript RBRACE
+    )
+;
+
+proofScriptEOF: proofScript EOF;
+proofScript: proofScriptCommand*;
+proofScriptCommand: cmd=IDENT proofScriptParameters SEMI;
+
+proofScriptParameters: proofScriptParameter*;
+proofScriptParameter :  ((pname=proofScriptParameterName (COLON|EQUALS))? expr=proofScriptExpression);
+proofScriptParameterName: AT? IDENT; // someone thought, that the let-command parameters should have a leading "@"
+proofScriptExpression:
+    boolean_literal
+  | integer
+  | floatnum
+  | string_literal
+  | LPAREN (term | seq) RPAREN
+  | simple_ident
+  | abbreviation
+  | literals
+  | proofScriptCodeBlock
+  ;
+proofScriptCodeBlock: LBRACE proofScript RBRACE;
+
+proof
+   : PROOF EOF
+   ;
+   // Config
+
+cfile
+   : cvalue* EOF
+   ;
+   //csection: LBRACKET IDENT RBRACKET;
+
+ckv
+   : doc = DOC_COMMENT? ckey ':' cvalue
+   ;
+
+ckey
+   : IDENT
+   | STRING_LITERAL
+   ;
+
+cvalue
+   : IDENT # csymbol
+   | STRING_LITERAL # cstring
+   | BIN_LITERAL # cintb
+   | HEX_LITERAL # cinth
+   | MINUS? INT_LITERAL # cintd
+   | MINUS? FLOAT_LITERAL # cfpf
+   | MINUS? DOUBLE_LITERAL # cfpd
+   | MINUS? REAL_LITERAL # cfpr
+   | (TRUE | FALSE) # cbool
+   | LBRACE (ckv (COMMA ckv)*)? COMMA? RBRACE # table
+   | LBRACKET (cvalue (COMMA cvalue)*)? COMMA? RBRACKET # list
    ;
 
 decls

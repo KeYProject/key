@@ -27,8 +27,10 @@ import org.key_project.logic.Namespace;
 import org.key_project.logic.op.sv.SchemaVariable;
 import org.key_project.prover.sequent.Sequent;
 
+import edu.kit.kastel.formal.mixfix.MixFixException;
 import org.antlr.v4.runtime.CharStream;
 import org.antlr.v4.runtime.CharStreams;
+import org.antlr.v4.runtime.Token;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -54,7 +56,6 @@ public class KeyIO {
     private @Nullable Namespace<SchemaVariable> schemaNamespace;
     private List<BuildingIssue> warnings = new LinkedList<>();
     private AbbrevMap abbrevMap;
-
 
     public KeyIO(@NonNull Services services, @NonNull NamespaceSet nss) {
         this.services = services;
@@ -89,21 +90,75 @@ public class KeyIO {
      * @throws BuildingException if an unrecoverable error during construction or parsing happened
      */
     public @NonNull JTerm parseExpression(@NonNull CharStream stream) {
-        KeyAst.Term ctx = ParsingFacade.parseExpression(stream);
-        return interpretExpression(ctx);
+        List<Token> tokens = ParsingFacade.lexTokens(stream);
+        return parseExpression(tokens);
     }
 
-    private JTerm interpretExpression(KeyAst.Term ctx) {
-        ExpressionBuilder visitor = new ExpressionBuilder(services, nss);
-        visitor.setAbbrevMap(abbrevMap);
-        if (schemaNamespace != null) {
-            visitor.setSchemaVariables(schemaNamespace);
+    /**
+     * Parses an expression from an already lexed token list using the mixfix parser.
+     *
+     * @param tokens the tokens to parse
+     * @return the parsed term
+     */
+    public @NonNull JTerm parseExpression(@NonNull List<Token> tokens) {
+        try {
+            return parseExpressionWithMixFix(tokens);
+        } catch (MixFixException e) {
+            throw ExpressionBuilder.mixFixBuildingException(e);
         }
+    }
+
+    /**
+     * Parses an expression strictly through the mixfix parser.
+     *
+     * @param expr the expression text
+     * @return the parsed term
+     * @throws MixFixException if the mixfix parser does not accept the input
+     */
+    public @NonNull JTerm parseExpressionWithMixFix(@NonNull String expr) throws MixFixException {
+        List<Token> tokens = ParsingFacade.lexTokens(CharStreams.fromString(expr));
+        return parseExpressionWithMixFix(tokens);
+    }
+
+    /**
+     * Parses an already lexed token list through the mixfix parser and its expression translator.
+     *
+     * @param tokens the tokens to parse
+     * @return the parsed term
+     * @throws MixFixException if the mixfix parser does not accept the token list
+     */
+    public @NonNull JTerm parseExpressionWithMixFix(@NonNull List<Token> tokens)
+            throws MixFixException {
+        ExpressionBuilder visitor = createExpressionBuilder();
+        JTerm term = visitor.parseExpressionWithMixFix(tokens);
+        warnings = visitor.getBuildingIssues();
+        return term;
+    }
+
+    /**
+     * Parses an expression through the ANTLR expression grammar and the existing visitor, bypassing
+     * the mixfix parser. Intended as reference path for validation and benchmarks.
+     *
+     * @param expr the expression text
+     * @return the parsed term
+     */
+    public @NonNull JTerm parseExpressionWithAntlr(@NonNull String expr) {
+        ExpressionBuilder visitor = createExpressionBuilder();
+        visitor.setUseMixFixForTerms(false);
+        KeyAst.Term ctx = ParsingFacade.parseExpression(CharStreams.fromString(expr));
         JTerm t = (JTerm) ctx.accept(visitor);
         warnings = visitor.getBuildingIssues();
         return t;
     }
 
+    private ExpressionBuilder createExpressionBuilder() {
+        ExpressionBuilder visitor = new ExpressionBuilder(services, nss);
+        visitor.setAbbrevMap(abbrevMap);
+        if (schemaNamespace != null) {
+            visitor.setSchemaVariables(schemaNamespace);
+        }
+        return visitor;
+    }
 
     /**
      * Given an input stream, this function returns a sequent if parsable.

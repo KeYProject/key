@@ -15,12 +15,15 @@ import java.util.stream.Collectors;
 
 import de.uka.ilkd.key.java.*;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
+import de.uka.ilkd.key.java.ast.abstraction.PrimitiveType;
+import de.uka.ilkd.key.java.ast.abstraction.Type;
 import de.uka.ilkd.key.java.ast.expression.literal.RealLiteral;
 import de.uka.ilkd.key.java.ast.expression.literal.StringLiteral;
 import de.uka.ilkd.key.ldt.*;
 import de.uka.ilkd.key.logic.*;
 import de.uka.ilkd.key.logic.label.TermLabel;
 import de.uka.ilkd.key.logic.op.*;
+import de.uka.ilkd.key.logic.sort.ParametricSortDecl;
 import de.uka.ilkd.key.logic.sort.ParametricSortInstance;
 import de.uka.ilkd.key.logic.sort.ProgramSVSort;
 import de.uka.ilkd.key.nparser.JavaKeYLexer;
@@ -50,9 +53,11 @@ import org.key_project.prover.sequent.Sequent;
 import org.key_project.prover.sequent.SequentFormula;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableSet;
+import org.key_project.util.collection.Pair;
 import org.key_project.util.java.StringUtil;
 import org.key_project.util.parsing.Position;
 
+import edu.kit.kastel.formal.mixfix.MixFixException;
 import org.antlr.v4.runtime.ParserRuleContext;
 import org.antlr.v4.runtime.Token;
 import org.jspecify.annotations.Nullable;
@@ -90,6 +95,12 @@ public class ExpressionBuilder extends DefaultBuilder {
      *
      */
     protected boolean javaSchemaModeAllowed = false;
+
+    /**
+     * Whether {@link #visitTerm(JavaKeYParser.TermContext)} parses terms with the mixfix parser.
+     * Set to false only for the ANTLR reference path used in tests and benchmarks.
+     */
+    private boolean useMixFixForTerms = true;
 
     public ExpressionBuilder(Services services, NamespaceSet nss) {
         this(services, nss, new Namespace<>());
@@ -200,6 +211,1117 @@ public class ExpressionBuilder extends DefaultBuilder {
         return accept(ctx.term());
     }
 
+    public void setUseMixFixForTerms(boolean useMixFixForTerms) {
+        this.useMixFixForTerms = useMixFixForTerms;
+    }
+
+    @Override
+    public JTerm visitTerm(JavaKeYParser.TermContext ctx) {
+        if (!useMixFixForTerms) {
+            return accept(ctx.parallel_term());
+        }
+        List<Token> tokens = MixFixResolver.extractTokens(ctx);
+        try {
+            return parseExpressionWithMixFix(tokens);
+        } catch (MixFixException e) {
+            throw mixFixBuildingException(e);
+        }
+    }
+
+    @Override
+    public JTerm visitMixfix(JavaKeYParser.MixfixContext ctx) {
+        List<Token> tokens = services.mixFixResolver.extractMixfixTokens(ctx);
+        try {
+            return parseExpressionWithMixFix(tokens);
+        } catch (MixFixException e) {
+            throw mixFixBuildingException(e);
+        }
+    }
+
+    /**
+     * Parses the given token stream with the mixfix parser and translates the resulting tree to a
+     * term.
+     *
+     * @param tokens the expression tokens, without EOF
+     * @return the resulting term
+     * @throws MixFixException if the mixfix parser rejects the token stream
+     */
+    public JTerm parseExpressionWithMixFix(List<Token> tokens) throws MixFixException {
+        MixFixAst ast = services.mixFixResolver.parseExpression(tokens);
+        return translateMixFix(ast, tokens);
+    }
+
+    public static BuildingException mixFixBuildingException(MixFixException e) {
+        Object val = e.getToken();
+        if (val instanceof Token token) {
+            return new BuildingException(token, "Mixfix parser error", e);
+        } else {
+            return new BuildingException(e);
+        }
+    }
+
+    private JTerm translateMixFix(MixFixAst node, List<Token> tokens) {
+        return switch (node.getKind()) {
+            case LITERAL -> translateMixFixLiteral(node, tokens);
+            case CUSTOM_CALL -> translateMixFixCustomCall(node, tokens);
+            case UNARY -> translateMixFixUnary(node, tokens);
+            case BINARY -> translateMixFixBinary(node, tokens);
+            case BOUND_VARS -> throw new IllegalStateException(
+                "Bound variables cannot be translated as terms");
+            case SORT -> throw new IllegalStateException("Sorts cannot be translated as terms");
+            case MODALITY -> translateMixFixModality(node, tokens);
+            case QUANTIFIER -> translateMixFixQuantifier(node, tokens);
+            case IF_THEN_ELSE -> translateMixFixIfThenElse(node, tokens);
+            case SUBSTITUTION -> translateMixFixSubstitution(node, tokens);
+            case UPDATE -> translateMixFixUpdate(node, tokens);
+            case CAST -> translateMixFixCast(node, tokens);
+            case ABBREVIATION -> translateMixFixAbbreviation(node, tokens);
+            case LABELED -> translateMixFixLabeled(node, tokens);
+            case LABELS, SORT_ARGS, TOKEN_RANGE, CALL_TAIL -> throw new IllegalStateException(
+                "Helper node cannot be translated as a term");
+            case IF_EX_THEN_ELSE -> translateMixFixIfEx(node, tokens);
+            case LOCSET -> translateMixFixLocset(node, tokens);
+            case LOCATION -> translateMixFixLocation(node, tokens);
+            case ACCESS -> translateMixFixAccess(node, tokens);
+            case ATTRIBUTE -> translateMixFixAttributePostfix(node, tokens);
+            case INDEX_ACCESS -> translateMixFixIndexAccess(node, tokens);
+            case HEAP_UPDATE -> translateMixFixHeapUpdate(node, tokens);
+            case HEAP_TERM -> translateMixFixHeapTerm(node, tokens);
+            case STAR_ACCESS -> translateMixFixStarAccess(node, tokens);
+            case HEAP_REPLACE -> translateMixFixHeapReplace(node, tokens);
+        };
+    }
+
+    private JTerm translateMixFixModality(MixFixAst node, List<Token> tokens) {
+        ParserRuleContext ctx = syntheticContext(tokens, node);
+        JTerm sub = translateMixFix(node.child(0), tokens);
+        PairOfStringAndJavaBlock sjb = getJavaBlock(node.getToken());
+        Operator op;
+        if (sjb.opName.charAt(0) == '#') {
+            JModality.JavaModalityKind kind =
+                (JModality.JavaModalityKind) schemaVariables().lookup(new Name(sjb.opName));
+            op = JModality.getModality(kind, sjb.javaBlock);
+        } else {
+            JModality.JavaModalityKind kind = JModality.JavaModalityKind.getKind(sjb.opName);
+            op = JModality.getModality(kind, sjb.javaBlock);
+        }
+        if (op == null) {
+            semanticError(ctx, "Unknown modal operator: " + sjb.opName);
+        }
+        Operator finalOp = op;
+        return capsulateTf(ctx,
+            () -> getTermFactory().createTerm(finalOp, new JTerm[] { sub }, null, null));
+    }
+
+    private JTerm translateMixFixQuantifier(MixFixAst node, List<Token> tokens) {
+        ParserRuleContext ctx = syntheticContext(tokens, node);
+        Operator op = node.getToken().getType() == JavaKeYLexer.FORALL ? Quantifier.ALL
+                : Quantifier.EX;
+        Namespace<QuantifiableVariable> orig = variables();
+        try {
+            List<QuantifiableVariable> variables = parseBoundVariables(tokens, node.child(0));
+            JTerm body = translateMixFix(node.child(1), tokens);
+            return getTermFactory().createTerm(op, ImmutableList.ofFixedSize(body),
+                ImmutableList.ofFixedSize(
+                    variables.toArray(new QuantifiableVariable[0])),
+                null);
+        } finally {
+            unbindVars(orig);
+        }
+    }
+
+    private JTerm translateMixFixIfThenElse(MixFixAst node, List<Token> tokens) {
+        ParserRuleContext ctx = syntheticContext(tokens, node);
+        JTerm condition = translateMixFix(node.child(0), tokens);
+        if (condition.sort() != JavaDLTheory.FORMULA) {
+            semanticError(ctx, "Condition of an \\if-then-else term has to be a formula.");
+        }
+        JTerm thenBranch = translateMixFix(node.child(1), tokens);
+        JTerm elseBranch = translateMixFix(node.child(2), tokens);
+        return capsulateTf(ctx, () -> getTermFactory().createTerm(IfThenElse.IF_THEN_ELSE,
+            condition, thenBranch, elseBranch));
+    }
+
+    private JTerm translateMixFixSubstitution(MixFixAst node, List<Token> tokens) {
+        ParserRuleContext ctx = syntheticContext(tokens, node);
+        Namespace<QuantifiableVariable> orig = variables();
+        JTerm result;
+        try {
+            QuantifiableVariable v = parseOneBoundVariable(tokens,
+                node.child(0).getStart(), node.child(0).getEnd());
+            unbindVars(orig);
+            if (v instanceof LogicVariable lv) {
+                bindVar(lv);
+            } else {
+                bindVar();
+            }
+            JTerm replacement = translateMixFix(node.child(1), tokens);
+            JTerm body = translateMixFix(node.child(2), tokens);
+            try {
+                result = getServices().getTermBuilder().subst(WarySubstOp.SUBST, v,
+                    replacement, body);
+            } catch (Exception e) {
+                throw new BuildingException(ctx, e);
+            }
+        } finally {
+            unbindVars(orig);
+        }
+        return result;
+    }
+
+    private JTerm translateMixFixUpdate(MixFixAst node, List<Token> tokens) {
+        ParserRuleContext ctx = syntheticContext(tokens, node);
+        JTerm update = translateMixFix(node.child(0), tokens);
+        JTerm operand = translateMixFix(node.child(1), tokens);
+        return capsulateTf(ctx, () -> getTermFactory().createTerm(
+            UpdateApplication.UPDATE_APPLICATION, update, operand));
+    }
+
+    private JTerm translateMixFixCast(MixFixAst node, List<Token> tokens) {
+        ParserRuleContext ctx = syntheticContext(tokens, node);
+        MixFixAst sortNode = node.child(0);
+        Sort sort = parseSort(tokens, sortNode.getStart(), sortNode.getEnd());
+        JTerm operand = translateMixFix(node.child(1), tokens);
+        ParametricFunctionInstance castSymbol =
+            getServices().getJavaDLTheory().getCastSymbol(sort, services);
+        return capsulateTf(ctx, () -> getTermFactory().createTerm(castSymbol, operand));
+    }
+
+    private JTerm translateMixFixAbbreviation(MixFixAst node, List<Token> tokens) {
+        ParserRuleContext ctx = syntheticContext(tokens, node);
+        String name = node.getToken().getText();
+        JTerm term = abbrevMap.getTerm(name);
+        if (term == null) {
+            throw new BuildingException(ctx,
+                new NotDeclException("abbreviation", name).getMessage());
+        }
+        return term;
+    }
+
+    private JTerm translateMixFixLabeled(MixFixAst node, List<Token> tokens) {
+        ParserRuleContext ctx = syntheticContext(tokens, node);
+        JTerm term = translateMixFix(node.child(0), tokens);
+        ImmutableList<TermLabel> labels = parseLabels(tokens, node.child(1));
+        if (!labels.isEmpty()) {
+            term = getServices().getTermBuilder().addLabel(term, labels);
+        }
+        return updateOrigin(term, ctx, services);
+    }
+
+    private ImmutableList<TermLabel> parseLabels(List<Token> tokens, MixFixAst node) {
+        List<TermLabel> result = new java.util.ArrayList<>();
+        int i = node.getStart();
+        int end = node.getEnd();
+        while (i < end) {
+            Token nameToken = tokens.get(i++);
+            String labelName = nameToken.getText();
+            List<String> parameters = new java.util.ArrayList<>();
+            if (i < end && tokens.get(i).getType() == JavaKeYLexer.LPAREN) {
+                i++;
+                while (i < end && tokens.get(i).getType() != JavaKeYLexer.RPAREN) {
+                    Token t = tokens.get(i++);
+                    if (t.getType() == JavaKeYLexer.STRING_LITERAL) {
+                        String text = t.getText();
+                        parameters.add(text.substring(1, text.length() - 1));
+                    }
+                }
+                if (i < end && tokens.get(i).getType() == JavaKeYLexer.RPAREN) {
+                    i++;
+                }
+            }
+            TermLabel label = null;
+            try {
+                SchemaVariable var = schemaVariables().lookup(new Name(labelName));
+                if (var instanceof TermLabel) {
+                    label = (TermLabel) var;
+                }
+                if (label == null) {
+                    label = getServices().getProfile().getTermLabelManager()
+                            .parseLabel(labelName, parameters, getServices());
+                }
+            } catch (Exception ex) {
+                throw new BuildingException(nameToken, ex.getMessage(), ex);
+            }
+            if (label != null) {
+                result.add(label);
+            }
+            if (i < end && tokens.get(i).getType() == JavaKeYLexer.COMMA) {
+                i++;
+            }
+        }
+        return ImmutableList.fromList(result);
+    }
+
+    private JTerm translateMixFixIfEx(MixFixAst node, List<Token> tokens) {
+        ParserRuleContext ctx = syntheticContext(tokens, node);
+        Namespace<QuantifiableVariable> orig = variables();
+        try {
+            List<QuantifiableVariable> exVars = parseBoundVariables(tokens, node.child(0));
+            JTerm condition = translateMixFix(node.child(1), tokens);
+            if (condition.sort() != JavaDLTheory.FORMULA) {
+                semanticError(ctx,
+                    "Condition of an \\ifEx-then-else term has to be a formula.");
+            }
+            JTerm thenBranch = translateMixFix(node.child(2), tokens);
+            JTerm elseBranch = translateMixFix(node.child(3), tokens);
+            return getTermFactory().createTerm(IfExThenElse.IF_EX_THEN_ELSE,
+                new JTerm[] { condition, thenBranch, elseBranch },
+                ImmutableList.fromList(exVars), null);
+        } finally {
+            unbindVars(orig);
+        }
+    }
+
+    private JTerm translateMixFixLocset(MixFixAst node, List<Token> tokens) {
+        List<JTerm> terms = new java.util.ArrayList<>();
+        for (MixFixAst location : node.getChildren()) {
+            terms.add(translateMixFixLocation(location, tokens));
+        }
+        return getServices().getTermBuilder().union(terms);
+    }
+
+    private JTerm translateMixFixLocation(MixFixAst node, List<Token> tokens) {
+        JTerm obj = translateMixFix(node.child(0), tokens);
+        JTerm field = translateMixFix(node.child(1), tokens);
+        return getServices().getTermBuilder().singleton(obj, field);
+    }
+
+    private JTerm translateMixFixAccess(MixFixAst node, List<Token> tokens) {
+        ParserRuleContext ctx = syntheticContext(tokens, node);
+        int accessFlags = node.getOperatorType();
+        List<MixFixAst> children = node.getChildren();
+        int idx = 0;
+        MixFixAst qualifierNode = null;
+        MixFixAst sortArgsNode = null;
+        MixFixAst callTail = null;
+        if ((accessFlags & MixFixAst.ACCESS_QUALIFIER) != 0) {
+            qualifierNode = children.get(idx++);
+        }
+        if ((accessFlags & MixFixAst.ACCESS_SORT_ARGS) != 0) {
+            sortArgsNode = children.get(idx++);
+        }
+        if ((accessFlags & MixFixAst.ACCESS_CALL) != 0) {
+            callTail = children.get(idx++);
+        }
+        List<MixFixAst> attributes = children.subList(idx, children.size());
+        String qualifier = qualifierNode == null ? null
+                : tokenRangeText(tokens, qualifierNode.getStart(), qualifierNode.getEnd());
+        String rawFirstName = node.getToken().getText();
+
+        JTerm javaTerm = translateAccessAsJava(ctx, rawFirstName, qualifier, attributes,
+            callTail != null, tokens);
+        if (javaTerm != null) {
+            return javaTerm;
+        }
+
+        List<Sort> genericSorts = sortArgsNode == null ? null
+                : parseMixFixSortArgs(tokens, sortArgsNode);
+        ImmutableList<QuantifiableVariable> boundVars = null;
+        Namespace<QuantifiableVariable> orig = null;
+        JTerm[] args = null;
+        if (callTail != null) {
+            List<MixFixAst> callChildren = callTail.getChildren();
+            int callOffset = 0;
+            if ((callTail.getOperatorType() & MixFixAst.CALL_BOUND_VARS) != 0) {
+                orig = variables();
+                List<QuantifiableVariable> bv =
+                    parseBoundVariables(tokens, callChildren.get(callOffset++));
+                boundVars = ImmutableList.ofFixedSize(
+                    bv.toArray(new QuantifiableVariable[0]));
+            }
+            try {
+                args = translateMixFixCallTailArgs(callTail, tokens);
+            } finally {
+                if (orig != null) {
+                    unbindVars(orig);
+                }
+            }
+        }
+
+        String firstName = rawFirstName;
+        Operator op;
+        if ("skip".equals(firstName)) {
+            op = UpdateJunctor.SKIP;
+        } else if (firstName.endsWith(LIMIT_SUFFIX)) {
+            firstName = firstName.substring(0, firstName.length() - LIMIT_SUFFIX.length());
+            String limitedName = qualifier == null ? firstName : qualifier + "::" + firstName;
+            op = lookupVarfuncId(ctx, limitedName, null);
+            if (ObserverFunction.class.isAssignableFrom(op.getClass())) {
+                op = getServices().getSpecificationRepository()
+                        .limitObs((ObserverFunction) op).first;
+            } else {
+                semanticError(ctx, "Cannot can be limited: " + op);
+            }
+        } else {
+            if (qualifier != null) {
+                firstName = qualifier + "::" + firstName;
+            }
+            op = lookupMixFixAccessOperator(ctx, firstName, genericSorts);
+        }
+
+        JTerm current;
+        Operator finalOp = op;
+        if (op instanceof ParsableVariable) {
+            if (args != null) {
+                semanticError(ctx, "You used the variable `%s` like a predicate or function.", op);
+            }
+            if (boundVars != null) {
+                addWarning(ctx, "Bounded variable are ignored on a variable");
+            }
+            current = termForParsedVariable((ParsableVariable) op, ctx);
+        } else {
+            if (boundVars == null) {
+                JTerm[] finalArgs = args;
+                current = capsulateTf(ctx,
+                    () -> getTermFactory().createTerm(finalOp, finalArgs));
+            } else {
+                assert op instanceof Function;
+                JTerm[] finalArgs = args == null ? new JTerm[0] : args;
+                for (int i = 0; i < finalArgs.length; i++) {
+                    if (i < op.arity() && !op.bindVarsAt(i)) {
+                        for (QuantifiableVariable qv : finalArgs[i].freeVars()) {
+                            if (boundVars.contains(qv)) {
+                                semanticError(ctx,
+                                    "Building function term " + op
+                                        + " with bound variables failed: " + "Variable " + qv
+                                        + " must not occur free in subterm " + finalArgs[i]);
+                            }
+                        }
+                    }
+                }
+                ImmutableList<QuantifiableVariable> finalBoundVars = boundVars;
+                current = capsulateTf(ctx,
+                    () -> getTermFactory().createTerm(finalOp, finalArgs, finalBoundVars, null));
+            }
+        }
+        return applyMixFixAttributes(current, attributes, tokens);
+    }
+
+    private Operator lookupMixFixAccessOperator(ParserRuleContext ctx, String name,
+            List<Sort> genericSorts) {
+        if (genericSorts == null) {
+            return lookupMixFixOperator(ctx, name);
+        }
+        Name n = new Name(name);
+        Operator[] operators = { schemaVariables().lookup(n), variables().lookup(n),
+            programVariables().lookup(new ProgramElementName(name)), functions().lookup(n),
+            AbstractTermTransformer.name2metaop(name) };
+        for (Operator op : operators) {
+            if (op != null) {
+                semanticError(ctx, "The operator %s expect no generic arguments", op.name());
+            }
+        }
+        ParametricFunctionDecl decl = nss.parametricFunctions().lookup(n);
+        if (decl == null) {
+            semanticError(ctx, "Could not find parametric function: %s", n);
+        }
+        if (genericSorts.size() != decl.getParameters().size()) {
+            semanticError(ctx, "Expected %d generic arguments, got %d",
+                decl.getParameters().size(), genericSorts.size());
+        }
+        ImmutableList<GenericArgument> genericArgs = ImmutableList.nil();
+        for (int i = genericSorts.size() - 1; i >= 0; i--) {
+            genericArgs = genericArgs.prepend(new GenericArgument(genericSorts.get(i)));
+        }
+        return ParametricFunctionInstance.get(decl, genericArgs, services);
+    }
+
+    private JTerm[] translateMixFixCallTailArgs(MixFixAst callTail, List<Token> tokens) {
+        List<MixFixAst> children = callTail.getChildren();
+        int offset =
+            (callTail.getOperatorType() & MixFixAst.CALL_BOUND_VARS) != 0 ? 1 : 0;
+        JTerm[] args = new JTerm[children.size() - offset];
+        for (int i = 0; i < args.length; i++) {
+            args[i] = translateMixFix(children.get(offset + i), tokens);
+        }
+        return args;
+    }
+
+    private List<Sort> parseMixFixSortArgs(List<Token> tokens, MixFixAst node) {
+        List<Sort> result = new java.util.ArrayList<>();
+        int start = node.getStart() + 1;
+        int end = node.getEnd() - 1;
+        int segmentStart = start;
+        int depth = 0;
+        for (int i = start; i < end; i++) {
+            int type = tokens.get(i).getType();
+            if (type == JavaKeYLexer.LESS) {
+                depth++;
+            } else if (type == JavaKeYLexer.GREATER || type == JavaKeYLexer.GREATER_CONTD) {
+                if (depth > 0) {
+                    depth--;
+                }
+            } else if (type == JavaKeYLexer.COMMA && depth == 0) {
+                result.add(parseSort(tokens, segmentStart, i));
+                segmentStart = i + 1;
+            }
+        }
+        if (segmentStart < end) {
+            result.add(parseSort(tokens, segmentStart, end));
+        }
+        return result;
+    }
+
+    private record AttrParts(MixFixAst sortNode, MixFixAst callTail, MixFixAst heapNode) {
+    }
+
+    private static AttrParts splitAttributeParts(MixFixAst attr) {
+        int flags = attr.getOperatorType();
+        List<MixFixAst> children = attr.getChildren();
+        int idx = (flags & MixFixAst.ATTR_HAS_BASE) != 0 ? 1 : 0;
+        MixFixAst sortNode = null;
+        if ((flags & MixFixAst.ATTR_COMPLEX) != 0) {
+            sortNode = children.get(idx++);
+        }
+        MixFixAst callTail = null;
+        if ((flags & MixFixAst.ATTR_CALL) != 0) {
+            callTail = children.get(idx++);
+        }
+        MixFixAst heapNode = null;
+        if ((flags & MixFixAst.ATTR_HEAP) != 0) {
+            heapNode = children.get(idx++);
+        }
+        return new AttrParts(sortNode, callTail, heapNode);
+    }
+
+    private JTerm applyMixFixAttributes(JTerm current, List<MixFixAst> attributes,
+            List<Token> tokens) {
+        for (MixFixAst attr : attributes) {
+            current = applyMixFixAttribute(current, attr, tokens,
+                attr == attributes.get(attributes.size() - 1));
+            if ((attr.getOperatorType() & MixFixAst.ATTR_STAR) != 0) {
+                return current;
+            }
+        }
+        return current;
+    }
+
+    private JTerm applyMixFixAttribute(JTerm current, MixFixAst attr, List<Token> tokens) {
+        return applyMixFixAttribute(current, attr, tokens, true);
+    }
+
+    private JTerm applyMixFixAttribute(JTerm current, MixFixAst attr, List<Token> tokens,
+            boolean isLast) {
+        int flags = attr.getOperatorType();
+        ParserRuleContext ctx = syntheticContext(tokens, attr);
+        if ((flags & MixFixAst.ATTR_STAR) != 0) {
+            current = services.getTermBuilder().allFields(current);
+            if (!isLast) {
+                addWarning("");
+            }
+            return current;
+        }
+        AttrParts parts = splitAttributeParts(attr);
+        String memberName = attr.getToken().getText();
+        if ((flags & MixFixAst.ATTR_COMPLEX) != 0) {
+            String classRef = tokenRangeText(tokens, parts.sortNode.getStart(),
+                parts.sortNode.getEnd());
+            boolean isCall = parts.callTail != null;
+            JTerm[] sfxargs =
+                isCall ? translateMixFixCallTailArgs(parts.callTail, tokens) : null;
+            if (isCall) {
+                KeYJavaType kjt = getTypeByClassName(classRef);
+                if (kjt == null) {
+                    semanticError(ctx, "Could not find sort for %s", classRef);
+                }
+                assert kjt != null;
+                classRef = kjt.getFullName();
+                current = getServices().getJavaInfo().getProgramMethodTerm(current, memberName,
+                    sfxargs, classRef, false);
+            } else {
+                Operator op = getAttributeInPrefixSort(getTypeByClassName(classRef).getSort(),
+                    classRef + JavaDLFieldNames.SEPARATOR + memberName);
+                current = createAttributeTerm(current, op, ctx);
+            }
+            if (current == null) {
+                final Sort sort = lookupSort(classRef);
+                if (sort == null) {
+                    semanticError(ctx, "Could not find matching sort for %s", classRef);
+                }
+                KeYJavaType kjt = getServices().getJavaInfo().getKeYJavaType(sort);
+                if (kjt == null) {
+                    semanticError(ctx,
+                        "Found logic sort for %s but no corresponding java type!", classRef);
+                }
+            }
+        } else {
+            Sort seqSort = lookupSort("Seq");
+            if (current.sort() == seqSort) {
+                if ("length".equals(memberName)) {
+                    return getServices().getTermBuilder().seqLen(current);
+                }
+                semanticError(ctx,
+                    "There is no attribute '%s'for sequences (Seq), only 'length' is supported.",
+                    memberName);
+            } else if (current.sort() instanceof ParametricSortInstance psi
+                    && psi.getBase() == services.getTypeConverter().getPSeqLDT().targetSort()) {
+                if ("length".equals(memberName)) {
+                    return getServices().getTermBuilder().pseqLen(current);
+                }
+                semanticError(ctx,
+                    "There is no attribute '%s'for parametric sequences (PSeq), "
+                        + "only 'length' is supported.",
+                    memberName);
+            } else {
+                boolean isCall = parts.callTail != null;
+                JTerm[] sfxargs =
+                    isCall ? translateMixFixCallTailArgs(parts.callTail, tokens) : null;
+                if (isCall) {
+                    String classRef = current.sort().name().toString();
+                    KeYJavaType kjt = getTypeByClassName(classRef);
+                    if (kjt == null) {
+                        semanticError(ctx, "Could not find sort for %s", classRef);
+                    }
+                    assert kjt != null;
+                    classRef = kjt.getFullName();
+                    current = getServices().getJavaInfo().getProgramMethodTerm(current,
+                        memberName, sfxargs, classRef, true);
+                } else {
+                    Operator op = getAttributeInPrefixSort(current.sort(), memberName);
+                    current = createAttributeTerm(current, op, ctx);
+                }
+            }
+        }
+        if (parts.heapNode != null) {
+            JTerm heap = translateMixFix(parts.heapNode, tokens);
+            current = replaceHeap(current, heap, ctx);
+        }
+        return current;
+    }
+
+    private JTerm translateAccessAsJava(ParserRuleContext ctx, String firstName,
+            String qualifier, List<MixFixAst> attributes, boolean hasCall,
+            List<Token> tokens) {
+        if (!isPackage(firstName) && !isClass(firstName)) {
+            return null;
+        }
+        String javaPackage = isPackage(firstName) ? firstName : "";
+        boolean startWithPackage = isPackage(firstName);
+        String javaClass = isClass(firstName) ? firstName : "";
+        int currentSuffix = 0;
+        while (startWithPackage && currentSuffix < attributes.size()) {
+            MixFixAst attr = attributes.get(currentSuffix);
+            if (!isSimpleAttribute(attr) || hasHeap(attr)) {
+                break;
+            }
+            String cur = attr.getToken().getText();
+            if (isPackage(javaPackage + "." + cur)) {
+                javaPackage += "." + cur;
+                currentSuffix++;
+            } else {
+                break;
+            }
+        }
+        while (currentSuffix < attributes.size()) {
+            MixFixAst attr = attributes.get(currentSuffix);
+            if (!isSimpleAttribute(attr) || hasHeap(attr)) {
+                break;
+            }
+            String cur = attr.getToken().getText();
+            String candidate = javaClass.isEmpty() ? cur : (javaClass + "." + cur);
+            if (isClass(javaPackage + (javaPackage.isEmpty() ? "" : ".") + candidate)) {
+                javaClass = candidate;
+                currentSuffix++;
+            } else {
+                break;
+            }
+        }
+        KeYJavaType kjt =
+            getTypeByClassName(javaPackage + (javaPackage.isEmpty() ? "" : ".") + javaClass);
+        if (hasCall) {
+            addWarning("Call of package or class");
+        }
+        JTerm current = null;
+        for (int i = currentSuffix; i < attributes.size(); i++) {
+            MixFixAst attr = attributes.get(i);
+            AttrParts parts = splitAttributeParts(attr);
+            if (isSimpleAttribute(attr)) {
+                String attributeName = attr.getToken().getText();
+                ProgramVariable maybeAttr = getJavaInfo().getAttribute(attributeName, kjt);
+                if (maybeAttr != null) {
+                    Operator op = getAttributeInPrefixSort(kjt.getSort(), attributeName);
+                    current = createAttributeTerm(current, op, ctx);
+                } else {
+                    IProgramMethod pm = getStaticQuery(kjt, attributeName);
+                    if (pm != null) {
+                        JTerm[] args = parts.callTail == null ? new JTerm[0]
+                                : translateMixFixCallTailArgs(parts.callTail, tokens);
+                        current = getJavaInfo().getStaticProgramMethodTerm(attributeName, args,
+                            kjt.getFullName());
+                    } else {
+                        semanticError(ctx, "Unknown java attribute: %s", attributeName);
+                    }
+                    addWarning("");
+                    return current;
+                }
+            } else if ((attr.getOperatorType() & MixFixAst.ATTR_COMPLEX) != 0) {
+                String className = tokenRangeText(tokens, parts.sortNode.getStart(),
+                    parts.sortNode.getEnd());
+                String attributeName = attr.getToken().getText();
+                JTerm[] args = parts.callTail == null ? new JTerm[0]
+                        : translateMixFixCallTailArgs(parts.callTail, tokens);
+                current = getServices().getJavaInfo().getStaticProgramMethodTerm(attributeName,
+                    args, className);
+                if (current == null) {
+                    final Sort sort = lookupSort(className);
+                    if (sort == null) {
+                        semanticError(ctx, "Could not find matching sort for " + className);
+                    }
+                    kjt = getServices().getJavaInfo().getKeYJavaType(sort);
+                    if (kjt == null) {
+                        semanticError(ctx, "Found logic sort for " + className
+                            + " but no corresponding java type!");
+                    }
+                }
+                return current;
+            }
+        }
+        return current;
+    }
+
+    private static boolean isSimpleAttribute(MixFixAst attr) {
+        int flags = attr.getOperatorType();
+        return (flags & (MixFixAst.ATTR_STAR | MixFixAst.ATTR_COMPLEX)) == 0;
+    }
+
+    private static boolean hasHeap(MixFixAst attr) {
+        return (attr.getOperatorType() & MixFixAst.ATTR_HEAP) != 0;
+    }
+
+    private JTerm translateMixFixAttributePostfix(MixFixAst node, List<Token> tokens) {
+        JTerm base = translateMixFix(node.child(0), tokens);
+        return applyMixFixAttribute(base, node, tokens);
+    }
+
+    private JTerm translateMixFixIndexAccess(MixFixAst node, List<Token> tokens) {
+        ParserRuleContext ctx = syntheticContext(tokens, node);
+        JTerm term = translateMixFix(node.child(0), tokens);
+        JTerm indexTerm = translateMixFix(node.child(1), tokens);
+        boolean hasRange = (node.getOperatorType() & MixFixAst.BRACKET_HAS_RANGE) != 0;
+        JTerm rangeTo = hasRange ? translateMixFix(node.child(2), tokens) : null;
+        boolean sequenceAccess = term.sort().name().toString().equalsIgnoreCase("seq");
+        if (sequenceAccess) {
+            if (rangeTo != null) {
+                semanticError(ctx, "Range access for sequence terms not allowed");
+            }
+            if (!isIntTerm(indexTerm)) {
+                semanticError(ctx,
+                    "Expecting term of sort %s as index of sequence %s, but found: %s",
+                    IntegerLDT.NAME, term, indexTerm);
+            }
+            return getServices().getTermBuilder().seqGet(JavaDLTheory.ANY, term, indexTerm);
+        }
+        if (rangeTo != null) {
+            JTerm rangeFrom = indexTerm;
+            if (quantifiedArrayGuard == null) {
+                semanticError(ctx, "Quantified array expressions are only allowed in locations.");
+            }
+            LogicVariable indexVar =
+                new LogicVariable(new Name("i"), sorts().lookup(new Name("int")));
+            JTerm indexVarTerm = capsulateTf(ctx, () -> getTermFactory().createTerm(indexVar));
+            Function leq = functions().lookup(new Name("leq"));
+            JTerm fromTerm = capsulateTf(ctx,
+                () -> getTermFactory().createTerm(leq, rangeFrom, indexVarTerm));
+            JTerm toTerm = capsulateTf(ctx,
+                () -> getTermFactory().createTerm(leq, indexVarTerm, rangeTo));
+            JTerm guardTerm = capsulateTf(ctx,
+                () -> getTermFactory().createTerm(Junctor.AND, fromTerm, toTerm));
+            quantifiedArrayGuard = capsulateTf(ctx, () -> getTermFactory()
+                    .createTerm(Junctor.AND, quantifiedArrayGuard, guardTerm));
+        }
+        return capsulateTf(ctx,
+            () -> getServices().getTermBuilder().dotArr(term, indexTerm));
+    }
+
+    private JTerm translateMixFixHeapUpdate(MixFixAst node, List<Token> tokens) {
+        JTerm heap = translateMixFix(node.child(0), tokens);
+        JTerm target = translateMixFix(node.child(1), tokens);
+        JTerm val = translateMixFix(node.child(2), tokens);
+        JTerm objectTerm = target.sub(1);
+        JTerm fieldTerm = target.sub(2);
+        return getServices().getTermBuilder().store(heap, objectTerm, fieldTerm, val);
+    }
+
+    private JTerm translateMixFixHeapTerm(MixFixAst node, List<Token> tokens) {
+        ParserRuleContext ctx = syntheticContext(tokens, node);
+        JTerm heap = translateMixFix(node.child(0), tokens);
+        String id = node.getToken().getText();
+        Function f = functions().lookup(new Name(id));
+        if (f == null) {
+            semanticError(ctx, "Unknown heap constructor " + id);
+        }
+        List<JTerm> args = new java.util.ArrayList<>();
+        for (int i = 1; i < node.getChildren().size(); i++) {
+            args.add(translateMixFix(node.child(i), tokens));
+        }
+        JTerm[] augmentedArgs = new JTerm[args.size() + 1];
+        augmentedArgs[0] = heap;
+        for (int i = 0; i < args.size(); i++) {
+            augmentedArgs[i + 1] = args.get(i);
+        }
+        JTerm result = capsulateTf(ctx, () -> getTermFactory().createTerm(f, augmentedArgs));
+        if (!result.sort().name().toString().equals("Heap")) {
+            semanticError(ctx, id + " is not a heap constructor ");
+        }
+        return result;
+    }
+
+    private JTerm translateMixFixStarAccess(MixFixAst node, List<Token> tokens) {
+        return null;
+    }
+
+    private JTerm translateMixFixHeapReplace(MixFixAst node, List<Token> tokens) {
+        ParserRuleContext ctx = syntheticContext(tokens, node);
+        JTerm term = translateMixFix(node.child(0), tokens);
+        JTerm heap = translateMixFix(node.child(1), tokens);
+        return replaceHeap(term, heap, ctx);
+    }
+
+    private List<QuantifiableVariable> parseBoundVariables(List<Token> tokens, MixFixAst node) {
+        List<QuantifiableVariable> result = new java.util.ArrayList<>();
+        int start = node.getStart();
+        int end = node.getEnd();
+        int segmentStart = start;
+        int angleDepth = 0;
+        for (int i = start; i < end; i++) {
+            int type = tokens.get(i).getType();
+            if (type == JavaKeYLexer.LESS) {
+                angleDepth++;
+            } else if (type == JavaKeYLexer.GREATER || type == JavaKeYLexer.GREATER_CONTD) {
+                if (angleDepth > 0) {
+                    angleDepth--;
+                }
+            } else if (type == JavaKeYLexer.COMMA && angleDepth == 0) {
+                result.add(parseOneBoundVariable(tokens, segmentStart, i));
+                segmentStart = i + 1;
+            }
+        }
+        if (segmentStart < end) {
+            result.add(parseOneBoundVariable(tokens, segmentStart, end));
+        }
+        return result;
+    }
+
+    private QuantifiableVariable parseOneBoundVariable(List<Token> tokens, int start, int end) {
+        if (start >= end) {
+            throw new BuildingException(tokens.get(start), "Missing bound variable", null);
+        }
+        Token nameToken = tokens.get(end - 1);
+        if (!isSimpleIdentToken(nameToken)) {
+            throw new BuildingException(nameToken, "Expected variable name", null);
+        }
+        String id = nameToken.getText();
+        Sort sort = end - start > 1 ? parseSort(tokens, start, end - 1) : null;
+
+        SchemaVariable ts = schemaVariables().lookup(new Name(id));
+        if (ts != null) {
+            if (!(ts instanceof VariableSV)) {
+                ParserRuleContext ctx = syntheticContext(tokens, start, end);
+                semanticError(ctx,
+                    ts + " is not allowed in a quantifier. Note, that you can't "
+                        + "use the normal syntax for quantifiers of the form \"\\exists int i;\""
+                        + " in taclets. You have to define the variable as a schema variable"
+                        + " and use the syntax \"\\exists i;\" instead.");
+            }
+            bindVar();
+            return (QuantifiableVariable) ts;
+        }
+        if (sort != null) {
+            return bindVar(id, sort);
+        }
+        QuantifiableVariable result = doLookup(new Name(id), variables());
+        if (result == null) {
+            ParserRuleContext ctx = syntheticContext(tokens, start, end);
+            semanticError(ctx, "There is no schema variable or variable named " + id);
+        }
+        return result;
+    }
+
+    private static boolean isSimpleIdentToken(Token token) {
+        return token.getType() == JavaKeYLexer.IDENT
+                || token.getType() == JavaKeYLexer.MATCH_IDENT;
+    }
+
+    private Sort parseSort(List<Token> tokens, int start, int end) {
+        SortParser parser = new SortParser(tokens, start, end);
+        Sort result = parser.parseSortId();
+        if (parser.pos != end) {
+            throw new BuildingException(tokens.get(parser.pos),
+                "Unexpected token in sort: " + tokens.get(parser.pos).getText(), null);
+        }
+        return result;
+    }
+
+    private final class SortParser {
+        private final List<Token> tokens;
+        private final int end;
+        private int pos;
+
+        SortParser(List<Token> tokens, int start, int end) {
+            this.tokens = tokens;
+            this.pos = start;
+            this.end = end;
+        }
+
+        Sort parseSortId() {
+            StringBuilder name = new StringBuilder();
+            if (pos >= end || !isSimpleIdentToken(tokens.get(pos))) {
+                throw new BuildingException(pos < end ? tokens.get(pos) : null,
+                    "Expected sort name", null);
+            }
+            name.append(tokens.get(pos++).getText());
+            while (pos < end && tokens.get(pos).getType() == JavaKeYLexer.DOT) {
+                pos++;
+                if (pos >= end || !isSimpleIdentToken(tokens.get(pos))) {
+                    throw new BuildingException(tokens.get(pos - 1),
+                        "Expected sort name after '.'", null);
+                }
+                name.append('.').append(tokens.get(pos++).getText());
+            }
+            if (pos < end && tokens.get(pos).getType() == JavaKeYLexer.LESS) {
+                pos++;
+                List<Sort> args = new java.util.ArrayList<>();
+                args.add(parseSortId());
+                while (pos < end && tokens.get(pos).getType() == JavaKeYLexer.COMMA) {
+                    pos++;
+                    args.add(parseSortId());
+                }
+                if (pos >= end || (tokens.get(pos).getType() != JavaKeYLexer.GREATER
+                        && tokens.get(pos).getType() != JavaKeYLexer.GREATER_CONTD)) {
+                    throw new BuildingException(pos < end ? tokens.get(pos) : null,
+                        "Expected '>' in sort arguments", null);
+                }
+                pos++;
+                ParametricSortDecl decl = nss.parametricSorts().lookup(name.toString());
+                if (decl == null) {
+                    throw new BuildingException(tokens.get(pos - 1),
+                        "Could not find polymorphic sort: " + name, null);
+                }
+                if (args.size() != decl.getParameters().size()) {
+                    throw new BuildingException(tokens.get(pos - 1),
+                        "Expected " + decl.getParameters().size() + " sort arguments, got "
+                            + args.size(),
+                        null);
+                }
+                ImmutableList<GenericArgument> genericArgs = ImmutableList.nil();
+                for (int i = args.size() - 1; i >= 0; i--) {
+                    genericArgs = genericArgs.prepend(new GenericArgument(args.get(i)));
+                }
+                return ParametricSortInstance.get(decl, genericArgs, services);
+            }
+
+            String primitiveName = name.toString();
+            Type t = null;
+            if (primitiveName.equals(PrimitiveType.JAVA_BYTE.getName())) {
+                t = PrimitiveType.JAVA_BYTE;
+                primitiveName = PrimitiveType.JAVA_INT.getName();
+            } else if (primitiveName.equals(PrimitiveType.JAVA_CHAR.getName())) {
+                t = PrimitiveType.JAVA_CHAR;
+                primitiveName = PrimitiveType.JAVA_INT.getName();
+            } else if (primitiveName.equals(PrimitiveType.JAVA_SHORT.getName())) {
+                t = PrimitiveType.JAVA_SHORT;
+                primitiveName = PrimitiveType.JAVA_INT.getName();
+            } else if (primitiveName.equals(PrimitiveType.JAVA_INT.getName())) {
+                t = PrimitiveType.JAVA_INT;
+                primitiveName = PrimitiveType.JAVA_INT.getName();
+            } else if (primitiveName.equals(PrimitiveType.JAVA_LONG.getName())) {
+                t = PrimitiveType.JAVA_LONG;
+                primitiveName = PrimitiveType.JAVA_INT.getName();
+            } else if (primitiveName.equals(PrimitiveType.JAVA_BIGINT.getName())) {
+                t = PrimitiveType.JAVA_BIGINT;
+                primitiveName = PrimitiveType.JAVA_BIGINT.getName();
+            }
+            Sort sort = lookupSort(primitiveName);
+            if (sort == null) {
+                throw new BuildingException(tokens.get(pos - 1),
+                    "Could not find sort: " + name, null);
+            }
+            int dimensions = 0;
+            while (pos < end && tokens.get(pos).getType() == JavaKeYLexer.EMPTYBRACKETS) {
+                dimensions++;
+                pos++;
+            }
+            return dimensions > 0 ? toArraySort(new Pair<>(sort, t), dimensions) : sort;
+        }
+    }
+
+    private JTerm translateMixFixLiteral(MixFixAst node, List<Token> tokens) {
+        Token token = node.getToken();
+        ParserRuleContext ctx = syntheticContext(tokens, node);
+        String text = tokenRangeText(tokens, node.getStart(), node.getEnd());
+        switch (token.getType()) {
+            case JavaKeYLexer.TRUE:
+                return capsulateTf(ctx, () -> getTermFactory().createTerm(Junctor.TRUE));
+            case JavaKeYLexer.FALSE:
+                return capsulateTf(ctx, () -> getTermFactory().createTerm(Junctor.FALSE));
+            case JavaKeYLexer.INT_LITERAL, JavaKeYLexer.HEX_LITERAL, JavaKeYLexer.BIN_LITERAL:
+                return toZNotation(text);
+            case JavaKeYLexer.FLOAT_LITERAL:
+                return toFPNotation(text);
+            case JavaKeYLexer.DOUBLE_LITERAL:
+                return toDFPNotation(text.substring(0, text.length() - 1));
+            case JavaKeYLexer.REAL_LITERAL: {
+                String txt = text;
+                final char last = txt.charAt(txt.length() - 1);
+                if (last == 'r' || last == 'R') {
+                    txt = txt.substring(0, txt.length() - 1);
+                }
+                final RealLiteral real = new RealLiteral(txt);
+                return getServices().getTermBuilder().rTerm(real.getUnscaledValue(),
+                    real.getScale());
+            }
+            case JavaKeYLexer.STRING_LITERAL: {
+                String s = unescapeString(text);
+                final String content = s.substring(1, s.length() - 1);
+                return getServices().getTypeConverter()
+                        .convertToLogicElement(new StringLiteral(StringLiteral.quote(content)));
+            }
+            case JavaKeYLexer.CHAR_LITERAL: {
+                String s = text;
+                int intVal;
+                if (s.length() == 3) {
+                    intVal = s.charAt(1);
+                } else {
+                    try {
+                        intVal = Integer.parseInt(s.substring(3, s.length() - 1), 16);
+                    } catch (NumberFormatException ex) {
+                        semanticError(ctx, "'" + s + "' is not a valid character.");
+                        return null;
+                    }
+                }
+                return getTermFactory().createTerm(functions().lookup(new Name("C")),
+                    toZNotation(String.valueOf(intVal)).sub(0));
+            }
+            case JavaKeYLexer.UTF_EMPTY: {
+                var op = services.getTypeConverter().getLocSetLDT().getEmpty();
+                return updateOrigin(getTermFactory().createTerm(op), ctx, services);
+            }
+            default:
+                throw new IllegalStateException(
+                    "Unsupported literal token: " + token.getText());
+        }
+    }
+
+    private JTerm translateMixFixCustomCall(MixFixAst node, List<Token> tokens) {
+        Function function = node.getFunction();
+        JTerm[] args = new JTerm[node.getChildren().size()];
+        for (int i = 0; i < args.length; i++) {
+            args[i] = translateMixFix(node.child(i), tokens);
+        }
+        try {
+            return args.length == 0 ? getTermFactory().createTerm(function)
+                    : getTermFactory().createTerm(function, args);
+        } catch (TermCreationException e) {
+            throw new BuildingException(e);
+        }
+    }
+
+    private JTerm translateMixFixUnary(MixFixAst node, List<Token> tokens) {
+        ParserRuleContext ctx = syntheticContext(tokens, node);
+        JTerm operand = translateMixFix(node.child(0), tokens);
+        return switch (node.getOperatorType()) {
+            case JavaKeYLexer.NOT ->
+                capsulateTf(ctx, () -> getTermFactory().createTerm(Junctor.NOT, operand));
+            case JavaKeYLexer.MINUS -> applyUnaryMinus(operand, ctx);
+            default -> throw new IllegalStateException(
+                "Unsupported unary operator: " + node.getToken().getText());
+        };
+    }
+
+    private JTerm translateMixFixBinary(MixFixAst node, List<Token> tokens) {
+        ParserRuleContext ctx = syntheticContext(tokens, node);
+        ParserRuleContext rightCtx = syntheticContext(tokens, node.child(1));
+        JTerm left = translateMixFix(node.child(0), tokens);
+        JTerm right = translateMixFix(node.child(1), tokens);
+        int op = node.getOperatorType();
+        return switch (op) {
+            case JavaKeYLexer.EQV -> binaryTerm(ctx, Equality.EQV, left, right);
+            case JavaKeYLexer.IMP -> binaryTerm(ctx, Junctor.IMP, left, right);
+            case JavaKeYLexer.OR -> binaryTerm(ctx, Junctor.OR, left, right);
+            case JavaKeYLexer.AND -> binaryTerm(ctx, Junctor.AND, left, right);
+            case JavaKeYLexer.EQUALS -> binaryTerm(ctx, Equality.EQUALS, left, right);
+            case JavaKeYLexer.NOT_EQUALS -> capsulateTf(ctx, () -> getTermFactory()
+                    .createTerm(Junctor.NOT, binaryTerm(ctx, Equality.EQUALS, left, right)));
+            case JavaKeYLexer.LESS -> binaryLDTSpecificTerm(ctx, rightCtx, "lt", left, right);
+            case JavaKeYLexer.LESSEQUAL ->
+                binaryLDTSpecificTerm(ctx, rightCtx, "leq", left, right);
+            case JavaKeYLexer.GREATER -> binaryLDTSpecificTerm(ctx, rightCtx, "gt", left, right);
+            case JavaKeYLexer.GREATEREQUAL, JavaKeYLexer.GREATER_CONTD ->
+                binaryLDTSpecificTerm(ctx, rightCtx, "geq", left, right);
+            case JavaKeYLexer.PLUS -> binaryLDTSpecificTerm(ctx, rightCtx, IntegerLDT.ADD_STRING,
+                left, right);
+            case JavaKeYLexer.MINUS -> binaryLDTSpecificTerm(ctx, rightCtx, IntegerLDT.SUB_STRING,
+                left, right);
+            case JavaKeYLexer.UTF_UNION ->
+                binaryLDTSpecificTerm(ctx, rightCtx, LocSetLDT.UNION_STRING, left, right);
+            case JavaKeYLexer.UTF_INTERSECT ->
+                binaryLDTSpecificTerm(ctx, rightCtx, LocSetLDT.INTERSECT_STRING, left, right);
+            case JavaKeYLexer.UTF_SETMINUS ->
+                binaryLDTSpecificTerm(ctx, rightCtx, LocSetLDT.SETMINUS_STRING, left, right);
+            case JavaKeYLexer.STAR ->
+                binaryLDTSpecificTerm(ctx, rightCtx, IntegerLDT.MUL_STRING, left, right);
+            case JavaKeYLexer.SLASH ->
+                binaryLDTSpecificTerm(ctx, rightCtx, "div", left, right);
+            case JavaKeYLexer.PERCENT ->
+                binaryLDTSpecificTerm(ctx, rightCtx, "mod", left, right);
+            case JavaKeYLexer.UTF_PRECEDES -> binaryTerm(ctx, rightCtx,
+                services.getTypeConverter().getHeapLDT().getPrec(), left, right);
+            case JavaKeYLexer.UTF_SUBSET_EQ, JavaKeYLexer.UTF_SUBSEQ ->
+                binaryLDTSpecificTerm(ctx, rightCtx, "le", left, right);
+            case JavaKeYLexer.UTF_IN -> binaryTerm(ctx, rightCtx,
+                services.getTypeConverter().getLocSetLDT().getElementOf(), left, right);
+            case JavaKeYLexer.ASSIGN -> capsulateTf(ctx,
+                () -> getServices().getTermBuilder().elementary(left, right));
+            case JavaKeYLexer.PARALLEL ->
+                binaryTerm(ctx, UpdateJunctor.PARALLEL_UPDATE, left, right);
+            default -> throw new IllegalStateException(
+                "Unsupported binary operator: " + node.getOperatorType());
+        };
+    }
+
+    private Operator lookupMixFixOperator(ParserRuleContext ctx, String name) {
+        if ("skip".equals(name)) {
+            return UpdateJunctor.SKIP;
+        }
+        return lookupVarfuncId(ctx, name, null);
+    }
+
+    private static ParserRuleContext syntheticContext(List<Token> tokens, MixFixAst node) {
+        return syntheticContext(tokens, node.getStart(), node.getEnd());
+    }
+
+    private static ParserRuleContext syntheticContext(List<Token> tokens, int startIndex,
+            int endIndex) {
+        return new SyntheticContext(tokens, startIndex, endIndex);
+    }
+
+    private static final class SyntheticContext extends ParserRuleContext {
+        private final List<Token> tokens;
+        private final int startIndex;
+        private final int endIndex;
+
+        SyntheticContext(List<Token> tokens, int startIndex, int endIndex) {
+            this.tokens = tokens;
+            this.endIndex = Math.min(endIndex, tokens.size());
+            this.startIndex = Math.min(startIndex, Math.max(0, this.endIndex - 1));
+            this.start = tokens.get(this.startIndex);
+            this.stop = tokens.get(Math.max(this.startIndex, this.endIndex - 1));
+        }
+
+        @Override
+        public String getText() {
+            return tokenRangeText(tokens, startIndex, endIndex);
+        }
+    }
+
+    private static String tokenRangeText(List<Token> tokens, int start, int end) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = start; i < end; i++) {
+            sb.append(tokens.get(i).getText());
+        }
+        return sb.toString();
+    }
+
     @Override
     public JTerm visitElementary_update_term(JavaKeYParser.Elementary_update_termContext ctx) {
         JTerm a = accept(ctx.a);
@@ -278,41 +1400,46 @@ public class ExpressionBuilder extends DefaultBuilder {
         JTerm result = accept(ctx.sub);
         assert result != null;
         if (ctx.MINUS() != null) {
-            Function Z = functions().lookup(IntegerLDT.NUMBERS_NAME);
-            final Function realNumbers = functions().lookup(RealLDT.REAL_NUMBERS_NAME);
-            if (result.op() == Z) {
-                // weigl: rewrite neg(Z(1(#)) to Z(neglit(1(#))
-                // This mimics the old JavaKeYParser behaviour. Unknown if necessary.
-                final Function neglit = functions().lookup("neglit");
-                final JTerm num = result.sub(0);
-                return capsulateTf(ctx,
-                    () -> getTermFactory().createTerm(Z, getTermFactory().createTerm(neglit, num)));
-            } else if (realNumbers != null && result.op() == realNumbers) {
-                final Function neglit = functions().lookup("neglit");
-                final JTerm unscaled = result.sub(0);
-                final JTerm scale = result.sub(1);
-                return capsulateTf(ctx, () -> getTermFactory().createTerm(realNumbers,
-                    getTermFactory().createTerm(neglit, unscaled), scale));
-            } else if (result.sort() != JavaDLTheory.FORMULA) {
-                Sort sort = result.sort();
-                if (sort == null) {
-                    semanticError(ctx, "No sort for %s", result);
-                }
-                LDT ldt = services.getTypeConverter().getLDTFor(sort);
-                if (ldt == null) {
-                    // falling back to integer ldt (for instance for untyped schema variables)
-                    ldt = services.getTypeConverter().getIntegerLDT();
-                }
-                Function op = ldt.getFunctionFor("neg", services);
-                if (op == null) {
-                    semanticError(ctx, "Could not find function symbol 'neg' for sort '%s'.", sort);
-                }
-                return capsulateTf(ctx, () -> getTermFactory().createTerm(op, result));
-            } else {
-                semanticError(ctx, "Formulas cannot be prefixed with '-'");
-            }
+            return applyUnaryMinus(result, ctx);
         }
         return result;
+    }
+
+    private JTerm applyUnaryMinus(JTerm result, ParserRuleContext ctx) {
+        Function Z = functions().lookup(IntegerLDT.NUMBERS_NAME);
+        final Function realNumbers = functions().lookup(RealLDT.REAL_NUMBERS_NAME);
+        if (result.op() == Z) {
+            // weigl: rewrite neg(Z(1(#)) to Z(neglit(1(#))
+            // This mimics the old JavaKeYParser behaviour. Unknown if necessary.
+            final Function neglit = functions().lookup("neglit");
+            final JTerm num = result.sub(0);
+            return capsulateTf(ctx,
+                () -> getTermFactory().createTerm(Z, getTermFactory().createTerm(neglit, num)));
+        } else if (realNumbers != null && result.op() == realNumbers) {
+            final Function neglit = functions().lookup("neglit");
+            final JTerm unscaled = result.sub(0);
+            final JTerm scale = result.sub(1);
+            return capsulateTf(ctx, () -> getTermFactory().createTerm(realNumbers,
+                getTermFactory().createTerm(neglit, unscaled), scale));
+        } else if (result.sort() != JavaDLTheory.FORMULA) {
+            Sort sort = result.sort();
+            if (sort == null) {
+                semanticError(ctx, "No sort for %s", result);
+            }
+            LDT ldt = services.getTypeConverter().getLDTFor(sort);
+            if (ldt == null) {
+                // falling back to integer ldt (for instance for untyped schema variables)
+                ldt = services.getTypeConverter().getIntegerLDT();
+            }
+            Function op = ldt.getFunctionFor("neg", services);
+            if (op == null) {
+                semanticError(ctx, "Could not find function symbol 'neg' for sort '%s'.", sort);
+            }
+            return capsulateTf(ctx, () -> getTermFactory().createTerm(op, result));
+        } else {
+            semanticError(ctx, "Formulas cannot be prefixed with '-'");
+            return result;
+        }
     }
 
     @Override
