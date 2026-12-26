@@ -15,7 +15,9 @@ import de.uka.ilkd.key.rule.metaconstruct.TransformerMeta;
 
 import org.key_project.logic.Name;
 
-
+/**
+ * Metaoperator for comparing two integer literals for equality.
+ */
 @TransformerMeta(name = "#eq")
 public final class MetaEqual extends AbstractTermTransformer {
 

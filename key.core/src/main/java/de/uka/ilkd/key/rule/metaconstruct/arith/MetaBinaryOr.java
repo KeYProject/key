@@ -10,7 +10,9 @@ import de.uka.ilkd.key.rule.metaconstruct.TransformerMeta;
 
 import org.key_project.logic.Name;
 
-
+/**
+ * Metaoperator for the bitwise OR of two integer literals.
+ */
 @TransformerMeta(name = "#BinaryOr")
 public final class MetaBinaryOr extends MetaArithBitMaskOp {
 
