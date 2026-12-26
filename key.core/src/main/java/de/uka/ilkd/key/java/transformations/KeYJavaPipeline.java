@@ -45,7 +45,6 @@ public class KeYJavaPipeline {
         p.add(new ImplicitTypeModifierAdder(pipelineServices));
         p.add(new EnumClassBuilder(pipelineServices));
         p.add(new RecordClassBuilder(pipelineServices));
-        p.add(new AutoboxingTransformer());
         p.add(new ImplicitFieldAdder(pipelineServices));
         p.add(new InstanceAllocationMethodBuilder(pipelineServices));
         p.add(new ConstructorNormalformBuilder(pipelineServices));

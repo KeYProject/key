@@ -1257,7 +1257,83 @@ class AutoboxingSemanticsTest {
                             System.out.println("r=" + m());
                         }
                     }
-                    """));
+                    """),
+        new SemanticCase("array-annotated-dimension", "ArrayAnnotatedDimension", PROVABLE, "r=1",
+            """
+                    public class ArrayAnnotatedDimension {
+                        @java.lang.annotation.Target(java.lang.annotation.ElementType.TYPE_USE)
+                        @interface A { }
+
+                        /*@ public normal_behavior
+                          @ requires true;
+                          @ ensures \\result == 1;
+                          @*/
+                        public static int m() {
+                            java.lang.Integer @A [] a = { 1 };
+                            return a[0];
+                        }
+
+                        public static void main(String[] args) {
+                            System.out.println("r=" + m());
+                        }
+                    }
+                    """),
+        new SemanticCase("assert-boxed-condition", "AssertBoxedCondition", PROVABLE, "r=1", """
+                public class AssertBoxedCondition {
+                    /*@ public normal_behavior
+                      @ requires true;
+                      @ ensures \\result == 1;
+                      @*/
+                    public static int m() {
+                        Boolean b = true;
+                        assert b;
+                        return 1;
+                    }
+
+                    public static void main(String[] args) {
+                        System.out.println("r=" + m());
+                    }
+                }
+                """),
+        new SemanticCase("condition-loop-boxed", "ConditionLoopBoxed", PROVABLE, "r=0", """
+                public class ConditionLoopBoxed {
+                    /*@ public normal_behavior
+                      @ requires true;
+                      @ ensures \\result == 0;
+                      @*/
+                    public static int m() {
+                        Boolean z = false;
+                        int i = 0;
+                        while (z) {
+                            i++;
+                        }
+                        return i;
+                    }
+
+                    public static void main(String[] args) {
+                        System.out.println("r=" + m());
+                    }
+                }
+                """),
+        new SemanticCase("array-dimension-boxed", "ArrayDimensionBoxed", PROVABLE, "r=5", """
+                public class ArrayDimensionBoxed {
+                    /*@ public normal_behavior
+                      @ requires true;
+                      @ ensures \\result == 5;
+                      @*/
+                    public static int m() {
+                        Integer n = 2;
+                        int[] a = new int[n];
+                        Integer m = 3;
+                        Integer[] b = new Integer[m];
+                        return a.length + b.length;
+                    }
+
+                    public static void main(String[] args) {
+                        System.out.println("r=" + m());
+                    }
+                }
+                """));
 
     @TestFactory
     Stream<DynamicTest> corpus() {

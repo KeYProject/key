@@ -775,26 +775,40 @@ public final class LoopContractImpl extends AbstractAuxiliaryContractImpl implem
 
     @Override
     public LoopContract map(UnaryOperator<JTerm> op, Services services) {
+        final UnaryOperator<JTerm> safeOp = term -> term == null ? null : op.apply(term);
         Map<LocationVariable, JTerm> newPreconditions = preconditions.entrySet().stream()
-                .collect(MapUtil.collector(Map.Entry::getKey, entry -> op.apply(entry.getValue())));
+                .collect(
+                    MapUtil.collector(Map.Entry::getKey, entry -> safeOp.apply(entry.getValue())));
         Map<LocationVariable, JTerm> newFreePreconditions = freePreconditions.entrySet().stream()
-                .collect(MapUtil.collector(Map.Entry::getKey, entry -> op.apply(entry.getValue())));
+                .collect(
+                    MapUtil.collector(Map.Entry::getKey, entry -> safeOp.apply(entry.getValue())));
         Map<LocationVariable, JTerm> newPostconditions = postconditions.entrySet().stream()
-                .collect(MapUtil.collector(Map.Entry::getKey, entry -> op.apply(entry.getValue())));
+                .collect(
+                    MapUtil.collector(Map.Entry::getKey, entry -> safeOp.apply(entry.getValue())));
         Map<LocationVariable, JTerm> newFreePostconditions = freePostconditions.entrySet().stream()
-                .collect(MapUtil.collector(Map.Entry::getKey, entry -> op.apply(entry.getValue())));
+                .collect(
+                    MapUtil.collector(Map.Entry::getKey, entry -> safeOp.apply(entry.getValue())));
         Map<LocationVariable, JTerm> newModifiableClauses = modifiableClauses.entrySet().stream()
-                .collect(MapUtil.collector(Map.Entry::getKey, entry -> op.apply(entry.getValue())));
+                .collect(
+                    MapUtil.collector(Map.Entry::getKey, entry -> safeOp.apply(entry.getValue())));
         Map<LocationVariable, JTerm> newFreeModifiableClauses =
             freeModifiableClauses.entrySet().stream().collect(
-                MapUtil.collector(Map.Entry::getKey, entry -> op.apply(entry.getValue())));
-        JTerm newMeasuredBy = op.apply(measuredBy);
-        JTerm newDecreases = op.apply(decreases);
+                MapUtil.collector(Map.Entry::getKey, entry -> safeOp.apply(entry.getValue())));
+        JTerm newMeasuredBy = safeOp.apply(measuredBy);
+        JTerm newDecreases = safeOp.apply(decreases);
 
-        return update(block, newPreconditions, newFreePreconditions, newPostconditions,
-            newFreePostconditions, newModifiableClauses, newFreeModifiableClauses,
-            infFlowSpecs.stream().map(spec -> spec.map(op)).collect(ImmutableList.collector()),
-            variables, newMeasuredBy, newDecreases);
+        final ImmutableList<InfFlowSpec> newInfFlowSpecs =
+            infFlowSpecs.stream().map(spec -> spec.map(safeOp))
+                    .collect(ImmutableList.collector());
+        if (onBlock) {
+            return update(block, newPreconditions, newFreePreconditions, newPostconditions,
+                newFreePostconditions, newModifiableClauses, newFreeModifiableClauses,
+                newInfFlowSpecs, variables, newMeasuredBy, newDecreases);
+        } else {
+            return update(loop, newPreconditions, newFreePreconditions, newPostconditions,
+                newFreePostconditions, newModifiableClauses, newFreeModifiableClauses,
+                newInfFlowSpecs, variables, newMeasuredBy, newDecreases);
+        }
     }
 
     @Override

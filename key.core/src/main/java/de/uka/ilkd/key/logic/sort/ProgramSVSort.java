@@ -244,6 +244,10 @@ public abstract class ProgramSVSort extends SortImpl {
 
     public static final ProgramSVSort FORLOOP = new ForLoopSort();
 
+    public static final ProgramSVSort WHILELOOP = new WhileLoopSort();
+
+    public static final ProgramSVSort DOWHILELOOP = new DoWhileLoopSort();
+
     public static final ProgramSVSort MULTIPLEVARDECL = new MultipleVariableDeclarationSort();
 
     public static final ProgramSVSort ARRAYPOSTDECL = new ArrayPostDeclarationSort();
@@ -1206,6 +1210,30 @@ public abstract class ProgramSVSort extends SortImpl {
         @Override
         protected boolean canStandFor(ProgramElement check, Services services) {
             return (check instanceof For);
+        }
+    }
+
+    private static final class WhileLoopSort extends ProgramSVSort {
+
+        public WhileLoopSort() {
+            super(new Name("WhileLoop"));
+        }
+
+        @Override
+        protected boolean canStandFor(ProgramElement check, Services services) {
+            return (check instanceof While);
+        }
+    }
+
+    private static final class DoWhileLoopSort extends ProgramSVSort {
+
+        public DoWhileLoopSort() {
+            super(new Name("DoWhileLoop"));
+        }
+
+        @Override
+        protected boolean canStandFor(ProgramElement check, Services services) {
+            return (check instanceof Do);
         }
     }
 

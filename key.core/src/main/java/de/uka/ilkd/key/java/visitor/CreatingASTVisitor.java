@@ -291,13 +291,14 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
                 final Expression field = (Expression) changeList.get(1);
                 if (field instanceof ProgramVariable) {
                     addChild(new FieldReference((ProgramVariable) field,
-                        (ReferencePrefix) changeList.get(0), pi));
+                        (ReferencePrefix) changeList.get(0), pi, x.isSimpleName()));
                 } else {
                     addChild(new FieldReference(((FieldReference) field).getProgramVariable(),
-                        (ReferencePrefix) changeList.get(0), pi));
+                        (ReferencePrefix) changeList.get(0), pi, x.isSimpleName()));
                 }
             } else {
-                addChild(new FieldReference((ProgramVariable) changeList.get(0), null, pi));
+                addChild(new FieldReference((ProgramVariable) changeList.get(0), null, pi,
+                    x.isSimpleName()));
             }
             changed();
         } else {
