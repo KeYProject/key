@@ -5,6 +5,21 @@ plugins {
 
 description = "Management of larger verification with KeY."
 
+checkerFramework {
+    if(System.getProperty("ENABLE_NULLNESS")) {
+        checkers = [
+                "org.checkerframework.checker.nullness.NullnessChecker",
+        ]
+        extraJavacArgs = [
+                "-AonlyDefs=^org\\.key_project\\.proofmanagement",
+                "-Astubs=$rootDir/key.util/src/main/checkerframework",
+                "-Xmaxerrs", "10000",
+                "-AstubNoWarnIfNotFound",
+                "-Aversion",
+        ]
+    }
+}
+
 dependencies {
     implementation project(':key.core')
     implementation project(':key.ui')
