@@ -369,7 +369,7 @@ public class WindowUserInterfaceControlF extends DefaultUserInterfaceControl
             if (!isAtLeastOneMacroRunning()) {
                 resetStatus(this);
             }
-            ApplyStrategyInfo<Proof, Goal> result = applyStrategyInfo(info);
+            ApplyStrategyInfo<Goal> result = applyStrategyInfo(info);
 
             final Proof proof = (Proof) info.getProof();
             if (proof != null && !proof.isDisposed() && !proof.closed()
@@ -444,8 +444,8 @@ public class WindowUserInterfaceControlF extends DefaultUserInterfaceControl
     }
 
     @SuppressWarnings("unchecked")
-    private static ApplyStrategyInfo<Proof, Goal> applyStrategyInfo(TaskFinishedInfo info) {
-        return (ApplyStrategyInfo<Proof, Goal>) info.getResult();
+    private static ApplyStrategyInfo<Goal> applyStrategyInfo(TaskFinishedInfo info) {
+        return (ApplyStrategyInfo<Goal>) info.getResult();
     }
 
     /**
