@@ -27,6 +27,7 @@ import org.key_project.prover.strategy.costbased.RuleAppCost;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
+@SuppressWarnings("nullness")
 public class TestGenMacro extends StrategyProofMacro {
     public final int unwindLimit;
 
@@ -56,7 +57,7 @@ public class TestGenMacro extends StrategyProofMacro {
     @Override
     @Nullable
     public String getCategory() {
-        return null;
+        return "";
     }
 }
 

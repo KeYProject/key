@@ -31,6 +31,7 @@ import static de.uka.ilkd.key.testgen.Constants.*;
 import static de.uka.ilkd.key.testgen.ReflectionClassCreator.*;
 import static de.uka.ilkd.key.testgen.TestCaseGenerator.getTypeName;
 
+@SuppressWarnings("nullness")
 public class OracleGenerator {
     private static final Logger LOGGER = LoggerFactory.getLogger(OracleGenerator.class);
 

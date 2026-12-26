@@ -79,7 +79,7 @@ public class ValueInjector {
      * @return a static reference to the default converter.
      * @see #createDefault()
      */
-    public static ValueInjector getInstance() {
+    public static @NonNull ValueInjector getInstance() {
         if (instance == null) {
             instance = createDefault();
         }
@@ -92,7 +92,7 @@ public class ValueInjector {
      *
      * @return a fresh instance
      */
-    public static ValueInjector createDefault() {
+    public static @NonNull ValueInjector createDefault() {
         ValueInjector vi = new ValueInjector();
         vi.addConverter(Integer.class, String.class, Integer::parseInt);
         vi.addConverter(Long.class, String.class, Long::parseLong);
@@ -303,7 +303,7 @@ public class ValueInjector {
         }
     }
 
-    public <T> T convert(Object val, Class<T> type)
+    public <T> T convert(@NonNull Object val, Class<T> type)
             throws NoSpecifiedConverterException, ConversionException {
         @SuppressWarnings("unchecked")
         var converter = (Converter<T, Object>) getConverter(type, val.getClass());
@@ -329,7 +329,7 @@ public class ValueInjector {
         converters.put(new ConverterKey<>(arg, ret), conv);
     }
 
-    public <R, T> void addConverter(Converter<R, T> conv) {
+    public <R, T> void addConverter(@NonNull Converter<R, T> conv) {
         var m = conv.getClass().getMethods()[0];
         converters.put(new ConverterKey<>(m.getReturnType(), m.getParameterTypes()[0]), conv);
     }
@@ -359,7 +359,7 @@ public class ValueInjector {
     }
 
     @Override
-    public String toString() {
+    public @NonNull String toString() {
         return "%s(%s)".formatted(
             getClass().getName(),
             converters.keySet().stream().map(Record::toString).collect(Collectors.joining(",\n")));

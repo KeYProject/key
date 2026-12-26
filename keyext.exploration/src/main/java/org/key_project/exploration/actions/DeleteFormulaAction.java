@@ -17,6 +17,7 @@ import org.key_project.prover.sequent.PosInOccurrence;
 /**
  * Action for the user to visually delete formulas from the sequent (using hide)
  */
+@SuppressWarnings("nullness")
 public class DeleteFormulaAction extends ExplorationAction {
 
     private final PosInSequent posInSeq;

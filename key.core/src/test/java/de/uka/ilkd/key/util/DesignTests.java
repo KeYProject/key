@@ -31,6 +31,7 @@ import org.slf4j.LoggerFactory;
 /**
  * This class tests, if design principles have been hurt. Therefore, it makes use of reflection.
  */
+@SuppressWarnings("nullness")
 public class DesignTests {
 
     private static final Path BINARY_PATH;

@@ -14,6 +14,8 @@ import org.key_project.prover.strategy.costbased.feature.StableCost;
 import org.key_project.prover.strategy.costbased.feature.helper.arith.Monomial;
 import org.key_project.prover.strategy.costbased.termProjection.ProjectionToTerm;
 
+import org.jspecify.annotations.NonNull;
+
 @StableCost
 public class MonomialColumnOp extends AbstractDividePolynomialsProjection {
 
@@ -28,7 +30,8 @@ public class MonomialColumnOp extends AbstractDividePolynomialsProjection {
     }
 
     @Override
-    protected Term divide(Monomial numerator, BigInteger denominator, Services services) {
+    protected @NonNull Term divide(@NonNull Monomial numerator, @NonNull BigInteger denominator,
+            @NonNull Services services) {
         final BigInteger newRightCoeff =
             Monomial.divide(numerator.getCoefficient(), denominator);
         return JMonomial.toTerm(numerator.setCoefficient(newRightCoeff), services);

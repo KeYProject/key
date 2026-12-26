@@ -13,6 +13,7 @@ import de.uka.ilkd.key.rule.inst.SVInstantiations;
 import org.key_project.logic.op.sv.SchemaVariable;
 import org.key_project.util.collection.ImmutableList;
 
+
 /**
  * converts a for-loop to a while loop. Invariant and other rules cannot be performed on for but
  * only on while loops.

@@ -16,6 +16,7 @@ import org.key_project.logic.Name;
 import org.key_project.logic.op.sv.SchemaVariable;
 
 import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
+import org.jspecify.annotations.NonNull;
 
 /// Deprecated command for adding formulas as axioms to the proof.
 /// This is an alias for the `assume` command and should not be used in new scripts.
@@ -35,7 +36,7 @@ public class AxiomCommand extends AssumeCommand {
     private static final Name TACLET_NAME = new Name("cut");
 
     @Override
-    public String getName() {
+    public @NonNull String getName() {
         return "axiom";
     }
 
@@ -53,6 +54,7 @@ public class AxiomCommand extends AssumeCommand {
         state().getFirstOpenAutomaticGoal().apply(app);
     }
 
+    @SuppressWarnings("initialization")
     public static class FormulaParameter {
         @Argument
         public @MonotonicNonNull JTerm formula;

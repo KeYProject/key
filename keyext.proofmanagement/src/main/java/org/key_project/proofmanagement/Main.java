@@ -15,6 +15,7 @@ import org.key_project.proofmanagement.io.LogLevel;
 import org.key_project.proofmanagement.io.ProofBundleHandler;
 import org.key_project.proofmanagement.merge.ProofBundleMerger;
 
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import picocli.CommandLine;
 import picocli.CommandLine.Command;
@@ -236,7 +237,8 @@ public final class Main {
         new CommandLine(new Main()).execute(args);
     }
 
-    private static void generateReport(CheckerData globalResult, Path reportPath) {
+    private static void generateReport(@NonNull CheckerData globalResult,
+            @NonNull Path reportPath) {
         try {
             HTMLReport.print(globalResult, reportPath);
         } catch (IOException e) {

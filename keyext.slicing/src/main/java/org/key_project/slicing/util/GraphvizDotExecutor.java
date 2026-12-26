@@ -17,6 +17,7 @@ import javax.swing.*;
 import org.key_project.slicing.SlicingSettings;
 import org.key_project.slicing.SlicingSettingsProvider;
 
+import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -103,7 +104,7 @@ public class GraphvizDotExecutor extends SwingWorker<GraphvizResult, Void> {
     }
 
     @Override
-    protected GraphvizResult doInBackground() {
+    protected @NonNull GraphvizResult doInBackground() {
         SlicingSettings ss = SlicingSettingsProvider.getSlicingSettings();
         Process process = null;
         try {

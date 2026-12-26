@@ -98,7 +98,8 @@ public class HelperClassForTests {
                 ProofSettings.DEFAULT_SETTINGS.getStrategySettings().getActiveStrategyProperties();
         }
 
-        return props.get(StrategyProperties.OSS_OPTIONS_KEY).equals(StrategyProperties.OSS_ON);
+        return Objects.equals(props.get(StrategyProperties.OSS_OPTIONS_KEY),
+            StrategyProperties.OSS_ON);
     }
 
     /**
@@ -193,7 +194,7 @@ public class HelperClassForTests {
                 IObserverFunction target =
                     CollectionUtil.search(targets,
                         element -> targetName.equals(element.toString()));
-                // Assert.assertNotNull(target);
+                assert target != null;
                 // Find first contract.
                 ImmutableSet<Contract> contracts =
                     environment.getSpecificationRepository().getContracts(containerKJT, target);
@@ -277,11 +278,12 @@ public class HelperClassForTests {
                 element -> methodFullName.equals(element.getFullName()));
         }
         // Assert.assertNotNull(pm);
-        return pm;
+        return Objects.requireNonNull(pm);
     }
 
     public static Services createServices(Path keyFile) {
-        return HelperClassForTests.parse(keyFile).getFirstProof().getServices();
+        Proof proof = HelperClassForTests.parse(keyFile).getFirstProof();
+        return Objects.requireNonNull(proof).getServices();
     }
 
     public static Services createServices() {
@@ -301,7 +303,7 @@ public class HelperClassForTests {
 
     @SuppressWarnings("unchecked") // reflection cannot be checked statically; callers declare the
     // expected type via the type parameter
-    public static <T> T get(Object o, String fieldName)
+    public static <T> @Nullable T get(Object o, String fieldName)
             throws NoSuchFieldException, IllegalAccessException {
         final Field field = field(o, fieldName);
         return (T) field.get(o);

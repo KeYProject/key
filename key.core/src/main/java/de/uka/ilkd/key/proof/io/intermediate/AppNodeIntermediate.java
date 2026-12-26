@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.proof.io.intermediate;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * Node in an intermediate proof representation storing a rule application.
  *
@@ -11,14 +13,14 @@ package de.uka.ilkd.key.proof.io.intermediate;
  */
 public class AppNodeIntermediate extends NodeIntermediate {
 
-    private AppIntermediate ruleApp = null;
+    private @Nullable AppIntermediate ruleApp = null;
     private boolean interactiveRuleApplication = false;
     /** Signals that this app has been triggered by a proof script. */
     private boolean scriptRuleApplication = false;
     /** user-provided notes for the node */
-    private String notes = null;
+    private @Nullable String notes = null;
 
-    public AppIntermediate getIntermediateRuleApp() {
+    public @Nullable AppIntermediate getIntermediateRuleApp() {
         return ruleApp;
     }
 
@@ -46,7 +48,7 @@ public class AppNodeIntermediate extends NodeIntermediate {
         this.notes = notes;
     }
 
-    public String getNotes() {
+    public @Nullable String getNotes() {
         return notes;
     }
 }

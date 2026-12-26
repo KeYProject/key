@@ -47,6 +47,7 @@ import static org.junit.jupiter.api.Assertions.*;
  *
  * @author Mattias Ulbrich
  */
+@SuppressWarnings("nullness")
 public abstract class ParserExceptionTest {
 
     /*

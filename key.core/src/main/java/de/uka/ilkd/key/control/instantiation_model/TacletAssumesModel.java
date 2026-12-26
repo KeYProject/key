@@ -28,13 +28,9 @@ import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.parsing.Position;
 import org.key_project.util.parsing.RecognitionException;
 
+import org.jspecify.annotations.Nullable;
+
 public class TacletAssumesModel extends DefaultComboBoxModel<AssumesFormulaInstantiation> {
-
-    /**
-     * generated UID
-     */
-    private static final long serialVersionUID = -5388696072469119661L;
-
     private static final AssumesFormulaInstantiation manualTextIF =
         new AssumesFormulaInstantiation() {
 
@@ -44,7 +40,7 @@ public class TacletAssumesModel extends DefaultComboBoxModel<AssumesFormulaInsta
             }
 
             @Override
-            public SequentFormula getSequentFormula() {
+            public @Nullable SequentFormula getSequentFormula() {
                 return null;
             }
         };

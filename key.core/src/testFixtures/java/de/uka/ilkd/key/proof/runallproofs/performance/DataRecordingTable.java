@@ -10,6 +10,8 @@ import java.io.FileOutputStream;
 import java.io.PrintWriter;
 import java.nio.charset.StandardCharsets;
 
+import org.jspecify.annotations.NonNull;
+
 /**
  * A table in which data is stored during a {@link RunAllProofsTestWithComputeCostProfiling} test
  * run.
@@ -20,7 +22,7 @@ public class DataRecordingTable implements AutoCloseable {
      * @param description
      *        A description of the data stored in the table.
      */
-    DataRecordingTable(File location, String[] columns, String description) {
+    DataRecordingTable(@NonNull File location, String @NonNull [] columns, String description) {
         this.location = location;
         this.columns = columns;
 
@@ -44,7 +46,7 @@ public class DataRecordingTable implements AutoCloseable {
         }
     }
 
-    private final PrintWriter w;
+    private final @NonNull PrintWriter w;
 
     @Override
     public void close() {
@@ -57,12 +59,12 @@ public class DataRecordingTable implements AutoCloseable {
     /**
      * The file to which the recorded data is written.
      */
-    final File location;
+    final @NonNull File location;
 
     /**
      * The table columns.
      */
-    final String[] columns;
+    final String @NonNull [] columns;
 
     public void writeComment(String comment) {
         w.println("# " + comment);
@@ -72,7 +74,7 @@ public class DataRecordingTable implements AutoCloseable {
      * Write a row to the table file. Column entries are specified via map, which maps: columnName
      * -> columnValue
      */
-    public void writeRow(Object... lineData) {
+    public void writeRow(Object @NonNull... lineData) {
         if (lineData.length != columns.length) {
             throw new RuntimeException(
                 "Incorrect number of column values specified.\n" + "Expected: " + columns.length

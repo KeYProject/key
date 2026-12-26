@@ -142,11 +142,12 @@ public class ApplyStrategy extends DefaultProver<Goal> {
     }
 
 
-    private ProofTreeListener prepareStrategy(Proof proof, ImmutableList<Goal> goals, int maxSteps,
+    private @NonNull ProofTreeListener prepareStrategy(@NonNull Proof proof,
+            ImmutableList<Goal> goals, int maxSteps,
             long timeout) {
         ProofTreeListener treeListener = new ProofTreeAdapter() {
             @Override
-            public void proofGoalsAdded(ProofTreeEvent e) {
+            public void proofGoalsAdded(@NonNull ProofTreeEvent e) {
                 Iterable<Goal> newGoals = e.getGoals();
                 // Check for a closed goal ...
                 if (!newGoals.iterator().hasNext()) {

@@ -18,6 +18,7 @@ import org.key_project.exploration.ProofExplorationService;
  * @author Sarah Grebing
  * @version 1 (24.05.18)
  */
+@SuppressWarnings("nullness")
 public class AddFormulaToSuccedentAction extends ExplorationAction {
     public AddFormulaToSuccedentAction() {
         this(MainWindow.getInstance());

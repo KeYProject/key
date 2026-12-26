@@ -29,6 +29,8 @@ import de.uka.ilkd.key.testgen.smt.counterexample.AbstractSideProofCounterExampl
 
 import org.key_project.prover.sequent.Sequent;
 
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -41,7 +43,7 @@ public class CounterExampleAction extends MainWindowAction implements PropertyCh
     private static final String TOOLTIP_EXTRA = ". Install Z3 to enable this functionality!";
     private boolean haveZ3CE = false;
 
-    public CounterExampleAction(MainWindow mainWindow) {
+    public CounterExampleAction(@NonNull MainWindow mainWindow) {
         super(mainWindow);
         setName(NAME);
         setTooltip(TOOLTIP);
@@ -147,7 +149,7 @@ public class CounterExampleAction extends MainWindowAction implements PropertyCh
     public static class NoMainWindowCounterExampleGenerator
             extends AbstractSideProofCounterExampleGenerator {
         @Override
-        protected SolverLauncherListener createSolverListener(DefaultSMTSettings settings,
+        protected @NonNull SolverLauncherListener createSolverListener(DefaultSMTSettings settings,
                 Proof proof) {
             return new SolverListener(settings, proof);
         }
@@ -173,7 +175,7 @@ public class CounterExampleAction extends MainWindowAction implements PropertyCh
         }
 
         @Override
-        protected Void doInBackground() throws Exception {
+        protected @Nullable Void doInBackground() throws Exception {
             final NoMainWindowCounterExampleGenerator generator =
                 new NoMainWindowCounterExampleGenerator();
             generator.searchCounterExample(getMediator().getUI(), oldProof, oldSequent);

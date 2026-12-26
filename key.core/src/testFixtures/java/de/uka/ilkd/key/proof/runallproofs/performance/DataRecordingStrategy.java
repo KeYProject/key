@@ -25,12 +25,13 @@ import org.jspecify.annotations.NonNull;
  */
 class DataRecordingStrategy extends JavaCardDLStrategy {
 
-    final FunctionPerformanceData computeCostData;
-    final FunctionPerformanceData instantiateAppData;
+    final @NonNull FunctionPerformanceData computeCostData;
+    final @NonNull FunctionPerformanceData instantiateAppData;
 
-    final DataRecordingTestFile dataRecordingTestFile;
+    final @NonNull DataRecordingTestFile dataRecordingTestFile;
 
-    DataRecordingStrategy(Proof proof, DataRecordingTestFile dataRecordingTestFile) {
+    DataRecordingStrategy(@NonNull Proof proof,
+            @NonNull DataRecordingTestFile dataRecordingTestFile) {
         super(proof, proof.getInitConfig().getSettings().getStrategySettings()
                 .getActiveStrategyProperties());
         this.dataRecordingTestFile = dataRecordingTestFile;

@@ -16,6 +16,7 @@ import de.uka.ilkd.key.logic.op.ProgramVariable;
 import org.jspecify.annotations.NonNull;
 
 
+
 public class FieldReference extends VariableReference
         implements MemberReference, ReferenceSuffix, TypeReferenceContainer {
 

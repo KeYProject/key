@@ -24,6 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
  *
  * @author Martin Hentschel
  */
+@SuppressWarnings("nullness")
 public class TestNodePreorderIterator {
     /**
      * Tests a tree of {@link Node}s with three levels after root.

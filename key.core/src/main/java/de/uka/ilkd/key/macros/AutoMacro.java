@@ -26,6 +26,8 @@ import org.key_project.prover.sequent.PosInOccurrence;
 import org.key_project.prover.strategy.Strategy;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
+
 
 /**
  * The macro {@link AutoMacro} is a customizable {@link ProofMacro} for use in proof scripts. It is
@@ -85,7 +87,7 @@ public class AutoMacro extends StrategyProofMacro {
     private boolean onlyHumanReadable = true;
 
     @Override
-    public String getCategory() {
+    public @Nullable String getCategory() {
         // This is only meant for proof scripting
         return null;
     }

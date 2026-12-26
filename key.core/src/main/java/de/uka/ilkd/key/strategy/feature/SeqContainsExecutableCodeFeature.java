@@ -19,10 +19,12 @@ import org.key_project.prover.strategy.costbased.feature.Feature;
 import org.key_project.prover.strategy.costbased.termfeature.BinaryTermFeature;
 import org.key_project.prover.strategy.costbased.termfeature.TermFeature;
 
+import org.jspecify.annotations.NonNull;
+
 
 public class SeqContainsExecutableCodeFeature extends BinaryFeature {
 
-    private final TermFeature tf;
+    private final @NonNull TermFeature tf;
 
     private SeqContainsExecutableCodeFeature(boolean considerQueries) {
         if (considerQueries) {
@@ -44,7 +46,7 @@ public class SeqContainsExecutableCodeFeature extends BinaryFeature {
                 || containsExec(goal.sequent().antecedent().iterator(), mState, services);
     }
 
-    private boolean containsExec(Iterator<SequentFormula> it, MutableState mState,
+    private boolean containsExec(@NonNull Iterator<SequentFormula> it, MutableState mState,
             Services services) {
         while (it.hasNext()) {
             if (tf.compute(it.next().formula(), mState, services)

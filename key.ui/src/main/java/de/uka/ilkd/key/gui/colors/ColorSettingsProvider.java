@@ -20,6 +20,8 @@ import de.uka.ilkd.key.gui.MainWindow;
 import de.uka.ilkd.key.gui.settings.SettingsProvider;
 import de.uka.ilkd.key.gui.settings.SimpleSettingsPanel;
 
+import org.jspecify.annotations.NonNull;
+
 /**
  * @author Alexander Weigl
  * @version 1 (10.05.19)
@@ -37,12 +39,12 @@ public class ColorSettingsProvider extends SimpleSettingsPanel implements Settin
     }
 
     @Override
-    public String getDescription() {
+    public @NonNull String getDescription() {
         return "Colors";
     }
 
     @Override
-    public JPanel getPanel(MainWindow window) {
+    public @NonNull JPanel getPanel(MainWindow window) {
         List<ColorPropertyData> properties = ColorSettings.getInstance().getProperties()
                 .map(it -> new ColorPropertyData(it, it.getLightValue(), it.getDarkValue()))
                 .collect(Collectors.toList());
@@ -63,7 +65,7 @@ public class ColorSettingsProvider extends SimpleSettingsPanel implements Settin
 
         tblColors.setDefaultRenderer(Color.class, new DefaultTableCellRenderer() {
             @Override
-            public Component getTableCellRendererComponent(JTable table, Object value,
+            public @NonNull Component getTableCellRendererComponent(JTable table, Object value,
                     boolean isSelected, boolean hasFocus, int row, int column) {
                 Color c = (Color) value;
                 String s = ColorSettings.toHex(c);
@@ -73,7 +75,7 @@ public class ColorSettingsProvider extends SimpleSettingsPanel implements Settin
                 return lbl;
             }
 
-            private Icon drawRect(Color c, int size) {
+            private @NonNull Icon drawRect(Color c, int size) {
                 /*
                  * Not sure if the alpha channel is used. Highlights seem to be blended correctly
                  * even if the color is not transparent at all. However, make sure to use ARGB to
@@ -118,7 +120,7 @@ public class ColorSettingsProvider extends SimpleSettingsPanel implements Settin
         }
 
         @Override
-        public String getColumnName(int column) {
+        public @NonNull String getColumnName(int column) {
             return COLUMNS[column];
         }
 
@@ -142,7 +144,7 @@ public class ColorSettingsProvider extends SimpleSettingsPanel implements Settin
         }
 
         @Override
-        public void setValueAt(Object aValue, int rowIndex, int columnIndex) {
+        public void setValueAt(@NonNull Object aValue, int rowIndex, int columnIndex) {
             if (columnIndex == 2) {
                 colorData.get(rowIndex).lightColor = ColorSettings.fromHex(aValue.toString());
             } else {
@@ -211,14 +213,15 @@ class HexColorCellEditor extends DefaultCellEditor {
         });
     }
 
-    public static HexColorCellEditor make() {
+    public static @NonNull HexColorCellEditor make() {
         JTextField field = new JTextField();
         field.setBorder(null);
         return new HexColorCellEditor(field);
     }
 
     @Override
-    public Component getTableCellEditorComponent(JTable table, Object value, boolean isSelected,
+    public @NonNull Component getTableCellEditorComponent(JTable table, Object value,
+            boolean isSelected,
             int row, int column) {
         Component txt = super.getTableCellEditorComponent(table, ColorSettings.toHex((Color) value),
             isSelected, row, column);

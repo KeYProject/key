@@ -15,6 +15,8 @@ import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
+import org.jspecify.annotations.NonNull;
+
 /**
  * Operator base class.
  *
@@ -57,7 +59,7 @@ public abstract class Operator extends JavaNonTerminalProgramElement
      *        hand side, the second as right hand side), Comments
      *
      */
-    protected Operator(ExtList children) {
+    protected Operator(@NonNull ExtList children) {
         super(children);
         this.children =
             ImmutableList.asArray(children.collect(Expression.class));
@@ -110,7 +112,7 @@ public abstract class Operator extends JavaNonTerminalProgramElement
      * @return true, if {@code a} has a higher priority (a lower precendence value) than b.
      */
 
-    public static boolean precedes(Operator a, Operator b) {
+    public static boolean precedes(@NonNull Operator a, @NonNull Operator b) {
         return a.getPrecedence() < b.getPrecedence();
     }
 
@@ -130,7 +132,7 @@ public abstract class Operator extends JavaNonTerminalProgramElement
         return true;
     }
 
-    public SourceElement getFirstElement() {
+    public @NonNull SourceElement getFirstElement() {
         return switch (getNotation()) {
             case INFIX, POSTFIX -> children.get(0).getFirstElement();
             default -> this;
@@ -138,14 +140,14 @@ public abstract class Operator extends JavaNonTerminalProgramElement
     }
 
     @Override
-    public SourceElement getFirstElementIncludingBlocks() {
+    public @NonNull SourceElement getFirstElementIncludingBlocks() {
         return switch (getNotation()) {
             case INFIX, POSTFIX -> children.get(0).getFirstElementIncludingBlocks();
             default -> this;
         };
     }
 
-    public SourceElement getLastElement() {
+    public @NonNull SourceElement getLastElement() {
         return switch (getNotation()) {
             case INFIX, PREFIX -> children.get(getArity() - 1).getLastElement();
             default -> this;
@@ -171,7 +173,7 @@ public abstract class Operator extends JavaNonTerminalProgramElement
      * @exception ArrayIndexOutOfBoundsException
      *            if <tt>index</tt> is out of bounds
      */
-    public ProgramElement getChildAt(int index) {
+    public @NonNull ProgramElement getChildAt(int index) {
         if (children != null) {
             return children.get(index);
         }
@@ -198,7 +200,7 @@ public abstract class Operator extends JavaNonTerminalProgramElement
      * @exception ArrayIndexOutOfBoundsException if <tt>index</tt> is out of bounds.
      */
 
-    public Expression getExpressionAt(int index) {
+    public @NonNull Expression getExpressionAt(int index) {
         if (children != null) {
             return children.get(index);
         }
@@ -218,11 +220,11 @@ public abstract class Operator extends JavaNonTerminalProgramElement
     /**
      * overriden from JavaProgramElement.
      */
-    public String reuseSignature(Services services, ExecutionContext ec) {
+    public @NonNull String reuseSignature(Services services, ExecutionContext ec) {
         return super.reuseSignature(services, ec) + "("
             + services.getTypeConverter().getKeYJavaType(this, ec).getName() + ")";
     }
 
-    public abstract KeYJavaType getKeYJavaType(Services javaServ, ExecutionContext ec);
+    public abstract @NonNull KeYJavaType getKeYJavaType(Services javaServ, ExecutionContext ec);
 
 }

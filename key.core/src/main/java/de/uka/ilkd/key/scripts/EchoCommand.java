@@ -9,6 +9,7 @@ import de.uka.ilkd.key.scripts.meta.Argument;
 import de.uka.ilkd.key.scripts.meta.Documentation;
 
 import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
+import org.jspecify.annotations.NonNull;
 
 /**
  * A simple "echo" command for giving feedback to human observers during lengthy executions.
@@ -19,7 +20,7 @@ public class EchoCommand extends AbstractCommand {
     }
 
     @Override
-    public String getName() {
+    public @NonNull String getName() {
         return "echo";
     }
 
@@ -38,6 +39,7 @@ public class EchoCommand extends AbstractCommand {
             A simple "print" command for giving progress feedback to the
             human verfier during lengthy executions.
             """)
+    @SuppressWarnings("initialization")
     public static class Parameters {
         @Argument
         @Documentation("The message to be printed.")

@@ -46,6 +46,7 @@ import org.key_project.util.Properties;
 import org.key_project.util.Properties.Property;
 import org.key_project.util.collection.ImmutableList;
 
+import org.checkerframework.dataflow.qual.Pure;
 import org.jspecify.annotations.Nullable;
 
 import static org.key_project.prover.indexing.RuleAppIndexMode.INTERACTIVE;
@@ -119,7 +120,8 @@ public final class Goal implements ProofGoal<Goal> {
      */
     private Goal(Node node, RuleAppIndex ruleAppIndex,
             ImmutableList<RuleApp> appliedRuleApps,
-            @Nullable FormulaTagManager tagManager, RuleApplicationManager<Goal> ruleAppManager,
+            @Nullable FormulaTagManager tagManager,
+            @Nullable RuleApplicationManager<Goal> ruleAppManager,
             Properties strategyInfos, NamespaceSet localNamespace) {
         this.node = node;
         this.ruleAppIndex = ruleAppIndex.copy(this);
@@ -154,7 +156,10 @@ public final class Goal implements ProofGoal<Goal> {
      * @return {@code true} has applicable rules, {@code false} no rules are applicable.
      */
     public static boolean hasApplicableRules(Goal goal) {
-        return goal.getRuleAppManager().peekNext() != null;
+        final var appManager = goal.getRuleAppManager();
+        if (appManager == null)
+            return false;
+        return appManager.peekNext() != null;
     }
 
     /**
@@ -186,6 +191,7 @@ public final class Goal implements ProofGoal<Goal> {
         return ruleAppManager;
     }
 
+    @SuppressWarnings("nullness")
     public void setRuleAppManager(@Nullable RuleApplicationManager<Goal> manager) {
         if (ruleAppManager != null) {
             ruleAppIndex.setNewRuleListener(null);
@@ -203,6 +209,7 @@ public final class Goal implements ProofGoal<Goal> {
     /**
      * returns the referenced node
      */
+    @Pure
     public Node node() {
         return node;
     }
@@ -360,6 +367,7 @@ public final class Goal implements ProofGoal<Goal> {
      *
      * @return true, if is automatic
      */
+    @Pure
     public boolean isAutomatic() {
         return automatic;
     }
@@ -381,6 +389,7 @@ public final class Goal implements ProofGoal<Goal> {
      *
      * @return true iff this goal is linked to another node.
      */
+    @Pure
     public boolean isLinked() {
         return this.linkedGoal != null;
     }
@@ -393,7 +402,7 @@ public final class Goal implements ProofGoal<Goal> {
      *
      * @param linkedGoal The goal that this goal is linked to.
      */
-    public void setLinkedGoal(final Goal linkedGoal) {
+    public void setLinkedGoal(final @Nullable Goal linkedGoal) {
         this.linkedGoal = linkedGoal;
     }
 
@@ -498,7 +507,8 @@ public final class Goal implements ProofGoal<Goal> {
      * Rebuild all rule caches
      */
     public void clearAndDetachRuleAppIndex() {
-        getRuleAppManager().clearCache();
+        if (ruleAppManager != null)
+            ruleAppManager.clearCache();
         ruleAppIndex.clearAndDetachCache();
     }
 
@@ -518,12 +528,14 @@ public final class Goal implements ProofGoal<Goal> {
     public Goal clone(Node node) {
         Goal clone;
         if (node.sequent() != this.node.sequent()) {
-            clone = new Goal(node, ruleAppIndex, appliedRuleApps, null, ruleAppManager.copy(),
+            clone = new Goal(node, ruleAppIndex, appliedRuleApps, null,
+                ruleAppManager == null ? null : ruleAppManager.copy(),
                 strategyInfos.clone(), localNamespaces);
         } else {
             clone =
                 new Goal(node, ruleAppIndex, appliedRuleApps, getFormulaTagManager().copy(),
-                    ruleAppManager.copy(), strategyInfos.clone(), localNamespaces);
+                    ruleAppManager == null ? null : ruleAppManager.copy(),
+                    strategyInfos.clone(), localNamespaces);
         }
         clone.listeners = (List<GoalListener>) ((ArrayList<GoalListener>) listeners).clone();
         clone.automatic = this.automatic;
@@ -580,7 +592,7 @@ public final class Goal implements ProofGoal<Goal> {
             this.setNode(newNode);
             goalList = goalList.prepend(this);
         } else if (n > 1) { // this would also work for n ==1 but the above avoids unnecessary
-                            // creation of arrays
+            // creation of arrays
             Node[] newNode = new Node[n];
 
             for (int i = 0; i < n; i++) {

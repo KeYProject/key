@@ -43,6 +43,7 @@ import org.slf4j.LoggerFactory;
  * {@link SolverLauncherListener} instantiated. by
  * {@link #createSolverListener(DefaultSMTSettings, Proof)}.
  */
+@SuppressWarnings("nullness")
 public abstract class AbstractCounterExampleGenerator {
     private static final Logger LOGGER =
         LoggerFactory.getLogger(AbstractCounterExampleGenerator.class);

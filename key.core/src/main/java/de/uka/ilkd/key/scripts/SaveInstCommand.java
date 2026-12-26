@@ -16,6 +16,8 @@ import org.key_project.logic.op.Function;
 import org.key_project.logic.op.sv.SchemaVariable;
 import org.key_project.prover.rules.RuleApp;
 
+import org.jspecify.annotations.NonNull;
+
 /**
  * Special "Let" usually to be applied immediately after a manual rule application. Saves the
  * instantiation of a {@link SchemaVariable} by the last {@link TacletApp} into an abbreviation for
@@ -86,7 +88,7 @@ public class SaveInstCommand extends AbstractCommand {
     }
 
     @Override
-    public String getName() {
+    public @NonNull String getName() {
         return "saveInst";
     }
 }

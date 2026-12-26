@@ -14,6 +14,7 @@ import de.uka.ilkd.key.scripts.meta.Option;
 
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -80,10 +81,11 @@ public class TryCloseCommand extends AbstractCommand {
     }
 
     @Override
-    public String getName() {
+    public @NonNull String getName() {
         return "tryclose";
     }
 
+    @SuppressWarnings("initialization")
     public static class TryCloseArguments {
         @Option(value = "steps")
         @Documentation("The maximum number of proof steps to perform")
@@ -95,6 +97,6 @@ public class TryCloseCommand extends AbstractCommand {
 
         @Flag(value = "assertClosed")
         @Documentation("Fail the script if the target goal cannot be closed")
-        public Boolean assertClosed = false;
+        public @NonNull Boolean assertClosed = false;
     }
 }

@@ -19,6 +19,7 @@ import de.uka.ilkd.key.settings.Configuration;
 import de.uka.ilkd.key.settings.PathConfig;
 import de.uka.ilkd.key.settings.ProofIndependentSettings;
 
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -47,7 +48,7 @@ public class ColorSettings {
         Runtime.getRuntime().addShutdownHook(new Thread(this::save));
     }
 
-    public static ColorSettings getInstance() {
+    public static @NonNull ColorSettings getInstance() {
         if (INSTANCE == null) {
             if (Files.exists(SETTINGS_FILE_NEW)) {
                 try {
@@ -72,7 +73,7 @@ public class ColorSettings {
         return getInstance().createColorProperty(key, desc, light, dark);
     }
 
-    public static String toHex(Color c) {
+    public static @NonNull String toHex(@NonNull Color c) {
         int a = c.getAlpha();
         int r = c.getRed();
         int g = c.getGreen();
@@ -80,13 +81,13 @@ public class ColorSettings {
         return String.format("#%02X%02X%02X%02X", a, r, g, b);
     }
 
-    public static Color fromHex(String s) {
+    public static @NonNull Color fromHex(@NonNull String s) {
         long i = Long.decode(s);
         return new Color((int) ((i >> 16) & 0xFF), (int) ((i >> 8) & 0xFF), (int) (i & 0xFF),
             (int) ((i >> 24) & 0xFF));
     }
 
-    public static Color invert(Color c) {
+    public static @NonNull Color invert(@NonNull Color c) {
         return new Color(255 - c.getRed(), 255 - c.getGreen(), 255 - c.getBlue());
     }
 
@@ -238,7 +239,7 @@ public class ColorSettings {
             }
         }
 
-        public Color fromObject(@Nullable Object o) {
+        public @NonNull Color fromObject(@Nullable Object o) {
             return fromHex(o.toString());
         }
 

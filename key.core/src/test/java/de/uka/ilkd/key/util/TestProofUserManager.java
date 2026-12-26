@@ -24,6 +24,7 @@ import static org.junit.jupiter.api.Assertions.*;
  *
  * @author Martin Hentschel
  */
+@SuppressWarnings("nullness")
 public class TestProofUserManager {
     /**
      * Tests {@link ProofUserManager#addUser(Proof, KeYEnvironment, Object)}

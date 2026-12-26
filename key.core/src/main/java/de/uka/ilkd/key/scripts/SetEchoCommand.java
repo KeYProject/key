@@ -9,6 +9,7 @@ import de.uka.ilkd.key.scripts.meta.Argument;
 import de.uka.ilkd.key.scripts.meta.Documentation;
 
 import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
+import org.jspecify.annotations.NonNull;
 
 /**
  * An internal command to switch on/off echoing of executed commands.
@@ -23,7 +24,7 @@ public class SetEchoCommand extends AbstractCommand {
     }
 
     @Override
-    public String getName() {
+    public @NonNull String getName() {
         return "@echo";
     }
 
@@ -34,6 +35,7 @@ public class SetEchoCommand extends AbstractCommand {
         state().setEchoOn("on".equalsIgnoreCase(parameters.command));
     }
 
+    @SuppressWarnings("initialization")
     public static class Parameters {
         /**
          * The command: "on" or "off". Anything else defaults to "off".

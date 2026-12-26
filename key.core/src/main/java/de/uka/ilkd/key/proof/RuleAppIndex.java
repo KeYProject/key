@@ -43,7 +43,7 @@ public final class RuleAppIndex {
 
     private final BuiltInRuleAppIndex builtInRuleAppIndex;
 
-    private NewRuleListener ruleListener = null;
+    private @Nullable NewRuleListener ruleListener = null;
 
     private final NewRuleListener newRuleListener = new NewRuleListener() {
         public void ruleAdded(RuleApp taclet, PosInOccurrence pos) {

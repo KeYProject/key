@@ -19,6 +19,7 @@ import org.key_project.prover.strategy.costbased.feature.Feature;
 import org.key_project.prover.strategy.costbased.feature.StableCost;
 
 import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
+import org.jspecify.annotations.NonNull;
 
 /**
  * This feature checks that an equation is not applied to itself. This means that the focus of the
@@ -47,7 +48,7 @@ public class CheckApplyEqFeature extends BinaryTacletAppFeature {
         ;
     }
 
-    private boolean isNotSelfApplication(PosInOccurrence pos,
+    private boolean isNotSelfApplication(@NonNull PosInOccurrence pos,
             AssumesFormulaInstantiation assumesInstantiation) {
         if (!(assumesInstantiation instanceof AssumesFormulaInstSeq assumesFormulaInstSeq)
                 || assumesInstantiation.getSequentFormula() != pos.sequentFormula()

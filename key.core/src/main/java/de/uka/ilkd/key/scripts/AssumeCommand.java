@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.scripts;
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.TermFactory;
 import de.uka.ilkd.key.logic.op.SchemaVariableFactory;
@@ -29,6 +31,7 @@ import org.key_project.util.collection.ImmutableSet;
 
 import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
 import org.jspecify.annotations.NullMarked;
+
 
 /**
  * The assume statement for proof debugging purposes
@@ -79,9 +82,10 @@ public class AssumeCommand extends AbstractCommand {
         TacletApp app = NoPosTacletApp.createNoPosTacletApp(ASSUME_TACLET);
         SchemaVariable sv = app.uninstantiatedVars().iterator().next();
 
-        app = app.addCheckedInstantiation(sv, parameter.formula, state.getProof().getServices(),
+        app = app.addCheckedInstantiation(sv, parameter.formula,
+            Objects.requireNonNull(state).getProof().getServices(),
             true);
-        state.getFirstOpenAutomaticGoal().apply(app);
+        Objects.requireNonNull(state).getFirstOpenAutomaticGoal().apply(app);
     }
 
     @Documentation(category = "Control",
@@ -90,6 +94,7 @@ public class AssumeCommand extends AbstractCommand {
                 Can be used for debug and proof exploration purposes. Proof files for proofs with this command cannot
                 be reloaded.
                 """)
+    @SuppressWarnings("initialization")
     public static class FormulaParameter {
         @Argument
         @Documentation("The formula to be assumed.")

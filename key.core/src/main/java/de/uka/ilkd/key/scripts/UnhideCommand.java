@@ -21,6 +21,7 @@ import org.key_project.prover.sequent.Sequent;
 import org.key_project.util.collection.ImmutableList;
 
 import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
+import org.jspecify.annotations.NonNull;
 
 /**
  * Proof script command to insert formulas hidden earlier in the proof.
@@ -41,7 +42,7 @@ public class UnhideCommand extends AbstractCommand {
 
     private static final TacletFilter FILTER = new TacletFilter() {
         @Override
-        protected boolean filter(Taclet taclet) {
+        protected boolean filter(@NonNull Taclet taclet) {
             return taclet.name().toString().matches(INSERT_HIDDEN_PATTERN);
         }
     };
@@ -81,7 +82,7 @@ public class UnhideCommand extends AbstractCommand {
     }
 
     @Override
-    public String getName() {
+    public @NonNull String getName() {
         return "unhide";
     }
 
@@ -90,6 +91,7 @@ public class UnhideCommand extends AbstractCommand {
                 The unhide command re-inserts formulas that have been hidden earlier in the proof using the hide command.
                 It takes a sequent as parameter and re-inserts all formulas in this sequent that have been hidden earlier.
                 """)
+    @SuppressWarnings("initialization")
     public static class Parameters {
         @Documentation("The sequent containing the formulas to be re-inserted. Placeholders are allowed.")
         @Argument

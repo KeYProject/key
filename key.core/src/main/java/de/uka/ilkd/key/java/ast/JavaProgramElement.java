@@ -116,7 +116,7 @@ public abstract class JavaProgramElement extends JavaSourceElement implements Pr
     }
 
     @Override
-    public boolean equals(Object o) {
+    public boolean equals(@org.jspecify.annotations.Nullable Object o) {
         if (o == this) {
             return true;
         }

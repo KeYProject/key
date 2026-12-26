@@ -13,6 +13,7 @@ import org.key_project.prover.sequent.Sequent;
 import org.key_project.prover.sequent.SequentFormula;
 import org.key_project.util.StripedLruCache;
 
+
 /**
  * Caches whether a Term contains a modality operation.
  *

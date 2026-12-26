@@ -30,6 +30,7 @@ import de.uka.ilkd.key.testgen.smt.testgen.TestGenerationLifecycleListener;
 
 import org.key_project.prover.engine.ProverTaskListener;
 
+@SuppressWarnings("nullness")
 public record TestgenFacade(TestGenerationSettings settings) {
     public static Callable<Boolean> generateTestcasesTask(KeYEnvironment<?> env, Proof proof,
             TestGenerationSettings settings,

@@ -8,6 +8,8 @@ import de.uka.ilkd.key.speclang.njml.JmlParser;
 
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NonNull;
+
 /**
  * A JML field or local variable (!) declaration (ghost or model) in textual form. For simiplicity,
  * at the moment this class is also used for local variable declarations, which has the caveat that
@@ -30,7 +32,7 @@ public final class TextualJMLFieldDecl extends TextualJMLConstruct {
     }
 
 
-    public JmlParser.Field_declarationContext getDecl() {
+    public JmlParser.@NonNull Field_declarationContext getDecl() {
         return decl;
     }
 
@@ -50,7 +52,7 @@ public final class TextualJMLFieldDecl extends TextualJMLConstruct {
 
 
     @Override
-    public boolean equals(Object o) {
+    public boolean equals(@org.jspecify.annotations.Nullable Object o) {
         if (!(o instanceof TextualJMLFieldDecl fd)) {
             return false;
         }

@@ -79,6 +79,7 @@ import static org.key_project.logic.op.Function.FunctionKind.SKOLEM;
  *
  * @author Dominic Scheurer
  */
+@SuppressWarnings("nullness")
 public class MergeRuleUtils {
     private static final Logger LOGGER = LoggerFactory.getLogger(MergeRuleUtils.class);
 

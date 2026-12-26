@@ -24,6 +24,7 @@ import de.uka.ilkd.key.strategy.StrategyProperties;
 import org.key_project.prover.strategy.Strategy;
 import org.key_project.util.lookup.Property;
 
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 /// Configures proof settings and strategy properties.
@@ -160,15 +161,15 @@ public class SetCommand extends AbstractCommand {
 
         // (DS, 2020-04-08) This should not happen -- we already have a proof with that
         // strategy, there should be a factory for it.
-        assert false;
-        return null;
+        throw new RuntimeException("Not Implemented");
     }
 
     @Override
-    public String getName() {
+    public @NonNull String getName() {
         return "set";
     }
 
+    @SuppressWarnings("initialization")
     public static class Parameters {
 
         @Documentation("Enable/disable one-step simplification")

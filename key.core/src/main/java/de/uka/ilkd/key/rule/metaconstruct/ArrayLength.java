@@ -12,6 +12,8 @@ import de.uka.ilkd.key.rule.inst.SVInstantiations;
 
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NonNull;
+
 @TransformerMeta(name = "#lengthReference")
 public class ArrayLength extends ProgramTransformer {
 
@@ -26,8 +28,8 @@ public class ArrayLength extends ProgramTransformer {
     }
 
     @Override
-    public ProgramElement[] transform(ProgramElement pe, Services services,
-            SVInstantiations insts) {
+    public ProgramElement @NonNull [] transform(ProgramElement pe, @NonNull Services services,
+            @NonNull SVInstantiations insts) {
         return new ProgramElement[] { KeYJavaASTFactory.fieldReference(services, "length",
             (Expression) pe, insts.getExecutionContext()) };
     }

@@ -26,6 +26,7 @@ import org.key_project.prover.sequent.PosInOccurrence;
 import org.key_project.prover.sequent.Sequent;
 
 import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -40,7 +41,7 @@ public class MacroCommand extends AbstractCommand {
         super(Parameters.class);
     }
 
-    private static Map<String, ProofMacro> loadMacroMap() {
+    private static @NonNull Map<String, ProofMacro> loadMacroMap() {
         ServiceLoader<ProofMacro> loader = ServiceLoader.load(ProofMacro.class);
         Map<String, ProofMacro> result = new HashMap<>();
 
@@ -131,9 +132,10 @@ public class MacroCommand extends AbstractCommand {
      * @return
      * @throws ScriptException
      */
-    public static PosInOccurrence extractMatchingPio(
-            final Sequent sequent, final String matchRegEx,
-            final Services services) throws ScriptException {
+    public static @NonNull PosInOccurrence extractMatchingPio(
+            final @NonNull Sequent sequent,
+            final String matchRegEx,
+            final @NonNull Services services) throws ScriptException {
         PosInOccurrence pio = null;
         boolean matched = false;
 
@@ -165,7 +167,7 @@ public class MacroCommand extends AbstractCommand {
      * @param str The string to "clean up".
      * @return The original without spaces and line breaks.
      */
-    private static String formatTermString(String str) {
+    private static @NonNull String formatTermString(@NonNull String str) {
         return str //
                 .replace("\n", " ") //
                 .replace(" +", " ");
@@ -184,6 +186,7 @@ public class MacroCommand extends AbstractCommand {
                 * `macro "prop-split"`
                 * `macro "auto-pilot"`
                 """)
+    @SuppressWarnings("initialization")
     public static class Parameters {
         @Argument
         @Documentation("Macro name")
@@ -201,7 +204,7 @@ public class MacroCommand extends AbstractCommand {
         /** Variable macro parameters */
         @Documentation("Macro parameters, given as varargs with prefix 'arg_'. E.g. arg_param1=value1")
         @OptionalVarargs(as = String.class, prefix = "arg_")
-        public Map<String, String> instantiations = new HashMap<>();
+        public @NonNull Map<String, String> instantiations = new HashMap<>();
     }
 
 }

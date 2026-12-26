@@ -22,6 +22,8 @@ import de.uka.ilkd.key.proof.reference.ReferenceSearcher;
 import de.uka.ilkd.key.settings.GeneralSettings;
 import de.uka.ilkd.key.settings.ProofIndependentSettings;
 
+import org.jspecify.annotations.NonNull;
+
 /**
  * Status line button to indicate whether cached goals are present.
  *
@@ -38,14 +40,14 @@ public class ReferenceSearchButton extends JButton implements ActionListener, Ke
     /**
      * The mediator.
      */
-    private final KeYMediator mediator;
+    private final @NonNull KeYMediator mediator;
 
     /**
      * Construct a new button.
      *
      * @param mediator the mediator
      */
-    public ReferenceSearchButton(KeYMediator mediator) {
+    public ReferenceSearchButton(@NonNull KeYMediator mediator) {
         super("Proof Caching");
         this.mediator = mediator;
         mediator.addKeYSelectionListener(this);

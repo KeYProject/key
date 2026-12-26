@@ -7,13 +7,17 @@ package de.uka.ilkd.key.speclang.translation;
 import de.uka.ilkd.key.java.JavaInfo;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Resolves types occurring explicitly in specification expressions (e.g. as part of a static method
  * call MyClass.m()).
  */
 public final class SLTypeResolver extends SLExpressionResolver {
 
-    public SLTypeResolver(JavaInfo javaInfo, SLResolverManager manager, KeYJavaType specInClass) {
+    public SLTypeResolver(@NonNull JavaInfo javaInfo, @NonNull SLResolverManager manager,
+            @NonNull KeYJavaType specInClass) {
         super(javaInfo, manager, specInClass);
     }
 
@@ -25,7 +29,8 @@ public final class SLTypeResolver extends SLExpressionResolver {
 
 
     @Override
-    protected SLExpression doResolving(SLExpression receiver, String name, SLParameters parameters)
+    protected @Nullable SLExpression doResolving(@Nullable SLExpression receiver,
+            @NonNull String name, SLParameters parameters)
             throws SLTranslationException {
         KeYJavaType type = null;
         try {

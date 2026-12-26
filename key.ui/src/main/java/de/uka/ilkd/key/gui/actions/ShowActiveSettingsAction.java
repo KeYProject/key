@@ -18,6 +18,8 @@ import de.uka.ilkd.key.gui.smt.OptionContentNode;
 import de.uka.ilkd.key.settings.ProofIndependentSettings;
 import de.uka.ilkd.key.settings.ProofSettings;
 
+import org.jspecify.annotations.NonNull;
+
 /**
  * for debugging - opens a window with the settings from current Proof and the default settings
  */
@@ -33,7 +35,7 @@ public class ShowActiveSettingsAction extends MainWindowAction {
         showDialog();
     }
 
-    private ViewSettingsDialog showDialog() {
+    private @NonNull ViewSettingsDialog showDialog() {
         ProofSettings settings =
             (getMediator().getSelectedProof() == null) ? null
                     : getMediator().getSelectedProof().getSettings();
@@ -59,7 +61,7 @@ public class ShowActiveSettingsAction extends MainWindowAction {
     private class ViewSettingsDialog extends JDialog {
         private final JTree optionTree = new JTree();
 
-        public ViewSettingsDialog(TreeModel model, JComponent startComponent) {
+        public ViewSettingsDialog(@NonNull TreeModel model, JComponent startComponent) {
             super(mainWindow);
 
             optionTree.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));

@@ -17,6 +17,7 @@ import org.key_project.prover.strategy.costbased.feature.StableCost;
 import org.key_project.prover.strategy.costbased.feature.helper.arith.Monomial;
 import org.key_project.prover.strategy.costbased.termProjection.ProjectionToTerm;
 
+
 /**
  * Projection for dividing one monomial by another.
  */

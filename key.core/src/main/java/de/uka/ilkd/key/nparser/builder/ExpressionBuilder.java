@@ -68,18 +68,15 @@ import org.slf4j.LoggerFactory;
 public class ExpressionBuilder extends DefaultBuilder {
     public static final Logger LOGGER = LoggerFactory.getLogger(ExpressionBuilder.class);
 
-    public static final String NO_HEAP_EXPRESSION_BEFORE_AT_EXCEPTION_MESSAGE =
-        "Expecting select term before '@', not: ";
-
     /**
      * The current abbreviation used for resolving "@name" terms.
      */
-    private AbbrevMap abbrevMap;
+    private @Nullable AbbrevMap abbrevMap;
 
     /**
      * Altlast.
      */
-    private JTerm quantifiedArrayGuard;
+    private @Nullable JTerm quantifiedArrayGuard;
 
     /**
      * A list of terms, that are marked for having an already set heap.
@@ -188,7 +185,7 @@ public class ExpressionBuilder extends DefaultBuilder {
     @Override
     public JTerm visitParallel_term(JavaKeYParser.Parallel_termContext ctx) {
         List<JTerm> t = mapOf(ctx.elementary_update_term());
-        JTerm a = t.get(0);
+        JTerm a = t.getFirst();
         for (int i = 1; i < t.size(); i++) {
             a = getTermFactory().createTerm(UpdateJunctor.PARALLEL_UPDATE, a, t.get(i));
         }
@@ -1029,7 +1026,7 @@ public class ExpressionBuilder extends DefaultBuilder {
      * pm.name().toString().equals(kjt.getFullName() + "::" + mn)) { List<Term> arguments =
      * mapOf(suffix.attribute_or_query_suffix().result.args.argument()); Term[] args =
      * arguments.toArray(new Term[0]); return getJavaInfo().getStaticProgramMethodTerm(mn, args,
-     * kjt.getFullName()); } } } assert false; return null; }
+     * kjt.getFullName()); } } } throw new RuntimeException("Not Implemented"); }
      */
 
     @Override

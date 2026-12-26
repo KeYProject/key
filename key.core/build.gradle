@@ -455,3 +455,22 @@ tasks.register("testRAP", Test) {
 sourceSets.test.java.srcDirs(rapDir)
 
 sourcesJar.dependsOn(runAntlr4Jml, runAntlr4Key)
+
+
+checkerFramework {
+    if (System.getProperty("ENABLE_NULLNESS")) {
+        checkers = [
+                "org.checkerframework.checker.nullness.NullnessChecker",
+        ]
+        extraJavacArgs = [
+                "-AonlyDefs=^de\\.uka\\.ilkd\\.key\\.util(\\.*)?",
+                "-AassumeAssertionsAreEnabled",
+                "-AassumePureGetters",
+                "-AassumeInitialized",
+                "-Xmaxerrs", "10000",
+                "-Astubs=$rootDir/key.util/src/main/checkerframework${File.pathSeparatorChar}permit-nullness-assertion-exception.astub",
+                "-AstubNoWarnIfNotFound",
+                "-Aversion",
+        ]
+    }
+}

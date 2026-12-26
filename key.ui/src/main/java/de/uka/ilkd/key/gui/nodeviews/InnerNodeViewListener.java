@@ -9,6 +9,7 @@ import javax.swing.*;
 
 import de.uka.ilkd.key.pp.PosInSequent;
 
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -47,7 +48,7 @@ public class InnerNodeViewListener extends SequentViewListener<InnerNodeView> {
     }
 
     @Override
-    public void mouseClicked(MouseEvent me) {
+    public void mouseClicked(@NonNull MouseEvent me) {
         if (Math.abs(System.currentTimeMillis() - getLastPopupCloseTime()) >= POPUP_DELAY) {
             PosInSequent mousePos = getSequentView().getPosInSequent(me.getPoint());
             if (mousePos != null) {

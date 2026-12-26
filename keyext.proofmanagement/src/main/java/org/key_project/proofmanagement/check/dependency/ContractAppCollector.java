@@ -26,6 +26,8 @@ import org.key_project.proofmanagement.io.LogLevel;
 import org.key_project.proofmanagement.io.Logger;
 import org.key_project.util.collection.ImmutableSet;
 
+import org.jspecify.annotations.NonNull;
+
 import static org.key_project.proofmanagement.check.dependency.DependencyGraph.EdgeType.TERMINATION_INSENSITIVE;
 import static org.key_project.proofmanagement.check.dependency.DependencyGraph.EdgeType.TERMINATION_SENSITIVE;
 
@@ -77,7 +79,7 @@ public class ContractAppCollector extends NodeIntermediateWalker {
         this.logger = logger;
     }
 
-    public Map<String, DependencyGraph.EdgeType> getResult() {
+    public @NonNull Map<String, DependencyGraph.EdgeType> getResult() {
         return result;
     }
 
@@ -107,7 +109,7 @@ public class ContractAppCollector extends NodeIntermediateWalker {
      *
      * @param tacletApp the Taclet node to extract the contract from
      */
-    private void extractContractFromContractTaclet(TacletAppIntermediate tacletApp) {
+    private void extractContractFromContractTaclet(@NonNull TacletAppIntermediate tacletApp) {
         /*
          * With the current implementation in KeY, the name of the rule is always
          * Contract_axiom_for_m_in_C
@@ -185,7 +187,7 @@ public class ContractAppCollector extends NodeIntermediateWalker {
      *
      * @param biApp the builtin rule node to extract the contracts from
      */
-    private void extractContractsFromBuiltin(BuiltInAppIntermediate biApp) {
+    private void extractContractsFromBuiltin(@NonNull BuiltInAppIntermediate biApp) {
         // The string may still contain multiple contracts, syntax: contract1#contract2#...
         // split and add all
         SpecificationRepository specRepo = proof.getServices().getSpecificationRepository();

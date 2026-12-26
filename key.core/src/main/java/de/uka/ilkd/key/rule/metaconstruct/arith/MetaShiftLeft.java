@@ -10,6 +10,8 @@ import de.uka.ilkd.key.rule.metaconstruct.TransformerMeta;
 
 import org.key_project.logic.Name;
 
+import org.jspecify.annotations.NonNull;
+
 @TransformerMeta(name = "#ShiftLeft")
 public class MetaShiftLeft extends MetaShift {
 
@@ -18,7 +20,7 @@ public class MetaShiftLeft extends MetaShift {
     }
 
     @Override
-    protected BigInteger shiftOp(BigInteger left, BigInteger right) {
+    protected @NonNull BigInteger shiftOp(@NonNull BigInteger left, @NonNull BigInteger right) {
         return left.shiftLeft(right.intValue());
     }
 

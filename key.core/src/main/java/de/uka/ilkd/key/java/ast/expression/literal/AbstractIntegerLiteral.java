@@ -26,6 +26,7 @@ import de.uka.ilkd.key.ldt.IntegerLDT;
 import org.key_project.logic.Name;
 import org.key_project.util.ExtList;
 
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -47,7 +48,7 @@ public abstract non-sealed class AbstractIntegerLiteral extends Literal {
      * @param children
      *        the children of this AST element as KeY classes, may contain: Comments
      */
-    protected AbstractIntegerLiteral(ExtList children) {
+    protected AbstractIntegerLiteral(@NonNull ExtList children) {
         super(children);
     }
 
@@ -63,7 +64,7 @@ public abstract non-sealed class AbstractIntegerLiteral extends Literal {
     public abstract String getValueString();
 
     @Override
-    public boolean equals(Object o) {
+    public boolean equals(@org.jspecify.annotations.Nullable Object o) {
         if (o == this) {
             return true;
         }
@@ -74,7 +75,7 @@ public abstract non-sealed class AbstractIntegerLiteral extends Literal {
     }
 
     @Override
-    public String toString() {
+    public @NonNull String toString() {
         return getValueString();
     }
 
@@ -85,7 +86,7 @@ public abstract non-sealed class AbstractIntegerLiteral extends Literal {
     }
 
     @Override
-    public Name getLDTName() {
+    public @NonNull Name getLDTName() {
         return IntegerLDT.NAME;
     }
 
@@ -102,7 +103,7 @@ public abstract non-sealed class AbstractIntegerLiteral extends Literal {
      *         "0" is
      *         decimal too.
      */
-    public static boolean representsDecLiteral(String literalStr) {
+    public static boolean representsDecLiteral(@NonNull String literalStr) {
         if (literalStr.length() == 0) {
             throw new NumberFormatException(literalStr + "does not represent a number.");
         }

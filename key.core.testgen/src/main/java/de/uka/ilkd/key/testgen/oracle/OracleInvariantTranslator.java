@@ -23,6 +23,7 @@ import de.uka.ilkd.key.speclang.RepresentsAxiom;
 import org.key_project.logic.Name;
 import org.key_project.logic.sort.Sort;
 
+@SuppressWarnings("nullness")
 public record OracleInvariantTranslator(Services services) {
     public JTerm getInvariantTerm(Sort s) {
         JavaInfo info = services.getJavaInfo();

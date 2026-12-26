@@ -15,6 +15,8 @@ import de.uka.ilkd.key.nparser.builder.ExpressionBuilder;
 import org.key_project.prover.sequent.Sequent;
 
 import org.antlr.v4.runtime.ParserRuleContext;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -57,7 +59,7 @@ class ExprEvaluator extends JavaKeYParserBaseVisitor<Object> {
     }
 
     @Override
-    public Object visitInteger(IntegerContext ctx) {
+    public @NonNull Object visitInteger(@NonNull IntegerContext ctx) {
         return Integer.parseInt(ctx.getText());
     }
 
@@ -67,17 +69,17 @@ class ExprEvaluator extends JavaKeYParserBaseVisitor<Object> {
     }
 
     @Override
-    public Object visitDoubleLiteral(DoubleLiteralContext ctx) {
+    public @NonNull Object visitDoubleLiteral(@NonNull DoubleLiteralContext ctx) {
         return Double.parseDouble(ctx.getText());
     }
 
     @Override
-    public String visitString_literal(String_literalContext ctx) {
+    public @NonNull String visitString_literal(@NonNull String_literalContext ctx) {
         return trim(ctx.getText(), '"');
     }
 
     @Override
-    public Sequent visitSeq(SeqContext ctx) {
+    public @NonNull Sequent visitSeq(@NonNull SeqContext ctx) {
         var expressionBuilder =
             new ExpressionBuilder(state.getProof().getServices(), state.getCurrentNamespaces());
         expressionBuilder.setAbbrevMap(state.getAbbreviations());
@@ -90,7 +92,7 @@ class ExprEvaluator extends JavaKeYParserBaseVisitor<Object> {
     }
 
     @Override
-    public Object visitSimple_ident(Simple_identContext ctx) {
+    public @NonNull Object visitSimple_ident(Simple_identContext ctx) {
         return evaluateExpression(ctx);
     }
 
@@ -99,7 +101,7 @@ class ExprEvaluator extends JavaKeYParserBaseVisitor<Object> {
         return evaluateExpression(ctx);
     }
 
-    private Object evaluateExpression(ParserRuleContext ctx) {
+    private @NonNull Object evaluateExpression(@NonNull ParserRuleContext ctx) {
         var expressionBuilder =
             new ExpressionBuilder(state.getProof().getServices(), state.getCurrentNamespaces());
         expressionBuilder.setAbbrevMap(state.getAbbreviations());
@@ -111,7 +113,7 @@ class ExprEvaluator extends JavaKeYParserBaseVisitor<Object> {
     }
 
     @Override
-    protected Object aggregateResult(Object aggregate, Object nextResult) {
+    protected Object aggregateResult(Object aggregate, @Nullable Object nextResult) {
         return nextResult == null ? aggregate : nextResult;
     }
 }

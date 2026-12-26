@@ -31,7 +31,7 @@ public final class JMLInfoExtractor {
     /**
      * Checks whether "comment" is a JML comment containing "key". see bugreport #1166
      */
-    private static boolean checkFor(String key, String comment) {
+    private static boolean checkFor(@NonNull String key, @NonNull String comment) {
         return comment.contains(key) && MiscTools.isJMLComment(comment);
     }
 
@@ -39,7 +39,7 @@ public final class JMLInfoExtractor {
     /**
      * Checks whether one of the passed comments is a JML comment containing "key".
      */
-    private static boolean checkFor(String key, ImmutableList<Comment> coms) {
+    private static boolean checkFor(@NonNull String key, @NonNull ImmutableList<Comment> coms) {
         for (Comment c : coms) {
             if (checkFor(key, c.getText())) {
                 return true;
@@ -51,8 +51,8 @@ public final class JMLInfoExtractor {
     /**
      * Checks whether one of the passed comments is a JML comment containing "key" and not *bad*.
      */
-    private static boolean checkForNotContaining(String key, String bad,
-            ImmutableList<Comment> coms) {
+    private static boolean checkForNotContaining(@NonNull String key, @NonNull String bad,
+            @NonNull ImmutableList<Comment> coms) {
         for (Comment c : coms) {
             if (checkFor(key, c.getText()) && !c.getText().contains(bad)) {
                 return true;
@@ -166,7 +166,7 @@ public final class JMLInfoExtractor {
      * <p>
      * If t is not a reference type, false is returned.
      */
-    public static boolean isPureByDefault(KeYJavaType t) {
+    public static boolean isPureByDefault(@NonNull KeYJavaType t) {
         if (!(t.getJavaType() instanceof TypeDeclaration)) {
             return false;
         } else {
@@ -180,7 +180,7 @@ public final class JMLInfoExtractor {
      * <p>
      * If t is not a reference type, false is returned.
      */
-    public static boolean isStrictlyPureByDefault(KeYJavaType t) {
+    public static boolean isStrictlyPureByDefault(@NonNull KeYJavaType t) {
         if (!(t.getJavaType() instanceof TypeDeclaration)) {
             return false;
         } else {
@@ -195,7 +195,7 @@ public final class JMLInfoExtractor {
      * <p>
      * If t is not a reference type, false is returned.
      */
-    public static boolean isNullableByDefault(KeYJavaType t) {
+    public static boolean isNullableByDefault(@NonNull KeYJavaType t) {
         if (!(t.getJavaType() instanceof TypeDeclaration)) {
             return false;
         } else {
@@ -209,7 +209,7 @@ public final class JMLInfoExtractor {
      * @param td the type declaration
      * @return modifiers
      */
-    public static TypeDeclaration.JMLModifiers parseClass(TypeDeclaration td) {
+    public static TypeDeclaration.@NonNull JMLModifiers parseClass(@NonNull TypeDeclaration td) {
         var comments = getJMLComments(td);
 
         var pure = td.containsModifier(ModifierKind.JML_PURE);
@@ -243,7 +243,7 @@ public final class JMLInfoExtractor {
      * Returns true iff the <code>pos</code>-th parameter of the given method is declared "nullable"
      * (implicitly or explicitly).
      */
-    public static boolean parameterIsNullable(IProgramMethod pm, int pos) {
+    public static boolean parameterIsNullable(@NonNull IProgramMethod pm, int pos) {
         MethodDeclaration decl = pm.getMethodDeclaration();
         ParameterDeclaration pd = decl.getParameterDeclarationAt(pos);
 
@@ -269,7 +269,7 @@ public final class JMLInfoExtractor {
     }
 
 
-    public static boolean resultIsNullable(IProgramMethod pm) {
+    public static boolean resultIsNullable(@NonNull IProgramMethod pm) {
         MethodDeclaration decl = pm.getMethodDeclaration();
         boolean non_null = decl.containsModifier(ModifierKind.JML_NON_NULL);
         boolean nullable = decl.containsModifier(ModifierKind.JML_NULLABLE);
@@ -285,7 +285,7 @@ public final class JMLInfoExtractor {
     /**
      * Returns true iff the given method is specified "pure".
      */
-    public static boolean isPure(IProgramMethod pm) {
+    public static boolean isPure(@NonNull IProgramMethod pm) {
         return pm.getMethodDeclaration().getJmlModifiers().pure()
                 || isPureByDefault(pm.getContainerType());
     }
@@ -294,7 +294,7 @@ public final class JMLInfoExtractor {
     /**
      * Returns true iff the given method is specified "helper".
      */
-    public static boolean isHelper(IProgramMethod pm) {
+    public static boolean isHelper(@NonNull IProgramMethod pm) {
         return pm.getMethodDeclaration().getJmlModifiers().helper();
     }
 
@@ -302,7 +302,7 @@ public final class JMLInfoExtractor {
      * Returns true iff the given method is specified "strictly_pure" or the containing type is
      * specified so.
      */
-    public static boolean isStrictlyPure(IProgramMethod pm) {
+    public static boolean isStrictlyPure(@NonNull IProgramMethod pm) {
         return pm.getMethodDeclaration().getJmlModifiers().strictlyPure()
                 || isStrictlyPureByDefault(pm.getContainerType());
     }

@@ -25,6 +25,7 @@ import org.junit.jupiter.api.Test;
  *
  * @author Arne Keller
  */
+@SuppressWarnings("nullness")
 class TestEqualsModProofIrrelevancy {
     public static final Path testCaseDirectory =
         Objects.requireNonNull(FindResources.getTestCasesDirectory());

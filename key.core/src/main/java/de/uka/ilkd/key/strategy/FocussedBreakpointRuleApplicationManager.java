@@ -18,6 +18,7 @@ import org.key_project.prover.strategy.DelegationBasedRuleApplicationManager;
 import org.key_project.prover.strategy.RuleApplicationManager;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -63,7 +64,7 @@ public class FocussedBreakpointRuleApplicationManager
     }
 
     @Override
-    public Object clone() {
+    public @NonNull Object clone() {
         return new FocussedBreakpointRuleApplicationManager(delegate.copy(), breakpoint);
     }
 
@@ -78,8 +79,8 @@ public class FocussedBreakpointRuleApplicationManager
     }
 
     @Override
-    public void setGoal(Goal p_goal) {
-        delegate.setGoal(p_goal);
+    public void setGoal(Goal goal) {
+        delegate.setGoal(goal);
     }
 
     @Override
@@ -90,7 +91,7 @@ public class FocussedBreakpointRuleApplicationManager
     }
 
     @Override
-    public void rulesAdded(ImmutableList<? extends RuleApp> rules,
+    public void rulesAdded(@NonNull ImmutableList<? extends RuleApp> rules,
             PosInOccurrence pos) {
         ImmutableList<RuleApp> applicableRules = //
             ImmutableList.nil();

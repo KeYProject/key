@@ -18,6 +18,7 @@ import de.uka.ilkd.key.gui.SearchBar;
 import org.key_project.util.collection.Pair;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 class ProofTreeSearchBar extends SearchBar implements TreeModelListener {
     private final ProofTreeView proofTreeView;
@@ -164,7 +165,7 @@ class ProofTreeSearchBar extends SearchBar implements TreeModelListener {
         reset();
     }
 
-    private List<Pair<GUIAbstractTreeNode, String>> cache;
+    private @Nullable List<Pair<GUIAbstractTreeNode, String>> cache;
 
     public synchronized void reset() {
         cache = null;
@@ -182,7 +183,7 @@ class ProofTreeSearchBar extends SearchBar implements TreeModelListener {
         }
     }
 
-    private void addNodeToCache(GUIAbstractTreeNode node) {
+    private void addNodeToCache(@NonNull GUIAbstractTreeNode node) {
         cache.add(new Pair<>(node, node.getSearchString().toLowerCase()));
     }
 
@@ -198,7 +199,7 @@ class ProofTreeSearchBar extends SearchBar implements TreeModelListener {
         }
     }
 
-    private void fillCacheHelp(GUIBranchNode branch) {
+    private void fillCacheHelp(@Nullable GUIBranchNode branch) {
         if (branch == null) {
             return;
         }

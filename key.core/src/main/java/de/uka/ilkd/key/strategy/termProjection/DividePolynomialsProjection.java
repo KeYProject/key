@@ -14,6 +14,8 @@ import org.key_project.prover.strategy.costbased.feature.StableCost;
 import org.key_project.prover.strategy.costbased.feature.helper.arith.Monomial;
 import org.key_project.prover.strategy.costbased.termProjection.ProjectionToTerm;
 
+import org.jspecify.annotations.NonNull;
+
 @StableCost
 public abstract class DividePolynomialsProjection extends AbstractDividePolynomialsProjection {
 
@@ -26,7 +28,8 @@ public abstract class DividePolynomialsProjection extends AbstractDividePolynomi
             ProjectionToTerm polynomial) {
         return new DividePolynomialsProjection(leftCoefficient, polynomial) {
             @Override
-            protected Term divide(Monomial numerator, BigInteger denominator, Services services) {
+            protected @NonNull Term divide(@NonNull Monomial numerator,
+                    @NonNull BigInteger denominator, @NonNull Services services) {
                 final BigInteger newRightCoeff = divide(numerator.getCoefficient(), denominator);
                 return JMonomial.toTerm(numerator.setCoefficient(newRightCoeff), services);
             }
@@ -38,8 +41,8 @@ public abstract class DividePolynomialsProjection extends AbstractDividePolynomi
             ProjectionToTerm polynomial) {
         return new DividePolynomialsProjection(leftCoefficient, polynomial) {
             @Override
-            protected Term divide(Monomial numerator, BigInteger denominator,
-                    Services services) {
+            protected @NonNull Term divide(@NonNull Monomial numerator,
+                    @NonNull BigInteger denominator, @NonNull Services services) {
                 final BigInteger newRightCoeff =
                     divide(numerator.getCoefficient().negate(), denominator).negate();
                 return JMonomial.toTerm(numerator.setCoefficient(newRightCoeff), services);
@@ -48,7 +51,8 @@ public abstract class DividePolynomialsProjection extends AbstractDividePolynomi
         };
     }
 
-    protected BigInteger divide(BigInteger numerator, BigInteger denominator) {
+    protected @NonNull BigInteger divide(@NonNull BigInteger numerator,
+            @NonNull BigInteger denominator) {
         final BigInteger remainder = numerator.remainder(denominator);
 
         BigInteger res = numerator.divide(denominator);

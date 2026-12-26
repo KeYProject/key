@@ -39,7 +39,8 @@ public interface ProblemLoaderControl extends ProblemInitializerListener, Progre
      * @throws ProblemLoaderException Occurred Exception.
      */
     void loadingFinished(AbstractProblemLoader loader, @Nullable LoadedPOContainer poContainer,
-            @Nullable ProofAggregate proofList, ReplayResult result) throws ProblemLoaderException;
+            @Nullable ProofAggregate proofList, @Nullable ReplayResult result)
+            throws ProblemLoaderException;
 
     /**
      * This method is called if no {@link LoadedPOContainer} was created via

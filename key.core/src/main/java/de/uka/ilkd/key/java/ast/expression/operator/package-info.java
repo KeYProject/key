@@ -4,4 +4,7 @@
  * {@link recoder.java.expression.operator.New} is also considered an
  * operator ({@link recoder.java.expression.operator.TypeOperator}).
  */
+@NullMarked
 package de.uka.ilkd.key.java.expression.operator;
+
+import org.jspecify.annotations.NullMarked;

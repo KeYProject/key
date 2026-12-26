@@ -6,6 +6,7 @@ package de.uka.ilkd.key.gui.nodeviews;
 
 import de.uka.ilkd.key.gui.MainWindow;
 
+
 /**
  * Use this class in case no proof is loaded.
  *

@@ -13,6 +13,8 @@ import de.uka.ilkd.key.gui.fonticons.IconFactory;
 
 import org.key_project.ui.util.SwingUtil;
 
+import org.jspecify.annotations.NonNull;
+
 /**
  * Open the KeY project homepage in the system default browser. May be inactive if Java 6 Desktop
  * system is not supported or internet connection missing.
@@ -24,7 +26,7 @@ public class KeYProjectHomepageAction extends MainWindowAction {
     private static final long serialVersionUID = 8657661861116034536L;
     private final static String url = "https://www.key-project.org/";
 
-    public KeYProjectHomepageAction(MainWindow mainWindow) {
+    public KeYProjectHomepageAction(@NonNull MainWindow mainWindow) {
         super(mainWindow);
         setName("KeY Homepage");
         setEnabled(desktopEnabled());

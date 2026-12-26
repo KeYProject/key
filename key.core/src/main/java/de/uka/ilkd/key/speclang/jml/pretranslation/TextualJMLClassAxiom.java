@@ -10,13 +10,15 @@ import de.uka.ilkd.key.speclang.njml.LabeledParserRuleContext;
 
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NonNull;
+
 
 /**
  * A JML axiom declaration in textual form. According to Sect. 8 of the JML reference manual, axioms
  * may not have any modifiers.
  */
 public final class TextualJMLClassAxiom extends TextualJMLConstruct {
-    private final LabeledParserRuleContext inv;
+    private final @NonNull LabeledParserRuleContext inv;
 
     /**
      * new textual representation.
@@ -33,14 +35,15 @@ public final class TextualJMLClassAxiom extends TextualJMLConstruct {
         setPosition(inv);
     }
 
-    public TextualJMLClassAxiom(ImmutableList<JMLModifier> modifiers, LabeledParserRuleContext inv,
+    public TextualJMLClassAxiom(ImmutableList<JMLModifier> modifiers,
+            @NonNull LabeledParserRuleContext inv,
             String name) {
         this(modifiers, inv);
         this.name = name;
     }
 
 
-    public LabeledParserRuleContext getAxiom() {
+    public @NonNull LabeledParserRuleContext getAxiom() {
         return inv;
     }
 
@@ -52,7 +55,7 @@ public final class TextualJMLClassAxiom extends TextualJMLConstruct {
 
 
     @Override
-    public boolean equals(Object o) {
+    public boolean equals(@org.jspecify.annotations.Nullable Object o) {
         if (!(o instanceof TextualJMLClassAxiom ci)) {
             return false;
         }

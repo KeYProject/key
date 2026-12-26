@@ -24,7 +24,8 @@ public class EqNonDuplicateAppFeature extends AbstractNonDuplicateAppFeature {
 
     public static final Feature INSTANCE = new EqNonDuplicateAppFeature();
 
-    private EqNonDuplicateAppFeature() {}
+    private EqNonDuplicateAppFeature() {
+    }
 
     @Override
     public boolean filter(@MonotonicNonNull ITacletApp app, PosInOccurrence pos,

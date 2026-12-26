@@ -53,6 +53,7 @@ import org.slf4j.LoggerFactory;
  * <b>This class provides the full logic independent from the a user interface.</b> Subclasses are
  * used to realize the user interface specific functionality.
  */
+@SuppressWarnings("nullness")
 public abstract class AbstractTestGenerator {
     private static final Logger LOGGER = LoggerFactory.getLogger(AbstractTestGenerator.class);
     private final UserInterfaceControl ui;

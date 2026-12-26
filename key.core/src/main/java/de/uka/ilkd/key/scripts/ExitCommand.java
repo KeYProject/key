@@ -8,6 +8,8 @@ package de.uka.ilkd.key.scripts;
 import de.uka.ilkd.key.control.AbstractUserInterfaceControl;
 import de.uka.ilkd.key.scripts.meta.Documentation;
 
+import org.jspecify.annotations.NonNull;
+
 /// Terminates script execution immediately by throwing an InterruptedException.
 /// Can be used to conditionally abort script processing based on proof state.
 ///
@@ -26,7 +28,7 @@ public class ExitCommand extends NoArgumentCommand {
     }
 
     @Override
-    public String getName() {
+    public @NonNull String getName() {
         return "exit";
     }
 }

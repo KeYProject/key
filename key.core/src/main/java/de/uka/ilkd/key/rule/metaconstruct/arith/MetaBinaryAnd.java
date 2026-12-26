@@ -10,6 +10,8 @@ import de.uka.ilkd.key.rule.metaconstruct.TransformerMeta;
 
 import org.key_project.logic.Name;
 
+import org.jspecify.annotations.NonNull;
+
 
 @TransformerMeta(name = "#BinaryAnd")
 public final class MetaBinaryAnd extends MetaArithBitMaskOp {
@@ -20,7 +22,7 @@ public final class MetaBinaryAnd extends MetaArithBitMaskOp {
 
 
     @Override
-    protected BigInteger bitmaskOp(BigInteger left, BigInteger right) {
+    protected @NonNull BigInteger bitmaskOp(@NonNull BigInteger left, BigInteger right) {
         return left.and(right);
     }
 }

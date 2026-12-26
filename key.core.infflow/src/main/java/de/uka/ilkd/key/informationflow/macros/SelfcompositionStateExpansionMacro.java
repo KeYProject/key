@@ -39,12 +39,12 @@ import org.jspecify.annotations.NonNull;
 public class SelfcompositionStateExpansionMacro extends AbstractPropositionalExpansionMacro {
 
     @Override
-    public String getName() {
+    public @NonNull String getName() {
         return "Self-composition state expansion";
     }
 
     @Override
-    public String getDescription() {
+    public @NonNull String getDescription() {
         return "Extract the self-composed states after the merge of the "
             + "symbolic execution goals which is included in the proof "
             + "obligation generation from information flow contracts.";
@@ -58,7 +58,7 @@ public class SelfcompositionStateExpansionMacro extends AbstractPropositionalExp
     private static final Set<String> ADMITTED_RULES_SET = asSet(ADMITTED_RULES);
 
     @Override
-    protected Set<String> getAdmittedRuleNames() {
+    protected @NonNull Set<String> getAdmittedRuleNames() {
         return ADMITTED_RULES_SET;
     }
 
@@ -69,7 +69,7 @@ public class SelfcompositionStateExpansionMacro extends AbstractPropositionalExp
     }
 
     @Override
-    protected boolean ruleApplicationInContextAllowed(RuleApp ruleApp,
+    protected boolean ruleApplicationInContextAllowed(@NonNull RuleApp ruleApp,
             PosInOccurrence pio,
             Goal goal) {
         String ruleName = ruleApp.rule().name().toString();
@@ -123,7 +123,7 @@ public class SelfcompositionStateExpansionMacro extends AbstractPropositionalExp
         }
 
         @Override
-        public Name name() {
+        public @NonNull Name name() {
             return NAME;
         }
 

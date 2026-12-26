@@ -15,6 +15,7 @@ import org.key_project.prover.strategy.costbased.feature.BinaryTacletAppFeature;
 import org.key_project.prover.strategy.costbased.feature.Feature;
 import org.key_project.prover.strategy.costbased.feature.StableCost;
 
+
 /**
  * Feature for investigating whether the focus of a rule application is a top-level formula of the
  * antecedent, of the succedent, or, for the {@code ANTEC_OR_SUCC_WITH_UPDATE} variant, of either.

@@ -15,6 +15,7 @@ import org.key_project.prover.strategy.costbased.MutableState;
 import org.key_project.prover.strategy.costbased.feature.BinaryFeature;
 import org.key_project.prover.strategy.costbased.feature.Feature;
 
+import org.jspecify.annotations.NonNull;
 
 
 /**
@@ -36,7 +37,7 @@ public class NotInScopeOfModalityFeature extends BinaryFeature {
         return !inScopeOfModality(pos);
     }
 
-    private boolean inScopeOfModality(PosInOccurrence pos) {
+    private boolean inScopeOfModality(@NonNull PosInOccurrence pos) {
         final PIOPathIterator it = pos.iterator();
 
         while (it.next() != -1) {

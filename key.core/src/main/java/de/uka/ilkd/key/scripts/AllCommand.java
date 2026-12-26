@@ -11,6 +11,8 @@ import de.uka.ilkd.key.proof.Goal;
 import de.uka.ilkd.key.scripts.meta.Documentation;
 import de.uka.ilkd.key.scripts.meta.ProofScriptArgument;
 
+import org.jspecify.annotations.NonNull;
+
 @Documentation(category = "Control", value = """
         Executes a given block of script commands on all open goals.
         The current goal is set to each open goal in turn while executing the block.
@@ -48,7 +50,7 @@ public class AllCommand implements ProofScriptCommand {
 
 
     @Override
-    public String getName() {
+    public @NonNull String getName() {
         return "onAll";
     }
 }

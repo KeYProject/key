@@ -77,7 +77,7 @@ public abstract class AbstractProblemLoader {
     /**
      * The filename of the proof in the zipped file (null if file is not a proof bundle).
      */
-    private Path proofFilename;
+    private @Nullable Path proofFilename;
 
     /**
      * The optional class path entries to use.
@@ -302,7 +302,7 @@ public abstract class AbstractProblemLoader {
      * @throws IOException Occurred Exception.
      * @throws ProblemLoaderException Occurred Exception.
      */
-    public final void load(Consumer<Proof> callbackProofLoaded) throws Exception {
+    public final void load(@Nullable Consumer<Proof> callbackProofLoaded) throws Exception {
         control.loadingStarted(this);
 
         loadEnvironment();
@@ -375,7 +375,7 @@ public abstract class AbstractProblemLoader {
      * @see AbstractProblemLoader#load()
      */
     protected void loadSelectedProof(LoadedPOContainer poContainer, ProofAggregate proofList,
-            Consumer<Proof> callbackProofLoaded) {
+            @Nullable Consumer<Proof> callbackProofLoaded) {
         // try to replay first proof
         proof = proofList.getProof(poContainer.getProofNum());
 
@@ -562,7 +562,7 @@ public abstract class AbstractProblemLoader {
      * @return The {@link LoadedPOContainer} or {@code null} if not available.
      * @throws IOException Occurred Exception.
      */
-    protected LoadedPOContainer createProofObligationContainer() throws Exception {
+    protected @Nullable LoadedPOContainer createProofObligationContainer() throws Exception {
         final String chooseContract;
         final Configuration proofObligation;
 
@@ -820,7 +820,7 @@ public abstract class AbstractProblemLoader {
      * @return The instantiate proof or {@code null} if no proof was instantiated during loading
      *         process.
      */
-    public Proof getProof() {
+    public @Nullable Proof getProof() {
         return proof;
     }
 

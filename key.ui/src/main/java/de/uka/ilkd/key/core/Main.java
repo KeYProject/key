@@ -41,6 +41,7 @@ import de.uka.ilkd.key.util.KeYConstants;
 import org.key_project.util.java.IOUtil;
 import org.key_project.util.reflection.ClassLoaderUtil;
 
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -232,7 +233,7 @@ public final class Main implements Callable<Integer> {
     @Parameters(arity = "*")
     private List<Path> inputFiles = new ArrayList<>();
 
-    public static void main(final String[] args) {
+    public static void main(final String @NonNull [] args) {
         Locale.setDefault(Locale.US);
 
         // does no harm on non macs
@@ -519,7 +520,7 @@ public final class Main implements Callable<Integer> {
         }
     }
 
-    private static File createTempDirectory() throws IOException {
+    private static @Nullable File createTempDirectory() throws IOException {
         final File tempDir = File.createTempFile("keyheap-examples-", null);
         tempDir.delete();
         if (!tempDir.mkdir()) {

@@ -152,8 +152,9 @@ abstract class AbstractInfFlowUnfoldTacletBuilder extends AbstractInfFlowTacletB
 
         JTerm guardAtPostSV = (poVars.pre.guard == poVars.post.guard) ? guardAtPreSV
                 : createTermSV(poVars.post.guard, schemaPrefix, services);
-        JTerm resAtPostSV = (poVars.post.result == null || poVars.post.result.op().equals(n)) ? null
-                : createTermSV(poVars.post.result, schemaPrefix, services);
+        JTerm resAtPostSV =
+            (poVars.post.result == null || poVars.post.result.op().equals(n)) ? null
+                    : createTermSV(poVars.post.result, schemaPrefix, services);
         JTerm excAtPostSV =
             (poVars.post.exception == null || poVars.post.exception.op().equals(n)) ? null
                     : createTermSV(poVars.post.exception, schemaPrefix, services);

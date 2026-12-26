@@ -15,6 +15,7 @@ import de.uka.ilkd.key.gui.ProofSelectionDialog;
 import de.uka.ilkd.key.gui.fonticons.IconFactory;
 import de.uka.ilkd.key.settings.ProofIndependentSettings;
 
+
 public class OpenFileAction extends MainWindowAction {
 
     public OpenFileAction(MainWindow mainWindow) {

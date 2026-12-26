@@ -32,6 +32,7 @@ import org.key_project.prover.sequent.SequentFormula;
 import org.key_project.util.collection.ImmutableList;
 
 import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import static de.uka.ilkd.key.logic.equality.RenamingTermProperty.RENAMING_TERM_PROPERTY;
@@ -82,7 +83,8 @@ public class InstantiateCommand extends AbstractCommand {
         g.apply(theApp);
     }
 
-    private @Nullable TacletApp findTacletApp(Parameters p, EngineState state)
+    private @Nullable @NonNull TacletApp findTacletApp(@NonNull Parameters p,
+            @NonNull EngineState state)
             throws ScriptException {
         ImmutableList<TacletApp> allApps = findAllTacletApps(p, state);
         TacletApp matchingApp = filterList(p, allApps);
@@ -94,7 +96,8 @@ public class InstantiateCommand extends AbstractCommand {
         return matchingApp;
     }
 
-    private ImmutableList<TacletApp> findAllTacletApps(Parameters p, EngineState state)
+    private @NonNull ImmutableList<TacletApp> findAllTacletApps(@NonNull Parameters p,
+            @NonNull EngineState state)
             throws ScriptException {
         boolean hide = p.hide;
 
@@ -137,7 +140,8 @@ public class InstantiateCommand extends AbstractCommand {
     /*
      * Filter those apps from a list that are according to the parameters.
      */
-    private @Nullable TacletApp filterList(Parameters p, ImmutableList<TacletApp> list) {
+    private @Nullable TacletApp filterList(@NonNull Parameters p,
+            @NonNull ImmutableList<TacletApp> list) {
         for (TacletApp tacletApp : list) {
             if (tacletApp instanceof PosTacletApp pta) {
                 JTerm term = (JTerm) pta.posInOccurrence().subTerm();
@@ -149,7 +153,8 @@ public class InstantiateCommand extends AbstractCommand {
         return null;
     }
 
-    private void computeFormula(Parameters params, Goal goal) throws ScriptException {
+    private void computeFormula(@NonNull Parameters params, @NonNull Goal goal)
+            throws ScriptException {
         Node n = goal.node();
         Sequent seq = n.sequent();
         int occ = params.occ;
@@ -218,7 +223,7 @@ public class InstantiateCommand extends AbstractCommand {
      * return params; }
      */
     @Override
-    public String getName() {
+    public @NonNull String getName() {
         return "instantiate";
     }
 
@@ -263,14 +268,14 @@ public class InstantiateCommand extends AbstractCommand {
 
     private static class TacletNameFilter extends TacletFilter {
 
-        private final Name rulename;
+        private final @NonNull Name rulename;
 
-        public TacletNameFilter(String rulename) {
+        public TacletNameFilter(@NonNull String rulename) {
             this.rulename = new Name(rulename);
         }
 
         @Override
-        protected boolean filter(Taclet taclet) {
+        protected boolean filter(@NonNull Taclet taclet) {
             return taclet.name().equals(rulename);
         }
 

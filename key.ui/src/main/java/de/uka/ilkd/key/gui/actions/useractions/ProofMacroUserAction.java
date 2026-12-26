@@ -10,6 +10,8 @@ import de.uka.ilkd.key.proof.Node;
 
 import org.key_project.prover.sequent.PosInOccurrence;
 
+import org.jspecify.annotations.NonNull;
+
 /**
  * User action to apply a proof macro.
  *
@@ -44,7 +46,7 @@ public class ProofMacroUserAction extends ProofModifyingUserAction {
     }
 
     @Override
-    public String name() {
+    public @NonNull String name() {
         return "Macro: " + macro.getName();
     }
 

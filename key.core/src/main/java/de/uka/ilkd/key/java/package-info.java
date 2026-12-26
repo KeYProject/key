@@ -44,4 +44,7 @@
  * rather than modifying existing ones in place.
  * </p>
  */
+@NullMarked
 package de.uka.ilkd.key.java;
+
+import org.jspecify.annotations.NullMarked;

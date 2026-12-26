@@ -21,6 +21,8 @@ import org.key_project.logic.Name;
 import org.key_project.logic.Named;
 import org.key_project.logic.op.Function;
 
+import org.jspecify.annotations.NonNull;
+
 /**
  * Special "Let" usually to be applied immediately after a manual rule application. Saves a new name
  * introduced by the last {@link TacletApp} which matches certain criteria into an abbreviation for
@@ -99,6 +101,7 @@ public class SaveNewNameCommand extends AbstractCommand {
                 the let command, it is not allowed to call this command multiple times with the same name
                 argument (all names used for remembering instantiations are "final").
                 """)
+    @SuppressWarnings("initialization")
     public static class Parameters {
         @Documentation("The abbreviation to store the new name under, must start with @")
         @Argument
@@ -110,7 +113,7 @@ public class SaveNewNameCommand extends AbstractCommand {
     }
 
     @Override
-    public String getName() {
+    public @NonNull String getName() {
         return "saveNewName";
     }
 }

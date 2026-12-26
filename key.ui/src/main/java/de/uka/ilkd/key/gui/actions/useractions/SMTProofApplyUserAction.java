@@ -20,6 +20,8 @@ import de.uka.ilkd.key.smt.*;
 import org.key_project.prover.sequent.PosInOccurrence;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NonNull;
+
 /**
  * User action to apply the results of running SMT solvers.
  * Closes zero or more goals.
@@ -30,7 +32,7 @@ public class SMTProofApplyUserAction extends UserAction {
     /**
      * Results of running the SMT solvers (one entry for each open goal).
      */
-    private final Collection<SolverListener.InternSMTProblem> smtProblems;
+    private final @NonNull Collection<SolverListener.InternSMTProblem> smtProblems;
     /**
      * The number of goals that will be closed by this action.
      */
@@ -55,7 +57,7 @@ public class SMTProofApplyUserAction extends UserAction {
     }
 
     @Override
-    public String name() {
+    public @NonNull String name() {
         return String.format("Close: %d goals by SMT", numberOfGoalsClosed);
     }
 
@@ -101,7 +103,7 @@ public class SMTProofApplyUserAction extends UserAction {
         return originalProofNodes.stream().allMatch(proof::find);
     }
 
-    private String getTitle(SMTProblem p) {
+    private @NonNull String getTitle(@NonNull SMTProblem p) {
         StringBuilder title = new StringBuilder();
         Iterator<SMTSolver> it = p.getSolvers().iterator();
         while (it.hasNext()) {
