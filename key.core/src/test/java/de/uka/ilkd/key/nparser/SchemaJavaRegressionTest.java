@@ -2,6 +2,8 @@
  * KeY is licensed under the GNU General Public License Version 2, 
  * or (at your option) any later version.
  * SPDX-License-Identifier: GPL-2.0-or-later */
+package de.uka.ilkd.key.nparser;
+
 import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -18,9 +20,6 @@ import de.uka.ilkd.key.java.ast.NonTerminalProgramElement;
 import de.uka.ilkd.key.java.ast.ProgramElement;
 import de.uka.ilkd.key.logic.JavaBlock;
 import de.uka.ilkd.key.logic.op.IProgramVariable;
-import de.uka.ilkd.key.nparser.JavaKeYParser;
-import de.uka.ilkd.key.nparser.JavaKeYParserBaseVisitor;
-import de.uka.ilkd.key.nparser.ParsingFacade;
 import de.uka.ilkd.key.nparser.builder.ExpressionBuilder;
 import de.uka.ilkd.key.nparser.builder.TacletPBuilder;
 import de.uka.ilkd.key.proof.io.ProblemLoaderException;
@@ -120,7 +119,8 @@ public class SchemaJavaRegressionTest {
                         }
                     }
 
-                    modalities.put(Objects.requireNonNull(cleaned), javaBlock);
+                    modalities.put(Objects.requireNonNull(cleaned),
+                        Objects.requireNonNull(javaBlock));
                 }
                 return null;
             }

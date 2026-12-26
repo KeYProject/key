@@ -56,7 +56,7 @@ public record Location(@Nullable URI fileUri, Position position) implements Comp
     }
 
     @Override
-    public boolean equals(Object o) {
+    public boolean equals(@Nullable Object o) {
         if (this == o)
             return true;
         if (o == null || getClass() != o.getClass())
@@ -72,7 +72,7 @@ public record Location(@Nullable URI fileUri, Position position) implements Comp
     @Override
     public int compareTo(@NonNull Location o) {
         return Comparator
-                .<Location, URI>comparing(l -> l.fileUri,
+                .<Location, @Nullable URI>comparing(l -> l.fileUri,
                     Comparator.nullsLast(Comparator.naturalOrder()))
                 .thenComparing(Location::getPosition,
                     Comparator.nullsLast(Comparator.naturalOrder()))

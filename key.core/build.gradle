@@ -41,6 +41,9 @@ tasks.withType(JavaCompile).configureEach {
     }
 }
 
+// The module-wide EISOP scope; also exposed to the root scopeCheck task.
+ext.nullnessOnlyDefs = '^de\\.uka\\.ilkd\\.key|^org\\.key_project\\.'
+
 checkerFramework {
     if(System.getProperty("ENABLE_NULLNESS")) {
         checkers = [
@@ -55,7 +58,7 @@ checkerFramework {
         def wave = project.findProperty('nullWave')
         def onlyDefs = wave != null
                 ? wave.split(',').findAll { !it.isBlank() }.collect { '^' + it.trim().tokenize('.').join('\\.') }.join('|')
-                : '^de\\.uka\\.ilkd\\.key|^org\\.key_project\\.util'
+                : project.ext.nullnessOnlyDefs
         extraJavacArgs = [
                 "-AonlyDefs=$onlyDefs",
                 "-Astubs=$rootDir/key.util/src/main/checkerframework",

@@ -2,6 +2,8 @@
  * KeY is licensed under the GNU General Public License Version 2, 
  * or (at your option) any later version.
  * SPDX-License-Identifier: GPL-2.0-or-later */
+package de.uka.ilkd.key.java.transformations;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -14,7 +16,6 @@ import java.util.stream.Stream;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.SpecialJavaPrinter;
-import de.uka.ilkd.key.java.transformations.KeYJavaPipeline;
 import de.uka.ilkd.key.java.transformations.pipeline.JavaTransformer;
 import de.uka.ilkd.key.java.transformations.pipeline.JavaTransformerAbstract;
 import de.uka.ilkd.key.java.transformations.pipeline.TransformationPipelineServices;
@@ -160,7 +161,7 @@ class KeyJavaPipelineTest {
                 unit.printer(myPrinter);
                 Files.writeString(file, unit.toString());
             } catch (IOException e) {
-                LOGGER.error(e.getMessage(), e);
+                LOGGER.error("Could not write {}", file, e);
             }
         }
     }

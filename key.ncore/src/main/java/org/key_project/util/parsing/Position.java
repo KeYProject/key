@@ -5,6 +5,7 @@
 package org.key_project.util.parsing;
 
 import org.antlr.v4.runtime.Token;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The position of a source element, given by its line and column number. Depending on the
@@ -132,7 +133,7 @@ public class Position implements Comparable<Position> {
      *         <CODE>false</CODE> otherwise.
      */
 
-    public boolean equals(Object x) {
+    public boolean equals(@Nullable Object x) {
         if (x == this) {
             return true;
         }

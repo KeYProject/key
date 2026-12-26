@@ -7,6 +7,8 @@ package org.key_project.ui.util;
 import java.util.*;
 import javax.swing.AbstractListModel;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * A {@link javax.swing.ListModel} backed by an {@link ArrayList}. The backing list is exposed via
  * {@link #getList()}; modifications should still go through this model so that listeners are
@@ -256,7 +258,7 @@ public class DefaultListModel<E> extends AbstractListModel<E> {
      *
      * @param array the destination array
      */
-    public void copyInto(Object[] array) {
+    public void copyInto(@Nullable Object[] array) {
         for (int i = 0; i < list.size(); i++) {
             array[i] = list.get(i);
         }
@@ -267,7 +269,7 @@ public class DefaultListModel<E> extends AbstractListModel<E> {
      *
      * @return an array containing all elements
      */
-    public Object[] toArray() {
+    public @Nullable Object[] toArray() {
         return list.toArray();
     }
 
@@ -278,6 +280,8 @@ public class DefaultListModel<E> extends AbstractListModel<E> {
      * @param <T> the array element type
      * @return an array containing all elements
      */
+    // see https://eisop.github.io/cf/manual/manual.html#nullness-collection-toarray
+    @SuppressWarnings("nullness")
     public <T> T[] toArray(T[] array) {
         return list.toArray(array);
     }

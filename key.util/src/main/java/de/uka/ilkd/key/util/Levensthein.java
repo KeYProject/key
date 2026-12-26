@@ -47,7 +47,8 @@ public class Levensthein {
         for (var name : names) {
             map.put(name, calculate(name, fixed));
         }
-        var comparator = Comparator.comparing(map::get);
+        Comparator<String> comparator =
+            Comparator.comparing(name -> Objects.requireNonNull(map.get(name)));
         PriorityQueue<String> pq = new PriorityQueue<>(comparator);
         pq.addAll(map.keySet());
         return pq;

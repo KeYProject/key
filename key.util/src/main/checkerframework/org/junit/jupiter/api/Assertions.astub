@@ -32,16 +32,16 @@ public class Assertions {
     public static void assertNotNull(@Nullable Object actual);
 
     @EnsuresNonNull("#1")
-    public static void assertNotNull(@Nullable Object actual, String message);
+    public static void assertNotNull(@Nullable Object actual, @Nullable String message);
 
     @EnsuresNonNull("#1")
-    public static void assertNotNull(@Nullable Object actual, Supplier<String> messageSupplier);
+    public static void assertNotNull(@Nullable Object actual, @Nullable Supplier<String> messageSupplier);
 
     public static void assertNull(@Nullable Object actual);
 
-    public static void assertNull(@Nullable Object actual, String message);
+    public static void assertNull(@Nullable Object actual, @Nullable String message);
 
-    public static void assertNull(@Nullable Object actual, Supplier<String> messageSupplier);
+    public static void assertNull(@Nullable Object actual, @Nullable Supplier<String> messageSupplier);
 
     public static void assertEquals(short expected, short actual);
     public static void assertEquals(short expected, @Nullable Short actual);
@@ -103,9 +103,9 @@ public class Assertions {
     public static void assertEquals(float expected, @Nullable Float actual, @Nullable Supplier<String> messageSupplier);
     public static void assertEquals(@Nullable Float expected, float actual, @Nullable Supplier<String> messageSupplier);
     public static void assertEquals(@Nullable Float expected, @Nullable Float actual, @Nullable Supplier<String> messageSupplier);
-    public static void assertEquals(float expected, float actual, float messageSupplier);
+    public static void assertEquals(float expected, float actual, float delta);
     public static void assertEquals(float expected, float actual, float delta, @Nullable String message);
-    public static void assertEquals(float expected, float actual, float delta, @Nullable Supplier<String> message);
+    public static void assertEquals(float expected, float actual, float delta, @Nullable Supplier<String> messageSupplier);
     public static void assertEquals(double expected, double actual);
     public static void assertEquals(double expected, @Nullable Double actual);
     public static void assertEquals(@Nullable Double expected, double actual);
@@ -118,9 +118,9 @@ public class Assertions {
     public static void assertEquals(double expected, @Nullable Double actual, @Nullable Supplier<String> messageSupplier);
     public static void assertEquals(@Nullable Double expected, double actual, @Nullable Supplier<String> messageSupplier);
     public static void assertEquals(@Nullable Double expected, @Nullable Double actual, @Nullable Supplier<String> messageSupplier);
-    public static void assertEquals(double expected, double actual, double messageSupplier);
+    public static void assertEquals(double expected, double actual, double delta);
     public static void assertEquals(double expected, double actual, double delta, @Nullable String message);
-    public static void assertEquals(double expected, double actual, double delta, @Nullable Supplier<String> message);
+    public static void assertEquals(double expected, double actual, double delta, @Nullable Supplier<String> messageSupplier);
     public static void assertEquals(char expected, char actual);
     public static void assertEquals(char expected, @Nullable Character actual);
     public static void assertEquals(@Nullable Character expected, char actual);

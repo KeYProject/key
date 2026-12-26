@@ -2,9 +2,10 @@
  * KeY is licensed under the GNU General Public License Version 2, 
  * or (at your option) any later version.
  * SPDX-License-Identifier: GPL-2.0-or-later */
+package de.uka.ilkd.key.java.loader;
+
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.expression.Expression;
-import de.uka.ilkd.key.java.loader.JP2KeYConverter;
 import de.uka.ilkd.key.logic.sort.SortImpl;
 import de.uka.ilkd.key.proof.init.JavaProfile;
 
@@ -24,6 +25,8 @@ import org.junit.jupiter.params.provider.CsvFileSource;
  * @author Alexander Weigl
  * @version 1 (08.03.22)
  */
+// The converter is assigned in @BeforeAll; the Initialization Checker cannot see that lifecycle.
+@SuppressWarnings("initialization.static.field.uninitialized")
 class TranslationTest {
     private static Services services = new Services(JavaProfile.getDefaultProfile());
     private static JP2KeYConverter converter;

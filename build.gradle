@@ -423,6 +423,94 @@ subprojects {
 }
 
 
+// Verifies that every Java source package of every module is matched by the
+// module's EISOP -AonlyDefs regex. Modules without -AonlyDefs analyze the whole
+// module and are skipped here; sources in the unnamed package always fail
+// because no regex can match the unnamed package.
+tasks.register('scopeCheck') {
+    group = 'verification'
+    description = 'Verifies that each module\'s -AonlyDefs scope covers all its Java source packages'
+
+    doLast {
+        def failures = []
+        def checkedModules = 0
+        def packagePattern = java.util.regex.Pattern.compile(/(?m)^\s*package\s+([\w.]+)\s*;/)
+        def typePattern = java.util.regex.Pattern.compile(
+                /(?m)^\s*(?:(?:public|protected|private|abstract|final|sealed|non-sealed|static)\s+)*(?:class|interface|enum|record|@interface)\s+\w+/)
+        subprojects.sort { it.name }.each { sub ->
+            def buildFile = sub.file('build.gradle')
+            if (!buildFile.exists()) {
+                return
+            }
+            // Ignore commented-out -AonlyDefs examples such as the one in key.ncore.calculus.
+            def activeLines = buildFile.readLines('UTF-8')
+                    .findAll { !it.trim().startsWith('//') }
+                    .join('\n')
+            def matcher = (activeLines =~ /"-AonlyDefs=([^"]+)"/)
+            if (!matcher.find()) {
+                return
+            }
+            def rawOnlyDefs = matcher.group(1)
+            def onlyDefs = rawOnlyDefs.contains('$')
+                    ? sub.findProperty('nullnessOnlyDefs')?.toString()
+                    : rawOnlyDefs.replace('\\\\', '\\')
+            if (onlyDefs == null) {
+                failures << "${sub.name}: -AonlyDefs uses an interpolated value not exposed via ext.nullnessOnlyDefs"
+                return
+            }
+            def scope
+            try {
+                scope = java.util.regex.Pattern.compile(onlyDefs)
+            } catch (java.util.regex.PatternSyntaxException e) {
+                failures << "${sub.name}: invalid -AonlyDefs regex '${onlyDefs}': ${e.message}"
+                return
+            }
+            checkedModules++
+            def packages = new TreeSet<String>()
+            def defaultPackageSources = []
+            def sourceRoots = ['src/main/java', 'src/test/java', 'src/testFixtures/java']
+                    .collect { sub.file(it) }
+                    .findAll { it.isDirectory() }
+            sourceRoots.each { root ->
+                root.eachFileRecurse(groovy.io.FileType.FILES) { file ->
+                    if (!file.name.endsWith('.java')) {
+                        return
+                    }
+                    // Strip block comments and fully commented-out lines so legacy
+                    // commented-out stubs are not mistaken for unnamed-package sources.
+                    def activeCode = file.getText('UTF-8')
+                            .replaceAll(/(?s)\/\*.*?\*\//, '')
+                            .readLines()
+                            .findAll { !it.trim().startsWith('//') }
+                            .join('\n')
+                    def packageMatcher = packagePattern.matcher(activeCode)
+                    if (packageMatcher.find()) {
+                        packages << packageMatcher.group(1)
+                    } else if (typePattern.matcher(activeCode).find()) {
+                        defaultPackageSources << root.toPath().relativize(file.toPath()).toString()
+                    }
+                }
+            }
+            defaultPackageSources.sort().each { source ->
+                failures << "${sub.name}: default-package source ${source} cannot be covered by -AonlyDefs=${onlyDefs}"
+            }
+            packages.each { pkg ->
+                if (!scope.matcher(pkg).find()) {
+                    failures << "${sub.name}: package ${pkg} is not covered by -AonlyDefs=${onlyDefs}"
+                }
+            }
+            logger.lifecycle("scopeCheck: ${sub.name}: ${packages.size()} packages covered by ${onlyDefs}")
+        }
+        if (checkedModules == 0) {
+            throw new GradleException('scopeCheck: no module defines an active -AonlyDefs scope')
+        }
+        if (!failures.isEmpty()) {
+            throw new GradleException('Nullness scope coverage failures:\n  ' + failures.join('\n  '))
+        }
+        logger.lifecycle("scopeCheck: all ${checkedModules} scoped modules cover their Java source packages")
+    }
+}
+
 tasks.register('start'){
     description = "Use :key.ui:run instead"
     doFirst {
