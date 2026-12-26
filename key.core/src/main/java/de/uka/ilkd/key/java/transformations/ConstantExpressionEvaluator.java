@@ -17,6 +17,8 @@ import de.uka.ilkd.key.java.ast.expression.operator.TypeCast;
 import de.uka.ilkd.key.java.ast.expression.operator.UnaryOperator;
 import de.uka.ilkd.key.java.ast.expression.operator.UnaryOperatorKind;
 import de.uka.ilkd.key.java.ast.reference.FieldReference;
+import de.uka.ilkd.key.java.ast.reference.ReferencePrefix;
+import de.uka.ilkd.key.java.ast.reference.ThisReference;
 import de.uka.ilkd.key.java.ast.reference.TypeReference;
 import de.uka.ilkd.key.logic.op.ProgramVariable;
 
@@ -538,10 +540,32 @@ public class ConstantExpressionEvaluator {
                 case TypeCast t -> cast(evaluate(t.getExpressionAt(0)), t.getTypeReference());
                 case Conditional c -> conditional(c);
                 case ProgramVariable v -> evaluateConstant(v);
-                case FieldReference f -> evaluateConstant(f.getProgramVariable());
+                case FieldReference f -> evaluateFieldReference(f);
                 default -> throw new IllegalArgumentException(
                     "Not a constant expression: " + expression);
             };
+        }
+
+        private Object evaluateFieldReference(FieldReference reference) {
+            if (!isConstantVariableReference(reference)) {
+                throw new IllegalArgumentException(
+                    "Not a constant variable reference: " + reference);
+            }
+            return evaluateConstant(reference.getProgramVariable());
+        }
+
+        /**
+         * A constant variable is referenced by a simple name or a type-qualified static field
+         * (JLS 15.29). Instance receivers such as {@code this.I} or {@code other.I} do not qualify.
+         */
+        private static boolean isConstantVariableReference(FieldReference reference) {
+            if (reference.isSimpleName()) {
+                final ReferencePrefix prefix = reference.getReferencePrefix();
+                return prefix == null || prefix instanceof ThisReference
+                        && reference.getProgramVariable().isMember();
+            }
+            final ReferencePrefix prefix = reference.getReferencePrefix();
+            return prefix instanceof TypeReference && reference.getProgramVariable().isStatic();
         }
 
         private static float parseFloat(String value) {

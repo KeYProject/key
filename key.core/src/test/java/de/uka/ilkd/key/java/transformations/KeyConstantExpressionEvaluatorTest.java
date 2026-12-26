@@ -10,6 +10,7 @@ import java.nio.file.Path;
 import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.java.JavaInfo;
 import de.uka.ilkd.key.java.ast.abstraction.PrimitiveType;
+import de.uka.ilkd.key.java.ast.declaration.LocalVariableDeclaration;
 import de.uka.ilkd.key.java.ast.expression.Expression;
 import de.uka.ilkd.key.java.ast.expression.ParenthesizedExpression;
 import de.uka.ilkd.key.java.ast.expression.literal.BooleanLiteral;
@@ -27,10 +28,15 @@ import de.uka.ilkd.key.java.ast.expression.operator.TypeCast;
 import de.uka.ilkd.key.java.ast.expression.operator.UnaryOperator;
 import de.uka.ilkd.key.java.ast.expression.operator.UnaryOperatorKind;
 import de.uka.ilkd.key.java.ast.reference.FieldReference;
+import de.uka.ilkd.key.java.ast.reference.MethodReference;
+import de.uka.ilkd.key.java.ast.reference.ThisReference;
 import de.uka.ilkd.key.java.ast.reference.TypeRef;
 import de.uka.ilkd.key.logic.ProgramElementName;
+import de.uka.ilkd.key.logic.op.IProgramMethod;
 import de.uka.ilkd.key.logic.op.LocationVariable;
 import de.uka.ilkd.key.logic.op.ProgramConstant;
+
+import org.key_project.util.collection.ImmutableList;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -90,6 +96,18 @@ class KeyConstantExpressionEvaluatorTest {
     private static void assertNotConstant(Expression expression) {
         assertTrue(new ConstantExpressionEvaluator().valueOf(expression).isEmpty(),
             () -> "expected non-constant: " + expression);
+    }
+
+    private static Expression initializer(KeYEnvironment<?> env, String className,
+            String methodName, int statement) {
+        JavaInfo info = env.getJavaInfo();
+        var classType = info.getKeYJavaType(className);
+        IProgramMethod method = info.getAllProgramMethods(classType).stream()
+                .filter(candidate -> candidate.getMethodDeclaration().getName().equals(methodName))
+                .findFirst().orElseThrow();
+        LocalVariableDeclaration declaration = (LocalVariableDeclaration) method
+                .getMethodDeclaration().getBody().getStatementAt(statement);
+        return declaration.getVariables().get(0).getInitializer();
     }
 
     @Test
@@ -223,6 +241,64 @@ class KeyConstantExpressionEvaluatorTest {
         assertEquals(7, evaluate(field));
         FieldReference reference = new FieldReference(field, new TypeRef(objectType));
         assertEquals(7, evaluate(reference));
+    }
+
+    @Test
+    void fieldReferencesRequireSimpleOrTypeQualifiedConstantVariable() {
+        var objectType = javaInfo.getKeYJavaType("java.lang.Object");
+        LocationVariable instanceConstant = new LocationVariable(new ProgramElementName("I"),
+            typeRef(PrimitiveType.JAVA_INT), objectType, false, false, false, true,
+            new IntLiteral(1));
+        assertEquals(1, evaluate(new FieldReference(instanceConstant, null)));
+        assertNotConstant(new FieldReference(instanceConstant, new ThisReference()));
+        assertNotConstant(new FieldReference(instanceConstant,
+            new LocationVariable(new ProgramElementName("other"),
+                typeRef(PrimitiveType.JAVA_INT))));
+        MethodReference call = new MethodReference(ImmutableList.<Expression>nil(),
+            new ProgramElementName("getObj"), new ThisReference());
+        assertNotConstant(new FieldReference(instanceConstant, call));
+        assertNotConstant(new FieldReference(instanceConstant, new TypeRef(objectType)));
+
+        ProgramConstant staticConstant = new ProgramConstant(new ProgramElementName("S"),
+            typeRef(PrimitiveType.JAVA_INT), objectType, true, new IntLiteral(2));
+        assertEquals(2, evaluate(new FieldReference(staticConstant, null)));
+        assertEquals(2, evaluate(new FieldReference(staticConstant, new TypeRef(objectType))));
+        assertNotConstant(new FieldReference(staticConstant, new ThisReference()));
+    }
+
+    @Test
+    void parsedFieldReferencesDistinguishSimpleNamesFromInstanceReceivers(@TempDir Path sourceDir)
+            throws Exception {
+        Path file = sourceDir.resolve("Fields.java");
+        Files.writeString(file, """
+                public class Fields {
+                    final int I = 1;
+                    static final int S = 2;
+                    final Fields other = null;
+                    Fields getObj() {
+                        return this;
+                    }
+                    void m() {
+                        int simple = I;
+                        int staticSimple = S;
+                        int typeQualified = Fields.S;
+                        int explicitThis = this.I;
+                        int receiver = other.I;
+                        int call = getObj().I;
+                    }
+                }
+                """);
+        KeYEnvironment<?> fieldsEnvironment = KeYEnvironment.load(file);
+        try {
+            assertEquals(1, evaluate(initializer(fieldsEnvironment, "Fields", "m", 0)));
+            assertEquals(2, evaluate(initializer(fieldsEnvironment, "Fields", "m", 1)));
+            assertEquals(2, evaluate(initializer(fieldsEnvironment, "Fields", "m", 2)));
+            assertNotConstant(initializer(fieldsEnvironment, "Fields", "m", 3));
+            assertNotConstant(initializer(fieldsEnvironment, "Fields", "m", 4));
+            assertNotConstant(initializer(fieldsEnvironment, "Fields", "m", 5));
+        } finally {
+            fieldsEnvironment.dispose();
+        }
     }
 
     @Test

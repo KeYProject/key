@@ -1602,7 +1602,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         if (target.isField() && variable instanceof ProgramVariable pv && pv.isMember()) {
             checkFieldName(n, target.asField(), pv);
             return new FieldReference(createPositionInfo(n), createComments(n), pv,
-                implicitFieldPrefix(n, target.asField()));
+                implicitFieldPrefix(n, target.asField()), true);
         }
         if (target.isField() && variable instanceof SchemaVariable sv) {
             return new SchematicFieldReference(sv, new ThisReference());

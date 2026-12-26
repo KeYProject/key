@@ -16,9 +16,15 @@ import de.uka.ilkd.key.java.ast.expression.literal.CharLiteral;
 import de.uka.ilkd.key.java.ast.expression.literal.IntLiteral;
 import de.uka.ilkd.key.java.ast.expression.literal.LongLiteral;
 import de.uka.ilkd.key.java.ast.expression.operator.Conditional;
+import de.uka.ilkd.key.java.ast.reference.FieldReference;
+import de.uka.ilkd.key.java.ast.reference.MethodReference;
+import de.uka.ilkd.key.java.ast.reference.ThisReference;
 import de.uka.ilkd.key.java.ast.reference.TypeRef;
 import de.uka.ilkd.key.logic.ProgramElementName;
 import de.uka.ilkd.key.logic.op.LocationVariable;
+import de.uka.ilkd.key.logic.op.ProgramConstant;
+
+import org.key_project.util.collection.ImmutableList;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -108,6 +114,39 @@ class TypeConverterTest {
     void nonConstantExpressionDoesNotNarrow() {
         assertFalse(converter.isImplicitNarrowing(intVariable(), PrimitiveType.JAVA_BYTE));
         assertFalse(converter.isImplicitNarrowing(intVariable(), PrimitiveType.JAVA_CHAR));
+    }
+
+    @Test
+    void constantVariableNarrowingOnlyThroughSimpleOrTypeQualifiedName() {
+        JavaInfo javaInfo = environment.getJavaInfo();
+        var objectType = javaInfo.getKeYJavaType("java.lang.Object");
+        var intType = javaInfo.getKeYJavaType(PrimitiveType.JAVA_INT);
+        LocationVariable instanceConstant = new LocationVariable(new ProgramElementName("I"),
+            new TypeRef(intType), objectType, false, false, false, true, new IntLiteral(5));
+        assertTrue(converter.isImplicitNarrowing(new FieldReference(instanceConstant, null),
+            PrimitiveType.JAVA_BYTE));
+        assertFalse(converter.isImplicitNarrowing(
+            new FieldReference(instanceConstant, new ThisReference()), PrimitiveType.JAVA_BYTE));
+        LocationVariable receiver =
+            new LocationVariable(new ProgramElementName("other"), new TypeRef(intType));
+        assertFalse(converter.isImplicitNarrowing(new FieldReference(instanceConstant, receiver),
+            PrimitiveType.JAVA_BYTE));
+        MethodReference call = new MethodReference(ImmutableList.<Expression>nil(),
+            new ProgramElementName("getObj"), new ThisReference());
+        assertFalse(converter.isImplicitNarrowing(new FieldReference(instanceConstant, call),
+            PrimitiveType.JAVA_BYTE));
+        assertFalse(converter.isImplicitNarrowing(
+            new FieldReference(instanceConstant, new TypeRef(objectType)),
+            PrimitiveType.JAVA_BYTE));
+
+        ProgramConstant staticConstant = new ProgramConstant(new ProgramElementName("S"),
+            new TypeRef(intType), objectType, true, new IntLiteral(6));
+        assertTrue(converter.isImplicitNarrowing(new FieldReference(staticConstant, null),
+            PrimitiveType.JAVA_BYTE));
+        assertTrue(converter.isImplicitNarrowing(
+            new FieldReference(staticConstant, new TypeRef(objectType)), PrimitiveType.JAVA_BYTE));
+        assertFalse(converter.isImplicitNarrowing(
+            new FieldReference(staticConstant, new ThisReference()), PrimitiveType.JAVA_BYTE));
     }
 
     @Test
