@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.taclettranslation;
 
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.JTerm;
@@ -25,12 +26,15 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+// The fixtures are assigned in @BeforeEach; the Initialization Checker cannot see that lifecycle.
+@SuppressWarnings("initialization.field.uninitialized")
 public class TestTacletTranslator {
 
     private NamespaceSet nss;
     private Services services;
     private KeyIO io;
-    private Namespace<SchemaVariable> lastSchemaNamespace;
+    // set by parseTaclet, which every test runs before parsing terms
+    private @Nullable Namespace<SchemaVariable> lastSchemaNamespace;
 
 
     // some methods essentially "stolen" from TestTacletParser

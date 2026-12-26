@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.logic;
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.ldt.JavaDLTheory;
 import de.uka.ilkd.key.logic.label.TermLabelState;
@@ -29,8 +31,13 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+// JUnit initializes these fields per test (@BeforeEach); the Initialization Checker
+// cannot see that lifecycle.
+@SuppressWarnings("initialization.field.uninitialized")
 public class TestSyntacticalReplaceVisitor {
 
+    // set in setUp() and reset in tearDown(); null outside of that window
+    @Nullable
     SVInstantiations insts = null;
 
     JTerm rw;
@@ -77,6 +84,8 @@ public class TestSyntacticalReplaceVisitor {
     }
 
     @AfterEach
+    // deliberate null reset after each test
+    @SuppressWarnings({ "NullAway", "assignment.type.incompatible" })
     public void tearDown() {
         insts = null;
         rw = null;

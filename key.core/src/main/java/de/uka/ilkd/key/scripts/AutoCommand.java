@@ -6,6 +6,7 @@ package de.uka.ilkd.key.scripts;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.AbstractProofControl;
 import de.uka.ilkd.key.java.Services;
@@ -92,7 +93,7 @@ public class AutoCommand extends AbstractCommand {
             OriginalValue ov = orgValues.get(entry.getKey());
             if (ov != null) {
                 ov.oldValue = activeStrategyProperties.getProperty(ov.settingName);
-                String key = state.getValueInjector().convert(entry.getValue(), String.class);
+                String key = state().getValueInjector().convert(entry.getValue(), String.class);
                 String value = ov.stringMap.get(key);
                 if (value == null) {
                     throw new ScriptException("Invalid value for " + entry.getKey() + ": " + key);
@@ -175,9 +176,10 @@ public class AutoCommand extends AbstractCommand {
 
     /**
      * Sets up a focused automatic strategy. Focus is on the sequent formula matching the
-     * matchesRegEx (may not be null).
+     * matchesRegEx (may be null if only a breakpoint is given).
      *
-     * @param maybeMatchesRegEx The RegEx which should match on the sequent formula to focus.
+     * @param maybeMatchesRegEx The RegEx which should match on the sequent formula to focus, or
+     *        null if only a breakpoint is given.
      * @param breakpointArg An optional breakpoint argument.
      * @param goal The {@link Goal} to apply the strategy on, needed for the rule* application
      *        manager.

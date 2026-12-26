@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.scripts;
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.macros.TryCloseMacro;
 import de.uka.ilkd.key.proof.Goal;
 import de.uka.ilkd.key.proof.Node;
@@ -55,8 +57,9 @@ public class TryCloseCommand extends AbstractCommand {
         if (branch) {
             target = state().getFirstOpenAutomaticGoal().node();
         } else {
+            final String branchArg = args.branch;
             try {
-                int num = Integer.parseInt(args.branch);
+                int num = Integer.parseInt(branchArg == null ? "" : branchArg);
                 ImmutableList<Goal> goals = state().getProof().openEnabledGoals();
                 if (num >= 0) {
                     target = goals.get(num).node();

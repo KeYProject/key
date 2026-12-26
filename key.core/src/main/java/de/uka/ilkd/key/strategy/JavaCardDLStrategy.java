@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.strategy;
 
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Predicate;
 
@@ -77,6 +78,9 @@ public class JavaCardDLStrategy extends JavaAbstractFeatureStrategy
     private final FormulaTermFeatures ff;
 
 
+    // the constructor only calls helper methods that fill its own caches; the EISOP
+    // initialization check cannot model them, so the calls are suppressed
+    @SuppressWarnings({ "initialization.method.invocation.invalid" })
     protected JavaCardDLStrategy(Proof proof, StrategyProperties strategyProperties) {
         super(proof);
         heapLDT = Objects.requireNonNull(getServices().getTypeConverter().getHeapLDT(),

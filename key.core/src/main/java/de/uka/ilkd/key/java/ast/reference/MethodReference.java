@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.java.ast.reference;
 
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.*;
 import de.uka.ilkd.key.java.ast.*;
@@ -67,7 +68,7 @@ public class MethodReference extends JavaNonTerminalProgramElement
         name = n;
         Debug.assertTrue(name != null, "Tried to reference unnamed method.");
         this.arguments = ImmutableList.asArray(args);
-        checkArguments();
+        checkArguments(arguments);
     }
 
     public MethodReference(ImmutableList<Expression> args, MethodName n,
@@ -78,7 +79,7 @@ public class MethodReference extends JavaNonTerminalProgramElement
         name = n;
         Debug.assertTrue(name != null, "Tried to reference unnamed method.");
         this.arguments = ImmutableList.asArray(args);
-        checkArguments();
+        checkArguments(arguments);
     }
 
     public MethodReference(ExtList children, MethodName n, @Nullable ReferencePrefix p) {
@@ -99,8 +100,12 @@ public class MethodReference extends JavaNonTerminalProgramElement
         this.prefix = prefix;
     }
 
-    protected void checkArguments() {
-        ImmutableList<? extends Expression> args = getArguments();
+    /**
+     * Checks that none of the given arguments is null.
+     *
+     * @param args the arguments to check
+     */
+    protected static void checkArguments(ImmutableList<? extends Expression> args) {
         for (Expression arg : args) {
             if (arg == null) {
                 throw new NullPointerException();
@@ -314,8 +319,8 @@ public class MethodReference extends JavaNonTerminalProgramElement
      * @param ec the execution context of this reference
      * @return the static type of the prefix
      */
-    public KeYJavaType determineStaticPrefixType(Services services, ExecutionContext ec) {
-        KeYJavaType prefixType;
+    public KeYJavaType determineStaticPrefixType(Services services, @Nullable ExecutionContext ec) {
+        final KeYJavaType prefixType;
         if (prefix == null) {
             prefixType = classToSearch(services, java.util.Objects.requireNonNull(ec));
         } else {
@@ -342,6 +347,8 @@ public class MethodReference extends JavaNonTerminalProgramElement
      * @param ec the execution context of this reference
      * @return the class to search for the method
      */
+    // legacy AST node may be uninitialised; null means absent
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     private KeYJavaType classToSearch(Services services, ExecutionContext ec) {
         final EnclosingClasses.Found<IProgramMethod> found =
             memberOfEnclosingClass(services, ec);
@@ -395,6 +402,8 @@ public class MethodReference extends JavaNonTerminalProgramElement
      * @param ec the execution context of this reference
      * @return the called method, or null if none is found
      */
+    // legacy AST node may be uninitialised; null means absent
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public IProgramMethod method(Services services, KeYJavaType refPrefixType,
             ExecutionContext ec) {
         final IProgramMethod pm = lookup(services, refPrefixType, ec);

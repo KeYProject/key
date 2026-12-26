@@ -5,6 +5,8 @@
 package de.uka.ilkd.key.rule;
 
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.ldt.JavaDLTheory;
 import de.uka.ilkd.key.logic.*;
@@ -38,6 +40,9 @@ import static org.junit.jupiter.api.Assertions.*;
 /*
  * tests if match checks the variable conditions in Taclets.
  */
+// JUnit creates the test state per test (@BeforeEach/@BeforeAll); the Initialization
+// Checker cannot see that lifecycle.
+@SuppressWarnings("initialization.field.uninitialized")
 public class TestSchemaModalOperators {
 
     public static final MatchResultInfo EMPTY_MATCHCONDITIONS =
@@ -113,6 +118,8 @@ public class TestSchemaModalOperators {
     }
 
     @AfterEach
+    // deliberate null reset after each test
+    @SuppressWarnings({ "NullAway", "assignment.type.incompatible" })
     public void tearDown() {
         proof = null;
     }
@@ -185,8 +192,7 @@ public class TestSchemaModalOperators {
         PosInOccurrence applyPos =
             new PosInOccurrence(goal.sequent().succedent().getFirst(),
                 PosInTerm.getTopLevel(), false);
-        ImmutableList<TacletApp> rApplist =
-            goal.ruleAppIndex().getTacletAppAt(TacletFilter.TRUE, applyPos, null);
+        ImmutableList<TacletApp> rApplist = tacletAppsAt(goal.ruleAppIndex(), applyPos);
         assertEquals(1, rApplist.size(), "Too many or zero rule applications.");
         TacletApp rApp = rApplist.head();
         assertTrue(rApp.complete(), "Rule App should be complete");
@@ -221,8 +227,7 @@ public class TestSchemaModalOperators {
         PosInOccurrence applyPos =
             new PosInOccurrence(goal.sequent().succedent().getFirst(),
                 PosInTerm.getTopLevel(), false);
-        ImmutableList<TacletApp> rApplist =
-            goal.ruleAppIndex().getTacletAppAt(TacletFilter.TRUE, applyPos, null);
+        ImmutableList<TacletApp> rApplist = tacletAppsAt(goal.ruleAppIndex(), applyPos);
         assertEquals(1, rApplist.size(), "Too many or zero rule applications.");
         TacletApp rApp = rApplist.head();
         assertTrue(rApp.complete(), "Rule App should be complete");
@@ -253,8 +258,7 @@ public class TestSchemaModalOperators {
         PosInOccurrence applyPos =
             new PosInOccurrence(goal.sequent().succedent().getFirst(),
                 PosInTerm.getTopLevel(), false);
-        ImmutableList<TacletApp> rApplist =
-            goal.ruleAppIndex().getTacletAppAt(TacletFilter.TRUE, applyPos, null);
+        ImmutableList<TacletApp> rApplist = tacletAppsAt(goal.ruleAppIndex(), applyPos);
         assertEquals(1, rApplist.size(), "Too many or zero rule applications.");
         TacletApp rApp = rApplist.head();
         assertTrue(rApp.complete(), "Rule App should be complete");
@@ -298,6 +302,13 @@ public class TestSchemaModalOperators {
     private Goal createGoal(Node n, TacletIndex tacletIndex) {
         final BuiltInRuleAppIndex birIndex = new BuiltInRuleAppIndex(new BuiltInRuleIndex());
         return new Goal(n, tacletIndex, birIndex, n.proof().getServices());
+    }
+
+    // a null Services is intentional: the test taclets are pure logic
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+    private static ImmutableList<TacletApp> tacletAppsAt(RuleAppIndex index,
+            PosInOccurrence pos) {
+        return index.getTacletAppAt(TacletFilter.TRUE, pos, null);
     }
 
 }

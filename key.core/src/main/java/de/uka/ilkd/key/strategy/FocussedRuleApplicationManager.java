@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.strategy;
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.proof.Goal;
 import de.uka.ilkd.key.strategy.feature.NonDuplicateAppModPositionFeature;
 
@@ -60,6 +62,9 @@ public class FocussedRuleApplicationManager
         this.onlyModifyFocussedFormula = onlyModifyFocussedFormula;
     }
 
+    // the constructor only calls helper methods that fill its own caches; the EISOP
+    // initialization check cannot model them, so the calls are suppressed
+    @SuppressWarnings({ "method.invocation.invalid" })
     public FocussedRuleApplicationManager(RuleApplicationManager<Goal> delegate, Goal goal,
             PosInOccurrence focussedSubterm) {
         this(delegate, goal, goal.getFormulaTagManager().getTagForPos(focussedSubterm.topLevel()),
@@ -156,7 +161,12 @@ public class FocussedRuleApplicationManager
                 && pio2.sequentFormula().equals(pio1.sequentFormula());
     }
 
-    private PosInOccurrence getPIOForFocussedSubterm() {
+    private @Nullable PosInOccurrence getPIOForFocussedSubterm() {
+        // getPosForTag tolerates a null tag (it answers "no such formula"); the tag is only absent
+        // when no formula was found for the focused position at construction, in which case the
+        // filter silently disables. The parameter is still declared @NonNull there.
+        @SuppressWarnings({ "NullAway", "return.type.incompatible",
+            "argument.type.incompatible" })
         final PosInOccurrence formula =
             Objects.requireNonNull(goal, "no goal set").getFormulaTagManager()
                     .getPosForTag(focussedFormula);

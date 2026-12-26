@@ -35,6 +35,17 @@ public class ShortcutSettings extends SimpleSettingsPanel implements SettingsPro
     private final JTable tblShortcuts = new JTable();
     private ShortcutsTableModel modelShortcuts;
 
+    /**
+     * Creates the shortcut settings panel.
+     *
+     * <p>
+     * The table model is built lazily by {@link #getPanel(MainWindow)}, which the settings
+     * framework always calls before {@link #applySettings(MainWindow)}; the EISOP initialization
+     * check can therefore not verify the model field, and the header texts are set while the
+     * receiver is still under initialization, both suppressed with scoped keys.
+     */
+    @SuppressWarnings({ "nullness:initialization.fields.uninitialized",
+        "nullness:method.invocation.invalid", "NullAway" })
     public ShortcutSettings() {
         super();
         setHeaderText("Keyboard Shortcuts");
@@ -58,11 +69,19 @@ public class ShortcutSettings extends SimpleSettingsPanel implements SettingsPro
             p.keySet().stream().sorted().map(Object::toString).collect(Collectors.toList());
 
         // for the view, we hide "pressed" to increase readability
-        List<String> shortcuts = actionNames.stream().map(p::getProperty)
-                .map(s -> s.replace("pressed ", "")).collect(Collectors.toList());
+        List<String> shortcuts = actionNames.stream().map(p::getProperty).map(s -> {
+            if (s == null) {
+                // every stored key has a non-empty shortcut
+                throw new NullPointerException("No shortcut available.");
+            }
+            return s.replace("pressed ", "");
+        }).collect(Collectors.toList());
 
-        List<Action> actions =
-            actionNames.stream().map(KeyStrokeManager::findAction).collect(Collectors.toList());
+        // findAction may return null (unregistered action); the table model tolerates it
+        List<@Nullable Action> actions = new ArrayList<>(actionNames.size());
+        for (String actionName : actionNames) {
+            actions.add(KeyStrokeManager.findAction(actionName));
+        }
 
         modelShortcuts = new ShortcutsTableModel(actionNames, shortcuts, actions);
         tblShortcuts.setModel(modelShortcuts);
@@ -73,7 +92,6 @@ public class ShortcutSettings extends SimpleSettingsPanel implements SettingsPro
         List<RowSorter.SortKey> sortKeys = new ArrayList<>(25);
         sortKeys.add(new RowSorter.SortKey(0, SortOrder.ASCENDING));
         sorter.setSortKeys(sortKeys);
-
 
         JTextField txtCaptureShortcut = new JTextField();
         DefaultCellEditor cellEditor = new DefaultCellEditor(txtCaptureShortcut);

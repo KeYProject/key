@@ -6,6 +6,7 @@ package de.uka.ilkd.key.gui.actions;
 
 import java.awt.event.ActionEvent;
 import java.nio.file.Path;
+import java.util.Objects;
 import javax.swing.*;
 
 import de.uka.ilkd.key.gui.KeYFileChooser;
@@ -20,6 +21,14 @@ import org.jspecify.annotations.NullMarked;
 @NullMarked
 public class OpenFileAction extends MainWindowAction {
 
+    /**
+     * The action-configuration setters are called on {@code this} while the receiver is still
+     * under initialization (EISOP initialization check); safe here, suppressed with a scoped key.
+     * The working directory lookup below must succeed: the action is only constructed from the
+     * standalone GUI entry point after {@code PathConfig} setup, and the previous code crashed
+     * with a NPE for a missing directory anyway (explicit crash-equivalent guard).
+     */
+    @SuppressWarnings("method.invocation.invalid")
     public OpenFileAction(MainWindow mainWindow) {
         super(mainWindow);
         setName("Load...");

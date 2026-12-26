@@ -17,7 +17,6 @@ import org.jspecify.annotations.Nullable;
 @NullMarked
 interface TacletMenuItem {
 
-
     void addActionListener(ActionListener listener);
 
     /**

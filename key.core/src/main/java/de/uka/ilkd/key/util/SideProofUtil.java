@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.util;
 
 import java.util.HashMap;
+import java.util.Objects;
 
 import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.proof.init.InitConfig;
@@ -64,9 +65,9 @@ public final class SideProofUtil {
         }
         initConfig.setActivatedChoices(choices);
         // Initialize InitConfig with settings from the original InitConfig.
-        final ProofSettings clonedSettings = sourceInitConfig.getSettings() != null
-                ? new ProofSettings(sourceInitConfig.getSettings())
-                : null;
+        final ProofSettings sourceSettings = sourceInitConfig.getSettings();
+        final ProofSettings clonedSettings =
+            sourceSettings != null ? new ProofSettings(sourceSettings) : null;
         initConfig.setSettings(clonedSettings);
         initConfig.setTaclet2Builder(
             new HashMap<>(sourceInitConfig.getTaclet2Builder()));

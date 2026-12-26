@@ -24,7 +24,6 @@ public abstract class ShowDisplayPane implements NotificationAction {
     private String message = "";
     protected final Frame parentComponent;
 
-
     /**
      * creates an instance of this action kind
      */

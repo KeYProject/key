@@ -10,12 +10,14 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.JavaInfo;
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.TypeConverter;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.abstraction.PrimitiveType;
+import de.uka.ilkd.key.java.ast.declaration.ParameterDeclaration;
 import de.uka.ilkd.key.java.ast.reference.TypeRef;
 import de.uka.ilkd.key.java.ast.reference.TypeReference;
 import de.uka.ilkd.key.java.transformations.pipeline.PipelineConstants;
@@ -104,10 +106,12 @@ public class TermBuilder {
      * @throws ParserException if the given String cannot be parsed
      */
     public JTerm parseTerm(String s, NamespaceSet namespaces) throws ParserException {
-        final AbbrevMap abbr =
-            (services.getProof() == null) ? null : services.getProof().abbreviations();
+        var proof = services.getProof();
+        final AbbrevMap abbr = (proof == null) ? null : proof.abbreviations();
         final KeyIO parser = new KeyIO(services, namespaces);
-        parser.setAbbrevMap(abbr);
+        if (abbr != null) {
+            parser.setAbbrevMap(abbr);
+        }
         return parser.parseExpression(s);
     }
 
@@ -277,7 +281,7 @@ public class TermBuilder {
                 name = String.valueOf(sort.name().toString().charAt(0));
             }
             final LocationVariable paramVar =
-                locationVariable(name, new TypeRef(paramType), makeNamesUnique);
+                locationVariable(name, new TypeRef(kjt), makeNamesUnique);
             result = result.append(paramVar);
         }
         return result;
@@ -349,6 +353,8 @@ public class TermBuilder {
      * if the method is no constructor or its class has no enclosing instance. Take care to
      * register it in the namespaces!
      */
+    // null means "not applicable" here
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public LocationVariable enclosingThisVar(IProgramMethod pm, KeYJavaType classType,
             boolean makeNameUnique) {
         if (!pm.isConstructor()) {
@@ -530,7 +536,8 @@ public class TermBuilder {
     // }
 
     public JTerm prog(JModality.JavaModalityKind modKind, JavaBlock jb, JTerm t) {
-        return tf.createTerm(JModality.getModality(modKind, jb), new JTerm[] { t }, null, null);
+        return tf.createTerm(JModality.getModality(modKind, jb), ImmutableList.asArray(t),
+            null, null);
     }
 
     public JTerm prog(JModality.JavaModalityKind modKind, JavaBlock jb, JTerm t,
@@ -852,7 +859,7 @@ public class TermBuilder {
         } else if (t2.op() == Junctor.FALSE) {
             return not(t1);
         } else {
-            return tf.createTerm(Junctor.IMP, t1, t2, labels);
+            return tf.createTerm(Junctor.IMP, ImmutableList.asArray(t1, t2), null, labels);
         }
     }
 
@@ -1161,7 +1168,8 @@ public class TermBuilder {
         } else if (target.equals(tt())) {
             return tt();
         } else {
-            return tf.createTerm(UpdateApplication.UPDATE_APPLICATION, update, target, labels);
+            return tf.createTerm(UpdateApplication.UPDATE_APPLICATION,
+                ImmutableList.asArray(update, target), null, labels);
         }
     }
 
@@ -1979,7 +1987,7 @@ public class TermBuilder {
         for (int i = 0; i < subs.length; i++) {
             subs[i] = unlabelRecursive(term.sub(i));
         }
-        return tf.createTerm(term.op(), subs, term.boundVars(), null);
+        return tf.createTerm(term.op(), ImmutableList.asArray(subs), term.boundVars(), null);
     }
 
     public JTerm dotArr(@Nullable JTerm ref, @Nullable JTerm idx) {
@@ -2055,9 +2063,8 @@ public class TermBuilder {
             }
             final JTerm enclosing = select(field.sort(), h, o, (LocationVariable) field);
             conjuncts.add(not(equals(enclosing, NULL())));
-            path.add(field.getKeYJavaType());
-            collectEnclosingInstancesNotNull(h, enclosing, field.getKeYJavaType(), path,
-                conjuncts);
+            path.add(enclosingType);
+            collectEnclosingInstancesNotNull(h, enclosing, enclosingType, path, conjuncts);
             path.removeLast();
         }
     }

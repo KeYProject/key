@@ -6,6 +6,7 @@ package de.uka.ilkd.key.scripts;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.JTerm;
@@ -45,7 +46,7 @@ public class DependencyContractCommand extends AbstractCommand {
 
         Parameters arguments = state().getValueInjector().inject(new Parameters(), command);
 
-        final Goal goal = state.getFirstOpenAutomaticGoal();
+        final Goal goal = state().getFirstOpenAutomaticGoal();
 
         if (arguments.heap == null) {
             Services services = goal.proof().getServices();

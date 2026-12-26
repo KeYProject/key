@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.proof.Proof;
@@ -59,7 +60,8 @@ public class MtVarianceBenchmark {
      * {@code .key} mutates {@link ProofSettings#DEFAULT_SETTINGS}; restoring the snapshot before
      * every load keeps every repetition identical (and isolates proofs from each other).
      */
-    private String settingsBaseline;
+    // captured by measure() before any proof is loaded; null if the test never ran
+    private @Nullable String settingsBaseline;
 
     @Test
     void measure() throws Exception {
@@ -74,9 +76,10 @@ public class MtVarianceBenchmark {
         final int cores = Runtime.getRuntime().availableProcessors();
         final List<Integer> workers = caps(System.getProperty("key.mt.variance.threads", "0,2,4,8"),
             cores);
-        final String[] proofs = System.getProperty("key.mt.variance.proofs", "").isBlank()
+        final String proofsProperty = System.getProperty("key.mt.variance.proofs", "");
+        final String[] proofs = proofsProperty.isBlank()
                 ? new String[] { DEFAULT_PROOF }
-                : System.getProperty("key.mt.variance.proofs").split("\\s*,\\s*");
+                : proofsProperty.split("\\s*,\\s*");
 
         System.out.printf("%n[mt-variance] cores=%d reps=%d worker-caps=%s maxsteps=%d%n",
             cores, reps, workers, maxSteps);
@@ -179,7 +182,9 @@ public class MtVarianceBenchmark {
         return out;
     }
 
-    private static void restore(String key, String previous) {
+    // the previous value is null when the property was not set before the test
+    @SuppressWarnings("clear.system.property") // only test-local keys
+    private static void restore(String key, @Nullable String previous) {
         if (previous == null) {
             System.clearProperty(key);
         } else {

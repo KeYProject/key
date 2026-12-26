@@ -13,7 +13,8 @@ import org.jspecify.annotations.Nullable;
  * of characters written by this so far. The method {@link #toString()} gets the output written so
  * far.
  */
-public class StringBackend<M> {
+@NullMarked
+public class StringBackend<M extends @Nullable Object> {
     protected final StringBuilder out;
 
     /**

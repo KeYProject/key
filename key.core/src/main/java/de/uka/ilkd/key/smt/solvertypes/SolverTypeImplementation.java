@@ -11,6 +11,7 @@ import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Arrays;
+import java.util.Objects;
 import java.util.regex.Pattern;
 
 import de.uka.ilkd.key.java.Services;
@@ -206,6 +207,9 @@ public final class SolverTypeImplementation implements SolverType {
      *        class used by the solver type at hand
      * @param preamble the preamble String for the created {@link SMTTranslator}, may be null
      */
+    // the constructor only calls helper methods that fill its own caches; the EISOP
+    // initialization check cannot model them, so the calls are suppressed
+    @SuppressWarnings({ "initialization.method.invocation.invalid" })
     public SolverTypeImplementation(String name, String info, String defaultParams,
             String defaultCommand, String versionParameter, String minimumSupportedVersion,
             long defaultTimeout, String[] delimiters, Class<?> translatorClass,
@@ -232,6 +236,8 @@ public final class SolverTypeImplementation implements SolverType {
         this.solverSocket = makeSocket();
     }
 
+    // reflection accepts null arguments (the socket takes no model extractor at construction)
+    @SuppressWarnings("argument.type.incompatible")
     private AbstractSolverSocket makeSocket() {
         try {
             return (AbstractSolverSocket) solverSocketClass
@@ -246,6 +252,8 @@ public final class SolverTypeImplementation implements SolverType {
         }
     }
 
+    // reflection accepts a null preamble; the translator falls back to its default
+    @SuppressWarnings("argument.type.incompatible")
     private SMTTranslator makeTranslator() {
         try {
             return (SMTTranslator) translatorClass

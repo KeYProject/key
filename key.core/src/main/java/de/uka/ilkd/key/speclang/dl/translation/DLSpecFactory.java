@@ -6,6 +6,7 @@ package de.uka.ilkd.key.speclang.dl.translation;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.SourceElement;
@@ -312,5 +313,6 @@ public final class DLSpecFactory {
             hasModifiable, new LinkedHashMap<>(), // TODO strictly pure in DL
             // contracts not supported yet
             selfVar, paramVars, resultVar, excVar, atPreVars, !isLibraryClass);
+        return contract;
     }
 }

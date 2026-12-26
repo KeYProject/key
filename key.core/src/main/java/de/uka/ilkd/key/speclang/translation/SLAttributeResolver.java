@@ -6,6 +6,7 @@ package de.uka.ilkd.key.speclang.translation;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.JavaInfo;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
@@ -151,7 +152,7 @@ public final class SLAttributeResolver extends SLExpressionResolver {
 
         final SLExpression recv = Objects.requireNonNull(receiver, "no receiver");
         final HeapLDT heapLDT = services.getTypeConverter().getHeapLDT();
-        final JTerm recTerm = receiver.getTerm();
+        final JTerm recTerm = recv.getTerm();
 
         // $inv and <inv_free> are special cases
         // (because they're predicates, not boolean attributes)

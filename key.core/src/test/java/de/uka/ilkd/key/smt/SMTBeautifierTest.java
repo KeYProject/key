@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.smt;
 
 import java.io.IOException;
+import java.util.Objects;
 import java.util.stream.Stream;
 
 import org.key_project.util.Streams;

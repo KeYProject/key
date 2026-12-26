@@ -9,6 +9,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Stream;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
@@ -73,7 +74,7 @@ class JmlFileModelInvarianceTest {
             }
         }
         assertEquals(model(copy), withJml,
-            "the .jml files of " + folder.getFileName() + " change KeY's model of the program");
+            "the .jml files of " + folderName + " change KeY's model of the program");
     }
 
     /**
@@ -147,9 +148,6 @@ class JmlFileModelInvarianceTest {
                             .append(body.isAbstract() ? " abstract" : "").append(" body=")
                             .append(text);
                 }
-                out.append("\n  method ").append(method.getName()).append(method.getParamTypes())
-                        .append(access(body)).append(body.isFinal() ? " final" : "")
-                        .append(body.isAbstract() ? " abstract" : "").append(" body=").append(text);
             }
         }
         return out.toString();

@@ -7,6 +7,7 @@ package de.uka.ilkd.key.java.transformations.pipeline;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.transformations.ConstantExpressionEvaluator;
 import de.uka.ilkd.key.java.transformations.EvaluationException;
@@ -237,7 +238,7 @@ final class AutoboxingRewriter {
                     // conversion (JLS 5.5). Leave illegal casts alone.
                     return;
                 }
-                Expression unboxed = unboxForCast(operand, wrapper, target.primitive());
+                Expression unboxed = unboxForCast(operand, wrapper, targetPrimitive);
                 cast.replace(unboxed);
                 rewriteNode(unboxed);
             }
@@ -469,6 +470,9 @@ final class AutoboxingRewriter {
             return;
         }
         ResolvedType targetType = typeOf(assign.getTarget());
+        if (targetType == null) {
+            return;
+        }
         String lhsPrimitive = numericPrimitive(targetType);
         if (lhsPrimitive == null) {
             return;
@@ -533,7 +537,8 @@ final class AutoboxingRewriter {
         }
         ResolvedType targetType = typeOf(assign.getTarget());
         ResolvedType rhsType = typeOf(assign.getValue());
-        if (!isBooleanLike(assign.getTarget()) || !isBooleanLike(assign.getValue())) {
+        if (targetType == null || !isBooleanLike(assign.getTarget())
+                || !isBooleanLike(assign.getValue())) {
             return false;
         }
         boolean boxedLhs = targetType.isReferenceType();
@@ -622,9 +627,11 @@ final class AutoboxingRewriter {
     private static @Nullable FieldAccessExpr enclosingUnboxing(Expression expression,
             WrapperType wrapper) {
         Node current = expression;
-        Node parent;
-        while ((parent = current.getParentNode().orElse(null)) instanceof EnclosedExpr) {
+        @Nullable
+        Node parent = current.getParentNode().orElse(null);
+        while (parent instanceof EnclosedExpr) {
             current = parent;
+            parent = current.getParentNode().orElse(null);
         }
         return parent instanceof FieldAccessExpr access && access.getScope() == current
                 && access.getNameAsString().equals(wrapper.valueFieldName()) ? access : null;
@@ -640,9 +647,11 @@ final class AutoboxingRewriter {
     /** Tells whether the value of the expression is thrown away, as in {@code f++;}. */
     private static boolean isValueDiscarded(Expression expression) {
         Node current = expression;
-        Node parent;
-        while ((parent = current.getParentNode().orElse(null)) instanceof EnclosedExpr) {
+        @Nullable
+        Node parent = current.getParentNode().orElse(null);
+        while (parent instanceof EnclosedExpr) {
             current = parent;
+            parent = current.getParentNode().orElse(null);
         }
         if (parent instanceof ExpressionStmt) {
             return true;
@@ -1431,7 +1440,7 @@ final class AutoboxingRewriter {
         if (type == null && !nullOrPrimitive) {
             return branch;
         }
-        if (nullOrPrimitive || type.isReferenceType()) {
+        if (type == null || type.isReferenceType()) {
             Expression primitive = convert(branch, Target.primitive(promoted));
             Expression boxed = box(primitive, promoted, wrapper);
             return boxed == primitive ? branch : boxed;

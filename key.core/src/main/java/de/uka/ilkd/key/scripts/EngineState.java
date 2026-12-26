@@ -53,6 +53,9 @@ public class EngineState {
     private final ProofScriptEngine engine;
 
     private final AbbrevMap abbrevMap = new AbbrevMap();
+    // the injector and the evaluator are created during construction; the factory only reads
+    // state that is already assigned, which the EISOP initialization check cannot model
+    @SuppressWarnings("initialization.method.invocation.invalid")
     private final ValueInjector valueInjector = createDefaultValueInjector();
     @SuppressWarnings({ "argument.type.incompatible", "assignment.type.incompatible" })
     private final ExprEvaluator exprEvaluator = new ExprEvaluator(this);

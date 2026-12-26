@@ -37,6 +37,10 @@ import org.jspecify.annotations.Nullable;
  * @author weigl
  * @see ViewSettings#getFolderBookmarks()
  */
+@NullMarked
+// The constructor builds the panel through its own helper methods; the Initialization Checker
+// cannot model that pattern.
+@SuppressWarnings("method.invocation.invalid")
 public class KeYFileChooserBookmarkPanel extends JPanel {
     private final @NonNull JFileChooser chooser;
 
@@ -48,7 +52,6 @@ public class KeYFileChooserBookmarkPanel extends JPanel {
                 .thenComparing(entry -> entry.folder().getAbsolutePath()));
     private final JList<BookmarkEntry> listBookmarks = new JList<>(bookmarks);
 
-
     private final KeyAction actionAddBookmark = new AddBookmarkAction();
     private final KeyAction actionRemoveBookmark = new RemoveBookmarkAction();
     private final KeyAction actionExternalAddBookmark = new AddExternalBookmarkAction();
@@ -58,6 +61,12 @@ public class KeYFileChooserBookmarkPanel extends JPanel {
      *
      * @param chooser non null {@link JFileChooser}
      */
+    /**
+     * The ctor configures the panel and its children while the receiver is still under
+     * initialization (EISOP initialization check); the effects only take place after construction
+     * completes, suppressed with a scoped key.
+     */
+    @SuppressWarnings("method.invocation.invalid")
     public KeYFileChooserBookmarkPanel(@NonNull JFileChooser chooser) {
         this(chooser, null);
     }
@@ -234,14 +243,15 @@ public class KeYFileChooserBookmarkPanel extends JPanel {
 
         private String toString(File file) {
             StringBuilder sb = new StringBuilder();
+            File current = file;
             do {
-                sb.insert(0, file.getName());
-                file = file.getParentFile();
-                if (file != null) {
+                sb.insert(0, current.getName());
+                current = current.getParentFile();
+                if (current != null) {
                     sb.insert(0, '/');
                 }
-            } while (file != null && sb.length() < LIMIT);
-            if (file != null) {
+            } while (current != null && sb.length() < LIMIT);
+            if (current != null) {
                 sb.insert(0, '…');
             }
             return sb.toString();
@@ -273,6 +283,12 @@ public class KeYFileChooserBookmarkPanel extends JPanel {
     }
 
     private class AddBookmarkAction extends KeyAction {
+        /**
+         * The action-configuration setters are called on {@code this} while the receiver is still
+         * under initialization (EISOP initialization check); safe here, suppressed with a scoped
+         * key.
+         */
+        @SuppressWarnings("method.invocation.invalid")
         AddBookmarkAction() {
             setIcon(IconFactory.plus(16));
             setTooltip("Adds the current directory to the bookmarks.");
@@ -288,6 +304,12 @@ public class KeYFileChooserBookmarkPanel extends JPanel {
     }
 
     private class AddExternalBookmarkAction extends KeyAction {
+        /**
+         * The action-configuration setters are called on {@code this} while the receiver is still
+         * under initialization (EISOP initialization check); safe here, suppressed with a scoped
+         * key.
+         */
+        @SuppressWarnings("method.invocation.invalid")
         AddExternalBookmarkAction() {
             setIcon(IconFactory.PLUS_SQUARED.get(16));
             setTooltip("Opens a new file selection dialog to select a new bookmark.");
@@ -311,12 +333,21 @@ public class KeYFileChooserBookmarkPanel extends JPanel {
             fc.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
             int res = fc.showOpenDialog(null);
             if (res == JFileChooser.APPROVE_OPTION) {
-                addBookmark(fc.getSelectedFile());
+                final File selected = fc.getSelectedFile();
+                if (selected != null) {
+                    addBookmark(selected);
+                }
             }
         }
     }
 
     private class RemoveBookmarkAction extends KeyAction {
+        /**
+         * The action-configuration setters are called on {@code this} while the receiver is still
+         * under initialization (EISOP initialization check); safe here, suppressed with a scoped
+         * key.
+         */
+        @SuppressWarnings("method.invocation.invalid")
         RemoveBookmarkAction() {
             setName("");
             setIcon(IconFactory.minus(16));

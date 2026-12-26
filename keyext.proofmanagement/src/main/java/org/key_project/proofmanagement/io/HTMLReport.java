@@ -34,6 +34,11 @@ public final class HTMLReport {
 
     /**
      * Prints out the given check results to a target path.
+     * <p>
+     * The {@code null} template attribute values added to the {@link ST} below are deliberate:
+     * StringTemplate treats a {@code null} attribute as an unset/optional attribute (renders it
+     * as empty); the unannotated (non-null) value parameter of {@code ST.add} cannot express
+     * this, suppressed with a scoped key.
      *
      * @param data the check results to print
      * @param target the target path of the output
@@ -45,7 +50,11 @@ public final class HTMLReport {
 
         ST st = prepareStringTemplate();
 
-        st.add("title", data.getPbh().getBundleName() + " - Proof Management Report");
+        ProofBundleHandler pbh = data.getPbh();
+        if (pbh == null) {
+            throw new NullPointerException("No proof bundle handler set.");
+        }
+        st.add("title", pbh.getBundleName() + " - Proof Management Report");
 
         PathNode fileTree = data.getFileTree();
 
@@ -75,6 +84,9 @@ public final class HTMLReport {
     @SuppressWarnings("rawtypes")
     private static ST prepareStringTemplate() throws IOException {
         ClassLoader classLoader = HTMLReport.class.getClassLoader();
+        if (classLoader == null) {
+            throw new NullPointerException("No class loader for " + HTMLReport.class.getName());
+        }
         URL url = classLoader.getResource("report/html");
 
         if (url == null) {
@@ -87,6 +99,9 @@ public final class HTMLReport {
         // (needed to access some KeY properties, e.g. Proof.name()
         group.registerModelAdaptor(Object.class, new ObjectModelAdaptor<>() {
             @Override
+            // a reflective getter may legitimately return {@code null}, but StringTemplate's
+            // adaptor contract declares the result as non-null
+            @SuppressWarnings("return.type.incompatible")
             public synchronized Object getProperty(Interpreter interp, ST self, Object o,
                     Object property, String propertyName)
                     throws STNoSuchPropertyException {
@@ -127,6 +142,9 @@ public final class HTMLReport {
         Class<Map.Entry<?, ?>> mapEntryClass = (Class<Map.Entry<?, ?>>) (Class) Map.Entry.class;
         group.registerModelAdaptor(mapEntryClass, new ObjectModelAdaptor<>() {
             @Override
+            // map entries may hold {@code null} values or keys, but StringTemplate's adaptor
+            // contract declares the result as non-null
+            @SuppressWarnings("return.type.incompatible")
             public synchronized Object getProperty(Interpreter interp, ST self,
                     Map.Entry<?, ?> entry, Object property,
                     String propertyName)

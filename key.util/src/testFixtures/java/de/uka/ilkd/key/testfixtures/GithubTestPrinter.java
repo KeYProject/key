@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.testfixtures;
 
+import java.util.Objects;
 import java.util.Optional;
 
 import org.jspecify.annotations.Nullable;
@@ -32,7 +33,7 @@ public class GithubTestPrinter implements TestWatcher, BeforeAllCallback, AfterA
             context.getDisplayName(),
             context.getRequiredTestClass().getName(),
             context.getRequiredTestMethod().getName(),
-            cause.getClass().getName(), cause.getMessage());
+            reason.getClass().getName(), reason.getMessage());
     }
 
     @Override
@@ -57,7 +58,7 @@ public class GithubTestPrinter implements TestWatcher, BeforeAllCallback, AfterA
             context.getDisplayName(),
             context.getRequiredTestClass().getName(),
             context.getRequiredTestMethod().getName(),
-            cause.getClass().getName(), cause.getMessage());
+            reason.getClass().getName(), reason.getMessage());
     }
 
     @Override

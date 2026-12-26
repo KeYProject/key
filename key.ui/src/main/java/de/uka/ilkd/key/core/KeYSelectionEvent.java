@@ -40,7 +40,6 @@ public class KeYSelectionEvent<Sel> {
         this(source, null);
     }
 
-
     /**
      * returns the KeYSelectionModel that caused this event
      *

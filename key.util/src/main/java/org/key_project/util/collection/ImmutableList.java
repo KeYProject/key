@@ -285,8 +285,8 @@ public interface ImmutableList<T extends @Nullable Object>
     ///
     /// @param collection the iterable to reverse and prepend
     /// @return a new list with the reversed iterable's elements at the beginning
-    default ImmutableList<T> prependReverse(Iterable<T> collection) {
-        return new ImmutableListConcat<>(ImmutableList.fromList(collection).reverse(), this);
+    default ImmutableList<T> prependReverse(Iterable<? extends T> collection) {
+        return new ImmutableListConcat<>(ImmutableList.<T>fromList(collection).reverse(), this);
     }
 
     /// Prepends an array to this list.
@@ -460,7 +460,11 @@ public interface ImmutableList<T extends @Nullable Object>
     /// @param array the array into which to store the elements, or used for type hint
     /// @return an array containing all elements in this list
     /// @see #iterator()
-    @SuppressWarnings("unchecked")
+    // NullAway does not honor component-nullability of type-variable arrays
+    // (S @Nullable []), misreading the local as S[] with non-null components;
+    // the write below is safe because S extends @Nullable Object. EISOP's
+    // NullnessChecker (the module's conformance gate) accepts these methods.
+    @SuppressWarnings({ "unchecked", "NullAway" })
     default <S extends @Nullable Object> S[] toArray(S[] array) {
         S @Nullable [] result;
         if (array.length < size()) {
@@ -497,7 +501,6 @@ public interface ImmutableList<T extends @Nullable Object>
         }
         return result;
     }
-
 
     /// A stream object for this collection containing all elements of this collection.
     ///

@@ -70,7 +70,9 @@ public class ProofIndependentSettings {
     private final FeatureSettings featureSettings = new FeatureSettings();
     private final StrategyPresetsSettings strategyPresetsSettings = new StrategyPresetsSettings();
 
-    private File filename;
+    // always overwritten before any use (in the ProofIndependentSettings(File)
+    // constructor or the static initializer), so the default value is never observed
+    private File filename = new File("");
 
     /**
      * Whether the stored settings are neither read nor written.
@@ -85,6 +87,12 @@ public class ProofIndependentSettings {
 
     private final List<Settings> settings = new LinkedList<>();
 
+    /**
+     * The listener lambda calls {@link #saveSettings()} on {@code this} while the receiver is
+     * still being constructed (EISOP initialization check); safe here because the listener only
+     * fires on later property-change events, suppressed with a scoped key.
+     */
+    @SuppressWarnings("method.invocation.invalid")
     private final PropertyChangeListener settingsListener = e -> {
         if (!loading) {
             saveSettings();
@@ -93,6 +101,12 @@ public class ProofIndependentSettings {
     private @Nullable Properties lastReadProperties;
     private @Nullable Configuration lastReadConfiguration;
 
+    /**
+     * The settings registrations operate on {@code this} while the receiver is still under
+     * initialization (EISOP initialization check); safe here because each settings object is
+     * fully constructed before registration, suppressed with a scoped key.
+     */
+    @SuppressWarnings("method.invocation.invalid")
     private ProofIndependentSettings(boolean disregardSettings) {
         this.disregardSettings = disregardSettings;
         addSettings(smtSettings);
@@ -161,9 +175,10 @@ public class ProofIndependentSettings {
                 lastReadProperties = properties;
             }
         } else {
-            this.lastReadConfiguration = Configuration.load(file.toPath());
+            Configuration config = Configuration.load(file.toPath());
+            this.lastReadConfiguration = config;
             for (Settings settings : settings) {
-                settings.readSettings(lastReadConfiguration);
+                settings.readSettings(config);
             }
         }
     }

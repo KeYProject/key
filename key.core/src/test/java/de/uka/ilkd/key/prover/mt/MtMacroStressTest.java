@@ -6,6 +6,7 @@ package de.uka.ilkd.key.prover.mt;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.macros.FinishSymbolicExecutionMacro;
@@ -25,7 +26,6 @@ import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * Stress tests for tree-shrinking mutations and macro filter strategies under the multi-core
@@ -47,6 +47,9 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
  *
  */
 @EnabledIfSystemProperty(named = "key.mt.stress", matches = "true")
+// The settings snapshot is taken in @BeforeAll; the Initialization Checker cannot see the
+// JUnit lifecycle.
+@SuppressWarnings("initialization.static.field.uninitialized")
 public class MtMacroStressTest {
 
     private static final String PROOF = "standard_key/java_dl/symmArray.key";
@@ -154,6 +157,7 @@ public class MtMacroStressTest {
      * program's execution-path structure, so it must be identical across reps regardless of worker
      * scheduling; a differing count means a race left symbolic execution inconsistent.
      */
+    // the null user interface control in applyTo is deliberate: the macro runs headlessly
     @Test
     @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     void finishSymbolicExecutionStaysSafeUnderManyWorkers() throws Exception {
@@ -200,7 +204,9 @@ public class MtMacroStressTest {
         }
     }
 
-    private static void restore(String key, String previous) {
+    // the previous value is null when the property was not set before the test
+    @SuppressWarnings("clear.system.property") // only test-local keys
+    private static void restore(String key, @Nullable String previous) {
         if (previous == null) {
             System.clearProperty(key);
         } else {

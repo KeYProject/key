@@ -6,6 +6,7 @@ package de.uka.ilkd.key.proof;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.proof.mgt.ProofStatus;
 
@@ -23,6 +24,10 @@ public class SingleProof extends ProofAggregate {
         this.proof = p;
     }
 
+    /**
+     * The proof of a single proof obligation is asserted present whenever the status is read; the
+     * dereference of the (nullable) proof is suppressed with a scoped key.
+     */
     @Override
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public ProofStatus getStatus() {

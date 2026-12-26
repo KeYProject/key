@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.util;
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.nparser.KeyAst;
@@ -62,6 +64,13 @@ public class ProofStarter {
             this(seq, env, null);
         }
 
+        /**
+         * @param seq the sequent to prove
+         * @param env the proof environment
+         * @param proofName the name of the proof (may be {@code null})
+         */
+        @SuppressWarnings({ "NullAway", "return.type.incompatible",
+            "argument.type.incompatible" }) // printAnything tolerates a missing Services (null env)
         public UserProvidedInput(Sequent seq, ProofEnvironment env, @Nullable String proofName) {
             this.seq = seq;
             this.env = env;
@@ -279,7 +288,7 @@ public class ProofStarter {
 
         // It is important that OSS is refreshed AFTER the strategy has been
         // set!
-        OneStepSimplifier.refreshOSS(proof);
+        OneStepSimplifier.refreshOSS(proofNonNull);
 
         var goalChooser = java.util.Objects.requireNonNull(profile)
                 .<Goal>getSelectedGoalChooserBuilder().create();
@@ -289,14 +298,14 @@ public class ProofStarter {
             prover.addProverTaskObserver(ptl);
         }
         if (autoSaver != null) {
-            autoSaver.setProof(proof);
+            autoSaver.setProof(proofNonNull);
             prover.addProverTaskObserver(autoSaver);
         }
 
         ProofSearchInformation<Goal> result;
 
-        result = prover.start(proof, goals, maxSteps, timeout,
-            strategy.isStopAtFirstNonCloseableGoal());
+        result = prover.start(proofNonNull, goals, maxSteps, timeout,
+            activeStrategy.isStopAtFirstNonCloseableGoal());
 
         if (result.isError()) {
             throw new RuntimeException(
@@ -309,10 +318,24 @@ public class ProofStarter {
         }
         if (autoSaver != null) {
             prover.removeProverTaskObserver(autoSaver);
-            autoSaver.setProof(null);
+            releaseAutoSaver();
         }
 
         return result;
+    }
+
+    /**
+     * Releases the proof reference held by the auto saver once the run has ended.
+     * <p>
+     * {@link AutoSaver#setProof} declares its parameter non-null, but the auto saver tolerates a
+     * {@code null} proof (its {@code taskProgress} guards on it) and releasing the reference
+     * exactly this way is main's documented cleanup; the wider {@code @NonNull} contract in
+     * {@code AutoSaver} is therefore not relied upon here.
+     */
+    @SuppressWarnings({ "NullAway", "return.type.incompatible", "argument.type.incompatible",
+        "dereference.of.nullable" }) // AutoSaver tolerates a null proof; releasing after the run
+    private void releaseAutoSaver() {
+        autoSaver.setProof(null);
     }
 
     /**

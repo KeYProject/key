@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.smt;
 
 import java.util.ArrayList;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 
@@ -578,7 +579,8 @@ public class SmtLib2Translator extends AbstractSMTTranslator {
 
     @Override
     protected StringBuilder translateDistinct(FunctionWrapper[] fw, Services services) {
-        if (getSettings() == null || !getSettings().useBuiltInUniqueness()) {
+        final var settings = getSettings();
+        if (settings == null || !settings.useBuiltInUniqueness()) {
             return super.translateDistinct(fw, services);
         }
         int start = 0;

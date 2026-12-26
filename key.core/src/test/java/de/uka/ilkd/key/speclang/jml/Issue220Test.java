@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.speclang.jml;
 
 import java.nio.file.Path;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.DefaultUserInterfaceControl;
 import de.uka.ilkd.key.control.KeYEnvironment;
@@ -19,6 +20,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * Reproducer for issue #220: nested specification cases are split into separate contracts, so
  * the outer pre/postconditions are lost instead of being conjoined with each nested case.
  */
+// The test assumes the loaded Java model is fully initialised (non-null lookups).
+@SuppressWarnings("NullAway")
 class Issue220Test {
 
     @Test
@@ -33,7 +36,7 @@ class Issue220Test {
             long contracts = env.getSpecificationRepository().getAllContracts().stream()
                     .filter(c -> c.getTarget() instanceof IProgramMethod pm
                             && pm.getName().equals("m")
-                            && pm.getContainerType().equals(type))
+                            && Objects.equals(pm.getContainerType(), type))
                     .count();
             assertEquals(2, contracts,
                 "the two nested specification cases must each inherit the outer "

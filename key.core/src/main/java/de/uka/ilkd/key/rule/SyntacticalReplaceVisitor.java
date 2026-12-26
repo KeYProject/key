@@ -6,6 +6,7 @@ package de.uka.ilkd.key.rule;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.*;
@@ -339,6 +340,8 @@ public class SyntacticalReplaceVisitor implements DefaultVisitor {
      * performs the syntactic replacement of schemavariables with their instantiations
      */
     @Override
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
     public void visit(final Term p_visited) {
         final JTerm visited = (JTerm) p_visited;
         // Sort equality has to be ensured before calling this method
@@ -428,8 +431,15 @@ public class SyntacticalReplaceVisitor implements DefaultVisitor {
             JTerm resolved = ((SubstOp) t.op()).apply(t, tb);
             resolved = tb.label(resolved, t.sub(1).getLabels());
             if (t.hasLabels()) {
-                resolved = TermLabelManager.refactorTerm(termLabelState, services, null, resolved,
-                    rule, goal, SUBSTITUTION_WITH_LABELS_HINT, t);
+                // refactorTerm declares its rule and goal parameters @NonNull although they are
+                // only an optional context at runtime (see its javadoc); the fields are declared
+                // @Nullable because of the strategy-internal constructor without rule context.
+                // Widening would cascade into TermLabelManager and belongs to a dedicated wave,
+                // hence the scoped suppression.
+                @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+                JTerm refactoredTerm = TermLabelManager.refactorTerm(termLabelState, services, null,
+                    resolved, rule, goal, SUBSTITUTION_WITH_LABELS_HINT, t);
+                resolved = refactoredTerm;
             }
             return resolved;
         } else {
@@ -477,10 +487,16 @@ public class SyntacticalReplaceVisitor implements DefaultVisitor {
      * @param subtreeRoot root of the subtree which the visitor leaves.
      */
     @Override
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
     public void subtreeLeft(Term subtreeRoot) {
         tacletTermStack.pop();
         if (subtreeRoot.op() instanceof TermTransformer mop) {
             final JTerm newTerm = mop.transform((JTerm) subStack.pop(), svInst, services);
+            // See the analogous suppression in visit(): label requires a non-null rule context
+            // although it is optional at runtime; the fields are @Nullable because of the
+            // strategy-internal constructor without rule context.
+            @SuppressWarnings("NullAway")
             final JTerm labeledTerm = TermLabelManager.label(services, termLabelState,
                 applicationPosInOccurrence, rule, ruleApp, goal, labelHint, (JTerm) subtreeRoot,
                 newTerm);

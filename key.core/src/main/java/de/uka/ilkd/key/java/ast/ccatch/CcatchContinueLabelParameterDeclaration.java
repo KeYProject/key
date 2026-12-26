@@ -27,6 +27,8 @@ public class CcatchContinueLabelParameterDeclaration extends CcatchNonstandardPa
 
     private final @Nullable Label label;
 
+    // The label is optional (a "\Continue label" clause without a label is constructed from an
+    // ExtList that contains no Label), so the field and getter are honestly @Nullable.
     public CcatchContinueLabelParameterDeclaration(ExtList children) {
         label = children.get(Label.class);
     }
@@ -47,9 +49,10 @@ public class CcatchContinueLabelParameterDeclaration extends CcatchNonstandardPa
 
     @Override
     public ProgramElement getChildAt(int index) {
-        if (label != null) {
+        final Label l = label;
+        if (l != null) {
             if (index == 0) {
-                return label;
+                return l;
             }
         }
         throw new ArrayIndexOutOfBoundsException();

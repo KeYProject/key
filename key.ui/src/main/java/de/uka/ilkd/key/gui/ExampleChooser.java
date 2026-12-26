@@ -50,7 +50,6 @@ public final class ExampleChooser extends JDialog {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(ExampleChooser.class);
 
-
     /**
      * This class is a singleton class and this its only instance.
      */
@@ -76,6 +75,16 @@ public final class ExampleChooser extends JDialog {
     // constructors
     // -------------------------------------------------------------------------
 
+    /**
+     * Creates the example chooser dialog.
+     *
+     * <p>
+     * The dialog builds its list, description pane and buttons and shows itself while the
+     * receiver is still under initialization (EISOP initialization check); the listeners only
+     * fire once the dialog is displayed at the end of construction, suppressed with a scoped
+     * key.
+     */
+    @SuppressWarnings("method.invocation.invalid")
     private ExampleChooser(Path examplesDir) {
         super(MainWindow.getInstance(), "Load Example", true);
         assert examplesDir != null;
@@ -96,8 +105,13 @@ public final class ExampleChooser extends JDialog {
         exampleList.setModel(model);
         exampleList.getSelectionModel().setSelectionMode(TreeSelectionModel.SINGLE_TREE_SELECTION);
         exampleList.addTreeSelectionListener(e -> updateDescription());
-        exampleList.addMouseListener(new MouseAdapter() {
+        // loadButton is assigned later in this constructor, but the listener only fires once the
+        // dialog is shown
+        @SuppressWarnings("dereference.of.nullable")
+        MouseAdapter loadOnDoubleClick = new MouseAdapter() {
             @Override
+            @SuppressWarnings("dereference.of.nullable")
+            // loadButton is created before the tree is shown and never nulled afterwards
             public void mouseClicked(MouseEvent e) {
                 // row is -1 when the user does not click on an entry but on the background
                 int row = exampleList.getRowForLocation(e.getX(), e.getY());
@@ -108,7 +122,8 @@ public final class ExampleChooser extends JDialog {
                 }
                 loadButton.doClick();
             }
-        });
+        };
+        exampleList.addMouseListener(loadOnDoubleClick);
         final JScrollPane exampleScrollPane = new JScrollPane(exampleList);
         exampleScrollPane.setBorder(new TitledBorder("Examples"));
 
@@ -173,7 +188,6 @@ public final class ExampleChooser extends JDialog {
         buttonPanel.add(cancelButton);
         GuiUtilities.attachClickOnEscListener(cancelButton);
 
-
         // select first example
         DefaultMutableTreeNode firstLeaf =
             ((DefaultMutableTreeNode) model.getRoot()).getFirstLeaf();
@@ -185,7 +199,6 @@ public final class ExampleChooser extends JDialog {
         getContentPane().setLayout(new BoxLayout(getContentPane(), BoxLayout.Y_AXIS));
         setSize(800, 400);
     }
-
 
     // -------------------------------------------------------------------------
     // internal methods
@@ -214,7 +227,6 @@ public final class ExampleChooser extends JDialog {
         }
     }
 
-
     private void updateDescription() {
 
         TreePath selectionPath = exampleList.getSelectionModel().getSelectionPath();
@@ -237,7 +249,16 @@ public final class ExampleChooser extends JDialog {
                         addTab(fileAsString.substring(p), "Proof Obligation", false);
                     }
                     for (Path file : example.getAdditionalFiles()) {
-                        addTab(fileAsString(file), file.getFileName().toString(), false);
+                        if (file == null) {
+                            // an examples' additional-file list never contains null entries
+                            throw new NullPointerException("No additional file available.");
+                        }
+                        Path fileName = file.getFileName();
+                        if (fileName == null) {
+                            // a file in an example directory always has a name
+                            throw new NullPointerException("No file name available.");
+                        }
+                        addTab(fileAsString(file), fileName.toString(), false);
                     }
                     loadButton.setEnabled(true);
                     loadProofButton.setEnabled(example.hasProof());
@@ -258,7 +279,12 @@ public final class ExampleChooser extends JDialog {
     private void addTab(String string, String name, boolean wrap) {
         JTextArea area = new JTextArea();
         area.setText(string);
-        area.setFont(new Font(Font.MONOSPACED, Font.PLAIN, area.getFont().getSize()));
+        Font font = area.getFont();
+        if (font == null) {
+            // a newly created text area is never realized without a font
+            throw new NullPointerException("No area font available.");
+        }
+        area.setFont(new Font(Font.MONOSPACED, Font.PLAIN, font.getSize()));
         area.setCaretPosition(0);
         area.setEditable(false);
         area.setWrapStyleWord(true);

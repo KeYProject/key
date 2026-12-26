@@ -101,7 +101,7 @@ public final class BinaryAssignment extends Operator
      * retrieves the type of the assignment expression
      *
      * @param javaServ the Services offering access to the Java model
-     * @param ec the ExecutionContext in which the expression is evaluated
+     * @param ec the ExecutionContext in which the expression is evaluated (may be {@code null})
      * @return the type of the assignment expression
      */
     public KeYJavaType getKeYJavaType(Services javaServ, @Nullable ExecutionContext ec) {

@@ -6,6 +6,7 @@ package de.uka.ilkd.key.speclang;
 
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 
@@ -132,6 +133,8 @@ public final class PartialInvAxiom extends ClassAxiom {
 
 
     @Override
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
     public ImmutableSet<Taclet> getTaclets(ImmutableSet<Pair<Sort, IObserverFunction>> toLimit,
             Services services) {
         ImmutableSet<Taclet> result = DefaultImmutableSet.nil();
@@ -157,6 +160,9 @@ public final class PartialInvAxiom extends ClassAxiom {
                     : SchemaVariableFactory.createTermSV(new Name("EQ"),
                         services.getJavaInfo().objectSort());
 
+            @SuppressWarnings("NullAway") // static invariants legitimately pass null schema vars;
+                                          // the callees (TacletGenerator.generatePartialInvTaclet,
+                                          // ClassInvariant.getInv) accept null there
             ImmutableSet<Taclet> taclets = TG.generatePartialInvTaclet(name, heapSVs, selfSV, eqSV,
                 inv.getInv(selfSV, services), inv.getKJT(), toLimit, target.isStatic(),
                 inv.isFree(), i == 1, services);

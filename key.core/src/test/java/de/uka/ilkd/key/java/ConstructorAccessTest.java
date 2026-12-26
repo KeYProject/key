@@ -5,11 +5,13 @@
 package de.uka.ilkd.key.java;
 
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.logic.op.IProgramMethod;
 import de.uka.ilkd.key.proof.Goal;
+import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.rule.UseOperationContractRule;
 import de.uka.ilkd.key.util.HelperClassForTests;
 import de.uka.ilkd.key.util.ProofStarter;
@@ -109,13 +111,13 @@ public class ConstructorAccessTest {
             assertFalse(UseOperationContractRule.INSTANCE.isApplicable(goal, program),
                 "the contract of the constructor is not applicable");
             ProofStarter starter = new ProofStarter(false);
-            starter.init(env.getLoadedProof());
+            starter.init(loadedProof);
             RuntimeException error = assertThrows(RuntimeException.class, starter::start);
             String message = Objects.requireNonNull(error.getMessage(), "error message");
             assertTrue(message.contains("No constructor of pk.T is applicable to the"
                 + " argument types [] and accessible from the program of a problem, which is code of"
                 + " a class in the unnamed package (JLS 15.9.3, 6.6.1)."),
-                "the method expansion reports the constructor, but got " + error.getMessage());
+                "the method expansion reports the constructor, but got " + message);
         }
     }
 }

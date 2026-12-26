@@ -4,7 +4,6 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.proof;
 
-
 import org.key_project.util.parsing.HasLocation;
 import org.key_project.util.parsing.Location;
 import org.key_project.util.parsing.Position;
@@ -63,6 +62,11 @@ public abstract class SVInstantiationExceptionWithPosition extends SVInstantiati
 
     @Override
     public @Nullable Location getLocation() {
-        return new Location(null, position);
+        // These SV errors carry no file, but the position is meaningful and must be preserved:
+        // Location's fileUri component tolerates null at runtime (see the Location javadoc and
+        // the suppressions on UNDEFINED / fromToken); main constructs the location like this.
+        @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+        Location result = new Location(null, position);
+        return result;
     }
 }

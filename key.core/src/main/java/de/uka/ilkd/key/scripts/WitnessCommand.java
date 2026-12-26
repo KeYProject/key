@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.scripts;
 
 import java.util.NoSuchElementException;
+import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Pattern;
 
@@ -12,6 +13,7 @@ import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.*;
 import de.uka.ilkd.key.logic.op.Quantifier;
 import de.uka.ilkd.key.proof.Goal;
+import de.uka.ilkd.key.proof.mgt.ProofEnvironment;
 import de.uka.ilkd.key.rule.*;
 import de.uka.ilkd.key.scripts.meta.Argument;
 import de.uka.ilkd.key.scripts.meta.Documentation;
@@ -58,8 +60,8 @@ public class WitnessCommand extends AbstractCommand {
 
         Parameters params = state().getValueInjector().inject(new Parameters(), ast);
 
-        Goal goal = state.getFirstOpenAutomaticGoal();
-        Services services = state.getProof().getServices();
+        Goal goal = state().getFirstOpenAutomaticGoal();
+        Services services = state().getProof().getServices();
 
         TermComparisonWithHoles comp = Objects.requireNonNull(params.formula, "no formula given")
                 .getMatcher();
@@ -83,7 +85,7 @@ public class WitnessCommand extends AbstractCommand {
         }
 
         NamespaceSet nss = services.getNamespaces();
-        Name asName = new Name(params.as);
+        Name asName = new Name(as);
         if (nss.functions().lookup(asName) != null) {
             throw new ScriptException("Name already used as function or predicate: " + params.as);
         }

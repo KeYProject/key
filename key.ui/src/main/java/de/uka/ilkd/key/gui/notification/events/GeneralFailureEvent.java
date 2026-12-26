@@ -21,7 +21,6 @@ public class GeneralFailureEvent extends NotificationEvent {
 
     private String errorMessage = "Unknown Error.";
 
-
     protected GeneralFailureEvent(NotificationEventID id) {
         super(id);
     }
@@ -35,7 +34,6 @@ public class GeneralFailureEvent extends NotificationEvent {
         super(NotificationEventID.GENERAL_FAILURE);
         this.errorMessage = errorMessage;
     }
-
 
     /**
      * @return the error message describing the reason for this event

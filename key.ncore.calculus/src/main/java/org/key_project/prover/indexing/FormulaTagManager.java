@@ -6,6 +6,7 @@ package org.key_project.prover.indexing;
 
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.Objects;
 
 import org.key_project.logic.PosInTerm;
 import org.key_project.prover.proof.ProofGoal;
@@ -199,10 +200,10 @@ public final class FormulaTagManager {
         final FormulaInfo oldInfoNonNull = Objects.requireNonNull(oldInfo);
         final FormulaInfo newInfo = oldInfoNonNull.addModification(p_info, newAge);
 
-        tagToFormulaInfo.put(tag, newInfo);
-        putInQueryCache(tag, newInfo);
+        tagToFormulaInfo.put(tagNonNull, newInfo);
+        putInQueryCache(tagNonNull, newInfo);
         pioToTag.remove(oldPIO);
-        pioToTag.put(newInfo.pio, tag);
+        pioToTag.put(newInfo.pio, tagNonNull);
     }
 
     ////////////////////////////////////////////////////////////////////////////

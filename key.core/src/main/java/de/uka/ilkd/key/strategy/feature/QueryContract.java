@@ -12,6 +12,7 @@ import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 import de.uka.ilkd.key.java.Services;
@@ -79,7 +80,7 @@ public record QueryContract(boolean specifiesResult, boolean recursive,
         for (FunctionalOperationContract contract : contracts(query, services)) {
             final JTerm post = contract.getEnsures(heap);
             final OriginalVariables vars = contract.getOrigVars();
-            if (post != null && operators(post).contains(vars.result)) {
+            if (post != null && vars.result != null && operators(post).contains(vars.result)) {
                 specifiesResult = true;
                 equatesResultWithQuery |=
                     containsQueryEquation(post, query, vars, firstArgument);
@@ -162,7 +163,7 @@ public record QueryContract(boolean specifiesResult, boolean recursive,
                 .getOperationContracts(
                     Objects.requireNonNull(method.getContainerType(), "container type"), method,
                     JModality.JavaModalityKind.DIA)) {
-            if (services.getProof().mgt().isContractApplicable(contract)) {
+            if (mgt.isContractApplicable(contract)) {
                 result.add(contract);
             }
         }

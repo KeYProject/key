@@ -20,12 +20,12 @@ import org.jspecify.annotations.Nullable;
 @NullMarked
 public class BuiltInAppIntermediate extends AppIntermediate {
 
-    private String ruleName = null;
-    private Pair<Integer, PosInTerm> posInfo = null;
-    private String contract = null;
-    private String modality = null;
-    private ImmutableList<Pair<Integer, PosInTerm>> builtInIfInsts = null;
-    private ImmutableList<Name> newNames = null;
+    private String ruleName;
+    private Pair<Integer, PosInTerm> posInfo;
+    private @Nullable String contract = null;
+    private @Nullable String modality = null;
+    private @Nullable ImmutableList<Pair<Integer, PosInTerm>> builtInIfInsts = null;
+    private @Nullable ImmutableList<Name> newNames = null;
 
     public BuiltInAppIntermediate(String ruleName, Pair<Integer, PosInTerm> pos,
             @Nullable String contract, @Nullable String modality,
@@ -62,6 +62,8 @@ public class BuiltInAppIntermediate extends AppIntermediate {
      * (non-Javadoc)
      *
      * @see de.uka.ilkd.key.proof.io.intermediate.AppIntermediate#getNewNames()
+     * The overridden declaration requires a non-null return type, but this implementation may
+     * legitimately return {@code null}; the difference is suppressed with a scoped key.
      */
     @SuppressWarnings({ "NullAway", "override.return.invalid" })
     @Override

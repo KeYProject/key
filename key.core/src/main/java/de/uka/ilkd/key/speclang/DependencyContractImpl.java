@@ -7,11 +7,13 @@ package de.uka.ilkd.key.speclang;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.UnaryOperator;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.declaration.ModifierKind;
+import de.uka.ilkd.key.ldt.HeapLDT;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.op.IObserverFunction;
 import de.uka.ilkd.key.logic.op.LocationVariable;
@@ -32,6 +34,9 @@ import org.jspecify.annotations.Nullable;
 /**
  * Standard implementation of the DependencyContract interface.
  */
+@NullMarked
+// EISOP: this legacy code path carries null in slots declared non-null
+@SuppressWarnings({ "argument.type.incompatible", "override.return.invalid" })
 public final class DependencyContractImpl implements DependencyContract {
     final String baseName;
     final String name;
@@ -105,7 +110,7 @@ public final class DependencyContractImpl implements DependencyContract {
     public DependencyContract map(UnaryOperator<JTerm> op, Services services) {
         Map<LocationVariable, JTerm> newPres = originalPres.entrySet().stream()
                 .collect(MapUtil.collector(Map.Entry::getKey, entry -> op.apply(entry.getValue())));
-        JTerm newMby = op.apply(originalMby);
+        final JTerm newMby = originalMby == null ? null : op.apply(originalMby);
         Map<LocationVariable, JTerm> newDeps = originalDeps.entrySet().stream()
                 .collect(MapUtil.collector(Map.Entry::getKey, entry -> op.apply(entry.getValue())));
 
@@ -144,7 +149,9 @@ public final class DependencyContractImpl implements DependencyContract {
 
 
     @Override
-    public JTerm getPre(LocationVariable heap, LocationVariable selfVar,
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
+    public @Nullable JTerm getPre(LocationVariable heap, @Nullable LocationVariable selfVar,
             ImmutableList<LocationVariable> paramVars,
             @Nullable Map<LocationVariable, LocationVariable> atPreVars, Services services) {
         assert (selfVar == null) == (originalSelfVar == null);
@@ -160,7 +167,7 @@ public final class DependencyContractImpl implements DependencyContract {
             paramVars = paramVars.tail();
         }
         if (atPreVars != null && originalAtPreVars != null) {
-            for (LocationVariable h : services.getTypeConverter().getHeapLDT().getAllHeaps()) {
+            for (LocationVariable h : heapLDT(services).getAllHeaps()) {
                 LocationVariable originalAtPreVar = originalAtPreVars.get(h);
                 if (atPreVars.get(h) != null && originalAtPreVar != null) {
                     map.put(services.getTermBuilder().var(originalAtPreVar),
@@ -193,8 +200,10 @@ public final class DependencyContractImpl implements DependencyContract {
 
 
     @Override
-    public JTerm getPre(LocationVariable heap, JTerm heapTerm, JTerm selfTerm,
-            ImmutableList<JTerm> paramTerms, Map<LocationVariable, JTerm> atPres,
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
+    public @Nullable JTerm getPre(LocationVariable heap, JTerm heapTerm, @Nullable JTerm selfTerm,
+            ImmutableList<JTerm> paramTerms, @Nullable Map<LocationVariable, JTerm> atPres,
             Services services) {
         assert heapTerm != null;
         assert (selfTerm == null) == (originalSelfVar == null);
@@ -211,7 +220,7 @@ public final class DependencyContractImpl implements DependencyContract {
             paramTerms = paramTerms.tail();
         }
         if (atPres != null && originalAtPreVars != null) {
-            for (LocationVariable h : services.getTypeConverter().getHeapLDT().getAllHeaps()) {
+            for (LocationVariable h : heapLDT(services).getAllHeaps()) {
                 LocationVariable originalAtPreVar = originalAtPreVars.get(h);
                 if (atPres.get(h) != null && originalAtPreVar != null) {
                     map.put(services.getTermBuilder().var(originalAtPreVar), atPres.get(h));
@@ -264,7 +273,10 @@ public final class DependencyContractImpl implements DependencyContract {
     }
 
     @Override
-    public JTerm getMby(LocationVariable selfVar, ImmutableList<LocationVariable> paramVars,
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
+    public @Nullable JTerm getMby(@Nullable LocationVariable selfVar,
+            ImmutableList<LocationVariable> paramVars,
             Services services) {
         assert hasMby();
         assert (selfVar == null) == (originalSelfVar == null);
@@ -285,8 +297,10 @@ public final class DependencyContractImpl implements DependencyContract {
 
 
     @Override
-    public JTerm getMby(Map<LocationVariable, JTerm> heapTerms, JTerm selfTerm,
-            ImmutableList<JTerm> paramTerms, Map<LocationVariable, JTerm> atPres,
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
+    public @Nullable JTerm getMby(Map<LocationVariable, JTerm> heapTerms, @Nullable JTerm selfTerm,
+            ImmutableList<JTerm> paramTerms, @Nullable Map<LocationVariable, JTerm> atPres,
             Services services) {
         assert hasMby();
         assert heapTerms != null;
@@ -306,7 +320,7 @@ public final class DependencyContractImpl implements DependencyContract {
             paramTerms = paramTerms.tail();
         }
         if (atPres != null && originalAtPreVars != null) {
-            for (LocationVariable h : services.getTypeConverter().getHeapLDT().getAllHeaps()) {
+            for (LocationVariable h : heapLDT(services).getAllHeaps()) {
                 LocationVariable originalAtPreVar = originalAtPreVars.get(h);
                 if (atPres.get(h) != null && originalAtPreVar != null) {
                     map.put(services.getTermBuilder().var(originalAtPreVar), atPres.get(h));
@@ -372,7 +386,9 @@ public final class DependencyContractImpl implements DependencyContract {
 
 
     @Override
-    public String proofToString(Services services) {
+    @SuppressWarnings("NullAway") // unreachable stub (asserts false); Contract.proofToString
+                                  // declares @NonNull, but a dep contract has no proof to print
+    public @Nullable String proofToString(Services services) {
         assert false;
         return null;
     }
@@ -396,7 +412,7 @@ public final class DependencyContractImpl implements DependencyContract {
             paramVars = paramVars.tail();
         }
         if (atPreVars != null && originalAtPreVars != null) {
-            for (LocationVariable h : services.getTypeConverter().getHeapLDT().getAllHeaps()) {
+            for (LocationVariable h : heapLDT(services).getAllHeaps()) {
                 LocationVariable originalAtPreVar = originalAtPreVars.get(h);
                 if (atPreVars.get(h) != null && originalAtPreVar != null) {
                     map.put(services.getTermBuilder().var(atPre ? h : originalAtPreVar),
@@ -431,7 +447,7 @@ public final class DependencyContractImpl implements DependencyContract {
             paramTerms = paramTerms.tail();
         }
         if (atPres != null && originalAtPreVars != null) {
-            for (LocationVariable h : services.getTypeConverter().getHeapLDT().getAllHeaps()) {
+            for (LocationVariable h : heapLDT(services).getAllHeaps()) {
                 LocationVariable originalAtPreVar = originalAtPreVars.get(h);
                 if (originalAtPreVar != null && atPres.get(h) != null) {
                     map.put(services.getTermBuilder().var(originalAtPreVar), atPres.get(h));

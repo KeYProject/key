@@ -4,7 +4,6 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.proof.mgt;
 
-
 import de.uka.ilkd.key.pp.LogicPrinter;
 import de.uka.ilkd.key.pp.NotationInfo;
 import de.uka.ilkd.key.proof.Node;
@@ -27,6 +26,13 @@ public record RuleJustificationByAddRules(Node node, boolean isAxiom) implements
 
     public @Nullable RuleApp motherTaclet() { return node.getAppliedRuleApp(); }
 
+    /**
+     * Returns a human-readable description of this rule justification.
+     * <p>
+     * A rule justification added by a rule always derives from a received rule application; the
+     * dereferences of the (nullable) mother rule app are suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public String toString() {
         String mother;
         if (motherTaclet().rule() instanceof Taclet) {

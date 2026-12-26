@@ -10,6 +10,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.Calendar;
 import java.util.LinkedHashSet;
+import java.util.Objects;
 import java.util.Set;
 
 import de.uka.ilkd.key.java.Services;
@@ -114,8 +115,8 @@ public final class DefaultTacletSetTranslation
                         assumptionGenerator.translate(t, sorts, settings.getMaxNumberOfGenerics());
                     translation = translation.append(result);
                 } catch (IllegalTacletException e) {
-                    notTranslated =
-                        notTranslated.append(new AssumptionFormula(t, null, e.getMessage()));
+                    notTranslated = notTranslated.append(
+                        new AssumptionFormula(t, null, String.valueOf(e.getMessage())));
                 }
             } else {
                 throw new RuntimeException("Taclet " + t.name() + " ist not supported");

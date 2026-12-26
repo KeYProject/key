@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.java.ast.statement;
 
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.ast.*;
 import de.uka.ilkd.key.java.ast.expression.Expression;
@@ -48,6 +49,12 @@ public class If extends BranchStatement implements ExpressionContainer {
      *        the children of this AST element as KeY classes. May contain: Comments, a
      *        Then, an Else, an Expression (as condition of If)
      */
+    /**
+     * The {@link #checkValidity} verification operates on {@code this} while the receiver is
+     * still under initialization (EISOP initialization check); safe here because the fields it
+     * reads are assigned just above, suppressed with a scoped key.
+     */
+    @SuppressWarnings("method.invocation.invalid")
     public If(ExtList children) {
         super(children);
         thenBranch = Objects.requireNonNull(children.get(Then.class),
@@ -100,6 +107,12 @@ public class If extends BranchStatement implements ExpressionContainer {
      *        a then.
      * @param elseBranch
      *        an else.
+     *
+     *        <p>
+     *        The {@link #checkValidity} verification operates on {@code this} while the receiver is
+     *        still under initialization (EISOP initialization check); safe here because the fields
+     *        it
+     *        reads are assigned just above, suppressed with a scoped key.
      */
     @SuppressWarnings("method.invocation.invalid")
     public If(Expression e, Then thenBranch, @Nullable Else elseBranch) {

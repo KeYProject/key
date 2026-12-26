@@ -15,6 +15,7 @@ import de.uka.ilkd.key.logic.label.TermLabel;
 import de.uka.ilkd.key.nparser.KeyIO;
 import de.uka.ilkd.key.parser.ParserException;
 import de.uka.ilkd.key.pp.AbbrevMap;
+import de.uka.ilkd.key.proof.init.InitConfig;
 import de.uka.ilkd.key.rule.Taclet;
 import de.uka.ilkd.key.smt.SMTTranslationException;
 import de.uka.ilkd.key.smt.newsmt2.MasterHandler.SymbolIntroducer;
@@ -109,7 +110,7 @@ public class DefinedSymbolsHandler implements SMTHandler {
 
         // extract the list of supported suffixes from the keys in the
         // properties.
-        for (String prop : handlerSnippets.stringPropertyNames()) {
+        for (String prop : snippets.stringPropertyNames()) {
             int dot = prop.lastIndexOf('.');
             if (dot < 0) {
                 continue;

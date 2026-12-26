@@ -4,7 +4,6 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.gui.prooftree;
 
-
 /*
  * http://www.chka.de/swing/tree/expansion/ExpansionState.java This code is provided by Christian
  * Kaufhold <ch-kaufhold@gmx.de> under LGPL
@@ -113,7 +112,7 @@ class ProofTreeExpansionState extends AbstractSet<TreePath> {
     private final @NonNull TreeExpansionListener ossListener = new TreeExpansionListener() {
         @Override
         public void treeExpanded(TreeExpansionEvent event) {
-            if (isExpandOSSNodes()) {
+            if (isExpandOSSNodes() && tree != null) {
                 expandOSSNodesBelow(tree, event.getPath());
             }
         }
@@ -316,7 +315,6 @@ class ProofTreeExpansionState extends AbstractSet<TreePath> {
         tree.collapsePath(path);
     }
 
-
     /**
      * Expands the given JTree completely.
      *
@@ -372,7 +370,6 @@ class ProofTreeExpansionState extends AbstractSet<TreePath> {
             tree.fireTreeExpanded(path);
         }
     }
-
 
     /**
      * @return whether the view settings ask for expanded One Step Simplifier nodes
@@ -612,7 +609,6 @@ class ProofTreeExpansionState extends AbstractSet<TreePath> {
             tree.collapsePath(path);
         }
     }
-
 
     /**
      * Try to expand exactly the given paths given in paths (assumes them to be valid in the current

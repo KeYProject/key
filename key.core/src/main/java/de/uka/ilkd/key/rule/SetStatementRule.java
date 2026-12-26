@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.rule;
 
+import java.util.Objects;
 import java.util.Optional;
 
 import de.uka.ilkd.key.java.JavaTools;
@@ -53,8 +54,13 @@ public final class SetStatementRule implements BuiltInRule {
     }
 
     @Override
-    public boolean isApplicable(Goal goal,
-            PosInOccurrence occurrence) {
+    public boolean isApplicable(Goal goal, @Nullable PosInOccurrence occurrence) {
+        // a {@code null} occurrence is not an occurrence at the top level of the succedent, i.e.
+        // the same outcome {@code occursNotAtTopLevelInSuccedent} computes below; making it
+        // explicit lets the flow analysis refine the occurrence for the subsequent lookups
+        if (occurrence == null) {
+            return false;
+        }
         if (AbstractAuxiliaryContractRule.occursNotAtTopLevelInSuccedent(occurrence)) {
             return false;
         }

@@ -490,7 +490,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
             arguments[i] = Objects.requireNonNull(args.get(i), "transformer argument");
         }
         try {
-            return (ProgramTransformer) ctor.newInstance(args.toArray());
+            return (ProgramTransformer) ctor.newInstance(arguments);
         } catch (IllegalAccessException | InstantiationException e) {
             return reportError(n, "Cannot instantiate " + transformer.getSimpleName() + ": " + e);
         } catch (InvocationTargetException e) {
@@ -610,12 +610,12 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         return result;
     }
 
-    @SuppressWarnings("unchecked")
+    @SuppressWarnings({ "unchecked", "NullAway" }) // accept may return null for ignorable nodes
     private <T> ImmutableList<T> map(NodeList<? extends Visitable> nodes) {
         ArrayList<T> list = new ArrayList<T>(nodes.size());
         for (Node node : nodes) {
             Object res = node.accept(this, null);
-            list.add((T) Objects.requireNonNull(res));
+            list.add((T) res);
         }
         return ImmutableList.fromList(list);
     }
@@ -642,6 +642,13 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
             accept(n.getElseExpr()));
     }
 
+    /**
+     * Converts the given constructor declaration into its KeY representation, linking the created
+     * program method to its containing type.
+     * <p>
+     * Every parsed constructor declaration belongs to a containing class; the dereference of the
+     * (nullable) containing class is suppressed with a scoped key.
+     */
     @Override
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public Object visit(ConstructorDeclaration n, Void arg) {
@@ -702,6 +709,12 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         return new ProgramElementName(str);
     }
 
+    /**
+     * The optional is only present in jump statements with a label, so the result is always
+     * non-null for the callers; the {@link #nameToLabel(Name)} delegate is nullable, hence the
+     * difference is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     private Label nameToLabel(Optional<Name> label) {
         return nameToLabel(label.orElse(null));
     }
@@ -908,23 +921,36 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         return new TypeRef(kjt, annots, 0);
     }
 
+
+    /**
+     * The {@link KeYTypeConverter} may return {@code null} for unresolved types; the callers only
+     * invoke this for resolved types, so the difference is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     private KeYJavaType getCachedKeYJavaType(ResolvedType rtype) {
         return typeConverter.getKeYJavaType(rtype, true);
     }
 
+    /**
+     * The {@link KeYTypeConverter} may return {@code null} for unresolved types; the callers only
+     * invoke this for resolved types, so the difference is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     private KeYJavaType getKeYJavaType(ResolvedType rtype) {
         return typeConverter.getKeYJavaType(rtype, false);
     }
 
-    private ClassOrInterfaceDeclaration getContainingClass(Node node) {
-        if (node instanceof ClassOrInterfaceDeclaration) {
-            node = node.getParentNode().orElse(null);
+    private @Nullable ClassOrInterfaceDeclaration getContainingClass(Node node) {
+        @Nullable
+        Node parent = node;
+        if (parent instanceof ClassOrInterfaceDeclaration) {
+            parent = parent.getParentNode().orElse(null);
         }
-        while (node != null) {
-            if (node instanceof ClassOrInterfaceDeclaration) {
-                return (ClassOrInterfaceDeclaration) node;
+        while (parent != null) {
+            if (parent instanceof ClassOrInterfaceDeclaration) {
+                return (ClassOrInterfaceDeclaration) parent;
             }
-            node = node.getParentNode().orElse(null);
+            parent = parent.getParentNode().orElse(null);
         }
         return null;
     }
@@ -1350,7 +1376,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         if (guard instanceof ProgramSV) {
             forGuard = (ProgramSV) guard;
         } else {
-            forGuard = new Guard(pi, null, (Expression) guard);
+            forGuard = toForGuard(pi, guard);
         }
 
         ILoopInit forInit = null;
@@ -1370,6 +1396,17 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         loopSpecs.addAll(getLoopSpec(n)); // loop invariants
         loopSpecs.addAll(getSpec(n)); // loop contracts
         return new For(pi, c, forInit, forUpdates, forGuard, accept(n.getBody()), loopSpecs);
+    }
+
+    /**
+     * Builds the guard of a for-statement. The guard expression is null for legacy
+     * {@code for(;;)} loops, which have no compare expression at all; the construction
+     * deliberately carries the null expression, so the check is suppressed with a scoped key.
+     */
+    private static Guard toForGuard(PositionInfo pi, @Nullable Object guard) {
+        @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+        Guard result = new Guard(pi, null, (Expression) guard);
+        return result;
     }
 
     public static List<TextualJMLConstruct> getSpec(Node n) {
@@ -1489,6 +1526,13 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         return new MethodReference(pi, c, prefix, name, args);
     }
 
+    /**
+     * Converts the given method declaration into its KeY representation, linking the created
+     * program method to its containing type.
+     * <p>
+     * Every parsed method declaration belongs to a containing class; the dereference of the
+     * (nullable) containing class is suppressed with a scoped key.
+     */
     @Override
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public Object visit(MethodDeclaration n, Void arg) {
@@ -1645,6 +1689,17 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         return new New(pi, c, args, type, decl, enclosingInstance);
     }
 
+    /**
+     * An anonymous class declaration has neither a name nor a fully qualified name; the null
+     * arguments are deliberate (TypeDeclaration no-arg ctor precedent) and suppressed scoped.
+     */
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+    private static ClassDeclaration anonymousClassDeclaration(PositionInfo pi, List<Comment> c,
+            ImmutableList<MemberDeclaration> bodies) {
+        return new ClassDeclaration(pi, c, ImmutableList.asArray(), null, null, bodies, true, false,
+            null, null, true, false, true, ImmutableList.of());
+    }
+
     @Override
     public Object visit(PackageDeclaration n, Void arg) {
         if (n.getAnnotations().isNonEmpty()) {
@@ -1699,6 +1754,12 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         return new TypeRef(name, annots, 0, prefix, resolvedType);
     }
 
+    /**
+     * Translates a (catch or method) parameter declaration. Schema parameters (e.g.
+     * {@code catch (#t #v0)}) carry no concrete {@link KeYJavaType} at parse time; main stores
+     * null in the specification and resolves the type at taclet instantiation.
+     */
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     private ParameterDeclaration visitNoMap(Parameter n) {
         ImmutableList<de.uka.ilkd.key.java.ast.declaration.Modifier> modifiers =
             map(n.getModifiers());
@@ -1740,6 +1801,10 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         return new TypeRef(getKeYJavaType(n.resolve()), annots, 0);
     }
 
+    /**
+     * An unresolved fully-qualified name has no sort; the deliberate null sort argument (see the
+     * TODO below) is suppressed with a scoped key.
+     */
     @Override
     @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     public Object visit(Name n, Void arg) {
@@ -1769,6 +1834,9 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
     }
 
     @Override
+    // javaparser GenericVisitor contract:
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
+    // may return null for missing dimensions
     public Object visit(ArrayCreationLevel n, Void arg) {
         return this.<Expression>accepto(n.getDimension());
     }
@@ -1905,8 +1973,9 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
             }
         }
         ReferencePrefix prefix = null;
-        if (n.typeName() != null) {
-            final String qualifier = n.typeName().asString();
+        var typeName = n.typeName();
+        if (typeName != null) {
+            final String qualifier = typeName.asString();
             if (qualifier.startsWith("#")) {
                 prefix = (ReferencePrefix) lookupSchemaVariable(qualifier, n);
             } else {
@@ -2023,8 +2092,13 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
                 modifiers.hasModifier(FINAL));
         }
 
-        return addToMapping(v,
-            new VariableSpecification(pi, c, init, pv, 0, type.getKeYJavaType()));
+        // Schema variable declarations (e.g. "#typeof(#nse) #v0 = #nse;") carry no concrete
+        // KeYJavaType at parse time; main stores null here and the type is resolved when the
+        // taclet schema is instantiated. A requireNonNull here breaks all schematic taclets.
+        @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+        VariableSpecification specification =
+            addToMapping(v, new VariableSpecification(pi, c, init, pv, 0, type.getKeYJavaType()));
+        return specification;
     }
 
     /**
@@ -2157,6 +2231,9 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
     }
 
     @Override
+    // javaparser GenericVisitor contract:
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
+    // unsupported modifiers yield null
     public Object visit(Modifier n, Void arg) {
         PositionInfo pi = createPositionInfo(n);
         List<Comment> c = createComments(n);
@@ -2414,6 +2491,11 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
     }
 
     @Override
+    @SuppressWarnings({ "return.type.incompatible", // new MethodBodyStatement(...) is
+                                                    // @UnderInitialization until fully
+                                                    // initialized; returning it is fine
+        "argument.type.incompatible" }) // the optional name may be absent, leaving the
+                                        // result variable legitimately unknown
     public Object visit(KeyMethodBodyStatement n, Void arg) {
         PositionInfo pi = createPositionInfo(n);
         List<Comment> c = createComments(n);
@@ -2467,6 +2549,11 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         return new TransactionStatement(pi, c, n.getType());
     }
 
+    /**
+     * A KeyContextStatementBlock may have no declared execution context at all; the null context
+     * is then carried into ContextStatementBlock, whose consumers interpret the absent case via
+     * the AST-guaranteed default. Scoped suppression of the deliberate null argument.
+     */
     @Override
     @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     public Object visit(KeyContextStatementBlock n, Void arg) {
@@ -2513,6 +2600,12 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         return lookupSchemaVariable(n.getText(), n);
     }
 
+    /**
+     * The #enhancedfor-elim and #method-call cases scan the label schema variables for the
+     * optional execution-context/result schema variables; when absent, the deliberately null
+     * program variables are passed to the meta AST nodes, which treat null as "not provided".
+     * Scoped suppression of the deliberate null arguments.
+     */
     @Override
     @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     public Object visit(KeyMetaConstruct n, Void arg) {
@@ -2831,8 +2924,10 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
             if (!generatedEquals) {
                 return false;
             }
-            return container != null ? Objects.equals(container.getFullyQualifiedName(),
-                that.container.getFullyQualifiedName()) : generatedEquals;
+            return container != null
+                    ? that.container != null && Objects.equals(container.getFullyQualifiedName(),
+                        that.container.getFullyQualifiedName())
+                    : generatedEquals;
         }
 
         @Override

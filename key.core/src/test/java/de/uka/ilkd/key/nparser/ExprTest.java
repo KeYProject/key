@@ -6,6 +6,7 @@ package de.uka.ilkd.key.nparser;
 
 import java.io.IOException;
 import java.net.URL;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.JTerm;

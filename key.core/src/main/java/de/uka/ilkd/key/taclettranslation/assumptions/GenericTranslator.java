@@ -7,6 +7,7 @@ package de.uka.ilkd.key.taclettranslation.assumptions;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedList;
+import java.util.Objects;
 import java.util.Set;
 
 import de.uka.ilkd.key.java.Services;
@@ -95,12 +96,11 @@ class GenericTranslator {
         JTerm[] subTerms = new JTerm[term.arity()];
         ImmutableList<QuantifiableVariable> variables = term.boundVars();
         for (int i = 0; i < term.arity(); i++) {
-            subTerms[i] = instantiateGeneric(term.sub(i), generic, instantiation, t);
-
-            if (subTerms[i] == null) {
+            JTerm subTerm = instantiateGeneric(term.sub(i), generic, instantiation, t);
+            if (subTerm == null) {
                 return null;
             }
-
+            subTerms[i] = subTerm;
         }
 
         if (term.sort().equals(generic)) {
@@ -184,7 +184,7 @@ class GenericTranslator {
             }
         } else {
             term = services.getTermFactory().createTerm(term.op(), subTerms, variables,
-                null);
+                ImmutableList.asArray());
         }
 
         return term;

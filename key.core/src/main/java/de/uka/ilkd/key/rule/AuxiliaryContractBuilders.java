@@ -212,6 +212,10 @@ public final class AuxiliaryContractBuilders {
         /**
          * Adds a statement that declares the result variable if necessary and set its value to the
          * default for its type.
+         * <p>
+         * The result variable and its declared type are present whenever a result is returned by
+         * the contract body; the dereferences of the (nullable) result variable and (nullable)
+         * result type are suppressed with a scoped key.
          */
         @SuppressWarnings({ "dereference.of.nullable", "NullAway" })
         private void declareResultDefault() {
@@ -287,9 +291,15 @@ public final class AuxiliaryContractBuilders {
          */
         private StatementBlock replaceOuterBreaksContinuesAndReturns(final StatementBlock block,
                 final Label breakOutLabel) {
-            return new OuterBreakContinueAndReturnReplacer(block, labels, breakOutLabel,
-                variables.breakFlags, variables.continueFlags, variables.returnFlag,
-                variables.result, variables.exception, services).replace();
+            // returnFlag is null exactly when the block contains no return statement (see
+            // AuxiliaryContract.VariablesCreator); the replacer only consults it when processing a
+            // return, which cannot occur in that case, so the flag is deliberately passed as-is.
+            @SuppressWarnings({ "argument.type.incompatible", "NullAway" })
+            OuterBreakContinueAndReturnReplacer replacer =
+                new OuterBreakContinueAndReturnReplacer(block, labels, breakOutLabel,
+                    variables.breakFlags, variables.continueFlags, variables.returnFlag,
+                    variables.result, variables.exception, services);
+            return replacer.replace();
         }
 
         /**
@@ -361,7 +371,13 @@ public final class AuxiliaryContractBuilders {
          *        {@code false} if we are creating a new proof obligation.
          * @return the registered variables.
          */
-        public Variables createAndRegister(JTerm self, boolean existingPO) {
+        /**
+         * The program element is only consulted when building a new proof obligation
+         * (existingPO == false); the rule-application callers of this overload always build in an
+         * existing PO, so the null program element is never dereferenced.
+         */
+        @SuppressWarnings({ "argument.type.incompatible", "NullAway" })
+        public Variables createAndRegister(@Nullable JTerm self, boolean existingPO) {
             return createAndRegister(self, existingPO, null);
         }
 
@@ -677,7 +693,9 @@ public final class AuxiliaryContractBuilders {
          * @param prefix a prefix for the name of the anon functions.
          * @return an anonymization update for the modifiable clauses and the variables.
          */
-        public JTerm buildAnonOutUpdate(final Iterable<LocationVariable> vars,
+        // The map is fully populated for every heap of the contract by the caller.
+        @SuppressWarnings({ "dereference.of.nullable", "NullAway" })
+        public JTerm buildAnonOutUpdate(final Iterable<? extends LocationVariable> vars,
                 final Map<LocationVariable, Function> anonymisationHeaps,
                 final Map<LocationVariable, JTerm> modifiableClauses, final String prefix) {
             JTerm result = buildLocalVariablesAnonUpdate(vars, prefix);
@@ -728,7 +746,7 @@ public final class AuxiliaryContractBuilders {
          * @param prefix a prefix for the name of the anonymization constants.
          * @return an anonymization update for the specified variables.
          */
-        private JTerm buildLocalVariablesAnonUpdate(Iterable<LocationVariable> vars,
+        private JTerm buildLocalVariablesAnonUpdate(Iterable<? extends LocationVariable> vars,
                 String prefix) {
             JTerm result = skip();
 
@@ -777,9 +795,13 @@ public final class AuxiliaryContractBuilders {
          * @param contract the contract being applied.
          * @param heaps the heaps.
          * @param variables the variables.
-         * @param self the self term.
+         * @param self the self term (absent for static methods).
          * @param services services.
          */
+        // termify stores the (possibly absent) self term into AuxiliaryContract.Terms.self, which
+        // is @Nullable (de.uka.ilkd.key.speclang is out of scope of the rule fixes); the pass is
+        // suppressed with a scoped key.
+        @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
         public ConditionsAndClausesBuilder(final AuxiliaryContract contract,
                 final List<LocationVariable> heaps, final BlockContract.Variables variables,
                 final @Nullable JTerm self, final Services services) {
@@ -978,17 +1000,17 @@ public final class AuxiliaryContractBuilders {
                 if (!contract.hasModifiableClause(heap)) {
                     if (!contract.hasFreeModifiableClause(heap)) {
                         frameCondition = frameStrictlyEmpty(
-                            var(heap), remembranceVariables.get(heap));
+                            var(heap), normalToAtPre);
                     } else {
                         frameCondition =
-                            frame(var(heap), remembranceVariables.get(heap), freeModifiableClause);
+                            frame(var(heap), normalToAtPre, freeModifiableClause);
                     }
                 } else {
                     if (!contract.hasFreeModifiableClause(heap)) {
                         frameCondition = frame(
-                            var(heap), remembranceVariables.get(heap), modifiableClause);
+                            var(heap), normalToAtPre, modifiableClause);
                     } else {
-                        frameCondition = frame(var(heap), remembranceVariables.get(heap),
+                        frameCondition = frame(var(heap), normalToAtPre,
                             union(modifiableClause, freeModifiableClause));
                     }
                 }
@@ -1000,7 +1022,14 @@ public final class AuxiliaryContractBuilders {
         /**
          *
          * @return a map from every variable to its remembrance variable, for every heap.
+         *         <p>
+         *         The remembrance map is populated for every registered heap before the base-heap
+         *         entry is
+         *         accessed; the dereference of the (nullable) per-heap map is suppressed with a
+         *         scoped
+         *         key.
          */
+        @SuppressWarnings({ "dereference.of.nullable", "NullAway" })
         private Map<LocationVariable, Map<JTerm, JTerm>> constructRemembranceVariables() {
             Map<LocationVariable, Map<JTerm, JTerm>> result =
                 new LinkedHashMap<>();
@@ -1019,6 +1048,9 @@ public final class AuxiliaryContractBuilders {
         }
 
         /**
+         * The heap LDT is always registered in the {@link Services} of a fully initialized KeY
+         * environment (see {@link de.uka.ilkd.key.java.TypeConverter#getHeapLDT()}); the
+         * dereference is suppressed with a scoped key.
          *
          * @return the base heap.
          */
@@ -1076,11 +1108,15 @@ public final class AuxiliaryContractBuilders {
         /**
          * Builds the assumptions for the {@code self} variable
          * ({@code self != null & self.created == true & exactInstance(self)})
+         * <p>
+         * The heap LDT is always registered in the {@link Services} of a fully initialized KeY
+         * environment (see {@link de.uka.ilkd.key.java.TypeConverter#getHeapLDT()}); the
+         * dereference is suppressed with a scoped key.
          *
          * @param heaps the heaps.
          * @param pm the method containg the block.
          * @param selfKJT the self variable's type.
-         * @param self the self variable.
+         * @param self the self variable (absent for static methods).
          * @param services services.
          * @return the assumptions for the {@code self} variable.
          */
@@ -1215,15 +1251,14 @@ public final class AuxiliaryContractBuilders {
             KeYJavaType booleanKjt = Objects.requireNonNull(
                 services.getJavaInfo().getKeYJavaType("boolean"));
             LocationVariable conditionVariable = AbstractAuxiliaryContractRule.createLocalVariable(
-                "cond", new TypeRef(services.getJavaInfo().getKeYJavaType("boolean")), services);
+                "cond", new TypeRef(booleanKjt), services);
 
             LocationVariable brokeLoopVariable = AbstractAuxiliaryContractRule.createLocalVariable(
-                "brokeLoop", new TypeRef(services.getJavaInfo().getKeYJavaType("boolean")),
-                services);
+                "brokeLoop", new TypeRef(booleanKjt), services);
 
             LocationVariable continuedLoopVariable =
                 AbstractAuxiliaryContractRule.createLocalVariable("continuedLoop",
-                    new TypeRef(services.getJavaInfo().getKeYJavaType("boolean")), services);
+                    new TypeRef(booleanKjt), services);
             final LocationVariable[] loopVariables = { conditionVariable,
                 brokeLoopVariable, continuedLoopVariable };
             return loopVariables;
@@ -1467,7 +1502,7 @@ public final class AuxiliaryContractBuilders {
             for (Break br : bodyBreaks) {
                 Label label = br.getLabel();
                 if (label == null || contract.getLoopLabels().contains(label)) {
-                    breakFlags.put(label, loopVariables[1]);
+                    putLabelFlag(breakFlags, label, loopVariables[1]);
                     bodyBreakFound = true;
                 }
             }
@@ -1690,14 +1725,33 @@ public final class AuxiliaryContractBuilders {
                 LocationVariable continuedLoopVariable, List<Continue> bodyContinues) {
             Map<Label, LocationVariable> continueFlags =
                 new LinkedHashMap<>(variables.continueFlags);
-            continueFlags.remove(null);
+            removeNullKey(continueFlags);
             for (Continue cont : bodyContinues) {
                 Label label = cont.getLabel();
                 if (label == null || contract.getLoopLabels().contains(label)) {
-                    continueFlags.put(label, continuedLoopVariable);
+                    putLabelFlag(continueFlags, label, continuedLoopVariable);
                 }
             }
             return continueFlags;
+        }
+
+        /**
+         * Stores the flag for a jump that may be unlabeled; the null label then keys the entry,
+         * exactly as in {@code AuxiliaryContract.VariablesCreator.createFlags}.
+         */
+        @SuppressWarnings("argument.type.incompatible")
+        private static void putLabelFlag(final Map<Label, LocationVariable> flags,
+                @Nullable Label label, final LocationVariable flag) {
+            flags.put(label, flag);
+        }
+
+        /**
+         * Drops the null-key entry that models an unlabeled continue inside the loop body; the
+         * loop's own continue flag is stored under the null key before it is filtered here.
+         */
+        @SuppressWarnings("argument.type.incompatible")
+        private static void removeNullKey(final Map<Label, LocationVariable> flags) {
+            flags.remove(null);
         }
 
         private JTerm[] createPosts(final Goal goal, final JTerm[] postconditions,

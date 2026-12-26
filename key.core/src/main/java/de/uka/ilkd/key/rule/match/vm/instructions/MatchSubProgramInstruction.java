@@ -15,6 +15,7 @@ import org.key_project.prover.rules.matcher.vm.instruction.MatchInstruction;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
+
 /**
  * Matches the Java program of a modality by running a sub-program of {@code VMInstruction}s over
  * the program tree (with its own cursor), instead of the monolithic

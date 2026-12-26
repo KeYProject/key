@@ -4,7 +4,6 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.gui.prooftree;
 
-
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Enumeration;
@@ -44,21 +43,36 @@ public abstract class GUIAbstractTreeNode implements TreeNode {
 
     public abstract int getChildCount();
 
+    /**
+     * Returns the parent of this node.
+     *
+     * <p>
+     * The JDK declares a non-null return, although the proof-tree root node has no parent and
+     * reports {@code null} (as does a node whose wrapped proof node was collected), which the
+     * swing tree tolerates as the end of the path; both cases are deliberate and suppressed
+     * with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "nullness:return.type.incompatible" })
     @Override
     public TreeNode getParent() {
+        Node node = getNode();
         if (parent == null && this != tree.getRoot()
-                && !(getNode() != null && ProofTreeViewFilter.hiddenByGlobalFilters(getNode()))) {
-            Node n = getNode();
-            if (n != null && n.proof().root() == n) {
-                return null; // TODO: why can there be another instance of the root node?
+                && !(node != null && ProofTreeViewFilter.hiddenByGlobalFilters(node))) {
+            if (node != null && node.proof().root() == node) {
+                return (TreeNode) null; // TODO: why can there be another instance of the root node?
             }
-            if (n == null || n.parent() == null) {
+            if (node == null) {
+                throw new IllegalStateException("abstract tree node without parent: " + this);
+            }
+            Node parentNode = node.parent();
+            if (parentNode == null) {
                 throw new IllegalStateException("abstract tree node without parent: " + this);
             }
             // the children of the parent have not been requested yet
-            return findBranch(findBranchStart(n.parent()));
+            return findBranch(findBranchStart(parentNode));
         }
-        return parent;
+        TreeNode parentNode = parent;
+        return parentNode == null ? (TreeNode) null : parentNode;
     }
 
     public abstract boolean isLeaf();
@@ -83,7 +97,6 @@ public abstract class GUIAbstractTreeNode implements TreeNode {
     public Enumeration<TreeNode> children() {
         return new ChildEnumeration();
     }
-
 
     public TreeNode[] getPath() {
         LinkedList<TreeNode> path = new LinkedList<>();
@@ -117,15 +130,18 @@ public abstract class GUIAbstractTreeNode implements TreeNode {
             synchronized (nodeInfo) {
                 label = nodeInfo.getBranchLabel();
                 if (label == null) {
-                    label = "Case " + (p_node.parent().getChildNr(p_node) + 1);
+                    Node parentNode = p_node.parent();
+                    if (parentNode == null) {
+                        // a non-root proof node always has a parent
+                        throw new NullPointerException("No parent proof node available.");
+                    }
+                    label = "Case " + (parentNode.getChildNr(p_node) + 1);
                     nodeInfo.setBranchLabel(label);
                 }
             }
         }
         return label;
     }
-
-
 
     private class ChildEnumeration implements Enumeration<TreeNode> {
         int current = 0;

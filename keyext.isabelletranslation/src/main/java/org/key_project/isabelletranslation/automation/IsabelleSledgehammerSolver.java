@@ -12,6 +12,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
 import org.key_project.isabelletranslation.IsabelleTranslationSettings;
+import org.key_project.isabelletranslation.translation.IllegalFormulaException;
 
 import de.unruh.isabelle.control.Isabelle;
 import de.unruh.isabelle.control.IsabelleMLException;
@@ -161,7 +162,9 @@ public class IsabelleSledgehammerSolver implements IsabelleSolver {
     }
 
     @Override
-    public String getRawSolverOutput() {
+    public @Nullable String getRawSolverOutput() {
+        // the output is only recorded by the successful sledgehammer path; a timed-out solver has
+        // none yet and the information dialog renders an empty tab for it
         return rawOutput;
     }
 
@@ -180,16 +183,22 @@ public class IsabelleSledgehammerSolver implements IsabelleSolver {
     public IsabelleResult call() throws InterruptedException {
         // Return error result, if problem does not have a translation
         if (!problem.hasTranslation()) {
-            return handleIsabelleError(problem.getTranslationException());
+            IllegalFormulaException translationException = problem.getTranslationException();
+            if (translationException == null) {
+                throw new NullPointerException("Problem has no translation exception.");
+            }
+            return handleIsabelleError(translationException);
         }
 
         // Ensure there is an active IsabelleInstance
         setSolverState(SolverState.Preparing);
+        IsabelleResource resource;
         try {
-            isabelleResource = resourceController.getIsabelleResource();
+            resource = resourceController.getIsabelleResource();
         } catch (InterruptedException e) {
             return handleInterrupt(e);
         }
+        isabelleResource = resource;
 
         notifyProcessStarted();
         startTime = Instant.now();
@@ -198,7 +207,7 @@ public class IsabelleSledgehammerSolver implements IsabelleSolver {
         setSolverState(SolverState.Parsing);
         ToplevelState toplevel;
         try {
-            toplevel = parseTheory(isabelleResource);
+            toplevel = parseTheory(resource);
         } catch (InterruptedException e) {
             return handleInterrupt(e);
         } catch (IsabelleMLException e) {
@@ -209,24 +218,40 @@ public class IsabelleSledgehammerSolver implements IsabelleSolver {
 
         setSolverState(SolverState.Running);
         try {
-            if (!setFinalResult(sledgehammer(isabelleResource, toplevel))) {
-                return this.result;
+            if (!setFinalResult(sledgehammer(resource, toplevel))) {
+                return requireResult();
             }
         } catch (TimeoutException e) {
             setComputationTime();
-            if (!setFinalResult(IsabelleResult.getTimeoutResult(getComputationTime()))) {
-                return this.result;
+            if (!setFinalResult(IsabelleResult.getTimeoutResult(requireComputationTime()))) {
+                return requireResult();
             }
         } catch (InterruptedException e) {
             return handleInterrupt(e);
         } catch (IsabelleMLException e) {
             return handleIsabelleError(e);
         }
-        LOGGER.info("Sledgehammer result: {}", this.result.getDescription());
+        LOGGER.info("Sledgehammer result: {}", requireResult().getDescription());
         returnResource();
         setSolverState(SolverState.Stopped);
         notifyProcessFinished();
-        return this.result;
+        return requireResult();
+    }
+
+    private IsabelleResult requireResult() {
+        IsabelleResult currentResult = this.result;
+        if (currentResult == null) {
+            throw new NullPointerException("Solver did not yield a result.");
+        }
+        return currentResult;
+    }
+
+    private java.time.Duration requireComputationTime() {
+        java.time.Duration duration = computationTime;
+        if (duration == null) {
+            throw new NullPointerException("Computation time was not set.");
+        }
+        return duration;
     }
 
     /**
@@ -274,8 +299,12 @@ public class IsabelleSledgehammerSolver implements IsabelleSolver {
                 Implicits.toplevelStateConverter());
 
         java.util.List<Tuple2<Transition, String>> transitionsAndTexts = new ArrayList<>();
+        String translation = getProblem().getTranslation();
+        if (translation == null) {
+            throw new NullPointerException("Problem has no translation.");
+        }
         List<Tuple2<Transition, String>> transitionList =
-            parse_text.apply(thy0, getProblem().getTranslation(), isabelle,
+            parse_text.apply(thy0, translation, isabelle,
                 Implicits.theoryConverter(), de.unruh.isabelle.mlvalue.Implicits.stringConverter())
                     .retrieveNow(
                         new ListConverter<>(new Tuple2Converter<>(Implicits.transitionConverter(),
@@ -384,8 +413,7 @@ public class IsabelleSledgehammerSolver implements IsabelleSolver {
         setComputationTime();
         if (successful) {
             String successfulTactic = resultFutureCollect._2()._2().head().split("Try this: ")[1];
-            return IsabelleResult.getSuccessResult(successfulTactic,
-                getComputationTime());
+            return IsabelleResult.getSuccessResult(successfulTactic, requireComputationTime());
         } else {
             return IsabelleResult.getUnknownResult();
         }
@@ -403,7 +431,7 @@ public class IsabelleSledgehammerSolver implements IsabelleSolver {
         Thread.currentThread().interrupt();
         setSolverState(SolverState.Stopped);
         notifyProcessError(e);
-        return this.result;
+        return requireResult();
     }
 
     /**
@@ -418,7 +446,7 @@ public class IsabelleSledgehammerSolver implements IsabelleSolver {
         returnResource();
         setSolverState(SolverState.Stopped);
         notifyProcessError(e);
-        return this.result;
+        return requireResult();
     }
 
     @Override
@@ -427,8 +455,9 @@ public class IsabelleSledgehammerSolver implements IsabelleSolver {
     }
 
     private void setComputationTime() {
-        if (getStartTime() != null) {
-            computationTime = java.time.Duration.between(getStartTime(), Instant.now());
+        Instant start = getStartTime();
+        if (start != null) {
+            computationTime = java.time.Duration.between(start, Instant.now());
         }
     }
 

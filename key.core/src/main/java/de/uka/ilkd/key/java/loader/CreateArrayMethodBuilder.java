@@ -8,6 +8,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.KeYJavaASTFactory;
 import de.uka.ilkd.key.java.ast.LoopInitializer;
@@ -186,9 +187,10 @@ public final class CreateArrayMethodBuilder extends KeYJavaASTFactory {
 
     private @Nullable ProgramVariable findInObjectFields(String name) {
         ProgramVariable var = cache.get(name);
-        if (var == null && objectType.getJavaType() != null) {
+        var objectJavaType = objectType.getJavaType();
+        if (var == null && objectJavaType != null) {
             final ImmutableList<Field> objectFields = filterImplicitFields(
-                filterField(((ClassDeclaration) objectType.getJavaType()).getMembers()));
+                filterField(((ClassDeclaration) objectJavaType).getMembers()));
             // final ListOfField objectFields = filterField(((ClassDeclaration) objectType
             // .getJavaType()).getMembers());
             var = find(name, objectFields);

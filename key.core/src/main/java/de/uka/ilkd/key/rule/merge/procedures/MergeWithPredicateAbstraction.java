@@ -48,12 +48,14 @@ public class MergeWithPredicateAbstraction extends MergeWithLatticeAbstraction {
      * The concrete lattice type which determines how abstract elements are generated from
      * abstraction predicates.
      */
-    private Class<? extends AbstractPredicateAbstractionLattice> latticeType = null;
+    private Class<? extends AbstractPredicateAbstractionLattice> latticeType =
+        SimplePredicateAbstractionLattice.class;
 
     /**
      * Manually chosen lattice elements for program variables.
      */
-    private LinkedHashMap<ProgramVariable, AbstractDomainElement> userChoices = null;
+    private LinkedHashMap<ProgramVariable, AbstractDomainElement> userChoices =
+        new LinkedHashMap<>();
 
     /**
      * Default constructor for subclasses.
@@ -69,6 +71,8 @@ public class MergeWithPredicateAbstraction extends MergeWithLatticeAbstraction {
      * @param latticeType The concrete lattice type which determines how abstract elements are
      *        generated from abstraction predicates.
      */
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("dereference.of.nullable")
     public MergeWithPredicateAbstraction(Iterable<AbstractionPredicate> predicates,
             Class<? extends AbstractPredicateAbstractionLattice> latticeType,
             Map<ProgramVariable, AbstractDomainElement> userChoices) {

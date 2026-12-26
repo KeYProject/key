@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.rule.executor.javadl;
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.label.TermLabelManager;
@@ -82,8 +84,12 @@ public class RewriteTacletExecutor extends FindTacletExecutor {
 
         JTerm formula = replace(term, rwTemplate, termLabelState, new TacletLabelHint(rwTemplate),
             posOfFind, posOfFind.posInTerm(), 0, matchCond, term.sort(), goal, services, ruleApp);
-        formula = TermLabelManager.refactorSequentFormula(termLabelState, services, formula,
-            posOfFind, taclet, goal, null, rwTemplate);
+        // The hint argument is deliberately absent; the label refactoring is fully determined by
+        // the taclet term passed as last argument.
+        @SuppressWarnings("NullAway")
+        final JTerm refactoredFormula = TermLabelManager.refactorSequentFormula(termLabelState,
+            services, formula, posOfFind, taclet, goal, null, rwTemplate);
+        formula = refactoredFormula;
         if (term == formula) {
             return posOfFind.sequentFormula();
         } else {
@@ -128,6 +134,9 @@ public class RewriteTacletExecutor extends FindTacletExecutor {
             // This is strange in a RewriteTaclet, but who knows...
             // However, term label refactorings have to be performed.
             final JTerm oldFormula = (JTerm) posOfFind.sequentFormula().formula();
+            // The hint and taclet term arguments are deliberately absent; no label refactoring
+            // applies to a replacewith-less rewrite taclet.
+            @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
             final JTerm newFormula = TermLabelManager.refactorSequentFormula(termLabelState,
                 services, oldFormula, posOfFind, taclet, goal, null, null);
             if (oldFormula != newFormula) {
@@ -152,12 +161,17 @@ public class RewriteTacletExecutor extends FindTacletExecutor {
      * @param ruleApp the rule application to apply
      * @param services the Services encapsulating all java information
      */
+    // The base addToAntec/addToSucc document a "null for head" position; whereToAdd (possibly
+    // null) and null are the intended positions for the added semisequents.
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     @Override
     protected void applyAdd(Sequent add, TermLabelState termLabelState,
             SequentChangeInfo currentSequent,
             @Nullable PosInOccurrence whereToAdd, PosInOccurrence posOfFind,
             MatchResultInfo matchCond, Goal goal, TacletApp ruleApp, Services services) {
         if (posOfFind.isInAntec()) {
+            // The base addToAntec/addToSucc document a "null for head" position; whereToAdd
+            // (possibly null) and null are the intended positions for the added semisequents.
             addToAntec(add.antecedent(), currentSequent, whereToAdd, posOfFind, matchCond, goal,
                 ruleApp, services, termLabelState,
                 new TacletLabelHint(TacletOperation.ADD_ANTECEDENT, add));

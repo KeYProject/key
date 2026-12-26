@@ -8,9 +8,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.JTerm;
+import de.uka.ilkd.key.proof.Node;
+import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.proof.ProofAggregate;
 import de.uka.ilkd.key.rule.FindTaclet;
 import de.uka.ilkd.key.rule.MatchConditions;
@@ -107,7 +110,8 @@ public class CompiledMatchProgramBenchmark {
                 .resolve("tacletMatch1.key").toString());
     }
 
-    private static Task buildTask(String pathStr) {
+    // returns null if the problem file does not exist
+    private static @Nullable Task buildTask(String pathStr) {
         final Path path = Path.of(pathStr.trim());
         if (!Files.exists(path)) {
             System.out.println("  (skip, not found) " + path);
@@ -136,7 +140,7 @@ public class CompiledMatchProgramBenchmark {
         final var initConfig =
             Objects.requireNonNull(proof.getInitConfig(), "the proof has an init config");
         int findTaclets = 0;
-        for (Taclet t : pa.getFirstProof().getInitConfig().activatedTaclets()) {
+        for (Taclet t : initConfig.activatedTaclets()) {
             if (!(t instanceof FindTaclet ft)) {
                 continue;
             }

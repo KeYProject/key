@@ -26,6 +26,7 @@ import org.key_project.logic.Name;
 import org.key_project.logic.op.Function;
 import org.key_project.logic.op.Operator;
 import org.key_project.logic.op.QuantifiableVariable;
+import org.key_project.logic.sort.Sort;
 import org.key_project.util.collection.ImmutableList;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -39,9 +40,16 @@ import static java.lang.String.format;
 import static org.junit.jupiter.api.Assertions.*;
 
 
+// JUnit creates the test state before the tests run; the Initialization Checker cannot
+// see that lifecycle.
+@SuppressWarnings({ "initialization.field.uninitialized",
+    "initialization.static.field.uninitialized" })
 public class TestJMLTranslator {
     public static final Path testFile = HelperClassForTests.TESTCASE_DIRECTORY
             .resolve("speclang").resolve("testFile.key");
+    // assigned once in setUp(); JUnit-lifecycle assignment is invisible to NullAway's field
+    // initialization analysis
+    @SuppressWarnings("NullAway")
     private static TermBuilder TB;
     @SuppressWarnings("NullAway")
     private static JavaInfo javaInfo;
@@ -484,9 +492,7 @@ public class TestJMLTranslator {
                 "the int sort exists");
         Function ioFuncObject =
             services.getJavaDLTheory().getInstanceofSymbol(javaInfo.objectSort(), services);
-        Function ioFuncInt =
-            services.getJavaDLTheory()
-                    .getInstanceofSymbol(services.getNamespaces().sorts().lookup("int"), services);
+        Function ioFuncInt = services.getJavaDLTheory().getInstanceofSymbol(intSort, services);
 
         assertTrue(termContains(resultTypeofClass, ioFuncObject));
         assertTrue(termContains(resultTypeofPrimitive, ioFuncInt));
@@ -539,17 +545,18 @@ public class TestJMLTranslator {
         "\\locset(this.b) > \\locset(this.s) : \\subset(\\locset(this.s), \\locset(this.b)) && \\locset(this.b) != \\locset(this.s)",
     }, delimiter = ':')
     public void testOperatorOverloading(String expression, String expected) {
-        JTerm tTrans = null, tExp = null;
+        JTerm tTrans;
         try {
             tTrans = jmlIO.parseExpression(expression);
         } catch (Exception e) {
-            fail("Cannot parse " + expression, e);
+            throw new AssertionError("Cannot parse " + expression, e);
         }
 
+        JTerm tExp;
         try {
             tExp = jmlIO.parseExpression(expected);
         } catch (Exception e) {
-            fail("Cannot parse " + expected, e);
+            throw new AssertionError("Cannot parse " + expected, e);
         }
 
         if (!TERM_LABELS_PROPERTY.equalsModThisProperty(tTrans, tExp)) {

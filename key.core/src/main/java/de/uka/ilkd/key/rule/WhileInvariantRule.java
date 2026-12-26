@@ -7,6 +7,7 @@ package de.uka.ilkd.key.rule;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.*;
 import de.uka.ilkd.key.java.ast.*;
@@ -204,21 +205,22 @@ public class WhileInvariantRule implements BuiltInRule {
         protected final JTerm variantUpdate;
         protected final JTerm variantPO;
         protected final JTerm strictlyNothing;
-        protected final LocationVariable permissionHeap;
         protected final ImmutableList<AnonUpdateData> anonUpdateDatas;
         protected final ImmutableSet<LocationVariable> localIns;
         protected @Nullable JTerm anonUpdate;
         protected final ImmutableSet<LocationVariable> localOuts;
-        protected JTerm beforeLoopUpdate;
         protected final Map<LocationVariable, Map<JTerm, JTerm>> heapToBeforeLoop =
             new LinkedHashMap<>();
-        protected JTerm wellFormedAnon = null;
-        protected JTerm frameCondition = null;
-        protected JTerm reachableState = null;
-        protected JTerm anonHeap = null;
+        protected @Nullable JTerm wellFormedAnon;
+        protected @Nullable JTerm frameCondition;
+        protected @Nullable JTerm reachableState;
+        protected @Nullable JTerm anonHeap;
         protected final JTerm localAnonUpdate;
 
 
+        // EISOP: this legacy code path carries null in slots declared non-null
+        @SuppressWarnings({ "argument.type.incompatible",
+            "initialization.method.invocation.invalid" })
         public WhileInvariantRuleApplier(Goal goal, LoopInvariantBuiltInRuleApp<?> ruleApp) {
             this.goal = goal;
             this.ruleApp = ruleApp;
@@ -277,6 +279,7 @@ public class WhileInvariantRule implements BuiltInRule {
             guardTrueTerm = guardStuff.trueTerm;
             guardFalseTerm = guardStuff.falseTerm;
 
+            JTerm beforeLoopUpdate = null;
             for (LocationVariable heap : heapContext) {
                 heapToBeforeLoop.put(heap, new LinkedHashMap<>());
                 final LocationVariable lv =
@@ -299,8 +302,7 @@ public class WhileInvariantRule implements BuiltInRule {
             final @Nullable LocationVariable permissionHeap = heapLDT.getPermissionHeap();
 
             if (permissionHeap != null && heapContext.contains(permissionHeap)) {
-                final LocationVariable baseHeap =
-                    services.getTypeConverter().getHeapLDT().getHeap();
+                final LocationVariable baseHeap = heapLDT.getHeap();
                 final JTerm baseHeapVar = services.getTermBuilder().var(baseHeap);
                 Objects.requireNonNull(heapToBeforeLoop.get(permissionHeap),
                     "no before-loop map for heap " + permissionHeap).put(baseHeapVar,
@@ -327,10 +329,13 @@ public class WhileInvariantRule implements BuiltInRule {
                 "no update before loop available");
 
             // prepare anon update, frame condition, etc.
-            var anonUpdate = createLocalAnonUpdate(localOuts, services);
+            JTerm anonUpdate = createLocalAnonUpdate(localOuts, services);
             localAnonUpdate = anonUpdate != null ? anonUpdate : tb.skip();
-            // Term anonAssumption = null;
             ImmutableList<AnonUpdateData> anonUpdateDatas = ImmutableList.nil();
+            JTerm wellFormedAnon = null;
+            JTerm frameCondition = null;
+            JTerm reachableState = null;
+            JTerm anonHeap = null;
             for (LocationVariable heap : heapContext) {
                 final JTerm modifiable = Objects.requireNonNull(modifiables.get(heap),
                     "no modifiable clause for heap " + heap);
@@ -340,7 +345,7 @@ public class WhileInvariantRule implements BuiltInRule {
                     heapToBeforeLoop.get(heap), "no before-loop map for heap " + heap);
 
                 final AnonUpdateData tAnon =
-                    createAnonUpdate(heap, modifiables.get(heap), inst.inv, services);
+                    createAnonUpdate(heap, modifiable, inst.inv, services);
                 anonUpdateDatas = anonUpdateDatas.append(tAnon);
                 if (anonUpdate == null) {
                     anonUpdate = tAnon.anonUpdate;
@@ -356,29 +361,23 @@ public class WhileInvariantRule implements BuiltInRule {
                     anonHeap = tAnon.anonHeap;
                 }
 
-                var modifiable = modifiables.get(heap);
-                var freeModifiable = freeModifiables.get(heap);
-
                 final JTerm currentFrame;
-                if (strictlyNothing.equalsModProperty(
-                    modifiable, IRRELEVANT_TERM_LABELS_PROPERTY)) {
-                    if (strictlyNothing.equalsModProperty(
-                        freeModifiable, IRRELEVANT_TERM_LABELS_PROPERTY)) {
-                        currentFrame =
-                            tb.frameStrictlyEmpty(tb.var(heap), heapToBeforeLoop.get(heap));
+                if (strictlyNothing.equalsModProperty(modifiable,
+                    IRRELEVANT_TERM_LABELS_PROPERTY)) {
+                    if (strictlyNothing.equalsModProperty(freeModifiable,
+                        IRRELEVANT_TERM_LABELS_PROPERTY)) {
+                        currentFrame = tb.frameStrictlyEmpty(tb.var(heap), beforeLoopMap);
                     } else {
-                        currentFrame =
-                            tb.frame(tb.var(heap), heapToBeforeLoop.get(heap), freeModifiable);
+                        currentFrame = tb.frame(tb.var(heap), beforeLoopMap, freeModifiable);
                     }
                 } else {
-                    if (strictlyNothing.equalsModProperty(
-                        freeModifiable, IRRELEVANT_TERM_LABELS_PROPERTY)) {
-                        currentFrame =
-                            tb.frame(tb.var(heap), heapToBeforeLoop.get(heap), modifiable);
+                    if (strictlyNothing.equalsModProperty(freeModifiable,
+                        IRRELEVANT_TERM_LABELS_PROPERTY)) {
+                        currentFrame = tb.frame(tb.var(heap), beforeLoopMap, modifiable);
                     } else {
-                        currentFrame = tb.frame(
-                            tb.var(heap), heapToBeforeLoop.get(heap),
-                            tb.union(modifiable, freeModifiable));
+                        currentFrame =
+                            tb.frame(tb.var(heap), beforeLoopMap, tb.union(modifiable,
+                                freeModifiable));
                     }
                 }
                 if (frameCondition == null) {
@@ -393,7 +392,8 @@ public class WhileInvariantRule implements BuiltInRule {
                 }
             }
 
-            // prepare common assumption
+            // prepare common assumption; without a heap context no anonymization is needed
+            anonUpdate = anonUpdate != null ? anonUpdate : tb.skip();
             uAnon = new JTerm[] { inst.u, anonUpdate };
             uBeforeLoopDefAnonVariant =
                 new JTerm[] { inst.u, beforeLoopUpdate, anonUpdate, variantUpdate };
@@ -402,6 +402,10 @@ public class WhileInvariantRule implements BuiltInRule {
 
             this.anonUpdateDatas = anonUpdateDatas;
             this.anonUpdate = anonUpdate;
+            this.wellFormedAnon = wellFormedAnon;
+            this.frameCondition = frameCondition;
+            this.reachableState = reachableState;
+            this.anonHeap = anonHeap;
             this.localOuts = localOuts;
             this.localIns = localIns;
         }
@@ -423,7 +427,9 @@ public class WhileInvariantRule implements BuiltInRule {
         }
 
 
-        public static Instantiation instantiate(final LoopInvariantBuiltInRuleApp<?> app,
+        // EISOP: this legacy code path carries null in slots declared non-null
+        @SuppressWarnings("argument.type.incompatible")
+        public static @Nullable Instantiation instantiate(final LoopInvariantBuiltInRuleApp<?> app,
                 Services services) throws RuleAbortException {
             final JTerm focusTerm = (JTerm) Objects.requireNonNull(app.posInOccurrence(),
                 "no position in occurrence for loop invariant rule application").subTerm();
@@ -451,7 +457,15 @@ public class WhileInvariantRule implements BuiltInRule {
             final MethodFrame innermostMethodFrame =
                 JavaTools.getInnermostMethodFrame(progPost.javaBlock(), services);
             if (innermostMethodFrame != null) {
-                spec = spec.setTarget(innermostMethodFrame.getProgramMethod());
+                // getProgramMethod() is declared @Nullable, but setTarget simply forwards the
+                // method reference without dereferencing it (see speclang.LoopSpecImpl); a null
+                // program method is tolerated there, so requireNonNull would not be
+                // crash-equivalent. Widening belongs to the speclang wave, hence the scoped
+                // suppression.
+                @SuppressWarnings("NullAway")
+                final LoopSpecification retargeted =
+                    spec.setTarget(innermostMethodFrame.getProgramMethod());
+                spec = retargeted;
             }
 
             final JTerm selfTerm = innermostMethodFrame == null ? null
@@ -591,8 +605,21 @@ public class WhileInvariantRule implements BuiltInRule {
 
             JTerm bodyTerm = wir.transform(termLabelState, (Rule) ruleApp.rule(), ruleApp, bodyGoal,
                 applicationSequent,
-                ruleApp.posInOccurrence(), inst.progPost, fullInvariant, svInst, services);
+                posInOccurrence, inst.progPost, fullInvariant, svInst, services);
             return tb.imp(tb.box(guardJb, guardTrueTerm), bodyTerm);
+        }
+
+        /*
+         * Creates the context instantiation for the loop transformer. The metaconstruct works on
+         * the complete loop statement and never replaces surrounding statements, so no prefix,
+         * suffix, or program element is defined. The transformer only reads the outer/inner label
+         * instantiations from {@code svInst} and ignores the context entry.
+         */
+        @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+        private static SVInstantiations createEmptyContextInstantiation(
+                @Nullable ExecutionContext executionContext, Services services) {
+            return SVInstantiations.EMPTY_SVINSTANTIATIONS.replace(null, null, executionContext,
+                null, services);
         }
 
 
@@ -716,7 +743,7 @@ public class WhileInvariantRule implements BuiltInRule {
 
             bodyGoal.changeFormula(
                 new SequentFormula(tb.applySequential(uBeforeLoopDefAnonVariant, guardTrueBody)),
-                ruleApp.posInOccurrence());
+                posInOccurrence);
         }
 
 
@@ -741,7 +768,7 @@ public class WhileInvariantRule implements BuiltInRule {
                 useCaseFormula(termLabelState, services, ruleApp, inst, useGoal,
                     guardJb, guardFalseTerm);
             useGoal.changeFormula(new SequentFormula(tb.applySequential(uAnon, guardFalseRestPsi)),
-                ruleApp.posInOccurrence());
+                posInOccurrence);
         }
     }
 

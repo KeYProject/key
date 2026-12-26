@@ -4,9 +4,12 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.rule.match.vm;
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.parser.ParserException;
+import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.proof.ProofAggregate;
 import de.uka.ilkd.key.rule.FindTaclet;
 import de.uka.ilkd.key.rule.MatchConditions;
@@ -39,6 +42,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * {@link #compiledBoundVariableMatching() bound variables} (quantifiers / renaming), which the
  * compiler handles cursor-free.
  */
+// JUnit creates the test state per test (@BeforeEach/@BeforeAll); the Initialization
+// Checker cannot see that lifecycle.
+@SuppressWarnings("initialization.static.field.uninitialized")
 public class CompiledMatchProgramTest {
 
     private static final MatchResultInfo EMPTY = MatchConditions.EMPTY_MATCHCONDITIONS;
@@ -76,7 +82,8 @@ public class CompiledMatchProgramTest {
         return p;
     }
 
-    private MatchResultInfo match(MatchProgram p, String term) throws ParserException {
+    // returns null if the term does not match
+    private @Nullable MatchResultInfo match(MatchProgram p, String term) throws ParserException {
         return p.match(services.getTermBuilder().parseTerm(term), EMPTY, services);
     }
 

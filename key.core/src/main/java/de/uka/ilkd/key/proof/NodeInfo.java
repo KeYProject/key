@@ -95,6 +95,8 @@ public class NodeInfo {
 
     public NodeInfo(Node node) {
         this.node = node;
+        // eager init so the field can stay @NonNull (matches the "initialize in ctor" pattern)
+        this.sequentChangeInfo = SequentChangeInfo.createSequentChangeInfo(node.sequent());
     }
 
     static {
@@ -184,6 +186,12 @@ public class NodeInfo {
      *
      * @param ruleApp The given {@link RuleApp}.
      * @return The first statement or {@code null} if no one is provided.
+     *         <p>
+     *         The occurrence position of a positioned taclet application is guaranteed to carry a
+     *         term
+     *         when the receiver is non-null; the dereference of the (nullable) position is
+     *         suppressed
+     *         with a scoped key.
      */
     @SuppressWarnings("dereference.of.nullable")
     public static @Nullable SourceElement computeFirstStatement(
@@ -266,8 +274,8 @@ public class NodeInfo {
     public static boolean isSymbolicExecutionRuleApplied(@Nullable RuleApp app) {
         return app instanceof AbstractAuxiliaryContractBuiltInRuleApp
                 || app instanceof AbstractContractRuleApp
-                || app instanceof LoopInvariantBuiltInRuleApp || app instanceof TacletApp
-                        && isSymbolicExecution(((TacletApp) app).taclet());
+                || app instanceof LoopInvariantBuiltInRuleApp || app instanceof TacletApp tacletApp
+                        && isSymbolicExecution(tacletApp.taclet());
     }
 
     public static boolean isSymbolicExecution(Taclet t) {
@@ -386,10 +394,11 @@ public class NodeInfo {
      * @return the resolved label, or {@code null}
      */
     private @Nullable String resolveBranchLabel(@Nullable String s) {
-        if (s == null || node.parent() == null) {
+        Node parent = node.parent();
+        if (s == null || parent == null) {
             return null;
         }
-        RuleApp ruleApp = node.parent().getAppliedRuleApp();
+        RuleApp ruleApp = parent.getAppliedRuleApp();
         if (ruleApp instanceof TacletApp tacletApp) {
             Pattern p = Pattern.compile("#\\w+");
             Matcher m = p.matcher(s);

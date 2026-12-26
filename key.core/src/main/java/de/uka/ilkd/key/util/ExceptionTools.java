@@ -9,6 +9,7 @@ import java.net.MalformedURLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.regex.Pattern;
 
 import de.uka.ilkd.key.java.loader.JavaBuildingExceptions;
@@ -58,7 +59,7 @@ public final class ExceptionTools {
      * certain ANTLR exceptions.
      *
      * @param throwable a throwable
-     * @return message for the exception
+     * @return message for the exception, or {@code null} if the throwable has none
      */
     public static @Nullable String getMessage(@Nullable Throwable throwable) {
         if (throwable == null) {
@@ -140,7 +141,7 @@ public final class ExceptionTools {
             if (e instanceof JavaBuildingExceptions je) {
                 for (JavaBuildingIssue issue : je.getIssues()) {
                     result.add(new PositionedString(issue.getMessage(),
-                        new Location(issue.getPath(), issue.getPosition())));
+                        buildingIssueLocation(issue)));
                 }
                 break;
             }
@@ -154,7 +155,10 @@ public final class ExceptionTools {
         if (result.isEmpty()) {
             // Generic case: a single message. getMessage() already unwraps the common wrappers and
             // produces the friendly text for ANTLR exceptions.
-            result.add(new PositionedString(getMessage(throwable), safeLocation(throwable)));
+            @Nullable
+            String generic = getMessage(throwable);
+            result.add(new PositionedString(generic != null ? generic : throwable.toString(),
+                safeLocation(throwable)));
         }
         result.sort((a, b) -> a.getLocation().compareTo(b.getLocation()));
         return result;
@@ -167,6 +171,17 @@ public final class ExceptionTools {
         } catch (Exception e) {
             return Location.UNDEFINED;
         }
+    }
+
+    /**
+     * Location of a Java building issue. The issue may stem from a source without file storage;
+     * the file URI component of {@link Location} tolerates null at runtime (cf.
+     * {@link Location#UNDEFINED} and {@link Location#fromToken}).
+     */
+    // see javadoc: Location.fileUri is null-tolerant at runtime
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
+    private static Location buildingIssueLocation(JavaBuildingIssue issue) {
+        return new Location(issue.getPath(), issue.getPosition());
     }
 
     /**
@@ -337,6 +352,8 @@ public final class ExceptionTools {
      * @param ime the input mismatch exception
      * @return the location to report
      */
+    // Location.fileUri tolerates null (cf. UNDEFINED/fromToken)
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     private static @Nullable Location reportLocationFor(InputMismatchException ime) {
         Token offending = ime.getOffendingToken();
         // Single-error path: only redirect to the insertion point when the closing token is the

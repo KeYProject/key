@@ -15,6 +15,7 @@ import de.uka.ilkd.key.java.ast.StatementBlock;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.reference.TypeRef;
 import de.uka.ilkd.key.logic.JTerm;
+import de.uka.ilkd.key.logic.TermBuilder;
 import de.uka.ilkd.key.logic.op.IProgramMethod;
 import de.uka.ilkd.key.logic.op.JModality;
 import de.uka.ilkd.key.logic.op.LocationVariable;
@@ -64,14 +65,28 @@ public class InfFlowContractPO extends AbstractInfFlowPO implements ContractPO, 
 
         // add new information flow symbols
         // (by the way: why only formal parameters?)
-        for (JTerm formalParam : symbExecVars.formalParams) {
-            addIFSymbol(formalParam);
+        addFormalParamSymbols(infFlowSymbols, symbExecVars.formalParams);
+        addFormalParamSymbols(infFlowSymbols, ifVars.c1.formalParams);
+        addFormalParamSymbols(infFlowSymbols, ifVars.c2.formalParams);
+    }
+
+    /**
+     * Registers the formal parameter terms of the given variable assignment
+     * with the proof obligation's symbol table. This is a static helper
+     * because the constructor may not call instance methods like
+     * {@link InfFlowPO#addIFSymbol(JTerm)} on the {@code @UnderInitialization}
+     * receiver. The formal parameters are always present at this point (they
+     * are built eagerly by {@link ProofObligationVars}), hence the null
+     * guard.
+     */
+    private static void addFormalParamSymbols(InfFlowProofSymbols symbols,
+            @Nullable ImmutableList<JTerm> formalParams) {
+        if (formalParams == null) {
+            throw new NullPointerException(
+                "No formal parameter terms for the information flow proof obligation.");
         }
-        for (JTerm formalParam : ifVars.c1.formalParams) {
-            addIFSymbol(formalParam);
-        }
-        for (JTerm formalParam : ifVars.c2.formalParams) {
-            addIFSymbol(formalParam);
+        for (final JTerm formalParam : formalParams) {
+            symbols.add(formalParam);
         }
     }
 
@@ -80,6 +95,10 @@ public class InfFlowContractPO extends AbstractInfFlowPO implements ContractPO, 
         assert proofConfig == null;
 
         final Services proofServices = postInit();
+        final TermBuilder tb = this.tb;
+        if (tb == null) {
+            throw new NullPointerException("Term builder not initialized.");
+        }
 
         // create proof obligation
         InfFlowPOSnippetFactory f =
@@ -92,13 +111,29 @@ public class InfFlowContractPO extends AbstractInfFlowPO implements ContractPO, 
 
         // register final term, taclets and collect class axioms
         assignPOTerms(finalTerm);
-        collectClassAxioms(contract.getKJT(), proofConfig);
+        collectAxioms(contract.getKJT(), proofConfig);
 
         for (final NoPosTacletApp t : taclets) {
             if (t.taclet().name().toString().startsWith("Class_invariant_axiom")) {
                 addIFSymbol(t.taclet());
             }
         }
+    }
+
+
+    /**
+     * Collects the class axioms for the given type. The {@code proofConfig}
+     * argument is deliberately the {@code proofConfig} field, which is
+     * {@code null} in {@code readProblem()} (see the assertion at its
+     * start): the information-flow proof obligation performs no proof
+     * configuration at this stage and no class axioms are registered on
+     * this path, so the base method never consults the absent
+     * configuration. The base {@code AbstractPO} parameter is not
+     * nullness-annotated and cannot be widened from this module.
+     */
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+    private void collectAxioms(KeYJavaType kjt, @Nullable InitConfig proofConfig) {
+        collectClassAxioms(kjt, proofConfig);
     }
 
 
@@ -111,6 +146,11 @@ public class InfFlowContractPO extends AbstractInfFlowPO implements ContractPO, 
     }
 
 
+    /**
+     * {@inheritDoc}
+     *
+     * {@code null} is returned when the contract has no measured-by clause.
+     */
     @Override
     public @Nullable JTerm getMbyAtPre() {
         if (contract.hasMby()) {
@@ -225,6 +265,9 @@ public class InfFlowContractPO extends AbstractInfFlowPO implements ContractPO, 
         infFlowSymbols = infFlowSymbols.unionLabeled(symbols);
     }
 
+    /**
+     * Deliberately returns {@code null}: information flow contracts do not have global defs.
+     */
     @Override
     protected @Nullable JTerm getGlobalDefs(LocationVariable heap, JTerm heapTerm,
             @Nullable JTerm selfTerm,

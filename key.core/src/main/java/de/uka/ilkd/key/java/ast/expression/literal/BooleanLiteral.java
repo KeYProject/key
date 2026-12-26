@@ -33,7 +33,6 @@ import org.key_project.util.ExtList;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
-
 /**
  * Boolean literal.
  *

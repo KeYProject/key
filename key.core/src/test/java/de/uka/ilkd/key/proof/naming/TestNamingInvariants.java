@@ -7,6 +7,7 @@ package de.uka.ilkd.key.proof.naming;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.java.Services;
@@ -138,7 +139,7 @@ public class TestNamingInvariants {
                     redoneGoal = g;
                 }
             }
-            assertNotNull(redoneGoal);
+            assertNotNull(redoneGoal, "the hide must be redoable");
             assertEquals(introducedName,
                 localRules(redoneGoal).get(0).taclet().name().toString(),
                 "redoing the hide after pruning must reproduce the same taclet name");
@@ -228,11 +229,12 @@ public class TestNamingInvariants {
             final de.uka.ilkd.key.proof.Node root =
                 Objects.requireNonNull(proof.root(), "loaded proof must have a root");
             boolean hiddenApplied = false;
-            final var it = proof.root().subtreeIterator();
+            final var it = root.subtreeIterator();
             while (it.hasNext()) {
                 final var node = it.next();
-                if (node.getAppliedRuleApp() != null && node.getAppliedRuleApp().rule().name()
-                        .toString().startsWith("insert_hidden")) {
+                final var applied = node.getAppliedRuleApp();
+                if (applied != null && applied.rule().name().toString()
+                        .startsWith("insert_hidden")) {
                     hiddenApplied = true;
                 }
             }
@@ -344,7 +346,9 @@ public class TestNamingInvariants {
         }
     }
 
-    private static void restore(String key, String value) {
+    @SuppressWarnings("clear.system.property")
+    // restoring a property that was read before the test is exactly the point here
+    private static void restore(String key, @Nullable String value) {
         if (value == null) {
             System.clearProperty(key);
         } else {
@@ -373,8 +377,7 @@ public class TestNamingInvariants {
                 "expected exactly one '" + originStem + "' skolem per goal, got " + perGoal);
             names.add(perGoal.get(0));
             // and it must be resolvable through the goal-local namespaces
-            assertNotNull(
-                g.getLocalNamespaces().functions().lookup(new Name(perGoal.get(0))),
+            assertNotNull(g.getLocalNamespaces().functions().lookup(new Name(perGoal.get(0))),
                 "skolem must be visible through the goal-local namespace: " + perGoal.get(0));
         }
         return names;

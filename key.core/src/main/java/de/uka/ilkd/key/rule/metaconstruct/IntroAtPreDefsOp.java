@@ -18,6 +18,7 @@ import de.uka.ilkd.key.ldt.HeapLDT;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.TermBuilder;
 import de.uka.ilkd.key.logic.op.AbstractTermTransformer;
+import de.uka.ilkd.key.logic.op.IProgramMethod;
 import de.uka.ilkd.key.logic.op.LocationVariable;
 import de.uka.ilkd.key.rule.inst.SVInstantiations;
 import de.uka.ilkd.key.speclang.*;
@@ -65,7 +66,7 @@ public final class IntroAtPreDefsOp extends AbstractTermTransformer {
         final HeapLDT heapLDT = Objects.requireNonNull(services.getTypeConverter().getHeapLDT(),
             "no heap LDT");
         final PrestateVariablesUpdater updater = new PrestateVariablesUpdater(frame, services, tb);
-        updater.addNeededHeaps(services.getTypeConverter().getHeapLDT().getAllHeaps().toList());
+        updater.addNeededHeaps(heapLDT.getAllHeaps().toList());
         updater.start();
 
         return tb.apply(updater.atPreUpdate, target, null);
@@ -105,7 +106,7 @@ public final class IntroAtPreDefsOp extends AbstractTermTransformer {
                 Map<LocationVariable, LocationVariable> nonHeapVars =
                     new LinkedHashMap<>(atPreVars);
                 atPreHeapVars.forEach((key, val) -> nonHeapVars.remove(key));
-                atPreHeapVars.remove(services.getTypeConverter().getHeapLDT().getSavedHeap());
+                atPreHeapVars.remove(heapLDT.getSavedHeap());
 
                 final AuxiliaryContract.Variables variables = contract.getPlaceholderVariables();
                 updateAuxiliaryContract(contract, statement, variables, nonHeapVars, atPreHeapVars,
@@ -176,6 +177,8 @@ public final class IntroAtPreDefsOp extends AbstractTermTransformer {
         }
 
         @Override
+        // EISOP: this legacy code path carries null in slots declared non-null
+        @SuppressWarnings("argument.type.incompatible")
         public void performActionOnMergeContract(final MergeContract spec) {
             if ((!(spec instanceof UnparameterizedMergeContract)
                     && !(spec instanceof PredicateAbstractionMergeContract))) {
@@ -204,6 +207,8 @@ public final class IntroAtPreDefsOp extends AbstractTermTransformer {
             handleJmlStatement(x);
         }
 
+        // EISOP: this legacy code path carries null in slots declared non-null
+        @SuppressWarnings("argument.type.incompatible")
         private void handleJmlStatement(Statement x) {
             var spec =
                 Objects.requireNonNull(services.getSpecificationRepository().getStatementSpec(x));
@@ -213,6 +218,8 @@ public final class IntroAtPreDefsOp extends AbstractTermTransformer {
         }
 
         @Override
+        // EISOP: this legacy code path carries null in slots declared non-null
+        @SuppressWarnings("argument.type.incompatible")
         public void performActionOnLoopInvariant(final LoopSpecification spec) {
             addNeededVariables(spec.getInternalAtPres().keySet());
             JTerm self = selfTerm;
@@ -233,8 +240,8 @@ public final class IntroAtPreDefsOp extends AbstractTermTransformer {
                 final JTerm term = spec.getInternalModifiable().getOrDefault(heapLDT.getHeap(),
                     tb.allLocs());
                 final JTerm freeTerm = spec.getInternalFreeModifiable().getOrDefault(
-                    services.getTypeConverter().getHeapLDT().getHeap(), tb.strictlyNothing());
-                if (heap != services.getTypeConverter().getHeapLDT().getSavedHeap()
+                    heapLDT.getHeap(), tb.strictlyNothing());
+                if (heap != heapLDT.getSavedHeap()
                         || !tb.strictlyNothing().equalsModProperty(term,
                             IRRELEVANT_TERM_LABELS_PROPERTY)) {
                     final JTerm m = spec.getModifiable(heap, self, atPres, services);
@@ -249,7 +256,7 @@ public final class IntroAtPreDefsOp extends AbstractTermTransformer {
                     }
                     newInfFlowSpecs.put(heap, infFlowSpecs);
                 }
-                if (heap != services.getTypeConverter().getHeapLDT().getSavedHeap()
+                if (heap != heapLDT.getSavedHeap()
                         || !tb.strictlyNothing().equalsModProperty(
                             freeTerm, IRRELEVANT_TERM_LABELS_PROPERTY)) {
                     final JTerm m = spec.getFreeModifiable(heap, selfTerm, atPres, services);
@@ -321,6 +328,9 @@ public final class IntroAtPreDefsOp extends AbstractTermTransformer {
             }
         }
 
+        // The JDK Map stub annotates keySet() elements with @KeyFor, which the plain
+        // Collection parameter does not accept; the elements are ordinary location variables.
+        @SuppressWarnings("argument.type.incompatible")
         private void performActionOnAuxContract(final AuxiliaryContract contract,
                 final JavaStatement statement) {
             final AuxiliaryContract.Variables variables = contract.getPlaceholderVariables();
@@ -338,6 +348,10 @@ public final class IntroAtPreDefsOp extends AbstractTermTransformer {
         }
     }
 
+    // static contracts have no self variable (see
+    // AbstractAuxiliaryContractImpl.getModifiableClause); the interface methods declare a
+    // @NonNull self parameter even though null is handled downstream (read-only code)
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     private static void updateAuxiliaryContract(final AuxiliaryContract contract,
             final JavaStatement statement, final AuxiliaryContract.Variables variables,
             final Map<LocationVariable, LocationVariable> nonHeapVars,

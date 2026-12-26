@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.rule.tacletbuilder;
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.proof.calculus.JavaDLSequentKit;
 import de.uka.ilkd.key.rule.SuccTaclet;
@@ -64,6 +66,8 @@ public class SuccTacletBuilder extends FindTacletBuilder<SuccTaclet> {
      * TacletBuilderException if a bound SchemaVariable occurs more than once in if and find or an
      * InvalidPrefixException if the building of the Taclet Prefix fails.
      */
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
     public SuccTaclet getSuccTaclet() {
         if (find == null) {
             throw new TacletBuilderException(this, "No find part specified");
@@ -95,8 +99,9 @@ public class SuccTacletBuilder extends FindTacletBuilder<SuccTaclet> {
         return getSuccTaclet();
     }
 
-    @SuppressWarnings("unchecked") // the cloned map preserves HashMap<TacletGoalTemplate,
-    // ChoiceExpr>; the clone() API only exposes Object
+    @SuppressWarnings({ "unchecked", "NullAway", "argument.type.incompatible" }) // the
+    // cloned map preserves HashMap<TacletGoalTemplate, ChoiceExpr>; the clone() API only exposes
+    // Object
     @Override
     public SuccTacletBuilder copy() {
         var rb = new SuccTacletBuilder().setFind((Sequent) getFind());

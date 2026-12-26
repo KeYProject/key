@@ -6,8 +6,10 @@ package de.uka.ilkd.key.scripts;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.ServiceLoader;
 
+import de.uka.ilkd.key.control.AbstractUserInterfaceControl;
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.macros.ProofMacro;
@@ -92,13 +94,13 @@ public class MacroCommand extends AbstractCommand {
             }
         }
 
-        Goal g = state.getFirstOpenAutomaticGoal();
+        Goal g = state().getFirstOpenAutomaticGoal();
         ProofMacroFinishedInfo info =
             ProofMacroFinishedInfo.getDefaultInfo(macro, state().getProof());
         final AbstractUserInterfaceControl ui =
             Objects.requireNonNull(uiControl, "No user interface control is available");
         try {
-            uiControl.taskStarted(
+            ui.taskStarted(
                 new DefaultTaskStartedInfo(TaskStartedInfo.TaskKind.Macro, macro.getName(), 0));
             final Sequent sequent = g.node().sequent();
             PosInOccurrence pio = null;
@@ -114,13 +116,13 @@ public class MacroCommand extends AbstractCommand {
             }
 
             synchronized (macro) {
-                info = macro.applyTo(uiControl, g.node(), pio, uiControl);
+                info = macro.applyTo(ui, g.node(), pio, ui);
             }
         } catch (Exception e) {
             throw new ScriptException(
                 "Macro '" + args.macroName + "' raised an exception: " + e.getMessage(), e);
         } finally {
-            uiControl.taskFinished(info);
+            ui.taskFinished(info);
             macro.resetParams();
         }
     }

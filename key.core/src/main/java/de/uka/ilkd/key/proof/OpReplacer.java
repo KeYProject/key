@@ -6,6 +6,7 @@ package de.uka.ilkd.key.proof;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.TermFactory;
@@ -155,7 +156,7 @@ public class OpReplacer {
      * @param with the replacement sub-term.
      * @param in the term in which to perform the replacement.
      * @param tf a term factory.
-     * @param proof the currently loaded proof.
+     * @param proof the currently loaded proof (may be {@code null}).
      * @return a term with all occurences of the sub-term replaced.
      */
     public static JTerm replace(JTerm toReplace, JTerm with, JTerm in, TermFactory tf,
@@ -163,7 +164,11 @@ public class OpReplacer {
         Map<JTerm, JTerm> map = new LinkedHashMap<>();
         map.put(toReplace, with);
         OpReplacer or = new OpReplacer(map, tf, proof);
-        return or.replace(in);
+        JTerm result = or.replace(in);
+        if (result == null) {
+            throw new IllegalStateException("Sub-term replacement failed");
+        }
+        return result;
     }
 
     /**
@@ -175,7 +180,7 @@ public class OpReplacer {
      * @param with the replacement sub-term.
      * @param in the terms in which to perform the replacement.
      * @param tf a term factory.
-     * @param proof the currently loaded proof.
+     * @param proof the currently loaded proof (may be {@code null}).
      * @return the terms with all occurences of the sub-term replaced.
      */
     public static ImmutableList<JTerm> replace(JTerm toReplace, JTerm with, ImmutableList<JTerm> in,
@@ -183,7 +188,11 @@ public class OpReplacer {
         Map<JTerm, JTerm> map = new LinkedHashMap<>();
         map.put(toReplace, with);
         OpReplacer or = new OpReplacer(map, tf, proof);
-        return or.replace(in);
+        ImmutableList<JTerm> result = or.replace(in);
+        if (result == null) {
+            throw new IllegalStateException("Sub-term replacement failed");
+        }
+        return result;
     }
 
     /**
@@ -195,7 +204,7 @@ public class OpReplacer {
      * @param with the replacement operator.
      * @param in the term in which to perform the replacement.
      * @param tf a term factory.
-     * @param proof the currently loaded proof.
+     * @param proof the currently loaded proof (may be {@code null}).
      * @return a term with all occurences of the operator replaced.
      */
     public static JTerm replace(Operator toReplace, Operator with, JTerm in, TermFactory tf,
@@ -203,7 +212,11 @@ public class OpReplacer {
         Map<Operator, Operator> map = new LinkedHashMap<>();
         map.put(toReplace, with);
         OpReplacer or = new OpReplacer(map, tf, proof);
-        return or.replace(in);
+        JTerm result = or.replace(in);
+        if (result == null) {
+            throw new IllegalStateException("Operator replacement failed");
+        }
+        return result;
     }
 
 
@@ -254,7 +267,7 @@ public class OpReplacer {
             final JTerm replacedSubTerm = Objects.requireNonNull(replace(subTerm));
             newSubTerms[i] = replacedSubTerm;
 
-            if (newSubTerms[i] != subTerm) {
+            if (replacedSubTerm != subTerm) {
                 changedSubTerm = true;
             }
         }

@@ -41,7 +41,12 @@ public class Style {
 
     /** the text of this node */
     public String text() {
-        return text;
+        String t = text;
+        if (t == null) {
+            // the style text is always set before it is read
+            throw new NullPointerException("No style text available.");
+        }
+        return t;
     }
 
     public void setText(String s) {

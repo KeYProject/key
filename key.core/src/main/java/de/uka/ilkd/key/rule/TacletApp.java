@@ -396,7 +396,8 @@ public abstract class TacletApp implements ITacletApp {
      * @return ImmutableSet<SchemaVariable> that need to be instantiated but are not
      */
     protected ImmutableSet<SchemaVariable> calculateNonInstantiatedSV() {
-        if (missingVars == null) {
+        ImmutableSet<SchemaVariable> result = missingVars;
+        if (result == null) {
             ImmutableSet<SchemaVariable> localMissingVars =
                 DefaultImmutableSet.nil();
             TacletSchemaVariableCollector coll =
@@ -410,9 +411,10 @@ public abstract class TacletApp implements ITacletApp {
                 }
             }
             missingVars = localMissingVars;
+            result = localMissingVars;
         }
 
-        return missingVars;
+        return result;
     }
 
     /**
@@ -422,17 +424,21 @@ public abstract class TacletApp implements ITacletApp {
      * @return ImmutableSet<GenericSort> that need to be instantiated but are not
      */
     protected ImmutableSet<GenericSort> calculateNonInstantiatedGenericSorts() {
-        if (missingSorts == null) {
+        ImmutableSet<GenericSort> result = missingSorts;
+        if (result == null) {
             var coll =
                 new UninstantiatedGenericSortCollector(instantiations());
             coll.visitWithoutAddrule(taclet());
-            missingSorts = Immutables.createSetFrom(coll.getSortList());
+            result = Immutables.createSetFrom(coll.getSortList());
+            missingSorts = result;
         }
 
-        return missingSorts;
+        return result;
     }
 
     @Override
+    // legacy AST node may be uninitialised; null means absent
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public ITacletApp addCheckedInstantiation(SchemaVariable sv, Term term, LogicServices services,
             boolean interesting) {
         return addCheckedInstantiation(sv, (JTerm) term, (Services) services, interesting);
@@ -556,7 +562,31 @@ public abstract class TacletApp implements ITacletApp {
         return app;
     }
 
-    private TacletApp instantiationHelper(boolean force, Services services) {
+    /**
+     * Delegates to {@link VariableNameProposer#DEFAULT} with a {@code null} undo anchor: no undo
+     * anchor is available while proposing names for freshly introduced program elements.
+     *
+     * @param app the application to propose a name for
+     * @param sv the schema variable to propose a name for
+     * @param services the services object
+     * @param previousProposals the names already proposed in this context
+     * @return the proposed name, or null if the proposer cannot propose one
+     */
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" }) // the undo anchor is
+                                                                    // intentionally
+    // null: no undo action is recorded
+    // here, and VariableNameProposer
+    // never dereferences the anchor
+    // (widening the parameter to
+    // @Nullable is out of scope; cf.
+    // VariableNamer#getProposal which
+    // already widens it)
+    private static @Nullable String defaultNameProposal(TacletApp app, SchemaVariable sv,
+            Services services, ImmutableList<String> previousProposals) {
+        return VariableNameProposer.DEFAULT.getProposal(app, sv, services, null, previousProposals);
+    }
+
+    private @Nullable TacletApp instantiationHelper(boolean force, Services services) {
         final VariableNamer varNamer = services.getVariableNamer();
         final TermBuilder tb = services.getTermBuilder();
 
@@ -616,6 +646,10 @@ public abstract class TacletApp implements ITacletApp {
                 // if the sort of the schema variable is generic,
                 // ensure that it is instantiated; the constant itself is created when the
                 // rule is applied, see createSkolemConstants
+                if (app == null) {
+                    // a previous instantiation step failed; no application can be built up
+                    return null;
+                }
                 app = forceGenericSortInstantiation(app, operatorSv, services);
                 if (app == null) {
                     return null;
@@ -623,6 +657,10 @@ public abstract class TacletApp implements ITacletApp {
             } else if (operatorSv instanceof VariableSV) {
                 // if the sort of the schema variable is generic,
                 // ensure that it is instantiated
+                if (app == null) {
+                    // a previous instantiation step failed; no application can be built up
+                    return null;
+                }
                 app = forceGenericSortInstantiation(app, operatorSv, services);
                 if (app == null) {
                     return null;
@@ -705,7 +743,14 @@ public abstract class TacletApp implements ITacletApp {
         final GenericSortCondition c = GenericSortCondition.forceInstantiation(sv.sort(), false);
         if (c != null) {
             try {
-                app = app.setInstantiation(app.instantiations().add(c, services), services);
+                // setInstantiation can legitimately return null (e.g. a created PosTacletApp may
+                // reject the instantiations); propagate that as a failed instantiation
+                final @Nullable TacletApp newApp =
+                    app.setInstantiation(app.instantiations().add(c, services), services);
+                if (newApp == null) {
+                    return null;
+                }
+                app = newApp;
             } catch (GenericSortException e) {
                 return null;
             }
@@ -1026,8 +1071,8 @@ public abstract class TacletApp implements ITacletApp {
         ruleSuccTail = ruleSuccTail.tail();
         for (final AssumesFormulaInstantiation instantiationCandidate : mr.candidates()) {
             res = res.prepend(findIfFormulaInstantiationsHelp(ruleSuccTail, ruleAntecTail, instSucc,
-                instAntec, instAlreadyMatched.prepend(instantiationCandidate),
-                itMC.next(), services));
+                instAntec, instAlreadyMatched.prepend(instantiationCandidate), itMC.next(),
+                services));
         }
 
         return res;

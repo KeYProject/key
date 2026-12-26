@@ -7,6 +7,7 @@ package de.uka.ilkd.key.smt.test;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.logic.TermServices;
@@ -34,10 +35,12 @@ public abstract class SMTTestCommons {
     protected static final Path FOLDER = HelperClassForTests.TESTCASE_DIRECTORY
             .resolve("smt")
             .resolve("tacletTranslation");
-    protected static ProblemInitializer initializer = null;
+    // set lazily by parse(); null until the first call
+    protected static @Nullable ProblemInitializer initializer = null;
     protected static final Profile profile = new JavaProfile();
 
-    private TermServices services;
+    // set by parse(); null until the first call
+    private @Nullable TermServices services;
 
     protected @Nullable TermServices getServices() {
         return services;
@@ -136,12 +139,14 @@ public abstract class SMTTestCommons {
             if (initializer == null) {
                 initializer = new ProblemInitializer(po.getProfile());
             }
-            InitConfig initConfig = initializer.prepare(po);
-            result = initializer.startProver(initConfig, po);
+            ProblemInitializer init = initializer;
+            InitConfig initConfig = init.prepare(po);
+            result = init.startProver(initConfig, po);
             services = initConfig.getServices();
             // po.close();
         } catch (Exception e) {
-            fail("Error while loading problem file " + file + ":\n\n" + e.getMessage());
+            throw new AssertionError(
+                "Error while loading problem file " + file + ":\n\n" + e.getMessage(), e);
         }
         return Objects.requireNonNull(result, "a successfully loaded proof aggregate");
 

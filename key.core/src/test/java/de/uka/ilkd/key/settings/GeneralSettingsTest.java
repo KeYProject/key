@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.settings;
 
 import java.nio.file.Path;
+import java.util.Objects;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -15,8 +16,12 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Tests for {@link GeneralSettings}, in particular the persistence of the last used file chooser
  * path.
  */
+// The fixtures are assigned in @BeforeEach; the Initialization Checker cannot see that lifecycle.
+@SuppressWarnings("initialization.field.uninitialized")
 class GeneralSettingsTest {
 
+    // JUnit injects the temporary directory; the Initialization Checker cannot see that.
+    @SuppressWarnings("initialization.field.uninitialized")
     @TempDir
     Path tempDir;
 

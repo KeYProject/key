@@ -66,6 +66,8 @@ public class GUIProofTreeModel implements TreeModel, java.io.Serializable {
 
         activeNodeFilter = ProofTreeViewFilter.activeNodeFilter();
 
+        @SuppressWarnings("method.invocation.invalid")
+        // the listener is only notified after the model is fully constructed
         GoalListener goalListener = new GoalListener() {
 
             @Override
@@ -84,7 +86,7 @@ public class GUIProofTreeModel implements TreeModel, java.io.Serializable {
             }
         };
 
-        proof.openGoals().forEach(g -> g.addGoalListener(goalListener));
+        p.openGoals().forEach(g -> g.addGoalListener(goalListener));
     }
 
     /**
@@ -140,7 +142,10 @@ public class GUIProofTreeModel implements TreeModel, java.io.Serializable {
          */
         @Override
         public void proofPruned(ProofTreeEvent e) {
-            updateTree(getProofTreeNode(pruningInProcess));
+            Node nodeToPrune = pruningInProcess;
+            if (nodeToPrune != null) {
+                updateTree(getProofTreeNode(nodeToPrune));
+            }
             pruningInProcess = null;
         }
 
@@ -198,7 +203,6 @@ public class GUIProofTreeModel implements TreeModel, java.io.Serializable {
         }
     }
 
-
     /**
      * Sets whether this object should respond to changes in the proof immediately.
      */
@@ -255,7 +259,6 @@ public class GUIProofTreeModel implements TreeModel, java.io.Serializable {
     public boolean hideClosedSubtrees() {
         return ProofTreeViewFilter.HIDE_CLOSED_SUBTREES.isActive();
     }
-
 
     /**
      *
@@ -326,6 +329,12 @@ public class GUIProofTreeModel implements TreeModel, java.io.Serializable {
      *
      * @param parent a node in the tree, obtained from this data source
      * @return the child of {@code parent} at index {@code index}
+     *
+     *         <p>
+     *         The JDK declares a non-null return, although a filter miss or a stale child index
+     *         yields {@code null} at run time. The swing tree only asks for children at indices
+     *         below {@link #getChildCount(Object)}, so the {@code null} case is never reached on
+     *         the happy path; the return type is suppressed with a scoped key.
      */
     @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     @Override
@@ -333,12 +342,19 @@ public class GUIProofTreeModel implements TreeModel, java.io.Serializable {
         if (bypassNodeFilter()) {
             TreeNode guiParent = (TreeNode) parent;
             if (guiParent.getChildCount() > index) {
-                return guiParent.getChildAt(index);
+                return (Object) guiParent.getChildAt(index);
             }
         } else {
-            return activeNodeFilter.getChild(parent, index);
+            NodeFilter filter = activeNodeFilter;
+            if (filter != null) {
+                Object child = filter.getChild(parent, index);
+                if (child == null) {
+                    return (Object) null;
+                }
+                return child;
+            }
         }
-        return null;
+        return (Object) null;
     }
 
     /**
@@ -364,7 +380,12 @@ public class GUIProofTreeModel implements TreeModel, java.io.Serializable {
         if (bypassNodeFilter()) {
             return ((TreeNode) parent).getChildCount();
         } else {
-            return activeNodeFilter.getChildCount(parent);
+            NodeFilter filter = activeNodeFilter;
+            if (filter == null) {
+                // the by-pass test guarantees an active filter in this branch
+                throw new NullPointerException("No active node filter available.");
+            }
+            return filter.getChildCount(parent);
         }
     }
 
@@ -386,7 +407,12 @@ public class GUIProofTreeModel implements TreeModel, java.io.Serializable {
                 }
             }
         } else {
-            return activeNodeFilter.getIndexOfChild(parent, child);
+            NodeFilter filter = activeNodeFilter;
+            if (filter == null) {
+                // the by-pass test guarantees an active filter in this branch
+                throw new NullPointerException("No active node filter available.");
+            }
+            return filter.getIndexOfChild(parent, child);
         }
         return -1;
     }
@@ -395,11 +421,26 @@ public class GUIProofTreeModel implements TreeModel, java.io.Serializable {
      * Returns the root of the tree. Returns null only if the tree has no nodes.
      *
      * @return the root of the tree
+     *
+     *         <p>
+     *         The JDK declares a non-null return, although a model detached from its proof has no
+     *         root and yields {@code null} at run time; the swing tree renders such a model
+     *         without nodes. The {@code null} case is suppressed with a scoped key, while the
+     *         loaded-proof case guards the root node before passing it on, because a loaded proof
+     *         always has a root.
      */
     @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     @Override
-    public synchronized @Nullable Object getRoot() {
-        return proof == null ? null : getBranchNode(proof.root(), "Proof Tree");
+    public synchronized Object getRoot() {
+        if (proof == null) {
+            return (Object) null;
+        }
+        Node root = proof.root();
+        if (root == null) {
+            // a loaded proof always has a root node
+            throw new NullPointerException("No root node available.");
+        }
+        return getBranchNode(root, "Proof Tree");
     }
 
     /**
@@ -430,7 +471,6 @@ public class GUIProofTreeModel implements TreeModel, java.io.Serializable {
         }
     }
 
-
     /**
      * Take the appropriate actions after a change in the Proof. Currently, this means throwing all
      * cached Information away and fire an indiscriminating TreeStructureChanged event. This should
@@ -454,8 +494,11 @@ public class GUIProofTreeModel implements TreeModel, java.io.Serializable {
 
         // If possible, redraw only a certain subtree
         // starting from the lowermost parent of trn that is not hidden
-        while (trn != null && trn != getRoot()
-                && ProofTreeViewFilter.hiddenByGlobalFilters(trn.getNode())) {
+        while (trn != null && trn != getRoot()) {
+            Node trnNode = trn.getNode();
+            if (trnNode == null || !ProofTreeViewFilter.hiddenByGlobalFilters(trnNode)) {
+                break;
+            }
             trn = (GUIAbstractTreeNode) trn.getParent();
         }
 
@@ -470,7 +513,12 @@ public class GUIProofTreeModel implements TreeModel, java.io.Serializable {
         flushCaches(trn);
         // also flush the current node, it might be an OSS conceiving children in this step
         trn.flushCache();
-        TreeNode[] path = ((GUIAbstractTreeNode) trn.getParent()).getPath();
+        GUIAbstractTreeNode parentNode = (GUIAbstractTreeNode) trn.getParent();
+        if (parentNode == null) {
+            // a non-root node of the display tree always has a parent
+            throw new NullPointerException("No parent of the tree node.");
+        }
+        TreeNode[] path = parentNode.getPath();
         fireTreeStructureChanged(path);
     }
 
@@ -484,7 +532,12 @@ public class GUIProofTreeModel implements TreeModel, java.io.Serializable {
 
     private void flushCaches(TreeNode trn) {
         final GUIAbstractTreeNode node = (GUIAbstractTreeNode) trn;
-        flushCaches(node.findBranchStart(node.getNode()));
+        Node proofNode = node.getNode();
+        if (proofNode == null) {
+            // a displayed node always refers back to its proof node
+            throw new NullPointerException("No proof node available.");
+        }
+        flushCaches(node.findBranchStart(proofNode));
     }
 
     private void flushCaches(Node n) {

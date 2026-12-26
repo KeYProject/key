@@ -6,6 +6,7 @@ package de.uka.ilkd.key.smt;
 
 import java.nio.file.Path;
 import java.util.Collection;
+import java.util.Objects;
 
 import de.uka.ilkd.key.rule.Taclet;
 import de.uka.ilkd.key.settings.NewSMTTranslationSettings;
@@ -40,6 +41,8 @@ public class SMTTestSettings implements de.uka.ilkd.key.smt.SMTSettings {
     }
 
     @Override
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" }) // test fixture: no special
+                                                                  // taclets
     public Collection<Taclet> getTaclets() {
         return null;
     }

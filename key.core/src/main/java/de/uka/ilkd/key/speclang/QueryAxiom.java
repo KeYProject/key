@@ -6,12 +6,14 @@ package de.uka.ilkd.key.speclang;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.StatementBlock;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
+import de.uka.ilkd.key.java.ast.declaration.MethodDeclaration;
 import de.uka.ilkd.key.java.ast.declaration.ModifierKind;
 import de.uka.ilkd.key.java.ast.statement.MethodBodyStatement;
 import de.uka.ilkd.key.ldt.HeapLDT;
@@ -193,12 +195,13 @@ public final class QueryAxiom extends ClassAxiom {
         final MethodDeclaration methodDeclaration =
             Objects.requireNonNull(targetImpl.getMethodDeclaration(), "method declaration");
 
-        if (targetImpl.getMethodDeclaration().getBody() == null) {
+        if (methodDeclaration.getBody() == null) {
             // no method implementation available so using a query axiom
             // that requires inlining of the body is not sensible.
             return DefaultImmutableSet.nil();
         }
 
+        @SuppressWarnings("NullAway") // static queries legitimately pass null as self program var
         final MethodBodyStatement mbs = new MethodBodyStatement(targetImpl, selfProgSV,
             resultProgSV, ImmutableList.of(paramProgSVs));
         final StatementBlock sb = new StatementBlock(mbs);

@@ -7,6 +7,7 @@ package de.uka.ilkd.key.proof.join;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.LinkedList;
+import java.util.Objects;
 import java.util.TreeSet;
 
 import de.uka.ilkd.key.java.Services;
@@ -115,9 +116,12 @@ public class JoinProcessor implements Runnable {
 
         ImmutableList<Goal> list = ImmutableList.nil();
 
-        for (NodeGoalPair pair : cut.getGoalsAfterUncovering()) {
-            if (pair.node == partner.getNode(0) || pair.node == partner.getNode(1)) {
-                list = list.append(pair.goal);
+        ImmutableList<NodeGoalPair> uncovered = cut.getGoalsAfterUncovering();
+        if (uncovered != null) {
+            for (NodeGoalPair pair : uncovered) {
+                if (pair.node == partner.getNode(0) || pair.node == partner.getNode(1)) {
+                    list = list.append(pair.goal);
+                }
             }
         }
 
@@ -145,6 +149,13 @@ public class JoinProcessor implements Runnable {
         return null;
     }
 
+    /**
+     * Applies the simplify-update rule at the top of the cut formula.
+     * <p>
+     * The rule application of a complete merge cut always yields a goal list; the dereference of
+     * the (nullable) applied-goal list is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private Goal simplifyUpdate(Goal goal, DelayedCut cut) {
 
         SequentFormula sf =
@@ -191,11 +202,19 @@ public class JoinProcessor implements Runnable {
         return goal.apply(app2);
     }
 
+    /**
+     * Hides the partner's formula for hiding from the goal.
+     * <p>
+     * The hide rule application of a complete join partner always yields a goal list; the
+     * dereference of the (nullable) applied-goal list is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private Goal hide(Goal goal) {
-        if (partner.getFormulaForHiding() == null) {
+        SequentFormula formulaForHiding = partner.getFormulaForHiding();
+        if (formulaForHiding == null) {
             return goal;
         }
-        int index = goal.sequent().formulaNumberInSequent(false, partner.getFormulaForHiding());
+        int index = goal.sequent().formulaNumberInSequent(false, formulaForHiding);
         PosInOccurrence pio =
             PosInOccurrence.findInSequent(goal.sequent(), index,
                 PosInTerm.getTopLevel());
@@ -242,12 +261,11 @@ public class JoinProcessor implements Runnable {
 
         Collection<JTerm> constrainedGamma1 = createConstrainedTerms(gamma1, predicate, true);
         Collection<JTerm> constrainedGamma2 = createConstrainedTerms(gamma2,
-            services.getTermBuilder().not(partner.getCommonPredicate()), true);
+            services.getTermBuilder().not(predicate), true);
 
-        Collection<JTerm> constrainedDelta1 =
-            createConstrainedTerms(delta1, partner.getCommonPredicate(), false);
+        Collection<JTerm> constrainedDelta1 = createConstrainedTerms(delta1, predicate, false);
         Collection<JTerm> constrainedDelta2 = createConstrainedTerms(delta2,
-            services.getTermBuilder().not(partner.getCommonPredicate()), false);
+            services.getTermBuilder().not(predicate), false);
 
         JTerm phi = services.getTermBuilder().ff();
         phi = createDisjunction(phi, commonGamma, true);

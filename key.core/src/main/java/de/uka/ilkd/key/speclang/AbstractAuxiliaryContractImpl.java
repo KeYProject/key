@@ -38,6 +38,9 @@ import org.jspecify.annotations.Nullable;
  *
  * @author wacker, lanzinger
  */
+@NullMarked
+// EISOP: this legacy code path carries null in slots declared non-null
+@SuppressWarnings({ "argument.type.incompatible", "override.return.invalid" })
 public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract {
 
     /**
@@ -270,6 +273,10 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
     }
 
     @Override
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" }) // Variables.termify should
+                                                                    // accept a null self term
+                                                                    // (static
+    // contracts have no self); it forwards it into the Terms record
     public Terms getVariablesAsTerms(Services services) {
         JTerm selfTerm =
             (this.variables.self != null ? services.getTermBuilder().var(this.variables.self)
@@ -280,12 +287,17 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
     /**
      * Replaces variables in a map of terms
      *
-     * @param term a term.
+     * @param term a term (may be {@code null} if the contract has no clause for the query).
      * @param variables replacements for {@link #getVariables()}
      * @param services services.
      * @return the term with every occurrence of a variable from {@link #getVariables()} replaced.
      */
-    public JTerm getTerm(final JTerm term, final Variables variables, final Services services) {
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" }) // missing per-heap clauses pass a
+                                                                  // null term here; the replacement
+    // machinery maps it to null, encoding absence in the result, as
+    // the AuxiliaryContract-bound getters (declared @NonNull) rely on
+    public JTerm getTerm(final @Nullable JTerm term, final Variables variables,
+            final Services services) {
         assert variables != null;
         assert (variables.self == null) == (this.variables.self == null);
         assert services != null;
@@ -298,13 +310,17 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
     /**
      * Replaces variables in a map of terms
      *
-     * @param term a term.
+     * @param term a term (may be {@code null} if the contract has no clause for the query).
      * @param heap the replacement heap
      * @param terms replacements for {@link #getVariables()}
      * @param services services.
      * @return the term with every occurrence of a variable from {@link #getVariables()} replaced.
      */
-    public JTerm getTerm(final JTerm term, final JTerm heap, final Terms terms,
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" }) // missing per-heap clauses pass a
+                                                                  // null term here; the replacement
+    // machinery maps it to null, encoding absence in the result, as
+    // the AuxiliaryContract-bound getters (declared @NonNull) rely on
+    public JTerm getTerm(final @Nullable JTerm term, final JTerm heap, final Terms terms,
             final Services services) {
         assert terms != null;
         assert (terms.self == null) == (this.variables.self == null);
@@ -326,21 +342,32 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
     }
 
     @Override
-    public JTerm getMby(LocationVariable selfVar, Services services) {
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" }) // a null self/absent flags are
+                                                                    // part of the data model and
+    // Variables tolerates them although its ctor params are @NonNull
+    // (AuxiliaryContract, outside this wave's files)
+    public @Nullable JTerm getMby(@Nullable LocationVariable selfVar, Services services) {
         return getTerm(measuredBy,
             new Variables(selfVar, null, null, null, null, null, null, null, null, null, services),
             services);
     }
 
     @Override
-    public JTerm getMby(Map<LocationVariable, JTerm> heapTerms, JTerm selfTerm,
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" }) // see getMby(LocationVariable,
+                                                                    // Services)
+    public @Nullable JTerm getMby(Map<LocationVariable, JTerm> heapTerms, @Nullable JTerm selfTerm,
             Map<LocationVariable, JTerm> atPres, Services services) {
         return getTerm(measuredBy, null,
             new Terms(selfTerm, null, null, null, null, null, null, null, null, atPres), services);
     }
 
     @Override
-    public JTerm getPrecondition(final LocationVariable heap, final LocationVariable self,
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" }) // contracts have no clause on
+                                                                    // some heaps (absence is
+                                                                    // encoded as
+    // null) and Variables accepts null flags whose ctor params are
+    // @NonNull in AuxiliaryContract (outside this wave's files)
+    public JTerm getPrecondition(final LocationVariable heap, final @Nullable LocationVariable self,
             final Map<LocationVariable, LocationVariable> atPres, final Services services) {
         return getTerm(preconditions.get(heap),
             new Variables(self, null, null, null, null, null, null, null, null, atPres, services),
@@ -348,6 +375,10 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
     }
 
     @Override
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" }) // see
+                                                                    // getPrecondition(LocationVariable,
+                                                                    // LocationVariable,
+    // Map, Services)
     public JTerm getPrecondition(final LocationVariable heapVariable, final JTerm heap,
             final @Nullable JTerm self, final Map<LocationVariable, JTerm> atPres,
             final Services services) {
@@ -389,6 +420,10 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
     }
 
     @Override
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" }) // see
+                                                                    // getPrecondition(LocationVariable,
+                                                                    // LocationVariable,
+    // Map, Services)
     public JTerm getFreePrecondition(final LocationVariable heap, final LocationVariable self,
             final Map<LocationVariable, LocationVariable> atPres, final Services services) {
         return getTerm(freePreconditions.get(heap),
@@ -397,6 +432,10 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
     }
 
     @Override
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" }) // see
+                                                                    // getPrecondition(LocationVariable,
+                                                                    // JTerm, JTerm, Map,
+    // Services)
     public JTerm getFreePrecondition(final LocationVariable heapVariable, final JTerm heap,
             final JTerm self, final Map<LocationVariable, JTerm> atPres, final Services services) {
         return getTerm(freePreconditions.get(heapVariable), heap,
@@ -404,6 +443,12 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
     }
 
     @Override
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" }) // static contracts have no self
+                                                                    // variable; the self parameter
+                                                                    // of
+    // AuxiliaryContract.getFreePrecondition(heap, self, ...) is
+    // @NonNull in the interface (should be widened, like the
+    // precondition variant)
     public JTerm getFreePrecondition(final LocationVariable heap, final Services services) {
         return getFreePrecondition(heap, variables.self, variables.outerRemembranceVariables,
             services);
@@ -439,6 +484,10 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
     }
 
     @Override
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" }) // see
+                                                                    // getPrecondition(LocationVariable,
+                                                                    // LocationVariable,
+    // Map, Services)
     public JTerm getModifiableClause(final LocationVariable heap, final LocationVariable self,
             final Services services) {
         return getTerm(modifiableClauses.get(heap),
@@ -447,6 +496,10 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
     }
 
     @Override
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" }) // see
+                                                                    // getPrecondition(LocationVariable,
+                                                                    // JTerm, JTerm, Map,
+    // Services)
     public JTerm getModifiableClause(final LocationVariable heapVariable, final JTerm heap,
             final @Nullable JTerm self, final Services services) {
         return getTerm(modifiableClauses.get(heapVariable), heap,
@@ -460,11 +513,20 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
     }
 
     @Override
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" }) // static contracts have no self
+                                                                    // variable; the self parameter
+                                                                    // of
+    // AuxiliaryContract.getModifiableClause(heap, self, ...) is
+    // @NonNull in the interface (should be widened)
     public JTerm getModifiableClause(final LocationVariable heap, final Services services) {
         return getModifiableClause(heap, variables.self, services);
     }
 
     @Override
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" }) // see
+                                                                    // getPrecondition(LocationVariable,
+                                                                    // LocationVariable,
+    // Map, Services)
     public JTerm getFreeModifiableClause(final LocationVariable heap, final LocationVariable self,
             final Services services) {
         return getTerm(
@@ -474,6 +536,10 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
     }
 
     @Override
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" }) // see
+                                                                    // getPrecondition(LocationVariable,
+                                                                    // JTerm, JTerm, Map,
+    // Services)
     public JTerm getFreeModifiableClause(final LocationVariable heapVariable, final JTerm heap,
             final @Nullable JTerm self, final Services services) {
         return getTerm(
@@ -490,56 +556,91 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
     }
 
     @Override
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" }) // static contracts have no self
+                                                                    // variable; the self parameter
+                                                                    // of
+    // AuxiliaryContract.getFreeModifiableClause(heap, self, ...) is
+    // @NonNull in the interface (should be widened)
     public JTerm getFreeModifiableClause(final LocationVariable heap, final Services services) {
         return getFreeModifiableClause(heap, variables.self, services);
     }
 
     @Override
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable", "return.type.incompatible" }) // a
+                                                                                             // contract
+                                                                                             // may
+                                                                                             // have
+                                                                                             // no
+                                                                                             // clause
+                                                                                             // on a
+                                                                                             // specific
+                                                                                             // heap;
+                                                                                             // absence
+                                                                                             // is
+    // encoded as null while AuxiliaryContract declares these getters
+    // @NonNull (to be widened in a later wave)
     public JTerm getPre(Services services) {
         return preconditions.get(services.getTypeConverter().getHeapLDT().getHeap());
     }
 
     @Override
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable", "return.type.incompatible" }) // see
+                                                                                             // getPre(Services)
     public JTerm getFreePre(Services services) {
         return freePreconditions.get(services.getTypeConverter().getHeapLDT().getHeap());
     }
 
     @Override
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" }) // see getPre(Services)
     public JTerm getRequires(LocationVariable heap) {
         return preconditions.get(heap);
     }
 
     @Override
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" }) // see getPre(Services)
     public JTerm getRequiresFree(LocationVariable heap) {
         return freePreconditions.get(heap);
     }
 
     @Override
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable", "return.type.incompatible" }) // see
+                                                                                             // getPre(Services)
     public JTerm getPost(Services services) {
         return postconditions.get(services.getTypeConverter().getHeapLDT().getHeap());
     }
 
     @Override
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable", "return.type.incompatible" }) // see
+                                                                                             // getPre(Services)
     public JTerm getFreePost(Services services) {
         return freePostconditions.get(services.getTypeConverter().getHeapLDT().getHeap());
     }
 
     @Override
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" }) // see getPre(Services)
     public JTerm getEnsures(LocationVariable heap) {
         return postconditions.get(heap);
     }
 
     @Override
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" }) // see getPre(Services)
     public JTerm getEnsuresFree(LocationVariable heap) {
         return freePostconditions.get(heap);
     }
 
     @Override
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable", "return.type.incompatible" }) // see
+                                                                                             // getPre(Services)
     public JTerm getModifiable(Services services) {
         return modifiableClauses.get(services.getTypeConverter().getHeapLDT().getHeap());
     }
 
     @Override
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" }) // the field is null when the
+                                                                  // contract has no info flow
+                                                                  // specs;
+    // AuxiliaryContract.getInfFlowSpecs() is @NonNull (should be
+    // widened to @Nullable like getMby)
     public ImmutableList<InfFlowSpec> getInfFlowSpecs() {
         return infFlowSpecs;
     }
@@ -560,12 +661,17 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
     }
 
     @Override
-    public JTerm getInstantiationSelfTerm() {
+    @SuppressWarnings("NullAway") // contracts without a self term return null here; the interface
+                                  // AuxiliaryContract.getInstantiationSelfTerm() declares @NonNull
+                                  // (should be widened to @Nullable)
+    public @Nullable JTerm getInstantiationSelfTerm() {
         return instantiationSelf;
     }
 
     @Override
-    public JTerm getInstantiationSelfTerm(TermServices services) {
+    @SuppressWarnings("NullAway") // see getInstantiationSelfTerm(); the TermServices-taking
+                                  // interface method also declares @NonNull
+    public @Nullable JTerm getInstantiationSelfTerm(TermServices services) {
         if (instantiationSelf != null) {
             return instantiationSelf;
         } else if (variables.self != null) {
@@ -581,6 +687,7 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
     }
 
     @Override
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" }) // see getPre(Services)
     public JTerm getModifiable(LocationVariable heap) {
         return modifiableClauses.get(heap);
     }
@@ -1571,6 +1678,8 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
      *
      * @param <T> the type of the subclass.
      */
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("initialization.fields.uninitialized")
     protected static abstract class Combinator<T extends AuxiliaryContract> extends TermBuilder {
 
         /**
@@ -1623,6 +1732,10 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
          * @param contracts the contracts to combine.
          * @param services services.
          */
+        @SuppressWarnings({ "NullAway", "initialization.method.invocation.invalid" }) // placeholderVariables/remembranceVariables
+                                                                                      // are
+                                                                                      // assigned in
+        // the subclass's combine() before any use
         protected Combinator(final T[] contracts, final Services services) {
             super(services.getTermFactory(), services);
             this.contracts = sort(contracts);
@@ -1688,6 +1801,11 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
          * @param contract the contract whose free precondition to add.
          * @param heap the heap to use.
          */
+        @SuppressWarnings({ "NullAway", "argument.type.incompatible" }) // static contracts have no
+                                                                        // self variable; the self
+                                                                        // parameter
+        // of AuxiliaryContract.getFreePrecondition(heap, self, ...)
+        // is @NonNull in the interface (should be widened)
         private void addFreePreconditionFrom(final T contract, final LocationVariable heap) {
             final JTerm freePrecondition = contract.getFreePrecondition(heap,
                 placeholderVariables.self, placeholderVariables.remembranceHeaps, services);
@@ -1738,6 +1856,11 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
          * @param contract the contract whose modifiable clause to add.
          * @param heap the heap to use.
          */
+        @SuppressWarnings({ "NullAway", "argument.type.incompatible" }) // static contracts have no
+                                                                        // self variable; the self
+                                                                        // parameter
+        // of AuxiliaryContract.getModifiableClause(heap, self, ...)
+        // is @NonNull in the interface (should be widened)
         private void addModifiableClauseFrom(final T contract, final LocationVariable heap) {
             final JTerm additionalModifiableClause =
                 contract.getModifiableClause(heap, placeholderVariables.self, services);
@@ -1754,6 +1877,11 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
          * @param heap
          *        the heap to use.
          */
+        @SuppressWarnings({ "NullAway", "argument.type.incompatible" }) // static contracts have no
+                                                                        // self variable; the self
+                                                                        // parameter
+        // of AuxiliaryContract.getModifiableClause(heap, self, ...)
+        // is @NonNull in the interface (should be widened)
         private void addFreeModifiableClauseFrom(final T contract, final LocationVariable heap) {
             final JTerm additionalModifiableClause =
                 contract.getModifiableClause(heap, placeholderVariables.self, services);

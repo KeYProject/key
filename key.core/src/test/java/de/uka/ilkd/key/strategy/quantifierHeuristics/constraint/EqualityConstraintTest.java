@@ -25,7 +25,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Tests the instantiations of metavariables computed by {@link EqualityConstraint}.
  */
-@SuppressWarnings("deprecation") // Constraint is deprecated without a replacement
+@SuppressWarnings({ "deprecation", "initialization.field.uninitialized" }) // Constraint is
+// deprecated without a replacement
 public class EqualityConstraintTest {
 
     private final Sort sort = new SortImpl(new Name("S"));

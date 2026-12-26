@@ -71,10 +71,8 @@ public class ProofScriptArgument {
     ///
     /// @see Documentation
     public String getDocumentation() {
-        if (field.getAnnotation(Documentation.class) != null) {
-            return field.getAnnotation(Documentation.class).value();
-        }
-        return "";
+        final Documentation documentation = field.getAnnotation(Documentation.class);
+        return documentation != null ? documentation.value() : "";
     }
 
     /// True if this argument captures positional variable arguments.

@@ -14,6 +14,9 @@ import de.uka.ilkd.key.proof.BuiltInRuleAppIndex;
 import de.uka.ilkd.key.proof.Goal;
 import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.proof.RuleAppIndex;
+import de.uka.ilkd.key.proof.init.InitConfig;
+import de.uka.ilkd.key.proof.init.Profile;
+import de.uka.ilkd.key.proof.mgt.ProofEnvironment;
 import de.uka.ilkd.key.rule.*;
 import de.uka.ilkd.key.scripts.meta.Argument;
 import de.uka.ilkd.key.scripts.meta.Documentation;
@@ -109,20 +112,20 @@ public class RuleCommand extends AbstractCommand {
             Objects.requireNonNull(proof.getInitConfig(), "No initial configuration");
         final Profile profile = Objects.requireNonNull(initConfig.getProfile(), "No profile");
         final Optional<BuiltInRule> maybeBuiltInRule =
-            proof.getInitConfig().getProfile().getStandardRules().standardBuiltInRules().stream()
-                    .filter(r -> r.name().toString().equals(p.rulename)).findAny();
+            profile.getStandardRules().standardBuiltInRules().stream()
+                    .filter(r -> r.name().toString().equals(rulename)).findAny();
 
         final ProofEnvironment env =
             Objects.requireNonNull(proof.getEnv(), "No proof environment");
         final Optional<Taclet> maybeTaclet = Optional.ofNullable(
-            proof.getEnv().getInitConfigForEnvironment().lookupActiveTaclet(new Name(p.rulename)));
+            env.getInitConfigForEnvironment().lookupActiveTaclet(new Name(rulename)));
 
         if (maybeBuiltInRule.isEmpty() && maybeTaclet.isEmpty()) {
             /*
              * (DS, 2019-01-31): Might be a locally introduced taclet, e.g., by hide_left etc.
              */
             final Optional<TacletApp> maybeApp = Optional.ofNullable(
-                state.getFirstOpenAutomaticGoal().indexOfTaclets().lookup(p.rulename));
+                state.getFirstOpenAutomaticGoal().indexOfTaclets().lookup(rulename));
 
             TacletApp app = maybeApp.orElseThrow(
                 () -> new ScriptException("Taclet '" + p.rulename + "' not known."));
@@ -419,8 +422,10 @@ public class RuleCommand extends AbstractCommand {
                             || userInst.equalsModProperty(ptaInst, IRRELEVANT_TERM_LABELS_PROPERTY);
                 }
 
-                if (tacletApp.assumesFormulaInstantiations() != null) {
-                    add &= checkAssumes(p, tacletApp.assumesFormulaInstantiations(), services);
+                final ImmutableList<AssumesFormulaInstantiation> ifFormulaInstantiations =
+                    tacletApp.assumesFormulaInstantiations();
+                if (ifFormulaInstantiations != null) {
+                    add &= checkAssumes(p, ifFormulaInstantiations, services);
                 }
 
                 if (add) {

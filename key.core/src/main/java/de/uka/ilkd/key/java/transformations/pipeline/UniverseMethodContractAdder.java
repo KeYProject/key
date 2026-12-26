@@ -6,6 +6,7 @@ package de.uka.ilkd.key.java.transformations.pipeline;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLConstruct;
 import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLSpecCase;
@@ -49,7 +50,7 @@ public class UniverseMethodContractAdder extends JavaTransformerAbstract {
 
             Type returnT = null;
             boolean isRepOnly = false;
-            NodeList<Parameter> params = null;
+            NodeList<Parameter> params = new NodeList<>();
 
             if (it instanceof MethodDeclaration meth) {
                 returnT = meth.getType();

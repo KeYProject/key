@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.speclang;
 
 import java.util.Map;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.Label;
@@ -55,7 +56,7 @@ public abstract class ReplacementMap<S extends Sorted & SyntaxElement>
             if (!newSelf.sort().extendsTrans(old.sort())) {
                 throw new IllegalArgumentException("new self variable has to be compatible");
             }
-            put(convert(oldSelf, services), newSelf);
+            put(convert(old, services), newSelf);
         }
     }
 
@@ -93,7 +94,7 @@ public abstract class ReplacementMap<S extends Sorted & SyntaxElement>
             if (!old.sort().equals(newVariable.sort())) {
                 throw new IllegalArgumentException("variables have to have the same sort");
             }
-            put(convert(oldVariable, services), newVariable);
+            put(convert(old, services), newVariable);
         }
     }
 
@@ -104,6 +105,18 @@ public abstract class ReplacementMap<S extends Sorted & SyntaxElement>
      * @param newRemembranceHeaps new remembrance heaps.
      * @param services services.
      */
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible", "dereference.of.nullable" }) // newRemembranceHeaps
+                                                                                               // may
+                                                                                               // lack
+                                                                                               // an
+                                                                                               // entry
+                                                                                               // for
+                                                                                               // a
+                                                                                               // heap
+                                                                                               // present
+                                                                                               // in
+    // oldRemembranceHeaps; main stores a null mapping in that case
+    // (the wrapped LinkedHashMap accepts null values)
     public void replaceRemembranceHeaps(
             final Map<LocationVariable, LocationVariable> oldRemembranceHeaps,
             final Map<LocationVariable, ? extends S> newRemembranceHeaps, final Services services) {

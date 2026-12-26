@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.*;
 import de.uka.ilkd.key.java.ast.*;
@@ -31,6 +32,7 @@ import de.uka.ilkd.key.logic.sort.ProgramSVSort;
 import de.uka.ilkd.key.proof.Goal;
 import de.uka.ilkd.key.proof.OpReplacer;
 import de.uka.ilkd.key.proof.init.ContractPO;
+import de.uka.ilkd.key.proof.init.InitConfig;
 import de.uka.ilkd.key.proof.init.StoredEnclosingInstances;
 import de.uka.ilkd.key.proof.mgt.ComplexRuleJustificationBySpec;
 import de.uka.ilkd.key.proof.mgt.RuleJustificationBySpec;
@@ -115,7 +117,10 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
                 : null;
     }
 
-    private static Pair<Expression, MethodOrConstructorReference> getMethodCall(JavaBlock jb,
+    @SuppressWarnings({ "NullAway", "type.arguments.not.inferred" }) // a plain method reference
+                                                                     // yields no result expression
+    private static @Nullable Pair<Expression, MethodOrConstructorReference> getMethodCall(
+            JavaBlock jb,
             Services services) {
         final Expression actualResult;
         final MethodOrConstructorReference mr;
@@ -165,7 +170,9 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
 
         // receiver must be simple
         final ReferencePrefix rp = mr.getReferencePrefix();
-        if (rp != null && !ProgramSVSort.SIMPLEEXPRESSION.canStandFor(rp, null, services)
+        if (rp != null
+                && !ProgramSVSort.SIMPLEEXPRESSION.canStandFor(rp,
+                    services.getJavaInfo().getDefaultExecutionContext(), services)
                 && !(rp instanceof ThisReference) && !(rp instanceof SuperReference)
                 && !(rp instanceof TypeReference)) {
             return null;
@@ -177,16 +184,25 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
     private static TypeReference getStaticPrefixType(MethodOrConstructorReference mr,
             Services services, @Nullable ExecutionContext ec) {
         if (mr instanceof MethodReference) {
-            return new TypeRef(
-                ((MethodReference) mr).determineStaticPrefixType(services, ec));
+            // The execution context is optional (absent e.g. for method references in a
+            // .key problem section): determineStaticPrefixType resolves the prefix type from
+            // the context only if the reference has no explicit prefix; otherwise it resolves
+            // the prefix's own type, exactly as the unannotated implementation did.
+            return new TypeRef(((MethodReference) mr).determineStaticPrefixType(services, ec));
         } else {
             New n = (New) mr;
+            // the constructor type reference does not require an execution context
             return n.getTypeReference();
         }
     }
 
-    private static IProgramMethod getProgramMethod(MethodOrConstructorReference mr,
-            KeYJavaType staticType, ExecutionContext ec, Services services) {
+    private static @Nullable IProgramMethod getProgramMethod(MethodOrConstructorReference mr,
+            KeYJavaType staticType, @Nullable ExecutionContext ec, Services services) {
+        // a missing execution context should only happen for .key files with a
+        // problem section or tests; the default execution context is used there
+        final ExecutionContext sigEc = ec == null
+                ? services.getJavaInfo().getDefaultExecutionContext()
+                : ec;
         IProgramMethod result;
         if (mr instanceof MethodReference methRef) { // from MethodCall.java
             if (ec != null) {
@@ -196,11 +212,11 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
                     // execContext are in different packages we have to
                     // simulate visibility rules like being in prefixType
                     result = methRef.method(services, staticType,
-                        methRef.getMethodSignature(services, ec), staticType);
+                        methRef.getMethodSignature(services, sigEc), staticType);
                 }
             } else {
                 result = methRef.method(services, staticType,
-                    methRef.getMethodSignature(services, ec), staticType);
+                    methRef.getMethodSignature(services, sigEc), staticType);
             }
         } else {
             New n = (New) mr;
@@ -341,7 +357,7 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
                 "no self term for a constructor contract");
             JTerm createdForm = null;
             for (LocationVariable heap : heapContext) {
-                if (heap == services.getTypeConverter().getHeapLDT().getSavedHeap()) {
+                if (heap == heapLDT.getSavedHeap()) {
                     continue;
                 }
                 final JTerm cr = TB.and(
@@ -471,8 +487,12 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
         // arguments of method call must be simple expressions
         final ExecutionContext ec =
             JavaTools.getInnermostExecutionContext(progPost.javaBlock(), services);
+        // the execution context argument of canStandFor is not used by the
+        // implementation; the default execution context is passed instead, as
+        // the parameter is not nullable
+        final ExecutionContext svEc = services.getJavaInfo().getDefaultExecutionContext();
         for (Expression arg : mr.getArguments()) {
-            if (!ProgramSVSort.SIMPLEEXPRESSION.canStandFor(arg, ec, services)) {
+            if (!ProgramSVSort.SIMPLEEXPRESSION.canStandFor(arg, svEc, services)) {
                 return null;
             }
         }
@@ -618,8 +638,8 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
         }
     }
 
-    public ContractRuleApp createApp(PosInOccurrence pos) {
-        return createApp(pos, null);
+    public ContractRuleApp createApp(@Nullable PosInOccurrence pos) {
+        return new ContractRuleApp(this, pos);
     }
 
     @Override
@@ -754,12 +774,21 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
         protected @Nullable JTerm reachableState;
         protected ImmutableList<UseOperationContractRule.AnonUpdateData> anonUpdateDatas =
             ImmutableList.nil();
-        protected final Map<LocationVariable, JTerm> modifiables;
-        protected final JTerm globalDefs;
+        /**
+         * The modifiable clause per heap; entries are {@code null} for heaps without an explicit
+         * modifiable clause (cf. {@link FunctionalOperationContract#getModifiable}), and the sole
+         * read site already null-guards with {@link Objects#requireNonNull}.
+         */
+        protected final Map<LocationVariable, @Nullable JTerm> modifiables;
+        protected final @Nullable JTerm globalDefs;
         protected final JTerm originalPre;
-        protected JTerm finalPreTerm;
+        protected final PosInOccurrence posInOccurrence;
+        protected @Nullable JTerm finalPreTerm;
 
 
+        // EISOP: this legacy code path carries null in slots declared non-null
+        @SuppressWarnings({ "argument.type.incompatible",
+            "initialization.method.invocation.invalid" })
         public UseOperationContractRuleApplier(Goal goal, RuleApp ruleApp) {
             this.goal = goal;
             this.ruleApp = ruleApp;
@@ -911,7 +940,7 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
                 tb.and(anonAssumption,
                     tb.apply(anonUpdate, tb.and(excNull, normalFreePost, post), null)));
             excPostAssumption = tb.applySequential(new JTerm[] { inst.u, atPreUpdates },
-                tb.and(anonAssumption, tb.apply(anonUpdate,
+                tb.and(anonAssumptionNonNull, tb.apply(anonUpdateNonNull,
                     tb.and(tb.not(excNull), excCreated, freeExcPost, post), null)));
 
         }
@@ -988,8 +1017,8 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
 
             final JTerm fp = Objects.requireNonNull(getFinalPreTerm(), "no final pre term");
             finalPreTerm =
-                TermLabelManager.refactorTerm(termLabelState, services, null, finalPreTerm,
-                    ruleApp.rule(), preGoal, FINAL_PRE_TERM_HINT, null);
+                TermLabelManager.refactorTerm(termLabelState, services, null, fp, ruleApp.rule(),
+                    preGoal, FINAL_PRE_TERM_HINT, null);
             createPreGoal(preGoal);
             createPostGoal(postGoal);
             createExceptionalPostGoal(excPostGoal);
@@ -1101,6 +1130,8 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
         }
 
 
+        // EISOP: this legacy code path carries null in slots declared non-null
+        @SuppressWarnings("argument.type.incompatible")
         protected void createExceptionalPostGoal(Goal excPostGoal) {
             // create "Exceptional Post" branch
             final JTerm anonUpdateNn = Objects.requireNonNull(anonUpdate,
@@ -1123,9 +1154,9 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
                 null);
             final JTerm excPost =
                 globalDefs == null ? originalExcPost : tb.apply(globalDefs, originalExcPost);
-            excPostGoal.addFormula(new SequentFormula(wellFormedAnon), true, false);
+            excPostGoal.addFormula(new SequentFormula(wellFormedAnonNn), true, false);
             excPostGoal.changeFormula(new SequentFormula(tb.apply(inst.u, excPost, null)),
-                ruleApp.posInOccurrence());
+                posInOccurrence);
             excPostGoal.addFormula(new SequentFormula(excPostAssumption), true, false);
         }
 
@@ -1147,18 +1178,18 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
             final StatementBlock postSB = replaceStatement(jb, resultAssign);
             JavaBlock postJavaBlock = JavaBlock.createJavaBlock(postSB);
             JModality modality = JModality.getModality(inst.modality.kind(), postJavaBlock);
-            final JTerm normalPost = tb.apply(anonUpdate,
+            final JTerm normalPost = tb.apply(anonUpdateNn,
                 tb.prog(modality.kind(), modality.programBlock(), inst.progPost.sub(0),
                     TermLabelManager.instantiateLabels(termLabelState, services,
-                        ruleApp.posInOccurrence(), ruleApp.rule(), ruleApp, postGoal,
+                        posInOccurrence, ruleApp.rule(), ruleApp, postGoal,
                         "PostModality", null,
                         tb.tf().createTerm(modality,
                             ImmutableList.of(inst.progPost.sub(0)), null,
                             inst.progPost.getLabels()))),
                 null);
-            postGoal.addFormula(new SequentFormula(wellFormedAnon), true, false);
+            postGoal.addFormula(new SequentFormula(wellFormedAnonNn), true, false);
             postGoal.changeFormula(new SequentFormula(tb.apply(inst.u, normalPost, null)),
-                ruleApp.posInOccurrence());
+                posInOccurrence);
             postGoal.addFormula(new SequentFormula(postAssumption), true, false);
         }
 

@@ -6,6 +6,7 @@ package de.uka.ilkd.key.strategy.termgenerator;
 
 import java.math.BigInteger;
 import java.util.Iterator;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.ldt.IntegerLDT;
@@ -126,7 +127,7 @@ public class RootsGenerator implements TermGenerator {
                         yield tb.ff();
                     }
                 }
-                default -> null;
+                default -> throw new IllegalStateException("Unexpected value: " + lit.signum());
             };
         } else {
             // the odd case

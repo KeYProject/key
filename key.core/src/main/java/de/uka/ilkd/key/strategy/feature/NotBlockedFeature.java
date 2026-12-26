@@ -6,7 +6,6 @@ package de.uka.ilkd.key.strategy.feature;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -346,10 +345,18 @@ public final class NotBlockedFeature extends BinaryTacletAppFeature {
          */
         private BigInteger computeOffset(int argument) {
             final BigInteger sign = BigInteger.valueOf(directions.get(argument));
-            return classAxioms.getAxiomSubterms(limitedTerm).indices().stream()
-                    .map(index -> numbers.getConstantDifference(index, limitedTerm.sub(argument)))
-                    .filter(Objects::nonNull).map(sign::multiply).min(Comparator.naturalOrder())
-                    .orElse(BigInteger.ZERO).multiply(sign);
+            BigInteger minimum = null;
+            for (final JTerm index : classAxioms.getAxiomSubterms(limitedTerm).indices()) {
+                final BigInteger difference =
+                    numbers.getConstantDifference(index, limitedTerm.sub(argument));
+                if (difference != null) {
+                    final BigInteger offset = sign.multiply(difference);
+                    if (minimum == null || offset.compareTo(minimum) < 0) {
+                        minimum = offset;
+                    }
+                }
+            }
+            return (minimum == null ? BigInteger.ZERO : minimum).multiply(sign);
         }
 
         // ----------------------------------------------------------------------- atomic formulas

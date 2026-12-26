@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.rule.conditions;
 
 import java.util.Map;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.ProgramElement;
@@ -168,8 +169,11 @@ public final class MayExpandMethodCondition extends VariableConditionAdapter {
             // must be declared in the static context.
         } else {
             // no execution context
-            method =
-                mr.method(services, prefixType, mr.getMethodSignature(services, ec), prefixType);
+            // MethodReference#getMethodSignature tolerates a null execution context (used for
+            // the argument types); the parameter is still declared @NonNull there.
+            @SuppressWarnings("NullAway")
+            ImmutableList<KeYJavaType> signature = mr.getMethodSignature(services, ec);
+            method = mr.method(services, prefixType, signature, prefixType);
         }
 
         if (method == null) {

@@ -7,6 +7,7 @@ package de.uka.ilkd.key.gui.actions;
 import java.awt.event.ActionEvent;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Objects;
 import javax.swing.*;
 
 import de.uka.ilkd.key.gui.IssueDialog;
@@ -17,6 +18,7 @@ import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.proof.Goal;
 import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.proof.ProofAggregate;
+import de.uka.ilkd.key.proof.init.InitConfig;
 import de.uka.ilkd.key.proof.init.ProblemInitializer;
 import de.uka.ilkd.key.proof.init.Profile;
 import de.uka.ilkd.key.rule.Taclet;
@@ -43,8 +45,14 @@ public abstract class LemmaGenerationAction extends MainWindowAction {
 
     private static final long serialVersionUID = 1L;
 
-
-
+    /**
+     * The action-configuration calls and the {@code enableWhenProofLoaded(this)} registration
+     * operate on {@code this} while the receiver is still under initialization (EISOP
+     * initialization check); safe here since the listener only reacts to later selection events,
+     * suppressed with scoped keys.
+     */
+    @SuppressWarnings({ "nullness:method.invocation.invalid",
+        "nullness:argument.type.incompatible" })
     protected LemmaGenerationAction(MainWindow mainWindow) {
         super(mainWindow);
 
@@ -79,8 +87,6 @@ public abstract class LemmaGenerationAction extends MainWindowAction {
 
     private abstract static class AbstractLoaderListener implements LoaderListener {
         private final MainWindow mainWindow;
-
-
 
         private AbstractLoaderListener(MainWindow mainWindow) {
             super();
@@ -127,7 +133,6 @@ public abstract class LemmaGenerationAction extends MainWindowAction {
 
     public static class ProveKeYTaclets extends LemmaGenerationAction {
 
-
         private static final long serialVersionUID = 1L;
 
         public ProveKeYTaclets(MainWindow mainWindow) {
@@ -141,7 +146,6 @@ public abstract class LemmaGenerationAction extends MainWindowAction {
             TacletLoader tacletLoader =
                 new TacletLoader.KeYsTacletsLoader(mainWindow.getUserInterface(),
                     mainWindow.getUserInterface(), mainWindow.getMediator().getProfile());
-
 
             LoaderListener listener = new AbstractLoaderListener(mainWindow) {
                 @Override
@@ -209,6 +213,11 @@ public abstract class LemmaGenerationAction extends MainWindowAction {
             }
 
             final Path fileForLemmata = chooser.getFileForTaclets();
+            if (fileForLemmata == null) {
+                // No file was selected although the dialog was confirmed: the previous code
+                // crashed with a NPE in the loader, keep that behavior.
+                throw new NullPointerException("No taclet file selected.");
+            }
             final boolean loadAsLemmata = chooser.isGenerateProofObligations();
             List<Path> filesForAxioms = chooser.getFilesForAxioms();
             Profile profile = mainWindow.getMediator().getProfile();
@@ -219,8 +228,6 @@ public abstract class LemmaGenerationAction extends MainWindowAction {
             TacletLoader tacletLoader = new TacletLoader.TacletFromFileLoader(
                 mainWindow.getUserInterface(), mainWindow.getUserInterface(), problemInitializer,
                 profile, fileForLemmata, filesForAxioms);
-
-
 
             LoaderListener listener = new AbstractLoaderListener(mainWindow) {
                 @Override
@@ -285,18 +292,31 @@ public abstract class LemmaGenerationAction extends MainWindowAction {
                 return;
             }
             final Proof proof = getMediator().getSelectedProof();
+            if (proof == null) {
+                // The action is only enabled with a loaded proof (enableWhenProofLoaded); a
+                // missing proof here is an inconsistent state, crash-equivalent to the previous
+                // NPE in the services access below.
+                throw new NullPointerException("No proof loaded for adding taclets.");
+            }
             final Path fileForLemmata = chooser.getFileForTaclets();
+            if (fileForLemmata == null) {
+                throw new NullPointerException("No taclet file selected.");
+            }
             final boolean loadAsLemmata = chooser.isGenerateProofObligations();
             List<Path> filesForAxioms = chooser.getFilesForAxioms();
             final ProblemInitializer problemInitializer =
                 new ProblemInitializer(mainWindow.getUserInterface(),
-                    new Services(proof.getServices().getProfile()), mainWindow.getUserInterface());
+                    new Services(proof.getServices().getProfile()),
+                    mainWindow.getUserInterface());
 
+            InitConfig initConfig = proof.getInitConfig();
+            if (initConfig == null) {
+                // a loaded proof always has an initial configuration
+                throw new NullPointerException("No initial configuration for proof.");
+            }
             TacletLoader tacletLoader = new TacletLoader.TacletFromFileLoader(
                 mainWindow.getUserInterface(), mainWindow.getUserInterface(), problemInitializer,
-                fileForLemmata, filesForAxioms, proof.getInitConfig().copy());
-
-
+                fileForLemmata, filesForAxioms, initConfig.copy());
 
             LoaderListener listener = new AbstractLoaderListener(mainWindow) {
                 @Override
@@ -321,7 +341,7 @@ public abstract class LemmaGenerationAction extends MainWindowAction {
                                 "No initial configuration for proof.");
                         ImmutableList<Taclet> base = initConfig.getTaclets();
                         base = base.prependReverse(taclets);
-                        proof.getInitConfig().setTaclets(base);
+                        initConfig.setTaclets(base);
                         for (Taclet taclet : taclets) {
                             for (Goal goal : proof.openGoals()) {
                                 goal.addTaclet(taclet, SVInstantiations.EMPTY_SVINSTANTIATIONS,

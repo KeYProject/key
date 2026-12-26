@@ -9,6 +9,7 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicLong;
 
 import de.uka.ilkd.key.proof.Goal;
@@ -274,6 +275,12 @@ public class QueueRuleApplicationManager implements RuleApplicationManager<Goal>
      *         not obsolete and caches the result of this operation to save some time the next time
      *         the method nextAndCache() or next() is called. A call of next() empties the cache
      *         again.
+     *         <p>
+     *         When both queues are exhausted without a completing candidate, {@code null} is
+     *         returned: the rule-app-manager interface (key.ncore.calculus) declares the result
+     *         non-null, but main's protocol uses {@code null} to signal "no more applicable rules"
+     *         (e.g. {@link de.uka.ilkd.key.proof.Goal#hasApplicableRules}), so the return is
+     *         suppressed with a scoped key.
      */
     @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     @Override
@@ -303,7 +310,7 @@ public class QueueRuleApplicationManager implements RuleApplicationManager<Goal>
                 createFurtherApps(previousMinimum, goal);
             previousMinimum = null;
 
-            computeNextRuleApp(furtherAppsQueue);
+            computeNextRuleApp(furtherAppsQueue, goal);
             return nextRuleApp;
         } finally {
             PerfScope.stop(PERF_PEEK, otime);
@@ -330,7 +337,8 @@ public class QueueRuleApplicationManager implements RuleApplicationManager<Goal>
      * iteration includes all rule app containers that are contained either in primary or secondary
      * queue.
      */
-    private void computeNextRuleApp(ImmutableHeap<@NonNull RuleAppContainer> furtherAppsQueue) {
+    private void computeNextRuleApp(ImmutableHeap<@NonNull RuleAppContainer> furtherAppsQueue,
+            Goal goal) {
         /*
          * Working list contains rule apps that cannot be completed in the current round but will be
          * reconsidered during the next round.
@@ -452,6 +460,7 @@ public class QueueRuleApplicationManager implements RuleApplicationManager<Goal>
         try {
             queue = queue.insert(workingList.iterator());
             queue = queue.insert(furtherAppsQueue);
+            this.queue = queue;
         } finally {
             PerfScope.stop(PERF_QUEUE_OPS, time);
         }

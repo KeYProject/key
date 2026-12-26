@@ -4,8 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.strategy;
 
-import java.util.Arrays;
 import java.util.Iterator;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.proof.Goal;
@@ -141,7 +141,9 @@ public class AssumesInstantiator {
                 ++i;
             }
         }
-        return ImmutableList.ofFixedSize(Arrays.copyOfRange(res, 0, i));
+        final AssumesFormulaInstantiation[] selected = new AssumesFormulaInstantiation[i];
+        System.arraycopy(res, 0, selected, 0, i);
+        return ImmutableList.ofFixedSize(selected);
     }
 
     /**

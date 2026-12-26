@@ -26,6 +26,8 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+// The fixtures are assigned in @BeforeEach; the Initialization Checker cannot see that lifecycle.
+@SuppressWarnings("initialization.field.uninitialized")
 public class TestSemisequent {
 
     private SequentFormula[] con;
@@ -65,6 +67,8 @@ public class TestSemisequent {
     }
 
     @AfterEach
+    @SuppressWarnings({ "NullAway", "assignment.type.incompatible" })
+    // deliberate null reset after each test
     public void tearDown() {
         con = null;
     }

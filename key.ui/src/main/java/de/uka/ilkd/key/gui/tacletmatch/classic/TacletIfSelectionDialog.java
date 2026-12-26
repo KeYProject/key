@@ -4,8 +4,6 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.gui.tacletmatch.classic;
 
-
-
 import java.awt.*;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
@@ -40,9 +38,13 @@ public class TacletIfSelectionDialog extends JPanel {
     private final TacletInstantiationModel model;
     private final TacletMatchCompletionDialog owner;
 
-
     /**
-     * creates a new dialog
+     * Creates the if-selection dialog.
+     *
+     * <p>
+     * The dialog lays out its input panel and shows itself while the receiver is still under
+     * initialization (EISOP initialization check); both only take effect once the dialog is
+     * displayed after construction, suppressed with a scoped key.
      *
      * @param model the model to be displayed
      */
@@ -81,17 +83,22 @@ public class TacletIfSelectionDialog extends JPanel {
         for (int i = 0; i < model.ifChoiceModelCount(); i++) {
             final JPanel p = new JPanel();
             p.setLayout(new BoxLayout(p, BoxLayout.X_AXIS));
-            JLabel label =
-                new JLabel(ProofSaver.printAnything(model.ifFma(i), model.proof().getServices())) {
-                    /**
-                     *
-                     */
-                    private static final long serialVersionUID = -6925345438533627265L;
+            String ifFmaText =
+                ProofSaver.printAnything(model.ifFma(i), model.proof().getServices());
+            if (ifFmaText == null) {
+                // the default printer always renders representable objects
+                ifFmaText = "";
+            }
+            JLabel label = new JLabel(ifFmaText) {
+                /**
+                 *
+                 */
+                private static final long serialVersionUID = -6925345438533627265L;
 
-                    public java.awt.Dimension getPreferredSize() {
-                        return new java.awt.Dimension(100, 10);
-                    }
-                };
+                public java.awt.Dimension getPreferredSize() {
+                    return new java.awt.Dimension(100, 10);
+                }
+            };
             p.add(label);
             JComboBox<AssumesFormulaInstantiation> ifChoice =
                 new JComboBox<>(model.ifChoiceModel(i)) {
@@ -150,7 +157,6 @@ public class TacletIfSelectionDialog extends JPanel {
         ifPanel.validate();
     }
 
-
     private void updateInputField(JPanel parent, JComboBox<?> cb) {
         TacletAssumesModel icm = (TacletAssumesModel) cb.getModel();
         int nr = parent.getComponentCount();
@@ -192,7 +198,6 @@ public class TacletIfSelectionDialog extends JPanel {
             }
         }
     }
-
 
     static class IfComboRenderer implements ListCellRenderer<AssumesFormulaInstantiation> {
 

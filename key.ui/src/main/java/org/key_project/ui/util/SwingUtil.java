@@ -4,7 +4,6 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package org.key_project.ui.util;
 
-
 import java.awt.*;
 import java.io.IOException;
 import java.net.URI;
@@ -33,7 +32,6 @@ import org.slf4j.LoggerFactory;
 public final class SwingUtil {
     public static final Logger LOGGER = LoggerFactory.getLogger(SwingUtil.class);
     private static final String NOTIFICATION_ERROR = "failed to show notification ";
-
 
     private SwingUtil() {
     }
@@ -190,7 +188,13 @@ public final class SwingUtil {
             ScrollPaneConstants.HORIZONTAL_SCROLLBAR_ALWAYS);
 
         Dimension dim = new Dimension(table.getPreferredSize());
-        dim.width += (Integer) UIManager.get("ScrollBar.width") + 2;
+        Integer scrollBarWidth = (Integer) UIManager.get("ScrollBar.width");
+        if (scrollBarWidth == null) {
+            // the active look-and-feel normally installs a scroll bar width; fall back to the
+            // swing default of 15 so a missing entry cannot crash the layout
+            scrollBarWidth = 15;
+        }
+        dim.width += scrollBarWidth + 2;
         dim.height = scrollPane.getPreferredSize().height;
         scrollPane.setPreferredSize(dim);
 

@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.java.ast;
 
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.NameAbstractionTable;
 import de.uka.ilkd.key.java.Services;
@@ -79,7 +80,8 @@ public abstract class JavaProgramElement extends JavaSourceElement implements Pr
      * @param list
      *        the ExtList with children and comments of this node
      */
-    private Comment[] extractComments(ExtList list) {
+    private Comment[] extractComments(@UnderInitialization JavaProgramElement this,
+            ExtList list) {
         final Comment[] c = list.collect(Comment.class);
         return c == null ? NO_COMMENTS : c;
     }

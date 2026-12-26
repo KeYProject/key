@@ -5,10 +5,10 @@
 package de.uka.ilkd.key.wd;
 
 import java.io.IOException;
+import java.util.Objects;
 import java.util.stream.Stream;
 
 import de.uka.ilkd.key.proof.runallproofs.RunAllProofsTest;
-import de.uka.ilkd.key.proof.runallproofs.proofcollection.StatisticsFile;
 
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.DynamicTest;

@@ -30,6 +30,8 @@ class ExceptionToolsTest {
         Objects.requireNonNull(FindResources.getTestCasesDirectory());
 
     /** Token type 1 displays as ';', token type 2 as 'int'. */
+    // index 0 is the implicit EOF token, for which ANTLR uses null names
+    @SuppressWarnings("argument.type.incompatible")
     private static final Vocabulary VOCAB =
         new VocabularyImpl(new String[] { null, "';'", "'int'" },
             new String[] { null, "SEMI", "INT" }, new String[] { null, "';'", "'int'" });

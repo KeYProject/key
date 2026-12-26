@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.file.Path;
+import java.util.Objects;
 import java.util.stream.Stream;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
@@ -40,7 +41,8 @@ public class KeYParserExceptionTest extends ParserExceptionTest {
      * If this here is not null, this file name (referring to the resources
      * directory) will be loaded.
      */
-    private static final String FIX_FILE = null; // "conflict.java";
+    // FIX_FILE is deliberately null; getFiles() then scans a directory
+    private static final @Nullable String FIX_FILE = null; // "conflict.java";
 
     /// FIXME weigl: this seems to be broken and should always result into NPE.
     // I could not observe that this fails because of an NPE (MU)

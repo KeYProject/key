@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.java.visitor;
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.ProgramElement;
 import de.uka.ilkd.key.java.ast.SourceElement;
@@ -100,9 +102,11 @@ public class ProgramReplaceVisitor extends CreatingASTVisitor {
         final ExtList changeList = stack.peek();
 
         ProgramElement body = null;
-        for (Object element : changeList) {
-            if (element instanceof SourceElement) {
-                body = (ProgramElement) element;
+        if (changeList != null) {
+            for (Object element : changeList) {
+                if (element instanceof SourceElement) {
+                    body = (ProgramElement) element;
+                }
             }
         }
 

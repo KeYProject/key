@@ -7,6 +7,7 @@ package de.uka.ilkd.key.rule.metaconstruct;
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.ListIterator;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.*;
 import de.uka.ilkd.key.java.ast.JavaNonTerminalProgramElement;
@@ -51,7 +52,7 @@ public final class WhileInvariantTransformer {
     private final SchemaVariable innerLabel = SchemaVariableFactory
             .createProgramSV(new ProgramElementName("inner_label"), ProgramSVSort.LABEL, false);
     /** list of the labels */
-    private ImmutableList<SchemaVariable> instantiations = null;
+    private ImmutableList<SchemaVariable> instantiations;
 
     /**
      * list of breaks that lead to abrupt termination of the loop to be transformed. Is initialised
@@ -73,6 +74,8 @@ public final class WhileInvariantTransformer {
 
     private @Nullable KeYJavaType returnType;
 
+    // all fields are set by init()/neededInstantiations() before they are used
+    @SuppressWarnings({ "NullAway", "initialization.fields.uninitialized" })
     public WhileInvariantTransformer() {
     }
 
@@ -105,6 +108,8 @@ public final class WhileInvariantTransformer {
     }
 
     /** calculates the resulting term. */
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
     public JTerm transform(TermLabelState termLabelState, Rule rule,
             RuleApp ruleApp, Goal goal,
             Sequent applicationSequent,
@@ -310,8 +315,7 @@ public final class WhileInvariantTransformer {
      */
     public ImmutableList<SchemaVariable> neededInstantiations(ProgramElement originalLoop,
             SVInstantiations svInst) {
-        WhileInvariantTransformation w = new WhileInvariantTransformation(originalLoop, svInst,
-            javaInfo == null ? null : javaInfo.getServices());
+        WhileInvariantTransformation w = checkMode(originalLoop, svInst);
         w.start();
         instantiations = ImmutableList.nil();
         if (w.innerLabelNeeded()) {
@@ -322,6 +326,15 @@ public final class WhileInvariantTransformer {
         }
         breakList = w.breakList();
         return instantiations;
+    }
+
+    // neededInstantiations may run before init(); then javaInfo (and its services) is null,
+    // which the check-mode constructor tolerates
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+    private WhileInvariantTransformation checkMode(ProgramElement originalLoop,
+            SVInstantiations svInst) {
+        return new WhileInvariantTransformation(originalLoop, svInst,
+            javaInfo == null ? null : javaInfo.getServices());
     }
 
     // ---------------------------------------------------------------

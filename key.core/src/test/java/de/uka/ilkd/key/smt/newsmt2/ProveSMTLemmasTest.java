@@ -13,12 +13,14 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Properties;
 
 import de.uka.ilkd.key.control.DefaultUserInterfaceControl;
 import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.nparser.KeyIO;
+import de.uka.ilkd.key.proof.Node;
 import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.proof.io.ProofSaver;
 
@@ -43,6 +45,8 @@ import static de.uka.ilkd.key.logic.equality.RenamingTermProperty.RENAMING_TERM_
  * @author Mattias Ulbrich
  */
 @Tag("slow")
+// HEADER is assigned in @BeforeAll; the Initialization Checker cannot see that lifecycle.
+@SuppressWarnings("initialization.static.field.uninitialized")
 public class ProveSMTLemmasTest {
     private static final Logger LOGGER = LoggerFactory.getLogger(ProveSMTLemmasTest.class);
     private static String HEADER;
@@ -55,6 +59,8 @@ public class ProveSMTLemmasTest {
     }
 
     @AfterAll
+    @SuppressWarnings({ "NullAway", "assignment.type.incompatible" })
+    // deliberate null reset of HEADER after all tests
     public static void tearDownClass() {
         HEADER = null;
     }

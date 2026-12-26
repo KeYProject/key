@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.rule.merge.procedures;
 
 import java.util.LinkedHashSet;
+import java.util.Objects;
 import java.util.Optional;
 
 import de.uka.ilkd.key.java.Services;

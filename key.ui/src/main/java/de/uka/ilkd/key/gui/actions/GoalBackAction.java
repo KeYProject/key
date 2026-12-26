@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.gui.actions;
 
 import java.awt.event.ActionEvent;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.AutoModeListener;
 import de.uka.ilkd.key.core.KeYSelectionEvent;
@@ -86,8 +87,12 @@ public final class GoalBackAction extends MainWindowAction {
             }
 
             @Override
+            // deliberate null event: the listener re-queries the selection model and ignores the
+            // event itself
+            @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
             public void selectedProofChanged(KeYSelectionEvent<Proof> e) {
-                selectedNodeChanged(null);
+                selectedNodeChanged(
+                    new KeYSelectionEvent<>(getMediator().getSelectionModel()));
             }
         };
 
@@ -105,9 +110,13 @@ public final class GoalBackAction extends MainWindowAction {
             }
 
             @Override
+            // deliberate null event: the listener re-queries the selection model and ignores the
+            // event itself
+            @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
             public void autoModeStopped(ProofEvent e) {
                 getMediator().addKeYSelectionListener(selListener);
-                selListener.selectedNodeChanged(null);
+                selListener.selectedNodeChanged(
+                    new KeYSelectionEvent<>(getMediator().getSelectionModel()));
             }
         });
         selListener.selectedNodeChanged(new KeYSelectionEvent<>(getMediator().getSelectionModel()));
@@ -120,8 +129,10 @@ public final class GoalBackAction extends MainWindowAction {
         String appliedRule = "";
         if (longName && getMediator() != null) {
             final Goal goal = findNewestGoal(getMediator().getSelectedNode());
-            if (goal != null && goal.node() != null && goal.node().parent() != null) {
-                RuleApp app = goal.node().parent().getAppliedRuleApp();
+            Node parentNode = goal != null ? goal.node() : null;
+            parentNode = parentNode != null ? parentNode.parent() : null;
+            if (parentNode != null) {
+                RuleApp app = parentNode.getAppliedRuleApp();
                 if (app != null) {
                     appliedRule = " (" + app.rule().displayName() + ")";
                 }

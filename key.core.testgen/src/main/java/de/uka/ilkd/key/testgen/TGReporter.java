@@ -16,7 +16,12 @@ import org.jspecify.annotations.Nullable;
  * @version 1 (24.05.24)
  */
 public record TGReporter(TestGenerationLifecycleListener log) {
-    public void writeln(String message) {
+    /**
+     * Writes a message to the underlying log; a {@code null} message is accepted and handled by
+     * the listener ({@link TestGenerationLifecycleListener#writeln(Object, String)}), which
+     * ignores it.
+     */
+    public void writeln(@Nullable String message) {
         log.writeln(this, message);
     }
 

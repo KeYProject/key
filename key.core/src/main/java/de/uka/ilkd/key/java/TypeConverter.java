@@ -7,6 +7,7 @@ package de.uka.ilkd.key.java;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.TreeMap;
 
 import de.uka.ilkd.key.java.ast.ProgramElement;
@@ -228,7 +229,16 @@ public final class TypeConverter {
     }
 
 
-    private JTerm convertReferencePrefix(ReferencePrefix prefix, ExecutionContext ec) {
+    /**
+     * Converts the leftmost prefix of a reference into a logic term.
+     * <p>
+     * The final warning logs the class of an unrecognized prefix. For a malformed
+     * {@link VariableReference} whose program variable could not be resolved, the prefix is null
+     * and deliberately logged as "null" (slf4j renders null arguments) instead of being
+     * dereferenced, so the null-valued class argument of that call is suppressed with a scoped key.
+     */
+    @SuppressWarnings("argument.type.incompatible")
+    private JTerm convertReferencePrefix(ReferencePrefix prefix, @Nullable ExecutionContext ec) {
         if (prefix instanceof FieldReference) {
             return convertVariableReference((FieldReference) prefix, ec);
         } else if (prefix instanceof VariableReference vr) {
@@ -455,7 +465,8 @@ public final class TypeConverter {
                     "no literal translation for " + lit);
             } else {
                 Debug.fail("Unknown literal type", lit);
-                return null;
+                throw new IllegalArgumentException(
+                    "TypeConverter could not convert literal " + lit);
             }
         }
     }
@@ -515,7 +526,8 @@ public final class TypeConverter {
         } else if (Objects.equals(type1,
             services.getJavaInfo().getKeYJavaType("java.lang.String"))) {
             return type1;
-        } else if (type2.equals(services.getJavaInfo().getKeYJavaType("java.lang.String"))) {
+        } else if (Objects.equals(type2,
+            services.getJavaInfo().getKeYJavaType("java.lang.String"))) {
             return type2;
         } else if ((t2 == PrimitiveType.JAVA_FLOAT)
                 && (t1 == PrimitiveType.JAVA_BYTE || t1 == PrimitiveType.JAVA_SHORT
@@ -641,10 +653,14 @@ public final class TypeConverter {
      * evaluated
      *
      * @param e the Expression whose type has to be retrieved
-     * @param ec the ExecutionContext of expression <tt>e</tt>
+     * @param ec the ExecutionContext of expression <tt>e</tt>, if any; expressions that do not
+     *        depend on a context (e.g. variables with declared types) resolve their own type when
+     *        no context is available
      * @return the KeYJavaType of expression <tt>e</tt>
      */
-    public KeYJavaType getKeYJavaType(Expression e, ExecutionContext ec) {
+    // legacy AST node may be uninitialised; null means absent
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
+    public KeYJavaType getKeYJavaType(Expression e, @Nullable ExecutionContext ec) {
         return e.getKeYJavaType(services, ec);
     }
 
@@ -1136,12 +1152,12 @@ public final class TypeConverter {
         final ExecutionContext context = Objects.requireNonNull(ec,
             "no execution context to find responsible theory for " + op);
         for (LDT ldt : LDTs.values()) {
-            if (ldt.isResponsible(op, subs, services, ec)) {
+            if (ldt.isResponsible(op, subs, services, context)) {
                 return ldt;
             }
         }
         for (ParametricLDT ldt : PLDTs.values()) {
-            if (ldt.isResponsible(op, subs, services, ec)) {
+            if (ldt.isResponsible(op, subs, services, context)) {
                 return ldt;
             }
         }

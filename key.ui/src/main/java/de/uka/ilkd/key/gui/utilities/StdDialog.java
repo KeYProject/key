@@ -40,7 +40,13 @@ public class StdDialog extends JDialog {
         this(title, null, strut, helpButton);
     }
 
-    public StdDialog(String title, JComponent content, int strut, boolean helpButton) {
+    /**
+     * The ctor lays out the dialog while the receiver is still under initialization (EISOP
+     * initialization check); the components are only used after construction completes,
+     * suppressed with a scoped key.
+     */
+    @SuppressWarnings("nullness:method.invocation.invalid")
+    public StdDialog(String title, @Nullable JComponent content, int strut, boolean helpButton) {
         this.setTitle(title);
         this.setModal(true);
         // content.setMaximumSize(new Dimension(Integer.MAX_VALUE,Integer.MAX_VALUE));
@@ -91,8 +97,6 @@ public class StdDialog extends JDialog {
         content.setMaximumSize(new Dimension(Integer.MAX_VALUE, Integer.MAX_VALUE));
         this.pack();
     }
-
-
 
     public boolean okButtonHasBeenPressed() {
         return okButtonHasBeenPressed;
@@ -148,6 +152,5 @@ public class StdDialog extends JDialog {
         dialog.setModal(true);
         dialog.setVisible(true);
     }
-
 
 }

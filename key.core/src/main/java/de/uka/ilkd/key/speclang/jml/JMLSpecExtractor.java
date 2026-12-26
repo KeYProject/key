@@ -8,6 +8,7 @@ import java.net.URI;
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.TypeConverter;
@@ -89,6 +90,8 @@ public final class JMLSpecExtractor implements SpecExtractor {
 
     // includes unchecked exceptions (instances of Error or RuntimeException)
     // (see resolution to issue #1379)
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("dereference.of.nullable")
     private ParserRuleContext getDefaultSignalsOnly(IProgramMethod pm) {
         if (pm.getThrown() == null) {
             return JmlFacade.parseClause(DEFAULT_SIGNALS_ONLY);
@@ -222,6 +225,11 @@ public final class JMLSpecExtractor implements SpecExtractor {
                     // add invariant only for fields of reference types
                     // and not for implicit fields.
                     if (!JMLInfoExtractor.isNullable((FieldDeclaration) member, td)) {
+                        // The file URI may be genuinely absent (see Location.fileUri); the record
+                        // tolerates null but the constructor does not, so a requireNonNull would
+                        // change behavior.
+                        @SuppressWarnings("NullAway")
+                        Location location = new Location(fileName, member.getEndPosition());
                         ImmutableSet<LabeledParserRuleContext> nonNullInvs =
                             createNonNullPositionedString(field.getProgramName(),
                                 Objects.requireNonNull(Objects.requireNonNull(
@@ -313,7 +321,7 @@ public final class JMLSpecExtractor implements SpecExtractor {
         ParserRuleContext modelMethodDefinition = null;
         for (var c : constructs) {
             if (c instanceof TextualJMLMethodDecl m) {
-                if (pm.getMethodDeclaration().containsModifier(ModifierKind.JML_MODEL)) {
+                if (methodDeclaration.containsModifier(ModifierKind.JML_MODEL)) {
                     modelMethodDefinition = m.getMethodDefinition();
                     break;
                 }
@@ -413,6 +421,11 @@ public final class JMLSpecExtractor implements SpecExtractor {
                             parameterNames == null ? paramDecl.getName() : parameterNames.get(j);
                         // no additional precondition for primitive types!
                         // createNonNullPos... takes care of that
+                        // The file URI may be genuinely absent (see Location.fileUri); the record
+                        // tolerates null but the constructor does not, so a requireNonNull would
+                        // change behavior.
+                        @SuppressWarnings("NullAway")
+                        Location location = new Location(fileName, pm.getStartPosition());
                         final ImmutableSet<LabeledParserRuleContext> nonNullParams =
                             createNonNullPositionedString(name,
                                 Objects.requireNonNull(Objects.requireNonNull(
@@ -431,10 +444,13 @@ public final class JMLSpecExtractor implements SpecExtractor {
 
                 if (!pm.isVoid() && !pm.isConstructor() && !JMLInfoExtractor.resultIsNullable(pm)
                         && specCase.getBehavior() != Behavior.EXCEPTIONAL_BEHAVIOR) {
+                    // The file URI may be genuinely absent (see Location.fileUri); the record
+                    // tolerates null but the constructor does not, so a requireNonNull would
+                    // change behavior.
+                    @SuppressWarnings("NullAway")
+                    Location location = new Location(fileName, pm.getStartPosition());
                     final ImmutableSet<LabeledParserRuleContext> resultNonNull =
-                        createNonNullPositionedString("\\result", resultType, false,
-                            new Location(fileName,
-                                pm.getStartPosition()),
+                        createNonNullPositionedString("\\result", resultType, false, location,
                             services);
                     for (LabeledParserRuleContext nonNull : resultNonNull) {
                         specCase.addClause(ENSURES, nonNull);
@@ -611,11 +627,17 @@ public final class JMLSpecExtractor implements SpecExtractor {
             // Check that a decreases clause exists
             if (result.getInternalVariant() == null) {
                 PositionInfo info = loop.getPositionInfo();
+                // The file URI may be genuinely absent (see Location.fileUri); the record
+                // tolerates null but the constructor does not, so a requireNonNull would
+                // change behavior.
+                @SuppressWarnings("NullAway")
+                Location location =
+                    new Location(info.getURI().orElse(null), info.getStartPosition());
                 warnings = warnings.append(
                     new PositionedString(
                         "Missing \"decreases\" for loop invariant. " +
                             "Termination of this loop will not be provable.",
-                        new Location(info.getURI().orElse(null), info.getStartPosition())));
+                        location));
             }
         }
         return result;

@@ -222,7 +222,23 @@ public class SpecificationRepository {
         }
     }
 
-    protected IObserverFunction getCanonicalFormForKJT(IObserverFunction obs, KeYJavaType kjt) {
+    /**
+     * Returns the canonical form of the given observer function w.r.t. the given type, i.e. a
+     * declaration that a fresh location for the function would obtain through the type hierarchy.
+     *
+     * @param obs The observer function to canonicalize.
+     * @param kjt The type to canonicalize against.
+     * @return The canonical form of {@code obs}.
+     *         <p>
+     *         ({@code obs} and {@code kjt} are asserted non-null, but the container type of a
+     *         program
+     *         method is not recognized as non-null by the checker; the dereference is suppressed
+     *         with a
+     *         scoped key.)
+     */
+    @SuppressWarnings("dereference.of.nullable")
+    protected @Nullable IObserverFunction getCanonicalFormForKJT(IObserverFunction obs,
+            KeYJavaType kjt) {
         assert obs != null;
         assert kjt != null;
         if (!(obs instanceof IProgramMethod pm)
@@ -326,6 +342,9 @@ public class SpecificationRepository {
 
     /**
      * Returns the kjt for the outer class, if the passed kjt is a member class, and null otherwise.
+     * <p>
+     * Every KeY Java type carries a Java type; the dereference of the (nullable) Java type is
+     * suppressed with a scoped key.
      */
     @SuppressWarnings("dereference.of.nullable")
     private @Nullable KeYJavaType getEnclosingKJT(KeYJavaType kjt) {
@@ -375,6 +394,16 @@ public class SpecificationRepository {
         return result;
     }
 
+    /**
+     * Prepares the given contract for registration, asserting its canonical form.
+     *
+     * @param contract The contract to prepare.
+     * @return The prepared contract.
+     *         <p>
+     *         The canonical form of a contract target is asserted present; the dereference of the
+     *         (nullable) canonical form is suppressed with a scoped key.
+     */
+    @SuppressWarnings("dereference.of.nullable")
     private Contract prepareContract(Contract contract) {
         // sanity check
         assert getCanonicalFormForKJT(contract.getTarget(), contract.getKJT())
@@ -461,6 +490,11 @@ public class SpecificationRepository {
      * @param inv initially clause
      * @param kjt constructors of this type are added a post-condition
      * @throws SLTranslationException during contract construction from history constraint
+     *         <p>
+     *         The contract target list for the type is created before the initially-clause
+     *         contracts are
+     *         registered (asserted present on access); the dereference of the (nullable) list is
+     *         suppressed with a scoped key.
      */
     @SuppressWarnings("dereference.of.nullable")
     private void createContractsFromInitiallyClause(InitiallyClause inv, KeYJavaType kjt)
@@ -648,7 +682,7 @@ public class SpecificationRepository {
 
     /**
      * Returns the registered (atomic or combined) contract corresponding to the passed name, or
-     * null.
+     * null if no such contract is registered or the passed name is null or empty.
      */
     public @Nullable Contract getContractByName(@Nullable String name) {
         if (name == null || name.isEmpty()) {
@@ -806,7 +840,9 @@ public class SpecificationRepository {
             addClassAxiom(new PartialInvAxiom(inv, true, services));
         }
         // inherit non-private, non-static invariants
-        if (!inv.isStatic() && ModifierKind.allowsInheritance(inv.getVisibility())) {
+        if (!inv.isStatic()
+                && ModifierKind.allowsInheritance(Objects.requireNonNullElse(inv.getVisibility(),
+                    ModifierKind.JML_PACKAGE))) {
             final ImmutableList<KeYJavaType> subs = services.getJavaInfo().getAllSubtypes(kjt);
             for (KeYJavaType sub : subs) {
                 ClassInvariant subInv = inv.setKJT(sub);
@@ -834,7 +870,9 @@ public class SpecificationRepository {
         for (KeYJavaType kjt : initiallyClauses.keySet()) {
             for (InitiallyClause inv : initiallyClauses.get(kjt)) {
                 createContractsFromInitiallyClause(inv, kjt);
-                if (ModifierKind.allowsInheritance(inv.getVisibility())) {
+                // null visibility (default) must not be inherited
+                if (ModifierKind.allowsInheritance(Objects.requireNonNullElse(inv.getVisibility(),
+                    ModifierKind.JML_PACKAGE))) {
                     final ImmutableList<KeYJavaType> subs =
                         services.getJavaInfo().getAllSubtypes(kjt);
                     for (KeYJavaType sub : subs) {
@@ -915,7 +953,7 @@ public class SpecificationRepository {
 
                     if (inv.isStatic()) {
                         if (!inv.isFree()) {
-                            staticInvDef = tb.and(staticInvDef, inv.getInv(null, services));
+                            staticInvDef = tb.and(staticInvDef, inv.getInv(selfVar, services));
                         } else {
                             freeStaticInvDef =
                                 tb.and(freeStaticInvDef, inv.getInv(selfVar, services));
@@ -939,26 +977,26 @@ public class SpecificationRepository {
                 final ClassAxiom invRepresentsAxiom =
                     new RepresentsAxiom("Class invariant axiom for " + kjt.getFullName(), invSymbol,
                         kjt, ModifierKind.PRIVATE, null, invDef, selfVar,
-                        ImmutableList.nil(), null);
+                        ImmutableList.nil(), new LinkedHashMap<>());
                 result = result.add(invRepresentsAxiom);
 
                 final ClassAxiom staticInvRepresentsAxiom = new RepresentsAxiom(
                     "Static class invariant axiom for " + kjt.getFullName(), staticInvSymbol, kjt,
                     ModifierKind.PRIVATE, null, staticInvDef, null, ImmutableList.nil(),
-                    null);
+                    new LinkedHashMap<>());
                 result = result.add(staticInvRepresentsAxiom);
 
                 final ClassAxiom invFreeRepresentsAxiom = new RepresentsAxiom(
                     "Free class invariant axiom for " + kjt.getFullName(), freeInvSymbol, kjt,
                     ModifierKind.PRIVATE, null, freeInvDef, selfVar, ImmutableList.nil(),
-                    null);
+                    new LinkedHashMap<>());
                 result = result.add(invFreeRepresentsAxiom);
 
                 final ClassAxiom staticFreeInvRepresentsAxiom = new RepresentsAxiom(
                     "Free static class invariant axiom for " + kjt.getFullName(),
                     freeStaticInvSymbol, kjt, ModifierKind.PRIVATE, null, freeStaticInvDef,
                     null,
-                    ImmutableList.nil(), null);
+                    ImmutableList.nil(), new LinkedHashMap<>());
                 result = result.add(staticFreeInvRepresentsAxiom);
 
             }
@@ -1127,7 +1165,8 @@ public class SpecificationRepository {
                 axioms.put(kjt, currentAxioms.add(ax));
             }
             // inherit represents clauses to subclasses and conjoin together
-            if (ModifierKind.allowsInheritance(ax.getVisibility())) {
+            if (ModifierKind.allowsInheritance(
+                Objects.requireNonNullElse(ax.getVisibility(), ModifierKind.JML_PACKAGE))) {
                 final ImmutableList<KeYJavaType> subs = services.getJavaInfo().getAllSubtypes(kjt);
                 for (KeYJavaType sub : subs) {
                     RepresentsAxiom subAx = ((RepresentsAxiom) ax).setKJT(sub);
@@ -1507,6 +1546,10 @@ public class SpecificationRepository {
      * </p>
      *
      * @param contract the {@code BlockContract} to remove.
+     *        <p>
+     *        The key of a registered block-contract is always present in the map; the dereference
+     *        of the
+     *        (nullable) set passed to the remapping function is suppressed with a scoped key.
      */
     @SuppressWarnings("dereference.of.nullable")
     public synchronized void removeBlockContract(final BlockContract contract) {
@@ -1566,6 +1609,10 @@ public class SpecificationRepository {
      * </p>
      *
      * @param contract the {@code LoopContract} to remove.
+     *        <p>
+     *        The key of a registered loop-contract is always present in the map; the dereferences
+     *        of the
+     *        (nullable) sets passed to the remapping functions are suppressed with a scoped key.
      */
     @SuppressWarnings("dereference.of.nullable")
     public synchronized void removeLoopContract(final LoopContract contract) {
@@ -1760,7 +1807,10 @@ public class SpecificationRepository {
             }
             replacementMap.replaceRemembranceLocalVariables(vars().atPreVars, vars().atPres,
                 services);
-            replacementMap.replaceRemembranceLocalVariables(vars().atBeforeVars, vars().atBefores,
+            replacementMap.replaceRemembranceLocalVariables(
+                Objects.requireNonNullElse(vars().atBeforeVars, Map.of()),
+                Objects.requireNonNullElse(vars().atBefores,
+                    Map.<LocationVariable, JTerm>of()),
                 services);
             final OpReplacer replacer =
                 new OpReplacer(replacementMap, termFactory, services.getProof());

@@ -4,8 +4,11 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.rule.metaconstruct;
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.java.KeYJavaASTFactory;
 import de.uka.ilkd.key.java.Services;
+import de.uka.ilkd.key.java.ast.LoopInitializer;
 import de.uka.ilkd.key.java.ast.ProgramElement;
 import de.uka.ilkd.key.java.ast.Statement;
 import de.uka.ilkd.key.java.ast.statement.For;
@@ -39,7 +42,7 @@ public class Unpack extends ProgramTransformer {
             astFor.getInitializers(), "no initializers for unpacked for loop");
         final Statement[] loopInitStatementList = new Statement[initializers.size() + 1];
         for (int i = 0; i < loopInitStatementList.length - 1; i++) {
-            loopInitStatementList[i] = astFor.getInitializers().get(i);
+            loopInitStatementList[i] = initializers.get(i);
         }
 
         loopInitStatementList[loopInitStatementList.length - 1] =

@@ -1878,7 +1878,7 @@ public abstract class AbstractSMTTranslator implements SMTTranslator {
                 Objects.requireNonNull(uninterpretedBindingPredicateNames.get(used)), subterms);
         } else {
             // create a new functionname
-            StringBuilder newName = null;
+            StringBuilder newName = new StringBuilder();
             int i = 0;
             boolean alreadyContains = true;
             while (alreadyContains) {
@@ -1991,7 +1991,7 @@ public abstract class AbstractSMTTranslator implements SMTTranslator {
                 Objects.requireNonNull(uninterpretedBindingFunctionNames.get(used)), subterms);
         } else {
             // create a new functionname
-            StringBuilder newName = null;
+            StringBuilder newName = new StringBuilder();
             int i = 0;
             boolean alreadyContains = true;
             while (alreadyContains) {
@@ -2108,12 +2108,14 @@ public abstract class AbstractSMTTranslator implements SMTTranslator {
      * @return the casted formula.
      */
     private StringBuilder cast(StringBuilder formula) {
-        if (this.castPredicate == null) {
-            this.castPredicate = this.translateFunctionName(new StringBuilder("castInt2U"));
+        StringBuilder castPredicate = this.castPredicate;
+        if (castPredicate == null) {
+            castPredicate = this.translateFunctionName(new StringBuilder("castInt2U"));
+            this.castPredicate = castPredicate;
         }
         ArrayList<StringBuilder> args = new ArrayList<>();
         args.add(formula);
-        return this.translatePredicate(this.castPredicate, args);
+        return this.translatePredicate(castPredicate, args);
     }
 
     /**

@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.taclettranslation.lemma;
 
 import java.util.LinkedList;
+import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.Condition;
 import java.util.concurrent.locks.ReentrantLock;
@@ -58,11 +59,12 @@ public class AutomaticProver {
             lock.unlock();
             awaitShutdown.lock();
             try {
-                if (worker.getException() != null) {
-                    if (worker.getException() instanceof InterruptedException) {
-                        throw (InterruptedException) worker.getException();
+                final var exception = worker.getException();
+                if (exception != null) {
+                    if (exception instanceof InterruptedException interruptedException) {
+                        throw interruptedException;
                     }
-                    throw new RuntimeException(worker.getException());
+                    throw new RuntimeException(exception);
                 }
             } finally {
                 awaitShutdown.unlock();
@@ -138,7 +140,7 @@ public class AutomaticProver {
             RuleApp app = ruleAppManager.next();
             if (app == null) {
                 goal.ruleAppIndex().scanBuiltInRules(goal);
-                app = goal.getRuleAppManager().next();
+                app = ruleAppManager.next();
             }
             return app;
         }

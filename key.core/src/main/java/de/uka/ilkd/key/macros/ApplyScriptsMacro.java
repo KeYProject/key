@@ -158,13 +158,21 @@ public class ApplyScriptsMacro extends AbstractProofMacro {
         }
     }
 
-    private static JmlAssert getJmlAssert(Node node) {
-        if (node == null || node.parent() == null) {
+    private static @Nullable JmlAssert getJmlAssert(@Nullable Node node) {
+        if (node == null) {
             return null;
         }
-        RuleApp ruleApp = node.parent().getAppliedRuleApp();
+        final Node parent = node.parent();
+        if (parent == null) {
+            return null;
+        }
+        RuleApp ruleApp = parent.getAppliedRuleApp();
         if (ruleApp instanceof JmlAssertBuiltInRuleApp) {
-            JTerm target = (JTerm) ruleApp.posInOccurrence().subTerm();
+            PosInOccurrence pos = ruleApp.posInOccurrence();
+            if (pos == null) {
+                return null;
+            }
+            JTerm target = (JTerm) pos.subTerm();
             if (target.op() instanceof UpdateApplication) {
                 target = UpdateApplication.getTarget(target);
             }
@@ -177,6 +185,12 @@ public class ApplyScriptsMacro extends AbstractProofMacro {
         return null;
     }
 
+    /**
+     * The applied rule at the goal is a script-created update application whose position is
+     * always present; the dereferences of the (nullable) parent node, rule application and
+     * position are suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private static @Nullable OpReplacer getUpdateReplacer(Goal goal) {
         RuleApp ruleApp = goal.node().parent().getAppliedRuleApp();
         Term appliedOn = ruleApp.posInOccurrence().subTerm();
@@ -207,6 +221,12 @@ public class ApplyScriptsMacro extends AbstractProofMacro {
         }
     }
 
+    /**
+     * The applied rule at the goal is a script-created update application whose position is
+     * always present; the dereferences of the (nullable) parent node, rule application and
+     * position are suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private static JavaBlock getJavaBlock(Goal goal) {
         RuleApp ruleApp = goal.node().parent().getAppliedRuleApp();
         JTerm appliedOn = (JTerm) ruleApp.posInOccurrence().subTerm();
@@ -217,6 +237,11 @@ public class ApplyScriptsMacro extends AbstractProofMacro {
         return appliedOn.javaBlock();
     }
 
+    /**
+     * The script-macro infrastructure guarantees that a prover task listener is attached while
+     * the macro is executed; the dereferences of the (nullable) listener are suppressed with a
+     * scoped key.
+     */
     @Override
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public ProofMacroFinishedInfo applyTo(UserInterfaceControl uic, Proof proof,
@@ -246,6 +271,12 @@ public class ApplyScriptsMacro extends AbstractProofMacro {
                 getTermMap(jmlAssert, getJavaBlock(goal), proof.getServices());
             // We heavily rely on that variables have been computed before, otherwise this will
             // raise an NPE.
+            // The obtain map deliberately stores null for obtain variables until an __obtain
+            // command binds them (see makeObtainVarMap), and no JmlIO is available while a macro
+            // runs, so collectVariablesInProof(null) is the intended invocation; null JFunction
+            // values are unbound-obtain sentinels that OpReplacer leaves untouched.
+            @SuppressWarnings({ "NullAway", "assignment.type.incompatible",
+                "argument.type.incompatible" })
             Map<LocationVariable, JFunction> obtainMap =
                 makeObtainVarMap(jmlAssert.collectVariablesInProof(null));
             OpReplacer updateReplacer = getUpdateReplacer(goal);

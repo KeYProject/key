@@ -86,6 +86,13 @@ public class JP2KeYTypeConverter {
     private @Nullable KeYJavaType __cloneableType;
     private @Nullable KeYJavaType __serializableType;
 
+    /**
+     * The cache pre-population {@link #initializeCaches} operates on {@code this} while the
+     * receiver is still under initialization (EISOP initialization check); safe here because it
+     * only writes the {@code __*} type fields from the lookup result, suppressed with a scoped
+     * key.
+     */
+    @SuppressWarnings("method.invocation.invalid")
     public JP2KeYTypeConverter(Services services, TypeSolver typeSolver, KeYJPMapping jp2KeY) {
         this.jp2KeY = jp2KeY;
         this.typeSolver = typeSolver;
@@ -463,7 +470,9 @@ public class JP2KeYTypeConverter {
         // add methods
         // the only situation where base can be null is in case of a
         // reference type
-        Expression defaultValue = (base != null ? base.getDefaultValue() : NullLiteral.NULL);
+        Expression defaultValue =
+            (base != null ? Objects.requireNonNullElse(base.getDefaultValue(), NullLiteral.NULL)
+                    : NullLiteral.NULL);
 
         ImmutableList<Field> fields = filterField(members);
 
@@ -476,12 +485,12 @@ public class JP2KeYTypeConverter {
             Objects.requireNonNull(arrayMethodBuilder, "implicit array method builder");
 
         final IProgramMethod prepare =
-            arrayMethodBuilder.getPrepareArrayMethod(parentReference, length, defaultValue, fields);
+            builder.getPrepareArrayMethod(parentReference, length, defaultValue, fields);
 
-        members.add(arrayMethodBuilder.getArrayInstanceAllocatorMethod(parentReference));
+        members.add(builder.getArrayInstanceAllocatorMethod(parentReference));
         members.add(prepare);
-        members.add(arrayMethodBuilder.getCreateArrayHelperMethod(parentReference, length, fields));
-        members.add(arrayMethodBuilder.getCreateArrayMethod(parentReference, prepare, fields));
+        members.add(builder.getCreateArrayHelperMethod(parentReference, length, fields));
+        members.add(builder.getCreateArrayMethod(parentReference, prepare, fields));
     }
 
     /**

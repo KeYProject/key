@@ -9,6 +9,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.Map;
+import java.util.Objects;
 import java.util.TreeMap;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
@@ -132,7 +133,8 @@ public class MtRetentionProbe {
             Object bean = Objects.requireNonNull(ManagementFactory.newPlatformMXBeanProxy(
                 ManagementFactory.getPlatformMBeanServer(),
                 "com.sun.management:type=HotSpotDiagnostic",
-                Class.forName("com.sun.management.HotSpotDiagnosticMXBean"));
+                Class.forName("com.sun.management.HotSpotDiagnosticMXBean")),
+                "the diagnostic bean must be available");
             bean.getClass().getMethod("dumpHeap", String.class, boolean.class)
                     .invoke(bean, p.toAbsolutePath().toString(), true);
             System.out.printf("[retention] heap dump written: %s%n", p.toAbsolutePath());

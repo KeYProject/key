@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.java.ast.reference;
 
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.*;
 import de.uka.ilkd.key.java.ast.*;
@@ -75,8 +76,8 @@ public class ArrayReference extends JavaNonTerminalProgramElement implements Ref
      * @param accessPath
      *        a ReferencePrefix of the array reference.
      */
-    public ArrayReference(ExtList children, ReferencePrefix accessPath, PositionInfo pi) {
-        super(children, pi);
+    public ArrayReference(ExtList children, ReferencePrefix accessPath, @Nullable PositionInfo pi) {
+        super(children, pi == null ? PositionInfo.UNDEFINED : pi);
         Expression[] e = children.collect(Expression.class);
         if (e.length > 1) {
             Expression[] e1 = new Expression[e.length - 1];
@@ -245,6 +246,8 @@ public class ArrayReference extends JavaNonTerminalProgramElement implements Ref
      *
      * @return the expression array wrapper.
      */
+    // legacy AST node may be uninitialised; null means absent
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public ImmutableList<Expression> getDimensionExpressions() {
         return inits;
     }

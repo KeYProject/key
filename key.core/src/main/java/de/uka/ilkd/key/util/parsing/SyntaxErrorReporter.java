@@ -88,8 +88,8 @@ public class SyntaxErrorReporter extends BaseErrorListener {
             SourceNames.getURIFromTokenSource(tok.getTokenSource()), stack);
 
         if (logger != null) {
-            logger.warn("[syntax-error] {}:{}:{}: {} {} ({})", se.source, line, charPositionInLine,
-                msg, tok, stack);
+            logger.warn("[syntax-error] {}:{}:{}: {} {} ({})", String.valueOf(se.source), line,
+                charPositionInLine, msg, tok, stack);
         }
         errors.add(se);
 
@@ -164,7 +164,9 @@ public class SyntaxErrorReporter extends BaseErrorListener {
         final Token offendingSymbol;
         final int charPositionInLine;
         final String msg;
-        final URI source;
+        // The source URI may be unknown (e.g. for synthetic token streams); a null file URI is
+        // already tolerated by Location (cf. ExceptionTools/LabeledParserRuleContext).
+        final @Nullable URI source;
         final String stack;
 
         public SyntaxError(Recognizer<?, ?> recognizer, int line, Token offendingSymbol,
@@ -210,7 +212,14 @@ public class SyntaxErrorReporter extends BaseErrorListener {
          */
         public Location getLocation() {
             // charPositionInLine is 0-based
-            return new Location(source, Position.fromOneZeroBased(line, charPositionInLine));
+            // A null source URI means the input has no file (e.g. parsing from a string); main
+            // constructs the Location with a null file directly, which preserves the position:
+            // error mapping anchors on the position, not on the file (Location tolerates a null
+            // fileUri at runtime, cf. UNDEFINED and fromToken).
+            @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+            Location result =
+                new Location(source, Position.fromOneZeroBased(line, charPositionInLine));
+            return result;
         }
     }
 
@@ -226,8 +235,12 @@ public class SyntaxErrorReporter extends BaseErrorListener {
             } else {
                 SyntaxError e = errors.get(0);
                 // e.charPositionInLine is 0 based!
-                location =
+                // Preserve the position even when the source has no file URI (see getLocation
+                // above); main constructs the Location with a null file directly.
+                @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+                Location firstError =
                     new Location(e.source, Position.fromOneZeroBased(e.line, e.charPositionInLine));
+                location = firstError;
             }
         }
 

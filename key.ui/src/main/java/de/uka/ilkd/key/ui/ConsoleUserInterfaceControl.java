@@ -4,13 +4,13 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.ui;
 
-
 import java.io.*;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.AbstractProofControl;
 import de.uka.ilkd.key.control.TermLabelVisibilityManager;
@@ -72,11 +72,9 @@ public class ConsoleUserInterfaceControl extends AbstractMediatorUserInterfaceCo
     // for a progress bar
     int progressMax = 0;
 
-
     // flag to indicate that a file should merely be loaded not proved. (for
     // "reload" testing)
     private final boolean loadOnly;
-
 
     /**
      * Current key problem file that is attempted to be proven.
@@ -92,17 +90,31 @@ public class ConsoleUserInterfaceControl extends AbstractMediatorUserInterfaceCo
      */
     public boolean allProofsSuccessful = true;
 
+    /**
+     * The console UI creates its mediator while the receiver is still under initialization
+     * (EISOP initialization check) and passes itself to the {@link KeYMediator} constructor;
+     * the mediator only observes the UI after construction completes, suppressed with scoped
+     * keys.
+     */
+    @SuppressWarnings({ "nullness:assignment.type.incompatible",
+        "nullness:argument.type.incompatible" })
     public ConsoleUserInterfaceControl(boolean loadOnly) {
         this.mediator = new KeYMediator(this);
         this.loadOnly = loadOnly;
     }
 
-    private void printResults(final int openGoals, TaskFinishedInfo info, final Object result2) {
+    private void printResults(final int openGoals, TaskFinishedInfo info,
+            @Nullable Object result2) {
         LOGGER.info("]"); // end progress bar
         LOGGER.info("[ DONE  ... rule application ]");
         if (LOGGER.isDebugEnabled()) {
             LOGGER.debug("\n== Proof {} ==", (openGoals > 0 ? "open" : "closed"));
-            final Statistics stat = ((Proof) info.getProof()).getStatistics();
+            Proof proof = (Proof) info.getProof();
+            if (proof == null) {
+                // the statistics are only printed for a loaded proof
+                throw new NullPointerException("No proof for statistics.");
+            }
+            final Statistics stat = proof.getStatistics();
             LOGGER.debug("Proof steps: {}", stat.nodes);
             LOGGER.debug("Branches: {}", stat.branches);
             LOGGER.debug("Automode Time: {} ms", stat.autoModeTimeInMillis);
@@ -123,7 +135,17 @@ public class ConsoleUserInterfaceControl extends AbstractMediatorUserInterfaceCo
          */
         assert keyProblemFile != null : "Unexcpected null pointer. Trying to"
             + " save a proof but no corresponding key problem file is " + "available.";
-        allProofsSuccessful &= saveProof(result2, (Proof) info.getProof(), keyProblemFile);
+        Proof proof = (Proof) info.getProof();
+        if (proof == null) {
+            // a proof is always saved once its task has finished
+            throw new NullPointerException("No proof to save.");
+        }
+        Path currentKeyFile = keyProblemFile;
+        if (currentKeyFile == null) {
+            // a proof is only saved when a key problem file was loaded
+            throw new NullPointerException("No key problem file for saving the proof.");
+        }
+        allProofsSuccessful &= saveProof(result2, proof, currentKeyFile);
         /*
          * We "delete" the value of keyProblemFile at this point by assigning null to it. That way
          * we prevent KeY from saving another proof (that belongs to another key problem file) for a
@@ -159,12 +181,14 @@ public class ConsoleUserInterfaceControl extends AbstractMediatorUserInterfaceCo
             printResults(openGoals, info, result);
         } else if (info.getSource() instanceof ProblemLoader) {
             if (result != null) {
+                String keyProblemFileText =
+                    keyProblemFile == null ? "null" : keyProblemFile.toString();
                 if (result instanceof Throwable thrown) {
-                    LOGGER.error("Loading {} failed:\n{}", keyProblemFile,
+                    LOGGER.error("Loading {} failed:\n{}", keyProblemFileText,
                         formatLoadError(thrown));
                     LOGGER.debug("Exception: ", thrown);
                 } else {
-                    LOGGER.error("Loading {} failed: {}", keyProblemFile, result);
+                    LOGGER.error("Loading {} failed: {}", keyProblemFileText, result);
                 }
                 System.exit(-1);
             }
@@ -178,14 +202,14 @@ public class ConsoleUserInterfaceControl extends AbstractMediatorUserInterfaceCo
                     var script = problemLoader.getProofScript();
                     if (script != null) {
                         ProofScriptEngine pse =
-                            new ProofScriptEngine(proof);
+                            new ProofScriptEngine(loadedProof);
                         this.taskStarted(
                             new DefaultTaskStartedInfo(TaskKind.Macro, "Script started", 0));
                         pse.execute(this, script);
                         // The start and end messages are fake to persuade the system ...
                         // All this here should refactored anyway ...
                         this.taskFinished(
-                            new DefaultTaskFinishedInfo(script, null, proof, 0, 0, 0));
+                            new DefaultTaskFinishedInfo(script, null, loadedProof, 0, 0, 0));
                     }
                 } catch (Exception e) {
                     LOGGER.debug("", e);
@@ -194,11 +218,10 @@ public class ConsoleUserInterfaceControl extends AbstractMediatorUserInterfaceCo
             } else if (macroChosen()) {
                 applyMacro();
             } else {
-                finish(proof);
+                finish(loadedProof);
             }
         }
     }
-
 
     @Override
     public void taskStarted(TaskStartedInfo info) {
@@ -247,8 +270,13 @@ public class ConsoleUserInterfaceControl extends AbstractMediatorUserInterfaceCo
     @Override
     public void registerProofAggregate(ProofAggregate pa) {
         super.registerProofAggregate(pa);
-        mediator.getSelectionModel().setSelectedProof(pa.getFirstProof());
-        proofStack = proofStack.prepend(pa.getFirstProof());
+        Proof firstProof = pa.getFirstProof();
+        if (firstProof == null) {
+            // a registered proof aggregate always contains at least one proof
+            throw new NullPointerException("No first proof in the aggregate.");
+        }
+        mediator.getSelectionModel().setSelectedProof(firstProof);
+        proofStack = proofStack.prepend(firstProof);
     }
 
     void finish(Proof proof) {
@@ -478,6 +506,7 @@ public class ConsoleUserInterfaceControl extends AbstractMediatorUserInterfaceCo
 
     @Override
     public TermLabelVisibilityManager getTermLabelVisibilityManager() {
-        return null;
+        // the console UI does not maintain visible term labels; an empty manager is returned
+        return new TermLabelVisibilityManager();
     }
 }

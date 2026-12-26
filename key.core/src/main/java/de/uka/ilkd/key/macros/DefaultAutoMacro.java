@@ -61,6 +61,14 @@ public class DefaultAutoMacro extends AbstractProofMacro {
         return goals != null && !goals.isEmpty();
     }
 
+    /**
+     * Returns <code>null</code> when no goal is applicable; the interface declares a non-null
+     * result, so the difference is suppressed with a scoped key. The proof of the macro always
+     * carries an init config; the dereferences of the (nullable) init config are suppressed with a
+     * scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible", "dereference.of.nullable",
+        "return.type.incompatible" })
     @Override
     public ProofMacroFinishedInfo applyTo(UserInterfaceControl uic, Proof proof,
             ImmutableList<Goal> goals, @Nullable PosInOccurrence posInOcc,

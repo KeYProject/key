@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.rule;
 
 import java.util.ArrayList;
+import java.util.Objects;
 import java.util.Optional;
 
 import de.uka.ilkd.key.java.KeYJavaASTFactory;
@@ -196,7 +197,7 @@ public class LoopScopeInvariantRule extends AbstractLoopInvariantRule {
             "rule application needs a position in occurrence");
         initiallyGoal.changeFormula(
             initFormula(termLabelState, inst, invTerm, reachableState, services, initiallyGoal),
-            ruleApp.posInOccurrence());
+            pio);
     }
 
     /**
@@ -424,7 +425,7 @@ public class LoopScopeInvariantRule extends AbstractLoopInvariantRule {
 
         ImmutableList<ProgramPrefix> prefixElems =
             ((StatementBlock) TermBuilder
-                    .goBelowUpdates((JTerm) ruleApp.posInOccurrence().subTerm())
+                    .goBelowUpdates((JTerm) pio.subTerm())
                     .javaBlock().program()).getPrefixElements();
 
         if (prefixElems.size() > 0

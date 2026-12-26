@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 import de.uka.ilkd.key.java.Services;
@@ -149,8 +150,12 @@ final class EqualityTheorySupport implements QuantifierTheorySupport {
             new OpReplacer(mv2qv, services.getTermFactory());
         for (JTerm lit : clauseInfo.literals()) {
             if (lit.op() == Equality.EQUALS) {
-                fallbackTriggers.addAll(
-                    solveEquation(mv2qv.keySet(), qv2mvSubst, mv2qvReplacer, lit, services));
+                // the key set carries an EISOP side-effect annotation, which is not part of the
+                // plain element type
+                @SuppressWarnings("argument.type.incompatible")
+                final List<JTerm> solved =
+                    solveEquation(mv2qv.keySet(), qv2mvSubst, mv2qvReplacer, lit, services);
+                fallbackTriggers.addAll(solved);
             }
         }
         return fallbackTriggers;

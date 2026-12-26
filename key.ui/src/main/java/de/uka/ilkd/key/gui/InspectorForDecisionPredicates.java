@@ -30,8 +30,6 @@ public class InspectorForDecisionPredicates implements CheckedUserInputInspector
     private final int cutMode;
     private final List<ApplicationCheck> additionalChecks = new LinkedList<>();
 
-
-
     public InspectorForDecisionPredicates(Services services, Node node, int cutMode,
             List<ApplicationCheck> additionalChecks) {
         super();
@@ -40,8 +38,6 @@ public class InspectorForDecisionPredicates implements CheckedUserInputInspector
         this.cutMode = cutMode;
         this.additionalChecks.addAll(additionalChecks);
     }
-
-
 
     @Override
     public @Nullable String check(String toBeChecked) {

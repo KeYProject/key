@@ -60,10 +60,15 @@ public class DeclarationBuilder extends DefaultBuilder {
         super(services, nss);
     }
 
+    /**
+     * The overridden declaration requires a non-null return type, but this implementation may
+     * legitimately return {@code null}; the difference is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "override.return.invalid", "return.type.incompatible",
+        "unchecked" }) // mapMapOf's
+    // parameterized varargs (List<? extends RuleContext>...) trigger a generic-array-creation
+    // warning that cannot be silenced at the helper (protected, non-final => no @SafeVarargs)
     @Override
-    @SuppressWarnings("unchecked") // mapMapOf's parameterized varargs (List<? extends
-    // RuleContext>...) trigger a generic-array-creation warning that cannot be silenced at the
-    // helper (protected, non-final => no @SafeVarargs)
     public Object visitDecls(JavaKeYParser.DeclsContext ctx) {
         mapMapOf(ctx.option_decls(), ctx.options_choice(), ctx.ruleset_decls(), ctx.sort_decls(),
             ctx.datatype_decls(),
@@ -71,6 +76,11 @@ public class DeclarationBuilder extends DefaultBuilder {
         return null;
     }
 
+    /**
+     * The overridden declaration requires a non-null return type, but this implementation may
+     * legitimately return {@code null}; the difference is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public @Nullable Object visitDatatype_decl(JavaKeYParser.Datatype_declContext ctx) {
         var name = ctx.name.getText();
@@ -98,6 +108,14 @@ public class DeclarationBuilder extends DefaultBuilder {
         return null;
     }
 
+    /**
+     * Resolves the declared program-variable name list.
+     * <p>
+     * A declared program variable requires a KeY Java type, which the accepted (nullable) type
+     * mapping is guaranteed by the parser to carry and is enforced non-null with an explicit check
+     * below; the override may legitimately return {@code null}. Remaining nullable dereferences are
+     * suppressed with a scoped key.
+     */
     @Override
     @SuppressWarnings({ "override.return.invalid", "dereference.of.nullable",
         "NullAway" })
@@ -172,6 +190,13 @@ public class DeclarationBuilder extends DefaultBuilder {
         return null;
     }
 
+    /**
+     * Builds a single sort declaration. The origin of an already-present (colliding) sort printed
+     * in the debug message may legitimately be {@code null} for sorts without recorded source
+     * information, so the violating argument of the nullable {@code findOrigin} result is
+     * suppressed here; the sort alias below is guarded with an explicit non-null check.
+     */
+    @SuppressWarnings("argument.type.incompatible")
     @Override
     public Object visitOne_sort_decl(JavaKeYParser.One_sort_declContext ctx) {
         List<Sort> sortOneOf = accept(ctx.sortOneOf);

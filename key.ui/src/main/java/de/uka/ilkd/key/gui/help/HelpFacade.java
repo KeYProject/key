@@ -55,8 +55,9 @@ public class HelpFacade {
     public static String HELP_BASE_URL = "https://keyproject.github.io/key-docs/";
 
     static {
-        if (System.getProperty("KEY_HELP_URL") != null) {
-            HELP_BASE_URL = System.getProperty(KEY_HELP_URL);
+        String helpUrl = System.getProperty(KEY_HELP_URL);
+        if (helpUrl != null) {
+            HELP_BASE_URL = helpUrl;
         }
     }
 
@@ -100,15 +101,16 @@ public class HelpFacade {
      * @param path
      */
     public static void openHelp(Component path) {
-        while (path != null) {
-            if (openHelpOfClass(path.getClass())) {
+        @Nullable
+        Component current = path;
+        while (current != null) {
+            if (openHelpOfClass(current.getClass())) {
                 break;
             } else {
-                path = path.getParent();
+                current = current.getParent();
             }
         }
     }
-
 
     /**
      * Opens documentation given for the given class.
@@ -140,7 +142,12 @@ public class HelpFacade {
     }
 
     public static KeyAction createHelpAction(String path) {
+        @SuppressWarnings("method.invocation.invalid")
+        // the action configures itself in its constructor before it is shown
         class HelpAction extends KeyAction {
+            // the action configuration only has an effect once the action is created, which the
+            // EISOP initialization check cannot see from this constructor
+            @SuppressWarnings("method.invocation.invalid")
             private HelpAction() {
                 setName("");
                 setIcon(IconFactory.HELP.get());
@@ -162,6 +169,15 @@ public class HelpFacade {
     private static class OpenHelpAction extends KeyAction {
         private static final long serialVersionUID = 85722762932429493L;
 
+        /**
+         * Creates the action opening the help.
+         *
+         * <p>
+         * The action names itself and binds its accelerator while the receiver is still under
+         * initialization (EISOP initialization check); the settings only materialize once the
+         * action is displayed after construction, suppressed with a scoped key.
+         */
+        @SuppressWarnings("method.invocation.invalid")
         public OpenHelpAction() {
             setName("Open help");
             setAcceleratorKey(KeyStroke.getKeyStroke(KeyEvent.VK_F1, 0));

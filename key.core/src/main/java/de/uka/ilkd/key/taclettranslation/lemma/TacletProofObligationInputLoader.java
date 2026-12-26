@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.taclettranslation.lemma;
 
 import java.awt.GraphicsEnvironment;
+import java.util.Objects;
 
 import de.uka.ilkd.key.proof.init.IPersistablePO;
 import de.uka.ilkd.key.proof.init.InitConfig;
@@ -25,7 +26,8 @@ public class TacletProofObligationInputLoader implements ProofObligationLoader {
         String tacletName = properties.getString(IPersistablePO.PROPERTY_NAME);
         // This string is parsed by "proveRules.pl"
         if (GraphicsEnvironment.isHeadless()) {
-            TacletProofObligationInput.LOGGER.info("Proof obligation for taclet: {}", tacletName);
+            TacletProofObligationInput.LOGGER.info("Proof obligation for taclet: {}",
+                String.valueOf(tacletName));
         }
         TacletProofObligationInput proofOblInput =
             new TacletProofObligationInput(Objects.requireNonNull(tacletName,

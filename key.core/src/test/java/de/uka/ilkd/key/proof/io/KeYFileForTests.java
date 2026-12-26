@@ -10,6 +10,7 @@ import java.util.List;
 
 import de.uka.ilkd.key.nparser.KeyIO;
 import de.uka.ilkd.key.parser.ParserConfig;
+import de.uka.ilkd.key.proof.init.InitConfig;
 import de.uka.ilkd.key.proof.init.Profile;
 import de.uka.ilkd.key.proof.init.ProofInputException;
 import de.uka.ilkd.key.rule.Taclet;
@@ -28,8 +29,9 @@ import org.jspecify.annotations.Nullable;
  */
 public class KeYFileForTests extends KeYFile {
 
-    private Namespace<QuantifiableVariable> variables;
-    private Namespace<SchemaVariable> schemaVariables;
+    // set lazily by read(); null until the file has been read
+    private @Nullable Namespace<QuantifiableVariable> variables;
+    private @Nullable Namespace<SchemaVariable> schemaVariables;
 
     /**
      * creates a new representation for a given file by indicating a name and a file representing
@@ -46,18 +48,18 @@ public class KeYFileForTests extends KeYFile {
      */
     @Override
     public ImmutableSet<PositionedString> read() throws ProofInputException {
-        if (initConfig == null) {
+        final InitConfig config = initConfig;
+        if (config == null) {
             throw new IllegalStateException("KeYFile: InitConfig not set.");
         }
         CountingBufferedReader cinp = null;
         try {
             cinp = new CountingBufferedReader(getNewStream(), monitor, getNumberOfChars() / 100);
-            final ParserConfig pc =
-                new ParserConfig(initConfig.getServices(), initConfig.namespaces());
-            KeyIO io = new KeyIO(initConfig.getServices());
+            final ParserConfig pc = new ParserConfig(config.getServices(), config.namespaces());
+            KeyIO io = new KeyIO(config.getServices());
             KeyIO.Loader l = io.load(file.getCharStream());
             List<Taclet> taclets = l.loadComplete();
-            initConfig.addTaclets(taclets);
+            config.addTaclets(taclets);
 
             variables = new Namespace<>(); // problemParser.namespaces().variables().copy();
             schemaVariables = l.getSchemaNamespace();

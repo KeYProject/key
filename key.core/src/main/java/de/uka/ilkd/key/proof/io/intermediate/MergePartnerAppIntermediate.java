@@ -31,7 +31,8 @@ public class MergePartnerAppIntermediate extends BuiltInAppIntermediate {
      * @param pos Position information for the merge rule application (Symbolic State - Program
      *        Counter formula).
      * @param mergeNodeId The ID of the corresponding merge node.
-     * @param newNames New names registered in the course of partner goal closing.
+     * @param newNames New names registered in the course of partner goal closing; null if no new
+     *        names were registered.
      */
     public MergePartnerAppIntermediate(String ruleName, Pair<Integer, PosInTerm> pos,
             int mergeNodeId, @Nullable ImmutableList<Name> newNames) {

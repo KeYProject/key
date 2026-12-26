@@ -37,7 +37,7 @@ public abstract class Operator extends JavaNonTerminalProgramElement
     public static final int POSTFIX = 2;
 
     protected Operator() {
-        this.children = null;
+        this(new Expression[0]);
     }
 
     /**
@@ -215,6 +215,8 @@ public abstract class Operator extends JavaNonTerminalProgramElement
     }
 
     /** return arguments */
+    // legacy AST node may be uninitialised; null means absent
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public ImmutableList<Expression> getArguments() {
         return children;
     }

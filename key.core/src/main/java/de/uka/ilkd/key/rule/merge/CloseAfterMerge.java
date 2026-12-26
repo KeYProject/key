@@ -8,6 +8,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.LinkedList;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -96,6 +97,13 @@ public class CloseAfterMerge implements BuiltInRule {
         return DISPLAY_NAME;
     }
 
+    /**
+     * Applies the close-after-merge rule, linking the newly created goal to the goal of the
+     * corresponding merge node and registering the required tree listener.
+     * <p>
+     * The merged-with node has a parent whenever the close rule is applicable; the dereference of
+     * the (nullable) parent of the corresponding merge node is suppressed with a scoped key.
+     */
     @Override
     @SuppressWarnings("dereference.of.nullable")
     public ImmutableList<Goal> apply(final Goal goal,
@@ -181,6 +189,11 @@ public class CloseAfterMerge implements BuiltInRule {
      *
      * @return The syntactic weakening formula for the instantiated
      *         {@link CloseAfterMergeRuleBuiltInRuleApp}.
+     *         <p>
+     *         The proof of the weakening goal's services is present, and the open goal for the
+     *         merge state's node always exists when the weakening goal is generated; the
+     *         (nullable) proof, merge node and open goal are guarded with
+     *         {@link Objects#requireNonNull}.
      */
     @SuppressWarnings("dereference.of.nullable")
     private JTerm getSyntacticWeakeningFormula(CloseAfterMergeRuleBuiltInRuleApp closeApp,
@@ -232,6 +245,12 @@ public class CloseAfterMerge implements BuiltInRule {
         final JTerm predTerm = tb.func(predicateSymb, origQfdVarTerms.toArray(new JTerm[] {}));
 
         // Obtain set of new Skolem constants in merge state
+        // The fresh constants in closeApp.getNewNames() are introduced by the same close rule
+        // application and are therefore guaranteed to be registered in the weakening goal's
+        // namespaces; the namespace lookup is declared @Nullable, which the collector's non-null
+        // element bound cannot see through, so the type inference difference is suppressed with a
+        // scoped key.
+        @SuppressWarnings("type.arguments.not.inferred")
         HashSet<Function> newConstants = closeApp.getNewNames().stream()
                 .map(name -> isWeakeningGoal.getLocalNamespaces().functions().lookup(name))
                 .collect(Collectors.toCollection(LinkedHashSet::new));

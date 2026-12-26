@@ -10,6 +10,7 @@ import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.ldt.JavaDLTheory;
 import de.uka.ilkd.key.ldt.LocSetLDT;
 import de.uka.ilkd.key.ldt.SeqLDT;
+import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.TermBuilder;
 import de.uka.ilkd.key.speclang.translation.SLExpression;
 import de.uka.ilkd.key.speclang.translation.SLTranslationException;
@@ -199,7 +200,7 @@ public class OverloadedOperatorHandler {
             if (leftTerm.sort() == ldtSequence.targetSort()
                     && rightTerm.sort() == ldtSequence.targetSort()) {
                 if (op == JMLOperator.ADD) {
-                    return new SLExpression(tb.seqConcat(left.getTerm(), right.getTerm()));
+                    return new SLExpression(tb.seqConcat(leftTerm, rightTerm));
                 }
             }
             return null;

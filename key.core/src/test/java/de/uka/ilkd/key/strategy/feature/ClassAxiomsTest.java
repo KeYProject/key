@@ -7,6 +7,7 @@ package de.uka.ilkd.key.strategy.feature;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.logic.JTerm;

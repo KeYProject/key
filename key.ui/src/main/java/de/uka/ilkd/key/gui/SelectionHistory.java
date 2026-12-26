@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Deque;
 import java.util.HashSet;
+import java.util.LinkedList;
 import java.util.Set;
 
 import de.uka.ilkd.key.core.KeYMediator;
@@ -44,8 +45,14 @@ public class SelectionHistory implements KeYSelectionListener, ProofDisposedList
      * "Forward history": nodes the user navigated away from using this facility.
      * These don't have to be stored as weak references because the user cannot dispose a
      * referenced proof without navigating to it again (thereby clearing this list).
+     *
+     * <p>
+     * This deque stores possibly {@code null} selections (a weakly referenced node may have
+     * been collected), hence the {@code @Nullable} element type.
      */
-    private final Deque<Node> selectionHistoryForward = new ArrayDeque<>();
+    // a LinkedList, because the annotated JDK's ArrayDeque rejects null elements
+    private final Deque<@Nullable Node> selectionHistoryForward =
+        new LinkedList<@Nullable Node>();
 
     /**
      * Listeners watching this object for changes.
@@ -60,6 +67,11 @@ public class SelectionHistory implements KeYSelectionListener, ProofDisposedList
      * Construct a new selection history.
      *
      * @param mediator mediator
+     *
+     *        <p>
+     *        The history registers itself while the receiver is still under initialization (EISOP
+     *        initialization check); the listener only fires after construction completes,
+     *        suppressed with a scoped key.
      */
     @SuppressWarnings("argument.type.incompatible")
     public SelectionHistory(KeYMediator mediator) {
@@ -103,6 +115,9 @@ public class SelectionHistory implements KeYSelectionListener, ProofDisposedList
     /**
      * Show the previously selected node.
      */
+    // NullAway models Deque (an unannotated JDK class) as addLast(@NonNull), although the
+    // forward history intentionally stores possibly-null selections (collected nodes)
+    @SuppressWarnings("NullAway")
     public void navigateBack() {
         // navigate to previous selection
         Node previous = previousNode();
@@ -161,7 +176,12 @@ public class SelectionHistory implements KeYSelectionListener, ProofDisposedList
             fireChangeEvent();
             return;
         }
-        Node last = selectedNodes.peekLast().get();
+        WeakReference<Node> lastRef = selectedNodes.peekLast();
+        if (lastRef == null) {
+            // the history is non-empty here
+            throw new NullPointerException("No previous selection available.");
+        }
+        Node last = lastRef.get();
         Node now = e.getSource().getSelectedNode();
         if (last != now) {
             selectedNodes.add(new WeakReference<>(now));
@@ -197,7 +217,7 @@ public class SelectionHistory implements KeYSelectionListener, ProofDisposedList
     public void proofDisposed(ProofDisposedEvent e) {
         monitoredProofs.remove(e.getSource());
         // clean up forward history
-        selectionHistoryForward.removeIf(x -> x.proof().isDisposed());
+        selectionHistoryForward.removeIf(x -> x != null && x.proof().isDisposed());
         fireChangeEvent();
     }
 }

@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.speclang.njml;
 
 import java.util.HashMap;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.JavaService;
 import de.uka.ilkd.key.java.Services;
@@ -29,6 +30,9 @@ import org.slf4j.LoggerFactory;
  * @author Alexander Weigl
  * @version 1 (5/14/20)
  */
+// JUnit creates the test state before the tests run; the Initialization Checker cannot
+// see that lifecycle.
+@SuppressWarnings("initialization.field.uninitialized")
 public class ExpressionTranslatorTest {
     private static final Logger LOGGER = LoggerFactory.getLogger(ExpressionTranslatorTest.class);
 

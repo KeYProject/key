@@ -15,6 +15,7 @@ import javax.swing.event.ListSelectionListener;
 import de.uka.ilkd.key.informationflow.impl.InformationFlowContractImpl;
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.proof.Proof;
+import de.uka.ilkd.key.proof.mgt.ProofCorrectnessMgt;
 import de.uka.ilkd.key.speclang.*;
 import de.uka.ilkd.key.speclang.DependencyContractImpl;
 import de.uka.ilkd.key.util.LinkedHashMap;
@@ -58,13 +59,18 @@ public class ContractSelectionPanel extends JPanel {
      */
     private boolean grayOutAuxiliaryContracts = false;
 
-
     // -------------------------------------------------------------------------
     // constructors
     // -------------------------------------------------------------------------
 
     /**
      * Creates a contract selection panel containing the specified contracts.
+     *
+     * <p>
+     * The panel lays itself out, builds its scroll pane and list while the receiver is still under
+     * initialization (EISOP initialization check), including passing the under-construction
+     * receiver to its own {@link BoxLayout}; the effects only take place after construction
+     * completes, suppressed with scoped keys.
      */
     @SuppressWarnings({ "method.invocation.invalid",
         "argument.type.incompatible" })
@@ -200,16 +206,28 @@ public class ContractSelectionPanel extends JPanel {
         scrollPane.setViewportView(contractList);
     }
 
-
     // -------------------------------------------------------------------------
     // internal methods
     // -------------------------------------------------------------------------
 
-    private Proof getClosedProof(Contract c) {
+    /**
+     * Derives the plain variant of the given font, falling back to a regular dialog font when the
+     * look and feel has not assigned one yet.
+     *
+     * @param font the base font, may be {@code null}
+     * @return the plain font to use for the contract list entries
+     */
+    private static Font plainFont(@Nullable Font font) {
+        Font base = font == null ? new Font(Font.DIALOG, Font.PLAIN, 12) : font;
+        return base.deriveFont(Font.PLAIN);
+    }
+
+    private @Nullable Proof getClosedProof(Contract c) {
         ImmutableSet<Proof> proofs = services.getSpecificationRepository().getProofs(c);
 
         for (Proof proof : proofs) {
-            if (proof.mgt().getStatus().getProofClosed()) {
+            ProofCorrectnessMgt proofManagement = proof.mgt();
+            if (proofManagement != null && proofManagement.getStatus().getProofClosed()) {
                 return proof;
             }
         }
@@ -224,7 +242,6 @@ public class ContractSelectionPanel extends JPanel {
     public synchronized void addMouseListener(MouseListener ml) {
         contractList.addMouseListener(ml);
     }
-
 
     public void addListSelectionListener(ListSelectionListener lsl) {
         contractList.addListSelectionListener(lsl);
@@ -282,7 +299,6 @@ public class ContractSelectionPanel extends JPanel {
         }
         updateUI();
     }
-
 
     public void setContracts(ImmutableSet<Contract> contracts, String title) {
         setContracts(contracts.toArray(new Contract[contracts.size()]), title);

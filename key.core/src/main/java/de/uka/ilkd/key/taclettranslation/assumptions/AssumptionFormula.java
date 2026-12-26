@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.taclettranslation.assumptions;
 
 import java.util.Collection;
+import java.util.Objects;
 
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.TermServices;

@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.rule.conditions;
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.ProgramElement;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
@@ -95,8 +97,11 @@ public final class StaticMethodCondition extends VariableConditionAdapter {
                 // we are only interested in the signature. The method
                 // must be declared in the static context.
             } else { // no execution context
-                method = mr.method(services, prefixType, mr.getMethodSignature(services, ec),
-                    prefixType);
+                // MethodReference#getMethodSignature tolerates a null execution context (used for
+                // the argument types); the parameter is still declared @NonNull there.
+                @SuppressWarnings("NullAway")
+                ImmutableList<KeYJavaType> signature = mr.getMethodSignature(services, ec);
+                method = mr.method(services, prefixType, signature, prefixType);
             }
             if (method == null) {
                 return false;

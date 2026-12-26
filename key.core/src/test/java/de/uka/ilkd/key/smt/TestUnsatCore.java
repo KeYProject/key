@@ -36,8 +36,6 @@ class TestUnsatCore {
 
         KeYEnvironment<DefaultUserInterfaceControl> env =
             KeYEnvironment.load(testCaseDirectory.resolve("smt/unsatCore.proof"));
-        assertNotNull(env.getLoadedProof());
-        assertTrue(env.getLoadedProof().closed());
         // find the SMT rule app
         Proof p = Objects.requireNonNull(env.getLoadedProof(), "loading must produce a proof");
         assertTrue(p.closed());

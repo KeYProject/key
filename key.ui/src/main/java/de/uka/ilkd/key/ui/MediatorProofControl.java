@@ -21,6 +21,7 @@ import de.uka.ilkd.key.gui.notification.events.GeneralInformationEvent;
 import de.uka.ilkd.key.macros.ProofMacro;
 import de.uka.ilkd.key.proof.*;
 import de.uka.ilkd.key.proof.init.Profile;
+import de.uka.ilkd.key.proof.io.AutoSaver;
 import de.uka.ilkd.key.prover.impl.AutoProvers;
 import de.uka.ilkd.key.rule.Taclet;
 import de.uka.ilkd.key.strategy.StrategyProperties;
@@ -114,9 +115,10 @@ public class MediatorProofControl extends AbstractProofControl {
         if (!autoModeActive.compareAndSet(false, true)) {
             return; // a run is still active or winding down; do not overlap it
         }
-        worker = new AutoModeWorker(proof, goals, ptl);
+        AutoModeWorker newWorker = new AutoModeWorker(proof, goals, ptl);
+        worker = newWorker;
         ui.getMediator().initiateAutoMode(proof, true);
-        worker.execute();
+        newWorker.execute();
     }
 
     /**
@@ -216,8 +218,9 @@ public class MediatorProofControl extends AbstractProofControl {
             }
             applyStrategy.addProverTaskObserver(getDefaultProverTaskListener());
 
-            if (ui.getMediator().getAutoSaver() != null) {
-                applyStrategy.addProverTaskObserver(ui.getMediator().getAutoSaver());
+            AutoSaver saver = ui.getMediator().getAutoSaver();
+            if (saver != null) {
+                applyStrategy.addProverTaskObserver(saver);
             }
         }
 
@@ -250,9 +253,11 @@ public class MediatorProofControl extends AbstractProofControl {
                 // finished (the prover holds its own monitor for the whole run); this guard just
                 // avoids an EDT NullPointerException in the narrow assignment race.
                 if (info != null) {
-                    emitInteractiveAutoMode(initialGoals, proof, info);
-                    if (info.getException() != null) {
-                        notifyException(info.getException());
+                    ProofSearchInformation<Goal> runInfo = info;
+                    emitInteractiveAutoMode(initialGoals, proof, runInfo);
+                    Throwable runException = runInfo.getException();
+                    if (runException != null) {
+                        notifyException(runException);
                     }
                 }
             }
@@ -272,6 +277,9 @@ public class MediatorProofControl extends AbstractProofControl {
         protected ProofSearchInformation<Goal> doInBackground() {
             backgroundStarted = true;
             try {
+                // STOPMODE_OPTIONS_KEY is registered in StrategyProperties' DEFAULT_MAP and copied
+                // into every instance, so getProperty can never return null here
+                @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
                 boolean stopMode =
                     proof.getSettings().getStrategySettings().getActiveStrategyProperties()
                             .getProperty(StrategyProperties.STOPMODE_OPTIONS_KEY)

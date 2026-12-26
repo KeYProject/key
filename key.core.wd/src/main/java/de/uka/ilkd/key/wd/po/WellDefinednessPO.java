@@ -80,6 +80,10 @@ public class WellDefinednessPO extends AbstractPO implements ContractPO {
 
     private static Function createAnonHeap(LocationVariable heap, Services services) {
         final HeapLDT heapLDT = services.getTypeConverter().getHeapLDT();
+        if (heapLDT == null) {
+            throw new NullPointerException(
+                "No heap type defined in the services type converter.");
+        }
         final Name anonHeapName =
             new Name(services.getTermBuilder().newName("anon_" + heap.toString()));
         final Function anonHeap = new JFunction(anonHeapName, heapLDT.targetSort());
@@ -200,7 +204,12 @@ public class WellDefinednessPO extends AbstractPO implements ContractPO {
      * @param vars variables to be used in the check
      */
     private void register(Variables vars, Services proofServices) {
-        register((Function) vars.anonHeap.op(), proofServices);
+        final JTerm anonHeap = vars.anonHeap;
+        if (anonHeap == null) {
+            throw new NullPointerException(
+                "No anonymous heap for the well-definedness proof obligation.");
+        }
+        register((Function) anonHeap.op(), proofServices);
         register(vars.self, proofServices);
         register(vars.result, proofServices);
         register(vars.exception, proofServices);
@@ -243,6 +252,12 @@ public class WellDefinednessPO extends AbstractPO implements ContractPO {
         assert proofConfig == null;
 
         final Services proofServices = postInit();
+        final TermBuilder termBuilder = tb;
+        final InitConfig config = proofConfig;
+        if (termBuilder == null || config == null) {
+            throw new NullPointerException(
+                "Proof configuration was not initialised for the well-definedness proof obligation.");
+        }
 
         final Variables vars = buildVariables(check, proofServices);
 
@@ -250,26 +265,35 @@ public class WellDefinednessPO extends AbstractPO implements ContractPO {
         final POTerms po = check.replace(check.createPOTerms(), vars);
         final TermAndFunc preCond =
             check.getPre(po.pre(), vars.self, vars.heap, vars.params, proofServices);
-        final JTerm wdPre = tb.wd(preCond.term());
-        final JTerm wdModifiable = tb.wd(po.modifiable());
-        final JTerm wdRest = tb.and(tb.wd(po.rest()));
+        final JTerm wdPre = termBuilder.wd(preCond.term());
+        final JTerm wdModifiable = termBuilder.wd(po.modifiable());
+        final JTerm wdRest = termBuilder.and(termBuilder.wd(po.rest()));
         register(preCond.func(), proofServices);
-        mbyAtPre = preCond.func() != null ? check.replace(tb.func(preCond.func()), vars) : null;
+        mbyAtPre = preCond.func() != null
+                ? check.replace(termBuilder.func(preCond.func()), vars)
+                : null;
         final JTerm post = check.getPost(po.post(), vars.result, proofServices);
         final JTerm pre = preCond.term();
         final JTerm updates =
             check.getUpdates(po.modifiable(), vars.heap, vars.heapAtPre, vars.anonHeap,
                 proofServices);
-        final JTerm wfAnon = tb.wellFormed(vars.anonHeap);
-        final JTerm uPost =
-            check instanceof ClassWellDefinedness ? tb.tt() : tb.apply(updates, tb.wd(post));
-        final JTerm imp = tb.imp(tb.and(pre, wfAnon), tb.and(wdModifiable, wdRest, uPost));
-        final JTerm poTerms = tb.and(wdPre, imp);
+        final JTerm anonHeap = vars.anonHeap;
+        if (anonHeap == null) {
+            throw new NullPointerException(
+                "No anonymous heap for the well-definedness proof obligation.");
+        }
+        final JTerm wfAnon = termBuilder.wellFormed(anonHeap);
+        final JTerm uPost = check instanceof ClassWellDefinedness ? termBuilder.tt()
+                : termBuilder.apply(updates, termBuilder.wd(post));
+        final JTerm imp =
+            termBuilder.imp(termBuilder.and(pre, wfAnon), termBuilder.and(wdModifiable, wdRest,
+                uPost));
+        final JTerm poTerms = termBuilder.and(wdPre, imp);
         assignPOTerms(poTerms);
         // add axioms
-        collectClassAxioms(getKJT(), proofConfig);
+        collectClassAxioms(getKJT(), config);
 
-        generateDynamicTaclets(proofConfig);
+        generateDynamicTaclets(config);
     }
 
     private Services postInit() {
@@ -295,7 +319,12 @@ public class WellDefinednessPO extends AbstractPO implements ContractPO {
 
     @Override
     public JTerm getMbyAtPre() {
-        return this.mbyAtPre;
+        final JTerm mbyAtPreTerm = this.mbyAtPre;
+        if (mbyAtPreTerm == null) {
+            throw new NullPointerException(
+                "No measured-by-at-pre term for the well-definedness proof obligation.");
+        }
+        return mbyAtPreTerm;
     }
 
     /**

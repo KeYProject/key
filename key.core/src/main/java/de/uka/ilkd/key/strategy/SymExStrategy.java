@@ -5,6 +5,8 @@
 package de.uka.ilkd.key.strategy;
 
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.proof.Goal;
 import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.prover.impl.ParallelProver;
@@ -43,6 +45,9 @@ public class SymExStrategy extends JavaAbstractFeatureStrategy implements Compon
     private final Feature costComputationF;
     private final Feature instantiationF;
 
+    // the constructor only calls helper methods that fill its own caches; the EISOP
+    // initialization check cannot model them, so the calls are suppressed
+    @SuppressWarnings({ "initialization.method.invocation.invalid" })
     public SymExStrategy(Proof proof, StrategyProperties strategyProperties) {
         super(proof);
 

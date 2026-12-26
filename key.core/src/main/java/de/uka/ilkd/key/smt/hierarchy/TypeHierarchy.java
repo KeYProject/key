@@ -46,6 +46,9 @@ public class TypeHierarchy {
      */
     private final Services services;
 
+    // the constructor only adds the sorts to its own caches, which the EISOP initialization
+    // check cannot model
+    @SuppressWarnings("method.invocation.invalid")
     public TypeHierarchy(Services services) {
         this.services = services;
 
@@ -55,7 +58,7 @@ public class TypeHierarchy {
         // Find all sorts
         for (var sort : services.getNamespaces().sorts().allElements()) {
             // don't add the null sort
-            if (!sort.equals(services.getTypeConverter().getHeapLDT().getNull().sort())) {
+            if (!sort.equals(nullSort)) {
                 addSort(sort);
                 sortList.add(sort);
 

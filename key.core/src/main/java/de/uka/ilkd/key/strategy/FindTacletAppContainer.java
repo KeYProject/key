@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.strategy;
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.op.UpdateApplication;
 import de.uka.ilkd.key.proof.Goal;
@@ -73,9 +75,13 @@ public class FindTacletAppContainer extends TacletAppContainer {
         super(app, ageFreeCost, ageFreeCostIsRegular, cost, age);
         applicationPosition = pio;
 
-        final FormulaTag posTag = goal.getFormulaTagManager().getTagForPos(pio.topLevel());
-        assert posTag != null : "No formula tag found for " + pio;
-        positionTag = posTag;
+        // the message must stay lazy: it pretty-prints the whole position, and this constructor
+        // runs for every candidate rule application (it cost more than the prover itself)
+        final FormulaTag tag = goal.getFormulaTagManager().getTagForPos(pio.topLevel());
+        if (tag == null) {
+            throw new NullPointerException("No formula tag found for " + pio);
+        }
+        positionTag = tag;
     }
 
     /**

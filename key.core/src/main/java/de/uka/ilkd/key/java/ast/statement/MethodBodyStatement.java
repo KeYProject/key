@@ -120,7 +120,7 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
     public MethodBodyStatement(ExtList list, MethodBodyStatement original) {
         this(list);
         if (original.method != null
-                && original.methodReference.getName().equals(methodReference.getName())
+                && Objects.equals(original.methodReference.getName(), methodReference.getName())
                 && Objects.equals(original.bodySource.getKeYJavaType(),
                     bodySource.getKeYJavaType())) {
             this.method = original.method;
@@ -152,9 +152,9 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
             }
         }
 
-        checkOnlyProgramVarsAsArguments(args);
         this.methodReference =
             new MethodReference(args, method.getProgramElementName(), newContext);
+        checkOnlyProgramVarsAsArguments(args);
     }
 
     public MethodBodyStatement(PositionInfo pi, List<Comment> c,
@@ -170,7 +170,9 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
     }
 
 
-    private void checkOnlyProgramVarsAsArguments(ImmutableList<? extends Expression> arguments) {
+    /** Checks the arguments of a method body statement; static as it reads no instance state. */
+    private static void checkOnlyProgramVarsAsArguments(
+            ImmutableList<? extends Expression> arguments) {
         for (int i = 0, sz = arguments.size(); i < sz; i++) {
             final Expression argument = arguments.get(i);
             if (!((argument instanceof LocationVariable locVar

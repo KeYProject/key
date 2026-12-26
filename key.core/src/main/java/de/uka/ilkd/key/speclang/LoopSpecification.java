@@ -255,7 +255,7 @@ public interface LoopSpecification extends SpecificationElement {
      * @param modifiable the new modifiable clauses.
      * @param freeModifiable the new free modifiable clauses.
      * @param infFlowSpecs the new information flow specification elements.
-     * @param variant the new loop variant.
+     * @param variant the new loop variant (may be null, e.g. if the loop has no variant).
      * @return The configured loop specification.
      */
     LoopSpecification configurate(

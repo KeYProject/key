@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.java.ast;
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.java.ast.reference.PackageReference;
 import de.uka.ilkd.key.java.ast.reference.PackageReferenceContainer;
 import de.uka.ilkd.key.java.visitor.Visitor;
@@ -46,7 +48,7 @@ public class PackageSpecification extends JavaNonTerminalProgramElement
 
 
     public SourceElement getLastElement() {
-        return reference;
+        return (reference == null) ? this : reference;
     }
 
 

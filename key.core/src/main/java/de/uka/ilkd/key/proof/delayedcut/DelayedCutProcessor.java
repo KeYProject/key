@@ -7,6 +7,7 @@ package de.uka.ilkd.key.proof.delayedcut;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.*;
@@ -153,6 +154,17 @@ public class DelayedCutProcessor implements Runnable {
         return delayedCut;
     }
 
+    /**
+     * Applies the delayed-cut rule at the node of the given delayed cut object.
+     *
+     * @param cut The delayed cut data object.
+     * @return The two goals resulting from the cut application.
+     *         <p>
+     *         The delayed-cut preprocessing stores the cut node as an open goal of the proof; the
+     *         dereference of the (nullable) goal returned by the lookup is suppressed with a scoped
+     *         key.
+     */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private ImmutableList<Goal> cut(DelayedCut cut) {
         Goal goal = find(cut.getProof(), cut.getNode());
 
@@ -220,6 +232,9 @@ public class DelayedCutProcessor implements Runnable {
     /**
      * After applying the cut rule two goal result. The pruned subtree is added to one of these
      * goals. This method finds the the goal.
+     * <p>
+     * The branch label of a cut goal's node is always present; the dereference of the (nullable)
+     * node annotation is suppressed with a scoped key.
      */
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private int getGoalForHiding(ImmutableList<Goal> goals, DelayedCut cut) {
@@ -293,6 +308,10 @@ public class DelayedCutProcessor implements Runnable {
      * @param goal
      * @param app
      * @return
+     *         <p>
+     *         The instantiation of a schema variable of a checked taclet application is always
+     *         present;
+     *         the dereference of the (nullable) instantiation is suppressed with a scoped key.
      */
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private LinkedList<Goal> apply(Goal goal, @Nullable RuleApp app, TermServices services) {
@@ -311,9 +330,9 @@ public class DelayedCutProcessor implements Runnable {
         ImmutableList<Goal> childs = goal.apply(Objects.requireNonNull(app));
 
         // if the rule is a SMT rule, <code>childs</code> can be null.
-        // if(childs == null){
-        // return goals;
-        // }
+        if (childs == null) {
+            return goals;
+        }
         for (Goal child : childs) {
             goals.addFirst(child);
         }
@@ -407,21 +426,23 @@ public class DelayedCutProcessor implements Runnable {
 
     private @Nullable PosInOccurrence translate(NodeGoalPair pair, TermServices services) {
         RuleApp oldRuleApp = pair.node.getAppliedRuleApp();
-        if (oldRuleApp == null || oldRuleApp.posInOccurrence() == null) {
+        PosInOccurrence oldPos = oldRuleApp == null ? null : oldRuleApp.posInOccurrence();
+        if (oldPos == null) {
             return null;
         }
         int formulaNumber =
-            pair.node.sequent().formulaNumberInSequent(oldRuleApp.posInOccurrence().isInAntec(),
-                oldRuleApp.posInOccurrence().sequentFormula());
-        return PosInOccurrence.findInSequent(pair.goal.sequent(),
-            formulaNumber,
-            oldRuleApp.posInOccurrence().posInTerm());
+            pair.node.sequent().formulaNumberInSequent(oldPos.isInAntec(), oldPos.sequentFormula());
+        return PosInOccurrence.findInSequent(pair.goal.sequent(), formulaNumber,
+            oldPos.posInTerm());
     }
 
     /**
      * Used for rebuilding the tree: Joins the node of the old sub trees and the corresponding goals
      * in the new tree to one object. Return by reference: both <code>pairs</code> and
      * <code>openLeaves</code> are manipulated.
+     * <p>
+     * The number of iterator steps and the number of goals are kept in sync by the caller; the
+     * dereference of the (nullable) polled goal is suppressed with a scoped key.
      */
     @SuppressWarnings("dereference.of.nullable")
     private int add(LinkedList<NodeGoalPair> pairs, LinkedList<NodeGoalPair> openLeaves,
@@ -450,6 +471,9 @@ public class DelayedCutProcessor implements Runnable {
 
     /**
      * This function uncovers the decision predicate that is hidden after applying the cut rule.
+     * <p>
+     * The application of the hide rule on an uncovered goal always yields a goal; the dereference
+     * of the (nullable) application result is suppressed with a scoped key.
      */
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private void uncoverDecisionPredicate(DelayedCut cut, List<NodeGoalPair> openLeaves) {

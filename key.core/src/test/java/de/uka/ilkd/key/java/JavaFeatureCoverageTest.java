@@ -11,6 +11,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -57,7 +58,7 @@ public class JavaFeatureCoverageTest {
                     () -> {
                         Throwable error = tryLoad(dir);
                         if (error != null) {
-                            fail("Regression: the Java feature '" + dir.getFileName()
+                            fail("Regression: the Java feature '" + dirName(dir)
                                 + "' no longer parses, although it is listed as supported. "
                                 + "If dropping it is intended, move it to 'coverage/rejected/' and update "
                                 + "the Java Coverage documentation table. Load error: "
@@ -78,7 +79,7 @@ public class JavaFeatureCoverageTest {
                     () -> {
                         Throwable error = tryLoad(dir);
                         if (error == null) {
-                            fail("'" + dir.getFileName()
+                            fail("'" + dirName(dir)
                                 + "' is now supported and the test should be "
                                 + "modified to reflect the new addition: move it from 'coverage/rejected/' "
                                 + "to 'coverage/supported/' and update the Java Coverage documentation "

@@ -17,7 +17,7 @@ import org.jspecify.annotations.Nullable;
  * @param <T1> type of first element
  * @param <T2> type of second element
  */
-public class Pair<T1, T2> {
+public class Pair<T1 extends @Nullable Object, T2 extends @Nullable Object> {
     /**
      * First element.
      */
@@ -70,7 +70,10 @@ public class Pair<T1, T2> {
      *
      * @throws IllegalArgumentException if it contains duplicate first entries
      */
-    public static <S, T> Map<S, T> toMap(Collection<Pair<S, T>> pairs) {
+    @SuppressWarnings("argument.type.incompatible") // JDK collections accept null keys/elements
+
+    public static <S extends @Nullable Object, T extends @Nullable Object> Map<S, T> toMap(
+            Collection<Pair<S, T>> pairs) {
         Map<S, T> res = new java.util.LinkedHashMap<>();
         for (Pair<S, T> p : pairs) {
             if (res.containsKey(p.first)) {
@@ -85,7 +88,10 @@ public class Pair<T1, T2> {
     /**
      * Returns the set of first entries from a collection of pairs.
      */
-    public static <S, T> Set<S> getFirstSet(Collection<Pair<S, T>> pairs) {
+    @SuppressWarnings("argument.type.incompatible") // JDK collections accept null keys/elements
+
+    public static <S extends @Nullable Object, T extends @Nullable Object> Set<S> getFirstSet(
+            Collection<Pair<S, T>> pairs) {
         Set<S> res = new java.util.HashSet<>();
         for (Pair<S, T> p : pairs) {
             res.add(p.first);
@@ -96,7 +102,10 @@ public class Pair<T1, T2> {
     /**
      * Returns the set of second entries from a collection of pairs.
      */
-    public static <S, T> Set<T> getSecondSet(Collection<Pair<S, T>> pairs) {
+    @SuppressWarnings("argument.type.incompatible") // JDK collections accept null keys/elements
+
+    public static <S extends @Nullable Object, T extends @Nullable Object> Set<T> getSecondSet(
+            Collection<Pair<S, T>> pairs) {
         Set<T> res = new java.util.HashSet<>();
         for (Pair<S, T> p : pairs) {
             res.add(p.second);

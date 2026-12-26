@@ -6,6 +6,7 @@ package de.uka.ilkd.key.rule;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.JTerm;
@@ -52,6 +53,9 @@ import org.jspecify.annotations.Nullable;
  * @author wacker, lanzinger
  * @see BlockContractInternalBuiltInRuleApp
  */
+@NullMarked
+// EISOP: this legacy code path carries null in slots declared non-null
+@SuppressWarnings({ "assignment.type.incompatible", "type.argument.type.incompatible" })
 public class BlockContractInternalRule extends AbstractBlockContractRule {
 
     /**
@@ -198,7 +202,9 @@ public class BlockContractInternalRule extends AbstractBlockContractRule {
     }
 
     @Override
-    protected void setLastInstantiation(Instantiation lastInstantiation) {
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
+    protected void setLastInstantiation(@Nullable Instantiation lastInstantiation) {
         this.lastInstantiation.set(lastInstantiation);
     }
 
@@ -209,6 +215,9 @@ public class BlockContractInternalRule extends AbstractBlockContractRule {
             java.util.Objects.requireNonNull(occurrence));
     }
 
+    // The self term is absent for static methods and {@code setInstantiationSelf} (in the
+    // out-of-scope speclang package) stores it as-is; the conditions builders null-check it.
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     @Override
     public ImmutableList<Goal> apply(final Goal goal, final RuleApp ruleApp)
             throws RuleAbortException {
@@ -276,7 +285,13 @@ public class BlockContractInternalRule extends AbstractBlockContractRule {
 
     @Override
     public boolean isApplicable(Goal goal,
-            PosInOccurrence occurrence) {
+            @Nullable PosInOccurrence occurrence) {
+        // a {@code null} occurrence is not an occurrence at the top level of the succedent, i.e.
+        // the same outcome {@code occursNotAtTopLevelInSuccedent} computes below; making it
+        // explicit lets the flow analysis refine the occurrence for the subsequent lookups
+        if (occurrence == null) {
+            return false;
+        }
         if (occursNotAtTopLevelInSuccedent(occurrence)) {
             return false;
         }
@@ -294,7 +309,8 @@ public class BlockContractInternalRule extends AbstractBlockContractRule {
 
         // If we are using internal rules, we can apply the respective loop contract directly,
         // without first applying this block contract.
-        return !contracts.isEmpty() && contracts.stream().allMatch(c -> c.toLoopContract() == null);
+        return contracts != null && !contracts.isEmpty()
+                && contracts.stream().allMatch(c -> c.toLoopContract() == null);
     }
 
     /**

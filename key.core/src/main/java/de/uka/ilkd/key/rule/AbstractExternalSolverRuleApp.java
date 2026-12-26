@@ -28,7 +28,8 @@ public abstract class AbstractExternalSolverRuleApp<T extends ExternalSolverRule
      * Creates a new AbstractExternalSolverRuleApp,
      *
      * @param rule the ExternalSolverRule to apply
-     * @param pio the position in the term to apply the rule to
+     * @param pio the position in the term to apply the rule to, or {@code null} for rules that are
+     *        not tied to a term position (e.g. SMT-generated rules)
      * @param unsatCore an unsat core consisting of the formulas that are needed to prove the goal
      *        (optional null)
      * @param successfulSolverName the name of the solver used to find the proof

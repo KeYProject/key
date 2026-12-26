@@ -25,7 +25,8 @@ public class LemmataAutoModeOptions {
     private static final String PROOF_POSTFIX = ".key.proof";
 
     /**
-     * The path of the file containing the rules that should be proven.
+     * The path of the file containing the rules that should be proven. May be {@code null} if
+     * {@code --jr-rules} is not given.
      */
     @CommandLine.Option(names = "--jr-rules", paramLabel = "FILE")
     private @Nullable Path pathOfRuleFile;
@@ -68,7 +69,6 @@ public class LemmataAutoModeOptions {
         description = "read definitions from given file")
     public @Nullable Path signature = null;
 
-
     private final Collection<String> filesForAxioms = new LinkedList<>();
 
     /**
@@ -78,9 +78,25 @@ public class LemmataAutoModeOptions {
     private final Path homePath;
 
     public LemmataAutoModeOptions() {
-        this(KeYConstants.INTERNAL_VERSION, PathConfig.currentPaths.keyConfigDir);
+        this(KeYConstants.INTERNAL_VERSION, getKeyConfigDir());
     }
 
+    private static Path getKeyConfigDir() {
+        PathConfig.KeyPaths paths = PathConfig.currentPaths;
+        if (paths == null) {
+            // PathConfig is initialized during KeY startup; a missing instance here is an
+            // inconsistent state in which the previous code crashed with an NPE
+            throw new NullPointerException("PathConfig is not initialized.");
+        }
+        return paths.keyConfigDir;
+    }
+
+    /**
+     * {@code checkForValidity()} operates on {@code this} while the receiver is still under
+     * initialization (EISOP initialization check); it only reads the just-assigned options
+     * fields to validate them, suppressed with a scoped key.
+     */
+    @SuppressWarnings("nullness:method.invocation.invalid")
     public LemmataAutoModeOptions(String internalVersion, Path homePath) {
         this.internalVersion = internalVersion;
         this.homePath = homePath;
@@ -151,6 +167,5 @@ public class LemmataAutoModeOptions {
     public Collection<String> getFilesForAxioms() {
         return filesForAxioms;
     }
-
 
 }

@@ -59,7 +59,6 @@ public class WDLoadDialogOptionPanel implements KeYGuiExtension, KeYGuiExtension
                 Farhad Mehta, and Arsenii Rudich.
                 """;
 
-
         private static final String DESCRIPTION_Y_WD_SEMANTIC = """
                 Complete and along the lines of classical logic, where the
                 order of terms/formulas is irrelevant. This operator is not as
@@ -70,7 +69,12 @@ public class WDLoadDialogOptionPanel implements KeYGuiExtension, KeYGuiExtension
                 """;
 
         public WDLoadDialogOptionPanelImpl() {
-            lblHeader.setFont(lblHeader.getFont().deriveFont(Font.BOLD));
+            Font font = lblHeader.getFont();
+            if (font == null) {
+                // a realized label always carries a font
+                throw new NullPointerException("No label font available.");
+            }
+            lblHeader.setFont(font.deriveFont(Font.BOLD));
 
             rdbWDL.setToolTipText(DESCRIPTION_L_WD_SEMANTIC);
             rdbWDD.setToolTipText(DESCRIPTION_D_WD_SEMANTIC);

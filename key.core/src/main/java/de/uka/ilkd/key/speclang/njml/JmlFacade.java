@@ -64,6 +64,8 @@ public final class JmlFacade {
      * Creates a JML lexer for the given string with position. The position information of the lexer
      * is changed accordingly.
      */
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
     public static @NonNull JmlLexer createLexer(@NonNull PositionedString ps) {
         URI fileUri = ps.getLocation().getFileUri();
         CharStream result = CharStreams.fromString(ps.text,

@@ -17,7 +17,6 @@ import de.uka.ilkd.key.proof.runallproofs.proofcollection.TestFile;
 
 import org.key_project.util.java.IOUtil;
 
-import org.junit.jupiter.api.Assertions;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -104,17 +103,16 @@ public class GenerateUnitTestsUtil {
         var statisticsFile =
             Objects.requireNonNull(settings.getStatisticsFile(), "statistics file");
         vars.put("statisticsFile",
-            settings.getStatisticsFile().getStatisticsFile().getAbsolutePath()
-                    .replaceAll("\\\\", "/"));
+            statisticsFile.getStatisticsFile().getAbsolutePath().replaceAll("\\\\", "/"));
         vars.put("name", name);
         vars.put("reloadEnabled", String.valueOf(settings.reloadEnabled()));
         vars.put("tempDir", settings.getTempDir().getAbsolutePath()
                 .replaceAll("\\\\", "/"));
 
         vars.put("globalSettings", settings.getGlobalKeYSettings().replace("\n", "\\n"));
-        vars.put("localSettings",
-            (settings.getLocalKeYSettings() == null ? "" : settings.getLocalKeYSettings())
-                    .replace("\n", "\\n"));
+        String localSettings = settings.getLocalKeYSettings();
+        localSettings = localSettings == null ? "" : localSettings;
+        vars.put("localSettings", localSettings.replace("\n", "\\n"));
 
         vars.put("timeout", "");
 

@@ -8,9 +8,11 @@ import java.io.File;
 import java.nio.file.Paths;
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.transformations.pipeline.PipelineConstants;
+import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.proof.ProofAggregate;
 import de.uka.ilkd.key.util.HelperClassForTests;
 
@@ -28,6 +30,8 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * This class tests several methods of the JavaInfo class
  */
+// The fixtures are assigned in @BeforeAll; the Initialization Checker cannot see that lifecycle.
+@SuppressWarnings("initialization.static.field.uninitialized")
 public class TestJavaInfo {
 
     public static final String testfile = HelperClassForTests.TESTCASE_DIRECTORY + File.separator

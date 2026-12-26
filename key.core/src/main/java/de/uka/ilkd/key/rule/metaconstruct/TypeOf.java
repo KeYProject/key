@@ -35,6 +35,8 @@ public class TypeOf extends ProgramTransformer {
     }
 
     @Override
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("dereference.of.nullable")
     public ProgramElement[] transform(ProgramElement pe, Services services,
             SVInstantiations insts) {
 

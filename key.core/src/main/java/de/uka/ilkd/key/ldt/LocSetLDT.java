@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.ldt;
 
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.abstraction.Type;
@@ -81,13 +82,14 @@ public final class LocSetLDT extends LDT {
                 "LocSetLDT: sort 'Field' not found")))));
     }
 
-    private Function getInstantiatedFunction(String name, Services services,
-            ImmutableList<GenericArgument> args) {
+    private Function getInstantiatedFunction(@UnderInitialization LocSetLDT this, String name,
+            Services services, ImmutableList<GenericArgument> args) {
         return ParametricFunctionInstance.get(addParametricFunction(services, name), args,
             services);
     }
 
-    private Function getInstantiatedFunction(String name, Services services) {
+    private Function getInstantiatedFunction(@UnderInitialization LocSetLDT this, String name,
+            Services services) {
         return getInstantiatedFunction(
             name,
             services,

@@ -9,10 +9,11 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.DefaultUserInterfaceControl;
 import de.uka.ilkd.key.control.KeYEnvironment;
-import de.uka.ilkd.key.nparser.KeyAst;
+import de.uka.ilkd.key.nparser.KeyAst.ProofScript;
 import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.proof.io.AbstractProblemLoader.ReplayResult;
 import de.uka.ilkd.key.proof.io.ProblemLoaderException;
@@ -85,6 +86,7 @@ public class TestFile implements Serializable {
         return ret;
     }
 
+    @SuppressWarnings("method.invocation.invalid") // validates the key file while constructing
     protected TestFile(TestProperty testProperty, String path, ProofCollectionSettings settings)
             throws IOException {
         this.path = path;
@@ -278,7 +280,7 @@ public class TestFile implements Serializable {
      * want to use a different strategy.
      */
     protected void autoMode(KeYEnvironment<DefaultUserInterfaceControl> env, Proof loadedProof,
-            KeyAst.ProofScript script) throws Exception {
+            @Nullable ProofScript script) throws Exception {
         // Run KeY prover.
         if (script == null) {
             // auto mode
@@ -295,7 +297,11 @@ public class TestFile implements Serializable {
     /*
      * has resemblances with KeYEnvironment.load ...
      */
-    private Pair<KeYEnvironment<DefaultUserInterfaceControl>, KeyAst.ProofScript> load(Path keyFile)
+    // Pair's type parameters cannot be @Nullable, but getProofScript() is @Nullable (auto-mode
+    // runs have no proof script); callers null-check the second component.
+    @SuppressWarnings("NullAway")
+    private Pair<KeYEnvironment<DefaultUserInterfaceControl>, @Nullable ProofScript> load(
+            Path keyFile)
             throws ProblemLoaderException {
         KeYEnvironment<DefaultUserInterfaceControl> env = KeYEnvironment.load(keyFile);
         return new Pair<>(env, env.getProofScript());

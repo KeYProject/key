@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.nparser;
 
 import java.nio.file.Paths;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.java.Services;
@@ -56,8 +57,7 @@ public class Issue3452Test {
             System.err.println("Unexpected load success");
         });
 
-        assertThat(exception.getMessage())
-                .startsWith("Load failed");
+        assertThat(exception).hasMessageStartingWith("Load failed");
         // .startsWithIgnoringCase("Heap used in a `no_state` method.");
     }
 }

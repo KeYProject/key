@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.rule;
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.logic.*;
 
 import org.key_project.logic.ChoiceExpr;
@@ -98,6 +100,14 @@ public abstract class FindTaclet extends Taclet {
 
     /**
      * @return Set of schemavariables of the if and the (optional) find part
+     *         <p>
+     *         The field is {@code @Nullable} only because it is lazily built; once non-null it is
+     *         never
+     *         cleared, so the difference from the {@code @NonNull} result is suppressed with a
+     *         scoped key.
+     *         During the (single-threaded) lazy build, the accumulator under construction is still
+     *         {@code null} when it is extended; those dereferences are suppressed with a scoped
+     *         key.
      */
     @SuppressWarnings({ "return.type.incompatible", "dereference.of.nullable" })
     public ImmutableSet<SchemaVariable> getAssumesAndFindVariables() {

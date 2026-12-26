@@ -46,6 +46,9 @@ class AdditionalRulesStrategy extends FilterStrategy {
     private final List<Pair<String, RuleAppCost>> additionalRules;
     private final boolean exclusive;
 
+    // the constructor only calls helper methods that fill its own caches; the EISOP
+    // initialization check cannot model them, so the calls are suppressed
+    @SuppressWarnings({ "initialization.method.invocation.invalid" })
     public AdditionalRulesStrategy(Strategy<Goal> delegate, String additionalRules,
             boolean exclusive) {
         super(delegate);

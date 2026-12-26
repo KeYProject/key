@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.logic.op;
 
 import java.util.ArrayList;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.*;
 import de.uka.ilkd.key.java.ast.*;
@@ -140,6 +141,11 @@ public final class ProgramSV extends JOperatorSV
         return 0;
     }
 
+    /**
+     * The overridden declaration requires a non-null return type, but this implementation may
+     * legitimately return {@code null}; the difference is suppressed with a scoped key.
+     */
+    @SuppressWarnings("override.return.invalid")
     @Override
     public @Nullable Expression getExpressionAt(int index) {
         return null;
@@ -172,12 +178,12 @@ public final class ProgramSV extends JOperatorSV
 
     @Override
     public ImmutableList<Expression> getUpdates() {
-        return null;
+        return ImmutableList.nil();
     }
 
     @Override
     public ImmutableList<LoopInitializer> getInits() {
-        return null;
+        return ImmutableList.nil();
     }
 
     @Override
@@ -332,6 +338,8 @@ public final class ProgramSV extends JOperatorSV
         if (match == null) {
             return false;
         }
+        // the execution context may be absent (e.g. matching outside an enclosing program);
+        // canStandFor does not require it
         return ((ProgramSVSort) sort()).canStandFor(match, ec, services);
     }
 
@@ -360,11 +368,12 @@ public final class ProgramSV extends JOperatorSV
                 Objects.requireNonNull(src, "no matched program element"), matchCond,
                 services);
 
-            if (matchCond == null) {
+            if (newMatchCond == null) {
                 // FAILED due to incompatibility with already found matchings
                 // (e.g. generic sorts)
                 return null;
             }
+            matchCond = newMatchCond;
         } else {
             LOGGER.debug("Match failed: Former match of "
                 + " SchemaVariable incompatible with " + " the current match.");
@@ -375,6 +384,8 @@ public final class ProgramSV extends JOperatorSV
     }
 
     @Override
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" }) // null means "not applicable"
+                                                                  // here
     public MethodDeclaration getMethodDeclaration() {
         return null;
     }
@@ -476,7 +487,7 @@ public final class ProgramSV extends JOperatorSV
 
     @Override
     public ImmutableList<ParameterDeclaration> getParameters() {
-        return null;
+        return ImmutableList.nil();
     }
 
     @Override
@@ -511,12 +522,12 @@ public final class ProgramSV extends JOperatorSV
 
     @Override
     public ImmutableList<Modifier> getModifiers() {
-        return null;
+        return ImmutableList.nil();
     }
 
     @Override
     public ImmutableList<KeYJavaType> getParamTypes() {
-        return null;
+        return ImmutableList.nil();
     }
 
     @Override

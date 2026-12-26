@@ -7,6 +7,7 @@ package de.uka.ilkd.key.ui;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.AbstractUserInterfaceControl;
 import de.uka.ilkd.key.control.RuleCompletionHandler;
@@ -17,6 +18,7 @@ import de.uka.ilkd.key.informationflow.macros.StartSideProofMacro;
 import de.uka.ilkd.key.macros.ProofMacro;
 import de.uka.ilkd.key.macros.ProofMacroFinishedInfo;
 import de.uka.ilkd.key.macros.SkipMacro;
+import de.uka.ilkd.key.proof.Node;
 import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.proof.ProofAggregate;
 import de.uka.ilkd.key.proof.event.ProofDisposedEvent;
@@ -43,7 +45,6 @@ import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-
 /**
  * Provides a basic implementation of {@link UserInterfaceControl} for user interfaces in which a
  * {@link KeYMediator} is available.
@@ -57,6 +58,13 @@ public abstract class AbstractMediatorUserInterfaceControl extends AbstractUserI
         LoggerFactory.getLogger(AbstractMediatorUserInterfaceControl.class);
     private boolean saveOnly = false;
 
+    /**
+     * {@code createProofControl()} is invoked on {@code this} while the receiver is still under
+     * initialization (EISOP initialization check); it only constructs the proof control bound to
+     * this instance, which is not used before construction completes, suppressed with a scoped
+     * key.
+     */
+    @SuppressWarnings("method.invocation.invalid")
     private final MediatorProofControl proofControl = createProofControl();
 
     private ProofMacro autoMacro = new SkipMacro();
@@ -128,9 +136,12 @@ public abstract class AbstractMediatorUserInterfaceControl extends AbstractUserI
     public boolean applyMacro() {
         assert macroChosen();
         final ProofMacro macro = getMacro();
-        if (macro.canApplyTo(getMediator().getSelectedNode(), null)) {
+        // applying a macro requires a selected node and proof (per the {@code ProofMacro}
+        // contract "the node (not {@code null})"); without them the macro cannot be applied
+        final Node selectedNode = getMediator().getSelectedNode();
+        final Proof proof = getMediator().getSelectedProof();
+        if (selectedNode != null && proof != null && macro.canApplyTo(selectedNode, null)) {
             LOGGER.debug("[ APPLY " + getMacro().getClass().getSimpleName() + " ]");
-            Proof proof = getMediator().getSelectedProof();
             ProofMacroFinishedInfo info = ProofMacroFinishedInfo.getDefaultInfo(macro, proof);
             ProverTaskListener ptl = this;
             try {
@@ -139,7 +150,7 @@ public abstract class AbstractMediatorUserInterfaceControl extends AbstractUserI
                     new DefaultTaskStartedInfo(TaskStartedInfo.TaskKind.Macro, macro.getName(), 0));
                 synchronized (macro) {
                     // wait for macro to terminate
-                    info = macro.applyTo(this, getMediator().getSelectedNode(), null, ptl);
+                    info = macro.applyTo(this, selectedNode, null, ptl);
                 }
             } catch (InterruptedException ex) {
                 LOGGER.debug("Proof macro has been interrupted:", ex);
@@ -170,11 +181,11 @@ public abstract class AbstractMediatorUserInterfaceControl extends AbstractUserI
                             macroSideProofDisposing(info, initiatingProof, e.getSource());
                         }
 
-                @Override
-                public void proofDisposed(ProofDisposedEvent e) {
-                    // Nothing to do
-                }
-            });
+                        @Override
+                        public void proofDisposed(ProofDisposedEvent e) {
+                            // Nothing to do
+                        }
+                    });
             // stop interface again, because it is activated by the proof
             // change through startProver; the ProofMacroWorker will activate
             // it again at the right time.
@@ -202,8 +213,7 @@ public abstract class AbstractMediatorUserInterfaceControl extends AbstractUserI
                     getMediator().getSelectionModel().setSelectedNode(root);
                 }
             } else {
-                getMediator().getSelectionModel()
-                        .setSelectedGoal(initiatingProof.openGoals().head());
+                getMediator().getSelectionModel().setSelectedGoal(originalProof.openGoals().head());
             }
             // go into automode again
             getMediator().stopInterface(true);
@@ -221,8 +231,9 @@ public abstract class AbstractMediatorUserInterfaceControl extends AbstractUserI
         proofName = MiscTools.removeFileExtension(proofName);
         final String filename = MiscTools.toValidFileName(proofName) + ".proof";
         final Path proofFolder;
-        if (proof.getProofFile() != null) {
-            proofFolder = proof.getProofFile().getParent();
+        final Path proofFile = proof.getProofFile();
+        if (proofFile != null) {
+            proofFolder = proofFile.getParent();
         } else { // happens when a Java file is loaded
             proofFolder = ProofIndependentSettings.DEFAULT_INSTANCE.getGeneralSettings()
                     .getLastUsedPathEnsureFolder().toPath();
@@ -232,8 +243,19 @@ public abstract class AbstractMediatorUserInterfaceControl extends AbstractUserI
         final ProofSaver ps = new ProofSaver(proof, toSave.toAbsolutePath(), krm.getSHA1());
         final String errorMsg = ps.save();
         if (errorMsg != null) {
-            reportException(this, null, new IOException(errorMsg));
+            reportSideProofSaveFailure(new IOException(errorMsg));
         }
+    }
+
+    /**
+     * Reports an {@link IOException} from a side-proof save attempt. There is no problem input
+     * available for such failures; {@code reportException} requires one, but the UI
+     * implementations only pass it on to logging and tolerate a {@code null}, suppressed with a
+     * scoped key.
+     */
+    @SuppressWarnings({ "argument.type.incompatible", "NullAway" })
+    private void reportSideProofSaveFailure(Exception e) {
+        reportException(this, null, e);
     }
 
     /**

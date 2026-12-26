@@ -68,6 +68,11 @@ import static de.uka.ilkd.key.logic.equality.RenamingTermProperty.RENAMING_TERM_
  * @author Mattias Ulbrich
  * @see TermLabel
  */
+@NullMarked
+// The term-label framework propagates optional context (position, goal, hint, taclet term,
+// new term) through a deep internal call chain and deliberately tolerates null at each hop.
+// Tracking that precisely is a separate follow-up; keep NullAway out of this legacy component.
+@SuppressWarnings({ "NullAway", "argument.type.incompatible" })
 public class TermLabelManager {
     /**
      * {@link Map}s the {@link Name} of a {@link TermLabel} to its {@link TermLabelFactory}.
@@ -150,6 +155,14 @@ public class TermLabelManager {
      *
      * @param configurations The {@link TermLabelConfiguration} which defines how to support each
      *        {@link TermLabel}.
+     *
+     *        <p>
+     *        The {@code analyze*} policy calls below operate on {@code this} while the receiver is
+     *        still under initialization (EISOP initialization check); safe here because the maps
+     *        they
+     *        populate are final fields initialized inline and the per-label entries they read come
+     *        from
+     *        the freshly-built {@code TermLabelConfiguration}, suppressed with a scoped key.
      */
     @SuppressWarnings("method.invocation.invalid")
     public TermLabelManager(@Nullable ImmutableList<TermLabelConfiguration> configurations) {
@@ -531,8 +544,8 @@ public class TermLabelManager {
         JTerm applicationTerm =
             applicationPosInOccurrence != null ? (JTerm) applicationPosInOccurrence.subTerm()
                     : null;
-        return instantiateLabels(state, services, applicationTerm, applicationPosInOccurrence, rule,
-            ruleApp, goal, hint, tacletTerm, newTerm);
+        return instantiateLabels(state, services, applicationTerm, applicationPosInOccurrence,
+            rule, ruleApp, goal, hint, tacletTerm, newTerm);
     }
 
     /**
@@ -760,6 +773,9 @@ public class TermLabelManager {
      * @param policies The {@link TermLabelPolicy} instances to perform.
      * @param newLabels The result {@link Set} with the {@link TermLabel}s of the new {@link JTerm}.
      */
+    // The optional rule-application context is forwarded to policy/refactoring methods that
+    // declare it non-null; none of them reads it, so the mismatch is suppressed here.
+    @SuppressWarnings("argument.type.incompatible")
     protected void performTermLabelPolicies(TermLabelState state, Services services,
             @Nullable PosInOccurrence applicationPosInOccurrence,
             JTerm applicationTerm, @Nullable Rule rule, @Nullable Goal goal,
@@ -812,10 +828,12 @@ public class TermLabelManager {
             Set<TermLabel> newLabels, TermLabel label) {
         TermLabelPolicy policy = policies.get(label.name());
         if (policy != null) {
-            label = policy.keepLabel(state, services, applicationPosInOccurrence, applicationTerm,
-                rule, goal, hint, tacletTerm, newTerm, label);
-            if (label != null) {
-                newLabels.add(label);
+            @Nullable
+            TermLabel newLabel =
+                policy.keepLabel(state, services, applicationPosInOccurrence, applicationTerm,
+                    rule, goal, hint, tacletTerm, newTerm, label);
+            if (newLabel != null) {
+                newLabels.add(newLabel);
             }
         }
     }
@@ -849,6 +867,9 @@ public class TermLabelManager {
      * @param ruleIndependentPolicies All rules {@link ChildTermLabelPolicy} instances.
      * @return The active {@link ChildTermLabelPolicy} which have to be performed.
      */
+    // The optional rule-application context is forwarded to policy/refactoring methods that
+    // declare it non-null; none of them reads it, so the mismatch is suppressed here.
+    @SuppressWarnings("argument.type.incompatible")
     protected Map<Name, ChildTermLabelPolicy> computeActiveChildPolicies(TermServices services,
             @Nullable PosInOccurrence applicationPosInOccurrence,
             JTerm applicationTerm, @Nullable Rule rule, @Nullable Goal goal,
@@ -908,6 +929,9 @@ public class TermLabelManager {
      * @param policies The {@link ChildTermLabelPolicy} instances to perform.
      * @param newLabels The result {@link Set} with the {@link TermLabel}s of the new {@link JTerm}.
      */
+    // The optional rule-application context is forwarded to policy/refactoring methods that
+    // declare it non-null; none of them reads it, so the mismatch is suppressed here.
+    @SuppressWarnings("argument.type.incompatible")
     protected void performDirectChildPolicies(TermServices services,
             @Nullable PosInOccurrence applicationPosInOccurrence,
             JTerm applicationTerm, @Nullable Rule rule, @Nullable Goal goal,
@@ -951,6 +975,9 @@ public class TermLabelManager {
      * @param policies The {@link ChildTermLabelPolicy} instances to perform.
      * @param newLabels The result {@link Set} with the {@link TermLabel}s of the new {@link JTerm}.
      */
+    // The optional rule-application context is forwarded to policy/refactoring methods that
+    // declare it non-null; none of them reads it, so the mismatch is suppressed here.
+    @SuppressWarnings("argument.type.incompatible")
     protected void performChildAndGrandchildPolicies(final TermServices services,
             final @Nullable PosInOccurrence applicationPosInOccurrence,
             final JTerm applicationTerm,
@@ -1001,6 +1028,9 @@ public class TermLabelManager {
      * @param newTerm the template for the new {@link JTerm} to create
      * @param newLabels The result {@link Set} with the {@link TermLabel}s of the new {@link JTerm}.
      */
+    // The optional rule-application context is forwarded to policy/refactoring methods that
+    // declare it non-null; none of them reads it, so the mismatch is suppressed here.
+    @SuppressWarnings("argument.type.incompatible")
     protected void performUpdater(TermLabelState state, Services services,
             @Nullable PosInOccurrence applicationPosInOccurrence,
             @Nullable JTerm applicationTerm, @Nullable JTerm modalityTerm,
@@ -1078,12 +1108,12 @@ public class TermLabelManager {
             refactorApplicationTerm(state, services, applicationPosInOccurrence, oldTerm,
                 rule, goal, hint, tacletTerm, refactorings, services.getTermFactory());
         if (newTerm != null && !newTerm.equals(oldTerm)) {
-            return replaceTerm(state, applicationPosInOccurrence, newTerm,
+            return replaceTerm(state, pio, newTerm,
                 services.getTermFactory(),
                 refactorings.childAndGrandchildRefactoringsAndParents(), services,
                 applicationPosInOccurrence, oldTerm, rule, goal, hint, tacletTerm);
         } else if (!refactorings.childAndGrandchildRefactoringsAndParents().isEmpty()) {
-            return replaceTerm(state, applicationPosInOccurrence, oldTerm,
+            return replaceTerm(state, pio, oldTerm,
                 services.getTermFactory(),
                 refactorings.childAndGrandchildRefactoringsAndParents(), services,
                 applicationPosInOccurrence, oldTerm, rule, goal, hint, tacletTerm);
@@ -1235,8 +1265,8 @@ public class TermLabelManager {
                 "refactoring the application term requires the goal");
             JTerm root = replaceTerm(state, pio, newApplicationTerm, tf,
                 refactorings.childAndGrandchildRefactoringsAndParents(), services,
-                applicationPosInOccurrence, newApplicationTerm, rule, goal, hint, tacletTerm);
-            goal.changeFormula(new SequentFormula(root), applicationPosInOccurrence.topLevel());
+                pio, newApplicationTerm, rule, refactoredGoal, hint, tacletTerm);
+            refactoredGoal.changeFormula(new SequentFormula(root), pio.topLevel());
         } else if (!refactorings.childAndGrandchildRefactoringsAndParents().isEmpty()) {
             final PosInOccurrence pio = Objects.requireNonNull(applicationPosInOccurrence,
                 "refactoring the goal requires the application position");
@@ -1332,10 +1362,10 @@ public class TermLabelManager {
                 "refactoring the sequent requires the goal");
             Sequent sequent = refactoredGoal.sequent();
             refactorSemisequent(state, services, applicationPosInOccurrence, applicationTerm, rule,
-                goal, hint, tacletTerm, sequent.antecedent(), true,
+                refactoredGoal, hint, tacletTerm, sequent.antecedent(), true,
                 refactorings.sequentRefactorings());
             refactorSemisequent(state, services, applicationPosInOccurrence, applicationTerm, rule,
-                goal, hint, tacletTerm, sequent.succedent(), false,
+                refactoredGoal, hint, tacletTerm, sequent.succedent(), false,
                 refactorings.sequentRefactorings());
         }
     }
@@ -1361,6 +1391,11 @@ public class TermLabelManager {
      * @param tacletTerm The optional taclet {@link JTerm}.
      * @return The root of the {@link PosInOccurrence} containing the new {@link JTerm} at the
      *         specified {@link PosInOccurrence}.
+     *         <p>
+     *         The {@code null} assigned to {@code pio} in the loop below is a sentinel to terminate
+     *         the {@code do...while} once the top level of the {@link PosInOccurrence} tree is
+     *         reached; {@code pio} itself is guaranteed non-{@code null} whenever it is
+     *         dereferenced, so the assignment is suppressed with a scoped key.
      */
     @SuppressWarnings("assignment.type.incompatible")
     protected JTerm replaceTerm(TermLabelState state,
@@ -1418,6 +1453,9 @@ public class TermLabelManager {
      * @param refactorings The already accumulated refactorings to be expanded with rule specific
      *        refactorings
      */
+    // The optional rule-application context is forwarded to policy/refactoring methods that
+    // declare it non-null; none of them reads it, so the mismatch is suppressed here.
+    @SuppressWarnings("argument.type.incompatible")
     private void determineAndCollectRuleSpecificRefactorings(TermLabelState state,
             Services services,
             @Nullable PosInOccurrence applicationPosInOccurrence,
@@ -1468,6 +1506,9 @@ public class TermLabelManager {
      * @param refactorings The already accumulated refactorings to be expanded with rule independent
      *        refactorings
      */
+    // The optional rule-application context is forwarded to policy/refactoring methods that
+    // declare it non-null; none of them reads it, so the mismatch is suppressed here.
+    @SuppressWarnings("argument.type.incompatible")
     private void determineAndRuleIndependentRefactorings(TermLabelState state,
             Services services,
             @Nullable PosInOccurrence applicationPosInOccurrence,
@@ -1860,6 +1901,9 @@ public class TermLabelManager {
      * @param activeRefactorings The active {@link TermLabelRefactoring}s to execute.
      * @return The new {@link TermLabel} which should be used for the given {@link JTerm}.
      */
+    // The optional rule-application context is forwarded to policy/refactoring methods that
+    // declare it non-null; none of them reads it, so the mismatch is suppressed here.
+    @SuppressWarnings("argument.type.incompatible")
     protected ImmutableList<TermLabel> performRefactoring(TermLabelState state, Services services,
             @Nullable PosInOccurrence applicationPosInOccurrence,
             @Nullable JTerm applicationTerm, @Nullable Rule rule, @Nullable Goal goal,

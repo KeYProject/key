@@ -6,6 +6,7 @@ package de.uka.ilkd.key.strategy.feature;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.JavaInfo;
 import de.uka.ilkd.key.java.Services;
@@ -54,8 +55,9 @@ public class ThrownExceptionFeature extends BinaryFeature {
 
         for (String p_filteredException : p_filteredExceptions) {
             final KeYJavaType nullPointer = javaInfo.getKeYJavaType(p_filteredException);
-            if (nullPointer != null) {
-                filtered.add(nullPointer.getSort());
+            final Sort sort = nullPointer != null ? nullPointer.getSort() : null;
+            if (sort != null) {
+                filtered.add(sort);
             }
         }
         filteredExceptions = filtered.toArray(new Sort[0]);

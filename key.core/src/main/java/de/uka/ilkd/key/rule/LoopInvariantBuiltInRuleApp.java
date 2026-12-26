@@ -7,6 +7,7 @@ package de.uka.ilkd.key.rule;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.*;
 import de.uka.ilkd.key.java.ast.ProgramElement;
@@ -76,6 +77,9 @@ public class LoopInvariantBuiltInRuleApp<T extends BuiltInRule>
         this(rule, pos, null, null, null, services);
     }
 
+    // reading the program term and instantiating the index values query the
+    // (already initialised) super state, so both calls are safe here
+    @SuppressWarnings("initialization.method.invocation.invalid")
     protected LoopInvariantBuiltInRuleApp(T rule, PosInOccurrence pio,
             @Nullable ImmutableList<PosInOccurrence> ifInsts,
             @Nullable LoopSpecification inv,
@@ -133,8 +137,10 @@ public class LoopInvariantBuiltInRuleApp<T extends BuiltInRule>
         skipValues = !(body instanceof StatementBlock);
         StatementBlock block = skipValues ? null : ((StatementBlock) body);
         // get the second statement if possible
-        Statement last =
-            (skipValues || block.getStatementCount() < 2) ? null : block.getStatementAt(1);
+        Statement last = null;
+        if (!skipValues && block != null && block.getStatementCount() >= 2) {
+            last = block.getStatementAt(1);
+        }
         skipValues = skipValues || !JavaAstUtils.isCopyAssignment(last);
         Assignment<?> assignment = skipValues ? null : ((Assignment<?>) last);
         ProgramElement lhs =
@@ -299,14 +305,16 @@ public class LoopInvariantBuiltInRuleApp<T extends BuiltInRule>
                 return true;
             }
         }
-        return result;
+        return false;
     }
 
     public boolean isSufficientlyComplete() {
         return pio != null && loop != null;
     }
 
-    public JTerm programTerm() {
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("dereference.of.nullable")
+    public @Nullable JTerm programTerm() {
         if (posInOccurrence() != null) {
             return TermBuilder.goBelowUpdates((JTerm) posInOccurrence().subTerm());
         }

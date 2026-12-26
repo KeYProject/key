@@ -471,6 +471,8 @@ public final class JmlTermFactory {
      * (pretty-printed) source expression rather than the internal term representation - e.g.
      * {@code right + left} and {@code 1} instead of {@code add(right,left)} and {@code Z(1(#))}.
      */
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
     private String describe(SLExpression expr) {
         if (expr.getTerm() != null) {
             return LogicPrinter.quickPrintTerm(expr.getTerm(), services);
@@ -481,6 +483,8 @@ public final class JmlTermFactory {
     /**
      * @return the readable name of the operand's type, or {@code "?"} if it is unknown.
      */
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("dereference.of.nullable")
     private static String typeName(SLExpression expr) {
         return expr.getType() != null ? expr.getType().getName() : "?";
     }
@@ -503,8 +507,10 @@ public final class JmlTermFactory {
     // endregion
 
 
-    public @NonNull SLExpression arrayRef(SLExpression receiver, String fullyQualifiedName,
-            SLExpression rangeFrom, SLExpression rangeTo) {
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("dereference.of.nullable")
+    public @NonNull SLExpression arrayRef(@Nullable SLExpression receiver,
+            String fullyQualifiedName, SLExpression rangeFrom, SLExpression rangeTo) {
         SLExpression result;
         try {
             if (receiver == null) {
@@ -724,6 +730,8 @@ public final class JmlTermFactory {
         }
     }
 
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings({ "argument.type.incompatible", "dereference.of.nullable" })
     public SLExpression ite(SLExpression result, SLExpression a, SLExpression b) {
         // handle cases where a and b are of sort FORMULA and boolean respectively (which are
         // incompatible, unfortunately)
@@ -828,6 +836,8 @@ public final class JmlTermFactory {
     }
 
 
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
     public SLExpression neq(SLExpression left, SLExpression right) {
         checkSLExpressions(left, right, "!=");
         SLExpression eq = buildEqualityTerm(left, right);
@@ -1243,9 +1253,13 @@ public final class JmlTermFactory {
         return createBreaks(term, label);
     }
 
-    public @NonNull Pair<Label, JTerm> createBreaks(JTerm term, String label) {
+    // NullAway: a null label denotes "no target label"; Pair cannot express a @Nullable type
+    // argument (its type variables have no @Nullable upper bound)
+    @SuppressWarnings({ "NullAway", "type.arguments.not.inferred" })
+    public @NonNull Pair<Label, JTerm> createBreaks(@Nullable JTerm term, @Nullable String label) {
         JTerm formula = term == null ? tb.tt() : tb.convertToFormula(term);
-        return new Pair<>(label == null ? null : new ProgramElementName(label), formula);
+        Label labelName = label == null ? null : new ProgramElementName(label);
+        return new Pair<>(labelName, formula);
     }
 
 
@@ -1309,18 +1323,18 @@ public final class JmlTermFactory {
         }
         final JTerm lhsTerm = Objects.requireNonNull(lhs.getTerm(), "operand is no term");
 
-        if (!(lhs.getTerm().op() instanceof IObserverFunction)) {
+        if (!(lhsTerm.op() instanceof IObserverFunction)) {
             throw exc.createException0(
                 "Left hand side of depends clause should be of type IObserverFunction, given:"
-                    + lhs.getTerm().op().getClass());
+                    + lhsTerm.op().getClass());
         }
 
-        if (lhs.getTerm().sub(0).op() != heap) {
+        if (lhsTerm.sub(0).op() != heap) {
             throw exc.createException0("Depends clause should be heap dependent of heap " + heap
-                + ", given" + lhs.getTerm().sub(0).op());
+                + ", given" + lhsTerm.sub(0).op());
         }
 
-        return new TranslatedDependencyContract((IObserverFunction) lhs.getTerm().op(), rhs,
+        return new TranslatedDependencyContract((IObserverFunction) lhsTerm.op(), rhs,
             mby == null ? null : mby.getTerm());
     }
 
@@ -1526,6 +1540,8 @@ public final class JmlTermFactory {
             }
 
             try {
+                @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+                // intentional: no bound variables are used here
                 JTerm resultTerm = tb.func(function, args, null);
                 final KeYJavaType type =
                     services.getTypeConverter().getIntegerLDT().targetSort() == resultTerm.sort()

@@ -55,6 +55,9 @@ public class PredictCostProver {
 
     private final Services services;
 
+    // the constructor only calls helper methods that fill its own caches; the EISOP
+    // initialization check cannot model them, so the calls are suppressed
+    @SuppressWarnings({ "method.invocation.invalid" })
     private PredictCostProver(JTerm instance, PreparedAxioms axioms, Services services) {
         this.axioms = axioms;
         this.services = services;

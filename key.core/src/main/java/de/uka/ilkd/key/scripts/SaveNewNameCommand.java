@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.scripts;
 
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.TermBuilder;
@@ -45,7 +46,7 @@ public class SaveNewNameCommand extends AbstractCommand {
             "No abbreviation was given");
         if (!abbreviation.startsWith("@")) {
             throw new ScriptException(
-                "Unexpected parameter to saveNewName, only @var allowed: " + params.abbreviation);
+                "Unexpected parameter to saveNewName, only @var allowed: " + abbreviation);
         }
 
         final AbbrevMap abbrMap = state().getAbbreviations();

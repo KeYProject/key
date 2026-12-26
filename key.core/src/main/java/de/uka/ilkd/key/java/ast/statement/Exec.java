@@ -38,6 +38,10 @@ public class Exec extends BranchStatement implements StatementContainer, Program
 
     /**
      * Exec.
+     * <p>
+     * The {@code computeEssentials(this)} call hands the partially constructed instance to a
+     * read-only utility that traverses the prefix chain without retaining it; the EISOP
+     * initialization check treats this as a {@code this}-escape and is suppressed scoped.
      *
      * @param body
      *        a statement block.
@@ -46,7 +50,8 @@ public class Exec extends BranchStatement implements StatementContainer, Program
     public Exec(StatementBlock body) {
         super(null, null);
         this.body = body;
-        this.branches = null;
+        // empty default: an exec may legitimately have no branches
+        this.branches = ImmutableList.asArray(new Branch[0]);
         ProgramPrefixUtil.ProgramPrefixInfo info = ProgramPrefixUtil.computeEssentials(this);
         prefixLength = info.getLength();
         innerMostMethodFrame = info.getInnerMostMethodFrame();
@@ -54,6 +59,10 @@ public class Exec extends BranchStatement implements StatementContainer, Program
 
     /**
      * Exec.
+     * <p>
+     * The {@code computeEssentials(this)} call hands the partially constructed instance to a
+     * read-only utility that traverses the prefix chain without retaining it; the EISOP
+     * initialization check treats this as a {@code this}-escape and is suppressed scoped.
      *
      * @param body
      *        a statement block.
@@ -73,6 +82,10 @@ public class Exec extends BranchStatement implements StatementContainer, Program
 
     /**
      * Exec.
+     * <p>
+     * The {@code computeEssentials(this)} call hands the partially constructed instance to a
+     * read-only utility that traverses the prefix chain without retaining it; the EISOP
+     * initialization check treats this as a {@code this}-escape and is suppressed scoped.
      *
      * @param body
      *        a statement block.
@@ -92,6 +105,10 @@ public class Exec extends BranchStatement implements StatementContainer, Program
 
     /**
      * Exec.
+     * <p>
+     * The {@code computeEssentials(this)} call hands the partially constructed instance to a
+     * read-only utility that traverses the prefix chain without retaining it; the EISOP
+     * initialization check treats this as a {@code this}-escape and is suppressed scoped.
      *
      * @param children
      *        a list with all children
@@ -199,6 +216,8 @@ public class Exec extends BranchStatement implements StatementContainer, Program
      *
      * @return the statement block.
      */
+    // legacy AST node may be uninitialised; null means absent
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public StatementBlock getBody() {
         return body;
     }

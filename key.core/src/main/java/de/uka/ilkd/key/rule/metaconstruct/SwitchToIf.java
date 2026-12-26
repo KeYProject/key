@@ -6,6 +6,7 @@ package de.uka.ilkd.key.rule.metaconstruct;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.KeYJavaASTFactory;
 import de.uka.ilkd.key.java.Services;
@@ -14,6 +15,7 @@ import de.uka.ilkd.key.java.ast.PositionInfo;
 import de.uka.ilkd.key.java.ast.ProgramElement;
 import de.uka.ilkd.key.java.ast.Statement;
 import de.uka.ilkd.key.java.ast.StatementBlock;
+import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.abstraction.PrimitiveType;
 import de.uka.ilkd.key.java.ast.expression.Expression;
 import de.uka.ilkd.key.java.ast.expression.operator.New;
@@ -97,18 +99,17 @@ public class SwitchToIf extends ProgramTransformer {
             }
         }
         // throw a NullPointerException if the selector expression evaluates to null (JLS 14.11.3)
-        if (!(sw.getExpression().getKeYJavaType(services, ec)
-                .getJavaType() instanceof PrimitiveType)) {
+        if (!(switchType.getJavaType() instanceof PrimitiveType)) {
             currentBlock = mkIfNullCheck(services, exV, currentBlock);
         }
 
         StatementBlock result;
         if (currentBlock != null) {
-            result = KeYJavaASTFactory.block(s, KeYJavaASTFactory.assign(exV, sw.getExpression()),
+            result = KeYJavaASTFactory.block(s, KeYJavaASTFactory.assign(exV, switchExpr),
                 currentBlock);
         } else {
             // empty switch of primitive type, the expression can still have side-effects
-            result = KeYJavaASTFactory.block(s, KeYJavaASTFactory.assign(exV, sw.getExpression()));
+            result = KeYJavaASTFactory.block(s, KeYJavaASTFactory.assign(exV, switchExpr));
         }
         if (changeBreakResult.noNewBreak) {
             return new ProgramElement[] { result };

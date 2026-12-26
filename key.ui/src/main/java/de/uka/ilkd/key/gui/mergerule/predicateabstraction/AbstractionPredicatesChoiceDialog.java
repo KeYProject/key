@@ -121,6 +121,10 @@ public class AbstractionPredicatesChoiceDialog extends JDialog {
 
     /**
      * Constructs a new {@link AbstractionPredicatesChoiceDialog}.
+     * <p>
+     * The dialog configures itself with size, location, close-behavior and content-pane calls
+     * while the receiver is still under initialization (EISOP initialization check); the
+     * effects only take place after construction completes, suppressed with a scoped key.
      */
     @SuppressWarnings("method.invocation.invalid")
     private AbstractionPredicatesChoiceDialog() {
@@ -280,6 +284,9 @@ public class AbstractionPredicatesChoiceDialog extends JDialog {
 
         txtPlaceholderInput.addKeyListener(new KeyAdapter() {
             @Override
+            @SuppressWarnings("NullAway") // the problems renderer appends the message to a
+                                          // StringBuilder, which renders a null message as "null";
+                                          // widening the list element type would ripple
             public void keyReleased(KeyEvent evt) {
                 final String currInput = txtPlaceholderInput.getText();
 
@@ -293,7 +300,8 @@ public class AbstractionPredicatesChoiceDialog extends JDialog {
                     placeholdersProblemsListData.clear();
                 } catch (Exception e) {
                     placeholdersProblemsListData.clear();
-                    placeholdersProblemsListData.add(e.getMessage());
+                    final String message = e.getMessage();
+                    placeholdersProblemsListData.add(message == null ? e.toString() : message);
                     LOGGER.error("Exception!", e);
                 }
             }
@@ -306,9 +314,19 @@ public class AbstractionPredicatesChoiceDialog extends JDialog {
                 txtPlaceholderInput.setText("");
 
                 final Pair<Sort, Name> parsed = parsePlaceholder(currInput);
-                registeredPlaceholders.add(parsed);
+                ArrayList<Pair<Sort, Name>> placeholders = registeredPlaceholders;
+                if (placeholders == null) {
+                    // placeholders are cleared when the dialog is cancelled
+                    throw new NullPointerException("No registered placeholders available.");
+                }
+                placeholders.add(parsed);
+                Goal currentGoal = goal;
+                if (currentGoal == null) {
+                    // the goal is only absent in test runs without a proof
+                    throw new NullPointerException("No goal available for adding a placeholder.");
+                }
                 final Namespace<IProgramVariable> pvs =
-                    goal.proof().getServices().getNamespaces().programVariables();
+                    currentGoal.proof().getServices().getNamespaces().programVariables();
                 pvs.add(new LocationVariable(new ProgramElementName(parsed.second.toString()),
                     parsed.first));
             }
@@ -321,10 +339,20 @@ public class AbstractionPredicatesChoiceDialog extends JDialog {
                 if (e.getKeyCode() == KeyEvent.VK_DELETE && !placeholdersLstModel.isEmpty()
                         && selectedIndex >= 0) {
                     placeholdersLstModel.remove(selectedIndex);
-                    final Pair<Sort, Name> removedPlaceholder =
-                        registeredPlaceholders.remove(selectedIndex);
+                    final ArrayList<Pair<Sort, Name>> placeholders = registeredPlaceholders;
+                    if (placeholders == null) {
+                        // placeholders are cleared when the dialog is cancelled
+                        throw new NullPointerException("No registered placeholders available.");
+                    }
+                    final Pair<Sort, Name> removedPlaceholder = placeholders.remove(selectedIndex);
+                    final Goal currentGoal = goal;
+                    if (currentGoal == null) {
+                        // the goal is only absent in test runs without a proof
+                        throw new NullPointerException(
+                            "No goal available for removing a placeholder.");
+                    }
                     final Namespace<IProgramVariable> pvs =
-                        goal.proof().getServices().getNamespaces().programVariables();
+                        currentGoal.proof().getServices().getNamespaces().programVariables();
                     pvs.remove(removedPlaceholder.second);
                 }
             }
@@ -365,6 +393,9 @@ public class AbstractionPredicatesChoiceDialog extends JDialog {
 
         txtAbstrPredInput.addKeyListener(new KeyAdapter() {
             @Override
+            @SuppressWarnings("NullAway") // the problems renderer appends the message to a
+                                          // StringBuilder, which renders a null message as "null";
+                                          // widening the list element type would ripple
             public void keyReleased(KeyEvent evt) {
                 final String currInput = txtAbstrPredInput.getText();
 
@@ -379,7 +410,7 @@ public class AbstractionPredicatesChoiceDialog extends JDialog {
                     final Goal currentGoal =
                         Objects.requireNonNull(goal, "No goal available for parsing.");
                     final AbstractionPredicate pred =
-                        parsePredicate(currInput, goal.getLocalNamespaces());
+                        parsePredicate(currInput, currentGoal.getLocalNamespaces());
                     abstrPredProblemsListData.clear();
 
                     final ArrayList<AbstractionPredicate> predicates =
@@ -390,7 +421,8 @@ public class AbstractionPredicatesChoiceDialog extends JDialog {
                     }
                 } catch (Exception e) {
                     abstrPredProblemsListData.clear();
-                    abstrPredProblemsListData.add(e.getMessage());
+                    final String message = e.getMessage();
+                    abstrPredProblemsListData.add(message == null ? e.toString() : message);
                     LOGGER.error("Exception!", e);
                 }
             }
@@ -403,13 +435,23 @@ public class AbstractionPredicatesChoiceDialog extends JDialog {
                 txtAbstrPredInput.setText("");
 
                 AbstractionPredicate parsed;
+                Goal currentGoal = goal;
+                if (currentGoal == null) {
+                    // the goal is only absent in test runs without a proof
+                    throw new NullPointerException("No goal available for parsing.");
+                }
                 try {
-                    parsed = parsePredicate(currInput, goal.getLocalNamespaces());
+                    parsed = parsePredicate(currInput, currentGoal.getLocalNamespaces());
                 } catch (Exception exc) {
                     throw new RuntimeException(exc);
                 }
 
-                registeredPredicates.add(parsed);
+                ArrayList<AbstractionPredicate> predicates = registeredPredicates;
+                if (predicates == null) {
+                    // predicates are cleared when the dialog is cancelled
+                    throw new NullPointerException("No registered predicates available.");
+                }
+                predicates.add(parsed);
             }
         });
 
@@ -420,7 +462,12 @@ public class AbstractionPredicatesChoiceDialog extends JDialog {
                 if (e.getKeyCode() == KeyEvent.VK_DELETE && !abstrPredListModel.isEmpty()
                         && selectedIndex >= 0) {
                     abstrPredListModel.remove(selectedIndex);
-                    registeredPredicates.remove(selectedIndex);
+                    final ArrayList<AbstractionPredicate> predicates = registeredPredicates;
+                    if (predicates == null) {
+                        // predicates are cleared when the dialog is cancelled
+                        throw new NullPointerException("No registered predicates available.");
+                    }
+                    predicates.remove(selectedIndex);
                 }
             }
         });
@@ -491,7 +538,12 @@ public class AbstractionPredicatesChoiceDialog extends JDialog {
      * @return The parsed placeholder (sort and name).
      */
     private Pair<Sort, Name> parsePlaceholder(String input) {
-        return MergeRuleUtils.parsePlaceholder(input, goal.proof().getServices());
+        Goal currentGoal = goal;
+        if (currentGoal == null) {
+            // placeholders are only parsed while a goal is available
+            throw new NullPointerException("No goal available for parsing.");
+        }
+        return MergeRuleUtils.parsePlaceholder(input, currentGoal.proof().getServices());
     }
 
     /**
@@ -505,8 +557,18 @@ public class AbstractionPredicatesChoiceDialog extends JDialog {
      */
     private AbstractionPredicate parsePredicate(String input, NamespaceSet localNamespaces)
             throws ParserException {
-        return MergeRuleUtils.parsePredicate(input, registeredPlaceholders, localNamespaces,
-            goal.proof().getServices());
+        ArrayList<Pair<Sort, Name>> placeholders = registeredPlaceholders;
+        if (placeholders == null) {
+            // predicates are only parsed while placeholders are available
+            throw new NullPointerException("No registered placeholders available.");
+        }
+        Goal currentGoal = goal;
+        if (currentGoal == null) {
+            // predicates are only parsed while a goal is available
+            throw new NullPointerException("No goal available for parsing.");
+        }
+        return MergeRuleUtils.parsePredicate(input, placeholders, localNamespaces,
+            currentGoal.proof().getServices());
     }
 
     /**
@@ -518,10 +580,6 @@ public class AbstractionPredicatesChoiceDialog extends JDialog {
      */
     private String abstrPredToStringRepr(
             Optional<AbstractPredicateAbstractionDomainElement> domElem) {
-        if (domElem == null) {
-            return "";
-        }
-
         if (!domElem.isPresent()) {
             return "None.";
         }
@@ -556,6 +614,10 @@ public class AbstractionPredicatesChoiceDialog extends JDialog {
      */
     private String abstrPredToString(AbstractionPredicate pred) {
         final Services services = MainWindow.getInstance().getMediator().getServices();
+        if (services == null) {
+            // predicates are only rendered while services are available
+            throw new NullPointerException("No services available for rendering.");
+        }
         final Pair<LocationVariable, JTerm> predFormWithPh = pred.getPredicateFormWithPlaceholder();
 
         return "(" + predFormWithPh.first + ","
@@ -591,8 +653,17 @@ public class AbstractionPredicatesChoiceDialog extends JDialog {
     }
 
     private static String readFromResourceFile(String filename) {
-        return readFromURL(
-            getURLForResourceFile(AbstractionPredicatesChoiceDialog.class, filename));
+        URL url = getURLForResourceFile(AbstractionPredicatesChoiceDialog.class, filename);
+        if (url == null) {
+            // the resources are bundled with the application
+            throw new NullPointerException("Could not find resource " + filename);
+        }
+        String content = readFromURL(url);
+        if (content == null) {
+            // the resources are bundled with the application
+            throw new NullPointerException("Could not read resource " + filename);
+        }
+        return content;
     }
 
     /**
@@ -658,10 +729,19 @@ public class AbstractionPredicatesChoiceDialog extends JDialog {
 
             final Sort s = abstrPredicateChoices.get(row).getProgVar().sort();
 
+            final ArrayList<AbstractionPredicate> predicates = registeredPredicates;
+            if (predicates == null) {
+                // the merge lattice is only built while predicates are registered
+                throw new NullPointerException("No registered predicates available.");
+            }
+            final Services services = MainWindow.getInstance().getMediator().getServices();
+            if (services == null) {
+                // the lattice is only built while services are available
+                throw new NullPointerException("No services available for the domain lattice.");
+            }
             final AbstractDomainLattice lattice =
-                new MergeWithPredicateAbstraction(registeredPredicates, latticeType,
-                    new LinkedHashMap<>()).getAbstractDomainForSort(s,
-                        MainWindow.getInstance().getMediator().getServices());
+                new MergeWithPredicateAbstraction(predicates, latticeType,
+                    new LinkedHashMap<>()).getAbstractDomainForSort(s, services);
 
             // Set all options, including a default one.
 
@@ -780,12 +860,22 @@ public class AbstractionPredicatesChoiceDialog extends JDialog {
 
     public static void main(String[] args) {
         final de.uka.ilkd.key.proof.Proof proof = loadProof("firstTouch/01-Agatha/project.key");
+        if (proof == null) {
+            // the example proof is loaded before the dialog starts
+            throw new NullPointerException("Could not load the example proof.");
+        }
 
         final ArrayList<LocationVariable> differingLocVars = new ArrayList<>();
-        differingLocVars.add(new LocationVariable(new ProgramElementName("test"),
-            proof.getServices().getNamespaces().sorts().lookup("int")));
-        differingLocVars.add(new LocationVariable(new ProgramElementName("test1"),
-            proof.getServices().getNamespaces().sorts().lookup("boolean")));
+        Sort intSort = proof.getServices().getNamespaces().sorts().lookup("int");
+        if (intSort == null) {
+            throw new NullPointerException("No sort 'int' in the proof's namespaces.");
+        }
+        Sort booleanSort = proof.getServices().getNamespaces().sorts().lookup("boolean");
+        if (booleanSort == null) {
+            throw new NullPointerException("No sort 'boolean' in the proof's namespaces.");
+        }
+        differingLocVars.add(new LocationVariable(new ProgramElementName("test"), intSort));
+        differingLocVars.add(new LocationVariable(new ProgramElementName("test1"), booleanSort));
 
         final AbstractionPredicatesChoiceDialog dialog = //
             new AbstractionPredicatesChoiceDialog(proof.openGoals().head(), differingLocVars);

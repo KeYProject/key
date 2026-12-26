@@ -13,6 +13,7 @@ import java.util.LinkedHashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.ListIterator;
+import java.util.Objects;
 import java.util.stream.Stream;
 
 import de.uka.ilkd.key.logic.RenamingTable;
@@ -129,7 +130,17 @@ public class Node implements Iterable<Node> {
 
     /**
      * creates an empty node that is root and leaf.
+     *
+     * <p>
+     * The {@link NodeInfo} construction passes {@code this} while the node is still under
+     * initialization (constructor leak), which the EISOP nullness check flags. This is safe:
+     * {@link NodeInfo#NodeInfo(Node)} only stores the node reference and, to eagerly build its
+     * {@code SequentChangeInfo}, reads {@link #seq} via {@code node.sequent()} — a field already
+     * initialized by its field initializer before this point. No other {@code Node} state is read
+     * during this construction, so the leak is suppressed scoped on this constructor.
      */
+    @SuppressWarnings({ "argument.type.incompatible",
+        "assignment.type.incompatible" })
     public Node(Proof proof) {
         this.proof = proof;
         serialNr = proof.getNextNodeSerialNr();
@@ -438,6 +449,9 @@ public class Node implements Iterable<Node> {
         nodesToCheck.add(this);
         do {
             final Node n = nodesToCheck.poll();
+            if (n == null) {
+                break;
+            }
             if (n.leaf()) {
                 leaves.add(n);
             } else {
@@ -633,8 +647,9 @@ public class Node implements Iterable<Node> {
                 return cachedName;
             }
 
-            if (nodeInfo.getFirstStatementString() != null) {
-                return nodeInfo.getFirstStatementString();
+            String firstStatement = nodeInfo.getFirstStatementString();
+            if (firstStatement != null) {
+                return firstStatement;
             }
 
             cachedName = rap.displayName();
@@ -658,7 +673,7 @@ public class Node implements Iterable<Node> {
             if (!par.children.contains(this)) {
                 return false;
             }
-            if (parent.proof() != proof()) {
+            if (par.proof() != proof()) {
                 return false;
             }
         }

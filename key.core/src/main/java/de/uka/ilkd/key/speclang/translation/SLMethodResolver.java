@@ -6,6 +6,7 @@ package de.uka.ilkd.key.speclang.translation;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.JavaInfo;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
@@ -115,9 +116,9 @@ public final class SLMethodResolver extends SLExpressionResolver {
         }
 
         if (!pm.isStatic()) {
-            if (!receiver.isTerm()) {
+            if (!recv.isTerm()) {
                 throw manager.excManager.createException("non-static method (" + methodName
-                    + ") invocation" + " on Type " + receiver.getType());
+                    + ") invocation" + " on Type " + recv.getType());
             }
             subs[i++] = Objects.requireNonNull(recTerm, "no receiver term");
         }

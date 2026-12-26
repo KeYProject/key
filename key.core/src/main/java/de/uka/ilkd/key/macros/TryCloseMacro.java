@@ -148,6 +148,11 @@ public class TryCloseMacro extends AbstractProofMacro {
 
     /*
      * Run the automation on the goal. Retreat if not successful.
+     *
+     * Returns <code>null</code> when no goal is applicable; the interface declares a non-null
+     * result, so the difference is suppressed with a scoped key. The {@code listener} argument
+     * may legitimately be <code>null</code> (no progress reports desired); the progress-bar
+     * listeners accept that too, so passing it on is suppressed with a scoped key.
      */
     @SuppressWarnings({ "NullAway", "return.type.incompatible",
         "argument.type.incompatible" })

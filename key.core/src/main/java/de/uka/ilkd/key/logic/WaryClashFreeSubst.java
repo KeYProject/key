@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.logic;
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.logic.op.JModality;
 import de.uka.ilkd.key.logic.op.Transformer;
 import de.uka.ilkd.key.logic.op.UpdateApplication;
@@ -71,6 +73,9 @@ public class WaryClashFreeSubst extends ClashFreeSubst {
     /**
      * Determine a set of variables that do already appear within <code>t</code> or the substituted
      * term, and whose names should not be used for free variables
+     * <p>
+     * The set of wary variables is initialized before the walk of the term below; the
+     * dereferences of the (nullable) set field are suppressed with a scoped key.
      */
     @SuppressWarnings("dereference.of.nullable")
     private void findUsedVariables(JTerm t) {
@@ -184,7 +189,10 @@ public class WaryClashFreeSubst extends ClashFreeSubst {
         final boolean addSubst = subTermChanges(t.varsBoundHere(targetPos), target);
         newSubterms[targetPos] = addSubst ? substWithNewVar(target) : target;
 
-        return tb.tf().createTerm(t.op(), newSubterms, getSingleArray(newBoundVars), null);
+        // use the master createTerm, which declares the labels parameter
+        // nullable (null means "no labels"); the JTerm[] overload does not
+        return tb.tf().createTerm(t.op(), ImmutableList.asArray(newSubterms),
+            getSingleArray(newBoundVars), null);
     }
 
     /**

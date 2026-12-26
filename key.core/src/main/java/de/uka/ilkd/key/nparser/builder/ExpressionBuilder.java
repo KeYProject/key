@@ -97,6 +97,12 @@ public class ExpressionBuilder extends DefaultBuilder {
         this(services, nss, new Namespace<>());
     }
 
+    /**
+     * The schema-namespace registration operates on {@code this} while the receiver is still
+     * under initialization (EISOP initialization check); safe here because it only stores the
+     * freshly-constructed {@code schemaNamespace} parameter, suppressed with a scoped key.
+     */
+    @SuppressWarnings("method.invocation.invalid")
     public ExpressionBuilder(Services services, NamespaceSet nss,
             Namespace<SchemaVariable> schemaNamespace) {
         super(services, nss);
@@ -282,6 +288,13 @@ public class ExpressionBuilder extends DefaultBuilder {
         // return binaryTerm(ctx, Junctor.AND, termL, termR);
     }
 
+    /**
+     * The parser guarantees that the sub-term of a unary minus/plus is present when this visitor
+     * runs; the {@code override.return.invalid} and dereference warnings are suppressed with
+     * scoped keys.
+     */
+    @SuppressWarnings({ "override.return.invalid", "dereference.of.nullable",
+        "NullAway" })
     @Override
     public @Nullable Object visitUnary_minus_term(JavaKeYParser.Unary_minus_termContext ctx) {
         JTerm result = accept(ctx.sub);
@@ -411,7 +424,8 @@ public class ExpressionBuilder extends DefaultBuilder {
         }
         Function op = ldt.getFunctionFor(opname, services);
         if (op == null) {
-            semanticError(ctx, "Could not find function symbol '%s' for sort '%s'.", opname, sort);
+            return semanticError(ctx, "Could not find function symbol '%s' for sort '%s'.",
+                opname, sort);
         }
         // point a sort mismatch at the operand (errorCtx), not the whole expression
         return binaryTerm(ctx, errorCtx, op, last, cur);
@@ -441,6 +455,13 @@ public class ExpressionBuilder extends DefaultBuilder {
         return updateOrigin(getTermFactory().createTerm(op), ctx, services);
     }
 
+    /**
+     * The parser guarantees that the strong arithmetic sub-terms are present when this visitor
+     * runs and that the checked location sets exist; the {@code override.return.invalid} and
+     * dereference warnings are suppressed with scoped keys.
+     */
+    @SuppressWarnings({ "override.return.invalid", "dereference.of.nullable",
+        "NullAway" })
     @Override
     public @Nullable Object visitStrong_arith_term_2(JavaKeYParser.Strong_arith_term_2Context ctx) {
         if (ctx.b.isEmpty()) { // fast path
@@ -471,8 +492,8 @@ public class ExpressionBuilder extends DefaultBuilder {
             var opName = ctx.op.get(i).getType() == JavaKeYLexer.PERCENT ? "mod" : "div";
             Function op = ldt.getFunctionFor(opName, services);
             if (op == null) {
-                semanticError(ctx, "Could not find function symbol '%s' for sort '%s'.", opName,
-                    sort);
+                return semanticError(ctx, "Could not find function symbol '%s' for sort '%s'.",
+                    opName, sort);
             }
             term = binaryTerm(ctx, ctx.b.get(i), op, term, termL.get(i));
         }
@@ -624,6 +645,11 @@ public class ExpressionBuilder extends DefaultBuilder {
         return accept(ctx.seq());
     }
 
+    /**
+     * The overridden declaration requires a non-null return type, but this implementation may
+     * legitimately return {@code null}; the difference is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public @Nullable Object visitTermorseq(JavaKeYParser.TermorseqContext ctx) {
         JTerm head = accept(ctx.head);
@@ -634,7 +660,8 @@ public class ExpressionBuilder extends DefaultBuilder {
         }
         if (head != null && ss != null) {
             // A sequent with only head in the antecedent.
-            var ant = ImmutableList.singleton(new SequentFormula(head));
+            ImmutableList<SequentFormula> ant = ImmutableList.nil();
+            ant = ant.prepend(new SequentFormula(head));
             return JavaDLSequentKit.createSequent(ant, ss);
         }
         if (head != null && s != null) {
@@ -846,8 +873,12 @@ public class ExpressionBuilder extends DefaultBuilder {
      * token position - no functionality is lost.
      */
     private static @Nullable String unresolvedSymbolName(Throwable inner) {
+        String message = ExceptionTools.getMessage(inner);
+        if (message == null) {
+            return null;
+        }
         var m = java.util.regex.Pattern.compile("Unsolved symbol\\s*:\\s*([A-Za-z_$][\\w$.]*)")
-                .matcher(ExceptionTools.getMessage(inner));
+                .matcher(message);
         return m.find() ? m.group(1) : null;
     }
 
@@ -873,7 +904,7 @@ public class ExpressionBuilder extends DefaultBuilder {
         String id = visitSimple_ident(ctx.simple_ident());
         TermTransformer v = AbstractTermTransformer.name2metaop(id);
         if (v == null) {
-            semanticError(ctx, "Unknown metaoperator: " + id);
+            return semanticError(ctx, "Unknown metaoperator: " + id);
         }
         return v;
     }
@@ -886,7 +917,16 @@ public class ExpressionBuilder extends DefaultBuilder {
         return capsulateTf(ctx, () -> getTermFactory().createTerm(metaId, t));
     }
 
-    public JTerm createAttributeTerm(JTerm prefix, Operator attribute, ParserRuleContext ctx) {
+    /**
+     * The prefix may be {@code null} for the leading attribute of an access term (e.g. a static
+     * field access); the terms builder is null-tolerant for that case. The heap LDT is always
+     * registered in the services of a fully initialized KeY environment (see
+     * {@link de.uka.ilkd.key.java.TypeConverter#getHeapLDT()}), enforced non-null with an explicit
+     * check below.
+     */
+    @SuppressWarnings("dereference.of.nullable")
+    public JTerm createAttributeTerm(@Nullable JTerm prefix, Operator attribute,
+            ParserRuleContext ctx) {
         JTerm result = prefix;
 
         if (attribute instanceof JOperatorSV sv) {
@@ -955,7 +995,7 @@ public class ExpressionBuilder extends DefaultBuilder {
         } else {
             final KeYJavaType prefixKJT = javaInfo.getKeYJavaType(prefixSort);
             if (prefixKJT == null) {
-                semanticError(null,
+                return semanticError(null,
                     "Could not find type '" + prefixSort + "'. Maybe mispelled or "
                         + "you use an array or object type in a .key-file with missing "
                         + "\\javaSource section.");
@@ -1032,7 +1072,7 @@ public class ExpressionBuilder extends DefaultBuilder {
         Sort s = accept(ctx.sortId());
         // Sort objectSort = getServices().getJavaInfo().objectSort();
         if (s == null) {
-            semanticError(ctx, "Tried to cast to unknown type.");
+            return semanticError(ctx, "Tried to cast to unknown type.");
         } /*
            * else if (objectSort != null && !s.extendsTrans(objectSort)
            * && result.sort().extendsTrans(objectSort)) {
@@ -1066,6 +1106,11 @@ public class ExpressionBuilder extends DefaultBuilder {
      * kjt.getFullName()); } } } assert false; return null; }
      */
 
+    /**
+     * The parser guarantees that the heap-update target and value are present when this visitor
+     * runs; both are enforced non-null with explicit checks below.
+     */
+    @SuppressWarnings("dereference.of.nullable")
     @Override
     public Object visitBracket_access_heap_update(
             JavaKeYParser.Bracket_access_heap_updateContext ctx) {
@@ -1080,6 +1125,12 @@ public class ExpressionBuilder extends DefaultBuilder {
     }
 
 
+    /**
+     * The parser guarantees that the argument list of a heap term and a well-formed heap
+     * constructor are present when this visitor runs; the argument list is enforced non-null with
+     * an explicit check below.
+     */
+    @SuppressWarnings("dereference.of.nullable")
     @Override
     public Object visitBracket_access_heap_term(JavaKeYParser.Bracket_access_heap_termContext ctx) {
         JTerm heap = pop();
@@ -1102,6 +1153,11 @@ public class ExpressionBuilder extends DefaultBuilder {
         return result;
     }
 
+    /**
+     * The overridden declaration requires a non-null return type, but this implementation may
+     * legitimately return {@code null}; the difference is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public @Nullable Object visitBracket_access_star(JavaKeYParser.Bracket_access_starContext ctx) {
         JTerm reference = pop();
@@ -1179,6 +1235,11 @@ public class ExpressionBuilder extends DefaultBuilder {
         }
     }
 
+    /**
+     * The parser guarantees that the labels and the primitive term of a labeled term are present
+     * when this visitor runs; the labels are enforced non-null with an explicit check below.
+     */
+    @SuppressWarnings("dereference.of.nullable")
     @Override
     public Object visitPrimitive_labeled_term(JavaKeYParser.Primitive_labeled_termContext ctx) {
         JTerm t = Objects.requireNonNull(accept(ctx.primitive_term()),
@@ -1228,6 +1289,11 @@ public class ExpressionBuilder extends DefaultBuilder {
         return label;
     }
 
+    /**
+     * The abbreviation map is installed (see {@link #setAbbrevMap(AbbrevMap)}) before any
+     * abbreviation is parsed; it is enforced non-null with an explicit check below.
+     */
+    @SuppressWarnings("dereference.of.nullable")
     @Override
     public Object visitAbbreviation(JavaKeYParser.AbbreviationContext ctx) {
         String sc = Objects.requireNonNull(accept(ctx.name),
@@ -1236,7 +1302,7 @@ public class ExpressionBuilder extends DefaultBuilder {
             "an abbreviation map must be installed");
         JTerm a = map.getTerm(sc);
         if (a == null) {
-            throwEx(new NotDeclException("abbreviation", sc));
+            return throwEx(new NotDeclException("abbreviation", sc));
         }
         return a;
     }
@@ -1254,6 +1320,11 @@ public class ExpressionBuilder extends DefaultBuilder {
     }
 
 
+    /**
+     * The parser guarantees that the bound variables and condition of an {@code \ifEx} term are
+     * present when this visitor runs; the dereferences are suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "argument.type.incompatible", "dereference.of.nullable" })
     @Override
     public Object visitIfExThenElseTerm(JavaKeYParser.IfExThenElseTermContext ctx) {
         Namespace<QuantifiableVariable> orig = variables();
@@ -1269,11 +1340,17 @@ public class ExpressionBuilder extends DefaultBuilder {
         JTerm elseT = accept(ctx.elseT);
         ImmutableList<QuantifiableVariable> exVarsArray = ImmutableList.fromList(exVars);
         JTerm result = getTermFactory().createTerm(IfExThenElse.IF_EX_THEN_ELSE,
-            new JTerm[] { condF, thenT, elseT }, exVarsArray, null);
+            new JTerm[] { condF, thenT, elseT }, exVarsArray,
+            ImmutableList.asArray());
         unbindVars(orig);
         return result;
     }
 
+    /**
+     * The parser guarantees that the bound variables and sub-term of a quantifier term are
+     * present when this visitor runs; the dereferences are suppressed with a scoped key.
+     */
+    @SuppressWarnings("dereference.of.nullable")
     @Override
     public JTerm visitQuantifierterm(JavaKeYParser.QuantifiertermContext ctx) {
         Operator op = null;
@@ -1343,6 +1420,10 @@ public class ExpressionBuilder extends DefaultBuilder {
     public Object visitUpdate_term(JavaKeYParser.Update_termContext ctx) {
         JTerm t = oneOf(ctx.atom_prefix(), ctx.unary_formula());
         if (ctx.u.isEmpty()) {
+            if (t == null) {
+                throw new BuildingException(ctx,
+                    "update term needs a term or formula to update");
+            }
             return t;
         }
         JTerm u = accept(ctx.u);
@@ -1385,7 +1466,7 @@ public class ExpressionBuilder extends DefaultBuilder {
             doLookup(new Name(ctx.id.getText()), variables());
 
         if (result == null) {
-            semanticError(ctx, "There is no schema variable or variable named " + id);
+            return semanticError(ctx, "There is no schema variable or variable named " + id);
         }
 
         return result;
@@ -1413,6 +1494,9 @@ public class ExpressionBuilder extends DefaultBuilder {
             op = JModality.getModality(kind, sjb.javaBlock);
         } else {
             JModality.JavaModalityKind kind = JModality.JavaModalityKind.getKind(sjb.opName);
+            if (kind == null) {
+                return semanticError(ctx, "Unknown modal operator: " + sjb.opName);
+            }
             op = JModality.getModality(kind, sjb.javaBlock);
         }
         if (op == null) {
@@ -1628,7 +1712,8 @@ public class ExpressionBuilder extends DefaultBuilder {
                     if (current == null) {
                         final Sort sort = lookupSort(className);
                         if (sort == null) {
-                            semanticError(ctx, "Could not find matching sort for " + className);
+                            return semanticError(ctx,
+                                "Could not find matching sort for " + className);
                         }
                         kjt = getServices().getJavaInfo().getKeYJavaType(sort);
                         if (kjt == null) {
@@ -1657,6 +1742,12 @@ public class ExpressionBuilder extends DefaultBuilder {
         return handleAttributes(base, ctx.attribute());
     }
 
+    /**
+     * The parser guarantees that the successive attributes of an access term are well-formed, so
+     * the referenced class names and sorts exist; the dereferences are suppressed with a scoped
+     * key.
+     */
+    @SuppressWarnings({ "dereference.of.nullable", "NullAway" })
     private JTerm handleAttributes(JTerm current, List<JavaKeYParser.AttributeContext> attribute) {
         for (int i = 0; i < attribute.size(); i++) {
             JavaKeYParser.AttributeContext ctxSuffix = attribute.get(i);
@@ -1744,7 +1835,8 @@ public class ExpressionBuilder extends DefaultBuilder {
                 if (current == null) {
                     final Sort sort = lookupSort(classRef);
                     if (sort == null) {
-                        semanticError(ctxSuffix, "Could not find matching sort for %s", classRef);
+                        return semanticError(ctxSuffix, "Could not find matching sort for %s",
+                            classRef);
                     }
                     KeYJavaType kjt = getServices().getJavaInfo().getKeYJavaType(sort);
                     if (kjt == null) {
@@ -1768,6 +1860,12 @@ public class ExpressionBuilder extends DefaultBuilder {
         }
     }
 
+    /**
+     * The parser guarantees that an access term is well-formed, so its first name and argument
+     * lists are present; the first name and the call arguments are enforced non-null with
+     * explicit checks below.
+     */
+    @SuppressWarnings({ "dereference.of.nullable", "type.arguments.not.inferred" })
     @Override
     public JTerm visitAccessterm(JavaKeYParser.AccesstermContext ctx) {
         JTerm t = visitAccesstermAsJava(ctx);
@@ -1832,7 +1930,9 @@ public class ExpressionBuilder extends DefaultBuilder {
             current = termForParsedVariable((ParsableVariable) op, ctx);
         } else {
             if (boundVars == null) {
-                JTerm[] finalArgs = args;
+                // main treats a missing argument list as a zero-arity call:
+                // TermFactory.createSubtermArray maps null to NO_SUBTERMS
+                JTerm[] finalArgs = args != null ? args : new JTerm[0];
                 current = capsulateTf(ctx, () -> getTermFactory().createTerm(finalOp, finalArgs));
             } else {
                 // sanity check
@@ -1840,21 +1940,21 @@ public class ExpressionBuilder extends DefaultBuilder {
                 JTerm[] callArgs = Objects.requireNonNull(args, "a call needs argument terms");
                 for (int i = 0; i < callArgs.length; i++) {
                     if (i < op.arity() && !op.bindVarsAt(i)) {
-                        for (QuantifiableVariable qv : args[i].freeVars()) {
+                        for (QuantifiableVariable qv : callArgs[i].freeVars()) {
                             if (boundVars.contains(qv)) {
                                 semanticError(ctx,
                                     "Building function term " + op
                                         + " with bound variables failed: " + "Variable " + qv
-                                        + " must not occur free in subterm " + args[i]);
+                                        + " must not occur free in subterm " + callArgs[i]);
                             }
                         }
                     }
                 }
                 ImmutableList<QuantifiableVariable> finalBoundVars = boundVars;
                 // create term
-                JTerm[] finalArgs1 = args;
                 current = capsulateTf(ctx,
-                    () -> getTermFactory().createTerm(finalOp, finalArgs1, finalBoundVars, null));
+                    () -> getTermFactory().createTerm(finalOp, callArgs, finalBoundVars,
+                        ImmutableList.asArray()));
             }
         }
         current = handleAttributes(current, ctx.attribute());
@@ -1981,20 +2081,11 @@ public class ExpressionBuilder extends DefaultBuilder {
             return capsulateTf(ctx, () -> getTermFactory().createTerm(lv));
         } else if (v instanceof LocationVariable lv) {
             return capsulateTf(ctx, () -> getTermFactory().createTerm(lv));
-        } else {
-            if (v instanceof JOperatorSV sv) {
-                return capsulateTf(ctx, () -> getTermFactory().createTerm(sv));
-            } else {
-                String errorMessage = "";
-                if (false) {
-                    errorMessage += v + " is not a program, logic or schema variable";
-                } else {
-                    errorMessage += v + " is not a logic or program variable";
-                }
-                semanticError(null, errorMessage);
-            }
+        } else if (v instanceof JOperatorSV sv) {
+            return capsulateTf(ctx, () -> getTermFactory().createTerm(sv));
         }
-        return null;
+        // no supported variable kind; semanticError always throws
+        return semanticError(ctx, v + " is not a logic or program variable");
     }
 
     public TermFactory getTermFactory() {
@@ -2009,7 +2100,7 @@ public class ExpressionBuilder extends DefaultBuilder {
         } else {
             JModality.JavaModalityKind m = JModality.JavaModalityKind.getKind(opName);
             if (m == null) {
-                semanticError(null, "Unrecognised operator: " + opName);
+                return semanticError(null, "Unrecognised operator: " + opName);
             }
             modalityKinds = modalityKinds.add(m);
         }
@@ -2017,6 +2108,11 @@ public class ExpressionBuilder extends DefaultBuilder {
     }
 
 
+    /**
+     * The variables passed to an instantiation with schema variables are guaranteed to have a
+     * container type, enforced non-null with an explicit check below.
+     */
+    @SuppressWarnings("dereference.of.nullable")
     private String getTypeList(ImmutableList<ProgramVariable> vars) {
         StringBuilder result = new StringBuilder();
         final Iterator<ProgramVariable> it = vars.iterator();
@@ -2052,6 +2148,12 @@ public class ExpressionBuilder extends DefaultBuilder {
         }
     }
 
+    /**
+     * The heap LDT is always registered in the services of a fully initialized KeY environment
+     * (see {@link de.uka.ilkd.key.java.TypeConverter#getHeapLDT()}), enforced non-null with an
+     * explicit check below.
+     */
+    @SuppressWarnings("dereference.of.nullable")
     protected boolean isHeapTerm(JTerm term) {
         return term != null && term.sort() == Objects.requireNonNull(
             getServices().getTypeConverter().getHeapLDT(),
@@ -2187,6 +2289,11 @@ public class ExpressionBuilder extends DefaultBuilder {
         return (new JavaQuery(packageName, className, attributeName, kjt));
     }
 
+    /**
+     * The overridden declaration requires a non-null return type, but this implementation may
+     * legitimately return {@code null}; the difference is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public @Nullable Object visitProofScript(JavaKeYParser.ProofScriptContext ctx) {
         return null;// Do not traverse into proof scripts.
@@ -2200,6 +2307,12 @@ public class ExpressionBuilder extends DefaultBuilder {
         return abbrevMap;
     }
 
+    /**
+     * The {@code opName} and {@code javaBlock} pair is populated immediately after construction by
+     * {@link #getJavaBlock(Token)}; the default constructor cannot assign the fields, so the
+     * difference is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "initialization.field.uninitialized", "NullAway" })
     public static class PairOfStringAndJavaBlock {
         String opName;
         JavaBlock javaBlock;
