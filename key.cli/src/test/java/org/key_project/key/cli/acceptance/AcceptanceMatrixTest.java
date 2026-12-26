@@ -239,9 +239,9 @@ class AcceptanceMatrixTest {
     }
 
     /**
-     * Row 10 (§8/H1): each of the three bad-construct load files fails the run with exit
-     * {@code 3} and exactly one {@code KEY_ERROR … construct '<snippet>' …} line on stderr —
-     * the total count equals the number of bad constructs.
+     * Row 10 (§8/H1): each bad-construct load file fails the run with exit {@code 3} and
+     * exactly one {@code KEY_ERROR … construct '<snippet>' …} line on stderr — the total
+     * count equals the number of bad constructs.
      */
     @Test
     @Timeout(900)
