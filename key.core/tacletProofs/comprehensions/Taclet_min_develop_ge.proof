@@ -1,0 +1,622 @@
+\profile "Java Profile";
+
+\settings {
+"#Proof-Settings-Config-File
+#Wed Apr 12 13:14:33 CEST 2023
+[Labels]UseOriginLabels=true
+[StrategyProperty]QUERYAXIOM_OPTIONS_KEY=QUERYAXIOM_ON
+[SMTSettings]invariantForall=false
+[Strategy]ActiveStrategy=JavaCardDLStrategy
+[StrategyProperty]USER_TACLETS_OPTIONS_KEY1=USER_TACLETS_OFF
+[StrategyProperty]QUANTIFIERS_OPTIONS_KEY=QUANTIFIERS_NON_SPLITTING_WITH_PROGS
+[StrategyProperty]USER_TACLETS_OPTIONS_KEY2=USER_TACLETS_OFF
+[Choice]DefaultChoices=JavaCard-JavaCard\\:on, Strings-Strings\\:on, assertions-assertions\\:on, bigint-bigint\\:on, floatRules-floatRules\\:strictfpOnly, initialisation-initialisation\\:disableStaticInitialisation, intRules-intRules\\:arithmeticSemanticsIgnoringOF, integerSimplificationRules-integerSimplificationRules\\:full, javaLoopTreatment-javaLoopTreatment\\:efficient, mergeGenerateIsWeakeningGoal-mergeGenerateIsWeakeningGoal\\:off, methodExpansion-methodExpansion\\:modularOnly, modelFields-modelFields\\:showSatisfiability, moreSeqRules-moreSeqRules\\:on, optimisedSelectRules-optimisedSelectRules\\:on, permissions-permissions\\:off, programRules-programRules\\:Java, reach-reach\\:on, runtimeExceptions-runtimeExceptions\\:ban, sequences-sequences\\:on, wdChecks-wdChecks\\:off, wdOperator-wdOperator\\:L
+[StrategyProperty]LOOP_OPTIONS_KEY=LOOP_INVARIANT
+[StrategyProperty]INF_FLOW_CHECK_PROPERTY=INF_FLOW_CHECK_FALSE
+[SMTSettings]UseBuiltUniqueness=false
+[SMTSettings]explicitTypeHierarchy=false
+[SMTSettings]instantiateHierarchyAssumptions=true
+[StrategyProperty]NON_LIN_ARITH_OPTIONS_KEY=NON_LIN_ARITH_DEF_OPS
+[SMTSettings]SelectedTaclets=
+[StrategyProperty]DEP_OPTIONS_KEY=DEP_ON
+[StrategyProperty]AUTO_INDUCTION_OPTIONS_KEY=AUTO_INDUCTION_OFF
+[Strategy]MaximumNumberOfAutomaticApplications=10000
+[StrategyProperty]STOPMODE_OPTIONS_KEY=STOPMODE_DEFAULT
+[StrategyProperty]CLASS_AXIOM_OPTIONS_KEY=CLASS_AXIOM_FREE
+[SMTSettings]useConstantsForBigOrSmallIntegers=true
+[StrategyProperty]MPS_OPTIONS_KEY=MPS_MERGE
+[StrategyProperty]SYMBOLIC_EXECUTION_NON_EXECUTION_BRANCH_HIDING_OPTIONS_KEY=SYMBOLIC_EXECUTION_NON_EXECUTION_BRANCH_HIDING_OFF
+[StrategyProperty]QUERY_NEW_OPTIONS_KEY=QUERY_OFF
+[SMTSettings]useUninterpretedMultiplication=true
+[StrategyProperty]BLOCK_OPTIONS_KEY=BLOCK_CONTRACT_INTERNAL
+[StrategyProperty]METHOD_OPTIONS_KEY=METHOD_CONTRACT
+[StrategyProperty]USER_TACLETS_OPTIONS_KEY3=USER_TACLETS_OFF
+[SMTSettings]maxGenericSorts=2
+[Strategy]Timeout=-1
+[StrategyProperty]VBT_PHASE=VBT_SYM_EX
+[SMTSettings]integersMinimum=-2147483645
+[SMTSettings]integersMaximum=2147483645
+"
+}
+
+\proofObligation {
+	"name": "min_develop_ge",
+	"class": "de.uka.ilkd.key.taclettranslation.lemma.TacletProofObligationInput",
+ }
+
+\proofScript {
+// The obligation states that the development rule computes the minimum of the
+// interval by splitting it in halves. The nested conditionals of the
+// replacement are resolved by explicit case distinctions: on the empty
+// interval the replacement reproduces the term, on the singleton interval it
+// collapses to the body at the lower bound, and on a proper interval both
+// halves are non-empty, so their characterisations (min_char) give the
+// inequalities that combine into the goal equality. Every existentially
+// quantified fact is turned into an explicit witness right away and the
+// needed guard facts are cut in as ground formulas, so the remaining
+// reasoning works on ground facts, manually instantiated universal statements
+// and small arithmetic steps.
+rule "eqSymm";
+
+// is [f_iz, f_jz] non-empty?
+cut "Z(f_iz) <= Z(f_jz) | ! Z(f_iz) <= Z(f_jz)";
+select branch="CUT: leq(Z(f_iz), Z(f_jz)) | !leq(Z(f_iz), Z(f_jz)) FALSE";
+rule "hide_right" occ=1;
+auto;
+select branch="CUT: leq(Z(f_iz), Z(f_jz)) | !leq(Z(f_iz), Z(f_jz)) TRUE";
+rule "orLeft";
+
+// empty interval: the replacement reproduces the term.
+select formula="! leq(Z(f_iz), Z(f_jz))";
+auto;
+
+select formula="leq(Z(f_iz), Z(f_jz))";
+rule "ifthenelse_split" occ=0 formula="(\if (Z(f_iz) <= Z(f_jz)) \then ((\if (Z(f_iz) < Z(f_jz)) \then ((\if (min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) \then (TRUE) \else (FALSE), f_t1(v_x)) <= min{int v_x;}(\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x))) \then (min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) \then (TRUE) \else (FALSE), f_t1(v_x))) \else (min{int v_x;}(\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x))))) \else ({\subst v_x; Z(f_iz)} f_t1(v_x)))) \else (min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x)))) = min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x))";
+select branch="leq(Z(f_iz), Z(f_jz)) TRUE";
+
+// characterisation of minW: vehicle equality, non-emptiness, min_char. The
+// witnesses are fixed explicitly: v_x_0 attains minW, v_x_1 shows that the
+// interval is non-empty, and their guard facts are cut in as ground formulas.
+cut "min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x)) = min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x))";
+select branch="CUT: min{int v_x;}(if ( geq(v_x, Z(f_iz)) & leq(v_x, Z(f_jz))) then (TRUE) else (FALSE), f_t1(v_x)) = min{int v_x;}(if ( geq(v_x, Z(f_iz)) & leq(v_x, Z(f_jz))) then (TRUE) else (FALSE), f_t1(v_x)) FALSE";
+rule "hide_right" occ=1;
+auto;
+select branch="CUT: min{int v_x;}(if ( geq(v_x, Z(f_iz)) & leq(v_x, Z(f_jz))) then (TRUE) else (FALSE), f_t1(v_x)) = min{int v_x;}(if ( geq(v_x, Z(f_iz)) & leq(v_x, Z(f_jz))) then (TRUE) else (FALSE), f_t1(v_x)) TRUE";
+cut "\exists v_x; (\if (v_x >= Z(f_iz) & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE) = TRUE)";
+select branch="CUT: exists int v_x; if (geq(v_x, Z(f_iz)) & leq(v_x, Z(f_jz))) then (TRUE) else (FALSE) = TRUE FALSE";
+rule "hide_right" occ=1;
+instantiate formula="\exists v_x; (\if (v_x >= Z(f_iz) & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE) = TRUE)" with="Z(f_iz)";
+auto;
+select branch="CUT: exists int v_x; if (geq(v_x, Z(f_iz)) & leq(v_x, Z(f_jz))) then (TRUE) else (FALSE) = TRUE TRUE";
+rule "min_char" formula="min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x)) = min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x))";
+rule "andLeft";
+rule "exLeft" formula="\exists v_x; (\if (v_x >= Z(f_iz) & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE) = TRUE & f_t1(v_x) = min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x)))";
+rule "andLeft";
+rule "exLeft" formula="\exists v_x; (\if (v_x >= Z(f_iz) & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE) = TRUE)";
+cut "Z(f_iz) <= v_x_0";
+select branch="CUT: leq(Z(f_iz), v_x_0) FALSE";
+rule "hide_right" occ=1;
+rule "ifthenelse_split" occ=0 formula="\if (v_x_0 >= Z(f_iz) & v_x_0 <= Z(f_jz)) \then (TRUE) \else (FALSE) = TRUE";
+rule "andLeft" formula="v_x_0 >= Z(f_iz) & v_x_0 <= Z(f_jz)";
+rule "inEqSimp_commuteLeq" formula="Z(f_iz) <= v_x_0";
+rule "close";
+select number="-1";
+auto;
+select branch="CUT: leq(Z(f_iz), v_x_0) TRUE";
+cut "v_x_0 <= Z(f_jz)";
+select branch="CUT: leq(v_x_0, Z(f_jz)) FALSE";
+rule "hide_right" occ=1;
+auto;
+select branch="CUT: leq(v_x_0, Z(f_jz)) TRUE";
+
+select branch="leq(Z(f_iz), Z(f_jz)) FALSE";
+auto;
+
+select formula="leq(Z(f_iz), Z(f_jz))";
+
+// singleton or proper interval?
+cut "Z(f_iz) < Z(f_jz) | ! Z(f_iz) < Z(f_jz)";
+select branch="CUT: lt(Z(f_iz), Z(f_jz)) | !lt(Z(f_iz), Z(f_jz)) FALSE";
+rule "hide_right" occ=1;
+auto;
+select branch="CUT: lt(Z(f_iz), Z(f_jz)) | !lt(Z(f_iz), Z(f_jz)) TRUE";
+rule "orLeft";
+
+// singleton interval: the middle conditional collapses to the body at f_iz;
+// the minimiser of the whole interval is the lower bound itself.
+select formula="! lt(Z(f_iz), Z(f_jz))";
+rule "ifthenelse_split" occ=0 formula="(\if (Z(f_iz) < Z(f_jz)) \then ((\if (min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) \then (TRUE) \else (FALSE), f_t1(v_x)) <= min{int v_x;}(\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x))) \then (min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) \then (TRUE) \else (FALSE), f_t1(v_x))) \else (min{int v_x;}(\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x))))) \else ({\subst v_x; Z(f_iz)} f_t1(v_x))) = min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x))";
+select branch="lt(Z(f_iz), Z(f_jz)) TRUE";
+auto;
+select branch="lt(Z(f_iz), Z(f_jz)) FALSE";
+// singleton interval: jz <= iz follows from the negated strict bound, and the
+// minimiser v_x_0 is squeezed to the lower bound from both sides.
+cut "leq(Z(f_jz), Z(f_iz))";
+select branch="CUT: leq(Z(f_jz), Z(f_iz)) FALSE";
+rule "hide_right" occ=1;
+// no notLt rule exists, so the inner lt is rewritten to leq form first; the
+// strictness residues of the two normalisations cancel explicitly, since the
+// automatic strategy does not collect them.
+rule "inEqSimp_ltToLeq" formula="! lt(Z(f_iz), Z(f_jz))";
+rule "inEqSimp_notLeq";
+rule "times_zero_1" on="Z(neglit(1(#))) * Z(0(#))";
+rule "add_zero_right" on="Z(neglit(1(#))) + Z(0(#))";
+rule "polySimp_mulComm0" on="Z(neglit(1(#))) * Z(f_jz)";
+rule "polySimp_addAssoc" on="Z(neglit(1(#))) + (Z(1(#)) + Z(f_jz) * Z(neglit(1(#))) + Z(f_iz))";
+rule "polySimp_addAssoc" on="Z(neglit(1(#))) + (Z(1(#)) + Z(f_jz) * Z(neglit(1(#))))";
+rule "add_literals" on="Z(neglit(1(#))) + Z(1(#))";
+rule "add_zero_left" on="Z(0(#)) + Z(f_jz) * Z(neglit(1(#)))";
+rule "inEqSimp_homoInEq0" formula="leq(Z(f_jz), Z(f_iz))";
+rule "polySimp_addComm0" on="Z(f_iz) + Z(f_jz) * Z(neglit(1(#)))";
+rule "close" formula="geq(Z(f_jz) * Z(neglit(1(#))) + Z(f_iz), Z(0(#)))";
+select branch="CUT: leq(Z(f_jz), Z(f_iz)) TRUE";
+cut "Z(f_iz) = v_x_0";
+select branch="CUT: Z(f_iz) = v_x_0 FALSE";
+// assumes= must not name skolems, so the competing leq(Z(f_iz), Z(f_jz)) fact
+// is hidden instead and the transitivity/antisymmetry matches stay unique.
+rule "hide_left" formula="leq(Z(f_iz), Z(f_jz))";
+rule "leq_trans" formula="leq(Z(f_jz), Z(f_iz))";
+rule "leq_to_geq" formula="leq(v_x_0, Z(f_iz))";
+rule "inEqSimp_antiSymm" formula="geq(Z(f_iz), v_x_0)";
+rule "close" formula="Z(f_iz) = v_x_0";
+select branch="CUT: Z(f_iz) = v_x_0 TRUE";
+auto;
+
+// proper interval: strip the middle conditional.
+select formula="lt(Z(f_iz), Z(f_jz))";
+rule "ifthenelse_split" occ=0 formula="(\if (Z(f_iz) < Z(f_jz)) \then ((\if (min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) \then (TRUE) \else (FALSE), f_t1(v_x)) <= min{int v_x;}(\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x))) \then (min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) \then (TRUE) \else (FALSE), f_t1(v_x))) \else (min{int v_x;}(\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x))))) \else ({\subst v_x; Z(f_iz)} f_t1(v_x))) = min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x))";
+select branch="lt(Z(f_iz), Z(f_jz)) FALSE";
+auto;
+select branch="lt(Z(f_iz), Z(f_jz)) TRUE";
+
+// midpoint bounds from the divisibility characterisation: 0 <= div(E,2) and
+// div(E,2) + 1 <= E for the non-empty interval, where E = jz - iz in
+// neg-function spelling. Every arithmetic shift uses add_two_inequations_2,
+// whose schema variables are fully bound by its assumes/find clauses;
+// add_lesseq/add_less would need inst_ options, which the script engine stores
+// under the wrong map key. Reflexive helper inequalities serve as the second
+// summand of each shift; on every FALSE branch the cut formula itself is
+// derived from the raw range facts.
+
+// reflexivity of the interval bounds, as shift partners for the chains below.
+cut "leq(Z(f_iz), Z(f_iz))";
+select number="-1";
+rule "hide_right" occ=1;
+auto;
+cut "leq(neg(Z(f_iz)), neg(Z(f_iz)))";
+select number="-1";
+rule "hide_right" occ=1;
+auto;
+// reflexive upper bound, as the second conjunct of the right-witness guard.
+cut "leq(Z(f_jz), Z(f_jz))";
+select number="-1";
+rule "hide_right" occ=1;
+auto;
+
+// 0 <= div(E,2): the zero coefficient case of divGreatestDPos.
+cut "mul(Z(2(#)), Z(0(#))) <= Z(f_jz) + neg(Z(f_iz))";
+select number="-1";
+rule "hide_right" occ=1;
+rule "times_zero_1" formula="leq(mul(Z(2(#)), Z(0(#))), Z(f_jz) + neg(Z(f_iz)))";
+rule "add_two_inequations_2" formula="leq(neg(Z(f_iz)), neg(Z(f_iz)))" assumes=(leq(Z(f_iz), Z(f_jz)) ==>);
+rule "add_sub_elim_right" formula="leq(add(Z(f_iz), neg(Z(f_iz))), add(Z(f_jz), neg(Z(f_iz))))";
+rule "close";
+rule "divGreatestDPos";
+rule "impLeft" formula="gt(Z(2(#)), Z(0(#))) -> leq(Z(0(#)), div(Z(f_jz) + neg(Z(f_iz)), Z(2(#))))";
+select number="-2";
+auto;
+
+// iz + 1 <= jz from the strict bound; shifted by -iz it yields 1 <= E.
+cut "leq(add(Z(f_iz), Z(1(#))), Z(f_jz))";
+select number="-1";
+rule "close_by_lt_leq";
+auto;
+rule "add_two_inequations_2" formula="leq(neg(Z(f_iz)), neg(Z(f_iz)))" assumes=(leq(add(Z(f_iz), Z(1(#))), Z(f_jz)) ==>);
+rule "polySimp_addComm0" on="(Z(f_iz) + Z(1(#))) + neg(Z(f_iz))";
+rule "polySimp_addAssoc" on="neg(Z(f_iz)) + (Z(f_iz) + Z(1(#)))";
+rule "add_sub_elim_left" on="neg(Z(f_iz)) + Z(f_iz)";
+rule "add_zero_left" on="Z(0(#)) + Z(1(#))";
+
+// E < 2*E from 1 <= E; the FALSE branch normalises both sides to
+// 1 + E * -1 <= 0 without ever distributing into the neg-function summand.
+cut "lt(Z(f_jz) + neg(Z(f_iz)), mul(Z(2(#)), Z(f_jz) + neg(Z(f_iz))))";
+select number="-1";
+rule "hide_right" occ=1;
+rule "inEqSimp_ltToLeq" formula="lt(Z(f_jz) + neg(Z(f_iz)), mul(Z(2(#)), Z(f_jz) + neg(Z(f_iz))))";
+rule "polySimp_mulComm0" on="Z(neglit(1(#))) * (Z(2(#)) * (Z(f_jz) + neg(Z(f_iz))))";
+rule "polySimp_mulComm0" on="Z(2(#)) * (Z(f_jz) + neg(Z(f_iz)))";
+rule "polySimp_mulLiterals" formula="leq(Z(1(#)) + ((Z(f_jz) + neg(Z(f_iz))) * Z(2(#))) * Z(neglit(1(#))) + (Z(f_jz) + neg(Z(f_iz))), Z(0(#)))";
+rule "polySimp_addComm0" on="Z(1(#)) + (Z(f_jz) + neg(Z(f_iz))) * Z(neglit(2(#))) + (Z(f_jz) + neg(Z(f_iz)))";
+rule "polySimp_addAssoc" on="(Z(f_jz) + neg(Z(f_iz))) + (Z(1(#)) + (Z(f_jz) + neg(Z(f_iz))) * Z(neglit(2(#))))";
+rule "polySimp_addComm0" on="(Z(f_jz) + neg(Z(f_iz))) + Z(1(#))";
+rule "polySimp_pullOutFactor1b" on="(Z(1(#)) + (Z(f_jz) + neg(Z(f_iz)))) + (Z(f_jz) + neg(Z(f_iz))) * Z(neglit(2(#)))";
+rule "add_literals" on="Z(1(#)) + Z(neglit(2(#)))";
+rule "leq_to_geq" formula="leq(Z(1(#)), Z(f_jz) + neg(Z(f_iz)))";
+rule "inEqSimp_homoInEq1" formula="geq(Z(f_jz) + neg(Z(f_iz)), Z(1(#)))";
+rule "close" formula="leq(Z(1(#)) + (Z(f_jz) + neg(Z(f_iz))) * Z(neglit(1(#))), Z(0(#)))";
+rule "divLeastDPos";
+rule "impLeft" formula="gt(Z(2(#)), Z(0(#))) -> lt(div(Z(f_jz) + neg(Z(f_iz)), Z(2(#))), Z(f_jz) + neg(Z(f_iz)))";
+select number="-2";
+auto;
+
+// div(E,2) + 1 <= E from the strict divLeastDPos bound.
+cut "div(Z(f_jz) + neg(Z(f_iz)), Z(2(#))) + Z(1(#)) <= Z(f_jz) + neg(Z(f_iz))";
+select number="-1";
+rule "close_by_lt_leq";
+auto;
+
+// the unit gap MID <= MIDR.
+cut "Z(f_iz) + div(Z(f_jz) + neg(Z(f_iz)), Z(2(#))) <= Z(f_iz) + div(Z(f_jz) + neg(Z(f_iz)), Z(2(#))) + Z(1(#))";
+select number="-1";
+rule "leq_diff_1" formula="leq(Z(f_iz) + div(Z(f_jz) + neg(Z(f_iz)), Z(2(#))), Z(f_iz) + div(Z(f_jz) + neg(Z(f_iz)), Z(2(#))) + Z(1(#)))";
+auto;
+
+// MIDR <= jz: shift the d + 1 <= E fact by iz on both sides.
+cut "Z(f_iz) + div(Z(f_jz) + neg(Z(f_iz)), Z(2(#))) + Z(1(#)) <= Z(f_jz)";
+select number="-1";
+rule "hide_right" occ=1;
+rule "add_two_inequations_2" formula="leq(Z(f_iz), Z(f_iz))" assumes=(leq(add(div(Z(f_jz) + neg(Z(f_iz)), Z(2(#))), Z(1(#))), Z(f_jz) + neg(Z(f_iz))) ==>);
+rule "polySimp_addComm0" on="(div(Z(f_jz) + neg(Z(f_iz)), Z(2(#))) + Z(1(#))) + Z(f_iz)";
+rule "polySimp_addAssoc" on="Z(f_iz) + (div(Z(f_jz) + neg(Z(f_iz)), Z(2(#))) + Z(1(#)))";
+rule "polySimp_addComm0" on="Z(f_jz) + neg(Z(f_iz)) + Z(f_iz)";
+rule "polySimp_addAssoc" on="Z(f_iz) + (Z(f_jz) + neg(Z(f_iz)))";
+rule "polySimp_addComm0" on="Z(f_iz) + Z(f_jz) + neg(Z(f_iz))";
+rule "polySimp_addAssoc" on="neg(Z(f_iz)) + (Z(f_iz) + Z(f_jz))";
+rule "add_sub_elim_left" on="neg(Z(f_iz)) + Z(f_iz)";
+rule "add_zero_left" on="Z(0(#)) + Z(f_jz)";
+rule "close" formula="leq(Z(f_iz) + div(Z(f_jz) + neg(Z(f_iz)), Z(2(#))) + Z(1(#)), Z(f_jz))";
+
+// iz <= MID: shift 0 <= div(E,2) by iz.
+rule "add_two_inequations_2" formula="leq(Z(f_iz), Z(f_iz))" assumes=(leq(Z(0(#)), div(Z(f_jz) + neg(Z(f_iz)), Z(2(#)))) ==>);
+rule "add_zero_left" on="Z(0(#)) + Z(f_iz)";
+rule "polySimp_addComm0" on="div(Z(f_jz) + neg(Z(f_iz)), Z(2(#))) + Z(f_iz)";
+
+// transitivity in the cut-world spelling first, then the definitional bridge:
+// the dividends are equal, and applyEq rewrites every consuming fact into the
+// goal-side (sub-form) spelling the obligation uses. The occ pins select the
+// div occurrence inside each formula.
+rule "leq_trans" formula="leq(Z(f_iz) + div(Z(f_jz) + neg(Z(f_iz)), Z(2(#))), Z(f_iz) + div(Z(f_jz) + neg(Z(f_iz)), Z(2(#))) + Z(1(#)))" assumes=(leq(Z(f_iz), Z(f_iz) + div(Z(f_jz) + neg(Z(f_iz)), Z(2(#)))) ==>);
+rule "leq_trans" formula="leq(Z(f_iz) + div(Z(f_jz) + neg(Z(f_iz)), Z(2(#))) + Z(1(#)), Z(f_jz))" assumes=(leq(Z(f_iz) + div(Z(f_jz) + neg(Z(f_iz)), Z(2(#))), Z(f_iz) + div(Z(f_jz) + neg(Z(f_iz)), Z(2(#))) + Z(1(#))) ==>);
+cut "div(Z(f_jz) + neg(Z(f_iz)), Z(2(#))) = div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))";
+select number="-1";
+rule "sub" formula="div(Z(f_jz) + neg(Z(f_iz)), Z(2(#))) = div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))";
+auto;
+rule "applyEq" occ=5 formula="leq(Z(f_iz), Z(f_iz) + div(Z(f_jz) + neg(Z(f_iz)), Z(2(#))))";
+rule "applyEq" occ=6 formula="leq(Z(f_iz), Z(f_iz) + div(Z(f_jz) + neg(Z(f_iz)), Z(2(#))) + Z(1(#)))";
+rule "applyEq" occ=3 formula="leq(Z(f_iz) + div(Z(f_jz) + neg(Z(f_iz)), Z(2(#))), Z(f_jz))";
+rule "applyEq" occ=17 formula="leq(Z(f_iz) + div(Z(f_jz) + neg(Z(f_iz)), Z(2(#))), Z(f_iz) + div(Z(f_jz) + neg(Z(f_iz)), Z(2(#))) + Z(1(#)))";
+rule "applyEq" occ=3 formula="leq(Z(f_iz) + div(Z(f_jz) + neg(Z(f_iz)), Z(2(#))), Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + Z(1(#)))";
+rule "applyEq" occ=4 formula="leq(Z(f_iz) + div(Z(f_jz) + neg(Z(f_iz)), Z(2(#))) + Z(1(#)), Z(f_jz))";
+rule "leq_trans" formula="leq(Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2), Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1)" assumes=(leq(Z(f_iz), Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) ==>);
+
+// characterisation of the left half, with witnesses: v_x_2 attains minL and
+// v_x_3 shows the left half non-empty; guard facts are cut in.
+cut "min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) \then (TRUE) \else (FALSE), f_t1(v_x)) = min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) \then (TRUE) \else (FALSE), f_t1(v_x))";
+select branch="CUT: min{int v_x;}(if ( geq(v_x, Z(f_iz)) & leq(v_x, add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))))) then (TRUE) else (FALSE), f_t1(v_x)) = min{int v_x;}(if ( geq(v_x, Z(f_iz)) & leq(v_x, add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))))) then (TRUE) else (FALSE), f_t1(v_x)) FALSE";
+rule "hide_right" occ=1;
+auto;
+select branch="CUT: min{int v_x;}(if ( geq(v_x, Z(f_iz)) & leq(v_x, add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))))) then (TRUE) else (FALSE), f_t1(v_x)) = min{int v_x;}(if ( geq(v_x, Z(f_iz)) & leq(v_x, add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))))) then (TRUE) else (FALSE), f_t1(v_x)) TRUE";
+cut "\exists v_x; (\if (v_x >= Z(f_iz) & v_x <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) \then (TRUE) \else (FALSE) = TRUE)";
+select branch="CUT: exists int v_x; if ( geq(v_x, Z(f_iz)) & leq(v_x, add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))))) then (TRUE) else (FALSE) = TRUE FALSE";
+rule "hide_right" occ=1;
+instantiate formula="\exists v_x; (\if (v_x >= Z(f_iz) & v_x <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) \then (TRUE) \else (FALSE) = TRUE)" with="Z(f_iz)";
+auto;
+select branch="CUT: exists int v_x; if ( geq(v_x, Z(f_iz)) & leq(v_x, add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))))) then (TRUE) else (FALSE) = TRUE TRUE";
+rule "min_char" formula="min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) \then (TRUE) \else (FALSE), f_t1(v_x)) = min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) \then (TRUE) \else (FALSE), f_t1(v_x))";
+rule "andLeft";
+rule "exLeft" formula="\exists v_x; (\if (v_x >= Z(f_iz) & v_x <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) \then (TRUE) \else (FALSE) = TRUE & f_t1(v_x) = min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) \then (TRUE) \else (FALSE), f_t1(v_x)))";
+rule "andLeft";
+rule "exLeft" formula="\exists v_x; (\if (v_x >= Z(f_iz) & v_x <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) \then (TRUE) \else (FALSE) = TRUE)";
+cut "Z(f_iz) <= v_x_2";
+select branch="CUT: leq(Z(f_iz), v_x_2) FALSE";
+rule "hide_right" occ=1;
+rule "ifthenelse_split" occ=0 formula="\if (v_x_2 >= Z(f_iz) & v_x_2 <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) \then (TRUE) \else (FALSE) = TRUE";
+rule "andLeft" formula="v_x_2 >= Z(f_iz) & v_x_2 <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)";
+rule "inEqSimp_commuteLeq" formula="Z(f_iz) <= v_x_2";
+rule "close";
+select number="-1";
+auto;
+select branch="CUT: leq(Z(f_iz), v_x_2) TRUE";
+cut "v_x_2 <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)";
+select branch="CUT: leq(v_x_2, add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#))))) FALSE";
+rule "hide_right" occ=1;
+auto;
+select branch="CUT: leq(v_x_2, add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#))))) TRUE";
+cut "v_x_2 <= Z(f_jz)";
+select branch="CUT: leq(v_x_2, Z(f_jz)) FALSE";
+rule "hide_right" occ=1;
+// hide the competing leq(Z(f_iz), MID) fact so the leq_trans assumes
+// candidate (leq(v_x_2, MID)) is unique; assumes= must not name skolems,
+// so the pin is left off and uniqueness comes from find + hide.
+rule "hide_left" formula="Z(f_iz) <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)";
+rule "leq_trans" formula="leq(Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2), Z(f_jz))";
+rule "close" formula="leq(v_x_2, Z(f_jz))";
+select branch="CUT: leq(v_x_2, Z(f_jz)) TRUE";
+
+// characterisation of the right half, with witnesses: v_x_4 attains minR and
+// v_x_5 shows the right half non-empty; guard facts are cut in.
+cut "min{int v_x;}(\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x)) = min{int v_x;}(\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x))";
+select branch="CUT: min{int v_x;}(if ( geq(v_x, add(add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))), Z(1(#)))) & leq(v_x, Z(f_jz))) then (TRUE) else (FALSE), f_t1(v_x)) = min{int v_x;}(if ( geq(v_x, add(add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))), Z(1(#)))) & leq(v_x, Z(f_jz))) then (TRUE) else (FALSE), f_t1(v_x)) FALSE";
+rule "hide_right" occ=1;
+auto;
+select branch="CUT: min{int v_x;}(if ( geq(v_x, add(add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))), Z(1(#)))) & leq(v_x, Z(f_jz))) then (TRUE) else (FALSE), f_t1(v_x)) = min{int v_x;}(if ( geq(v_x, add(add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))), Z(1(#)))) & leq(v_x, Z(f_jz))) then (TRUE) else (FALSE), f_t1(v_x)) TRUE";
+cut "\exists v_x; (\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE) = TRUE)";
+select branch="CUT: exists int v_x; if ( geq(v_x, add(add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))), Z(1(#)))) & leq(v_x, Z(f_jz))) then (TRUE) else (FALSE) = TRUE FALSE";
+rule "hide_right" occ=1;
+// the witness f_jz attains the right half; its guard is cut in as a whole
+// conjunction first, so that the guard split's FALSE child closes by matching
+// instead of re-deriving the div chain automatically.
+cut "geq(Z(f_jz), Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1) & leq(Z(f_jz), Z(f_jz))";
+select branch="CUT: geq(Z(f_jz), add(add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))), Z(1(#)))) & leq(Z(f_jz), Z(f_jz)) FALSE";
+rule "andRight";
+// the geq obligation is the antecedent bound leq(MIDR, jz) commuted; the leq
+// obligation is the reflexive fact cut in with the midpoint bounds. Both
+// closes are pinned because the EXGR obligation matches on both sides too.
+rule "inEqSimp_commuteLeq" formula="Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 <= Z(f_jz)";
+rule "close" formula="geq(Z(f_jz), Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1)";
+select number="-1";
+rule "close" formula="leq(Z(f_jz), Z(f_jz))";
+select branch="CUT: geq(Z(f_jz), add(add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))), Z(1(#)))) & leq(Z(f_jz), Z(f_jz)) TRUE";
+instantiate formula="\exists v_x; (\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE) = TRUE)" with="Z(f_jz)";
+rule "ifthenelse_split" occ=0 formula="\if (Z(f_jz) >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & Z(f_jz) <= Z(f_jz)) \then (TRUE) \else (FALSE) = TRUE";
+select number="-2";
+auto;
+select number="-1";
+rule "close" formula="geq(Z(f_jz), Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1) & leq(Z(f_jz), Z(f_jz))";
+select branch="CUT: exists int v_x; if ( geq(v_x, add(add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))), Z(1(#)))) & leq(v_x, Z(f_jz))) then (TRUE) else (FALSE) = TRUE TRUE";
+rule "min_char" formula="min{int v_x;}(\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x)) = min{int v_x;}(\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x))";
+rule "andLeft";
+rule "exLeft" formula="\exists v_x; (\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE) = TRUE & f_t1(v_x) = min{int v_x;}(\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x)))";
+rule "andLeft";
+rule "exLeft" formula="\exists v_x; (\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE) = TRUE)";
+cut "Z(f_iz) <= v_x_4";
+select branch="CUT: leq(Z(f_iz), v_x_4) FALSE";
+rule "hide_right" occ=1;
+rule "ifthenelse_split" occ=0 formula="\if (v_x_4 >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x_4 <= Z(f_jz)) \then (TRUE) \else (FALSE) = TRUE";
+rule "andLeft" formula="v_x_4 >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x_4 <= Z(f_jz)";
+rule "inEqSimp_commuteGeq" formula="geq(v_x_4, Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1)";
+rule "leq_trans" formula="leq(Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1, v_x_4)" assumes=(leq(Z(f_iz), Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1) ==>);
+rule "close" formula="leq(Z(f_iz), v_x_4)";
+select number="-1";
+auto;
+select branch="CUT: leq(Z(f_iz), v_x_4) TRUE";
+cut "Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 <= v_x_4";
+select branch="CUT: leq(add(add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))), Z(1(#))), v_x_4) FALSE";
+rule "hide_right" occ=1;
+rule "ifthenelse_split" occ=0 formula="\if (v_x_4 >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x_4 <= Z(f_jz)) \then (TRUE) \else (FALSE) = TRUE";
+rule "andLeft" formula="v_x_4 >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x_4 <= Z(f_jz)";
+rule "inEqSimp_commuteLeq" formula="leq(Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1, v_x_4)";
+rule "close";
+select number="-1";
+auto;
+select branch="CUT: leq(add(add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))), Z(1(#))), v_x_4) TRUE";
+cut "v_x_4 <= Z(f_jz)";
+select branch="CUT: leq(v_x_4, Z(f_jz)) FALSE";
+rule "hide_right" occ=1;
+auto;
+select branch="CUT: leq(v_x_4, Z(f_jz)) TRUE";
+
+// is the left half the smaller one?
+cut "min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) \then (TRUE) \else (FALSE), f_t1(v_x)) <= min{int v_x;}(\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x)) | ! min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) \then (TRUE) \else (FALSE), f_t1(v_x)) <= min{int v_x;}(\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x))";
+select branch="CUT: leq(min{int v_x;}(if ( geq(v_x, Z(f_iz)) & leq(v_x, add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))))) then (TRUE) else (FALSE), f_t1(v_x)), min{int v_x;}(if ( geq(v_x, add(add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))), Z(1(#)))) & leq(v_x, Z(f_jz))) then (TRUE) else (FALSE), f_t1(v_x))) | !leq(min{int v_x;}(if ( geq(v_x, Z(f_iz)) & leq(v_x, add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))))) then (TRUE) else (FALSE), f_t1(v_x)), min{int v_x;}(if ( geq(v_x, add(add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))), Z(1(#)))) & leq(v_x, Z(f_jz))) then (TRUE) else (FALSE), f_t1(v_x))) FALSE";
+rule "hide_right" occ=1;
+auto;
+select branch="CUT: leq(min{int v_x;}(if ( geq(v_x, Z(f_iz)) & leq(v_x, add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))))) then (TRUE) else (FALSE), f_t1(v_x)), min{int v_x;}(if ( geq(v_x, add(add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))), Z(1(#)))) & leq(v_x, Z(f_jz))) then (TRUE) else (FALSE), f_t1(v_x))) | !leq(min{int v_x;}(if ( geq(v_x, Z(f_iz)) & leq(v_x, add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))))) then (TRUE) else (FALSE), f_t1(v_x)), min{int v_x;}(if ( geq(v_x, add(add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))), Z(1(#)))) & leq(v_x, Z(f_jz))) then (TRUE) else (FALSE), f_t1(v_x))) TRUE";
+rule "orLeft";
+
+// left half smaller or equal: the minimum is the minimum of the left half.
+select branch="leq(min{int v_x;}(if ( geq(v_x, Z(f_iz)) & leq(v_x, add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))))) then (TRUE) else (FALSE), f_t1(v_x)), min{int v_x;}(if ( geq(v_x, add(add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))), Z(1(#)))) & leq(v_x, Z(f_jz))) then (TRUE) else (FALSE), f_t1(v_x)))";
+rule "ifthenelse_split" occ=0 formula="(\if (min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) \then (TRUE) \else (FALSE), f_t1(v_x)) <= min{int v_x;}(\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x))) \then (min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) \then (TRUE) \else (FALSE), f_t1(v_x))) \else (min{int v_x;}(\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x)))) = min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x))";
+select branch="leq(min{int v_x;}(if ( geq(v_x, Z(f_iz)) & leq(v_x, add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))))) then (TRUE) else (FALSE), f_t1(v_x)), min{int v_x;}(if ( geq(v_x, add(add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))), Z(1(#)))) & leq(v_x, Z(f_jz))) then (TRUE) else (FALSE), f_t1(v_x))) FALSE";
+rule "close" formula="min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) \then (TRUE) \else (FALSE), f_t1(v_x)) <= min{int v_x;}(\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x))";
+select branch="leq(min{int v_x;}(if ( geq(v_x, Z(f_iz)) & leq(v_x, add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))))) then (TRUE) else (FALSE), f_t1(v_x)), min{int v_x;}(if ( geq(v_x, add(add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))), Z(1(#)))) & leq(v_x, Z(f_jz))) then (TRUE) else (FALSE), f_t1(v_x))) TRUE";
+
+// minW <= minL: the minW lower bound holds at the minL witness v_x_2.
+cut "leq(min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x)), min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) \then (TRUE) \else (FALSE), f_t1(v_x)))";
+select branch="CUT: leq(min{int v_x;}(if ( geq(v_x, Z(f_iz)) & leq(v_x, Z(f_jz))) then (TRUE) else (FALSE), f_t1(v_x)), min{int v_x;}(if ( geq(v_x, Z(f_iz)) & leq(v_x, add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))))) then (TRUE) else (FALSE), f_t1(v_x))) FALSE";
+rule "hide_right" occ=1;
+instantiate formula="\forall v_x; (\if (v_x >= Z(f_iz) & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE) = TRUE -> f_t1(v_x) >= min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x)))" with="v_x_2" hide;
+rule "impLeft" formula="\if (v_x_2 >= Z(f_iz) & v_x_2 <= Z(f_jz)) \then (TRUE) \else (FALSE) = TRUE -> f_t1(v_x_2) >= min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x))";
+select number="-2";
+auto;
+select number="-1";
+auto;
+select branch="CUT: leq(min{int v_x;}(if ( geq(v_x, Z(f_iz)) & leq(v_x, Z(f_jz))) then (TRUE) else (FALSE), f_t1(v_x)), min{int v_x;}(if ( geq(v_x, Z(f_iz)) & leq(v_x, add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))))) then (TRUE) else (FALSE), f_t1(v_x))) TRUE";
+cut "leq(min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) \then (TRUE) \else (FALSE), f_t1(v_x)), min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x)))";
+select branch="CUT: leq(min{int v_x;}(if ( geq(v_x, Z(f_iz)) & leq(v_x, add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))))) then (TRUE) else (FALSE), f_t1(v_x)), min{int v_x;}(if ( geq(v_x, Z(f_iz)) & leq(v_x, Z(f_jz))) then (TRUE) else (FALSE), f_t1(v_x))) FALSE";
+rule "hide_right" occ=1;
+// case split: the minimiser v_x_0 left of or past the mid point.
+cut "leq(v_x_0, Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) | !leq(v_x_0, Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2))";
+select number="-1";
+rule "hide_right" occ=1;
+auto;
+select number="-1";
+rule "orLeft";
+// case v_x_0 <= MID: the minL bound at v_x_0 directly.
+select formula="leq(v_x_0, Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2))";
+instantiate formula="\forall v_x; (\if (v_x >= Z(f_iz) & v_x <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) \then (TRUE) \else (FALSE) = TRUE -> f_t1(v_x) >= min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) \then (TRUE) \else (FALSE), f_t1(v_x)))" with="v_x_0" hide;
+rule "impLeft" formula="\if (v_x_0 >= Z(f_iz) & v_x_0 <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) \then (TRUE) \else (FALSE) = TRUE -> f_t1(v_x_0) >= min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) \then (TRUE) \else (FALSE), f_t1(v_x))";
+select number="-2";
+auto;
+select number="-1";
+auto;
+// case !(v_x_0 <= MID): the bridge fact is cut in negation form so that the
+// same normalisation rule rewrites goal and assumption identically.
+select formula="!leq(v_x_0, Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2))";
+cut "!(v_x_0 <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2))";
+select number="-1";
+rule "hide_right" occ=1;
+rule "inEqSimp_notLeq" occ=1 formula="!(v_x_0 <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2))";
+rule "inEqSimp_notLeq" formula="!(v_x_0 <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2))";
+rule "close";
+select number="-1";
+// turn the strict case fact into the spelling the min_char guard uses:
+// from !(v_x_0 <= MID_S) to geq(v_x_0, MID_S + 1).
+rule "inEqSimp_notLeq" occ=0 formula="!leq(v_x_0, Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2))";
+rule "inEqSimp_sepPosMonomial1";
+rule "mul_distribute_5";
+rule "mul_literals" on="mul(Z(neglit(1(#))), Z(neglit(1(#))))";
+rule "polySimp_mulComm0" on="Z(neglit(1(#))) * (Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2))";
+rule "polySimp_mulAssoc" on="Z(neglit(1(#))) * ((Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) * Z(neglit(1(#))))";
+rule "polySimp_mulComm1" on="(Z(neglit(1(#))) * (Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2))) * Z(neglit(1(#)))";
+rule "mul_literals" on="mul(Z(neglit(1(#))), Z(neglit(1(#))))";
+rule "polySimp_elimOneLeft0" on="mul(Z(1(#)), Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2))";
+rule "polySimp_addComm0" on="Z(1(#)) + (Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2))";
+instantiate formula="\forall v_x; (\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE) = TRUE -> f_t1(v_x) >= min{int v_x;}(\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x)))" with="v_x_0" hide;
+rule "impLeft" formula="\if (v_x_0 >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x_0 <= Z(f_jz)) \then (TRUE) \else (FALSE) = TRUE -> f_t1(v_x_0) >= min{int v_x;}(\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x))";
+select number="-2";
+rule "ifthenelse_split" occ=0 formula="\if (v_x_0 >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x_0 <= Z(f_jz)) \then (TRUE) \else (FALSE) = TRUE";
+auto;
+select number="-1";
+rule "andRight";
+auto;
+select number="-1";
+auto;
+select number="-1";
+rule "geq_to_leq" occ=0 formula="geq(f_t1(v_x_0), min{int v_x;}(\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x)))";
+rule "leq_trans" occ=0 formula="leq(min{int v_x;}(\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x)), f_t1(v_x_0))" assumes=(leq(min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) \then (TRUE) \else (FALSE), f_t1(v_x)), min{int v_x;}(\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x))) ==>);
+auto;
+select branch="CUT: leq(min{int v_x;}(if ( geq(v_x, Z(f_iz)) & leq(v_x, add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))))) then (TRUE) else (FALSE), f_t1(v_x)), min{int v_x;}(if ( geq(v_x, Z(f_iz)) & leq(v_x, Z(f_jz))) then (TRUE) else (FALSE), f_t1(v_x))) TRUE";
+rule "leq_to_geq" occ=0 formula="leq(min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x)), min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) \then (TRUE) \else (FALSE), f_t1(v_x)))";
+cut "min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) \then (TRUE) \else (FALSE), f_t1(v_x)) <= min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x)) & min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) \then (TRUE) \else (FALSE), f_t1(v_x)) >= min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x))";
+select branch="CUT: leq(min{int v_x;}(if ( geq(v_x, Z(f_iz)) & leq(v_x, add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))))) then (TRUE) else (FALSE), f_t1(v_x)), min{int v_x;}(if ( geq(v_x, Z(f_iz)) & leq(v_x, Z(f_jz))) then (TRUE) else (FALSE), f_t1(v_x))) & geq(min{int v_x;}(if ( geq(v_x, Z(f_iz)) & leq(v_x, add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))))) then (TRUE) else (FALSE), f_t1(v_x)), min{int v_x;}(if ( geq(v_x, Z(f_iz)) & leq(v_x, Z(f_jz))) then (TRUE) else (FALSE), f_t1(v_x))) FALSE";
+rule "hide_right" occ=1;
+auto;
+select branch="CUT: leq(min{int v_x;}(if ( geq(v_x, Z(f_iz)) & leq(v_x, add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))))) then (TRUE) else (FALSE), f_t1(v_x)), min{int v_x;}(if ( geq(v_x, Z(f_iz)) & leq(v_x, Z(f_jz))) then (TRUE) else (FALSE), f_t1(v_x))) & geq(min{int v_x;}(if ( geq(v_x, Z(f_iz)) & leq(v_x, add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))))) then (TRUE) else (FALSE), f_t1(v_x)), min{int v_x;}(if ( geq(v_x, Z(f_iz)) & leq(v_x, Z(f_jz))) then (TRUE) else (FALSE), f_t1(v_x))) TRUE";
+rule "inEqSimp_and_antiSymm0" formula="min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) \then (TRUE) \else (FALSE), f_t1(v_x)) <= min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x)) & min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) \then (TRUE) \else (FALSE), f_t1(v_x)) >= min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x))";
+auto;
+
+// right half smaller: the minimum is the minimum of the right half.
+select branch="!leq(min{int v_x;}(if ( geq(v_x, Z(f_iz)) & leq(v_x, add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))))) then (TRUE) else (FALSE), f_t1(v_x)), min{int v_x;}(if ( geq(v_x, add(add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))), Z(1(#)))) & leq(v_x, Z(f_jz))) then (TRUE) else (FALSE), f_t1(v_x)))";
+rule "ifthenelse_split" occ=0 formula="(\if (min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) \then (TRUE) \else (FALSE), f_t1(v_x)) <= min{int v_x;}(\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x))) \then (min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) \then (TRUE) \else (FALSE), f_t1(v_x))) \else (min{int v_x;}(\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x)))) = min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x))";
+select formula="min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) \then (TRUE) \else (FALSE), f_t1(v_x)) = min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x))";
+// Close the contradictory branch (leq(minL,minR) and !leq(minL,minR) both hold)
+// arithmetically: notLeq plus the monomial isolation turn the negation into a
+// geq, the contradiction rules derive minR >= minR + 1, which collapses to the
+// literal falsehood 1 <= 0. The propositional notLeft rule is not reachable
+// from proof scripts, so this explicit chain replaces it.
+rule "inEqSimp_notLeq" formula="! min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) \then (TRUE) \else (FALSE), f_t1(v_x)) <= min{int v_x;}(\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x))";
+rule "inEqSimp_sepPosMonomial1";
+rule "polySimp_mulComm0" occ=1;
+rule "polySimp_mulComm0" occ=0;
+rule "polySimp_rightDist" occ=0;
+rule "polySimp_mulLiterals" occ=0;
+rule "polySimp_elimOne" occ=0;
+rule "mul_literals" occ=0;
+rule "inEqSimp_contradInEq0" formula="min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) \then (TRUE) \else (FALSE), f_t1(v_x)) >= add(Z(1(#)), min{int v_x;}(\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x)))" assumes=(leq(min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) \then (TRUE) \else (FALSE), f_t1(v_x)), min{int v_x;}(\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x))) ==>);
+rule "andLeft" formula="min{int v_x;}(\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x)) >= add(Z(1(#)), min{int v_x;}(\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x))) & min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) \then (TRUE) \else (FALSE), f_t1(v_x)) >= add(Z(1(#)), min{int v_x;}(\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x)))";
+rule "inEqSimp_homoInEq1" occ=0 formula="min{int v_x;}(\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x)) >= add(Z(1(#)), min{int v_x;}(\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x)))";
+rule "polySimp_pullOutFactor1b" occ=0;
+rule "add_literals" occ=0;
+rule "times_zero_1" occ=0;
+rule "add_zero_right" occ=0;
+rule "leq_literals" occ=0;
+rule "closeFalse";
+select formula="min{int v_x;}(\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x)) = min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x))";
+
+// minW <= minR: the minW lower bound holds at the minR witness v_x_4.
+cut "leq(min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x)), min{int v_x;}(\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x)))";
+select branch="CUT: leq(min{int v_x;}(if ( geq(v_x, Z(f_iz)) & leq(v_x, Z(f_jz))) then (TRUE) else (FALSE), f_t1(v_x)), min{int v_x;}(if ( geq(v_x, add(add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))), Z(1(#)))) & leq(v_x, Z(f_jz))) then (TRUE) else (FALSE), f_t1(v_x))) FALSE";
+// the minW bound at the minR witness rests on the characterisation premise
+// (v_x_4 inside the whole interval); cut that premise equation in first so the
+// instantiation's guard child closes by matching. On the cut's FALSE branch
+// the remaining goals are hidden and the premise is proven from the guard
+// bounds; on the TRUE branch the instantiation yields the bound itself.
+cut "\if (v_x_4 >= Z(f_iz) & v_x_4 <= Z(f_jz)) \then (TRUE) \else (FALSE) = TRUE";
+select branch="CUT: if (geq(v_x_4, Z(f_iz)) & leq(v_x_4, Z(f_jz))) then (TRUE) else (FALSE) = TRUE FALSE";
+rule "hide_right" formula="min{int v_x;}(\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x)) = min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x))";
+rule "hide_right" formula="min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) \then (TRUE) \else (FALSE), f_t1(v_x)) <= min{int v_x;}(\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x))";
+rule "hide_right" formula="min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x)) <= min{int v_x;}(\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x))";
+rule "ifthenelse_split" occ=0 formula="\if (v_x_4 >= Z(f_iz) & v_x_4 <= Z(f_jz)) \then (TRUE) \else (FALSE) = TRUE";
+select number="-2";
+auto;
+select number="-1";
+rule "andRight" formula="geq(v_x_4, Z(f_iz)) & leq(v_x_4, Z(f_jz))";
+rule "inEqSimp_commuteLeq" formula="leq(Z(f_iz), v_x_4)";
+rule "close" formula="geq(v_x_4, Z(f_iz))";
+select number="-1";
+rule "close" formula="leq(v_x_4, Z(f_jz))";
+select branch="CUT: if (geq(v_x_4, Z(f_iz)) & leq(v_x_4, Z(f_jz))) then (TRUE) else (FALSE) = TRUE TRUE";
+instantiate formula="\forall v_x; (\if (v_x >= Z(f_iz) & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE) = TRUE -> f_t1(v_x) >= min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x)))" with="v_x_4" hide;
+rule "impLeft" formula="\if (v_x_4 >= Z(f_iz) & v_x_4 <= Z(f_jz)) \then (TRUE) \else (FALSE) = TRUE -> f_t1(v_x_4) >= min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x))";
+// guard child: the premise is already an antecedent fact, so the child closes
+// by matching, discharging the remaining goals with it.
+select number="-2";
+rule "close" formula="\if (v_x_4 >= Z(f_iz) & v_x_4 <= Z(f_jz)) \then (TRUE) \else (FALSE) = TRUE";
+// fact child: turn the minW bound at the minR witness into the spelling of
+// the cut obligation and close by matching; this discharges the whole goal.
+select number="-1";
+rule "geq_to_leq" occ=0 formula="geq(f_t1(v_x_4), min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x)))";
+rule "applyEq" occ=7 formula="leq(min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x)), f_t1(v_x_4))";
+rule "close" formula="leq(min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x)), min{int v_x;}(\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x)))";
+select branch="CUT: leq(min{int v_x;}(if ( geq(v_x, Z(f_iz)) & leq(v_x, Z(f_jz))) then (TRUE) else (FALSE), f_t1(v_x)), min{int v_x;}(if ( geq(v_x, add(add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))), Z(1(#)))) & leq(v_x, Z(f_jz))) then (TRUE) else (FALSE), f_t1(v_x))) TRUE";
+cut "leq(min{int v_x;}(\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x)), min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x)))";
+select branch="CUT: leq(min{int v_x;}(if ( geq(v_x, add(add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))), Z(1(#)))) & leq(v_x, Z(f_jz))) then (TRUE) else (FALSE), f_t1(v_x)), min{int v_x;}(if ( geq(v_x, Z(f_iz)) & leq(v_x, Z(f_jz))) then (TRUE) else (FALSE), f_t1(v_x))) FALSE";
+rule "hide_right" occ=1;
+rule "hide_right" occ=1;
+// on this branch minR < minL strictly, which the left case chains over.
+cut "geq(min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) \then (TRUE) \else (FALSE), f_t1(v_x)), min{int v_x;}(\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x)))";
+select branch="CUT: geq(min{int v_x;}(if ( geq(v_x, Z(f_iz)) & leq(v_x, add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))))) then (TRUE) else (FALSE), f_t1(v_x)), min{int v_x;}(if ( geq(v_x, add(add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))), Z(1(#)))) & leq(v_x, Z(f_jz))) then (TRUE) else (FALSE), f_t1(v_x))) FALSE";
+rule "hide_right" occ=1;
+auto;
+select branch="CUT: geq(min{int v_x;}(if ( geq(v_x, Z(f_iz)) & leq(v_x, add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))))) then (TRUE) else (FALSE), f_t1(v_x)), min{int v_x;}(if ( geq(v_x, add(add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))), Z(1(#)))) & leq(v_x, Z(f_jz))) then (TRUE) else (FALSE), f_t1(v_x))) TRUE";
+rule "geq_to_leq" occ=0 formula="geq(min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) \then (TRUE) \else (FALSE), f_t1(v_x)), min{int v_x;}(\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x)))";
+cut "leq(v_x_0, Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) | !leq(v_x_0, Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2))";
+select number="-1";
+rule "hide_right" occ=1;
+auto;
+select number="-1";
+rule "orLeft";
+// case v_x_0 <= MID: MINR <= MINL <= f_t1(v_x_0) = MINW.
+select formula="leq(v_x_0, Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2))";
+instantiate formula="\forall v_x; (\if (v_x >= Z(f_iz) & v_x <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) \then (TRUE) \else (FALSE) = TRUE -> f_t1(v_x) >= min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) \then (TRUE) \else (FALSE), f_t1(v_x)))" with="v_x_0" hide;
+rule "impLeft" formula="\if (v_x_0 >= Z(f_iz) & v_x_0 <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) \then (TRUE) \else (FALSE) = TRUE -> f_t1(v_x_0) >= min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) \then (TRUE) \else (FALSE), f_t1(v_x))";
+select number="-2";
+auto;
+select number="-1";
+rule "geq_to_leq" occ=0 formula="geq(f_t1(v_x_0), min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) \then (TRUE) \else (FALSE), f_t1(v_x)))";
+rule "leq_trans" occ=0 formula="leq(min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) \then (TRUE) \else (FALSE), f_t1(v_x)), f_t1(v_x_0))" assumes=(leq(min{int v_x;}(\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x)), min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) \then (TRUE) \else (FALSE), f_t1(v_x))) ==>);
+auto;
+// case !(v_x_0 <= MID): the bridge fact is cut in negation form so that the
+// same normalisation rule rewrites goal and assumption identically.
+select formula="!leq(v_x_0, Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2))";
+cut "!(v_x_0 <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2))";
+select number="-1";
+rule "hide_right" occ=1;
+rule "inEqSimp_notLeq" occ=1 formula="!(v_x_0 <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2))";
+rule "inEqSimp_notLeq" formula="!(v_x_0 <= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2))";
+rule "close";
+select number="-1";
+rule "inEqSimp_notLeq" occ=0 formula="!leq(v_x_0, Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2))";
+rule "inEqSimp_sepPosMonomial1";
+rule "mul_distribute_5";
+rule "mul_literals" on="mul(Z(neglit(1(#))), Z(neglit(1(#))))";
+rule "polySimp_mulComm0" on="Z(neglit(1(#))) * (Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2))";
+rule "polySimp_mulAssoc" on="Z(neglit(1(#))) * ((Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2)) * Z(neglit(1(#))))";
+rule "polySimp_mulComm1" on="(Z(neglit(1(#))) * (Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2))) * Z(neglit(1(#)))";
+rule "mul_literals" on="mul(Z(neglit(1(#))), Z(neglit(1(#))))";
+rule "polySimp_elimOneLeft0" on="mul(Z(1(#)), Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2))";
+rule "polySimp_addComm0" on="Z(1(#)) + (Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2))";
+instantiate formula="\forall v_x; (\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE) = TRUE -> f_t1(v_x) >= min{int v_x;}(\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x)))" with="v_x_0" hide;
+rule "impLeft" formula="\if (v_x_0 >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x_0 <= Z(f_jz)) \then (TRUE) \else (FALSE) = TRUE -> f_t1(v_x_0) >= min{int v_x;}(\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x))";
+select number="-2";
+rule "ifthenelse_split" occ=0 formula="\if (v_x_0 >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x_0 <= Z(f_jz)) \then (TRUE) \else (FALSE) = TRUE";
+auto;
+select number="-1";
+rule "andRight";
+auto;
+select number="-1";
+auto;
+select number="-1";
+rule "geq_to_leq" occ=0 formula="geq(f_t1(v_x_0), min{int v_x;}(\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x)))";
+auto;
+select branch="CUT: leq(min{int v_x;}(if ( geq(v_x, add(add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))), Z(1(#)))) & leq(v_x, Z(f_jz))) then (TRUE) else (FALSE), f_t1(v_x)), min{int v_x;}(if ( geq(v_x, Z(f_iz)) & leq(v_x, Z(f_jz))) then (TRUE) else (FALSE), f_t1(v_x))) TRUE";
+rule "leq_to_geq" occ=0 formula="leq(min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x)), min{int v_x;}(\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x)))";
+cut "min{int v_x;}(\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x)) <= min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x)) & min{int v_x;}(\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x)) >= min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x))";
+select branch="CUT: leq(min{int v_x;}(if ( geq(v_x, add(add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))), Z(1(#)))) & leq(v_x, Z(f_jz))) then (TRUE) else (FALSE), f_t1(v_x)), min{int v_x;}(if ( geq(v_x, Z(f_iz)) & leq(v_x, Z(f_jz))) then (TRUE) else (FALSE), f_t1(v_x))) & geq(min{int v_x;}(if ( geq(v_x, add(add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))), Z(1(#)))) & leq(v_x, Z(f_jz))) then (TRUE) else (FALSE), f_t1(v_x)), min{int v_x;}(if ( geq(v_x, Z(f_iz)) & leq(v_x, Z(f_jz))) then (TRUE) else (FALSE), f_t1(v_x))) FALSE";
+rule "hide_right" occ=1;
+auto;
+select branch="CUT: leq(min{int v_x;}(if ( geq(v_x, add(add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))), Z(1(#)))) & leq(v_x, Z(f_jz))) then (TRUE) else (FALSE), f_t1(v_x)), min{int v_x;}(if ( geq(v_x, Z(f_iz)) & leq(v_x, Z(f_jz))) then (TRUE) else (FALSE), f_t1(v_x))) & geq(min{int v_x;}(if ( geq(v_x, add(add(Z(f_iz), div(sub(Z(f_jz), Z(f_iz)), Z(2(#)))), Z(1(#)))) & leq(v_x, Z(f_jz))) then (TRUE) else (FALSE), f_t1(v_x)), min{int v_x;}(if ( geq(v_x, Z(f_iz)) & leq(v_x, Z(f_jz))) then (TRUE) else (FALSE), f_t1(v_x))) TRUE";
+rule "inEqSimp_and_antiSymm0" formula="min{int v_x;}(\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x)) <= min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x)) & min{int v_x;}(\if (v_x >= Z(f_iz) + div(Z(f_jz) - Z(f_iz), 2) + 1 & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x)) >= min{int v_x;}(\if (v_x >= Z(f_iz) & v_x <= Z(f_jz)) \then (TRUE) \else (FALSE), f_t1(v_x))";
+auto;
+}
