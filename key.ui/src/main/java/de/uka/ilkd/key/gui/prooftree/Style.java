@@ -106,7 +106,7 @@ public class Style {
         /**
          * @return list of all additional infos, immutable
          */
-        public List<Fragment> getAdditionalInfos() {
+        public @NonNull List<Fragment> getAdditionalInfos() {
             return Collections.unmodifiableList(additionalInfo);
         }
 

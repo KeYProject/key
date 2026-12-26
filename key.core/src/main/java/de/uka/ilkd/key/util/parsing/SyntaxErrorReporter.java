@@ -41,18 +41,18 @@ public class SyntaxErrorReporter extends BaseErrorListener {
      */
     private final boolean throwDirect;
 
-    private final Logger logger;
+    private final @Nullable Logger logger;
 
-    public SyntaxErrorReporter(Logger logger, boolean throwDirect) {
+    public SyntaxErrorReporter(@Nullable Logger logger, boolean throwDirect) {
         this.logger = logger;
         this.throwDirect = throwDirect;
     }
 
-    public SyntaxErrorReporter(Class<?> loggerCategory) {
+    public SyntaxErrorReporter(@Nullable Class<?> loggerCategory) {
         this(loggerCategory, false);
     }
 
-    public SyntaxErrorReporter(Class<?> loggerCategory, boolean throwDirect) {
+    public SyntaxErrorReporter(@Nullable Class<?> loggerCategory, boolean throwDirect) {
         this(loggerCategory != null ? LoggerFactory.getLogger(loggerCategory) : null, throwDirect);
     }
 
@@ -162,11 +162,11 @@ public class SyntaxErrorReporter extends BaseErrorListener {
         final Token offendingSymbol;
         final int charPositionInLine;
         final String msg;
-        final URI source;
+        final @Nullable URI source;
         final String stack;
 
         public SyntaxError(Recognizer<?, ?> recognizer, int line, Token offendingSymbol,
-                int charPositionInLine, String msg, URI source, String stack) {
+                int charPositionInLine, String msg, @Nullable URI source, String stack) {
             this.recognizer = recognizer;
             this.line = line;
             this.offendingSymbol = offendingSymbol;

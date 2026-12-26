@@ -46,6 +46,6 @@ public final class ParserException extends RuntimeException implements HasLocati
     }
 
     /* --- fields --- */
-    private final Location location;
+    private final @Nullable Location location;
 
 }

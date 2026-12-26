@@ -11,6 +11,8 @@ import org.key_project.logic.PosInTerm;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.Pair;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * Encapsulates intermediate information for constructing a taclet application.
  *
@@ -53,7 +55,7 @@ public class TacletAppIntermediate extends AppIntermediate {
         return tacletName;
     }
 
-    public Pair<Integer, PosInTerm> getPosInfo() {
+    public @Nullable Pair<Integer, PosInTerm> getPosInfo() {
         return posInfo;
     }
 
@@ -61,11 +63,11 @@ public class TacletAppIntermediate extends AppIntermediate {
         return insts;
     }
 
-    public ImmutableList<String> getIfSeqFormulaList() {
+    public @Nullable ImmutableList<String> getIfSeqFormulaList() {
         return ifSeqFormulaList;
     }
 
-    public ImmutableList<String> getIfDirectFormulaList() {
+    public @Nullable ImmutableList<String> getIfDirectFormulaList() {
         return ifDirectFormulaList;
     }
 
@@ -75,7 +77,7 @@ public class TacletAppIntermediate extends AppIntermediate {
      * @see de.uka.ilkd.key.proof.io.intermediate.AppIntermediate#getNewNames()
      */
     @Override
-    public ImmutableList<Name> getNewNames() {
+    public @Nullable ImmutableList<Name> getNewNames() {
         return newNames;
     }
 

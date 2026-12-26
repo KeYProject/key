@@ -16,6 +16,7 @@ import org.key_project.logic.Name;
 import org.key_project.logic.sort.Sort;
 
 import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
+import org.jspecify.annotations.NonNull;
 
 /**
  *
@@ -64,13 +65,14 @@ public class SchemaVarCommand extends AbstractCommand {
     }
 
     @Override
-    public String getName() {
+    public @NonNull String getName() {
         return "schemaVar";
     }
 
     @Documentation(category = "Internal", value = """
             Defines a schema variable that can be used in subsequent commands.
             """)
+    @SuppressWarnings("initialization")
     public static class Parameters {
         @Argument(0)
         @Documentation("The type of schema variable: 'Formula' or a sort name")

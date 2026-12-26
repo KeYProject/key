@@ -14,6 +14,8 @@ import de.uka.ilkd.key.util.Debug;
 
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NonNull;
+
 @TransformerMeta(name = "#unpack")
 public class Unpack extends ProgramTransformer {
 
@@ -28,7 +30,7 @@ public class Unpack extends ProgramTransformer {
     }
 
     @Override
-    public ProgramElement[] transform(ProgramElement pe, Services services,
+    public ProgramElement @NonNull [] transform(ProgramElement pe, Services services,
             SVInstantiations svInst) {
         Debug.assertTrue(pe instanceof For, "Unpack cannot handle ", pe);
         final For astFor = (For) pe;

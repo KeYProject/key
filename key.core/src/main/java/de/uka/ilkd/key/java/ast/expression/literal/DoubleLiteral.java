@@ -17,6 +17,8 @@ import de.uka.ilkd.key.ldt.DoubleLDT;
 import org.key_project.logic.Name;
 import org.key_project.util.ExtList;
 
+import org.jspecify.annotations.NonNull;
+
 /**
  * Double literal.
  *
@@ -59,7 +61,7 @@ public non-sealed class DoubleLiteral extends Literal {
      *        a string.
      */
 
-    public DoubleLiteral(ExtList children, String value) {
+    public DoubleLiteral(@NonNull ExtList children, String value) {
         super(children);
         this.value = value;
     }
@@ -82,7 +84,7 @@ public non-sealed class DoubleLiteral extends Literal {
 
 
     @Override
-    public boolean equals(Object o) {
+    public boolean equals(@org.jspecify.annotations.Nullable Object o) {
         if (o == this) {
             return true;
         }
@@ -114,16 +116,16 @@ public non-sealed class DoubleLiteral extends Literal {
      * @param v
      *        the Visitor
      */
-    public void visit(Visitor v) {
+    public void visit(@NonNull Visitor v) {
         v.performActionOnDoubleLiteral(this);
     }
 
-    public KeYJavaType getKeYJavaType(Services javaServ) {
+    public @NonNull KeYJavaType getKeYJavaType(@NonNull Services javaServ) {
         return javaServ.getJavaInfo().getKeYJavaType(PrimitiveType.JAVA_DOUBLE);
     }
 
     @Override
-    public Name getLDTName() {
+    public @NonNull Name getLDTName() {
         return DoubleLDT.NAME;
     }
 

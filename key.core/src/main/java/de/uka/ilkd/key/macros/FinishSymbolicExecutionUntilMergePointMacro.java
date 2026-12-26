@@ -35,6 +35,7 @@ import org.key_project.prover.strategy.Strategy;
 import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The macro FinishSymbolicExecutionUntilJionPointMacro continues automatic rule application until a
@@ -51,18 +52,9 @@ import org.jspecify.annotations.NonNull;
  * @see FinishSymbolicExecutionMacro
  */
 public class FinishSymbolicExecutionUntilMergePointMacro extends StrategyProofMacro {
-
-    private HashSet<ProgramElement> blockElems = new HashSet<>();
+    private final HashSet<ProgramElement> blockElems = new HashSet<>();
     private final HashSet<JavaBlock> alreadySeen = new HashSet<>();
-
-    private UserInterfaceControl uic = null;
-
-    public FinishSymbolicExecutionUntilMergePointMacro() {
-    }
-
-    public FinishSymbolicExecutionUntilMergePointMacro(HashSet<ProgramElement> blockElems) {
-        this.blockElems = blockElems;
-    }
+    private @Nullable UserInterfaceControl uic = null;
 
     @Override
     public String getName() {
@@ -81,11 +73,11 @@ public class FinishSymbolicExecutionUntilMergePointMacro extends StrategyProofMa
     }
 
     @Override
-    public ProofMacroFinishedInfo applyTo(UserInterfaceControl uic, Proof proof,
-            ImmutableList<Goal> goals, PosInOccurrence posInOcc,
-            ProverTaskListener listener)
+    public ProofMacroFinishedInfo applyTo(@Nullable UserInterfaceControl uic, Proof proof,
+            ImmutableList<Goal> goals, @Nullable PosInOccurrence posInOcc,
+            @Nullable ProverTaskListener listener)
             throws InterruptedException {
-        this.uic = uic;
+        this.uic = uic; // weigl: It is not appropriate to store uic in a macro.
         return super.applyTo(uic, proof, goals, posInOcc, listener);
     }
 
@@ -144,6 +136,7 @@ public class FinishSymbolicExecutionUntilMergePointMacro extends StrategyProofMa
             // Undo until a break condition is the first active statement again.
             while (!hasBreakPoint(lastNode.sequent().succedent())) {
                 lastNode = lastNode.parent();
+                assert lastNode != null;
                 proof.pruneProof(lastNode);
             }
 

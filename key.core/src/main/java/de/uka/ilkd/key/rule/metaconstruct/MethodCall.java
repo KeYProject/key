@@ -50,6 +50,8 @@ import org.key_project.logic.sort.Sort;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -74,8 +76,8 @@ public final class MethodCall extends ProgramTransformer {
 
     protected MethodReference methRef;
     private IProgramMethod pm;
-    protected ReferencePrefix newContext;
-    protected ProgramVariable pvar;
+    protected @Nullable ReferencePrefix newContext;
+    protected @Nullable ProgramVariable pvar;
     private final IExecutionContext execContextSV;
     private ExecutionContext execContext;
     protected ImmutableListArray<Expression> arguments;
@@ -202,8 +204,9 @@ public final class MethodCall extends ProgramTransformer {
      * @param services the services
      * @return the method, or null if no method is found
      */
-    protected IProgramMethod getMethod(KeYJavaType prefixType, MethodReference mr,
-            Services services) {
+    protected @NonNull IProgramMethod getMethod(@NonNull KeYJavaType prefixType,
+            @NonNull MethodReference mr,
+            @NonNull Services services) {
         IProgramMethod result;
         if (execContext != null) {
             result = mr.method(services, prefixType, execContext);
@@ -303,7 +306,7 @@ public final class MethodCall extends ProgramTransformer {
             KeYJavaASTFactory.insertStatementInBlock(paramDecl, KeYJavaASTFactory.block(result)) };
     }
 
-    private Statement handleStatic(Services services) {
+    private @NonNull Statement handleStatic(@NonNull Services services) {
         Statement result;
         LOGGER.trace("#methodCall: invocation of static method detected");
         newContext = null;
@@ -320,7 +323,7 @@ public final class MethodCall extends ProgramTransformer {
         return result;
     }
 
-    private Statement handleInstanceInvocation(Services services, Statement result) {
+    private Statement handleInstanceInvocation(@NonNull Services services, Statement result) {
         if (pm.isPrivate() || (methRef.implicit() && methRef.getName()
                 .equals(PipelineConstants.CONSTRUCTOR_NORMALFORM_IDENTIFIER))) {
             // private methods or constructor invocations are bound
@@ -356,7 +359,7 @@ public final class MethodCall extends ProgramTransformer {
 
     // ***************** Dynamic Binding Construction Utilities ***************
 
-    private Statement makeMbs(KeYJavaType t, Services services) {
+    private @NonNull Statement makeMbs(@NonNull KeYJavaType t, @NonNull Services services) {
         Statement result;
         IProgramMethod meth = implementation(t, services);
 
@@ -456,7 +459,8 @@ public final class MethodCall extends ProgramTransformer {
      * @param services The Services object.
      * @return TODO
      */
-    protected Statement makeIfCascade(ImmutableList<KeYJavaType> imps, Services services) {
+    protected @NonNull Statement makeIfCascade(@NonNull ImmutableList<KeYJavaType> imps,
+            @NonNull Services services) {
         KeYJavaType currType = imps.head();
         if (imps.size() == 1) {
             return makeMbs(currType, services);
@@ -466,7 +470,7 @@ public final class MethodCall extends ProgramTransformer {
         }
     }
 
-    private VariableSpecification[] createParamSpecs(Services services) {
+    private VariableSpecification @NonNull [] createParamSpecs(@NonNull Services services) {
 
         MethodDeclaration methDecl = pm.getMethodDeclaration();
         int params = methDecl.getParameterDeclarationCount();
@@ -532,7 +536,7 @@ public final class MethodCall extends ProgramTransformer {
      * @param originalSpec the original sepcification of the formal paramater
      * @return an Newarray expression conglomerating all remaining arguments may be zero.
      */
-    private Expression makeVariableArgument(VariableSpecification originalSpec) {
+    private @NonNull Expression makeVariableArgument(@NonNull VariableSpecification originalSpec) {
 
         int params = pm.getMethodDeclaration().getParameterDeclarationCount();
         int args = methRef.getArguments().size();
@@ -557,7 +561,7 @@ public final class MethodCall extends ProgramTransformer {
         return newArray;
     }
 
-    private Statement[] createParamAssignments(VariableSpecification[] specs) {
+    private Statement @NonNull [] createParamAssignments(VariableSpecification @NonNull [] specs) {
         MethodDeclaration methDecl = pm.getMethodDeclaration();
         Statement[] paramDecl = new Statement[specs.length];
         for (int i = 0; i < specs.length; i++) {
@@ -590,7 +594,8 @@ public final class MethodCall extends ProgramTransformer {
      * @param type type to check for
      * @return true iff exp is assign compatible with type
      */
-    private boolean assignmentCompatible(Expression exp, Type type, Services services) {
+    private boolean assignmentCompatible(@NonNull Expression exp, @NonNull Type type,
+            @NonNull Services services) {
         Sort expSort = exp.getKeYJavaType(services, execContext).getSort();
         Sort typeSort = ((KeYJavaType) type).getSort();
         /* was: services.getJavaInfo().getKeYJavaType(type); */

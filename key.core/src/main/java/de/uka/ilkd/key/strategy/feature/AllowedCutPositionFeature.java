@@ -15,6 +15,7 @@ import org.key_project.prover.strategy.costbased.MutableState;
 import org.key_project.prover.strategy.costbased.feature.BinaryFeature;
 import org.key_project.prover.strategy.costbased.feature.Feature;
 
+import org.jspecify.annotations.NonNull;
 
 
 /**
@@ -34,7 +35,7 @@ public class AllowedCutPositionFeature extends BinaryFeature {
         return onlyBelowRightJunctors(pos);
     }
 
-    private boolean onlyBelowRightJunctors(PosInOccurrence pos) {
+    private boolean onlyBelowRightJunctors(@NonNull PosInOccurrence pos) {
         boolean negated = pos.isInAntec();
         final PIOPathIterator it = pos.iterator();
 

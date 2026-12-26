@@ -16,6 +16,8 @@ import org.key_project.util.collection.ImmutableMap;
 import org.key_project.util.collection.ImmutableMapEntry;
 import org.key_project.util.collection.ImmutableSet;
 
+import org.jspecify.annotations.NonNull;
+
 /**
  * A trigger built from several uni-trigger {@link #elements} that, taken together, bind all
  * universal variables of a clause. A match requires matching every element and merging their
@@ -44,7 +46,8 @@ class MultiTrigger implements Trigger {
     }
 
     @Override
-    public ImmutableSet<Substitution> getSubstitutionsFromTerms(ImmutableSet<Term> targetTerms,
+    public @NonNull ImmutableSet<Substitution> getSubstitutionsFromTerms(
+            ImmutableSet<Term> targetTerms,
             Services services) {
         return getSubstitutionsFromTerms(targetTerms, services, true);
     }

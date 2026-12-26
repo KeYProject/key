@@ -37,9 +37,9 @@ public class KeYResourceManager {
     private static final KeYResourceManager instance = new KeYResourceManager();
 
 
-    private String version = null;
-    private String sha1 = null;
-    private String branch = null;
+    private @Nullable String version;
+    private @Nullable String sha1;
+    private @Nullable String branch;
 
     private KeYResourceManager() {}
 
@@ -54,7 +54,7 @@ public class KeYResourceManager {
     /**
      * reads a version string or returns "x.z.y" in case of failures
      */
-    private String readVersionString(URL url) {
+    private String readVersionString(@Nullable URL url) {
         StringBuilder result = new StringBuilder();
         if (url != null) {
             try (InputStream io = new BufferedInputStream(url.openStream())) {
@@ -233,14 +233,15 @@ public class KeYResourceManager {
         // see
         // https://docs.oracle.com/javase/7/docs/technotes/guides/io/fsp/zipfilesystemprovider.html
         try {
-            var jar = KeYResourceManager.class
+            var codeSource = KeYResourceManager.class
                     .getProtectionDomain()
-                    .getCodeSource()
-                    .getLocation()
-                    .toURI();
-            if (Files.isRegularFile(Path.of(jar))) {
-                var uri = new URI("jar:" + jar.toString());
-                FileSystems.newFileSystem(uri, Map.of("create", "true"));
+                    .getCodeSource();
+            if (codeSource != null && codeSource.getLocation() != null) {
+                var jar = codeSource.getLocation().toURI();
+                if (Files.isRegularFile(Path.of(jar))) {
+                    var uri = new URI("jar:" + jar.toString());
+                    FileSystems.newFileSystem(uri, Map.of("create", "true"));
+                }
             }
         } catch (URISyntaxException | IOException e) {
             throw new RuntimeException(e);

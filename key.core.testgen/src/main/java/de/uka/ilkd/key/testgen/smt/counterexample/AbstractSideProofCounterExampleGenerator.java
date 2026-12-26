@@ -19,6 +19,7 @@ import org.key_project.prover.sequent.Sequent;
  * Implementation of {@link AbstractCounterExampleGenerator} which instantiates the new
  * {@link Proof} as side proof.
  */
+@SuppressWarnings("nullness")
 public abstract class AbstractSideProofCounterExampleGenerator
         extends AbstractCounterExampleGenerator {
     /**

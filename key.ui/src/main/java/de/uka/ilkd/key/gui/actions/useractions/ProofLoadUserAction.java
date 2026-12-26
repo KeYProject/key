@@ -7,6 +7,9 @@ package de.uka.ilkd.key.gui.actions.useractions;
 import de.uka.ilkd.key.core.KeYMediator;
 import de.uka.ilkd.key.proof.Proof;
 
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Virtual user action to undo loading a proof.
  *
@@ -16,7 +19,7 @@ public class ProofLoadUserAction extends UserAction {
     /**
      * The proof loaded in this action.
      */
-    private Proof proofLoaded;
+    private @Nullable Proof proofLoaded;
 
     /**
      * Construct a new user action of this kind.
@@ -30,7 +33,7 @@ public class ProofLoadUserAction extends UserAction {
     }
 
     @Override
-    public String name() {
+    public @NonNull String name() {
         return "Load: " + proofLoaded.name();
     }
 

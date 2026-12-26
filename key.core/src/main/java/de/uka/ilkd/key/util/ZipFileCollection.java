@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.Objects;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipException;
 import java.util.zip.ZipFile;
@@ -34,7 +35,7 @@ public class ZipFileCollection implements FileCollection, AutoCloseable {
     private static final Logger LOGGER = LoggerFactory.getLogger(ZipFileCollection.class);
 
     private final Path path;
-    private ZipFile zipFile;
+    private @Nullable ZipFile zipFile;
 
     public ZipFileCollection(Path path) throws IOException {
         this.path = path;
@@ -56,7 +57,9 @@ public class ZipFileCollection implements FileCollection, AutoCloseable {
 
     @Override
     public void close() throws IOException {
-        zipFile.close();
+        if (zipFile != null) {
+            zipFile.close();
+        }
     }
 
     public class Walker implements FileCollection.Walker {
@@ -67,7 +70,7 @@ public class ZipFileCollection implements FileCollection, AutoCloseable {
 
         public Walker(String[] extensions) {
             assert extensions.length > 0;
-            this.enumeration = zipFile.entries();
+            this.enumeration = Objects.requireNonNull(zipFile).entries();
             this.extensions = new ArrayList<>();
             for (String extension : extensions) {
                 this.extensions.add(extension.toLowerCase());
@@ -75,20 +78,26 @@ public class ZipFileCollection implements FileCollection, AutoCloseable {
         }
 
         public InputStream openCurrent() throws IOException {
-            if (currentEntry == null) {
+            if (currentEntry == null || zipFile == null) {
                 throw new NoSuchElementException();
             } else {
-                return zipFile.getInputStream(currentEntry);
+                InputStream res = zipFile.getInputStream(currentEntry);
+                if (res == null) {
+                    throw new NoSuchElementException();
+                }
+                return res;
             }
         }
 
         @Override
         public InputStream openCurrent(FileRepo fileRepo) throws IOException {
-            if (currentEntry == null) {
+            ZipEntry entry = currentEntry;
+            if (entry == null) {
                 throw new NoSuchElementException();
             } else if (fileRepo != null) {
                 // request an InputStream from the FileRepo
-                URI uri = MiscTools.getZipEntryURI(zipFile, currentEntry.getName());
+                URI uri = MiscTools.getZipEntryURI(Objects.requireNonNull(zipFile),
+                    entry.getName());
                 return fileRepo.getInputStream(uri.toURL());
             } else {
                 return openCurrent(); // fallback without FileRepo
@@ -97,10 +106,16 @@ public class ZipFileCollection implements FileCollection, AutoCloseable {
 
         @Override
         public Path getCurrentLocation() {
+            if (currentEntry == null) {
+                throw new NoSuchElementException();
+            }
             return path.resolve(currentEntry.toString());
         }
 
         public String getRelativeLocation() {
+            if (currentEntry == null) {
+                throw new NoSuchElementException();
+            }
             return currentEntry.getName().toString();
         }
 

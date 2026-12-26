@@ -9,6 +9,7 @@ import java.net.MalformedURLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.regex.Pattern;
 
 import de.uka.ilkd.key.java.loader.JavaBuildingExceptions;
@@ -69,7 +70,7 @@ public final class ExceptionTools {
         } else if (throwable instanceof NoViableAltException nvae) {
             return getNiceMessage(nvae);
         } else {
-            return throwable.getMessage();
+            return Objects.requireNonNullElse(throwable.getMessage(), "");
         }
     }
 
@@ -115,7 +116,8 @@ public final class ExceptionTools {
             if (e instanceof ProblemLoaderException ple && !ple.getSubExceptions().isEmpty()) {
                 // e.g. a partial proof replay: report every rule application that failed, led by
                 // the summary, instead of only the first.
-                result.add(new PositionedString(ple.getMessage(), safeLocation(ple)));
+                result.add(new PositionedString(
+                    Objects.requireNonNullElse(ple.getMessage(), ""), safeLocation(ple)));
                 for (Throwable sub : ple.getSubExceptions()) {
                     result.add(new PositionedString(subErrorText(sub), safeLocation(sub)));
                 }

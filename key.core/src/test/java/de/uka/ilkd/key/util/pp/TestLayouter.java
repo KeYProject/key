@@ -13,6 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * Unit-Test the {@link Layouter} class.
  */
 
+@SuppressWarnings("nullness")
 public class TestLayouter {
     /**
      * A layouter which breaks everything

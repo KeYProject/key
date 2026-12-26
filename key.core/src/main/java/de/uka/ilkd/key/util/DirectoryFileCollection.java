@@ -15,6 +15,8 @@ import java.util.NoSuchElementException;
 
 import de.uka.ilkd.key.proof.io.consistency.FileRepo;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * This class is used to describe a directory structure as a repository for files to read in. A
  * directory is read recursively.
@@ -49,7 +51,11 @@ public class DirectoryFileCollection implements FileCollection {
     private static void addAllFiles(Path dir, String extension, List<Path> files) {
         try (var walker = Files.walk(dir)) {
             List<Path> listFiles = walker
-                    .filter(it -> it.getFileName().toString().toLowerCase().endsWith(extension))
+                    .filter(it -> {
+                        Path name = it.getFileName();
+                        return name != null
+                                && name.toString().toLowerCase().endsWith(extension);
+                    })
                     .toList();
             files.addAll(listFiles);
         } catch (IOException e) {
@@ -114,8 +120,9 @@ public class DirectoryFileCollection implements FileCollection {
         try (var stream = Files.walk(directory)) {
             stream.forEach(p -> {
                 for (String extension : extensions) {
-                    if (extension == null
-                            || p.getFileName().toString().toLowerCase().endsWith(extension)) {
+                    Path name = p.getFileName();
+                    if (extension == null || (name != null
+                            && name.toString().toLowerCase().endsWith(extension))) {
                         files.add(p);
                     }
                 }
@@ -134,7 +141,7 @@ public class DirectoryFileCollection implements FileCollection {
     public class Walker implements FileCollection.Walker {
 
         private final Iterator<Path> iterator;
-        private Path currentFile;
+        private @Nullable Path currentFile;
 
         public Walker(Iterator<Path> iterator) {
             this.iterator = iterator;
@@ -151,6 +158,9 @@ public class DirectoryFileCollection implements FileCollection {
 
         @Override
         public InputStream openCurrent(FileRepo fileRepo) throws IOException {
+            if (currentFile == null) {
+                throw new NoSuchElementException();
+            }
             if (fileRepo != null) {
                 return fileRepo.getInputStream(currentFile);
             } else {
@@ -160,6 +170,9 @@ public class DirectoryFileCollection implements FileCollection {
 
         @Override
         public Path getCurrentLocation() {
+            if (currentFile == null) {
+                throw new NoSuchElementException();
+            }
             return currentFile;
         }
 
@@ -181,6 +194,9 @@ public class DirectoryFileCollection implements FileCollection {
 
         @Override
         public String getRelativeLocation() {
+            if (currentFile == null) {
+                throw new NoSuchElementException();
+            }
             return directory.relativize(currentFile).toString();
         }
     }

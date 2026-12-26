@@ -8,6 +8,8 @@ package de.uka.ilkd.key.java.ast.abstraction;
 
 import de.uka.ilkd.key.java.ast.reference.TypeReference;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * A program model element representing array types.
  */
@@ -30,6 +32,7 @@ public interface ArrayType extends Type {
     /**
      * name of the array type
      */
+    @Nullable
     String getName();
 
     /**

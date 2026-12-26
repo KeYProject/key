@@ -25,6 +25,7 @@ import org.key_project.logic.sort.Sort;
 import org.key_project.util.ExtList;
 import org.key_project.util.parsing.Position;
 
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -53,7 +54,7 @@ public abstract class ProgramVariable extends JAbstractSortedOperator
 
     // the type where this program variable is declared if and only if
     // the program variable denotes a field
-    private final KeYJavaType containingType;
+    private final @Nullable KeYJavaType containingType;
 
     protected ProgramVariable(ProgramElementName name, Sort s, TypeReference t,
             KeYJavaType containingType, boolean isStatic, boolean isModel, boolean isGhost,
@@ -126,7 +127,7 @@ public abstract class ProgramVariable extends JAbstractSortedOperator
      * returns the KeYJavaType where the program variable is declared or null if the program
      * variable denotes not a field
      */
-    public KeYJavaType getContainerType() {
+    public @Nullable KeYJavaType getContainerType() {
         return containingType;
     }
 
@@ -188,12 +189,12 @@ public abstract class ProgramVariable extends JAbstractSortedOperator
 
 
     @Override
-    public KeYJavaType getKeYJavaType(Services javaServ) {
+    public @Nullable KeYJavaType getKeYJavaType(Services javaServ) {
         return getKeYJavaType();
     }
 
     @Override
-    public KeYJavaType getKeYJavaType(Services javaServ, ExecutionContext ec) {
+    public @Nullable KeYJavaType getKeYJavaType(Services javaServ, ExecutionContext ec) {
         return getKeYJavaType();
     }
 

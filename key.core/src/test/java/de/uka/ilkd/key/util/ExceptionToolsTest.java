@@ -25,6 +25,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+@SuppressWarnings("nullness")
 class ExceptionToolsTest {
     public static final Path testCaseDirectory =
         Objects.requireNonNull(FindResources.getTestCasesDirectory());

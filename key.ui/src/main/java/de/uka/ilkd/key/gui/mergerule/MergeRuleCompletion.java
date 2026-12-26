@@ -17,6 +17,8 @@ import de.uka.ilkd.key.rule.merge.procedures.MergeByIfThenElse;
 import org.key_project.prover.sequent.PosInOccurrence;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NonNull;
+
 /**
  * This class completes the instantiation for a merge rule application. The user is queried for
  * partner goals and concrete merge rule to choose. If in forced mode, all potential partners and
@@ -35,7 +37,8 @@ public class MergeRuleCompletion implements InteractiveRuleApplicationCompletion
     }
 
     @Override
-    public IBuiltInRuleApp complete(final IBuiltInRuleApp app, final Goal goal, boolean forced) {
+    public @NonNull IBuiltInRuleApp complete(final IBuiltInRuleApp app, final Goal goal,
+            boolean forced) {
 
         final MergeRuleBuiltInRuleApp mergeApp = (MergeRuleBuiltInRuleApp) app;
         final PosInOccurrence pio = mergeApp.posInOccurrence();

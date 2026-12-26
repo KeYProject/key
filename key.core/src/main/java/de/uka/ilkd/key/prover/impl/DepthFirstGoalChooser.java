@@ -53,7 +53,7 @@ public class DepthFirstGoalChooser extends DefaultGoalChooser {
      * protected static IList<Goal> rotateList ( IList<Goal> p_list ) { if ( p_list.isEmpty() )
      * return ImmSLList.<Goal>nil(); return p_list; }
      */
-    protected ImmutableList<Goal> insertNewGoals(ImmutableList<Goal> newGoals,
+    protected ImmutableList<Goal> insertNewGoals(@NonNull ImmutableList<Goal> newGoals,
             ImmutableList<Goal> prevGoalList) {
 
         for (final Goal g : newGoals) {

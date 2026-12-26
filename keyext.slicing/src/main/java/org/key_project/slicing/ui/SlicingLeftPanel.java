@@ -50,6 +50,7 @@ import org.key_project.slicing.util.GraphvizDotExecutor;
 
 import bibliothek.gui.dock.common.action.CAction;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -86,79 +87,79 @@ public class SlicingLeftPanel extends JPanel implements TabPanel, KeYSelectionLi
     /**
      * The proof currently shown in the KeY UI.
      */
-    private transient Proof currentProof = null;
+    private transient @Nullable Proof currentProof = null;
     /**
      * "Export as DOT" button.
      */
-    private JButton dotExport = null;
+    private @Nullable JButton dotExport = null;
     /**
      * "Show rendering of graph" button.
      */
-    private JButton showGraphRendering = null;
+    private @Nullable JButton showGraphRendering = null;
     /**
      * "Slice proof" button.
      */
-    private JButton sliceProof = null;
+    private @Nullable JButton sliceProof = null;
     /**
      * "Slice proof to fixed point" button.
      */
-    private JButton sliceProofFixedPoint = null;
+    private @Nullable JButton sliceProofFixedPoint = null;
     /**
      * "Run analysis" button.
      */
-    private JButton runAnalysis = null;
+    private @Nullable JButton runAnalysis = null;
     /**
      * "Show rule statistics" button.
      */
-    private JButton showRuleStatistics = null;
+    private @Nullable JButton showRuleStatistics = null;
     /**
      * Label indicating the number of dependency graph nodes.
      *
      * @see org.key_project.slicing.graph.DependencyGraph
      */
-    private JLabel graphNodes = null;
+    private @Nullable JLabel graphNodes = null;
     /**
      * Label indicating the number of dependency graph edges.
      *
      * @see org.key_project.slicing.graph.DependencyGraph
      */
-    private JLabel graphEdges = null;
+    private @Nullable JLabel graphEdges = null;
     /**
      * Label showing total number of steps in the analyzed proof.
      */
-    private JLabel totalSteps = null;
+    private @Nullable JLabel totalSteps = null;
     /**
      * Label showing number of useful steps as determined by the analysis.
      */
-    private JLabel usefulSteps = null;
+    private @Nullable JLabel usefulSteps = null;
     /**
      * Label showing total number of branches in the analyzed proof.
      */
-    private JLabel totalBranches = null;
+    private @Nullable JLabel totalBranches = null;
     /**
      * Label showing number of useful branches as determined by the analysis.
      */
-    private JLabel usefulBranches = null;
+    private @Nullable JLabel usefulBranches = null;
     /**
      * Checkbox to abbreviate formulas in DOT output.
      */
-    private JCheckBox abbreviateFormulas = null;
+    private @Nullable JCheckBox abbreviateFormulas = null;
     /**
      * Checkbox to shorten chains in DOT output.
      */
-    private JCheckBox abbreviateChains = null;
+    private @Nullable JCheckBox abbreviateChains = null;
     /**
      * Checkbox to enable the dependency analysis algorithm.
      */
-    private JCheckBox doDependencyAnalysis = null;
+    private @Nullable JCheckBox doDependencyAnalysis = null;
     /**
      * Checkbox to enable rule de-duplication.
      */
-    private JCheckBox doDeduplicateRuleApps = null;
+    private @Nullable JCheckBox doDeduplicateRuleApps = null;
     /**
      * Panel showing execution time of the algorithm.
      */
-    private JPanel timings = null;
+    private @Nullable JPanel timings = null;
 
     /**
      * Number of nodes in the dependency graph.
@@ -262,7 +263,7 @@ public class SlicingLeftPanel extends JPanel implements TabPanel, KeYSelectionLi
         add(Box.createVerticalGlue());
     }
 
-    private JPanel getProofAnalysisPanel() {
+    private @NonNull JPanel getProofAnalysisPanel() {
         JPanel panel2 = new JPanel();
         panel2.setLayout(new BoxLayout(panel2, BoxLayout.Y_AXIS));
         panel2.setBorder(new TitledBorder("Proof analysis"));
@@ -294,7 +295,7 @@ public class SlicingLeftPanel extends JPanel implements TabPanel, KeYSelectionLi
         return panel2;
     }
 
-    private JPanel getDependencyGraphPanel() {
+    private @NonNull JPanel getDependencyGraphPanel() {
         JPanel panel1 = new JPanel();
         panel1.setLayout(new BoxLayout(panel1, BoxLayout.Y_AXIS));
         panel1.setBorder(new TitledBorder("Dependency graph"));
@@ -337,7 +338,7 @@ public class SlicingLeftPanel extends JPanel implements TabPanel, KeYSelectionLi
         return panel1;
     }
 
-    private GridBagConstraints gridBagConstraints(int y) {
+    private @NonNull GridBagConstraints gridBagConstraints(int y) {
         GridBagConstraints c = new GridBagConstraints();
         c.gridx = 0;
         c.gridy = y;
@@ -355,7 +356,7 @@ public class SlicingLeftPanel extends JPanel implements TabPanel, KeYSelectionLi
         return List.of(HelpFacade.createHelpButton("user/ProofSlicing/"));
     }
 
-    private void exportDot(ActionEvent event) {
+    private void exportDot(@NonNull ActionEvent event) {
         if (currentProof == null) {
             return;
         }
@@ -399,7 +400,7 @@ public class SlicingLeftPanel extends JPanel implements TabPanel, KeYSelectionLi
         new PreviewDialog(MainWindow.getInstance(), text);
     }
 
-    private AnalysisResults analyzeProof() {
+    private @Nullable AnalysisResults analyzeProof() {
         if (currentProof == null) {
             return null;
         }
@@ -471,7 +472,7 @@ public class SlicingLeftPanel extends JPanel implements TabPanel, KeYSelectionLi
         }, this::showError).execute();
     }
 
-    private void showError(Throwable e) {
+    private void showError(@NonNull Throwable e) {
         LOGGER.error("failed to slice proof ", e);
         SwingUtilities.invokeLater(
             () -> IssueDialog.showExceptionDialog(MainWindow.getInstance(), e));
@@ -487,7 +488,7 @@ public class SlicingLeftPanel extends JPanel implements TabPanel, KeYSelectionLi
         timings.removeAll();
     }
 
-    private void displayResults(AnalysisResults results) {
+    private void displayResults(@Nullable AnalysisResults results) {
         if (results == null) {
             resetLabels();
             return;
@@ -563,7 +564,7 @@ public class SlicingLeftPanel extends JPanel implements TabPanel, KeYSelectionLi
      * @param proof proof
      * @param tracker dependency tracker of that proof
      */
-    public void ruleAppliedOnProof(Proof proof, DependencyTracker tracker) {
+    public void ruleAppliedOnProof(Proof proof, @NonNull DependencyTracker tracker) {
         currentProof = proof;
         graphNodesNr = tracker.getDependencyGraph().countNodes();
         graphEdgesNr = tracker.getDependencyGraph().countEdges();
@@ -574,7 +575,7 @@ public class SlicingLeftPanel extends JPanel implements TabPanel, KeYSelectionLi
     }
 
     @Override
-    public void proofPruned(ProofTreeEvent e) {
+    public void proofPruned(@NonNull ProofTreeEvent e) {
         ruleAppliedOnProof(e.getSource(), extension.trackers.get(e.getSource()));
     }
 

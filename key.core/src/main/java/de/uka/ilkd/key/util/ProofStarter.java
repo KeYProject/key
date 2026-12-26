@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.util;
 
+import java.util.Objects;
+
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.nparser.KeyAst;
@@ -60,6 +62,7 @@ public class ProofStarter {
             this(seq, env, null);
         }
 
+        @SuppressWarnings("argument.type.incompatible")
         public UserProvidedInput(Sequent seq, ProofEnvironment env, @Nullable String proofName) {
             this.seq = seq;
             this.env = env;
@@ -109,7 +112,7 @@ public class ProofStarter {
          * {@inheritDoc}
          */
         @Override
-        public KeYJavaType getContainerType() {
+        public @Nullable KeYJavaType getContainerType() {
             return null;
         }
     }
@@ -120,7 +123,7 @@ public class ProofStarter {
 
     private long timeout = -1L;
 
-    private @Nullable final ProverTaskListener ptl;
+    private final @Nullable ProverTaskListener ptl;
 
     private @Nullable AutoSaver autoSaver;
 
@@ -164,8 +167,12 @@ public class ProofStarter {
      */
     public void init(JTerm formulaToProve, ProofEnvironment env) throws ProofInputException {
         final ProofOblInput input = new UserProvidedInput(formulaToProve, env);
-        proof = input.getPO().getFirstProof();
-        proof.setEnv(env);
+        final Proof newProof = input.getPO().getFirstProof();
+        if (newProof == null) {
+            throw new ProofInputException("Could not create proof obligation");
+        }
+        newProof.setEnv(env);
+        proof = newProof;
     }
 
     /**
@@ -176,8 +183,12 @@ public class ProofStarter {
     public void init(Sequent sequentToProve, ProofEnvironment env, String proofName)
             throws ProofInputException {
         final ProofOblInput input = new UserProvidedInput(sequentToProve, env, proofName);
-        proof = input.getPO().getFirstProof();
-        proof.setEnv(env);
+        final Proof newProof = input.getPO().getFirstProof();
+        if (newProof == null) {
+            throw new ProofInputException("Could not create proof obligation");
+        }
+        newProof.setEnv(env);
+        proof = newProof;
     }
 
     /**
@@ -228,7 +239,12 @@ public class ProofStarter {
      * @param sp the Strategy properties to be used for the proof search
      * @throws NullPointerException if the proof object is not yet created
      */
+    private Proof requireProof() {
+        return Objects.requireNonNull(proof, "ProofStarter has not been initialized");
+    }
+
     public void setStrategyProperties(StrategyProperties sp) {
+        final Proof proof = requireProof();
         final Profile profile = proof.getInitConfig().getProfile();
         StrategyFactory factory = strategy != null ? profile.getStrategyFactory(strategy.name())
                 : profile.getDefaultStrategyFactory();
@@ -243,7 +259,7 @@ public class ProofStarter {
      * @throws NullPointerException if the proof object is not yet created
      */
     public ProofSearchInformation<Goal> start() {
-        return start(proof.openGoals());
+        return start(requireProof().openGoals());
     }
 
     /**
@@ -253,13 +269,16 @@ public class ProofStarter {
      * @throws NullPointerException if the proof object is not yet created
      */
     public ProofSearchInformation<Goal> start(ImmutableList<Goal> goals) {
+        final Proof proof = requireProof();
         final Profile profile = proof.getInitConfig().getProfile();
 
+        Strategy<@NonNull Goal> strategy = this.strategy;
         if (strategy == null) {
             StrategyFactory factory = profile.getDefaultStrategyFactory();
-            StrategyProperties sp = factory.getSettingsDefinition()
+            StrategyProperties sp = Objects.requireNonNull(factory.getSettingsDefinition())
                     .getDefaultPropertiesFactory().createDefaultStrategyProperties();
             strategy = factory.create(proof, sp);
+            this.strategy = strategy;
         }
 
         proof.setActiveStrategy(strategy);

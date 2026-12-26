@@ -28,6 +28,7 @@ import picocli.CommandLine;
 
 @CommandLine.Command(name = "tcgen", mixinStandardHelpOptions = true,
     description = "Generator of Testcases based on Proof Attempts")
+@SuppressWarnings("nullness")
 public class TGMain implements Callable<Integer> {
     private static final Logger LOGGER = LoggerFactory.getLogger("main");
 

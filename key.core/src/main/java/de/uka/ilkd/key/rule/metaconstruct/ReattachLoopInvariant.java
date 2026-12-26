@@ -17,6 +17,8 @@ import de.uka.ilkd.key.speclang.LoopSpecification;
 
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NonNull;
+
 /**
  * Construct for re-attaching a loop invariant that otherwise would get lost after a transformation,
  * for instance, the loop scope-based unwinding rule. Copied from the 2015 TimSort tweaks branch (by
@@ -32,8 +34,8 @@ public class ReattachLoopInvariant extends ProgramTransformer {
     }
 
     @Override
-    public ProgramElement[] transform(ProgramElement pe, Services services,
-            SVInstantiations svInst) {
+    public ProgramElement @NonNull [] transform(ProgramElement pe, @NonNull Services services,
+            @NonNull SVInstantiations svInst) {
         final ProgramElement context = //
             svInst.getContextInstantiation().program();
 

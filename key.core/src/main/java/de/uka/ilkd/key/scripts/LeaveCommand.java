@@ -8,6 +8,7 @@ import de.uka.ilkd.key.control.AbstractUserInterfaceControl;
 import de.uka.ilkd.key.proof.Goal;
 import de.uka.ilkd.key.scripts.meta.Documentation;
 
+import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -19,12 +20,12 @@ public class LeaveCommand extends NoArgumentCommand {
     private static final Logger LOGGER = LoggerFactory.getLogger(LeaveCommand.class.getName());
 
     @Override
-    public String getName() {
+    public @NonNull String getName() {
         return "leave";
     }
 
     @Override
-    public String getDocumentation() {
+    public @NonNull String getDocumentation() {
         return "Marks the current goal to be ignored by the macros.";
     }
 

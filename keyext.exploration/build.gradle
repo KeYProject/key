@@ -4,3 +4,18 @@ dependencies {
     implementation project(":key.core")
     implementation project(":key.ui")
 }
+
+
+checkerFramework {
+    if (System.getProperty("ENABLE_NULLNESS")) {
+        checkers = [
+                "org.checkerframework.checker.nullness.NullnessChecker",
+        ]
+        extraJavacArgs = [
+                "-Xmaxerrs", "10000",
+                "-Astubs=$rootDir/key.util/src/main/checkerframework${File.pathSeparatorChar}permit-nullness-assertion-exception.astub",
+                "-AstubNoWarnIfNotFound",
+                "-Aversion",
+        ]
+    }
+}

@@ -7,6 +7,8 @@ package de.uka.ilkd.key.gui.fonticons;
 import java.awt.*;
 import javax.swing.*;
 
+import org.jspecify.annotations.NonNull;
+
 public class IconFontProvider extends IconProvider {
     private final IconFont iconCode;
     private final Color lightModeColor;
@@ -27,6 +29,7 @@ public class IconFontProvider extends IconProvider {
     }
 
     @Override
+    @NonNull
     Icon load(float size) {
         Icon darkMode = IconFontSwing.buildIcon(iconCode, size, darkModeColor);
         Icon lightMode = IconFontSwing.buildIcon(iconCode, size, lightModeColor);
@@ -34,6 +37,7 @@ public class IconFontProvider extends IconProvider {
     }
 
     @Override
+    @NonNull
     String getKey(float size) {
         return iconCode.toString() + size;
     }

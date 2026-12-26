@@ -26,7 +26,8 @@ public class RuleJustificationInfo {
      * plain {@link LinkedHashMap} would corrupt under concurrent {@code addJustification}. The
      * {@code addJustification} compound (contains-then-iterate-then-put) must also stay atomic.
      */
-    private final Map<RuleKey, RuleJustification> rule2Justification = new LinkedHashMap<>();
+    private final Map<RuleKey, @Nullable RuleJustification> rule2Justification =
+        new LinkedHashMap<>();
 
     public synchronized void addJustification(Rule r, RuleJustification j) {
         final RuleKey ruleKey = new RuleKey(r);

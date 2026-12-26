@@ -19,6 +19,9 @@ import de.uka.ilkd.key.java.ast.reference.TypeReferenceContainer;
 import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Type operator.
  *
@@ -30,7 +33,7 @@ public abstract class TypeOperator extends Operator implements TypeReferenceCont
     /**
      * Type reference.
      */
-    protected final TypeReference typeReference;
+    protected final @Nullable TypeReference typeReference;
 
 
     /**
@@ -41,7 +44,7 @@ public abstract class TypeOperator extends Operator implements TypeReferenceCont
      *        (the referred type) 2 of Expression (the first Expression as left hand side, the
      *        second as right hand side), Comments
      */
-    protected TypeOperator(ExtList children) {
+    protected TypeOperator(@NonNull ExtList children) {
         super(children);
         typeReference = children.get(TypeReference.class);
     }
@@ -54,17 +57,17 @@ public abstract class TypeOperator extends Operator implements TypeReferenceCont
      *        (the referred type) 2 of Expression (the first Expression as left hand side, the
      *        second as right hand side), Comments
      */
-    protected TypeOperator(ExtList children, PositionInfo pi) {
+    protected TypeOperator(@NonNull ExtList children, PositionInfo pi) {
         super(children);
         typeReference = children.get(TypeReference.class);
     }
 
-    protected TypeOperator(Expression unaryChild, TypeReference typeref) {
+    protected TypeOperator(@NonNull Expression unaryChild, TypeReference typeref) {
         super(unaryChild);
         typeReference = typeref;
     }
 
-    protected TypeOperator(Expression[] arguments, TypeReference typeref) {
+    protected TypeOperator(Expression @NonNull [] arguments, TypeReference typeref) {
         super(arguments);
         typeReference = typeref;
     }
@@ -99,7 +102,7 @@ public abstract class TypeOperator extends Operator implements TypeReferenceCont
      * @exception ArrayIndexOutOfBoundsException if <tt>index</tt> is out of bounds.
      */
 
-    public TypeReference getTypeReferenceAt(int index) {
+    public @NonNull TypeReference getTypeReferenceAt(int index) {
         if (typeReference != null && index == 0) {
             return typeReference;
         }
@@ -111,11 +114,11 @@ public abstract class TypeOperator extends Operator implements TypeReferenceCont
      *
      * @return the type reference.
      */
-    public TypeReference getTypeReference() {
+    public @Nullable TypeReference getTypeReference() {
         return typeReference;
     }
 
-    public KeYJavaType getKeYJavaType(Services javaServ, ExecutionContext ec) {
+    public @NonNull KeYJavaType getKeYJavaType(Services javaServ, ExecutionContext ec) {
         return getKeYJavaType(javaServ);
     }
 

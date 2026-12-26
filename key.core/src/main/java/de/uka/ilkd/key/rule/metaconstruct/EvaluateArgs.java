@@ -35,6 +35,8 @@ import de.uka.ilkd.key.rule.inst.SVInstantiations;
 
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NonNull;
+
 /**
  * The program transformer {@code #evaluateArguments}. It replaces a call by a block. The block
  * evaluates the prefix and the arguments of the call into new local variables. Its last
@@ -69,8 +71,9 @@ public class EvaluateArgs extends ProgramTransformer {
      * @param ec the execution context of {@code e}
      * @return the new variable
      */
-    public static ProgramVariable evaluate(Expression e, List<? super LocalVariableDeclaration> l,
-            Services services, ExecutionContext ec) {
+    public static @NonNull ProgramVariable evaluate(@NonNull Expression e,
+            @NonNull List<? super LocalVariableDeclaration> l,
+            @NonNull Services services, @NonNull ExecutionContext ec) {
 
         final VariableNamer varNamer = services.getVariableNamer();
         final TypeReference t = new TypeRef(e.getKeYJavaType(services, ec));
@@ -84,8 +87,8 @@ public class EvaluateArgs extends ProgramTransformer {
     }
 
     @Override
-    public ProgramElement[] transform(ProgramElement pe, Services services,
-            SVInstantiations svInst) {
+    public ProgramElement @NonNull [] transform(ProgramElement pe, @NonNull Services services,
+            @NonNull SVInstantiations svInst) {
 
         final ExecutionContext ec = svInst.getExecutionContext();
 

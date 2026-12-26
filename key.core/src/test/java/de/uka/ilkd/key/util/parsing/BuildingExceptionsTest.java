@@ -23,6 +23,7 @@ import static org.junit.jupiter.api.Assertions.*;
  *
  * @author Claude (improveErrorMessages)
  */
+@SuppressWarnings("nullness")
 class BuildingExceptionsTest {
 
     @Test

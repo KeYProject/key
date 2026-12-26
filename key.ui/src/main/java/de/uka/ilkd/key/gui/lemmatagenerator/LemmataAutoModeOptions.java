@@ -14,6 +14,7 @@ import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.settings.PathConfig;
 import de.uka.ilkd.key.util.KeYConstants;
 
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import picocli.CommandLine;
 
@@ -113,7 +114,7 @@ public class LemmataAutoModeOptions {
         return internalVersion;
     }
 
-    public String createProofPath(Proof p) {
+    public @NonNull String createProofPath(@NonNull Proof p) {
         return pathOfResult + File.separator + p.name() + PROOF_POSTFIX;
     }
 
@@ -146,7 +147,7 @@ public class LemmataAutoModeOptions {
             pathOfRuleFile, pathOfResult, maxRules, timeout, saveResultsToFile);
     }
 
-    public Collection<String> getFilesForAxioms() {
+    public @NonNull Collection<String> getFilesForAxioms() {
         return filesForAxioms;
     }
 

@@ -34,6 +34,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * Use this class for testing SMT: It provides a mechanism to load proofs and taclets. Do not modify
  * this class directly but derive subclasses to implement tests.
  */
+@SuppressWarnings("nullness")
 public abstract class TestCommons {
     protected static final Path folder =
         HelperClassForTests.TESTCASE_DIRECTORY.resolve("smt/tacletTranslation");

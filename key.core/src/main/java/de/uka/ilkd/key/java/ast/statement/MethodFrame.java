@@ -18,6 +18,8 @@ import de.uka.ilkd.key.util.Debug;
 
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * The statement inserted by KeY if a method call is executed.
  */
@@ -27,7 +29,7 @@ public class MethodFrame extends JavaStatement
     /**
      * result
      */
-    private final IProgramVariable resultVar;
+    private final @Nullable IProgramVariable resultVar;
 
     /**
      * Body.
@@ -50,7 +52,7 @@ public class MethodFrame extends JavaStatement
      * @param body
      *        a Statement containing the method body of the called method
      */
-    public MethodFrame(IProgramVariable resultVar, IExecutionContext execContext,
+    public MethodFrame(@Nullable IProgramVariable resultVar, IExecutionContext execContext,
             StatementBlock body) {
         this.resultVar = resultVar;
         this.body = body;

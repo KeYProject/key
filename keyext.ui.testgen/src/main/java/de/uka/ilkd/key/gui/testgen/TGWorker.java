@@ -23,6 +23,9 @@ import de.uka.ilkd.key.testgen.smt.testgen.StopRequest;
 
 import org.key_project.prover.sequent.Sequent;
 
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
+
 /**
  * <strong>The worker must be started using method {@link TGWorker#start()} and not
  * via the standard {@link #execute()}</strong>.
@@ -30,8 +33,8 @@ import org.key_project.prover.sequent.Sequent;
 public class TGWorker extends SwingWorker<Void, Void> implements InterruptListener, StopRequest {
     private final TGInfoDialog tgInfoDialog;
     private boolean stop;
-    private final MainWindowTestGenerator testGenerator;
-    private Proof originalProof;
+    private final @NonNull MainWindowTestGenerator testGenerator;
+    private @Nullable Proof originalProof;
 
     public TGWorker(TGInfoDialog tgInfoDialog) {
         this.tgInfoDialog = tgInfoDialog;
@@ -70,11 +73,11 @@ public class TGWorker extends SwingWorker<Void, Void> implements InterruptListen
         testGenerator.stopSMTLauncher();
     }
 
-    private KeYMediator getMediator() {
+    private @NonNull KeYMediator getMediator() {
         return MainWindow.getInstance().getMediator();
     }
 
-    public Proof getOriginalProof() {
+    public @Nullable Proof getOriginalProof() {
         return originalProof;
     }
 
@@ -98,7 +101,7 @@ class MainWindowTestGenerator extends AbstractTestGenerator {
      */
     private final boolean showInMainWindow;
 
-    private final KeYMediator mediator;
+    private final @NonNull KeYMediator mediator;
 
     /**
      * Constructor.
@@ -108,7 +111,7 @@ class MainWindowTestGenerator extends AbstractTestGenerator {
      * @param showInMainWindow Defines if created {@link Proof}s are visible in the
      *        {@link MainWindow} or not.
      */
-    public MainWindowTestGenerator(KeYMediator mediator, Proof originalProof,
+    public MainWindowTestGenerator(@NonNull KeYMediator mediator, @NonNull Proof originalProof,
             boolean showInMainWindow) {
         super(mediator.getUI(), originalProof);
         this.mediator = mediator;
@@ -137,7 +140,7 @@ class MainWindowTestGenerator extends AbstractTestGenerator {
      * {@inheritDoc}
      */
     @Override
-    protected Proof createProof(UserInterfaceControl ui, Proof oldProof, String newName,
+    protected @NonNull Proof createProof(UserInterfaceControl ui, Proof oldProof, String newName,
             Sequent newSequent) throws ProofInputException {
         if (showInMainWindow) {
             InitConfig initConfig = oldProof.getInitConfig().deepCopy();

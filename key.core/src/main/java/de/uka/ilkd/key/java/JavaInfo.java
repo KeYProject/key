@@ -55,7 +55,7 @@ public final class JavaInfo {
     /**
      * the type of null
      */
-    private KeYJavaType nullType = null;
+    private @Nullable KeYJavaType nullType = null;
 
     // Caches for the getKeYJavaType methods. A single JavaInfo is shared across all parallel-prover
     // workers of a proof, so every access below is made thread-safe:
@@ -103,7 +103,7 @@ public final class JavaInfo {
      * with a {@link MethodBodyStatement} or a
      * {@link MethodFrame}, which contains a valid execution context.
      */
-    private ExecutionContext defaultExecutionContext;
+    private @Nullable ExecutionContext defaultExecutionContext;
 
     /**
      * caches the arrays' length attribute
@@ -113,12 +113,12 @@ public final class JavaInfo {
     /**
      * caches the observer for {@code $inv}
      */
-    private ObserverFunction inv;
+    private @Nullable ObserverFunction inv;
 
     /**
      * caches the observer for {@code <inv_free>}
      */
-    private ObserverFunction invFree;
+    private @Nullable ObserverFunction invFree;
 
     /**
      * the name of the class used as default execution context
@@ -216,7 +216,7 @@ public final class JavaInfo {
      * @param fullName the String
      * @return the KeYJavaType with the name of the String
      */
-    public KeYJavaType getTypeByName(String fullName) {
+    public @Nullable KeYJavaType getTypeByName(String fullName) {
         fullName = translateArrayType(fullName);
         HashMap<String, KeYJavaType> cache = name2KJTCache;
         if (cache == null || kpmi.rec2key().keYTypes().size() > nameCachedSize) {
@@ -272,32 +272,31 @@ public final class JavaInfo {
      * Translates things like int[] into [I, etc.
      */
     private String translateArrayType(String s) {
-        if ("byte[]".equals(s)) {
-            return "[B";
-        } else if ("int[]".equals(s)) {
-            return "[I";
-        } else if ("long[]".equals(s)) {
-            return "[J";
-        } else if ("short[]".equals(s)) {
-            return "[S";
-        } else if ("char[]".equals(s)) {
-            return "[C";
-        }
-        // Strangely, this one is not n
-        // else if ("boolean[]".equals(s))
-        // return "[Z";
-        // Not sure if these are needed, commented out for efficiency
-        // else if ("char[]".equals(s))
-        // return "[C";
-        // else if ("double[]".equals(s))
-        // return "[D";
-        // else if ("float[]".equals(s))
-        // return "[F";
-        // else if ("\\real[]".equals(s))
-        // return "[R";
-        // else if ("\\bigint[]".equals(s))
-        // return "[Y";
-        return s;
+        return switch (s) {
+            case "byte[]" -> "[B";
+            case "int[]" -> "[I";
+            case "long[]" -> "[J";
+            case "short[]" -> "[S";
+            case "char[]" -> "[C";
+            default ->
+                /*
+                 * Strangely, this one is not n
+                 * else if ("boolean[]".equals(s))
+                 * return "[Z";
+                 * Not sure if these are needed, commented out for efficiency
+                 * else if ("char[]".equals(s))
+                 * return "[C";
+                 * else if ("double[]".equals(s))
+                 * return "[D";
+                 * else if ("float[]".equals(s))
+                 * return "[F";
+                 * else if ("\\real[]".equals(s))
+                 * return "[R";
+                 * else if ("\\bigint[]".equals(s))
+                 * return "[Y";
+                 */
+                s;
+        };
     }
 
     /**
@@ -1182,7 +1181,8 @@ public final class JavaInfo {
      * on an object of (dynamic) type {@code kjt} during Java program execution would end up in the
      * same type as the type of the returned {@link ProgramVariable}.
      */
-    public ProgramVariable getCanonicalFieldProgramVariable(String fieldName, KeYJavaType kjt) {
+    public @Nullable ProgramVariable getCanonicalFieldProgramVariable(String fieldName,
+            KeYJavaType kjt) {
         ImmutableList<ProgramVariable> allAttributes = getAllAttributes(fieldName, kjt, false);
         if (allAttributes.isEmpty()) {
             return null;

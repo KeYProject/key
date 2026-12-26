@@ -23,6 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * @author Martin Hentschel
  */
+@SuppressWarnings("nullness")
 public class TestSearchNodeReversePreorderIterator {
     /**
      * Tests a tree of {@link Node}s with three levels after root.

@@ -36,6 +36,7 @@ import org.key_project.exploration.actions.*;
 import org.key_project.exploration.ui.ExplorationStepsList;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Entry point for the Proof Exploration Extension.
@@ -47,14 +48,15 @@ import org.jspecify.annotations.NonNull;
     description = "Author: Sarah Grebing <grebing@ira.uka.de>, Alexander Weigl <weigl@ira.uka.de>",
     experimental = true, optional = true, priority = 10000)
 @HelpInfo(path = "/user/Exploration/")
+@SuppressWarnings("nullness")
 public class ExplorationExtension implements KeYGuiExtension, KeYGuiExtension.ContextMenu,
         KeYGuiExtension.Startup, KeYGuiExtension.Toolbar, KeYGuiExtension.MainMenu,
         KeYGuiExtension.LeftPanel, KeYGuiExtension.StatusLine, ProofDisposedListener {
     private final ExplorationModeModel model = new ExplorationModeModel();
 
-    private JToolBar explorationToolbar;
+    private @Nullable JToolBar explorationToolbar;
 
-    private ExplorationStepsList leftPanel;
+    private @Nullable ExplorationStepsList leftPanel;
 
     private final ContextMenuAdapter adapter = new ContextMenuAdapter() {
         @Override
@@ -76,8 +78,10 @@ public class ExplorationExtension implements KeYGuiExtension, KeYGuiExtension.Co
 
         @Override
         public void proofPruned(de.uka.ilkd.key.proof.ProofTreeEvent e) {
-            e.getNode().deregister(e.getNode().lookup(ExplorationNodeData.class),
-                ExplorationNodeData.class);
+            final var obj = e.getNode().lookup(ExplorationNodeData.class);
+            if (obj != null) {
+                e.getNode().deregister(obj, ExplorationNodeData.class);
+            }
         }
     };
 
@@ -174,6 +178,7 @@ public class ExplorationExtension implements KeYGuiExtension, KeYGuiExtension.Co
 }
 
 
+@SuppressWarnings("nullness")
 class ExplorationRenderer implements Styler<GUIAbstractTreeNode> {
     public static final ColorSettings.ColorProperty DARK_PURPLE_COLOR =
         ColorSettings.define("[proofTree]darkPurple", "", new Color(112, 17, 191));

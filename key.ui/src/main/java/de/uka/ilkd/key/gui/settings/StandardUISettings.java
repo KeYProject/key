@@ -21,6 +21,7 @@ import com.formdev.flatlaf.FlatIntelliJLaf;
 import com.formdev.flatlaf.FlatLightLaf;
 import com.formdev.flatlaf.themes.FlatMacDarkLaf;
 import com.formdev.flatlaf.themes.FlatMacLightLaf;
+import org.jspecify.annotations.NonNull;
 
 /**
  * @author Alexander Weigl
@@ -81,7 +82,7 @@ public class StandardUISettings extends SettingsPanel implements SettingsProvide
     private final JCheckBox chkEnsureSourceConsistency;
     private final JTextArea txtClutterRules;
     private final JTextArea txtClutterRuleSets;
-    private final JComboBox<String> notificationAfterMacro;
+    private final @NonNull JComboBox<String> notificationAfterMacro;
 
     public StandardUISettings() {
         setHeaderText(getDescription());
@@ -158,12 +159,12 @@ public class StandardUISettings extends SettingsPanel implements SettingsProvide
 
 
     @Override
-    public String getDescription() {
+    public @NonNull String getDescription() {
         return "Appearance & Behaviour";
     }
 
     @Override
-    public JPanel getPanel(MainWindow window) {
+    public @NonNull JPanel getPanel(MainWindow window) {
         ViewSettings vs = ProofIndependentSettings.DEFAULT_INSTANCE.getViewSettings();
         GeneralSettings generalSettings =
             ProofIndependentSettings.DEFAULT_INSTANCE.getGeneralSettings();
@@ -200,7 +201,7 @@ public class StandardUISettings extends SettingsPanel implements SettingsProvide
     }
 
     @Override
-    public List<SettingsProvider> getChildren() {
+    public @NonNull List<SettingsProvider> getChildren() {
         return Arrays.asList(SettingsManager.COLOR_SETTINGS, SettingsManager.SHORTCUT_SETTINGS);
     }
 

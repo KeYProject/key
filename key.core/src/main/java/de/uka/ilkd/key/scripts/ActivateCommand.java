@@ -8,6 +8,8 @@ import de.uka.ilkd.key.control.AbstractUserInterfaceControl;
 import de.uka.ilkd.key.proof.Goal;
 import de.uka.ilkd.key.scripts.meta.Documentation;
 
+import org.jspecify.annotations.NonNull;
+
 /**
  * Command for re-activating the first open (not necessarily enabled) {@link Goal} after a "leave"
  * command. Can be useful for complicated proofs where "tryclose" should not apply on certain
@@ -23,7 +25,7 @@ import de.uka.ilkd.key.scripts.meta.Documentation;
         wants to finish the proof.""")
 public class ActivateCommand extends NoArgumentCommand {
     @Override
-    public String getName() {
+    public @NonNull String getName() {
         return "activate";
     }
 

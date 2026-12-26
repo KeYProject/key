@@ -26,6 +26,7 @@ import org.slf4j.LoggerFactory;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+@SuppressWarnings("nullness")
 public class TestCE extends TestCommons {
     public static final Path testFile =
         HelperClassForTestgenTests.TESTCASE_DIRECTORY.resolve("smt").resolve("ce/");

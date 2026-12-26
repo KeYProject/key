@@ -31,6 +31,8 @@ import org.key_project.prover.engine.ProverTaskListener;
 import org.key_project.prover.sequent.PosInOccurrence;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -45,8 +47,8 @@ import org.slf4j.LoggerFactory;
 public class MediatorProofControl extends AbstractProofControl {
     private static final Logger LOGGER = LoggerFactory.getLogger(MediatorProofControl.class);
 
-    private final AbstractMediatorUserInterfaceControl ui;
-    private AutoModeWorker worker;
+    private final @NonNull AbstractMediatorUserInterfaceControl ui;
+    private @Nullable AutoModeWorker worker;
 
     /**
      * True while an automode/macro run is active or still winding down; released only when the
@@ -193,8 +195,8 @@ public class MediatorProofControl extends AbstractProofControl {
         private ProofSearchInformation<Goal> info;
         private volatile boolean backgroundStarted = false;
 
-        public AutoModeWorker(final Proof proof, final ImmutableList<Goal> goals,
-                ProverTaskListener ptl) {
+        public AutoModeWorker(final @NonNull Proof proof, final @NonNull ImmutableList<Goal> goals,
+                @Nullable ProverTaskListener ptl) {
             this.proof = proof;
             this.goals = goals;
             this.initialGoals = goals.stream().map(Goal::node).collect(Collectors.toList());
@@ -258,7 +260,7 @@ public class MediatorProofControl extends AbstractProofControl {
             interactionListeners.forEach((l) -> l.runAutoMode(initialGoals, proof, info));
         }
 
-        private void notifyException(final Throwable exception) {
+        private void notifyException(final @NonNull Throwable exception) {
             LOGGER.error("exception during strategy ", exception);
             IssueDialog.showExceptionDialog(MainWindow.getInstance(), exception);
         }

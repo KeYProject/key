@@ -24,6 +24,7 @@ import de.uka.ilkd.key.proof.Proof;
 import org.key_project.util.parsing.Location;
 
 import org.antlr.v4.runtime.RuleContext;
+import org.checkerframework.checker.nullness.qual.KeyFor;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -150,6 +151,9 @@ public class ProofScriptEngine {
                                 """,
                             ast.asCommandLine(), ast.location()));
                 } else {
+                    @SuppressWarnings("keyfor")
+                    @KeyFor("argMap")
+                    String key = ScriptLineParser.LITERAL_KEY;
                     LOGGER.info(
                         "Proof already closed at command \"{}\" at line {}, terminating",
                         ast.commandName(),

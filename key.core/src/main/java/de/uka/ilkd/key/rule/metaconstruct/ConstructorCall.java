@@ -31,6 +31,7 @@ import org.key_project.logic.Name;
 import org.key_project.logic.op.sv.SchemaVariable;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -45,8 +46,8 @@ public class ConstructorCall extends ProgramTransformer {
     private static final String CONSTRUCTOR_CALL = "#constructorCall";
 
     // @ invariant (newObjectSV == null) != (newObjectVar == null);
-    private final SchemaVariable newObjectSV;
-    private final ProgramVariable newObjectVar;
+    private final @Nullable SchemaVariable newObjectSV;
+    private final @Nullable ProgramVariable newObjectVar;
 
     /** The called constructor, or null if the class instance creation expression determines it. */
     private final @Nullable IProgramMethod constructor;
@@ -124,8 +125,8 @@ public class ConstructorCall extends ProgramTransformer {
      * no null pointer check is necessary.
      */
     @Override
-    public ProgramElement[] transform(ProgramElement pe, Services services,
-            SVInstantiations svInst) {
+    public ProgramElement @NonNull [] transform(ProgramElement pe, @NonNull Services services,
+            @NonNull SVInstantiations svInst) {
 
         final New constructorReference = (New) pe;
         final KeYJavaType classType = constructorReference.getTypeReference().getKeYJavaType();
@@ -144,8 +145,10 @@ public class ConstructorCall extends ProgramTransformer {
     /**
      * returns a sequence of statements modelling the Java constructor call semantics explicitly
      */
-    protected List<Statement> constructorCallSequence(final New constructorReference,
-            final KeYJavaType classType, SVInstantiations svInst, Services services) {
+    protected @NonNull List<Statement> constructorCallSequence(
+            final @NonNull New constructorReference,
+            final @NonNull KeYJavaType classType, @NonNull SVInstantiations svInst,
+            @NonNull Services services) {
         assert (newObjectVar == null) != (newObjectSV == null);
 
         final ProgramVariable newObject = newObjectSV == null

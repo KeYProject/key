@@ -30,7 +30,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class ProofExplorationServiceTest {
+public @SuppressWarnings("nullness") class ProofExplorationServiceTest {
     ProofExplorationService expService;
     Proof currentProof;
     Path location;

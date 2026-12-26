@@ -22,6 +22,7 @@ import org.key_project.prover.strategy.costbased.feature.StableCost;
 import org.key_project.prover.strategy.costbased.feature.helper.arith.Polynomial;
 import org.key_project.prover.strategy.costbased.termProjection.ProjectionToTerm;
 
+
 /**
  * Return zero only if the value of one (left) polynomial always will be (less or equal) or (less)
  * than the value of a second (right) polynomial. Both polynomials can optionally be multiplied with

@@ -17,6 +17,7 @@ import org.key_project.prover.rules.RuleApp;
 import org.key_project.prover.sequent.Sequent;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -31,21 +32,21 @@ public class KeYSelectionModel {
     /** if true the selectedGoal field below can be trusted */
     private boolean goalIsValid;
     /** is the selected node a goal */
-    private Goal selectedGoal;
+    private @Nullable Goal selectedGoal;
     /** the current displayed node */
-    private Node selectedNode;
+    private @Nullable Node selectedNode;
     /**
      * The currently displayed sequent. Equal to the sequent of {@link #selectedNode} unless
      * we are displaying an OSS node.
      */
-    private Sequent selectedSequent;
+    private @Nullable Sequent selectedSequent;
     /**
      * The currently displayed rule application. Equal to the rule app of {@link #selectedNode}
      * unless we are displaying an OSS node.
      */
-    private RuleApp selectedRuleApp;
+    private @Nullable RuleApp selectedRuleApp;
     /** the listeners to this model */
-    private final List<KeYSelectionListener> listenerList;
+    private final @NonNull List<KeYSelectionListener> listenerList;
 
     /** cached selected node event */
 
@@ -104,7 +105,7 @@ public class KeYSelectionModel {
      *
      * @param n the selected node
      */
-    public synchronized void setSelectedNode(Node n) {
+    public synchronized void setSelectedNode(@Nullable Node n) {
         final Node previousSelectedNode = selectedNode;
         // switch proof if needed
         if (n.proof() != getSelectedProof()) {
@@ -144,7 +145,7 @@ public class KeYSelectionModel {
      * @param node selected node
      * @param sequent selected sequent
      */
-    public synchronized void setSelectedSequentAndRuleApp(Node node, Sequent sequent,
+    public synchronized void setSelectedSequentAndRuleApp(@NonNull Node node, Sequent sequent,
             RuleApp ruleApp) {
         final Node previousNode = selectedNode;
         // switch proof if needed
@@ -164,7 +165,7 @@ public class KeYSelectionModel {
      *
      * @param g the Goal that contains the selected node
      */
-    public synchronized void setSelectedGoal(Goal g) {
+    public synchronized void setSelectedGoal(@NonNull Goal g) {
         final Node previousNode = selectedNode;
         goalIsValid = true;
         selectedGoal = g;
@@ -179,15 +180,15 @@ public class KeYSelectionModel {
      *
      * @return the node that is selected by the user
      */
-    public Node getSelectedNode() {
+    public @Nullable Node getSelectedNode() {
         return selectedNode;
     }
 
-    public Sequent getSelectedSequent() {
+    public @Nullable Sequent getSelectedSequent() {
         return selectedSequent;
     }
 
-    public RuleApp getSelectedRuleApp() {
+    public @Nullable RuleApp getSelectedRuleApp() {
         return selectedRuleApp;
     }
 
@@ -197,7 +198,7 @@ public class KeYSelectionModel {
      *
      * @return the selected goal, or null if there is none
      */
-    public Goal getSelectedGoal() {
+    public @Nullable Goal getSelectedGoal() {
         // Consistent with getSelectedProof()/getSelectedNode() (both nullable) and with the
         // documented "null if inner node" contract: return null - rather than throwing - when no
         // proof is loaded. Callers already null-check this method; throwing here made GUI listeners
@@ -233,9 +234,9 @@ public class KeYSelectionModel {
         private static final int POS_GOAL_LIST = 2;
 
         private int currentPos = POS_START;
-        private Goal nextOne;
-        private Iterator<Goal> goalIt;
-        private Iterator<Node> nodeIt;
+        private @Nullable Goal nextOne;
+        private @Nullable Iterator<Goal> goalIt;
+        private @Nullable Iterator<Node> nodeIt;
 
         public DefaultSelectionIterator() {
             findNext();
@@ -278,7 +279,7 @@ public class KeYSelectionModel {
         }
 
         @Override
-        public Goal next() {
+        public @Nullable Goal next() {
             Goal res = nextOne;
             findNext();
             return res;
@@ -326,14 +327,14 @@ public class KeYSelectionModel {
         }
     }
 
-    public void addKeYSelectionListener(KeYSelectionListener listener) {
+    public void addKeYSelectionListener(@NonNull KeYSelectionListener listener) {
         synchronized (listenerList) {
             LOGGER.trace("Adding {}", listener.getClass());
             listenerList.add(listener);
         }
     }
 
-    public void removeKeYSelectionListener(KeYSelectionListener listener) {
+    public void removeKeYSelectionListener(@NonNull KeYSelectionListener listener) {
         synchronized (listenerList) {
             LOGGER.trace("Removing {}", listener.getClass());
             listenerList.remove(listener);

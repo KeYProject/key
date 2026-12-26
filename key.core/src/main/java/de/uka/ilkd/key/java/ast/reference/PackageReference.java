@@ -152,7 +152,8 @@ public class PackageReference extends JavaNonTerminalProgramElement
         return this;
     }
 
-    public boolean equals(Object o) {
+    @Override
+    public boolean equals(@org.jspecify.annotations.Nullable Object o) {
         if (o == this) {
             return true;
         }

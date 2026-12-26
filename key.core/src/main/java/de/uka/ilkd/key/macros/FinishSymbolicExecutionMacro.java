@@ -18,6 +18,7 @@ import org.key_project.prover.strategy.Strategy;
 
 import org.jspecify.annotations.NonNull;
 
+
 /**
  * The macro FinishSymbolicExecutionMacro continues automatic rule application until there is no
  * more modality on the sequent.

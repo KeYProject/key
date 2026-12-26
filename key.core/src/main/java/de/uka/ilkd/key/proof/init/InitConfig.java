@@ -35,6 +35,7 @@ import org.key_project.prover.rules.RuleSet;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableSet;
 
+import org.checkerframework.dataflow.qual.Pure;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -89,7 +90,7 @@ public class InitConfig {
     // weigl this field is never set
     private String originalKeYFileName;
 
-    private ProofSettings settings;
+    private @Nullable ProofSettings settings;
 
     private KeyAst.@Nullable Declarations header;
 
@@ -159,11 +160,13 @@ public class InitConfig {
      *
      * @return the Services of this initial configuration
      */
+    @Pure
     public final Services getServices() {
         return services;
     }
 
 
+    @Pure
     public Profile getProfile() {
         return services.getProfile();
     }
@@ -419,7 +422,7 @@ public class InitConfig {
     }
 
 
-    public void setSettings(ProofSettings newSettings) {
+    public void setSettings(@Nullable ProofSettings newSettings) {
         this.settings = newSettings;
     }
 

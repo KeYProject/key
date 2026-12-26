@@ -8,6 +8,7 @@ import de.uka.ilkd.key.strategy.StrategyProperties;
 
 import org.key_project.util.collection.ImmutableList;
 
+
 /**
  * Provides the basic function definition of user interface controls to edit a single key-value-pair
  * in {@link StrategyProperties}.

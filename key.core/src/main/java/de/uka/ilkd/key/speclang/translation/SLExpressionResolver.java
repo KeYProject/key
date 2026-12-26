@@ -11,6 +11,7 @@ import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.declaration.MemberDeclaration;
 import de.uka.ilkd.key.java.ast.declaration.ModifierKind;
 
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -20,13 +21,13 @@ import org.jspecify.annotations.Nullable;
  */
 public abstract class SLExpressionResolver {
 
-    protected final JavaInfo javaInfo;
-    protected final Services services;
-    protected final SLResolverManager manager;
-    protected final KeYJavaType specInClass;
+    protected final @NonNull JavaInfo javaInfo;
+    protected final @NonNull Services services;
+    protected final @NonNull SLResolverManager manager;
+    protected final @NonNull KeYJavaType specInClass;
 
-    protected SLExpressionResolver(JavaInfo javaInfo, SLResolverManager manager,
-            KeYJavaType specInClass) {
+    protected SLExpressionResolver(@NonNull JavaInfo javaInfo, @NonNull SLResolverManager manager,
+            @NonNull KeYJavaType specInClass) {
         assert javaInfo != null;
         assert manager != null;
         assert specInClass != null;
@@ -111,11 +112,12 @@ public abstract class SLExpressionResolver {
      * @return a suitable term or collection if successful, null otherwise
      * @throws SLTranslationException
      */
-    protected abstract SLExpression doResolving(SLExpression receiver, String name,
+    protected abstract @Nullable SLExpression doResolving(SLExpression receiver, String name,
             SLParameters parameters) throws SLTranslationException;
 
 
-    public final SLExpression resolve(SLExpression receiver, String name, SLParameters parameters)
+    public final @Nullable SLExpression resolve(SLExpression receiver, String name,
+            SLParameters parameters)
             throws SLTranslationException {
         if (!canHandleReceiver(receiver)) {
             return null;

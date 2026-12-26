@@ -17,6 +17,7 @@ import org.key_project.logic.Name;
 import org.key_project.logic.op.sv.SchemaVariable;
 
 import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
+import org.jspecify.annotations.NonNull;
 
 /**
  * The command object CutCommand has as scriptcommand name "cut" As parameters: a formula with the
@@ -30,7 +31,7 @@ public class CutCommand extends AbstractCommand {
     }
 
     @Override
-    public String getName() {
+    public @NonNull String getName() {
         return "cut";
     }
 
@@ -65,6 +66,7 @@ public class CutCommand extends AbstractCommand {
             If followed by a `\\by proof` suffix in JML, it refers the sequent where
             the cut formula is introduced to the succedent (i.e. where it is to be established).
             """)
+    @SuppressWarnings("initialization")
     public static class Parameters {
         @Argument
         @Documentation("The formula to make the case distinction on.")

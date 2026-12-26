@@ -191,10 +191,11 @@ public class StrategySettings extends AbstractSettings {
 
     @Override
     public void readSettings(Configuration props) {
-        props = props.getSection(CATEGORY);
-        if (props == null) {
+        var section = props.getSection(CATEGORY);
+        if (section == null) {
             return;
         }
+        props = section;
 
         try {
             setMaxSteps(validMaxSteps(props.getInt(STEPS_KEY)));

@@ -24,6 +24,9 @@ import org.key_project.logic.op.Operator;
 import org.key_project.logic.op.sv.SchemaVariable;
 import org.key_project.logic.sort.Sort;
 
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
+
 
 /**
  * Several variable conditions deal with types. The type resolver provides a unique interface to
@@ -36,19 +39,19 @@ public abstract class TypeResolver {
     // public interface
     // -------------------------------------------------------------------------
 
-    public static TypeResolver createContainerTypeResolver(SchemaVariable s) {
+    public static @NonNull TypeResolver createContainerTypeResolver(SchemaVariable s) {
         return new ContainerTypeResolver(s);
     }
 
-    public static TypeResolver createElementTypeResolver(SchemaVariable s) {
+    public static @NonNull TypeResolver createElementTypeResolver(SchemaVariable s) {
         return new ElementTypeResolverForSV(s);
     }
 
-    public static TypeResolver createGenericSortResolver(GenericSort gs) {
+    public static @NonNull TypeResolver createGenericSortResolver(GenericSort gs) {
         return new GenericSortResolver(gs);
     }
 
-    public static TypeResolver createNonGenericSortResolver(Sort s) {
+    public static @NonNull TypeResolver createNonGenericSortResolver(Sort s) {
         return new NonGenericSortResolver(s);
     }
 
@@ -59,7 +62,7 @@ public abstract class TypeResolver {
     public abstract boolean isComplete(SchemaVariable sv, SyntaxElement instCandidate,
             SVInstantiations instMap, TermServices services);
 
-    public abstract Sort resolveSort(SchemaVariable sv, SyntaxElement instCandidate,
+    public abstract @Nullable Sort resolveSort(SchemaVariable sv, SyntaxElement instCandidate,
             SVInstantiations instMap, Services services);
 
 
@@ -81,18 +84,18 @@ public abstract class TypeResolver {
 
         @Override
         public boolean isComplete(SchemaVariable sv, SyntaxElement instCandidate,
-                SVInstantiations instMap, TermServices services) {
+                @NonNull SVInstantiations instMap, TermServices services) {
             return instMap.getGenericSortInstantiations().getInstantiation(gs) != null;
         }
 
         @Override
         public Sort resolveSort(SchemaVariable sv, SyntaxElement instCandidate,
-                SVInstantiations instMap, Services services) {
+                @NonNull SVInstantiations instMap, Services services) {
             return instMap.getGenericSortInstantiations().getInstantiation(gs);
         }
 
         @Override
-        public String toString() {
+        public @NonNull String toString() {
             return gs.toString();
         }
     }
@@ -137,13 +140,13 @@ public abstract class TypeResolver {
 
         @Override
         public boolean isComplete(SchemaVariable sv, SyntaxElement instCandidate,
-                SVInstantiations instMap, TermServices services) {
+                @NonNull SVInstantiations instMap, TermServices services) {
             return resolveSV == sv || instMap.getInstantiation(resolveSV) != null;
         }
 
         @Override
-        public Sort resolveSort(SchemaVariable sv, SyntaxElement instCandidate,
-                SVInstantiations instMap, Services services) {
+        public @Nullable Sort resolveSort(SchemaVariable sv, SyntaxElement instCandidate,
+                @NonNull SVInstantiations instMap, @NonNull Services services) {
 
             final Sort s;
 
@@ -169,7 +172,7 @@ public abstract class TypeResolver {
         }
 
         @Override
-        public String toString() {
+        public @NonNull String toString() {
             return "\\typeof(" + resolveSV + ")";
         }
     }
@@ -185,14 +188,14 @@ public abstract class TypeResolver {
 
         @Override
         public boolean isComplete(SchemaVariable sv, SyntaxElement instCandidate,
-                SVInstantiations instMap, TermServices services) {
+                @NonNull SVInstantiations instMap, TermServices services) {
 
             return sv == memberSV || instMap.getInstantiation(memberSV) != null;
         }
 
         @Override
-        public Sort resolveSort(SchemaVariable sv, SyntaxElement instCandidate,
-                SVInstantiations instMap, Services services) {
+        public @Nullable Sort resolveSort(SchemaVariable sv, SyntaxElement instCandidate,
+                @NonNull SVInstantiations instMap, @NonNull Services services) {
             final Sort result;
 
             final SyntaxElement inst = (SyntaxElement) (memberSV == sv ? instCandidate
@@ -216,7 +219,7 @@ public abstract class TypeResolver {
             return result;
         }
 
-        private Sort getContainerSort(Operator op, TermServices services) {
+        private @Nullable Sort getContainerSort(Operator op, @NonNull TermServices services) {
             Sort result = null;
             if (op instanceof ProgramVariable) {
                 result = ((ProgramVariable) op).getContainerType().getSort();
@@ -235,7 +238,7 @@ public abstract class TypeResolver {
         }
 
         @Override
-        public String toString() {
+        public @NonNull String toString() {
             return "\\containerType(" + memberSV + ")";
         }
     }

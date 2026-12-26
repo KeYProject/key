@@ -25,6 +25,8 @@ import de.uka.ilkd.key.settings.ProofSettings;
 
 import org.key_project.util.collection.Pair;
 
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -56,7 +58,7 @@ public class TestFile implements Serializable {
      * @param pathName Path whose associated {@link File} object will be returned.
      * @return {@link File} object pointing to given path name relative to given base directory.
      */
-    static File getAbsoluteFile(File baseDirectory, String pathName) {
+    static @NonNull File getAbsoluteFile(@NonNull File baseDirectory, @NonNull String pathName) {
 
         /*
          * Caller of this method must provide an absolute path as base directory.
@@ -92,7 +94,7 @@ public class TestFile implements Serializable {
         getKeYFile();
     }
 
-    public static TestFile createInstance(TestProperty testProperty, String path,
+    public static @NonNull TestFile createInstance(TestProperty testProperty, String path,
             ProofCollectionSettings settings) throws IOException {
         return new TestFile(testProperty, path, settings);
     }
@@ -120,7 +122,8 @@ public class TestFile implements Serializable {
         return keyFile.toPath();
     }
 
-    private TestResult getRunAllProofsTestResult(OutputCatcher catcher, boolean success)
+    private @NonNull TestResult getRunAllProofsTestResult(@NonNull OutputCatcher catcher,
+            boolean success)
             throws IOException {
         String closing = String.format("%s: Verifying property \"%s\"%sfor file: %s",
             success ? "pass" : "FAIL", testProperty.toString().toLowerCase(),
@@ -138,7 +141,7 @@ public class TestFile implements Serializable {
      * @throws Exception Any exception that may occur during KeY execution will be converted into an
      *         {@link Exception} object with original exception as cause.
      */
-    public TestResult runKey() throws Exception {
+    public @NonNull TestResult runKey() throws Exception {
         try (var catched = new OutputCatcher()) { // now everything System.out stuff will be also
                                                   // caught
             boolean verbose = settings.getVerboseOutput();
@@ -270,8 +273,9 @@ public class TestFile implements Serializable {
      * By overriding this method we can change the way how we invoke automode, for instance if we
      * want to use a different strategy.
      */
-    protected void autoMode(KeYEnvironment<DefaultUserInterfaceControl> env, Proof loadedProof,
-            KeyAst.ProofScript script) throws Exception {
+    protected void autoMode(@NonNull KeYEnvironment<DefaultUserInterfaceControl> env,
+            @NonNull Proof loadedProof,
+            KeyAst.@Nullable ProofScript script) throws Exception {
         // Run KeY prover.
         if (script == null) {
             // auto mode
@@ -391,7 +395,7 @@ public class TestFile implements Serializable {
         }
 
         @Override
-        public void write(byte[] b, int off, int len) throws IOException {
+        public void write(byte @NonNull [] b, int off, int len) throws IOException {
             a.write(b, off, len);
             c.write(b, off, len);
         }

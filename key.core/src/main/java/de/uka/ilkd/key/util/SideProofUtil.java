@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.util;
 
 import java.util.HashMap;
+import java.util.Objects;
 
 import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.proof.init.InitConfig;
@@ -70,7 +71,7 @@ public final class SideProofUtil {
         ProofEnvironment env = new ProofEnvironment(initConfig);
         for (Taclet taclet : initConfig.activatedTaclets()) {
             initConfig.getJustifInfo().addJustification(taclet,
-                sourceJustiInfo.getJustification(taclet));
+                Objects.requireNonNull(sourceJustiInfo.getJustification(taclet)));
         }
         for (BuiltInRule rule : initConfig.builtInRules()) {
             RuleJustification origJusti = sourceJustiInfo.getJustification(rule);

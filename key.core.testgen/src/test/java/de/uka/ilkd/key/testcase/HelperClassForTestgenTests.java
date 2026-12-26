@@ -10,6 +10,7 @@ import org.key_project.util.helper.FindResources;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
+@SuppressWarnings("nullness")
 public class HelperClassForTestgenTests {
     public static final Path TESTCASE_DIRECTORY = FindResources.getTestCasesDirectory();
 

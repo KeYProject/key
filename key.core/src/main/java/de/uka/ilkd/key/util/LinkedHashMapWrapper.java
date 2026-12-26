@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.util;
 
 import java.util.Iterator;
+import java.util.Map;
 
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.equality.EqualsModProperty;
@@ -22,7 +23,7 @@ import org.jspecify.annotations.Nullable;
  * @param <K> the type of the keys in the wrapped LinkedHashMap
  * @param <V> the type of the values in the wrapped LinkedHashMap
  */
-public class LinkedHashMapWrapper<K extends EqualsModProperty<K>, V> {
+public class LinkedHashMapWrapper<K extends EqualsModProperty<K>, V extends @Nullable Object> {
     /*
      * Internally, the elements are wrapped so that EqualsModProperty can be used for equality
      * checks and hash codes instead of the usual equals and hashCode methods.
@@ -31,7 +32,7 @@ public class LinkedHashMapWrapper<K extends EqualsModProperty<K>, V> {
     /**
      * The wrapped {@link LinkedHashMap}.
      */
-    private final LinkedHashMap<ElementWrapper<K>, @Nullable V> map;
+    private final LinkedHashMap<ElementWrapper<K>, V> map;
 
     /**
      * The {@link Property} that is used for equality checks and hash codes.
@@ -147,7 +148,7 @@ public class LinkedHashMapWrapper<K extends EqualsModProperty<K>, V> {
      * @return the previous value associated with {@code key}, or {@code null} if there was no
      *         mapping for {@code key}
      */
-    public @Nullable V put(K key, @Nullable V value) {
+    public @Nullable V put(K key, V value) {
         return map.put(wrapKey(key), value);
     }
 
@@ -161,6 +162,7 @@ public class LinkedHashMapWrapper<K extends EqualsModProperty<K>, V> {
      * @param keys the array of keys to be inserted
      * @param vals the array of values corresponding to the keys
      */
+    @SuppressWarnings("argument.type.incompatible")
     public void putAll(K[] keys, V[] vals) {
         for (int i = 0; i < keys.length; i++) {
             if (i < vals.length) {
@@ -181,6 +183,7 @@ public class LinkedHashMapWrapper<K extends EqualsModProperty<K>, V> {
      * @param keys the iterable of keys to be inserted
      * @param vals the iterable of values corresponding to the keys
      */
+    @SuppressWarnings("argument.type.incompatible")
     public void putAll(Iterable<K> keys, Iterable<V> vals) {
         Iterator<V> itVals = vals.iterator();
         for (K key : keys) {
@@ -222,7 +225,7 @@ public class LinkedHashMapWrapper<K extends EqualsModProperty<K>, V> {
      * @return an iterator over the key-value pairs in this map
      */
     public Iterator<Pair<K, V>> iterator() {
-        return new PairIterator<>(map);
+        return new PairIterator<K, V>(map);
     }
 
     /**
@@ -278,7 +281,7 @@ public class LinkedHashMapWrapper<K extends EqualsModProperty<K>, V> {
         @Override
         @SuppressWarnings("unchecked") // property equality erases the key type; the wrapped keys
         // are of the same K as this wrapper was created with
-        public boolean equals(Object obj) {
+        public boolean equals(@Nullable Object obj) {
             if (obj instanceof ElementWrapper<?> other) {
                 return property.equalsModThisProperty(key, (K) other.key);
             }
@@ -301,22 +304,12 @@ public class LinkedHashMapWrapper<K extends EqualsModProperty<K>, V> {
      * @param <K> the type of the keys in the {@link LinkedHashMapWrapper}
      * @param <V> the type of the values in the {@link LinkedHashMapWrapper}
      */
-    private static class PairIterator<K extends EqualsModProperty<K>, V>
+    private static class PairIterator<K extends EqualsModProperty<K>, V extends @Nullable Object>
             implements Iterator<Pair<K, V>> {
         /**
-         * The iterator over the keys of the internal map.
+         * The iterator over the internal map.
          */
-        private final Iterator<ElementWrapper<K>> keyIt;
-
-        /**
-         * The internal map.
-         */
-        private final LinkedHashMap<ElementWrapper<K>, V> map;
-
-        /**
-         * The last key-value pair that was returned by {@link #next()}.
-         */
-        private @Nullable ElementWrapper<K> last = null;
+        private final Iterator<Map.Entry<ElementWrapper<K>, V>> it;
 
         /**
          * Creates a new iterator over the key-value pairs in the {@link LinkedHashMapWrapper}.
@@ -324,27 +317,23 @@ public class LinkedHashMapWrapper<K extends EqualsModProperty<K>, V> {
          * @param map the internal map of the {@link LinkedHashMapWrapper} to iterate over
          */
         public PairIterator(final LinkedHashMap<ElementWrapper<K>, V> map) {
-            this.map = map;
-            keyIt = map.keySet().iterator();
+            it = map.entrySet().iterator();
         }
 
         @Override
         public boolean hasNext() {
-            return keyIt.hasNext();
+            return it.hasNext();
         }
 
         @Override
         public Pair<K, V> next() {
-            last = keyIt.next();
-            return new Pair<>(last.key, map.get(last));
+            Map.Entry<ElementWrapper<K>, V> last = it.next();
+            return new Pair<>(last.getKey().key, last.getValue());
         }
 
         @Override
         public void remove() {
-            if (last != null) {
-                map.remove(last);
-                last = null;
-            }
+            it.remove();
         }
 
     }

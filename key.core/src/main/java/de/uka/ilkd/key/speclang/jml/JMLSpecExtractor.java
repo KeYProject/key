@@ -43,6 +43,7 @@ import org.key_project.util.collection.*;
 import org.key_project.util.parsing.Location;
 
 import org.antlr.v4.runtime.ParserRuleContext;
+import org.jspecify.annotations.NonNull;
 
 import static de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLSpecCase.Clause.SIGNALS_ONLY;
 import static de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLSpecCase.ClauseHd.*;
@@ -78,7 +79,7 @@ public final class JMLSpecExtractor implements SpecExtractor {
     // constructors
     // -------------------------------------------------------------------------
 
-    public JMLSpecExtractor(InitConfig initConfig) {
+    public JMLSpecExtractor(@NonNull InitConfig initConfig) {
         FinalHeapResolution.rememberIfFinalEnabled(initConfig);
         this.services = initConfig.getServices();
         this.jsf = new JMLSpecFactory(services);
@@ -86,7 +87,7 @@ public final class JMLSpecExtractor implements SpecExtractor {
 
     // includes unchecked exceptions (instances of Error or RuntimeException)
     // (see resolution to issue #1379)
-    private ParserRuleContext getDefaultSignalsOnly(IProgramMethod pm) {
+    private @NonNull ParserRuleContext getDefaultSignalsOnly(@NonNull IProgramMethod pm) {
         if (pm.getThrown() == null) {
             return JmlFacade.parseClause(DEFAULT_SIGNALS_ONLY);
         }
@@ -125,9 +126,10 @@ public final class JMLSpecExtractor implements SpecExtractor {
      * @param services the services object
      * @return set of formulas specifying non-nullity for field/variables
      */
-    public static ImmutableSet<LabeledParserRuleContext> createNonNullPositionedString(
-            String varName, KeYJavaType kjt, boolean isImplicitVar, Location location,
-            Services services) {
+    public static @NonNull ImmutableSet<LabeledParserRuleContext> createNonNullPositionedString(
+            String varName, @NonNull KeYJavaType kjt, boolean isImplicitVar,
+            @NonNull Location location,
+            @NonNull Services services) {
         ImmutableSet<LabeledParserRuleContext> result = DefaultImmutableSet.nil();
         final Type varType = kjt.getJavaType();
 
@@ -152,7 +154,7 @@ public final class JMLSpecExtractor implements SpecExtractor {
      * Get the depth for the nonNull predicate. The depth is 0 for non array types, its dimension
      * for reference array types, and its dimension -1 for array types with primitive base type.
      */
-    public static int arrayDepth(Type type, Services services) {
+    public static int arrayDepth(Type type, @NonNull Services services) {
         assert services != null;
         final TypeConverter tc = services.getTypeConverter();
         if (type instanceof ArrayType) {
@@ -171,7 +173,7 @@ public final class JMLSpecExtractor implements SpecExtractor {
     // -------------------------------------------------------------------------
 
     @Override
-    public ImmutableSet<SpecificationElement> extractClassSpecs(KeYJavaType kjt)
+    public @NonNull ImmutableSet<SpecificationElement> extractClassSpecs(@NonNull KeYJavaType kjt)
             throws SLTranslationException {
         ImmutableSet<SpecificationElement> result = DefaultImmutableSet.nil();
 
@@ -444,14 +446,14 @@ public final class JMLSpecExtractor implements SpecExtractor {
     }
 
     @Override
-    public ImmutableSet<BlockContract> extractBlockContracts(final IProgramMethod method,
+    public @NonNull ImmutableSet<BlockContract> extractBlockContracts(final IProgramMethod method,
             final StatementBlock block) throws SLTranslationException {
         return createBlockContracts(method, new LinkedList<>(), block);
     }
 
     @Override
-    public ImmutableSet<BlockContract> extractBlockContracts(final IProgramMethod method,
-            final LabeledStatement labeled) throws SLTranslationException {
+    public @NonNull ImmutableSet<BlockContract> extractBlockContracts(final IProgramMethod method,
+            final @NonNull LabeledStatement labeled) throws SLTranslationException {
         final List<Label> labels = new LinkedList<>();
         labels.add(labeled.getLabel());
         Statement nextNonLabeled = labeled.getBody();
@@ -467,20 +469,20 @@ public final class JMLSpecExtractor implements SpecExtractor {
     }
 
     @Override
-    public ImmutableSet<LoopContract> extractLoopContracts(final IProgramMethod method,
+    public @NonNull ImmutableSet<LoopContract> extractLoopContracts(final IProgramMethod method,
             final LoopStatement loop) throws SLTranslationException {
         return createLoopContracts(method, new LinkedList<>(), loop);
     }
 
     @Override
-    public ImmutableSet<LoopContract> extractLoopContracts(final IProgramMethod method,
+    public @NonNull ImmutableSet<LoopContract> extractLoopContracts(final IProgramMethod method,
             final StatementBlock block) throws SLTranslationException {
         return createLoopContracts(method, new LinkedList<>(), block);
     }
 
     @Override
-    public ImmutableSet<LoopContract> extractLoopContracts(final IProgramMethod method,
-            final LabeledStatement labeled) throws SLTranslationException {
+    public @NonNull ImmutableSet<LoopContract> extractLoopContracts(final IProgramMethod method,
+            final @NonNull LabeledStatement labeled) throws SLTranslationException {
         final List<Label> labels = new LinkedList<>();
         labels.add(labeled.getLabel());
         Statement nextNonLabeled = labeled.getBody();
@@ -498,8 +500,8 @@ public final class JMLSpecExtractor implements SpecExtractor {
     }
 
     @Override
-    public ImmutableSet<MergeContract> extractMergeContracts(IProgramMethod method,
-            MergePointStatement mps, ImmutableList<LocationVariable> methodParams)
+    public @NonNull ImmutableSet<MergeContract> extractMergeContracts(IProgramMethod method,
+            @NonNull MergePointStatement mps, ImmutableList<LocationVariable> methodParams)
             throws SLTranslationException {
         // In cases of specifications immediately following each other (like a
         // merge_point and a block contract / loop invariant), it might happen
@@ -576,7 +578,8 @@ public final class JMLSpecExtractor implements SpecExtractor {
     }
 
     @Override
-    public LoopSpecification extractLoopInvariant(IProgramMethod pm, LoopStatement loop) {
+    public @NonNull LoopSpecification extractLoopInvariant(@NonNull IProgramMethod pm,
+            @NonNull LoopStatement loop) {
         LoopSpecification result = null;
 
         ImmutableList<TextualJMLConstruct> constructs = loop.getAttachedJml();
@@ -608,7 +611,7 @@ public final class JMLSpecExtractor implements SpecExtractor {
     }
 
     @Override
-    public Contract createDefaultContract(IProgramMethod method, boolean useSoundDefault) {
+    public @NonNull Contract createDefaultContract(IProgramMethod method, boolean useSoundDefault) {
         return jsf.createDefaultContract(method, useSoundDefault);
     }
 }

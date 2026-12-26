@@ -34,6 +34,7 @@ import static de.uka.ilkd.key.logic.equality.RenamingTermProperty.RENAMING_TERM_
 import static de.uka.ilkd.key.logic.equality.TermLabelsProperty.TERM_LABELS_PROPERTY;
 import static org.junit.jupiter.api.Assertions.*;
 
+@SuppressWarnings("nullness")
 public class TestLinkedHashMapWrapper {
     private TermBuilder tb;
 

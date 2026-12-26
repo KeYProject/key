@@ -23,6 +23,7 @@ import de.uka.ilkd.key.gui.fonticons.FontAwesomeSolid;
 import de.uka.ilkd.key.gui.fonticons.IconFontSwing;
 import de.uka.ilkd.key.gui.settings.SettingsProvider;
 
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -52,7 +53,7 @@ public class TestExtension implements KeYGuiExtension, KeYGuiExtension.MainMenu,
     };
 
     @Override
-    public List<Action> getMainMenuActions(MainWindow mainWindow) {
+    public @NonNull List<Action> getMainMenuActions(MainWindow mainWindow) {
         return Collections.singletonList(actionTest);
     }
 
@@ -63,19 +64,19 @@ public class TestExtension implements KeYGuiExtension, KeYGuiExtension.MainMenu,
     }
 
     @Override
-    public JToolBar getToolbar(MainWindow mainWindow) {
+    public @NonNull JToolBar getToolbar(MainWindow mainWindow) {
         JToolBar bar = new JToolBar();
         bar.add(actionTest);
         return bar;
     }
 
     @Override
-    public List<JComponent> getStatusLineComponents() {
+    public @NonNull List<JComponent> getStatusLineComponents() {
         return Collections.singletonList(new JButton(actionTest));
     }
 
     @Override
-    public SettingsProvider getSettings() {
+    public @NonNull SettingsProvider getSettings() {
         return new TestSettingsProvider();
     }
 
@@ -84,19 +85,19 @@ public class TestExtension implements KeYGuiExtension, KeYGuiExtension.MainMenu,
             KeYMediator mediator) {
         return Collections.singleton(new TabPanel() {
             @Override
-            public String getTitle() {
+            public @NonNull String getTitle() {
                 return "Test";
             }
 
             @Override
-            public JComponent getComponent() {
+            public @NonNull JComponent getComponent() {
                 return new JLabel("Test");
             }
         });
     }
 
     @Override
-    public Collection<Action> getShortcuts(KeYMediator mediator, String componentId,
+    public @NonNull Collection<Action> getShortcuts(KeYMediator mediator, String componentId,
             JComponent component) {
         return Collections.singleton(actionTest);
     }
@@ -119,12 +120,12 @@ public class TestExtension implements KeYGuiExtension, KeYGuiExtension.MainMenu,
 
     private static class TestSettingsProvider implements SettingsProvider {
         @Override
-        public String getDescription() {
+        public @NonNull String getDescription() {
             return "Test Settings";
         }
 
         @Override
-        public JPanel getPanel(MainWindow window) {
+        public @NonNull JPanel getPanel(MainWindow window) {
             JPanel p = new JPanel();
             p.add(new JLabel("Test"));
             return p;

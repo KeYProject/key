@@ -14,6 +14,7 @@ import de.uka.ilkd.key.scripts.ScriptCommandAst;
 
 import org.assertj.core.api.Assertions;
 import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
@@ -216,7 +217,7 @@ public class ValueInjectorTest {
         }
 
         @Override
-        public String getName() {
+        public @NonNull String getName() {
             return "pp";
         }
     }

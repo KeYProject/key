@@ -11,6 +11,8 @@ import de.uka.ilkd.key.gui.settings.SettingsPanel;
 import de.uka.ilkd.key.gui.settings.SettingsProvider;
 import de.uka.ilkd.key.testgen.TestGenerationSettings;
 
+import org.jspecify.annotations.NonNull;
+
 public class TestgenOptionsPanel extends SettingsPanel implements SettingsProvider {
     private static final String INFO_APPLY_SYMBOLIC_EX =
         "Performs bounded symbolic execution on the current proof tree."
@@ -61,7 +63,7 @@ public class TestgenOptionsPanel extends SettingsPanel implements SettingsProvid
     private final JCheckBox removeDuplicates;
     private final JCheckBox checkboxRFL;
 
-    private transient TestGenerationSettings settings =
+    private transient @NonNull TestGenerationSettings settings =
         new TestGenerationSettings(TestGenerationSettings.getInstance());
 
     public TestgenOptionsPanel() {
@@ -78,7 +80,7 @@ public class TestgenOptionsPanel extends SettingsPanel implements SettingsProvid
         checkboxRFL = getRFLSelectionPanel();
     }
 
-    private JSpinner getMaxProcesses() {
+    private @NonNull JSpinner getMaxProcesses() {
         return addNumberField("Concurrent processes:", 0, Integer.MAX_VALUE, 1, INFO_MAX_PROCESSES,
             obj -> settings.setConcurrentProcesses(obj.intValue()));
     }
@@ -94,13 +96,13 @@ public class TestgenOptionsPanel extends SettingsPanel implements SettingsProvid
             e -> settings.setOutputPath(saveToFilePanel.getText()));
     }
 
-    private JTextField getOpenJMLPanel() {
+    private @NonNull JTextField getOpenJMLPanel() {
         return addFileChooserPanel("Location of openjml:", "", INFO_OPEN_JML_PATH, false, e -> {
             // settings.setOpenjmlPath(openJMLPanel.getText());
         });
     }
 
-    private JTextField getObjenesisPanel() {
+    private @NonNull JTextField getObjenesisPanel() {
         return addFileChooserPanel("Location of objenesis:", "", INFO_OBJENESIS_PATH, false, e -> {
             // settings.setObjenesisPath(objenesisPanel.getText());
         });
@@ -121,7 +123,7 @@ public class TestgenOptionsPanel extends SettingsPanel implements SettingsProvid
             val -> settings.setApplySymbolicExecution(val));
     }
 
-    private JCheckBox getInvariantForall() {
+    private @NonNull JCheckBox getInvariantForall() {
         return addCheckBox("Require invariant for all objects", INFO_INVARIANT_FOR_ALL, false,
             val -> settings.setInvariantForAll(val));
     }
@@ -132,12 +134,12 @@ public class TestgenOptionsPanel extends SettingsPanel implements SettingsProvid
     }
 
     @Override
-    public String getDescription() {
+    public @NonNull String getDescription() {
         return "TestGen";
     }
 
     @Override
-    public JPanel getPanel(MainWindow window) {
+    public @NonNull JPanel getPanel(MainWindow window) {
         settings = new TestGenerationSettings(TestGenerationSettings.getInstance());
         includePostCondition.setSelected(settings.includePostCondition());
         invariantForAll.setSelected(settings.invariantForAll());

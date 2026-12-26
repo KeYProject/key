@@ -6,7 +6,6 @@ package de.uka.ilkd.key.java.ast.abstraction;
 
 import java.util.Comparator;
 import java.util.Objects;
-import java.util.Optional;
 
 import de.uka.ilkd.key.java.ast.expression.literal.Literal;
 import de.uka.ilkd.key.java.ast.reference.PackageReference;
@@ -15,6 +14,7 @@ import de.uka.ilkd.key.logic.ProgramElementName;
 
 import org.key_project.logic.sort.Sort;
 
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
@@ -105,7 +105,7 @@ public class KeYJavaType implements Type {
         return javaType.getDefaultValue();
     }
 
-    public String toString() {
+    public @NonNull String toString() {
         if (this == VOID_TYPE) {
             return "KeYJavaType:void";
         }
@@ -115,10 +115,14 @@ public class KeYJavaType implements Type {
         return "(type, sort): (" + javaType.getName() + "," + sort + ")";
     }
 
-    public String getFullName() {
-        return Optional.ofNullable(getJavaType()).map(Type::getFullName)
-                .orElse(
-                    getSort() != null ? getSort().name().toString() : "This should never be seen");
+    public @NonNull String getFullName() {
+        Type type = getJavaType();
+        if (type != null) {
+            String fullName = type.getFullName();
+            if (fullName != null)
+                return fullName;
+        }
+        return getSort().name().toString();
     }
 
     public String getName() {
@@ -131,7 +135,7 @@ public class KeYJavaType implements Type {
     }
 
     @Override
-    public boolean equals(Object o) {
+    public boolean equals(@Nullable Object o) {
         if (o == this) {
             return true;
         }
@@ -175,7 +179,7 @@ public class KeYJavaType implements Type {
 
     public static final class LexicographicalKeYJavaTypeOrder<T extends KeYJavaType>
             implements Comparator<T> {
-        public int compare(T arg0, T arg1) {
+        public int compare(@NonNull T arg0, @NonNull T arg1) {
             return arg0.getFullName().compareTo(arg1.getFullName());
         }
     }

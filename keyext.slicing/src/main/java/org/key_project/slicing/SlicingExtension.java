@@ -37,6 +37,7 @@ import org.key_project.slicing.ui.ShowGraphAction;
 import org.key_project.slicing.ui.SlicingLeftPanel;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Proof slicing extension.
@@ -65,7 +66,7 @@ public class SlicingExtension implements KeYGuiExtension,
     /**
      * The left panel inserted into the GUI.
      */
-    private SlicingLeftPanel leftPanel = null;
+    private @Nullable SlicingLeftPanel leftPanel = null;
     /**
      * If set to true, the rule application de-duplication algorithm is automatically limited to
      * the "safe mode" for the next loaded proof.
@@ -126,7 +127,7 @@ public class SlicingExtension implements KeYGuiExtension,
     }
 
     @Override
-    public void init(MainWindow window, KeYMediator mediator) {
+    public void init(MainWindow window, @NonNull KeYMediator mediator) {
         mediator.addKeYSelectionListener(this);
         mediator.registerProofLoadListener(this::createTrackerForProof);
         // Slicing is single-core only. Enabling the multi-core prover suspends every
@@ -188,7 +189,7 @@ public class SlicingExtension implements KeYGuiExtension,
     }
 
     @Override
-    public void proofDisposing(ProofDisposedEvent e) {
+    public void proofDisposing(@NonNull ProofDisposedEvent e) {
         trackers.put(e.getSource(), null);
         trackers.remove(e.getSource());
         if (leftPanel != null) {
@@ -202,7 +203,7 @@ public class SlicingExtension implements KeYGuiExtension,
     }
 
     @Override
-    public SettingsProvider getSettings() {
+    public @NonNull SettingsProvider getSettings() {
         return new SlicingSettingsProvider();
     }
 

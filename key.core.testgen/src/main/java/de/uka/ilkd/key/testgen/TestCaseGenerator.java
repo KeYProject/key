@@ -42,7 +42,6 @@ import org.key_project.prover.sequent.SequentFormula;
 import org.key_project.util.java.StringUtil;
 
 import com.squareup.javapoet.*;
-import org.checkerframework.checker.nullness.qual.PolyNull;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -56,6 +55,7 @@ import static de.uka.ilkd.key.testgen.TestgenUtils.*;
  * @author herda
  */
 @NullMarked
+@SuppressWarnings("nullness")
 public class TestCaseGenerator {
     /**
      * The Java source file extension with a leading dot.
@@ -774,7 +774,6 @@ public class TestCaseGenerator {
         }
     }
 
-    @PolyNull
     public @Nullable TypeName getSafeType(@Nullable Sort sort) {
         if (sort == null) {
             return null;

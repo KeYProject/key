@@ -7,6 +7,8 @@ package org.key_project.util;
 
 import java.util.concurrent.atomic.AtomicInteger;
 
+import org.jspecify.annotations.Nullable;
+
 
 
 /// WEIGL: These classes are redundant with {@link PropertyEntry}
@@ -44,12 +46,12 @@ public interface Properties {
     }
 
     interface PropertyListener {
-        <T> void propertyChanged(Property<T> property, T oldValue, T newValue);
+        <T> void propertyChanged(Property<T> property, @Nullable T oldValue, T newValue);
     }
 
     <T> void put(Property<T> property, T value);
 
-    <T> T get(Property<T> property);
+    <T> @Nullable T get(Property<T> property);
 
     <T> void remove(Property<T> property);
 

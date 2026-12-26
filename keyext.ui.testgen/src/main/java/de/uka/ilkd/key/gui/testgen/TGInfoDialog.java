@@ -16,15 +16,16 @@ import de.uka.ilkd.key.testgen.smt.testgen.TGPhase;
 import de.uka.ilkd.key.testgen.smt.testgen.TestGenerationLifecycleListener;
 import de.uka.ilkd.key.util.ThreadUtilities;
 
+import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class TGInfoDialog extends JDialog {
     private static final Logger LOGGER = LoggerFactory.getLogger(TGInfoDialog.class);
-    private final JTextArea textArea;
-    private final JButton stopButton;
-    private final JButton exitButton;
-    private final JButton startButton;
+    private final @NonNull JTextArea textArea;
+    private final @NonNull JButton stopButton;
+    private final @NonNull JButton exitButton;
+    private final @NonNull JButton startButton;
 
     private transient TGWorker worker;
 

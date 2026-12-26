@@ -15,6 +15,8 @@ import de.uka.ilkd.key.gui.ProofSelectionDialog;
 import de.uka.ilkd.key.gui.fonticons.IconFactory;
 import de.uka.ilkd.key.proof.Proof;
 
+import org.jspecify.annotations.NonNull;
+
 /**
  * Loads the last opened file
  */
@@ -22,7 +24,7 @@ public final class OpenMostRecentFileAction extends MainWindowAction
         implements KeYSelectionListener {
     private static final long serialVersionUID = 4855372503837208313L;
 
-    public OpenMostRecentFileAction(MainWindow mainWindow) {
+    public OpenMostRecentFileAction(@NonNull MainWindow mainWindow) {
         super(mainWindow);
         setName("Reload");
         setIcon(IconFactory.openMostRecent(MainWindow.TOOLBAR_ICON_SIZE));

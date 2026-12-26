@@ -47,6 +47,7 @@ import org.key_project.util.java.StringUtil;
 
 import org.jspecify.annotations.NonNull;
 
+
 /**
  * The menu shown by a {@link CurrentGoalViewListener} when the user clicks on a
  * {@link CurrentGoalView}, i.e. when the user clicks on the sequent.
@@ -96,9 +97,11 @@ public final class CurrentGoalViewMenu extends SequentViewMenu<CurrentGoalView> 
      * @param builtInList with all applicable BuiltInRules
      * @param pos the PosInSequent
      */
-    CurrentGoalViewMenu(CurrentGoalView sequentView, ImmutableList<TacletApp> findList,
-            ImmutableList<TacletApp> rewriteList, ImmutableList<TacletApp> noFindList,
-            ImmutableList<BuiltInRule> builtInList, PosInSequent pos) {
+    CurrentGoalViewMenu(@NonNull CurrentGoalView sequentView,
+            @NonNull ImmutableList<TacletApp> findList,
+            @NonNull ImmutableList<TacletApp> rewriteList,
+            @NonNull ImmutableList<TacletApp> noFindList,
+            @NonNull ImmutableList<BuiltInRule> builtInList, @NonNull PosInSequent pos) {
         super(sequentView, pos);
         this.mediator = sequentView.getMediator();
 
@@ -116,8 +119,8 @@ public final class CurrentGoalViewMenu extends SequentViewMenu<CurrentGoalView> 
      * @param list The list from which to filter.
      * @return The original list, without the "introduceAxiom" taclet.
      */
-    private static ImmutableList<TacletApp> removeIntroduceAxiomTaclet(
-            ImmutableList<TacletApp> list) {
+    private static @NonNull ImmutableList<TacletApp> removeIntroduceAxiomTaclet(
+            @NonNull ImmutableList<TacletApp> list) {
         return list.stream()
                 .filter(app -> !app.rule().name().toString().equals(INTRODUCE_AXIOM_TACLET_NAME))
                 .collect(ImmutableList.collector());
@@ -321,7 +324,7 @@ public final class CurrentGoalViewMenu extends SequentViewMenu<CurrentGoalView> 
     /**
      * This method is also used by the KeY ide has to be static and public.
      */
-    public static ImmutableList<TacletApp> sort(ImmutableList<TacletApp> finds,
+    public static @NonNull ImmutableList<TacletApp> sort(@NonNull ImmutableList<TacletApp> finds,
             TacletAppComparator comp) {
         ImmutableList<TacletApp> result = ImmutableList.nil();
 
@@ -463,7 +466,7 @@ public final class CurrentGoalViewMenu extends SequentViewMenu<CurrentGoalView> 
         return m;
     }
 
-    private boolean isRareRule(Taclet taclet) {
+    private boolean isRareRule(@NonNull Taclet taclet) {
         if (clutterRules.contains(taclet.name().toString())) {
             return true;
         }
@@ -493,7 +496,7 @@ public final class CurrentGoalViewMenu extends SequentViewMenu<CurrentGoalView> 
 
     public static class TacletAppComparator implements Comparator<TacletApp> {
 
-        private int countFormulaSV(TacletSchemaVariableCollector c) {
+        private int countFormulaSV(@NonNull TacletSchemaVariableCollector c) {
             int formulaSV = 0;
             Iterator<SchemaVariable> it = c.varIterator();
             while (it.hasNext()) {
@@ -511,7 +514,7 @@ public final class CurrentGoalViewMenu extends SequentViewMenu<CurrentGoalView> 
          * of the term to be replaced. If no such term exists, we add a constant (maybe refined in
          * future)
          */
-        private int measureGoalComplexity(ImmutableList<TacletGoalTemplate> l) {
+        private int measureGoalComplexity(@NonNull ImmutableList<TacletGoalTemplate> l) {
             int result = 0;
             for (TacletGoalTemplate gt : l) {
                 if (gt instanceof RewriteTacletGoalTemplate) {
@@ -529,7 +532,7 @@ public final class CurrentGoalViewMenu extends SequentViewMenu<CurrentGoalView> 
         /**
          * rough approximation of the program complexity
          */
-        public int programComplexity(JavaBlock b) {
+        public int programComplexity(@NonNull JavaBlock b) {
             if (b.isEmpty()) {
                 return 0;
             }
@@ -550,7 +553,7 @@ public final class CurrentGoalViewMenu extends SequentViewMenu<CurrentGoalView> 
         }
 
         @Override
-        public int compare(TacletApp o1, TacletApp o2) {
+        public int compare(@NonNull TacletApp o1, @NonNull TacletApp o2) {
             LinkedHashMap<String, Integer> map1 = score(o1);
             LinkedHashMap<String, Integer> map2 = score(o2);
             Iterator<Map.Entry<String, Integer>> it1 = map1.entrySet().iterator();
@@ -582,7 +585,7 @@ public final class CurrentGoalViewMenu extends SequentViewMenu<CurrentGoalView> 
          * same named criteria, but the scoring scheme must force a decision before the first
          * divergence point.
          */
-        public LinkedHashMap<String, Integer> score(TacletApp o1) {
+        public @NonNull LinkedHashMap<String, Integer> score(@NonNull TacletApp o1) {
             LinkedHashMap<String, Integer> map = new LinkedHashMap<>();
 
             final Taclet taclet1 = o1.taclet();

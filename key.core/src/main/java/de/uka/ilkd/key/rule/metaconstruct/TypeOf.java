@@ -18,6 +18,8 @@ import de.uka.ilkd.key.rule.inst.SVInstantiations;
 
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NonNull;
+
 @TransformerMeta(name = "#typeof")
 public class TypeOf extends ProgramTransformer {
 
@@ -32,8 +34,8 @@ public class TypeOf extends ProgramTransformer {
     }
 
     @Override
-    public ProgramElement[] transform(ProgramElement pe, Services services,
-            SVInstantiations insts) {
+    public ProgramElement @NonNull [] transform(ProgramElement pe, @NonNull Services services,
+            @NonNull SVInstantiations insts) {
 
         ExecutionContext ec = null;
 

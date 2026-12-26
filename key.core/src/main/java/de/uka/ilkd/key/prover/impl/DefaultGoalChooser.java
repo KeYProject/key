@@ -45,7 +45,7 @@ public class DefaultGoalChooser implements GoalChooser<@Nullable Goal> {
      */
     protected ImmutableList<Goal> selectedList;
 
-    protected Node currentSubtreeRoot = null;
+    protected @Nullable Node currentSubtreeRoot = null;
 
     public DefaultGoalChooser() {
     }
@@ -107,7 +107,7 @@ public class DefaultGoalChooser implements GoalChooser<@Nullable Goal> {
          * descendants of that node are unaffected.
          */
         @Override
-        public void proofPruned(ProofTreeEvent e) {
+        public void proofPruned(@NonNull ProofTreeEvent e) {
             currentSubtreeRoot = e.getNode();
             setupGoals(proof.getSubtreeGoals(proof.root()));
         }
@@ -218,7 +218,7 @@ public class DefaultGoalChooser implements GoalChooser<@Nullable Goal> {
         }
     }
 
-    protected ImmutableList<Goal> insertNewGoals(ImmutableList<Goal> newGoals,
+    protected ImmutableList<Goal> insertNewGoals(@NonNull ImmutableList<Goal> newGoals,
             ImmutableList<Goal> prevGoalList) {
 
         for (final Goal g : newGoals) {
@@ -234,7 +234,7 @@ public class DefaultGoalChooser implements GoalChooser<@Nullable Goal> {
     }
 
 
-    protected static ImmutableList<Goal> rotateList(ImmutableList<Goal> p_list) {
+    protected static @NonNull ImmutableList<Goal> rotateList(@NonNull ImmutableList<Goal> p_list) {
         if (p_list.isEmpty()) {
             return ImmutableList.nil();
         }

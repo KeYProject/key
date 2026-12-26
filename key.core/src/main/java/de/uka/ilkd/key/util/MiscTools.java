@@ -146,7 +146,7 @@ public final class MiscTools {
     }
 
     // TODO Is rp always a program variable?
-    public static ProgramVariable getSelf(MethodFrame mf) {
+    public static @Nullable ProgramVariable getSelf(MethodFrame mf) {
         ExecutionContext ec = (ExecutionContext) mf.getExecutionContext();
         ReferencePrefix rp = ec.getRuntimeInstance();
         if (!(rp instanceof TypeReference) && rp != null) {
@@ -165,7 +165,7 @@ public final class MiscTools {
      * @return the receiver term of the passed method frame, or null if the frame belongs to a
      *         static method.
      */
-    public static JTerm getSelfTerm(MethodFrame mf, Services services) {
+    public static @Nullable JTerm getSelfTerm(MethodFrame mf, Services services) {
         ExecutionContext ec = (ExecutionContext) mf.getExecutionContext();
         ReferencePrefix rp = ec.getRuntimeInstance();
         if (!(rp instanceof TypeReference) && rp != null) {
@@ -244,7 +244,9 @@ public final class MiscTools {
             Predicate<JTerm> isCollected) {
         ImmutableSet<Pair<Sort, IObserverFunction>> result = DefaultImmutableSet.nil();
         if (t.op() instanceof IObserverFunction obs && isCollected.test(t)) {
-            final Sort s = obs.isStatic() ? obs.getContainerType().getSort() : t.sub(1).sort();
+            final Sort s = obs.isStatic()
+                    ? Objects.requireNonNull(obs.getContainerType().getSort())
+                    : t.sub(1).sort();
             result = result.add(new Pair<>(s, obs));
         }
         for (JTerm sub : t.subs()) {
@@ -427,7 +429,7 @@ public final class MiscTools {
      * @return The display name of the applied rule in the given {@link Node} or {@code null} if no
      *         one exists.
      */
-    public static String getRuleDisplayName(Node node) {
+    public static @Nullable String getRuleDisplayName(@Nullable Node node) {
         String name = null;
         if (node != null) {
             name = getRuleDisplayName(node.getAppliedRuleApp());
@@ -447,7 +449,7 @@ public final class MiscTools {
      * @param ruleApp The given {@link RuleApp}.
      * @return The display name of the {@link RuleApp} or {@code null} if no one exists.
      */
-    public static String getRuleDisplayName(RuleApp ruleApp) {
+    public static @Nullable String getRuleDisplayName(@Nullable RuleApp ruleApp) {
         String name = null;
         if (ruleApp != null) {
             Rule rule = ruleApp.rule();
@@ -471,7 +473,7 @@ public final class MiscTools {
      * @return The display name of the applied rule in the given {@link Node} or {@code null} if no
      *         one exists.
      */
-    public static String getRuleName(Node node) {
+    public static @Nullable String getRuleName(@Nullable Node node) {
         String name = null;
         if (node != null) {
             name = getRuleName(node.getAppliedRuleApp());
@@ -491,7 +493,7 @@ public final class MiscTools {
      * @param ruleApp The given {@link RuleApp}.
      * @return The display name of the {@link RuleApp} or {@code null} if no one exists.
      */
-    public static String getRuleName(RuleApp ruleApp) {
+    public static @Nullable String getRuleName(@Nullable RuleApp ruleApp) {
         String name = null;
         if (ruleApp != null) {
             Rule rule = ruleApp.rule();
@@ -508,7 +510,7 @@ public final class MiscTools {
      * @param proof The {@link Proof} to get its used {@link OneStepSimplifier}.
      * @return The used {@link OneStepSimplifier} or {@code null} if not available.
      */
-    public static OneStepSimplifier findOneStepSimplifier(Proof proof) {
+    public static @Nullable OneStepSimplifier findOneStepSimplifier(@Nullable Proof proof) {
         if (proof != null && !proof.isDisposed() && proof.getInitConfig() != null) {
             Profile profile = proof.getInitConfig().getProfile();
             return findOneStepSimplifier(profile);
@@ -523,7 +525,7 @@ public final class MiscTools {
      * @param profile The {@link Profile} to get its used {@link OneStepSimplifier}.
      * @return The used {@link OneStepSimplifier} or {@code null} if not available.
      */
-    public static OneStepSimplifier findOneStepSimplifier(Profile profile) {
+    public static @Nullable OneStepSimplifier findOneStepSimplifier(@Nullable Profile profile) {
         if (profile instanceof JavaProfile) {
             return ((JavaProfile) profile).getOneStepSimpilifier();
         } else {
@@ -537,7 +539,8 @@ public final class MiscTools {
      * @param node the Node where to look up the actual variable (result from renaming)
      * @return The renamed variable
      */
-    public static ProgramVariable findActualVariable(ProgramVariable originalVar, Node node) {
+    public static ProgramVariable findActualVariable(ProgramVariable originalVar,
+            @Nullable Node node) {
         if (node != null) {
             do {
                 if (node.getRenamingTable() != null) {
@@ -813,8 +816,8 @@ public final class MiscTools {
         String schemeSpecPart = "";
         Matcher m = URL_PATTERN.matcher(input);
         if (m.matches() && m.groupCount() == 2) {
-            scheme = m.group(1);
-            schemeSpecPart = m.group(2);
+            scheme = Objects.requireNonNull(m.group(1));
+            schemeSpecPart = Objects.requireNonNull(m.group(2));
         }
         switch (scheme) {
             case "URL" -> {

@@ -144,6 +144,12 @@ subprojects {
         systemProperty "key.prover.parallel", "false"
         maxHeapSize = "4g"
 
+        // Runtime assertion checking for JSpecify @NonNull references (opt-in).
+        if (Boolean.getBoolean("ENABLE_RAC_NONNULL")) {
+            jvmArgs("-javaagent:$rootDir/nonnull-0.1.0-SNAPSHOT-all.jar=VERBOSE,org.key_project,de.uka")
+        }
+
+
         forkEvery = 0 //default
         maxParallelForks = 1 // weigl: test on master
 

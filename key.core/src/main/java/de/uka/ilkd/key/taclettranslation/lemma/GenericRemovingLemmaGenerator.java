@@ -21,6 +21,8 @@ import org.key_project.util.collection.DefaultImmutableSet;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableSet;
 
+import org.jspecify.annotations.NonNull;
+
 /**
  * Generic removing lemma generator adds the default implementation only that all
  * {@link GenericSort}s are replaced to equally named {@link ProxySort}s.
@@ -110,7 +112,7 @@ public class GenericRemovingLemmaGenerator extends DefaultLemmaGenerator {
      * @param services the services
      * @return the immutable set
      */
-    private ImmutableSet<Sort> replaceSorts(ImmutableSet<Sort> extendsSorts,
+    private @NonNull ImmutableSet<Sort> replaceSorts(@NonNull ImmutableSet<Sort> extendsSorts,
             TermServices services) {
         ImmutableSet<Sort> result = DefaultImmutableSet.nil();
         for (Sort sort : extendsSorts) {

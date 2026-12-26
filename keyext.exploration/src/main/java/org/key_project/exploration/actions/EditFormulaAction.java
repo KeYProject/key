@@ -5,6 +5,7 @@
 package org.key_project.exploration.actions;
 
 import java.awt.event.ActionEvent;
+import java.util.Objects;
 
 import de.uka.ilkd.key.gui.MainWindow;
 import de.uka.ilkd.key.logic.JTerm;
@@ -24,6 +25,7 @@ import org.key_project.prover.sequent.SequentFormula;
  * @author Sarah Grebing
  * @version 2 (25.05.18)
  */
+@SuppressWarnings("nullness")
 public class EditFormulaAction extends ExplorationAction {
     private final transient PosInSequent posInSeq;
 
@@ -55,7 +57,7 @@ public class EditFormulaAction extends ExplorationAction {
         Goal g = getMediator().getSelectedGoal();
         JTerm newTerm = promptForTerm(mainWindow, term);
 
-        if (newTerm.equals(term)) {
+        if (Objects.equals(newTerm, term) || newTerm == null) {
             return;
         }
 

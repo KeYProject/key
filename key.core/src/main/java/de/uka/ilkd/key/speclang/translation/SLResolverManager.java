@@ -22,6 +22,7 @@ import org.key_project.logic.Namespace;
 import org.key_project.logic.op.ParsableVariable;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 
@@ -78,18 +79,18 @@ public abstract class SLResolverManager {
     // internal methods
     // -------------------------------------------------------------------------
 
-    protected void addResolver(SLExpressionResolver resolver) {
+    protected void addResolver(@NonNull SLExpressionResolver resolver) {
         assert resolver != null;
         resolvers = resolvers.append(resolver);
     }
 
 
-    private String getShortName(String name) {
+    private @NonNull String getShortName(@NonNull String name) {
         return name.substring(name.lastIndexOf('.') + 1);
     }
 
 
-    private boolean isFullyQualified(String name) {
+    private boolean isFullyQualified(@NonNull String name) {
         return name.contains(".");
     }
 
@@ -97,7 +98,7 @@ public abstract class SLResolverManager {
     /**
      * Tries to resolve a name as a local variable.
      */
-    private SLExpression resolveLocal(String name) {
+    private @Nullable SLExpression resolveLocal(@NonNull String name) {
         Name n = new Name(name);
         for (Namespace<LogicVariable> ns : logicVariablesNamespaces) {
             var logicVar = ns.lookup(n);
@@ -125,7 +126,7 @@ public abstract class SLResolverManager {
      * the next resolver is asked, so a field of an enclosing class takes precedence over a type
      * (JLS 6.5.2).
      */
-    private SLExpression resolveImplicit(String name, SLParameters parameters)
+    private @Nullable SLExpression resolveImplicit(String name, SLParameters parameters)
             throws SLTranslationException {
         if (specInClass == null) {
             return null;
@@ -161,7 +162,8 @@ public abstract class SLResolverManager {
      * Tries to resolve a name as a property call on an explicitly given receiver, by calling the
      * registered resolvers.
      */
-    private SLExpression resolveExplicit(SLExpression receiver, String name, SLParameters params)
+    private @Nullable SLExpression resolveExplicit(SLExpression receiver, String name,
+            SLParameters params)
             throws SLTranslationException {
         for (SLExpressionResolver resolver : resolvers) {
             SLExpression result = resolver.resolve(receiver, name, params);
@@ -177,7 +179,8 @@ public abstract class SLResolverManager {
     /**
      * Helper for resolve().
      */
-    private SLExpression resolveIt(SLExpression receiver, String name, SLParameters parameters)
+    private @Nullable SLExpression resolveIt(@Nullable SLExpression receiver, @NonNull String name,
+            SLParameters parameters)
             throws SLTranslationException {
         SLExpression result;
 
@@ -210,7 +213,8 @@ public abstract class SLResolverManager {
      * @param parameters actual parameters of the property call, or null
      * @return corresponding term, type or collection if successful, null otherwise
      */
-    public SLExpression resolve(SLExpression receiver, String name, SLParameters parameters)
+    public @Nullable SLExpression resolve(SLExpression receiver, @NonNull String name,
+            SLParameters parameters)
             throws SLTranslationException {
         String shortName = name;
 
@@ -239,7 +243,7 @@ public abstract class SLResolverManager {
     /**
      * Puts a local variable into the topmost namespace on the stack
      */
-    public void putIntoTopLocalVariablesNamespace(LocationVariable pv, KeYJavaType kjt) {
+    public void putIntoTopLocalVariablesNamespace(@NonNull LocationVariable pv, KeYJavaType kjt) {
         localVariablesNamespaces.head().addSafely(pv);
         kjts.put(pv, kjt);
     }
@@ -247,7 +251,7 @@ public abstract class SLResolverManager {
     /**
      * Puts a local variable into the topmost namespace on the stack
      */
-    public void putIntoTopLogicVariablesNamespace(LogicVariable pv, KeYJavaType kjt) {
+    public void putIntoTopLogicVariablesNamespace(@NonNull LogicVariable pv, KeYJavaType kjt) {
         logicVariablesNamespaces.head().addSafely(pv);
         kjts.put(pv, kjt);
     }
@@ -256,14 +260,14 @@ public abstract class SLResolverManager {
     /**
      * Puts a local variable into the topmost namespace on the stack
      */
-    public void putIntoTopLocalVariablesNamespace(LocationVariable pv) {
+    public void putIntoTopLocalVariablesNamespace(@NonNull LocationVariable pv) {
         putIntoTopLocalVariablesNamespace(pv, pv.getKeYJavaType());
     }
 
     /**
      * Puts a list of local variables into the topmost namespace on the stack.
      */
-    public void putIntoTopLocalVariablesNamespace(ImmutableList<LogicVariable> pvs,
+    public void putIntoTopLocalVariablesNamespace(@NonNull ImmutableList<LogicVariable> pvs,
             KeYJavaType kjt) {
         for (LogicVariable pv : pvs) {
             putIntoTopLogicVariablesNamespace(pv, kjt);
@@ -274,7 +278,8 @@ public abstract class SLResolverManager {
     /**
      * Puts a list of local variables into the topmost namespace on the stack.
      */
-    public void putIntoTopLocalVariablesNamespace(ImmutableList<? extends LocationVariable> pvs) {
+    public void putIntoTopLocalVariablesNamespace(
+            @NonNull ImmutableList<? extends LocationVariable> pvs) {
         for (var pv : pvs) {
             putIntoTopLocalVariablesNamespace(pv, pv.getKeYJavaType());
         }

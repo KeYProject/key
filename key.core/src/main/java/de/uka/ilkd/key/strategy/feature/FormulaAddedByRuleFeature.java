@@ -16,6 +16,8 @@ import org.key_project.prover.strategy.costbased.MutableState;
 import org.key_project.prover.strategy.costbased.feature.BinaryFeature;
 import org.key_project.prover.strategy.costbased.feature.Feature;
 
+import org.jspecify.annotations.NonNull;
+
 
 
 /**
@@ -30,7 +32,7 @@ public class FormulaAddedByRuleFeature extends BinaryFeature {
         filter = p_filter;
     }
 
-    public static Feature create(RuleFilter p_filter) {
+    public static @NonNull Feature create(RuleFilter p_filter) {
         return new FormulaAddedByRuleFeature(p_filter);
     }
 

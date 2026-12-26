@@ -9,6 +9,7 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import org.checkerframework.checker.initialization.qual.UnknownInitialization;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -157,14 +158,18 @@ public abstract class AbstractPropertiesSettings extends AbstractSettings {
         return pe;
     }
 
-    protected PropertyEntry<String> createStringProperty(String key, String defValue) {
+    protected PropertyEntry<String> createStringProperty(
+            @UnknownInitialization AbstractPropertiesSettings this,
+            String key, String defValue) {
         PropertyEntry<String> pe =
             new DefaultPropertyEntry<>(key, defValue, id -> id, Object::toString);
         propertyEntries.add(pe);
         return pe;
     }
 
-    protected PropertyEntry<Boolean> createBooleanProperty(String key, boolean defValue) {
+    protected PropertyEntry<Boolean> createBooleanProperty(
+            @UnknownInitialization AbstractPropertiesSettings this,
+            String key, boolean defValue) {
         PropertyEntry<Boolean> pe =
             new DefaultPropertyEntry<>(key, defValue, parseBoolean, (it) -> (Boolean) it);
         propertyEntries.add(pe);

@@ -20,6 +20,7 @@ import org.key_project.prover.engine.impl.DefaultTaskStartedInfo;
 import org.key_project.prover.sequent.PosInOccurrence;
 import org.key_project.util.collection.ImmutableList;
 
+
 /**
  * The default implementation of {@link ProofControl}.
  *
@@ -86,7 +87,7 @@ public class DefaultProofControl extends AbstractProofControl {
 
     @Override
     public synchronized void stopAutoMode() {
-        if (isInAutoMode()) {
+        if (isInAutoMode() && autoModeThread != null) {
             autoModeThread.interrupt();
         }
     }

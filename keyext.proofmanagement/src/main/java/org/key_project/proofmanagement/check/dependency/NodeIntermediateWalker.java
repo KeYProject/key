@@ -9,6 +9,7 @@ import java.util.LinkedList;
 
 import de.uka.ilkd.key.proof.io.intermediate.NodeIntermediate;
 
+
 /**
  * Walks an intermediate proof representation tree as created when loading a *.proof file.
  *

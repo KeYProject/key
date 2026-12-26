@@ -21,6 +21,7 @@ import org.key_project.exploration.Icons;
  * @author Alexander Weigl
  * @version 1 (22.07.19)
  */
+@SuppressWarnings("nullness")
 public class ToggleExplorationAction extends KeyAction {
     public static final String MENU_PATH = "View.Exploration";
     private final transient ExplorationModeModel model;

@@ -9,6 +9,7 @@ import de.uka.ilkd.key.scripts.meta.Argument;
 import de.uka.ilkd.key.scripts.meta.Documentation;
 
 import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
+import org.jspecify.annotations.NonNull;
 
 /**
  * Sets the behavior if an already closed proof is encountered: Either throw an exception (default
@@ -38,7 +39,7 @@ public class SetFailOnClosedCommand extends AbstractCommand {
     }
 
     @Override
-    public String getName() {
+    public @NonNull String getName() {
         return "failonclosed";
     }
 
@@ -51,6 +52,7 @@ public class SetFailOnClosedCommand extends AbstractCommand {
         state().setFailOnClosedOn(!"off".equalsIgnoreCase(args.command));
     }
 
+    @SuppressWarnings("initialization")
     public static class Parameters {
         /**
          * The command: "on" or "off". Anything else defaults to "on".

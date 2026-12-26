@@ -21,6 +21,9 @@ import de.uka.ilkd.key.proof.*;
 
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
+
 public class AutoModeAction extends MainWindowAction {
 
     private static final KeyStroke START_KEY =
@@ -31,26 +34,26 @@ public class AutoModeAction extends MainWindowAction {
     private static final Icon STOP_ICON =
         IconFactory.iconWithOverlay(IconFactory.autoModeStopLogo(MainWindow.TOOLBAR_ICON_SIZE), "");
 
-    private Proof associatedProof;
+    private @Nullable Proof associatedProof;
 
     private final ProofTreeListener ptl = new ProofTreeAdapter() {
 
         @Override
-        public void proofStructureChanged(ProofTreeEvent e) {
+        public void proofStructureChanged(@NonNull ProofTreeEvent e) {
             if (e.getSource() == associatedProof) {
                 enable();
             }
         }
 
         @Override
-        public void proofClosed(ProofTreeEvent e) {
+        public void proofClosed(@NonNull ProofTreeEvent e) {
             if (e.getSource() == associatedProof) {
                 enable();
             }
         }
 
         @Override
-        public void proofGoalsAdded(ProofTreeEvent e) {
+        public void proofGoalsAdded(@NonNull ProofTreeEvent e) {
             Proof p = e.getSource();
             ImmutableList<Goal> newGoals = e.getGoals();
             // Check for a closed goal ...
@@ -143,7 +146,7 @@ public class AutoModeAction extends MainWindowAction {
         setEnabled(associatedProof != null && !associatedProof.closed());
     }
 
-    private String getStartCommand() {
+    private @NonNull String getStartCommand() {
         if (associatedProof != null && !associatedProof.root().leaf()) {
             return "Continue";
         } else {

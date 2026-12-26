@@ -7,6 +7,8 @@ package de.uka.ilkd.key.proof;
 import org.key_project.logic.Name;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.Nullable;
+
 public class NameRecorder {
 
     private ImmutableList<Name> pre = ImmutableList.nil();
@@ -48,10 +50,10 @@ public class NameRecorder {
      *
      * @return the first proposal
      */
-    public Name getProposal() {
+    public @Nullable Name getProposal() {
         Name proposal = null;
 
-        if (pre != null && !pre.isEmpty()) {
+        if (!pre.isEmpty()) {
             proposal = pre.head();
             pre = pre.tail();
         }

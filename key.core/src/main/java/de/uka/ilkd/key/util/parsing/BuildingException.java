@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.util.parsing;
 
 import java.net.URI;
+import java.util.Objects;
 
 import org.key_project.util.parsing.HasLocation;
 import org.key_project.util.parsing.Location;
@@ -44,11 +45,11 @@ public class BuildingException extends RuntimeException implements HasLocation {
      */
     private final @Nullable Location explicitLocation;
 
-    public BuildingException(ParserRuleContext ctx, String format) {
+    public BuildingException(@Nullable ParserRuleContext ctx, String format) {
         this(ctx, format, null);
     }
 
-    public BuildingException(Throwable e) {
+    public BuildingException(@Nullable Throwable e) {
         super(e);
         offendingSymbol = null;
         overridePosition = null;
@@ -82,11 +83,12 @@ public class BuildingException extends RuntimeException implements HasLocation {
             + location.getPosition().column();
     }
 
-    public BuildingException(ParserRuleContext ctx, String message, Throwable e) {
+    public BuildingException(@Nullable ParserRuleContext ctx, @Nullable String message,
+            @Nullable Throwable e) {
         this(ctx == null ? null : ctx.start, message, e);
     }
 
-    public BuildingException(@Nullable Token t, String message, Throwable e) {
+    public BuildingException(@Nullable Token t, @Nullable String message, @Nullable Throwable e) {
         this(t, null, message, e);
     }
 
@@ -100,8 +102,8 @@ public class BuildingException extends RuntimeException implements HasLocation {
      * @param message the error message
      * @param e the causing throwable, may be null
      */
-    public BuildingException(@Nullable Token t, @Nullable Position overridePosition, String message,
-            Throwable e) {
+    public BuildingException(@Nullable Token t, @Nullable Position overridePosition,
+            @Nullable String message, @Nullable Throwable e) {
         super(message + " at " + getPosition(t, overridePosition), e);
         offendingSymbol = t;
         this.overridePosition = overridePosition;
@@ -114,7 +116,7 @@ public class BuildingException extends RuntimeException implements HasLocation {
      * {@link #getLocation()} to avoid reporting the position twice.
      */
     public String getRawMessage() {
-        return rawMessage != null ? rawMessage : getMessage();
+        return Objects.requireNonNullElse(rawMessage, Objects.requireNonNullElse(getMessage(), ""));
     }
 
     private static String getPosition(@Nullable Token t) {
@@ -130,8 +132,8 @@ public class BuildingException extends RuntimeException implements HasLocation {
         }
     }
 
-    public BuildingException(ParserRuleContext ctx, Throwable ex) {
-        this(ctx.start, ex.getMessage(), ex);
+    public BuildingException(@Nullable ParserRuleContext ctx, @Nullable Throwable ex) {
+        this(ctx == null ? null : ctx.start, ex == null ? null : ex.getMessage(), ex);
     }
 
     @Override

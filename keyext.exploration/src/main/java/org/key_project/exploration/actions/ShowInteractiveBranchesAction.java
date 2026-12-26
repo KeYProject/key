@@ -14,10 +14,13 @@ import de.uka.ilkd.key.settings.ProofIndependentSettings;
 import org.key_project.exploration.ExplorationModeModel;
 import org.key_project.exploration.Icons;
 
+import org.checkerframework.checker.initialization.qual.UnderInitialization;
+
 /**
  * @author Alexander Weigl
  * @version 1 (22.07.19)
  */
+@SuppressWarnings("nullness")
 public class ShowInteractiveBranchesAction extends KeyAction {
     private final transient ExplorationModeModel model;
 
@@ -39,7 +42,7 @@ public class ShowInteractiveBranchesAction extends KeyAction {
         updateEnable();
     }
 
-    private void updateEnable() {
+    private void updateEnable(@UnderInitialization ShowInteractiveBranchesAction this) {
         setSelected(!model.isShowInteractiveBranches());
         setEnabled(model.isExplorationModeSelected());
 
