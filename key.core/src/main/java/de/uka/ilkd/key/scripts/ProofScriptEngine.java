@@ -194,11 +194,11 @@ public class ProofScriptEngine {
      *
      * @param monitor the monitor to set
      */
-    public void setCommandMonitor(Consumer<Message> monitor) {
+    public void setCommandMonitor(@Nullable Consumer<Message> monitor) {
         this.stateMap.setObserver(monitor);
     }
 
-    public static ProofScriptCommand getCommand(String commandName) {
+    public static @Nullable ProofScriptCommand getCommand(String commandName) {
         return COMMANDS.get(commandName);
     }
 
@@ -208,7 +208,7 @@ public class ProofScriptEngine {
     public record EchoMessage(String message) implements Message {
     }
 
-    public record ExecuteInfo(String command, Location location, int nodeSerial)
+    public record ExecuteInfo(String command, @Nullable Location location, int nodeSerial)
             implements Message {
     }
 }

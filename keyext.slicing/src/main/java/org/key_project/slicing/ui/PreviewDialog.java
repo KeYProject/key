@@ -14,12 +14,15 @@ import javax.swing.border.EmptyBorder;
 import org.key_project.slicing.util.GraphvizDotExecutor;
 import org.key_project.slicing.util.GraphvizResult;
 
+import org.jspecify.annotations.NullMarked;
+
 /**
  * Dialog that displays a rendering of the dependency graph.
  * Requires that graphviz (dot) is installed on the system.
  *
  * @author Arne Keller
  */
+@NullMarked
 public class PreviewDialog extends JDialog implements WindowListener {
     /**
      * Graphviz executor.
@@ -37,6 +40,8 @@ public class PreviewDialog extends JDialog implements WindowListener {
      * @param window parent window
      * @param dot graph in DOT format
      */
+    @SuppressWarnings({ "nullness:method.invocation.invalid",
+        "nullness:argument.type.incompatible" })
     public PreviewDialog(Window window, String dot) {
         super(window, "Preview");
 

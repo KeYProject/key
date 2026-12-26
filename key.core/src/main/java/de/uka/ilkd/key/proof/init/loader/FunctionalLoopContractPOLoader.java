@@ -26,6 +26,7 @@ public class FunctionalLoopContractPOLoader implements ProofObligationLoader {
      * @return The instantiated proof obligation.
      */
     @Override
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public IPersistablePO.LoadedPOContainer loadFrom(InitConfig initConfig,
             Configuration properties) {
         String contractName = properties.getString("contract");

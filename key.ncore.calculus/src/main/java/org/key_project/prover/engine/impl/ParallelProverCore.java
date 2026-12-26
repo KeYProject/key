@@ -452,7 +452,7 @@ public abstract class ParallelProverCore<Goal extends ProofGoal<Goal>> extends D
         return cancelled;
     }
 
-    @SuppressWarnings("nullness:assignment.type.incompatible")
+    @SuppressWarnings({ "nullness:assignment.type.incompatible", "NullAway" })
     @Override
     public synchronized void clear() {
         proof = null;

@@ -30,6 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /// The access of constructors. The default constructor of a class has the access modifier of the
 /// class, and package access if the class has no access modifier (JLS 8.8.9). Every constructor of
 /// an enum class is private (JLS 8.9.2).
+@SuppressWarnings("initialization.static.field.uninitialized")
 public class ConstructorAccessTest {
     private static JavaInfo javaInfo;
 

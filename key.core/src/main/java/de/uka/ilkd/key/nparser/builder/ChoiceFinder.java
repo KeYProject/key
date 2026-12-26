@@ -14,6 +14,8 @@ import org.key_project.logic.Name;
 import org.key_project.logic.Namespace;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  * This visitor gathers the choice information in {@link de.uka.ilkd.key.nparser.KeyAst.File} and
@@ -23,6 +25,7 @@ import org.jspecify.annotations.NonNull;
  * @version 1 (28.10.19)
  * @see ChoiceInformation
  */
+@NullMarked
 public class ChoiceFinder extends AbstractBuilder<Object> {
 
     private final @NonNull ChoiceInformation choiceInformation;
@@ -39,15 +42,17 @@ public class ChoiceFinder extends AbstractBuilder<Object> {
         choiceInformation = new ChoiceInformation(choices);
     }
 
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
-    public Object visitDecls(JavaKeYParser.DeclsContext ctx) {
+    public @Nullable Object visitDecls(JavaKeYParser.DeclsContext ctx) {
         ctx.option_decls().forEach(this::accept);
         ctx.options_choice().forEach(this::accept);
         return null;
     }
 
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
-    public Object visitChoice(JavaKeYParser.ChoiceContext ctx) {
+    public @Nullable Object visitChoice(JavaKeYParser.ChoiceContext ctx) {
         String category = ctx.category.getText();
         List<String> options = new ArrayList<>(ctx.optionDecl().size());
         ctx.optionDecl().forEach(it -> options.add(it.IDENT.getText()));

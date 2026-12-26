@@ -19,6 +19,9 @@ import de.uka.ilkd.key.proof.Proof;
 
 import org.key_project.logic.Name;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * <p>
  * A UI component showing additional information about a {@link Node} in the current {@link Proof}.
@@ -26,6 +29,7 @@ import org.key_project.logic.Name;
  *
  * @author lanzinger
  */
+@NullMarked
 public abstract class NodeInfoVisualizer extends JComponent
         implements Comparable<NodeInfoVisualizer> {
     private static final long serialVersionUID = 4205276651552216532L;
@@ -41,7 +45,7 @@ public abstract class NodeInfoVisualizer extends JComponent
     private static final Set<NodeInfoVisualizerListener> listeners = new HashSet<>();
 
     /** @see #getNode() */
-    private Node node;
+    private @Nullable Node node;
 
     /** @see #getLongName() */
     private final String longName;
@@ -56,6 +60,7 @@ public abstract class NodeInfoVisualizer extends JComponent
      * @param longName the visualizer's long name.
      * @param shortName the visualizer's short name.
      */
+    @SuppressWarnings("nullness:argument.type.incompatible")
     protected NodeInfoVisualizer(Node node, String longName, String shortName) {
         this.node = node;
         this.longName = longName;
@@ -160,7 +165,7 @@ public abstract class NodeInfoVisualizer extends JComponent
      *
      * @return the node this window is associated with.
      */
-    public final Node getNode() {
+    public final @Nullable Node getNode() {
         return node;
     }
 

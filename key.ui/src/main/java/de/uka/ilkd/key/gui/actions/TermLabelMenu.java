@@ -25,11 +25,15 @@ import org.key_project.logic.Name;
 import org.key_project.prover.sequent.Sequent;
 import org.key_project.prover.sequent.SequentFormula;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * This menu can be used to toggle TermLabel visibility for the SequentView.
  *
  * @author Kai Wallisch <kai.wallisch@ira.uka.de>
  */
+@NullMarked
 public class TermLabelMenu extends JMenu {
     public static final String TERM_LABEL_MENU = "Term Labels";
 
@@ -45,6 +49,7 @@ public class TermLabelMenu extends JMenu {
     /**
      * Observes changes on {@link #visibleTermLabels}.
      */
+    @SuppressWarnings("nullness:methodref.receiver.bound.invalid")
     private final TermLabelVisibilityManagerListener termLabelVisibilityManagerListener =
         this::handleVisibleLabelsChanged;
 

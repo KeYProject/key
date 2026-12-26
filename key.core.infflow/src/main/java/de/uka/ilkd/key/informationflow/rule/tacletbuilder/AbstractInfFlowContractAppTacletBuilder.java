@@ -34,15 +34,19 @@ import org.key_project.prover.sequent.Sequent;
 import org.key_project.prover.sequent.SequentFormula;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Builds the rule which inserts information flow contract applications.
  *
  * @author christoph
  */
+@NullMarked
 abstract class AbstractInfFlowContractAppTacletBuilder extends AbstractInfFlowTacletBuilder {
 
-    private JTerm[] contextUpdates;
-    private ProofObligationVars poVars;
+    private JTerm @Nullable [] contextUpdates;
+    private @Nullable ProofObligationVars poVars;
     static final String USE_IF = InfFlowContractAppTaclet.USE_IF;
     private static final String IF_CONTRACT_APPLICATION = "information_flow_contract_appl";
 

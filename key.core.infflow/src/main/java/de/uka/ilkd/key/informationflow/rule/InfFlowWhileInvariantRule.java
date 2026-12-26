@@ -46,6 +46,7 @@ import org.key_project.util.collection.ImmutableSet;
 import org.key_project.util.collection.Pair;
 
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 import static org.key_project.logic.op.Function.FunctionKind.SKOLEM;
 
@@ -60,7 +61,7 @@ public class InfFlowWhileInvariantRule extends WhileInvariantRule {
     }
 
     @Override
-    public InfFlowLoopInvariantBuiltInRuleApp createApp(PosInOccurrence pos,
+    public InfFlowLoopInvariantBuiltInRuleApp createApp(@Nullable PosInOccurrence pos,
             LogicServices services) {
         return new InfFlowLoopInvariantBuiltInRuleApp(this, pos, (TermServices) services);
     }
@@ -265,7 +266,7 @@ public class InfFlowWhileInvariantRule extends WhileInvariantRule {
         return tb.var(varAtPostVar);
     }
 
-    private static JTerm buildBeforeVar(JTerm varTerm, Services services) {
+    private static @Nullable JTerm buildBeforeVar(@Nullable JTerm varTerm, Services services) {
         if (varTerm == null) {
             return null;
         }
@@ -280,7 +281,7 @@ public class InfFlowWhileInvariantRule extends WhileInvariantRule {
         return tb.var(varAtPreVar);
     }
 
-    private static JTerm buildAfterVar(JTerm varTerm, Services services) {
+    private static @Nullable JTerm buildAfterVar(@Nullable JTerm varTerm, Services services) {
         if (varTerm == null) {
             return null;
         }
@@ -295,7 +296,8 @@ public class InfFlowWhileInvariantRule extends WhileInvariantRule {
         return tb.var(varAtPostVar);
     }
 
-    private static ImmutableList<JTerm> buildLocalOutsAtPre(ImmutableList<JTerm> varTerms,
+    private static ImmutableList<JTerm> buildLocalOutsAtPre(
+            @Nullable ImmutableList<JTerm> varTerms,
             Services services) {
         if (varTerms == null || varTerms.isEmpty()) {
             return varTerms;
@@ -317,7 +319,8 @@ public class InfFlowWhileInvariantRule extends WhileInvariantRule {
         return localOuts;
     }
 
-    private static ImmutableList<JTerm> buildLocalOutsAtPost(ImmutableList<JTerm> varTerms,
+    private static ImmutableList<JTerm> buildLocalOutsAtPost(
+            @Nullable ImmutableList<JTerm> varTerms,
             Services services) {
         if (varTerms == null || varTerms.isEmpty()) {
             return varTerms;

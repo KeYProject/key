@@ -28,6 +28,7 @@ import com.github.javaparser.ast.stmt.Statement;
 import com.github.javaparser.ast.type.ArrayType;
 import com.github.javaparser.ast.type.PrimitiveType;
 import com.github.javaparser.ast.type.Type;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 import static com.github.javaparser.ast.Modifier.DefaultKeyword.*;
@@ -40,6 +41,7 @@ import static de.uka.ilkd.key.java.transformations.AstFactory.attributeThis;
 /// @author weigl
 /// @see [Java SE 25](https://docs.oracle.com/en/java/javase/25/language/records.html)
 /// @since 2026-03-11
+@NullMarked
 public class RecordClassBuilder extends JavaTransformerAbstract {
     private static final Set<UnaryExpr.Operator> INCREMENTS = EnumSet.of(
         UnaryExpr.Operator.PREFIX_INCREMENT, UnaryExpr.Operator.PREFIX_DECREMENT,
@@ -488,7 +490,7 @@ public class RecordClassBuilder extends JavaTransformerAbstract {
     }
 
     private static final class ConcatBuilder {
-        public Expression expr = null;
+        public @Nullable Expression expr = null;
 
 
         public ConcatBuilder addStr(String s) {

@@ -14,11 +14,15 @@ import javax.swing.text.PlainDocument;
 
 import de.uka.ilkd.key.settings.ProofIndependentSettings;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * @deprecated weigl, 2019-05-10: integrated into the
  *             {@link de.uka.ilkd.key.gui.settings.StandardUISettings}
  */
 @Deprecated
+@NullMarked
 public class ViewSelector extends JDialog {
 
     /**
@@ -34,6 +38,8 @@ public class ViewSelector extends JDialog {
      *
      * @param parent The parent widget of this ViewSelector
      */
+    @SuppressWarnings({ "nullness:initialization.fields.uninitialized",
+        "nullness:method.invocation.invalid", "NullAway" })
     public ViewSelector(JFrame parent) {
         super(parent, "Maximum line number for tooltips", true);
         layoutViewSelector();
@@ -161,7 +167,8 @@ public class ViewSelector extends JDialog {
          */
         private static final long serialVersionUID = -5423315366275141764L;
 
-        public void insertString(int offs, String str, AttributeSet a) throws BadLocationException {
+        public void insertString(int offs, @Nullable String str, AttributeSet a)
+                throws BadLocationException {
             if (str == null) {
                 return;
             }

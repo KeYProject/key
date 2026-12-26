@@ -14,6 +14,7 @@ import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableSet;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 public interface ITacletApp extends RuleApp {
 
@@ -32,6 +33,7 @@ public interface ITacletApp extends RuleApp {
     @NonNull
     MatchResultInfo matchConditions();
 
+    @Nullable
     ImmutableList<AssumesFormulaInstantiation> assumesFormulaInstantiations();
 
     boolean assumesInstantionsComplete();

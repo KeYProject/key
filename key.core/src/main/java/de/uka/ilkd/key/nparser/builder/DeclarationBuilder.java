@@ -30,6 +30,8 @@ import org.key_project.util.collection.Immutables;
 import org.key_project.util.java.CollectionUtil;
 
 import org.antlr.v4.runtime.Token;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -49,6 +51,7 @@ import org.slf4j.LoggerFactory;
  * @version 1 (12/4/19)
  * @see FunctionPredicateBuilder for level-1 declarations
  */
+@NullMarked
 public class DeclarationBuilder extends DefaultBuilder {
     private final Map<String, String> category2Default = new HashMap<>();
     private static final Logger LOGGER = LoggerFactory.getLogger(DeclarationBuilder.class);
@@ -69,7 +72,7 @@ public class DeclarationBuilder extends DefaultBuilder {
     }
 
     @Override
-    public Object visitDatatype_decl(JavaKeYParser.Datatype_declContext ctx) {
+    public @Nullable Object visitDatatype_decl(JavaKeYParser.Datatype_declContext ctx) {
         var name = ctx.name.getText();
         var doc = processDocumentation(ctx.doc);
         var origin = BuilderHelpers.getPosition(ctx);
@@ -96,7 +99,9 @@ public class DeclarationBuilder extends DefaultBuilder {
     }
 
     @Override
-    public Object visitProg_var_decls(JavaKeYParser.Prog_var_declsContext ctx) {
+    @SuppressWarnings({ "override.return.invalid", "dereference.of.nullable",
+        "NullAway" })
+    public @Nullable Object visitProg_var_decls(JavaKeYParser.Prog_var_declsContext ctx) {
         for (int i = 0; i < ctx.simple_ident_comma_list_with_docs().size(); i++) {
             var c = ctx.simple_ident_comma_list_with_docs(i);
             List<String> varNames = c.simple_ident_with_doc()
@@ -126,8 +131,9 @@ public class DeclarationBuilder extends DefaultBuilder {
     }
 
 
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
-    public Object visitChoice(JavaKeYParser.ChoiceContext ctx) {
+    public @Nullable Object visitChoice(JavaKeYParser.ChoiceContext ctx) {
         String cat = ctx.category.getText();
         String catDoc = processDocumentation(ctx.maindoc);
         docsSpace().setDocumentation(new HasMetaSpaceKey.OptionCategory(cat), catDoc);
@@ -156,8 +162,9 @@ public class DeclarationBuilder extends DefaultBuilder {
         return null;
     }
 
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
-    public Object visitSort_decls(JavaKeYParser.Sort_declsContext ctx) {
+    public @Nullable Object visitSort_decls(JavaKeYParser.Sort_declsContext ctx) {
         for (JavaKeYParser.One_sort_declContext c : ctx.one_sort_decl()) {
             c.accept(this);
         }
@@ -288,8 +295,9 @@ public class DeclarationBuilder extends DefaultBuilder {
     }
 
 
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
-    public Object visitRuleset_decls(JavaKeYParser.Ruleset_declsContext ctx) {
+    public @Nullable Object visitRuleset_decls(JavaKeYParser.Ruleset_declsContext ctx) {
         for (JavaKeYParser.Simple_ident_with_docContext iddoc : ctx.id) {
             String id = accept(iddoc.simple_ident());
             String doc = processDocumentation(iddoc.DOC_COMMENT());
@@ -303,8 +311,9 @@ public class DeclarationBuilder extends DefaultBuilder {
     }
 
 
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
-    public Object visitOptions_choice(JavaKeYParser.Options_choiceContext ctx) {
+    public @Nullable Object visitOptions_choice(JavaKeYParser.Options_choiceContext ctx) {
         return null;
     }
 

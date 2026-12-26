@@ -18,7 +18,7 @@ import de.uka.ilkd.key.rule.MatchConditions;
 
 import org.key_project.util.ExtList;
 
-import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -34,6 +34,7 @@ import org.slf4j.LoggerFactory;
  * @author AL
  */
 
+@NullMarked
 public class VariableSpecification extends JavaNonTerminalProgramElement
         implements NamedProgramElement, ExpressionContainer, Variable {
     private static final Logger LOGGER = LoggerFactory.getLogger(VariableSpecification.class);
@@ -41,7 +42,7 @@ public class VariableSpecification extends JavaNonTerminalProgramElement
     /**
      * Initializer.
      */
-    protected final Expression initializer;
+    protected final @Nullable Expression initializer;
 
     /**
      * Dimensions.
@@ -108,7 +109,7 @@ public class VariableSpecification extends JavaNonTerminalProgramElement
         this.type = type;
     }
 
-    public VariableSpecification(PositionInfo pi, List<Comment> comments, Expression init,
+    public VariableSpecification(PositionInfo pi, List<Comment> comments, @Nullable Expression init,
             IProgramVariable programVariable, int dim, Type type) {
         super(pi, comments);
         this.programVariable = programVariable;
@@ -192,7 +193,7 @@ public class VariableSpecification extends JavaNonTerminalProgramElement
      *
      * @return the string.
      */
-    public final String getName() {
+    public final @Nullable String getName() {
         return (programVariable == null) ? null : programVariable.name().toString();
     }
 
@@ -234,7 +235,7 @@ public class VariableSpecification extends JavaNonTerminalProgramElement
      *
      * @return the expression.
      */
-    public Expression getInitializer() {
+    public @Nullable Expression getInitializer() {
         return initializer;
     }
 
@@ -268,13 +269,11 @@ public class VariableSpecification extends JavaNonTerminalProgramElement
         return getName();
     }
 
-    @NonNull
     @Override
     public SourceElement getFirstElement() {
         return programVariable;
     }
 
-    @NonNull
     @Override
     public SourceElement getLastElement() {
         if (initializer != null) {
@@ -296,7 +295,7 @@ public class VariableSpecification extends JavaNonTerminalProgramElement
     }
 
     @Override
-    public boolean equals(Object o) {
+    public boolean equals(@Nullable Object o) {
         if (o == this) {
             return true;
         }
@@ -331,7 +330,7 @@ public class VariableSpecification extends JavaNonTerminalProgramElement
     }
 
     @Override
-    public MatchConditions match(SourceData source, MatchConditions matchCond) {
+    public @Nullable MatchConditions match(SourceData source, @Nullable MatchConditions matchCond) {
         final ProgramElement pe = source.getSource();
         matchCond = super.match(source, matchCond);
         if (matchCond != null && getDimensions() != ((VariableSpecification) pe).getDimensions()) {

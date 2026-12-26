@@ -18,6 +18,9 @@ import org.key_project.logic.op.QuantifiableVariable;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableSet;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Support for the heap theory and array reads.
  *
@@ -28,6 +31,7 @@ import org.key_project.util.collection.ImmutableSet;
  * writes as candidate
  * instances for the index it reads.
  */
+@NullMarked
 final class HeapArrayTheorySupport implements QuantifierTheorySupport {
 
     /**

@@ -31,6 +31,9 @@ import org.key_project.prover.sequent.PosInOccurrence;
 import org.key_project.util.collection.DefaultImmutableSet;
 import org.key_project.util.collection.ImmutableSet;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 import static org.key_project.logic.op.Function.FunctionKind.SKOLEM;
 
 /**
@@ -42,6 +45,7 @@ import static org.key_project.logic.op.Function.FunctionKind.SKOLEM;
  *
  * @author lanzinger
  */
+@NullMarked
 public abstract class AbstractLoopContractRule extends AbstractAuxiliaryContractRule {
 
     /**
@@ -52,7 +56,7 @@ public abstract class AbstractLoopContractRule extends AbstractAuxiliaryContract
      * @return all applicable loop contracts for the instantiation.
      */
     public ImmutableSet<LoopContract> getApplicableContracts(
-            final Instantiation instantiation, final Goal goal, final Services services) {
+            final @Nullable Instantiation instantiation, final Goal goal, final Services services) {
         if (instantiation == null) {
             return DefaultImmutableSet.nil();
         }
@@ -125,6 +129,7 @@ public abstract class AbstractLoopContractRule extends AbstractAuxiliaryContract
      * @param goal the current goal.
      * @return {@code true} if the contract has already been applied.
      */
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     protected boolean contractApplied(final LoopContract contract, final Goal goal) {
         Node selfOrParentNode = goal.node();
         Node previousNode = null;
@@ -187,7 +192,7 @@ public abstract class AbstractLoopContractRule extends AbstractAuxiliaryContract
      * @param goal the current goal.
      * @return a new instantiation.
      */
-    public Instantiation instantiate(final JTerm formula, final Goal goal) {
+    public @Nullable Instantiation instantiate(final JTerm formula, final Goal goal) {
         if (formula == getLastFocusTerm()) {
             return getLastInstantiation();
         } else {

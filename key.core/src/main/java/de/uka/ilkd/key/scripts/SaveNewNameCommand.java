@@ -21,6 +21,8 @@ import org.key_project.logic.Name;
 import org.key_project.logic.Named;
 import org.key_project.logic.op.Function;
 
+import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
+
 /**
  * Special "Let" usually to be applied immediately after a manual rule application. Saves a new name
  * introduced by the last {@link TacletApp} which matches certain criteria into an abbreviation for
@@ -102,11 +104,11 @@ public class SaveNewNameCommand extends AbstractCommand {
     public static class Parameters {
         @Documentation("The abbreviation to store the new name under, must start with @")
         @Argument
-        public String abbreviation;
+        public @MonotonicNonNull String abbreviation;
 
         @Documentation("A regular expression to match the new name against, must match exactly one name")
         @Option(value = "matches")
-        public String matches;
+        public @MonotonicNonNull String matches;
     }
 
     @Override

@@ -18,6 +18,7 @@ import java.util.zip.ZipFile;
 import javax.swing.*;
 import javax.swing.border.TitledBorder;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,6 +28,7 @@ import org.slf4j.LoggerFactory;
  *
  * @author Wolfram Pfeifer
  */
+@NullMarked
 public final class ProofSelectionDialog extends JDialog {
 
     private static final long serialVersionUID = -586107341789859969L;
@@ -59,7 +61,7 @@ public final class ProofSelectionDialog extends JDialog {
      * The path of the proof to load (relative to the root of the proof bundle, so actually just the
      * filename of the proof file inside the bundle).
      */
-    private Path proofToLoad;
+    private @Nullable Path proofToLoad;
 
     /**
      * Creates a new ProofSelectionDialog for the given proof
@@ -67,6 +69,8 @@ public final class ProofSelectionDialog extends JDialog {
      * @param bundlePath the path of the proof bundle to load
      * @throws IOException if the proof bundle can not be read
      */
+    @SuppressWarnings({ "nullness:initialization.fields.uninitialized",
+        "nullness:method.invocation.invalid" })
     private ProofSelectionDialog(Path bundlePath) throws IOException {
         super(MainWindow.getInstance(), "Choose proof to load", true);
 
@@ -204,7 +208,7 @@ public final class ProofSelectionDialog extends JDialog {
      * @param bundlePath the path of the proof bundle
      * @return the filename of the proof to load
      */
-    private static Path showDialog(Path bundlePath) {
+    private static @Nullable Path showDialog(Path bundlePath) {
         Path proofPath = null;
         try {
             ProofSelectionDialog dialog = new ProofSelectionDialog(bundlePath);

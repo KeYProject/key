@@ -13,6 +13,8 @@ import org.key_project.logic.Term;
 import org.key_project.prover.sequent.Sequent;
 import org.key_project.prover.strategy.costbased.quantifierHeuristics.InstantiationCostScalerFeature;
 
+import org.jspecify.annotations.NullMarked;
+
 /**
  * The within-band ordering of tied quantifier instantiation candidates.
  *
@@ -30,6 +32,7 @@ import org.key_project.prover.strategy.costbased.quantifierHeuristics.Instantiat
  * {@link InstantiationCostScalerFeature}), so the
  * prediction itself is never overridden.
  */
+@NullMarked
 public interface QuantifierInstantiationTieBreak {
 
     /**

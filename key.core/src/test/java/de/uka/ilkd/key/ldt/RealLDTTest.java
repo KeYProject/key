@@ -14,6 +14,7 @@ import de.uka.ilkd.key.rule.TacletForTests;
 
 import org.key_project.util.ExtList;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -25,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  */
 public class RealLDTTest {
 
-    private static RealLiteral roundTrip(Services services, RealLiteral in) {
+    private static @Nullable RealLiteral roundTrip(Services services, RealLiteral in) {
         final JTerm term = services.getTermBuilder().rTerm(in.getUnscaledValue(), in.getScale());
         return (RealLiteral) services.getTypeConverter().getRealLDT()
                 .translateTerm(term, new ExtList(), services);

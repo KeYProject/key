@@ -21,6 +21,9 @@ import de.uka.ilkd.key.util.Debug;
 
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 @TransformerMeta(name = "#staticInitialisation")
 public class StaticInitialisation extends ProgramTransformer {
 
@@ -30,7 +33,7 @@ public class StaticInitialisation extends ProgramTransformer {
     }
 
     @Override
-    public ProgramElement[] transform(ProgramElement pe, Services services,
+    public ProgramElement @Nullable [] transform(ProgramElement pe, Services services,
             SVInstantiations insts) {
         KeYJavaType typeToBeInitialised = null;
         if (pe instanceof FieldReference) {

@@ -19,25 +19,31 @@ import org.key_project.prover.sequent.PosInOccurrence;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableSet;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
+@NullMarked
 public class UseDependencyContractApp<T extends UseDependencyContractRule>
         extends AbstractContractRuleApp<T> {
 
-    private final PosInOccurrence step;
-    private List<LocationVariable> heapContext;
+    private final @Nullable PosInOccurrence step;
+    private @Nullable List<LocationVariable> heapContext;
 
-    public UseDependencyContractApp(UseDependencyContractRule builtInRule, PosInOccurrence pio) {
+    public UseDependencyContractApp(UseDependencyContractRule builtInRule,
+            @Nullable PosInOccurrence pio) {
         this(builtInRule, pio, null, null);
     }
 
-    public UseDependencyContractApp(UseDependencyContractRule builtInRule, PosInOccurrence pio,
-            Contract instantiation, PosInOccurrence step) {
+    public UseDependencyContractApp(UseDependencyContractRule builtInRule,
+            @Nullable PosInOccurrence pio,
+            @Nullable Contract instantiation, @Nullable PosInOccurrence step) {
         this(builtInRule, pio, ImmutableList.nil(), instantiation, step);
     }
 
     @SuppressWarnings("unchecked") // the type parameter T is only used for the raw super call
-    public UseDependencyContractApp(UseDependencyContractRule rule, PosInOccurrence pio,
-            ImmutableList<PosInOccurrence> ifInsts, Contract contract,
-            PosInOccurrence step) {
+    public UseDependencyContractApp(UseDependencyContractRule rule, @Nullable PosInOccurrence pio,
+            ImmutableList<PosInOccurrence> ifInsts, @Nullable Contract contract,
+            @Nullable PosInOccurrence step) {
         // weigl: why is this unchecked cast needed?
         super((T) rule, pio, ifInsts, contract);
         this.step = step;
@@ -99,7 +105,7 @@ public class UseDependencyContractApp<T extends UseDependencyContractRule>
     }
 
 
-    public PosInOccurrence step() {
+    public @Nullable PosInOccurrence step() {
         return step;
     }
 
@@ -111,9 +117,8 @@ public class UseDependencyContractApp<T extends UseDependencyContractRule>
     }
 
     @Override
-    public UseDependencyContractApp<T> setContract(Contract contract) {
-        return new UseDependencyContractApp<>(rule(), posInOccurrence(), ifInsts, contract,
-            step);
+    public UseDependencyContractApp<T> setContract(@Nullable Contract contract) {
+        return new UseDependencyContractApp<>(rule(), posInOccurrence(), ifInsts, contract, step);
     }
 
     public UseDependencyContractApp<T> tryToInstantiate(Goal goal) {
@@ -171,7 +176,7 @@ public class UseDependencyContractApp<T extends UseDependencyContractRule>
     }
 
     @Override
-    public List<LocationVariable> getHeapContext() {
+    public @Nullable List<LocationVariable> getHeapContext() {
         return heapContext;
     }
 

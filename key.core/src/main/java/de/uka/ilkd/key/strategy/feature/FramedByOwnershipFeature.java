@@ -167,8 +167,8 @@ public final class FramedByOwnershipFeature extends BinaryFeature {
     }
 
     /** Returns the dependency set of the observer term on the given heap. */
-    private static JTerm dependencySet(Contract contract, IObserverFunction target, JTerm focus,
-            JTerm heapTerm, Services services) {
+    private static @Nullable JTerm dependencySet(Contract contract, IObserverFunction target,
+            JTerm focus, JTerm heapTerm, Services services) {
         final int firstParam = target.isStatic() ? 1 : 2;
         final @Nullable JTerm selfTerm = target.isStatic() ? null : focus.sub(1);
         ImmutableList<JTerm> paramTerms = ImmutableList.nil();

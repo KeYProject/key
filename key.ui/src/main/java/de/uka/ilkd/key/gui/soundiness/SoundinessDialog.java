@@ -10,12 +10,15 @@ import javax.swing.border.EmptyBorder;
 
 import de.uka.ilkd.key.proof.Proof;
 
+import org.jspecify.annotations.NullMarked;
+
 /**
  * Modal dialog displaying a soundiness report as HTML for a proof.
  *
  * @author opencode
  * @since 3.0
  */
+@NullMarked
 public class SoundinessDialog extends JDialog {
 
     /**
@@ -24,6 +27,7 @@ public class SoundinessDialog extends JDialog {
      * @param owner The parent frame
      * @param proof The proof to analyze
      */
+    @SuppressWarnings("nullness:method.invocation.invalid")
     public SoundinessDialog(Frame owner, Proof proof) {
         super(owner, "Soundiness Report: " + proof.name(), true);
         initUI(proof);

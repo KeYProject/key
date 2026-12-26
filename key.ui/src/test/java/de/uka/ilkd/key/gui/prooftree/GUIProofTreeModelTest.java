@@ -41,6 +41,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Tests the tree paths, the filters and the expansion of the proof tree model.
  */
+@SuppressWarnings("initialization.static.field.uninitialized")
 public class GUIProofTreeModelTest {
     private static final Path EXAMPLE_DIR =
         Objects.requireNonNull(FindResources.getExampleDirectory());

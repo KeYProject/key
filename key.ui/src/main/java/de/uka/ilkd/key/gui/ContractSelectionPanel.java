@@ -22,10 +22,13 @@ import de.uka.ilkd.key.util.LinkedHashMap;
 import org.key_project.util.collection.DefaultImmutableSet;
 import org.key_project.util.collection.ImmutableSet;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A panel for selecting contracts.
  */
+@NullMarked
 public class ContractSelectionPanel extends JPanel {
 
     /**
@@ -63,6 +66,8 @@ public class ContractSelectionPanel extends JPanel {
     /**
      * Creates a contract selection panel containing the specified contracts.
      */
+    @SuppressWarnings({ "method.invocation.invalid",
+        "argument.type.incompatible" })
     public ContractSelectionPanel(Services services, boolean multipleSelection) {
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
         this.services = services;
@@ -231,8 +236,7 @@ public class ContractSelectionPanel extends JPanel {
         this.grayOutAuxiliaryContracts = grayOutAuxiliaryContracts;
     }
 
-
-    public void setContracts(Contract[] contracts, String title) {
+    public void setContracts(Contract @Nullable [] contracts, @Nullable String title) {
         if (contracts == null || contracts.length == 0) {
             this.contracts = new Contract[0];
             contractList.setListData(this.contracts);
@@ -288,7 +292,7 @@ public class ContractSelectionPanel extends JPanel {
         contractList.setSelectedValue(contract, true);
     }
 
-    public Contract getContract() {
+    public @Nullable Contract getContract() {
         final List<Contract> selection = contractList.getSelectedValuesList();
         return computeContract(services, selection);
     }
@@ -305,7 +309,7 @@ public class ContractSelectionPanel extends JPanel {
      * @param selection The selected contracts.
      * @return The selected {@link Contract} or {@code null} if not available.
      */
-    public static Contract computeContract(Services services, List<Contract> selection) {
+    public static @Nullable Contract computeContract(Services services, List<Contract> selection) {
         if (selection.isEmpty()) {
             return null;
         } else if (selection.size() == 1) {

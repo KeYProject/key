@@ -46,6 +46,8 @@ import org.key_project.util.collection.ImmutableSet;
 import org.key_project.util.collection.Pair;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 import static de.uka.ilkd.key.logic.equality.RenamingTermProperty.RENAMING_TERM_PROPERTY;
 import static de.uka.ilkd.key.util.mergerule.MergeRuleUtils.clearSemisequent;
@@ -78,6 +80,7 @@ import static de.uka.ilkd.key.util.mergerule.MergeRuleUtils.sequentToSETriple;
  * @see MergeWithLatticeAbstraction
  * @see MergeWithPredicateAbstraction
  */
+@NullMarked
 public class MergeRule implements BuiltInRule {
     public static final MergeRule INSTANCE = new MergeRule();
 
@@ -582,7 +585,7 @@ public class MergeRule implements BuiltInRule {
      * @return true iff a suitable top level formula for merging.
      */
     @Override
-    public boolean isApplicable(Goal goal, PosInOccurrence pio) {
+    public boolean isApplicable(Goal goal, @Nullable PosInOccurrence pio) {
         // MergeRule links several goals into one and would therefore need to lock multiple goals
         // at once. That is not yet safe under goal-level concurrency, so the rule is disabled while
         // a multi-worker parallel run is active ON THIS PROOF -- single-threaded proving is
@@ -605,7 +608,7 @@ public class MergeRule implements BuiltInRule {
      * @return true iff a suitable top level formula for merging.
      */
     public static boolean isOfAdmissibleForm(Goal goal,
-            PosInOccurrence pio,
+            @Nullable PosInOccurrence pio,
             boolean doMergePartnerCheck) {
         // We admit top level formulas of the form \<{ ... }\> phi
         // and U \<{ ... }\> phi, where U must be an update
@@ -669,6 +672,7 @@ public class MergeRule implements BuiltInRule {
      * @param pio Position of update-program counter formula in goal.
      * @return A list of suitable merge partners. May be empty if none exist.
      */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public static ImmutableList<MergePartner> findPotentialMergePartners(Goal goal,
             PosInOccurrence pio) {
 

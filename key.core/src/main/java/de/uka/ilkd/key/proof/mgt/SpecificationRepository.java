@@ -44,6 +44,7 @@ import org.key_project.prover.sequent.Sequent;
 import org.key_project.prover.sequent.SequentFormula;
 import org.key_project.util.collection.*;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -53,6 +54,7 @@ import org.slf4j.LoggerFactory;
  * invariants. Provides methods for adding such elements to the repository, and for retrieving them
  * afterwards.
  */
+@NullMarked
 public class SpecificationRepository {
     private static final Logger LOGGER = LoggerFactory.getLogger(SpecificationRepository.class);
 
@@ -312,7 +314,8 @@ public class SpecificationRepository {
     /**
      * Returns the kjt for the outer class, if the passed kjt is a member class, and null otherwise.
      */
-    private KeYJavaType getEnclosingKJT(KeYJavaType kjt) {
+    @SuppressWarnings("dereference.of.nullable")
+    private @Nullable KeYJavaType getEnclosingKJT(KeYJavaType kjt) {
         // HACK, this should be easier
         if (kjt.getJavaType() instanceof ClassDeclaration) {
 
@@ -344,7 +347,7 @@ public class SpecificationRepository {
         return result;
     }
 
-    private RepresentsAxiom getRepresentsAxiom(KeYJavaType kjt, ClassAxiom ax) {
+    private @Nullable RepresentsAxiom getRepresentsAxiom(KeYJavaType kjt, ClassAxiom ax) {
         if (!(ax instanceof RepresentsAxiom) || axioms.get(kjt) == null) {
             return null;
         }
@@ -443,6 +446,7 @@ public class SpecificationRepository {
      * @param kjt constructors of this type are added a post-condition
      * @throws SLTranslationException during contract construction from history constraint
      */
+    @SuppressWarnings("dereference.of.nullable")
     private void createContractsFromInitiallyClause(InitiallyClause inv, KeYJavaType kjt)
             throws SLTranslationException {
         if (!kjt.equals(inv.getKJT())) {
@@ -628,7 +632,7 @@ public class SpecificationRepository {
      * Returns the registered (atomic or combined) contract corresponding to the passed name, or
      * null.
      */
-    public @Nullable Contract getContractByName(String name) {
+    public @Nullable Contract getContractByName(@Nullable String name) {
         if (name == null || name.isEmpty()) {
             return null;
         }
@@ -1196,7 +1200,7 @@ public class SpecificationRepository {
     /**
      * Returns the PO that the passed proof is about, or null.
      */
-    public ContractPO getContractPOForProof(Proof proof) {
+    public @Nullable ContractPO getContractPOForProof(Proof proof) {
         ProofOblInput po = getProofOblInput(proof);
         if (po instanceof ContractPO) {
             return (ContractPO) po;
@@ -1208,7 +1212,7 @@ public class SpecificationRepository {
     /**
      * Returns the PO that the passed contract is about, or null.
      */
-    public ContractPO getPO(Contract c) {
+    public @Nullable ContractPO getPO(Contract c) {
         for (ProofOblInput po : proofs.keySet()) {
             if (po instanceof ContractPO && ((ContractPO) po).getContract().equals(c)) {
                 return (ContractPO) po;
@@ -1217,7 +1221,7 @@ public class SpecificationRepository {
         return null;
     }
 
-    public ContractPO getPOForProof(Proof proof) {
+    public @Nullable ContractPO getPOForProof(Proof proof) {
         for (Map.Entry<ProofOblInput, ImmutableSet<Proof>> entry : proofs.entrySet()) {
             ProofOblInput po = entry.getKey();
             ImmutableSet<Proof> sop = entry.getValue();
@@ -1249,7 +1253,7 @@ public class SpecificationRepository {
     /**
      * Returns the target that the passed proof is about, or null.
      */
-    public IObserverFunction getTargetOfProof(Proof proof) {
+    public @Nullable IObserverFunction getTargetOfProof(Proof proof) {
         final ContractPO po = getPOForProof(proof);
         return po == null ? null : po.getContract().getTarget();
     }
@@ -1282,7 +1286,7 @@ public class SpecificationRepository {
     /**
      * Returns the registered loop invariant for the passed loop, or null.
      */
-    public synchronized LoopSpecification getLoopSpec(LoopStatement loop) {
+    public synchronized @Nullable LoopSpecification getLoopSpec(LoopStatement loop) {
         final int line = loop.getStartPosition().line();
         Pair<LoopStatement, Integer> l = new Pair<>(loop, line);
         LoopSpecification inv = loopInvs.get(l);
@@ -1473,6 +1477,7 @@ public class SpecificationRepository {
      *
      * @param contract the {@code BlockContract} to remove.
      */
+    @SuppressWarnings("dereference.of.nullable")
     public synchronized void removeBlockContract(final BlockContract contract) {
         final StatementBlock block = contract.getBlock();
         var b =
@@ -1531,6 +1536,7 @@ public class SpecificationRepository {
      *
      * @param contract the {@code LoopContract} to remove.
      */
+    @SuppressWarnings("dereference.of.nullable")
     public synchronized void removeLoopContract(final LoopContract contract) {
         if (contract.isOnBlock()) {
             final StatementBlock block = contract.getBlock();
@@ -1649,7 +1655,7 @@ public class SpecificationRepository {
         return statementMap.get(statement);
     }
 
-    public JmlStatementSpec addStatementSpec(Statement statement, JmlStatementSpec spec) {
+    public @Nullable JmlStatementSpec addStatementSpec(Statement statement, JmlStatementSpec spec) {
         return statementMap.put(statement, spec);
     }
 

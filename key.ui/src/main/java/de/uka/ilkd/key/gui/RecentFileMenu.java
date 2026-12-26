@@ -23,6 +23,7 @@ import de.uka.ilkd.key.settings.Configuration;
 import de.uka.ilkd.key.settings.PathConfig;
 
 import com.google.common.html.HtmlEscapers;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -38,6 +39,7 @@ import static de.uka.ilkd.key.gui.actions.QuickSaveAction.QUICK_SAVE_PATH;
  *
  * @author Ute Platzer, with a lot of input from Volker Braun.
  */
+@NullMarked
 public class RecentFileMenu {
     private static final Logger LOGGER = LoggerFactory.getLogger(RecentFileMenu.class);
 
@@ -46,7 +48,7 @@ public class RecentFileMenu {
      */
     private static final int MAX_RECENT_FILES = 8;
 
-    private final MainWindow mainWindow;
+    private final @Nullable MainWindow mainWindow;
 
     /**
      * this is the maximal number of recent files.
@@ -63,14 +65,14 @@ public class RecentFileMenu {
      */
     private final List<RecentFileEntry> recentFiles = new ArrayList<>();
 
-    private RecentFileEntry mostRecentFile;
+    private @Nullable RecentFileEntry mostRecentFile;
 
     /**
      * Create a new RecentFiles list.
      *
      * @param mediator Key mediator
      */
-    public RecentFileMenu(final MainWindow mediator) {
+    public RecentFileMenu(final @Nullable MainWindow mediator) {
         this.mainWindow = mediator;
         this.menu = new JMenu("Recent Files");
         this.maxNumberOfEntries = MAX_RECENT_FILES;
@@ -228,8 +230,7 @@ public class RecentFileMenu {
     /**
      * @return the absolute path to the most recently opened file (maybe null)
      */
-    @Nullable
-    public String getMostRecent() {
+    public @Nullable String getMostRecent() {
         return mostRecentFile != null ? mostRecentFile.getAbsolutePath() : null;
     }
 
@@ -372,7 +373,7 @@ public class RecentFileMenu {
         }
 
         @Override
-        public final boolean equals(Object o) {
+        public final boolean equals(@Nullable Object o) {
             if (!(o instanceof RecentFileEntry that))
                 return false;
 

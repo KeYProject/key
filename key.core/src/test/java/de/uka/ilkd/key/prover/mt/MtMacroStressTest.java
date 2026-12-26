@@ -16,6 +16,7 @@ import de.uka.ilkd.key.util.ProofStarter;
 
 import org.key_project.util.helper.FindResources;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -152,6 +153,7 @@ public class MtMacroStressTest {
      * scheduling; a differing count means a race left symbolic execution inconsistent.
      */
     @Test
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     void finishSymbolicExecutionStaysSafeUnderManyWorkers() throws Exception {
         final Path examples = FindResources.getExampleDirectory();
         assumeTrue(examples != null, "examples directory not found");

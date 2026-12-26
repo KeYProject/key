@@ -12,6 +12,8 @@ import javax.swing.*;
 
 import de.uka.ilkd.key.gui.MainWindow;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A dialog offering three buttons at the lower border: Help (optional), Okay and Cancel. The
@@ -23,15 +25,16 @@ import de.uka.ilkd.key.gui.MainWindow;
  * If you want to see how the dialog looks like execute the method <code>main</code> at the bottom
  * of this file.
  */
+@NullMarked
 public class StdDialog extends JDialog {
 
     private static final long serialVersionUID = 1L;
-    private JButton helpButton;
-    private JButton okButton;
-    private JButton cancelButton;
+    private @Nullable JButton helpButton;
+    private @Nullable JButton okButton;
+    private @Nullable JButton cancelButton;
     private boolean okButtonHasBeenPressed = false;
     private boolean cancelButtonHasBeenPressed = false;
-    private Box contentBox;
+    private @Nullable Box contentBox;
 
     public StdDialog(String title, int strut, boolean helpButton) {
         this(title, null, strut, helpButton);

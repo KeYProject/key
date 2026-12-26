@@ -16,6 +16,7 @@ import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  * @author Alexander Weigl
@@ -51,13 +52,13 @@ public class SMTRule implements ExternalSolverRule {
 
 
     @Override
-    public SMTRuleApp createApp(PosInOccurrence pos, LogicServices services) {
+    public SMTRuleApp createApp(@Nullable PosInOccurrence pos, LogicServices services) {
         return new SMTRuleApp(this, null, "");
     }
 
 
     @Override
-    public boolean isApplicable(Goal goal, PosInOccurrence pio) {
+    public boolean isApplicable(Goal goal, @Nullable PosInOccurrence pio) {
         return false;
     }
 
@@ -72,8 +73,8 @@ public class SMTRule implements ExternalSolverRule {
      * @return a list with an identical goal as the given <tt>goal</tt>
      */
     @Override
-    @NonNull
-    public ImmutableList<Goal> apply(Goal goal, RuleApp ruleApp) {
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
+    public @NonNull ImmutableList<Goal> apply(Goal goal, RuleApp ruleApp) {
         if (goal.proof().getInitConfig().getJustifInfo().getJustification(INSTANCE) == null) {
             goal.proof().getInitConfig().registerRule(INSTANCE, () -> false);
         }

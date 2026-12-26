@@ -20,6 +20,7 @@ import de.uka.ilkd.key.smt.solvertypes.SolverType;
 import de.uka.ilkd.key.util.HelperClassForTests;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Tag;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -38,7 +39,7 @@ public abstract class SMTTestCommons {
 
     private TermServices services;
 
-    protected TermServices getServices() {
+    protected @Nullable TermServices getServices() {
         return services;
     }
 

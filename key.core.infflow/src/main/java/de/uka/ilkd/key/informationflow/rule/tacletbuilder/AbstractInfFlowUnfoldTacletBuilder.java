@@ -29,6 +29,9 @@ import org.key_project.prover.rules.RuleSet;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.Pair;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 
 /**
  * Builds the rule which inserts information flow contract applications.
@@ -36,6 +39,7 @@ import org.key_project.util.collection.Pair;
  *
  * @author christoph
  */
+@NullMarked
 abstract class AbstractInfFlowUnfoldTacletBuilder extends AbstractInfFlowTacletBuilder {
 
     private static final String SCHEMA_PREFIX = "sv_";
@@ -44,9 +48,9 @@ abstract class AbstractInfFlowUnfoldTacletBuilder extends AbstractInfFlowTacletB
     /** Counter to allow several side-proofs. */
     static int unfoldCounter = 0;
 
-    private IFProofObligationVars ifVars;
+    private @Nullable IFProofObligationVars ifVars;
 
-    private JTerm replacewith;
+    private @Nullable JTerm replacewith;
 
 
     protected AbstractInfFlowUnfoldTacletBuilder(Services services) {

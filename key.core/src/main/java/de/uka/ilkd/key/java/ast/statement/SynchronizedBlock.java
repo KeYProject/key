@@ -19,10 +19,14 @@ import de.uka.ilkd.key.logic.op.ProgramVariable;
 import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Synchronized block.
  */
 
+@NullMarked
 public class SynchronizedBlock extends JavaStatement
         implements StatementContainer, ExpressionContainer, ProgramPrefix {
 
@@ -30,7 +34,7 @@ public class SynchronizedBlock extends JavaStatement
      * Expression.
      */
 
-    protected final Expression expression;
+    protected final @Nullable Expression expression;
 
     /**
      * Body.
@@ -38,7 +42,7 @@ public class SynchronizedBlock extends JavaStatement
 
     protected final StatementBlock body;
 
-    private final MethodFrame innerMostMethodFrame;
+    private final @Nullable MethodFrame innerMostMethodFrame;
 
     private final int prefixLength;
 
@@ -51,6 +55,7 @@ public class SynchronizedBlock extends JavaStatement
      *        a statement block.
      */
 
+    @SuppressWarnings("argument.type.incompatible")
     public SynchronizedBlock(StatementBlock body) {
         this.body = body;
         this.expression = null;
@@ -69,7 +74,8 @@ public class SynchronizedBlock extends JavaStatement
      *        a statement block.
      */
 
-    public SynchronizedBlock(Expression e, StatementBlock body) {
+    @SuppressWarnings("argument.type.incompatible")
+    public SynchronizedBlock(@Nullable Expression e, StatementBlock body) {
         expression = e;
         this.body = body;
         ProgramPrefixUtil.ProgramPrefixInfo info = ProgramPrefixUtil.computeEssentials(this);
@@ -85,6 +91,7 @@ public class SynchronizedBlock extends JavaStatement
      *        a list with all children
      */
 
+    @SuppressWarnings("argument.type.incompatible")
     public SynchronizedBlock(ExtList children) {
         super(children);
         expression = children.get(Expression.class);
@@ -96,7 +103,7 @@ public class SynchronizedBlock extends JavaStatement
     }
 
     public SynchronizedBlock(PositionInfo pi, List<Comment> c, Expression expr, StatementBlock body,
-            MethodFrame innerMostMethodFrame, int prefixLength) {
+            @Nullable MethodFrame innerMostMethodFrame, int prefixLength) {
         super(pi, c);
         this.expression = expr;
         this.body = body;
@@ -129,7 +136,7 @@ public class SynchronizedBlock extends JavaStatement
     }
 
     @Override
-    public MethodFrame getInnerMostMethodFrame() {
+    public @Nullable MethodFrame getInnerMostMethodFrame() {
         return innerMostMethodFrame;
     }
 
@@ -191,7 +198,7 @@ public class SynchronizedBlock extends JavaStatement
      * @return the expression.
      */
 
-    public Expression getExpression() {
+    public @Nullable Expression getExpression() {
         return expression;
     }
 

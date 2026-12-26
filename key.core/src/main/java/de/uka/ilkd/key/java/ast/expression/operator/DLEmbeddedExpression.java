@@ -28,7 +28,10 @@ import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
+@NullMarked
 public class DLEmbeddedExpression extends Operator {
     private final JFunction functionSymbol;
 
@@ -66,7 +69,7 @@ public class DLEmbeddedExpression extends Operator {
      * de.uka.ilkd.key.java.reference.ExecutionContext)
      */
     @Override
-    public KeYJavaType getKeYJavaType(Services javaServ, ExecutionContext ec) {
+    public KeYJavaType getKeYJavaType(Services javaServ, @Nullable ExecutionContext ec) {
 
         Sort sort = functionSymbol.sort();
 
@@ -147,7 +150,7 @@ public class DLEmbeddedExpression extends Operator {
         return javaServ.getTypeConverter().getHeapLDT().targetSort();
     }
 
-    private static KeYJavaType getKeYJavaType(Services javaServ, Sort argSort) {
+    private static @Nullable KeYJavaType getKeYJavaType(Services javaServ, Sort argSort) {
         // JavaInfo returns wrong data for sort integer! We need to find it over
         // other paths.
         JavaInfo javaInfo = javaServ.getJavaInfo();

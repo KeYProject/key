@@ -39,7 +39,10 @@ import org.key_project.prover.sequent.Sequent;
 import org.key_project.util.collection.ImmutableList;
 
 import com.github.javaparser.ast.key.KeyTransactionStmt;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
+@NullMarked
 public final class WhileInvariantTransformer {
     /** the outer label that is used to leave the while loop ('l1') */
     private final SchemaVariable outerLabel = SchemaVariableFactory
@@ -68,7 +71,7 @@ public final class WhileInvariantTransformer {
     private JavaNonTerminalProgramElement root;
     private Modality modality;
 
-    private KeYJavaType returnType;
+    private @Nullable KeYJavaType returnType;
 
     public WhileInvariantTransformer() {
     }
@@ -336,7 +339,8 @@ public final class WhileInvariantTransformer {
     }
 
     private JTerm returnCase(TermLabelState termLabelState, ProgramVariable returnFlag,
-            KeYJavaType returnType, ProgramVariable returnExpression, JTerm post, Rule rule,
+            @Nullable KeYJavaType returnType, @Nullable ProgramVariable returnExpression,
+            JTerm post, Rule rule,
             RuleApp ruleApp, Goal goal,
             PosInOccurrence applicationPos, Services services) {
         JavaBlock returnJavaBlock =
@@ -383,8 +387,8 @@ public final class WhileInvariantTransformer {
     private JTerm normalCaseAndContinue(TermLabelState termLabelState, Services services,
             PosInOccurrence applicationPos, Rule rule,
             RuleApp ruleApp, Goal goal,
-            Sequent applicationSequent, JTerm contFlagTerm, JTerm returnFlagTerm,
-            JTerm breakFlagTerm,
+            Sequent applicationSequent, @Nullable JTerm contFlagTerm,
+            @Nullable JTerm returnFlagTerm, @Nullable JTerm breakFlagTerm,
             JTerm excFlagTerm, JTerm inv) {
 
         final TermBuilder TB = services.getTermBuilder();

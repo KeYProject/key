@@ -27,6 +27,9 @@ import de.uka.ilkd.key.util.MiscTools;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableSet;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 
 /**
  * Immutable class.
@@ -34,6 +37,7 @@ import org.key_project.util.collection.ImmutableSet;
  *
  * @author christoph
  */
+@NullMarked
 public class BasicSnippetData {
 
     /**

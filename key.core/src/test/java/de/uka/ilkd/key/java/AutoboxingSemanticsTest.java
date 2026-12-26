@@ -45,6 +45,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * print the recorded output, so the transformation can be compared against Java's own semantics
  * without an external script or data file.
  */
+@SuppressWarnings("initialization.static.field.uninitialized")
 class AutoboxingSemanticsTest {
     private static final String PROVABLE = "PROVABLE";
     private static final String SPLIT = "SPLIT";

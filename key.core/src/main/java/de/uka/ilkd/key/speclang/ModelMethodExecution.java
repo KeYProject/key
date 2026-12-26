@@ -19,21 +19,23 @@ import org.key_project.util.collection.DefaultImmutableSet;
 import org.key_project.util.collection.ImmutableSet;
 import org.key_project.util.collection.Pair;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 public final class ModelMethodExecution extends ClassAxiom {
 
     private final String name;
     private final IObserverFunction target;
     private final KeYJavaType kjt;
-    private final ModifierKind visibility;
+    private final @Nullable ModifierKind visibility;
 
     public ModelMethodExecution(String name, IObserverFunction target, KeYJavaType kjt,
-            ModifierKind visibility) {
+            @Nullable ModifierKind visibility) {
         this(name, null, target, kjt, visibility);
     }
 
-    public ModelMethodExecution(String name, String displayName, IObserverFunction target,
-            KeYJavaType kjt, ModifierKind visibility) {
+    public ModelMethodExecution(String name, @Nullable String displayName, IObserverFunction target,
+            KeYJavaType kjt, @Nullable ModifierKind visibility) {
 
         assert name != null;
         assert kjt != null;
@@ -51,7 +53,7 @@ public final class ModelMethodExecution extends ClassAxiom {
     }
 
     @Override
-    public boolean equals(Object o) {
+    public boolean equals(@Nullable Object o) {
         if (o == null || this.getClass() != o.getClass()) {
             return false;
         }
@@ -106,7 +108,7 @@ public final class ModelMethodExecution extends ClassAxiom {
     }
 
     @Override
-    public ModifierKind getVisibility() {
+    public @Nullable ModifierKind getVisibility() {
         return visibility;
     }
 

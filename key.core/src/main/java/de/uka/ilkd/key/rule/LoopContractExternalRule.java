@@ -36,6 +36,7 @@ import org.key_project.util.collection.ImmutableSet;
 import org.key_project.util.java.ArrayUtil;
 
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  * <p>
@@ -125,8 +126,8 @@ public final class LoopContractExternalRule extends AbstractLoopContractRule
      * @param services services.
      * @return the preconditions.
      */
-    private static JTerm[] createPreconditions(final JTerm selfTerm, final LoopContract contract,
-            final List<LocationVariable> heaps,
+    private static JTerm[] createPreconditions(final @Nullable JTerm selfTerm,
+            final LoopContract contract, final List<LocationVariable> heaps,
             final ImmutableSet<LocationVariable> localInVariables,
             final ConditionsAndClausesBuilder conditionsAndClausesBuilder,
             final Services services) {
@@ -164,7 +165,7 @@ public final class LoopContractExternalRule extends AbstractLoopContractRule
     }
 
     @Override
-    public JTerm getLastFocusTerm() {
+    public @Nullable JTerm getLastFocusTerm() {
         return lastFocusTerm.get();
     }
 
@@ -174,7 +175,7 @@ public final class LoopContractExternalRule extends AbstractLoopContractRule
     }
 
     @Override
-    public Instantiation getLastInstantiation() {
+    public @Nullable Instantiation getLastInstantiation() {
         return lastInstantiation.get();
     }
 
@@ -189,7 +190,7 @@ public final class LoopContractExternalRule extends AbstractLoopContractRule
     }
 
     @Override
-    public LoopContractExternalBuiltInRuleApp<?> createApp(PosInOccurrence pos,
+    public LoopContractExternalBuiltInRuleApp<?> createApp(@Nullable PosInOccurrence pos,
             LogicServices services) {
         return new LoopContractExternalBuiltInRuleApp<>(this, pos);
     }

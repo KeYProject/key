@@ -55,7 +55,8 @@ import org.key_project.prover.sequent.SequentFormula;
 import org.key_project.util.collection.*;
 
 import com.github.javaparser.ast.key.KeyTransactionStmt;
-import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 import static de.uka.ilkd.key.logic.equality.IrrelevantTermLabelsProperty.IRRELEVANT_TERM_LABELS_PROPERTY;
 import static org.key_project.logic.op.Function.FunctionKind.SKOLEM;
@@ -65,6 +66,7 @@ import static org.key_project.logic.op.Function.FunctionKind.SKOLEM;
  *
  * @author wacker, lanzinger
  */
+@NullMarked
 public final class AuxiliaryContractBuilders {
 
     /**
@@ -106,7 +108,7 @@ public final class AuxiliaryContractBuilders {
         /**
          * The subset of variables that have already been declared.
          */
-        private final BlockContract.Variables alreadyDeclared;
+        private final BlockContract.@Nullable Variables alreadyDeclared;
 
         /**
          * Services.
@@ -148,7 +150,7 @@ public final class AuxiliaryContractBuilders {
          */
         public ValidityProgramConstructor(final Iterable<Label> labels, final StatementBlock block,
                 final BlockContract.Variables variables, final ProgramVariable exceptionParameter,
-                final Services services, final BlockContract.Variables alreadyDeclared) {
+                final Services services, final BlockContract.@Nullable Variables alreadyDeclared) {
             this.labels = labels;
             this.block = block;
             this.variables = variables;
@@ -208,6 +210,7 @@ public final class AuxiliaryContractBuilders {
          * Adds a statement that declares the result variable if necessary and set its value to the
          * default for its type.
          */
+        @SuppressWarnings({ "dereference.of.nullable", "NullAway" })
         private void declareResultDefault() {
             if (occursReturnAndIsReturnTypeNotVoid()) {
                 if (alreadyDeclared != null && alreadyDeclared.result != null) {
@@ -311,7 +314,7 @@ public final class AuxiliaryContractBuilders {
         /**
          * The current goal.
          */
-        private final Goal goal;
+        private final @Nullable Goal goal;
 
         /**
          * @see AuxiliaryContract#getPlaceholderVariables()
@@ -328,7 +331,7 @@ public final class AuxiliaryContractBuilders {
          *        the variables are instead added to the {@code services}' namespace.
          * @param placeholderVariables the placeholders from which to create the variables.
          */
-        public VariablesCreatorAndRegistrar(final @NonNull Goal goal,
+        public VariablesCreatorAndRegistrar(final Goal goal,
                 final Variables placeholderVariables) {
             this.goal = goal;
             this.placeholderVariables = placeholderVariables;
@@ -339,7 +342,7 @@ public final class AuxiliaryContractBuilders {
          * @param services services.
          * @param placeholderVariables the placeholders from which to create the variables.
          */
-        public VariablesCreatorAndRegistrar(final @NonNull Services services,
+        public VariablesCreatorAndRegistrar(final Services services,
                 final Variables placeholderVariables) {
             this.goal = null;
             this.placeholderVariables = placeholderVariables;
@@ -366,7 +369,8 @@ public final class AuxiliaryContractBuilders {
          *        will have their remembrance variables replaced by the one created here.
          * @return the registered variables.
          */
-        public Variables createAndRegister(JTerm self, boolean existingPO, ProgramElement pe) {
+        public Variables createAndRegister(@Nullable JTerm self, boolean existingPO,
+                ProgramElement pe) {
             if (existingPO) {
                 // In an existing PO, the outer remembrance vars already exist and refer to the
                 // current method's prestate.
@@ -487,8 +491,8 @@ public final class AuxiliaryContractBuilders {
          * @param placeholderVariable a placeholder variable
          * @return a newly created and registered variable with the same name.
          */
-        private LocationVariable createAndRegisterVariable(
-                final ProgramVariable placeholderVariable) {
+        private @Nullable LocationVariable createAndRegisterVariable(
+                final @Nullable ProgramVariable placeholderVariable) {
             if (placeholderVariable != null) {
                 String newName =
                     services.getTermBuilder().newName(placeholderVariable.name().toString());
@@ -767,7 +771,7 @@ public final class AuxiliaryContractBuilders {
          */
         public ConditionsAndClausesBuilder(final AuxiliaryContract contract,
                 final List<LocationVariable> heaps, final BlockContract.Variables variables,
-                final JTerm self, final Services services) {
+                final @Nullable JTerm self, final Services services) {
             super(services.getTermFactory(), services);
             this.contract = contract;
             this.heaps = heaps;
@@ -1000,6 +1004,7 @@ public final class AuxiliaryContractBuilders {
          *
          * @return the base heap.
          */
+        @SuppressWarnings({ "dereference.of.nullable", "NullAway" })
         private LocationVariable getBaseHeapFunction() {
             return services.getTypeConverter().getHeapLDT().getHeap();
         }
@@ -1061,8 +1066,9 @@ public final class AuxiliaryContractBuilders {
          * @param services services.
          * @return the assumptions for the {@code self} variable.
          */
+        @SuppressWarnings({ "dereference.of.nullable", "NullAway" })
         public JTerm buildSelfConditions(List<LocationVariable> heaps, IProgramMethod pm,
-                KeYJavaType selfKJT, JTerm self, Services services) {
+                KeYJavaType selfKJT, @Nullable JTerm self, Services services) {
             if (self != null && !pm.isConstructor()) {
                 JTerm notNull = not(equals(self, NULL()));
 

@@ -22,11 +22,14 @@ import org.key_project.logic.Name;
 import org.key_project.logic.op.Function;
 import org.key_project.logic.op.UpdateableOperator;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  *
  * @author christoph
  */
+@NullMarked
 public class InfFlowProgVarRenamer extends TermBuilder {
     /** The set of terms on which the renaming should be applied. */
     private final JTerm[] terms;
@@ -88,7 +91,7 @@ public class InfFlowProgVarRenamer extends TermBuilder {
     }
 
 
-    private JTerm renameFormulasWithoutPrograms(JTerm term) {
+    private @Nullable JTerm renameFormulasWithoutPrograms(@Nullable JTerm term) {
         if (term == null) {
             return null;
         }
@@ -198,7 +201,7 @@ public class InfFlowProgVarRenamer extends TermBuilder {
     }
 
 
-    private JTerm applyRenamingsToPrograms(JTerm term,
+    private @Nullable JTerm applyRenamingsToPrograms(@Nullable JTerm term,
             Map<LocationVariable, LocationVariable> progVarReplaceMap) {
 
         if (term == null) {

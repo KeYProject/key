@@ -46,6 +46,10 @@ import de.uka.ilkd.key.taclettranslation.assumptions.TacletSetTranslation;
 
 import org.key_project.logic.Term;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
+@NullMarked
 public class SolverListener implements SolverLauncherListener {
     private ProgressDialog progressDialog;
     private ProgressModel progressModel;
@@ -312,8 +316,7 @@ public class SolverListener implements SolverLauncherListener {
 
     }
 
-
-    private InternSMTProblem getProblem(int col, int row) {
+    private @Nullable InternSMTProblem getProblem(int col, int row) {
         for (InternSMTProblem problem : problems) {
             if (problem.problemIndex == row && problem.solverIndex == col) {
                 return problem;

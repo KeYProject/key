@@ -12,6 +12,8 @@ import java.util.*;
 
 import de.uka.ilkd.key.pp.NotationInfo;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -23,6 +25,7 @@ import org.slf4j.LoggerFactory;
  *
  * @see Settings
  */
+@NullMarked
 public class ProofIndependentSettings {
     private static final Logger LOGGER = LoggerFactory.getLogger(ProofIndependentSettings.class);
 
@@ -80,8 +83,8 @@ public class ProofIndependentSettings {
             saveSettings();
         }
     };
-    private Properties lastReadProperties;
-    private Configuration lastReadConfiguration;
+    private @Nullable Properties lastReadProperties;
+    private @Nullable Configuration lastReadConfiguration;
 
     private ProofIndependentSettings(boolean disregardSettings) {
         this.disregardSettings = disregardSettings;
@@ -99,6 +102,7 @@ public class ProofIndependentSettings {
      * @param filename the file the settings are read from and written to
      * @param disregardSettings whether the file is neither read nor written
      */
+    @SuppressWarnings("method.invocation.invalid")
     ProofIndependentSettings(File filename, boolean disregardSettings) {
         this(disregardSettings);
         this.filename = filename;

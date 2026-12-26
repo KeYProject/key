@@ -20,6 +20,10 @@ import de.uka.ilkd.key.proof.init.ProofOblInput;
 import org.key_project.prover.sequent.PosInOccurrence;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
+@NullMarked
 public class FullInformationFlowAutoPilotMacro extends DoWhileFinallyMacro {
 
     /**
@@ -125,7 +129,8 @@ public class FullInformationFlowAutoPilotMacro extends DoWhileFinallyMacro {
      * no first macro, this is not applicable.
      */
     @Override
-    public boolean canApplyTo(Proof proof, ImmutableList<Goal> goals, PosInOccurrence posInOcc) {
+    public boolean canApplyTo(Proof proof, ImmutableList<Goal> goals,
+            @Nullable PosInOccurrence posInOcc) {
         if (proof == null) {
             return false;
         }

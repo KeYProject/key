@@ -28,6 +28,8 @@ import org.key_project.util.collection.ImmutableSet;
 import org.key_project.util.parsing.Position;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 
 /**
@@ -37,6 +39,7 @@ import org.jspecify.annotations.NonNull;
  * This data is used in
  * {@link de.uka.ilkd.key.speclang.QueryAxiom#getTaclets(ImmutableSet, Services)}.
  */
+@NullMarked
 public final class ProgramMethod extends ObserverFunction
         implements ProgramInLogic, IProgramMethod {
 
@@ -109,7 +112,7 @@ public final class ProgramMethod extends ObserverFunction
      * @see de.uka.ilkd.key.logic.op.IProgramMethod#getParameterType(int)
      */
     @Override
-    public KeYJavaType getParameterType(int i) {
+    public @Nullable KeYJavaType getParameterType(int i) {
         return method.getParameterDeclarationAt(i).getVariableSpecification().getProgramVariable()
                 .getKeYJavaType();
     }
@@ -120,7 +123,7 @@ public final class ProgramMethod extends ObserverFunction
      * @see de.uka.ilkd.key.logic.op.IProgramMethod#getBody()
      */
     @Override
-    public StatementBlock getBody() {
+    public @Nullable StatementBlock getBody() {
         return getMethodDeclaration().getBody();
     }
 
@@ -260,7 +263,7 @@ public final class ProgramMethod extends ObserverFunction
     }
 
     @Override
-    public boolean equals(Object obj) {
+    public boolean equals(@Nullable Object obj) {
         if (!(obj instanceof IProgramMethod ipm)) {
             return false;
         }
@@ -399,7 +402,7 @@ public final class ProgramMethod extends ObserverFunction
      * @see de.uka.ilkd.key.logic.op.IProgramMethod#getThrown()
      */
     @Override
-    public Throws getThrown() {
+    public @Nullable Throws getThrown() {
         return getMethodDeclaration().getThrown();
     }
 
@@ -444,7 +447,7 @@ public final class ProgramMethod extends ObserverFunction
     }
 
     @Override
-    public MatchConditions match(SourceData source, MatchConditions matchCond) {
+    public @Nullable MatchConditions match(SourceData source, MatchConditions matchCond) {
         final ProgramElement src = source.getSource();
         if (src == this) {
             source.next();

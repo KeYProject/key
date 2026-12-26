@@ -12,6 +12,8 @@ import org.key_project.isabelletranslation.IsabelleTranslationSettings;
 import org.key_project.isabelletranslation.gui.controller.IsabelleLauncherProgressDialogMediator;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -19,6 +21,7 @@ import org.slf4j.LoggerFactory;
  * This class allows for the launch of automated proof searches in Isabelle for a list of isabelle
  * problems.
  */
+@NullMarked
 public class IsabelleLauncher implements IsabelleSolverListener {
     private static final Logger LOGGER = LoggerFactory.getLogger(IsabelleLauncher.class);
 
@@ -37,12 +40,12 @@ public class IsabelleLauncher implements IsabelleSolverListener {
      * The thread, that will be called on shutdown of KeY to ensure there are no runaway Isabelle
      * instances or open ThreadPools
      */
-    private Thread shutdownResources;
+    private @Nullable Thread shutdownResources;
 
     /**
      * The ExecutorService used to call the solver instances.
      */
-    private ExecutorService executorService;
+    private @Nullable ExecutorService executorService;
 
     /**
      * The list of currently running solver instances.

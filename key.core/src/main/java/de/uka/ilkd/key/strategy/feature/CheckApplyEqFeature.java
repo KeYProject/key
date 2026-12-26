@@ -18,13 +18,14 @@ import org.key_project.prover.strategy.costbased.feature.BinaryTacletAppFeature;
 import org.key_project.prover.strategy.costbased.feature.Feature;
 import org.key_project.prover.strategy.costbased.feature.StableCost;
 
-import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
+import org.jspecify.annotations.NullMarked;
 
 /**
  * This feature checks that an equation is not applied to itself. This means that the focus of the
  * rule application must not be one side of an equation that is the instantiation of the first
  * if-formula. If the rule application is admissible, zero is returned.
  */
+@NullMarked
 @StableCost
 public class CheckApplyEqFeature extends BinaryTacletAppFeature {
 
@@ -33,7 +34,7 @@ public class CheckApplyEqFeature extends BinaryTacletAppFeature {
     private CheckApplyEqFeature() {}
 
     @Override
-    protected boolean filter(@MonotonicNonNull ITacletApp p_app, PosInOccurrence pos,
+    protected boolean filter(ITacletApp p_app, PosInOccurrence pos,
             ProofGoal<?> goal,
             MutableState mState) {
         assert pos != null : "Need to know the position of " + "the application of the taclet";

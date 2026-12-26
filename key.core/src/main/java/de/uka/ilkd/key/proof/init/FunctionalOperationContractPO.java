@@ -33,6 +33,7 @@ import org.key_project.prover.sequent.Sequent;
 import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 import static de.uka.ilkd.key.java.KeYJavaASTFactory.declare;
@@ -59,13 +60,14 @@ import static de.uka.ilkd.key.java.KeYJavaASTFactory.declare;
  * </pre>
  * </p>
  */
+@NullMarked
 public class FunctionalOperationContractPO extends AbstractOperationPO implements ContractPO {
     public static final Map<Boolean, @NonNull String> TRANSACTION_TAGS =
         new LinkedHashMap<>();
 
     private final FunctionalOperationContract contract;
 
-    protected JTerm mbyAtPre;
+    protected @Nullable JTerm mbyAtPre;
 
     static {
         TRANSACTION_TAGS.put(false, "transaction_inactive");
@@ -177,6 +179,7 @@ public class FunctionalOperationContractPO extends AbstractOperationPO implement
      * {@inheritDoc}
      */
     @Override
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     protected JTerm generateMbyAtPreDef(LocationVariable selfVar,
             ImmutableList<LocationVariable> paramVars, Services services) {
         final JTerm mbyAtPreDef;
@@ -200,6 +203,10 @@ public class FunctionalOperationContractPO extends AbstractOperationPO implement
     /**
      * {@inheritDoc}
      */
+    @SuppressWarnings({
+        "NullAway",
+        "return.type.incompatible",
+        "argument.type.incompatible" })
     @Override
     protected JTerm getPre(List<LocationVariable> modifiableHeaps, LocationVariable selfVar,
             ImmutableList<LocationVariable> paramVars,
@@ -213,6 +220,7 @@ public class FunctionalOperationContractPO extends AbstractOperationPO implement
     /**
      * {@inheritDoc}
      */
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     @Override
     protected JTerm getPost(List<LocationVariable> modifiableHeaps, LocationVariable selfVar,
             ImmutableList<LocationVariable> paramVars, LocationVariable resultVar,
@@ -224,14 +232,16 @@ public class FunctionalOperationContractPO extends AbstractOperationPO implement
     }
 
     @Override
-    protected JTerm getGlobalDefs(LocationVariable heap, JTerm heapTerm, JTerm selfTerm,
-            ImmutableList<JTerm> paramTerms, Services services) {
+    protected @Nullable JTerm getGlobalDefs(LocationVariable heap, JTerm heapTerm,
+            @Nullable JTerm selfTerm, ImmutableList<JTerm> paramTerms, Services services) {
         return contract.getGlobalDefs(heap, heapTerm, selfTerm, paramTerms, services);
     }
 
     /**
      * {@inheritDoc}
      */
+    @SuppressWarnings({ "NullAway", "override.return.invalid",
+        "dereference.of.nullable" })
     @Override
     protected @Nullable JTerm buildFrameClause(List<LocationVariable> modifiableHeaps,
             Map<JTerm, JTerm> heapToAtPre, LocationVariable selfVar,
@@ -278,6 +288,11 @@ public class FunctionalOperationContractPO extends AbstractOperationPO implement
     /**
      * {@inheritDoc}
      */
+    @SuppressWarnings({
+        "NullAway",
+        "return.type.incompatible",
+        "dereference.of.nullable",
+        "argument.type.incompatible" })
     @Override
     protected JTerm buildUpdate(ImmutableList<LocationVariable> paramVars,
             ImmutableList<LocationVariable> formalParamVars,
@@ -322,7 +337,7 @@ public class FunctionalOperationContractPO extends AbstractOperationPO implement
      * {@inheritDoc}
      */
     @Override
-    public JTerm getMbyAtPre() {
+    public @Nullable JTerm getMbyAtPre() {
         return mbyAtPre;
     }
 
@@ -341,7 +356,7 @@ public class FunctionalOperationContractPO extends AbstractOperationPO implement
      * {@inheritDoc}
      */
     @Override
-    public boolean equals(Object o) {
+    public boolean equals(@Nullable Object o) {
         if (o instanceof FunctionalOperationContractPO) {
             return contract.equals(((FunctionalOperationContractPO) o).contract);
         }

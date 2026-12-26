@@ -24,7 +24,8 @@ import de.uka.ilkd.key.java.visitor.Visitor;
 
 import org.key_project.util.ExtList;
 
-import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Then.
@@ -32,6 +33,7 @@ import org.jspecify.annotations.NonNull;
  * @author <TT>AutoDoc</TT>
  */
 
+@NullMarked
 public final class Then extends BranchImp {
     private final Statement body;
 
@@ -57,12 +59,11 @@ public final class Then extends BranchImp {
      * @param stmnt
      *        the statement part of Then.
      */
-    public Then(@NonNull Statement stmnt) {
+    public Then(Statement stmnt) {
         this(null, null, stmnt);
     }
 
 
-    @NonNull
     public SourceElement getFirstElement() {
         return body.getFirstElement();
     }
@@ -72,7 +73,6 @@ public final class Then extends BranchImp {
         return body.getFirstElementIncludingBlocks();
     }
 
-    @NonNull
     public SourceElement getLastElement() {
         return body.getLastElement();
     }
@@ -141,7 +141,7 @@ public final class Then extends BranchImp {
      * The body may be empty (null), to define a fall-through.
      * Attaching an {@link EmptyStatement} would create a single ";".
      */
-    public Statement getBody() {
+    public @Nullable Statement getBody() {
         return body;
     }
 

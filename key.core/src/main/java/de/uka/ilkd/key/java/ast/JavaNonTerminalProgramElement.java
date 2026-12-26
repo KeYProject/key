@@ -11,12 +11,14 @@ import de.uka.ilkd.key.rule.MatchConditions;
 import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
  * Top level implementation of a Java {@link NonTerminalProgramElement}. taken from COMPOST and
  * changed to achieve an immutable structure
  */
+@NullMarked
 public abstract class JavaNonTerminalProgramElement extends JavaProgramElement
         implements NonTerminalProgramElement {
 
@@ -43,7 +45,8 @@ public abstract class JavaNonTerminalProgramElement extends JavaProgramElement
         super(children, pos);
     }
 
-    public JavaNonTerminalProgramElement(PositionInfo pi, List<Comment> comments) {
+    public JavaNonTerminalProgramElement(@Nullable PositionInfo pi,
+            @Nullable List<Comment> comments) {
         super(pi, comments);
     }
 
@@ -67,7 +70,7 @@ public abstract class JavaNonTerminalProgramElement extends JavaProgramElement
     }
 
     @Override
-    public boolean equals(Object o) {
+    public boolean equals(@Nullable Object o) {
         if (o == this) {
             return true;
         }
@@ -105,7 +108,7 @@ public abstract class JavaNonTerminalProgramElement extends JavaProgramElement
     }
 
     @Override
-    public MatchConditions match(SourceData source, MatchConditions matchCond) {
+    public @Nullable MatchConditions match(SourceData source, @Nullable MatchConditions matchCond) {
         final ProgramElement src = source.getSource();
 
         if (src == null) {
@@ -156,8 +159,8 @@ public abstract class JavaNonTerminalProgramElement extends JavaProgramElement
      *        the int denoting the index of the child to start with
      * @return the resulting match conditions or <tt>null</tt> if matching failed
      */
-    protected MatchConditions matchChildren(SourceData source, MatchConditions matchCond,
-            int offset) {
+    protected @Nullable MatchConditions matchChildren(SourceData source,
+            @Nullable MatchConditions matchCond, int offset) {
 
         for (int i = offset, sz = getChildCount(); i < sz; i++) {
             matchCond = getChildAt(i).match(source, matchCond);

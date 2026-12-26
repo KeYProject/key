@@ -12,6 +12,10 @@ import org.key_project.prover.sequent.*;
 import org.key_project.prover.strategy.NewRuleListener;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
+@NullMarked
 public class BuiltInRuleAppIndex {
 
     private final BuiltInRuleIndex index;
@@ -32,7 +36,7 @@ public class BuiltInRuleAppIndex {
     /**
      * returns a list of built-in rules application applicable for the given goal and position
      */
-    public ImmutableList<IBuiltInRuleApp> getBuiltInRule(Goal goal, PosInOccurrence pos) {
+    public ImmutableList<IBuiltInRuleApp> getBuiltInRule(Goal goal, @Nullable PosInOccurrence pos) {
 
         ImmutableList<IBuiltInRuleApp> result = ImmutableList.nil();
 

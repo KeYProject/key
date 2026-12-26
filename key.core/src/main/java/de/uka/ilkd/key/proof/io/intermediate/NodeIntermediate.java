@@ -8,12 +8,16 @@ import java.util.ArrayDeque;
 import java.util.LinkedList;
 import java.util.Queue;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Node in an intermediate proof representation. Responsible for storing information about children
  * of nodes.
  *
  * @author Dominic Scheurer
  */
+@NullMarked
 public abstract class NodeIntermediate {
 
     /**
@@ -43,6 +47,7 @@ public abstract class NodeIntermediate {
     /**
      * @return number of NodeIntermediates in this tree of nodes (including this node)
      */
+    @SuppressWarnings("dereference.of.nullable")
     public int countAllChildren() {
         if (subtreeSize != -1) {
             return subtreeSize;

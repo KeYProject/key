@@ -19,12 +19,16 @@ import de.uka.ilkd.key.java.ast.reference.TypeReferenceContainer;
 import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Type operator.
  *
  * @author <TT>AutoDoc</TT>
  */
 
+@NullMarked
 public abstract class TypeOperator extends Operator implements TypeReferenceContainer {
 
     /**
@@ -115,7 +119,7 @@ public abstract class TypeOperator extends Operator implements TypeReferenceCont
         return typeReference;
     }
 
-    public KeYJavaType getKeYJavaType(Services javaServ, ExecutionContext ec) {
+    public KeYJavaType getKeYJavaType(Services javaServ, @Nullable ExecutionContext ec) {
         return getKeYJavaType(javaServ);
     }
 

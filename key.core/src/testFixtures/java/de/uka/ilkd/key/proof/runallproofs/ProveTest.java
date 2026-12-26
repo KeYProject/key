@@ -29,6 +29,7 @@ import de.uka.ilkd.key.settings.ProofSettings;
 import org.key_project.logic.Name;
 import org.key_project.util.collection.Pair;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Assertions;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -61,7 +62,7 @@ public class ProveTest {
     protected String tempDir = "/tmp";
     protected String globalSettings = "";
     protected String localSettings = "";
-    private StatisticsFile statistics;
+    private @Nullable StatisticsFile statistics;
 
     protected void assertProvability(String file) throws Exception {
         runKey(file, TestProperty.PROVABLE);
@@ -290,7 +291,7 @@ public class ProveTest {
         }
     }
 
-    protected StatisticsFile getStatisticsFile() throws IOException {
+    protected @Nullable StatisticsFile getStatisticsFile() throws IOException {
         if (!statisticsFile.isEmpty()) {
             if (statistics == null) {
                 // Always give each JVM its own statistics file

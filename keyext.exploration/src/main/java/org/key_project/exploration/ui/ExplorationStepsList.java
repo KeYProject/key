@@ -26,6 +26,7 @@ import org.key_project.exploration.Icons;
 
 import bibliothek.gui.dock.common.action.CAction;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -34,6 +35,7 @@ import org.jspecify.annotations.Nullable;
  * @author Sarah Grebing
  */
 @HelpInfo(path = "/Using Key/Exploration/")
+@NullMarked
 public class ExplorationStepsList extends JPanel implements TabPanel {
     private final JLabel hasExplorationSteps = new JLabel();
     private final PruneExplorationAction actionPruneExploration = new PruneExplorationAction();
@@ -51,7 +53,7 @@ public class ExplorationStepsList extends JPanel implements TabPanel {
         treeExploration.setSelectionPath(selectionPath);
     };
 
-    private transient Proof currentProof;
+    private transient @Nullable Proof currentProof;
     private boolean enabled;
 
 
@@ -85,7 +87,7 @@ public class ExplorationStepsList extends JPanel implements TabPanel {
         }
     }
 
-    public Proof getProof() { return currentProof; }
+    public @Nullable Proof getProof() { return currentProof; }
 
     private void createModel(@Nullable Proof model) {
         listModelExploration.clear();
@@ -288,8 +290,8 @@ public class ExplorationStepsList extends JPanel implements TabPanel {
 
     private static class MyCellRenderer extends DefaultListCellRenderer {
         @Override
-        public Component getListCellRendererComponent(JList<?> list, Object value, int index,
-                boolean isSelected, boolean cellHasFocus) {
+        public Component getListCellRendererComponent(JList<?> list, @Nullable Object value,
+                int index, boolean isSelected, boolean cellHasFocus) {
             JLabel lbl = (JLabel) super.getListCellRendererComponent(list, value, index, isSelected,
                 cellHasFocus);
             Node n = (Node) value;
@@ -305,8 +307,8 @@ public class ExplorationStepsList extends JPanel implements TabPanel {
 
     private static class MyTreeCellRenderer extends DefaultTreeCellRenderer {
         @Override
-        public Component getTreeCellRendererComponent(JTree tree, Object value, boolean sel,
-                boolean expanded, boolean leaf, int row, boolean hasFocus) {
+        public Component getTreeCellRendererComponent(JTree tree, @Nullable Object value,
+                boolean sel, boolean expanded, boolean leaf, int row, boolean hasFocus) {
             JLabel lbl = (JLabel) super.getTreeCellRendererComponent(tree, value, sel, expanded,
                 leaf, row, hasFocus);
             MyTreeNode n = (MyTreeNode) value;

@@ -24,6 +24,9 @@ import org.key_project.prover.sequent.SequentFormula;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.parsing.Position;
 
+import org.jspecify.annotations.NullMarked;
+
+@NullMarked
 public class TacletInstantiationModel {
 
     private static final TacletAssumesModel[] EMPTY_IF_CHOICES = new TacletAssumesModel[0];
@@ -65,6 +68,8 @@ public class TacletInstantiationModel {
      * @param scm
      * @param goal
      */
+    @SuppressWarnings({ "method.invocation.invalid",
+        "initialization.fields.uninitialized" })
     public TacletInstantiationModel(TacletApp app, Sequent seq, NamespaceSet nss, AbbrevMap scm,
             Goal goal) {
         this.app = app;
@@ -220,6 +225,7 @@ public class TacletInstantiationModel {
      * the prefix of the Taclet.
      *
      */
+    @SuppressWarnings({ "NullAway", "assignment.type.incompatible" })
     public void prepareUnmatchedInstantiation() {
         app = app.prepareUserInstantiation(services);
     }

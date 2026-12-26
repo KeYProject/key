@@ -12,16 +12,20 @@ import de.uka.ilkd.key.java.visitor.Visitor;
 
 import org.key_project.util.ExtList;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Finally.
  *
  */
+@NullMarked
 public class Finally extends BranchImp {
 
     /**
      * Body.
      */
-    protected final StatementBlock body;
+    protected final @Nullable StatementBlock body;
 
     /**
      * Finally.
@@ -115,7 +119,7 @@ public class Finally extends BranchImp {
      *
      * @return the statement.
      */
-    public StatementBlock getBody() {
+    public @Nullable StatementBlock getBody() {
         return body;
     }
 

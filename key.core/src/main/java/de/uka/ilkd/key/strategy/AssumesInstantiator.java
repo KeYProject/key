@@ -27,15 +27,19 @@ import org.key_project.prover.sequent.SequentFormula;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * This class implements custom instantiation of if-formulas.
  */
+@NullMarked
 public class AssumesInstantiator {
     private final Goal goal;
     private final AssumesInstantiationCache ifInstCache;
 
-    private ImmutableListArray<AssumesFormulaInstantiation> allAntecFormulas;
-    private ImmutableListArray<AssumesFormulaInstantiation> allSuccFormulas;
+    private @Nullable ImmutableListArray<AssumesFormulaInstantiation> allAntecFormulas;
+    private @Nullable ImmutableListArray<AssumesFormulaInstantiation> allSuccFormulas;
 
     private ImmutableList<NoPosTacletApp> results = ImmutableList.nil();
 
@@ -48,7 +52,7 @@ public class AssumesInstantiator {
             goal.proof().getServices().getCaches().getIfInstantiationCache().getCache(goal.node());
     }
 
-    private void addResult(NoPosTacletApp app) {
+    private void addResult(@Nullable NoPosTacletApp app) {
         if (app == null) {
             return;
         }
@@ -98,7 +102,8 @@ public class AssumesInstantiator {
      * @return a list of potential if-formula instantiations (analogously to
      *         <code>IfFormulaInstSeq.createList</code>)
      */
-    private ImmutableList<AssumesFormulaInstantiation> getSequentFormulas(boolean p_antec,
+    private @Nullable ImmutableList<AssumesFormulaInstantiation> getSequentFormulas(
+            boolean p_antec,
             boolean p_all) {
         if (p_all) {
             return getAllSequentFormulas(p_antec);
@@ -191,7 +196,8 @@ public class AssumesInstantiator {
     }
 
 
-    private ImmutableList<AssumesFormulaInstantiation> getAllSequentFormulas(boolean p_antec) {
+    private @Nullable ImmutableList<AssumesFormulaInstantiation> getAllSequentFormulas(
+            boolean p_antec) {
         return p_antec ? allAntecFormulas : allSuccFormulas;
     }
 
@@ -207,7 +213,7 @@ public class AssumesInstantiator {
      */
     private void findIfFormulaInstantiationsHelp(
             ImmutableList<SequentFormula> p_ifSeqTail,
-            ImmutableList<SequentFormula> p_ifSeqTail2nd,
+            @Nullable ImmutableList<SequentFormula> p_ifSeqTail2nd,
             ImmutableList<AssumesFormulaInstantiation> p_alreadyMatched,
             MatchConditions p_matchCond, boolean p_alreadyMatchedNewFor) {
 

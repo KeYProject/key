@@ -28,6 +28,9 @@ import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableSet;
 import org.key_project.util.java.MapUtil;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Default implementation of {@link BlockContract}.
  *
@@ -35,13 +38,14 @@ import org.key_project.util.java.MapUtil;
  *
  * @author wacker, lanzinger
  */
+@NullMarked
 public final class BlockContractImpl extends AbstractAuxiliaryContractImpl
         implements BlockContract {
 
     /**
      * @see #toLoopContract()
      */
-    private LoopContract loopContract = null;
+    private @Nullable LoopContract loopContract = null;
 
     /**
      * @param baseName the base name.
@@ -66,12 +70,12 @@ public final class BlockContractImpl extends AbstractAuxiliaryContractImpl
             final List<Label> labels, final IProgramMethod method,
             final JModality.JavaModalityKind modalityKind,
             final Map<LocationVariable, JTerm> preconditions,
-            final Map<LocationVariable, JTerm> freePreconditions, final JTerm measuredBy,
+            final Map<LocationVariable, JTerm> freePreconditions, final @Nullable JTerm measuredBy,
             final Map<LocationVariable, JTerm> postconditions,
             final Map<LocationVariable, JTerm> freePostconditions,
             final Map<LocationVariable, JTerm> modifiableClauses,
             final Map<LocationVariable, JTerm> freeModifiableClauses,
-            final ImmutableList<InfFlowSpec> infFlowSpecs, final Variables variables,
+            final @Nullable ImmutableList<InfFlowSpec> infFlowSpecs, final Variables variables,
             final boolean transactionApplicable, final Map<LocationVariable, Boolean> hasModifiable,
             final Map<LocationVariable, Boolean> hasFreeModifiable,
             ImmutableSet<FunctionalAuxiliaryContract<?>> functionalContracts) {
@@ -98,7 +102,7 @@ public final class BlockContractImpl extends AbstractAuxiliaryContractImpl
      * @param loopContract the loop contract from which this block contract was created.
      * @see #toLoopContract()
      */
-    void setLoopContract(LoopContract loopContract) {
+    void setLoopContract(@Nullable LoopContract loopContract) {
         if (this.loopContract != null) {
             throw new IllegalStateException();
         }
@@ -107,7 +111,7 @@ public final class BlockContractImpl extends AbstractAuxiliaryContractImpl
     }
 
     @Override
-    public LoopContract toLoopContract() {
+    public @Nullable LoopContract toLoopContract() {
         return loopContract;
     }
 
@@ -178,8 +182,9 @@ public final class BlockContractImpl extends AbstractAuxiliaryContractImpl
             final Map<LocationVariable, JTerm> newFreePostconditions,
             final Map<LocationVariable, JTerm> newModifiableClauses,
             final Map<LocationVariable, JTerm> newFreeModifiableClauses,
-            final ImmutableList<InfFlowSpec> newinfFlowSpecs, final Variables newVariables,
-            JTerm newMeasuredBy) {
+            final @Nullable ImmutableList<InfFlowSpec> newinfFlowSpecs,
+            final Variables newVariables,
+            @Nullable JTerm newMeasuredBy) {
         BlockContractImpl result = new BlockContractImpl(baseName, newBlock, labels, method,
             modalityKind, newPreconditions, newFreePreconditions, newMeasuredBy, newPostconditions,
             newFreePostconditions, newModifiableClauses, newFreeModifiableClauses, newinfFlowSpecs,
@@ -256,7 +261,7 @@ public final class BlockContractImpl extends AbstractAuxiliaryContractImpl
         public Creator(String baseName, StatementBlock block, List<Label> labels,
                 IProgramMethod method, Behavior behavior, Variables variables,
                 Map<LocationVariable, JTerm> requires, Map<LocationVariable, JTerm> requiresFree,
-                JTerm measuredBy, Map<LocationVariable, JTerm> ensures,
+                @Nullable JTerm measuredBy, Map<LocationVariable, JTerm> ensures,
                 Map<LocationVariable, JTerm> ensuresFree, ImmutableList<InfFlowSpec> infFlowSpecs,
                 Map<Label, JTerm> breaks, Map<Label, JTerm> continues, JTerm returns, JTerm signals,
                 JTerm signalsOnly, JTerm diverges, Map<LocationVariable, JTerm> modifiables,
@@ -271,10 +276,11 @@ public final class BlockContractImpl extends AbstractAuxiliaryContractImpl
         }
 
         @Override
-        protected BlockContract build(String baseName, StatementBlock block, List<Label> labels,
+        protected BlockContract build(String baseName, @Nullable StatementBlock block,
+                List<Label> labels,
                 IProgramMethod method, JModality.JavaModalityKind modalityKind,
                 Map<LocationVariable, JTerm> preconditions,
-                Map<LocationVariable, JTerm> freePreconditions, JTerm measuredBy,
+                Map<LocationVariable, JTerm> freePreconditions, @Nullable JTerm measuredBy,
                 Map<LocationVariable, JTerm> postconditions,
                 Map<LocationVariable, JTerm> freePostconditions,
                 Map<LocationVariable, JTerm> modifiableClauses,

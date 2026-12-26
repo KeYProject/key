@@ -8,10 +8,12 @@ import java.awt.*;
 import javax.swing.*;
 import javax.swing.border.EtchedBorder;
 
+import org.jspecify.annotations.NullMarked;
 
 /**
  * A traffic light: It can be either green or red.
  */
+@NullMarked
 class TrafficLight extends JPanel {
     private static final Color VALID_COLOR = Color.GREEN;
     private static final Color INVALID_COLOR = Color.RED;

@@ -14,18 +14,22 @@ import de.uka.ilkd.key.java.visitor.Visitor;
 
 import org.key_project.util.ExtList;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * A reference to the current object. "this" can be prefixed by a type reference (to resolve
  * ambiguities with inner classes).
  */
 
+@NullMarked
 public class ThisReference extends JavaNonTerminalProgramElement
         implements Reference, Expression, ReferencePrefix, ReferenceSuffix, TypeReferenceContainer {
 
     /**
      * Prefix.
      */
-    private final ReferencePrefix prefix;
+    private final @Nullable ReferencePrefix prefix;
 
 
     /**
@@ -57,7 +61,7 @@ public class ThisReference extends JavaNonTerminalProgramElement
         prefix = children.get(TypeReference.class);
     }
 
-    public ThisReference(PositionInfo pi, List<Comment> c, ReferencePrefix o) {
+    public ThisReference(PositionInfo pi, List<Comment> c, @Nullable ReferencePrefix o) {
         super(pi, c);
         prefix = o;
     }
@@ -108,7 +112,7 @@ public class ThisReference extends JavaNonTerminalProgramElement
      *
      * @return the reference prefix.
      */
-    public ReferencePrefix getReferencePrefix() {
+    public @Nullable ReferencePrefix getReferencePrefix() {
         return prefix;
     }
 

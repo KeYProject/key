@@ -21,6 +21,7 @@ import de.uka.ilkd.key.java.ast.declaration.MethodDeclaration;
 import de.uka.ilkd.key.java.ast.declaration.TypeDeclaration;
 import de.uka.ilkd.key.logic.op.IProgramMethod;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
 import org.junit.jupiter.api.io.TempDir;
@@ -33,6 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * consists of its modifiers and its members in order, with their access, types and bodies;
  * ghost and model members and the initialization of ghost fields are JML.
  */
+@SuppressWarnings("initialization.field.uninitialized")
 class JmlFileModelInvarianceTest {
     @TempDir
     Path copies;
@@ -75,7 +77,7 @@ class JmlFileModelInvarianceTest {
      * Returns KeY's model of the program of a problem, or {@code null} if the problem does not
      * load.
      */
-    private static String model(Path folder) throws Exception {
+    private static @Nullable String model(Path folder) throws Exception {
         KeYEnvironment<?> env;
         try {
             env = KeYEnvironment.load(folder.resolve("problem.key"), null, null, null);

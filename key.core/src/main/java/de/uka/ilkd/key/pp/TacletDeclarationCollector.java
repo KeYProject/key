@@ -35,6 +35,8 @@ import org.key_project.prover.rules.conditions.NewDependingOn;
 import org.key_project.prover.rules.conditions.NotFreeIn;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * Collects the declarations needed to print a taclet in parseable KeY rule syntax.
  *
@@ -201,7 +203,7 @@ public final class TacletDeclarationCollector {
         }
     }
 
-    private static void collectSchemaVarsFromObject(Object object,
+    private static void collectSchemaVarsFromObject(@Nullable Object object,
             Set<SchemaVariable> result) {
         collectSchemaVarsFromObject(object, result,
             Collections.newSetFromMap(new IdentityHashMap<>()));
@@ -256,7 +258,7 @@ public final class TacletDeclarationCollector {
         }
     }
 
-    private static void collectGenericSortsFromObject(Object object,
+    private static void collectGenericSortsFromObject(@Nullable Object object,
             Set<GenericSort> result) {
         collectGenericSortsFromObject(object, result,
             Collections.newSetFromMap(new IdentityHashMap<>()));

@@ -14,10 +14,14 @@ import de.uka.ilkd.key.gui.fonticons.IconFactory;
 import de.uka.ilkd.key.gui.notification.events.GeneralFailureEvent;
 import de.uka.ilkd.key.proof.Node;
 import de.uka.ilkd.key.proof.Proof;
+import de.uka.ilkd.key.proof.mgt.ProofEnvironment;
+
+import org.jspecify.annotations.NullMarked;
 
 /**
  * Shows the proof management dialog
  */
+@NullMarked
 public final class ProofManagementAction extends MainWindowAction {
 
     /**

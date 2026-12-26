@@ -13,11 +13,15 @@ import org.key_project.logic.SyntaxElement;
 import org.key_project.logic.op.Function;
 import org.key_project.logic.op.sv.SchemaVariable;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 
 /**
  * This variable condition checks if given two terms s, t both terms have a different unique symbol
  * as top level operator
  */
+@NullMarked
 public final class DifferentFields extends VariableConditionAdapter {
 
     private final SchemaVariable var1, var2;
@@ -28,7 +32,8 @@ public final class DifferentFields extends VariableConditionAdapter {
     }
 
     @Override
-    public boolean check(SchemaVariable var, SyntaxElement instCandidate, SVInstantiations instMap,
+    public boolean check(@Nullable SchemaVariable var, @Nullable SyntaxElement instCandidate,
+            SVInstantiations instMap,
             Services services) {
 
         if (var == var1) {

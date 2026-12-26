@@ -32,6 +32,7 @@ import org.key_project.util.collection.ImmutableSet;
 import org.antlr.v4.runtime.CharStream;
 import org.antlr.v4.runtime.ParserRuleContext;
 import org.antlr.v4.runtime.Token;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 
@@ -39,8 +40,9 @@ import org.jspecify.annotations.Nullable;
  * Represents an input from a .key user problem file producing an environment as well as a proof
  * obligation.
  */
+@NullMarked
 public final class KeYUserProblemFile extends KeYFile implements ProofOblInput {
-    private Sequent problem = null;
+    private @Nullable Sequent problem = null;
 
     // -------------------------------------------------------------------------
     // constructors
@@ -56,7 +58,8 @@ public final class KeYUserProblemFile extends KeYFile implements ProofOblInput {
      * @param monitor the possibly <tt>null</tt> monitor for progress
      * @param profile the KeY profile under which to load
      */
-    public KeYUserProblemFile(String name, Path file, ProgressMonitor monitor, Profile profile) {
+    public KeYUserProblemFile(String name, Path file, @Nullable ProgressMonitor monitor,
+            Profile profile) {
         this(name, file, monitor, profile, false);
     }
 
@@ -69,8 +72,8 @@ public final class KeYUserProblemFile extends KeYFile implements ProofOblInput {
      * @param profile the KeY profile under which to load
      * @param compressed {@code true} iff the file is compressed
      */
-    public KeYUserProblemFile(String name, Path file, ProgressMonitor monitor, Profile profile,
-            boolean compressed) {
+    public KeYUserProblemFile(String name, Path file, @Nullable ProgressMonitor monitor,
+            Profile profile, boolean compressed) {
         super(name, file, monitor, profile, compressed);
     }
 
@@ -84,8 +87,8 @@ public final class KeYUserProblemFile extends KeYFile implements ProofOblInput {
      * @param profile the KeY profile under which to load
      * @param compressed {@code true} iff the file is compressed
      */
-    public KeYUserProblemFile(String name, Path file, FileRepo fileRepo, ProgressMonitor monitor,
-            Profile profile, boolean compressed) {
+    public KeYUserProblemFile(String name, Path file, FileRepo fileRepo,
+            @Nullable ProgressMonitor monitor, @Nullable Profile profile, boolean compressed) {
         super(name, file, fileRepo, monitor, profile, compressed);
     }
 
@@ -94,6 +97,7 @@ public final class KeYUserProblemFile extends KeYFile implements ProofOblInput {
     // -------------------------------------------------------------------------
 
     @Override
+    @SuppressWarnings("dereference.of.nullable")
     public ImmutableSet<PositionedString> read() throws ProofInputException {
         if (initConfig == null) {
             throw new IllegalStateException("InitConfig not set.");
@@ -157,16 +161,17 @@ public final class KeYUserProblemFile extends KeYFile implements ProofOblInput {
     }
 
     @Override
-    public String chooseContract() {
+    public @Nullable String chooseContract() {
         return getProblemFinder().getChooseContract();
     }
 
     @Override
-    public Configuration getProofObligation() {
+    public @Nullable Configuration getProofObligation() {
         return getProblemFinder().getProofObligation();
     }
 
     @Override
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public ProofAggregate getPO() {
         assert problem != null;
         String name = name();
@@ -222,7 +227,7 @@ public final class KeYUserProblemFile extends KeYFile implements ProofOblInput {
 
 
     @Override
-    public boolean equals(Object o) {
+    public boolean equals(@Nullable Object o) {
         if (o == null || o.getClass() != this.getClass()) {
             return false;
         }
@@ -267,7 +272,7 @@ public final class KeYUserProblemFile extends KeYFile implements ProofOblInput {
      * @return The {@link Profile} defined by the file to load or {@code null} if no {@link Profile}
      *         is defined by the file.
      */
-    private Profile readProfileFromFile() {
+    private @Nullable Profile readProfileFromFile() {
         ProblemInformation pi = getProblemInformation();
         String profileName = pi.getProfile();
         if (profileName != null && !profileName.isEmpty()) {
@@ -287,7 +292,7 @@ public final class KeYUserProblemFile extends KeYFile implements ProofOblInput {
      * {@inheritDoc}
      */
     @Override
-    public KeYJavaType getContainerType() {
+    public @Nullable KeYJavaType getContainerType() {
         return null;
     }
 }

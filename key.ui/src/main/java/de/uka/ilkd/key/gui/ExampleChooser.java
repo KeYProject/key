@@ -27,6 +27,7 @@ import de.uka.ilkd.key.settings.ViewSettings;
 
 import org.key_project.util.java.IOUtil;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -35,6 +36,7 @@ import org.slf4j.LoggerFactory;
  * Dialog to choose an example to load.
  * May be opened automatically when KeY starts.
  */
+@NullMarked
 public final class ExampleChooser extends JDialog {
     /**
      * This path is also accessed by the Eclipse integration of KeY to find the right examples.
@@ -52,7 +54,7 @@ public final class ExampleChooser extends JDialog {
     /**
      * This class is a singleton class and this its only instance.
      */
-    private static ExampleChooser instance;
+    private static @Nullable ExampleChooser instance;
 
     private final JTree exampleList;
     private final JButton loadButton;
@@ -63,13 +65,12 @@ public final class ExampleChooser extends JDialog {
     /**
      * The result value of the dialog. <code>null</code> if nothing to be loaded
      */
-    private Path fileToLoad = null;
+    private @Nullable Path fileToLoad = null;
 
     /**
      * The currently selected example. <code>null</code> if none selected
      */
-    private Example selectedExample;
-
+    private @Nullable Example selectedExample;
 
     // -------------------------------------------------------------------------
     // constructors
@@ -269,7 +270,7 @@ public final class ExampleChooser extends JDialog {
      * Shows the dialog, using the passed examples directory. If null is passed, tries to find
      * examples directory on its own.
      */
-    public static @Nullable Path showInstance(Path examplesDirString) {
+    public static @Nullable Path showInstance(@Nullable Path examplesDirString) {
         // get examples directory
         Path examplesDir;
         if (examplesDirString == null) {

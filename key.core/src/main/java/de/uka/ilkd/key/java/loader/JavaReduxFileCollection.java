@@ -23,6 +23,7 @@ import de.uka.ilkd.key.proof.io.consistency.FileRepo;
 import de.uka.ilkd.key.util.FileCollection;
 import de.uka.ilkd.key.util.KeYResourceManager;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -40,6 +41,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @author mulbrich
  */
+@NullMarked
 public class JavaReduxFileCollection implements FileCollection {
 
     /**
@@ -101,7 +103,7 @@ public class JavaReduxFileCollection implements FileCollection {
      * <p>
      * This class only supports walker for a single file type: .java
      */
-    public Walker createWalker(String extension) throws IOException {
+    public Walker createWalker(@Nullable String extension) throws IOException {
         if (!".java".equals(extension)) {
             throw new IllegalStateException("This collection can only list .java files");
         }
@@ -115,7 +117,7 @@ public class JavaReduxFileCollection implements FileCollection {
      * <p>
      * This class only supports walker for a single file type: .java
      */
-    public Walker createWalker(String[] extensions) throws IOException {
+    public Walker createWalker(@Nullable String[] extensions) throws IOException {
         if (extensions == null || extensions.length < 1 || !".java".equals(extensions[0])) {
             throw new IllegalStateException("This collection can only list .java files");
         }
@@ -151,12 +153,12 @@ public class JavaReduxFileCollection implements FileCollection {
         /**
          * The currently open resource. null before the first step and after the last step.
          */
-        private String current = null;
+        private @Nullable String current = null;
 
         /**
          * The URL of the current resource.
          */
-        private URL currentURL = null;
+        private @Nullable URL currentURL = null;
 
 
         private Walker(Iterator<String> iterator) {
@@ -190,6 +192,7 @@ public class JavaReduxFileCollection implements FileCollection {
         }
 
         @Override
+        @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
         public Path getCurrentLocation() {
             try {
                 return Path.of(currentURL.toURI());
@@ -217,7 +220,7 @@ public class JavaReduxFileCollection implements FileCollection {
         }
 
         @Override
-        public String getRelativeLocation() {
+        public @Nullable String getRelativeLocation() {
             return null;
         }
     }

@@ -49,6 +49,7 @@ import org.key_project.util.parsing.Location;
 
 import org.antlr.v4.runtime.ParserRuleContext;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -76,6 +77,7 @@ import org.slf4j.LoggerFactory;
  * @author Mattias Ulbrich
  */
 
+@NullMarked
 public class ApplyScriptsMacro extends AbstractProofMacro {
     private static final Logger LOGGER = LoggerFactory.getLogger(ApplyScriptsMacro.class);
     public static final Property<Map<LocationVariable, JFunction>> USER_DATA_JML_OBTAIN_VAR_MAP =
@@ -83,7 +85,7 @@ public class ApplyScriptsMacro extends AbstractProofMacro {
 
     private final @Nullable ProofMacro fallBackMacro;
 
-    public ApplyScriptsMacro(ProofMacro fallBackMacro) {
+    public ApplyScriptsMacro(@Nullable ProofMacro fallBackMacro) {
         this.fallBackMacro = fallBackMacro;
     }
 
@@ -93,7 +95,7 @@ public class ApplyScriptsMacro extends AbstractProofMacro {
     }
 
     @Override
-    public String getCategory() {
+    public @Nullable String getCategory() {
         return null;
     }
 
@@ -104,7 +106,7 @@ public class ApplyScriptsMacro extends AbstractProofMacro {
 
     @Override
     public boolean canApplyTo(Proof proof, ImmutableList<@NonNull Goal> goals,
-            PosInOccurrence posInOcc) {
+            @Nullable PosInOccurrence posInOcc) {
         return fallBackMacro != null && fallBackMacro.canApplyTo(proof, goals, posInOcc)
                 || goals.exists(g -> getJmlAssert(g.node()) != null);
     }
@@ -214,8 +216,10 @@ public class ApplyScriptsMacro extends AbstractProofMacro {
     }
 
     @Override
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public ProofMacroFinishedInfo applyTo(UserInterfaceControl uic, Proof proof,
-            ImmutableList<Goal> goals, PosInOccurrence posInOcc, ProverTaskListener listener)
+            ImmutableList<Goal> goals, @Nullable PosInOccurrence posInOcc,
+            @Nullable ProverTaskListener listener)
             throws Exception {
         ArrayList<Goal> laterGoals = new ArrayList<>(goals.size());
         for (Goal goal : goals) {
@@ -321,9 +325,9 @@ public class ApplyScriptsMacro extends AbstractProofMacro {
 
     }
 
-    private Map<LocationVariable, JFunction> makeObtainVarMap(
+    private Map<LocationVariable, @Nullable JFunction> makeObtainVarMap(
             ImmutableList<LocationVariable> locationVariables) {
-        HashMap<LocationVariable, JFunction> result = new LinkedHashMap<>();
+        HashMap<LocationVariable, @Nullable JFunction> result = new LinkedHashMap<>();
         for (LocationVariable lv : locationVariables) {
             result.put(lv, null);
         }

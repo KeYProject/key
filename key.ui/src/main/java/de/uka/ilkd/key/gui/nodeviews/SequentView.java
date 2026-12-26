@@ -38,6 +38,7 @@ import org.key_project.prover.sequent.Sequent;
 import org.key_project.prover.sequent.SequentFormula;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -45,6 +46,7 @@ import org.slf4j.LoggerFactory;
 /*
  * Parent class of CurrentGoalView and InnerNodeView.
  */
+@NullMarked
 public abstract class SequentView extends JEditorPane {
     private static final Logger LOGGER = LoggerFactory.getLogger(SequentView.class);
 
@@ -92,7 +94,7 @@ public abstract class SequentView extends JEditorPane {
 
     private final MainWindow mainWindow;
 
-    private final Cached<String, Void> setTextCache;
+    private final Cached<String, @Nullable Void> setTextCache;
 
     public MainWindow getMainWindow() {
         return mainWindow;
@@ -120,7 +122,7 @@ public abstract class SequentView extends JEditorPane {
 
     private final ConfigChangeListener configChangeListener;
     protected SequentPrintFilter filter;
-    private SequentViewLogicPrinter printer;
+    private @Nullable SequentViewLogicPrinter printer;
     public boolean refreshHighlightning = true;
 
     // the default tag of the highlight
@@ -280,7 +282,7 @@ public abstract class SequentView extends JEditorPane {
      * @param range the Range to be highlighted
      * @param highlighter the Object painting the highlight
      */
-    public void paintHighlight(Range range, Object highlighter) {
+    public void paintHighlight(@Nullable Range range, Object highlighter) {
         try {
             if (range != null) {
                 getHighlighter().changeHighlight(highlighter, range.start(), range.end());
@@ -348,7 +350,7 @@ public abstract class SequentView extends JEditorPane {
     /**
      * Get the PosInSequent object for the last observed and highlighted mouse position.
      */
-    public PosInSequent getLastPosInSequent() {
+    public @Nullable PosInSequent getLastPosInSequent() {
         if (lastMousePosition.equals(OUTSIDE_MOUSE_POSITION)) {
             // point to toplevel if mouse was outside.
             return PosInSequent.createSequentPos();
@@ -367,7 +369,7 @@ public abstract class SequentView extends JEditorPane {
     /**
      * Get a PosInSequent object for a given coordinate of the displayed sequent.
      */
-    protected synchronized @Nullable PosInSequent getPosInSequent(Point p) {
+    protected synchronized @Nullable PosInSequent getPosInSequent(@Nullable Point p) {
         String seqText = getText();
         if (seqText != null && !seqText.isEmpty()) {
             final InitialPositionTable initialPositionTable = getInitialPositionTable();
@@ -384,7 +386,7 @@ public abstract class SequentView extends JEditorPane {
      *
      * @return The LogicPrinter that is used.
      */
-    public SequentViewLogicPrinter getLogicPrinter() {
+    public @Nullable SequentViewLogicPrinter getLogicPrinter() {
         return printer;
     }
 
@@ -401,7 +403,7 @@ public abstract class SequentView extends JEditorPane {
         printer = p;
     }
 
-    public String getHighlightedText(PosInSequent pos) {
+    public String getHighlightedText(@Nullable PosInSequent pos) {
         if (pos == null) {
             return "";
         }
@@ -518,7 +520,7 @@ public abstract class SequentView extends JEditorPane {
     /**
      * Get the character range to be highlighted for the given coordinate in the displayed sequent.
      */
-    synchronized Range getHighlightRange(Point p) {
+    synchronized @Nullable Range getHighlightRange(Point p) {
         String seqText = getText();
         if (seqText.length() > 0) {
             int characterIndex = correctedViewToModel(p);
@@ -553,7 +555,7 @@ public abstract class SequentView extends JEditorPane {
      * Get the character range to be highlighted for the first statement in a java block at the
      * given coordinate in the displayed sequent. Returns null if there is no java block there.
      */
-    protected synchronized Range getFirstStatementRange(Point p) {
+    protected synchronized @Nullable Range getFirstStatementRange(Point p) {
         if (getDocument().getLength() > 0) {
             int characterIndex = correctedViewToModel(p);
             Range result =
@@ -583,6 +585,7 @@ public abstract class SequentView extends JEditorPane {
         }
     }
 
+    @Nullable
     Range getUserSelectionHighlightRange() {
         return userSelectionHighlightRange;
     }
@@ -654,7 +657,7 @@ public abstract class SequentView extends JEditorPane {
      * @see #setUserSelectionHighlight(Point)
      * @see #removeUserSelectionHighlight()
      */
-    protected boolean isInUserSelectionHighlight(Point point) {
+    protected boolean isInUserSelectionHighlight(@Nullable Point point) {
         return point == null && userSelectionHighlightRange == null
                 || point != null && userSelectionHighlightRange != null
                         && Objects.equals(userSelectionHighlightRange, getHighlightRange(point));
@@ -951,7 +954,7 @@ public abstract class SequentView extends JEditorPane {
      * @param max_age the maximum age, specified in viewSettings
      * @return the sf's age
      */
-    private int computeSeqFormulaAge(Node node, SequentFormula form,
+    private int computeSeqFormulaAge(@Nullable Node node, SequentFormula form,
             int max_age) {
         int age = -1;
         while (age < max_age && node != null && node.sequent().contains(form)) {
@@ -1081,7 +1084,7 @@ public abstract class SequentView extends JEditorPane {
         }
 
         @Override
-        public boolean equals(Object o) {
+        public boolean equals(@Nullable Object o) {
             if (o instanceof PIO_age c) {
                 return this.age == c.age && this.pio == c.pio;
             }

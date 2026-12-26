@@ -25,8 +25,8 @@ import de.uka.ilkd.key.pp.PosInSequent;
 import de.uka.ilkd.key.proof.init.Profile;
 import de.uka.ilkd.key.settings.Configuration;
 
-import org.checkerframework.checker.nullness.qual.Nullable;
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A marker interface for extension of the KeY GUI. Every extension should implement this interface
@@ -243,7 +243,7 @@ public interface KeYGuiExtension {
         /**
          * @return non-null settings provider
          */
-        Collection<Action> getShortcuts(KeYMediator mediator, String componentId,
+        Collection<Action> getShortcuts(@Nullable KeYMediator mediator, String componentId,
                 JComponent component);
     }
 

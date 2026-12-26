@@ -11,6 +11,9 @@ import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /*
  * Functions for diff, match and patch. Computes the difference between two texts to create a patch.
  * Applies the patch onto another text, allowing for errors.
@@ -21,6 +24,7 @@ import java.util.regex.Pattern;
 /**
  * Class containing the diff, match and patch methods. Also contains the behaviour settings.
  */
+@NullMarked
 public class diff_match_patch {
 
     // Defaults.
@@ -644,7 +648,7 @@ public class diff_match_patch {
      *         prefix of text2, the suffix of text2 and the common middle. Or null if there was no
      *         match.
      */
-    protected String[] diff_halfMatch(String text1, String text2) {
+    protected String @Nullable [] diff_halfMatch(String text1, String text2) {
         if (Diff_Timeout <= 0) {
             // Don't risk returning a non-optimal diff if we have unlimited time.
             return null;
@@ -691,7 +695,7 @@ public class diff_match_patch {
      *         the prefix of shorttext, the suffix of shorttext and the common middle. Or null if
      *         there was no match.
      */
-    private String[] diff_halfMatchI(String longtext, String shorttext, int i) {
+    private String @Nullable [] diff_halfMatchI(String longtext, String shorttext, int i) {
         // Start with a 1/4 length substring at position i as a seed.
         String seed = longtext.substring(i, i + longtext.length() / 4);
         int j = -1;
@@ -2314,7 +2318,7 @@ public class diff_match_patch {
          * @return true or false.
          */
         @Override
-        public boolean equals(Object obj) {
+        public boolean equals(@Nullable Object obj) {
             if (this == obj) {
                 return true;
             }

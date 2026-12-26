@@ -55,6 +55,7 @@ import org.key_project.util.parsing.Position;
 
 import org.antlr.v4.runtime.ParserRuleContext;
 import org.antlr.v4.runtime.Token;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -65,6 +66,7 @@ import org.slf4j.LoggerFactory;
  *
  * @author weigl
  */
+@NullMarked
 public class ExpressionBuilder extends DefaultBuilder {
     public static final Logger LOGGER = LoggerFactory.getLogger(ExpressionBuilder.class);
 
@@ -74,12 +76,12 @@ public class ExpressionBuilder extends DefaultBuilder {
     /**
      * The current abbreviation used for resolving "@name" terms.
      */
-    private AbbrevMap abbrevMap;
+    private @Nullable AbbrevMap abbrevMap;
 
     /**
      * Altlast.
      */
-    private JTerm quantifiedArrayGuard;
+    private @Nullable JTerm quantifiedArrayGuard;
 
     /**
      * A list of terms, that are marked for having an already set heap.
@@ -195,8 +197,9 @@ public class ExpressionBuilder extends DefaultBuilder {
         return updateOrigin(a, ctx, services);
     }
 
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
-    public JTerm visitTermEOF(JavaKeYParser.TermEOFContext ctx) {
+    public @Nullable JTerm visitTermEOF(JavaKeYParser.TermEOFContext ctx) {
         return accept(ctx.term());
     }
 
@@ -210,8 +213,9 @@ public class ExpressionBuilder extends DefaultBuilder {
         return updateOrigin(a, ctx, services);
     }
 
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
-    public JTerm visitEquivalence_term(JavaKeYParser.Equivalence_termContext ctx) {
+    public @Nullable JTerm visitEquivalence_term(JavaKeYParser.Equivalence_termContext ctx) {
         JTerm a = accept(ctx.a);
         if (ctx.b.isEmpty()) {
             return a;
@@ -227,7 +231,7 @@ public class ExpressionBuilder extends DefaultBuilder {
     }
 
     private JTerm binaryTerm(ParserRuleContext ctx, Operator operator,
-            JTerm left, JTerm right) {
+            @Nullable JTerm left, @Nullable JTerm right) {
         return binaryTerm(ctx, ctx, operator, left, right);
     }
 
@@ -237,7 +241,7 @@ public class ExpressionBuilder extends DefaultBuilder {
      * still attaching the origin of the whole expression {@code ctx}.
      */
     private JTerm binaryTerm(ParserRuleContext ctx, ParserRuleContext errorCtx, Operator operator,
-            JTerm left, JTerm right) {
+            @Nullable JTerm left, @Nullable JTerm right) {
         if (right == null) {
             return updateOrigin(left, ctx, services);
         }
@@ -253,8 +257,9 @@ public class ExpressionBuilder extends DefaultBuilder {
         return binaryTerm(ctx, Junctor.IMP, termL, termR);
     }
 
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
-    public JTerm visitDisjunction_term(JavaKeYParser.Disjunction_termContext ctx) {
+    public @Nullable JTerm visitDisjunction_term(JavaKeYParser.Disjunction_termContext ctx) {
         JTerm t = accept(ctx.a);
         for (JavaKeYParser.Conjunction_termContext c : ctx.b) {
             t = binaryTerm(ctx, Junctor.OR, t, accept(c));
@@ -262,8 +267,9 @@ public class ExpressionBuilder extends DefaultBuilder {
         return t;
     }
 
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
-    public JTerm visitConjunction_term(JavaKeYParser.Conjunction_termContext ctx) {
+    public @Nullable JTerm visitConjunction_term(JavaKeYParser.Conjunction_termContext ctx) {
         JTerm t = accept(ctx.a);
         for (JavaKeYParser.Term60Context c : ctx.b) {
             t = binaryTerm(ctx, Junctor.AND, t, accept(c));
@@ -274,7 +280,7 @@ public class ExpressionBuilder extends DefaultBuilder {
     }
 
     @Override
-    public Object visitUnary_minus_term(JavaKeYParser.Unary_minus_termContext ctx) {
+    public @Nullable Object visitUnary_minus_term(JavaKeYParser.Unary_minus_termContext ctx) {
         JTerm result = accept(ctx.sub);
         assert result != null;
         if (ctx.MINUS() != null) {
@@ -315,6 +321,7 @@ public class ExpressionBuilder extends DefaultBuilder {
         return result;
     }
 
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public JTerm visitNegation_term(JavaKeYParser.Negation_termContext ctx) {
         JTerm termL = accept(ctx.sub);
@@ -407,6 +414,7 @@ public class ExpressionBuilder extends DefaultBuilder {
     }
 
 
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public Object visitStrong_arith_term_1(JavaKeYParser.Strong_arith_term_1Context ctx) {
         JTerm termL = accept(ctx.a);
@@ -429,7 +437,7 @@ public class ExpressionBuilder extends DefaultBuilder {
     }
 
     @Override
-    public Object visitStrong_arith_term_2(JavaKeYParser.Strong_arith_term_2Context ctx) {
+    public @Nullable Object visitStrong_arith_term_2(JavaKeYParser.Strong_arith_term_2Context ctx) {
         if (ctx.b.isEmpty()) { // fast path
             return accept(ctx.a);
         }
@@ -491,6 +499,7 @@ public class ExpressionBuilder extends DefaultBuilder {
         }
     }
 
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public Object visitBracket_term(JavaKeYParser.Bracket_termContext ctx) {
         JTerm t = accept(ctx.primitive_labeled_term());
@@ -599,13 +608,14 @@ public class ExpressionBuilder extends DefaultBuilder {
         return JavaDLSequentKit.createSequent(ant, suc);
     }
 
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
-    public Sequent visitSeqEOF(JavaKeYParser.SeqEOFContext ctx) {
+    public @Nullable Sequent visitSeqEOF(JavaKeYParser.SeqEOFContext ctx) {
         return accept(ctx.seq());
     }
 
     @Override
-    public Object visitTermorseq(JavaKeYParser.TermorseqContext ctx) {
+    public @Nullable Object visitTermorseq(JavaKeYParser.TermorseqContext ctx) {
         JTerm head = accept(ctx.head);
         Sequent s = accept(ctx.s);
         ImmutableList<SequentFormula> ss = accept(ctx.ss);
@@ -904,7 +914,7 @@ public class ExpressionBuilder extends DefaultBuilder {
         return result;
     }
 
-    private Operator getAttributeInPrefixSort(Sort prefixSort, String attributeName) {
+    private @Nullable Operator getAttributeInPrefixSort(Sort prefixSort, String attributeName) {
         final JavaInfo javaInfo = getJavaInfo();
 
         Operator result = schemaVariables().lookup(new Name(attributeName));
@@ -989,8 +999,9 @@ public class ExpressionBuilder extends DefaultBuilder {
                 .convertToLogicElement(new StringLiteral(StringLiteral.quote(content)));
     }
 
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
-    public Object visitCast_term(JavaKeYParser.Cast_termContext ctx) {
+    public @Nullable Object visitCast_term(JavaKeYParser.Cast_termContext ctx) {
         JTerm result = accept(ctx.sub);
         if (ctx.sortId() == null) {
             return result;
@@ -1066,7 +1077,7 @@ public class ExpressionBuilder extends DefaultBuilder {
     }
 
     @Override
-    public Object visitBracket_access_star(JavaKeYParser.Bracket_access_starContext ctx) {
+    public @Nullable Object visitBracket_access_star(JavaKeYParser.Bracket_access_starContext ctx) {
         JTerm reference = pop();
         JTerm rangeFrom = toZNotation("0", functions());
         JTerm lt = getServices().getTermBuilder().dotLength(reference);
@@ -1331,8 +1342,9 @@ public class ExpressionBuilder extends DefaultBuilder {
     }
 
 
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
-    public Object visitModality_term(JavaKeYParser.Modality_termContext ctx) {
+    public @Nullable Object visitModality_term(JavaKeYParser.Modality_termContext ctx) {
         JTerm a1 = accept(ctx.sub);
         if (ctx.MODALITY() == null) {
             return a1;
@@ -1565,6 +1577,7 @@ public class ExpressionBuilder extends DefaultBuilder {
         return null;
     }
 
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
     public Object visitTermParen(JavaKeYParser.TermParenContext ctx) {
         JTerm base = accept(ctx.term());
@@ -1669,7 +1682,7 @@ public class ExpressionBuilder extends DefaultBuilder {
         return current;
     }
 
-    public <T> T defaultOnException(T defaultValue, Supplier<T> supplier) {
+    public <T> @Nullable T defaultOnException(@Nullable T defaultValue, Supplier<T> supplier) {
         try {
             return supplier.get();
         } catch (Exception e) {
@@ -1769,7 +1782,7 @@ public class ExpressionBuilder extends DefaultBuilder {
         return current;
     }
 
-    private @Nullable JTerm[] visitArguments(JavaKeYParser.@Nullable Argument_listContext call) {
+    private JTerm @Nullable [] visitArguments(JavaKeYParser.@Nullable Argument_listContext call) {
         List<JTerm> arguments = accept(call);
         return arguments == null ? null : arguments.toArray(new JTerm[0]);
     }
@@ -1937,6 +1950,7 @@ public class ExpressionBuilder extends DefaultBuilder {
         return result.toString();
     }
 
+    @Nullable
     KeYJavaType getTypeByClassName(String s) {
         KeYJavaType kjt = null;
         try {
@@ -2040,12 +2054,12 @@ public class ExpressionBuilder extends DefaultBuilder {
         return result;
     }
 
-    private IProgramMethod getStaticQuery(String className, String methodName) {
+    private @Nullable IProgramMethod getStaticQuery(String className, String methodName) {
         KeYJavaType kjt = getTypeByClassName(className);
         return getStaticQuery(kjt, methodName);
     }
 
-    private IProgramMethod getStaticQuery(KeYJavaType kjt, String methodName) {
+    private @Nullable IProgramMethod getStaticQuery(@Nullable KeYJavaType kjt, String methodName) {
         if (kjt != null) {
             final JavaInfo javaInfo = getJavaInfo();
             final String name = kjt.getFullName() + "::" + methodName;
@@ -2092,7 +2106,7 @@ public class ExpressionBuilder extends DefaultBuilder {
     }
 
     @Override
-    public Object visitProofScript(JavaKeYParser.ProofScriptContext ctx) {
+    public @Nullable Object visitProofScript(JavaKeYParser.ProofScriptContext ctx) {
         return null;// Do not traverse into proof scripts.
     }
 
@@ -2100,7 +2114,7 @@ public class ExpressionBuilder extends DefaultBuilder {
         this.abbrevMap = abbrevMap;
     }
 
-    public AbbrevMap getAbbrevMap() {
+    public @Nullable AbbrevMap getAbbrevMap() {
         return abbrevMap;
     }
 
@@ -2118,6 +2132,7 @@ public class ExpressionBuilder extends DefaultBuilder {
 }
 
 
-record JavaQuery(String packageName, String className, List<String> attributeNames,
-        KeYJavaType kjt) {
+@NullMarked
+record JavaQuery(@Nullable String packageName, @Nullable String className,
+        List<String> attributeNames, @Nullable KeYJavaType kjt) {
 }

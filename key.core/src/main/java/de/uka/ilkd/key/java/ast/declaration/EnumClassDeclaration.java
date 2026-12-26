@@ -16,6 +16,8 @@ import de.uka.ilkd.key.logic.op.ProgramVariable;
 
 import org.key_project.util.ExtList;
 
+import org.jspecify.annotations.NullMarked;
+
 /**
  * This class is used for wrapping an enum into a standard class type.
  *
@@ -27,6 +29,7 @@ import org.key_project.util.ExtList;
  * @since 2006-12-10
  */
 
+@NullMarked
 public class EnumClassDeclaration extends ClassDeclaration {
 
     /**
@@ -64,6 +67,7 @@ public class EnumClassDeclaration extends ClassDeclaration {
      * if name is not an attribute of this. This will never happen.
      *
      */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private IProgramVariable findAttr(String fieldName) {
         String completeName = getFullName() + JavaDLFieldNames.SEPARATOR + fieldName;
         for (int i = 0; i < members.size(); i++) {
@@ -122,6 +126,7 @@ public class EnumClassDeclaration extends ClassDeclaration {
      *        ProgramVariable to check.
      * @return true iff attribute is an enum constant.
      */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public static boolean isEnumConstant(IProgramVariable attribute) {
         KeYJavaType kjt = attribute.getKeYJavaType();
         Type type = kjt.getJavaType();

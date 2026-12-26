@@ -54,8 +54,7 @@ public class TestGenMacro extends StrategyProofMacro {
     }
 
     @Override
-    @Nullable
-    public String getCategory() {
+    public @Nullable String getCategory() {
         return null;
     }
 }

@@ -31,6 +31,8 @@ import org.key_project.prover.engine.ProverTaskListener;
 import org.key_project.prover.sequent.PosInOccurrence;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -42,11 +44,12 @@ import org.slf4j.LoggerFactory;
 // TODO: This class should not know/use the AbstractMediatorUserInterfaceControl and the
 // KeYMediator.
 // Refactor the implementation and use events to update the user interface.
+@NullMarked
 public class MediatorProofControl extends AbstractProofControl {
     private static final Logger LOGGER = LoggerFactory.getLogger(MediatorProofControl.class);
 
     private final AbstractMediatorUserInterfaceControl ui;
-    private AutoModeWorker worker;
+    private @Nullable AutoModeWorker worker;
 
     /**
      * True while an automode/macro run is active or still winding down; released only when the
@@ -70,7 +73,7 @@ public class MediatorProofControl extends AbstractProofControl {
     // the UI notification behavior for failed taclet applications.
     @SuppressWarnings("deprecation")
     public boolean selectedTaclet(Taclet taclet, Goal goal,
-            PosInOccurrence pos) {
+            @Nullable PosInOccurrence pos) {
         boolean result = super.selectedTaclet(taclet, goal, pos);
         if (!result) {
             ui.notify(new GeneralFailureEvent("Taclet application failed." + taclet.name()));
@@ -92,7 +95,8 @@ public class MediatorProofControl extends AbstractProofControl {
      * {@inheritDoc}
      */
     @Override
-    public void startAutoMode(Proof proof, ImmutableList<Goal> goals, ProverTaskListener ptl) {
+    public void startAutoMode(Proof proof, ImmutableList<Goal> goals,
+            @Nullable ProverTaskListener ptl) {
         if (proof.isErroneous()) {
             // The proof was marked erroneous by a failing essential proof listener; it may be
             // inconsistent, so refuse a new run. Saving the proof for a later reload is still fine.
@@ -164,7 +168,7 @@ public class MediatorProofControl extends AbstractProofControl {
      * {@inheritDoc}
      */
     @Override
-    public void runMacro(Node node, ProofMacro macro, PosInOccurrence posInOcc) {
+    public void runMacro(Node node, ProofMacro macro, @Nullable PosInOccurrence posInOcc) {
         if (!autoModeActive.compareAndSet(false, true)) {
             return; // a run is still active or winding down; do not overlap it
         }
@@ -190,11 +194,11 @@ public class MediatorProofControl extends AbstractProofControl {
         private final List<Node> initialGoals;
         private final ImmutableList<Goal> goals;
         private final ProverCore<Goal> applyStrategy;
-        private ProofSearchInformation<Goal> info;
+        private @Nullable ProofSearchInformation<Goal> info;
         private volatile boolean backgroundStarted = false;
 
         public AutoModeWorker(final Proof proof, final ImmutableList<Goal> goals,
-                ProverTaskListener ptl) {
+                @Nullable ProverTaskListener ptl) {
             this.proof = proof;
             this.goals = goals;
             this.initialGoals = goals.stream().map(Goal::node).collect(Collectors.toList());

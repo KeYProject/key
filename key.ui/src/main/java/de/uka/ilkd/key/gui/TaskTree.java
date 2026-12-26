@@ -35,6 +35,8 @@ import de.uka.ilkd.key.proof.mgt.ProofStatus;
 import de.uka.ilkd.key.proof.mgt.TaskTreeModel;
 import de.uka.ilkd.key.proof.mgt.TaskTreeNode;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -42,6 +44,7 @@ import org.slf4j.LoggerFactory;
  * Task tree panel, showing all currently opened proofs.
  * Usually located in the top left panel.
  */
+@NullMarked
 public class TaskTree extends JPanel {
     private static final Logger LOGGER = LoggerFactory.getLogger(TaskTree.class);
 
@@ -166,7 +169,7 @@ public class TaskTree extends JPanel {
     /**
      * returns the first selected task which is instance of a task tree node
      */
-    public TaskTreeNode getSelectedTask() {
+    public @Nullable TaskTreeNode getSelectedTask() {
         TreePath path = delegateView.getSelectionModel().getSelectionPath();
         if (path != null && path.getLastPathComponent() instanceof TaskTreeNode) {
             return (TaskTreeNode) path.getLastPathComponent();
@@ -238,7 +241,7 @@ public class TaskTree extends JPanel {
      *
      * @param proof The proof to remove.
      */
-    public synchronized void removeProof(Proof proof) {
+    public synchronized void removeProof(@Nullable Proof proof) {
         if (proof != null) {
             ProofEnvironment env = proof.getEnv();
             // Search EnvNode which contains the environment of the given proof.
@@ -356,7 +359,8 @@ public class TaskTree extends JPanel {
         }
 
         @Override
-        public Component getTreeCellRendererComponent(JTree list, Object value, boolean selected,
+        public Component getTreeCellRendererComponent(JTree list, @Nullable Object value,
+                boolean selected,
                 boolean expanded, boolean leaf, int row, boolean hasFocus) {
             Object newValue;
             if (value instanceof TaskTreeNode) {

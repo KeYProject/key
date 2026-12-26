@@ -30,10 +30,13 @@ import de.uka.ilkd.key.util.InfFlowSpec;
 
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
+
 /**
  * Walks through a java AST in depth-left-fist-order. This walker is used collect all
  * LocationVariables and optional function locations.
  */
+@NullMarked
 public class ProgramVariableCollector extends JavaASTVisitor {
 
     private final LinkedHashSet<LocationVariable> result = new LinkedHashSet<>();
@@ -47,6 +50,7 @@ public class ProgramVariableCollector extends JavaASTVisitor {
      * @param services
      *        the Services object
      */
+    @SuppressWarnings("method.invocation.invalid")
     public ProgramVariableCollector(ProgramElement root, Services services) {
         super(root, services);
         assert services != null;
@@ -107,6 +111,7 @@ public class ProgramVariableCollector extends JavaASTVisitor {
     }
 
     @Override
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public void performActionOnLoopInvariant(LoopSpecification x) {
         TermProgramVariableCollector tpvc = services.getFactory().create(services);
         JTerm selfTerm = x.getInternalSelfTerm();
@@ -175,6 +180,7 @@ public class ProgramVariableCollector extends JavaASTVisitor {
     }
 
     @Override
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public void performActionOnBlockContract(BlockContract x) {
         TermProgramVariableCollector collector = services.getFactory().create(services);
         for (LocationVariable heap : services.getTypeConverter().getHeapLDT().getAllHeaps()) {
@@ -221,6 +227,7 @@ public class ProgramVariableCollector extends JavaASTVisitor {
     }
 
     @Override
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public void performActionOnLoopContract(LoopContract x) {
         TermProgramVariableCollector collector = services.getFactory().create(services);
         for (LocationVariable heap : services.getTypeConverter().getHeapLDT().getAllHeaps()) {

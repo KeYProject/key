@@ -17,10 +17,13 @@ import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
+import org.jspecify.annotations.NullMarked;
+
 /**
  * Local variable declaration. taken from COMPOST and changed to achieve an immutable structure
  */
 
+@NullMarked
 public class LocalVariableDeclaration extends VariableDeclaration implements LoopInitializer {
 
 

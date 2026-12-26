@@ -17,11 +17,15 @@ import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * For.
  *
  */
 
+@NullMarked
 public class For extends LoopStatement implements VariableScope {
 
     private static final ImmutableListArray<VariableSpecification> EMPTY_VARSPECS =
@@ -43,7 +47,7 @@ public class For extends LoopStatement implements VariableScope {
         super(inits, guard, updates, body);
     }
 
-    public For(ILoopInit inits, IGuard guard, IForUpdates updates, Statement body) {
+    public For(@Nullable ILoopInit inits, IGuard guard, IForUpdates updates, Statement body) {
         super(inits, guard, updates, body);
     }
 
@@ -52,13 +56,14 @@ public class For extends LoopStatement implements VariableScope {
             children.get(IForUpdates.class), children.get(Statement.class), children);
     }
 
-    public For(PositionInfo pi, List<Comment> comments, ILoopInit inits, IForUpdates updates,
-            IGuard guard, Statement body) {
+    public For(PositionInfo pi, List<Comment> comments, @Nullable ILoopInit inits,
+            @Nullable IForUpdates updates, IGuard guard, Statement body) {
         super(pi, comments, inits, updates, guard, body, ImmutableList.nil());
     }
 
-    public <T> For(PositionInfo pi, List<Comment> comments, ILoopInit inits, IForUpdates updates,
-            IGuard guard, Statement body, List<TextualJMLConstruct> specs) {
+    public <T> For(PositionInfo pi, List<Comment> comments, @Nullable ILoopInit inits,
+            @Nullable IForUpdates updates, IGuard guard, Statement body,
+            List<TextualJMLConstruct> specs) {
         super(pi, comments, inits, updates, guard, body, ImmutableList.fromList(specs));
     }
 
@@ -90,7 +95,7 @@ public class For extends LoopStatement implements VariableScope {
         return EMPTY_VARSPECS;
     }
 
-    public VariableSpecification getVariableInScope(String name) {
+    public @Nullable VariableSpecification getVariableInScope(String name) {
         if (inits != null) {
             LoopInitializer li = inits.getInits().get(0);
             if (li instanceof LocalVariableDeclaration) {

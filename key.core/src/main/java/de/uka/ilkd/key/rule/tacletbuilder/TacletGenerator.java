@@ -37,12 +37,16 @@ import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableSet;
 import org.key_project.util.collection.Pair;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 
 
 /**
  *
  * @author christoph
  */
+@NullMarked
 public class TacletGenerator {
 
     private static final TacletGenerator instance = new TacletGenerator();
@@ -113,7 +117,7 @@ public class TacletGenerator {
 
     public Taclet generateRelationalRepresentsTaclet(Name tacletName, JTerm originalAxiom,
             KeYJavaType kjt, IObserverFunction target, List<LocationVariable> heaps,
-            LocationVariable self, ImmutableList<LocationVariable> paramVars,
+            @Nullable LocationVariable self, ImmutableList<LocationVariable> paramVars,
             Map<LocationVariable, LocationVariable> atPreVars, boolean satisfiabilityGuard,
             TermServices services) {
         final RewriteTacletBuilder<RewriteTaclet> tacletBuilder = new RewriteTacletBuilder<>();
@@ -122,8 +126,8 @@ public class TacletGenerator {
         originalAxiom = tb.convertToFormula(originalAxiom);
 
         // create schema terms
-        ImmutableList<LocationVariable> pvs = ImmutableList.nil();
-        ImmutableList<JOperatorSV> svs = ImmutableList.nil();
+        ImmutableList<@Nullable LocationVariable> pvs = ImmutableList.nil();
+        ImmutableList<@Nullable JOperatorSV> svs = ImmutableList.nil();
         List<TermSV> heapSVs = new ArrayList<>();
         for (LocationVariable heap : heaps) {
             if (target.getStateCount() >= 1) {
@@ -140,7 +144,7 @@ public class TacletGenerator {
             }
         }
 
-        final JOperatorSV selfSV = createSchemaVariable(self);
+        final @Nullable JOperatorSV selfSV = createSchemaVariable(self);
 
         ImmutableList<JOperatorSV> paramSVs = ImmutableList.nil();
         for (LocationVariable paramVar : paramVars) {
@@ -200,9 +204,9 @@ public class TacletGenerator {
 
 
     public ImmutableSet<Taclet> generateFunctionalRepresentsTaclets(Name name,
-            JTerm originalPreTerm,
+            @Nullable JTerm originalPreTerm,
             JTerm originalRepresentsTerm, KeYJavaType kjt, IObserverFunction target,
-            List<LocationVariable> heaps, LocationVariable self,
+            List<LocationVariable> heaps, @Nullable LocationVariable self,
             ImmutableList<LocationVariable> paramVars,
             Map<LocationVariable, LocationVariable> atPreVars,
             ImmutableSet<Pair<Sort, IObserverFunction>> toLimit, boolean satisfiability,
@@ -211,8 +215,8 @@ public class TacletGenerator {
         TermBuilder TB = services.getTermBuilder();
 
         // instantiate axiom with schema variables
-        ImmutableList<LocationVariable> pvs = ImmutableList.nil();
-        ImmutableList<JOperatorSV> svs = ImmutableList.nil();
+        ImmutableList<@Nullable LocationVariable> pvs = ImmutableList.nil();
+        ImmutableList<@Nullable JOperatorSV> svs = ImmutableList.nil();
         List<TermSV> heapSVs = new ArrayList<>();
         for (var heap : heaps) {
             if (target.getStateCount() >= 1) {
@@ -229,7 +233,7 @@ public class TacletGenerator {
             }
         }
 
-        final TermSV selfSV = createSchemaVariable(self);
+        final @Nullable TermSV selfSV = createSchemaVariable(self);
         ImmutableList<JOperatorSV> paramSVs = ImmutableList.nil();
         for (ProgramVariable paramVar : paramVars) {
             paramSVs = paramSVs.append(createSchemaVariable(paramVar));
@@ -355,7 +359,7 @@ public class TacletGenerator {
 
 
     private void functionalRepresentsAddSatisfiabilityBranch(IObserverFunction target,
-            TermServices services, List<TermSV> heapSVs, final JOperatorSV selfSV,
+            TermServices services, List<TermSV> heapSVs, final @Nullable JOperatorSV selfSV,
             ImmutableList<JOperatorSV> paramSVs, final TermAndBoundVarPair schemaRepresents,
             final RewriteTacletBuilder<? extends RewriteTaclet> tacletBuilder) {
         final JTerm axiomSatisfiable = functionalRepresentsSatisfiability(target, services, heapSVs,
@@ -383,7 +387,7 @@ public class TacletGenerator {
 
     private JTerm functionalRepresentsSatisfiability(IObserverFunction target,
             TermServices services,
-            List<TermSV> heapSVs, final JOperatorSV selfSV,
+            List<TermSV> heapSVs, final @Nullable JOperatorSV selfSV,
             ImmutableList<JOperatorSV> paramSVs, final TermAndBoundVarPair schemaRepresents,
             final RewriteTacletBuilder<? extends RewriteTaclet> tacletBuilder) {
         ImmutableList<JTerm> vars = ImmutableList.nil();
@@ -440,14 +444,14 @@ public class TacletGenerator {
     public ImmutableSet<Taclet> generateContractAxiomTaclets(Name name, JTerm originalPre,
             JTerm originalFreePre, JTerm originalPost, JTerm originalFreePost, JTerm originalMby,
             KeYJavaType kjt, IObserverFunction target, List<LocationVariable> heaps,
-            LocationVariable originalSelfVar, LocationVariable originalResultVar,
+            @Nullable LocationVariable originalSelfVar, LocationVariable originalResultVar,
             Map<LocationVariable, LocationVariable> atPreVars,
             ImmutableList<LocationVariable> originalParamVars,
             ImmutableSet<Pair<Sort, IObserverFunction>> toLimit, boolean isAppliedOnce,
             boolean satisfiabilityGuard, Services services) {
 
-        ImmutableList<LocationVariable> pvs = ImmutableList.nil();
-        ImmutableList<JOperatorSV> svs = ImmutableList.nil();
+        ImmutableList<@Nullable LocationVariable> pvs = ImmutableList.nil();
+        ImmutableList<@Nullable JOperatorSV> svs = ImmutableList.nil();
         final List<TermSV> heapSVs = new ArrayList<>();
         for (var heap : heaps) {
             if (target.getStateCount() >= 1) {
@@ -756,8 +760,8 @@ public class TacletGenerator {
     // only enumerated, never stored or exposed, so no heap pollution can occur
     private TermAndBoundVarPair createSchemaTerm(JTerm term, TermServices services,
             Pair<LocationVariable, JOperatorSV>... varPairs) {
-        ImmutableList<LocationVariable> progVars = ImmutableList.nil();
-        ImmutableList<JOperatorSV> schemaVars = ImmutableList.nil();
+        ImmutableList<@Nullable LocationVariable> progVars = ImmutableList.nil();
+        ImmutableList<@Nullable JOperatorSV> schemaVars = ImmutableList.nil();
         for (Pair<LocationVariable, JOperatorSV> varPair : varPairs) {
             progVars = progVars.append(varPair.first);
             schemaVars = schemaVars.append(varPair.second);
@@ -767,7 +771,8 @@ public class TacletGenerator {
 
 
     private TermAndBoundVarPair createSchemaTerm(JTerm term,
-            ImmutableList<LocationVariable> programVars, ImmutableList<JOperatorSV> schemaVars,
+            ImmutableList<@Nullable LocationVariable> programVars,
+            ImmutableList<@Nullable JOperatorSV> schemaVars,
             TermServices services) {
         final OpReplacer or = createOpReplacer(programVars, schemaVars, services);
         final JTerm rawTerm = or.replace(term);
@@ -776,7 +781,7 @@ public class TacletGenerator {
     }
 
 
-    private TermSV createSchemaVariable(ProgramVariable programVar) {
+    private @Nullable TermSV createSchemaVariable(@Nullable ProgramVariable programVar) {
         if (programVar == null) {
             return null;
         } else {
@@ -804,8 +809,10 @@ public class TacletGenerator {
         assert programVars.size() == schemaVars.size();
         final Map<LocationVariable, JOperatorSV> map =
             new LinkedHashMap<>();
-        Iterator<JOperatorSV> schemaIt = schemaVars.iterator();
-        for (LocationVariable progVar : programVars) {
+        Iterator<@Nullable JOperatorSV> schemaIt = schemaVars.iterator();
+        for (@Nullable
+        LocationVariable progVar : programVars) {
+            @Nullable
             JOperatorSV schemaVar = schemaIt.next();
             if (progVar != null) {
                 map.put(progVar, schemaVar);
@@ -954,7 +961,7 @@ public class TacletGenerator {
 
 
     private SequentFormula generateGuard(KeYJavaType kjt, IObserverFunction target,
-            TermServices services, final JOperatorSV selfSV, List<TermSV> heapSVs,
+            TermServices services, final @Nullable JOperatorSV selfSV, List<TermSV> heapSVs,
             ImmutableList<JOperatorSV> paramSVs, final JTerm schemaAxiom,
             final RewriteTacletBuilder<? extends RewriteTaclet> tacletBuilder, boolean addGuard) {
         final TermBuilder TB = services.getTermBuilder();
@@ -971,7 +978,7 @@ public class TacletGenerator {
 
 
     private JTerm prepareSatisfiabilityGuard(IObserverFunction target, List<TermSV> heapSVs,
-            final JOperatorSV selfSV, ImmutableList<JOperatorSV> paramSVs,
+            final @Nullable JOperatorSV selfSV, ImmutableList<JOperatorSV> paramSVs,
             final JTerm schemaAxiom,
             final RewriteTacletBuilder<? extends RewriteTaclet> tacletBuilder,
             TermServices services) {

@@ -12,12 +12,16 @@ import javax.swing.event.HyperlinkEvent;
 import javax.swing.text.html.HTMLDocument;
 import javax.swing.text.html.HTMLEditorKit;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * A simple textpane that supports lines that can be clicked by the users in order to trigger
  * events. It can especially be used for messages that contain detailed information that should not
  * be showed all time, but that should be accessed by clicking on a short messages summarizing the
  * most important information.
  */
+@NullMarked
 public class ClickableMessageBox extends JTextPane {
 
 

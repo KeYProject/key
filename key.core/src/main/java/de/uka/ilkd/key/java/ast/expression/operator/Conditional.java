@@ -19,8 +19,12 @@ import de.uka.ilkd.key.java.visitor.Visitor;
 import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /** The most weird ternary C operator ?: */
 
+@NullMarked
 public class Conditional extends Operator {
 
 
@@ -37,8 +41,8 @@ public class Conditional extends Operator {
     }
 
     public Conditional(
-            PositionInfo pi, List<Comment> c, Expression accept, Expression accept1,
-            Expression accept2) {
+            @Nullable PositionInfo pi, @Nullable List<Comment> c, Expression accept,
+            Expression accept1, Expression accept2) {
         super(pi, c, ImmutableList.of(accept, accept1, accept2));
     }
 
@@ -94,7 +98,7 @@ public class Conditional extends Operator {
         v.performActionOnConditional(this);
     }
 
-    public KeYJavaType getKeYJavaType(Services javaServ, ExecutionContext ec) {
+    public KeYJavaType getKeYJavaType(Services javaServ, @Nullable ExecutionContext ec) {
         final TypeConverter tc = javaServ.getTypeConverter();
         final KeYJavaType type1 = tc.getKeYJavaType(getExpressionAt(1), ec);
         final KeYJavaType type2 = tc.getKeYJavaType(getExpressionAt(2), ec);

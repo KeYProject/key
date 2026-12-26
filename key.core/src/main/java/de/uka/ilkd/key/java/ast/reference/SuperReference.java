@@ -14,18 +14,22 @@ import de.uka.ilkd.key.java.visitor.Visitor;
 
 import org.key_project.util.ExtList;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Super reference.
  *
  */
 
+@NullMarked
 public class SuperReference extends JavaNonTerminalProgramElement implements Reference, Expression,
         ReferencePrefix, ReferenceSuffix, ExpressionContainer, TypeReferenceContainer {
 
     /**
      * Access path.
      */
-    private final ReferencePrefix prefix;
+    private final @Nullable ReferencePrefix prefix;
 
 
     /**
@@ -45,7 +49,7 @@ public class SuperReference extends JavaNonTerminalProgramElement implements Ref
         this.prefix = accessPath;
     }
 
-    public SuperReference(ReferencePrefix accessPath, PositionInfo pi, List<Comment> c) {
+    public SuperReference(@Nullable ReferencePrefix accessPath, PositionInfo pi, List<Comment> c) {
         super(pi, c);
         this.prefix = accessPath;
     }
@@ -76,7 +80,7 @@ public class SuperReference extends JavaNonTerminalProgramElement implements Ref
      * @return the reference prefix.
      */
 
-    public ReferencePrefix getReferencePrefix() {
+    public @Nullable ReferencePrefix getReferencePrefix() {
         return prefix;
     }
 

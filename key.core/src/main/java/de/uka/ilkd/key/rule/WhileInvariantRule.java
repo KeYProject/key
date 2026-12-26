@@ -145,8 +145,8 @@ public class WhileInvariantRule implements BuiltInRule {
      * @param innermostExecutionContext The innermost execution context.
      */
     public record Instantiation(JTerm u, JTerm progPost, While loop, LoopSpecification inv,
-            JTerm selfTerm,
-            ExecutionContext innermostExecutionContext) {
+            @Nullable JTerm selfTerm,
+            @Nullable ExecutionContext innermostExecutionContext) {
         public Instantiation {
             assert u != null;
             assert u.sort() == JavaDLTheory.UPDATE;
@@ -205,7 +205,7 @@ public class WhileInvariantRule implements BuiltInRule {
         protected final LocationVariable permissionHeap;
         protected final ImmutableList<AnonUpdateData> anonUpdateDatas;
         protected final ImmutableSet<LocationVariable> localIns;
-        protected JTerm anonUpdate;
+        protected @Nullable JTerm anonUpdate;
         protected final ImmutableSet<LocationVariable> localOuts;
         protected JTerm beforeLoopUpdate;
         protected final Map<LocationVariable, Map<JTerm, JTerm>> heapToBeforeLoop =
@@ -444,8 +444,8 @@ public class WhileInvariantRule implements BuiltInRule {
             return new Instantiation(u, progPost, loop, spec, selfTerm, innermostExecutionContext);
         }
 
-        private static JTerm createLocalAnonUpdate(ImmutableSet<LocationVariable> localOuts,
-                Services services) {
+        private static @Nullable JTerm createLocalAnonUpdate(
+                ImmutableSet<LocationVariable> localOuts, Services services) {
             JTerm anonUpdate = null;
             final TermBuilder tb = services.getTermBuilder();
             for (LocationVariable pv : localOuts) {

@@ -36,6 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * select term, and that it replaces a heap constant by its definition at most once.
  */
 @Timeout(value = 30, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
+@SuppressWarnings("initialization.static.field.uninitialized")
 class SequentRewriterTest {
     @TempDir
     static Path dir;

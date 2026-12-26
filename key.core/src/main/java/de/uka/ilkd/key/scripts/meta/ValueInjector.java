@@ -14,6 +14,7 @@ import org.key_project.util.java.IntegerUtil;
 
 import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /// Injects values from script arguments into annotated parameter objects.
 /// Handles type conversion using registered [Converter] instances and validates

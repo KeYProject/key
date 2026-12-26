@@ -30,6 +30,10 @@ import de.uka.ilkd.key.proof.join.ProspectivePartner;
 
 import org.key_project.prover.sequent.Sequent;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
+@NullMarked
 public class JoinDialog extends StdDialog {
     private static final Color GREEN = new Color(0, 128, 0);
 
@@ -56,14 +60,14 @@ public class JoinDialog extends StdDialog {
     private static class ContentPanel extends Box {
         private static final long serialVersionUID = 1L;
 
-        private SequentViewer sequentViewer1;
-        private SequentViewer sequentViewer2;
-        private JList<ContentItem> choiceList;
-        private CheckedUserInput predicateInput;
-        private JLabel joinHeadline;
-        private JLabel infoPredicate;
-        private ClickableMessageBox infoBox;
-        private JScrollPane infoBoxPane = null;
+        private @Nullable SequentViewer sequentViewer1;
+        private @Nullable SequentViewer sequentViewer2;
+        private @Nullable JList<ContentItem> choiceList;
+        private @Nullable CheckedUserInput predicateInput;
+        private @Nullable JLabel joinHeadline;
+        private @Nullable JLabel infoPredicate;
+        private @Nullable ClickableMessageBox infoBox;
+        private @Nullable JScrollPane infoBoxPane = null;
 
         private final Proof proof;
         private final PredicateEstimator estimator;
@@ -254,7 +258,7 @@ public class JoinDialog extends StdDialog {
 
         }
 
-        private void refreshInfoBox(String reason) {
+        private void refreshInfoBox(@Nullable String reason) {
             ContentItem item = getSelectedItem();
             getInfoBox().clear();
             if (!item.isApplicable()) {

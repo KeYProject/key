@@ -11,6 +11,10 @@ import de.uka.ilkd.key.gui.ProofManagementDialog;
 import de.uka.ilkd.key.gui.notification.events.GeneralInformationEvent;
 import de.uka.ilkd.key.proof.Proof;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
+@NullMarked
 public class ShowUsedContractsAction extends MainWindowAction {
 
     /**
@@ -18,7 +22,7 @@ public class ShowUsedContractsAction extends MainWindowAction {
      */
     private static final long serialVersionUID = 2680058046414747256L;
 
-    private final Proof proof;
+    private final @Nullable Proof proof;
 
     public ShowUsedContractsAction(MainWindow mainWindow, Proof proof) {
         super(mainWindow);

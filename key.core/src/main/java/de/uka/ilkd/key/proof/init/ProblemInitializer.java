@@ -56,22 +56,23 @@ import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableSet;
 import org.key_project.util.java.StringUtil;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-
+@NullMarked
 public final class ProblemInitializer {
     private static final Logger LOGGER = LoggerFactory.getLogger(ProblemInitializer.class);
 
     private final Services services;
-    private final ProgressMonitor progMon;
+    private final @Nullable ProgressMonitor progMon;
     private final Set<EnvInput> alreadyParsed = new LinkedHashSet<>();
-    private final ProblemInitializerListener listener;
+    private final @Nullable ProblemInitializerListener listener;
     /**
      * the FileRepo responsible for consistency between source code and proofs
      */
-    private FileRepo fileRepo;
+    private @Nullable FileRepo fileRepo;
     private ImmutableSet<PositionedString> warnings = DefaultImmutableSet.nil();
     private @Nullable Configuration additionalProfileOptions;
 
@@ -222,6 +223,7 @@ public final class ProblemInitializer {
      * subfolders. A {@code .jml} file specifies the class of the {@code .java} file with the same
      * name (JML RM §17.1). Helper for readJava().
      */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private Collection<Path> getClasses(Path javaRoot) throws ProofInputException {
         if (Files.isDirectory(javaRoot)) {
             try (var walker = Files.walk(javaRoot)) {
@@ -243,6 +245,7 @@ public final class ProblemInitializer {
     /**
      * Helper for readEnvInput().
      */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private void readJava(EnvInput envInput, InitConfig initConfig) throws ProofInputException {
         // read Java source and classpath settings
         envInput.setInitConfig(initConfig);
@@ -393,6 +396,7 @@ public final class ProblemInitializer {
      * Ensures that the passed proof's namespaces contain all functions and program variables used
      * in its root sequent.
      */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private void populateNamespaces(Proof proof) {
         final NamespaceSet namespaces = proof.getNamespaces();
         final Goal rootGoal = proof.openGoals().head();
@@ -445,7 +449,8 @@ public final class ProblemInitializer {
         }
     }
 
-    private void activateInitConfigJava(InitConfig config, EnvInput envInput, FileRepo fileRepo) {
+    private void activateInitConfigJava(InitConfig config, EnvInput envInput,
+            @Nullable FileRepo fileRepo) {
         var bootClassPath = envInput.readBootClassPath();
         var classPath = envInput.readClassPath();
         config.getServices().activateJava(bootClassPath,
@@ -498,6 +503,7 @@ public final class ProblemInitializer {
     /**
      * Creates an initConfig / a proof environment and reads an EnvInput into it
      */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public InitConfig prepare(EnvInput envInput) throws ProofInputException {
         progressStarted(this);
         alreadyParsed.clear();
@@ -751,11 +757,11 @@ public final class ProblemInitializer {
         this.fileRepo = fileRepo;
     }
 
-    public ProblemInitializerListener getListener() {
+    public @Nullable ProblemInitializerListener getListener() {
         return listener;
     }
 
-    public ProgressMonitor getProgMon() {
+    public @Nullable ProgressMonitor getProgMon() {
         return progMon;
     }
 
