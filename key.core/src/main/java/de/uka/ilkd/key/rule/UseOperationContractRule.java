@@ -49,6 +49,7 @@ import org.key_project.prover.sequent.SequentFormula;
 import org.key_project.util.collection.*;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 import static de.uka.ilkd.key.java.ast.expression.BinaryAssignment.BinaryAssignmentKind.*;
@@ -57,6 +58,7 @@ import static org.key_project.logic.op.Function.FunctionKind.SKOLEM;
 /**
  * Implements the rule which inserts operation contracts for a method call.
  */
+@NullMarked
 public class UseOperationContractRule implements BuiltInRule, ComplexJustificationable {
     /**
      * Hint to refactor the final pre term.
@@ -170,7 +172,7 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
     }
 
     private static TypeReference getStaticPrefixType(MethodOrConstructorReference mr,
-            Services services, ExecutionContext ec) {
+            Services services, @Nullable ExecutionContext ec) {
         if (mr instanceof MethodReference) {
             return new TypeRef(
                 ((MethodReference) mr).determineStaticPrefixType(services, ec));
@@ -210,8 +212,8 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
         return result;
     }
 
-    private static JTerm getActualSelf(MethodOrConstructorReference mr, IProgramMethod pm,
-            ExecutionContext ec, Services services) {
+    private static @Nullable JTerm getActualSelf(MethodOrConstructorReference mr, IProgramMethod pm,
+            @Nullable ExecutionContext ec, Services services) {
         final TypeConverter tc = services.getTypeConverter();
         final ReferencePrefix rp = mr.getReferencePrefix();
         if (pm.isStatic() || pm.isConstructor()) {
@@ -226,7 +228,7 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
     }
 
     private static ImmutableList<JTerm> getActualParams(MethodOrConstructorReference mr,
-            ExecutionContext ec, Services services) {
+            @Nullable ExecutionContext ec, Services services) {
         ImmutableList<JTerm> result = ImmutableList.nil();
         for (Expression expr : mr.getArguments()) {
             JTerm actualParam = services.getTypeConverter().convertToLogicElement(expr, ec);
@@ -243,7 +245,7 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
      * @return all applicable contracts
      */
     public static ImmutableSet<FunctionalOperationContract> getApplicableContracts(
-            Instantiation inst, Services services) {
+            @Nullable Instantiation inst, Services services) {
         if (inst == null) {
             return DefaultImmutableSet.nil();
         }
@@ -317,7 +319,7 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
      * for location sets containing only locations that belong to created objects.
      */
     private static JTerm getFreePost(List<LocationVariable> heapContext, IProgramMethod pm,
-            KeYJavaType kjt, JTerm resultTerm, JTerm selfTerm,
+            KeYJavaType kjt, @Nullable JTerm resultTerm, @Nullable JTerm selfTerm,
             Map<LocationVariable, JTerm> heapAtPres,
             JTerm freeSpecPost, Services services) {
         final TermBuilder TB = services.getTermBuilder();
@@ -475,7 +477,7 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
     }
 
     @Override
-    public boolean isApplicable(Goal goal, PosInOccurrence pio) {
+    public boolean isApplicable(Goal goal, @Nullable PosInOccurrence pio) {
         // focus must be top level succedent
         if (pio == null || !pio.isTopLevel() || pio.isInAntec()) {
             return false;
@@ -524,7 +526,7 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
     }
 
     @Override
-    public @NonNull ImmutableList<Goal> apply(Goal goal, RuleApp ruleApp) {
+    public ImmutableList<Goal> apply(Goal goal, RuleApp ruleApp) {
         return new UseOperationContractRuleApplier(goal, ruleApp).apply();
     }
 
@@ -560,7 +562,7 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
      * @param transaction TODO
      */
     public record Instantiation(JTerm u, JTerm progPost, JModality modality,
-            Expression actualResult, JTerm actualSelf,
+            @Nullable Expression actualResult, @Nullable JTerm actualSelf,
             TypeReference staticType, MethodOrConstructorReference mr, IProgramMethod pm,
             ImmutableList<JTerm> actualParams, boolean transaction) {
         /**
@@ -594,7 +596,7 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
     }
 
     @Override
-    public ContractRuleApp createApp(PosInOccurrence pos, LogicServices services) {
+    public ContractRuleApp createApp(@Nullable PosInOccurrence pos, LogicServices services) {
         return new ContractRuleApp(this, pos);
     }
 
@@ -651,7 +653,8 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
      * @param services the services object
      * @return the result variable
      */
-    public static ProgramVariable computeResultVar(Instantiation inst, TermServices services) {
+    public static @Nullable ProgramVariable computeResultVar(Instantiation inst,
+            TermServices services) {
         final TermBuilder tb = services.getTermBuilder();
         return inst.pm.isConstructor() ? tb.selfVar(inst.staticType, true)
                 : tb.resultVar(inst.pm, true);
@@ -689,7 +692,7 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
         protected List<LocationVariable> heapContext;
         protected Map<LocationVariable, LocationVariable> atPreVars;
         protected Map<LocationVariable, JTerm> atPres;
-        protected ProgramVariable resultVar;
+        protected @Nullable ProgramVariable resultVar;
         protected ProgramVariable excVar;
         protected LocationVariable baseHeap;
         protected JTerm originalPost;
@@ -697,21 +700,21 @@ public class UseOperationContractRule implements BuiltInRule, ComplexJustificati
         protected JTerm post;
         protected JTerm freeSpecPost;
         protected ImmutableList<JTerm> contractParams;
-        protected JTerm contractSelf;
+        protected @Nullable JTerm contractSelf;
         protected FunctionalOperationContract contract;
         protected JTerm excPostAssumption;
-        protected JTerm mby;
+        protected @Nullable JTerm mby;
         protected JTerm excNull;
         protected JTerm excCreated;
-        protected JTerm contractResult;
+        protected @Nullable JTerm contractResult;
         protected JTerm freePost;
         protected JTerm freeExcPost;
         protected JTerm postAssumption;
-        protected JTerm anonAssumption;
-        protected JTerm anonUpdate;
-        protected JTerm wellFormedAnon;
-        protected JTerm atPreUpdates;
-        protected JTerm reachableState;
+        protected @Nullable JTerm anonAssumption;
+        protected @Nullable JTerm anonUpdate;
+        protected @Nullable JTerm wellFormedAnon;
+        protected @Nullable JTerm atPreUpdates;
+        protected @Nullable JTerm reachableState;
         protected ImmutableList<UseOperationContractRule.AnonUpdateData> anonUpdateDatas =
             ImmutableList.nil();
         protected final Map<LocationVariable, JTerm> modifiables;

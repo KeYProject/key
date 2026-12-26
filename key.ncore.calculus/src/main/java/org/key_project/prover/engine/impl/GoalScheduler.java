@@ -308,6 +308,7 @@ public final class GoalScheduler<T extends ProofGoal<T>> {
      * @param goal the just-processed goal to remove from the in-flight set
      * @param successors the open subgoals to make available (may be {@code null} or empty)
      */
+    @SuppressWarnings({ "nullness:dereference.of.nullable", "NullAway" })
     public synchronized void completeAndOffer(T goal, @Nullable Iterable<? extends T> successors) {
         inFlight.remove(goal);
         final Budget budget = getBudgetFor(goal);

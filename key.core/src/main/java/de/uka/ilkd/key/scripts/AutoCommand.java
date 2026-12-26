@@ -210,7 +210,7 @@ public class AutoCommand extends AbstractCommand {
 
         @Option(value = "steps")
         @Documentation("The maximum number of proof steps to be performed.")
-        public @Nullable int maxSteps = -1;
+        public int maxSteps = -1;
 
         /**
          * Run on formula matching the given regex

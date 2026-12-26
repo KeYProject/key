@@ -20,7 +20,8 @@ import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableMap;
 import org.key_project.util.collection.ImmutableSet;
 
-import org.jspecify.annotations.NonNull;
+import org.checkerframework.checker.nullness.qual.EnsuresNonNull;
+
 
 /**
  * A SuccTaclet represents a taclet whose find part has to match a top level formula in the
@@ -61,6 +62,7 @@ public class SuccTaclet extends FindTaclet {
     }
 
     @Override
+    @EnsuresNonNull("executor")
     protected void createAndInitializeExecutor() {
         executor = new SuccTacletExecutor(this);
     }
@@ -71,7 +73,7 @@ public class SuccTaclet extends FindTaclet {
     }
 
     @Override
-    public @NonNull SuccTaclet setName(@NonNull String s) {
+    public SuccTaclet setName(String s) {
         final TacletApplPart applPart =
             new TacletApplPart(assumesSequent(), applicationRestriction(), varsNew(),
                 varsNotFreeIn(),

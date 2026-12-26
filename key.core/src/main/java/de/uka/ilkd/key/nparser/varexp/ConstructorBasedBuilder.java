@@ -11,6 +11,9 @@ import java.util.List;
 
 import org.key_project.prover.rules.VariableCondition;
 
+import org.jspecify.annotations.NullMarked;
+
+@NullMarked
 public class ConstructorBasedBuilder extends AbstractConditionBuilder {
     private final Class<? extends VariableCondition> clazz;
     private final boolean negationSupported;
@@ -39,6 +42,7 @@ public class ConstructorBasedBuilder extends AbstractConditionBuilder {
     }
 
     @Override
+    @SuppressWarnings("assignment.type.incompatible")
     public VariableCondition build(Object[] arguments, List<String> parameters, boolean negated) {
         if (negated && !negationSupported) {
             throw new RuntimeException(clazz.getName() + " does not support negation.");

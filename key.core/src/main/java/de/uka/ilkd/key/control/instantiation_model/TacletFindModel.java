@@ -42,7 +42,10 @@ import org.key_project.util.parsing.Position;
 
 import org.antlr.v4.runtime.CharStreams;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
+@NullMarked
 public class TacletFindModel extends AbstractTableModel {
 
     /**
@@ -104,9 +107,11 @@ public class TacletFindModel extends AbstractTableModel {
     /**
      * creates a Vector with the row entries of the table
      */
-    private ArrayList<Pair<SchemaVariable, String>> createEntryArray(
+    @SuppressWarnings({ "type.arguments.not.inferred",
+        "argument.type.incompatible", "NullAway" })
+    private ArrayList<Pair<SchemaVariable, @Nullable String>> createEntryArray(
             TacletApp tacletApp) {
-        ArrayList<Pair<SchemaVariable, String>> rowVec =
+        ArrayList<Pair<SchemaVariable, @Nullable String>> rowVec =
             new ArrayList<>();
         int count = 0;
 
@@ -180,6 +185,7 @@ public class TacletFindModel extends AbstractTableModel {
      * @param varNS the variable namespace
      * @param functNS the function namespace
      */
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     private JTerm parseTerm(String s, Namespace<@NonNull QuantifiableVariable> varNS,
             Namespace<@NonNull Function> functNS) throws ParserException {
         NamespaceSet copy = nss.copy();
@@ -357,6 +363,8 @@ public class TacletFindModel extends AbstractTableModel {
      *
      * @throws SVInstantiationException if the instantiation is incorrect
      */
+    @SuppressWarnings({ "NullAway", "return.type.incompatible",
+        "dereference.of.nullable" })
     public TacletApp createTacletAppFromVarInsts() throws SVInstantiationException {
 
         final TermBuilder tb = services.getTermBuilder();

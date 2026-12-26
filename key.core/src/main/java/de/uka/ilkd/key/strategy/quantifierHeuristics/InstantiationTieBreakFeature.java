@@ -21,6 +21,9 @@ import org.key_project.prover.strategy.costbased.feature.Feature;
 import org.key_project.prover.strategy.costbased.quantifierHeuristics.TriggerTreatment;
 import org.key_project.prover.strategy.costbased.termProjection.ProjectionToTerm;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Orders quantifier instantiation candidates whose predicted cost is equal, so the choice within a
  * cost band falls to the content of the instance instead of the position of the quantified formula.
@@ -32,11 +35,12 @@ import org.key_project.prover.strategy.costbased.termProjection.ProjectionToTerm
  * bands, so the prediction
  * itself is never overridden.
  */
+@NullMarked
 public class InstantiationTieBreakFeature implements Feature {
 
     private final ProjectionToTerm varInst;
     /** the resolved tie-break, or {@code null} for the classic option */
-    private final QuantifierInstantiationTieBreak strategy;
+    private final @Nullable QuantifierInstantiationTieBreak strategy;
 
     private InstantiationTieBreakFeature(ProjectionToTerm var,
             QuantifierInstantiationTieBreak strategy) {

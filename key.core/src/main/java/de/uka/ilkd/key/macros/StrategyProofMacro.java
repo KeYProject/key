@@ -25,6 +25,8 @@ import org.key_project.prover.strategy.Strategy;
 import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The abstract class StrategyProofMacro can be used to define proof macros which use their own
@@ -40,9 +42,11 @@ import org.jspecify.annotations.NonNull;
  * @see ProverTaskListener
  * @see JavaStrategy
  */
+@NullMarked
 public abstract class StrategyProofMacro extends AbstractProofMacro {
 
-    protected abstract Strategy<Goal> createStrategy(Proof proof, PosInOccurrence posInOcc);
+    protected abstract Strategy<Goal> createStrategy(Proof proof,
+            @Nullable PosInOccurrence posInOcc);
 
     /**
      * Whether this macro's run may use the multi-core prover.
@@ -70,7 +74,7 @@ public abstract class StrategyProofMacro extends AbstractProofMacro {
      */
     @Override
     public boolean canApplyTo(Proof proof, ImmutableList<Goal> goals,
-            PosInOccurrence posInOcc) {
+            @Nullable PosInOccurrence posInOcc) {
         return goals != null && !goals.isEmpty();
     }
 
@@ -91,7 +95,8 @@ public abstract class StrategyProofMacro extends AbstractProofMacro {
      */
     @Override
     public ProofMacroFinishedInfo applyTo(UserInterfaceControl uic, Proof proof,
-            ImmutableList<Goal> goals, PosInOccurrence posInOcc, ProverTaskListener listener)
+            ImmutableList<Goal> goals, @Nullable PosInOccurrence posInOcc,
+            @Nullable ProverTaskListener listener)
             throws InterruptedException {
         if (goals == null || goals.isEmpty()) {
             // should not happen, because in this case canApplyTo returns

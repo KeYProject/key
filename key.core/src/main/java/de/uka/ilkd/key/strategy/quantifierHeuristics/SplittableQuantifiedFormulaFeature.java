@@ -19,6 +19,8 @@ import org.key_project.prover.strategy.costbased.feature.Feature;
 import org.key_project.util.collection.DefaultImmutableSet;
 import org.key_project.util.collection.ImmutableSet;
 
+import org.jspecify.annotations.Nullable;
+
 public class SplittableQuantifiedFormulaFeature extends BinaryFeature {
 
     private SplittableQuantifiedFormulaFeature() {}
@@ -49,8 +51,8 @@ public class SplittableQuantifiedFormulaFeature extends BinaryFeature {
     private static class Analyser {
         public ImmutableSet<QuantifiableVariable> existentialVars =
             DefaultImmutableSet.nil();
-        public Operator binOp;
-        public Term left, right;
+        public @Nullable Operator binOp;
+        public @Nullable Term left, right;
 
         public boolean analyse(Term formula) {
             final Operator op = formula.op();

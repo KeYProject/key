@@ -67,17 +67,20 @@ public class TestTerm {
         return tf.createTerm(p, new JTerm[] { t_x }, null, null);
     }
 
+    @SuppressWarnings("NullAway")
     private JTerm t2() {
         JTerm t_x = tf.createTerm(x);
         JTerm t_w = tf.createTerm(w);
         return tf.createTerm(r, new JTerm[] { t_x, t_w }, null, null);
     }
 
+    @SuppressWarnings("NullAway")
     private JTerm t3() {
         JTerm t_y = tf.createTerm(y);
         return tf.createTerm(f, new JTerm[] { t_y }, null, null);
     }
 
+    @SuppressWarnings("NullAway")
     private JTerm t4() {
         JTerm t_pv0 = tf.createTerm(pv0);
         return tf.createTerm(p, new JTerm[] { t_pv0 }, null, null);
@@ -189,6 +192,7 @@ public class TestTerm {
         final JTerm px = tf.createTerm(p, new JTerm[] { tf.createTerm(x) }, null, null);
         final JTerm quant1 = tb.all(z, tb.all(zz, tb.all(x, px)));
 
+        @SuppressWarnings("NullAway")
         final JTerm pz = tf.createTerm(p, new JTerm[] { tf.createTerm(z) }, null, null);
         final JTerm quant2 = tb.all(z, tb.all(z, tb.all(z, pz)));
 

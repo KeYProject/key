@@ -17,10 +17,13 @@ import org.key_project.prover.engine.GoalChooser;
 import org.key_project.prover.engine.StopCondition;
 import org.key_project.prover.engine.impl.AppliedRuleStopCondition;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 
+@NullMarked
 public class StrategySettings extends AbstractSettings {
     public static final Logger LOGGER = LoggerFactory.getLogger(StrategySettings.class);
 
@@ -34,7 +37,7 @@ public class StrategySettings extends AbstractSettings {
 
     private static final int DEFAULT_MAX_STEPS = 10000;
 
-    private Name activeStrategy;
+    private @Nullable Name activeStrategy;
 
     /**
      * maximal number of automatic rule applications before an interaction is required
@@ -52,14 +55,14 @@ public class StrategySettings extends AbstractSettings {
      * An optional customized {@link StopCondition} which is used in an {@link ApplyStrategy}
      * instance to determine after each applied rule if more rules should be applied or not.
      */
-    private StopCondition<Goal> customApplyStrategyStopCondition;
+    private @Nullable StopCondition<Goal> customApplyStrategyStopCondition;
 
     /**
      * An optional customized {@link GoalChooser} which is used in an {@link ApplyStrategy} instance
      * to select the next {@link Goal} to apply a rule on. If no one is defined the default one of
      * the {@link ApplyStrategy}, which is defined by the user interface, is used.
      */
-    private GoalChooser<Goal> customApplyStrategyGoalChooser;
+    private @Nullable GoalChooser<Goal> customApplyStrategyGoalChooser;
 
     /**
      * returns the maximal amount of heuristics steps before a user interaction is required
@@ -86,7 +89,7 @@ public class StrategySettings extends AbstractSettings {
      *
      * @return the name of the active strategy
      */
-    public Name getStrategy() {
+    public @Nullable Name getStrategy() {
         return activeStrategy;
     }
 
@@ -253,7 +256,7 @@ public class StrategySettings extends AbstractSettings {
      * @param key a strategy property key
      * @return the active value for {@code key}, or {@code null} if unset
      */
-    public String getActiveStrategyProperty(String key) {
+    public @Nullable String getActiveStrategyProperty(String key) {
         return strategyProperties.getProperty(key);
     }
 
@@ -314,7 +317,7 @@ public class StrategySettings extends AbstractSettings {
      * @return The customized {@link StopCondition} or {@code null} if the default one should be
      *         used.
      */
-    public StopCondition<Goal> getCustomApplyStrategyStopCondition() {
+    public @Nullable StopCondition<Goal> getCustomApplyStrategyStopCondition() {
         return customApplyStrategyStopCondition;
     }
 
@@ -326,7 +329,7 @@ public class StrategySettings extends AbstractSettings {
      *        {@code null} to use the default one.
      */
     public void setCustomApplyStrategyStopCondition(
-            StopCondition<Goal> customApplyStrategyStopCondition) {
+            @Nullable StopCondition<Goal> customApplyStrategyStopCondition) {
         this.customApplyStrategyStopCondition = customApplyStrategyStopCondition;
     }
 
@@ -338,7 +341,7 @@ public class StrategySettings extends AbstractSettings {
      * @return The customized {@link GoalChooser} to use or {@code null} to use the default one of
      *         the {@link ApplyStrategy}.
      */
-    public GoalChooser<Goal> getCustomApplyStrategyGoalChooser() {
+    public @Nullable GoalChooser<Goal> getCustomApplyStrategyGoalChooser() {
         return customApplyStrategyGoalChooser;
     }
 

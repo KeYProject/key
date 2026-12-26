@@ -83,6 +83,7 @@ import com.github.javaparser.resolution.types.ResolvedType;
 import com.github.javaparser.resolution.types.ResolvedVoidType;
 import com.github.javaparser.symbolsolver.JavaSymbolSolver;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -98,6 +99,7 @@ import static java.lang.String.format;
  * @author Alexander Weigl
  * @version 1 (05.03.22)
  */
+@NullMarked
 public record JP2KeYConverter(Services services, Namespace<SchemaVariable> schemaVariables) {
 
     public CompilationUnit processCompilationUnit(
@@ -121,12 +123,12 @@ public record JP2KeYConverter(Services services, Namespace<SchemaVariable> schem
 }
 
 
+@NullMarked
 class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
     private static final Logger LOGGER = LoggerFactory.getLogger(JP2KeYConverter.class);
     private final Services services;
     private final KeYJPMapping mapping;
     private final JP2KeYTypeConverter typeConverter;
-    @NonNull
     private final Namespace<SchemaVariable> schemaVariableNamespace;
     private final ConstantExpressionEvaluator evaluator;
     /**
@@ -138,8 +140,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
     private final Map<FullVariableDeclarator, ProgramVariable> fieldSpecificationMapping =
         new LinkedHashMap<>();
 
-    JP2KeYVisitor(@NonNull Services services,
-            @NonNull Namespace<SchemaVariable> schemaVariables) {
+    JP2KeYVisitor(Services services, Namespace<SchemaVariable> schemaVariables) {
         this.services = services;
         this.mapping = services.getJavaService().getMapping();
         this.typeConverter = services.getJavaService().getTypeConverter();
@@ -157,7 +158,6 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
             + n.getMetaModel().getTypeName() + ". Please extend the KeY-Java-Hierarchy");
     }
 
-    @NonNull
     private TypeReference requireTypeReference(Type type) {
         return accept(type);
     }
@@ -416,7 +416,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         return check != null ? (T) accept(check) : null;
     }
 
-    private boolean parentIsInterface(@NonNull Node n) {
+    private boolean parentIsInterface(Node n) {
         if (n.getParentNode().isPresent()) {
             Node parent = n.getParentNode().get();
             if (parent instanceof ClassOrInterfaceDeclaration) {
@@ -430,7 +430,6 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         return false;
     }
 
-    @NonNull
     private static PositionInfo createPositionInfo(Node node) {
         if (node.getRange().isEmpty()) {
             return PositionInfo.UNDEFINED;
@@ -622,8 +621,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         return ImmutableList.fromList(seq);
     }
 
-    @Nullable
-    private <R> R accepto(Optional<? extends Node> node) {
+    private @Nullable <R> R accepto(Optional<? extends Node> node) {
         return node.<R>map(this::accept).orElse(null);
     }
 
@@ -638,6 +636,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
     }
 
     @Override
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public Object visit(ConstructorDeclaration n, Void arg) {
         boolean isInInterface = parentIsInterface(n);
         PositionInfo pi = createPositionInfo(n);
@@ -684,7 +683,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         return new Continue(pi, c, name);
     }
 
-    private Label nameToLabel(@Nullable Name name) {
+    private @Nullable Label nameToLabel(@Nullable Name name) {
         if (name == null) {
             return null;
         }
@@ -700,8 +699,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         return nameToLabel(label.orElse(null));
     }
 
-    @Nullable
-    private Label simpleNameToLabel(Optional<SimpleName> label) {
+    private @Nullable Label simpleNameToLabel(Optional<SimpleName> label) {
         return label.map(l -> {
             if (l.asString().startsWith("#")) {
                 return (Label) lookupSchemaVariable(l.asString(), l);
@@ -1485,6 +1483,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
     }
 
     @Override
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public Object visit(MethodDeclaration n, Void arg) {
         PositionInfo pi = createPositionInfo(n);
         List<Comment> c = createComments(n);
@@ -1665,7 +1664,6 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         throw new IllegalArgumentException("Unexpected expression type: " + name.getClass());
     }
 
-    @NonNull
     private PackageReference translatePackageReference(Name name) {
         // Translate recursively since PackageReference and Name are ordered differently
         ProgramElementName pen = new ProgramElementName(name.getIdentifier(),
@@ -1682,7 +1680,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         return new PackageReference(createProgramElementName(name), inner);
     }
 
-    private @NonNull Object getKeYJavaType(ClassOrInterfaceType type) {
+    private Object getKeYJavaType(ClassOrInterfaceType type) {
         if (type.getName().asString().startsWith("#")) {
             return lookupSchemaVariable(type.asString(), type);
         }
@@ -1736,6 +1734,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
     }
 
     @Override
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     public Object visit(Name n, Void arg) {
         if (n.getIdentifier().startsWith("#")) {
             return lookupSchemaVariable(n.getIdentifier(), n);
@@ -2415,6 +2414,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
 
         MethodReference methodReference = accept(n.getExpr());
         TypeReference bodySource = requireTypeReference(n.getSource());
+        @Nullable
         IProgramVariable resultVar =
             n.getName().map(it -> {
                 // Get a PV where possible, then try SV
@@ -2442,8 +2442,8 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         return reportUnsupportedElement(n);
     }
 
-    @Nullable
-    private IProgramMethod resolveMethodSignature(KeYJavaType type, KeyMethodSignature sig,
+    private @Nullable IProgramMethod resolveMethodSignature(KeYJavaType type,
+            KeyMethodSignature sig,
             KeYJavaType context) {
         final String name = sig.getName().asString();
         final ImmutableList<TypeReference> params = map(sig.getParamTypes());
@@ -2459,6 +2459,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
     }
 
     @Override
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     public Object visit(KeyContextStatementBlock n, Void arg) {
         PositionInfo pi = createPositionInfo(n);
         List<Comment> c = createComments(n);
@@ -2504,6 +2505,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
     }
 
     @Override
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     public Object visit(KeyMetaConstruct n, Void arg) {
         final String kind = n.getKind();
         final Class<? extends ProgramTransformer> transformer =
@@ -2794,7 +2796,6 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         return lookupSchemaVariable(name.asString(), name);
     }
 
-    @NonNull
     private SchemaVariable lookupSchemaVariable(String name, Node context) {
         SchemaVariable n = schemaVariableNamespace.lookup(new org.key_project.logic.Name(name));
         if (n != null) {
@@ -2805,10 +2806,10 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
     }
 
     private record FullVariableDeclarator(
-            VariableDeclarator decl, ClassOrInterfaceDeclaration container, boolean isFinal,
-            boolean isStatic, boolean isModel, boolean isGhost) {
+            VariableDeclarator decl, @Nullable ClassOrInterfaceDeclaration container,
+            boolean isFinal, boolean isStatic, boolean isModel, boolean isGhost) {
         @Override
-        public boolean equals(Object o) {
+        public boolean equals(@Nullable Object o) {
             if (o == null || getClass() != o.getClass())
                 return false;
             FullVariableDeclarator that = (FullVariableDeclarator) o;

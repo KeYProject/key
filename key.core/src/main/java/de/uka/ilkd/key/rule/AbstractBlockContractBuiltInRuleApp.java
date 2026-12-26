@@ -20,6 +20,7 @@ import org.key_project.util.collection.DefaultImmutableSet;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableSet;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -27,6 +28,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @author wacker, lanzinger
  */
+@NullMarked
 public abstract class AbstractBlockContractBuiltInRuleApp<T extends BuiltInRule>
         extends AbstractAuxiliaryContractBuiltInRuleApp<T> {
 

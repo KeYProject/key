@@ -21,6 +21,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Stream;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.fail;
@@ -132,7 +133,7 @@ public final class FeatureStatelessnessLintTest {
     }
 
     /** @return a description of the problem, or {@code null} if the field is fine */
-    private static String judge(Field field) {
+    private static @Nullable String judge(Field field) {
         if (!Modifier.isFinal(field.getModifiers())) {
             return "non-final instance field on a shared cost-machinery object: two worker threads "
                 + "evaluating this feature write it at the same time. Move per-evaluation state "

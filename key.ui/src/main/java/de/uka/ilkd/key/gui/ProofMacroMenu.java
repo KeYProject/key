@@ -21,6 +21,9 @@ import org.key_project.prover.sequent.PosInOccurrence;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.reflection.ClassLoaderUtil;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 import static de.uka.ilkd.key.settings.FeatureSettings.createFeature;
 
 /**
@@ -77,9 +80,10 @@ public class ProofMacroMenu extends JMenu {
      * @param posInOcc the pos in occurrence, can be <code>null</code> if not available.
      */
     // Workaround API for the proof-macro menu (KeYMediator doc: no replacement solution found yet).
-    @SuppressWarnings("deprecation")
+    @SuppressWarnings({ "deprecation", "method.invocation.invalid",
+        "argument.type.incompatible" })
     public ProofMacroMenu(KeYMediator mediator,
-            PosInOccurrence posInOcc) {
+            @Nullable PosInOccurrence posInOcc) {
         super("Strategy Macros");
 
         // Macros are grouped according to their category.
@@ -140,7 +144,7 @@ public class ProofMacroMenu extends JMenu {
     }
 
     private static JMenuItem createMenuItem(final ProofMacro macro, final KeYMediator mediator,
-            final PosInOccurrence posInOcc) {
+            final @Nullable PosInOccurrence posInOcc) {
 
         JMenuItem menuItem = new JMenuItem(macro.getName());
         menuItem.setToolTipText(macro.getDescription());

@@ -11,16 +11,20 @@ import de.uka.ilkd.key.java.visitor.Visitor;
 
 import org.key_project.util.ExtList;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Else.
  */
 
+@NullMarked
 public class Else extends BranchImp {
 
     /**
      * Body.
      */
-    protected final Statement body;
+    protected final @Nullable Statement body;
 
 
     /**
@@ -108,7 +112,7 @@ public class Else extends BranchImp {
      * The body may be empty (null), to define a fall-through. Attaching an {@link EmptyStatement}
      * would create a single ";".
      */
-    public Statement getBody() {
+    public @Nullable Statement getBody() {
         return body;
     }
 

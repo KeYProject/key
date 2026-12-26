@@ -17,7 +17,8 @@ import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableMap;
 import org.key_project.util.collection.ImmutableSet;
 
-import org.jspecify.annotations.NonNull;
+import org.checkerframework.checker.nullness.qual.EnsuresNonNull;
+
 
 /**
  * Used to implement a Taclet that has no <I>find</I> part. This kind of taclet is not attached to
@@ -42,6 +43,7 @@ public class NoFindTaclet extends Taclet {
      *        SchemaVariable in the Taclet
      * @param choices the SetOf<Choices> to which this taclet belongs to
      */
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     public NoFindTaclet(Name name, TacletApplPart applPart,
             ImmutableList<TacletGoalTemplate> goalTemplates, ImmutableList<RuleSet> ruleSets,
             TacletAttributes attrs,
@@ -52,6 +54,7 @@ public class NoFindTaclet extends Taclet {
     }
 
     @Override
+    @EnsuresNonNull("executor")
     protected void createAndInitializeExecutor() {
         executor = new NoFindTacletExecutor(this);
     }

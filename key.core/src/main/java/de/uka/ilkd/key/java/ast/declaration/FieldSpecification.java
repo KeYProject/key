@@ -17,10 +17,14 @@ import de.uka.ilkd.key.logic.op.ProgramVariable;
 
 import org.key_project.util.ExtList;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /*
  * FieldSpecification taken from COMPOST and changed to achieve an immutable structure
  */
 
+@NullMarked
 public class FieldSpecification extends VariableSpecification implements Field {
 
     /**
@@ -96,7 +100,7 @@ public class FieldSpecification extends VariableSpecification implements Field {
         super(children, var, dimensions, type);
     }
 
-    public FieldSpecification(PositionInfo pi, List<Comment> comments, Expression init,
+    public FieldSpecification(PositionInfo pi, List<Comment> comments, @Nullable Expression init,
             IProgramVariable var, int dim, Type type) {
         super(pi, comments, init, var, dim, type);
     }
@@ -183,7 +187,7 @@ public class FieldSpecification extends VariableSpecification implements Field {
     }
 
     @Override
-    public boolean equals(Object o) {
+    public boolean equals(@Nullable Object o) {
         if (this == o)
             return true;
         if (o == null || getClass() != o.getClass())

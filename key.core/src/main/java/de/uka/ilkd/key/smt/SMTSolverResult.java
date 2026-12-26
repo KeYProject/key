@@ -6,9 +6,13 @@ package de.uka.ilkd.key.smt;
 
 import java.util.Objects;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Encapsulates the result of a single solver.
  */
+@NullMarked
 public class SMTSolverResult {
 
     /**
@@ -95,7 +99,7 @@ public class SMTSolverResult {
     }
 
 
-    public boolean equals(Object o) {
+    public boolean equals(@Nullable Object o) {
         if (!(o instanceof SMTSolverResult ssr)) {
             return false;
         }

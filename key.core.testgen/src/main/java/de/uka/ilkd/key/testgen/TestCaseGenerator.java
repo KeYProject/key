@@ -42,7 +42,6 @@ import org.key_project.prover.sequent.SequentFormula;
 import org.key_project.util.java.StringUtil;
 
 import com.squareup.javapoet.*;
-import org.checkerframework.checker.nullness.qual.PolyNull;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -238,7 +237,7 @@ public class TestCaseGenerator {
             }
 
             @Override
-            public FileVisitResult postVisitDirectory(Path dir, IOException exc) {
+            public FileVisitResult postVisitDirectory(Path dir, @Nullable IOException exc) {
                 if (dir.equals(outputDontCopy))
                     return FileVisitResult.SKIP_SUBTREE;
                 return FileVisitResult.CONTINUE;
@@ -474,8 +473,7 @@ public class TestCaseGenerator {
         }
     }
 
-    @Nullable
-    private ProgramVariable getProgramVariable(Term locationTerm) {
+    private @Nullable ProgramVariable getProgramVariable(Term locationTerm) {
         final HeapLDT heapLDT = services.getTypeConverter().getHeapLDT();
         ProgramVariable result = null;
         // Make sure that the function is not an array
@@ -645,7 +643,7 @@ public class TestCaseGenerator {
 
                     LOGGER.debug("Added sort (init fields): {}", vType);
                     val = translateValueExpression(val);
-                    final TypeName rcObjType = getSafeType(o.getSort());
+                    final @Nullable TypeName rcObjType = getSafeType(o.getSort());
 
                     if (rcObjType != null) { // add cast
                         mb.addStatement("(($T)%N).$N = ($T) %N",
@@ -774,7 +772,6 @@ public class TestCaseGenerator {
         }
     }
 
-    @PolyNull
     public @Nullable TypeName getSafeType(@Nullable Sort sort) {
         if (sort == null) {
             return null;

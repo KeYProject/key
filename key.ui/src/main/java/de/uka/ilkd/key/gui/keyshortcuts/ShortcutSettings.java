@@ -19,12 +19,16 @@ import de.uka.ilkd.key.gui.MainWindow;
 import de.uka.ilkd.key.gui.settings.SettingsProvider;
 import de.uka.ilkd.key.gui.settings.SimpleSettingsPanel;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * UI for configuring the {@link KeyStroke}s inside KeY.
  *
  * @author Alexander Weigl
  * @version 1 (09.05.19)
  */
+@NullMarked
 public class ShortcutSettings extends SimpleSettingsPanel implements SettingsProvider {
     @Serial
     private static final long serialVersionUID = -7609149706562761596L;
@@ -142,6 +146,7 @@ public class ShortcutSettings extends SimpleSettingsPanel implements SettingsPro
             String key = modelShortcuts.actionName.get(i);
             KeyStroke ks = keystrokes.get(i);
             KeyStrokeManager.getSettings().setKeyStroke(key, ks, true);
+            @Nullable
             Action action = modelShortcuts.actions.get(i);
             if (action != null) {
                 action.putValue(Action.ACCELERATOR_KEY, ks);
@@ -155,10 +160,10 @@ public class ShortcutSettings extends SimpleSettingsPanel implements SettingsPro
         private static final String[] COLUMNS = { "Name", "Description", "Shortcut" };
         private final List<String> actionName;
         private final List<String> shortcut;
-        private final List<Action> actions;
+        private final List<@Nullable Action> actions;
 
         private ShortcutsTableModel(List<String> actionName, List<String> shortcut,
-                List<Action> actions) {
+                List<@Nullable Action> actions) {
             this.actionName = actionName;
             this.shortcut = shortcut;
             this.actions = actions;

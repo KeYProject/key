@@ -19,6 +19,7 @@ import de.uka.ilkd.key.gui.utilities.GuiUtilities;
 import de.uka.ilkd.key.settings.ProofIndependentSettings;
 import de.uka.ilkd.key.settings.ViewSettings;
 
+import org.jspecify.annotations.NullMarked;
 
 /**
  * This Dialog contains options for highlighting sequent formulae or terms according to their age,
@@ -29,6 +30,7 @@ import de.uka.ilkd.key.settings.ViewSettings;
  *
  */
 
+@NullMarked
 public class HeatmapOptionsDialog extends JDialog {
 
     /**
@@ -96,6 +98,8 @@ public class HeatmapOptionsDialog extends JDialog {
     /**
      * Opens a dialog for choosing if and how to display heatmap highlighting.
      */
+    @SuppressWarnings({ "nullness:method.invocation.invalid",
+        "nullness:argument.type.incompatible" })
     public HeatmapOptionsDialog() {
         super(MainWindow.getInstance(), "Heatmap Options", true);
 
@@ -363,6 +367,7 @@ public class HeatmapOptionsDialog extends JDialog {
          * @param title title of the dialog
          * @param owner the parent window
          */
+        @SuppressWarnings("nullness:method.invocation.invalid")
         public InfoDialog(String title, String s, final JDialog owner) {
             super(owner);
             this.setTitle(title);

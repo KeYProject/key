@@ -21,12 +21,15 @@ import de.uka.ilkd.key.smt.SMTFocusResults;
 
 import org.key_project.ui.util.SwingUtil;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
  * Dialog showing launched SMT processes and results.
  */
+@NullMarked
 public class ProgressDialog extends JDialog {
 
     private static final long serialVersionUID = 1L;
@@ -37,13 +40,13 @@ public class ProgressDialog extends JDialog {
      * Button to apply the results of running the SMT solver.
      * May close some open goals if the solver returned unsat.
      */
-    private JButton applyButton;
+    private @Nullable JButton applyButton;
     /**
      * Button to evaluate the unsat core provided by the SMT solver.
      *
      * @see SMTFocusResults
      */
-    private JButton focusButton;
+    private @Nullable JButton focusButton;
     /**
      * Button to stop the launched SMT solvers.
      */
@@ -260,6 +263,7 @@ public class ProgressDialog extends JDialog {
 }
 
 
+@NullMarked
 class ProgressTable extends JTable {
 
     private static final long serialVersionUID = 1L;

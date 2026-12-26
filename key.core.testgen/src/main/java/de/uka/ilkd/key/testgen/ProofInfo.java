@@ -39,8 +39,7 @@ public record ProofInfo(Proof proof, Services services) {
     }
 
 
-    @Nullable
-    public IProgramMethod getMUT() {
+    public @Nullable IProgramMethod getMUT() {
         SpecificationRepository spec = services.getSpecificationRepository();
         IObserverFunction f = spec.getTargetOfProof(proof);
         if (f instanceof IProgramMethod pm) {
@@ -50,8 +49,7 @@ public record ProofInfo(Proof proof, Services services) {
         }
     }
 
-    @Nullable
-    public String getMUTCall() {
+    public @Nullable String getMUTCall() {
         var m = getMUT();
         if (m == null)
             return null;
@@ -94,8 +92,7 @@ public record ProofInfo(Proof proof, Services services) {
         return getMUT().getContainerType();
     }
 
-    @Nullable
-    public KeYJavaType getReturnType() {
+    public @Nullable KeYJavaType getReturnType() {
         var mut = getMUT();
         return mut != null ? mut.getType() : null;
     }
@@ -221,7 +218,7 @@ public record ProofInfo(Proof proof, Services services) {
         return result.toString();
     }
 
-    public JavaBlock getJavaBlock(JTerm t) {
+    public @Nullable JavaBlock getJavaBlock(JTerm t) {
         if (t.containsJavaBlockRecursive()) {
             if (!t.javaBlock().isEmpty()) {
                 return t.javaBlock();

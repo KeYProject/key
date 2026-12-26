@@ -13,6 +13,7 @@ import de.uka.ilkd.key.pp.LogicPrinter;
 import org.key_project.prover.rules.RuleApp;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 
 /**
  * A special kind of gui proof tree node to show intermediate steps of the
@@ -20,6 +21,7 @@ import org.jspecify.annotations.NonNull;
  *
  * These nodes are leaves.
  */
+@NullMarked
 public class GUIOneStepChildTreeNode extends GUIAbstractTreeNode {
 
     private final RuleApp app;

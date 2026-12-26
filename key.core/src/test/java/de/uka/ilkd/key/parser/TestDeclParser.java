@@ -24,6 +24,7 @@ import org.key_project.logic.sort.Sort;
 import org.key_project.util.collection.DefaultImmutableSet;
 import org.key_project.util.collection.ImmutableSet;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
@@ -79,7 +80,7 @@ public class TestDeclParser {
             "find sort list");
     }
 
-    private GenericSort checkGenericSort(Named name, ImmutableSet<Sort> pExt,
+    private GenericSort checkGenericSort(@Nullable Named name, ImmutableSet<Sort> pExt,
             ImmutableSet<Sort> pOneOf) {
         assertNotNull(name, "Generic sort does not exist");
         assertTrue(name instanceof GenericSort,
@@ -93,7 +94,7 @@ public class TestDeclParser {
         return gs;
     }
 
-    private Sort checkSort(Named name) {
+    private Sort checkSort(@Nullable Named name) {
         assertNotNull(name, "Sort does not exist");
         assertTrue(name instanceof Sort, "Sort does not have type Sort, but " + name.getClass());
         return (Sort) name;

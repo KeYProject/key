@@ -14,7 +14,10 @@ import de.uka.ilkd.key.java.visitor.Visitor;
 import de.uka.ilkd.key.rule.MatchConditions;
 
 import com.github.javaparser.ast.key.KeyTransactionStmt;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
+@NullMarked
 public class TransactionStatement extends JavaStatement {
     private final KeyTransactionStmt.TransactionType type;
 
@@ -36,7 +39,7 @@ public class TransactionStatement extends JavaStatement {
     }
 
     @Override
-    public ProgramElement getChildAt(int index) {
+    public @Nullable ProgramElement getChildAt(int index) {
         return null;
     }
 
@@ -54,7 +57,7 @@ public class TransactionStatement extends JavaStatement {
     }
 
     @Override
-    public boolean equals(Object o) {
+    public boolean equals(@Nullable Object o) {
         if (o == this) {
             return true;
         }

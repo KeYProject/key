@@ -16,24 +16,29 @@ import org.key_project.logic.op.Operator;
 import org.key_project.logic.sort.Sort;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 
 /**
  * Abstract sorted operator class offering some common functionality.
  */
+@NullMarked
 public abstract class JAbstractSortedOperator extends AbstractSortedOperator
         implements Sorted, Operator {
 
     protected JAbstractSortedOperator(Name name, ImmutableList<Sort> argSorts, Sort sort,
-            ImmutableList<Boolean> whereToBind, Modifier modifier) {
+            @Nullable ImmutableList<Boolean> whereToBind, Modifier modifier) {
         super(name, argSorts, sort, whereToBind, modifier);
     }
 
     protected JAbstractSortedOperator(Name name, ImmutableList<Sort> argSorts, Sort sort,
-            ImmutableList<Boolean> whereToBind, boolean isRigid) {
+            @Nullable ImmutableList<Boolean> whereToBind, boolean isRigid) {
         this(name, argSorts, sort, whereToBind, isRigid ? Modifier.RIGID : Modifier.NONE);
     }
 
-    protected JAbstractSortedOperator(Name name, Sort[] argSorts, Sort sort, Boolean[] whereToBind,
+    protected JAbstractSortedOperator(Name name, Sort[] argSorts, Sort sort,
+            Boolean @Nullable [] whereToBind,
             boolean isRigid) {
         this(name, ImmutableList.ofFixedSize(argSorts), sort,
             ImmutableList.ofFixedSize(whereToBind), isRigid);

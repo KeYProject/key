@@ -12,10 +12,14 @@ import org.key_project.logic.SyntaxElement;
 import org.key_project.logic.op.sv.SchemaVariable;
 import org.key_project.logic.sort.Sort;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 
 /**
  * This variable condition checks if a given type denotes an abstract class or interface type.
  */
+@NullMarked
 public final class AbstractOrInterfaceType extends VariableConditionAdapter {
 
     private final TypeResolver resolver;
@@ -35,7 +39,7 @@ public final class AbstractOrInterfaceType extends VariableConditionAdapter {
     }
 
     @Override
-    public boolean check(SchemaVariable var, SyntaxElement instCandidate,
+    public boolean check(@Nullable SchemaVariable var, @Nullable SyntaxElement instCandidate,
             SVInstantiations instMap,
             Services services) {
         final Sort sort = resolver.resolveSort(var, instCandidate, instMap, services);

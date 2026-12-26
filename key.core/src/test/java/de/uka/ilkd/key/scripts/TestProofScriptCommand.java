@@ -42,7 +42,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 public class TestProofScriptCommand {
 
-    private static final String ONLY_CASES = System.getProperty("key.testProofScript.only");
+    private static final @Nullable String ONLY_CASES =
+        System.getProperty("key.testProofScript.only");
     private static final Logger LOGGER = LoggerFactory.getLogger(TestProofScriptCommand.class);
 
     public record TestInstance(

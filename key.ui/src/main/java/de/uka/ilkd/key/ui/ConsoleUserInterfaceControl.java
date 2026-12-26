@@ -49,12 +49,15 @@ import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableSet;
 import org.key_project.util.parsing.Location;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
  * Implementation of {@link UserInterfaceControl} used by command line interface of KeY.
  */
+@NullMarked
 public class ConsoleUserInterfaceControl extends AbstractMediatorUserInterfaceControl {
     private static final Logger LOGGER = LoggerFactory.getLogger(ConsoleUserInterfaceControl.class);
 
@@ -78,7 +81,7 @@ public class ConsoleUserInterfaceControl extends AbstractMediatorUserInterfaceCo
     /**
      * Current key problem file that is attempted to be proven.
      */
-    private Path keyProblemFile = null;
+    private @Nullable Path keyProblemFile = null;
 
     /**
      * We want to record whether there was a proof that could not be proven. {@link Main} calls
@@ -406,7 +409,8 @@ public class ConsoleUserInterfaceControl extends AbstractMediatorUserInterfaceCo
     }
 
     @Override
-    public IBuiltInRuleApp completeBuiltInRuleApp(IBuiltInRuleApp app, Goal goal, boolean forced) {
+    public @Nullable IBuiltInRuleApp completeBuiltInRuleApp(IBuiltInRuleApp app, Goal goal,
+            boolean forced) {
         return AbstractProofControl.completeBuiltInRuleAppByDefault(app, goal, forced);
     }
 
@@ -426,7 +430,7 @@ public class ConsoleUserInterfaceControl extends AbstractMediatorUserInterfaceCo
      * @param keyProblemFile the key problem file
      * @return true, if successful
      */
-    public static boolean saveProof(Object result, Proof proof, Path keyProblemFile) {
+    public static boolean saveProof(@Nullable Object result, Proof proof, Path keyProblemFile) {
         if (result instanceof Throwable) {
             throw new RuntimeException("Error in batchmode.", (Throwable) result);
         }

@@ -29,6 +29,8 @@ import org.key_project.util.parsing.Position;
 
 import org.antlr.v4.runtime.CharStreams;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -46,6 +48,7 @@ import org.slf4j.LoggerFactory;
  * @author Alexander Weigl
  * @version 1 (14.10.22)
  */
+@NullMarked
 public class JavaCompilerCheckFacade {
     private JavaCompilerCheckFacade() {
         /* This utility class should not be instantiated */
@@ -105,8 +108,9 @@ public class JavaCompilerCheckFacade {
      *        should be called with
      * @return future providing the list of diagnostics
      */
+    @SuppressWarnings("argument.type.incompatible")
     public static @NonNull CompletableFuture<List<PositionedIssueString>> checkExternally(
-            Path bootClassPath, List<Path> classPath, Path javaPath,
+            @Nullable Path bootClassPath, List<Path> classPath, Path javaPath,
             JavacSettings settings) {
         if (Boolean.getBoolean("KEY_JAVAC_DISABLE")) {
             LOGGER.info("Javac check is disabled by system property -PKEY_JAVAC_DISABLE");
@@ -183,8 +187,9 @@ public class JavaCompilerCheckFacade {
      *        should be called with
      * @return future providing the list of diagnostics
      */
+    @SuppressWarnings("argument.type.incompatible")
     public static @NonNull CompletableFuture<List<PositionedIssueString>> check(
-            Path bootClassPath, List<Path> classPath, Path javaPath,
+            @Nullable Path bootClassPath, List<Path> classPath, Path javaPath,
             JavacSettings settings) {
         if (Boolean.getBoolean("KEY_JAVAC_DISABLE")) {
             LOGGER.info("Javac check is disabled by system property -PKEY_JAVAC_DISABLE");
@@ -324,6 +329,7 @@ public class JavaCompilerCheckFacade {
  *
  * @author Alexander Weigl
  */
+@NullMarked
 class JavaFileManagerDelegate implements StandardJavaFileManager {
     /**
      * The file manager most calls are delegated to.
@@ -529,6 +535,7 @@ class JavaFileManagerDelegate implements StandardJavaFileManager {
  *
  * @author Alexander Weigl
  */
+@NullMarked
 class IgnoreOutputJavaFileObject extends SimpleJavaFileObject {
     public IgnoreOutputJavaFileObject(final String name, Kind kind) throws URISyntaxException {
         super(new URI("memory://" + name + ".class"), kind);

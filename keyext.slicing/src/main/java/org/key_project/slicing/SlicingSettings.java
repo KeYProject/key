@@ -10,11 +10,15 @@ import java.util.WeakHashMap;
 import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.settings.AbstractPropertiesSettings;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Settings for the proof slicing extension.
  *
  * @author Arne Keller
  */
+@NullMarked
 public class SlicingSettings extends AbstractPropertiesSettings {
 
     public static final String CATEGORY = "ProofSlicing";

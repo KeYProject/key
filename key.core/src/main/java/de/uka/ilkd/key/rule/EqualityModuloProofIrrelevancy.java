@@ -31,6 +31,9 @@ import org.key_project.prover.sequent.SequentFormula;
 import org.key_project.util.EqualsModProofIrrelevancyUtil;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 import static de.uka.ilkd.key.logic.equality.ProofIrrelevancyProperty.PROOF_IRRELEVANCY_PROPERTY;
 
 /**
@@ -40,6 +43,7 @@ import static de.uka.ilkd.key.logic.equality.ProofIrrelevancyProperty.PROOF_IRRE
  * different proofs and have therefore to rely on sort and type names instead of object
  * identity. Further more than just terms and programs must be compared.
  */
+@NullMarked
 public class EqualityModuloProofIrrelevancy {
     // Operator
     /**
@@ -116,7 +120,8 @@ public class EqualityModuloProofIrrelevancy {
      * @return {@code true} if the two {@code KeYJavaType} objects are considered equal;
      *         {@code false} otherwise.
      */
-    public static boolean equalsModProofIrrelevancy(KeYJavaType thisKJT, KeYJavaType thatKJT) {
+    public static boolean equalsModProofIrrelevancy(@Nullable KeYJavaType thisKJT,
+            @Nullable KeYJavaType thatKJT) {
         if (thisKJT == thatKJT)
             return true;
         if (thisKJT != null && thatKJT != null) {
@@ -231,7 +236,8 @@ public class EqualityModuloProofIrrelevancy {
         return equalsModProofIrrelevancy(_this.program(), that.program());
     }
 
-    public static boolean equalsModProofIrrelevancy(ProgramElement _this, ProgramElement that) {
+    public static boolean equalsModProofIrrelevancy(@Nullable ProgramElement _this,
+            @Nullable ProgramElement that) {
         if (_this == that)
             return true;
         if (that == null || _this == null)
@@ -389,8 +395,8 @@ public class EqualityModuloProofIrrelevancy {
      * @param that the second RuleApp
      * @return true if both arguments are equal modulo proof irrelevancy
      */
-    public static boolean equalsModProofIrrelevancy(RuleApp _this,
-            RuleApp that) {
+    public static boolean equalsModProofIrrelevancy(@Nullable RuleApp _this,
+            @Nullable RuleApp that) {
         if (_this == that) {
             return true;
         } else if (_this == null || that == null) {

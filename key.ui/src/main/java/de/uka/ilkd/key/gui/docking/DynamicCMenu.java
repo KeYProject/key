@@ -18,6 +18,7 @@ import bibliothek.gui.dock.common.action.CAction;
 import bibliothek.gui.dock.common.action.CMenu;
 import bibliothek.gui.dock.common.action.core.CommonDecoratableDockAction;
 import bibliothek.gui.dock.common.intern.action.CDecorateableAction;
+import org.jspecify.annotations.NullMarked;
 
 /**
  * CMenu that gets (re-)generated when the action gets fired using the provided supplier.
@@ -26,12 +27,15 @@ import bibliothek.gui.dock.common.intern.action.CDecorateableAction;
  *
  * @author Julian Wiesler
  */
+@NullMarked
 public class DynamicCMenu extends CDecorateableAction<DynamicCMenu.Action> {
     /**
      * constructor
      *
      * @param supplier the supplier
      */
+    @SuppressWarnings({ "argument.type.incompatible",
+        "method.invocation.invalid" })
     public DynamicCMenu(Supplier<CMenu> supplier) {
         super(null);
         this.init(new Action(this, supplier));
@@ -44,6 +48,7 @@ public class DynamicCMenu extends CDecorateableAction<DynamicCMenu.Action> {
      * @param icon the icon of this action
      * @param supplier the supplier
      */
+    @SuppressWarnings("method.invocation.invalid")
     public DynamicCMenu(String text, Icon icon, Supplier<CMenu> supplier) {
         this(supplier);
         this.setText(text);

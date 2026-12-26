@@ -36,6 +36,9 @@ import org.key_project.prover.sequent.PosInOccurrence;
 import org.key_project.prover.sequent.Sequent;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * <p>
  * The DragNDropInstantiator interprets drag-and-drop actions as taclet instantiations. The
@@ -66,6 +69,7 @@ import org.key_project.util.collection.ImmutableList;
  * taclets from which she/he can select one.
  * </p>
  */
+@NullMarked
 public class DragNDropInstantiator extends DropTargetAdapter {
 
     /** the sequentview where dnd has been initiated */
@@ -347,7 +351,7 @@ public class DragNDropInstantiator extends DropTargetAdapter {
      * @return the {@link ImmutableList<PosTacletApp>} that have been matched successfully
      */
     private ImmutableList<PosTacletApp> completeIfInstantiations(ImmutableList<PosTacletApp> apps,
-            Sequent seq, PosInOccurrence assumesPIO, Services services) {
+            Sequent seq, @Nullable PosInOccurrence assumesPIO, Services services) {
 
         ImmutableList<PosTacletApp> result = ImmutableList.nil();
 
@@ -412,7 +416,7 @@ public class DragNDropInstantiator extends DropTargetAdapter {
      * @return the {@link ImmutableList<PosTacletApp>} that have been matched successfully
      */
     private ImmutableList<PosTacletApp> completeInstantiations(ImmutableList<PosTacletApp> apps,
-            PosInOccurrence missingSVPIO, Services services) {
+            @Nullable PosInOccurrence missingSVPIO, Services services) {
 
         ImmutableList<PosTacletApp> result = ImmutableList.nil();
         if (missingSVPIO == null) {

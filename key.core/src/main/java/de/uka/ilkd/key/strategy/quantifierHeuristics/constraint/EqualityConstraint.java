@@ -27,6 +27,8 @@ import org.key_project.util.collection.DefaultImmutableSet;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableSet;
 
+import org.jspecify.annotations.Nullable;
+
 import static de.uka.ilkd.key.logic.equality.RenamingSourceElementProperty.RENAMING_SOURCE_ELEMENT_PROPERTY;
 
 
@@ -51,9 +53,9 @@ public class EqualityConstraint implements Constraint {
     private final HashMap<Metavariable, JTerm> map;
 
     /** cache for return values of getInstantiation */
-    private HashMap<Metavariable, JTerm> instantiationCache = null;
+    private @Nullable HashMap<Metavariable, JTerm> instantiationCache = null;
 
-    private Integer hashCode = null;
+    private @Nullable Integer hashCode = null;
 
     /** Don't use this constructor, use Constraint.BOTTOM instead */
     public EqualityConstraint() {
@@ -137,7 +139,7 @@ public class EqualityConstraint implements Constraint {
      *         be replaced if the constraint is valid (or null if the constraint allows arbitrary
      *         instantiations of p_mv). This is just the entry of map.
      */
-    public JTerm getDirectInstantiation(Metavariable p_mv) {
+    public @Nullable JTerm getDirectInstantiation(Metavariable p_mv) {
         return map.get(p_mv);
     }
 
@@ -174,7 +176,7 @@ public class EqualityConstraint implements Constraint {
         return t;
     }
 
-    private synchronized JTerm getInstantiationIfExisting(Metavariable p_mv) {
+    private synchronized @Nullable JTerm getInstantiationIfExisting(Metavariable p_mv) {
         if (instantiationCache == null) {
             return null;
         }
@@ -591,7 +593,9 @@ public class EqualityConstraint implements Constraint {
      * checks equality of constraints by subsuming relation (only equal if no new sorts need to be
      * introduced for subsumption)
      */
-    public boolean equals(Object obj) {
+    @SuppressWarnings({ "NullAway", "return.type.incompatible",
+        "argument.type.incompatible" })
+    public boolean equals(@Nullable Object obj) {
         if (this == obj) {
             return true;
         }
@@ -784,6 +788,7 @@ public class EqualityConstraint implements Constraint {
      *
      * @return mapping to mv
      */
+    @Nullable
     JTerm valueOf(Metavariable mv) {
         return map.get(mv);
     }

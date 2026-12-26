@@ -64,27 +64,27 @@ public abstract class TacletApp implements ITacletApp {
     /**
      * the taclet for which the application information is collected
      */
-    private final /* @NonNull */ org.key_project.prover.rules.Taclet taclet;
+    private final /* */ org.key_project.prover.rules.Taclet taclet;
 
     /**
      * match condition {@code (instantiations, RenameTable.EMPTY)} that contains the
      * schemavariable to instantiations map
      *
      */
-    private final @NonNull MatchConditions matchConditions;
+    private final MatchConditions matchConditions;
 
     /**
      * chosen instantiations for the assumes-sequent formulas
      */
-    protected final ImmutableList<AssumesFormulaInstantiation> assumesFormulaInstantiations;
+    protected final @Nullable ImmutableList<AssumesFormulaInstantiation> assumesFormulaInstantiations;
 
     /**
      * set of schema variables that appear in the Taclet and need to be instantiated but are not
      * instantiated yet. This means SchemaVariables in addrule-sections have to be ignored
      */
-    private volatile ImmutableSet<SchemaVariable> missingVars = null;
+    private volatile @Nullable ImmutableSet<SchemaVariable> missingVars = null;
 
-    private volatile ImmutableSet<GenericSort> missingSorts = null;
+    private volatile @Nullable ImmutableSet<GenericSort> missingSorts = null;
 
     /**
      * the update context given by the current instantiations must not be changed
@@ -100,7 +100,7 @@ public abstract class TacletApp implements ITacletApp {
 
     TacletApp(org.key_project.prover.rules.Taclet taclet,
             SVInstantiations instantiations,
-            ImmutableList<AssumesFormulaInstantiation> assumesFormulaInstantiations) {
+            @Nullable ImmutableList<AssumesFormulaInstantiation> assumesFormulaInstantiations) {
         this.taclet = taclet;
         this.assumesFormulaInstantiations = assumesFormulaInstantiations;
         this.matchConditions = new MatchConditions(
@@ -164,7 +164,7 @@ public abstract class TacletApp implements ITacletApp {
      * @return the Rule the application information is collected for
      */
     @Override
-    public @NonNull Taclet rule() {
+    public Taclet rule() {
         return (Taclet) taclet;
     }
 
@@ -177,11 +177,11 @@ public abstract class TacletApp implements ITacletApp {
         return matchConditions.getInstantiations();
     }
 
-    public @NonNull MatchConditions matchConditions() {
+    public MatchConditions matchConditions() {
         return matchConditions;
     }
 
-    public ImmutableList<AssumesFormulaInstantiation> assumesFormulaInstantiations() {
+    public @Nullable ImmutableList<AssumesFormulaInstantiation> assumesFormulaInstantiations() {
         return assumesFormulaInstantiations;
     }
 
@@ -221,7 +221,7 @@ public abstract class TacletApp implements ITacletApp {
      * @param term the term to be searched in
      * @return the term below the given quantifier in the given term
      */
-    private static JTerm getTermBelowQuantifier(SchemaVariable varSV, JTerm term) {
+    private static @Nullable JTerm getTermBelowQuantifier(SchemaVariable varSV, JTerm term) {
         for (int i = 0; i < term.arity(); i++) {
             for (int j = 0; j < term.varsBoundHere(i).size(); j++) {
                 if (term.varsBoundHere(i).get(j) == varSV) {
@@ -243,7 +243,8 @@ public abstract class TacletApp implements ITacletApp {
      * @param varSV the searched bound SchemaVariable
      * @return the term below the given quantifier in the find and if-parts of the Taclet
      */
-    private static JTerm getTermBelowQuantifier(org.key_project.prover.rules.Taclet taclet,
+    private static @Nullable JTerm getTermBelowQuantifier(
+            org.key_project.prover.rules.Taclet taclet,
             SchemaVariable varSV) {
         for (SequentFormula sequentFormula : taclet.assumesSequent()) {
             JTerm result = getTermBelowQuantifier(varSV, (JTerm) sequentFormula.formula());
@@ -435,8 +436,8 @@ public abstract class TacletApp implements ITacletApp {
      *        of "interesting" instantiations
      * @return the new ITacletApp
      */
-    public TacletApp addCheckedInstantiation(SchemaVariable sv, JTerm term, Services services,
-            boolean interesting) {
+    public @Nullable TacletApp addCheckedInstantiation(SchemaVariable sv, JTerm term,
+            Services services, boolean interesting) {
         if (sv instanceof VariableSV && !(term.op() instanceof LogicVariable)) {
             throw new IllegalInstantiationException("Could not add " + "the instantiation of " + sv
                 + " because " + term + " is no variable.");
@@ -477,7 +478,7 @@ public abstract class TacletApp implements ITacletApp {
     /// addrule sections)
     ///
     /// @return ImmutableSet<GenericSort> with GenericSorts that have not been instantiated yet
-    public @NonNull ImmutableSet<GenericSort> uninstantiatedGenericSorts() {
+    public ImmutableSet<GenericSort> uninstantiatedGenericSorts() {
         return calculateNonInstantiatedGenericSorts();
     }
 
@@ -497,7 +498,7 @@ public abstract class TacletApp implements ITacletApp {
      * @return A taclet app which is more complete than the original one (although there might still
      *         be some leftover uninstantiated variables) or null if nothing changed.
      */
-    public final TacletApp tryToInstantiateAsMuchAsPossible(Services services) {
+    public final @Nullable TacletApp tryToInstantiateAsMuchAsPossible(Services services) {
         TacletApp app = instantiationHelper(false, services);
         if (app == null)
             return null;
@@ -670,7 +671,7 @@ public abstract class TacletApp implements ITacletApp {
      * @return the new taclet app, or <code>null</code> if the sort of <code>sv</code> is generic
      *         and cannot be instantiated (at least at the time)
      */
-    private static TacletApp forceGenericSortInstantiation(TacletApp app, JOperatorSV sv,
+    private static @Nullable TacletApp forceGenericSortInstantiation(TacletApp app, JOperatorSV sv,
             Services services) {
         final GenericSortCondition c = GenericSortCondition.forceInstantiation(sv.sort(), false);
         if (c != null) {
@@ -698,14 +699,14 @@ public abstract class TacletApp implements ITacletApp {
      * metavariables as arguments
      *
      */
-    public TacletApp createSkolemConstant(String instantiation, JOperatorSV sv,
+    public @Nullable TacletApp createSkolemConstant(String instantiation, JOperatorSV sv,
             boolean interesting, Goal goal) {
         return createSkolemConstant(instantiation, sv,
             getRealSort(sv, goal.getOverlayServices()), interesting, goal);
     }
 
-    public TacletApp createSkolemConstant(String instantiation, SchemaVariable sv, Sort sort,
-            boolean interesting, Goal goal) {
+    public @Nullable TacletApp createSkolemConstant(String instantiation, SchemaVariable sv,
+            Sort sort, boolean interesting, Goal goal) {
         final FunctionKind kind =
             sv instanceof SkolemTermSV skolemSV && skolemSV.isDefinitional()
                     ? DEFINITIONAL_SKOLEM
@@ -717,7 +718,7 @@ public abstract class TacletApp implements ITacletApp {
     }
 
 
-    public void registerSkolemConstants(Namespace<@NonNull Function> fns) {
+    public void registerSkolemConstants(Namespace<Function> fns) {
         final var insts = instantiations();
         for (final var pair : insts.getInstantiationMap()) {
             final var sv = pair.key();
@@ -771,7 +772,7 @@ public abstract class TacletApp implements ITacletApp {
      * Called when the rule is applied, on the goal it is applied to, so every constant records
      * the point of its introduction.
      */
-    public TacletApp createSkolemConstants(Goal goal) {
+    public @Nullable TacletApp createSkolemConstants(Goal goal) {
         TacletApp app = this;
         ImmutableList<String> proposals = ImmutableList.nil();
         for (final SchemaVariable sv : uninstantiatedVars()) {
@@ -799,7 +800,7 @@ public abstract class TacletApp implements ITacletApp {
      * @return a new taclet application equal to this one but including the newly added
      *         instantiation entry <code>(sv, se)</code>
      */
-    public abstract TacletApp addInstantiation(SchemaVariable sv, SyntaxElement se,
+    public abstract @Nullable TacletApp addInstantiation(SchemaVariable sv, SyntaxElement se,
             boolean interesting, Services services);
 
     /**
@@ -821,7 +822,7 @@ public abstract class TacletApp implements ITacletApp {
      *         posed by this particular application
      *
      */
-    public TacletApp addCheckedInstantiation(SchemaVariable sv, ProgramElement pe,
+    public @Nullable TacletApp addCheckedInstantiation(SchemaVariable sv, ProgramElement pe,
             Services services, boolean interesting) {
 
         final var cond = taclet().getMatcher().matchSV(sv, pe, matchConditions, services);
@@ -839,7 +840,7 @@ public abstract class TacletApp implements ITacletApp {
         }
     }
 
-    public TacletApp addInstantiation(SchemaVariable sv, Name name, Services services) {
+    public @Nullable TacletApp addInstantiation(SchemaVariable sv, Name name, Services services) {
         return addInstantiation(
             de.uka.ilkd.key.rule.inst.SVInstantiations.EMPTY_SVINSTANTIATIONS.addInteresting(sv,
                 name, services),
@@ -853,7 +854,7 @@ public abstract class TacletApp implements ITacletApp {
      * @param svi the SVInstantiations whose entries are the needed instantiations
      * @return the new Taclet application
      */
-    public abstract TacletApp addInstantiation(SVInstantiations svi, Services services);
+    public abstract @Nullable TacletApp addInstantiation(SVInstantiations svi, Services services);
 
     /**
      * creates a new Taclet application containing all the instantiations given by the
@@ -862,19 +863,21 @@ public abstract class TacletApp implements ITacletApp {
      * @param svi the SVInstantiations whose entries are the needed instantiations
      * @return the new Taclet application
      */
-    protected abstract TacletApp setInstantiation(SVInstantiations svi, Services services);
+    protected abstract @Nullable TacletApp setInstantiation(SVInstantiations svi,
+            Services services);
 
     /**
      * creates a new Taclet application containing all the instantiations, constraints and new
      * metavariables given by the mc object and forget the old ones
      */
-    public abstract TacletApp setMatchConditions(MatchResultInfo mc, LogicServices services);
+    public abstract @Nullable TacletApp setMatchConditions(MatchResultInfo mc,
+            LogicServices services);
 
     /**
      * creates a new Taclet application containing all the instantiations, constraints, new
      * metavariables and if formula instantiations given and forget the old ones
      */
-    protected abstract TacletApp setAllInstantiations(
+    protected abstract @Nullable TacletApp setAllInstantiations(
             MatchResultInfo mc,
             ImmutableList<AssumesFormulaInstantiation> ifInstantiations, Services services);
 
@@ -884,7 +887,8 @@ public abstract class TacletApp implements ITacletApp {
      * fail
      * if the assumes-formulas have already been instantiated.
      */
-    public TacletApp setIfFormulaInstantiations(ImmutableList<AssumesFormulaInstantiation> p_list,
+    public @Nullable TacletApp setIfFormulaInstantiations(
+            @Nullable ImmutableList<AssumesFormulaInstantiation> p_list,
             Services p_services) {
         if (p_list == null) {
             // (LG 2022-02-07) Apparently findIfFormulaInstantiations() might return null
@@ -949,7 +953,7 @@ public abstract class TacletApp implements ITacletApp {
      */
     private ImmutableList<TacletApp> findIfFormulaInstantiationsHelp(
             ImmutableList<SequentFormula> ruleSuccTail,
-            ImmutableList<SequentFormula> ruleAntecTail,
+            @Nullable ImmutableList<SequentFormula> ruleAntecTail,
             ImmutableList<AssumesFormulaInstantiation> instSucc,
             ImmutableList<AssumesFormulaInstantiation> instAntec,
             ImmutableList<AssumesFormulaInstantiation> instAlreadyMatched,
@@ -1017,7 +1021,7 @@ public abstract class TacletApp implements ITacletApp {
      * @param pos the PosInOccurrence of the newl created PosTacletApp
      * @return the new ITacletApp
      */
-    public PosTacletApp setPosInOccurrence(PosInOccurrence pos,
+    public @Nullable PosTacletApp setPosInOccurrence(PosInOccurrence pos,
             Services services) {
         if (taclet() instanceof NoFindTaclet) {
             throw new IllegalStateException("Cannot add position to an taclet" + " without find");
@@ -1039,7 +1043,7 @@ public abstract class TacletApp implements ITacletApp {
      * with equal taclets, instantiations and positions.
      */
     @Override
-    public boolean equals(Object o) {
+    public boolean equals(@Nullable Object o) {
         if (o == this) {
             return true;
         }
@@ -1078,7 +1082,7 @@ public abstract class TacletApp implements ITacletApp {
      *
      * @return a conflict resolved ITacletApp, remainder equal to this ITacletApp
      */
-    public TacletApp prepareUserInstantiation(Services services) {
+    public @Nullable TacletApp prepareUserInstantiation(Services services) {
         TacletApp result = this;
         var varSV = varSVNameConflict();
         while (varSV != null) {
@@ -1128,9 +1132,9 @@ public abstract class TacletApp implements ITacletApp {
      * @return the new function namespace that bases on the original one
      * @author mulbrich
      */
-    public Namespace<@NonNull Function> extendedFunctionNameSpace(
-            Namespace<@NonNull Function> func_ns) {
-        Namespace<@NonNull Function> ns = new Namespace<>(func_ns);
+    public Namespace<Function> extendedFunctionNameSpace(
+            Namespace<Function> func_ns) {
+        Namespace<Function> ns = new Namespace<>(func_ns);
         final var instantiations = matchConditions.getInstantiations();
         for (var pair : instantiations.getInstantiationMap()) {
             if (pair.key() instanceof SkolemTermSV skolemSV) {
@@ -1153,7 +1157,7 @@ public abstract class TacletApp implements ITacletApp {
      *
      * @return null iff there is no conflict and one of the conflict-causing bound SchemaVariables
      */
-    public SchemaVariable varSVNameConflict() {
+    public @Nullable SchemaVariable varSVNameConflict() {
         for (final SchemaVariable sv : uninstantiatedVars()) {
             if (sv instanceof TermSV || sv instanceof FormulaSV) {
                 TacletPrefix prefix = (TacletPrefix) taclet().getPrefix(sv);
@@ -1197,12 +1201,12 @@ public abstract class TacletApp implements ITacletApp {
      * @return true iff the list of if instantiations has the correct size or is null
      */
     protected static boolean ifInstsCorrectSize(org.key_project.prover.rules.Taclet p_taclet,
-            ImmutableList<AssumesFormulaInstantiation> p_list) {
+            @Nullable ImmutableList<AssumesFormulaInstantiation> p_list) {
         return p_list == null || p_list.size() == (p_taclet.assumesSequent().antecedent().size()
                 + p_taclet.assumesSequent().succedent().size());
     }
 
-    public ProgramElement getProgramElement(String instantiation, ProgramSV sv,
+    public @Nullable ProgramElement getProgramElement(String instantiation, ProgramSV sv,
             Services services) {
         Sort svSort = sv.sort();
         if (svSort == ProgramSVSort.LABEL) {

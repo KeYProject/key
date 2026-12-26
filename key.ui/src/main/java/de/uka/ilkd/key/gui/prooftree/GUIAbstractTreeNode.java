@@ -17,8 +17,10 @@ import de.uka.ilkd.key.proof.Node;
 import de.uka.ilkd.key.rule.Taclet;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
+@NullMarked
 public abstract class GUIAbstractTreeNode implements TreeNode {
 
     private final GUIProofTreeModel tree;
@@ -27,7 +29,7 @@ public abstract class GUIAbstractTreeNode implements TreeNode {
     // and ProofTreeView.delegateView.lastPathComponent
     private final WeakReference<Node> noderef;
 
-    protected TreeNode parent;
+    protected @Nullable TreeNode parent;
 
     protected GUIProofTreeModel getProofTreeModel() {
         return tree;
@@ -138,7 +140,7 @@ public abstract class GUIAbstractTreeNode implements TreeNode {
 
     }
 
-    public Node getNode() {
+    public @Nullable Node getNode() {
         return noderef.get();
     }
 

@@ -19,6 +19,8 @@ import de.uka.ilkd.key.gui.lemmatagenerator.ItemChooser.ItemFilter;
 import de.uka.ilkd.key.gui.lemmatagenerator.SelectionPanel.Side;
 import de.uka.ilkd.key.taclettranslation.lemma.TacletSoundnessPOLoader.TacletInfo;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The panel ItemChooser offers the user the possibility to select certain items a list. It consists
@@ -29,17 +31,16 @@ import de.uka.ilkd.key.taclettranslation.lemma.TacletSoundnessPOLoader.TacletInf
  * information in which of both tables it should be shown.
  */
 
-
-
+@NullMarked
 class ItemChooser<T> extends JPanel {
 
     private static final long serialVersionUID = 1L;
-    private SelectionPanel<T> suppliedList;
-    private SelectionPanel<T> selectedList;
-    private JPanel middlePanel;
-    private JPanel contentPanel;
-    private JButton leftButton;
-    private JButton rightButton;
+    private @Nullable SelectionPanel<T> suppliedList;
+    private @Nullable SelectionPanel<T> selectedList;
+    private @Nullable JPanel middlePanel;
+    private @Nullable JPanel contentPanel;
+    private @Nullable JButton leftButton;
+    private @Nullable JButton rightButton;
     private List<TableItem<T>> items = new LinkedList<>();
     private final List<ItemFilter<T>> filtersForMovingItems =
         new LinkedList<>();
@@ -237,15 +238,16 @@ class ItemChooser<T> extends JPanel {
 }
 
 
+@NullMarked
 class SelectionPanel<T> extends JPanel {
     enum Side {
         LEFT, RIGHT
     }
 
     private static final long serialVersionUID = 1L;
-    private JTextField textField;
-    private JTable list;
-    private JScrollPane scrollPane;
+    private @Nullable JTextField textField;
+    private @Nullable JTable list;
+    private @Nullable JScrollPane scrollPane;
     private final Side side;
     private RowFilter<ItemModel, Integer> filter;
 
@@ -443,6 +445,7 @@ class SelectionPanel<T> extends JPanel {
 // SOME DATA STRUCTURES FOR THE ITEM CHOOSER.
 
 
+@NullMarked
 class ItemModel extends DefaultTableModel {
     private static final long serialVersionUID = 1L;
 
@@ -458,7 +461,7 @@ class ItemModel extends DefaultTableModel {
 }
 
 
-
+@NullMarked
 class TableItem<T> {
 
     private final T data;

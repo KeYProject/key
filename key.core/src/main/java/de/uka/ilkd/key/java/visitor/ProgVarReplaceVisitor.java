@@ -36,10 +36,14 @@ import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableSet;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Walks through a java AST in depth-left-first-order. This visitor replaces a number of program
  * variables by others or new ones.
  */
+@NullMarked
 public class ProgVarReplaceVisitor extends CreatingASTVisitor {
 
     // indicates if ALL program variables are to be replace by new
@@ -51,7 +55,7 @@ public class ProgVarReplaceVisitor extends CreatingASTVisitor {
      */
     protected final Map<LocationVariable, LocationVariable> replaceMap;
 
-    private ProgramElement result = null;
+    private @Nullable ProgramElement result = null;
 
     /**
      * creates a visitor that replaces the program variables in the given statement by new ones with
@@ -131,6 +135,7 @@ public class ProgVarReplaceVisitor extends CreatingASTVisitor {
 
     /** starts the walker */
     @Override
+    @SuppressWarnings("dereference.of.nullable")
     public void start() {
         stack.push(new ExtList());
         walk(root());
@@ -142,7 +147,7 @@ public class ProgVarReplaceVisitor extends CreatingASTVisitor {
         result = (ProgramElement) stack.peek().get(i);
     }
 
-    public ProgramElement result() {
+    public @Nullable ProgramElement result() {
         return result;
     }
 
@@ -536,6 +541,8 @@ public class ProgVarReplaceVisitor extends CreatingASTVisitor {
     }
 
     @Override
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable",
+        "assignment.type.incompatible", "argument.type.incompatible" })
     public void performActionOnLoopInvariant(LoopStatement oldLoop, LoopStatement newLoop) {
         final TermBuilder tb = services.getTermBuilder();
         LoopSpecification inv = services.getSpecificationRepository().getLoopSpec(oldLoop);

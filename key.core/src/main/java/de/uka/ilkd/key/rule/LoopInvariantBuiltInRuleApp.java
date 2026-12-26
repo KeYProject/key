@@ -48,8 +48,7 @@ public class LoopInvariantBuiltInRuleApp<T extends BuiltInRule>
     protected final While loop;
 
     protected @Nullable LoopSpecification spec;
-    @Nullable
-    protected final List<LocationVariable> heapContext;
+    protected final @Nullable List<LocationVariable> heapContext;
     private @Nullable ExecutionContext executionContext;
     private @Nullable JTerm guard;
 
@@ -102,7 +101,7 @@ public class LoopInvariantBuiltInRuleApp<T extends BuiltInRule>
      *
      * @param services TODO
      */
-    private @Nullable LoopSpecification instantiateIndexValues(LoopSpecification rawInv,
+    private @Nullable LoopSpecification instantiateIndexValues(@Nullable LoopSpecification rawInv,
             TermServices services) {
         if (rawInv == null) {
             return null;
@@ -142,7 +141,7 @@ public class LoopInvariantBuiltInRuleApp<T extends BuiltInRule>
         // set up replacement visitors
         final class IndexTermReplacementVisitor implements DefaultVisitor {
 
-            private JTerm result;
+            private @Nullable JTerm result;
 
             @Override
             public void visit(Term visited) {
@@ -174,7 +173,7 @@ public class LoopInvariantBuiltInRuleApp<T extends BuiltInRule>
         }
         final class ValuesTermReplacementVisitor implements DefaultVisitor {
 
-            private JTerm result;
+            private @Nullable JTerm result;
 
             @Override
             public void visit(Term visited) {
@@ -269,7 +268,7 @@ public class LoopInvariantBuiltInRuleApp<T extends BuiltInRule>
                 && (!variantRequired() || variantAvailable());
     }
 
-    public LoopSpecification getSpec() {
+    public @Nullable LoopSpecification getSpec() {
         return spec;
     }
 
@@ -310,7 +309,7 @@ public class LoopInvariantBuiltInRuleApp<T extends BuiltInRule>
             services);
     }
 
-    public LoopSpecification retrieveLoopInvariantFromSpecification(Services services) {
+    public @Nullable LoopSpecification retrieveLoopInvariantFromSpecification(Services services) {
         return services.getSpecificationRepository().getLoopSpec(loop);
     }
 
@@ -362,16 +361,16 @@ public class LoopInvariantBuiltInRuleApp<T extends BuiltInRule>
     }
 
     @Override
-    public List<LocationVariable> getHeapContext() {
+    public @Nullable List<LocationVariable> getHeapContext() {
         return heapContext;
     }
 
 
-    public JTerm getGuard() {
+    public @Nullable JTerm getGuard() {
         return guard;
     }
 
-    public ExecutionContext getExecutionContext() {
+    public @Nullable ExecutionContext getExecutionContext() {
         return executionContext;
     }
 }

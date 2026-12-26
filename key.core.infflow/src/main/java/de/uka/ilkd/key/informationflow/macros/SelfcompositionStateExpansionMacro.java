@@ -26,6 +26,8 @@ import org.key_project.prover.strategy.costbased.TopRuleAppCost;
 import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The macro SelfcompositionStateExpansionMacro applies rules to extract the self-composed states
@@ -36,6 +38,7 @@ import org.jspecify.annotations.NonNull;
  *
  * @author christoph
  */
+@NullMarked
 public class SelfcompositionStateExpansionMacro extends AbstractPropositionalExpansionMacro {
 
     @Override
@@ -64,7 +67,7 @@ public class SelfcompositionStateExpansionMacro extends AbstractPropositionalExp
 
     @Override
     protected org.key_project.prover.strategy.Strategy<@NonNull Goal> createStrategy(Proof proof,
-            PosInOccurrence posInOcc) {
+            @Nullable PosInOccurrence posInOcc) {
         return new SelfCompExpansionStrategy(getAdmittedRuleNames());
     }
 
@@ -87,7 +90,7 @@ public class SelfcompositionStateExpansionMacro extends AbstractPropositionalExp
      */
     @Override
     public boolean canApplyTo(Proof proof, ImmutableList<Goal> goals,
-            PosInOccurrence posInOcc) {
+            @Nullable PosInOccurrence posInOcc) {
 
         if (proof == null) {
             return false;

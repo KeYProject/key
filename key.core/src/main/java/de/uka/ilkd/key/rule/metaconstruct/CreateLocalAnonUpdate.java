@@ -18,6 +18,8 @@ import org.key_project.logic.Name;
 import org.key_project.logic.op.Function;
 import org.key_project.util.collection.ImmutableSet;
 
+import org.jspecify.annotations.NullMarked;
+
 import static org.key_project.logic.op.Function.FunctionKind.SKOLEM;
 
 /**
@@ -28,6 +30,7 @@ import static org.key_project.logic.op.Function.FunctionKind.SKOLEM;
  * @author Dominic Steinhoefel
  */
 @TransformerMeta(name = "#createLocalAnonUpdate")
+@NullMarked
 public final class CreateLocalAnonUpdate extends AbstractTermTransformer {
 
     public CreateLocalAnonUpdate() {

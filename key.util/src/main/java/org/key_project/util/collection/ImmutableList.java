@@ -462,7 +462,7 @@ public interface ImmutableList<T extends @Nullable Object>
     /// @see #iterator()
     @SuppressWarnings("unchecked")
     default <S extends @Nullable Object> S[] toArray(S[] array) {
-        S[] result;
+        S @Nullable [] result;
         if (array.length < size()) {
             Class<? extends Object[]> arrayClass = array.getClass();
             assert arrayClass.isArray()
@@ -488,9 +488,9 @@ public interface ImmutableList<T extends @Nullable Object>
     // The assignment is sound: an absent element is only stored when S is instantiated with a
     // nullable type. Checker Framework 3.55 rejects it because the lower bounds of S differ
     // (`@Nullable` from Class.cast vs `@NonNull` of the array).
-    @SuppressWarnings("nullness")
+    @SuppressWarnings({ "nullness", "NullAway" })
     default <S extends @Nullable Object> S[] toArray(Class<S> type) {
-        S[] result = (S[]) Array.newInstance(type, size());
+        S @Nullable [] result = (S[]) Array.newInstance(type, size());
         int pos = 0;
         for (var head : this) {
             result[pos++] = type.cast(head);

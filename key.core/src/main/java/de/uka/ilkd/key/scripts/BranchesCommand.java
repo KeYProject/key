@@ -179,7 +179,7 @@ public class BranchesCommand extends AbstractCommand {
     public static class Parameters {
         @Argument
         @Documentation("The operation mode: 'push', 'pop', 'select', or 'single'")
-        public String mode;
+        public @Nullable String mode;
 
         @Option(value = "branch")
         @Documentation("The name of the branch to select (used with mode='select')")

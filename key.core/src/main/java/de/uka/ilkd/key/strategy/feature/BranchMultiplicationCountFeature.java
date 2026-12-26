@@ -15,6 +15,8 @@ import org.key_project.prover.strategy.costbased.feature.BinaryTacletAppFeature;
 import org.key_project.prover.strategy.costbased.feature.Feature;
 import org.key_project.util.Properties;
 
+import org.jspecify.annotations.NullMarked;
+
 /**
  * Counts how often a rule has already been applied on the branch leading to a goal, and admits a
  * further application only while that count stays within a limit.
@@ -27,6 +29,7 @@ import org.key_project.util.Properties;
  * pilot prune heavily.
  * </p>
  */
+@NullMarked
 public final class BranchMultiplicationCountFeature extends BinaryTacletAppFeature {
 
     /**

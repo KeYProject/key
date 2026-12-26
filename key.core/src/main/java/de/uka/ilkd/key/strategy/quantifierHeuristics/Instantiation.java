@@ -34,9 +34,11 @@ import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableMap;
 import org.key_project.util.collection.ImmutableSet;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 
+@NullMarked
 class Instantiation {
 
 
@@ -61,7 +63,7 @@ class Instantiation {
     private QuantifierInstantiationTieBreak.Scorer scorer;
 
     /** The strategy the {@link #scorer} was prepared with; a change re-prepares it. */
-    private QuantifierInstantiationTieBreak scorerStrategy;
+    private @Nullable QuantifierInstantiationTieBreak scorerStrategy;
 
     /** the <code>TriggersSet</code> of this <code>allTerm</code> */
     private final TriggersSet triggersSet;

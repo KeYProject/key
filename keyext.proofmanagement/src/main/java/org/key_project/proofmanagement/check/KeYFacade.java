@@ -40,11 +40,15 @@ import org.key_project.proofmanagement.io.LogLevel;
 import org.key_project.proofmanagement.io.Logger;
 import org.key_project.proofmanagement.io.ProofBundleHandler;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * This class provides static methods to access the prover (KeY).
  *
  * @author Wolfram Pfeifer
  */
+@NullMarked
 public final class KeYFacade {
     // prevents from instantiating this class
     private KeYFacade() {
@@ -110,7 +114,8 @@ public final class KeYFacade {
         return line;
     }
 
-    private static CheckerData.ProofEntry findProofLine(Path proofPath, CheckerData data) {
+    private static CheckerData.@Nullable ProofEntry findProofLine(Path proofPath,
+            CheckerData data) {
         for (CheckerData.ProofEntry line : data.getProofEntries()) {
             if (line.proofFile != null && line.proofFile.equals(proofPath)) {
                 return line;
@@ -124,7 +129,7 @@ public final class KeYFacade {
 
         logger.print(LogLevel.DEBUG, "Loading proof from " + path);
         line.proofFile = path;
-        Proof[] proofs = loadProofFile(path, line);
+        Proof @Nullable [] proofs = loadProofFile(path, line);
 
         // TODO: ignore taclet proofs
         if (proofs == null || proofs.length == 0) {
@@ -151,7 +156,7 @@ public final class KeYFacade {
         return true;
     }
 
-    private static Proof[] loadProofFile(Path path, CheckerData.ProofEntry line)
+    private static Proof @Nullable [] loadProofFile(Path path, CheckerData.ProofEntry line)
             throws Exception {
         Profile profile = AbstractProfile.getDefaultProfile();
 
@@ -228,8 +233,8 @@ public final class KeYFacade {
      * @throws IOException
      *         Occurred Exception.
      */
-    private static IPersistablePO.LoadedPOContainer createProofObligationContainer(KeYFile keyFile,
-            InitConfig initConfig, Configuration properties) throws Exception {
+    private static IPersistablePO.@Nullable LoadedPOContainer createProofObligationContainer(
+            KeYFile keyFile, InitConfig initConfig, Configuration properties) throws Exception {
         final String chooseContract = keyFile.chooseContract();
         final Configuration proofObligation = keyFile.getProofObligation();
 
@@ -418,6 +423,7 @@ public final class KeYFacade {
      * @param data the CheckerData object to store the results
      * @throws ProofManagementException
      */
+    @SuppressWarnings({ "NullAway", "nullness:argument.type.incompatible" })
     public static void ensureSourceLoaded(CheckerData data) throws ProofManagementException {
         data.print(LogLevel.DEBUG, "Loading Java sources ...");
         try {

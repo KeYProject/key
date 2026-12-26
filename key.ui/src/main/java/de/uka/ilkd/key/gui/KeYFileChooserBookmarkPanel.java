@@ -21,6 +21,7 @@ import org.key_project.ui.util.DefaultListModel;
 import org.key_project.ui.util.SortedDefaultListModel;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -68,6 +69,7 @@ public class KeYFileChooserBookmarkPanel extends JPanel {
      * @param chooser non null {@link JFileChooser}
      * @param recentFiles recent files whose folders should be offered, or {@code null}
      */
+    @SuppressWarnings("method.invocation.invalid")
     public KeYFileChooserBookmarkPanel(@NonNull JFileChooser chooser,
             @Nullable List<File> recentFiles) {
         this.chooser = chooser;

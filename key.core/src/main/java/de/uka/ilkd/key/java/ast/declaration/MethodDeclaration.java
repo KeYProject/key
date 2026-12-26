@@ -22,11 +22,14 @@ import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Method declaration.
  * taken from COMPOST and changed to achieve an immutable structure
  */
+@NullMarked
 public class MethodDeclaration extends JavaDeclaration
         implements MemberDeclaration, TypeReferenceContainer, NamedProgramElement,
         ParameterContainer, Method,
@@ -35,15 +38,15 @@ public class MethodDeclaration extends JavaDeclaration
     /**
      * The return type of the method.
      */
-    protected final TypeReference returnType;
+    protected final @Nullable TypeReference returnType;
     /**
      * In case of void return type: comments associated with the method.
      */
-    protected final Comment[] voidComments;
+    protected final Comment @Nullable [] voidComments;
     /**
      * The name of the method.
      */
-    protected final ProgramElementName name;
+    protected final @Nullable ProgramElementName name;
     /**
      * Parameters of the method.
      */
@@ -52,12 +55,12 @@ public class MethodDeclaration extends JavaDeclaration
      * 'throws' part of the method. Indicates which exceptions the method may throw.
      * May be null.
      */
-    protected final Throws exceptions;
+    protected final @Nullable Throws exceptions;
     /**
      * Body of the method.
      * May be null, in which case the body is referenced in a file using {@link #posInfo}.
      */
-    protected final StatementBlock body;
+    protected final @Nullable StatementBlock body;
     /**
      * JML modifiers of the referenced method. Includes e.g. {@code pure}.
      */
@@ -91,10 +94,10 @@ public class MethodDeclaration extends JavaDeclaration
     public MethodDeclaration(
             PositionInfo pi, List<Comment> comments,
             @NonNull ImmutableList<Modifier> modArray,
-            TypeReference returnType,
-            Comment[] voidComments, ProgramElementName name,
-            ImmutableList<ParameterDeclaration> parameters, Throws exceptions,
-            StatementBlock body, boolean parentIsInterfaceDeclaration,
+            @Nullable TypeReference returnType,
+            Comment @Nullable [] voidComments, ProgramElementName name,
+            ImmutableList<ParameterDeclaration> parameters, @Nullable Throws exceptions,
+            @Nullable StatementBlock body, boolean parentIsInterfaceDeclaration,
             ImmutableList<TextualJMLConstruct> attachedJml) {
         super(pi, comments, modArray, attachedJml);
         this.returnType = returnType;
@@ -123,8 +126,9 @@ public class MethodDeclaration extends JavaDeclaration
      * @param voidComments
      *        in case of void return type: comments associated with the method
      */
+    @SuppressWarnings("argument.type.incompatible")
     public MethodDeclaration(ExtList children, boolean parentIsInterfaceDeclaration,
-            Comment[] voidComments) {
+            Comment @Nullable [] voidComments) {
         super(children);
         returnType = children.get(TypeReference.class);
         this.voidComments = voidComments;
@@ -160,11 +164,11 @@ public class MethodDeclaration extends JavaDeclaration
      */
     public MethodDeclaration(
             Modifier[] modifiers,
-            TypeReference returnType,
+            @Nullable TypeReference returnType,
             ProgramElementName name,
             ParameterDeclaration[] parameters,
-            Throws exceptions,
-            StatementBlock body,
+            @Nullable Throws exceptions,
+            @Nullable StatementBlock body,
             boolean parentIsInterfaceDeclaration) {
         this(modifiers,
             returnType,
@@ -195,13 +199,14 @@ public class MethodDeclaration extends JavaDeclaration
      *        a boolean set true iff
      *        parent is an InterfaceDeclaration
      */
+    @SuppressWarnings("argument.type.incompatible")
     public MethodDeclaration(
             Modifier[] modifiers,
-            TypeReference returnType,
+            @Nullable TypeReference returnType,
             ProgramElementName name,
             ImmutableList<ParameterDeclaration> parameters,
-            Throws exceptions,
-            StatementBlock body,
+            @Nullable Throws exceptions,
+            @Nullable StatementBlock body,
             boolean parentIsInterfaceDeclaration) {
         super(modifiers);
         this.returnType = returnType;
@@ -221,14 +226,12 @@ public class MethodDeclaration extends JavaDeclaration
     }
 
 
-    @NonNull
     @Override
     public SourceElement getFirstElement() {
         return getChildAt(0);
     }
 
 
-    @NonNull
     @Override
     public SourceElement getLastElement() {
         return getChildAt(this.getChildCount() - 1).getLastElement();
@@ -344,7 +347,7 @@ public class MethodDeclaration extends JavaDeclaration
      *
      * @return the type reference.
      */
-    public TypeReference getTypeReference() {
+    public @Nullable TypeReference getTypeReference() {
         return returnType;
     }
 
@@ -355,7 +358,7 @@ public class MethodDeclaration extends JavaDeclaration
      *
      * @return the "void comments"
      */
-    public Comment[] getVoidComments() {
+    public Comment @Nullable [] getVoidComments() {
         return voidComments;
     }
 
@@ -377,12 +380,12 @@ public class MethodDeclaration extends JavaDeclaration
     }
 
 
-    public Throws getThrown() {
+    public @Nullable Throws getThrown() {
         return exceptions;
     }
 
 
-    public StatementBlock getBody() {
+    public @Nullable StatementBlock getBody() {
         return body;
     }
 

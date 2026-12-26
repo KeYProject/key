@@ -33,6 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Tests the conversion rules of {@link TypeConverter} for primitive types.
  */
+@SuppressWarnings("initialization.static.field.uninitialized")
 class TypeConverterTest {
     @TempDir
     static Path directory;

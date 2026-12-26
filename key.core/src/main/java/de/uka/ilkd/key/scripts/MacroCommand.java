@@ -131,9 +131,8 @@ public class MacroCommand extends AbstractCommand {
      * @return
      * @throws ScriptException
      */
-    public static PosInOccurrence extractMatchingPio(
-            final Sequent sequent, final String matchRegEx,
-            final Services services) throws ScriptException {
+    public static PosInOccurrence extractMatchingPio(final Sequent sequent,
+            final @Nullable String matchRegEx, final Services services) throws ScriptException {
         PosInOccurrence pio = null;
         boolean matched = false;
 
@@ -191,7 +190,7 @@ public class MacroCommand extends AbstractCommand {
 
         @Documentation("Run on formula number \"occ\" parameter")
         @Option(value = "occ")
-        public @Nullable Integer occ = -1;
+        public Integer occ = -1;
 
         /** Run on formula matching the given regex */
         @Option(value = "matches")

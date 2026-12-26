@@ -631,7 +631,7 @@ public class PrettyPrinter implements Visitor {
         }
     }
 
-    private void printTypeReference(ReferencePrefix prefix, @Nullable KeYJavaType type,
+    private void printTypeReference(@Nullable ReferencePrefix prefix, @Nullable KeYJavaType type,
             ProgramElementName name, boolean fullTypeNames) {
         printReferencePrefix(prefix);
         if (fullTypeNames && type != null) {

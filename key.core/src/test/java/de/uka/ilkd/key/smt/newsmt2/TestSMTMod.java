@@ -43,6 +43,7 @@ public class TestSMTMod {
                     && it.getName().equals("Z3"))
             .findFirst().orElse(null);
 
+    @SuppressWarnings({ "NullAway", "assignment.type.incompatible" })
     private static final SolverType CVC5_SOLVER = SolverTypes.getSolverTypes().stream()
             .filter(it -> it.getClass().equals(SolverTypeImplementation.class)
                     && it.getName().equals("cvc5"))

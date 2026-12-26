@@ -51,7 +51,7 @@ final class IfThenElseMetavariable extends Metavariable {
     }
 
     @Override
-    public boolean equals(Object o) {
+    public boolean equals(@Nullable Object o) {
         return super.equals(o) && o instanceof IfThenElseMetavariable other
                 && ifThenElseTerm.equals(other.ifThenElseTerm);
     }

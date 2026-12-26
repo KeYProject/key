@@ -13,6 +13,9 @@ import de.uka.ilkd.key.util.MiscTools;
 import org.key_project.logic.sort.Sort;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 
 /**
  * Generate term "self != null".
@@ -20,6 +23,7 @@ import org.key_project.util.collection.ImmutableList;
  *
  * @author christoph
  */
+@NullMarked
 class MethodCallPredicateSnippet extends TwoStateMethodPredicateSnippet {
 
     @Override

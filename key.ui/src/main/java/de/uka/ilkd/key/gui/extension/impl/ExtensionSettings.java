@@ -10,12 +10,16 @@ import java.util.TreeSet;
 
 import de.uka.ilkd.key.settings.AbstractPropertiesSettings;
 
+import org.jspecify.annotations.NullMarked;
+
+@NullMarked
 public class ExtensionSettings extends AbstractPropertiesSettings {
     private static final String NAME = "Extensions";
     public static final String KEY_DISABLED = "disabled";
     /**
      * Class names of disabled extensions.
      */
+    @SuppressWarnings("nullness:method.invocation.invalid")
     private final PropertyEntry<Set<String>> forbiddenClasses =
         createStringSetProperty(KEY_DISABLED, "");
 

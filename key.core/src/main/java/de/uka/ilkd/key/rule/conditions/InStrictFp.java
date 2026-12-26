@@ -15,10 +15,14 @@ import de.uka.ilkd.key.rule.inst.SVInstantiations;
 import org.key_project.logic.SyntaxElement;
 import org.key_project.logic.op.sv.SchemaVariable;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 
 /**
  * This variable condition checks if a context is affected by the strictfp modifier
  */
+@NullMarked
 public final class InStrictFp extends VariableConditionAdapter {
 
     private final boolean negated;
@@ -32,7 +36,8 @@ public final class InStrictFp extends VariableConditionAdapter {
     }
 
     @Override
-    public boolean check(SchemaVariable var, SyntaxElement instCandidate, SVInstantiations instMap,
+    public boolean check(@Nullable SchemaVariable var, @Nullable SyntaxElement instCandidate,
+            SVInstantiations instMap,
             Services services) {
 
         ExecutionContext ec = instMap.getExecutionContext();

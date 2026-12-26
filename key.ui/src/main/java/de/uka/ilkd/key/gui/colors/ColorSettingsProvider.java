@@ -20,10 +20,14 @@ import de.uka.ilkd.key.gui.MainWindow;
 import de.uka.ilkd.key.gui.settings.SettingsProvider;
 import de.uka.ilkd.key.gui.settings.SimpleSettingsPanel;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * @author Alexander Weigl
  * @version 1 (10.05.19)
  */
+@NullMarked
 public class ColorSettingsProvider extends SimpleSettingsPanel implements SettingsProvider {
     private final JTable tblColors = new JTable();
     private ColorSettingsTableModel modelColor;
@@ -63,7 +67,7 @@ public class ColorSettingsProvider extends SimpleSettingsPanel implements Settin
 
         tblColors.setDefaultRenderer(Color.class, new DefaultTableCellRenderer() {
             @Override
-            public Component getTableCellRendererComponent(JTable table, Object value,
+            public Component getTableCellRendererComponent(JTable table, @Nullable Object value,
                     boolean isSelected, boolean hasFocus, int row, int column) {
                 Color c = (Color) value;
                 String s = ColorSettings.toHex(c);
@@ -173,6 +177,7 @@ public class ColorSettingsProvider extends SimpleSettingsPanel implements Settin
 }
 
 
+@NullMarked
 class HexColorCellEditor extends DefaultCellEditor {
     HexColorCellEditor(JTextField textField) {
         super(textField);

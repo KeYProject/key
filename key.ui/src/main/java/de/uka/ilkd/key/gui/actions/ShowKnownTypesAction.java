@@ -21,6 +21,10 @@ import de.uka.ilkd.key.gui.notification.events.GeneralInformationEvent;
 import de.uka.ilkd.key.gui.utilities.GuiUtilities;
 import de.uka.ilkd.key.proof.Proof;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
+@NullMarked
 public class ShowKnownTypesAction extends MainWindowAction {
 
     /**
@@ -28,7 +32,7 @@ public class ShowKnownTypesAction extends MainWindowAction {
      */
     private static final long serialVersionUID = 4368162229726580799L;
 
-    private final Proof proof;
+    private final @Nullable Proof proof;
 
     public ShowKnownTypesAction(MainWindow mainWindow, Proof proof) {
         super(mainWindow);

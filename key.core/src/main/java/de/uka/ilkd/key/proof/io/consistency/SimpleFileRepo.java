@@ -10,6 +10,10 @@ import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Objects;
+
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  * This FileRepo is able to build a proof bundle but is not able to guarantee consistency between
@@ -17,9 +21,10 @@ import java.nio.file.Paths;
  *
  * @author Wolfram Pfeifer
  */
+@NullMarked
 public class SimpleFileRepo extends AbstractFileRepo {
     @Override
-    protected Path getSaveName(Path path) {
+    protected @Nullable Path getSaveName(Path path) {
         // we have to return paths that are relative!
 
         Path norm = path.normalize(); // TODO: is this necessary?
@@ -106,7 +111,8 @@ public class SimpleFileRepo extends AbstractFileRepo {
     }
 
     @Override
-    protected InputStream getInputStreamInternal(Path p) throws FileNotFoundException {
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
+    protected @Nullable InputStream getInputStreamInternal(Path p) throws FileNotFoundException {
         Path concrete;
         if (p.isAbsolute()) { // p is absolute -> directly read
             concrete = p.normalize();
@@ -163,6 +169,7 @@ public class SimpleFileRepo extends AbstractFileRepo {
     }
 
     @Override
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public OutputStream createOutputStream(Path path) throws FileNotFoundException {
         if (path.isAbsolute()) {
             // programming error!

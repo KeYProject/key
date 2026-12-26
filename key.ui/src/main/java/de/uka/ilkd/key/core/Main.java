@@ -41,6 +41,7 @@ import de.uka.ilkd.key.util.KeYConstants;
 import org.key_project.util.java.IOUtil;
 import org.key_project.util.reflection.ClassLoaderUtil;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -54,6 +55,7 @@ import picocli.CommandLine.Parameters;
  * This has been extracted from MainWindow to keep GUI and control further
  * apart.
  */
+@NullMarked
 public final class Main implements Callable<Integer> {
     private static final Logger LOGGER = LoggerFactory.getLogger(Main.class);
 
@@ -519,7 +521,7 @@ public final class Main implements Callable<Integer> {
         }
     }
 
-    private static File createTempDirectory() throws IOException {
+    private static @Nullable File createTempDirectory() throws IOException {
         final File tempDir = File.createTempFile("keyheap-examples-", null);
         tempDir.delete();
         if (!tempDir.mkdir()) {
@@ -529,7 +531,7 @@ public final class Main implements Callable<Integer> {
         return tempDir;
     }
 
-    private static Path EXAMPLE_DIR = null;
+    private static @Nullable Path EXAMPLE_DIR = null;
 
     public static @Nullable Path getExamplesDir() {
         return EXAMPLE_DIR;

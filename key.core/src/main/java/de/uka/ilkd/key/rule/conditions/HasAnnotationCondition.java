@@ -25,6 +25,8 @@ import org.key_project.logic.op.sv.SchemaVariable;
 import org.key_project.logic.sort.Sort;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.Nullable;
+
 
 /**
  * This variable condition can be used to check if the {@link TypeReference} of a
@@ -65,7 +67,7 @@ public final class HasAnnotationCondition extends VariableConditionAdapter {
     }
 
     @Override
-    public boolean check(SchemaVariable var, SyntaxElement subst,
+    public boolean check(@Nullable SchemaVariable var, @Nullable SyntaxElement subst,
             SVInstantiations svInst, Services services) {
 
         if (var != variable)
@@ -86,7 +88,7 @@ public final class HasAnnotationCondition extends VariableConditionAdapter {
         return false;
     }
 
-    private TypeReference getFieldType(Services services, Function op) {
+    private @Nullable TypeReference getFieldType(Services services, Function op) {
         HeapLDT.SplitFieldName name = HeapLDT.trySplitFieldName(op);
 
         if (name == null)
@@ -108,7 +110,7 @@ public final class HasAnnotationCondition extends VariableConditionAdapter {
         return null;
     }
 
-    private boolean matchesTypeAnnots(TypeReference typeRef) {
+    private boolean matchesTypeAnnots(@Nullable TypeReference typeRef) {
         if (typeRef == null)
             return false;
 

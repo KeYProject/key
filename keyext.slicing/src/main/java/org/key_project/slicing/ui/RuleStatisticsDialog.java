@@ -18,11 +18,14 @@ import org.key_project.slicing.RuleStatistics;
 import org.key_project.slicing.RuleStatistics.RuleStatisticEntry;
 import org.key_project.slicing.analysis.AnalysisResults;
 
+import org.jspecify.annotations.NullMarked;
+
 /**
  * Dialog that displays the results of the dependency analysis algorithm.
  *
  * @author Arne Keller
  */
+@NullMarked
 public class RuleStatisticsDialog extends JDialog {
     /**
      * The rule statistics displayed in this dialog.
@@ -35,6 +38,7 @@ public class RuleStatisticsDialog extends JDialog {
      * @param window main window
      * @param results the results to show
      */
+    @SuppressWarnings("nullness:method.invocation.invalid")
     public RuleStatisticsDialog(Window window, AnalysisResults results) {
         super(window, "Rule Statistics");
 

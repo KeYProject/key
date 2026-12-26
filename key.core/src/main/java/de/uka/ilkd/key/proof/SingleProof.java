@@ -9,6 +9,10 @@ import java.util.List;
 
 import de.uka.ilkd.key.proof.mgt.ProofStatus;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
+@NullMarked
 public class SingleProof extends ProofAggregate {
 
     private final Proof proof;
@@ -20,6 +24,7 @@ public class SingleProof extends ProofAggregate {
     }
 
     @Override
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public ProofStatus getStatus() {
         return proof.mgt().getStatus();
     }
@@ -30,7 +35,7 @@ public class SingleProof extends ProofAggregate {
     }
 
     @Override
-    public boolean equals(Object o) {
+    public boolean equals(@Nullable Object o) {
         if (!super.equals(o)) {
             return false;
         }

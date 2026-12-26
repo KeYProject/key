@@ -9,6 +9,9 @@ import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import javax.swing.*;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Shows two components side by side in a horizontal split pane when there is enough width, and
  * collapses them into a tabbed pane when the available width drops below a threshold. Used to place
@@ -16,6 +19,7 @@ import javax.swing.*;
  * in
  * a narrow window.
  */
+@NullMarked
 public class ResponsiveSplit extends JPanel {
 
     private static final long serialVersionUID = 1L;

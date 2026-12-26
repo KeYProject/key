@@ -15,16 +15,20 @@ import de.uka.ilkd.key.util.MiscTools;
 
 import org.key_project.logic.Name;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 
 /**
  *
  * @author christoph
  */
+@NullMarked
 public class LoopInfFlowUnfoldTacletBuilder extends AbstractInfFlowUnfoldTacletBuilder {
 
-    private LoopSpecification loopInv;
-    private ExecutionContext executionContext;
-    private JTerm guard;
+    private @Nullable LoopSpecification loopInv;
+    private @Nullable ExecutionContext executionContext;
+    private @Nullable JTerm guard;
 
 
     public LoopInfFlowUnfoldTacletBuilder(Services services) {

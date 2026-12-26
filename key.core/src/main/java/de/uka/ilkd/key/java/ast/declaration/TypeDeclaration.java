@@ -21,21 +21,24 @@ import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
  * Type declaration. taken from COMPOST and changed to achieve an immutable structure
  */
+@NullMarked
 public abstract class TypeDeclaration extends JavaDeclaration
         implements NamedProgramElement, MemberDeclaration,
         TypeDeclarationContainer, ClassType, VariableScope, TypeScope {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(TypeDeclaration.class);
 
-    protected final ProgramElementName name;
+    protected final @Nullable ProgramElementName name;
 
-    protected final ProgramElementName fullName;
+    protected final @Nullable ProgramElementName fullName;
 
     protected final ImmutableListArray<MemberDeclaration> members;
 
@@ -59,10 +62,11 @@ public abstract class TypeDeclaration extends JavaDeclaration
 
 
     public TypeDeclaration(
-            PositionInfo pi, List<Comment> comments,
+            @Nullable PositionInfo pi, @Nullable List<Comment> comments,
             @NonNull ImmutableList<Modifier> modArray,
-            ProgramElementName name, ProgramElementName fullName,
-            ImmutableList<MemberDeclaration> members, boolean parentIsInterfaceDeclaration,
+            @Nullable ProgramElementName name, @Nullable ProgramElementName fullName,
+            @Nullable ImmutableList<MemberDeclaration> members,
+            boolean parentIsInterfaceDeclaration,
             boolean isLibrary, ImmutableList<TextualJMLConstruct> jmlAttachments) {
         super(pi, comments, modArray, jmlAttachments);
         this.name = name;
@@ -90,6 +94,7 @@ public abstract class TypeDeclaration extends JavaDeclaration
      * @param name ProgramElementName of the type
      * @param members an array containing the memberdeclarations of this type
      */
+    @SuppressWarnings("argument.type.incompatible")
     public TypeDeclaration(Modifier[] mods, ProgramElementName name, ProgramElementName fullName,
             MemberDeclaration[] members, boolean parentIsInterfaceDeclaration, boolean isLibrary) {
         super(mods);
@@ -107,6 +112,7 @@ public abstract class TypeDeclaration extends JavaDeclaration
      *        members of the type), a parentIsInterfaceDeclaration (indicating if parent is
      *        interface), several Modifier (as modifiers of the type decl), Comments
      */
+    @SuppressWarnings("argument.type.incompatible")
     public TypeDeclaration(ExtList children, ProgramElementName name, ProgramElementName fullName,
             boolean isLibrary) {
         super(children);
@@ -196,7 +202,7 @@ public abstract class TypeDeclaration extends JavaDeclaration
     /**
      * TO BE IMPLEMENTED
      */
-    public Package getPackage(Services s) {
+    public @Nullable Package getPackage(Services s) {
         LOGGER.error("Method in class TypeDeclaration not implemented.");
         return null;
     }
@@ -209,7 +215,7 @@ public abstract class TypeDeclaration extends JavaDeclaration
     /**
      * TO BE IMPLEMENTED
      */
-    public ImmutableList<ClassType> getAllSupertypes(Services services) {
+    public @Nullable ImmutableList<ClassType> getAllSupertypes(Services services) {
         LOGGER.error("Method in class TypeDeclaration not implemented.");
         return null;
     }
@@ -217,7 +223,7 @@ public abstract class TypeDeclaration extends JavaDeclaration
     /**
      * TO BE IMPLEMENTED
      */
-    public ImmutableList<Field> getFields(Services services) {
+    public @Nullable ImmutableList<Field> getFields(Services services) {
         LOGGER.error("Method in class TypeDeclaration not implemented.");
         return null;
     }
@@ -247,7 +253,7 @@ public abstract class TypeDeclaration extends JavaDeclaration
     /**
      * TO BE IMPLEMENTED
      */
-    public ImmutableList<Method> getMethods(Services services) {
+    public @Nullable ImmutableList<Method> getMethods(Services services) {
         LOGGER.error("Method in class TypeDeclaration not implemented.");
         return null;
     }
@@ -256,7 +262,7 @@ public abstract class TypeDeclaration extends JavaDeclaration
     /**
      * TO BE IMPLEMENTED
      */
-    public ImmutableList<Method> getAllMethods(Services services) {
+    public @Nullable ImmutableList<Method> getAllMethods(Services services) {
         LOGGER.error("Method in class TypeDeclaration not implemented.");
         return null;
     }
@@ -264,7 +270,7 @@ public abstract class TypeDeclaration extends JavaDeclaration
     /**
      * TO BE IMPLEMENTED
      */
-    public ImmutableList<Constructor> getConstructors(Services services) {
+    public @Nullable ImmutableList<Constructor> getConstructors(Services services) {
         LOGGER.error("Method in class TypeDeclaration not implemented.");
         return null;
     }
@@ -272,7 +278,7 @@ public abstract class TypeDeclaration extends JavaDeclaration
     /**
      * TO BE IMPLEMENTED
      */
-    public ImmutableList<ClassType> getTypes(Services services) {
+    public @Nullable ImmutableList<ClassType> getTypes(Services services) {
         LOGGER.error("Method in class TypeDeclaration not implemented.");
         return null;
     }
@@ -280,7 +286,7 @@ public abstract class TypeDeclaration extends JavaDeclaration
     /**
      * TO BE IMPLEMENTED
      */
-    public ImmutableList<ClassType> getAllTypes(Services services) {
+    public @Nullable ImmutableList<ClassType> getAllTypes(Services services) {
         LOGGER.error("Method in class TypeDeclaration not implemented.");
         return null;
     }
@@ -384,7 +390,7 @@ public abstract class TypeDeclaration extends JavaDeclaration
         return super.isAbstract();
     }
 
-    public boolean equals(Object o) {
+    public boolean equals(@Nullable Object o) {
         if (o instanceof TypeDeclaration) {
             return ((TypeDeclaration) o).fullName.equals(fullName);
         } else

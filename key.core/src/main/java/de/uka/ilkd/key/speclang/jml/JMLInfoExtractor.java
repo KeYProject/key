@@ -17,12 +17,14 @@ import de.uka.ilkd.key.util.MiscTools;
 import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
  * Helper class used by the JML translation. Provides methods that look for certain keywords (such
  * as "pure") in comments, and that help in desugaring such keywords.
  */
+@NullMarked
 public final class JMLInfoExtractor {
     // -------------------------------------------------------------------------
     // internal methods
@@ -64,7 +66,7 @@ public final class JMLInfoExtractor {
     /**
      * Checks the passed comments for the spec math mode.
      */
-    private static SpecMathMode checkForSpecMathMode(JavaDeclaration methodDeclaration) {
+    private static @Nullable SpecMathMode checkForSpecMathMode(JavaDeclaration methodDeclaration) {
         // This is hacky but hard to do better
         // We exclude comments containing 'behaviour' since they can be from the method contract
         var specBigintMath =

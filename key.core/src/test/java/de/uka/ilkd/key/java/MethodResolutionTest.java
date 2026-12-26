@@ -13,6 +13,7 @@ import de.uka.ilkd.key.rule.TacletForTests;
 import com.github.javaparser.ast.AccessSpecifier;
 import com.github.javaparser.ast.expr.MethodCallExpr;
 import com.github.javaparser.ast.stmt.ExpressionStmt;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Disabled;
@@ -68,7 +69,7 @@ public class MethodResolutionTest {
         }
     }
 
-    private static JavaParserFactory factory = null;
+    private static @Nullable JavaParserFactory factory = null;
 
     @BeforeAll
     public static void init() {

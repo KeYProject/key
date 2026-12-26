@@ -46,6 +46,7 @@ import org.key_project.util.Properties;
 import org.key_project.util.Properties.Property;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 import static org.key_project.prover.indexing.RuleAppIndexMode.INTERACTIVE;
@@ -62,6 +63,7 @@ import static org.key_project.prover.indexing.RuleAppIndexMode.INTERACTIVE;
  * methods for setting back several proof steps. The sequent has to be changed using the methods of
  * Goal.
  */
+@NullMarked
 public final class Goal implements ProofGoal<Goal> {
 
     public static final AtomicLong PERF_APP_EXECUTE = new AtomicLong();
@@ -393,7 +395,7 @@ public final class Goal implements ProofGoal<Goal> {
      *
      * @param linkedGoal The goal that this goal is linked to.
      */
-    public void setLinkedGoal(final Goal linkedGoal) {
+    public void setLinkedGoal(final @Nullable Goal linkedGoal) {
         this.linkedGoal = linkedGoal;
     }
 

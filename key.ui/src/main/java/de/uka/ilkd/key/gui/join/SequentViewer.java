@@ -13,7 +13,10 @@ import de.uka.ilkd.key.pp.NotationInfo;
 
 import org.key_project.prover.sequent.Sequent;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
+@NullMarked
 public class SequentViewer extends JTextPane {
 
     private static final long serialVersionUID = 1L;
@@ -32,7 +35,7 @@ public class SequentViewer extends JTextPane {
         setText("");
     }
 
-    public void setSequent(Sequent sequent, Services services) {
+    public void setSequent(Sequent sequent, @Nullable Services services) {
         if (services != null) {
             LogicPrinter printer = LogicPrinter.purePrinter(new NotationInfo(), services);
             printer.printSequent(sequent);

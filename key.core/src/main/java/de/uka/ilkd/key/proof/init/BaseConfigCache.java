@@ -15,6 +15,7 @@ import java.util.stream.Stream;
 import de.uka.ilkd.key.proof.io.EnvInput;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -33,6 +34,7 @@ import org.slf4j.LoggerFactory;
  * @author Mattias Ulbrich
  * @see ProblemInitializer
  */
+@NullMarked
 public class BaseConfigCache {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(BaseConfigCache.class);
@@ -48,7 +50,7 @@ public class BaseConfigCache {
     private static @Nullable InitConfig baseInputConfig;
 
     /** The digest of the classpath that was used to create the cached instance */
-    private static String baseInputConfigHash = "";
+    private static @Nullable String baseInputConfigHash = "";
 
     private BaseConfigCache() {
         // prevent instantiation
@@ -139,7 +141,7 @@ public class BaseConfigCache {
     }
 
 
-    public static boolean matchesCachedConfig(Profile profile, String inputDigest) {
+    public static boolean matchesCachedConfig(Profile profile, @Nullable String inputDigest) {
         if (baseInputConfig == null) {
             return false;
         }
@@ -175,7 +177,8 @@ public class BaseConfigCache {
      * @param config the config to cache
      * @param inputDigest the digest of the classpath of config.
      */
-    public static void setBaseInputConfig(@NonNull InitConfig config, String inputDigest) {
+    public static void setBaseInputConfig(@NonNull InitConfig config,
+            @Nullable String inputDigest) {
         baseInputConfig = config;
         baseInputConfigHash = inputDigest;
     }

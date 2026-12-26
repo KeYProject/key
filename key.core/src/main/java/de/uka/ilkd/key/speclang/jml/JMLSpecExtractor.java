@@ -43,6 +43,8 @@ import org.key_project.util.collection.*;
 import org.key_project.util.parsing.Location;
 
 import org.antlr.v4.runtime.ParserRuleContext;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 import static de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLSpecCase.Clause.SIGNALS_ONLY;
 import static de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLSpecCase.ClauseHd.*;
@@ -54,6 +56,7 @@ import static java.lang.String.format;
  * java.recoderext.JMLTransformer; if you change one of these classes, you probably need to change
  * the other as well.
  */
+@NullMarked
 public final class JMLSpecExtractor implements SpecExtractor {
     private static final String THROWABLE = "java.lang.Throwable";
     private static final String ERROR = "java.lang.Error";
@@ -126,7 +129,7 @@ public final class JMLSpecExtractor implements SpecExtractor {
      * @return set of formulas specifying non-nullity for field/variables
      */
     public static ImmutableSet<LabeledParserRuleContext> createNonNullPositionedString(
-            String varName, KeYJavaType kjt, boolean isImplicitVar, Location location,
+            @Nullable String varName, KeYJavaType kjt, boolean isImplicitVar, Location location,
             Services services) {
         ImmutableSet<LabeledParserRuleContext> result = DefaultImmutableSet.nil();
         final Type varType = kjt.getJavaType();
@@ -152,7 +155,7 @@ public final class JMLSpecExtractor implements SpecExtractor {
      * Get the depth for the nonNull predicate. The depth is 0 for non array types, its dimension
      * for reference array types, and its dimension -1 for array types with primitive base type.
      */
-    public static int arrayDepth(Type type, Services services) {
+    public static int arrayDepth(@Nullable Type type, Services services) {
         assert services != null;
         final TypeConverter tc = services.getTypeConverter();
         if (type instanceof ArrayType) {
@@ -499,7 +502,7 @@ public final class JMLSpecExtractor implements SpecExtractor {
 
     @Override
     public ImmutableSet<MergeContract> extractMergeContracts(IProgramMethod method,
-            MergePointStatement mps, ImmutableList<LocationVariable> methodParams)
+            MergePointStatement mps, @Nullable ImmutableList<LocationVariable> methodParams)
             throws SLTranslationException {
         // In cases of specifications immediately following each other (like a
         // merge_point and a block contract / loop invariant), it might happen
@@ -576,7 +579,7 @@ public final class JMLSpecExtractor implements SpecExtractor {
     }
 
     @Override
-    public LoopSpecification extractLoopInvariant(IProgramMethod pm, LoopStatement loop) {
+    public @Nullable LoopSpecification extractLoopInvariant(IProgramMethod pm, LoopStatement loop) {
         LoopSpecification result = null;
 
         ImmutableList<TextualJMLConstruct> constructs = loop.getAttachedJml();

@@ -21,6 +21,8 @@ import org.key_project.logic.op.sv.SchemaVariable;
 import org.key_project.util.collection.DefaultImmutableSet;
 import org.key_project.util.collection.ImmutableSet;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * Used for TESTS ONLY as we allow there to declare program variables global in rule files.
  */
@@ -86,11 +88,11 @@ public class KeYFileForTests extends KeYFile {
     // return result;
     // }
 
-    public Namespace<QuantifiableVariable> variables() {
+    public @Nullable Namespace<QuantifiableVariable> variables() {
         return variables;
     }
 
-    public Namespace<SchemaVariable> schemaVariables() {
+    public @Nullable Namespace<SchemaVariable> schemaVariables() {
         return schemaVariables;
     }
 }

@@ -23,12 +23,15 @@ import org.key_project.slicing.graph.DependencyGraph.Edge;
 import org.key_project.slicing.graph.GraphNode;
 import org.key_project.util.collection.Pair;
 
+import org.jspecify.annotations.NullMarked;
+
 /**
  * Context menu action to show information on a dependency graph node (incoming / outgoing edges).
  * Used only for debugging purposes.
  *
  * @author Arne Keller
  */
+@NullMarked
 public class ShowNodeInfoAction extends MainWindowAction {
 
     private static final long serialVersionUID = -1878750240016534264L;
@@ -51,6 +54,7 @@ public class ShowNodeInfoAction extends MainWindowAction {
      * @param tracker dependency tracker
      * @param node node to show info on
      */
+    @SuppressWarnings("nullness:method.invocation.invalid")
     public ShowNodeInfoAction(MainWindow mw, DependencyTracker tracker, GraphNode node) {
         super(mw);
         setName("Show dependency graph info");

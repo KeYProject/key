@@ -38,6 +38,7 @@ import org.key_project.util.collection.Pair;
 import org.antlr.v4.runtime.ParserRuleContext;
 import org.antlr.v4.runtime.Token;
 import org.antlr.v4.runtime.tree.TerminalNode;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -49,6 +50,7 @@ import org.jspecify.annotations.Nullable;
  * @author weigl
  * @version 1
  */
+@NullMarked
 public class DefaultBuilder extends AbstractBuilder<Object> {
     public static final String LIMIT_SUFFIX = "$lmtd";
 
@@ -90,7 +92,7 @@ public class DefaultBuilder extends AbstractBuilder<Object> {
         return ctx.getText();
     }
 
-    protected Named lookup(Name n) {
+    protected @Nullable Named lookup(Name n) {
         final Namespace<?>[] lookups =
             { programVariables(), variables(), schemaVariables(), functions() };
         return doLookup(n, lookups);
@@ -98,7 +100,7 @@ public class DefaultBuilder extends AbstractBuilder<Object> {
 
     @SuppressWarnings("unchecked") // the namespace lookup is untyped; T is the caller-chosen
     // target type and enforced by the try/catch ClassCastException below
-    protected <T> T doLookup(Name n, Namespace<?>... lookups) {
+    protected @Nullable <T> T doLookup(Name n, Namespace<?>... lookups) {
         for (Namespace<?> lookup : lookups) {
             Object l;
             if (lookup != null && (l = lookup.lookup(n)) != null) {
@@ -129,8 +131,9 @@ public class DefaultBuilder extends AbstractBuilder<Object> {
         return mapOf(ctx.arg_sorts_or_formula_helper());
     }
 
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
-    public Sort visitArg_sorts_or_formula_helper(
+    public @Nullable Sort visitArg_sorts_or_formula_helper(
             JavaKeYParser.Arg_sorts_or_formula_helperContext ctx) {
         if (ctx.FORMULA() != null) {
             return JavaDLTheory.FORMULA;
@@ -153,8 +156,9 @@ public class DefaultBuilder extends AbstractBuilder<Object> {
      *        the String with the symbols name
      */
     protected Operator lookupVarfuncId(ParserRuleContext ctx, String varfuncName,
-            JavaKeYParser.Formal_sort_argsContext genericArgsCtxt) {
+            JavaKeYParser.@Nullable Formal_sort_argsContext genericArgsCtxt) {
         Name name = new Name(varfuncName);
+        @Nullable
         Operator[] operators =
             { schemaVariables().lookup(name), variables().lookup(name),
                 programVariables().lookup(new ProgramElementName(varfuncName)),
@@ -162,7 +166,8 @@ public class DefaultBuilder extends AbstractBuilder<Object> {
                 AbstractTermTransformer.name2metaop(varfuncName),
             };
 
-        for (Operator op : operators) {
+        for (@Nullable
+        Operator op : operators) {
             if (op != null) {
                 if (genericArgsCtxt != null) {
                     semanticError(genericArgsCtxt,
@@ -208,7 +213,7 @@ public class DefaultBuilder extends AbstractBuilder<Object> {
      * is not found for the first time, the name is expanded with "java.lang." and the look up
      * restarts
      */
-    protected Sort lookupSort(String name) {
+    protected @Nullable Sort lookupSort(String name) {
         Sort result = sorts().lookup(new Name(name));
         if (result == null) {
             if (name.equals(NullSort.NAME.toString())) {
@@ -288,6 +293,7 @@ public class DefaultBuilder extends AbstractBuilder<Object> {
     }
 
     @Override
+    @SuppressWarnings("dereference.of.nullable")
     public Object visitVarIds(JavaKeYParser.VarIdsContext ctx) {
         Collection<String> ids = accept(ctx.simple_ident_comma_list());
         List<ParsableVariable> list = new ArrayList<>(ids.size());
@@ -397,6 +403,7 @@ public class DefaultBuilder extends AbstractBuilder<Object> {
     }
 
     @Override
+    @SuppressWarnings({ "dereference.of.nullable", "NullAway" })
     public KeYJavaType visitTypemapping(JavaKeYParser.TypemappingContext ctx) {
         boolean array = false;
         StringBuilder type = new StringBuilder(visitSimple_ident_dots(ctx.simple_ident_dots()));
@@ -478,7 +485,7 @@ public class DefaultBuilder extends AbstractBuilder<Object> {
     }
 
 
-    protected String processDocumentation(TerminalNode terminalNode) {
+    protected @Nullable String processDocumentation(TerminalNode terminalNode) {
         if (terminalNode != null)
             return processDocumentation(terminalNode.getSymbol());
         return null;
@@ -488,7 +495,7 @@ public class DefaultBuilder extends AbstractBuilder<Object> {
         return maindoc.stream().map(this::processDocumentation).collect(Collectors.joining("\n\n"));
     }
 
-    protected String processDocumentation(Token doc) {
+    protected @Nullable String processDocumentation(Token doc) {
         if (doc == null) {
             return null;
         }

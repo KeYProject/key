@@ -9,6 +9,7 @@ import org.key_project.prover.sequent.PosInOccurrence;
 import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The rule application that is used when a goal is closed by means of an external solver. So far it
@@ -33,8 +34,8 @@ public abstract class AbstractExternalSolverRuleApp<T extends ExternalSolverRule
      * @param successfulSolverName the name of the solver used to find the proof
      * @param title the title of this rule app
      */
-    protected AbstractExternalSolverRuleApp(T rule, PosInOccurrence pio,
-            ImmutableList<PosInOccurrence> unsatCore,
+    protected AbstractExternalSolverRuleApp(T rule, @Nullable PosInOccurrence pio,
+            @Nullable ImmutableList<PosInOccurrence> unsatCore,
             String successfulSolverName, String title) {
         super(rule, pio, unsatCore);
         this.title = title;

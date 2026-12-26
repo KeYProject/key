@@ -266,7 +266,7 @@ public class TermComparisonWithHoles {
     private static boolean descendRecursively(JTerm t0, JTerm t1,
             ImmutableList<QuantifiableVariable> ownBoundVars,
             ImmutableList<QuantifiableVariable> cmpBoundVars,
-            PosInTerm expectedFocus) {
+            @Nullable PosInTerm expectedFocus) {
 
         for (int i = 0; i < t0.arity(); i++) {
             ImmutableList<QuantifiableVariable> subOwnBoundVars = ownBoundVars;
@@ -299,7 +299,7 @@ public class TermComparisonWithHoles {
         return true;
     }
 
-    private static @Nullable PosInTerm nextFocusPos(PosInTerm expectedFocus, int i) {
+    private static @Nullable PosInTerm nextFocusPos(@Nullable PosInTerm expectedFocus, int i) {
         if (expectedFocus != null && !expectedFocus.isTopLevel()
                 && expectedFocus.getIndexAt(0) == i) {
             // we are on the path to the focus

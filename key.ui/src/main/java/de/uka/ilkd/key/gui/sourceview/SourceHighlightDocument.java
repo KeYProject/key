@@ -12,6 +12,7 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.text.*;
 
+import org.jspecify.annotations.NullMarked;
 
 /**
  * This document knows about syntax highlighting.
@@ -25,6 +26,7 @@ import javax.swing.text.*;
  *
  * @author Mattias Ulbrich
  */
+@NullMarked
 public class SourceHighlightDocument extends DefaultStyledDocument {
 
     /**
@@ -106,6 +108,7 @@ public class SourceHighlightDocument extends DefaultStyledDocument {
      *
      * @param lexer the lexer to use
      */
+    @SuppressWarnings("method.invocation.invalid")
     public SourceHighlightDocument(EditorLexer lexer) {
         this.lexer = lexer;
         // workaround for #1641: typing "enter" key shall insert only "\n", even on Windows

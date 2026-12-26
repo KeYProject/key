@@ -22,11 +22,14 @@ import de.uka.ilkd.key.util.Debug;
 
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
+
 /**
  * Split an array creation expression with explicit array initializer, creating a creation
  * expression with dimension expression and a list of assignments (-> Java language specification,
  * 15.10)
  */
+@NullMarked
 public abstract class InitArray extends ProgramTransformer {
 
     protected InitArray(String name, ProgramElement body) {

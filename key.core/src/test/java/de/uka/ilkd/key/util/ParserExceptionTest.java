@@ -21,6 +21,7 @@ import de.uka.ilkd.key.proof.io.ProblemLoaderException;
 
 import org.key_project.util.parsing.Location;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.params.provider.Arguments;
 import org.opentest4j.AssertionFailedError;
@@ -71,7 +72,8 @@ public abstract class ParserExceptionTest {
     private final static Pattern PROP_LINE =
         Pattern.compile("//\\s*(\\p{Alnum}+)\\s*[:=]\\s*(.*?)\\s*");
 
-    protected static Stream<Arguments> getFiles(String fixedFile, URL fileURL, String extension)
+    protected static Stream<Arguments> getFiles(@Nullable String fixedFile, URL fileURL,
+            String extension)
             throws URISyntaxException, IOException {
         assert fileURL != null : "Directory 'exceptional' not found";
         assert fileURL.getProtocol().equals("file") : "Test resources must be in file system";

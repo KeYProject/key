@@ -29,6 +29,7 @@ import de.uka.ilkd.key.testgen.smt.counterexample.AbstractSideProofCounterExampl
 
 import org.key_project.prover.sequent.Sequent;
 
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -66,7 +67,7 @@ public class CounterExampleAction extends MainWindowAction implements PropertyCh
 
         final KeYSelectionListener selListener = new KeYSelectionListener() {
             @Override
-            public void selectedNodeChanged(KeYSelectionEvent<Node> e) {
+            public void selectedNodeChanged(@Nullable KeYSelectionEvent<Node> e) {
                 final Proof proof = getMediator().getSelectedProof();
                 if (proof == null) {
                     // no proof loaded

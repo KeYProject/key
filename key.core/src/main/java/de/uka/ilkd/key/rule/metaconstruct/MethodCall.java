@@ -50,6 +50,8 @@ import org.key_project.logic.sort.Sort;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -67,17 +69,18 @@ import org.slf4j.LoggerFactory;
  * subclassing, so nothing is lost.
  */
 @TransformerMeta(name = "#methodCall")
+@NullMarked
 public final class MethodCall extends ProgramTransformer {
     public static final Logger LOGGER = LoggerFactory.getLogger(MethodCall.class);
 
-    private final SchemaVariable resultVar;
+    private final @Nullable SchemaVariable resultVar;
 
     protected MethodReference methRef;
     private IProgramMethod pm;
-    protected ReferencePrefix newContext;
-    protected ProgramVariable pvar;
+    protected @Nullable ReferencePrefix newContext;
+    protected @Nullable ProgramVariable pvar;
     private final IExecutionContext execContextSV;
-    private ExecutionContext execContext;
+    private @Nullable ExecutionContext execContext;
     protected ImmutableListArray<Expression> arguments;
     protected KeYJavaType staticPrefixType;
 
@@ -113,7 +116,8 @@ public final class MethodCall extends ProgramTransformer {
      * @param result the SchemaVariable that is used to keep the result
      * @param body the ProgramElement contained by the meta construct
      */
-    public MethodCall(ProgramSV ec, SchemaVariable result, ProgramElement body) {
+    public MethodCall(@Nullable ProgramSV ec, @Nullable SchemaVariable result,
+            ProgramElement body) {
         this(new Name("#methodCall"), ec, result, body);
         if (ec != null && ec.sort() != ProgramSVSort.EXECUTIONCONTEXT) {
             throw new IllegalArgumentException("The execution context of #methodCall must be "
@@ -162,7 +166,8 @@ public final class MethodCall extends ProgramTransformer {
         return result;
     }
 
-    private KeYJavaType getStaticPrefixType(ReferencePrefix refPrefix, Services services) {
+    private KeYJavaType getStaticPrefixType(@Nullable ReferencePrefix refPrefix,
+            Services services) {
         if (refPrefix == null && execContext != null) {
             // the innermost enclosing class that has the method as a member (JLS 15.12.1)
             return methRef.determineStaticPrefixType(services, execContext);

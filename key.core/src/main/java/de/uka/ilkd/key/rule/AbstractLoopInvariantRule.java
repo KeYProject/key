@@ -35,6 +35,9 @@ import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableSet;
 import org.key_project.util.collection.Pair;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 import static de.uka.ilkd.key.logic.equality.IrrelevantTermLabelsProperty.IRRELEVANT_TERM_LABELS_PROPERTY;
 import static org.key_project.logic.op.Function.FunctionKind.SKOLEM;
 
@@ -47,6 +50,7 @@ import static org.key_project.logic.op.Function.FunctionKind.SKOLEM;
  * @see WhileInvariantRule
  * @author Dominic Scheurer
  */
+@NullMarked
 public abstract class AbstractLoopInvariantRule implements BuiltInRule {
 
 
@@ -131,7 +135,7 @@ public abstract class AbstractLoopInvariantRule implements BuiltInRule {
     }
 
     @Override
-    public boolean isApplicable(Goal goal, PosInOccurrence pio) {
+    public boolean isApplicable(Goal goal, @Nullable PosInOccurrence pio) {
         if (pio == null || !pio.isTopLevel() || pio.isInAntec() || Transformer.inTransformer(pio)) {
             return false;
         }
@@ -347,7 +351,7 @@ public abstract class AbstractLoopInvariantRule implements BuiltInRule {
      * @param t2 The second formula of the conjunction; may <em>not</em> be null.
      * @return returns {@code t2} if {@code t1} is null and {@code t1 & t2} if both aren't null.
      */
-    protected static JTerm and(TermBuilder tb, JTerm t1, JTerm t2) {
+    protected static JTerm and(TermBuilder tb, @Nullable JTerm t1, JTerm t2) {
         assert t2 != null;
         return t1 == null ? t2 : tb.and(t1, t2);
     }
@@ -567,8 +571,8 @@ public abstract class AbstractLoopInvariantRule implements BuiltInRule {
      *        rule. Could be needed for the information flow validity goal.
      */
     public record Instantiation(JTerm u, JTerm progPost, While loop, LoopSpecification inv,
-            JTerm selfTerm,
-            ExecutionContext innermostExecutionContext) {
+            @Nullable JTerm selfTerm,
+            @Nullable ExecutionContext innermostExecutionContext) {
         public Instantiation {
             assert u != null;
             assert u.sort() == JavaDLTheory.UPDATE;

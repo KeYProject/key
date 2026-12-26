@@ -11,9 +11,12 @@ import java.util.EventObject;
 import de.uka.ilkd.key.gui.MainWindow;
 import de.uka.ilkd.key.settings.ProofIndependentSettings;
 
+import org.jspecify.annotations.NullMarked;
+
 /**
  * Option to specify all instantiations manually (does not apply to the automatic solver).
  */
+@NullMarked
 public class MinimizeInteraction extends KeYMenuCheckBox {
     public static final String NAME = "Minimize Interaction";
     public static final String TOOL_TIP =
@@ -33,6 +36,7 @@ public class MinimizeInteraction extends KeYMenuCheckBox {
      * Such changes can occur in the Eclipse context when settings are changed in for instance the
      * KeYIDE.
      */
+    @SuppressWarnings("nullness:methodref.receiver.bound.invalid")
     private final PropertyChangeListener generalSettingsListener =
         this::handleGeneralSettingsChanged;
 

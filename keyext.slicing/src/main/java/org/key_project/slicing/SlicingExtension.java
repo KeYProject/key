@@ -37,6 +37,8 @@ import org.key_project.slicing.ui.ShowGraphAction;
 import org.key_project.slicing.ui.SlicingLeftPanel;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Proof slicing extension.
@@ -51,6 +53,7 @@ import org.jspecify.annotations.NonNull;
     optional = true,
     priority = 9001)
 @HelpInfo(path = "/user/ProofSlicing/")
+@NullMarked
 public class SlicingExtension implements KeYGuiExtension,
         KeYGuiExtension.ContextMenu,
         KeYGuiExtension.Startup,
@@ -61,11 +64,11 @@ public class SlicingExtension implements KeYGuiExtension,
     /**
      * Collection of dependency trackers attached to proofs.
      */
-    public final Map<Proof, DependencyTracker> trackers = new IdentityHashMap<>();
+    public final Map<Proof, @Nullable DependencyTracker> trackers = new IdentityHashMap<>();
     /**
      * The left panel inserted into the GUI.
      */
-    private SlicingLeftPanel leftPanel = null;
+    private @Nullable SlicingLeftPanel leftPanel = null;
     /**
      * If set to true, the rule application de-duplication algorithm is automatically limited to
      * the "safe mode" for the next loaded proof.
@@ -78,7 +81,7 @@ public class SlicingExtension implements KeYGuiExtension,
     private final ContextMenuAdapter adapter = new ContextMenuAdapter() {
         @Override
         public <T> List<Action> getContextActions(KeYMediator mediator, ContextMenuKind<T> kind,
-                T object) {
+                @Nullable T object) {
             if (kind != ContextMenuKind.SEQUENT_VIEW) {
                 return Collections.emptyList();
             }

@@ -14,6 +14,7 @@ import de.uka.ilkd.key.proof.init.InitConfig;
 
 import org.key_project.util.java.ArrayUtil;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
@@ -45,6 +46,7 @@ public class TestProofUserManager {
         Object thirdUser = new Object();
         DefaultUserInterfaceControl ui = new DefaultUserInterfaceControl();
         KeYEnvironment<?> firstEnv = new KeYEnvironment<>(ui, null);
+        @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
         KeYEnvironment<?> secondEnv = new KeYEnvironment<>(ui, null);
         // Add firstProof with firstEnv
         ProofUserManager.getInstance().addUser(firstProof, firstEnv, firstUser);
@@ -282,8 +284,9 @@ public class TestProofUserManager {
      */
     protected void assertProofs(Proof firstProof, Proof secondProof, Proof thirdProof,
             boolean expectedFirstDisposed, boolean expectedSecondDisposed,
-            boolean expectedThirdDisposed, Object[] expectedFirstProofUsers,
-            Object[] expectedSecondProofUsers, Object[] expectedThirdProofUsers) {
+            boolean expectedThirdDisposed, Object @Nullable [] expectedFirstProofUsers,
+            Object @Nullable [] expectedSecondProofUsers,
+            Object @Nullable [] expectedThirdProofUsers) {
         // Test existing proofs
         assertEquals(expectedFirstDisposed, firstProof.isDisposed());
         assertEquals(expectedSecondDisposed, secondProof.isDisposed());

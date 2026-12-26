@@ -16,6 +16,8 @@ import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
 import javax.swing.*;
 
+import org.jspecify.annotations.NullMarked;
+
 /**
  * A simple image view that may be panned and zoomed by the user.
  *
@@ -23,6 +25,7 @@ import javax.swing.*;
  *
  * @author Arne Keller
  */
+@NullMarked
 public class PanZoomImageView extends JComponent
         implements MouseListener, MouseMotionListener, MouseWheelListener {
     /**
@@ -61,6 +64,8 @@ public class PanZoomImageView extends JComponent
      * @param width width of the component
      * @param height height of the component
      */
+    @SuppressWarnings({ "nullness:method.invocation.invalid",
+        "nullness:argument.type.incompatible" })
     public PanZoomImageView(BufferedImage img, int width, int height) {
         this.image = img;
 

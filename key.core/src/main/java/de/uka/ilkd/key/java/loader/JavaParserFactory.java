@@ -223,8 +223,8 @@ public class JavaParserFactory {
      * @author Alexander Weigl
      */
     private class DynamicTypeSolver implements TypeSolver {
-        private TypeSolver delegate;
-        private TypeSolver parent;
+        private @Nullable TypeSolver delegate;
+        private @Nullable TypeSolver parent;
 
         /**
          * rebuilds the type solver.
@@ -239,7 +239,7 @@ public class JavaParserFactory {
         }
 
         @Override
-        public TypeSolver getParent() {
+        public @Nullable TypeSolver getParent() {
             return parent;
         }
 
@@ -274,7 +274,7 @@ public class JavaParserFactory {
      * A type solver for the types declared in a collection of compilation units.
      */
     static class ListTypeSolver implements TypeSolver {
-        private TypeSolver parent;
+        private @Nullable TypeSolver parent;
         private final Collection<CompilationUnit> units;
 
         private final Cache<String, SymbolReference<ResolvedReferenceTypeDeclaration>> foundTypes =
@@ -287,7 +287,7 @@ public class JavaParserFactory {
         }
 
         @Override
-        public TypeSolver getParent() {
+        public @Nullable TypeSolver getParent() {
             return parent;
         }
 
@@ -357,10 +357,10 @@ public class JavaParserFactory {
 
     private class LogicalTypeSolver implements TypeSolver {
 
-        private TypeSolver parent;
+        private @Nullable TypeSolver parent;
 
         @Override
-        public TypeSolver getParent() {
+        public @Nullable TypeSolver getParent() {
             return parent;
         }
 

@@ -17,21 +17,25 @@ import org.key_project.prover.strategy.costbased.MutableState;
 import org.key_project.prover.strategy.costbased.feature.BinaryFeature;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * A rule app manager that ensures that rules are only applied to a certain subterm within the proof
  * (within a goal). The real work is delegated to a second manager (delegate pattern), this class
  * only filters rule applications
  */
+@NullMarked
 public class FocussedRuleApplicationManager
         implements DelegationBasedRuleApplicationManager<Goal> {
 
     private final RuleApplicationManager<Goal> delegate;
     public final QueueRuleApplicationManager rootManager;
 
-    private final FormulaTag focussedFormula;
+    private final @Nullable FormulaTag focussedFormula;
     private final PosInOccurrence focussedSubterm;
 
-    private Goal goal;
+    private @Nullable Goal goal;
 
     // Until <code>next</code> was called for the first time only rule
     // applications for the focussed formula are accepted, after that also
@@ -41,8 +45,9 @@ public class FocussedRuleApplicationManager
     // <code>QueueRuleApplicationManager</code>)
     private boolean onlyModifyFocussedFormula;
 
-    private FocussedRuleApplicationManager(RuleApplicationManager<Goal> delegate, Goal goal,
-            FormulaTag focussedFormula,
+    private FocussedRuleApplicationManager(RuleApplicationManager<Goal> delegate,
+            @Nullable Goal goal,
+            @Nullable FormulaTag focussedFormula,
             PosInOccurrence focussedSubterm,
             boolean onlyModifyFocussedFormula) {
         this.delegate = delegate;
@@ -86,7 +91,7 @@ public class FocussedRuleApplicationManager
     }
 
     @Override
-    public RuleApp next() {
+    public @Nullable RuleApp next() {
         final RuleApp app = delegate.next();
         onlyModifyFocussedFormula = false;
         return app;

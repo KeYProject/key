@@ -40,7 +40,8 @@ import org.key_project.util.collection.DefaultImmutableSet;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableSet;
 
-import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 import static de.uka.ilkd.key.util.mergerule.MergeRuleUtils.clearSemisequent;
 import static de.uka.ilkd.key.util.mergerule.MergeRuleUtils.getLocationVariables;
@@ -62,6 +63,7 @@ import static de.uka.ilkd.key.util.mergerule.MergeRuleUtils.substConstantsByFres
  *
  * @author Dominic Scheurer
  */
+@NullMarked
 public class CloseAfterMerge implements BuiltInRule {
 
     public static final String MERGE_GENERATE_IS_WEAKENING_GOAL_CFG =
@@ -95,7 +97,8 @@ public class CloseAfterMerge implements BuiltInRule {
     }
 
     @Override
-    public @NonNull ImmutableList<Goal> apply(final Goal goal,
+    @SuppressWarnings("dereference.of.nullable")
+    public ImmutableList<Goal> apply(final Goal goal,
             final RuleApp ruleApp) throws RuleAbortException {
         final TermLabelState termLabelState = new TermLabelState();
 
@@ -172,6 +175,7 @@ public class CloseAfterMerge implements BuiltInRule {
      * @return The syntactic weakening formula for the instantiated
      *         {@link CloseAfterMergeRuleBuiltInRuleApp}.
      */
+    @SuppressWarnings("dereference.of.nullable")
     private JTerm getSyntacticWeakeningFormula(CloseAfterMergeRuleBuiltInRuleApp closeApp,
             Goal isWeakeningGoal) {
         final Services services = isWeakeningGoal.proof().getServices();
@@ -256,7 +260,7 @@ public class CloseAfterMerge implements BuiltInRule {
     }
 
     @Override
-    public boolean isApplicable(Goal goal, PosInOccurrence pio) {
+    public boolean isApplicable(Goal goal, @Nullable PosInOccurrence pio) {
         return true;
     }
 
@@ -287,7 +291,8 @@ public class CloseAfterMerge implements BuiltInRule {
      * @param newNames The set of new names (of Skolem constants) introduced in the merge.
      * @return A complete {@link CloseAfterMergeRuleBuiltInRuleApp}.
      */
-    public CloseAfterMergeRuleBuiltInRuleApp createApp(PosInOccurrence pio, Node thePartnerNode,
+    public CloseAfterMergeRuleBuiltInRuleApp createApp(@Nullable PosInOccurrence pio,
+            Node thePartnerNode,
             Node correspondingMergeNode, SymbolicExecutionState mergeNodeState,
             SymbolicExecutionState partnerState, JTerm pc, Set<Name> newNames) {
         return new CloseAfterMergeRuleBuiltInRuleApp(this, pio, thePartnerNode,

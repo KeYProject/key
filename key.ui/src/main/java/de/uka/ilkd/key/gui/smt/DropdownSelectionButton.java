@@ -16,6 +16,9 @@ import javax.swing.event.ChangeListener;
 
 import de.uka.ilkd.key.gui.fonticons.IconFactory;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * A button consisting of an action component (normal button) and a selection component (dropdown
  * button).
@@ -31,16 +34,17 @@ import de.uka.ilkd.key.gui.fonticons.IconFactory;
  * @author Christoph Scheben (2011)
  * @author Alicia Appelhagen (2022)
  */
+@NullMarked
 public class DropdownSelectionButton {
 
     /**
      * The dropdown opening button.
      */
-    private JButton selectionComponent;
+    private @Nullable JButton selectionComponent;
     /**
      * The action starting button.
      */
-    private JButton actionComponent;
+    private @Nullable JButton actionComponent;
     /**
      * The actions that can be selected.
      */
@@ -50,7 +54,7 @@ public class DropdownSelectionButton {
      * only used if more than one item can be selected at the same time. If only one action can be
      * selected, the function that will be used is just the identity.
      */
-    private Function<Action[], Action> reduceChoice;
+    private Function<Action[], @Nullable Action> reduceChoice;
     /**
      * The maximum amount of actions that can be selected at the same time.
      */
@@ -94,7 +98,7 @@ public class DropdownSelectionButton {
     /**
      * The dropdown menu that opens when clicking the selection button.
      */
-    private JPopupMenu menu;
+    private @Nullable JPopupMenu menu;
 
     /**
      * True iff the next time the selection button's action is carried out it should open the popup
@@ -261,7 +265,7 @@ public class DropdownSelectionButton {
      *
      * @param item the new executedAction
      */
-    public void setSelectedItem(Action item) {
+    public void setSelectedItem(@Nullable Action item) {
         if (item == null) {
             return;
         }
@@ -502,13 +506,13 @@ public class DropdownSelectionButton {
          * The text that will be displayed in a DropdownSelectionButton's action component when its
          * {@link #emptyItem} is selected.
          */
-        private String text;
+        private @Nullable String text;
 
         /**
          * The tooltip text that will be displayed in a DropdownSelectionButton's action component
          * when its {@link #emptyItem} is selected.
          */
-        private String toolTip;
+        private @Nullable String toolTip;
 
         /**
          * True iff action and selection button of the DropdownSelectionButton should stay enabled
@@ -521,6 +525,7 @@ public class DropdownSelectionButton {
          *
          * @param enabled the EmptyAction's {@link #leaveButtonsEnabled} attribute
          */
+        @SuppressWarnings("nullness:method.invocation.invalid")
         public EmptyAction(boolean enabled) {
             leaveButtonsEnabled = enabled;
             setText("empty");
@@ -549,7 +554,7 @@ public class DropdownSelectionButton {
         /**
          * @return this EmptyItem's {@link #toolTip}
          */
-        public String getToolTip() {
+        public @Nullable String getToolTip() {
             return toolTip;
         }
 
@@ -594,6 +599,7 @@ public class DropdownSelectionButton {
          *
          * @param action the {@link #doubleClickAction} of this menu item
          */
+        @SuppressWarnings("nullness:method.invocation.invalid")
         private DoubleClickCheckBoxMenuItem(Action action) {
             super();
             DoubleClickCheckBoxMenuItem menuItem = this;
@@ -686,6 +692,7 @@ public class DropdownSelectionButton {
          *
          * @param item the menu item's {@link #action}.
          */
+        @SuppressWarnings("nullness:method.invocation.invalid")
         public SelectionMenuItem(Action item) {
             super();
             /*

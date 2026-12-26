@@ -35,6 +35,9 @@ import de.uka.ilkd.key.rule.inst.SVInstantiations;
 
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * The program transformer {@code #evaluateArguments}. It replaces a call by a block. The block
  * evaluates the prefix and the arguments of the call into new local variables. Its last
@@ -48,6 +51,7 @@ import org.key_project.util.collection.ImmutableList;
  * assigns the call to {@code lhs}.
  */
 @TransformerMeta(name = "#evaluateArguments")
+@NullMarked
 public class EvaluateArgs extends ProgramTransformer {
 
     /**
@@ -70,7 +74,7 @@ public class EvaluateArgs extends ProgramTransformer {
      * @return the new variable
      */
     public static ProgramVariable evaluate(Expression e, List<? super LocalVariableDeclaration> l,
-            Services services, ExecutionContext ec) {
+            Services services, @Nullable ExecutionContext ec) {
 
         final VariableNamer varNamer = services.getVariableNamer();
         final TypeReference t = new TypeRef(e.getKeYJavaType(services, ec));
@@ -100,7 +104,7 @@ public class EvaluateArgs extends ProgramTransformer {
 
         List<Statement> evalstat = new LinkedList<>();
 
-        final ReferencePrefix newCalled;
+        final @Nullable ReferencePrefix newCalled;
         final ReferencePrefix invocationTarget = mr.getReferencePrefix();
 
         if (invocationTarget instanceof Expression && !(invocationTarget instanceof ThisReference

@@ -21,12 +21,15 @@ import org.key_project.isabelletranslation.gui.controller.IsabelleTranslateAllAc
 import org.key_project.isabelletranslation.gui.controller.IsabelleTranslationAction;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Extension class for Isabelle translation
  */
 @KeYGuiExtension.Info(name = "Isabelle Translation", optional = true,
     experimental = false)
+@NullMarked
 public class IsabelleTranslationExtension implements KeYGuiExtension, KeYGuiExtension.Settings,
         KeYGuiExtension.ContextMenu, KeYGuiExtension.Startup {
     @Override
@@ -41,7 +44,7 @@ public class IsabelleTranslationExtension implements KeYGuiExtension, KeYGuiExte
     private final ContextMenuAdapter adapter = new ContextMenuAdapter() {
         @Override
         public <T> List<Action> getContextActions(
-                KeYMediator mediator, ContextMenuKind<T> kind, T object) {
+                KeYMediator mediator, ContextMenuKind<T> kind, @Nullable T object) {
             if (kind != ContextMenuKind.SEQUENT_VIEW)
                 return Collections.emptyList();
             var pos = (PosInSequent) object;

@@ -87,7 +87,7 @@ public final class BinaryAssignment extends Operator
 
 
     @Override
-    public @Nullable MatchConditions match(SourceData source, MatchConditions matchCond) {
+    public @Nullable MatchConditions match(SourceData source, @Nullable MatchConditions matchCond) {
         final ProgramElement src = source.getSource();
         if (src instanceof Assignment<?> other) {
             if (getKind().equals(other.getKind())) {
@@ -154,7 +154,7 @@ public final class BinaryAssignment extends Operator
     }
 
     @Override
-    public boolean equals(Object o) {
+    public boolean equals(@Nullable Object o) {
         if (!(o instanceof BinaryAssignment that))
             return false;
         if (!super.equals(o))

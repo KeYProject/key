@@ -33,6 +33,9 @@ import org.key_project.logic.sort.Sort;
 import org.key_project.prover.rules.RuleAbortException;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 import static java.lang.String.format;
 
 /**
@@ -42,6 +45,7 @@ import static java.lang.String.format;
  *
  * @author Dreiner, bruns
  */
+@NullMarked
 public class InvariantConfigurator {
 
     private static final int INV_IDX = 0;
@@ -52,11 +56,11 @@ public class InvariantConfigurator {
     private static final int IF_OO_IDX = 5;
     private static final String DEFAULT = "Default";
 
-    private static InvariantConfigurator configurator = null;
+    private static @Nullable InvariantConfigurator configurator = null;
     private List<Map<String, String>[]> invariants;
     private final HashMap<LoopStatement, List<Map<String, String>[]>> mapLoopsToInvariants;
     private int index = 0;
-    private LoopSpecification newInvariant = null;
+    private @Nullable LoopSpecification newInvariant = null;
     private boolean userPressedCancel = false;
 
     /**
@@ -90,7 +94,7 @@ public class InvariantConfigurator {
      * @return the user edited/completed loop invariant
      * @throws RuleAbortException if the user cancelled the dialog
      */
-    public LoopSpecification getLoopInvariant(final LoopSpecification loopInv,
+    public @Nullable LoopSpecification getLoopInvariant(final @Nullable LoopSpecification loopInv,
             final Services services, final boolean requiresVariant,
             final List<LocationVariable> heapContext) throws RuleAbortException {
         // Check if there is a LoopInvariant
@@ -119,7 +123,7 @@ public class InvariantConfigurator {
             private JPanel errorPanel;
             private final List<JTabbedPane> heapPanes = new ArrayList<>();
 
-            private JTerm variantTerm = null;
+            private @Nullable JTerm variantTerm = null;
             private final Map<LocationVariable, JTerm> modifiableTerm = new LinkedHashMap<>();
             private final Map<LocationVariable, JTerm> freeModifiableTerm = new LinkedHashMap<>();
             private final Map<LocationVariable, ImmutableList<InfFlowSpec>> infFlowSpecs =
@@ -575,10 +579,10 @@ public class InvariantConfigurator {
                 return loopRep;
             }
 
-            private JPanel createErrorPanel(Map<String, String> invMsgs,
-                    Map<String, Color> invColors, Map<String, String> modMsgs,
-                    Map<String, Color> modColors, Map<String, String> varMsgs,
-                    Map<String, Color> varColors) {
+            private JPanel createErrorPanel(@Nullable Map<String, String> invMsgs,
+                    @Nullable Map<String, Color> invColors,
+                    @Nullable Map<String, String> modMsgs, @Nullable Map<String, Color> modColors,
+                    @Nullable Map<String, String> varMsgs, @Nullable Map<String, Color> varColors) {
                 JPanel panel = new JPanel();
                 panel.setLayout(new BoxLayout(panel, BoxLayout.PAGE_AXIS));
 
@@ -654,7 +658,8 @@ public class InvariantConfigurator {
                 colors.put(setOn, COLOR_ERROR);
             }
 
-            private JTextArea createErrorTextField(String title, String errorMessage, Color color) {
+            private JTextArea createErrorTextField(String title, @Nullable String errorMessage,
+                    @Nullable Color color) {
                 JTextArea errorTextfield = new JTextArea();
                 errorTextfield.setPreferredSize(errorTextfield.getMinimumSize());
                 errorTextfield.setBorder(BorderFactory.createTitledBorder(title));
@@ -893,9 +898,10 @@ public class InvariantConfigurator {
                 }
             }
 
-            private void updateErrorPanel(Map<String, String> invErrors, Map<String, Color> invCols,
-                    Map<String, String> modErrors, Map<String, Color> modCols,
-                    Map<String, String> varErrors, Map<String, Color> varCols) {
+            private void updateErrorPanel(@Nullable Map<String, String> invErrors,
+                    @Nullable Map<String, Color> invCols, @Nullable Map<String, String> modErrors,
+                    @Nullable Map<String, Color> modCols, @Nullable Map<String, String> varErrors,
+                    @Nullable Map<String, Color> varCols) {
                 boolean reeinit = true;
                 boolean errorFound = false;
 

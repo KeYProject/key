@@ -67,7 +67,7 @@ public abstract class DefaultProver<Goal extends ProofGoal<Goal>>
 
     /// offers the next applicable rule app for this goal or `null` if there is none
     /// @return the applicable rule app or `null`
-    @SuppressWarnings("nullness")
+    @SuppressWarnings({ "nullness", "NullAway" })
     protected @Nullable RuleApp nextRuleApp(Goal goal) {
         return goal.getRuleAppManager().next();
     }
@@ -181,7 +181,7 @@ public abstract class DefaultProver<Goal extends ProofGoal<Goal>>
             return new SingleRuleApplicationInfo(
                 "No more rules automatically applicable to any goal.", null, app);
         } else {
-            @SuppressWarnings("nullness") // g is not null here as app != null
+            @SuppressWarnings({ "nullness", "NullAway" }) // g is not null here as app != null
             final ImmutableList<Goal> premisses = g.apply(app);
             synchronized (goalChooser) {
                 goalChooser.updateGoalList(g, premisses.reverse());

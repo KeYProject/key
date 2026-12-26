@@ -17,6 +17,9 @@ import org.key_project.logic.SyntaxElement;
 import org.key_project.logic.op.sv.SchemaVariable;
 import org.key_project.logic.sort.Sort;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 
 /**
  * This variable condition checks if an instantiation is an array.
@@ -24,6 +27,7 @@ import org.key_project.logic.sort.Sort;
  * @author mulbrich
  * @since 2006-12-03
  */
+@NullMarked
 public final class ArrayTypeCondition extends VariableConditionAdapter {
 
     private final SchemaVariable var;
@@ -43,7 +47,8 @@ public final class ArrayTypeCondition extends VariableConditionAdapter {
 
 
     @Override
-    public boolean check(SchemaVariable var, SyntaxElement candidate, SVInstantiations svInst,
+    public boolean check(@Nullable SchemaVariable var, @Nullable SyntaxElement candidate,
+            SVInstantiations svInst,
             Services services) {
         if (var != this.var) {
             return true;

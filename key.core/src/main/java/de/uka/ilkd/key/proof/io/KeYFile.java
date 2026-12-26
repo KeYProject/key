@@ -36,6 +36,7 @@ import org.key_project.util.parsing.Location;
 
 import org.antlr.v4.runtime.misc.ParseCancellationException;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -44,6 +45,7 @@ import org.slf4j.LoggerFactory;
 /**
  * Represents an input from a .key file producing an environment.
  */
+@NullMarked
 public class KeYFile implements EnvInput {
     private static final Logger LOGGER = LoggerFactory.getLogger(KeYFile.class);
 
@@ -58,16 +60,16 @@ public class KeYFile implements EnvInput {
     protected final @Nullable ProgressMonitor monitor;
     private final String name;
     protected @Nullable Profile profile;
-    protected InitConfig initConfig;
+    protected @Nullable InitConfig initConfig;
     private KeyAst.@Nullable File fileCtx = null;
     private @Nullable ProblemFinder problemFinder = null;
     private @Nullable ProblemInformation problemInformation = null;
-    private Includes includes;
+    private @Nullable Includes includes;
 
     /**
      * The FileRepo that will store the files.
      */
-    private FileRepo fileRepo;
+    private @Nullable FileRepo fileRepo;
 
     /// creates a new representation for a given file by indicating a name and a RuleSource
     /// representing the physical source of the .key file.
@@ -95,7 +97,7 @@ public class KeYFile implements EnvInput {
      * @param fileRepo the FileRepo which will store the file
      */
     public KeYFile(String name, RuleSource file, @Nullable ProgressMonitor monitor,
-            @Nullable Profile profile, FileRepo fileRepo) {
+            @Nullable Profile profile, @Nullable FileRepo fileRepo) {
         this(name, file, monitor, profile);
         this.fileRepo = fileRepo;
     }
@@ -119,7 +121,7 @@ public class KeYFile implements EnvInput {
      * @param profile the KeY profile under which the file is to be load
      * @param compressed <code>true</code> iff the file has compressed content
      */
-    public KeYFile(String name, Path file, ProgressMonitor monitor, Profile profile,
+    public KeYFile(String name, Path file, @Nullable ProgressMonitor monitor, Profile profile,
             boolean compressed) {
         this(name, RuleSourceFactory.initRuleFile(file, compressed), monitor, profile);
     }
@@ -136,8 +138,8 @@ public class KeYFile implements EnvInput {
      * @param profile the KeY profile under which the file is to be load
      * @param compressed <code>true</code> iff the file has compressed content
      */
-    public KeYFile(String name, Path file, FileRepo fileRepo, ProgressMonitor monitor,
-            Profile profile, boolean compressed) {
+    public KeYFile(String name, Path file, FileRepo fileRepo, @Nullable ProgressMonitor monitor,
+            @Nullable Profile profile, boolean compressed) {
         this(name, RuleSourceFactory.initRuleFile(file, compressed), monitor, profile);
         this.fileRepo = fileRepo;
     }
@@ -186,7 +188,7 @@ public class KeYFile implements EnvInput {
         return initConfig.getSettings();
     }
 
-    public ProofSettings readPreferences() {
+    public @Nullable ProofSettings readPreferences() {
         if (file.isDirectory()) {
             return null;
         }
@@ -245,7 +247,8 @@ public class KeYFile implements EnvInput {
     }
 
     @Override
-    public Path readBootClassPath() {
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
+    public @Nullable Path readBootClassPath() {
         ProblemInformation pi = getProblemInformation();
         String bootClassPath = pi.getBootClassPath();
         if (bootClassPath == null) {
@@ -286,6 +289,8 @@ public class KeYFile implements EnvInput {
 
 
     @Override
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable",
+        "argument.type.incompatible" })
     public @NonNull List<Path> readClassPath() {
         ProblemInformation pi = getProblemInformation();
         Path parentDirectory = file.file().getParent();
@@ -311,7 +316,7 @@ public class KeYFile implements EnvInput {
     }
 
     @Override
-    public Path readJavaPath() throws ProofInputException {
+    public @Nullable Path readJavaPath() throws ProofInputException {
         ProblemInformation pi = getProblemInformation();
         String javaPath = pi.getJavaSource();
         if (javaPath != null) {
@@ -352,6 +357,7 @@ public class KeYFile implements EnvInput {
      *
      * @return list of parser warnings
      */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public ImmutableSet<PositionedString> readExtendedSignature() {
         if (initConfig == null) {
             throw new IllegalStateException("KeYFile: InitConfig not set.");
@@ -372,6 +378,7 @@ public class KeYFile implements EnvInput {
      *
      * @return list of parser warnings
      */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public ImmutableSet<PositionedString> readContracts() {
         SpecificationRepository specRepos = initConfig.getServices().getSpecificationRepository();
         ContractsAndInvariantsFinder cinvs =
@@ -396,6 +403,7 @@ public class KeYFile implements EnvInput {
      * reads the sorts declaration of the .key file only, modifying the sort namespace of the
      * initial configuration
      */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public Collection<PositionedString> readSorts() {
         KeyAst.File ctx = getParseContext();
         KeyIO io = new KeyIO(initConfig.getServices(), initConfig.namespaces());
@@ -414,6 +422,7 @@ public class KeYFile implements EnvInput {
      *
      * @return warnings during the interpretation of the AST constructs
      */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public List<PositionedString> readFuncAndPred() {
         if (file == null) {
             return Collections.emptyList();
@@ -431,6 +440,7 @@ public class KeYFile implements EnvInput {
      *
      * @return list of issues that occurred during parsing the taclets
      */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable", "argument.type.incompatible" })
     public List<BuildingIssue> readRules() {
         KeyAst.File ctx = getParseContext();
         TacletPBuilder visitor = new TacletPBuilder(initConfig.getServices(),
@@ -470,11 +480,11 @@ public class KeYFile implements EnvInput {
                 .collect(Collectors.<PositionedString>toList());
     }
 
-    public String chooseContract() {
+    public @Nullable String chooseContract() {
         return null;
     }
 
-    public Configuration getProofObligation() {
+    public @Nullable Configuration getProofObligation() {
         return null;
     }
 
@@ -486,7 +496,7 @@ public class KeYFile implements EnvInput {
 
 
     @Override
-    public boolean equals(Object o) {
+    public boolean equals(@Nullable Object o) {
         if (o == null || o.getClass() != this.getClass()) {
             return false;
         }
@@ -516,7 +526,7 @@ public class KeYFile implements EnvInput {
     }
 
     @Override
-    public Path getInitialFile() {
+    public @Nullable Path getInitialFile() {
         return file != null ? file.file() : null;
     }
 }

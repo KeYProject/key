@@ -20,7 +20,6 @@ import org.key_project.prover.strategy.costbased.feature.BinaryTacletAppFeature;
 import org.key_project.prover.strategy.costbased.feature.Feature;
 import org.key_project.prover.strategy.costbased.termProjection.ProjectionToTerm;
 
-import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
 
 public class IntroducedSymbolBy extends BinaryTacletAppFeature {
     private final Name ruleSetName;
@@ -42,7 +41,7 @@ public class IntroducedSymbolBy extends BinaryTacletAppFeature {
     }
 
     @Override
-    protected boolean filter(@MonotonicNonNull ITacletApp app, PosInOccurrence pos,
+    protected boolean filter(ITacletApp app, PosInOccurrence pos,
             ProofGoal<?> p_goal,
             MutableState mState) {
         final Goal goal = (Goal) p_goal;

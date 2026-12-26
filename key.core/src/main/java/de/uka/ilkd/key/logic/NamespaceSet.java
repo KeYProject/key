@@ -70,6 +70,7 @@ public class NamespaceSet {
     }
 
     @Deprecated
+    @SuppressWarnings("method.invocation.invalid")
     public NamespaceSet(Namespace<QuantifiableVariable> varNS,
             Namespace<Function> funcNS,
             Namespace<Sort> sortNS,

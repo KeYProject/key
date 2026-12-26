@@ -21,6 +21,7 @@ import com.github.javaparser.ast.body.Parameter;
 import com.github.javaparser.ast.expr.AnnotationExpr;
 import com.github.javaparser.ast.type.Type;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import static de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLSpecCase.ClauseHd.ASSIGNABLE_FREE;
 
@@ -116,7 +117,8 @@ public class UniverseMethodContractAdder extends JavaTransformerAbstract {
         return new LabeledParserRuleContext(JmlFacade.parseExpr(expr));
     }
 
-    private static AnnotationExpr filterAnnots(NodeList<AnnotationExpr> annots, String[] allowed) {
+    private static @Nullable AnnotationExpr filterAnnots(
+            @Nullable NodeList<AnnotationExpr> annots, String[] allowed) {
         if (annots == null)
             return null;
 

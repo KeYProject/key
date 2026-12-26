@@ -7,6 +7,9 @@ package de.uka.ilkd.key.proof;
 
 import org.key_project.util.parsing.Position;
 
+import org.jspecify.annotations.NullMarked;
+
+@NullMarked
 public class MissingSortException extends SVInstantiationExceptionWithPosition {
     private final String toInstantiate;
 

@@ -16,12 +16,16 @@ import de.uka.ilkd.key.logic.ProgramElementName;
 
 import org.key_project.logic.Name;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * A program model element representing primitive types.
  *
  * @author AL
  * @author RN
  */
+@NullMarked
 public final class PrimitiveType implements Type {
 
     // must be first in file.
@@ -63,10 +67,10 @@ public final class PrimitiveType implements Type {
 
     public static final PrimitiveType PROGRAM_SV = new PrimitiveType("SV", null, null);
 
-    private ProgramElementName arrayElementName = null;
+    private @Nullable ProgramElementName arrayElementName = null;
 
 
-    public static PrimitiveType getPrimitiveType(String name) {
+    public static @Nullable PrimitiveType getPrimitiveType(String name) {
         if (!typeMap.containsKey(name) && name.startsWith("\\dl_")) {
             var pt = new PrimitiveType(name, null, null);
             typeMap.put(name, pt);
@@ -79,7 +83,7 @@ public final class PrimitiveType implements Type {
         return Collections.unmodifiableCollection(ldtMap.values());
     }
 
-    public static PrimitiveType getPrimitiveTypeByLDT(Name ldtName) {
+    public static @Nullable PrimitiveType getPrimitiveTypeByLDT(Name ldtName) {
         return ldtMap.get(ldtName);
     }
 
@@ -109,7 +113,7 @@ public final class PrimitiveType implements Type {
     }
 
     @Override
-    public boolean equals(Object o) {
+    public boolean equals(@Nullable Object o) {
         return o instanceof PrimitiveType && ((PrimitiveType) o).getName().equals(name);
     }
 
@@ -125,7 +129,7 @@ public final class PrimitiveType implements Type {
      * @return the default value of the given type according to JLS ???4.5.5
      */
     @Override
-    public Literal getDefaultValue() {
+    public @Nullable Literal getDefaultValue() {
         return defaultValue;
     }
 
@@ -193,7 +197,7 @@ public final class PrimitiveType implements Type {
      *
      * @return may be null if no name set
      */
-    public Name getCorrespondingLDTName() {
+    public @Nullable Name getCorrespondingLDTName() {
         return ldtName;
     }
 

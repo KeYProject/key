@@ -43,11 +43,13 @@ import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.Immutables;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 import static de.uka.ilkd.key.logic.equality.RenamingTermProperty.RENAMING_TERM_PROPERTY;
 
 
+@NullMarked
 public final class OneStepSimplifier implements BuiltInRule {
 
     /**
@@ -281,7 +283,7 @@ public final class OneStepSimplifier implements BuiltInRule {
      *
      * @param protocol
      */
-    private SequentFormula simplifyPos(Goal goal,
+    private @Nullable SequentFormula simplifyPos(Goal goal,
             Services services,
             PosInOccurrence pos,
             int indexNr, Protocol protocol) {
@@ -317,10 +319,10 @@ public final class OneStepSimplifier implements BuiltInRule {
      *
      * @param protocol
      */
-    private SequentFormula simplifySub(Goal goal,
+    private @Nullable SequentFormula simplifySub(Goal goal,
             Services services,
             PosInOccurrence pos,
-            int indexNr, Protocol protocol) {
+            int indexNr, @Nullable Protocol protocol) {
         for (int i = 0, n = pos.subTerm().arity(); i < n; i++) {
             SequentFormula result =
                 simplifyPosOrSub(goal, services, pos.down(i), indexNr, protocol);
@@ -338,10 +340,10 @@ public final class OneStepSimplifier implements BuiltInRule {
      *
      * @param protocol
      */
-    private SequentFormula simplifyPosOrSub(Goal goal,
+    private @Nullable SequentFormula simplifyPosOrSub(Goal goal,
             Services services,
             PosInOccurrence pos,
-            int indexNr, Protocol protocol) {
+            int indexNr, @Nullable Protocol protocol) {
         final JTerm term = (JTerm) pos.subTerm();
         final GenerationalCache<JTerm, JTerm> cache = notSimplifiableCaches[indexNr];
         if (cache.get(term) != null) {
@@ -374,12 +376,13 @@ public final class OneStepSimplifier implements BuiltInRule {
      *
      * @param protocol
      */
+    @SuppressWarnings("argument.type.incompatible")
     private JTerm replaceKnownHelper(
             Map<TermReplacementKey, PosInOccurrence> map, JTerm in,
             boolean inAntecedent,
             /* out */ List<PosInOccurrence> ifInsts,
-            Protocol protocol,
-            Goal goal, Services services, RuleApp ruleApp) {
+            @Nullable Protocol protocol,
+            Goal goal, Services services, @Nullable RuleApp ruleApp) {
         final PosInOccurrence pos =
             map.get(new TermReplacementKey(in));
         if (pos != null) {
@@ -426,12 +429,12 @@ public final class OneStepSimplifier implements BuiltInRule {
      * (hardcoded here). The context formulas available for replace-known are passed in as
      * "context". The positions of the actually used context formulas are passed out as "ifInsts".
      */
-    private SequentFormula replaceKnown(
+    private @Nullable SequentFormula replaceKnown(
             SequentFormula cf, boolean inAntecedent,
-            Map<TermReplacementKey, PosInOccurrence> context,
+            @Nullable Map<TermReplacementKey, PosInOccurrence> context,
             /* out */ List<PosInOccurrence> ifInsts,
-            Protocol protocol, Goal goal, Services services,
-            RuleApp ruleApp) {
+            @Nullable Protocol protocol, Goal goal, Services services,
+            @Nullable RuleApp ruleApp) {
         if (context == null) {
             return null;
         }
@@ -482,13 +485,13 @@ public final class OneStepSimplifier implements BuiltInRule {
      *
      * @param protocol
      */
-    private SequentFormula simplifyConstrainedFormula(
+    private @Nullable SequentFormula simplifyConstrainedFormula(
             SequentFormula cf,
             boolean inAntecedent,
-            Map<TermReplacementKey, PosInOccurrence> context,
+            @Nullable Map<TermReplacementKey, PosInOccurrence> context,
             /* out */ List<PosInOccurrence> ifInsts,
-            Protocol protocol, Goal goal, Services services,
-            RuleApp ruleApp) {
+            @Nullable Protocol protocol, Goal goal, Services services,
+            @Nullable RuleApp ruleApp) {
         SequentFormula result =
             replaceKnown(cf, inAntecedent, context, ifInsts, protocol, goal, services, ruleApp);
         if (result != null) {
@@ -561,7 +564,7 @@ public final class OneStepSimplifier implements BuiltInRule {
      * Tells whether the passed formula can be simplified
      */
     private boolean applicableTo(SequentFormula cf, boolean inAntecedent, Goal goal,
-            RuleApp ruleApp) {
+            @Nullable RuleApp ruleApp) {
         final GenerationalCache<SequentFormula, Boolean> cache = applicabilityCache;
         final Boolean b = cache.get(cf);
         if (b != null) {
@@ -619,7 +622,7 @@ public final class OneStepSimplifier implements BuiltInRule {
     }
 
     @Override
-    public boolean isApplicable(Goal goal, PosInOccurrence pio) {
+    public boolean isApplicable(Goal goal, @Nullable PosInOccurrence pio) {
         // abort if switched off
         if (!active) {
             return false;
@@ -725,7 +728,7 @@ public final class OneStepSimplifier implements BuiltInRule {
         Set<NoPosTacletApp> result = new LinkedHashSet<>();
         // Guard against a concurrent refresh/shutdown nulling or rebuilding the index array.
         synchronized (refreshLock) {
-            final TacletIndex[] currentIndices = indices;
+            final TacletIndex @Nullable [] currentIndices = indices;
             if (currentIndices != null) {
                 for (TacletIndex index : currentIndices) {
                     result.addAll(index.allNoPosTacletApps());
@@ -770,7 +773,8 @@ public final class OneStepSimplifier implements BuiltInRule {
     }
 
     @Override
-    public OneStepSimplifierRuleApp createApp(PosInOccurrence pos, LogicServices services) {
+    public OneStepSimplifierRuleApp createApp(@Nullable PosInOccurrence pos,
+            LogicServices services) {
         return new OneStepSimplifierRuleApp(this, pos);
     }
 

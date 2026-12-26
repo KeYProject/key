@@ -46,6 +46,7 @@ import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.java.StringUtil;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 
 /**
  * The menu shown by a {@link CurrentGoalViewListener} when the user clicks on a
@@ -53,6 +54,7 @@ import org.jspecify.annotations.NonNull;
  * <p>
  * Shows all {@link Taclet}s that are applicable at a selected position.
  */
+@NullMarked
 public final class CurrentGoalViewMenu extends SequentViewMenu<CurrentGoalView> {
     private static final String INTRODUCE_AXIOM_TACLET_NAME = "introduceAxiom";
 
@@ -82,6 +84,8 @@ public final class CurrentGoalViewMenu extends SequentViewMenu<CurrentGoalView> 
     /**
      * Creates an empty menu.
      */
+    @SuppressWarnings({ "nullness:initialization.fields.uninitialized",
+        "nullness:method.invocation.invalid", "NullAway" })
     CurrentGoalViewMenu() {
         initClutterRules();
     }
@@ -96,6 +100,8 @@ public final class CurrentGoalViewMenu extends SequentViewMenu<CurrentGoalView> 
      * @param builtInList with all applicable BuiltInRules
      * @param pos the PosInSequent
      */
+    @SuppressWarnings({ "nullness:initialization.fields.uninitialized",
+        "nullness:method.invocation.invalid" })
     CurrentGoalViewMenu(CurrentGoalView sequentView, ImmutableList<TacletApp> findList,
             ImmutableList<TacletApp> rewriteList, ImmutableList<TacletApp> noFindList,
             ImmutableList<BuiltInRule> builtInList, PosInSequent pos) {

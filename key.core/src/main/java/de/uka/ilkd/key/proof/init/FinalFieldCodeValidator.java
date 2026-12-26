@@ -27,6 +27,9 @@ import org.key_project.util.collection.IdentityHashSet;
 import org.key_project.util.parsing.LocatableException;
 import org.key_project.util.parsing.Location;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Validates a constructor to ensure that the executed code does not read final fields before they
  * have been initialized. This is implemented by a rather straightforward static analysis of the
@@ -61,6 +64,7 @@ import org.key_project.util.parsing.Location;
  * @since 2024-12-10
  */
 
+@NullMarked
 class FinalFieldCodeValidator {
     private final InitConfig initConfig;
     private final KeYJavaType enclosingClass;
@@ -173,6 +177,7 @@ class FinalFieldCodeValidator {
     /*
      * Constructor calls must not leak 'this' to the called constructor.
      */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private void validateNew(New _new) {
 
         if (passesThisAsEnclosingInstance(_new)) {
@@ -198,6 +203,7 @@ class FinalFieldCodeValidator {
      * Method calls must not leak 'this' to the called method (other than as receiver)
      * Method calls on 'this' must be effectively final and are recursively validated.
      */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private void validateMethodReference(MethodReference methodReference) {
         var calledOnThis = isCalledOnObjectUnderConstruction(methodReference);
         var hasThisArgument =

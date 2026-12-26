@@ -30,7 +30,9 @@ import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableSet;
 import org.key_project.util.java.ArrayUtil;
 
-import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 
 /**
  * <p>
@@ -93,8 +95,8 @@ public class LoopContractInternalRule extends AbstractLoopContractRule {
      * @param services services.
      * @return the preconditions.
      */
-    private static JTerm[] createPreconditions(final JTerm selfTerm, final LoopContract contract,
-            final List<LocationVariable> heaps,
+    private static JTerm[] createPreconditions(final @Nullable JTerm selfTerm,
+            final LoopContract contract, final List<LocationVariable> heaps,
             final ImmutableSet<LocationVariable> localInVariables,
             final ConditionsAndClausesBuilder conditionsAndClausesBuilder,
             final Services services) {
@@ -143,7 +145,7 @@ public class LoopContractInternalRule extends AbstractLoopContractRule {
      *        * @return the postconditions for the next loop iteration.
      */
     private static JTerm[] createPostconditionsNext(
-            final JTerm selfTerm,
+            final @Nullable JTerm selfTerm,
             final LoopContract contract,
             final List<LocationVariable> heaps,
             final LoopContract.Variables nextVariables,
@@ -223,8 +225,8 @@ public class LoopContractInternalRule extends AbstractLoopContractRule {
      * @param contract the contract being applied.
      * @return the variables for both the current and the next loop iteration.
      */
-    private static AuxiliaryContract.Variables[] createVars(final Goal goal, final JTerm selfTerm,
-            final LoopContract contract) {
+    private static AuxiliaryContract.Variables[] createVars(final Goal goal,
+            final @Nullable JTerm selfTerm, final LoopContract contract) {
         final LoopContract.Variables variables =
             new VariablesCreatorAndRegistrar(goal, contract.getPlaceholderVariables())
                     .createAndRegister(selfTerm, true);
@@ -236,7 +238,7 @@ public class LoopContractInternalRule extends AbstractLoopContractRule {
     }
 
     @Override
-    public JTerm getLastFocusTerm() {
+    public @Nullable JTerm getLastFocusTerm() {
         return lastFocusTerm.get();
     }
 
@@ -246,7 +248,7 @@ public class LoopContractInternalRule extends AbstractLoopContractRule {
     }
 
     @Override
-    public Instantiation getLastInstantiation() {
+    public @Nullable Instantiation getLastInstantiation() {
         return lastInstantiation.get();
     }
 
@@ -267,7 +269,7 @@ public class LoopContractInternalRule extends AbstractLoopContractRule {
     }
 
     @Override
-    public @NonNull ImmutableList<Goal> apply(final Goal goal,
+    public ImmutableList<Goal> apply(final Goal goal,
             final RuleApp ruleApp) throws RuleAbortException {
         assert ruleApp instanceof LoopContractInternalBuiltInRuleApp;
         LoopContractInternalBuiltInRuleApp<?> application =

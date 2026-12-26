@@ -20,7 +20,6 @@ import de.uka.ilkd.key.smt.solvertypes.SolverTypes;
 
 import org.key_project.util.collection.ImmutableList;
 
-import org.checkerframework.checker.nullness.qual.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -132,7 +131,7 @@ public class SMTCommand extends AbstractCommand {
         public boolean all = false;
 
         @Option(value = "timeout")
-        public @Nullable int timeout = -1;
+        public int timeout = -1;
     }
 
     private static class TimerListener implements SolverLauncherListener {

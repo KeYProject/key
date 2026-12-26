@@ -24,7 +24,7 @@ import org.jspecify.annotations.Nullable;
  * Helper class for managing a list of goals on which rules are applied. The class provides methods
  * for removing a goal, and for updating the internal data structures after a rule has been applied.
  */
-public class DefaultGoalChooser implements GoalChooser<@Nullable Goal> {
+public class DefaultGoalChooser implements GoalChooser<Goal> {
 
     /** the proof that is worked with */
     protected @Nullable Proof proof;
@@ -45,7 +45,7 @@ public class DefaultGoalChooser implements GoalChooser<@Nullable Goal> {
      */
     protected ImmutableList<Goal> selectedList;
 
-    protected Node currentSubtreeRoot = null;
+    protected @Nullable Node currentSubtreeRoot = null;
 
     public DefaultGoalChooser() {
     }
@@ -107,6 +107,8 @@ public class DefaultGoalChooser implements GoalChooser<@Nullable Goal> {
          * descendants of that node are unaffected.
          */
         @Override
+        @SuppressWarnings({ "dereference.of.nullable", "NullAway",
+            "argument.type.incompatible" })
         public void proofPruned(ProofTreeEvent e) {
             currentSubtreeRoot = e.getNode();
             setupGoals(proof.getSubtreeGoals(proof.root()));
@@ -295,6 +297,7 @@ public class DefaultGoalChooser implements GoalChooser<@Nullable Goal> {
      *
      * @return true iff a non-empty subtree was found
      */
+    @SuppressWarnings({ "dereference.of.nullable", "NullAway" })
     protected boolean findMinimalSubtreeBelow(@NonNull Node p_startNode) {
         Node node = p_startNode;
 
@@ -338,6 +341,8 @@ public class DefaultGoalChooser implements GoalChooser<@Nullable Goal> {
      *
      * @param p_startNode the node from where to start the search
      */
+    @SuppressWarnings({ "dereference.of.nullable", "NullAway",
+        "assignment.type.incompatible", "argument.type.incompatible" })
     protected void findMinimalSubtree(@NonNull Node p_startNode) {
         while (!isSatisfiableSubtree(p_startNode)) {
             p_startNode = p_startNode.parent();

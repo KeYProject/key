@@ -73,6 +73,8 @@ import org.key_project.util.collection.Pair;
 
 import org.antlr.v4.runtime.CharStreams;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -95,6 +97,7 @@ import static de.uka.ilkd.key.util.mergerule.MergeRuleUtils.sequentToSETriple;
  *
  * @author Dominic Scheurer
  */
+@NullMarked
 public class IntermediateProofReplayer {
     /**
      * Set as {@link #getStatus()} if the proof contains SMT steps that didn't reload successfully.
@@ -138,7 +141,7 @@ public class IntermediateProofReplayer {
     private final HashMap<Integer, HashSet<PartnerNode>> joinPartnerNodes = new HashMap<>();
 
     /** The current open goal */
-    private Goal currGoal = null;
+    private @Nullable Goal currGoal = null;
 
     /**
      * Constructs a new {@link IntermediateProofReplayer}.
@@ -147,6 +150,8 @@ public class IntermediateProofReplayer {
      * @param proof The proof object into which to load the replayed proof.
      * @param parserResult the result of the proof file parser to be replayed
      */
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible",
+        "type.arguments.not.inferred" })
     public IntermediateProofReplayer(AbstractProblemLoader loader, Proof proof,
             IntermediatePresentationProofFileParser.Result parserResult) {
         this.proof = proof;
@@ -173,7 +178,7 @@ public class IntermediateProofReplayer {
     /**
      * @return the lastSelectedGoal
      */
-    public Goal getLastSelectedGoal() {
+    public @Nullable Goal getLastSelectedGoal() {
         return currGoal;
     }
 
@@ -202,6 +207,7 @@ public class IntermediateProofReplayer {
      *        deleted (set to false if it shal be kept for further use)
      * @return result of the replay procedure (see {@link Result})
      */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public Result replay(ProblemInitializer.ProblemInitializerListener listener,
             ProgressMonitor progressMonitor, boolean deleteIntermediateTree) {
         // initialize progress monitoring
@@ -406,6 +412,7 @@ public class IntermediateProofReplayer {
      * @param children Iterator of proof node children.
      * @param intermChildren List of corresponding intermediate children.
      */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private void addChildren(Iterator<Node> children, LinkedList<NodeIntermediate> intermChildren) {
         int i = 0;
         while (!currGoal.node().isClosed() && children.hasNext() && intermChildren.size() > 0) {
@@ -446,6 +453,7 @@ public class IntermediateProofReplayer {
      * @return The taclet application corresponding to the supplied intermediate representation.
      * @throws TacletAppConstructionException In case of an error during construction.
      */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private TacletApp constructTacletApp(TacletAppIntermediate currInterm, Goal currGoal)
             throws TacletAppConstructionException {
 
@@ -584,6 +592,8 @@ public class IntermediateProofReplayer {
      *         run.
      * @throws BuiltInConstructionException In case of an error during construction.
      */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable",
+        "argument.type.incompatible" })
     private IBuiltInRuleApp constructBuiltinApp(BuiltInAppIntermediate currInterm, Goal currGoal)
             throws SkipSMTRuleException, BuiltInConstructionException {
 
@@ -764,6 +774,8 @@ public class IntermediateProofReplayer {
      * @throws BuiltInConstructionException In case of an error during construction of the builtin
      *         rule app.
      */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable",
+        "argument.type.incompatible" })
     private MergeRuleBuiltInRuleApp instantiateJoinApp(final MergeAppIntermediate joinAppInterm,
             final Node currNode,
             final Set<PartnerNode> partnerNodesInfo,
@@ -921,7 +933,7 @@ public class IntermediateProofReplayer {
      * @return The instantiated taclet.
      */
     public static TacletApp constructInsts(@NonNull TacletApp app, Goal currGoal,
-            Collection<String> loadedInsts, Services services) {
+            @Nullable Collection<String> loadedInsts, Services services) {
         if (loadedInsts == null) {
             return app;
         }
@@ -980,7 +992,8 @@ public class IntermediateProofReplayer {
      * @param name The name to search for.
      * @return The found schema variable, or null if it is not present in the set.
      */
-    private static SchemaVariable lookupName(ImmutableSet<SchemaVariable> set, String name) {
+    private static @Nullable SchemaVariable lookupName(ImmutableSet<SchemaVariable> set,
+            String name) {
         for (SchemaVariable v : set) {
             if (v.name().toString().equals(name)) {
                 return v;
@@ -999,6 +1012,7 @@ public class IntermediateProofReplayer {
      * @return The parsed term.
      * @throws ParserException In case of an error.
      */
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     public static JTerm parseTerm(String value, Proof proof, Namespace<QuantifiableVariable> varNS,
             Namespace<IProgramVariable> progVarNS, Namespace<Function> functNS) {
         NamespaceSet proofNS = proof.getNamespaces();
@@ -1074,6 +1088,7 @@ public class IntermediateProofReplayer {
      *         name.
      * @see #parseSV1(TacletApp, VariableSV, String, Services)
      */
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public static TacletApp parseSV2(TacletApp app, SchemaVariable sv, String value,
             Goal targetGoal) {
         final Proof p = targetGoal.proof();
@@ -1153,9 +1168,9 @@ public class IntermediateProofReplayer {
     public static class Result {
         private final String status;
         private final List<Throwable> errors;
-        private Goal lastSelectedGoal = null;
+        private @Nullable Goal lastSelectedGoal = null;
 
-        public Result(String status, List<Throwable> errors, Goal lastSelectedGoal) {
+        public Result(String status, List<Throwable> errors, @Nullable Goal lastSelectedGoal) {
             this.status = status;
             this.errors = errors;
             this.lastSelectedGoal = lastSelectedGoal;
@@ -1169,7 +1184,7 @@ public class IntermediateProofReplayer {
             return errors;
         }
 
-        public Goal getLastSelectedGoal() {
+        public @Nullable Goal getLastSelectedGoal() {
             return lastSelectedGoal;
         }
     }

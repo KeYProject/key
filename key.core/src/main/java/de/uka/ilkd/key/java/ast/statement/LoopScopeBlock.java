@@ -31,7 +31,7 @@ import de.uka.ilkd.key.logic.op.ProgramVariable;
 import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
-import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -39,6 +39,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @author Dominic Scheurer
  */
+@NullMarked
 public final class LoopScopeBlock extends JavaStatement
         implements StatementContainer, ExpressionContainer, ProgramPrefix {
 
@@ -46,11 +47,11 @@ public final class LoopScopeBlock extends JavaStatement
     private final IProgramVariable indexPV;
     @NonNull
     private final StatementBlock body;
-    private final MethodFrame innerMostMethodFrame;
+    private final @Nullable MethodFrame innerMostMethodFrame;
     private final int prefixLength;
 
     public LoopScopeBlock(PositionInfo pi, List<Comment> comments, IProgramVariable indexPV,
-            StatementBlock body, MethodFrame innerMostMethodFrame, int prefixLength) {
+            StatementBlock body, @Nullable MethodFrame innerMostMethodFrame, int prefixLength) {
         super(pi, comments);
         this.indexPV = indexPV;
         this.body = body;
@@ -77,7 +78,7 @@ public final class LoopScopeBlock extends JavaStatement
      * @param body
      *        the StatementBlock inside the loop scope (the actual loop body)
      */
-    public LoopScopeBlock(IProgramVariable iProgramVariable, StatementBlock body) {
+    public LoopScopeBlock(@Nullable IProgramVariable iProgramVariable, StatementBlock body) {
         super((PositionInfo) null, null);
         this.indexPV = iProgramVariable;
         this.body = body;
@@ -133,7 +134,7 @@ public final class LoopScopeBlock extends JavaStatement
     }
 
     @Override
-    public MethodFrame getInnerMostMethodFrame() {
+    public @Nullable MethodFrame getInnerMostMethodFrame() {
         return innerMostMethodFrame;
     }
 
@@ -181,7 +182,7 @@ public final class LoopScopeBlock extends JavaStatement
      *
      * @return the expression.
      */
-    public IProgramVariable getIndexPV() {
+    public @Nullable IProgramVariable getIndexPV() {
         return indexPV;
     }
 
@@ -258,7 +259,6 @@ public final class LoopScopeBlock extends JavaStatement
         throw new ArrayIndexOutOfBoundsException();
     }
 
-    @NonNull
     @Override
     public SourceElement getFirstElement() {
         return body.getFirstElement();

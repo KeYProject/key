@@ -19,18 +19,22 @@ import org.key_project.prover.engine.ProofSearchInformation;
 import org.key_project.prover.rules.RuleApp;
 import org.key_project.prover.sequent.PosInOccurrence;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * @author Alexander Weigl
  * @version 1 (08.12.18)
  */
+@NullMarked
 public interface InteractionListener {
     void settingChanged(Proof proof, Settings settings, SettingType type, String message);
 
     void runPrune(Node node);
 
     void runMacro(Node node, ProofMacro macro,
-            PosInOccurrence posInOcc,
-            ProofMacroFinishedInfo info);
+            @Nullable PosInOccurrence posInOcc,
+            @Nullable ProofMacroFinishedInfo info);
 
     void runBuiltInRule(Node node, IBuiltInRuleApp app, BuiltInRule rule, PosInOccurrence pos,
             boolean forced);

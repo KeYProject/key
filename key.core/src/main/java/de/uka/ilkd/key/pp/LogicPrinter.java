@@ -46,6 +46,8 @@ import org.key_project.prover.sequent.SequentFormula;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableSet;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -66,6 +68,7 @@ import static de.uka.ilkd.key.pp.PosTableLayouter.DEFAULT_LINE_WIDTH;
  * @see Notation
  * @see de.uka.ilkd.key.util.pp.Layouter
  */
+@NullMarked
 public class LogicPrinter {
     private static final Logger LOGGER = LoggerFactory.getLogger(LogicPrinter.class);
 
@@ -77,7 +80,7 @@ public class LogicPrinter {
     /**
      * the services object
      */
-    protected final Services services;
+    protected final @Nullable Services services;
 
     /**
      * This chooses the layout.
@@ -111,7 +114,9 @@ public class LogicPrinter {
      * @param services services.
      * @param layouter the layouter to use
      */
-    public LogicPrinter(NotationInfo notationInfo, Services services, PosTableLayouter layouter) {
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+    public LogicPrinter(NotationInfo notationInfo, @Nullable Services services,
+            PosTableLayouter layouter) {
         this.notationInfo = notationInfo;
         this.services = services;
         if (services != null) {
@@ -133,7 +138,7 @@ public class LogicPrinter {
      * @param notationInfo the NotationInfo for the concrete syntax
      * @param services The Services object
      */
-    public static LogicPrinter purePrinter(NotationInfo notationInfo, Services services) {
+    public static LogicPrinter purePrinter(NotationInfo notationInfo, @Nullable Services services) {
         return new LogicPrinter(notationInfo, services, PosTableLayouter.pure());
     }
 
@@ -165,7 +170,7 @@ public class LogicPrinter {
      * @param services services.
      * @return the printed term.
      */
-    public static String quickPrintTerm(JTerm t, Services services) {
+    public static String quickPrintTerm(JTerm t, @Nullable Services services) {
         return quickPrintTerm(t, services, NotationInfo.DEFAULT_PRETTY_SYNTAX,
             NotationInfo.DEFAULT_UNICODE_ENABLED, NotationInfo.DEFAULT_HIDE_PACKAGE_PREFIX);
     }
@@ -211,8 +216,8 @@ public class LogicPrinter {
      * @param hidePackagePrefix
      * @return the printed term.
      */
-    public static String quickPrintTerm(JTerm t, Services services, boolean usePrettyPrinting,
-            boolean useUnicodeSymbols, boolean hidePackagePrefix) {
+    public static String quickPrintTerm(JTerm t, @Nullable Services services,
+            boolean usePrettyPrinting, boolean useUnicodeSymbols, boolean hidePackagePrefix) {
         var p = quickPrinter(services, usePrettyPrinting, useUnicodeSymbols, hidePackagePrefix);
         p.layouter().beginC();
         p.printTerm(t);
@@ -285,7 +290,7 @@ public class LogicPrinter {
      * @param lineWidth the max. number of character to put on one line (the actual taken linewidth
      *        is the max of {@link PosTableLayouter#DEFAULT_LINE_WIDTH} and the given value
      */
-    public void update(SequentPrintFilter filter, int lineWidth) {
+    public void update(@Nullable SequentPrintFilter filter, int lineWidth) {
         setLineWidth(lineWidth);
         reset();
         if (filter != null) {
@@ -309,6 +314,7 @@ public class LogicPrinter {
      * @param declareSchemaVars Should declarations for the schema variables used in the taclet be
      *        pretty-printed?
      */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public void printTaclet(org.key_project.prover.rules.Taclet taclet, SVInstantiations sv,
             boolean showWholeTaclet,
             boolean declareSchemaVars) {
@@ -376,7 +382,7 @@ public class LogicPrinter {
         printTaclet(taclet, SVInstantiations.EMPTY_SVINSTANTIATIONS, true, true);
     }
 
-    protected HeapLDT getHeapLDT() {
+    protected @Nullable HeapLDT getHeapLDT() {
         return services == null ? null : services.getTypeConverter().getHeapLDT();
     }
 
@@ -613,7 +619,7 @@ public class LogicPrinter {
         layouter.brk(0, -2).print(")").end();
     }
 
-    protected void printTextSequent(Sequent seq, String text) {
+    protected void printTextSequent(@Nullable Sequent seq, String text) {
         layouter.nl();
 
         layouter.beginC().print(text).print("(").brk(0);
@@ -781,6 +787,7 @@ public class LogicPrinter {
      *
      * @param filter The SequentPrintFilter for seq
      */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public void printFilteredSequent(SequentPrintFilter filter) {
         try {
             ImmutableList<SequentPrintFilterEntry> antec = filter.getFilteredAntec();
@@ -1241,7 +1248,7 @@ public class LogicPrinter {
     /*
      * Print a term of the form: T::select(heap, object, field).
      */
-    public void printSelect(JTerm t, JTerm tacitHeap) {
+    public void printSelect(JTerm t, @Nullable JTerm tacitHeap) {
         selectPrinter.printSelect(this, t, tacitHeap);
     }
 
@@ -1478,7 +1485,7 @@ public class LogicPrinter {
         layouter.markEndSub();
     }
 
-    public void printElementOf(JTerm t, String symbol) {
+    public void printElementOf(JTerm t, @Nullable String symbol) {
         if (symbol == null) {
             printElementOf(t);
             return;
@@ -1857,7 +1864,7 @@ public class LogicPrinter {
      * always broken. In case of a program modality with arity greater than 1, the subformulae are
      * listed between parens, like <code>&lt;Program&gt;(psi1,psi2)</code>
      */
-
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public void printModalityTerm(String left, JavaBlock jb, String right, JTerm phi, int ass) {
         assert jb != null;
         assert jb.program() != null;
@@ -2034,7 +2041,8 @@ public class LogicPrinter {
      * @param services the Services class used to access the type hierarchy
      * @return true if the attribute is uniquely determined
      */
-    public static boolean printInShortForm(String programName, Sort sort, Services services) {
+    public static boolean printInShortForm(String programName, Sort sort,
+            @Nullable Services services) {
         if (!(services != null && sort.extendsTrans(services.getJavaInfo().objectSort()))) {
             return false;
         }

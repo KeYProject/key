@@ -32,15 +32,17 @@ import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableSet;
 import org.key_project.util.collection.Pair;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 
 /**
  * An abstract proof obligation implementing common functionality.
  */
+@NullMarked
 public abstract class AbstractPO implements IPersistablePO {
 
-    protected TermBuilder tb;
+    protected @Nullable TermBuilder tb;
     protected final InitConfig environmentConfig;
     protected Services environmentServices;
     protected final JavaInfo javaInfo;
@@ -48,10 +50,10 @@ public abstract class AbstractPO implements IPersistablePO {
     protected final SpecificationRepository specRepos;
     protected final String name;
     protected ImmutableSet<NoPosTacletApp> taclets;
-    protected JTerm[] poTerms;
-    protected String[] poNames;
-    private KeyAst.Declarations header;
-    private ProofAggregate proofAggregate;
+    protected @Nullable JTerm[] poTerms;
+    protected @Nullable String[] poNames;
+    private KeyAst.@Nullable Declarations header;
+    private @Nullable ProofAggregate proofAggregate;
 
 
     // fields used by Tarjan Algorithm
@@ -126,7 +128,7 @@ public abstract class AbstractPO implements IPersistablePO {
     }
 
 
-    protected final void register(LocationVariable pv, Services services) {
+    protected final void register(@Nullable LocationVariable pv, Services services) {
         Namespace<IProgramVariable> progVarNames = services.getNamespaces().programVariables();
         if (pv != null && progVarNames.lookup(pv.name()) == null) {
             progVarNames.addSafely(pv);
@@ -141,7 +143,7 @@ public abstract class AbstractPO implements IPersistablePO {
     }
 
 
-    protected final void register(Function f, Services services) {
+    protected final void register(@Nullable Function f, Services services) {
         Namespace<Function> functionNames = services.getNamespaces().functions();
         if (f != null && functionNames.lookup(f.name()) == null) {
             assert f.sort() != JavaDLTheory.UPDATE;
@@ -171,7 +173,7 @@ public abstract class AbstractPO implements IPersistablePO {
      * @return The term representing the general assumption.
      */
     protected JTerm generateSelfCreated(List<LocationVariable> heaps, IProgramMethod pm,
-            ProgramVariable selfVar, Services services) {
+            @Nullable ProgramVariable selfVar, Services services) {
         if (selfVar == null || pm.isConstructor()) {
             return tb.tt();
         }
@@ -303,7 +305,7 @@ public abstract class AbstractPO implements IPersistablePO {
             this.lowLink = lowLink;
         }
 
-        public boolean equals(Object o) {
+        public boolean equals(@Nullable Object o) {
             if (o instanceof Vertex other) {
                 return core.equals(other.core);
             } else {
@@ -359,6 +361,7 @@ public abstract class AbstractPO implements IPersistablePO {
      * @param selfKJT the {@link KeYJavaType} for which to collect all accessible class axioms
      * @param proofConfig the {@link InitConfig} of the proof for this PO
      */
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     private void registerClassAxiomTaclets(KeYJavaType selfKJT, InitConfig proofConfig) {
         final Services services = proofConfig.getServices();
         final ImmutableSet<ClassAxiom> axioms = selectClassAxioms(selfKJT);
@@ -392,6 +395,7 @@ public abstract class AbstractPO implements IPersistablePO {
         }
     }
 
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible", "type.arguments.not.inferred" })
     private static Pair<Sort, IObserverFunction> getTarget(ClassAxiom axiom) {
         return new Pair<>(axiom.getKJT().getSort(), axiom.getTarget());
     }
@@ -430,6 +434,7 @@ public abstract class AbstractPO implements IPersistablePO {
      * @param axioms the axioms whose targets are the start vertices
      * @param edges the axioms that define the edges
      */
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     private Map<Pair<Sort, IObserverFunction>, ImmutableSet<Pair<Sort, IObserverFunction>>> computeCycles(
             ImmutableSet<ClassAxiom> axioms, ImmutableSet<ClassAxiom> edges, Services services) {
         final Map<IObserverFunction, List<ClassAxiom>> edgesByTarget = new HashMap<>();
@@ -530,7 +535,7 @@ public abstract class AbstractPO implements IPersistablePO {
      * @param proofConfig the proof configuration
      * @return the created proof
      */
-    protected Proof createProof(String proofName, JTerm poTerm, InitConfig proofConfig) {
+    protected Proof createProof(String proofName, JTerm poTerm, @Nullable InitConfig proofConfig) {
         if (proofConfig == null) {
             proofConfig = environmentConfig.deepCopy();
         }
@@ -551,7 +556,7 @@ public abstract class AbstractPO implements IPersistablePO {
     }
 
 
-    protected abstract InitConfig getCreatedInitConfigForSingleProof();
+    protected abstract @Nullable InitConfig getCreatedInitConfigForSingleProof();
 
     @Override
     public final ProofAggregate getPO() {
@@ -611,7 +616,7 @@ public abstract class AbstractPO implements IPersistablePO {
      * @param properties The properties to read from.
      * @return The name value.
      */
-    public static String getName(Configuration properties) {
+    public static @Nullable String getName(Configuration properties) {
         return properties.getString(PROPERTY_NAME);
     }
 
@@ -619,7 +624,7 @@ public abstract class AbstractPO implements IPersistablePO {
      * {@inheritDoc}
      */
     @Override
-    public KeYJavaType getContainerType() {
+    public @Nullable KeYJavaType getContainerType() {
         return null;
     }
 }

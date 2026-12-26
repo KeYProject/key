@@ -24,6 +24,9 @@ import de.uka.ilkd.key.speclang.Contract;
 
 import org.key_project.util.collection.ImmutableSet;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 import static de.uka.ilkd.key.proof.mgt.ProofStatus.CLOSED;
 import static de.uka.ilkd.key.proof.mgt.ProofStatus.CLOSED_BUT_LEMMAS_LEFT;
 
@@ -34,6 +37,7 @@ import static de.uka.ilkd.key.proof.mgt.ProofStatus.CLOSED_BUT_LEMMAS_LEFT;
  * @author Wolfram Pfeifer
  * @since 3.0
  */
+@NullMarked
 public final class SoundinessAnalyzer {
 
     private static final String GENERAL_DISCLAIMER =
@@ -415,7 +419,7 @@ public final class SoundinessAnalyzer {
         return entries;
     }
 
-    private static String getPlainEnglishImpact(String choice) {
+    private static @Nullable String getPlainEnglishImpact(String choice) {
         return switch (choice) {
             case "runtimeExceptions:ignore" ->
                 "Assumes no null pointer, divide-by-zero, or array bounds errors occur";
@@ -503,7 +507,7 @@ public final class SoundinessAnalyzer {
         }
     }
 
-    private record TacletOptionEntry(String choice, String impact, String[] features,
+    private record TacletOptionEntry(String choice, @Nullable String impact, String[] features,
             boolean unsound, boolean incomplete) {
         String cssClass() {
             return unsound ? "unsound" : incomplete ? "incomplete" : "default";

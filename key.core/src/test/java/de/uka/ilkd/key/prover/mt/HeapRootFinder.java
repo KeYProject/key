@@ -12,6 +12,9 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Objects;
+
+import org.jspecify.annotations.Nullable;
 
 /**
  * In-process, MAT-free "path to GC roots" finder. Seeds a breadth-first search from the static
@@ -206,7 +209,7 @@ final class HeapRootFinder {
         }
     }
 
-    private static Object readInstance(Field f, Object o) {
+    private static @Nullable Object readInstance(Field f, Object o) {
         try {
             f.setAccessible(true);
             return f.get(o);

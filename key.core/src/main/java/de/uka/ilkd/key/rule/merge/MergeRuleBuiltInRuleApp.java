@@ -64,7 +64,7 @@ public class MergeRuleBuiltInRuleApp extends AbstractBuiltInRuleApp<MergeRule> {
             ImmutableList<PosInOccurrence> ifInsts, Node mergeNode,
             ImmutableList<MergePartner> mergePartners, MergeProcedure concreteRule,
             SymbolicExecutionStateWithProgCnt thisSEState,
-            ImmutableList<SymbolicExecutionState> mergePartnerStates, JTerm distForm,
+            ImmutableList<SymbolicExecutionState> mergePartnerStates, @Nullable JTerm distForm,
             ArrayList<MergeRuleProgressListener> progressListeners) {
         super(rule, pio, ifInsts);
         this.mergeNode = mergeNode;

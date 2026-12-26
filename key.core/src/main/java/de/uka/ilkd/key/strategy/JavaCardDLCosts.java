@@ -15,6 +15,8 @@ package de.uka.ilkd.key.strategy;
 import org.key_project.prover.strategy.costbased.CombinationCost;
 import org.key_project.prover.strategy.costbased.CostBand;
 
+import org.jspecify.annotations.NullMarked;
+
 /**
  * JavaCardDL-theory-internal ordering costs, used by {@link JavaCardDLStrategy} (the axiom /
  * observer / comprehension / induction reasoning; the heap/select pipeline has its own
@@ -29,6 +31,7 @@ import org.key_project.prover.strategy.costbased.CostBand;
  * runAllProofs.
  * </p>
  */
+@NullMarked
 final class JavaCardDLCost {
     private JavaCardDLCost() {}
 
@@ -109,6 +112,7 @@ final class JavaCardDLCost {
  * (as for {@link org.key_project.prover.strategy.costbased.CostBand}).
  * </p>
  */
+@NullMarked
 final class HeapSelectCost {
     private HeapSelectCost() {}
 

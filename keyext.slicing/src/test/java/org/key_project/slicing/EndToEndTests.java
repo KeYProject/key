@@ -25,6 +25,7 @@ import org.key_project.slicing.analysis.DependencyAnalyzer;
 import org.key_project.util.collection.Pair;
 import org.key_project.util.helper.FindResources;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
@@ -282,7 +283,7 @@ class EndToEndTests {
         GeneralSettings.noPruningClosed = false;
         // load proof
         Assertions.assertTrue(Files.exists(proofFile), "File " + proofFile + " does not exist");
-        AtomicReference<DependencyTracker> tracker = new AtomicReference<>();
+        AtomicReference<@Nullable DependencyTracker> tracker = new AtomicReference<>();
         LOGGER.trace("Loading {}", proofFile.toAbsolutePath());
         KeYEnvironment<?> environment =
             KeYEnvironment.load(JavaProfile.getDefaultInstance(), proofFile, null, null,

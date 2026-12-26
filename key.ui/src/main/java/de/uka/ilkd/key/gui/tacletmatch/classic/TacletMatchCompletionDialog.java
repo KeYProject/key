@@ -44,9 +44,12 @@ import de.uka.ilkd.key.proof.ModelEvent;
 import de.uka.ilkd.key.proof.SVInstantiationExceptionWithPosition;
 import de.uka.ilkd.key.rule.TacletApp;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+@NullMarked
 public class TacletMatchCompletionDialog extends ApplyTacletDialog {
     private static final Logger LOGGER = LoggerFactory.getLogger(TacletMatchCompletionDialog.class);
 
@@ -275,8 +278,7 @@ public class TacletMatchCompletionDialog extends ApplyTacletDialog {
         public ButtonListener() {
         }
 
-
-        private void errorPositionKnown(String errorMessage, int row, int col,
+        private void errorPositionKnown(@Nullable String errorMessage, int row, int col,
                 boolean inIfSequent) {
 
             if (inIfSequent) {
@@ -364,7 +366,7 @@ public class TacletMatchCompletionDialog extends ApplyTacletDialog {
          * if-sequent or a manual entered instantiation. The value is null if and only if the taclet
          * has no if-sequent
          */
-        private TacletIfSelectionDialog ifSelectionPanel;
+        private @Nullable TacletIfSelectionDialog ifSelectionPanel;
 
         private DataTable(TacletMatchCompletionDialog owner, int modelNr, KeYMediator mediator) {
 
@@ -491,7 +493,7 @@ public class TacletMatchCompletionDialog extends ApplyTacletDialog {
          *
          * @return the if selection panel, null if not available
          */
-        private TacletIfSelectionDialog getIfSelectionPanel() {
+        private @Nullable TacletIfSelectionDialog getIfSelectionPanel() {
             return ifSelectionPanel;
         }
 
@@ -687,7 +689,7 @@ public class TacletMatchCompletionDialog extends ApplyTacletDialog {
             private static final long serialVersionUID = -7270236368657110379L;
             final JTextArea ta = new JTextArea("nothing");
 
-            public Component getTableCellRendererComponent(JTable table, Object obj,
+            public Component getTableCellRendererComponent(JTable table, @Nullable Object obj,
                     boolean isSelected, boolean hasFocus, int row, int column) {
                 if (obj == null) {
                     obj = "";

@@ -12,11 +12,15 @@ import de.uka.ilkd.key.java.visitor.Visitor;
 
 import org.key_project.util.ExtList;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * If.
  *
  * @author <TT>AutoDoc</TT>
  */
+@NullMarked
 public class If extends BranchStatement implements ExpressionContainer {
 
     /**
@@ -29,7 +33,7 @@ public class If extends BranchStatement implements ExpressionContainer {
      * Else branch.
      */
 
-    protected final Else elseBranch;
+    protected final @Nullable Else elseBranch;
 
     /**
      * Expression.
@@ -52,7 +56,8 @@ public class If extends BranchStatement implements ExpressionContainer {
         checkValidity();
     }
 
-    public If(PositionInfo pi, List<Comment> c, Expression accept, Then then, Else anElse) {
+    public If(PositionInfo pi, List<Comment> c, Expression accept, Then then,
+            @Nullable Else anElse) {
         super(pi, c);
         expression = accept;
         elseBranch = anElse;
@@ -93,7 +98,8 @@ public class If extends BranchStatement implements ExpressionContainer {
      * @param elseBranch
      *        an else.
      */
-    public If(Expression e, Then thenBranch, Else elseBranch) {
+    @SuppressWarnings("method.invocation.invalid")
+    public If(Expression e, Then thenBranch, @Nullable Else elseBranch) {
         this.expression = e;
         this.thenBranch = thenBranch;
         this.elseBranch = elseBranch;
@@ -200,7 +206,7 @@ public class If extends BranchStatement implements ExpressionContainer {
      *
      * @return the else.
      */
-    public Else getElse() {
+    public @Nullable Else getElse() {
         return elseBranch;
     }
 

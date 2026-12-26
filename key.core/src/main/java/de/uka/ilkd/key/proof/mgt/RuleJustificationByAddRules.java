@@ -12,7 +12,10 @@ import de.uka.ilkd.key.rule.Taclet;
 
 import org.key_project.prover.rules.RuleApp;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
+@NullMarked
 public record RuleJustificationByAddRules(Node node, boolean isAxiom) implements RuleJustification {
 
     public RuleJustificationByAddRules {
@@ -22,7 +25,7 @@ public record RuleJustificationByAddRules(Node node, boolean isAxiom) implements
     @Override
     public boolean isAxiomJustification() { return isAxiom; }
 
-    public RuleApp motherTaclet() { return node.getAppliedRuleApp(); }
+    public @Nullable RuleApp motherTaclet() { return node.getAppliedRuleApp(); }
 
     public String toString() {
         String mother;

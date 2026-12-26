@@ -6,6 +6,7 @@ package org.key_project.logic;
 
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /// A Name object is created to represent the name of an object which usually implements the
 /// interface [Named].

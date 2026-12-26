@@ -6,6 +6,7 @@ package de.uka.ilkd.key.testfixtures;
 
 import java.util.Optional;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.extension.AfterAllCallback;
 import org.junit.jupiter.api.extension.BeforeAllCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
@@ -22,7 +23,7 @@ public class GithubTestPrinter implements TestWatcher, BeforeAllCallback, AfterA
     private static final boolean DISABLED = !"true".equals(System.getenv("CI"));
 
     @Override
-    public void testAborted(ExtensionContext context, Throwable cause) {
+    public void testAborted(ExtensionContext context, @Nullable Throwable cause) {
         if (DISABLED) {
             return;
         }
@@ -46,7 +47,7 @@ public class GithubTestPrinter implements TestWatcher, BeforeAllCallback, AfterA
     }
 
     @Override
-    public void testFailed(ExtensionContext context, Throwable cause) {
+    public void testFailed(ExtensionContext context, @Nullable Throwable cause) {
         if (DISABLED) {
             return;
         }

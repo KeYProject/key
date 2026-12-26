@@ -15,14 +15,18 @@ import org.key_project.logic.Name;
 import org.key_project.util.collection.DefaultImmutableSet;
 import org.key_project.util.collection.ImmutableSet;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * A base class for abstract domain elements in a predicate abstraction lattice.
  *
  * @author Dominic Scheurer
  */
+@NullMarked
 public abstract class AbstractPredicateAbstractionDomainElement extends AbstractDomainElement {
 
-    private ImmutableSet<AbstractionPredicate> predicates = null;
+    private @Nullable ImmutableSet<AbstractionPredicate> predicates = null;
     private boolean topElem = false;
 
     /**
@@ -71,6 +75,7 @@ public abstract class AbstractPredicateAbstractionDomainElement extends Abstract
      * @see de.uka.ilkd.key.logic.Named#name()
      */
     @Override
+    @SuppressWarnings({ "NullAway", "nullness:dereference.of.nullable" })
     public Name name() {
         if (topElem) {
             return new Name("TOP");
@@ -166,7 +171,7 @@ public abstract class AbstractPredicateAbstractionDomainElement extends Abstract
     }
 
     @Override
-    public abstract boolean equals(Object obj);
+    public abstract boolean equals(@Nullable Object obj);
 
     @Override
     public abstract int hashCode();

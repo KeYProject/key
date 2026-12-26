@@ -26,7 +26,10 @@ import org.key_project.prover.strategy.costbased.RuleAppCost;
 import org.key_project.prover.strategy.costbased.TopRuleAppCost;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
+@NullMarked
 public class AutoPilotPrepareProofMacro extends StrategyProofMacro {
     private static final Set<String> ADMITTED_RULES =
         Set.of(new String[] { "orRight", "impRight", "close", "andRight" });
@@ -158,7 +161,7 @@ public class AutoPilotPrepareProofMacro extends StrategyProofMacro {
 
     @Override
     protected org.key_project.prover.strategy.Strategy<@NonNull Goal> createStrategy(Proof proof,
-            PosInOccurrence posInOcc) {
+            @Nullable PosInOccurrence posInOcc) {
         return new AutoPilotStrategy(proof);
     }
 }

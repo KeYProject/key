@@ -13,6 +13,7 @@ import java.util.stream.Stream;
 import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.util.ParserExceptionTest;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;

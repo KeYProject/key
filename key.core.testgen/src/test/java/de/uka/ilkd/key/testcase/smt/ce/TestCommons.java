@@ -26,6 +26,7 @@ import de.uka.ilkd.key.smt.SolverLauncher;
 import de.uka.ilkd.key.smt.solvertypes.SolverType;
 import de.uka.ilkd.key.util.HelperClassForTests;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Assumptions;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -41,6 +42,7 @@ public abstract class TestCommons {
      * The set of taclets
      */
     private final Collection<Taclet> taclets = new LinkedList<>();
+    @Nullable
     InitConfig initConfig = null;
     static protected ProblemInitializer initializer = null;
     static protected final Profile profile = init();
@@ -49,9 +51,9 @@ public abstract class TestCommons {
         return new JavaProfile();
     }
 
-    private TermServices services;
+    private @Nullable TermServices services;
 
-    protected TermServices getServices() {
+    protected @Nullable TermServices getServices() {
         return services;
     }
 

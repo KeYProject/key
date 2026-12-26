@@ -24,6 +24,8 @@ import de.uka.ilkd.key.settings.GeneralSettings;
 
 import org.key_project.slicing.analysis.AnalysisResults;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import picocli.CommandLine;
@@ -37,6 +39,7 @@ import picocli.CommandLine.Parameters;
  *
  * @author Arne Keller
  */
+@NullMarked
 public final class Main implements Callable<Integer> {
     private static final Logger LOGGER = LoggerFactory.getLogger(Main.class);
 
@@ -101,7 +104,7 @@ public final class Main implements Callable<Integer> {
     private void processFile(Path proofFile, boolean overwrite) throws Exception {
         LOGGER.info("Processing proof: {}", proofFile.getFileName());
         GeneralSettings.noPruningClosed = false;
-        AtomicReference<DependencyTracker> tracker = new AtomicReference<>();
+        AtomicReference<@Nullable DependencyTracker> tracker = new AtomicReference<>();
         KeYEnvironment<?> environment =
             KeYEnvironment.load(JavaProfile.getDefaultInstance(), proofFile, null, null, null, null,
                 null, proof -> tracker.set(new DependencyTracker(proof)), true);

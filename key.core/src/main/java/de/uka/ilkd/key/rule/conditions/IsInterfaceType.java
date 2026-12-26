@@ -16,6 +16,8 @@ import org.key_project.logic.SyntaxElement;
 import org.key_project.logic.op.ParsableVariable;
 import org.key_project.logic.op.sv.SchemaVariable;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * The variable condition that holds if a schema variable is instantiated with a reference to an
  * interface type. The qualifier {@code T} of {@code T.super} is a class or an interface. Only for a
@@ -33,7 +35,8 @@ public final class IsInterfaceType extends VariableConditionAdapter {
     }
 
     @Override
-    public boolean check(SchemaVariable var, SyntaxElement instCandidate, SVInstantiations instMap,
+    public boolean check(@Nullable SchemaVariable var, @Nullable SyntaxElement instCandidate,
+            SVInstantiations instMap,
             Services services) {
         if (var != this.var) {
             return true;

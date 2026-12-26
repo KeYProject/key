@@ -7,12 +7,16 @@ package de.uka.ilkd.key.gui.tacletmatch;
 import java.awt.*;
 import javax.swing.*;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Read-only monospaced text that abbreviates long or multi-line content to a single truncated line
  * and offers a toggle to expand it to its full, wrapped form. The full text is also available as a
  * tooltip. Used for the (potentially very long) terms and formulas shown across the taclet-match
  * dialog so they neither blow up the layout nor hide information.
  */
+@NullMarked
 public class ExpandableText extends JPanel {
 
     private static final long serialVersionUID = 1L;
@@ -28,7 +32,7 @@ public class ExpandableText extends JPanel {
     private final JTextArea area = new JTextArea();
     private final JButton toggle = TmStyle.disclosure(null);
 
-    public ExpandableText(String text) {
+    public ExpandableText(@Nullable String text) {
         this(text, DEFAULT_LIMIT);
     }
 

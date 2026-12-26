@@ -55,6 +55,7 @@ import org.key_project.util.parsing.Location;
 
 import org.antlr.v4.runtime.Token;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 import static de.uka.ilkd.key.logic.equality.IrrelevantTermLabelsProperty.IRRELEVANT_TERM_LABELS_PROPERTY;
@@ -69,6 +70,7 @@ import static java.lang.String.format;
  * A factory for creating class invariants and operation contracts from textual JML specifications.
  * This is the public interface to the jml.translation package.
  */
+@NullMarked
 public class JMLSpecFactory {
 
     public static final String AT_PRE = "AtPre";
@@ -268,8 +270,8 @@ public class JMLSpecFactory {
         public ImmutableList<JTerm> abbreviations = ImmutableList.nil();
         public final Map<LocationVariable, JTerm> requires = new LinkedHashMap<>();
         public final Map<LocationVariable, JTerm> requiresFree = new LinkedHashMap<>();
-        public JTerm measuredBy;
-        public JTerm decreases;
+        public @Nullable JTerm measuredBy;
+        public @Nullable JTerm decreases;
         /**
          * The name 'assignable' is kept here for legacy reasons.
          * Note that KeY does only verify what can be modified (i.e., what is 'modifiable').
@@ -302,7 +304,7 @@ public class JMLSpecFactory {
     // internal methods
     // -------------------------------------------------------------------------
 
-    protected String getDefaultInvName(String name, KeYJavaType kjt) {
+    protected String getDefaultInvName(@Nullable String name, KeYJavaType kjt) {
         if (name == null) {
             int number = invCounter.getOrDefault(kjt, 1);
             invCounter.put(kjt, number + 1);
@@ -324,7 +326,7 @@ public class JMLSpecFactory {
      * Collects local variables of the passed statement that are visible for the passed loop.
      * Returns null if the loop has not been found.
      */
-    private ImmutableList<LocationVariable> collectLocalVariables(StatementContainer sc,
+    private @Nullable ImmutableList<LocationVariable> collectLocalVariables(StatementContainer sc,
             LoopStatement loop) {
         ImmutableList<LocationVariable> result = ImmutableList.nil();
         for (int i = 0, m = sc.getStatementCount(); i < m; i++) {
@@ -369,7 +371,7 @@ public class JMLSpecFactory {
         return null;
     }
 
-    private ModifierKind getVisibility(TextualJMLConstruct textualConstruct) {
+    private @Nullable ModifierKind getVisibility(TextualJMLConstruct textualConstruct) {
         for (JMLModifier modifier : textualConstruct.getModifiers()) {
             switch (modifier) {
                 case PRIVATE:
@@ -673,8 +675,9 @@ public class JMLSpecFactory {
     }
 
     private ImmutableList<InfFlowSpec> translateInfFlowSpecClauses(Context context,
-            ImmutableList<LocationVariable> paramVars, LocationVariable resultVar,
-            LocationVariable excVar, ImmutableList<LabeledParserRuleContext> originalClauses) {
+            ImmutableList<LocationVariable> paramVars, @Nullable LocationVariable resultVar,
+            @Nullable LocationVariable excVar,
+            ImmutableList<LabeledParserRuleContext> originalClauses) {
         if (originalClauses.isEmpty()) {
             return ImmutableList.nil();
         } else {
@@ -696,9 +699,9 @@ public class JMLSpecFactory {
      * be used as a lemma for C and so on. This mimics the Isabelle-style of proving.
      */
     private JTerm translateAndClauses(Context context, ImmutableList<LocationVariable> paramVars,
-            LocationVariable resultVar, LocationVariable excVar,
-            Map<LocationVariable, JTerm> atPres,
-            Map<LocationVariable, JTerm> atBefores,
+            @Nullable LocationVariable resultVar, @Nullable LocationVariable excVar,
+            @Nullable Map<LocationVariable, JTerm> atPres,
+            @Nullable Map<LocationVariable, JTerm> atBefores,
             ImmutableList<LabeledParserRuleContext> originalClauses, SpecType specType) {
         // The array is used to invert the order in which the elements are read.
         LabeledParserRuleContext[] array = new LabeledParserRuleContext[originalClauses.size()];
@@ -729,7 +732,8 @@ public class JMLSpecFactory {
     }
 
     private JTerm translateUnionClauses(Context context, ImmutableList<LocationVariable> paramVars,
-            Map<LocationVariable, JTerm> atPres, Map<LocationVariable, JTerm> atBefores,
+            @Nullable Map<LocationVariable, JTerm> atPres,
+            @Nullable Map<LocationVariable, JTerm> atBefores,
             ImmutableList<LabeledParserRuleContext> originalClauses, SpecType specType)
             throws SLTranslationException {
         JTerm result = tb.empty();
@@ -756,9 +760,9 @@ public class JMLSpecFactory {
     }
 
     private Map<Label, JTerm> translateBreaks(Context context,
-            ImmutableList<LocationVariable> paramVars, LocationVariable resultVar,
-            LocationVariable excVar, Map<LocationVariable, JTerm> atPres,
-            Map<LocationVariable, JTerm> atBefores, Behavior originalBehavior,
+            ImmutableList<LocationVariable> paramVars, @Nullable LocationVariable resultVar,
+            @Nullable LocationVariable excVar, @Nullable Map<LocationVariable, JTerm> atPres,
+            @Nullable Map<LocationVariable, JTerm> atBefores, Behavior originalBehavior,
             ImmutableList<LabeledParserRuleContext> originalClauses) {
         LabeledParserRuleContext[] array = new LabeledParserRuleContext[originalClauses.size()];
         originalClauses.toArray(array);
@@ -774,9 +778,9 @@ public class JMLSpecFactory {
     }
 
     private Map<Label, JTerm> translateContinues(Context context,
-            ImmutableList<LocationVariable> paramVars, LocationVariable resultVar,
-            LocationVariable excVar, Map<LocationVariable, JTerm> atPres,
-            Map<LocationVariable, JTerm> atBefores, Behavior originalBehavior,
+            ImmutableList<LocationVariable> paramVars, @Nullable LocationVariable resultVar,
+            @Nullable LocationVariable excVar, @Nullable Map<LocationVariable, JTerm> atPres,
+            @Nullable Map<LocationVariable, JTerm> atBefores, Behavior originalBehavior,
             ImmutableList<LabeledParserRuleContext> originalClauses) {
         LabeledParserRuleContext[] array = new LabeledParserRuleContext[originalClauses.size()];
         originalClauses.toArray(array);
@@ -792,9 +796,9 @@ public class JMLSpecFactory {
     }
 
     private JTerm translateReturns(Context context, ImmutableList<LocationVariable> paramVars,
-            LocationVariable resultVar, LocationVariable excVar,
-            Map<LocationVariable, JTerm> atPres,
-            Map<LocationVariable, JTerm> atBefores, Behavior originalBehavior,
+            @Nullable LocationVariable resultVar, @Nullable LocationVariable excVar,
+            @Nullable Map<LocationVariable, JTerm> atPres,
+            @Nullable Map<LocationVariable, JTerm> atBefores, Behavior originalBehavior,
             ImmutableList<LabeledParserRuleContext> originalClauses) {
         if (originalBehavior == Behavior.NORMAL_BEHAVIOR) {
             assert originalClauses.isEmpty();
@@ -806,9 +810,9 @@ public class JMLSpecFactory {
     }
 
     private JTerm translateSignals(Context context, ImmutableList<LocationVariable> paramVars,
-            LocationVariable resultVar, LocationVariable excVar,
-            Map<LocationVariable, JTerm> atPres,
-            Map<LocationVariable, JTerm> atBefores, Behavior originalBehavior,
+            @Nullable LocationVariable resultVar, @Nullable LocationVariable excVar,
+            @Nullable Map<LocationVariable, JTerm> atPres,
+            @Nullable Map<LocationVariable, JTerm> atBefores, Behavior originalBehavior,
             ImmutableList<LabeledParserRuleContext> originalClauses) {
         if (originalBehavior == Behavior.NORMAL_BEHAVIOR) {
             assert originalClauses.isEmpty();
@@ -826,9 +830,9 @@ public class JMLSpecFactory {
     }
 
     private JTerm translateEnsures(Context context, ImmutableList<LocationVariable> paramVars,
-            LocationVariable resultVar, LocationVariable excVar,
-            Map<LocationVariable, JTerm> atPres,
-            Map<LocationVariable, JTerm> atBefores, Behavior originalBehavior,
+            @Nullable LocationVariable resultVar, @Nullable LocationVariable excVar,
+            @Nullable Map<LocationVariable, JTerm> atPres,
+            @Nullable Map<LocationVariable, JTerm> atBefores, Behavior originalBehavior,
             ImmutableList<LabeledParserRuleContext> originalClauses) {
         if (originalBehavior == Behavior.EXCEPTIONAL_BEHAVIOR) {
             if (!originalClauses.isEmpty()) {
@@ -844,7 +848,8 @@ public class JMLSpecFactory {
 
     @SuppressWarnings("unused")
     private JTerm translateAccessible(Context context, ImmutableList<LocationVariable> paramVars,
-            Map<LocationVariable, JTerm> atPres, Map<LocationVariable, JTerm> atBefores,
+            @Nullable Map<LocationVariable, JTerm> atPres,
+            @Nullable Map<LocationVariable, JTerm> atBefores,
             ImmutableList<LabeledParserRuleContext> originalClauses) throws SLTranslationException {
         if (originalClauses.isEmpty()) {
             return tb.allLocs();
@@ -859,7 +864,8 @@ public class JMLSpecFactory {
      * Note that KeY does only verify what can be modified (i.e., what is 'modifiable').
      */
     private JTerm translateAssignable(Context context, ImmutableList<LocationVariable> paramVars,
-            Map<LocationVariable, JTerm> atPres, Map<LocationVariable, JTerm> atBefores,
+            @Nullable Map<LocationVariable, JTerm> atPres,
+            @Nullable Map<LocationVariable, JTerm> atBefores,
             ImmutableList<LabeledParserRuleContext> originalClauses) throws SLTranslationException {
 
         if (originalClauses.isEmpty()) {
@@ -876,7 +882,8 @@ public class JMLSpecFactory {
      */
     private JTerm translateAssignableFree(Context context,
             ImmutableList<LocationVariable> paramVars,
-            Map<LocationVariable, JTerm> atPres, Map<LocationVariable, JTerm> atBefores,
+            @Nullable Map<LocationVariable, JTerm> atPres,
+            @Nullable Map<LocationVariable, JTerm> atBefores,
             ImmutableList<LabeledParserRuleContext> originalClauses) throws SLTranslationException {
         // If originalClauses.isEmpty, the default value for _free is strictly_nothing,
         // which cannot be represented by a LocSet term.
@@ -907,7 +914,8 @@ public class JMLSpecFactory {
         return false;
     }
 
-    private JTerm translateMeasuredBy(Context context, ImmutableList<LocationVariable> paramVars,
+    private @Nullable JTerm translateMeasuredBy(Context context,
+            ImmutableList<LocationVariable> paramVars,
             ImmutableList<LabeledParserRuleContext> originalMeasuredBy) {
         JTerm measuredBy = null;
         if (!originalMeasuredBy.isEmpty()) {
@@ -924,8 +932,10 @@ public class JMLSpecFactory {
         return measuredBy;
     }
 
-    private JTerm translateDecreases(Context context, ImmutableList<LocationVariable> paramVars,
-            Map<LocationVariable, JTerm> atPres, Map<LocationVariable, JTerm> atBefores,
+    private @Nullable JTerm translateDecreases(Context context,
+            ImmutableList<LocationVariable> paramVars,
+            @Nullable Map<LocationVariable, JTerm> atPres,
+            @Nullable Map<LocationVariable, JTerm> atBefores,
             ImmutableList<LabeledParserRuleContext> originalDecreases) {
         JTerm decreases = null;
         if (!originalDecreases.isEmpty()) {
@@ -948,7 +958,8 @@ public class JMLSpecFactory {
         return generateName(pm, originalBehavior, customName);
     }
 
-    public String generateName(IProgramMethod pm, Behavior originalBehavior, String customName) {
+    public String generateName(IProgramMethod pm, Behavior originalBehavior,
+            @Nullable String customName) {
         return ((!(customName == null) && !customName.isEmpty()) ? customName
                 : getContractName(pm, originalBehavior));
     }
@@ -1143,7 +1154,7 @@ public class JMLSpecFactory {
     // public interface
     // -------------------------------------------------------------------------
     public ClassInvariant createJMLClassInvariant(@NonNull KeYJavaType kjt,
-            ModifierKind visibility, boolean isStatic,
+            @Nullable ModifierKind visibility, boolean isStatic,
             @NonNull LabeledParserRuleContext originalInv) {
         var context = Context.inClass(kjt, isStatic, tb);
 
@@ -1179,7 +1190,7 @@ public class JMLSpecFactory {
     }
 
     public InitiallyClause createJMLInitiallyClause(@NonNull KeYJavaType kjt,
-            ModifierKind visibility, @NonNull LabeledParserRuleContext original) {
+            @Nullable ModifierKind visibility, @NonNull LabeledParserRuleContext original) {
         var context = Context.inClass(kjt, false, tb);
 
         // translateToTerm expression
@@ -1279,8 +1290,8 @@ public class JMLSpecFactory {
             context.selfVar());
     }
 
-    public Contract createJMLDependencyContract(KeYJavaType kjt, LocationVariable targetHeap,
-            LabeledParserRuleContext originalDep) {
+    public Contract createJMLDependencyContract(@Nullable KeYJavaType kjt,
+            @Nullable LocationVariable targetHeap, @Nullable LabeledParserRuleContext originalDep) {
         if (kjt == null) {
             throw new NullPointerException();
         }
@@ -1697,12 +1708,13 @@ public class JMLSpecFactory {
         return result;
     }
 
-    protected ImmutableList<LocationVariable> collectLocalVariablesVisibleTo(
+    protected @Nullable ImmutableList<LocationVariable> collectLocalVariablesVisibleTo(
             final Statement statement, final IProgramMethod method) {
         return collectLocalVariablesVisibleTo(statement, method.getBody());
     }
 
-    private ImmutableList<LocationVariable> collectLocalVariablesVisibleTo(Statement statement,
+    private @Nullable ImmutableList<LocationVariable> collectLocalVariablesVisibleTo(
+            Statement statement,
             StatementContainer container) {
         ImmutableList<LocationVariable> result = ImmutableList.nil();
         final int statementCount = container.getStatementCount();
@@ -1753,7 +1765,7 @@ public class JMLSpecFactory {
             Map<String, ImmutableList<LabeledParserRuleContext>> originalModifiables,
             Map<String, ImmutableList<LabeledParserRuleContext>> originalFreeModifiables,
             ImmutableList<LabeledParserRuleContext> originalInfFlowSpecs,
-            LabeledParserRuleContext originalVariant) {
+            @Nullable LabeledParserRuleContext originalVariant) {
         assert pm != null;
         assert loop != null;
         assert originalInvariants != null;
@@ -1810,8 +1822,10 @@ public class JMLSpecFactory {
             localOuts, atPres);
     }
 
-    private JTerm translateToTermVariant(Context context, Map<LocationVariable, JTerm> atPres,
-            ImmutableList<LocationVariable> allVars, LabeledParserRuleContext originalVariant) {
+    private @Nullable JTerm translateToTermVariant(Context context,
+            Map<LocationVariable, JTerm> atPres,
+            ImmutableList<LocationVariable> allVars,
+            @Nullable LabeledParserRuleContext originalVariant) {
         final JTerm variant;
         if (originalVariant == null) {
             variant = null;
@@ -1823,7 +1837,7 @@ public class JMLSpecFactory {
     }
 
     private Map<LocationVariable, ImmutableList<InfFlowSpec>> translateToTermInfFlowSpecs(
-            Context context, LocationVariable resultVar, LocationVariable excVar,
+            Context context, @Nullable LocationVariable resultVar, LocationVariable excVar,
             ImmutableList<LocationVariable> allVars, final ImmutableList<LocationVariable> allHeaps,
             ImmutableList<LabeledParserRuleContext> originalInfFlowSpecs) {
         Map<LocationVariable, ImmutableList<InfFlowSpec>> infFlowSpecs = new LinkedHashMap<>();

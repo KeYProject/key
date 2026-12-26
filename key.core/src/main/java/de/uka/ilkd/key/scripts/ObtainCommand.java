@@ -191,7 +191,7 @@ public class ObtainCommand extends AbstractCommand {
 
         @Option(value = "from_goal")
         @Documentation("Top-level formula in which the term appears.")
-        public @Nullable boolean fromGoal = false;
+        public boolean fromGoal = false;
 
         @Option(value = "equals")
         @Documentation("Represented term for which this is an abbreviation.")

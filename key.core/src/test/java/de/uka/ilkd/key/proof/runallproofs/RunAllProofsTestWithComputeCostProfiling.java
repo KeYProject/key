@@ -31,6 +31,7 @@ import org.junit.jupiter.api.*;
 @Tag("slow")
 public class RunAllProofsTestWithComputeCostProfiling {
     private static ProfilingDirectories directories;
+    @SuppressWarnings("initialization.static.field.uninitialized")
     static File plotScript;
 
     /**

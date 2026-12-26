@@ -17,12 +17,16 @@ import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Array reference.
  *
  * @author <TT>AutoDoc</TT>
  */
 
+@NullMarked
 public class ArrayReference extends JavaNonTerminalProgramElement implements Reference, Expression,
         ReferencePrefix, ReferenceSuffix, ExpressionContainer, TypeReferenceContainer {
 
@@ -30,13 +34,13 @@ public class ArrayReference extends JavaNonTerminalProgramElement implements Ref
     /**
      * Access path.
      */
-    protected final ReferencePrefix prefix;
+    protected final @Nullable ReferencePrefix prefix;
 
 
     /**
      * Inits.
      */
-    protected final ImmutableListArray<Expression> inits;
+    protected final @Nullable ImmutableListArray<Expression> inits;
 
 
     /**
@@ -269,7 +273,7 @@ public class ArrayReference extends JavaNonTerminalProgramElement implements Ref
         return this;
     }
 
-    public KeYJavaType getKeYJavaType(Services services, ExecutionContext ec) {
+    public KeYJavaType getKeYJavaType(Services services, @Nullable ExecutionContext ec) {
         final KeYJavaType arrayType =
             services.getTypeConverter().getKeYJavaType((Expression) getChildAt(0), ec);
         return ((ArrayDeclaration) arrayType.getJavaType()).getBaseType().getKeYJavaType();

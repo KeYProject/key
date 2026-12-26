@@ -24,6 +24,8 @@ import org.key_project.logic.Namespace;
 import org.key_project.logic.op.QuantifiableVariable;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  * This visitor finds all contracts and invariant clauses in {@link KeyAst}.
@@ -31,13 +33,14 @@ import org.jspecify.annotations.NonNull;
  * @author Alexander Weigl
  * @version 1 (12/4/19)
  */
+@NullMarked
 public class ContractsAndInvariantsFinder extends ExpressionBuilder {
     private final DeclarationBuilder declarationBuilder;
     private final List<Contract> contracts = new ArrayList<>();
     private final List<ClassInvariant> invariants = new ArrayList<>();
 
 
-    private LocationVariable selfVar;
+    private @Nullable LocationVariable selfVar;
 
     public ContractsAndInvariantsFinder(Services services, NamespaceSet nss) {
         super(services, nss);
@@ -53,7 +56,7 @@ public class ContractsAndInvariantsFinder extends ExpressionBuilder {
     }
 
     @Override
-    public Object visitDecls(JavaKeYParser.DeclsContext ctx) {
+    public @Nullable Object visitDecls(JavaKeYParser.DeclsContext ctx) {
         mapOf(ctx.contracts());
         mapOf(ctx.invariants());
         return null;
@@ -64,8 +67,9 @@ public class ContractsAndInvariantsFinder extends ExpressionBuilder {
         return mapOf(ctx.one_contract());
     }
 
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
-    public Object visitOne_contract(JavaKeYParser.One_contractContext ctx) {
+    public @Nullable Object visitOne_contract(JavaKeYParser.One_contractContext ctx) {
         String contractName = visitSimple_ident(ctx.contractName);
         // for program variable declarations
         Namespace<IProgramVariable> oldProgVars = namespaces().programVariables();
@@ -87,8 +91,9 @@ public class ContractsAndInvariantsFinder extends ExpressionBuilder {
     }
 
 
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
-    public Object visitInvariants(JavaKeYParser.InvariantsContext ctx) {
+    public @Nullable Object visitInvariants(JavaKeYParser.InvariantsContext ctx) {
         Namespace<QuantifiableVariable> orig = variables();
         selfVar = (LocationVariable) ctx.selfVar.accept(this);
         ctx.one_invariant().forEach(it -> it.accept(this));
@@ -96,8 +101,9 @@ public class ContractsAndInvariantsFinder extends ExpressionBuilder {
         return null;
     }
 
+    @SuppressWarnings({ "override.return.invalid", "NullAway" })
     @Override
-    public Object visitOne_invariant(JavaKeYParser.One_invariantContext ctx) {
+    public @Nullable Object visitOne_invariant(JavaKeYParser.One_invariantContext ctx) {
         String invName = visitSimple_ident(ctx.simple_ident());
         JTerm fma = accept(ctx.fma);
         String displayName = ctx.displayName != null ? ctx.displayName.getText() : null;

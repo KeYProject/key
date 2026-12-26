@@ -6,7 +6,10 @@ package de.uka.ilkd.key.proof.io;
 
 import java.util.List;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
+@NullMarked
 public final class ProblemLoaderException extends Exception {
 
     private static final long serialVersionUID = 5683051720482052601L;
@@ -21,13 +24,14 @@ public final class ProblemLoaderException extends Exception {
      */
     private final List<Throwable> subExceptions;
 
-    public ProblemLoaderException(AbstractProblemLoader origin, String msg, Throwable cause) {
+    public ProblemLoaderException(@Nullable AbstractProblemLoader origin, String msg,
+            Throwable cause) {
         super(msg, cause);
         this.origin = origin;
         this.subExceptions = List.of();
     }
 
-    public ProblemLoaderException(AbstractProblemLoader origin, String msg) {
+    public ProblemLoaderException(@Nullable AbstractProblemLoader origin, String msg) {
         super(msg);
         this.origin = origin;
         this.subExceptions = List.of();
@@ -43,14 +47,14 @@ public final class ProblemLoaderException extends Exception {
      * @param msg a summary message
      * @param subExceptions the individual problems (must not be empty)
      */
-    public ProblemLoaderException(AbstractProblemLoader origin, String msg,
+    public ProblemLoaderException(@Nullable AbstractProblemLoader origin, String msg,
             List<Throwable> subExceptions) {
         super(msg, subExceptions.isEmpty() ? null : subExceptions.get(0));
         this.origin = origin;
         this.subExceptions = List.copyOf(subExceptions);
     }
 
-    public AbstractProblemLoader getOrigin() {
+    public @Nullable AbstractProblemLoader getOrigin() {
         return origin;
     }
 

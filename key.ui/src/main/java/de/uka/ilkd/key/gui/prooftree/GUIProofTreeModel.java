@@ -19,6 +19,7 @@ import de.uka.ilkd.key.settings.ProofIndependentSettings;
 import org.key_project.prover.sequent.SequentChangeInfo;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -38,13 +39,14 @@ import org.slf4j.LoggerFactory;
  * (There is also one at the root.)
  */
 
+@NullMarked
 public class GUIProofTreeModel implements TreeModel, java.io.Serializable {
     private static final Logger LOGGER = LoggerFactory.getLogger(GUIProofTreeModel.class);
 
     private static final long serialVersionUID = 4253914848471158358L;
     private @Nullable Proof proof;
     private final ProofTreeListener proofTreeListener;
-    private NodeFilter activeNodeFilter = null;
+    private @Nullable NodeFilter activeNodeFilter = null;
 
     private final EventListenerList listenerList = new EventListenerList();
 
@@ -103,7 +105,7 @@ public class GUIProofTreeModel implements TreeModel, java.io.Serializable {
 
     class ProofTreeListener extends ProofTreeAdapter {
 
-        private Node pruningInProcess;
+        private @Nullable Node pruningInProcess;
 
         @Override
         public void proofStructureChanged(ProofTreeEvent e) {
@@ -161,7 +163,7 @@ public class GUIProofTreeModel implements TreeModel, java.io.Serializable {
      * tree is updated automatically after this is set to false.
      */
     public synchronized void setBatchGoalStateChange(boolean value,
-            Collection<Node> nodesToUpdate) {
+            @Nullable Collection<Node> nodesToUpdate) {
         if (!value && batchGoalStateChange) {
             if (nodesToUpdate == null || nodesToUpdate.isEmpty()) {
                 updateTree((GUIAbstractTreeNode) null);
@@ -296,7 +298,7 @@ public class GUIProofTreeModel implements TreeModel, java.io.Serializable {
      * @param filter the filter
      * @param active whether to activate the filter
      */
-    public synchronized void setFilter(ProofTreeViewFilter filter, boolean active) {
+    public synchronized void setFilter(@Nullable ProofTreeViewFilter filter, boolean active) {
         if (filter == null) {
             if (activeNodeFilter != null) {
                 activeNodeFilter.setActive(false);
@@ -325,6 +327,7 @@ public class GUIProofTreeModel implements TreeModel, java.io.Serializable {
      * @param parent a node in the tree, obtained from this data source
      * @return the child of {@code parent} at index {@code index}
      */
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     @Override
     public synchronized Object getChild(Object parent, int index) {
         if (bypassNodeFilter()) {
@@ -393,6 +396,7 @@ public class GUIProofTreeModel implements TreeModel, java.io.Serializable {
      *
      * @return the root of the tree
      */
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     @Override
     public synchronized @Nullable Object getRoot() {
         return proof == null ? null : getBranchNode(proof.root(), "Proof Tree");
@@ -434,7 +438,7 @@ public class GUIProofTreeModel implements TreeModel, java.io.Serializable {
      *
      * @param trn tree node to update.
      */
-    private synchronized void updateTree(GUIAbstractTreeNode trn) {
+    private synchronized void updateTree(@Nullable GUIAbstractTreeNode trn) {
         if (proof == null) {
             return;
         }
@@ -470,7 +474,7 @@ public class GUIProofTreeModel implements TreeModel, java.io.Serializable {
         fireTreeStructureChanged(path);
     }
 
-    public synchronized void updateTree(Node p_node) {
+    public synchronized void updateTree(@Nullable Node p_node) {
         if (p_node == null) {
             updateTree((GUIAbstractTreeNode) null);
         } else {
@@ -539,7 +543,7 @@ public class GUIProofTreeModel implements TreeModel, java.io.Serializable {
      * Return the GUIProofTreeNode corresponding to node n, if one has already been generated, and
      * null otherwise.
      */
-    public GUIAbstractTreeNode find(Node n) {
+    public @Nullable GUIAbstractTreeNode find(Node n) {
         return proofTreeNodes.get(n);
     }
 
@@ -559,7 +563,7 @@ public class GUIProofTreeModel implements TreeModel, java.io.Serializable {
      * Return the GUIBranchNode corresponding to the subtree rooted at n, if one has already been
      * generated, and null otherwise.
      */
-    public GUIBranchNode findBranch(Node n) {
+    public @Nullable GUIBranchNode findBranch(Node n) {
         return branchNodes.get(n);
     }
 
@@ -578,7 +582,7 @@ public class GUIProofTreeModel implements TreeModel, java.io.Serializable {
         }
     }
 
-    public NodeFilter getActiveNodeFilter() {
+    public @Nullable NodeFilter getActiveNodeFilter() {
         return activeNodeFilter;
     }
 

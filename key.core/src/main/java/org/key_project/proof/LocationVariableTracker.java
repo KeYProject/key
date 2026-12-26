@@ -15,6 +15,8 @@ import de.uka.ilkd.key.proof.RuleAppListener;
 
 import org.key_project.prover.rules.RuleApp;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * Tracks which rule application introduced each {@link LocationVariable} in a proof.
  * Currently only checks for {@code ifElseUnfold} rules.
@@ -47,7 +49,7 @@ public class LocationVariableTracker implements RuleAppListener {
      * @param locationVariable some location variable
      * @return the rule app that created it, or null
      */
-    public RuleApp getCreatedBy(LocationVariable locationVariable) {
+    public @Nullable RuleApp getCreatedBy(LocationVariable locationVariable) {
         return createdBy.get(locationVariable);
     }
 

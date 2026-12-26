@@ -9,6 +9,9 @@ import de.uka.ilkd.key.logic.op.IProgramMethod;
 import de.uka.ilkd.key.speclang.LoopSpecification;
 import de.uka.ilkd.key.util.MiscTools;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 
 /**
  * Generate term "self != null".
@@ -16,6 +19,7 @@ import de.uka.ilkd.key.util.MiscTools;
  *
  * @author christoph
  */
+@NullMarked
 class BlockCallPredicateSnippet extends TwoStateMethodPredicateSnippet {
 
     @Override

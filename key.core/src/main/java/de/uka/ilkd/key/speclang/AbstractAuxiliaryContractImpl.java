@@ -29,6 +29,9 @@ import org.key_project.util.collection.DefaultImmutableSet;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableSet;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Abstract base class for all default implementations of the sub-interfaces of
  * {@link AuxiliaryContract}.
@@ -60,7 +63,7 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
     /**
      * @see #getInstantiationSelfTerm()
      */
-    protected JTerm instantiationSelf;
+    protected @Nullable JTerm instantiationSelf;
 
     /**
      * @see #getPrecondition(LocationVariable, Services)
@@ -75,7 +78,7 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
     /**
      * @see #getMby()
      */
-    protected final JTerm measuredBy;
+    protected final @Nullable JTerm measuredBy;
 
     /**
      * @see #getPostcondition(LocationVariable, Services)
@@ -100,7 +103,7 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
     /**
      * @see #getInfFlowSpecs()
      */
-    protected ImmutableList<InfFlowSpec> infFlowSpecs;
+    protected @Nullable ImmutableList<InfFlowSpec> infFlowSpecs;
 
     /**
      * @see #getVariables()
@@ -154,12 +157,12 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
             final List<Label> labels, final IProgramMethod method,
             final JModality.JavaModalityKind modalityKind,
             final Map<LocationVariable, JTerm> preconditions,
-            final Map<LocationVariable, JTerm> freePreconditions, final JTerm measuredBy,
+            final Map<LocationVariable, JTerm> freePreconditions, final @Nullable JTerm measuredBy,
             final Map<LocationVariable, JTerm> postconditions,
             final Map<LocationVariable, JTerm> freePostconditions,
             final Map<LocationVariable, JTerm> modifiableClauses,
             final Map<LocationVariable, JTerm> freeModifiableClauses,
-            final ImmutableList<InfFlowSpec> infFlowSpecs,
+            final @Nullable ImmutableList<InfFlowSpec> infFlowSpecs,
             final Variables variables,
             final boolean transactionApplicable,
             final Map<LocationVariable, Boolean> hasModifiable,
@@ -310,12 +313,12 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
     }
 
     @Override
-    public JTerm getMby() {
+    public @Nullable JTerm getMby() {
         return measuredBy;
     }
 
     @Override
-    public JTerm getMby(Variables variables, Services services) {
+    public @Nullable JTerm getMby(Variables variables, Services services) {
         return getTerm(measuredBy, variables, services);
     }
 
@@ -343,7 +346,8 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
 
     @Override
     public JTerm getPrecondition(final LocationVariable heapVariable, final JTerm heap,
-            final JTerm self, final Map<LocationVariable, JTerm> atPres, final Services services) {
+            final @Nullable JTerm self, final Map<LocationVariable, JTerm> atPres,
+            final Services services) {
         return getTerm(preconditions.get(heapVariable), heap,
             new Terms(self, null, null, null, null, null, null, null, null, atPres), services);
     }
@@ -441,7 +445,7 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
 
     @Override
     public JTerm getModifiableClause(final LocationVariable heapVariable, final JTerm heap,
-            final JTerm self, final Services services) {
+            final @Nullable JTerm self, final Services services) {
         return getTerm(modifiableClauses.get(heapVariable), heap,
             new Terms(self, null, null, null, null, null, null, null, null, null), services);
     }
@@ -468,7 +472,7 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
 
     @Override
     public JTerm getFreeModifiableClause(final LocationVariable heapVariable, final JTerm heap,
-            final JTerm self, final Services services) {
+            final @Nullable JTerm self, final Services services) {
         return getTerm(
             freeModifiableClauses.get(heapVariable),
             heap,
@@ -655,7 +659,7 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
     }
 
     @Override
-    public boolean equals(Object obj) {
+    public boolean equals(@Nullable Object obj) {
         if (this == obj) {
             return true;
         } else if (obj == null || getClass() != obj.getClass()) {
@@ -864,7 +868,7 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
      * @param services services.
      * @return a plain text representation of this contract's modifiable clauses.
      */
-    private String getPlainModifiables(JTerm self, final LocationVariable baseHeap,
+    private String getPlainModifiables(@Nullable JTerm self, final LocationVariable baseHeap,
             final HeapLDT heapLDT,
             final Services services) {
         StringBuilder modifiables = new StringBuilder();
@@ -944,7 +948,7 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
         /**
          * @see AuxiliaryContract#getBlock()
          */
-        private final StatementBlock block;
+        private final @Nullable StatementBlock block;
 
         /**
          * @see AuxiliaryContract#getLabels()
@@ -969,7 +973,7 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
         /**
          * @see AuxiliaryContract#getMby()
          */
-        private final JTerm measuredBy;
+        private final @Nullable JTerm measuredBy;
 
         /**
          * Precondition.
@@ -1009,7 +1013,7 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
         /**
          * Postcondition for abrupt termination with {@code return} statements.
          */
-        private final JTerm returns;
+        private final @Nullable JTerm returns;
 
         /**
          * Postcondition for abrupt termination due to an uncaught exception.
@@ -1080,16 +1084,16 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
          *        modifiable clause.
          * @param services services.
          */
-        protected Creator(final String baseName, final StatementBlock block,
+        protected Creator(final String baseName, final @Nullable StatementBlock block,
                 final List<Label> labels,
                 final IProgramMethod method, final Behavior behavior, final Variables variables,
                 final Map<LocationVariable, JTerm> requires,
-                final Map<LocationVariable, JTerm> requiresFree, final JTerm measuredBy,
+                final Map<LocationVariable, JTerm> requiresFree, final @Nullable JTerm measuredBy,
                 final Map<LocationVariable, JTerm> ensures,
                 final Map<LocationVariable, JTerm> ensuresFree,
                 final ImmutableList<InfFlowSpec> infFlowSpecs,
                 final Map<Label, JTerm> breaks, final Map<Label, JTerm> continues,
-                final JTerm returns,
+                final @Nullable JTerm returns,
                 final JTerm signals, final JTerm signalsOnly, final JTerm diverges,
                 final Map<LocationVariable, JTerm> modifiables,
                 final Map<LocationVariable, JTerm> modifiablesFree,
@@ -1311,8 +1315,8 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
          * @param postcondition a postcondition for abrupt termination with the specified flag.
          * @return a part of the postcondition.
          */
-        private JTerm conditionPostcondition(final ProgramVariable flag,
-                final JTerm postcondition) {
+        private JTerm conditionPostcondition(final @Nullable ProgramVariable flag,
+                final @Nullable JTerm postcondition) {
             JTerm result = tt();
             if (flag != null) {
                 result =
@@ -1418,7 +1422,8 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
          * @param truth a boolean term.
          * @return a term which is true iff the flag is equal to the term.
          */
-        private JTerm buildFlagIsCondition(final LocationVariable flag, final JTerm truth) {
+        private JTerm buildFlagIsCondition(final @Nullable LocationVariable flag,
+                final JTerm truth) {
             JTerm result = tt();
             if (flag != null) {
                 result = equals(var(flag), truth);
@@ -1508,10 +1513,11 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
          *        modifiable clause.
          * @return an instance of {@code T} with the specified attributes.
          */
-        protected abstract T build(String baseName, StatementBlock block, List<Label> labels,
+        protected abstract T build(String baseName, @Nullable StatementBlock block,
+                List<Label> labels,
                 IProgramMethod method, JModality.JavaModalityKind modalityKind,
                 Map<LocationVariable, JTerm> preconditions,
-                Map<LocationVariable, JTerm> freePreconditions, JTerm measuredBy,
+                Map<LocationVariable, JTerm> freePreconditions, @Nullable JTerm measuredBy,
                 Map<LocationVariable, JTerm> postconditions,
                 Map<LocationVariable, JTerm> freePostconditions,
                 Map<LocationVariable, JTerm> modifiableClauses,
@@ -1654,7 +1660,7 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
          * @param heap the heap to use.
          * @return the precondition.
          */
-        private JTerm addPreconditionFrom(final T contract, final LocationVariable heap) {
+        private @Nullable JTerm addPreconditionFrom(final T contract, final LocationVariable heap) {
             final JTerm precondition = contract.getPrecondition(heap, placeholderVariables.self,
                 placeholderVariables.remembranceHeaps, services);
             if (precondition != null) {
@@ -1683,7 +1689,7 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
          * @param contract the contract the postcondition belongs to.
          * @param heap the heap to use.
          */
-        private void addPostconditionFrom(final JTerm precondition, final T contract,
+        private void addPostconditionFrom(final @Nullable JTerm precondition, final T contract,
                 final LocationVariable heap) {
             final JTerm unconditionalPostcondition =
                 contract.getPostcondition(heap, placeholderVariables, services);
@@ -1701,7 +1707,7 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
          * @param contract the contract the free postcondition belongs to.
          * @param heap the heap to use.
          */
-        private void addFreePostconditionFrom(final JTerm precondition, final T contract,
+        private void addFreePostconditionFrom(final @Nullable JTerm precondition, final T contract,
                 final LocationVariable heap) {
             final JTerm unconditionalFreePostcondition =
                 contract.getFreePostcondition(heap, placeholderVariables, services);
@@ -1749,7 +1755,7 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
          * @param additionalCondition a condition.
          * @return the disjunction of the conditions.
          */
-        private JTerm orPossiblyNull(final JTerm currentCondition,
+        private JTerm orPossiblyNull(final @Nullable JTerm currentCondition,
                 final JTerm additionalCondition) {
             if (currentCondition == null) {
                 return additionalCondition;
@@ -1764,7 +1770,7 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
          * @param additionalCondition a condition.
          * @return the conjunction of the conditions.
          */
-        private JTerm andPossiblyNull(final JTerm currentCondition,
+        private JTerm andPossiblyNull(final @Nullable JTerm currentCondition,
                 final JTerm additionalCondition) {
             if (currentCondition == null) {
                 return additionalCondition;
@@ -1779,8 +1785,8 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
          * @param additionalLocationSet a location set.
          * @return the union of the location sets.
          */
-        private JTerm unionPossiblyNull(final JTerm currentLocationSet,
-                final JTerm additionalLocationSet) {
+        private @Nullable JTerm unionPossiblyNull(final @Nullable JTerm currentLocationSet,
+                final @Nullable JTerm additionalLocationSet) {
             if (currentLocationSet == null) {
                 return additionalLocationSet;
             } else if (additionalLocationSet == null) {
@@ -1795,7 +1801,7 @@ public abstract class AbstractAuxiliaryContractImpl implements AuxiliaryContract
          * @param formula a formula.
          * @return the formula with all variables replaced by the remembrance variables.
          */
-        private JTerm preify(final JTerm formula) {
+        private JTerm preify(final @Nullable JTerm formula) {
             if (formula == null) {
                 return tt();
             } else {

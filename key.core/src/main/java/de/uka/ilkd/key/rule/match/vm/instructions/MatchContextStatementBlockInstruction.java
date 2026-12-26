@@ -16,6 +16,7 @@ import org.key_project.prover.rules.instantiation.MatchResultInfo;
 import org.key_project.prover.rules.matcher.vm.VMProgramInterpreter;
 import org.key_project.prover.rules.matcher.vm.instruction.MatchInstruction;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -28,6 +29,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @see ContextStatementBlock#match(SourceData, MatchConditions, VMProgramInterpreter)
  */
+@NullMarked
 public final class MatchContextStatementBlockInstruction implements MatchInstruction {
 
     private final ContextStatementBlock contextBlock;

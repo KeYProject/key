@@ -26,12 +26,16 @@ import de.uka.ilkd.key.smt.newsmt2.SMTHandlerServices;
 
 import org.key_project.util.collection.Pair;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * This is the dialog for the new smt translation mechnism (newsmt2) which aims at a higher degree
  * of flexibility.
  *
  * @author Mattias Ulbrich
  */
+@NullMarked
 class NewTranslationOptions extends SettingsPanel implements SettingsProvider {
 
     /**
@@ -40,6 +44,7 @@ class NewTranslationOptions extends SettingsPanel implements SettingsProvider {
      * object needs to take place only after the necessary smt properties are known or it needs to
      * be created anew when new smt properties become known.
      */
+    @SuppressWarnings("nullness:method.invocation.invalid")
     public NewTranslationOptions() {
         setHeaderText(getDescription());
         makeComponents();

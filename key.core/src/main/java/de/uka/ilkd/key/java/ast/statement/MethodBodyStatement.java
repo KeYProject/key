@@ -21,6 +21,8 @@ import org.key_project.logic.op.sv.SchemaVariable;
 import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A shortcut-statement for a method body, i.e. no dynamic dispatching any longer.
@@ -37,6 +39,7 @@ import org.key_project.util.collection.ImmutableList;
  *
  *
  */
+@NullMarked
 public class MethodBodyStatement extends JavaNonTerminalProgramElement
         implements Statement {
 
@@ -44,7 +47,7 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
      * the variable the result of the method execution is assigned to if the method is declared void
      * or the result not assigned to a variable or field, this value is null.
      */
-    private final IProgramVariable resultVar;
+    private final @Nullable IProgramVariable resultVar;
 
     /**
      * This type reference determines the class where the represented method has to be implemented.
@@ -57,7 +60,7 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
     private final MethodReference methodReference;
 
     /** cache resolved method */
-    private IProgramMethod method;
+    private @Nullable IProgramMethod method;
 
     /**
      * indicates whether this stands for the specification of a method rather than the concrete body
@@ -122,14 +125,16 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
         }
     }
 
-    public MethodBodyStatement(IProgramMethod method, ReferencePrefix newContext,
-            IProgramVariable res, ImmutableList<Expression> args, boolean useSpecification) {
+    public MethodBodyStatement(IProgramMethod method, @Nullable ReferencePrefix newContext,
+            @Nullable IProgramVariable res, ImmutableList<Expression> args,
+            boolean useSpecification) {
         this(method, newContext, res, args, useSpecification, null);
     }
 
-    public MethodBodyStatement(IProgramMethod method, ReferencePrefix newContext,
-            IProgramVariable res, ImmutableList<Expression> args, boolean useSpecification,
-            ProgramElement scope) {
+    public MethodBodyStatement(IProgramMethod method, @Nullable ReferencePrefix newContext,
+            @Nullable IProgramVariable res, ImmutableList<Expression> args,
+            boolean useSpecification,
+            @Nullable ProgramElement scope) {
         this.method = method;
         this.bodySource = new TypeRef(method.getContainerType());
         this.resultVar = res;
@@ -149,7 +154,8 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
             new MethodReference(args, method.getProgramElementName(), newContext);
     }
 
-    public MethodBodyStatement(PositionInfo pi, List<Comment> c, IProgramVariable resultVar,
+    public MethodBodyStatement(PositionInfo pi, List<Comment> c,
+            @Nullable IProgramVariable resultVar,
             TypeReference bodySource,
             MethodReference methodReference) {
         super(pi, c);
@@ -173,13 +179,13 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
         }
     }
 
-    public MethodBodyStatement(IProgramMethod method, ReferencePrefix newContext,
-            IProgramVariable res, ImmutableList<Expression> args) {
+    public MethodBodyStatement(IProgramMethod method, @Nullable ReferencePrefix newContext,
+            @Nullable IProgramVariable res, ImmutableList<Expression> args) {
         this(method, newContext, res, args, false);
     }
 
-    public MethodBodyStatement(IProgramMethod method, ReferencePrefix newContext,
-            IProgramVariable res, ImmutableList<Expression> args, ProgramElement scope) {
+    public MethodBodyStatement(IProgramMethod method, @Nullable ReferencePrefix newContext,
+            @Nullable IProgramVariable res, ImmutableList<Expression> args, ProgramElement scope) {
         this(method, newContext, res, args, false, scope);
     }
 
@@ -274,7 +280,7 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
         v.performActionOnMethodBodyStatement(this);
     }
 
-    public IProgramVariable getResultVariable() {
+    public @Nullable IProgramVariable getResultVariable() {
         return resultVar;
     }
 

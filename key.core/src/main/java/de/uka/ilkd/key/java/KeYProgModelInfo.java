@@ -44,11 +44,13 @@ import com.github.javaparser.resolution.types.ResolvedReferenceType;
 import com.github.javaparser.resolution.types.ResolvedType;
 import com.github.javaparser.symbolsolver.javaparsermodel.declarations.DefaultConstructorDeclaration;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 
+@NullMarked
 public class KeYProgModelInfo {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(KeYProgModelInfo.class);
@@ -307,8 +309,8 @@ public class KeYProgModelInfo {
      *        the constructor (JLS 6.6.2.2)
      * @return the most specific constructor declared in the given type
      */
-    @Nullable
-    public IProgramMethod getConstructor(KeYJavaType ct, ImmutableList<KeYJavaType> signature,
+    public @Nullable IProgramMethod getConstructor(KeYJavaType ct,
+            ImmutableList<KeYJavaType> signature,
             KeYJavaType context,
             TypeSolver typeSolver, boolean instanceCreation) {
         var rt = getJavaParserType(ct).asReferenceType().getTypeDeclaration();
@@ -353,7 +355,7 @@ public class KeYProgModelInfo {
     /**
      * retrieves implicit methods
      */
-    private IProgramMethod getImplicitMethod(KeYJavaType ct, String name) {
+    private @Nullable IProgramMethod getImplicitMethod(KeYJavaType ct, String name) {
         final Map<String, IProgramMethod> m = implicits.get(ct);
         if (m != null) {
             final IProgramMethod pm = m.get(name);
@@ -396,7 +398,7 @@ public class KeYProgModelInfo {
 
     // TODO: copied from TransformationPipeLineServices we should have some utility class to avoid
     // copy-and-past
-    public ClassOrInterfaceType getType(String... names) {
+    public @Nullable ClassOrInterfaceType getType(String... names) {
         ClassOrInterfaceType type = null;
         for (String name : names) {
             type = new ClassOrInterfaceType(type, name);
@@ -417,7 +419,7 @@ public class KeYProgModelInfo {
      *         a debug output is written to console).
      */
     public @Nullable IProgramMethod getProgramMethod(
-            @NonNull KeYJavaType ct, String name,
+            KeYJavaType ct, String name,
             Iterable<KeYJavaType> signature, KeYJavaType context) {
         return getProgramMethod(ct, name, signature, context, false);
     }

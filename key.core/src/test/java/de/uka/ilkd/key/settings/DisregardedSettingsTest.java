@@ -9,6 +9,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 
@@ -39,7 +40,8 @@ public class DisregardedSettingsTest {
         before.assertUnchanged(file);
     }
 
-    private record FileState(boolean exists, FileTime modified, byte[] content) {
+    private record FileState(boolean exists, @Nullable FileTime modified,
+            byte @Nullable [] content) {
         static FileState of(Path file) throws IOException {
             if (!Files.exists(file)) {
                 return new FileState(false, null, null);

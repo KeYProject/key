@@ -13,11 +13,15 @@ import de.uka.ilkd.key.gui.utilities.GuiUtilities;
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.speclang.AuxiliaryContract;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * A window to contain a {@link AuxiliaryContractSelectionPanel}.
  *
  * @param <T>
  */
+@NullMarked
 public class AuxiliaryContractConfigurator<T extends AuxiliaryContract> extends JDialog {
 
     private static final long serialVersionUID = 4882043118399402599L;
@@ -116,7 +120,7 @@ public class AuxiliaryContractConfigurator<T extends AuxiliaryContract> extends 
     /**
      * Returns the selected contract.
      */
-    public T getContract() {
+    public @Nullable T getContract() {
         return contractPanel.getContract();
     }
 

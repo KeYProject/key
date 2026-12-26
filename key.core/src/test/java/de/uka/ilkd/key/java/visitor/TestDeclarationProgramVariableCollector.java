@@ -13,6 +13,7 @@ import de.uka.ilkd.key.rule.TacletForTests;
 
 import org.key_project.logic.Named;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -35,7 +36,7 @@ public class TestDeclarationProgramVariableCollector {
         { { "j1", "j2", "j3", "j4" }, { "j1", "j5" }, { "j0" } };
 
 
-    private static JavaBlock[] test_block = new JavaBlock[jblocks.length];
+    private static JavaBlock @Nullable [] test_block = new JavaBlock[jblocks.length];
 
     private static int testCases = 0;
     private static int down = 0;

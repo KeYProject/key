@@ -14,21 +14,25 @@ import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Case.
  *
  */
+@NullMarked
 public class Case extends BranchImp implements ExpressionContainer {
 
     /**
      * Expression.
      */
-    protected final Expression expression;
+    protected final @Nullable Expression expression;
 
     /**
      * Body.
      */
-    protected final ImmutableListArray<Statement> body;
+    protected final @Nullable ImmutableListArray<Statement> body;
 
     /**
      * Case.
@@ -187,7 +191,7 @@ public class Case extends BranchImp implements ExpressionContainer {
      *
      * @return the expression.
      */
-    public Expression getExpression() {
+    public @Nullable Expression getExpression() {
         return expression;
     }
 

@@ -23,9 +23,12 @@ import de.uka.ilkd.key.util.KeYTypeUtil;
 
 import org.key_project.util.collection.ImmutableSet;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+@NullMarked
 public class ConsoleProofObligationSelector implements ProofObligationSelector {
     private static final Logger LOGGER =
         LoggerFactory.getLogger(ConsoleProofObligationSelector.class);
@@ -76,7 +79,7 @@ public class ConsoleProofObligationSelector implements ProofObligationSelector {
         LOGGER.info(TAB + "PO:" + contracts.get(i).getDisplayName());
     }
 
-    protected ProofOblInput createPOForSelectedContract() {
+    protected @Nullable ProofOblInput createPOForSelectedContract() {
         final Contract contract = selectContract();
         LOGGER.info("Contract: " + contract);
         return contract == null ? null : contract.createProofObl(initConfig, contract);
@@ -108,7 +111,7 @@ public class ConsoleProofObligationSelector implements ProofObligationSelector {
 
     }
 
-    private Proof findPreferablyClosedProof(ProofOblInput po) {
+    private @Nullable Proof findPreferablyClosedProof(ProofOblInput po) {
         ImmutableSet<Proof> proofs =
             initConfig.getServices().getSpecificationRepository().getProofs(po);
 

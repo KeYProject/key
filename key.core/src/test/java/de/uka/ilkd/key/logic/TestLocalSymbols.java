@@ -125,6 +125,7 @@ public class TestLocalSymbols {
 
     // there was a bug.
     @Test
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     public void testDoubleInstantiation() throws Exception {
         Path proofFile = TEST_RESOURCES_DIR_PREFIX.resolve("doubleSkolem.key");
         Assertions.assertTrue(Files.exists(proofFile), "Proof file does not exist" + proofFile);

@@ -8,6 +8,8 @@ package de.uka.ilkd.key.smt.lang;
 import java.util.LinkedList;
 import java.util.List;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  * SMTLib supports functions as well as predicates. We only use functions and represent predicates
@@ -17,6 +19,7 @@ import java.util.List;
  * @author Aboubakr Achraf El Ghazi
  *
  */
+@NullMarked
 public class SMTTermCall extends SMTTerm {
 
     SMTFunction func;
@@ -134,6 +137,7 @@ public class SMTTermCall extends SMTTerm {
 
     /** {@inheritDoc} */
     @Override
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public boolean occurs(String id) {
         if (func.getId().equals(id)) {
             return true;
@@ -212,7 +216,7 @@ public class SMTTermCall extends SMTTerm {
     }
 
     @Override
-    public boolean equals(Object term) {
+    public boolean equals(@Nullable Object term) {
 
         if (this == term) {
             return true;
@@ -290,6 +294,7 @@ public class SMTTermCall extends SMTTerm {
     // }
 
     @Override
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public int hashCode() {
         int ret = func.getId().hashCode();
         int base = 10;

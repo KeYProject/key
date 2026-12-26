@@ -16,23 +16,25 @@ import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
-import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Try.
  *
  * @author <TT>AutoDoc</TT>
  */
+@NullMarked
 public class Try extends BranchStatement implements StatementContainer, ProgramPrefix {
 
-    private final StatementBlock body;
+    private final @Nullable StatementBlock body;
     private final ImmutableListArray<Branch> branches;
-    private final MethodFrame innerMostMethodFrame;
+    private final @Nullable MethodFrame innerMostMethodFrame;
     private final int prefixLength;
 
     public Try(PositionInfo pi, List<Comment> comments, StatementBlock body,
             ImmutableList<Branch> branches,
-            MethodFrame innerMostMethodFrame, int prefixLength) {
+            @Nullable MethodFrame innerMostMethodFrame, int prefixLength) {
         super(pi, comments);
         this.body = body;
         this.branches = ImmutableList.asArray(branches);
@@ -47,6 +49,7 @@ public class Try extends BranchStatement implements StatementContainer, ProgramP
      *        a statement block.
      */
 
+    @SuppressWarnings("argument.type.incompatible")
     public Try(StatementBlock body) {
         super(null, null);
         this.body = body;
@@ -65,6 +68,7 @@ public class Try extends BranchStatement implements StatementContainer, ProgramP
      *        a branch array.
      */
 
+    @SuppressWarnings("argument.type.incompatible")
     public Try(StatementBlock body, Branch[] branches) {
         super(null, null);
         this.body = body;
@@ -84,6 +88,7 @@ public class Try extends BranchStatement implements StatementContainer, ProgramP
      *        a branch array.
      */
 
+    @SuppressWarnings("argument.type.incompatible")
     public Try(StatementBlock body, ImmutableList<Branch> branches) {
         super(null, null);
         this.body = body;
@@ -100,6 +105,7 @@ public class Try extends BranchStatement implements StatementContainer, ProgramP
      *        a list with all children
      */
 
+    @SuppressWarnings("argument.type.incompatible")
     public Try(ExtList children) {
         super(children);
         this.body = children.get(StatementBlock.class);
@@ -136,7 +142,7 @@ public class Try extends BranchStatement implements StatementContainer, ProgramP
     }
 
     @Override
-    public MethodFrame getInnerMostMethodFrame() {
+    public @Nullable MethodFrame getInnerMostMethodFrame() {
         return innerMostMethodFrame;
     }
 
@@ -146,13 +152,11 @@ public class Try extends BranchStatement implements StatementContainer, ProgramP
     }
 
 
-    @NonNull
     public SourceElement getFirstElement() {
         return body.getFirstElement();
     }
 
 
-    @NonNull
     public SourceElement getLastElement() {
         return getChildAt(this.getChildCount() - 1).getLastElement();
     }

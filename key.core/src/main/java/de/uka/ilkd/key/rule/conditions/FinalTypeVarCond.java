@@ -16,6 +16,9 @@ import org.key_project.logic.SyntaxElement;
 import org.key_project.logic.op.sv.SchemaVariable;
 import org.key_project.logic.sort.Sort;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 
 /**
  * This variable condition checks if a given type denotes a final type.
@@ -25,6 +28,7 @@ import org.key_project.logic.sort.Sort;
  *
  * @author Mattias Ulbrich
  */
+@NullMarked
 public final class FinalTypeVarCond extends VariableConditionAdapter {
 
     private final TypeResolver resolver;
@@ -40,7 +44,8 @@ public final class FinalTypeVarCond extends VariableConditionAdapter {
     }
 
     @Override
-    public boolean check(SchemaVariable var, SyntaxElement instCandidate, SVInstantiations instMap,
+    public boolean check(@Nullable SchemaVariable var, @Nullable SyntaxElement instCandidate,
+            SVInstantiations instMap,
             Services services) {
         Sort sort = resolver.resolveSort(var, instCandidate, instMap, services);
         while (sort instanceof ArraySort arraySort) {

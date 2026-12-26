@@ -23,6 +23,7 @@ import de.uka.ilkd.key.util.KeYConstants;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -35,7 +36,7 @@ public class JmlScriptTest {
     private static final Logger LOGGER = LoggerFactory.getLogger(JmlScriptTest.class);
 
     // Set this to a specific case to only run that case for debugging
-    private static final String ONLY_CASE = System.getProperty("key.testJmlScript.only");
+    private static final @Nullable String ONLY_CASE = System.getProperty("key.testJmlScript.only");
     // Set this to true to save the proof after running the script
     private static final boolean SAVE_PROOF = false;
 
@@ -155,10 +156,10 @@ public class JmlScriptTest {
 
     static class Parameters {
         public boolean shouldClose = true;
-        public String method;
-        public String exception;
+        public @Nullable String method;
+        public @Nullable String exception;
         public boolean deleteTmpDir = true;
-        public Map<String, String> settings;
+        public @Nullable Map<String, String> settings;
 
         @Override
         public String toString() {

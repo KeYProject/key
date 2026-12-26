@@ -14,10 +14,14 @@ import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Switch.
  */
 
+@NullMarked
 public class Switch extends BranchStatement
         implements ExpressionContainer, VariableScope, TypeScope {
 
@@ -31,7 +35,7 @@ public class Switch extends BranchStatement
      * Expression.
      */
 
-    protected final Expression expression;
+    protected final @Nullable Expression expression;
 
 
 
@@ -165,7 +169,7 @@ public class Switch extends BranchStatement
      * @return the expression.
      */
 
-    public Expression getExpression() {
+    public @Nullable Expression getExpression() {
         return expression;
     }
 

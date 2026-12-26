@@ -50,6 +50,8 @@ import org.key_project.util.collection.*;
 
 import org.antlr.v4.runtime.CharStreams;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -79,6 +81,7 @@ import static org.key_project.logic.op.Function.FunctionKind.SKOLEM;
  *
  * @author Dominic Scheurer
  */
+@NullMarked
 public class MergeRuleUtils {
     private static final Logger LOGGER = LoggerFactory.getLogger(MergeRuleUtils.class);
 
@@ -93,7 +96,7 @@ public class MergeRuleUtils {
      * @param obj The object to wrap.
      * @return None iff obj is null, Some(obj) otherwise.
      */
-    public static <T> Optional<T> wrapOption(T obj) {
+    public static <T> Optional<T> wrapOption(@Nullable T obj) {
         if (obj == null) {
             return Optional.empty();
         } else {
@@ -152,7 +155,8 @@ public class MergeRuleUtils {
      * @param toTranslate The formula to be translated.
      * @return The formula represented by the input or null if not applicable.
      */
-    public static JTerm translateToFormula(final Services services, final String toTranslate) {
+    public static @Nullable JTerm translateToFormula(final @Nullable Services services,
+            final String toTranslate) {
         try {
             @NonNull
             JTerm result = new KeyIO(services).parseExpression(toTranslate);
@@ -319,7 +323,7 @@ public class MergeRuleUtils {
      * @return The right side in the update for the given left side, or null if the right side could
      *         not be determined.
      */
-    public static JTerm getUpdateRightSideFor(JTerm update, LocationVariable leftSide) {
+    public static @Nullable JTerm getUpdateRightSideFor(JTerm update, LocationVariable leftSide) {
         if (update.op() instanceof ElementaryUpdate elementaryUpdate
                 && elementaryUpdate.lhs().equals(leftSide)) {
 
@@ -498,7 +502,8 @@ public class MergeRuleUtils {
      *        constant.
      * @return A term equal to the input, but with constants substituted by fresh variables.
      */
-    public static JTerm substConstantsByFreshVars(JTerm term, HashSet<Function> restrictTo,
+    public static JTerm substConstantsByFreshVars(JTerm term,
+            @Nullable HashSet<Function> restrictTo,
             HashMap<Function, LogicVariable> replMap, Services services) {
         TermBuilder tb = services.getTermBuilder();
 
@@ -827,6 +832,7 @@ public class MergeRuleUtils {
      * @param services The Services object.
      * @return true iff source elements can be matched, considering branch-unique location names.
      */
+    @SuppressWarnings({ "dereference.of.nullable", "argument.type.incompatible" })
     public static boolean equalsModBranchUniqueRenaming(SourceElement se1, SourceElement se2,
             Node node, Services services) {
 
@@ -1006,6 +1012,7 @@ public class MergeRuleUtils {
      * @param mergePartner Partner goal to close.
      * @param newNames The set of new names (of Skolem constants) introduced in the merge.
      */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public static void closeMergePartnerGoal(Node mergeNodeParent, Goal mergePartner,
             PosInOccurrence pio, SymbolicExecutionState mergeState,
             SymbolicExecutionState mergePartnerState, JTerm pc, Set<Name> newNames) {
@@ -1068,6 +1075,7 @@ public class MergeRuleUtils {
      * @param services The services object.
      * @return An SE state (U,C,p).
      */
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     public static SymbolicExecutionStateWithProgCnt sequentToSETriple(Node node,
             PosInOccurrence pio, Services services) {
 
@@ -1704,7 +1712,7 @@ public class MergeRuleUtils {
      * @param name Name to find a PV for.
      * @return The PV with the given name in the global namespace, or null if there is none.
      */
-    private static LocationVariable lookupVarInNS(String name, Services services) {
+    private static @Nullable LocationVariable lookupVarInNS(String name, Services services) {
         return (LocationVariable) services.getNamespaces().programVariables()
                 .lookup(new Name(name));
     }
@@ -1861,17 +1869,17 @@ public class MergeRuleUtils {
         }
 
         @Override
-        public boolean containsKey(Object key) {
+        public boolean containsKey(@Nullable Object key) {
             return key instanceof LocationVariable;
         }
 
         @Override
-        public boolean containsValue(Object value) {
+        public boolean containsValue(@Nullable Object value) {
             return false;
         }
 
         @Override
-        public LocationVariable get(Object key) {
+        public @Nullable LocationVariable get(@Nullable Object key) {
             if (key instanceof LocationVariable var) {
 
                 if (doNotRename.contains(var)) {
@@ -1892,27 +1900,27 @@ public class MergeRuleUtils {
         }
 
         @Override
-        public LocationVariable put(LocationVariable key, LocationVariable value) {
+        public @Nullable LocationVariable put(LocationVariable key, LocationVariable value) {
             return null;
         }
 
         @Override
-        public LocationVariable remove(Object key) {
+        public @Nullable LocationVariable remove(@Nullable Object key) {
             return null;
         }
 
         @Override
-        public Set<LocationVariable> keySet() {
+        public @Nullable Set<LocationVariable> keySet() {
             return null;
         }
 
         @Override
-        public Collection<LocationVariable> values() {
+        public @Nullable Collection<LocationVariable> values() {
             return null;
         }
 
         @Override
-        public Set<Map.Entry<LocationVariable, LocationVariable>> entrySet() {
+        public @Nullable Set<Map.Entry<LocationVariable, LocationVariable>> entrySet() {
             return null;
         }
     }

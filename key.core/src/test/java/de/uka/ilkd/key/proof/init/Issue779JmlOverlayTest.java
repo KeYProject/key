@@ -836,6 +836,7 @@ class Issue779JmlOverlayTest {
     void loadingASingleJavaFileReadsItsJmlFile() throws Exception {
         Path javaFile = problem("jml-java-source").resolveSibling("src").resolve("pk")
                 .resolve("A.java");
+        @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
         AbstractProblemLoader loader = new SingleThreadProblemLoader(javaFile, null, null, null,
             AbstractProfile.getDefaultProfile(), false, new DefaultUserInterfaceControl(null),
             false, new Properties());

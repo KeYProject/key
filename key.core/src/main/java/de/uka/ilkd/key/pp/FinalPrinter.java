@@ -17,6 +17,8 @@ import de.uka.ilkd.key.logic.op.ProgramVariable;
 import org.key_project.logic.op.Function;
 import org.key_project.logic.sort.Sort;
 
+import org.jspecify.annotations.NullMarked;
+
 /**
  * This class is used by LogicPrinter.java to print out final-terms, i.e. terms
  * of the following form: T::final(heap, object, field)
@@ -25,6 +27,7 @@ import org.key_project.logic.sort.Sort;
  *
  * @author Julian Wiesler <wiesleju@gmail.com>
  */
+@NullMarked
 class FinalPrinter extends FieldPrinter {
 
     FinalPrinter(Services services) {
@@ -88,6 +91,7 @@ class FinalPrinter extends FieldPrinter {
     /*
      * Get sort of selected field.
      */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private Sort getFieldSort(JTerm fieldTerm) {
         String lookup = fieldTerm.op().toString().replace("$", "");
         ProgramVariable progVar = services.getJavaInfo().getAttribute(lookup);
@@ -97,6 +101,7 @@ class FinalPrinter extends FieldPrinter {
     /*
      * Print a static field constant.
      */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private void printStaticJavaFieldConstant(
             LogicPrinter lp, final JTerm fieldTerm) {
         lp.layouter.startTerm(2);

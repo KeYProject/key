@@ -30,6 +30,7 @@ public class FunctionOperationContractPOLoader implements ProofObligationLoader 
      * @throws IOException Occurred Exception.
      */
     @Override
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public IPersistablePO.LoadedPOContainer loadFrom(InitConfig initConfig,
             Configuration properties) throws IOException {
         String contractName = properties.getString("contract");

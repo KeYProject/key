@@ -18,17 +18,21 @@ import de.uka.ilkd.key.gui.MainWindow;
 import de.uka.ilkd.key.gui.actions.CopyToClipboardAction;
 import de.uka.ilkd.key.settings.ProofIndependentSettings;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Central part of MainWindow. Its main purpose is to serve as container for SequentView instances.
  *
  * @author Kai Wallisch
  */
+@NullMarked
 public final class MainFrame extends JPanel {
 
     private static final long serialVersionUID = -2412537422601138379L;
 
     private final JScrollPane scrollPane = new JScrollPane();
-    private SequentView sequentView;
+    private @Nullable SequentView sequentView;
 
     public void setSequentView(SequentView component) {
         SequentView oldSequentView = sequentView;
@@ -115,7 +119,7 @@ public final class MainFrame extends JPanel {
         scrollPane.getVerticalScrollBar().setValue(y);
     }
 
-    public SequentView getSequentView() {
+    public @Nullable SequentView getSequentView() {
         return sequentView;
     }
 }

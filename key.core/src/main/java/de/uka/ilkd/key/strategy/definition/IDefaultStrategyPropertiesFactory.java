@@ -7,12 +7,15 @@ package de.uka.ilkd.key.strategy.definition;
 import de.uka.ilkd.key.strategy.JavaStrategy;
 import de.uka.ilkd.key.strategy.StrategyProperties;
 
+import org.jspecify.annotations.NullMarked;
+
 /**
  * Instances of this factory are used to create default {@link StrategyProperties} used by a
  * {@link JavaStrategy} defined via its {@link StrategySettingsDefinition}.
  *
  * @author Martin Hentschel
  */
+@NullMarked
 public interface IDefaultStrategyPropertiesFactory {
     /**
      * The default implementation.

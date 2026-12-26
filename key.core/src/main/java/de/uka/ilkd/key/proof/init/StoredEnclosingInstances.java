@@ -168,7 +168,7 @@ public final class StoredEnclosingInstances {
         if (constructor == null) {
             return null;
         }
-        final List<JTerm> values = new ArrayList<>();
+        final List<@Nullable JTerm> values = new ArrayList<>();
         for (Expression argument : arguments) {
             values.add(value(argument, caller));
         }

@@ -14,8 +14,11 @@ import org.key_project.logic.Name;
 import org.key_project.logic.op.Function;
 import org.key_project.logic.op.Operator;
 
+import org.jspecify.annotations.NullMarked;
 
 @TransformerMeta(name = "#memberPVToField")
+
+@NullMarked
 public final class MemberPVToField extends AbstractTermTransformer {
 
     public MemberPVToField() {

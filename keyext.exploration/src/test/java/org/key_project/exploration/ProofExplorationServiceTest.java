@@ -23,6 +23,7 @@ import org.key_project.prover.sequent.Semisequent;
 import org.key_project.prover.sequent.Sequent;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeEach;
@@ -31,9 +32,13 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class ProofExplorationServiceTest {
+    @Nullable
     ProofExplorationService expService;
+    @Nullable
     Proof currentProof;
+    @Nullable
     Path location;
+    @Nullable
     KeYEnvironment<?> env;
 
     @BeforeEach

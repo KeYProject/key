@@ -21,6 +21,7 @@ import org.key_project.prover.engine.impl.ApplyStrategyInfo;
 import org.key_project.prover.strategy.Strategy;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 class DataRecordingTestFile extends TestFile {
     public final ProfilingDirectories directories;

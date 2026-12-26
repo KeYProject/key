@@ -13,11 +13,15 @@ import de.uka.ilkd.key.util.ProgressMonitor;
 
 import org.key_project.util.java.IOUtil;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
+@NullMarked
 public class CountingBufferedReader extends BufferedReader {
 
     private long chars;
     private int step = 0;
-    private ProgressMonitor monitor = ProgressMonitor.Empty.getInstance();
+    private @Nullable ProgressMonitor monitor = ProgressMonitor.Empty.getInstance();
 
     public CountingBufferedReader(InputStream in) {
         super(new InputStreamReader(in, IOUtil.DEFAULT_CHARSET));
@@ -70,7 +74,7 @@ public class CountingBufferedReader extends BufferedReader {
     }
 
     @Override
-    public String readLine() throws IOException {
+    public @Nullable String readLine() throws IOException {
         final String line = super.readLine();
         if (line != null) {
             incCharCounter(line.length());

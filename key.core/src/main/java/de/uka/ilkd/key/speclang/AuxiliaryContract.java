@@ -46,11 +46,15 @@ import de.uka.ilkd.key.util.MiscTools;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableSet;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Super-interface for {@link BlockContract} and {@link LoopContract}.
  *
  * @author wacker, lanzinger
  */
+@NullMarked
 public interface AuxiliaryContract extends SpecificationElement {
 
     /**
@@ -177,7 +181,7 @@ public interface AuxiliaryContract extends SpecificationElement {
      * @param services services.
      * @return this contract's precondition on the specified heap.
      */
-    JTerm getPrecondition(LocationVariable heap, LocationVariable self,
+    JTerm getPrecondition(LocationVariable heap, @Nullable LocationVariable self,
             Map<LocationVariable, LocationVariable> atPres, Services services);
 
     /**
@@ -191,7 +195,7 @@ public interface AuxiliaryContract extends SpecificationElement {
      * @param services services.
      * @return this contract's precondition on the specified heap.
      */
-    JTerm getPrecondition(LocationVariable heapVariable, JTerm heap, JTerm self,
+    JTerm getPrecondition(LocationVariable heapVariable, JTerm heap, @Nullable JTerm self,
             Map<LocationVariable, JTerm> atPres, Services services);
 
     /**
@@ -335,7 +339,7 @@ public interface AuxiliaryContract extends SpecificationElement {
      * @param services services.
      * @return this contract's modifiable clause on the specified heap.
      */
-    JTerm getModifiableClause(LocationVariable heapVariable, JTerm heap, JTerm self,
+    JTerm getModifiableClause(LocationVariable heapVariable, JTerm heap, @Nullable JTerm self,
             Services services);
 
     /**
@@ -379,7 +383,7 @@ public interface AuxiliaryContract extends SpecificationElement {
      *        services.
      * @return this contract's free modifiable clause on the specified heap.
      */
-    JTerm getFreeModifiableClause(LocationVariable heapVariable, JTerm heap, JTerm self,
+    JTerm getFreeModifiableClause(LocationVariable heapVariable, JTerm heap, @Nullable JTerm self,
             Services services);
 
     /**
@@ -485,6 +489,7 @@ public interface AuxiliaryContract extends SpecificationElement {
      *
      * @return this contract's measured-by clause if it has one, {@code null} otherwise.
      */
+    @Nullable
     JTerm getMby();
 
     /**
@@ -493,6 +498,7 @@ public interface AuxiliaryContract extends SpecificationElement {
      * @param services services.
      * @return this contract's measured-by clause if it has one, {@code null} otherwise.
      */
+    @Nullable
     JTerm getMby(Variables variables, Services services);
 
     /**
@@ -502,7 +508,8 @@ public interface AuxiliaryContract extends SpecificationElement {
      * @param services services.
      * @return this contract's measured-by clause if it has one, {@code null} otherwise.
      */
-    JTerm getMby(LocationVariable selfVar, Services services);
+    @Nullable
+    JTerm getMby(@Nullable LocationVariable selfVar, Services services);
 
     /**
      *
@@ -514,7 +521,8 @@ public interface AuxiliaryContract extends SpecificationElement {
      * @param services services.
      * @return this contract's measured-by clause if it has one, {@code null} otherwise.
      */
-    JTerm getMby(Map<LocationVariable, JTerm> heapTerms, JTerm selfTerm,
+    @Nullable
+    JTerm getMby(Map<LocationVariable, JTerm> heapTerms, @Nullable JTerm selfTerm,
             Map<LocationVariable, JTerm> atPres, Services services);
 
     /**
@@ -619,7 +627,7 @@ public interface AuxiliaryContract extends SpecificationElement {
         /**
          * {@code self}
          */
-        public final LocationVariable self;
+        public final @Nullable LocationVariable self;
 
         /**
          * Boolean flags that are set to {@code true} when the block terminates by a
@@ -637,12 +645,12 @@ public interface AuxiliaryContract extends SpecificationElement {
          * Boolean flag that is set to {@code true} when the block terminates by a {@code return}
          * statement.
          */
-        public final LocationVariable returnFlag;
+        public final @Nullable LocationVariable returnFlag;
 
         /**
          * Result variable to set when the block terminates by a {@code return} statement.
          */
-        public final LocationVariable result;
+        public final @Nullable LocationVariable result;
 
         /**
          * Exception variable to set when the block terminates by an uncaught {@code throw}
@@ -702,9 +710,12 @@ public interface AuxiliaryContract extends SpecificationElement {
          *        inside the block to {@code var_Before_METHOD}.
          * @param services services.
          */
-        public Variables(final LocationVariable self, final Map<Label, LocationVariable> breakFlags,
-                final Map<Label, LocationVariable> continueFlags, final LocationVariable returnFlag,
-                final LocationVariable result, final LocationVariable exception,
+        public Variables(final @Nullable LocationVariable self,
+                final Map<Label, LocationVariable> breakFlags,
+                final Map<Label, LocationVariable> continueFlags,
+                final @Nullable LocationVariable returnFlag,
+                final @Nullable LocationVariable result,
+                final LocationVariable exception,
                 final Map<LocationVariable, LocationVariable> remembranceHeaps,
                 final Map<LocationVariable, LocationVariable> remembranceLocalVariables,
                 final Map<LocationVariable, LocationVariable> outerRemembranceHeaps,
@@ -824,7 +835,7 @@ public interface AuxiliaryContract extends SpecificationElement {
          * @param variable a variable.
          * @return a term containing the specified variable.
          */
-        private JTerm termifyVariable(final LocationVariable variable) {
+        private @Nullable JTerm termifyVariable(final @Nullable LocationVariable variable) {
             if (variable != null) {
                 return services.getTermBuilder().var(variable);
             } else {
@@ -850,7 +861,7 @@ public interface AuxiliaryContract extends SpecificationElement {
         }
 
         @Override
-        public boolean equals(Object obj) {
+        public boolean equals(@Nullable Object obj) {
             if (this == obj) {
                 return true;
             } else if (obj == null || getClass() != obj.getClass()) {
@@ -996,7 +1007,7 @@ public interface AuxiliaryContract extends SpecificationElement {
         /**
          * @see Variables#returnFlag
          */
-        private LocationVariable returnFlag;
+        private @Nullable LocationVariable returnFlag;
 
         /**
          * Constructor.
@@ -1242,7 +1253,7 @@ public interface AuxiliaryContract extends SpecificationElement {
         /**
          * @see Variables#self
          */
-        public final JTerm self;
+        public final @Nullable JTerm self;
 
         /**
          * @see Variables#breakFlags
@@ -1257,17 +1268,17 @@ public interface AuxiliaryContract extends SpecificationElement {
         /**
          * @see Variables#returnFlag
          */
-        public final JTerm returnFlag;
+        public final @Nullable JTerm returnFlag;
 
         /**
          * @see Variables#result
          */
-        public final JTerm result;
+        public final @Nullable JTerm result;
 
         /**
          * @see Variables#exception
          */
-        public final JTerm exception;
+        public final @Nullable JTerm exception;
 
         /**
          * @see Variables#remembranceHeaps
@@ -1312,9 +1323,11 @@ public interface AuxiliaryContract extends SpecificationElement {
          * @param outerRemembranceVariables a map from every variable {@code var} that is accessible
          *        inside the block to {@code var_Before_METHOD}.
          */
-        public Terms(final JTerm self, final Map<Label, JTerm> breakFlags,
-                final Map<Label, JTerm> continueFlags, final JTerm returnFlag, final JTerm result,
-                final JTerm exception, final Map<LocationVariable, JTerm> remembranceHeaps,
+        public Terms(final @Nullable JTerm self, final Map<Label, JTerm> breakFlags,
+                final Map<Label, JTerm> continueFlags, final @Nullable JTerm returnFlag,
+                final @Nullable JTerm result,
+                final @Nullable JTerm exception,
+                final Map<LocationVariable, JTerm> remembranceHeaps,
                 final Map<LocationVariable, JTerm> remembranceLocalVariables,
                 final Map<LocationVariable, JTerm> outerRemembranceHeaps,
                 final Map<LocationVariable, JTerm> outerRemembranceVariables) {

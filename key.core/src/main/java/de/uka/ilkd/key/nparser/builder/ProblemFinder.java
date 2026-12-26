@@ -66,6 +66,8 @@ public class ProblemFinder extends ExpressionBuilder {
      * @throws BuildingException
      *         if the
      */
+    @SuppressWarnings({ "override.return.invalid",
+        "type.invalid.annotations.on.location", "NullAway" })
     @Override
     public @Nullable JTerm visitProblem(JavaKeYParser.ProblemContext ctx) {
         if (ctx.CHOOSECONTRACT() != null) {

@@ -200,7 +200,7 @@ public class JmlIO {
     }
 
     /** Extracts the {@link JTerm} carried by a JML interpretation result, if any. */
-    private static @Nullable JTerm termOf(Object obj) {
+    private static @Nullable JTerm termOf(@Nullable Object obj) {
         if (obj instanceof SLExpression e && e.isTerm()) {
             return e.getTerm();
         }

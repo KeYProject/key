@@ -19,11 +19,15 @@ import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableMap;
 import org.key_project.util.collection.ImmutableSet;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 
 /**
  * A trigger consisting of a single term. Matching it against a target term yields the substitutions
  * for the quantified variables; results are cached per target term.
  */
+@NullMarked
 class UniTrigger implements Trigger {
 
     private final Term trigger;
@@ -150,7 +154,7 @@ class UniTrigger implements Trigger {
         return trigger;
     }
 
-    public boolean equals(Object other) {
+    public boolean equals(@Nullable Object other) {
         if (!(other instanceof UniTrigger otherTrigger)) {
             return false;
         }

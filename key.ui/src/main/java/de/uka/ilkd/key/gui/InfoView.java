@@ -54,7 +54,6 @@ import org.key_project.prover.rules.RuleApp;
 
 import com.google.common.collect.Multimap;
 import com.google.common.collect.MultimapBuilder;
-import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
@@ -186,6 +185,7 @@ public class InfoView extends JSplitPane implements TabPanel {
                 final Object lastSelectedPathComponent = infoTree.getLastSelectedPathComponent();
                 if (lastSelectedPathComponent instanceof InfoNodeFactory.InfoTreeNode node
                         && e.isPopupTrigger()) {
+                    @Nullable
                     Object selected = node.getUserObject();
                     JPopupMenu menu = KeYGuiExtensionFacade.createContextMenu(
                         ContextMenuKind.INFO_TREE, selected, mediator);
@@ -329,7 +329,7 @@ public class InfoView extends JSplitPane implements TabPanel {
         }
 
         private InfoTreeNode createNodePS(MetaSpace docs,
-                @MonotonicNonNull Collection<ParametricSortDecl> sorts) {
+                Collection<ParametricSortDecl> sorts) {
             return create("Parametric Sorts", () -> "",
                 () -> sorts.stream().map(element -> create(element.name().toString(),
                     () -> "%s\n\n---\nparams:%s\n\n---\nextends: %s\n\n---\n".formatted(
@@ -441,7 +441,7 @@ public class InfoView extends JSplitPane implements TabPanel {
                 () -> seq.map(it -> create(it.rule(), docs)).toList());
         }
 
-        private InfoTreeNode create(String title, Supplier<String> description) {
+        private InfoTreeNode create(String title, Supplier<@Nullable String> description) {
             return create(title, description, List::of);
         }
 
@@ -485,7 +485,8 @@ public class InfoView extends JSplitPane implements TabPanel {
                         Sort fnSort = fn.sort();
 
                         // flat list:
-                        Supplier<String> stringSupplier = () -> docs.findDocumentation(fn);
+                        Supplier<@Nullable String> stringSupplier =
+                            () -> docs.findDocumentation(fn);
                         flatList.add(create(fnName, stringSupplier));
 
                         // by return type
@@ -543,7 +544,7 @@ public class InfoView extends JSplitPane implements TabPanel {
                 List::of);
         }
 
-        private InfoTreeNode create(String title, Supplier<String> description,
+        private InfoTreeNode create(String title, Supplier<@Nullable String> description,
                 Supplier<List<InfoTreeNode>> children) {
             return new InfoTreeNode(title, description, children);
         }
@@ -553,10 +554,10 @@ public class InfoView extends JSplitPane implements TabPanel {
             private final String title;
             private @Nullable List<InfoTreeNode> children;
             private final Supplier<List<InfoTreeNode>> childrenSupplier;
-            private TreeNode parent;
-            private Object userObject;
+            private @Nullable TreeNode parent;
+            private @Nullable Object userObject;
 
-            public InfoTreeNode(String name, Supplier<String> description,
+            public InfoTreeNode(String name, Supplier<@Nullable String> description,
                     Supplier<List<InfoTreeNode>> children) {
                 this.title = name;
                 this.description = description;
@@ -614,7 +615,7 @@ public class InfoView extends JSplitPane implements TabPanel {
                 return Collections.enumeration(getChildren());
             }
 
-            public Object getUserObject() {
+            public @Nullable Object getUserObject() {
                 return userObject;
             }
 

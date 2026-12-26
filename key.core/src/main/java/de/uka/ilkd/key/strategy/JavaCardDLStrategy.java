@@ -649,7 +649,7 @@ public class JavaCardDLStrategy extends JavaAbstractFeatureStrategy
 
 
     @Override
-    public @NonNull Name name() {
+    public Name name() {
         return new Name(JAVA_CARD_DL_STRATEGY);
     }
 

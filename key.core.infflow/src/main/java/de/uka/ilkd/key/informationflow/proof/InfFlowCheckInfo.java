@@ -11,9 +11,12 @@ import de.uka.ilkd.key.strategy.StrategyProperties;
 import org.key_project.util.Properties;
 import org.key_project.util.Properties.Property;
 
+import org.jspecify.annotations.NullMarked;
+
 
 /// Helper class to access Information Flow information in the [StrategySettings]
 /// @author christoph
+@NullMarked
 public class InfFlowCheckInfo {
     public static final String PROPERTY_STRATEGY_INF_FLOW_CHECK = "INF_FLOW_CHECK_PROPERTY";
     public static final String INF_FLOW_CHECK_TRUE = "INF_FLOW_CHECK_TRUE";

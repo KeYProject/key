@@ -29,6 +29,8 @@ import org.key_project.prover.strategy.Strategy;
 import org.key_project.util.Streams;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A proof macro that performs symbolic execution only, without applying any reasoning rules.
@@ -74,6 +76,7 @@ import org.jspecify.annotations.NonNull;
  * @see FilterSymbexStrategy
  */
 
+@NullMarked
 public class SymbolicExecutionOnlyMacro extends StrategyProofMacro {
 
     private static final List<String> ADMITTED_RULES;

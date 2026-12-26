@@ -38,6 +38,7 @@ import org.key_project.prover.sequent.SequentFormula;
 import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -494,6 +495,7 @@ public class TestTermLabelManager {
     *
     */
     @Test
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     public void testInstantiateLabels_null() {
         ImmutableList<TermLabel> labels = TermLabelManager.instantiateLabels(new TermLabelState(),
             null, null, null, null, null, null, null, null);
@@ -591,10 +593,12 @@ public class TestTermLabelManager {
 
     // the anonymous JavaProfile below overrides the generic Profile hook methods with raw types
     @SuppressWarnings("unchecked")
-    protected InitConfig createTestServices(final TermLabelPolicy applicationTermPolicy,
-            final TermLabelPolicy modalityTermPolicy, final ChildTermLabelPolicy directChildPolicy,
-            final ChildTermLabelPolicy childAndGrandchildPolicy, final TermLabelUpdate update,
-            final TermLabelRefactoring refactoring) throws ProblemLoaderException {
+    protected InitConfig createTestServices(final @Nullable TermLabelPolicy applicationTermPolicy,
+            final @Nullable TermLabelPolicy modalityTermPolicy,
+            final @Nullable ChildTermLabelPolicy directChildPolicy,
+            final @Nullable ChildTermLabelPolicy childAndGrandchildPolicy,
+            final @Nullable TermLabelUpdate update,
+            final @Nullable TermLabelRefactoring refactoring) throws ProblemLoaderException {
         if (CONFIG == null) {
             KeYEnvironment<?> env = null;
             try {
@@ -695,17 +699,18 @@ public class TestTermLabelManager {
 
         @Override
         public RefactoringScope defineRefactoringScope(TermLabelState state, Services services,
-                PosInOccurrence applicationPosInOccurrence,
-                JTerm applicationTerm, Rule rule,
-                Goal goal, Object hint, JTerm tacletTerm) {
+                @Nullable PosInOccurrence applicationPosInOccurrence,
+                @Nullable JTerm applicationTerm, Rule rule,
+                Goal goal, @Nullable Object hint, @Nullable JTerm tacletTerm) {
             return scope;
         }
 
         @Override
         public void refactorLabels(TermLabelState state, Services services,
-                PosInOccurrence applicationPosInOccurrence,
-                JTerm applicationTerm, Rule rule,
-                Goal goal, Object hint, JTerm tacletTerm, JTerm term, LabelCollection labels) {
+                @Nullable PosInOccurrence applicationPosInOccurrence,
+                @Nullable JTerm applicationTerm, Rule rule,
+                Goal goal, @Nullable Object hint, @Nullable JTerm tacletTerm, JTerm term,
+                LabelCollection labels) {
             List<TermLabel> changedLabels = new LinkedList<>();
             boolean changed = labels.isModified();
             for (TermLabel label : labels.getLabels()) {
@@ -741,9 +746,9 @@ public class TestTermLabelManager {
         @Override
         public void updateLabels(TermLabelState state, Services services,
                 PosInOccurrence applicationPosInOccurrence,
-                JTerm applicationTerm, JTerm modalityTerm,
+                @Nullable JTerm applicationTerm, @Nullable JTerm modalityTerm,
                 org.key_project.prover.rules.Rule rule,
-                RuleApp ruleApp, Object hint, JTerm tacletTerm, JTerm newTerm,
+                RuleApp ruleApp, @Nullable Object hint, @Nullable JTerm tacletTerm, JTerm newTerm,
                 Set<TermLabel> labels) {
             labels.add(toAdd);
         }
@@ -769,14 +774,15 @@ public class TestTermLabelManager {
         public boolean isRuleApplicationSupported(TermServices services,
                 PosInOccurrence applicationPosInOccurrence,
                 JTerm applicationTerm, Rule rule,
-                Goal goal, Object hint, JTerm tacletTerm, JTerm newTerm) {
+                Goal goal, @Nullable Object hint, @Nullable JTerm tacletTerm, JTerm newTerm) {
             return true;
         }
 
         @Override
         public boolean addLabel(TermServices services,
                 PosInOccurrence applicationPosInOccurrence,
-                JTerm applicationTerm, Rule rule, Goal goal, Object hint, JTerm tacletTerm,
+                JTerm applicationTerm, Rule rule, Goal goal, @Nullable Object hint,
+                @Nullable JTerm tacletTerm,
                 JTerm newTerm, JTerm childTerm, TermLabel label) {
             log.add(label);
             return true;
@@ -793,8 +799,8 @@ public class TestTermLabelManager {
         @Override
         public TermLabel keepLabel(TermLabelState state, Services services,
                 PosInOccurrence applicationPosInOccurrence,
-                JTerm applicationTerm, Rule rule,
-                Goal goal, Object hint, JTerm tacletTerm,
+                @Nullable JTerm applicationTerm, Rule rule,
+                @Nullable Goal goal, @Nullable Object hint, @Nullable JTerm tacletTerm,
                 JTerm newTerm, TermLabel label) {
             log.add(label);
             return label;

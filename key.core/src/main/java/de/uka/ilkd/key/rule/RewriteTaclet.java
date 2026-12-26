@@ -30,7 +30,9 @@ import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableMap;
 import org.key_project.util.collection.ImmutableSet;
 
-import org.jspecify.annotations.NonNull;
+import org.checkerframework.checker.nullness.qual.EnsuresNonNull;
+import org.jspecify.annotations.Nullable;
+
 
 /**
  * A RewriteTaclet represents a taclet, whose find can be matched against any term in the sequent no
@@ -61,7 +63,7 @@ public class RewriteTaclet extends FindTaclet {
             ImmutableList<TacletGoalTemplate> goalTemplates,
             ImmutableList<RuleSet> ruleSets,
             TacletAttributes attrs, JTerm find,
-            ImmutableMap<@NonNull SchemaVariable, TacletPrefix> prefixMap,
+            ImmutableMap<SchemaVariable, TacletPrefix> prefixMap,
             ChoiceExpr choices,
             ImmutableSet<TacletAnnotation> tacletAnnotations) {
         this(name, applPart, goalTemplates, ruleSets, attrs, find, prefixMap,
@@ -72,7 +74,7 @@ public class RewriteTaclet extends FindTaclet {
             ImmutableList<TacletGoalTemplate> goalTemplates,
             ImmutableList<RuleSet> ruleSets,
             TacletAttributes attrs, JTerm find,
-            ImmutableMap<@NonNull SchemaVariable, TacletPrefix> prefixMap,
+            ImmutableMap<SchemaVariable, TacletPrefix> prefixMap,
             ChoiceExpr choices,
             boolean surviveSymbExec,
             ImmutableSet<TacletAnnotation> tacletAnnotations) {
@@ -86,6 +88,7 @@ public class RewriteTaclet extends FindTaclet {
     }
 
     @Override
+    @EnsuresNonNull("executor")
     protected void createAndInitializeExecutor() {
         this.executor = new RewriteTacletExecutor(this);
     }
@@ -109,7 +112,8 @@ public class RewriteTaclet extends FindTaclet {
      * @return the new instantiations with the additional updates, or <code>null</code>, if program
      *         modalities appear above <code>p_pos</code>
      */
-    public MatchConditions checkPrefix(
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
+    public @Nullable MatchConditions checkPrefix(
             PosInOccurrence p_pos,
             MatchConditions p_mc) {
         // Fast path: for an unrestricted taclet the loop below only vetoes on a Transformer on the
@@ -188,6 +192,7 @@ public class RewriteTaclet extends FindTaclet {
     }
 
     @Override
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     protected StringBuffer toStringFind(StringBuffer sb) {
         StringBuffer res = super.toStringFind(sb);
         return res.append(applicationRestriction().toString(needsSameUpdateLevel()));
@@ -211,7 +216,7 @@ public class RewriteTaclet extends FindTaclet {
     }
 
     @Override
-    public @NonNull RewriteTaclet setName(@NonNull String s) {
+    public RewriteTaclet setName(String s) {
         final TacletApplPart applPart =
             new TacletApplPart(assumesSequent(), applicationRestriction(), varsNew(),
                 varsNotFreeIn(),

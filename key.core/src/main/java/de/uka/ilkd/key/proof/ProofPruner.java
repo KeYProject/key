@@ -16,15 +16,19 @@ import de.uka.ilkd.key.settings.GeneralSettings;
 
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * This class is responsible for pruning a proof tree at a certain cutting point. It has been
  * introduced to encapsulate the methods that are needed for pruning. Since the class has
  * influence on the internal state of the proof it should not be moved to a new file, in order
  * to restrict the access to it.
  */
+@NullMarked
 class ProofPruner {
     private final Proof proof;
-    private Node firstLeaf = null;
+    private @Nullable Node firstLeaf = null;
 
     ProofPruner(Proof proof) {
         this.proof = proof;
@@ -36,6 +40,8 @@ class ProofPruner {
      * @param cuttingPoint the node where to prune
      * @return the subtrees whose common root was the given {@code cuttingPoint}
      */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable",
+        "argument.type.incompatible" })
     public ImmutableList<Node> prune(final Node cuttingPoint) {
         // special case: prune cached goal = only need to re-open the final node
         ClosedBy cby = cuttingPoint.lookup(ClosedBy.class);
