@@ -1382,7 +1382,7 @@ public abstract class TacletApp implements ITacletApp {
             }
 
             final Set<QuantifiableVariable> boundVarSet =
-                boundAtOccurrenceSet((TacletPrefix) prefix, instantiations, pos);
+                boundAtOccurrenceSet(prefix, instantiations, pos);
             final var inst = (Term) Objects.requireNonNull(instantiations.getInstantiation(sv),
                 "schema variable is not instantiated");
             if (inst.freeVars().exists(Predicate.not(boundVarSet::contains))) {
