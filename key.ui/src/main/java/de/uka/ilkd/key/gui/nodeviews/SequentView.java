@@ -25,7 +25,6 @@ import de.uka.ilkd.key.gui.extension.api.KeYGuiExtension;
 import de.uka.ilkd.key.gui.extension.impl.KeYGuiExtensionFacade;
 import de.uka.ilkd.key.gui.notification.events.GeneralFailureEvent;
 import de.uka.ilkd.key.gui.utilities.Cached;
-import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.pp.*;
 import de.uka.ilkd.key.proof.Node;
 import de.uka.ilkd.key.settings.ProofIndependentSettings;
@@ -169,15 +168,9 @@ public abstract class SequentView extends JEditorPane {
             return null;
         });
 
-        Services services = mainWindow.getMediator().getServices();
-        if (services == null) {
-            // KeY always registers services on its mediator during startup; a missing one is an
-            // inconsistent state in which the previous code crashed with an NPE
-            throw new NullPointerException("KeYMediator has no Services for the sequent view.");
-        }
         printer = SequentViewLogicPrinter.positionPrinter(
-            mainWindow.getMediator().getNotationInfo(), services,
-            mainWindow.getVisibleTermLabels());
+            mainWindow.getMediator().getNotationInfo(),
+            mainWindow.getMediator().getServices(), mainWindow.getVisibleTermLabels());
 
         setContentType("text/html");
         updateUI();

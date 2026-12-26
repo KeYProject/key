@@ -234,9 +234,6 @@ public final class CurrentGoalViewMenu extends SequentViewMenu<CurrentGoalView> 
             return;
         }
         PosInOccurrence pio = pos.getPosInOccurrence();
-        if (pio == null) {
-            return;
-        }
         ProofMacroMenu menu = new ProofMacroMenu(mediator, pio);
         if (!menu.isEmpty()) {
             add(menu);

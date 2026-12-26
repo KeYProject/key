@@ -32,7 +32,7 @@ public class SequentViewLogicPrinter extends LogicPrinter {
      */
     private final @Nullable VisibleTermLabels visibleTermLabels;
 
-    protected SequentViewLogicPrinter(NotationInfo notationInfo, Services services,
+    protected SequentViewLogicPrinter(NotationInfo notationInfo, @Nullable Services services,
             PosTableLayouter layouter, @Nullable VisibleTermLabels visibleTermLabels) {
         super(notationInfo, services, layouter);
         this.visibleTermLabels = visibleTermLabels;
@@ -69,11 +69,11 @@ public class SequentViewLogicPrinter extends LogicPrinter {
      * Creates a SequentViewLogicPrinter that creates a position table.
      *
      * @param notationInfo the NotationInfo for the concrete syntax
-     * @param services The Services object
+     * @param services the Services object, or {@code null} for syntax-only printing
      * @param visibleTermLabels the visible term labels
      */
     public static SequentViewLogicPrinter positionPrinter(NotationInfo notationInfo,
-            Services services, VisibleTermLabels visibleTermLabels) {
+            @Nullable Services services, VisibleTermLabels visibleTermLabels) {
         return new SequentViewLogicPrinter(notationInfo, services, PosTableLayouter.positionTable(),
             visibleTermLabels);
     }

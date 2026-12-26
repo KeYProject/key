@@ -18,7 +18,6 @@ import de.uka.ilkd.key.core.KeYMediator;
 import de.uka.ilkd.key.gui.ApplyTacletDialog;
 import de.uka.ilkd.key.gui.GUIListener;
 import de.uka.ilkd.key.gui.MainWindow;
-import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.pp.InitialPositionTable;
 import de.uka.ilkd.key.pp.PosInSequent;
 import de.uka.ilkd.key.pp.Range;
@@ -251,25 +250,15 @@ public final class CurrentGoalView extends SequentView implements Autoscroll {
      */
     public void setPrinter(Goal goal) {
         getFilter().setSequent(goal.sequent());
-        Services services = mediator.getServices();
-        if (services == null) {
-            // a goal is only printed while services are available
-            throw new NullPointerException("No services available for the goal view.");
-        }
         setLogicPrinter(SequentViewLogicPrinter.positionPrinter(getMediator().getNotationInfo(),
-            services, getVisibleTermLabels()));
+            mediator.getServices(), getVisibleTermLabels()));
     }
 
     public void resetPrinter() {
         // set a printer for the currently selected proof or just a default printer with no services
         // avoids a memory leak by the printer holding services for an abandoned proof
-        Services services = mediator.getServices();
-        if (services == null) {
-            // the printer still needs the notation of the currently selected proof
-            throw new NullPointerException("No services available for the goal view.");
-        }
         setLogicPrinter(SequentViewLogicPrinter.positionPrinter(getMediator().getNotationInfo(),
-            services, getVisibleTermLabels()));
+            mediator.getServices(), getVisibleTermLabels()));
     }
 
     /**

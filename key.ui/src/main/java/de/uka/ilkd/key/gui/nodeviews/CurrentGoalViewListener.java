@@ -62,11 +62,9 @@ final class CurrentGoalViewListener extends SequentViewListener<CurrentGoalView>
                     PosInOccurrence pio = mousePos.getPosInOccurrence();
                     Goal goal = mediator.getSelectedGoal();
                     if (me.isShiftDown()) {
-                        if (pio == null || goal == null) {
-                            // a focused auto mode needs the clicked term and a selected goal
-                            throw new NullPointerException("No occurrence or goal available.");
+                        if (goal != null) {
+                            mediator.getUI().getProofControl().startFocussedAutoMode(pio, goal);
                         }
-                        mediator.getUI().getProofControl().startFocussedAutoMode(pio, goal);
                     } else if (macroActive && SwingUtilities.isRightMouseButton(me)) {
                         ProofMacroMenu macroMenu = new ProofMacroMenu(mediator, pio);
                         if (macroMenu.isEmpty()) {
@@ -75,12 +73,8 @@ final class CurrentGoalViewListener extends SequentViewListener<CurrentGoalView>
                         JPopupMenu popupMenu = macroMenu.getPopupMenu();
                         popupMenu.setLabel("Strategy Macros");
                         popupMenu.show(getSequentView(), me.getX() - 5, me.getY() - 5);
-                    } else if (!me.isControlDown() && SwingUtilities.isLeftMouseButton(me)) {
-                        if (pio == null || goal == null) {
-                            // the taclet hint collection needs the clicked term and a selected
-                            // goal
-                            throw new NullPointerException("No occurrence or goal available.");
-                        }
+                    } else if (!me.isControlDown() && SwingUtilities.isLeftMouseButton(me)
+                            && goal != null) {
                         // done before collecting the taclets because initialising
                         // built in rules may have side effects on the set of applicable
                         // taclets
