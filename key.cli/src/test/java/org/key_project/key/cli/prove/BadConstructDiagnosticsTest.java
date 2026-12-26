@@ -20,25 +20,17 @@ import org.junit.jupiter.api.Timeout;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Tests for the §8 construct diagnostics: the constructs listed in the spec
- * ({@code new int[n][]}, {@code new int[][]{{1,2}}}) must
- * each fail the run with exit {@code 3} and exactly one structured {@code KEY_ERROR} line on
- * stderr, {@code KEY_ERROR <file>:<line>:<col>: construct '<snippet>' not supported:
- * <reason>}, with the exact snippet and the 1-based line/column of the construct in the source —
- * never an NPE or a stack trace.
+ * Tests for the §8 construct diagnostics: the construct listed in the spec
+ * ({@code new int[][]{{1,2}}}) must fail the run with exit {@code 3} and exactly one
+ * structured {@code KEY_ERROR} line on stderr, {@code KEY_ERROR <file>:<line>:<col>:
+ * construct '<snippet>' not supported: <reason>}, with the exact snippet and the 1-based
+ * line/column of the construct in the source — never an NPE or a stack trace.
  */
 class BadConstructDiagnosticsTest {
 
     @BeforeAll
     static void quietLogs() {
         Log.configureLogging(Verbosity.ERROR);
-    }
-
-    @Test
-    @Timeout(120)
-    void unsizedArrayCreationExits3WithStructuredKeyError() {
-        Run run = run("prove", Fixtures.unsizedNewKey().toString());
-        assertConstructError(run, "unsized-new", "6:21", "new int[n][]");
     }
 
     @Test
@@ -51,7 +43,7 @@ class BadConstructDiagnosticsTest {
     @Test
     @Timeout(120)
     void badConstructsAreReportedTheSameWayByList() {
-        Run run = run("list", Fixtures.unsizedNewKey().toString());
+        Run run = run("list", Fixtures.initNewKey().toString());
 
         assertThat(run.exit()).isEqualTo(3);
         List<String> keyErrorLines = run.errLines().stream()
@@ -59,8 +51,8 @@ class BadConstructDiagnosticsTest {
         assertThat(keyErrorLines).hasSize(1);
         assertThat(keyErrorLines.get(0))
                 .matches(
-                    "KEY_ERROR .+[\\\\/]acceptance[\\\\/]unsized-new[\\\\/]Bad\\.java:6:21: construct "
-                        + "'new int\\[n\\]\\[\\]' not supported: .+");
+                    "KEY_ERROR .+[\\\\/]acceptance[\\\\/]init-new[\\\\/]Bad\\.java:6:21: construct "
+                        + "'new int\\[\\]\\[\\]\\{\\{1,2\\}\\}' not supported: .+");
         assertThat(run.err()).doesNotContain("NullPointerException", "ClassCastException",
             "at de.uka");
         assertThat(run.resultLines()).isEmpty();

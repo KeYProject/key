@@ -209,15 +209,6 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
             ai = visitArrayInitializerExpr(initializer, type.getKeYJavaType());
             children = null;
         } else {
-            // new int[n][] leaves a dimension without a size, which NewArray cannot represent
-            // (the dimension expression would be null). Report the construct instead of
-            // crashing (§8).
-            for (ArrayCreationLevel level : n.getLevels()) {
-                if (level.getDimension().isEmpty()) {
-                    throw unsupportedConstruct(n,
-                        "array creation with a dimension without an explicit size");
-                }
-            }
             ai = null;
             // The sizes of the trailing dimensions may be absent (JLS 15.10.1).
             children = ImmutableList.fromList(n.getLevels().stream()

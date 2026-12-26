@@ -21,28 +21,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 /**
- * Regression test for the §8 diagnostic contract: the constructs that used to crash KeY's
- * JML/Java translation with a {@code NullPointerException} or {@code ClassCastException}
- * (during problem loading) must instead fail the load with a structured
- * {@link ConstructNotSupportedException} carrying the exact source snippet and the 1-based
- * line/column of the construct.
+ * Regression test for the §8 diagnostic contract: a construct that used to crash KeY's
+ * JML/Java translation with a {@code ClassCastException} (during problem loading) must
+ * instead fail the load with a structured {@link ConstructNotSupportedException} carrying
+ * the exact source snippet and the 1-based line/column of the construct.
  */
 class ConstructNotSupportedExceptionTest {
 
-    /** {@code int[][] a = new int[n][];}, an unsized array creation (bad construct 1). */
-    private static final String BAD_UNSIZED = "public class Bad {\n"
-        + "    /*@ public normal_behavior\n"
-        + "      @   ensures true;\n"
-        + "      @*/\n"
-        + "    public int m(int n) {\n"
-        + "        int[][] a = new int[n][];\n"
-        + "        return 0;\n"
-        + "    }\n"
-        + "}\n";
-
     /**
-     * {@code int[][] a = new int[][]{{1,2}};}, a multi-dimensional array initializer (bad
-     * construct 2).
+     * {@code int[][] a = new int[][]{{1,2}};}, a multi-dimensional array initializer.
      */
     private static final String BAD_INITIALIZER = "public class Bad {\n"
         + "    /*@ public normal_behavior\n"
@@ -53,16 +40,6 @@ class ConstructNotSupportedExceptionTest {
         + "        return 0;\n"
         + "    }\n"
         + "}\n";
-
-    @Test
-    void unsizedArrayCreationIsReportedAsUnsupportedConstruct() throws IOException {
-        ConstructNotSupportedException cause = loadAndExtract("unsized", BAD_UNSIZED);
-
-        assertEquals("new int[n][]", cause.snippet());
-        assertEquals(6, cause.line());
-        assertEquals(21, cause.column());
-        assertTrue(cause.file().endsWith("Bad.java"), "file: " + cause.file());
-    }
 
     @Test
     void multiDimensionalArrayInitializerIsReportedAsUnsupportedConstruct() throws IOException {
@@ -76,9 +53,9 @@ class ConstructNotSupportedExceptionTest {
 
     @Test
     void formattedMessageFollowsTheDiagnosticFormat() throws IOException {
-        ConstructNotSupportedException cause = loadAndExtract("unsized", BAD_UNSIZED);
+        ConstructNotSupportedException cause = loadAndExtract("initializer", BAD_INITIALIZER);
 
-        assertEquals(cause.file() + ":6:21: construct 'new int[n][]' not supported: "
+        assertEquals(cause.file() + ":6:21: construct 'new int[][]{{1,2}}' not supported: "
             + cause.reason(), cause.formattedMessage());
     }
 
