@@ -14,9 +14,11 @@ import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.settings.PathConfig;
 import de.uka.ilkd.key.util.KeYConstants;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import picocli.CommandLine;
 
+@NullMarked
 public class LemmataAutoModeOptions {
     public static final int DEFAULT_TIMEOUT = -1;
     public static final int DEFAULT_MAXRULES = 10000;
@@ -26,7 +28,7 @@ public class LemmataAutoModeOptions {
      * The path of the file containing the rules that should be proven.
      */
     @CommandLine.Option(names = "--jr-rules", paramLabel = "FILE")
-    private Path pathOfRuleFile;
+    private @Nullable Path pathOfRuleFile;
 
     /**
      * The maximum number of rules that are used within a proof.
@@ -97,7 +99,7 @@ public class LemmataAutoModeOptions {
         return saveResultsToFile;
     }
 
-    public Path getPathOfRuleFile() {
+    public @Nullable Path getPathOfRuleFile() {
         return pathOfRuleFile;
     }
 

@@ -14,6 +14,9 @@ import de.uka.ilkd.key.pp.NotationInfo;
 import de.uka.ilkd.key.settings.ProofIndependentSettings;
 import de.uka.ilkd.key.settings.ViewSettings;
 
+import org.jspecify.annotations.NullMarked;
+
+@NullMarked
 public final class HidePackagePrefixToggleAction extends MainWindowAction {
     public static final String NAME = "Hide Package Prefix";
 
@@ -28,6 +31,7 @@ public final class HidePackagePrefixToggleAction extends MainWindowAction {
      * Such changes can occur in the Eclipse context when settings are changed in for instance the
      * KeYIDE.
      */
+    @SuppressWarnings("nullness:methodref.receiver.bound.invalid")
     private final PropertyChangeListener viewSettingsListener = this::handleViewSettingsChanged;
 
     public HidePackagePrefixToggleAction(MainWindow mainWindow) {

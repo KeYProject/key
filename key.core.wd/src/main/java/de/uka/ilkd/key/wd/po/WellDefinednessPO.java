@@ -32,6 +32,9 @@ import org.key_project.util.collection.DefaultImmutableSet;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableSet;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * <p>
  * The proof obligation for well-definedness checks.
@@ -52,12 +55,13 @@ import org.key_project.util.collection.ImmutableSet;
  *
  * @author Michael Kirsten
  */
+@NullMarked
 public class WellDefinednessPO extends AbstractPO implements ContractPO {
 
     private final WellDefinednessCheck check;
-    private JTerm mbyAtPre;
-    private InitConfig proofConfig;
-    private TermBuilder tb;
+    private @Nullable JTerm mbyAtPre;
+    private @Nullable InitConfig proofConfig;
+    private @Nullable TermBuilder tb;
 
     /**
      * Constructor
@@ -82,8 +86,8 @@ public class WellDefinednessPO extends AbstractPO implements ContractPO {
         return anonHeap;
     }
 
-    private static LocationVariable createSelf(IProgramMethod pm, KeYJavaType selfKJT,
-            TermServices services) {
+    private static @Nullable LocationVariable createSelf(@Nullable IProgramMethod pm,
+            KeYJavaType selfKJT, TermServices services) {
         if (pm == null) {
             return services.getTermBuilder().selfVar(new TypeRef(selfKJT), false);
         } else {
@@ -91,7 +95,8 @@ public class WellDefinednessPO extends AbstractPO implements ContractPO {
         }
     }
 
-    private static LocationVariable createResult(IProgramMethod pm, TermServices services) {
+    private static @Nullable LocationVariable createResult(@Nullable IProgramMethod pm,
+            TermServices services) {
         if (pm == null) {
             return null;
         } else {
@@ -99,7 +104,8 @@ public class WellDefinednessPO extends AbstractPO implements ContractPO {
         }
     }
 
-    private static LocationVariable createException(IProgramMethod pm, TermServices services) {
+    private static @Nullable LocationVariable createException(@Nullable IProgramMethod pm,
+            TermServices services) {
         if (pm == null) {
             return null;
         } else {
@@ -107,9 +113,10 @@ public class WellDefinednessPO extends AbstractPO implements ContractPO {
         }
     }
 
-    private static Map<LocationVariable, LocationVariable> createAtPres(LocationVariable heap,
+    private static Map<LocationVariable, @Nullable LocationVariable> createAtPres(
+            LocationVariable heap,
             TermServices services) {
-        final Map<LocationVariable, LocationVariable> res =
+        final Map<LocationVariable, @Nullable LocationVariable> res =
             new LinkedHashMap<>();
         final LocationVariable atPre =
             services.getTermBuilder().atPreVar(heap.name().toString(), heap.sort(), true);
@@ -176,7 +183,8 @@ public class WellDefinednessPO extends AbstractPO implements ContractPO {
         } else {
             exception = null;
         }
-        final Map<LocationVariable, LocationVariable> atPres = createAtPres(heap, services);
+        final Map<LocationVariable, @Nullable LocationVariable> atPres =
+            createAtPres(heap, services);
         final ImmutableList<LocationVariable> params;
         if (vars.params != null && !vars.params.isEmpty()) {
             params = createParams(target, vars.params, services);
@@ -311,20 +319,21 @@ public class WellDefinednessPO extends AbstractPO implements ContractPO {
      * @author Michael Kirsten
      */
     public static class Variables {
-        public final LocationVariable self;
-        public final LocationVariable result;
-        public final LocationVariable exception;
-        public final Map<LocationVariable, LocationVariable> atPres;
+        public final @Nullable LocationVariable self;
+        public final @Nullable LocationVariable result;
+        public final @Nullable LocationVariable exception;
+        public final Map<LocationVariable, @Nullable LocationVariable> atPres;
         public final ImmutableList<LocationVariable> params;
         public final LocationVariable heap;
         public final LocationVariable heapAtPre;
-        public final JTerm anonHeap;
+        public final @Nullable JTerm anonHeap;
 
-        public Variables(final LocationVariable self, final LocationVariable result,
-                final LocationVariable exception,
-                final Map<LocationVariable, LocationVariable> atPres,
+        public Variables(final @Nullable LocationVariable self,
+                final @Nullable LocationVariable result,
+                final @Nullable LocationVariable exception,
+                final Map<LocationVariable, @Nullable LocationVariable> atPres,
                 final ImmutableList<LocationVariable> params, final LocationVariable heap,
-                final JTerm anonHeap) {
+                final @Nullable JTerm anonHeap) {
             this.self = self;
             this.result = result;
             this.exception = exception;
@@ -336,9 +345,10 @@ public class WellDefinednessPO extends AbstractPO implements ContractPO {
             this.anonHeap = anonHeap;
         }
 
-        private Variables(final LocationVariable self, final LocationVariable result,
-                final LocationVariable exception,
-                final Map<LocationVariable, LocationVariable> atPres,
+        private Variables(final @Nullable LocationVariable self,
+                final @Nullable LocationVariable result,
+                final @Nullable LocationVariable exception,
+                final Map<LocationVariable, @Nullable LocationVariable> atPres,
                 final ImmutableList<LocationVariable> params, final LocationVariable heap,
                 final Function anonHeap, TermServices services) {
             this(self, result, exception, atPres, params, heap, services.getTermBuilder().label(
@@ -347,7 +357,7 @@ public class WellDefinednessPO extends AbstractPO implements ContractPO {
     }
 
     @Override
-    protected InitConfig getCreatedInitConfigForSingleProof() {
+    protected @Nullable InitConfig getCreatedInitConfigForSingleProof() {
         return proofConfig;
     }
 

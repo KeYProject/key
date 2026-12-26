@@ -30,6 +30,8 @@ import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableSet;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -37,6 +39,7 @@ import org.slf4j.LoggerFactory;
  * Walks through a java AST in depth-left-fist-order. This walker is used to transform a loop (not
  * only while loops) according to the rules of the dynamic logic.
  */
+@NullMarked
 public class WhileLoopTransformation extends JavaASTVisitor {
     private static final Logger LOGGER = LoggerFactory.getLogger(WhileLoopTransformation.class);
 
@@ -142,8 +145,8 @@ public class WhileLoopTransformation extends JavaASTVisitor {
     }
 
 
-    private static Statement[] getInnerBlockStatements(IForUpdates updates, Statement body,
-            For remainder, final int updateSize) {
+    private static Statement[] getInnerBlockStatements(@Nullable IForUpdates updates,
+            Statement body, For remainder, final int updateSize) {
         Statement[] innerBlockStatements = new Statement[updateSize + 2];
         innerBlockStatements[0] = body;
         if (updates != null) {

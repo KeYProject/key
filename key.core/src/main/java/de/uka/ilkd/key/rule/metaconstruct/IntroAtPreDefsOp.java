@@ -29,12 +29,16 @@ import org.key_project.util.collection.DefaultImmutableSet;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableSet;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 import static de.uka.ilkd.key.logic.equality.IrrelevantTermLabelsProperty.IRRELEVANT_TERM_LABELS_PROPERTY;
 
 /**
  * Transformer that introduces concrete prestate variables
  */
 @TransformerMeta(name = "#introAtPreDefs")
+@NullMarked
 public final class IntroAtPreDefsOp extends AbstractTermTransformer {
 
     /**
@@ -117,7 +121,7 @@ public final class IntroAtPreDefsOp extends AbstractTermTransformer {
         /**
          * The Term for {@code this} of the methodframe.
          */
-        private final JTerm selfTerm;
+        private final @Nullable JTerm selfTerm;
         /**
          * A TermBuilder
          */

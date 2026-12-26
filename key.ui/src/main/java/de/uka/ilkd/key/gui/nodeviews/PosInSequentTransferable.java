@@ -14,6 +14,10 @@ import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.pp.PosInSequent;
 import de.uka.ilkd.key.proof.io.ProofSaver;
 
+import org.key_project.prover.sequent.PosInOccurrence;
+
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -27,6 +31,7 @@ import org.slf4j.LoggerFactory;
  * {@link de.uka.ilkd.key.pp.PosInSequent} as a parsable string</li>
  * </ul>
  */
+@NullMarked
 public class PosInSequentTransferable implements Transferable {
     private static final Logger LOGGER = LoggerFactory.getLogger(PosInSequentTransferable.class);
 
@@ -52,6 +57,7 @@ public class PosInSequentTransferable implements Transferable {
      * @param pis the PosInSequent to be transfered (string flavor only supported if pis denotes a
      *        term or formula, not the complete sequent)
      */
+    @SuppressWarnings({ "nullness:initialization.fields.uninitialized", "NullAway" })
     public PosInSequentTransferable(PosInSequent pis, Services serv) {
         this.pis = pis;
         if (!pis.isSequent()) {
@@ -76,7 +82,7 @@ public class PosInSequentTransferable implements Transferable {
      * @see
      * java.awt.datatransfer.Transferable#isDataFlavorSupported(java.awt.datatransfer.DataFlavor)
      */
-    public boolean isDataFlavorSupported(DataFlavor flavor) {
+    public boolean isDataFlavorSupported(@Nullable DataFlavor flavor) {
         return flavor != null && (flavor.equals(POS_IN_SEQUENT_TRANSFER)
                 || flavor.equals(DataFlavor.stringFlavor));
     }
@@ -88,7 +94,8 @@ public class PosInSequentTransferable implements Transferable {
      *
      * @throws UnsupportedFlavorException if the flavor is not supported
      */
-    public Object getTransferData(DataFlavor flavor)
+    @SuppressWarnings("nullness:argument.type.incompatible")
+    public Object getTransferData(@Nullable DataFlavor flavor)
             throws UnsupportedFlavorException, IOException {
         if (flavor != null) {
             if (flavor.equals(POS_IN_SEQUENT_TRANSFER)) {

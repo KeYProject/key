@@ -7,6 +7,8 @@ package de.uka.ilkd.key.testgen;
 import de.uka.ilkd.key.testgen.smt.testgen.TGPhase;
 import de.uka.ilkd.key.testgen.smt.testgen.TestGenerationLifecycleListener;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * Reporter for test case generation.
  *

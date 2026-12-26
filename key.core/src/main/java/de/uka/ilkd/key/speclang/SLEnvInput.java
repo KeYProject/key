@@ -39,6 +39,7 @@ import org.key_project.util.collection.DefaultImmutableSet;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableSet;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -47,6 +48,7 @@ import org.slf4j.LoggerFactory;
 /**
  * EnvInput for standalone specification language front ends.
  */
+@NullMarked
 public final class SLEnvInput extends AbstractEnvInput {
     private static final Logger LOGGER = LoggerFactory.getLogger(SLEnvInput.class);
 
@@ -56,7 +58,7 @@ public final class SLEnvInput extends AbstractEnvInput {
     // -------------------------------------------------------------------------
 
     public SLEnvInput(@Nullable Path javaPath, List<Path> classPath, @Nullable Path bootClassPath,
-            Profile profile, List<Path> includes) {
+            @Nullable Profile profile, List<Path> includes) {
         super(getLanguage() + " specifications", javaPath, classPath, bootClassPath, profile,
             includes);
     }
@@ -192,7 +194,8 @@ public final class SLEnvInput extends AbstractEnvInput {
 
     private void addMergePointStatements(SpecExtractor specExtractor,
             final SpecificationRepository specRepos, final IProgramMethod pm,
-            final ImmutableList<LocationVariable> methodParameters) throws ProofInputException {
+            final @Nullable ImmutableList<LocationVariable> methodParameters)
+            throws ProofInputException {
         // merge point statements
         final JavaASTCollector mpsCollector =
             new JavaASTCollector(pm.getBody(), MergePointStatement.class);
@@ -378,7 +381,7 @@ public final class SLEnvInput extends AbstractEnvInput {
     }
 
     @Override
-    public Path getInitialFile() {
+    public @Nullable Path getInitialFile() {
         return null;
     }
 }

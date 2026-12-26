@@ -36,6 +36,9 @@ import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableSet;
 import org.key_project.util.java.ArrayUtil;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 import static org.key_project.logic.op.Function.FunctionKind.SKOLEM;
 
 /**
@@ -43,6 +46,7 @@ import static org.key_project.logic.op.Function.FunctionKind.SKOLEM;
  *
  * @author lanzinger
  */
+@NullMarked
 public class FunctionalLoopContractPO extends AbstractPO implements ContractPO {
 
     /**
@@ -64,7 +68,7 @@ public class FunctionalLoopContractPO extends AbstractPO implements ContractPO {
     /**
      * The initial proof configuration.
      */
-    private InitConfig proofConfig;
+    private @Nullable InitConfig proofConfig;
 
     /**
      *
@@ -101,7 +105,7 @@ public class FunctionalLoopContractPO extends AbstractPO implements ContractPO {
     }
 
     @Override
-    public boolean equals(Object obj) {
+    public boolean equals(@Nullable Object obj) {
         if (this == obj) {
             return true;
         }
@@ -126,6 +130,7 @@ public class FunctionalLoopContractPO extends AbstractPO implements ContractPO {
     }
 
     @Override
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     public void readProblem() {
         assert proofConfig == null;
         final boolean makeNamesUnique = true;
@@ -235,7 +240,7 @@ public class FunctionalLoopContractPO extends AbstractPO implements ContractPO {
     }
 
     @Override
-    protected InitConfig getCreatedInitConfigForSingleProof() {
+    protected @Nullable InitConfig getCreatedInitConfigForSingleProof() {
         return proofConfig;
     }
 
@@ -368,6 +373,7 @@ public class FunctionalLoopContractPO extends AbstractPO implements ContractPO {
      * @param tb a term builder.
      * @return a goal configurator.
      */
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     private GoalsConfigurator createGoalConfigurator(final ProgramVariable selfVar,
             final JTerm selfTerm, final BlockContract.Variables variables, final Services services,
             final TermBuilder tb) {
@@ -407,6 +413,7 @@ public class FunctionalLoopContractPO extends AbstractPO implements ContractPO {
      * @param tb a term builder.
      * @return the validity formula for the contract.
      */
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     private JTerm setUpValidityGoal(final JTerm selfTerm, final List<LocationVariable> heaps,
             final Map<LocationVariable, Function> anonOutHeaps,
             final BlockContract.Variables variables, final LoopContract.Variables nextVariables,

@@ -12,6 +12,10 @@ import de.uka.ilkd.key.java.visitor.Visitor;
 
 import org.key_project.util.ExtList;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
+@NullMarked
 public class Guard extends JavaNonTerminalProgramElement implements IGuard {
 
     final Expression expr;
@@ -24,7 +28,7 @@ public class Guard extends JavaNonTerminalProgramElement implements IGuard {
         expr = children.get(Expression.class);
     }
 
-    public Guard(PositionInfo pi, List<Comment> o1, Expression expression) {
+    public Guard(@Nullable PositionInfo pi, @Nullable List<Comment> o1, Expression expression) {
         super(pi, o1);
         this.expr = expression;
     }

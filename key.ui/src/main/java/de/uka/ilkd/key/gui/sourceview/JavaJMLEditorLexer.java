@@ -17,6 +17,8 @@ import javax.swing.text.*;
 import de.uka.ilkd.key.gui.colors.ColorSettings;
 import de.uka.ilkd.key.speclang.njml.JmlMarkerDecision;
 
+import org.jspecify.annotations.NullMarked;
+
 import static de.uka.ilkd.key.gui.sourceview.JavaDocument.*;
 
 /**
@@ -27,6 +29,7 @@ import static de.uka.ilkd.key.gui.sourceview.JavaDocument.*;
  * @see JavaDocument
  * @author Wolfram Pfeifer, Mattias Ulbrich
  */
+@NullMarked
 public class JavaJMLEditorLexer implements SourceHighlightDocument.EditorLexer {
     /**
      * Enum to indicate the current mode (environment) of the parser. Examples are STRING ("..."),
@@ -245,6 +248,7 @@ public class JavaJMLEditorLexer implements SourceHighlightDocument.EditorLexer {
     /**
      * The settings listener of this document (registered in the static listener list).
      */
+    @SuppressWarnings("nullness:method.invocation.invalid")
     private final transient PropertyChangeListener listener = e -> updateStyles();
 
     private final List<SourceHighlightDocument.Token> result = new ArrayList<>();
@@ -253,6 +257,7 @@ public class JavaJMLEditorLexer implements SourceHighlightDocument.EditorLexer {
      * Creates a new JavaDocument and sets the syntax highlighting styles (as in eclipse default
      * settings).
      */
+    @SuppressWarnings("nullness:method.invocation.invalid")
     public JavaJMLEditorLexer() {
         updateStyles();
         ColorSettings.getInstance().addPropertyChangeListener(listener);

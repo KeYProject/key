@@ -31,7 +31,9 @@ import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableSet;
 import org.key_project.util.java.ArrayUtil;
 
-import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 
 /**
  * <p>
@@ -92,8 +94,8 @@ public class BlockContractInternalRule extends AbstractBlockContractRule {
      * @param services services.
      * @return the preconditions.
      */
-    private static JTerm[] createPreconditions(final BlockContract contract, final JTerm self,
-            final List<LocationVariable> heaps,
+    private static JTerm[] createPreconditions(final BlockContract contract,
+            final @Nullable JTerm self, final List<LocationVariable> heaps,
             final ImmutableSet<LocationVariable> localInVariables,
             final ConditionsAndClausesBuilder conditionsAndClausesBuilder,
             final Services services) {
@@ -176,7 +178,7 @@ public class BlockContractInternalRule extends AbstractBlockContractRule {
     }
 
     @Override
-    public JTerm getLastFocusTerm() {
+    public @Nullable JTerm getLastFocusTerm() {
         return lastFocusTerm.get();
     }
 
@@ -186,7 +188,7 @@ public class BlockContractInternalRule extends AbstractBlockContractRule {
     }
 
     @Override
-    public Instantiation getLastInstantiation() {
+    public @Nullable Instantiation getLastInstantiation() {
         return lastInstantiation.get();
     }
 
@@ -207,7 +209,7 @@ public class BlockContractInternalRule extends AbstractBlockContractRule {
     }
 
     @Override
-    public @NonNull ImmutableList<Goal> apply(final Goal goal, final RuleApp ruleApp)
+    public ImmutableList<Goal> apply(final Goal goal, final RuleApp ruleApp)
             throws RuleAbortException {
         assert ruleApp instanceof BlockContractInternalBuiltInRuleApp<?>;
         var application = (BlockContractInternalBuiltInRuleApp<?>) ruleApp;

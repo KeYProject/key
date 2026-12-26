@@ -52,6 +52,8 @@ import org.key_project.slicing.util.ExecutionTime;
 import org.key_project.util.EqualsAndHashCodeDelegator;
 import org.key_project.util.collection.Pair;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -60,6 +62,7 @@ import org.slf4j.LoggerFactory;
  *
  * @author Arne Keller
  */
+@NullMarked
 public final class DependencyAnalyzer {
     /**
      * Execution timings key for total time taken by the analyzer.
@@ -598,7 +601,7 @@ public final class DependencyAnalyzer {
      * @param mergeBase common prefix of <code>locA</code> and <code>locB</code>
      * @return whether a merge is valid
      */
-    private boolean canMergeStepsInto(List<Node> apps, int idxA, Node stepA, Node stepB,
+    private boolean canMergeStepsInto(List<@Nullable Node> apps, int idxA, Node stepA, Node stepB,
             BranchLocation locA, BranchLocation locB, BranchLocation mergeBase) {
         // calculate the step index of the merged rule application
         BranchLocation differingSuffix = locA.size() == mergeBase.size() ? locB : locA;
@@ -721,7 +724,7 @@ public final class DependencyAnalyzer {
      * @param mergeBase merge base of stepA and stepB
      * @return whether the merge is obstructed
      */
-    private boolean otherStepsRequireConsumedInputs(List<Node> apps, int idxA, Node stepA,
+    private boolean otherStepsRequireConsumedInputs(List<@Nullable Node> apps, int idxA, Node stepA,
             Node stepB, BranchLocation mergeBase) {
         boolean consumesInput = graph.edgesOf(apps.get(idxA)).stream()
                 .anyMatch(AnnotatedEdge::replacesInputNode);

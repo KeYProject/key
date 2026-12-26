@@ -14,6 +14,8 @@ import org.key_project.logic.SyntaxElement;
 import org.key_project.logic.op.sv.SchemaVariable;
 import org.key_project.logic.sort.Sort;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -23,6 +25,7 @@ import org.slf4j.LoggerFactory;
  * @author mulbrich
  * @since 2006-12-14
  */
+@NullMarked
 public final class EnumTypeCondition extends VariableConditionAdapter {
     private static final Logger LOGGER = LoggerFactory.getLogger(EnumTypeCondition.class);
 
@@ -42,7 +45,8 @@ public final class EnumTypeCondition extends VariableConditionAdapter {
 
 
     @Override
-    public boolean check(SchemaVariable var, SyntaxElement candidate, SVInstantiations svInst,
+    public boolean check(@Nullable SchemaVariable var, @Nullable SyntaxElement candidate,
+            SVInstantiations svInst,
             Services services) {
 
         if (!resolver.isComplete(var, candidate, svInst, services)) {

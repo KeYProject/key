@@ -13,9 +13,10 @@ import de.uka.ilkd.key.java.visitor.Visitor;
 
 import org.key_project.util.ExtList;
 
-import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
+@NullMarked
 public final class Ccatch extends BranchImp implements ParameterContainer, VariableScope {
     @Nullable
     private final ParameterDeclaration parameter;
@@ -73,7 +74,6 @@ public final class Ccatch extends BranchImp implements ParameterContainer, Varia
         body = children.get(StatementBlock.class);
     }
 
-    @NonNull
     @Override
     public SourceElement getLastElement() {
         return (body != null) ? body.getLastElement() : this;
@@ -117,7 +117,7 @@ public final class Ccatch extends BranchImp implements ParameterContainer, Varia
      *         if <tt>index</tt> is out of bounds
      */
     @Override
-    public ProgramElement getChildAt(int index) {
+    public @Nullable ProgramElement getChildAt(int index) {
         if (hasParameterDeclaration()) {
             if (index == 0) {
                 return parameter;
@@ -187,7 +187,7 @@ public final class Ccatch extends BranchImp implements ParameterContainer, Varia
      *         if <tt>index</tt> is out of bounds.
      */
     @Override
-    public ParameterDeclaration getParameterDeclarationAt(int index) {
+    public @Nullable ParameterDeclaration getParameterDeclarationAt(int index) {
         if (hasParameterDeclaration() && index == 0) {
             return parameter;
         }
@@ -204,7 +204,8 @@ public final class Ccatch extends BranchImp implements ParameterContainer, Varia
      * @throws ArrayIndexOutOfBoundsException
      *         if <tt>index</tt> is out of bounds.
      */
-    public CcatchNonstandardParameterDeclaration getNonStdParameterDeclarationAt(int index) {
+    public @Nullable CcatchNonstandardParameterDeclaration getNonStdParameterDeclarationAt(
+            int index) {
         if (hasNonStdParameterDeclaration() && index == 0) {
             return nonStdParameter;
         }
@@ -225,7 +226,7 @@ public final class Ccatch extends BranchImp implements ParameterContainer, Varia
      *
      * @return the parameter declaration.
      */
-    public ParameterDeclaration getParameterDeclaration() {
+    public @Nullable ParameterDeclaration getParameterDeclaration() {
         return parameter;
     }
 
@@ -234,7 +235,7 @@ public final class Ccatch extends BranchImp implements ParameterContainer, Varia
      *
      * @return the parameter declaration.
      */
-    public CcatchNonstandardParameterDeclaration getNonStdParameterDeclaration() {
+    public @Nullable CcatchNonstandardParameterDeclaration getNonStdParameterDeclaration() {
         return nonStdParameter;
     }
 

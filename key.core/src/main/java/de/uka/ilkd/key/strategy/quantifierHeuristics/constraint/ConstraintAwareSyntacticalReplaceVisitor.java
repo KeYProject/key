@@ -14,6 +14,8 @@ import org.key_project.prover.rules.Rule;
 import org.key_project.prover.rules.RuleApp;
 import org.key_project.prover.sequent.PosInOccurrence;
 
+import org.jspecify.annotations.Nullable;
+
 
 /**
  * In KeY 1.x we supported a free variable calculus based on meta variables. This feature has been
@@ -34,8 +36,8 @@ public class ConstraintAwareSyntacticalReplaceVisitor extends SyntacticalReplace
     @SuppressWarnings("deprecation")
     public ConstraintAwareSyntacticalReplaceVisitor(TermLabelState termLabelState,
             Services services, Constraint metavariableInst,
-            PosInOccurrence applicationPosInOccurrence, Rule rule, RuleApp ruleApp,
-            TacletLabelHint labelHint) {
+            @Nullable PosInOccurrence applicationPosInOccurrence, @Nullable Rule rule,
+            @Nullable RuleApp ruleApp, @Nullable TacletLabelHint labelHint) {
         super(termLabelState, labelHint, applicationPosInOccurrence, services, rule, ruleApp,
             false);
         this.metavariableInst = metavariableInst;

@@ -39,6 +39,7 @@ import de.uka.ilkd.key.util.PerfScope;
 import org.key_project.util.collection.Pair;
 import org.key_project.util.java.IOUtil;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -58,6 +59,7 @@ import org.slf4j.LoggerFactory;
  *
  * @author Martin Hentschel
  */
+@NullMarked
 public abstract class AbstractProblemLoader {
     private static final Logger LOGGER = LoggerFactory.getLogger(AbstractProblemLoader.class);
 
@@ -302,7 +304,7 @@ public abstract class AbstractProblemLoader {
      * @throws IOException Occurred Exception.
      * @throws ProblemLoaderException Occurred Exception.
      */
-    public final void load(Consumer<Proof> callbackProofLoaded) throws Exception {
+    public final void load(@Nullable Consumer<Proof> callbackProofLoaded) throws Exception {
         control.loadingStarted(this);
 
         loadEnvironment();
@@ -335,6 +337,7 @@ public abstract class AbstractProblemLoader {
      * @throws IOException Occurred Exception.
      * @see AbstractProblemLoader#load()
      */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     protected void loadEnvironment() throws ProofInputException, IOException {
         FileRepo fileRepo = createFileRepo();
 
@@ -416,6 +419,7 @@ public abstract class AbstractProblemLoader {
      * @return The created {@link EnvInput}.
      * @throws IOException Occurred Exception.
      */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     protected EnvInput createEnvInput(FileRepo fileRepo) throws IOException {
 
         final String filename = file.getFileName().toString();
@@ -537,6 +541,7 @@ public abstract class AbstractProblemLoader {
      * @param fileRepo the FileRepo used to ensure consistency between proof and source code
      * @return The {@link ProblemInitializer} to use.
      */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     protected ProblemInitializer createProblemInitializer(FileRepo fileRepo) {
         Profile profile = enforcedProfile() != null ? profileOfNewProofs : envInput.getProfile();
         ProblemInitializer pi = new ProblemInitializer(control, new Services(profile), control);
@@ -551,6 +556,7 @@ public abstract class AbstractProblemLoader {
      * @return The created {@link InitConfig}.
      * @throws ProofInputException Occurred Exception.
      */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     protected InitConfig createInitConfig() throws ProofInputException {
         return problemInitializer.prepare(envInput);
     }
@@ -562,7 +568,7 @@ public abstract class AbstractProblemLoader {
      * @return The {@link LoadedPOContainer} or {@code null} if not available.
      * @throws IOException Occurred Exception.
      */
-    protected LoadedPOContainer createProofObligationContainer() throws Exception {
+    protected @Nullable LoadedPOContainer createProofObligationContainer() throws Exception {
         final String chooseContract;
         final Configuration proofObligation;
 
@@ -676,6 +682,7 @@ public abstract class AbstractProblemLoader {
     /**
      * Returns a {@link ProofScriptEntry} if {@code \proofscript} is given with the problem.
      */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     public @Nullable ProofScript getProofScript() {
         if (!hasProofScript()) {
             return null;
@@ -789,7 +796,7 @@ public abstract class AbstractProblemLoader {
      *
      * @return The instantiated {@link EnvInput} which describes the file to load.
      */
-    public EnvInput getEnvInput() {
+    public @Nullable EnvInput getEnvInput() {
         return envInput;
     }
 
@@ -798,7 +805,7 @@ public abstract class AbstractProblemLoader {
      *
      * @return The instantiated {@link ProblemInitializer} used during the loading process.
      */
-    public ProblemInitializer getProblemInitializer() {
+    public @Nullable ProblemInitializer getProblemInitializer() {
         return problemInitializer;
     }
 
@@ -809,7 +816,7 @@ public abstract class AbstractProblemLoader {
      * @return The instantiated {@link InitConfig} which provides access to the loaded source
      *         elements and specifications.
      */
-    public InitConfig getInitConfig() {
+    public @Nullable InitConfig getInitConfig() {
         return initConfig;
     }
 
@@ -820,7 +827,7 @@ public abstract class AbstractProblemLoader {
      * @return The instantiate proof or {@code null} if no proof was instantiated during loading
      *         process.
      */
-    public Proof getProof() {
+    public @Nullable Proof getProof() {
         return proof;
     }
 
@@ -829,7 +836,7 @@ public abstract class AbstractProblemLoader {
      *
      * @return The {@link ReplayResult} or {@code null} if not available.
      */
-    public ReplayResult getResult() {
+    public @Nullable ReplayResult getResult() {
         return result;
     }
 
@@ -859,7 +866,7 @@ public abstract class AbstractProblemLoader {
 
     /// An arbitrary object representing additional options for the given profile.
     /// @see ProblemInitializer
-    public Configuration getAdditionalProfileOptions() {
+    public @Nullable Configuration getAdditionalProfileOptions() {
         return additionalProfileOptions;
     }
 

@@ -19,6 +19,7 @@ import de.uka.ilkd.key.proof.io.ProofSaver;
 
 import org.key_project.prover.rules.instantiation.AssumesFormulaInstantiation;
 
+import org.jspecify.annotations.NullMarked;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -27,6 +28,7 @@ import org.slf4j.LoggerFactory;
  * dialog offers the possibility to select the wanted match of the if sequent or to enter the
  * if-sequent instantiation manually
  */
+@NullMarked
 public class TacletIfSelectionDialog extends JPanel {
     private static final Logger LOGGER = LoggerFactory.getLogger(TacletIfSelectionDialog.class);
 
@@ -44,6 +46,7 @@ public class TacletIfSelectionDialog extends JPanel {
      *
      * @param model the model to be displayed
      */
+    @SuppressWarnings("nullness:method.invocation.invalid")
     public TacletIfSelectionDialog(TacletInstantiationModel model,
             TacletMatchCompletionDialog owner) {
 

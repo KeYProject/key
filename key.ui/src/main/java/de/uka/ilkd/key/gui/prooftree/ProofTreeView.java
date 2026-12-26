@@ -46,6 +46,7 @@ import org.key_project.util.collection.ImmutableList;
 
 import bibliothek.gui.dock.common.action.CAction;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -108,7 +109,7 @@ public class ProofTreeView extends JPanel implements TabPanel {
     /**
      * the model that is displayed by the delegateView
      */
-    private GUIProofTreeModel delegateModel;
+    private @Nullable GUIProofTreeModel delegateModel;
 
     /**
      * the mediator is stored here
@@ -123,12 +124,12 @@ public class ProofTreeView extends JPanel implements TabPanel {
     /**
      * The (currently selected) proof this view shows.
      */
-    private Proof proof;
+    private @Nullable Proof proof;
 
     /**
      * the expansion state of the proof tree
      */
-    private ProofTreeExpansionState expansionState;
+    private @Nullable ProofTreeExpansionState expansionState;
 
     /**
      * listener
@@ -164,7 +165,7 @@ public class ProofTreeView extends JPanel implements TabPanel {
      * Roots of subtrees containing all nodes to which rules have been applied; this is used when
      * auto mode is active
      */
-    private ImmutableList<Node> modifiedSubtrees = null;
+    private @Nullable ImmutableList<Node> modifiedSubtrees = null;
 
     /**
      * the search dialog
@@ -633,7 +634,7 @@ public class ProofTreeView extends JPanel implements TabPanel {
      *
      * @param p the Proof that has been loaded
      */
-    private void setProof(Proof p) {
+    private void setProof(@Nullable Proof p) {
         if (proof == p) {
             return; // proof is already loaded
         }
@@ -793,7 +794,7 @@ public class ProofTreeView extends JPanel implements TabPanel {
     /**
      * moves the scope of the tree view to the given node so that it is visible
      */
-    public void makeNodeVisible(Node n) {
+    public void makeNodeVisible(@Nullable Node n) {
         if (n == null) {
             return;
         }
@@ -911,7 +912,8 @@ public class ProofTreeView extends JPanel implements TabPanel {
      * Selects the given Branchnode in the ProofTreeView and displays the first child in the main
      * view.
      */
-    TreePath selectBranchNode(GUIBranchNode node) {
+    @Nullable
+    TreePath selectBranchNode(@Nullable GUIBranchNode node) {
         if (node == null) {
             return null;
         }
@@ -960,8 +962,9 @@ public class ProofTreeView extends JPanel implements TabPanel {
             // Custom renderer: "<serial>: <ruleName>" on first line, first line of note below
             notedList.setCellRenderer(new DefaultListCellRenderer() {
                 @Override
-                public Component getListCellRendererComponent(JList<?> list, Object value,
-                        int index, boolean isSelected, boolean cellHasFocus) {
+                public Component getListCellRendererComponent(JList<?> list,
+                        @Nullable Object value, int index, boolean isSelected,
+                        boolean cellHasFocus) {
                     final Component c = super.getListCellRendererComponent(list, value, index,
                         isSelected, cellHasFocus);
                     if (value instanceof Node n) {
@@ -1191,7 +1194,7 @@ public class ProofTreeView extends JPanel implements TabPanel {
         return List.of(ProofTreeSettingsMenuFactory.create(this));
     }
 
-    public GUIProofTreeModel getDelegateModel() {
+    public @Nullable GUIProofTreeModel getDelegateModel() {
         return delegateModel;
     }
     // INNER CLASSES
@@ -1239,12 +1242,12 @@ public class ProofTreeView extends JPanel implements TabPanel {
         /**
          * node of the last known current goal
          */
-        private Node lastGoalNode;
+        private @Nullable Node lastGoalNode;
 
         /**
          * makes selected node visible of lastGoalNode
          */
-        public void makeSelectedNodeVisible(Node selectedNode) {
+        public void makeSelectedNodeVisible(@Nullable Node selectedNode) {
             if (selectedNode != null) {
                 if (proof != selectedNode.proof()) {
                     return;
@@ -1414,7 +1417,7 @@ public class ProofTreeView extends JPanel implements TabPanel {
         }
     }
 
-    private static String renderTooltip(Style.Tooltip tooltip, Services services) {
+    private static @Nullable String renderTooltip(Style.Tooltip tooltip, Services services) {
         String title = tooltip.getTitle();
         List<Style.Tooltip.Fragment> fragments = tooltip.getAdditionalInfos();
         boolean titleEmpty = title == null || title.isEmpty();
@@ -1685,8 +1688,8 @@ public class ProofTreeView extends JPanel implements TabPanel {
         }
 
         @Override
-        public Component getTreeCellRendererComponent(JTree tree, Object value, boolean sel,
-                boolean expanded, boolean leaf, int row, boolean hasFocus) {
+        public Component getTreeCellRendererComponent(JTree tree, @Nullable Object value,
+                boolean sel, boolean expanded, boolean leaf, int row, boolean hasFocus) {
             if (proof == null || proof.isDisposed()
                     || !(value instanceof GUIAbstractTreeNode node)) {
                 // print dummy tree
@@ -1741,7 +1744,7 @@ public class ProofTreeView extends JPanel implements TabPanel {
         }
     }
 
-    public Node getSelectedNode() {
+    public @Nullable Node getSelectedNode() {
         TreePath sp = delegateView.getSelectionPath();
         if (sp == null) {
             return null;
@@ -1764,7 +1767,7 @@ public class ProofTreeView extends JPanel implements TabPanel {
      */
     record ProofTreeViewState(GUIProofTreeModel model,
             Collection<TreePath> expansionState,
-            TreePath selectionPath,
+            @Nullable TreePath selectionPath,
             Integer scrollState) {
     }
 }

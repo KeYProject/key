@@ -23,10 +23,14 @@ import org.key_project.logic.SyntaxElement;
 import org.key_project.logic.op.sv.SchemaVariable;
 import org.key_project.logic.sort.Sort;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 
 /**
  * General varcond for checking relationships between types of schema variables.
  */
+@NullMarked
 public final class TypeComparisonCondition extends VariableConditionAdapter {
 
     public enum Mode {
@@ -73,8 +77,8 @@ public final class TypeComparisonCondition extends VariableConditionAdapter {
     }
 
     @Override
-    public boolean check(SchemaVariable var, SyntaxElement subst, SVInstantiations svInst,
-            Services services) {
+    public boolean check(@Nullable SchemaVariable var, @Nullable SyntaxElement subst,
+            SVInstantiations svInst, Services services) {
 
         if (!fst.isComplete(var, subst, svInst, services)
                 || !snd.isComplete(var, subst, svInst, services)) {
@@ -148,7 +152,7 @@ public final class TypeComparisonCondition extends VariableConditionAdapter {
         return false;
     }
 
-    private static Boolean lookupInCache(Sort s1, Sort s2, ServiceCaches caches) {
+    private static @Nullable Boolean lookupInCache(Sort s1, Sort s2, ServiceCaches caches) {
         Boolean result = null;
 
         final Map<Sort, Map<Sort, Boolean>> disjointnessCache = caches.getDisjointnessCache();

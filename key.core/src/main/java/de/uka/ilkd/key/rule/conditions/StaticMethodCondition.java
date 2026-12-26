@@ -22,11 +22,15 @@ import org.key_project.logic.SyntaxElement;
 import org.key_project.logic.op.sv.SchemaVariable;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 
 /**
  * ensures that the given instantiation for the schemavariable denotes a static method. For
  * determining the method the callee and the arguments of the method are needed as arguments.
  */
+@NullMarked
 public final class StaticMethodCondition extends VariableConditionAdapter {
 
     private final boolean negation;
@@ -59,7 +63,8 @@ public final class StaticMethodCondition extends VariableConditionAdapter {
 
     @SuppressWarnings("unchecked")
     @Override
-    public boolean check(SchemaVariable var, SyntaxElement subst, SVInstantiations svInst,
+    public boolean check(@Nullable SchemaVariable var, @Nullable SyntaxElement subst,
+            SVInstantiations svInst,
             Services services) {
 
         ReferencePrefix rp = (ReferencePrefix) svInst.getInstantiation(caller);

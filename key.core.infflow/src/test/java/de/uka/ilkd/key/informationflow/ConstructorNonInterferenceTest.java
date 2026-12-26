@@ -21,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /// The proof obligation for an information flow contract of a constructor executes this
 /// constructor. The private constructors of the class are not accessible from the class in the
 /// unnamed package that contains the program of a proof obligation (JLS 6.6.1).
+@SuppressWarnings("initialization.field.uninitialized")
 public class ConstructorNonInterferenceTest {
     private static final String SOURCE = """
             package pk;

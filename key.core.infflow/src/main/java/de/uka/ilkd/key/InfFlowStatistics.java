@@ -13,6 +13,7 @@ import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.proof.Statistics;
 
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  * @author Alexander Weigl
@@ -21,7 +22,7 @@ import org.jspecify.annotations.NullMarked;
 @NullMarked
 public class InfFlowStatistics extends Statistics {
     private boolean sideProofs;
-    private Statistics stat;
+    private @Nullable Statistics stat;
 
     protected InfFlowStatistics(int nodes, int branches, int cachedBranches, int interactiveSteps,
             int symbExApps, int quantifierInstantiations, int ossApps, int mergeRuleApps,

@@ -107,7 +107,7 @@
 // }
 //
 // @Override
-// protected Strategy createStrategy(Proof proof, PosInOccurrence posInOcc) {
+// protected Strategy createStrategy(Proof proof, @Nullable PosInOccurrence posInOcc) {
 // return new ScriptAwareStrategy(proof, posInOcc);
 // }
 // }

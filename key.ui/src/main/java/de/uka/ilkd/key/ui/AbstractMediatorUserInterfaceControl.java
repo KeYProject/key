@@ -38,6 +38,8 @@ import org.key_project.prover.engine.ProverTaskListener;
 import org.key_project.prover.engine.TaskStartedInfo;
 import org.key_project.prover.engine.impl.DefaultTaskStartedInfo;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -48,6 +50,7 @@ import org.slf4j.LoggerFactory;
  *
  * @author Martin Hentschel
  */
+@NullMarked
 public abstract class AbstractMediatorUserInterfaceControl extends AbstractUserInterfaceControl
         implements RuleCompletionHandler, ProofEnvironmentListener, ProofDisposedListener {
     private static final Logger LOGGER =
@@ -115,8 +118,8 @@ public abstract class AbstractMediatorUserInterfaceControl extends AbstractUserI
      */
     public abstract void loadProofFromBundle(Path proofBundle, Path proofFilename);
 
-    public ProblemLoader getProblemLoader(Path file, List<Path> classPath, Path bootClassPath,
-            List<Path> includes, KeYMediator mediator) {
+    public ProblemLoader getProblemLoader(Path file, @Nullable List<Path> classPath,
+            @Nullable Path bootClassPath, @Nullable List<Path> includes, KeYMediator mediator) {
         final ProblemLoader pl = new ProblemLoader(file, classPath, bootClassPath, includes,
             AbstractProfile.getDefaultProfile(), false, mediator, true, null, this);
         return pl;
@@ -181,7 +184,7 @@ public abstract class AbstractMediatorUserInterfaceControl extends AbstractUserI
     }
 
     protected void macroSideProofDisposing(final ProofMacroFinishedInfo initiatingInfo,
-            final Proof initiatingProof, final Proof sideProof) {
+            @Nullable final Proof initiatingProof, final Proof sideProof) {
         ThreadUtilities.invokeAndWait(() -> {
             saveSideProof(sideProof);
             // make everyone listen to the proof remove

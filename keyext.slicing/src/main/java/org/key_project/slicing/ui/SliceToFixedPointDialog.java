@@ -29,6 +29,8 @@ import de.uka.ilkd.key.proof.Proof;
 
 import org.key_project.slicing.analysis.AnalysisResults;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -39,6 +41,7 @@ import org.slf4j.LoggerFactory;
  *
  * @author Arne Keller
  */
+@NullMarked
 public class SliceToFixedPointDialog extends JDialog implements KeYSelectionListener {
     /**
      * Logger.
@@ -60,7 +63,7 @@ public class SliceToFixedPointDialog extends JDialog implements KeYSelectionList
     /**
      * Function that provides the analysis results of the last loaded proof.
      */
-    private final Function<Void, AnalysisResults> analyzeButton;
+    private final Function<Void, @Nullable AnalysisResults> analyzeButton;
     /**
      * Function that slices the currently loaded proof.
      */
@@ -69,7 +72,7 @@ public class SliceToFixedPointDialog extends JDialog implements KeYSelectionList
     /**
      * Current slicing worker.
      */
-    private SliceToFixedPointWorker worker;
+    private @Nullable SliceToFixedPointWorker worker;
 
     /**
      * Table data to display. Contains statistics on sliced away rule applications.
@@ -88,8 +91,10 @@ public class SliceToFixedPointDialog extends JDialog implements KeYSelectionList
      * @param analyzeCallback function that provides analysis results on the last loaded proof
      * @param sliceButton function that slices the last loaded proof
      */
+    @SuppressWarnings({ "nullness:method.invocation.invalid",
+        "nullness:argument.type.incompatible" })
     public SliceToFixedPointDialog(KeYMediator mediator, Window window,
-            Function<Void, AnalysisResults> analyzeCallback,
+            Function<Void, @Nullable AnalysisResults> analyzeCallback,
             Runnable sliceButton) {
         super(window, "Slice to fixed point");
 
@@ -150,8 +155,8 @@ public class SliceToFixedPointDialog extends JDialog implements KeYSelectionList
      * @param analyzeCallback callback to provide analysis results
      * @return function that provides analysis results
      */
-    private Function<Void, AnalysisResults> wrapAnalysisCallback(
-            Function<Void, AnalysisResults> analyzeCallback) {
+    private Function<Void, @Nullable AnalysisResults> wrapAnalysisCallback(
+            Function<Void, @Nullable AnalysisResults> analyzeCallback) {
         return x -> {
             AnalysisResults results = null;
             try {

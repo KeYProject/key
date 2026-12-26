@@ -16,18 +16,19 @@ import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
-import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
-
+@NullMarked
 public class Exec extends BranchStatement implements StatementContainer, ProgramPrefix {
-    private final StatementBlock body;
+    private final @Nullable StatementBlock body;
     private final ImmutableListArray<Branch> branches;
-    private final MethodFrame innerMostMethodFrame;
+    private final @Nullable MethodFrame innerMostMethodFrame;
     private final int prefixLength;
 
     public Exec(PositionInfo pi, List<Comment> comments, StatementBlock body,
             ImmutableList<Branch> branches,
-            MethodFrame innerMostMethodFrame, int prefixLength) {
+            @Nullable MethodFrame innerMostMethodFrame, int prefixLength) {
         super(pi, comments);
         this.body = body;
         this.branches = ImmutableList.asArray(branches);
@@ -41,6 +42,7 @@ public class Exec extends BranchStatement implements StatementContainer, Program
      * @param body
      *        a statement block.
      */
+    @SuppressWarnings("argument.type.incompatible")
     public Exec(StatementBlock body) {
         super(null, null);
         this.body = body;
@@ -58,6 +60,7 @@ public class Exec extends BranchStatement implements StatementContainer, Program
      * @param branches
      *        a branch array.
      */
+    @SuppressWarnings("argument.type.incompatible")
     public Exec(StatementBlock body, Branch[] branches) {
         super(null, null);
         this.body = body;
@@ -76,6 +79,7 @@ public class Exec extends BranchStatement implements StatementContainer, Program
      * @param branches
      *        a branch array.
      */
+    @SuppressWarnings("argument.type.incompatible")
     public Exec(StatementBlock body, ImmutableList<Branch> branches) {
         super(null, null);
         this.body = body;
@@ -92,6 +96,7 @@ public class Exec extends BranchStatement implements StatementContainer, Program
      * @param children
      *        a list with all children
      */
+    @SuppressWarnings("argument.type.incompatible")
     public Exec(ExtList children) {
         super(children);
         this.body = children.get(StatementBlock.class);
@@ -128,7 +133,7 @@ public class Exec extends BranchStatement implements StatementContainer, Program
     }
 
     @Override
-    public MethodFrame getInnerMostMethodFrame() {
+    public @Nullable MethodFrame getInnerMostMethodFrame() {
         return innerMostMethodFrame;
     }
 
@@ -137,13 +142,11 @@ public class Exec extends BranchStatement implements StatementContainer, Program
         return StatementBlock.computePrefixElements(body.getBody(), this);
     }
 
-    @NonNull
     @Override
     public SourceElement getFirstElement() {
         return body.getFirstElement();
     }
 
-    @NonNull
     @Override
     public SourceElement getLastElement() {
         return getChildAt(getChildCount() - 1).getLastElement();

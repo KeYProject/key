@@ -14,14 +14,18 @@ import de.uka.ilkd.key.java.visitor.Visitor;
 
 import org.key_project.util.ExtList;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * A "\Continue label" parameter declaration of a ccatch clause.
  *
  * @author Dominic Steinhöfel
  */
+@NullMarked
 public class CcatchContinueLabelParameterDeclaration extends CcatchNonstandardParameterDeclaration {
 
-    private final Label label;
+    private final @Nullable Label label;
 
     public CcatchContinueLabelParameterDeclaration(ExtList children) {
         label = children.get(Label.class);
@@ -37,7 +41,7 @@ public class CcatchContinueLabelParameterDeclaration extends CcatchNonstandardPa
         return (label != null) ? 1 : 0;
     }
 
-    public Label getLabel() {
+    public @Nullable Label getLabel() {
         return label;
     }
 

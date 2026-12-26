@@ -15,6 +15,7 @@ import de.uka.ilkd.key.speclang.AuxiliaryContract;
 import org.key_project.prover.sequent.PosInOccurrence;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -22,6 +23,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @author wacker, lanzinger
  */
+@NullMarked
 public abstract class AbstractAuxiliaryContractBuiltInRuleApp<T extends BuiltInRule>
         extends AbstractBuiltInRuleApp<T> {
 
@@ -48,6 +50,7 @@ public abstract class AbstractAuxiliaryContractBuiltInRuleApp<T extends BuiltInR
      * @param occurrence the position at which the rule is applied.
      * @param ifInstantiations if instantiations.
      */
+    @SuppressWarnings({ "NullAway", "initialization.fields.uninitialized" })
     protected AbstractAuxiliaryContractBuiltInRuleApp(T rule, PosInOccurrence occurrence,
             @Nullable ImmutableList<PosInOccurrence> ifInstantiations) {
         super(rule, occurrence, ifInstantiations);
@@ -73,7 +76,7 @@ public abstract class AbstractAuxiliaryContractBuiltInRuleApp<T extends BuiltInR
      *
      * @return the contract being applied.
      */
-    public abstract AuxiliaryContract getContract();
+    public abstract @Nullable AuxiliaryContract getContract();
 
 
     /**
@@ -85,7 +88,7 @@ public abstract class AbstractAuxiliaryContractBuiltInRuleApp<T extends BuiltInR
     }
 
     @Override
-    public List<LocationVariable> getHeapContext() {
+    public @Nullable List<LocationVariable> getHeapContext() {
         return heaps;
     }
 

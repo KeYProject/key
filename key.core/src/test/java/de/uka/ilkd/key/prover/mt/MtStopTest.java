@@ -19,6 +19,7 @@ import de.uka.ilkd.key.util.ProofStarter;
 
 import org.key_project.util.helper.FindResources;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeAll;
@@ -90,7 +91,7 @@ public class MtStopTest {
             ProofStarter starter = new ProofStarter(false);
             starter.init(proof);
 
-            AtomicReference<Throwable> failure = new AtomicReference<>();
+            AtomicReference<@Nullable Throwable> failure = new AtomicReference<>();
             Thread driver = new Thread(() -> {
                 try {
                     starter.start();
@@ -130,6 +131,7 @@ public class MtStopTest {
 
             // The interrupted stop must wind down cleanly: a crash on that path surfaced in the
             // driver thread would otherwise be silently swallowed and the test would still pass.
+            @Nullable
             Throwable driverFailure = failure.get();
             assertTrue(driverFailure == null,
                 "the driver thread failed on the interrupted-stop path: " + driverFailure);

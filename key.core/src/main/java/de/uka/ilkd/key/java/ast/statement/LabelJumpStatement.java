@@ -16,17 +16,21 @@ import de.uka.ilkd.key.logic.ProgramElementName;
 
 import org.key_project.util.ExtList;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Label jump statement.
  */
 
+@NullMarked
 public abstract class LabelJumpStatement extends JumpStatement implements NameReference {
 
     /**
      * Name.
      */
 
-    protected final Label name;
+    protected final @Nullable Label name;
 
     /**
      * Label jump statement.
@@ -60,7 +64,7 @@ public abstract class LabelJumpStatement extends JumpStatement implements NameRe
         name = children.get(Label.class);
     }
 
-    public LabelJumpStatement(PositionInfo pi, List<Comment> c, Label name) {
+    public LabelJumpStatement(PositionInfo pi, List<Comment> c, @Nullable Label name) {
         super(pi, c);
         this.name = name;
     }
@@ -81,7 +85,7 @@ public abstract class LabelJumpStatement extends JumpStatement implements NameRe
      * @return the Label label
      */
 
-    public Label getLabel() {
+    public @Nullable Label getLabel() {
         return name;
     }
 

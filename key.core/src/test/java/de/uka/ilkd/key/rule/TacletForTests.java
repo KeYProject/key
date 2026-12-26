@@ -33,6 +33,7 @@ import org.key_project.prover.rules.RuleSet;
 import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import static de.uka.ilkd.key.proof.io.RuleSource.ldtFile;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -57,8 +58,8 @@ public class TacletForTests {
     public static InitConfig initConfig;
     public static Path lastFile = null;
 
-    private static Namespace<QuantifiableVariable> variables = null;
-    private static Namespace<SchemaVariable> schemaVariables;
+    private static @Nullable Namespace<QuantifiableVariable> variables = null;
+    private static @Nullable Namespace<SchemaVariable> schemaVariables;
 
     // the anonymous JavaProfile subclass inherits AbstractProfile's non-generic implementations of
     // Profile's generic goal-chooser-builder methods, which javac flags as unchecked overrides
@@ -129,7 +130,7 @@ public class TacletForTests {
         standardFile = filename;
     }
 
-    public static ProofAggregate problems() {
+    public static @Nullable ProofAggregate problems() {
         return null;
     }
 

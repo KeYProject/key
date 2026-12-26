@@ -27,6 +27,7 @@ import de.uka.ilkd.key.util.HelperClassForTests;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.parsing.Position;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -54,7 +55,7 @@ public class SetStatementTest {
     /**
      * services needed for translation
      */
-    private Services services;
+    private @Nullable Services services;
 
     /**
      * service for JML translation
@@ -64,7 +65,7 @@ public class SetStatementTest {
     /**
      * context information needed for JmlIO/parser
      */
-    private KeYJavaType testClassType;
+    private @Nullable KeYJavaType testClassType;
 
     /**
      * Creates the JavaInfo, Services, and JmlIO.

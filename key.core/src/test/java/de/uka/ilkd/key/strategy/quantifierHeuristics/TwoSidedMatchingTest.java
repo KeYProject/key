@@ -40,6 +40,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Tests the instances found by unifying the triggers of a quantified formula with another
  * quantified formula.
  */
+@SuppressWarnings("initialization.static.field.uninitialized")
 public class TwoSidedMatchingTest {
 
     private static Services services;

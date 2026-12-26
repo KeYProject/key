@@ -18,6 +18,9 @@ import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLConstruct;
 import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * There are several types of class declarations:
  * <ul>
@@ -57,11 +60,12 @@ import org.key_project.util.collection.ImmutableList;
  * immutable structure
  */
 
+@NullMarked
 public class ClassDeclaration extends TypeDeclaration implements Statement {
 
-    protected final Extends extending;
+    protected final @Nullable Extends extending;
 
-    protected final Implements implementing;
+    protected final @Nullable Implements implementing;
 
     protected final boolean isInnerClass;
 
@@ -117,9 +121,10 @@ public class ClassDeclaration extends TypeDeclaration implements Statement {
     }
 
     public ClassDeclaration(PositionInfo pi, List<Comment> c, ImmutableList<Modifier> modArray,
-            ProgramElementName name, ProgramElementName fullName,
+            @Nullable ProgramElementName name, @Nullable ProgramElementName fullName,
             ImmutableList<MemberDeclaration> members, boolean parentIsInterface,
-            boolean isLibrary, Extends extending, Implements implementing, boolean innerClass,
+            boolean isLibrary, @Nullable Extends extending, @Nullable Implements implementing,
+            boolean innerClass,
             boolean localClassDeclaration, boolean isAnonymousClass,
             ImmutableList<TextualJMLConstruct> spec) {
         super(pi, c, modArray, name, fullName, members, parentIsInterface, isLibrary,
@@ -203,7 +208,7 @@ public class ClassDeclaration extends TypeDeclaration implements Statement {
      *
      * @return the extends.
      */
-    public Extends getExtendedTypes() {
+    public @Nullable Extends getExtendedTypes() {
         return extending;
     }
 
@@ -212,7 +217,7 @@ public class ClassDeclaration extends TypeDeclaration implements Statement {
      *
      * @return the implements.
      */
-    public Implements getImplementedTypes() {
+    public @Nullable Implements getImplementedTypes() {
         return implementing;
     }
 

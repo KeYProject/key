@@ -14,11 +14,15 @@ import org.key_project.logic.Named;
 import org.key_project.logic.TerminalSyntaxElement;
 import org.key_project.logic.sort.Sort;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * A placeholder for a term that the unification of a trigger with a target determines. Two
  * metavariables are equal if they have the same name and sort and belong to the same side, the
  * trigger or the target.
  */
+@NullMarked
 public class Metavariable extends JAbstractSortedOperator
         implements Comparable<Metavariable>, TerminalSyntaxElement, Named {
 
@@ -69,7 +73,7 @@ public class Metavariable extends JAbstractSortedOperator
     }
 
     @Override
-    public boolean equals(Object o) {
+    public boolean equals(@Nullable Object o) {
         return o instanceof Metavariable other && name().equals(other.name())
                 && inTarget == other.inTarget && sort() == other.sort();
     }

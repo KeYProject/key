@@ -19,12 +19,15 @@ import org.key_project.prover.engine.impl.DefaultTaskFinishedInfo;
 import org.key_project.prover.engine.impl.DefaultTaskStartedInfo;
 import org.key_project.prover.sequent.PosInOccurrence;
 
+import org.jspecify.annotations.NullMarked;
+
 /**
  * The menu item for the state merging rule.
  *
  * @author Dominic Scheurer
  * @see MergeRule
  */
+@NullMarked
 public class MergeRuleMenuItem extends JMenuItem {
     private static final long serialVersionUID = -8509570987542243690L;
 
@@ -36,6 +39,7 @@ public class MergeRuleMenuItem extends JMenuItem {
      *        formula).
      * @param mediator The KeY mediator.
      */
+    @SuppressWarnings("method.invocation.invalid")
     public MergeRuleMenuItem(final Goal goal, final PosInOccurrence pio,
             final KeYMediator mediator) {
         final Services services = goal.proof().getServices();

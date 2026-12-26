@@ -8,6 +8,10 @@ import java.util.Optional;
 
 import org.key_project.util.parsing.Position;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
+@NullMarked
 public class SVInstantiationParserException extends SVInstantiationExceptionWithPosition {
 
     /**
@@ -64,7 +68,7 @@ public class SVInstantiationParserException extends SVInstantiationExceptionWith
     }
 
     @Override
-    public SVInstantiationParserException initCause(Throwable cause) {
+    public SVInstantiationParserException initCause(@Nullable Throwable cause) {
         super.initCause(cause);
         return this;
     }

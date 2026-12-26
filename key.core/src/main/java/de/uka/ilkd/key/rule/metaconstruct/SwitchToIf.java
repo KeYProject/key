@@ -29,11 +29,15 @@ import de.uka.ilkd.key.rule.inst.SVInstantiations;
 import org.key_project.logic.op.sv.SchemaVariable;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * This class is used to perform program transformations needed for the symbolic execution of a
  * switch-case statement.
  */
 @TransformerMeta(name = "#switchToIf")
+@NullMarked
 public class SwitchToIf extends ProgramTransformer {
 
 
@@ -161,7 +165,8 @@ public class SwitchToIf extends ProgramTransformer {
             noNewBreak);
     }
 
-    private ChangeBreakResult recChangeBreaks(ProgramElement p, Break b, boolean noNewBreak) {
+    private @Nullable ChangeBreakResult recChangeBreaks(@Nullable ProgramElement p, Break b,
+            boolean noNewBreak) {
         if (p == null) {
             return null;
         }

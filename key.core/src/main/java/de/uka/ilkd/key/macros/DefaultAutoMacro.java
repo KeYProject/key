@@ -19,6 +19,9 @@ import org.key_project.prover.engine.ProverTaskListener;
 import org.key_project.prover.sequent.PosInOccurrence;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * The macro {@link DefaultAutoMacro} runs the active proof strategy on all enabled goals
  * in the selected subtree. This is equivalent to pressing the Auto button but can be
@@ -28,6 +31,7 @@ import org.key_project.util.collection.ImmutableList;
  *
  * @author mattias ulbrich
  */
+@NullMarked
 public class DefaultAutoMacro extends AbstractProofMacro {
 
     @Override
@@ -53,13 +57,14 @@ public class DefaultAutoMacro extends AbstractProofMacro {
 
     @Override
     public boolean canApplyTo(Proof proof, ImmutableList<Goal> goals,
-            PosInOccurrence posInOcc) {
+            @Nullable PosInOccurrence posInOcc) {
         return goals != null && !goals.isEmpty();
     }
 
     @Override
     public ProofMacroFinishedInfo applyTo(UserInterfaceControl uic, Proof proof,
-            ImmutableList<Goal> goals, PosInOccurrence posInOcc, ProverTaskListener listener)
+            ImmutableList<Goal> goals, @Nullable PosInOccurrence posInOcc,
+            @Nullable ProverTaskListener listener)
             throws InterruptedException {
         if (goals == null || goals.isEmpty()) {
             return null;

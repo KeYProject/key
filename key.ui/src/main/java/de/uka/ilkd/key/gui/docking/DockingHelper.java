@@ -34,7 +34,9 @@ import bibliothek.gui.dock.common.intern.action.CDecorateableAction;
 import bibliothek.gui.dock.control.focus.DefaultFocusRequest;
 import bibliothek.gui.dock.control.focus.FocusRequest;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 
+@NullMarked
 public class DockingHelper {
     public final static List<String> LEFT_TOP_PANEL = new LinkedList<>();
     public final static List<String> RIGHT_PANEL = new LinkedList<>();
@@ -126,6 +128,7 @@ public class DockingHelper {
      * @param mainWindow main window
      * @param panel class name of the panel to show
      */
+    @SuppressWarnings("argument.type.incompatible")
     public static void focus(MainWindow mainWindow, Class<?> panel) {
         SingleCDockable dockable = mainWindow.getDockControl().getSingleDockable(panel.getName());
         if (dockable == null) {
@@ -177,6 +180,7 @@ public class DockingHelper {
      * @param p
      * @return
      */
+    @SuppressWarnings("argument.type.incompatible")
     public static SingleCDockable createSingleDock(TabPanel p) {
         Stream<CAction> actions = p.getTitleActions().stream().map(DockingHelper::translateAction);
         CAction[] a = Stream.concat(actions, p.getTitleCActions().stream()).toArray(CAction[]::new);

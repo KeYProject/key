@@ -15,6 +15,8 @@ import javax.swing.text.*;
 import de.uka.ilkd.key.gui.colors.ColorSettings;
 import de.uka.ilkd.key.speclang.njml.JmlMarkerDecision;
 
+import org.jspecify.annotations.NullMarked;
+
 /**
  * This document performs syntax highlighting when strings are inserted. However, only inserting the
  * whole String at once is supported, otherwise the syntax highlighting will be faulty.
@@ -25,6 +27,7 @@ import de.uka.ilkd.key.speclang.njml.JmlMarkerDecision;
  *
  * @author Wolfram Pfeifer
  */
+@NullMarked
 public class JavaDocument extends DefaultStyledDocument {
     // highlighting colors (same as in HTMLSyntaxHighlighter of SequentView for consistency)
     /** highlight color for Java keywords (dark red/violet) */
@@ -266,12 +269,14 @@ public class JavaDocument extends DefaultStyledDocument {
     /**
      * The settings listener of this document (registered in the static listener list).
      */
+    @SuppressWarnings("nullness:method.invocation.invalid")
     private final transient PropertyChangeListener listener = e -> updateStyles();
 
     /**
      * Creates a new JavaDocument and sets the syntax highlighting styles (as in eclipse default
      * settings).
      */
+    @SuppressWarnings("nullness:method.invocation.invalid")
     public JavaDocument() {
         updateStyles();
         ColorSettings.getInstance().addPropertyChangeListener(listener);

@@ -36,6 +36,7 @@ import org.key_project.prover.sequent.Sequent;
 import org.key_project.prover.sequent.SequentFormula;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -551,7 +552,7 @@ public class TestTacletParser {
         return causeOf(t, type) != null;
     }
 
-    private static Throwable causeOf(Throwable t, Class<? extends Throwable> type) {
+    private static @Nullable Throwable causeOf(Throwable t, Class<? extends Throwable> type) {
         for (Throwable c = t; c != null; c = c.getCause()) {
             if (type.isInstance(c)) {
                 return c;

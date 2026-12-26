@@ -24,14 +24,17 @@ import de.uka.ilkd.key.util.KeYTypeUtil;
 import org.key_project.util.collection.ImmutableSet;
 import org.key_project.util.collection.Pair;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
+@NullMarked
 public class ClassTree extends JTree {
 
     /**
      *
      */
     private static final long serialVersionUID = -3006761219011776834L;
-    private final Map<Pair<KeYJavaType, IObserverFunction>, Icon> targetIcons;
+    private final Map<Pair<KeYJavaType, IObserverFunction>, @Nullable Icon> targetIcons;
     private final Services services;
 
     // -------------------------------------------------------------------------
@@ -39,7 +42,7 @@ public class ClassTree extends JTree {
     // -------------------------------------------------------------------------
 
     public ClassTree(boolean addContractTargets, boolean skipLibraryClasses, Services services,
-            Map<Pair<KeYJavaType, IObserverFunction>, Icon> targetIcons) {
+            Map<Pair<KeYJavaType, IObserverFunction>, @Nullable Icon> targetIcons) {
         super(new DefaultTreeModel(createTree(addContractTargets, skipLibraryClasses, services)));
         this.targetIcons = targetIcons;
         this.services = services;
@@ -86,7 +89,8 @@ public class ClassTree extends JTree {
     // internal methods
     // -------------------------------------------------------------------------
 
-    private static DefaultMutableTreeNode getChildByString(DefaultMutableTreeNode parentNode,
+    private static @Nullable DefaultMutableTreeNode getChildByString(
+            DefaultMutableTreeNode parentNode,
             String childString) {
         int numChildren = parentNode.getChildCount();
         for (int i = 0; i < numChildren; i++) {
@@ -100,8 +104,8 @@ public class ClassTree extends JTree {
         return null;
     }
 
-
-    private static DefaultMutableTreeNode getChildByTarget(DefaultMutableTreeNode parentNode,
+    private static @Nullable DefaultMutableTreeNode getChildByTarget(
+            DefaultMutableTreeNode parentNode,
             IObserverFunction target) {
         int numChildren = parentNode.getChildCount();
         for (int i = 0; i < numChildren; i++) {
@@ -267,8 +271,7 @@ public class ClassTree extends JTree {
         return rootNode;
     }
 
-
-    private void open(KeYJavaType kjt, IObserverFunction target) {
+    private void open(KeYJavaType kjt, @Nullable IObserverFunction target) {
         // get tree path to class
         ArrayList<DefaultMutableTreeNode> pathVector = new ArrayList<>();
         DefaultMutableTreeNode node = (DefaultMutableTreeNode) getModel().getRoot();
@@ -337,7 +340,8 @@ public class ClassTree extends JTree {
      * @return The first found {@link DefaultMutableTreeNode} with the given text or {@code null} if
      *         no {@link DefaultMutableTreeNode} was found.
      */
-    protected DefaultMutableTreeNode searchNode(DefaultMutableTreeNode parent, String text) {
+    protected @Nullable DefaultMutableTreeNode searchNode(DefaultMutableTreeNode parent,
+            String text) {
         for (int i = 0; i < parent.getChildCount(); i++) {
             DefaultMutableTreeNode childNode = (DefaultMutableTreeNode) parent.getChildAt(i);
             Entry e = (Entry) childNode.getUserObject();
@@ -369,14 +373,12 @@ public class ClassTree extends JTree {
         return (DefaultMutableTreeNode) getModel().getRoot();
     }
 
-
-    public DefaultMutableTreeNode getSelectedNode() {
+    public @Nullable DefaultMutableTreeNode getSelectedNode() {
         TreePath path = getSelectionPath();
         return path != null ? (DefaultMutableTreeNode) path.getLastPathComponent() : null;
     }
 
-
-    public Entry getSelectedEntry() {
+    public @Nullable Entry getSelectedEntry() {
         DefaultMutableTreeNode node = getSelectedNode();
         return node != null ? (Entry) node.getUserObject() : null;
     }
@@ -389,8 +391,8 @@ public class ClassTree extends JTree {
 
     static class Entry {
         public String string;
-        public KeYJavaType kjt = null;
-        public IObserverFunction target = null;
+        public @Nullable KeYJavaType kjt = null;
+        public @Nullable IObserverFunction target = null;
         public int numMembers = 0;
         public int numSelectedMembers = 0;
 

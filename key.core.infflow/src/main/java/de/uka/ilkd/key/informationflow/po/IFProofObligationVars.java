@@ -13,6 +13,9 @@ import de.uka.ilkd.key.informationflow.proof.init.StateVars;
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.JTerm;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 
 /**
  * This class contains the set of four sets of ProofObligationVars necessary for information flow
@@ -21,6 +24,7 @@ import de.uka.ilkd.key.logic.JTerm;
  * @author christoph
  *
  */
+@NullMarked
 public class IFProofObligationVars {
 
     public final ProofObligationVars c1, c2, symbExecVars;

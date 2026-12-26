@@ -43,7 +43,7 @@ import org.key_project.util.Properties.Property;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.Pair;
 
-import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -60,6 +60,7 @@ import static de.uka.ilkd.key.java.ast.expression.BinaryAssignment.BinaryAssignm
  *
  * @author Richard Bubel
  */
+@NullMarked
 public class QueryExpand implements BuiltInRule {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(QueryExpand.class);
@@ -85,7 +86,7 @@ public class QueryExpand implements BuiltInRule {
     }
 
     @Override
-    public @NonNull ImmutableList<Goal> apply(Goal goal, RuleApp ruleApp) {
+    public ImmutableList<Goal> apply(Goal goal, RuleApp ruleApp) {
 
         final PosInOccurrence pio = ruleApp.posInOccurrence();
         final JTerm query = (JTerm) pio.subTerm();
@@ -137,7 +138,7 @@ public class QueryExpand implements BuiltInRule {
      * @author gladisch
      */
     public Pair<JTerm, JTerm> queryEvalTerm(Services services, JTerm query,
-            LogicVariable[] instVars) {
+            LogicVariable @Nullable [] instVars) {
 
         final IProgramMethod method = (IProgramMethod) query.op();
 
@@ -163,7 +164,7 @@ public class QueryExpand implements BuiltInRule {
         KeYJavaType progResultType = method.getReturnType();
 
 
-        final ProgramVariable callee;
+        final @Nullable ProgramVariable callee;
         final int offset;
         if (method.isStatic()) {
             callee = null;
@@ -352,8 +353,8 @@ public class QueryExpand implements BuiltInRule {
      */
     @SuppressWarnings("unchecked")
     private void findQueriesAndEvaluationPositions(JTerm t, int level, int[] pathInTerm,
-            ImmutableList<QuantifiableVariable> instVars, boolean curPosIsPositive, int qepLevel,
-            boolean qepIsPositive, List<QueryEvalPos> qeps) {
+            @Nullable ImmutableList<QuantifiableVariable> instVars, boolean curPosIsPositive,
+            int qepLevel, boolean qepIsPositive, List<QueryEvalPos> qeps) {
         if (t == null) {
             return;
         }
@@ -499,8 +500,8 @@ public class QueryExpand implements BuiltInRule {
 
         public final LogicVariable[] instVars;
 
-        public QueryEvalPos(JTerm query, int[] path, ImmutableList<QuantifiableVariable> iVars,
-                boolean isPositive) {
+        public QueryEvalPos(JTerm query, int[] path,
+                @Nullable ImmutableList<QuantifiableVariable> iVars, boolean isPositive) {
             this.query = query;
             pathInTerm = path;
             positivePosition = isPositive;
@@ -638,7 +639,7 @@ public class QueryExpand implements BuiltInRule {
      * is useful for <code>QueryExpandCost</cost>.
      */
     @Override
-    public boolean isApplicable(Goal goal, PosInOccurrence pio) {
+    public boolean isApplicable(Goal goal, @Nullable PosInOccurrence pio) {
         if (pio != null && pio.subTerm().op() instanceof IProgramMethod
                 && pio.subTerm().freeVars().isEmpty()) {
             final var pmTerm = pio.subTerm();
@@ -685,7 +686,7 @@ public class QueryExpand implements BuiltInRule {
             strategyInfos -> strategyInfos.put(QUERY_INTRODUCTION_TIMES, previous));
     }
 
-    public Long getTimeOfQuery(JTerm t, Goal goal) {
+    public @Nullable Long getTimeOfQuery(@Nullable JTerm t, Goal goal) {
         if (t == null || !(t.op() instanceof IProgramMethod)) {
             LOGGER.warn(
                 "QueryExpand::getAgeOfQuery(t). The term is expected to be a query but it is: {}",
@@ -697,7 +698,7 @@ public class QueryExpand implements BuiltInRule {
     }
 
     @Override
-    public DefaultBuiltInRuleApp<QueryExpand> createApp(PosInOccurrence pos,
+    public DefaultBuiltInRuleApp<QueryExpand> createApp(@Nullable PosInOccurrence pos,
             LogicServices services) {
         return new DefaultBuiltInRuleApp<>(this, pos);
     }

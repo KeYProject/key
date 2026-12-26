@@ -14,14 +14,18 @@ import de.uka.ilkd.key.java.visitor.Visitor;
 
 import org.key_project.util.ExtList;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * A "\Break label" parameter declaration of a ccatch clause.
  *
  * @author Dominic Steinhöfel
  */
+@NullMarked
 public class CcatchBreakLabelParameterDeclaration extends CcatchNonstandardParameterDeclaration {
 
-    private final Label label;
+    private final @Nullable Label label;
 
     public CcatchBreakLabelParameterDeclaration(ExtList children) {
         label = children.get(Label.class);
@@ -37,7 +41,7 @@ public class CcatchBreakLabelParameterDeclaration extends CcatchNonstandardParam
         return (label != null) ? 1 : 0;
     }
 
-    public Label getLabel() {
+    public @Nullable Label getLabel() {
         return label;
     }
 

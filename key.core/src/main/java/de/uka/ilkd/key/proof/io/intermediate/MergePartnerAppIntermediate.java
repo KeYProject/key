@@ -11,11 +11,15 @@ import org.key_project.logic.PosInTerm;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.Pair;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Encapsulates intermediate information for constructing a close-join-partner rule application.
  *
  * @author Dominic Scheurer
  */
+@NullMarked
 public class MergePartnerAppIntermediate extends BuiltInAppIntermediate {
 
     private int mergeNodeId = 0;
@@ -30,7 +34,7 @@ public class MergePartnerAppIntermediate extends BuiltInAppIntermediate {
      * @param newNames New names registered in the course of partner goal closing.
      */
     public MergePartnerAppIntermediate(String ruleName, Pair<Integer, PosInTerm> pos,
-            int mergeNodeId, ImmutableList<Name> newNames) {
+            int mergeNodeId, @Nullable ImmutableList<Name> newNames) {
         super(ruleName, pos, null, null, null, newNames);
 
         assert ruleName.equals(CloseAfterMerge.INSTANCE.name().toString())

@@ -24,11 +24,15 @@ import org.key_project.logic.op.QuantifiableVariable;
 import org.key_project.logic.sort.Sort;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 import static de.uka.ilkd.key.proof.mgt.SpecificationRepository.LIMIT_SUFFIX;
 
 /**
  *
  */
+@NullMarked
 public class LexPathOrdering implements TermOrdering {
 
     /**
@@ -41,6 +45,7 @@ public class LexPathOrdering implements TermOrdering {
      * ThreadLocal because a LexPathOrdering instance is shared across parallel-prover workers;
      * the map is reused (cleared) per call, so small comparisons pay only an empty-map lookup.
      */
+    @SuppressWarnings("type.argument.type.incompatible")
     private final ThreadLocal<java.util.HashMap<CacheKey, CompRes>> callMemo =
         ThreadLocal.withInitial(java.util.HashMap::new);
 
@@ -362,7 +367,7 @@ public class LexPathOrdering implements TermOrdering {
             }
         }
 
-        protected abstract Integer getWeight(Operator p_op);
+        protected abstract @Nullable Integer getWeight(Operator p_op);
     }
 
     /**
@@ -399,7 +404,7 @@ public class LexPathOrdering implements TermOrdering {
 
 
 
-        protected Integer getWeight(Operator p_op) {
+        protected @Nullable Integer getWeight(Operator p_op) {
 
             final String opStr = p_op.name().toString();
 
@@ -477,7 +482,7 @@ public class LexPathOrdering implements TermOrdering {
      * C.<nextToCreate> should be smaller than other symbols
      */
     private static class FunctionWeighter extends Weighter {
-        protected Integer getWeight(Operator p_op) {
+        protected @Nullable Integer getWeight(Operator p_op) {
             final String opStr = p_op.name().toString();
 
             if (opStr.equals("heap")) {

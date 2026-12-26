@@ -16,7 +16,10 @@ import org.key_project.prover.rules.RuleSet;
 import org.key_project.prover.strategy.ComponentStrategy;
 import org.key_project.prover.strategy.ComponentStrategy.StrategyAspect;
 
+import org.jspecify.annotations.NullMarked;
+
 /// A cache for the strategies responsible for a given [Rule] and [RuleSet].
+@NullMarked
 public class ResponsibleStrategyCache {
     // map rulesets to the strategies that participate in their cost computations, instantiation or
     // approval decisions

@@ -15,15 +15,19 @@ import de.uka.ilkd.key.util.MiscTools;
 
 import org.key_project.logic.Name;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 
 /**
  *
  * @author christoph
  */
+@NullMarked
 public class BlockInfFlowUnfoldTacletBuilder extends AbstractInfFlowUnfoldTacletBuilder {
 
-    private BlockContract contract;
-    private ExecutionContext executionContext;
+    private @Nullable BlockContract contract;
+    private @Nullable ExecutionContext executionContext;
 
 
     public BlockInfFlowUnfoldTacletBuilder(Services services) {

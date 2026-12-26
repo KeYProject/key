@@ -7,7 +7,10 @@ package de.uka.ilkd.key.proof;
 import org.key_project.logic.sort.Sort;
 import org.key_project.util.parsing.Position;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
+@NullMarked
 public class SortMismatchException extends SVInstantiationExceptionWithPosition {
 
     /**
@@ -15,7 +18,7 @@ public class SortMismatchException extends SVInstantiationExceptionWithPosition 
      */
     private static final long serialVersionUID = -5791743260310763761L;
     private final String toInstantiate;
-    private final Sort givenSort;
+    private final @Nullable Sort givenSort;
 
     public SortMismatchException(String toInstantiate, Sort givenSort, Position position) {
         super("Sorts mismatch", position, false);

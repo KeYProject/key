@@ -14,6 +14,7 @@ import de.uka.ilkd.key.rule.TacletForTests;
 
 import org.key_project.util.ExtList;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -24,6 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class TestContextStatementBlock {
 
+    @Nullable
     JavaBlock blockOne;
 
     @BeforeEach

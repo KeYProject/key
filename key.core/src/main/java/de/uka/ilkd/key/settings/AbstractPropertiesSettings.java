@@ -9,7 +9,9 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import org.checkerframework.checker.initialization.qual.UnderInitialization;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -17,6 +19,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @author weigl
  */
+@NullMarked
 public abstract class AbstractPropertiesSettings extends AbstractSettings {
 
     private static final String SET_DELIMITER = ",";
@@ -285,6 +288,7 @@ public abstract class AbstractPropertiesSettings extends AbstractSettings {
         }
 
         @Override
+        @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
         public T fromObject(@Nullable Object o) {
             return fromObject.apply(o);
         }

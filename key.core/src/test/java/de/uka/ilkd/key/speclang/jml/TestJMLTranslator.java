@@ -43,8 +43,11 @@ public class TestJMLTranslator {
     public static final Path testFile = HelperClassForTests.TESTCASE_DIRECTORY
             .resolve("speclang").resolve("testFile.key");
     private static TermBuilder TB;
+    @SuppressWarnings("NullAway")
     private static JavaInfo javaInfo;
+    @SuppressWarnings("NullAway")
     private static Services services;
+    @SuppressWarnings("NullAway")
     private static KeYJavaType testClassType;
     private static final Map<LocationVariable, JTerm> atPres = new LinkedHashMap<>();
     private JmlIO jmlIO;

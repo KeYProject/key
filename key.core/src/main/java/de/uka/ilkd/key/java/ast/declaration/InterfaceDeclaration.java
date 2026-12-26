@@ -31,18 +31,21 @@ import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Interface declaration.
  */
+@NullMarked
 public class InterfaceDeclaration extends TypeDeclaration {
-    protected final Extends extending;
+    protected final @Nullable Extends extending;
 
 
     public InterfaceDeclaration(PositionInfo pi, List<Comment> comments,
             @NonNull ImmutableList<Modifier> modArray, ProgramElementName name,
             ProgramElementName fullName, ImmutableList<MemberDeclaration> members,
-            boolean parentIsInterfaceDeclaration, boolean isLibrary, Extends extending,
+            boolean parentIsInterfaceDeclaration, boolean isLibrary, @Nullable Extends extending,
             List<TextualJMLConstruct> spec) {
         super(pi, comments, modArray, name, fullName, members, parentIsInterfaceDeclaration,
             isLibrary, ImmutableList.fromList(spec));
@@ -60,7 +63,7 @@ public class InterfaceDeclaration extends TypeDeclaration {
      */
     public InterfaceDeclaration(Modifier[] modifiers, ProgramElementName name,
             ProgramElementName fullName,
-            Extends extended, MemberDeclaration[] members,
+            @Nullable Extends extended, MemberDeclaration[] members,
             boolean isLibrary) {
         super(modifiers, name, fullName, members, false, isLibrary);
         extending = extended;
@@ -70,7 +73,7 @@ public class InterfaceDeclaration extends TypeDeclaration {
      * Construct a new outer or member interface class.
      */
     public InterfaceDeclaration(Modifier[] modifiers, ProgramElementName name,
-            Extends extended, MemberDeclaration[] members,
+            @Nullable Extends extended, MemberDeclaration[] members,
             boolean isLibrary) {
         this(modifiers, name, name, extended, members, isLibrary);
     }
@@ -167,7 +170,7 @@ public class InterfaceDeclaration extends TypeDeclaration {
      *
      * @return the extends.
      */
-    public Extends getExtendedTypes() {
+    public @Nullable Extends getExtendedTypes() {
         return extending;
     }
 

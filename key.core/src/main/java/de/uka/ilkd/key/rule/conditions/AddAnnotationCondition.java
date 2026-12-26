@@ -90,7 +90,7 @@ public final class AddAnnotationCondition implements VariableCondition {
     }
 
     @Override
-    public MatchResultInfo check(@Nullable SchemaVariable var,
+    public @Nullable MatchResultInfo check(@Nullable SchemaVariable var,
             @Nullable SyntaxElement instCandidate,
             @NonNull MatchResultInfo matchCond, @NonNull LogicServices logicServices) {
 
@@ -128,7 +128,7 @@ public final class AddAnnotationCondition implements VariableCondition {
         return matchCond;
     }
 
-    private Annotation build(Services services) {
+    private @Nullable Annotation build(Services services) {
         KeYJavaType annotType = services.getJavaInfo().getTypeByName(annot);
         return annotType == null ? null : new MarkerAnnotation(annotType);
     }

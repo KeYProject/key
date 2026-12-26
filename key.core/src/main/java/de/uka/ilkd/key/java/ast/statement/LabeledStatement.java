@@ -14,9 +14,13 @@ import de.uka.ilkd.key.logic.ProgramPrefix;
 import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Labeled statement.
  */
+@NullMarked
 public class LabeledStatement extends JavaStatement
         implements StatementContainer, NamedProgramElement, ProgramPrefix {
 
@@ -34,7 +38,7 @@ public class LabeledStatement extends JavaStatement
     private final PosInProgram firstActiveChildPos;
 
     private final int prefixLength;
-    private final MethodFrame innerMostMethodFrame;
+    private final @Nullable MethodFrame innerMostMethodFrame;
 
     /**
      * Constructor for the transformation of COMPOST ASTs to KeY.
@@ -43,6 +47,7 @@ public class LabeledStatement extends JavaStatement
      *        the children of this AST element as KeY classes. May contain: a Label (as
      *        name of the label) a Statement (as body of the labeled statement) Comments
      */
+    @SuppressWarnings("argument.type.incompatible")
     public LabeledStatement(ExtList children, Label label, PositionInfo pos) {
         super(children, pos);
         name = label;
@@ -67,6 +72,7 @@ public class LabeledStatement extends JavaStatement
      * @param name
      *        an identifier.
      */
+    @SuppressWarnings("argument.type.incompatible")
     public LabeledStatement(Label name) {
         this.name = name;
         body = new EmptyStatement();
@@ -86,6 +92,7 @@ public class LabeledStatement extends JavaStatement
      * @param statement
      *        a statement.
      */
+    @SuppressWarnings("argument.type.incompatible")
     public LabeledStatement(Label id, Statement statement, PositionInfo pos) {
         super(pos);
         this.name = id;
@@ -291,7 +298,7 @@ public class LabeledStatement extends JavaStatement
     }
 
     @Override
-    public MethodFrame getInnerMostMethodFrame() {
+    public @Nullable MethodFrame getInnerMostMethodFrame() {
         return innerMostMethodFrame;
     }
 

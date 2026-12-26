@@ -14,6 +14,9 @@ import org.key_project.prover.engine.ProverTaskListener;
 import org.key_project.prover.sequent.PosInOccurrence;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * A proof macro that attempts to automatically close provable side branch goals.
  * <p>
@@ -39,6 +42,7 @@ import org.key_project.util.collection.ImmutableList;
  *
  * @see TryCloseMacro
  */
+@NullMarked
 public class TryCloseSideBranchesMacro extends TryCloseMacro {
 
     /**
@@ -80,8 +84,8 @@ public class TryCloseSideBranchesMacro extends TryCloseMacro {
     public ProofMacroFinishedInfo applyTo(UserInterfaceControl uic,
             Proof proof,
             ImmutableList<Goal> goals,
-            PosInOccurrence posInOcc,
-            ProverTaskListener listener) throws InterruptedException {
+            @Nullable PosInOccurrence posInOcc,
+            @Nullable ProverTaskListener listener) throws InterruptedException {
         ImmutableList<Goal> sideGoals = goals.filter(TryCloseSideBranchesMacro::isSideGoal);
 
         return super.applyTo(uic, proof, sideGoals, posInOcc, listener);

@@ -16,16 +16,20 @@ import de.uka.ilkd.key.util.MiscTools;
 
 import org.key_project.logic.Name;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 
 /**
  * Implements the rule which inserts loop invariants for a method call.
  */
+@NullMarked
 public final class InfFlowLoopInvariantTacletBuilder
         extends AbstractInfFlowContractAppTacletBuilder {
 
-    private LoopSpecification loopinvariant;
-    private ExecutionContext executionContext;
-    private JTerm guard;
+    private @Nullable LoopSpecification loopinvariant;
+    private @Nullable ExecutionContext executionContext;
+    private @Nullable JTerm guard;
 
     public InfFlowLoopInvariantTacletBuilder(final Services services) {
         super(services);

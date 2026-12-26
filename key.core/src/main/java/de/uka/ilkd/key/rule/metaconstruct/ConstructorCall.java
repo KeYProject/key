@@ -31,6 +31,7 @@ import org.key_project.logic.Name;
 import org.key_project.logic.op.sv.SchemaVariable;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -40,13 +41,14 @@ import org.jspecify.annotations.Nullable;
  * normalform.
  */
 @TransformerMeta(name = "#constructorCall")
+@NullMarked
 public class ConstructorCall extends ProgramTransformer {
 
     private static final String CONSTRUCTOR_CALL = "#constructorCall";
 
     // @ invariant (newObjectSV == null) != (newObjectVar == null);
-    private final SchemaVariable newObjectSV;
-    private final ProgramVariable newObjectVar;
+    private final @Nullable SchemaVariable newObjectSV;
+    private final @Nullable ProgramVariable newObjectVar;
 
     /** The called constructor, or null if the class instance creation expression determines it. */
     private final @Nullable IProgramMethod constructor;
@@ -233,7 +235,7 @@ public class ConstructorCall extends ProgramTransformer {
      */
     private static List<ProgramVariable> variableArityArguments(IProgramMethod init,
             List<ProgramVariable> arguments, List<Statement> evaluated, Services services,
-            ExecutionContext ec) {
+            @Nullable ExecutionContext ec) {
         final MethodDeclaration declaration = init.getMethodDeclaration();
         final int params = declaration.getParameterDeclarationCount();
         if (!declaration.isVarArgMethod()) {

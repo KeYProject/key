@@ -12,18 +12,22 @@ import de.uka.ilkd.key.logic.ProgramElementName;
 
 import org.key_project.util.ExtList;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Package reference.
  *
  * @author <TT>AutoDoc</TT>
  */
+@NullMarked
 public class PackageReference extends JavaNonTerminalProgramElement
         implements TypeReferenceInfix, PackageReferenceContainer {
 
     /**
      * Prefix.
      */
-    protected final ReferencePrefix prefix;
+    protected final @Nullable ReferencePrefix prefix;
 
     /**
      * Name.
@@ -45,7 +49,7 @@ public class PackageReference extends JavaNonTerminalProgramElement
         assert name != null;
     }
 
-    public PackageReference(ProgramElementName name, ReferencePrefix prefix) {
+    public PackageReference(ProgramElementName name, @Nullable ReferencePrefix prefix) {
         this.prefix = prefix;
         this.name = name;
         assert name != null;
@@ -105,7 +109,7 @@ public class PackageReference extends JavaNonTerminalProgramElement
      *
      * @return the reference prefix.
      */
-    public ReferencePrefix getReferencePrefix() {
+    public @Nullable ReferencePrefix getReferencePrefix() {
         return prefix;
     }
 
@@ -114,7 +118,7 @@ public class PackageReference extends JavaNonTerminalProgramElement
      *
      * @return the package reference.
      */
-    public PackageReference getPackageReference() {
+    public @Nullable PackageReference getPackageReference() {
         return (prefix instanceof PackageReference) ? (PackageReference) prefix : null;
     }
 
@@ -152,7 +156,7 @@ public class PackageReference extends JavaNonTerminalProgramElement
         return this;
     }
 
-    public boolean equals(Object o) {
+    public boolean equals(@Nullable Object o) {
         if (o == this) {
             return true;
         }

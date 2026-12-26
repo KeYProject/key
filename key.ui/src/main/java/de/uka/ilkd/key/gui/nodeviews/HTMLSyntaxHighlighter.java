@@ -24,6 +24,8 @@ import de.uka.ilkd.key.proof.init.InitConfig;
 import de.uka.ilkd.key.settings.ProofIndependentSettings;
 import de.uka.ilkd.key.util.mergerule.MergeRuleUtils;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -44,6 +46,7 @@ import static de.uka.ilkd.key.util.UnicodeHelper.*;
  *
  * @author Dominic Scheurer
  */
+@NullMarked
 public class HTMLSyntaxHighlighter {
     private static final Logger LOGGER = LoggerFactory.getLogger(HTMLSyntaxHighlighter.class);
 
@@ -406,7 +409,7 @@ public class HTMLSyntaxHighlighter {
         }
 
         @Override
-        public boolean equals(Object o) {
+        public boolean equals(@Nullable Object o) {
             if (this == o) {
                 return true;
             }

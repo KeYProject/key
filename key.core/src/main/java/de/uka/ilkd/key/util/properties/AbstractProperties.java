@@ -12,6 +12,8 @@ import java.util.Set;
 
 import org.key_project.util.Properties;
 
+import org.jspecify.annotations.Nullable;
+
 public abstract class AbstractProperties implements Properties {
 
     private final Map<Property<?>, Set<PropertyListener>> listenerMap =
@@ -21,7 +23,7 @@ public abstract class AbstractProperties implements Properties {
         new HashSet<>();
 
     @Override
-    public void addPropertyListener(Property<?> property, PropertyListener listener) {
+    public void addPropertyListener(@Nullable Property<?> property, PropertyListener listener) {
         if (property == null) {
             globalListeners.add(listener);
         } else {
@@ -32,7 +34,7 @@ public abstract class AbstractProperties implements Properties {
     }
 
     @Override
-    public void removePropertyListener(Property<?> property, PropertyListener listener) {
+    public void removePropertyListener(@Nullable Property<?> property, PropertyListener listener) {
         if (property == null) {
             globalListeners.remove(listener);
         } else {

@@ -14,10 +14,14 @@ import org.key_project.prover.engine.impl.DefaultTaskStartedInfo;
 import org.key_project.prover.sequent.PosInOccurrence;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  *
  * @author christoph scheben
  */
+@NullMarked
 public abstract class SequentialOnLastGoalProofMacro extends SequentialProofMacro {
 
     /**
@@ -29,9 +33,11 @@ public abstract class SequentialOnLastGoalProofMacro extends SequentialProofMacr
      *
      * @throws InterruptedException if one of the wrapped macros is interrupted.
      */
+    @SuppressWarnings({ "NullAway", "assignment.type.incompatible" })
     @Override
     public ProofMacroFinishedInfo applyTo(UserInterfaceControl uic, Proof proof,
-            ImmutableList<Goal> goals, PosInOccurrence posInOcc, final ProverTaskListener listener)
+            ImmutableList<Goal> goals, @Nullable PosInOccurrence posInOcc,
+            final @Nullable ProverTaskListener listener)
             throws Exception {
         ProofMacroFinishedInfo info = new ProofMacroFinishedInfo(this, goals);
         for (final ProofMacro macro : getProofMacros()) {

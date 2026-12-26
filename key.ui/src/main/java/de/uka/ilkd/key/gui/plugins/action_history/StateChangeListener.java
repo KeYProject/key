@@ -22,12 +22,16 @@ import org.key_project.prover.engine.ProofSearchInformation;
 import org.key_project.prover.rules.RuleApp;
 import org.key_project.prover.sequent.PosInOccurrence;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Listener object to record various user actions (currently only rule applications)
  * in the undo buffer.
  *
  * @author Arne Keller
  */
+@NullMarked
 public class StateChangeListener implements InteractionListener {
     /**
      * The KeY mediator.
@@ -39,6 +43,7 @@ public class StateChangeListener implements InteractionListener {
      *
      * @param mediator mediator
      */
+    @SuppressWarnings("nullness:argument.type.incompatible")
     StateChangeListener(KeYMediator mediator) {
         this.mediator = mediator;
         mediator.getUI().getProofControl().addInteractionListener(this);
@@ -56,8 +61,8 @@ public class StateChangeListener implements InteractionListener {
 
     @Override
     public void runMacro(Node node, ProofMacro macro,
-            PosInOccurrence posInOcc,
-            ProofMacroFinishedInfo info) {
+            @Nullable PosInOccurrence posInOcc,
+            @Nullable ProofMacroFinishedInfo info) {
 
     }
 

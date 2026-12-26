@@ -19,6 +19,7 @@ import com.github.javaparser.ast.body.VariableDeclarator;
 import com.github.javaparser.ast.expr.AnnotationExpr;
 import com.github.javaparser.ast.expr.VariableDeclarationExpr;
 import com.github.javaparser.ast.type.Type;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -60,6 +61,7 @@ public class AnnotationMover extends JavaTransformerAbstract {
         cu.walk(VariableDeclarator.class, it -> {
             var d = (VariableDeclarator) it;
             Node parent = d.getParentNode().get();
+            @Nullable
             NodeList<AnnotationExpr> annots = null;
             switch (parent) {
                 case FieldDeclaration f:
@@ -77,7 +79,7 @@ public class AnnotationMover extends JavaTransformerAbstract {
         });
     }
 
-    private void move(NodeList<AnnotationExpr> declList, Type type) {
+    private void move(@Nullable NodeList<AnnotationExpr> declList, Type type) {
         if (declList == null)
             return;
 

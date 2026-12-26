@@ -81,7 +81,7 @@ public final class ArgumentsLifter {
     }
 
     public static String extractDocumentation(String command, Class<?> commandClazz,
-            Class<?> parameterClazz) {
+            @Nullable Class<?> parameterClazz) {
         StringBuilder sb = new StringBuilder();
 
         Deprecated dep = commandClazz.getAnnotation(Deprecated.class);

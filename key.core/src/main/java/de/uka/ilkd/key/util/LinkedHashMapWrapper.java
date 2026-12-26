@@ -12,6 +12,7 @@ import de.uka.ilkd.key.logic.equality.EqualsModProperty;
 import org.key_project.logic.Property;
 import org.key_project.util.collection.Pair;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 
@@ -22,6 +23,7 @@ import org.jspecify.annotations.Nullable;
  * @param <K> the type of the keys in the wrapped LinkedHashMap
  * @param <V> the type of the values in the wrapped LinkedHashMap
  */
+@NullMarked
 public class LinkedHashMapWrapper<K extends EqualsModProperty<K>, V> {
     /*
      * Internally, the elements are wrapped so that EqualsModProperty can be used for equality
@@ -31,7 +33,7 @@ public class LinkedHashMapWrapper<K extends EqualsModProperty<K>, V> {
     /**
      * The wrapped {@link LinkedHashMap}.
      */
-    private final LinkedHashMap<ElementWrapper<K>, @Nullable V> map;
+    private final LinkedHashMap<ElementWrapper<K>, V> map;
 
     /**
      * The {@link Property} that is used for equality checks and hash codes.
@@ -57,6 +59,7 @@ public class LinkedHashMapWrapper<K extends EqualsModProperty<K>, V> {
      * @param property the {@link Property< JTerm >} that is used internally for equality checks and
      *        hash codes
      */
+    @SuppressWarnings("method.invocation.invalid")
     public LinkedHashMapWrapper(K key, V value, Property<? super K> property) {
         this(property);
         put(key, value);
@@ -74,6 +77,7 @@ public class LinkedHashMapWrapper<K extends EqualsModProperty<K>, V> {
      * @param property the {@link Property< JTerm >} that is used internally for equality checks and
      *        hash codes
      */
+    @SuppressWarnings("method.invocation.invalid")
     public LinkedHashMapWrapper(K[] keys, V[] values, Property<? super K> property) {
         this(property);
         putAll(keys, values);
@@ -91,6 +95,7 @@ public class LinkedHashMapWrapper<K extends EqualsModProperty<K>, V> {
      * @param property the {@link Property< JTerm >} that is used internally for equality checks and
      *        hash codes
      */
+    @SuppressWarnings("method.invocation.invalid")
     public LinkedHashMapWrapper(Iterable<K> keys, Iterable<V> values,
             Property<? super K> property) {
         this(property);
@@ -147,6 +152,7 @@ public class LinkedHashMapWrapper<K extends EqualsModProperty<K>, V> {
      * @return the previous value associated with {@code key}, or {@code null} if there was no
      *         mapping for {@code key}
      */
+    @SuppressWarnings("argument.type.incompatible")
     public @Nullable V put(K key, @Nullable V value) {
         return map.put(wrapKey(key), value);
     }
@@ -278,7 +284,7 @@ public class LinkedHashMapWrapper<K extends EqualsModProperty<K>, V> {
         @Override
         @SuppressWarnings("unchecked") // property equality erases the key type; the wrapped keys
         // are of the same K as this wrapper was created with
-        public boolean equals(Object obj) {
+        public boolean equals(@Nullable Object obj) {
             if (obj instanceof ElementWrapper<?> other) {
                 return property.equalsModThisProperty(key, (K) other.key);
             }

@@ -27,7 +27,7 @@ import org.key_project.prover.proof.ProofServices;
 import org.key_project.util.java.CollectionUtil;
 import org.key_project.util.lookup.Lookup;
 
-import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -37,12 +37,13 @@ import org.slf4j.LoggerFactory;
  * underlying Java model and a converter to transform Java program elements to logic (where
  * possible) and back.
  */
+@NullMarked
 public class Services implements TermServices, LogicServices, ProofServices {
     private static final Logger LOGGER = LoggerFactory.getLogger(Services.class);
     /**
      * the proof
      */
-    private Proof proof;
+    private @Nullable Proof proof;
 
     /**
      * proof specific namespaces (functions, predicates, sorts, variables)
@@ -64,8 +65,7 @@ public class Services implements TermServices, LogicServices, ProofServices {
     /**
      * the information object on the Java model
      */
-    @Nullable
-    private JavaInfo javaInfo;
+    private @Nullable JavaInfo javaInfo;
 
     /**
      * variable namer for inner renaming
@@ -85,7 +85,7 @@ public class Services implements TermServices, LogicServices, ProofServices {
     /*
      * the Java model (with all paths)
      */
-    private JavaModel javaModel;
+    private @Nullable JavaModel javaModel;
 
     /**
      * Records the fresh-name proposals made while a rule is applied, so they can be stored on the
@@ -98,13 +98,14 @@ public class Services implements TermServices, LogicServices, ProofServices {
      * {@link Services}, keeps its own recorder. Lazily created; reset by
      * {@link #saveNameRecorder(Node)} after each rule application.
      */
+    @SuppressWarnings("type.argument.type.incompatible")
     private ThreadLocal<NameRecorder> nameRecorder =
         ThreadLocal.withInitial(NameRecorder::new);
 
     private ITermProgramVariableCollectorFactory factory =
         TermProgramVariableCollector::new;
 
-    private OriginTermLabelFactory originFactory;
+    private @Nullable OriginTermLabelFactory originFactory;
 
     private final Profile profile;
 
@@ -114,8 +115,7 @@ public class Services implements TermServices, LogicServices, ProofServices {
 
     private final TermBuilder termBuilderWithoutCache;
 
-    @Nullable
-    private JavaService javaService;
+    private @Nullable JavaService javaService;
 
     /**
      * creates a new Services object with a new TypeConverter and a new JavaInfo object with no
@@ -207,7 +207,6 @@ public class Services implements TermServices, LogicServices, ProofServices {
     /**
      * Returns the JavaInfo associated with this Services object.
      */
-    @NonNull
     public JavaInfo getJavaInfo() {
         return Objects.requireNonNull(javaInfo);
     }
@@ -401,7 +400,7 @@ public class Services implements TermServices, LogicServices, ProofServices {
     /**
      * Returns the proof to which this object belongs, or null if it does not belong to any proof.
      */
-    public Proof getProof() {
+    public @Nullable Proof getProof() {
         return proof;
     }
 
@@ -423,12 +422,12 @@ public class Services implements TermServices, LogicServices, ProofServices {
      *
      * @return the {@link JavaModel} on which this services is based on
      */
-    public JavaModel getJavaModel() {
+    public @Nullable JavaModel getJavaModel() {
         return javaModel;
     }
 
 
-    public void setJavaModel(JavaModel javaModel) {
+    public void setJavaModel(@Nullable JavaModel javaModel) {
         assert this.javaModel == null;
         this.javaModel = javaModel;
     }
@@ -499,7 +498,7 @@ public class Services implements TermServices, LogicServices, ProofServices {
      * @param originFactory the {@link OriginTermLabelFactory} to use, if null is passed, origin
      *        labels should not be created
      */
-    public void setOriginFactory(OriginTermLabelFactory originFactory) {
+    public void setOriginFactory(@Nullable OriginTermLabelFactory originFactory) {
         this.originFactory = originFactory;
     }
 
@@ -508,7 +507,7 @@ public class Services implements TermServices, LogicServices, ProofServices {
      *
      * @return the OriginTermLabelFactory to use or null if origin labels should not be created
      */
-    public OriginTermLabelFactory getOriginFactory() {
+    public @Nullable OriginTermLabelFactory getOriginFactory() {
         return originFactory;
     }
     // =================================================================================================================
@@ -527,7 +526,6 @@ public class Services implements TermServices, LogicServices, ProofServices {
         return lookup;
     }
 
-    @NonNull
     public JavaService getJavaService() {
         assert javaService != null : "Java Services needs to initialized in advanced.";
         return javaService;
@@ -555,7 +553,7 @@ public class Services implements TermServices, LogicServices, ProofServices {
     }
 
     public JavaService activateJava(@Nullable Path bootClassPath,
-            @NonNull Collection<Path> libraryPaths, FileRepo fileRepo) {
+            Collection<Path> libraryPaths, @Nullable FileRepo fileRepo) {
         Path path;
         if (bootClassPath != null) {
             path = bootClassPath;

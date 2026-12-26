@@ -14,6 +14,8 @@ import de.uka.ilkd.key.gui.MainWindow;
 import de.uka.ilkd.key.gui.WindowUserInterfaceControl;
 import de.uka.ilkd.key.proof.io.ProblemLoader;
 
+import org.jspecify.annotations.NullMarked;
+
 /**
  * Offers a loading of a single Java file, without considering the folder as part of a classpath.
  *
@@ -21,6 +23,7 @@ import de.uka.ilkd.key.proof.io.ProblemLoader;
  *
  * @see OpenFileAction
  */
+@NullMarked
 public class OpenSingleJavaFileAction extends MainWindowAction {
     public OpenSingleJavaFileAction(MainWindow mainWindow) {
         super(mainWindow);

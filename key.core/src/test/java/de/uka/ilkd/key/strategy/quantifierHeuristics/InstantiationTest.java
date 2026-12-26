@@ -30,6 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 /**
  * Tests the costs of the instances of several quantified formulas.
  */
+@SuppressWarnings("initialization.static.field.uninitialized")
 public class InstantiationTest {
 
     private static Services services;

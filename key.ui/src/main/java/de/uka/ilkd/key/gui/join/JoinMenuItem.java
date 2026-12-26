@@ -19,12 +19,15 @@ import de.uka.ilkd.key.proof.join.ProspectivePartner;
 
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
+
 /**
  * The menu item for the "delayed-cut" join rule.
  *
  * @author Benjamin Niedermann
  * @see JoinProcessor
  */
+@NullMarked
 public class JoinMenuItem extends JMenuItem {
 
     private static final long serialVersionUID = -2602116358650063634L;

@@ -271,6 +271,7 @@ public class QueueRuleApplicationManager implements RuleApplicationManager<Goal>
      *         the method nextAndCache() or next() is called. A call of next() empties the cache
      *         again.
      */
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     @Override
     public RuleApp peekNext() {
         final long otime = PerfScope.start();

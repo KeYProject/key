@@ -19,6 +19,8 @@ import de.uka.ilkd.key.rule.inst.SVInstantiations;
 
 import org.key_project.util.ExtList;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -26,6 +28,7 @@ import org.slf4j.LoggerFactory;
  * Walks through a java AST in depth-left-fist-order. This walker is used to transform a loop (not
  * only while loops) according to the rules of the dynamic logic.
  */
+@NullMarked
 public class WhileInvariantTransformation extends WhileLoopTransformation {
     private static final Logger LOGGER =
         LoggerFactory.getLogger(WhileInvariantTransformation.class);
@@ -53,10 +56,10 @@ public class WhileInvariantTransformation extends WhileLoopTransformation {
      * @param innerLabel the ProgramElementName of the inner label
      */
     public WhileInvariantTransformation(
-            ProgramElement root, ProgramElementName outerLabel,
-            ProgramElementName innerLabel, ProgramVariable cont, ProgramVariable exc,
+            ProgramElement root, @Nullable ProgramElementName outerLabel,
+            @Nullable ProgramElementName innerLabel, ProgramVariable cont, ProgramVariable exc,
             ProgramVariable excParam, ProgramVariable thrownException, ProgramVariable brk,
-            ProgramVariable rtrn, ProgramVariable returnExpr,
+            ProgramVariable rtrn, @Nullable ProgramVariable returnExpr,
             LinkedList<BreakToBeReplaced> breakList, Services services) {
 
         super(root, outerLabel, innerLabel, services);

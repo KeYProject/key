@@ -4,9 +4,12 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package org.key_project.logic;
 
+import org.jspecify.annotations.NullMarked;
+
 /**
  * Interface for term ordering
  */
+@NullMarked
 public interface TermOrdering {
 
     /**

@@ -15,6 +15,7 @@ import de.uka.ilkd.key.settings.GeneralSettings;
 import org.key_project.slicing.analysis.AnalysisResults;
 import org.key_project.util.helper.FindResources;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -37,7 +38,7 @@ public class SliceRefusedWhenTrackerIncompleteTest {
     void analyzeRefusesAfterTrackerMarkedIncomplete() throws Exception {
         final boolean oldValue = GeneralSettings.noPruningClosed;
         GeneralSettings.noPruningClosed = false;
-        final AtomicReference<DependencyTracker> tracker = new AtomicReference<>();
+        final AtomicReference<@Nullable DependencyTracker> tracker = new AtomicReference<>();
         final KeYEnvironment<?> env = KeYEnvironment.load(JavaProfile.getDefaultInstance(),
             testCaseDirectory.resolve("cutExample.proof"), null, null, null, null, null,
             proof -> tracker.set(new DependencyTracker(proof)), true);

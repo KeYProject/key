@@ -17,6 +17,9 @@ import de.uka.ilkd.key.smt.model.*;
 
 import org.key_project.util.collection.Pair;
 
+import org.jspecify.annotations.NullMarked;
+
+@NullMarked
 public class CETree {
     /**
      * A comparator that sort ignoRiNG cASe. Used to sort labels.

@@ -13,7 +13,9 @@ import de.uka.ilkd.key.gui.utilities.GuiUtilities;
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.speclang.Contract;
 
+import org.jspecify.annotations.NullMarked;
 
+@NullMarked
 public class ContractConfigurator extends JDialog {
 
     /**

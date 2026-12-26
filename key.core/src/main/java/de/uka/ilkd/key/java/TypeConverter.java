@@ -34,10 +34,12 @@ import org.key_project.util.collection.ImmutableList;
 
 import com.github.javaparser.ast.expr.CharLiteralExpr;
 import com.github.javaparser.ast.expr.IntegerLiteralExpr;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+@NullMarked
 public final class TypeConverter {
     public static final Logger LOGGER = LoggerFactory.getLogger(TypeConverter.class);
 
@@ -57,7 +59,7 @@ public final class TypeConverter {
     private final Map<Class<? extends AbstractLDT>, AbstractLDT> ldtsByClass = new HashMap<>();
 
     /** the heap theory, kept directly because this class itself uses it throughout */
-    private HeapLDT heapLDT = null;
+    private @Nullable HeapLDT heapLDT = null;
 
     TypeConverter(Services s) {
         this.services = s;
@@ -88,12 +90,12 @@ public final class TypeConverter {
      * @return the theory instance of that class
      * @param <T> the type of the theory
      */
-    public <T extends AbstractLDT> T getLDT(Class<T> ldtClass) {
+    public <T extends AbstractLDT> @Nullable T getLDT(Class<T> ldtClass) {
         return ldtClass.cast(ldtsByClass.get(ldtClass));
     }
 
 
-    public LDT getLDTFor(Sort s) {
+    public @Nullable LDT getLDTFor(Sort s) {
         for (LDT ldt : LDTs.values()) {
             if (s.equals(ldt.targetSort())) {
                 return ldt;
@@ -133,7 +135,7 @@ public final class TypeConverter {
         return getLDT(LocSetLDT.class);
     }
 
-    public HeapLDT getHeapLDT() {
+    public @Nullable HeapLDT getHeapLDT() {
         return heapLDT;
     }
 
@@ -267,7 +269,7 @@ public final class TypeConverter {
             ec);
     }
 
-    public JTerm convertMethodReference(MethodReference mr, ExecutionContext ec) {
+    public JTerm convertMethodReference(MethodReference mr, @Nullable ExecutionContext ec) {
         // FIXME this needs to handle two state?
         final ReferencePrefix prefix = mr.getReferencePrefix();
         JTerm p = convertReferencePrefix(prefix, ec);
@@ -291,7 +293,7 @@ public final class TypeConverter {
         throw new IllegalArgumentException("TypeConverter could not handle this");
     }
 
-    public JTerm convertVariableReference(VariableReference fr, ExecutionContext ec) {
+    public JTerm convertVariableReference(VariableReference fr, @Nullable ExecutionContext ec) {
         final ReferencePrefix prefix = fr.getReferencePrefix();
         final ProgramVariable var = fr.getProgramVariable();
         if (var instanceof ProgramConstant pc) {
@@ -322,7 +324,7 @@ public final class TypeConverter {
     }
 
 
-    public JTerm convertArrayReference(ArrayReference ar, ExecutionContext ec) {
+    public JTerm convertArrayReference(ArrayReference ar, @Nullable ExecutionContext ec) {
         final JTerm[] index = new JTerm[ar.getDimensionExpressions().size()];
         final JTerm t = convertToLogicElement(ar.getReferencePrefix(), ec);
         for (int i = 0; i < index.length; i++) {
@@ -350,7 +352,7 @@ public final class TypeConverter {
     }
 
 
-    public JTerm convertToLogicElement(ProgramElement pe, ExecutionContext ec) {
+    public JTerm convertToLogicElement(ProgramElement pe, @Nullable ExecutionContext ec) {
         if (pe instanceof ProgramConstant pc) {
             return tb.var(pc);
         } else if (pe instanceof LocationVariable lv) {
@@ -468,7 +470,7 @@ public final class TypeConverter {
         }
     }
 
-    public boolean isIntegerType(Type t2) {
+    public boolean isIntegerType(@Nullable Type t2) {
         return (t2 == PrimitiveType.JAVA_BYTE || t2 == PrimitiveType.JAVA_CHAR
                 || t2 == PrimitiveType.JAVA_INT || t2 == PrimitiveType.JAVA_LONG
                 || t2 == PrimitiveType.JAVA_SHORT || t2 == PrimitiveType.JAVA_BIGINT);
@@ -596,7 +598,7 @@ public final class TypeConverter {
     }
 
 
-    private Expression translateJavaCast(JTerm term, ExtList children) {
+    private @Nullable Expression translateJavaCast(JTerm term, ExtList children) {
         if (term.op() instanceof Function function) {
             if (function instanceof ParametricFunctionInstance pfi) {
                 ParametricFunctionDecl castFunction =
@@ -649,7 +651,7 @@ public final class TypeConverter {
     /**
      * These methods are taken from recoder (and modified)
      */
-    public boolean isWidening(PrimitiveType from, PrimitiveType to) {
+    public boolean isWidening(@Nullable PrimitiveType from, @Nullable PrimitiveType to) {
         // we do not handle null's
         if (from == null || to == null) {
             return false;
@@ -855,7 +857,7 @@ public final class TypeConverter {
     }
 
 
-    public boolean isNarrowing(PrimitiveType from, PrimitiveType to) {
+    public boolean isNarrowing(@Nullable PrimitiveType from, @Nullable PrimitiveType to) {
         // we do not handle null's
         if (from == null || to == null) {
             return false;
@@ -957,7 +959,7 @@ public final class TypeConverter {
     }
 
 
-    public boolean isNumericalType(Type t) {
+    public boolean isNumericalType(@Nullable Type t) {
         if (t instanceof KeYJavaType) {
             t = ((KeYJavaType) t).getJavaType();
         }
@@ -969,7 +971,7 @@ public final class TypeConverter {
     }
 
 
-    public boolean isIntegralType(Type t) {
+    public boolean isIntegralType(@Nullable Type t) {
         if (t instanceof KeYJavaType) {
             t = ((KeYJavaType) t).getJavaType();
         }
@@ -979,7 +981,7 @@ public final class TypeConverter {
     }
 
 
-    public boolean isReferenceType(Type t) {
+    public boolean isReferenceType(@Nullable Type t) {
         if (t instanceof KeYJavaType) {
             t = ((KeYJavaType) t).getJavaType();
         }
@@ -989,7 +991,7 @@ public final class TypeConverter {
     }
 
 
-    public boolean isNullType(Type t) {
+    public boolean isNullType(@Nullable Type t) {
         if (t instanceof KeYJavaType) {
             t = ((KeYJavaType) t).getJavaType();
         }
@@ -997,7 +999,7 @@ public final class TypeConverter {
     }
 
 
-    public boolean isBooleanType(Type t) {
+    public boolean isBooleanType(@Nullable Type t) {
         if (t instanceof KeYJavaType) {
             t = ((KeYJavaType) t).getJavaType();
         }

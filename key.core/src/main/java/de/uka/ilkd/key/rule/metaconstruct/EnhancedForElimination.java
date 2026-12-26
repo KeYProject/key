@@ -38,6 +38,9 @@ import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.Pair;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 import static de.uka.ilkd.key.java.ast.expression.BinaryAssignment.BinaryAssignmentKind.COPY;
 import static de.uka.ilkd.key.java.ast.expression.operator.LogicFunctionalOperator.LogicFunction.SeqConcat;
 import static de.uka.ilkd.key.java.ast.expression.operator.LogicFunctionalOperator.LogicFunction.SeqSingleton;
@@ -55,6 +58,7 @@ import static de.uka.ilkd.key.java.ast.expression.operator.LogicFunctionalOperat
  */
 
 @TransformerMeta(name = "#enhancedforElim")
+@NullMarked
 public class EnhancedForElimination extends ProgramTransformer {
 
     /**
@@ -95,7 +99,7 @@ public class EnhancedForElimination extends ProgramTransformer {
     /**
      * Execution context sv.
      */
-    private final ProgramSV execContextSV;
+    private final @Nullable ProgramSV execContextSV;
 
 
     /**
@@ -113,7 +117,7 @@ public class EnhancedForElimination extends ProgramTransformer {
      * @param execContextSV the execution context.
      * @param forStatement the enhanced for loop to eliminate.
      */
-    public EnhancedForElimination(ProgramSV execContextSV, EnhancedFor forStatement) {
+    public EnhancedForElimination(@Nullable ProgramSV execContextSV, EnhancedFor forStatement) {
         super("#enhancedforElim", forStatement);
         this.execContextSV = execContextSV;
     }
@@ -192,7 +196,7 @@ public class EnhancedForElimination extends ProgramTransformer {
      * @param services the services for lookups
      * @return true, if expression's type is a subtype of Iterable
      */
-    private boolean isArrayType(Expression expression, ExecutionContext execContext,
+    private boolean isArrayType(Expression expression, @Nullable ExecutionContext execContext,
             Services services) {
         return expression.getKeYJavaType(services, execContext).getSort() instanceof ArraySort;
     }
@@ -363,7 +367,7 @@ public class EnhancedForElimination extends ProgramTransformer {
      *
      * @return The updated {@link LoopSpecification}, or null if the supplied invariant is null.
      */
-    private LoopSpecification instantiateIndexValues(LoopSpecification rawInv,
+    private @Nullable LoopSpecification instantiateIndexValues(@Nullable LoopSpecification rawInv,
             ProgramVariable loopIdxVar, Optional<ProgramVariable> maybeValuesVar,
             Services services) {
         final TermBuilder tb = services.getTermBuilder();
@@ -420,7 +424,7 @@ public class EnhancedForElimination extends ProgramTransformer {
         private ProgramVariable valuesVariable;
         private StatementBlock head;
         private LoopStatement loop;
-        private final ExecutionContext execContext;
+        private final @Nullable ExecutionContext execContext;
         private ProgramElement transformationResult;
 
         public TransformationData(ExecutionContext execContext) {
@@ -443,7 +447,7 @@ public class EnhancedForElimination extends ProgramTransformer {
             return loop;
         }
 
-        public ExecutionContext execContext() {
+        public @Nullable ExecutionContext execContext() {
             return execContext;
         }
 

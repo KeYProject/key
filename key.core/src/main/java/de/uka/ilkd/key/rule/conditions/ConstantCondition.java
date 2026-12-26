@@ -15,12 +15,16 @@ import de.uka.ilkd.key.rule.inst.SVInstantiations;
 import org.key_project.logic.SyntaxElement;
 import org.key_project.logic.op.sv.SchemaVariable;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * This variable condition checks if an instantiation is a constant formula or term, i.e. its arity
  * is equal to zero.
  *
  * @author Michael Kirsten
  */
+@NullMarked
 public class ConstantCondition extends VariableConditionAdapter {
 
     private final JAbstractSortedOperator t;
@@ -32,7 +36,8 @@ public class ConstantCondition extends VariableConditionAdapter {
     }
 
     @Override
-    public boolean check(SchemaVariable var, SyntaxElement instCandidate, SVInstantiations instMap,
+    public boolean check(@Nullable SchemaVariable var, @Nullable SyntaxElement instCandidate,
+            SVInstantiations instMap,
             Services services) {
         if ((!(var instanceof TermSV) || var != this.t)
                 && (!(var instanceof FormulaSV) || var != this.t)) {

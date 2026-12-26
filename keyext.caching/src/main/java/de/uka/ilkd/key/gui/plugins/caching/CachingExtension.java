@@ -48,6 +48,8 @@ import org.key_project.prover.engine.impl.DefaultProver;
 import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -56,6 +58,7 @@ import org.slf4j.LoggerFactory;
  *
  * @author Arne Keller
  */
+@NullMarked
 @KeYGuiExtension.Info(name = "Proof Caching", optional = true,
     description = "Functionality related to reusing previous proof results in similar proofs",
     experimental = false)
@@ -70,7 +73,7 @@ public class CachingExtension
     /**
      * The mediator.
      */
-    private KeYMediator mediator;
+    private @Nullable KeYMediator mediator;
     /**
      * Whether to try to close the current proof (by caching) after a rule application.
      * Will be false when running certain macros, like the "close provable goals" macro.
@@ -81,9 +84,9 @@ public class CachingExtension
      * Proofs tracked for automatic reference search.
      */
     private final Set<Proof> trackedProofs = new HashSet<>();
-    private ReferenceSearchButton referenceSearchButton;
-    private CachingToggleAction toggleAction = null;
-    private CachingPruneHandler cachingPruneHandler = null;
+    private @Nullable ReferenceSearchButton referenceSearchButton;
+    private @Nullable CachingToggleAction toggleAction = null;
+    private @Nullable CachingPruneHandler cachingPruneHandler = null;
 
     private void initActions(MainWindow mainWindow) {
         if (toggleAction == null) {

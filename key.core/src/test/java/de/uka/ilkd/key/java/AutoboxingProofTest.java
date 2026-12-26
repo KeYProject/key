@@ -27,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * End-to-end proofs for boxing and unboxing in assignment contexts.
  */
+@SuppressWarnings("initialization.static.field.uninitialized")
 class AutoboxingProofTest {
 
     private static Configuration proofSettings;

@@ -19,12 +19,15 @@ import org.key_project.logic.Name;
 import org.key_project.logic.op.sv.SchemaVariable;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
+
 /**
  * Replaces a local variable declaration <code> #t #v[]; </code> with <code>#t[] #v;</code>
  *
  * @author N/A
  */
 @TransformerMeta(name = "#arrayPostDeclaration")
+@NullMarked
 public class ArrayPostDecl extends ProgramTransformer {
 
     public ArrayPostDecl(SchemaVariable sv) {

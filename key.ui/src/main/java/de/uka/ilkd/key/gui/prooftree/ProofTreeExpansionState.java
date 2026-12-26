@@ -21,6 +21,7 @@ import javax.swing.tree.TreePath;
 import de.uka.ilkd.key.settings.ProofIndependentSettings;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 
 /**
  * Cache/Access JTree's expansion state. The interface of JTree to access the expanded paths is
@@ -87,6 +88,7 @@ import org.jspecify.annotations.NonNull;
  * @author Wolfram Pfeifer: optimized, migrated from older Java version, renamed, and tailored to
  *         ProofTreeView, removed unnecessary serialization stuff and unused code
  */
+@NullMarked
 class ProofTreeExpansionState extends AbstractSet<TreePath> {
 
     /** the JTree of the ProofTreeView */

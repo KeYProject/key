@@ -13,10 +13,14 @@ import org.key_project.logic.op.sv.SchemaVariable;
 import org.key_project.prover.rules.VariableCondition;
 import org.key_project.prover.rules.instantiation.MatchResultInfo;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * The variable condition adapter can be used by variable conditions which can either fail or be
  * successful, but which do not create a constraint.
  */
+@NullMarked
 public abstract class VariableConditionAdapter implements VariableCondition {
 
     /**
@@ -28,13 +32,14 @@ public abstract class VariableConditionAdapter implements VariableCondition {
      * @param services the program information object
      * @return true iff condition is fulfilled
      */
-    public abstract boolean check(SchemaVariable var, SyntaxElement instCandidate,
+    public abstract boolean check(@Nullable SchemaVariable var,
+            @Nullable SyntaxElement instCandidate,
             SVInstantiations instMap, Services services);
 
 
 
-    public final MatchResultInfo check(SchemaVariable var,
-            SyntaxElement instCandidate,
+    public final @Nullable MatchResultInfo check(@Nullable SchemaVariable var,
+            @Nullable SyntaxElement instCandidate,
             MatchResultInfo mc, LogicServices services) {
         return check(var, instCandidate, (SVInstantiations) mc.getInstantiations(),
             (Services) services) ? mc : null;

@@ -19,9 +19,13 @@ import de.uka.ilkd.key.speclang.HeapContext;
 
 import org.key_project.util.collection.ImmutableSet;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Interactive completion of {@link BlockContractInternalBuiltInRuleApp}.
  */
+@NullMarked
 public class BlockContractInternalCompletion implements InteractiveRuleApplicationCompletion {
 
     private final MainWindow mainWindow;
@@ -31,7 +35,7 @@ public class BlockContractInternalCompletion implements InteractiveRuleApplicati
     }
 
     @Override
-    public IBuiltInRuleApp complete(final IBuiltInRuleApp application, final Goal goal,
+    public @Nullable IBuiltInRuleApp complete(final IBuiltInRuleApp application, final Goal goal,
             final boolean force) {
         BlockContractInternalBuiltInRuleApp<?> result =
             (BlockContractInternalBuiltInRuleApp<?>) application;

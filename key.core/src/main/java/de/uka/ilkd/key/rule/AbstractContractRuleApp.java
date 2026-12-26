@@ -40,7 +40,7 @@ public abstract class AbstractContractRuleApp<T extends BuiltInRule>
         this.instantiation = contract;
     }
 
-    public Contract getInstantiation() {
+    public @Nullable Contract getInstantiation() {
         return instantiation;
     }
 
@@ -76,5 +76,5 @@ public abstract class AbstractContractRuleApp<T extends BuiltInRule>
         return super.complete() && pio != null && instantiation != null;
     }
 
-    public abstract IObserverFunction getObserverFunction(Services services);
+    public abstract @Nullable IObserverFunction getObserverFunction(Services services);
 }

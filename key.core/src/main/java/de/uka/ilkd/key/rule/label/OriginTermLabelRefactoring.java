@@ -28,6 +28,9 @@ import org.key_project.prover.rules.Rule;
 import org.key_project.prover.sequent.PosInOccurrence;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Refactoring for {@link OriginTermLabel}s.
  *
@@ -35,18 +38,19 @@ import org.key_project.util.collection.ImmutableList;
  *
  * @author lanzinger
  */
+@NullMarked
 public class OriginTermLabelRefactoring implements TermLabelRefactoring {
 
     @Override
-    public ImmutableList<Name> getSupportedRuleNames() {
+    public @Nullable ImmutableList<Name> getSupportedRuleNames() {
         return null;
     }
 
     @Override
     public RefactoringScope defineRefactoringScope(TermLabelState state, Services services,
-            PosInOccurrence applicationPosInOccurrence,
-            JTerm applicationTerm, Rule rule, Goal goal,
-            Object hint, JTerm tacletTerm) {
+            @Nullable PosInOccurrence applicationPosInOccurrence,
+            @Nullable JTerm applicationTerm, Rule rule, Goal goal,
+            @Nullable Object hint, @Nullable JTerm tacletTerm) {
         if (rule instanceof BuiltInRule
                 && !TermLabelRefactoring.shouldRefactorOnBuiltInRule(rule, goal, hint)) {
             return RefactoringScope.NONE;
@@ -59,8 +63,9 @@ public class OriginTermLabelRefactoring implements TermLabelRefactoring {
 
     @Override
     public void refactorLabels(TermLabelState state, Services services,
-            PosInOccurrence applicationPosInOccurrence, JTerm applicationTerm, Rule rule, Goal goal,
-            Object hint, JTerm tacletTerm, JTerm term, LabelCollection labels) {
+            @Nullable PosInOccurrence applicationPosInOccurrence,
+            @Nullable JTerm applicationTerm, Rule rule, Goal goal,
+            @Nullable Object hint, @Nullable JTerm tacletTerm, JTerm term, LabelCollection labels) {
         if (services.getProof() == null) {
             return;
         }
@@ -134,7 +139,7 @@ public class OriginTermLabelRefactoring implements TermLabelRefactoring {
      * @return the origins of {@code term} (including its own label) and of all its
      *         subterms; the returned set is unmodifiable and shared, do not mutate
      */
-    @SuppressWarnings("unchecked")
+    @SuppressWarnings({ "argument.type.incompatible", "unchecked" })
     private Set<Origin> collectSubtermOrigins(JTerm term, Map<JTerm, Set<Origin>> originsCache) {
         Set<Origin> cached = originsCache.get(term);
         if (cached != null) {
