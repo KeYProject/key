@@ -1181,6 +1181,24 @@ public abstract class TacletApp implements ITacletApp {
 
     protected abstract Set<QuantifiableVariable> contextVars(SchemaVariable sv);
 
+    @FunctionalInterface
+    interface PrefixLookup {
+        org.key_project.prover.rules.@Nullable TacletPrefix get(SchemaVariable sv);
+    }
+
+    static TacletPrefix requirePrefix(PrefixLookup lookup, SchemaVariable sv) {
+        final var prefix = lookup.get(sv);
+        if (prefix == null) {
+            throw new NullPointerException("taclet has no prefix for schema variable " + sv);
+        }
+        return (TacletPrefix) prefix;
+    }
+
+    static TacletPrefix requirePrefix(org.key_project.prover.rules.Taclet taclet,
+            SchemaVariable sv) {
+        return requirePrefix(taclet::getPrefix, sv);
+    }
+
     /**
      * creates a new variable namespace by adding names of the instantiations of the schema
      * variables in the context of the given schema variable and (if the ITacletApp's prefix has the
@@ -1193,8 +1211,7 @@ public abstract class TacletApp implements ITacletApp {
     public Namespace<QuantifiableVariable> extendVarNamespaceForSV(
             Namespace<QuantifiableVariable> var_ns, SchemaVariable sv) {
         Namespace<QuantifiableVariable> ns = new Namespace<>(var_ns);
-        final TacletPrefix tacletPrefix = (TacletPrefix) Objects.requireNonNull(
-            taclet().getPrefix(sv), "taclet has no prefix for schema variable " + sv);
+        final TacletPrefix tacletPrefix = requirePrefix(taclet(), sv);
         for (final var schemaVariable : tacletPrefix.prefix()) {
             if (instantiations().getInstantiation(schemaVariable) instanceof JTerm term &&
                     term.op() instanceof LogicVariable lv) {
@@ -1248,8 +1265,7 @@ public abstract class TacletApp implements ITacletApp {
     public @Nullable SchemaVariable varSVNameConflict() {
         for (final SchemaVariable sv : uninstantiatedVars()) {
             if (sv instanceof TermSV || sv instanceof FormulaSV) {
-                final TacletPrefix prefix = (TacletPrefix) Objects.requireNonNull(
-                    taclet().getPrefix(sv), "taclet has no prefix for schema variable " + sv);
+                final TacletPrefix prefix = requirePrefix(taclet(), sv);
                 HashSet<Name> names = new LinkedHashSet<>();
                 if (prefix.context()) {
                     for (QuantifiableVariable quantifiableVariable : contextVars(sv)) {
@@ -1359,8 +1375,7 @@ public abstract class TacletApp implements ITacletApp {
                 continue;
             }
 
-            final var prefix = Objects.requireNonNull(taclet.getPrefix(sv),
-                "taclet has no prefix for schema variable " + sv);
+            final var prefix = requirePrefix(taclet, sv);
 
             if (pos == null && prefix.context()) {
                 continue;

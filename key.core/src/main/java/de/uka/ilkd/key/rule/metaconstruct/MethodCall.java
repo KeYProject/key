@@ -238,7 +238,10 @@ public final class MethodCall extends ProgramTransformer {
             result = mr.method(services, prefixType,
                 mr.getMethodSignature(services, execContext), prefixType);
         }
-        return Objects.requireNonNull(result, "no implementation of " + mr);
+        if (result == null) {
+            throw new NullPointerException("no implementation of " + mr);
+        }
+        return result;
     }
 
     /**
@@ -382,7 +385,10 @@ public final class MethodCall extends ProgramTransformer {
                 result = makeIfCascade(imps, services);
             }
         }
-        return Objects.requireNonNull(result, "no implementation to dispatch to for " + methRef);
+        if (result == null) {
+            throw new NullPointerException("no implementation to dispatch to for " + methRef);
+        }
+        return result;
     }
 
     // ***************** Dynamic Binding Construction Utilities ***************

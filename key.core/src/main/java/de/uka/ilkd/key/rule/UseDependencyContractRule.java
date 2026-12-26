@@ -465,12 +465,12 @@ public final class UseDependencyContractRule implements BuiltInRule, ComplexJust
             return false;
         }
         // there must be contracts for the observer
-        final KeYJavaType kjt = Objects.requireNonNull(
-            target.isStatic() ? target.getContainerType()
-                    : services.getJavaInfo().getKeYJavaType(
-                        focus.sub(target.getHeapCount(services) * target.getStateCount()).sort()),
-            "could not determine receiver type for " + focus);
-        assert kjt != null : "could not determine receiver type for " + focus;
+        final KeYJavaType kjt = target.isStatic() ? target.getContainerType()
+                : services.getJavaInfo().getKeYJavaType(
+                    focus.sub(target.getHeapCount(services) * target.getStateCount()).sort());
+        if (kjt == null) {
+            throw new NullPointerException("could not determine receiver type for " + focus);
+        }
         if (kjt.getSort() instanceof NullSort) {
             return false;
         }

@@ -199,9 +199,10 @@ public final class TypeConverter {
 
         AbstractLDT responsibleLDT = getResponsibleLDT(op, subs, services, ec);
         if (responsibleLDT != null) {
-            final Function fieldSymbol = Objects.requireNonNull(
-                getFunctionFor(responsibleLDT, op, ec),
-                "no function symbol for operator " + op);
+            final Function fieldSymbol = getFunctionFor(responsibleLDT, op, ec);
+            if (fieldSymbol == null) {
+                throw new NullPointerException("no function symbol for operator " + op);
+            }
             return tb.func(fieldSymbol, subs);
         } else if (op instanceof BinaryOperator bo
                 && bo.getKind() == BinaryOperatorKind.EQUALS) {
