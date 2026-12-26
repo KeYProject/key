@@ -137,17 +137,17 @@ public class JavaParserFactory {
             // supported) #name(...) meta-construct statements; everything else starting with '#'
             // is parsed as an ordinary method call and resolved as a schema variable.
             config.setKeyMetaConstructNames(ProgramTransformerRegistry.names());
+            config.setLanguageLevel(ParserConfiguration.LanguageLevel.RAW);
+            config.getProcessors().add(() -> new Processor() {
+                @Override
+                public void postProcess(ParseResult<? extends Node> result,
+                        ParserConfiguration configuration) {
+                    var pp = new Java10PostProcessor();
+                    pp.postProcess(result, configuration);
+                }
+            });
+            config.setSymbolResolver(getSymbolSolver());
         }
-        config.setLanguageLevel(ParserConfiguration.LanguageLevel.RAW);
-        config.getProcessors().add(() -> new Processor() {
-            @Override
-            public void postProcess(ParseResult<? extends Node> result,
-                    ParserConfiguration configuration) {
-                var pp = new Java10PostProcessor();
-                pp.postProcess(result, configuration);
-            }
-        });
-        config.setSymbolResolver(getSymbolSolver());
         return config;
     }
 
