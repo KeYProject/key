@@ -62,6 +62,8 @@ ADD_ANNOTATION : '\\addAnnotation';
 REMOVE_ANNOTATION : '\\removeAnnotation';
 // label occurs again for character `!'
 NOTFREEIN : '\\notFreeIn';
+ISBINDINGEXPR : '\\isBindingExpr';
+PATTERN_INSTANCEOF : '\\isPatternInstanceof';
 STATIC : '\\static';
 STATICMETHODREFERENCE : '\\staticMethodReference';
 MAXEXPANDMETHOD : '\\mayExpandMethod';

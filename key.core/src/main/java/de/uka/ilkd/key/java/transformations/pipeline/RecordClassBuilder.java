@@ -76,6 +76,9 @@ public class RecordClassBuilder extends JavaTransformerAbstract {
                 MethodDeclaration getter = JavaTransformer.implicitlyDeclared(accessor(parameter));
                 clazz.addMember(getter);
                 addGenerated(getter);
+                getter.setData(GENERATED_ACCESSOR, Boolean.TRUE);
+                // only generated accessors are guaranteed not to throw; record patterns over a
+                // record with an explicit accessor need MatchException handling and are rejected.
             }
         }
 
@@ -201,7 +204,8 @@ public class RecordClassBuilder extends JavaTransformerAbstract {
      * 8.10.3): public, with the name and the declared type of the component, the annotations of
      * the component that apply to methods or types, and a body that returns the component field.
      * It is also final, as every method of a record class (JLS 8.10, 8.4.3.3), and it has the JML
-     * modifiers of the component.
+     * modifiers of the component. Since the accessor only reads the component field, it is
+     * specified as JML pure.
      *
      * @param component the record component
      * @return the accessor method, not yet a member of a type
@@ -211,6 +215,7 @@ public class RecordClassBuilder extends JavaTransformerAbstract {
             declaredType(component), component.getNameAsString());
         accessor.addModifier(PUBLIC);
         accessor.getModifiers().add(JavaTransformer.addedByKey(new Modifier(FINAL)));
+        accessor.addModifier(JML_PURE);
         accessor.setAnnotations(propagatedAnnotations(component, ElementType.METHOD));
         for (var modifier : component.getModifiers()) {
             if (modifier.getKeyword() instanceof JmlDocModifier) {

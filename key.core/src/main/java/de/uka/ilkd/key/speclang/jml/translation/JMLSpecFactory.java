@@ -16,8 +16,11 @@ import de.uka.ilkd.key.java.ast.declaration.LocalVariableDeclaration;
 import de.uka.ilkd.key.java.ast.declaration.ModifierKind;
 import de.uka.ilkd.key.java.ast.declaration.ParameterDeclaration;
 import de.uka.ilkd.key.java.ast.declaration.VariableSpecification;
+import de.uka.ilkd.key.java.ast.expression.Expression;
 import de.uka.ilkd.key.java.ast.reference.TypeRef;
 import de.uka.ilkd.key.java.ast.statement.*;
+import de.uka.ilkd.key.java.visitor.BindingVariableVisitor;
+import de.uka.ilkd.key.java.visitor.OuterBreakContinueAndReturnCollector;
 import de.uka.ilkd.key.ldt.HeapLDT;
 import de.uka.ilkd.key.ldt.HeapLDT.SplitFieldName;
 import de.uka.ilkd.key.ldt.JavaDLTheory;
@@ -30,6 +33,7 @@ import de.uka.ilkd.key.logic.label.ParameterlessTermLabel;
 import de.uka.ilkd.key.logic.op.*;
 import de.uka.ilkd.key.nparser.KeyAst;
 import de.uka.ilkd.key.proof.mgt.SpecificationRepository;
+import de.uka.ilkd.key.rule.conditions.AlwaysAbnormallyTerminatingAnalysis;
 import de.uka.ilkd.key.rule.merge.MergeProcedure;
 import de.uka.ilkd.key.rule.merge.procedures.MergeByIfThenElse;
 import de.uka.ilkd.key.rule.merge.procedures.MergeWithPredicateAbstraction;
@@ -1725,12 +1729,69 @@ public class JMLSpecFactory {
                     result =
                         result.prepend((LocationVariable) variables.get(j).getProgramVariable());
                 }
+            } else if (s instanceof While w) {
+                final ImmutableList<LocationVariable> visibleInBody =
+                    collectLocalVariablesVisibleTo(statement, asContainer(w.getBody()));
+                if (visibleInBody != null) {
+                    result = result.prepend(visibleInBody);
+                    result = result.prepend(collectPatternVariables(true, w.getGuardExpression()));
+                    return result;
+                }
+                result = result.prepend(afterLoopVariables(w));
+            } else if (s instanceof For f) {
+                final ImmutableList<LocationVariable> visibleInBody =
+                    collectLocalVariablesVisibleTo(statement, asContainer(f.getBody()));
+                if (visibleInBody != null) {
+                    result = result.prepend(visibleInBody);
+                    result = result.prepend(collectPatternVariables(true, f.getGuardExpression()));
+                    return result;
+                }
+                result = result.prepend(afterLoopVariables(f));
+            } else if (s instanceof Do d) {
+                final ImmutableList<LocationVariable> visibleInBody =
+                    collectLocalVariablesVisibleTo(statement, asContainer(d.getBody()));
+                if (visibleInBody != null) {
+                    return result.prepend(visibleInBody);
+                }
+                result = result.prepend(afterLoopVariables(d));
             } else if (s instanceof StatementContainer) {
                 final ImmutableList<LocationVariable> visibleLocalVariables =
                     collectLocalVariablesVisibleTo(statement, (StatementContainer) s);
                 if (visibleLocalVariables != null) {
                     result = result.prepend(visibleLocalVariables);
                     return result;
+                }
+            } else if (s instanceof If ifStmt) {
+                final var condition = ifStmt.getExpression();
+
+                final ImmutableList<LocationVariable> visibleInThen =
+                    collectLocalVariablesVisibleTo(statement, ifStmt.getBranchAt(0));
+                if (visibleInThen != null) {
+                    result = result.prepend(visibleInThen);
+                    result = result.prepend(collectPatternVariables(true, condition));
+                    return result;
+                }
+
+                if (ifStmt.getBranchCount() == 2) { // also consider else-branch
+                    final ImmutableList<LocationVariable> visibleInElse =
+                        collectLocalVariablesVisibleTo(statement, ifStmt.getBranchAt(1));
+                    if (visibleInElse != null) {
+                        result = result.prepend(visibleInElse);
+                        result = result.prepend(collectPatternVariables(false, condition));
+                        return result;
+                    }
+                }
+
+                // JLS 6.3.2.2: if the then branch cannot complete normally, the continuation is
+                // only reachable when the condition was false, so variables introduced by the
+                // condition when false are definitely matched there.
+                var abrupt = new AlwaysAbnormallyTerminatingAnalysis(services);
+                if (abrupt.isAlwaysAbnormallyTerminating(ifStmt.getThen().getBody())) {
+                    result = result.prepend(collectPatternVariables(false, condition));
+                }
+                if (ifStmt.getBranchCount() == 2
+                        && abrupt.isAlwaysAbnormallyTerminating(ifStmt.getElse().getBody())) {
+                    result = result.prepend(collectPatternVariables(true, condition));
                 }
             } else if (s instanceof BranchStatement branch) {
                 final int branchCount = branch.getBranchCount();
@@ -1909,7 +1970,7 @@ public class JMLSpecFactory {
     public FunctionalOperationContract initiallyClauseToContract(InitiallyClause ini,
             IProgramMethod pm) throws SLTranslationException {
         final ImmutableList<JMLModifier> modifiers =
-            ImmutableList.<JMLModifier>singleton(JMLModifier.PRIVATE);
+            ImmutableList.singleton(JMLModifier.PRIVATE);
         final TextualJMLSpecCase specCase = new TextualJMLSpecCase(modifiers, Behavior.NONE);
         specCase.addName(ini.getName());
         for (LabeledParserRuleContext context : createPrecond(pm, ini.getOriginalSpec())) {
@@ -1952,4 +2013,62 @@ public class JMLSpecFactory {
         }
         return res;
     }
+
+
+    private ImmutableList<LocationVariable> collectPatternVariables(boolean b,
+            Expression condition) {
+        var v = BindingVariableVisitor.analyze(condition);
+        return ImmutableList.fromList(b ? v.whenTrue().keySet() : v.whenFalse().keySet());
+    }
+
+    private ImmutableList<LocationVariable> afterLoopVariables(LoopStatement loop) {
+        if (hasUnlabeledBreak(loop.getBody())) {
+            return ImmutableList.nil();
+        }
+        var bindings = BindingVariableVisitor.analyze(loop.getGuardExpression()).whenFalse();
+        if (bindings.isEmpty()) {
+            return ImmutableList.nil();
+        }
+        if (loop instanceof For forLoop
+                && afterBindingsUseForInitVariables(forLoop, bindings)) {
+            return ImmutableList.nil();
+        }
+        return ImmutableList.fromList(bindings.keySet());
+    }
+
+    private boolean afterBindingsUseForInitVariables(For loop,
+            Map<LocationVariable, Expression> bindings) {
+        var initVariables = new java.util.LinkedHashSet<LocationVariable>();
+        var initializers = loop.getInitializers();
+        if (initializers != null) {
+            for (var init : initializers) {
+                if (init instanceof LocalVariableDeclaration declaration) {
+                    for (var specification : declaration.getVariables()) {
+                        initVariables.add(
+                            (LocationVariable) specification.getProgramVariable());
+                    }
+                }
+            }
+        }
+        for (Expression expression : bindings.values()) {
+            for (LocationVariable read : MiscTools.getLocalIns(expression, services)) {
+                if (initVariables.contains(read)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static StatementContainer asContainer(Statement body) {
+        return body instanceof StatementContainer container ? container : new StatementBlock(body);
+    }
+
+    private boolean hasUnlabeledBreak(Statement body) {
+        var collector = new OuterBreakContinueAndReturnCollector(body, List.of(), services);
+        collector.collect();
+        return collector.getBreaks().stream().anyMatch(b -> b.getLabel() == null);
+    }
+
+
 }

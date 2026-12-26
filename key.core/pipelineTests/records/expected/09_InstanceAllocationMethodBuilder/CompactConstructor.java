@@ -5,7 +5,7 @@ final class Mapping extends Record {
     private final String from;
 
     @javax.annotation.processing.Generated("RecordClassBuilder")
-    public final String from() {
+    public final /*@ pure */ String from() {
         return from;
     }
 
@@ -13,7 +13,7 @@ final class Mapping extends Record {
     private final String to;
 
     @javax.annotation.processing.Generated("RecordClassBuilder")
-    public final String to() {
+    public final /*@ pure */ String to() {
         return to;
     }
 
@@ -23,9 +23,9 @@ final class Mapping extends Record {
             from = "abc";
             to = "def";
         }
-        //Created by RecordClassBuilder.java:242
+        //Created by RecordClassBuilder.java:247
         this.from = from;
-        //Created by RecordClassBuilder.java:242
+        //Created by RecordClassBuilder.java:247
         this.to = to;
     }
 
