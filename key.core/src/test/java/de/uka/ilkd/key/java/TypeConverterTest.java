@@ -16,7 +16,12 @@ import de.uka.ilkd.key.java.ast.expression.literal.BooleanLiteral;
 import de.uka.ilkd.key.java.ast.expression.literal.CharLiteral;
 import de.uka.ilkd.key.java.ast.expression.literal.IntLiteral;
 import de.uka.ilkd.key.java.ast.expression.literal.LongLiteral;
+import de.uka.ilkd.key.java.ast.expression.operator.BinaryOperator;
+import de.uka.ilkd.key.java.ast.expression.operator.BinaryOperatorKind;
 import de.uka.ilkd.key.java.ast.expression.operator.Conditional;
+import de.uka.ilkd.key.java.ast.expression.operator.UnaryOperator;
+import de.uka.ilkd.key.java.ast.expression.operator.UnaryOperatorKind;
+import de.uka.ilkd.key.java.ast.reference.ArrayReference;
 import de.uka.ilkd.key.java.ast.reference.TypeRef;
 import de.uka.ilkd.key.logic.ProgramElementName;
 import de.uka.ilkd.key.logic.op.LocationVariable;
@@ -28,6 +33,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -192,5 +198,47 @@ class TypeConverterTest {
         assertEquals(PrimitiveType.JAVA_INT, conditionalType(c, i));
         assertEquals(PrimitiveType.JAVA_SHORT, conditionalType(
             variable("b", PrimitiveType.JAVA_BYTE), variable("s", PrimitiveType.JAVA_SHORT)));
+    }
+
+    @Test
+    void arithmeticConditionalResolvesWithoutExecutionContext() {
+        Expression sum = new BinaryOperator(BinaryOperatorKind.PLUS,
+            variable("a", PrimitiveType.JAVA_INT), variable("b", PrimitiveType.JAVA_INT));
+        assertEquals(PrimitiveType.JAVA_INT,
+            conditionalType(sum, variable("c", PrimitiveType.JAVA_INT)));
+    }
+
+    @Test
+    void unaryArithmeticResolvesWithoutExecutionContext() {
+        Expression negative = new UnaryOperator(UnaryOperatorKind.NEGATIVE,
+            variable("a", PrimitiveType.JAVA_INT));
+        assertEquals(PrimitiveType.JAVA_INT,
+            conditionalType(negative, variable("c", PrimitiveType.JAVA_INT)));
+    }
+
+    @Test
+    void convertOperatorWithoutExecutionContext() {
+        Expression equality = new BinaryOperator(BinaryOperatorKind.EQUALS,
+            variable("a", PrimitiveType.JAVA_INT), variable("b", PrimitiveType.JAVA_INT));
+        assertNotNull(converter.convertToLogicElement(equality));
+    }
+
+    @Test
+    void convertLdtOperatorWithoutExecutionContext() {
+        Expression sum = new BinaryOperator(BinaryOperatorKind.PLUS,
+            variable("a", PrimitiveType.JAVA_FLOAT), variable("b", PrimitiveType.JAVA_FLOAT));
+        assertNotNull(converter.convertToLogicElement(sum));
+    }
+
+    @Test
+    void arrayReferenceResolvesBaseTypeWithoutExecutionContext() {
+        var arrayType = Objects.requireNonNull(
+            environment.getJavaInfo().getKeYJavaType("[I"), "array type");
+        var arrayVariable = new LocationVariable(new ProgramElementName("arr"),
+            new TypeRef(arrayType));
+        var reference = new ArrayReference(arrayVariable, new Expression[] { new IntLiteral(0) });
+        var result = Objects.requireNonNull(
+            reference.getKeYJavaType(environment.getServices(), null), "array base type");
+        assertEquals(PrimitiveType.JAVA_INT, result.getJavaType());
     }
 }

@@ -132,11 +132,11 @@ public class VariableReference extends JavaNonTerminalProgramElement
      * @param ec
      *        the execution context (may be {@code null}; variables with declared types resolve
      *        their own type without a context)
-     * @return the KeY java type
+     * @return the KeY java type, or {@code null} for variables without a resolved type
      */
-    public KeYJavaType getKeYJavaType(Services javaServ,
+    public @Nullable KeYJavaType getKeYJavaType(Services javaServ,
             @Nullable ExecutionContext ec) {
-        return Objects.requireNonNull(getKeYJavaType(), "variable has no KeYJavaType");
+        return getKeYJavaType();
     }
 
     public @Nullable KeYJavaType getKeYJavaType(Services javaServ) {

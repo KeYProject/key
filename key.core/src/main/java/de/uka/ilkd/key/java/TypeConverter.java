@@ -200,8 +200,7 @@ public final class TypeConverter {
         AbstractLDT responsibleLDT = getResponsibleLDT(op, subs, services, ec);
         if (responsibleLDT != null) {
             final Function fieldSymbol = Objects.requireNonNull(
-                responsibleLDT.getFunctionFor(op, services, Objects.requireNonNull(ec,
-                    "no execution context for operator " + op)),
+                getFunctionFor(responsibleLDT, op, ec),
                 "no function symbol for operator " + op);
             return tb.func(fieldSymbol, subs);
         } else if (op instanceof BinaryOperator bo
@@ -1149,18 +1148,33 @@ public final class TypeConverter {
 
     private @Nullable AbstractLDT getResponsibleLDT(Operator op, JTerm[] subs,
             Services services, @Nullable ExecutionContext ec) {
-        final ExecutionContext context = Objects.requireNonNull(ec,
-            "no execution context to find responsible theory for " + op);
         for (LDT ldt : LDTs.values()) {
-            if (ldt.isResponsible(op, subs, services, context)) {
+            if (isResponsible(ldt, op, subs, ec)) {
                 return ldt;
             }
         }
         for (ParametricLDT ldt : PLDTs.values()) {
-            if (ldt.isResponsible(op, subs, services, context)) {
+            if (isResponsible(ldt, op, subs, ec)) {
                 return ldt;
             }
         }
         return null;
+    }
+
+    /*
+     * The LDT contracts predate the JSpecify nullness migration and may receive a missing
+     * execution context from the context-free conversion entry points. The implementations only
+     * consult the context for context-dependent operators and accept null otherwise.
+     */
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+    private boolean isResponsible(AbstractLDT ldt, Operator op, JTerm[] subs,
+            @Nullable ExecutionContext ec) {
+        return ldt.isResponsible(op, subs, services, ec);
+    }
+
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+    private @Nullable Function getFunctionFor(AbstractLDT ldt, Operator op,
+            @Nullable ExecutionContext ec) {
+        return ldt.getFunctionFor(op, services, ec);
     }
 }

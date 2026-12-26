@@ -1351,10 +1351,9 @@ public abstract class ProgramSVSort extends SortImpl {
         return null;
     }
 
-    static KeYJavaType getKeYJavaType(ProgramElement pe, @Nullable ExecutionContext ec,
+    static @Nullable KeYJavaType getKeYJavaType(ProgramElement pe, @Nullable ExecutionContext ec,
             Services services) {
-        return services.getTypeConverter().getKeYJavaType((Expression) pe,
-            java.util.Objects.requireNonNull(ec));
+        return services.getTypeConverter().getKeYJavaType((Expression) pe, ec);
     }
 
     static boolean implicit(ProgramElement pe) {
