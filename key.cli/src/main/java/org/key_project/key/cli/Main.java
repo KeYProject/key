@@ -32,7 +32,8 @@ import picocli.CommandLine.Spec;
  * {@code ~/.key} when requested otherwise. The pre-scan runs before any KeY class is loaded.
  */
 @Command(name = "key-cli",
-    description = "Headless command-line interface for KeY.",
+    description = "Headless command-line interface for KeY: prove JML contracts, list "
+        + "contracts, execute proof scripts, and replay saved proofs without a GUI.",
     mixinStandardHelpOptions = true,
     subcommands = { ProveCommand.class, ListCommand.class, ReplayCommand.class,
         ScriptCommand.class })

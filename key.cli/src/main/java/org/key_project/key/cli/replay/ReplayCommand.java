@@ -69,7 +69,8 @@ public final class ReplayCommand implements Callable<Integer> {
 
     @Option(names = "--contract", paramLabel = "<NAME>",
         description = "Only accept the proof if its obligation has exactly this canonical "
-            + "contract name (§4.2); a mismatch is reported as incompatible.")
+            + "contract name (for example C[C::one()].JML normal_behavior operation "
+            + "contract.0); a mismatch is reported as incompatible.")
     @org.jspecify.annotations.Nullable
     private String contract;
 

@@ -72,7 +72,12 @@ import picocli.CommandLine.Spec;
  * {@link org.key_project.key.cli.Main}'s pre-scan.
  */
 @Command(name = "script",
-    description = "Execute a §7.1 proof script against one obligation of a KeY problem file.",
+    description = "Execute a line-oriented KeY proof script against one obligation of a KeY "
+        + "problem file. Script commands: proceed (one automatic proof step), apply <rule> "
+        + "[at <position-path>] [for <term>] (apply a named rule), auto [<limit>] (run the "
+        + "automatic strategy), assert-closed (require a closed proof), print-open-goals "
+        + "(print the current open goals). Prints SCRIPT OK/FAIL lines, SCRIPT FINAL "
+        + "closed|open <n>, and one KEY_RESULT JSON line.",
     mixinStandardHelpOptions = true)
 public final class ScriptCommand implements Callable<Integer> {
 
@@ -86,7 +91,9 @@ public final class ScriptCommand implements Callable<Integer> {
     private Path loadFile;
 
     @Parameters(index = "1", paramLabel = "<script-file>",
-        description = "The line-oriented §7.1 script file to execute (UTF-8).")
+        description = "The UTF-8 script file to execute: one command per line (proceed, apply, "
+            + "auto, assert-closed, print-open-goals); blank lines and lines starting with # "
+            + "are ignored.")
     @SuppressWarnings("initialization.field.uninitialized")
     private Path scriptFile;
 
@@ -102,15 +109,21 @@ public final class ScriptCommand implements Callable<Integer> {
     private List<String> chooseContract = List.of();
 
     @Option(names = "--settings-file", paramLabel = "<PATH>",
-        description = "A §5.2 settings file (flat JSON) whose strategy choices are applied for "
-            + "the run, with --strategy-option taking precedence per key.")
+        description = "A flat JSON settings file mapping strategy keys to choice values of the "
+            + "form <category>:<choice>, for example "
+            + "{\"intRules\":\"intRules:javaSemantics\"}. Valid keys: intRules, "
+            + "integerSimplificationRules, javaLoopTreatment, assertions, runtimeExceptions, "
+            + "bigint, programRules, methodExpansion, Strings, sequences, reach, permissions. "
+            + "--strategy-option takes precedence per key.")
     @Nullable
     private Path settingsFile;
 
     @Option(names = "--strategy-option", paramLabel = "<KEY>=<VALUE>",
-        description = "Set a single strategy choice (§5.2 vocabulary), repeatable. An option "
-            + "overrides --settings-file for its key, which overrides the load-file \\settings "
-            + "and KeY defaults.")
+        description = "Set one strategy choice as <KEY>=<VALUE>, repeatable, where KEY is a "
+            + "strategy key and VALUE is a <category>:<choice> value such as "
+            + "intRules:javaSemantics; the valid keys and values are the same as for "
+            + "--settings-file. An option overrides --settings-file for its key, which "
+            + "overrides the load-file \\settings and KeY defaults.")
     private List<String> strategyOption = List.of();
 
     private final ResultRecordWriter resultWriter = new ResultRecordWriter();

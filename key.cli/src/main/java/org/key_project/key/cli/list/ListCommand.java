@@ -34,7 +34,8 @@ import picocli.CommandLine.Spec;
  */
 @Command(name = "list",
     description = "List the contracts of the given KeY problem file(s), one tab-separated line "
-        + "'<IDX>\t<target>\t<NAME>' per contract in stable order.",
+        + "'<IDX>\t<target>\t<NAME>' per contract in stable order; prints no KEY_RESULT line "
+        + "and exits 0 on success.",
     mixinStandardHelpOptions = true)
 public final class ListCommand implements Callable<Integer> {
 

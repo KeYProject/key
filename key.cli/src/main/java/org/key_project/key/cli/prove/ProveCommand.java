@@ -88,7 +88,10 @@ import picocli.CommandLine.Spec;
  * remaining contracts are not proven. A run that selects no contract at all is an input error,
  * since §1 reserves exit {@code 0} for a run with at least one contract, all closed.
  */
-@Command(name = "prove", description = "Prove the contracts of the given KeY problem file(s).",
+@Command(name = "prove",
+    description = "Prove the contracts of the given KeY problem file(s). Prints one KEY_RESULT "
+        + "JSON line per contract on stdout; exits 0 when all selected contracts are closed, 1 "
+        + "when one is open, 2 on timeout, 3 on input error, and 4 on internal error.",
     mixinStandardHelpOptions = true)
 public final class ProveCommand implements Callable<Integer> {
 
@@ -110,35 +113,42 @@ public final class ProveCommand implements Callable<Integer> {
 
     @Option(names = "--choose-contract", paramLabel = "<SELECTOR>",
         description = "Select the contract(s) to prove, repeatable. A selector is a bare index "
-            + "(the ordinal printed by `list`), NAME.#<IDX>, or an exact canonical contract "
-            + "name (all contracts sharing the name are selected). Selection order is the "
-            + "command-line order. Without this option the \\chooseContract/\\proofObligation "
-            + "directive of the load file selects the contract, if present.")
+            + "(the ordinal printed by `list`), NAME.#<IDX> (canonical name plus listing "
+            + "index), or an exact canonical contract name (all contracts sharing the name are "
+            + "selected). Selection order is the command-line order. Without this option the "
+            + "\\chooseContract/\\proofObligation directive of the load file selects the "
+            + "contract, if present.")
     private List<String> chooseContract = List.of();
 
     @Option(names = "--settings-file", paramLabel = "<PATH>",
-        description = "A §5.2 settings file (flat JSON) whose strategy choices are applied for "
-            + "the run, with --strategy-option taking precedence per key.")
+        description = "A flat JSON settings file mapping strategy keys to choice values of the "
+            + "form <category>:<choice>, for example "
+            + "{\"intRules\":\"intRules:javaSemantics\"}. Valid keys: intRules, "
+            + "integerSimplificationRules, javaLoopTreatment, assertions, runtimeExceptions, "
+            + "bigint, programRules, methodExpansion, Strings, sequences, reach, permissions. "
+            + "--strategy-option takes precedence per key.")
     @org.jspecify.annotations.Nullable
     private Path settingsFile;
 
     @Option(names = "--strategy-option", paramLabel = "<KEY>=<VALUE>",
-        description = "Set a single strategy choice (§5.2 vocabulary), repeatable. An option "
-            + "overrides --settings-file for its key, which overrides the load-file \\settings "
-            + "and KeY defaults.")
+        description = "Set one strategy choice as <KEY>=<VALUE>, repeatable, where KEY is a "
+            + "strategy key and VALUE is a <category>:<choice> value such as "
+            + "intRules:javaSemantics; the valid keys and values are the same as for "
+            + "--settings-file. An option overrides --settings-file for its key, which "
+            + "overrides the load-file \\settings and KeY defaults.")
     private List<String> strategyOption = List.of();
 
     @Option(names = "--proof", paramLabel = "<PATH>",
-        description = "Write the saved proof of a single-contract run to this path (§3). The "
-            + "file is written for a closed proof, and for an unclosed proof only with "
-            + "--save-partial. Requires exactly one load file; use --proof-dir for runs with "
-            + "several contracts.")
+        description = "Write the saved proof of a single-contract run to this path. The file is "
+            + "written for a closed proof, and for an unclosed proof only with --save-partial. "
+            + "Requires exactly one load file; use --proof-dir for runs with several "
+            + "contracts.")
     @org.jspecify.annotations.Nullable
     private Path proof;
 
     @Option(names = "--proof-dir", paramLabel = "<DIR>",
         description = "Write the saved proofs of a multi-contract run into this directory as "
-            + "<position>.proof files, one per selected contract in selection order (§3). "
+            + "<position>.proof files, one per selected contract in selection order (0-based). "
             + "Requires exactly one load file; the numbering is per run, so prove one file per "
             + "invocation.")
     @org.jspecify.annotations.Nullable
@@ -146,7 +156,7 @@ public final class ProveCommand implements Callable<Integer> {
 
     @Option(names = "--save-partial",
         description = "Also write the proof file of an unclosed proof (marked "
-            + "'// KEY_PROOF_STATUS open <n>') when --proof or --proof-dir is given (§3).")
+            + "'// KEY_PROOF_STATUS open <n>') when --proof or --proof-dir is given.")
     private boolean savePartial;
 
     @Option(names = "--print-open-goals", arity = "0..1", fallbackValue = "10",
