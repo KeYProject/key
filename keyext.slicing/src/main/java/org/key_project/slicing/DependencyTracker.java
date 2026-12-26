@@ -611,6 +611,9 @@ public class DependencyTracker implements RuleAppListener, ProofTreeListener {
             return null;
         }
         GraphNode graphNode = graph.getGraphNode(proof, currentNode.getBranchLocation(), pio);
+        if (graphNode == null) {
+            return null;
+        }
         Stream<Node> incoming = graph.incomingEdgesOf(graphNode);
         return incoming.findFirst().orElse(null);
     }

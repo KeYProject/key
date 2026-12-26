@@ -65,10 +65,7 @@ public class BlockExecutionPO extends AbstractInfFlowPO implements InfFlowCompos
 
     public BlockExecutionPO(InitConfig initConfig, BlockContract contract,
             ProofObligationVars symbExecVars, Goal initiatingGoal, ExecutionContext context) {
-        super(initConfig,
-            ContractFactory.generateContractName(contract.getName(), contract.getKJT(),
-                contract.getTarget(), contract.getTarget().getContainerType(),
-                contract.getBlock().getStartPosition().line()));
+        super(initConfig, buildContractName(contract));
         this.contract = contract;
         this.symbExecVars = symbExecVars;
         this.initiatingGoal = initiatingGoal;

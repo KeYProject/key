@@ -94,6 +94,8 @@ public class LemmaSelectionDialog extends JDialog implements TacletFilter {
                 }
 
             });
+            showSupported = newBox;
+            box = newBox;
         }
         return box;
     }

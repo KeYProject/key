@@ -82,6 +82,7 @@ public class SearchNodePreorderIterator {
                     return; // done
                 } else {
                     next = parent; // continue at parent
+                    current = parent;
                     parent = parent.parent();
                 }
             }

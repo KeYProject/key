@@ -129,6 +129,17 @@ public class SequentViewInputListener implements MouseMotionListener, MouseListe
         }
     }
 
+    /**
+     * Asks the sequent view whether any user selection highlight is active.
+     *
+     * <p>
+     * This is what {@code isInUserSelectionHighlight(null)} means for {@link SequentView}: the
+     * view treats a {@code null} point as "anywhere" and reports the highlight state.
+     */
+    private boolean isInUserSelectionHighlightAnywhere() {
+        return sequentView.isInUserSelectionHighlight(null);
+    }
+
     @Override
     public void mouseClicked(MouseEvent e) {
         if (!sequentView.isMainSequentView()) {

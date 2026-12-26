@@ -873,6 +873,10 @@ public class ExpressionBuilder extends DefaultBuilder {
      * token position - no functionality is lost.
      */
     private static @Nullable String unresolvedSymbolName(Throwable inner) {
+        String message = ExceptionTools.getMessage(inner);
+        if (message == null) {
+            return null;
+        }
         var m = java.util.regex.Pattern.compile("Unsolved symbol\\s*:\\s*([A-Za-z_$][\\w$.]*)")
                 .matcher(message);
         return m.find() ? m.group(1) : null;
@@ -1416,6 +1420,10 @@ public class ExpressionBuilder extends DefaultBuilder {
     public Object visitUpdate_term(JavaKeYParser.Update_termContext ctx) {
         JTerm t = oneOf(ctx.atom_prefix(), ctx.unary_formula());
         if (ctx.u.isEmpty()) {
+            if (t == null) {
+                throw new BuildingException(ctx,
+                    "update term needs a term or formula to update");
+            }
             return t;
         }
         JTerm u = accept(ctx.u);
@@ -1486,6 +1494,9 @@ public class ExpressionBuilder extends DefaultBuilder {
             op = JModality.getModality(kind, sjb.javaBlock);
         } else {
             JModality.JavaModalityKind kind = JModality.JavaModalityKind.getKind(sjb.opName);
+            if (kind == null) {
+                return semanticError(ctx, "Unknown modal operator: " + sjb.opName);
+            }
             op = JModality.getModality(kind, sjb.javaBlock);
         }
         if (op == null) {
@@ -2073,7 +2084,8 @@ public class ExpressionBuilder extends DefaultBuilder {
         } else if (v instanceof JOperatorSV sv) {
             return capsulateTf(ctx, () -> getTermFactory().createTerm(sv));
         }
-        return null;
+        // no supported variable kind; semanticError always throws
+        return semanticError(ctx, v + " is not a logic or program variable");
     }
 
     public TermFactory getTermFactory() {

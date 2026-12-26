@@ -770,6 +770,11 @@ public final class CurrentGoalViewMenu extends SequentViewMenu<CurrentGoalView> 
                         }
 
                         var prevTerm = map.getTerm(abbreviation);
+                        if (prevTerm == null) {
+                            // the abbreviation is bound, so a previous term must exist; the
+                            // previous code crashed with an NPE here
+                            return;
+                        }
                         var enabled = map.isEnabled(prevTerm);
                         map.remove(prevTerm);
                         map.put(prevTerm, newAbbreviation, enabled);
@@ -830,11 +835,13 @@ public final class CurrentGoalViewMenu extends SequentViewMenu<CurrentGoalView> 
 
         @Override
         protected void apply(@NonNull PosInOccurrence occ) {
+            String currentAbbrev =
+                mediator.getNotationInfo().getAbbrevMap().getAbbrev((JTerm) occ.subTerm());
+            String initialValue = currentAbbrev == null ? "" : currentAbbrev.substring(1);
             String abbreviation = (String) JOptionPane.showInputDialog(CurrentGoalViewMenu.this,
                 "Enter abbreviation for term: \n" + occ.subTerm().toString(),
-                "Change Abbreviation", JOptionPane.QUESTION_MESSAGE, null, null,
-                mediator.getNotationInfo().getAbbrevMap().getAbbrev((JTerm) occ.subTerm())
-                        .substring(1));
+                "Change Abbreviation", JOptionPane.QUESTION_MESSAGE, null, new Object[0],
+                initialValue);
             try {
                 if (abbreviation != null) {
                     if (invalidAbbreviation(abbreviation)) {
@@ -921,7 +928,7 @@ public final class CurrentGoalViewMenu extends SequentViewMenu<CurrentGoalView> 
 
             var tp = SequentViewLogicPrinter.purePrinter(68,
                 mediator.getNotationInfo(),
-                mediator.getServices(),
+                services,
                 MainWindow.getInstance().getVisibleTermLabels());
 
             tp.printTaclet(tacletApp.taclet(), instantiations,

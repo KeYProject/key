@@ -221,6 +221,15 @@ public class SlicingLeftPanel extends JPanel implements TabPanel, KeYSelectionLi
                 stopGraphLabelsTimer();
             }
         });
+        updateGraphLabelsTimer = timer;
+    }
+
+    /**
+     * Stop the timer that regularly updates the dependency graph statistics.
+     * Safe to call after construction; the timer field is assigned before the timer can fire.
+     */
+    private void stopGraphLabelsTimer() {
+        updateGraphLabelsTimer.stop();
     }
 
     private void buildUI() {
@@ -391,7 +400,7 @@ public class SlicingLeftPanel extends JPanel implements TabPanel, KeYSelectionLi
             }
             try (BufferedWriter writer = new BufferedWriter(
                 new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.UTF_8))) {
-                String text = extension.trackers.get(currentProof)
+                String text = tracker
                         .exportDot(abbreviateFormulas.isSelected(), abbreviateChains.isSelected());
                 writer.write(text);
             } catch (IOException e) {
@@ -509,6 +518,22 @@ public class SlicingLeftPanel extends JPanel implements TabPanel, KeYSelectionLi
             problemLoader.setIgnoreWarnings(true);
             problemLoader.runAsynchronously();
         }, this::showError).execute();
+    }
+
+    /**
+     * Load the sliced proof in the KeY UI without adding it to the recent files.
+     * Passing {@code null} for the class path, boot class path and includes is legal at runtime
+     * (the problem loader accepts these as "not specified"); the non-null parameter types of
+     * {@link de.uka.ilkd.key.ui.AbstractMediatorUserInterfaceControl#getProblemLoader} cannot
+     * express this, suppressed with a scoped key.
+     *
+     * @param proofFile proof slice to load
+     * @param mediator the KeY mediator
+     * @return problem loader for the provided file
+     */
+    @SuppressWarnings("nullness:argument.type.incompatible")
+    private static ProblemLoader getProblemLoader(Path proofFile, KeYMediator mediator) {
+        return mediator.getUI().getProblemLoader(proofFile, null, null, null, mediator);
     }
 
     private void showError(Throwable e) {

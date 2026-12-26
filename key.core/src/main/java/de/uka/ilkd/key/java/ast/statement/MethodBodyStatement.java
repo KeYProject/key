@@ -152,9 +152,9 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
             }
         }
 
-        checkOnlyProgramVarsAsArguments(args);
         this.methodReference =
             new MethodReference(args, method.getProgramElementName(), newContext);
+        checkOnlyProgramVarsAsArguments(args);
     }
 
     public MethodBodyStatement(PositionInfo pi, List<Comment> c,

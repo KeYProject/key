@@ -385,6 +385,12 @@ public class SendFeedbackAction extends AbstractAction {
                 throw new NullPointerException("No proof loaded to send its Java sources.");
             }
             Path javaSourceLocation = getJavaSourceLocation(proof);
+            if (javaSourceLocation == null) {
+                // No Java source location is attached to the proof (see {@link
+                // #getJavaSourceLocation}); sending nothing mirrors the previous NPE-free
+                // behavior of an empty source section.
+                return;
+            }
             List<Path> javaFiles = getJavaFilesRecursively(javaSourceLocation);
             for (Path f : javaFiles) {
                 stream.putNextEntry(

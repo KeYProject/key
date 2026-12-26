@@ -39,6 +39,16 @@ public abstract class SearchSequentPrintFilter extends SequentPrintFilter {
     boolean regex;
 
     /**
+     * Creates a filter with the given logic printer, which is required by the concrete
+     * {@link #filterSequent()} implementations.
+     *
+     * @param lp the logic printer in use
+     */
+    protected SearchSequentPrintFilter(LogicPrinter lp) {
+        this.lp = lp;
+    }
+
+    /**
      * sets the filter's search string
      *
      * @param searchString the new search string

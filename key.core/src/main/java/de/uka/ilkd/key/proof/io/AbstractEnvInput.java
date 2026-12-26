@@ -111,7 +111,11 @@ public abstract class AbstractEnvInput implements EnvInput {
 
     @Override
     public Profile getProfile() {
-        return profile;
+        Profile result = profile;
+        if (result == null) {
+            throw new IllegalStateException("The input provides no profile");
+        }
+        return result;
     }
 
     public void setIgnoreOtherJavaFiles(boolean ignoreOtherJavaFiles) {

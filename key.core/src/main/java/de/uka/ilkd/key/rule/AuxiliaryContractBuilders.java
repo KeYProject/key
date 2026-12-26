@@ -1735,6 +1735,25 @@ public final class AuxiliaryContractBuilders {
             return continueFlags;
         }
 
+        /**
+         * Stores the flag for a jump that may be unlabeled; the null label then keys the entry,
+         * exactly as in {@code AuxiliaryContract.VariablesCreator.createFlags}.
+         */
+        @SuppressWarnings("argument.type.incompatible")
+        private static void putLabelFlag(final Map<Label, LocationVariable> flags,
+                @Nullable Label label, final LocationVariable flag) {
+            flags.put(label, flag);
+        }
+
+        /**
+         * Drops the null-key entry that models an unlabeled continue inside the loop body; the
+         * loop's own continue flag is stored under the null key before it is filtered here.
+         */
+        @SuppressWarnings("argument.type.incompatible")
+        private static void removeNullKey(final Map<Label, LocationVariable> flags) {
+            flags.remove(null);
+        }
+
         private JTerm[] createPosts(final Goal goal, final JTerm[] postconditions,
                 final JTerm[] postconditionsNext, final AuxiliaryContract.Terms terms,
                 final TermBuilder tb) {

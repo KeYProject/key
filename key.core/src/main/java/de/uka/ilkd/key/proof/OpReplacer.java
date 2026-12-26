@@ -164,7 +164,11 @@ public class OpReplacer {
         Map<JTerm, JTerm> map = new LinkedHashMap<>();
         map.put(toReplace, with);
         OpReplacer or = new OpReplacer(map, tf, proof);
-        return or.replace(in);
+        JTerm result = or.replace(in);
+        if (result == null) {
+            throw new IllegalStateException("Sub-term replacement failed");
+        }
+        return result;
     }
 
     /**
@@ -184,7 +188,11 @@ public class OpReplacer {
         Map<JTerm, JTerm> map = new LinkedHashMap<>();
         map.put(toReplace, with);
         OpReplacer or = new OpReplacer(map, tf, proof);
-        return or.replace(in);
+        ImmutableList<JTerm> result = or.replace(in);
+        if (result == null) {
+            throw new IllegalStateException("Sub-term replacement failed");
+        }
+        return result;
     }
 
     /**
@@ -204,7 +212,11 @@ public class OpReplacer {
         Map<Operator, Operator> map = new LinkedHashMap<>();
         map.put(toReplace, with);
         OpReplacer or = new OpReplacer(map, tf, proof);
-        return or.replace(in);
+        JTerm result = or.replace(in);
+        if (result == null) {
+            throw new IllegalStateException("Operator replacement failed");
+        }
+        return result;
     }
 
 

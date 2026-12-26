@@ -636,6 +636,7 @@ public class MergeRuleUtils {
                 || (existing != null && !existing.sort().equals(var.sort()))) {
             newCounter += 1;
             branchUniqueName = base + "_" + newCounter;
+            existing = lookupVarInNS(branchUniqueName, services);
         }
 
         LocationVariable branchUniqueVar = lookupVarInNS(branchUniqueName, services);

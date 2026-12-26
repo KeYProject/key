@@ -249,6 +249,10 @@ class FinalFieldCodeValidator {
         ExecutionContext ec = executionContext(methodReference);
         IProgramMethod method = methodReference.method(initConfig.getServices(),
             methodReference.determineStaticPrefixType(initConfig.getServices(), ec), ec);
+        if (method == null) {
+            throw new IllegalStateException("Cannot resolve method reference " + methodReference);
+        }
+        return method;
     }
 
     /**

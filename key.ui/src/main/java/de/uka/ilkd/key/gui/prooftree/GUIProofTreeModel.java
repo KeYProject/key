@@ -345,7 +345,14 @@ public class GUIProofTreeModel implements TreeModel, java.io.Serializable {
                 return (Object) guiParent.getChildAt(index);
             }
         } else {
-            return activeNodeFilter.getChild(parent, index);
+            NodeFilter filter = activeNodeFilter;
+            if (filter != null) {
+                Object child = filter.getChild(parent, index);
+                if (child == null) {
+                    return (Object) null;
+                }
+                return child;
+            }
         }
         return (Object) null;
     }

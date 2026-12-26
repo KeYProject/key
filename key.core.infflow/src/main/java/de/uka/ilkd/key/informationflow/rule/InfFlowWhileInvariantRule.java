@@ -345,7 +345,7 @@ public class InfFlowWhileInvariantRule extends WhileInvariantRule {
             @Nullable ImmutableList<JTerm> varTerms,
             Services services) {
         if (varTerms == null || varTerms.isEmpty()) {
-            return varTerms;
+            return ImmutableList.nil();
         }
         final TermBuilder tb = services.getTermBuilder();
         ImmutableList<JTerm> localOuts = ImmutableList.nil();
@@ -371,7 +371,7 @@ public class InfFlowWhileInvariantRule extends WhileInvariantRule {
             @Nullable ImmutableList<JTerm> varTerms,
             Services services) {
         if (varTerms == null || varTerms.isEmpty()) {
-            return varTerms;
+            return ImmutableList.nil();
         }
         final TermBuilder tb = services.getTermBuilder();
         ImmutableList<JTerm> localOuts = ImmutableList.nil();

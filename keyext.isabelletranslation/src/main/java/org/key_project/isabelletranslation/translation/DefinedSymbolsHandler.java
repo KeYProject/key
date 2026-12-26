@@ -175,6 +175,6 @@ public class DefinedSymbolsHandler implements IsabelleHandler {
                 "No translation registered for operator " + term.op().name());
         }
         return UninterpretedSymbolsHandler.getFunctionRef(trans, term, (SortedOperator) term.op(),
-            supportedOperators.get(term.op()));
+            name);
     }
 }

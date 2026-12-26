@@ -72,6 +72,9 @@ public class UnhideCommand extends AbstractCommand {
             SchemaVariable b = app.instantiations().svIterator().next();
             Object bInst = app.instantiations().getInstantiation(b);
             boolean succApp = app.taclet().goalTemplates().head().sequent().antecedent().isEmpty();
+            if (bInst == null) {
+                continue;
+            }
             if (succApp) {
                 if (succs.contains(bInst)) {
                     goal.apply(app);

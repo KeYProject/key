@@ -592,7 +592,13 @@ class KeyboardTacletModel {
         for (String prefix : getPrefixTable().keySet()) {
             if (prefix.startsWith(currentPrefix)) {
                 String tacletName = prefixTable.get(prefix);
+                if (tacletName == null) {
+                    return Optional.empty();
+                }
                 List<RuleApp> apps = taclets.get(tacletName);
+                if (apps == null || apps.isEmpty()) {
+                    return Optional.empty();
+                }
                 return Optional.of(apps.get(0));
             }
         }

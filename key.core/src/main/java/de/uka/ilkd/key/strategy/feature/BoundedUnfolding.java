@@ -139,6 +139,7 @@ final class BoundedUnfolding {
             if (sub == null) {
                 return null;
             }
+            subs[i] = sub;
         }
         final JTerm result = rewriter.rewrite(term, subs, this::isNotRecursive);
         return isNotRecursive(result) ? result

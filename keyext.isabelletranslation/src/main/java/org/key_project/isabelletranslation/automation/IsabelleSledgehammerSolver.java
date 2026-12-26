@@ -198,6 +198,7 @@ public class IsabelleSledgehammerSolver implements IsabelleSolver {
         } catch (InterruptedException e) {
             return handleInterrupt(e);
         }
+        isabelleResource = resource;
 
         notifyProcessStarted();
         startTime = Instant.now();
@@ -430,7 +431,7 @@ public class IsabelleSledgehammerSolver implements IsabelleSolver {
         Thread.currentThread().interrupt();
         setSolverState(SolverState.Stopped);
         notifyProcessError(e);
-        return this.result;
+        return requireResult();
     }
 
     /**
@@ -445,7 +446,7 @@ public class IsabelleSledgehammerSolver implements IsabelleSolver {
         returnResource();
         setSolverState(SolverState.Stopped);
         notifyProcessError(e);
-        return this.result;
+        return requireResult();
     }
 
     @Override

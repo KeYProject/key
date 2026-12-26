@@ -87,7 +87,11 @@ public class RewriteTaclet extends FindTaclet {
 
     @Override
     public JTerm find() {
-        return (JTerm) find;
+        SyntaxElement f = find;
+        if (f == null) {
+            throw new IllegalStateException("Rewrite taclet has no find term");
+        }
+        return (JTerm) f;
     }
 
     /**

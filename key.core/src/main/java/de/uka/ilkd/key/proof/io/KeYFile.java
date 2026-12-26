@@ -156,15 +156,12 @@ public class KeYFile implements EnvInput {
             InputStream input = null;
             if (fileRepo != null) {
                 input = fileRepo.getInputStream(file);
-                // fallback (e.g. used for *.proof.gz files)
-                if (input == null) {
-                    input = file.getNewStream();
-                }
-            } else {
-                input = file.getNewStream();
             }
+            // fallback (e.g. used for *.proof.gz files)
+            return input != null ? input : file.getNewStream();
         } catch (IOException e) {
             LOGGER.warn("Failed to open new stream", e);
+            throw new FileNotFoundException("Failed to open new stream: " + file);
         }
     }
 

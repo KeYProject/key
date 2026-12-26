@@ -265,6 +265,11 @@ public final class KeYGuiExtensionFacade {
 
     public static <T> List<Action> getContextMenuItems(ContextMenuKind<T> kind,
             @Nullable T underlyingObject, KeYMediator mediator) {
+        if (underlyingObject == null) {
+            // the registered context menu extensions all act on the requested object; a
+            // position-less request (e.g. no mouse position over the sequent) has no content
+            return Collections.emptyList();
+        }
         return getContextMenuExtensions().stream()
                 .flatMap(it -> it.<T>getContextActions(mediator, kind, underlyingObject).stream())
                 .collect(Collectors.toList());

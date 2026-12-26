@@ -460,6 +460,7 @@ public class QueueRuleApplicationManager implements RuleApplicationManager<Goal>
         try {
             queue = queue.insert(workingList.iterator());
             queue = queue.insert(furtherAppsQueue);
+            this.queue = queue;
         } finally {
             PerfScope.stop(PERF_QUEUE_OPS, time);
         }

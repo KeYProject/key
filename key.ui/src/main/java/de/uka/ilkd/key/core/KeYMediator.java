@@ -256,7 +256,21 @@ public class KeYMediator {
             setAutoSaverProof(saver, newProof);
         }
 
-        OneStepSimplifier.refreshOSS(newProof);
+        if (newProof != null) {
+            OneStepSimplifier.refreshOSS(newProof);
+        }
+    }
+
+    /**
+     * Deliberate null: passing a null proof detaches the auto-saver when the current proof is
+     * closed. The legacy {@link AutoSaver#setProof} parameter is annotated {@code @NonNull}, but
+     * the field it assigns is {@code @Nullable} and a null field means "no proof to save"; the
+     * {@code @NonNull} is only a caller-side contract this mediator historically violates on the
+     * unload path, suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "nullness:argument.type.incompatible", "NullAway" })
+    private static void setAutoSaverProof(AutoSaver saver, @Nullable Proof newProof) {
+        saver.setProof(newProof);
     }
 
     /**

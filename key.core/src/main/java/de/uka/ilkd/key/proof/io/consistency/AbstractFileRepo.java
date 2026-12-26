@@ -342,7 +342,12 @@ public abstract class AbstractFileRepo implements FileRepo {
 
     @Override
     public InputStream getInputStream(RuleSource ruleSource) throws IOException {
-        return getInputStream(ruleSource.url());
+        InputStream is = getInputStream(ruleSource.url());
+        if (is == null) {
+            throw new FileNotFoundException(
+                "Rule source not stored in the file repository: " + ruleSource.url());
+        }
+        return is;
     }
 
     /**

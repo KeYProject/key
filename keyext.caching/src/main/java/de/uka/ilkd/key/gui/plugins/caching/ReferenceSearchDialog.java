@@ -67,6 +67,7 @@ public class ReferenceSearchDialog extends JDialog {
     public ReferenceSearchDialog(Proof proof, ReferenceSearchDialogListener listener) {
         super(MainWindow.getInstance());
         table = new ReferenceSearchTable(proof, MainWindow.getInstance().getMediator());
+        table.init();
         table.getTableHeader().setReorderingAllowed(false);
         this.setTitle("Proof Caching");
         this.listener = listener;

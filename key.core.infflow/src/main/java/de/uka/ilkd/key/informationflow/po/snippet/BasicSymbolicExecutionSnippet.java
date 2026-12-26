@@ -179,6 +179,18 @@ class BasicSymbolicExecutionSnippet extends ReplaceAndRegisterMethod implements 
         return JavaBlock.createJavaBlock(sb2);
     }
 
+    /**
+     * Creates the method body statement for a non-constructor method call. The
+     * context ({@code newContext}) and result ({@code res}) are deliberately
+     * {@code null} for static and void methods respectively; the
+     * {@code MethodBodyStatement} constructor tolerates this.
+     */
+    private static MethodBodyStatement buildMethodBodyStatement(IProgramMethod method,
+            @Nullable ProgramVariable newContext, @Nullable ProgramVariable res,
+            ImmutableList<Expression> args) {
+        return new MethodBodyStatement(method, newContext, res, args);
+    }
+
 
     private ProgramVariable[] extractProgramVariables(ImmutableList<JTerm> formalPars)
             throws IllegalArgumentException {

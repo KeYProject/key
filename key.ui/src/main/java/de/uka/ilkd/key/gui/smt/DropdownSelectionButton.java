@@ -113,6 +113,11 @@ public class DropdownSelectionButton {
      */
     public DropdownSelectionButton(int iconSize) {
         this.iconSize = iconSize;
+        // The items and reducer are normally installed by {@link #setItems} before the button is
+        // displayed; default to an empty item list and the identity reducer so the button (and in
+        // particular {@link #setEnabled}) works even before that.
+        this.items = new Action[0];
+        this.reduceChoice = a -> a[0];
     }
 
     /**
@@ -396,6 +401,8 @@ public class DropdownSelectionButton {
             int maxChoice) {
         if (it == null) {
             items = new Action[0];
+        } else {
+            items = it;
         }
         reduceChoice = reduce;
         // make maxChoiceAmount at least 1

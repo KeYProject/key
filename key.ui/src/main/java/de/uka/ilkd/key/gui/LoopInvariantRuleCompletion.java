@@ -59,7 +59,7 @@ public class LoopInvariantRuleCompletion implements InteractiveRuleApplicationCo
             }
             try {
                 inv = InvariantConfigurator.getInstance().getLoopInvariant(inv, services, false,
-                    loopApp.getHeapContext());
+                    heapContext);
             } catch (RuleAbortException e) {
                 return null;
             }
@@ -89,6 +89,26 @@ public class LoopInvariantRuleCompletion implements InteractiveRuleApplicationCo
         }
 
         return inv == null ? null : loopApp.setLoopInvariant(inv);
+    }
+
+    /**
+     * Creates the default loop specification used to open the interactive invariant editor.
+     *
+     * <p>
+     * A loop without an enclosing method has no method context, so {@code pm}, {@code kjt} and
+     * {@code selfTerm} are passed as {@code null}; {@link LoopSpecImpl} tolerates a missing
+     * method context for a freshly created skeleton invariant (the interactive editor only
+     * fills it in once a method is chosen), while the 5-argument constructor still declares
+     * non-null parameters (widening {@code kjt} would ripple into the non-null
+     * {@code getKJT()} interface contract), suppressed with scoped keys.
+     */
+    @SuppressWarnings({ "nullness:argument.type.incompatible", "NullAway" })
+    private static LoopSpecification newDefaultSpec(While loop, @Nullable MethodFrame mf,
+            Services services) {
+        IProgramMethod pm = mf == null ? null : mf.getProgramMethod();
+        KeYJavaType kjt = pm == null ? null : pm.getContainerType();
+        JTerm selfTerm = mf == null ? null : MiscTools.getSelfTerm(mf, services);
+        return new LoopSpecImpl(loop, pm, kjt, selfTerm, null);
     }
 
     @Override

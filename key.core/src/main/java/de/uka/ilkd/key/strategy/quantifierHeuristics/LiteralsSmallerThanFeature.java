@@ -224,6 +224,8 @@ public class LiteralsSmallerThanFeature extends SmallerThanFeature {
                     monomial = null;
                 }
             }
+            nextMonomial = monomial;
+            polynomial = rest;
         }
 
         @Override

@@ -138,6 +138,7 @@ class Translator extends JmlParserBaseVisitor<@Nullable Object> {
         @SuppressWarnings("NullAway")
         final JMLResolverManager resolverManager =
             new JMLResolverManager(this.javaInfo, specInClass, sourceName, selfVar, this.exc);
+        this.resolverManager = resolverManager;
 
         // initialize namespaces
         resolverManager.pushLocalVariablesNamespace();
@@ -1929,10 +1930,10 @@ class Translator extends JmlParserBaseVisitor<@Nullable Object> {
         return switch (ctx.quantifier().start.getType()) {
             case JmlLexer.FORALL ->
                 termFactory.forall(guard, body, declVars.first, declVars.second, nullable,
-                    expr.getType());
+                    exprType);
             case JmlLexer.EXISTS ->
                 termFactory.exists(guard, body, declVars.first, declVars.second, nullable,
-                    expr.getType());
+                    exprType);
             case JmlLexer.MAX -> termFactory.quantifiedMax(guard, body, declVars.first, nullable,
                 declVars.second);
             case JmlLexer.MIN -> termFactory.quantifiedMin(guard, body, declVars.first, nullable,
@@ -1945,7 +1946,7 @@ class Translator extends JmlParserBaseVisitor<@Nullable Object> {
             }
             case JmlLexer.SUM ->
                 termFactory.quantifiedSum(declVars.first, nullable, declVars.second, guard, body,
-                    expr.getType());
+                    exprType);
             case JmlLexer.PRODUCT ->
                 termFactory.quantifiedProduct(declVars.first, nullable, declVars.second, guard,
                     body, exprType);

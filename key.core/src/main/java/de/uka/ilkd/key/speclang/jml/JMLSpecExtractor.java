@@ -637,7 +637,7 @@ public final class JMLSpecExtractor implements SpecExtractor {
                     new PositionedString(
                         "Missing \"decreases\" for loop invariant. " +
                             "Termination of this loop will not be provable.",
-                        new Location(info.getURI().orElse(null), info.getStartPosition())));
+                        location));
             }
         }
         return result;

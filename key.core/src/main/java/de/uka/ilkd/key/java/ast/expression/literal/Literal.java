@@ -117,6 +117,9 @@ public abstract sealed
     @Override
     public @Nullable MatchConditions match(SourceData source, MatchConditions matchCond) {
         final ProgramElement src = source.getSource();
+        if (src == null) {
+            return null;
+        }
         if (this.equals(src)) {
             source.next();
             return matchCond;

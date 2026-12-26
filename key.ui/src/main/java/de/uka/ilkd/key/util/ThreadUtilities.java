@@ -37,8 +37,11 @@ public final class ThreadUtilities {
                 LOGGER.debug("", e);
             } catch (InvocationTargetException ite) {
                 Throwable targetExc = ite.getTargetException();
-                LOGGER.debug("", targetExc);
                 LOGGER.debug("", ite);
+                if (targetExc != null) {
+                    // invocation target exceptions always carry the wrapped failure
+                    LOGGER.debug("", targetExc);
+                }
             }
         }
     }

@@ -30,7 +30,7 @@ public class HideSequentPrintFilter extends SearchSequentPrintFilter {
      * @param regex should the search be treated as regex?
      */
     public HideSequentPrintFilter(SequentViewLogicPrinter lp, boolean regex) {
-        this.lp = lp;
+        super(lp);
         this.regex = regex;
     }
 

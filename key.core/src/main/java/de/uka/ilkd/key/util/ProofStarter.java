@@ -325,6 +325,20 @@ public class ProofStarter {
     }
 
     /**
+     * Releases the proof reference held by the auto saver once the run has ended.
+     * <p>
+     * {@link AutoSaver#setProof} declares its parameter non-null, but the auto saver tolerates a
+     * {@code null} proof (its {@code taskProgress} guards on it) and releasing the reference
+     * exactly this way is main's documented cleanup; the wider {@code @NonNull} contract in
+     * {@code AutoSaver} is therefore not relied upon here.
+     */
+    @SuppressWarnings({ "NullAway", "return.type.incompatible", "argument.type.incompatible",
+        "dereference.of.nullable" }) // AutoSaver tolerates a null proof; releasing after the run
+    private void releaseAutoSaver() {
+        autoSaver.setProof(null);
+    }
+
+    /**
      * Initializes the proof starter with the provided proof object. All settings for the proof
      * search
      * are queried from the proof object

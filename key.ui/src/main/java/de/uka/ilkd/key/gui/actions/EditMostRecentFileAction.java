@@ -65,7 +65,7 @@ public final class EditMostRecentFileAction extends MainWindowAction
                 } catch (Exception exc) {
                     String message = exc.getMessage();
                     LOGGER.error("Error opening file in external application: {}",
-                        exc.getMessage());
+                        message == null ? "null" : message);
                 }
             }
         }

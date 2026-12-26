@@ -1020,6 +1020,7 @@ public final class StrategySelectionView extends JPanel implements TabPanel {
                     return s.create(proof, properties);
                 }
             }
+            defaultFactory = profile.getDefaultStrategyFactory();
             LOGGER.info("Selected Strategy '{}' not found falling back to {}", strategyName,
                 defaultFactory == null ? strategyName : defaultFactory.name());
         } else {
@@ -1031,10 +1032,7 @@ public final class StrategySelectionView extends JPanel implements TabPanel {
             throw new NullPointerException(
                 "No default strategy factory available for " + strategyName + ".");
         }
-        return mediator != null
-                ? mediator.getProfile().getDefaultStrategyFactory().create(proof, properties)
-                : proof.getServices().getProfile().getDefaultStrategyFactory().create(proof,
-                    properties);
+        return defaultFactory.create(proof, properties);
     }
 
     /**
@@ -1210,6 +1208,11 @@ public final class StrategySelectionView extends JPanel implements TabPanel {
             Color sepColor = UIManager.getColor("Separator.foreground");
             if (sepColor == null && fg != null && bg != null) {
                 sepColor = blend(fg, bg, 0.6f);
+            }
+            if (sepColor == null) {
+                // neither a theme colour nor the cell colours are available; fall back to a
+                // fixed gray so the separator stays visible
+                sepColor = Color.GRAY;
             }
             panel.setBorder(
                 separator ? BorderFactory.createMatteBorder(1, 0, 0, 0, sepColor) : null);

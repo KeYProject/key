@@ -83,5 +83,7 @@ public class ProofMacroUserAction extends ProofModifyingUserAction {
             // with an NPE on {@code node.proof()} in this impossible no-selection state.
             throw new NullPointerException("No node selected to apply the macro.");
         }
+        ProofControl proofControl = mediator.getUI().getProofControl();
+        proofControl.runMacro(targetNode, macro, pio);
     }
 }

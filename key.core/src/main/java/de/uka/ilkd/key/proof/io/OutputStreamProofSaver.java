@@ -432,6 +432,8 @@ public class OutputStreamProofSaver {
         output.append("\")");
 
         if (mergeApp.getDistinguishingFormula() != null) {
+            final String distFormula =
+                printAnything(mergeApp.getDistinguishingFormula(), proof.getServices(), false);
             output.append(" (").append(ProofElementID.MERGE_DIST_FORMULA.getRawName())
                     .append(" \"");
             if (distFormula != null) {

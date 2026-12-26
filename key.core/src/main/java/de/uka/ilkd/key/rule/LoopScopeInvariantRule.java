@@ -197,7 +197,7 @@ public class LoopScopeInvariantRule extends AbstractLoopInvariantRule {
             "rule application needs a position in occurrence");
         initiallyGoal.changeFormula(
             initFormula(termLabelState, inst, invTerm, reachableState, services, initiallyGoal),
-            ruleApp.posInOccurrence());
+            pio);
     }
 
     /**

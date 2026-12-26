@@ -449,6 +449,9 @@ public class Node implements Iterable<Node> {
         nodesToCheck.add(this);
         do {
             final Node n = nodesToCheck.poll();
+            if (n == null) {
+                break;
+            }
             if (n.leaf()) {
                 leaves.add(n);
             } else {

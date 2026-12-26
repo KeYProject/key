@@ -50,6 +50,12 @@ public class BlockContractExternalCompletion implements InteractiveRuleApplicati
             }
         }
         final Services services = goal.proof().getServices();
+        PosInOccurrence posInOccurrence = application.posInOccurrence();
+        if (posInOccurrence == null) {
+            // a complete rule application always carries its position; a missing one is an
+            // inconsistent state in which the previous code crashed with an NPE
+            return result;
+        }
         final Instantiation instantiation = BlockContractExternalRule.INSTANCE
                 .instantiate((JTerm) posInOccurrence.subTerm(), goal);
         if (instantiation == null) {
@@ -58,6 +64,11 @@ public class BlockContractExternalCompletion implements InteractiveRuleApplicati
         }
         final ImmutableSet<BlockContract> contracts =
             BlockContractExternalRule.getApplicableContracts(instantiation, goal, services);
+        if (contracts == null) {
+            // no applicable contracts; leave the application incomplete (the previous code
+            // crashed with an NPE reading its size below)
+            return result;
+        }
         final AuxiliaryContractConfigurator<BlockContract> configurator =
             new AuxiliaryContractConfigurator<>("Block Contract Configurator",
                 new BlockContractSelectionPanel(services, true), mainWindow, services,

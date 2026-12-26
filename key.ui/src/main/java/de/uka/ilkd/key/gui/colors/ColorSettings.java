@@ -52,6 +52,7 @@ public class ColorSettings {
     @SuppressWarnings({ "nullness:argument.type.incompatible",
         "nullness:methodref.receiver.bound.invalid", "nullness:assignment.type.incompatible" })
     public ColorSettings(Configuration load) {
+        propertyChangeSupport = new PropertyChangeSupport(this);
         // props.forEach((k, v) -> this.properties.put(k.toString(), v));
         load.getEntries().forEach(entry -> properties.put(entry.getKey(), entry.getValue()));
         Runtime.getRuntime().addShutdownHook(new Thread(this::save));

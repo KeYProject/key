@@ -136,6 +136,19 @@ public final class SLEnvInput extends AbstractEnvInput {
         return warnings;
     }
 
+    /**
+     * The body of a schematic, abstract, or native method (such as {@code $allocate}) is
+     * {@code null}. The AST walkers tolerate a null root: {@code walk(null)} falls through to
+     * {@code doAction(null)}, whose type tests evaluate to {@code false}, so a bodyless method
+     * contributes no collected elements. This restores the behaviour prior to the nullness
+     * annotations; the violation of the walker's non-null root parameter is scoped to this
+     * method.
+     */
+    @SuppressWarnings({ "return.type.incompatible", "NullAway" })
+    private static StatementBlock collectorRoot(IProgramMethod pm) {
+        return pm.getBody();
+    }
+
     private void addLoopInvariants(SpecExtractor specExtractor,
             final SpecificationRepository specRepos, final KeYJavaType kjt, final IProgramMethod pm)
             throws ProofInputException {

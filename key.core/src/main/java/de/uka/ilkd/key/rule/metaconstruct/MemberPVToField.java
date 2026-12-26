@@ -41,7 +41,7 @@ public final class MemberPVToField extends AbstractTermTransformer {
         } else {
             // unreachable for well-formed terms: op is either a field variable or a select op
             assert false;
-            return null;
+            throw new IllegalArgumentException("not a heap location: " + term);
         }
     }
 }

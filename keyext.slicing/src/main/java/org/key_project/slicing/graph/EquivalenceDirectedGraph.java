@@ -71,7 +71,7 @@ public class EquivalenceDirectedGraph extends DirectedGraph<GraphNode, Annotated
      */
     public Collection<GraphNode> getVerticesModProofIrrelevancy(GraphNode v) {
         if (v instanceof TrackedFormula tf) {
-            return verticesModProof
+            Collection<GraphNode> group = verticesModProof
                     .get(new EqualsAndHashCodeDelegator<>(tf,
                         TrackedFormula::equalsModProofIrrelevancy,
                         TrackedFormula::hashCodeModProofIrrelevancy));

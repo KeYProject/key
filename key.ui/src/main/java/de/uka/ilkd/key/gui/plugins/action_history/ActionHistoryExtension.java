@@ -140,7 +140,7 @@ public class ActionHistoryExtension implements UserActionListener,
         mediator.addUserActionListener(this);
         mediator.addKeYSelectionListener(this);
         new StateChangeListener(mediator);
-        undoButton =
+        UndoHistoryButton button =
             new UndoHistoryButton(window, MainWindow.TOOLBAR_ICON_SIZE, UNDO, "Undo ",
                 this::undoOneAction, this::undoUptoAction, this::getActions);
         undoButton = button;

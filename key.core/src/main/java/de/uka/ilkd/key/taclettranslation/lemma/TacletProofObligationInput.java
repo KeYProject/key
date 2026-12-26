@@ -239,6 +239,7 @@ public class TacletProofObligationInput implements IPersistablePO {
             fileNames[i] = file.toString();
             i++;
         }
+        this.axiomFiles = fileNames;
     }
 
     /**

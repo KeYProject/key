@@ -154,6 +154,9 @@ public class TestCaseGenerator {
         final JavaInfo jinfo = services.getJavaInfo();
         final KeYJavaType kjt = jinfo.getKeYJavaType(sort);
         final String className = getDummyClassNameFor(sort);
+        if (kjt == null) {
+            return ClassName.get("", className);
+        }
         if (!sortDummyClass.add(sort)) {
             return ClassName.get("", className);
         }
@@ -172,6 +175,9 @@ public class TestCaseGenerator {
                 continue;
             }
             final MethodDeclaration md = m.getMethodDeclaration();
+            if (md == null) {
+                continue;
+            }
             var ms = MethodSpec.methodBuilder(m.getName());
             if (m.isProtected())
                 ms.addModifiers(Modifier.PROTECTED);
@@ -474,7 +480,7 @@ public class TestCaseGenerator {
             } else {
                 final KeYJavaType pvKjt = pv.getKeYJavaType();
                 LOGGER.debug("PV {} Sort: {} KeYJavaType: {}", name, pv.sort(),
-                    pv.getKeYJavaType());
+                    pvKjt == null ? "null" : pvKjt);
                 map.put(name, pv.sort());
             }
         } else if (op instanceof Function && !(op instanceof ObserverFunction)) {
@@ -728,6 +734,9 @@ public class TestCaseGenerator {
 
                     for (int i = 0; i < o.getLength(); i++) {
                         String val = o.getArrayValue(i);
+                        if (val == null) {
+                            continue;
+                        }
                         val = translateValueExpression(val);
 
                         mb.addStatement("$N[$L] = $L", receiverObject, i, val);
@@ -776,6 +785,9 @@ public class TestCaseGenerator {
     private String getDummyClassNameFor(Sort sort) {
         final JavaInfo jinfo = services.getJavaInfo();
         final KeYJavaType kjt = jinfo.getKeYJavaType(sort);
+        if (kjt == null) {
+            return "Unknown" + DUMMY_POSTFIX;
+        }
         return kjt.getName() + DUMMY_POSTFIX;
     }
 

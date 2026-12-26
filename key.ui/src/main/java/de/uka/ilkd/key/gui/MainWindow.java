@@ -443,6 +443,18 @@ public final class MainWindow extends JFrame {
     }
 
     /**
+     * Invokes a static method reflectively. The receiver object is irrelevant for a static method,
+     * but {@code Method.invoke} still takes one as a parameter; passing {@code null} is
+     * runtime-legal here although the annotated JDK declares the parameter non-null, suppressed
+     * with a scoped key.
+     */
+    @SuppressWarnings("nullness:argument.type.incompatible")
+    private static @Nullable Object invokeStatic(Method method) throws InvocationTargetException,
+            IllegalAccessException {
+        return method.invoke(null);
+    }
+
+    /**
      * Set the dock image on MacOS <=10.6.
      */
     private boolean applyMacOsWorkaround() {
@@ -452,6 +464,11 @@ public final class MainWindow extends JFrame {
             Class<?>[] params = new Class<?>[] { Image.class };
             Method getApplication = appClass.getMethod("getApplication");
             Object application = getApplication.invoke(appClass);
+            if (application == null) {
+                // the reflective call failed to produce an application object; treat it like the
+                // exception path (the previous code crashed with an NPE here)
+                return false;
+            }
             Method setDockIconImage = appClass.getMethod("setDockIconImage", params);
             setDockIconImage.invoke(application, IconFactory.keyLogo());
             return true;
@@ -704,6 +721,12 @@ public final class MainWindow extends JFrame {
                 .forEach(it -> DockingHelper.addLeftPanel(it.getClass().getName()));
         DockingHelper.restoreFactoryDefault(this);
 
+        Font windowFont = getFont();
+        if (windowFont == null) {
+            // the look and feel always assigns a font; fall back to a default dialog font for
+            // the impossible unassigned case
+            windowFont = new Font(Font.DIALOG, Font.PLAIN, 12);
+        }
         statusLine = new MainStatusLine("<html>" + PARA + KeYConstants.COPYRIGHT + PARA
             + "KeY is free software and comes with ABSOLUTELY NO WARRANTY."
             + " See About | License.", windowFont);
@@ -1850,6 +1873,12 @@ public final class MainWindow extends JFrame {
         // while the modal state is active (see comment on the call below).
         @SuppressWarnings("deprecation")
         private void dispatchForCurrentComponent(MouseEvent e) {
+            @Nullable
+            Component target = currentComponent;
+            if (target == null) {
+                // no live component is currently tracked under the glass pane
+                return;
+            }
             Point glassPanePoint = e.getPoint();
             Point componentPoint =
                 SwingUtilities.convertPoint(glassPane, glassPanePoint, target);

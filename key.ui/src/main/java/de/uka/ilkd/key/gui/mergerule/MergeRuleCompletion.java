@@ -44,6 +44,10 @@ public class MergeRuleCompletion implements InteractiveRuleApplicationCompletion
 
         final MergeRuleBuiltInRuleApp mergeApp = (MergeRuleBuiltInRuleApp) app;
         final PosInOccurrence pio = mergeApp.posInOccurrence();
+        if (pio == null) {
+            // the merge rule is only applicable at a concrete position
+            return null;
+        }
 
         final ImmutableList<MergePartner> candidates =
             MergeRule.findPotentialMergePartners(goal, pio);

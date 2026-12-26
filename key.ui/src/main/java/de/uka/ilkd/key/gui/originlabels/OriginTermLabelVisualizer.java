@@ -827,6 +827,8 @@ public final class OriginTermLabelVisualizer extends NodeInfoVisualizer {
                 // the term view is only constructed while the visualizer is still alive
                 throw new NullPointerException("No services available for the term view.");
             }
+            ni.refresh(currentServices, NotationInfo.DEFAULT_PRETTY_SYNTAX,
+                NotationInfo.DEFAULT_UNICODE_ENABLED, NotationInfo.DEFAULT_HIDE_PACKAGE_PREFIX);
 
             setLogicPrinter(new TermViewLogicPrinter(pos, ni, currentServices));
 
@@ -868,6 +870,9 @@ public final class OriginTermLabelVisualizer extends NodeInfoVisualizer {
         public void setUserSelectionHighlight(PosInSequent pis) {
             ImmutableList<Integer> path =
                 getPosTablePath(pis == null ? null : pis.getPosInOccurrence());
+            if (path == null) {
+                return;
+            }
             Range range = view.posTable.rangeForPath(path);
             range = new Range(range.start() + 1, range.end() + 1);
             pis.setBounds(range);

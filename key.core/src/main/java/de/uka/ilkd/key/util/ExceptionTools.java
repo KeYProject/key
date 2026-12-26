@@ -174,6 +174,17 @@ public final class ExceptionTools {
     }
 
     /**
+     * Location of a Java building issue. The issue may stem from a source without file storage;
+     * the file URI component of {@link Location} tolerates null at runtime (cf.
+     * {@link Location#UNDEFINED} and {@link Location#fromToken}).
+     */
+    // see javadoc: Location.fileUri is null-tolerant at runtime
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
+    private static Location buildingIssueLocation(JavaBuildingIssue issue) {
+        return new Location(issue.getPath(), issue.getPosition());
+    }
+
+    /**
      * Message for a bundled sub-problem. Prefers the exception's own message (which, for the
      * replay errors, carries the contextual "Line .., goal .., rule .." text); only when it has
      * none do we fall back to {@link #getMessage} (which would otherwise unwrap a

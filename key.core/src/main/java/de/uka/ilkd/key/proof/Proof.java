@@ -897,6 +897,9 @@ public class Proof implements ProofObject<Goal>, Named {
         }
         while (!queue.isEmpty()) {
             Node cur = queue.poll();
+            if (cur == null) {
+                continue;
+            }
             if (pred.test(cur)) {
                 return cur;
             }

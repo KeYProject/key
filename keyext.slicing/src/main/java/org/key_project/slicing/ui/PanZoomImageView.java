@@ -94,10 +94,19 @@ public class PanZoomImageView extends JComponent
                 stopTimer();
             }
         });
+        this.timer = timer;
         addComponentListener(new ResizeListener());
         addMouseListener(this);
         addMouseMotionListener(this);
         addMouseWheelListener(this);
+    }
+
+    /**
+     * Stop the timer that schedules redraws.
+     * Safe to call after construction; the timer field is assigned before the timer can fire.
+     */
+    private void stopTimer() {
+        this.timer.stop();
     }
 
     @Override

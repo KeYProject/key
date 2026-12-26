@@ -605,6 +605,10 @@ public class IntermediateProofReplayer {
             ourApp = ourApp.tryToInstantiate(proof.getServices());
         }
 
+        if (ourApp == null) {
+            throw new IllegalStateException("Rule application for " + tacletName
+                + " could not be reconstructed from the stored intermediate");
+        }
         return ourApp;
     }
 

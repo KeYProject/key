@@ -864,8 +864,50 @@ public class TacletGenerator {
     }
 
 
-    private OpReplacer createOpReplacer(ImmutableList<LocationVariable> programVars,
-            ImmutableList<JOperatorSV> schemaVars, TermServices services) {
+    private ImmutableList<@Nullable LocationVariable> widenProgramVars(
+            ImmutableList<LocationVariable> programVars) {
+        ImmutableList<@Nullable LocationVariable> widened = ImmutableList.nil();
+        for (LocationVariable progVar : programVars) {
+            widened = widened.append(progVar);
+        }
+        return widened;
+    }
+
+
+    private ImmutableList<@Nullable JOperatorSV> widenSchemaVars(
+            ImmutableList<JOperatorSV> schemaVars) {
+        ImmutableList<@Nullable JOperatorSV> widened = ImmutableList.nil();
+        for (JOperatorSV schemaVar : schemaVars) {
+            widened = widened.append(schemaVar);
+        }
+        return widened;
+    }
+
+
+    /**
+     * Creates a term without term labels. {@link TermFactory#createTerm} declares the labels
+     * argument {@code @NonNull} although its implementation treats {@code null} as "no labels".
+     */
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+    private JTerm createTermWithoutLabels(TermFactory tf, Operator op, JTerm[] subs,
+            @Nullable ImmutableList<QuantifiableVariable> boundVars) {
+        return tf.createTerm(op, subs, boundVars, null);
+    }
+
+
+    /**
+     * Creates a statement block without execution context. {@link ContextStatementBlock} keeps
+     * its context field nullable in practice and null-guards all accessors, although its
+     * constructor declares the argument {@code @NonNull}.
+     */
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+    private ContextStatementBlock contextStatementBlock(Statement s) {
+        return new ContextStatementBlock(s, null);
+    }
+
+
+    private OpReplacer createOpReplacer(ImmutableList<@Nullable LocationVariable> programVars,
+            ImmutableList<@Nullable JOperatorSV> schemaVars, TermServices services) {
         assert programVars.size() == schemaVars.size();
         final Map<LocationVariable, JOperatorSV> map =
             new LinkedHashMap<>();

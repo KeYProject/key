@@ -71,10 +71,7 @@ public class LoopInvExecutionPO extends AbstractInfFlowPO implements InfFlowComp
     public LoopInvExecutionPO(InitConfig initConfig, LoopSpecification loopInv,
             ProofObligationVars symbExecVars, Goal initiatingGoal, ExecutionContext context,
             JTerm guardTerm) {
-        super(initConfig,
-            ContractFactory.generateContractName(loopInv.getName(), loopInv.getKJT(),
-                loopInv.getTarget(), loopInv.getTarget().getContainerType(),
-                loopInv.getLoop().getStartPosition().line()));
+        super(initConfig, buildContractName(loopInv));
         this.loopInvariant = loopInv;
         this.symbExecVars = symbExecVars;
         this.initiatingGoal = initiatingGoal;

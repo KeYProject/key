@@ -93,16 +93,20 @@ public class InfoView extends JSplitPane implements TabPanel {
                 Goal goal = mediator.getSelectedGoal();
                 if (goal != null) {
                     updateModel(goal);
-                } else if (mediator.getSelectedProof() != null) {
-                    try {
-                        updateModel(mediator.getSelectedProof().openGoals().head());
-                    } catch (NoSuchElementException ex) {
-                        // nothing possible to do
-                    }
                 } else {
-                    // No proof loaded (e.g. the last proof was just closed): clear the info tree
-                    // instead of leaving stale content behind.
-                    updateModel(null);
+                    // bind the proof to a local: method calls are not refined by the checker
+                    Proof selectedProof = mediator.getSelectedProof();
+                    if (selectedProof != null) {
+                        try {
+                            updateModel(selectedProof.openGoals().head());
+                        } catch (NoSuchElementException ex) {
+                            // nothing possible to do
+                        }
+                    } else {
+                        // No proof loaded (e.g. the last proof was just closed): clear the info
+                        // tree instead of leaving stale content behind.
+                        updateModel(null);
+                    }
                 }
             });
         }
@@ -199,6 +203,10 @@ public class InfoView extends JSplitPane implements TabPanel {
                         && e.isPopupTrigger()) {
                     @Nullable
                     Object selected = node.getUserObject();
+                    if (selected == null) {
+                        // no user object is attached to the node, so no menu items apply
+                        return;
+                    }
                     JPopupMenu menu = KeYGuiExtensionFacade.createContextMenu(
                         ContextMenuKind.INFO_TREE, selected, mediator);
                     if (menu.getComponentCount() > 0) {
@@ -481,6 +489,9 @@ public class InfoView extends JSplitPane implements TabPanel {
                 () -> {
                     TermLabelManager mgr =
                         TermLabelManager.getTermLabelManager(proof.getServices());
+                    if (mgr == null) {
+                        return List.of();
+                    }
                     Map<Name, TermLabelFactory<?>> factories = mgr.getFactories();
 
                     ArrayList<Name> labelNames = new ArrayList<>(factories.keySet());

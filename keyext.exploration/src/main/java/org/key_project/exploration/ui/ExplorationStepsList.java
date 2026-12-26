@@ -46,12 +46,7 @@ public class ExplorationStepsList extends JPanel implements TabPanel {
     private final JTree treeExploration = new JTree(treeModelExploration);
     private final transient KeYMediator mediator;
 
-    private final transient RuleAppListener ruleAppListener = e1 -> {
-        createModel(e1.getSource());
-        TreePath selectionPath = treeExploration.getSelectionModel().getSelectionPath();
-        setTreeExpandedState(treeExploration, true);
-        treeExploration.setSelectionPath(selectionPath);
-    };
+    private final transient RuleAppListener ruleAppListener;
 
     private transient @Nullable Proof currentProof;
     private boolean enabled;
@@ -65,7 +60,15 @@ public class ExplorationStepsList extends JPanel implements TabPanel {
     @SuppressWarnings("nullness:method.invocation.invalid")
     public ExplorationStepsList(MainWindow window) throws HeadlessException {
         this.mediator = window.getMediator();
+        this.ruleAppListener = e -> onRuleApplied(e.getSource());
         initialize();
+    }
+
+    private void onRuleApplied(@NonNull Proof proof) {
+        createModel(proof);
+        TreePath selectionPath = treeExploration.getSelectionModel().getSelectionPath();
+        setTreeExpandedState(treeExploration, true);
+        treeExploration.setSelectionPath(selectionPath);
     }
 
     /**
@@ -105,11 +108,13 @@ public class ExplorationStepsList extends JPanel implements TabPanel {
             // build the treemodel
             MyTreeNode rootNode = new MyTreeNode(root);
             treeModelExploration.setRoot(rootNode);
+            treeExploration.setRootVisible(true);
             List<Node> explorationNodes =
                 collectAllExplorationSteps(root, treeModelExploration, rootNode);
             explorationNodes.forEach(listModelExploration::addElement);
         } else {
             treeModelExploration.setRoot(null);
+            treeExploration.setRootVisible(false);
         }
         updateLabel();
     }
@@ -249,6 +254,8 @@ public class ExplorationStepsList extends JPanel implements TabPanel {
         if (root == ExplorationStepsModel.EMPTY_ROOT) {
             return;
         }
+        MyTreeNode node = (MyTreeNode) root;
+        setNodeExpanded(tree, node, expanded);
     }
 
     private void setNodeExpanded(JTree tree, MyTreeNode node, boolean expanded) {
@@ -371,6 +378,27 @@ public class ExplorationStepsList extends JPanel implements TabPanel {
         @Override
         public String toString() {
             return Integer.toString(data.serialNr());
+        }
+    }
+
+    /**
+     * A {@link DefaultTreeModel} whose root may be {@code null}. The JDK model treats a
+     * {@code null} root as an empty model, but its annotated signature in this build requires
+     * a non-null one, so the empty state is stored in a hidden sentinel root instead; the
+     * {@link JTree} hides that root (see {@link #createModel}), which renders the same empty
+     * tree as a {@code null} root.
+     */
+    private static final class ExplorationStepsModel extends DefaultTreeModel {
+        /** Hidden root while the model is logically empty ({@code null} root). */
+        private static final TreeNode EMPTY_ROOT = new DefaultMutableTreeNode();
+
+        ExplorationStepsModel() {
+            super(EMPTY_ROOT);
+        }
+
+        @Override
+        public void setRoot(@Nullable TreeNode root) {
+            super.setRoot(root == null ? EMPTY_ROOT : root);
         }
     }
     // endregion

@@ -358,6 +358,11 @@ public abstract class AbstractProofReplayer {
             ourApp = ourApp.tryToInstantiate(proof.getServices());
         }
 
+        if (ourApp == null) {
+            throw new IllegalStateException(String.format(
+                "slicing encountered null rule app of %s after instantiating variables",
+                tacletName));
+        }
         return ourApp;
     }
 

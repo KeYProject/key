@@ -138,6 +138,7 @@ public abstract class AbstractBlockContractRule extends AbstractAuxiliaryContrac
             RuleApp app = selfOrParentNode.getAppliedRuleApp();
             if (app instanceof BlockContractInternalBuiltInRuleApp<?> blockRuleApp) {
                 if (blockRuleApp.getStatement().equals(contract.getBlock())
+                        && previousNode != null
                         && selfOrParentNode.getChildNr(previousNode) == 0) {
                     // prevent application of contract in its own check validity branch
                     // but not in other branches, e.g., do-while

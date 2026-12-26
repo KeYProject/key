@@ -264,6 +264,7 @@ class Instantiation {
         Facts facts = this.facts;
         if (facts == null) {
             facts = new Facts(collectAssumedLiterals(sequent, services), services);
+            this.facts = facts;
         }
         final Set<LiteralDecision> decisions = EnumSet.noneOf(LiteralDecision.class);
         for (final JTerm literal : trigger.getLiterals()) {

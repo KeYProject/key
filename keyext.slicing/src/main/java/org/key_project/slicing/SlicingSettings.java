@@ -64,6 +64,9 @@ public class SlicingSettings extends AbstractPropertiesSettings {
     @SuppressWarnings("nullness:method.invocation.invalid")
     public SlicingSettings() {
         super(CATEGORY);
+        alwaysTrack = createBooleanProperty(KEY_ALWAYS_TRACK, true);
+        aggressiveDeduplicate = createBooleanProperty(KEY_AGGRESSIVE_DEDUPLICATE, true);
+        dotExecutable = createStringProperty(KEY_DOT_EXECUTABLE, "");
     }
 
     public boolean getAlwaysTrack() {

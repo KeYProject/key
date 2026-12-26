@@ -223,6 +223,13 @@ public class SliceToFixedPointDialog extends JDialog implements KeYSelectionList
         };
     }
 
+    // a Void-arg function ignores its argument, so null is the only admissible value
+    @SuppressWarnings("NullAway")
+    private static @Nullable AnalysisResults applyVoid(
+            Function<Void, @Nullable AnalysisResults> f) {
+        return f.apply(null);
+    }
+
     private void updateTable() {
         String html = HtmlFactory.generateTable(
             List.of("Filename", "Total steps", "Useful steps", "Total branches", "Useful branches"),

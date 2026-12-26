@@ -134,7 +134,11 @@ public class SMTTermCall extends SMTTerm {
     /** {@inheritDoc} */
     @Override
     public SMTSort sort() {
-        return func.getImageSort();
+        SMTSort imageSort = func.getImageSort();
+        if (imageSort == null) {
+            throw new IllegalStateException("SMT function has no image sort: " + func.getId());
+        }
+        return imageSort;
     }
 
     /** {@inheritDoc} */

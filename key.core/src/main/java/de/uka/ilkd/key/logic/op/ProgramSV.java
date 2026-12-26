@@ -178,12 +178,12 @@ public final class ProgramSV extends JOperatorSV
 
     @Override
     public ImmutableList<Expression> getUpdates() {
-        return null;
+        return ImmutableList.nil();
     }
 
     @Override
     public ImmutableList<LoopInitializer> getInits() {
-        return null;
+        return ImmutableList.nil();
     }
 
     @Override
@@ -373,6 +373,7 @@ public final class ProgramSV extends JOperatorSV
                 // (e.g. generic sorts)
                 return null;
             }
+            matchCond = newMatchCond;
         } else {
             LOGGER.debug("Match failed: Former match of "
                 + " SchemaVariable incompatible with " + " the current match.");
@@ -486,7 +487,7 @@ public final class ProgramSV extends JOperatorSV
 
     @Override
     public ImmutableList<ParameterDeclaration> getParameters() {
-        return null;
+        return ImmutableList.nil();
     }
 
     @Override
@@ -521,12 +522,12 @@ public final class ProgramSV extends JOperatorSV
 
     @Override
     public ImmutableList<Modifier> getModifiers() {
-        return null;
+        return ImmutableList.nil();
     }
 
     @Override
     public ImmutableList<KeYJavaType> getParamTypes() {
-        return null;
+        return ImmutableList.nil();
     }
 
     @Override

@@ -248,6 +248,17 @@ public abstract class AbstractMediatorUserInterfaceControl extends AbstractUserI
     }
 
     /**
+     * Reports an {@link IOException} from a side-proof save attempt. There is no problem input
+     * available for such failures; {@code reportException} requires one, but the UI
+     * implementations only pass it on to logging and tolerate a {@code null}, suppressed with a
+     * scoped key.
+     */
+    @SuppressWarnings({ "argument.type.incompatible", "NullAway" })
+    private void reportSideProofSaveFailure(Exception e) {
+        reportException(this, null, e);
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override

@@ -59,7 +59,8 @@ public class HeatmapSettingsAction extends MainWindowAction {
             // event itself
             @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
             public void selectedProofChanged(KeYSelectionEvent<Proof> e) {
-                selectedNodeChanged(null);
+                selectedNodeChanged(
+                    new KeYSelectionEvent<>(getMediator().getSelectionModel()));
             }
         };
         getMediator().addKeYSelectionListener(selListener);

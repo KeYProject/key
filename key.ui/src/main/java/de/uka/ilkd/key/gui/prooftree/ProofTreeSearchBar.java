@@ -176,7 +176,7 @@ class ProofTreeSearchBar extends SearchBar implements TreeModelListener {
     private List<Pair<GUIAbstractTreeNode, String>> cache = new ArrayList<>();
 
     public synchronized void reset() {
-        cache = null;
+        cache.clear();
         // The proof tree changed (e.g. a strategy run added nodes). If the collapsing search is
         // active, the rebuilt tree is collapsed again; re-expand it so newly matching nodes become
         // visible. Deferred to run after the current tree-change event has been processed.
