@@ -30,6 +30,7 @@ import de.uka.ilkd.key.util.InfFlowSpec;
 
 import org.key_project.logic.op.Operator;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -53,6 +54,7 @@ import org.jspecify.annotations.Nullable;
  * @param determinesResult true if a determines clause of an information flow contract of the
  *        query contains the result
  */
+@NullMarked
 public record QueryContract(boolean specifiesResult, boolean recursive,
         boolean equatesResultWithQuery, boolean determinesResult) {
 

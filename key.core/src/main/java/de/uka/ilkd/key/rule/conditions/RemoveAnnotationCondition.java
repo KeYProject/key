@@ -23,6 +23,7 @@ import org.key_project.prover.rules.instantiation.MatchResultInfo;
 import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 
@@ -33,6 +34,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @author Daniel Grévent
  */
+@NullMarked
 public final class RemoveAnnotationCondition implements VariableCondition {
     private static final Sort[] ALLOWED = { ProgramSVSort.SIMPLE_NEW };
 

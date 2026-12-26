@@ -27,6 +27,7 @@ import org.key_project.prover.rules.VariableCondition;
 import org.key_project.prover.rules.instantiation.MatchResultInfo;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 
@@ -37,6 +38,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @author Daniel Grévent
  */
+@NullMarked
 public final class AddAnnotationCondition implements VariableCondition {
     private static final Sort[] ALLOWED = {
         ProgramSVSort.SIMPLE_NEW,

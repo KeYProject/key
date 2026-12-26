@@ -26,6 +26,7 @@ import org.key_project.prover.strategy.costbased.feature.BinaryTacletAppFeature;
 import org.key_project.prover.strategy.costbased.feature.Feature;
 import org.key_project.prover.strategy.costbased.feature.VolatileCost;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 import static de.uka.ilkd.key.logic.equality.RenamingTermProperty.RENAMING_TERM_PROPERTY;
@@ -52,6 +53,7 @@ import static de.uka.ilkd.key.logic.equality.RenamingTermProperty.RENAMING_TERM_
  */
 // The result depends on the formulas of the sequent.
 @VolatileCost
+@NullMarked
 public final class ReplacewithConditionKnownFeature extends BinaryTacletAppFeature {
     public static final Feature INSTANCE = new ReplacewithConditionKnownFeature();
 

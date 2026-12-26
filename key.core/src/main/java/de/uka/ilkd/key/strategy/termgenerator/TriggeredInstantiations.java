@@ -41,6 +41,9 @@ import org.key_project.util.collection.DefaultImmutableSet;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableSet;
 
+import org.jspecify.annotations.NullMarked;
+
+@NullMarked
 public class TriggeredInstantiations implements TermGenerator {
 
     public static TermGenerator create(boolean skipConditions) {

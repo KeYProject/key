@@ -17,6 +17,7 @@ import de.uka.ilkd.key.logic.op.Junctor;
 
 import org.key_project.logic.op.Operator;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 import static de.uka.ilkd.key.strategy.feature.ClassAxioms.getUnlimitedOperator;
@@ -42,6 +43,7 @@ import static de.uka.ilkd.key.strategy.feature.ClassAxioms.getUnlimitedOperator;
  * unfoldings that contain a recursive call. A recursion that ends later counts as not ending.
  * </p>
  */
+@NullMarked
 final class BoundedUnfolding {
     /**
      * the maximal number of undecided unfoldings that contain a recursive call (see the class

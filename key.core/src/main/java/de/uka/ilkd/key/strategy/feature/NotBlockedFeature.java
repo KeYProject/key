@@ -40,6 +40,7 @@ import org.key_project.prover.strategy.costbased.feature.VolatileCost;
 import org.key_project.util.GenerationalCache;
 import org.key_project.util.collection.Pair;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 import static de.uka.ilkd.key.logic.equality.RenamingTermProperty.RENAMING_TERM_PROPERTY;
@@ -88,6 +89,7 @@ import static de.uka.ilkd.key.strategy.feature.ClassAxioms.getUnlimitedOperator;
  */
 // The result depends on the other formulas of the sequent and on the applied rules.
 @VolatileCost
+@NullMarked
 public final class NotBlockedFeature extends BinaryTacletAppFeature {
     public static final Feature INSTANCE = new NotBlockedFeature();
 

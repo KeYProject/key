@@ -26,6 +26,7 @@ import org.key_project.logic.op.sv.SchemaVariable;
 import org.key_project.logic.sort.Sort;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 
@@ -35,6 +36,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @author Daniel Grévent
  */
+@NullMarked
 public final class HasAnnotationCondition extends VariableConditionAdapter {
     private static final Sort[] ALLOWED = {
         ProgramSVSort.SIMPLE_NEW,

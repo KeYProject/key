@@ -14,6 +14,7 @@ import org.key_project.prover.rules.Rule;
 import org.key_project.prover.rules.RuleApp;
 import org.key_project.prover.sequent.PosInOccurrence;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 
@@ -26,6 +27,7 @@ import org.jspecify.annotations.Nullable;
 // Term type. The resulting unchecked-override warning cannot be suppressed on the method (see
 // the analogous note on Taclet), hence the class-level suppression.
 @SuppressWarnings("unchecked")
+@NullMarked
 public class ConstraintAwareSyntacticalReplaceVisitor extends SyntacticalReplaceVisitor {
 
     @Deprecated

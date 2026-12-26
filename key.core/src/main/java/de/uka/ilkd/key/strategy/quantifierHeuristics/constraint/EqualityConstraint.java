@@ -28,6 +28,7 @@ import org.key_project.util.collection.DefaultImmutableSet;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableSet;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 import static de.uka.ilkd.key.logic.equality.RenamingSourceElementProperty.RENAMING_SOURCE_ELEMENT_PROPERTY;
@@ -46,6 +47,7 @@ import static de.uka.ilkd.key.logic.equality.RenamingSourceElementProperty.RENAM
 // this class
 // implements it and must keep compiling against it.
 @SuppressWarnings("deprecation")
+@NullMarked
 public class EqualityConstraint implements Constraint {
 
     /**

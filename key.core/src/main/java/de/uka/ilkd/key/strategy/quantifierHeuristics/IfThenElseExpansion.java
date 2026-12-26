@@ -19,6 +19,8 @@ import de.uka.ilkd.key.strategy.quantifierHeuristics.theory.IntegerSums;
 import org.key_project.logic.op.QuantifiableVariable;
 import org.key_project.util.collection.ImmutableSet;
 
+import org.jspecify.annotations.NullMarked;
+
 /**
  * The expansions of a literal in which {@link TriggersSet} searches for triggers.
  *
@@ -40,6 +42,7 @@ import org.key_project.util.collection.ImmutableSet;
  * {@code x + \if (x > 0) \then (1) \else (0)}, and needs the values of its if-then-else terms. An
  * if-then-else term without variables stays as it is and becomes a part of the solution.
  */
+@NullMarked
 final class IfThenElseExpansion {
 
     /** What replaces an if-then-else term in an expansion. */

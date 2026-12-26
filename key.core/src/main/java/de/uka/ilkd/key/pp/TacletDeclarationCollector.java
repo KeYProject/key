@@ -37,6 +37,7 @@ import org.key_project.prover.rules.conditions.NewDependingOn;
 import org.key_project.prover.rules.conditions.NotFreeIn;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -50,6 +51,7 @@ import org.jspecify.annotations.Nullable;
  * existing consumers.
  * </p>
  */
+@NullMarked
 public final class TacletDeclarationCollector {
 
     private TacletDeclarationCollector() {

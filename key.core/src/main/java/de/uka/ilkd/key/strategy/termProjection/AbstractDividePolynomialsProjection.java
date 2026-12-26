@@ -20,6 +20,9 @@ import org.key_project.prover.strategy.costbased.MutableState;
 import org.key_project.prover.strategy.costbased.feature.helper.arith.Monomial;
 import org.key_project.prover.strategy.costbased.termProjection.ProjectionToTerm;
 
+import org.jspecify.annotations.NullMarked;
+
+@NullMarked
 public abstract class AbstractDividePolynomialsProjection implements ProjectionToTerm {
     private final ProjectionToTerm leftCoefficient, polynomial;
 

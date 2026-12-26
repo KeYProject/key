@@ -19,9 +19,12 @@ import org.key_project.prover.strategy.costbased.feature.helper.arith.Monomial;
 import org.key_project.util.GenerationalCache;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
+
 /**
  * Class for analysing and modifying monomial expressions over the integers
  */
+@NullMarked
 public class JMonomial {
     private JMonomial() {
     }

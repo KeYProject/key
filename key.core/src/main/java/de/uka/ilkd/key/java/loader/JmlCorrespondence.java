@@ -35,6 +35,7 @@ import com.github.javaparser.ast.type.WildcardType;
 import com.github.javaparser.resolution.declarations.ResolvedAnnotationDeclaration;
 import com.github.javaparser.resolution.declarations.ResolvedAnnotationMemberDeclaration;
 import com.github.javaparser.resolution.types.ResolvedType;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -46,6 +47,7 @@ import org.jspecify.annotations.Nullable;
  * correspond to; {@link #describe(BodyDeclaration)} gives what has to be the same. A type is
  * compared after its resolution, in the file of its declaration (see {@link JmlScope}).
  */
+@NullMarked
 final class JmlCorrespondence {
 
     private JmlCorrespondence() {

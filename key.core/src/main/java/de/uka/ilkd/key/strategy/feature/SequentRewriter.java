@@ -34,6 +34,7 @@ import org.key_project.prover.sequent.Sequent;
 import org.key_project.prover.sequent.SequentFormula;
 import org.key_project.util.GenerationalCache;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -54,6 +55,7 @@ import org.jspecify.annotations.Nullable;
  * {@link #removeChangesFromSelect}).</li>
  * </ul>
  */
+@NullMarked
 final class SequentRewriter {
     private final Services services;
     private final TermBuilder tb;

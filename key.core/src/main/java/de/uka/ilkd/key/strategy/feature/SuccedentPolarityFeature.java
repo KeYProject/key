@@ -16,6 +16,8 @@ import org.key_project.prover.strategy.costbased.feature.BinaryFeature;
 import org.key_project.prover.strategy.costbased.feature.Feature;
 import org.key_project.prover.strategy.costbased.feature.WeakStableCost;
 
+import org.jspecify.annotations.NullMarked;
+
 /**
  * Returns zero cost if the focus of the rule application has succedent polarity. Returns
  * infinite cost otherwise.
@@ -32,6 +34,7 @@ import org.key_project.prover.strategy.costbased.feature.WeakStableCost;
  */
 // The result depends only on the formula that contains the focus.
 @WeakStableCost
+@NullMarked
 public final class SuccedentPolarityFeature extends BinaryFeature {
     public static final Feature INSTANCE = new SuccedentPolarityFeature();
 

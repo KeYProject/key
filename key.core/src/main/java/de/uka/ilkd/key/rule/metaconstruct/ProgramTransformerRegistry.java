@@ -14,6 +14,7 @@ import org.key_project.util.collection.DefaultImmutableMap;
 import org.key_project.util.collection.ImmutableMap;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -42,6 +43,7 @@ import org.jspecify.annotations.Nullable;
  * @author Alexander Weigl
  * @version 1 (09.11.26)
  */
+@NullMarked
 public final class ProgramTransformerRegistry {
 
     private static final ImmutableMap<String, Class<? extends ProgramTransformer>> BY_NAME;

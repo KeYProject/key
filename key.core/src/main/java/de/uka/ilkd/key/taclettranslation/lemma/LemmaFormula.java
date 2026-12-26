@@ -12,6 +12,9 @@ import de.uka.ilkd.key.logic.TermServices;
 import de.uka.ilkd.key.rule.Taclet;
 import de.uka.ilkd.key.taclettranslation.TacletFormula;
 
+import org.jspecify.annotations.NullMarked;
+
+@NullMarked
 class LemmaFormula implements TacletFormula {
     private final Taclet taclet;
     private final LinkedList<JTerm> formula = new LinkedList<>();

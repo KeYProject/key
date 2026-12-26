@@ -22,6 +22,7 @@ import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableMap;
 import org.key_project.util.collection.ImmutableSet;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 
@@ -35,6 +36,7 @@ import org.jspecify.annotations.Nullable;
  */
 @SuppressWarnings({ "unchecked", "rawtypes" }) // inherits the deliberately raw getExecutor(), see
                                                // Taclet
+@NullMarked
 public abstract class FindTaclet extends Taclet {
     /** Set of schema variables of the assumes sequent and the (optional) find expression/sequent */
     private @Nullable ImmutableSet<SchemaVariable> assumesAndFindSchemaVariables = null;

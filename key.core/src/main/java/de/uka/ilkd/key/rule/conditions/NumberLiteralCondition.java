@@ -12,6 +12,7 @@ import org.key_project.logic.SyntaxElement;
 import org.key_project.logic.Term;
 import org.key_project.logic.op.sv.SchemaVariable;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -22,6 +23,7 @@ import org.jspecify.annotations.Nullable;
  * {@code add_literals} also matches non-ground arguments such as {@code Z(2(i))}, where the meta
  * construct cannot compute a value.
  */
+@NullMarked
 public final class NumberLiteralCondition extends VariableConditionAdapter {
 
     private final SchemaVariable term;

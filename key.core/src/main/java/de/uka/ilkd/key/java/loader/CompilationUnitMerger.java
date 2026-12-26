@@ -40,6 +40,7 @@ import com.github.javaparser.ast.jml.doc.JmlDocType;
 import com.github.javaparser.ast.nodeTypes.NodeWithModifiers;
 import com.github.javaparser.ast.nodeTypes.NodeWithOptionalBlockStmt;
 import com.github.javaparser.ast.nodeTypes.NodeWithParameters;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 import static org.key_project.util.parsing.Position.UNDEFINED;
@@ -83,6 +84,7 @@ import static org.key_project.util.parsing.Position.UNDEFINED;
  * of its own source. A type that two sources declare, one of them only by a {@code .jml} file, is
  * reported as an error.
  */
+@NullMarked
 public final class CompilationUnitMerger {
 
     /**

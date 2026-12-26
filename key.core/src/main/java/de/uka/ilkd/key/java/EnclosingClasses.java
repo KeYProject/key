@@ -13,6 +13,7 @@ import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.op.LocationVariable;
 import de.uka.ilkd.key.logic.op.ProgramVariable;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -24,6 +25,7 @@ import org.jspecify.annotations.Nullable;
  * accessed on a lexically enclosing instance of the current object (JLS 8.1.3).
  * {@link #instance} is this object.
  */
+@NullMarked
 public final class EnclosingClasses {
 
     private final JavaInfo javaInfo;

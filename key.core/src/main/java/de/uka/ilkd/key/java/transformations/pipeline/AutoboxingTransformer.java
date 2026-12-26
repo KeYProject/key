@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.java.transformations.pipeline;
 
 import com.github.javaparser.ast.CompilationUnit;
+import org.jspecify.annotations.NullMarked;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -15,6 +16,7 @@ import org.slf4j.LoggerFactory;
  * the wrapper's {@code value} field, which gives the same happy-path/null-obligation split as an
  * ordinary field access. See {@link AutoboxingRewriter} for the conversion rules.
  */
+@NullMarked
 public final class AutoboxingTransformer implements JavaTransformer {
     private static final Logger LOGGER = LoggerFactory.getLogger(AutoboxingTransformer.class);
 

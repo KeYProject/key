@@ -18,9 +18,12 @@ import org.key_project.logic.Term;
 import org.key_project.logic.op.Operator;
 import org.key_project.prover.strategy.costbased.feature.helper.arith.Polynomial;
 
+import org.jspecify.annotations.NullMarked;
+
 /**
  * Sums and products of integers: which terms are built by them, and a normal form for sums.
  */
+@NullMarked
 public final class IntegerSums {
 
     private IntegerSums() {}

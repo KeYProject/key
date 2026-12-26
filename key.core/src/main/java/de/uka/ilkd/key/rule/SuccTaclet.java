@@ -23,6 +23,7 @@ import org.key_project.util.collection.ImmutableMap;
 import org.key_project.util.collection.ImmutableSet;
 
 import org.checkerframework.checker.nullness.qual.EnsuresNonNull;
+import org.jspecify.annotations.NullMarked;
 
 
 /**
@@ -33,6 +34,7 @@ import org.checkerframework.checker.nullness.qual.EnsuresNonNull;
                                                                             // deliberately raw
                                                                             // getExecutor(), see
 // Taclet
+@NullMarked
 public class SuccTaclet extends FindTaclet {
     /**
      * creates a {@link Taclet} (old name Schematic Theory Specific Rule) with the given parameters

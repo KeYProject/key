@@ -16,6 +16,9 @@ import org.key_project.prover.strategy.costbased.feature.BinaryFeature;
 import org.key_project.prover.strategy.costbased.feature.Feature;
 import org.key_project.prover.strategy.costbased.termProjection.ProjectionToTerm;
 
+import org.jspecify.annotations.NullMarked;
+
+@NullMarked
 public class ImplicitCastNecessary extends BinaryFeature {
 
     private final ProjectionToTerm projection;

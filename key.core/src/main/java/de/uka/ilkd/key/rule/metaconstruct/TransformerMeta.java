@@ -7,6 +7,8 @@ package de.uka.ilkd.key.rule.metaconstruct;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 
+import org.jspecify.annotations.NullMarked;
+
 /**
  * Meta data of a (program or term) transformer: its internal meta-construct name, i.e. the same
  * name that is passed to {@code super(...)} by the annotated transformer class. The name is the
@@ -18,6 +20,7 @@ import java.lang.annotation.RetentionPolicy;
  * @version 1 (22.10.26)
  */
 @Retention(RetentionPolicy.RUNTIME)
+@NullMarked
 public @interface TransformerMeta {
     String name();
 }

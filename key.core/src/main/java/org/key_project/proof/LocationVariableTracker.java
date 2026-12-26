@@ -16,6 +16,7 @@ import de.uka.ilkd.key.proof.RuleAppListener;
 
 import org.key_project.prover.rules.RuleApp;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -24,6 +25,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @author Arne Keller
  */
+@NullMarked
 public class LocationVariableTracker implements RuleAppListener {
     /**
      * The "origin" of the variables. Used to indicate which

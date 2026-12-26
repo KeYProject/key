@@ -31,6 +31,8 @@ import org.key_project.prover.strategy.costbased.feature.helper.arith.Monomial;
 import org.key_project.prover.strategy.costbased.feature.helper.arith.Polynomial;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
+
 import static de.uka.ilkd.key.strategy.feature.ClassAxioms.getUnlimitedOperator;
 import static de.uka.ilkd.key.strategy.feature.NotBlockedFeature.containsProperly;
 import static de.uka.ilkd.key.strategy.feature.NotBlockedFeature.isSameTerm;
@@ -74,6 +76,7 @@ import static de.uka.ilkd.key.strategy.feature.NotBlockedFeature.isSameTerm;
  * the class axioms.
  * </p>
  */
+@NullMarked
 final class ArgumentAtoms {
     /**
      * The arguments of an observer term that are compared.

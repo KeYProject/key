@@ -21,12 +21,15 @@ import org.key_project.prover.strategy.costbased.feature.Feature;
 import org.key_project.prover.strategy.costbased.feature.StableCost;
 import org.key_project.prover.strategy.costbased.termfeature.TermFeature;
 
+import org.jspecify.annotations.NullMarked;
+
 import static de.uka.ilkd.key.logic.equality.RenamingTermProperty.RENAMING_TERM_PROPERTY;
 
 /// Feature that checks whether two sequences are built on top of the same base sequences
 /// e.g., `seqConcat(s1, seqConcat(seqEmpty, s3))` and `seqSwap(seqConcat(s1,s3), 1, 0)` are
 /// constructed from the same base sequences `s1` and `s3`.
 @StableCost
+@NullMarked
 public final class SeqSameBasesFeature extends BinaryFeature {
     private final SeqTermFeatures tf;
 

@@ -20,6 +20,7 @@ import org.key_project.util.collection.ImmutableMap;
 import org.key_project.util.collection.ImmutableSet;
 
 import org.checkerframework.checker.nullness.qual.EnsuresNonNull;
+import org.jspecify.annotations.NullMarked;
 
 
 /**
@@ -28,6 +29,7 @@ import org.checkerframework.checker.nullness.qual.EnsuresNonNull;
  */
 @SuppressWarnings({ "unchecked", "rawtypes" }) // inherits the deliberately raw getExecutor(), see
                                                // Taclet
+@NullMarked
 public class NoFindTaclet extends Taclet {
 
     /**

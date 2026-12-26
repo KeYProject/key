@@ -22,6 +22,8 @@ import org.key_project.util.collection.DefaultImmutableMap;
 import org.key_project.util.collection.DefaultImmutableSet;
 import org.key_project.util.collection.ImmutableSet;
 
+import org.jspecify.annotations.NullMarked;
+
 /**
  * The literals of a sequent that hold: the formulas of the antecedent and the negated formulas of
  * the succedent, without the quantified ones. A formula holds if {@link PredictCostProver} derives
@@ -32,6 +34,7 @@ import org.key_project.util.collection.ImmutableSet;
  * formula {@code p(a[s + -1 + 1])} holds, and with {@code t = 2} the formula {@code q(t + 5)} is
  * {@code q(7)}.
  */
+@NullMarked
 final class Facts {
 
     private static final Substitution NO_INSTANCES =

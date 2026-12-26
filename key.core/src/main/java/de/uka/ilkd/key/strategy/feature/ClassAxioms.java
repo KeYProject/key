@@ -36,12 +36,15 @@ import org.key_project.prover.rules.tacletbuilder.TacletGoalTemplate;
 import org.key_project.util.GenerationalCache;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
+
 import static de.uka.ilkd.key.strategy.feature.NotBlockedFeature.isSameTerm;
 
 /**
  * The class axiom taclets of a proof (rule sets {@code classAxiom} and {@code partialInvAxiom}),
  * and the formulas and terms that they add for observer terms.
  */
+@NullMarked
 final class ClassAxioms {
     private static final RuleSet CLASS_AXIOM = new RuleSet(new Name("classAxiom"));
     private static final RuleSet PARTIAL_INV_AXIOM = new RuleSet(new Name("partialInvAxiom"));

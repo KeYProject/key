@@ -19,6 +19,7 @@ import org.key_project.logic.Name;
 import org.key_project.logic.Term;
 import org.key_project.logic.op.QuantifiableVariable;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -28,6 +29,7 @@ import org.jspecify.annotations.Nullable;
  * term itself. The matching first binds the metavariable to any term. After the match,
  * {@link #matches} checks whether this term is an expansion.
  */
+@NullMarked
 final class IfThenElseMetavariable extends Metavariable {
 
     /** The if-then-else term that this metavariable replaces. */

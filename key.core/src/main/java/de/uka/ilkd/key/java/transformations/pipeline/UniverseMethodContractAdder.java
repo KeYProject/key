@@ -22,6 +22,7 @@ import com.github.javaparser.ast.body.Parameter;
 import com.github.javaparser.ast.expr.AnnotationExpr;
 import com.github.javaparser.ast.type.Type;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 import static de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLSpecCase.ClauseHd.ASSIGNABLE_FREE;
@@ -33,6 +34,7 @@ import static de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLSpecCase.Cla
  *
  * @author Daniel Grévent
  */
+@NullMarked
 public class UniverseMethodContractAdder extends JavaTransformerAbstract {
     public final static String[] OWNERSHIP = new String[] { "Rep", "Peer", "Dom" };
     public final static String[] REPONLY = new String[] { "RepOnly" };

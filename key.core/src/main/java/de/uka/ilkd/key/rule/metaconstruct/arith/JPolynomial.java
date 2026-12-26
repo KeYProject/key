@@ -21,10 +21,12 @@ import org.key_project.util.GenerationalCache;
 import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 
 /**
  * Class for analysing and modifying polynomial expressions over the integers
  */
+@NullMarked
 public class JPolynomial {
     private JPolynomial() {
     }

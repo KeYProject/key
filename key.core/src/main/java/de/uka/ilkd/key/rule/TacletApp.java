@@ -41,6 +41,7 @@ import org.key_project.prover.sequent.*;
 import org.key_project.util.collection.*;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 import static org.key_project.logic.op.Function.FunctionKind.*;
@@ -56,6 +57,7 @@ import static org.key_project.logic.op.Function.FunctionKind.*;
  * the information is complete or at least sufficient (can be completed using meta variables)
  * complete, so that is can be applied.
  */
+@NullMarked
 public abstract class TacletApp implements ITacletApp {
     public static final AtomicLong PERF_EXECUTE = new AtomicLong();
     public static final AtomicLong PERF_SET_SEQUENT = new AtomicLong();
@@ -166,7 +168,7 @@ public abstract class TacletApp implements ITacletApp {
      * @return the Rule the application information is collected for
      */
     @Override
-    public Taclet rule() {
+    public @NonNull Taclet rule() {
         return (Taclet) taclet;
     }
 
@@ -179,7 +181,7 @@ public abstract class TacletApp implements ITacletApp {
         return matchConditions.getInstantiations();
     }
 
-    public MatchConditions matchConditions() {
+    public @NonNull MatchConditions matchConditions() {
         return matchConditions;
     }
 

@@ -32,6 +32,7 @@ import org.key_project.util.collection.ImmutableMap;
 import org.key_project.util.collection.ImmutableSet;
 
 import org.checkerframework.checker.nullness.qual.EnsuresNonNull;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 
@@ -83,6 +84,7 @@ import org.jspecify.annotations.Nullable;
 // TestApplyTaclet). Method-scope suppression cannot silence unchecked-override warnings, so the
 // unchecked/rawtypes warnings are suppressed at class level.
 @SuppressWarnings({ "unchecked", "rawtypes" })
+@NullMarked
 public abstract class Taclet extends org.key_project.prover.rules.Taclet implements Rule {
     /**
      * This map contains (a, b) if there is a substitution {b a} somewhere in this taclet

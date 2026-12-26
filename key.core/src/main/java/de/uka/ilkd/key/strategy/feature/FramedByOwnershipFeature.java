@@ -38,6 +38,7 @@ import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableSet;
 import org.key_project.util.collection.Pair;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 import static de.uka.ilkd.key.logic.equality.RenamingTermProperty.RENAMING_TERM_PROPERTY;
@@ -70,6 +71,7 @@ import static org.key_project.prover.strategy.StaticFeatureCollection.or;
 // The result depends on the antecedent, on the equations for heap constants and on the
 // dependency contracts applied before.
 @VolatileCost
+@NullMarked
 public final class FramedByOwnershipFeature extends BinaryFeature {
     private final Operator repfp;
     private final Operator createdRepfp;

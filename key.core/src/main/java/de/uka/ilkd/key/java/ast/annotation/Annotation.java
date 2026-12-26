@@ -8,6 +8,7 @@ import de.uka.ilkd.key.java.ast.*;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.visitor.Visitor;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -16,6 +17,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @author Daniel Grévent
  */
+@NullMarked
 public abstract class Annotation extends JavaNonTerminalProgramElement {
     protected final KeYJavaType type;
 

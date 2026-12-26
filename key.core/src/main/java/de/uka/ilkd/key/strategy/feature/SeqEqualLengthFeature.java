@@ -23,10 +23,12 @@ import org.key_project.prover.strategy.costbased.feature.helper.arith.Polynomial
 import org.key_project.prover.strategy.costbased.termProjection.ProjectionToTerm;
 import org.key_project.prover.strategy.costbased.termfeature.TermFeature;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /// Determines whether the equality of the length of two sequences can be easily derived from their
 /// syntactic form
+@NullMarked
 public final class SeqEqualLengthFeature extends BinaryFeature {
     private final ProjectionToTerm first;
     private final ProjectionToTerm second;

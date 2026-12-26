@@ -32,6 +32,7 @@ import de.uka.ilkd.key.logic.op.ProgramVariable;
 
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -54,6 +55,7 @@ import org.jspecify.annotations.Nullable;
  * an argument is known if it is a parameter with a known value or a qualified this
  * {@code T.this}.
  */
+@NullMarked
 public final class StoredEnclosingInstances {
 
     private final Services services;

@@ -13,6 +13,7 @@ import com.github.javaparser.ast.body.EnumDeclaration;
 import com.github.javaparser.ast.body.RecordDeclaration;
 import com.github.javaparser.ast.body.TypeDeclaration;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 
 import static com.github.javaparser.ast.Modifier.DefaultKeyword.PUBLIC;
 import static com.github.javaparser.ast.Modifier.DefaultKeyword.STATIC;
@@ -26,6 +27,7 @@ import static com.github.javaparser.ast.Modifier.DefaultKeyword.STATIC;
 ///
 /// The step runs before [EnumClassBuilder] and [RecordClassBuilder]. Both copy the modifiers of
 /// the enum or record to the class they create.
+@NullMarked
 public class ImplicitTypeModifierAdder extends JavaTransformerAbstract {
     public ImplicitTypeModifierAdder(@NonNull TransformationPipelineServices services) {
         super(services);

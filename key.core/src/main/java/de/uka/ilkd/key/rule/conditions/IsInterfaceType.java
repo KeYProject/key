@@ -16,6 +16,7 @@ import org.key_project.logic.SyntaxElement;
 import org.key_project.logic.op.ParsableVariable;
 import org.key_project.logic.op.sv.SchemaVariable;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -23,6 +24,7 @@ import org.jspecify.annotations.Nullable;
  * interface type. The qualifier {@code T} of {@code T.super} is a class or an interface. Only for a
  * class is the receiver of the call the object {@code T.this}.
  */
+@NullMarked
 public final class IsInterfaceType extends VariableConditionAdapter {
 
     private final boolean negated;

@@ -17,6 +17,7 @@ import org.key_project.prover.proof.ProofObject;
 import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 
@@ -28,6 +29,7 @@ import org.jspecify.annotations.Nullable;
  * field is therefore {@code @Nullable} and its dereferences are guarded wherever the prover run is
  * active.
  */
+@NullMarked
 public class DefaultGoalChooser implements GoalChooser<Goal> {
 
     /** the proof that is worked with */

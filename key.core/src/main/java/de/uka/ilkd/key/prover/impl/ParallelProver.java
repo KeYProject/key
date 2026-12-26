@@ -30,6 +30,7 @@ import org.key_project.prover.proof.ProofObject;
 import org.key_project.prover.rules.RuleApp;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -80,6 +81,7 @@ import org.jspecify.annotations.Nullable;
  * and does not consult the {@link GoalChooser} it is constructed with (the constructor keeps the
  * parameter for API symmetry with {@code ApplyStrategy}).
  */
+@NullMarked
 public final class ParallelProver extends ParallelProverCore<Goal> {
 
     /** When {@code true}, the auto-prover selection point builds a {@link ParallelProver}. */

@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.java.transformations.pipeline;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -14,6 +15,7 @@ import org.jspecify.annotations.Nullable;
  * converts a value whose primitive type already matches the wrapper's primitive type (JLS 5.1.7);
  * widening before boxing is not a conversion Java allows.
  */
+@NullMarked
 public enum WrapperType {
     BOOLEAN("boolean", "java.lang.Boolean"),
     BYTE("byte", "java.lang.Byte"),

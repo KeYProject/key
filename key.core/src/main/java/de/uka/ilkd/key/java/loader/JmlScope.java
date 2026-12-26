@@ -24,6 +24,7 @@ import com.github.javaparser.resolution.declarations.ResolvedAnnotationDeclarati
 import com.github.javaparser.resolution.declarations.ResolvedReferenceTypeDeclaration;
 import com.github.javaparser.resolution.types.ResolvedReferenceType;
 import com.github.javaparser.resolution.types.ResolvedType;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -38,6 +39,7 @@ import org.jspecify.annotations.Nullable;
  * compilation unit that consists of the package declaration and the imports of the {@code .jml}
  * file.
  */
+@NullMarked
 public final class JmlScope {
 
     /** The scope of the {@code .jml} file that specifies the Java type declaration. */

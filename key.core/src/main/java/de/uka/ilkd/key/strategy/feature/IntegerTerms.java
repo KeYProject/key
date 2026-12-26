@@ -22,9 +22,11 @@ import org.key_project.logic.op.Operator;
 import org.key_project.prover.strategy.costbased.feature.helper.arith.Polynomial;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /** Operations on integer terms and comparisons of integers. */
+@NullMarked
 record IntegerTerms(Services services, IntegerLDT integerLDT) {
     IntegerTerms(Services services) {
         this(services, services.getTypeConverter().getIntegerLDT());

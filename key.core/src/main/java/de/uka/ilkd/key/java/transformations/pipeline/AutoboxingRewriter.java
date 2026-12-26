@@ -61,6 +61,7 @@ import com.github.javaparser.ast.type.VarType;
 import com.github.javaparser.resolution.declarations.ResolvedMethodLikeDeclaration;
 import com.github.javaparser.resolution.types.ResolvedPrimitiveType;
 import com.github.javaparser.resolution.types.ResolvedType;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -83,6 +84,7 @@ import org.slf4j.LoggerFactory;
  * temporary. The same holds for a cast through a non-wrapper reference type such as
  * {@code (int) (Object) boxed} and for a floating-point postfix increment whose value is used.
  */
+@NullMarked
 final class AutoboxingRewriter {
     private static final Logger LOGGER = LoggerFactory.getLogger(AutoboxingRewriter.class);
     private static final ConstantExpressionEvaluator CONSTANTS = new ConstantExpressionEvaluator();
