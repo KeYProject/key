@@ -1045,6 +1045,21 @@ class AutoboxingProofTest {
     }
 
     @Test
+    void primitiveAndStringConditional(@TempDir Path dir) throws Exception {
+        prove("PrimitiveStringConditional", clazz("PrimitiveStringConditional", """
+                /*@ normal_behavior
+                  @ requires true;
+                  @ ensures true;
+                  @*/
+                public static void m() {
+                    boolean f = false;
+                    Object o = f ? 42 : "s";
+                    //@ assert o != null;
+                }
+                """), dir);
+    }
+
+    @Test
     void arrayInitializer(@TempDir Path dir) throws Exception {
         prove("ArrayInitializer", clazz("ArrayInitializer", """
                 /*@ normal_behavior

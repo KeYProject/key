@@ -6,10 +6,19 @@ package de.uka.ilkd.key.java;
 
 import java.util.Collections;
 
+import de.uka.ilkd.key.java.AutoboxingTypeUtils.ConditionalKind;
+import de.uka.ilkd.key.java.AutoboxingTypeUtils.ConditionalType;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.abstraction.PrimitiveType;
+import de.uka.ilkd.key.java.ast.expression.Expression;
+import de.uka.ilkd.key.java.ast.expression.literal.BooleanLiteral;
 import de.uka.ilkd.key.java.ast.expression.literal.IntLiteral;
 import de.uka.ilkd.key.java.ast.expression.literal.LongLiteral;
+import de.uka.ilkd.key.java.ast.expression.literal.StringLiteral;
+import de.uka.ilkd.key.java.ast.expression.operator.Conditional;
+import de.uka.ilkd.key.java.ast.reference.TypeRef;
+import de.uka.ilkd.key.logic.ProgramElementName;
+import de.uka.ilkd.key.logic.op.LocationVariable;
 import de.uka.ilkd.key.nparser.NamespaceBuilder;
 import de.uka.ilkd.key.proof.init.JavaProfile;
 
@@ -17,6 +26,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import static de.uka.ilkd.key.java.AutoboxingTypeUtils.boxingWrapper;
+import static de.uka.ilkd.key.java.AutoboxingTypeUtils.conditionalType;
 import static de.uka.ilkd.key.java.AutoboxingTypeUtils.isPrimitiveWidening;
 import static de.uka.ilkd.key.java.AutoboxingTypeUtils.isUnboxingConversion;
 import static de.uka.ilkd.key.java.AutoboxingTypeUtils.isValidBoxingTarget;
@@ -155,5 +165,63 @@ class AutoboxingTypeUtilsTest {
         assertTrue(isValidBoxingTarget(new IntLiteral(1), type("java.lang.Number"), services));
         assertTrue(isValidBoxingTarget(new IntLiteral(1), type("java.lang.Object"), services));
         assertFalse(isValidBoxingTarget(new IntLiteral(1), type("int"), services));
+    }
+
+    private static Expression variable(String name, KeYJavaType type) {
+        return new LocationVariable(new ProgramElementName(name), new TypeRef(type));
+    }
+
+    private static void assertReferenceConditional(KeYJavaType expected, Expression thenExpr,
+            Expression elseExpr) {
+        ConditionalType result = conditionalType(thenExpr, elseExpr, services, null);
+        assertEquals(new ConditionalType(ConditionalKind.REFERENCE, expected), result);
+    }
+
+    @Test
+    void primitiveAndUnrelatedReferenceOperandUseCommonSupertype() {
+        assertReferenceConditional(type("java.lang.Object"), new IntLiteral(42),
+            new StringLiteral("s"));
+        assertReferenceConditional(type("java.lang.Object"), new StringLiteral("s"),
+            new IntLiteral(42));
+        assertReferenceConditional(type("java.lang.Object"),
+            variable("i", type("int")), variable("o", type("java.lang.Object")));
+        assertReferenceConditional(type("java.lang.Number"),
+            variable("i", type("int")), variable("n", type("java.lang.Number")));
+    }
+
+    @Test
+    void wrapperAndUnrelatedReferenceOperandUseCommonSupertype() {
+        assertReferenceConditional(type("java.lang.Object"),
+            variable("i", type("java.lang.Integer")), new StringLiteral("s"));
+        assertReferenceConditional(type("java.lang.Number"),
+            variable("i", type("java.lang.Integer")), variable("n", type("java.lang.Number")));
+        assertReferenceConditional(type("java.lang.Object"),
+            variable("b", type("java.lang.Boolean")),
+            variable("i", type("java.lang.Integer")));
+    }
+
+    @Test
+    void unrelatedReferenceOperandsUseCommonSupertype() {
+        assertReferenceConditional(type("java.lang.Object"),
+            variable("s", type("java.lang.String")),
+            variable("i", type("java.lang.Integer")));
+        assertReferenceConditional(type("java.lang.Exception"),
+            variable("i", type("java.lang.IllegalArgumentException")),
+            variable("e", type("java.io.IOException")));
+    }
+
+    @Test
+    void booleanAndNonBooleanOperandsFormReferenceConditional() {
+        assertReferenceConditional(type("java.lang.Object"),
+            variable("b", type("boolean")), variable("i", type("int")));
+        assertReferenceConditional(type("java.lang.Object"),
+            variable("b", type("boolean")), new StringLiteral("s"));
+    }
+
+    @Test
+    void conditionalGetKeYJavaTypeUsesComputedReferenceType() {
+        Conditional conditional = new Conditional(null, null, BooleanLiteral.TRUE,
+            new IntLiteral(42), new StringLiteral("s"));
+        assertEquals(type("java.lang.Object"), conditional.getKeYJavaType(services, null));
     }
 }

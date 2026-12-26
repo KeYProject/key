@@ -4,6 +4,9 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.java;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import de.uka.ilkd.key.java.ast.abstraction.ClassType;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.abstraction.PrimitiveType;
@@ -256,14 +259,20 @@ public final class AutoboxingTypeUtils {
             boolean thenBoolean = thenPrimitive == PrimitiveType.JAVA_BOOLEAN;
             boolean elseBoolean = elsePrimitive == PrimitiveType.JAVA_BOOLEAN;
             if (thenBoolean || elseBoolean) {
-                if (!thenBoolean || !elseBoolean) {
-                    return null;
+                if (thenBoolean && elseBoolean) {
+                    if (!thenIsPrimitive && !elseIsPrimitive && thenType.equals(elseType)) {
+                        return new ConditionalType(ConditionalKind.REFERENCE, thenType);
+                    }
+                    return numericOrBoolean(ConditionalKind.BOOLEAN, PrimitiveType.JAVA_BOOLEAN,
+                        javaInfo);
                 }
-                if (!thenIsPrimitive && !elseIsPrimitive && thenType.equals(elseType)) {
-                    return new ConditionalType(ConditionalKind.REFERENCE, thenType);
-                }
-                return numericOrBoolean(ConditionalKind.BOOLEAN, PrimitiveType.JAVA_BOOLEAN,
-                    javaInfo);
+                // A primitive or wrapper boolean paired with a non-boolean operand is neither a
+                // boolean nor a numeric conditional; it is a reference conditional after boxing.
+                KeYJavaType thenReference =
+                    referenceOperandType(thenType, thenPrimitive, thenIsPrimitive, javaInfo);
+                KeYJavaType elseReference =
+                    referenceOperandType(elseType, elsePrimitive, elseIsPrimitive, javaInfo);
+                return referenceConditional(thenReference, elseReference, tc, javaInfo);
             }
 
             if (!thenIsPrimitive && !elseIsPrimitive && thenType.equals(elseType)) {
@@ -310,26 +319,142 @@ public final class AutoboxingTypeUtils {
         }
 
         if (thenPrimitive != null || elsePrimitive != null) {
-            // One primitive and one non-wrapper reference operand: boxing followed by widening.
+            // One primitive or wrapper operand and one non-wrapper reference operand: box the
+            // primitive (if necessary) and compute the least upper bound of the reference types.
             PrimitiveType primitive = thenPrimitive != null ? thenPrimitive : elsePrimitive;
             KeYJavaType referenceType = thenPrimitive != null ? elseType : thenType;
-            KeYJavaType wrapper = wrapperFor(primitive, javaInfo);
-            if (wrapper != null && tc.isAssignableTo(wrapper, referenceType)) {
-                return new ConditionalType(ConditionalKind.REFERENCE, referenceType);
-            }
-            return null;
+            KeYJavaType boxedType = thenPrimitive != null
+                    ? referenceOperandType(thenType, primitive, thenIsPrimitive, javaInfo)
+                    : referenceOperandType(elseType, primitive, elseIsPrimitive, javaInfo);
+            return referenceConditional(boxedType, referenceType, tc, javaInfo);
         }
 
-        if (thenType.equals(elseType) || tc.isIdentical(thenType, elseType)) {
-            return new ConditionalType(ConditionalKind.REFERENCE, thenType);
+        return referenceConditional(thenType, elseType, tc, javaInfo);
+    }
+
+    /**
+     * Returns the reference type a conditional operand contributes to a reference conditional:
+     * primitive operands are boxed to their natural wrapper, reference operands stay unchanged.
+     */
+    private static @Nullable KeYJavaType referenceOperandType(KeYJavaType type,
+            PrimitiveType effectivePrimitive, boolean isPrimitive, JavaInfo javaInfo) {
+        if (!isPrimitive) {
+            return type;
         }
-        if (tc.isAssignableTo(thenType, elseType)) {
-            return new ConditionalType(ConditionalKind.REFERENCE, elseType);
+        return wrapperFor(effectivePrimitive, javaInfo);
+    }
+
+    /**
+     * Computes the result of a JLS 15.25 reference conditional expression from the two reference
+     * operand types (primitive operands must already have been boxed). If neither operand type is
+     * assignable to the other, the least upper bound is computed from the common supertypes.
+     */
+    private static @Nullable ConditionalType referenceConditional(@Nullable KeYJavaType first,
+            @Nullable KeYJavaType second, TypeConverter tc, JavaInfo javaInfo) {
+        if (first == null || second == null) {
+            return null;
         }
-        if (tc.isAssignableTo(elseType, thenType)) {
-            return new ConditionalType(ConditionalKind.REFERENCE, thenType);
+        boolean firstNull = tc.isNullType(first);
+        boolean secondNull = tc.isNullType(second);
+        if (firstNull && secondNull) {
+            return new ConditionalType(ConditionalKind.REFERENCE, first);
         }
-        return null;
+        if (firstNull) {
+            return tc.isReferenceType(second)
+                    ? new ConditionalType(ConditionalKind.REFERENCE, second)
+                    : null;
+        }
+        if (secondNull) {
+            return tc.isReferenceType(first)
+                    ? new ConditionalType(ConditionalKind.REFERENCE, first)
+                    : null;
+        }
+        if (!tc.isReferenceType(first) || !tc.isReferenceType(second)) {
+            return null;
+        }
+        if (first.equals(second) || tc.isIdentical(first, second)) {
+            return new ConditionalType(ConditionalKind.REFERENCE, first);
+        }
+        if (isAssignableTo(first, second, tc)) {
+            return new ConditionalType(ConditionalKind.REFERENCE, second);
+        }
+        if (isAssignableTo(second, first, tc)) {
+            return new ConditionalType(ConditionalKind.REFERENCE, first);
+        }
+        KeYJavaType lub = leastUpperBound(first, second, tc, javaInfo);
+        return lub == null ? null : new ConditionalType(ConditionalKind.REFERENCE, lub);
+    }
+
+    /**
+     * Computes a common supertype of two reference types. KeY has no intersection types, so when
+     * several incomparable common supertypes exist (for example for {@code Integer} and
+     * {@code String}), {@code java.lang.Object} is used.
+     */
+    private static @Nullable KeYJavaType leastUpperBound(KeYJavaType first, KeYJavaType second,
+            TypeConverter tc, JavaInfo javaInfo) {
+        List<KeYJavaType> common = new ArrayList<>();
+        List<KeYJavaType> firstSupertypes = supertypes(first, javaInfo);
+        List<KeYJavaType> secondSupertypes = supertypes(second, javaInfo);
+        for (KeYJavaType candidate : firstSupertypes) {
+            if (candidate != null && tc.isReferenceType(candidate)
+                    && !common.contains(candidate) && secondSupertypes.contains(candidate)) {
+                common.add(candidate);
+            }
+        }
+
+        KeYJavaType minimal = null;
+        for (KeYJavaType candidate : common) {
+            boolean hasMoreSpecific = false;
+            for (KeYJavaType other : common) {
+                if (!candidate.equals(other) && isAssignableTo(other, candidate, tc)) {
+                    hasMoreSpecific = true;
+                    break;
+                }
+            }
+            if (!hasMoreSpecific) {
+                if (minimal != null) {
+                    // Multiple incomparable minimal common supertypes: KeY cannot express the
+                    // intersection type, so fall back to java.lang.Object below.
+                    minimal = null;
+                    break;
+                }
+                minimal = candidate;
+            }
+        }
+        if (minimal != null) {
+            return minimal;
+        }
+        KeYJavaType object = javaInfo.getJavaLangObject();
+        if (object != null && tc.isReferenceType(object)) {
+            return object;
+        }
+        return common.isEmpty() ? null : common.get(0);
+    }
+
+    private static boolean isAssignableTo(KeYJavaType from, KeYJavaType to, TypeConverter tc) {
+        if (from == null || to == null || from.getJavaType() == null
+                || to.getJavaType() == null) {
+            return false;
+        }
+        return from.equals(to) || tc.isWidening(from, to);
+    }
+
+    private static List<KeYJavaType> supertypes(KeYJavaType type, JavaInfo javaInfo) {
+        List<KeYJavaType> result = new ArrayList<>();
+        result.add(type);
+        try {
+            List<KeYJavaType> declared = javaInfo.getAllSupertypes(type);
+            if (declared != null) {
+                for (KeYJavaType supertype : declared) {
+                    if (supertype != null && !result.contains(supertype)) {
+                        result.add(supertype);
+                    }
+                }
+            }
+        } catch (RuntimeException e) {
+            // Fall back to the operand itself; java.lang.Object is tried by the caller.
+        }
+        return result;
     }
 
     private static @Nullable ConditionalType conditionalWithNull(KeYJavaType otherType,
