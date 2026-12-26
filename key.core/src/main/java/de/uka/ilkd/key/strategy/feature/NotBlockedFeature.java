@@ -21,7 +21,6 @@ import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.op.IObserverFunction;
 import de.uka.ilkd.key.proof.Goal;
-import de.uka.ilkd.key.proof.mgt.SpecificationRepository;
 import de.uka.ilkd.key.rule.Taclet;
 import de.uka.ilkd.key.strategy.feature.ArgumentAtoms.Arguments;
 
@@ -110,15 +109,14 @@ public final class NotBlockedFeature extends BinaryTacletAppFeature {
      */
     private static boolean isUnfolded(JTerm observerTerm, Goal goal) {
         final Services services = goal.proof().getServices();
-        final SpecificationRepository specRepos = services.getSpecificationRepository();
         final IObserverFunction unlimited =
-            specRepos.unlimitObs((IObserverFunction) observerTerm.op());
+            services.getLimitedObservers().unlimitObs((IObserverFunction) observerTerm.op());
         final JTerm unlimitedTerm = services.getTermBuilder().func(unlimited,
             observerTerm.subs().toArray(new JTerm[observerTerm.arity()]));
         final AppliedRuleAppsNameCache appliedRuleApps =
             services.getCaches().getAppliedRuleAppsNameCache();
         final int fingerprint = AppliedRuleAppsNameCache.focusFingerprint(unlimitedTerm);
-        for (Taclet taclet : specRepos.limitObs(unlimited).second) {
+        for (Taclet taclet : services.getLimitedObservers().limitObs(unlimited, services).second) {
             for (RuleApp applied : appliedRuleApps.get(goal.node(), taclet.name(), fingerprint)) {
                 if (isSameTerm(unlimitedTerm, (JTerm) applied.posInOccurrence().subTerm())) {
                     return true;

@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import de.uka.ilkd.key.java.JavaInfo;
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.logic.op.IObserverFunction;
@@ -17,7 +18,6 @@ import de.uka.ilkd.key.logic.op.JModality;
 import de.uka.ilkd.key.logic.op.ProgramMethod;
 import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.proof.io.intermediate.*;
-import de.uka.ilkd.key.proof.mgt.SpecificationRepository;
 import de.uka.ilkd.key.speclang.ClassAxiom;
 import de.uka.ilkd.key.speclang.Contract;
 import de.uka.ilkd.key.speclang.ContractAxiom;
@@ -144,10 +144,11 @@ public class ContractAppCollector extends NodeIntermediateWalker {
             }
         }
 
-        // get all class axioms of the class via SpecificationRepository, filter for name
-        SpecificationRepository specRepo = proof.getServices().getSpecificationRepository();
+        // get all class axioms of the class, filter for name
+        JavaInfo specRepo = proof.getServices().getJavaInfo();
         String axiomName = tacletApp.getRuleName().replace('_', ' ');
-        Set<ClassAxiom> axioms = specRepo.getClassAxioms(classType).toSet();
+        Set<ClassAxiom> axioms =
+            proof.getServices().getClassAxiomComputer().getClassAxioms(classType).toSet();
         List<ClassAxiom> axiomList = axioms.stream()
                 .filter(a -> a.getName().equals(axiomName))
                 .toList();
@@ -188,7 +189,7 @@ public class ContractAppCollector extends NodeIntermediateWalker {
     private void extractContractsFromBuiltin(BuiltInAppIntermediate biApp) {
         // The string may still contain multiple contracts, syntax: contract1#contract2#...
         // split and add all
-        SpecificationRepository specRepo = proof.getServices().getSpecificationRepository();
+        JavaInfo specRepo = proof.getServices().getJavaInfo();
         Contract c = specRepo.getContractByName(biApp.getContract());
         ImmutableSet<Contract> contracts = specRepo.splitContract(c);
 

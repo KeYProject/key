@@ -15,11 +15,11 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
-import de.uka.ilkd.key.java.transformations.pipeline.JMLTransformer;
 import de.uka.ilkd.key.java.transformations.pipeline.JavaTransformer;
 import de.uka.ilkd.key.util.parsing.BuildingExceptions;
 import de.uka.ilkd.key.util.parsing.BuildingIssue;
@@ -33,6 +33,8 @@ import com.github.javaparser.ast.Modifier;
 import com.github.javaparser.ast.Node;
 import com.github.javaparser.ast.NodeList;
 import com.github.javaparser.ast.body.*;
+import com.github.javaparser.ast.jml.NodeWithContracts;
+import com.github.javaparser.ast.jml.body.JmlClassLevelDeclaration;
 import com.github.javaparser.ast.jml.doc.JmlDoc;
 import com.github.javaparser.ast.jml.doc.JmlDocDeclaration;
 import com.github.javaparser.ast.jml.doc.JmlDocModifier;
@@ -65,7 +67,7 @@ import static org.key_project.util.parsing.Position.UNDEFINED;
  * initializers. The
  * {@code .jml} declaration contributes its JML modifiers and the JML comments before its
  * declarations; its specification cases refer to its parameter names, which are stored under
- * {@link JMLTransformer#KEY_SPEC_PARAMETER_NAMES}.
+ * {@link JmlDataKeys#KEY_SPEC_PARAMETER_NAMES}.
  * <p>
  * The JML of a {@code .jml} declaration replaces the JML of the Java declaration except JML
  * statements inside method bodies (JML RM §17.3). The {@code .jml} file of a {@code .java} file,
@@ -354,7 +356,7 @@ public final class CompilationUnitMerger {
     /**
      * Replaces the JML comments before a top-level Java declaration by those before its
      * {@code .jml} declaration. A JML comment before a top-level type is a {@link JmlDocType} in
-     * the types of its compilation unit; {@link JMLTransformer} reads it as JML modifiers of the
+     * the types of its compilation unit; {@link JmlAstPreparation} reads it as JML modifiers of the
      * type that follows it.
      */
     private static void moveTypeDocs(Declaration java, Declaration jml) {
@@ -483,7 +485,7 @@ public final class CompilationUnitMerger {
                             issues.add(regrouped(field, javaField, jmlUnit));
                         }
                         // the JML transformation checks the JML modifiers of these comments
-                        docs.forEach(doc -> doc.setData(JMLTransformer.KEY_FIELD_GROUP,
+                        docs.forEach(doc -> doc.setData(JmlDataKeys.KEY_FIELD_GROUP,
                             group(field)));
                     }
                     insertDocs(java, counterpart, docs, jmlUnit);
@@ -531,6 +533,10 @@ public final class CompilationUnitMerger {
      * stands.
      */
     private static final DataKey<BodyDeclaration<?>> SPECIFIES = new DataKey<>() {
+    };
+
+    /** The JML modifier errors of a {@code .jml} declaration without written Java declaration. */
+    private static final DataKey<BuildingExceptions> MODIFIER_ERRORS = new DataKey<>() {
     };
 
     private static final DataKey<List<PendingJml>> PENDING_JML = new DataKey<>() {
@@ -590,7 +596,14 @@ public final class CompilationUnitMerger {
                     pending.description(), pending.jmlUnit()));
                 continue;
             }
+            if (pending.declaration().containsData(MODIFIER_ERRORS)) {
+                throw pending.declaration().getData(MODIFIER_ERRORS);
+            }
             transferJml(pending.declaration(), target, pending.jmlUnit(), issues);
+            if (pending.declaration() instanceof NodeWithContracts<?> from
+                    && target instanceof NodeWithContracts<?> to) {
+                new ArrayList<>(from.getContracts()).forEach(to::addContract);
+            }
             result.add(new ImplicitMemberJml(target, type.getMembers().stream()
                     .filter(it -> it.containsData(SPECIFIES)
                             && it.getData(SPECIFIES) == pending.declaration())
@@ -601,6 +614,60 @@ public final class CompilationUnitMerger {
             throw new BuildingExceptions(issues);
         }
         return result;
+    }
+
+    /**
+     * Translates the JML of the {@code .jml} declarations without written Java declaration. They
+     * are not part of the merged compilation unit, whose JML would be attached to another member.
+     * Each is processed with its JML comments in a type of its own. The ghost and model
+     * declarations of these comments become members of the Java type again.
+     *
+     * @param unit a merged compilation unit
+     * @param processJml translates the JML of a compilation unit
+     */
+    public static void processPendingJml(CompilationUnit unit,
+            Consumer<CompilationUnit> processJml) {
+        for (TypeDeclaration<?> type : unit.findAll(TypeDeclaration.class)) {
+            if (!type.containsData(PENDING_JML)) {
+                continue;
+            }
+            for (PendingJml pending : type.getData(PENDING_JML)) {
+                BodyDeclaration<?> declaration = pending.declaration();
+                List<BodyDeclaration<?>> docs = type.getMembers().stream()
+                        .filter(it -> it.containsData(SPECIFIES)
+                                && it.getData(SPECIFIES) == declaration)
+                        .toList();
+                docs.forEach(Node::remove);
+
+                TypeDeclaration<?> holder =
+                    (TypeDeclaration<?>) declaration.getParentNode().orElseThrow();
+                holder = holder.clone();
+                NodeList<BodyDeclaration<?>> members = new NodeList<>(docs);
+                members.add(declaration);
+                holder.setMembers(members);
+                CompilationUnit holderUnit = new CompilationUnit();
+                pending.jmlUnit().getStorage()
+                        .ifPresent(it -> holderUnit.setStorage(it.getPath()));
+                holderUnit.addType(holder);
+                try {
+                    // reported only if the type declares the member, see attachPendingJml
+                    JmlModifierCheck.check(holderUnit);
+                } catch (BuildingExceptions e) {
+                    declaration.setData(MODIFIER_ERRORS, e);
+                }
+                processJml.accept(holderUnit);
+
+                for (BodyDeclaration<?> member : new ArrayList<>(holder.getMembers())) {
+                    if (member instanceof JmlClassLevelDeclaration<?>) {
+                        type.addMember(fromJmlFile(member, pending.jmlUnit()));
+                    }
+                }
+                if (declaration instanceof NodeWithContracts<?> specified) {
+                    specified.getContracts()
+                            .forEach(it -> fromJmlFile(it, pending.jmlUnit()));
+                }
+            }
+        }
     }
 
     private static BuildingIssue noJavaDeclaration(@Nullable String key,
@@ -755,7 +822,7 @@ public final class CompilationUnitMerger {
             }
             if (java instanceof CallableDeclaration<?>
                     || java instanceof CompactConstructorDeclaration) {
-                java.setData(JMLTransformer.KEY_SPEC_PARAMETER_NAMES, names);
+                java.setData(JmlDataKeys.KEY_SPEC_PARAMETER_NAMES, names);
             }
         }
     }
@@ -809,13 +876,13 @@ public final class CompilationUnitMerger {
     }
 
     /**
-     * Stores the {@code .jml} file under {@link JMLTransformer#KEY_SOURCE_FILE} at a node that is
+     * Stores the {@code .jml} file under {@link JmlDataKeys#KEY_SOURCE_FILE} at a node that is
      * moved or copied from the {@code .jml} file into the Java compilation unit. Errors in the JML
      * of the node are reported at that file.
      */
     private static <N extends Node> N fromJmlFile(N node, CompilationUnit jmlUnit) {
         jmlUnit.getStorage().ifPresent(
-            storage -> node.setData(JMLTransformer.KEY_SOURCE_FILE, storage.getPath().toUri()));
+            storage -> node.setData(JmlDataKeys.KEY_SOURCE_FILE, storage.getPath().toUri()));
         return node;
     }
 

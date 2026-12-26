@@ -4,13 +4,17 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.java.transformations;
 
-import de.uka.ilkd.key.nparser.KeyAst;
-import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLAssertStatement;
-import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLMergePointDecl;
 
 import com.github.javaparser.ast.DataKey;
+import com.github.javaparser.ast.jml.stmt.JmlExpressionStmt;
 
 /**
+ * Helper class for marking {@code assert}/{@code assume}/{@code set} statements
+ * in the JMLtk AST during the JML transformation.
+ * <p>
+ * The transformation ({@code JmlAstPreparation}) self-marks the respective nodes with these data
+ * keys; the KeY loader ({@code JP2KeYConverter}) later reads them to create the corresponding
+ * KeY AST statements.
  *
  * @author Alexander Weigl
  * @version 1 (3/4/26)
@@ -20,12 +24,19 @@ public class MarkerStatementHelper {
     public static final int KIND_ASSERT = 1;
     public static final int KIND_ASSUME = 2;
     public static final int KIND_SET = 3;
-    public static final int KIND_MERGE_POINT = 4;
 
-    public static final DataKey<KeyAst.SetStatementContext> KEY_ASSIGN = new DataKey<>() {
+    /**
+     * Marks a {@link JmlExpressionStmt} that represents an {@code assert} or {@code assume}
+     * statement.
+     */
+    public static final DataKey<JmlExpressionStmt> KEY_ASSIGN = new DataKey<>() {
     };
-    public static final DataKey<TextualJMLMergePointDecl> KEY_MERGE_POINT = new DataKey<>() {
+
+    /**
+     * Marks a {@link JmlExpressionStmt} that represents a {@code set} statement (a KeY-specific
+     * assignment).
+     */
+    public static final DataKey<JmlExpressionStmt> KEY_ASSERT = new DataKey<>() {
     };
-    public static final DataKey<TextualJMLAssertStatement> KEY_ASSERT = new DataKey<>() {
-    };
+
 }

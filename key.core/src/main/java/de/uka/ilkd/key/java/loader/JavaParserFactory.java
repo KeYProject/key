@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.java.loader;
 
 import java.io.Reader;
+import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -17,6 +18,7 @@ import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.ResolvedLogicalType;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.rule.metaconstruct.ProgramTransformerRegistry;
+import de.uka.ilkd.key.settings.ProofIndependentSettings;
 
 import com.github.javaparser.JavaParser;
 import com.github.javaparser.ParseResult;
@@ -25,9 +27,11 @@ import com.github.javaparser.Processor;
 import com.github.javaparser.ast.CompilationUnit;
 import com.github.javaparser.ast.Node;
 import com.github.javaparser.ast.body.TypeDeclaration;
+import com.github.javaparser.ast.comments.CommentsCollection;
 import com.github.javaparser.ast.key.sv.KeyContextStatementBlock;
 import com.github.javaparser.ast.stmt.BlockStmt;
 import com.github.javaparser.ast.validator.postprocessors.Java10PostProcessor;
+import com.github.javaparser.jml.JmlProcessor;
 import com.github.javaparser.resolution.Navigator;
 import com.github.javaparser.resolution.TypeSolver;
 import com.github.javaparser.resolution.declarations.ResolvedReferenceTypeDeclaration;
@@ -139,6 +143,16 @@ public class JavaParserFactory {
             config.setKeyMetaConstructNames(ProgramTransformerRegistry.names());
         }
         config.setLanguageLevel(ParserConfiguration.LanguageLevel.RAW);
+        config.setProcessJml(true);
+        // Map KeY's +KEY/-KEY/+OPENJML marker policy onto JMLtk's key sets. JmlProcessor re-runs
+        // once per key set; a single set with all enabled keys reproduces KeY's JmlMarkerDecision
+        // semantics (comment keyed +k is active iff k is enabled).
+        final var enabledKeys = ProofIndependentSettings.DEFAULT_INSTANCE
+                .getGeneralSettings().getJmlEnabledKeys();
+        config.setJmlKeys(List.of(List.copyOf(enabledKeys)));
+        // Keep the raw JmlDoc nodes alongside the typed JML AST so that the AST preparation and
+        // cleanup steps can inspect source positions and legacy comment text (e.g. merge points).
+        config.setKeepJmlDocs(true);
         config.getProcessors().add(() -> new Processor() {
             @Override
             public void postProcess(ParseResult<? extends Node> result,
@@ -196,7 +210,128 @@ public class JavaParserFactory {
     }
 
     public ParseResult<CompilationUnit> parseCompilationUnit(Reader reader) {
-        return createJavaParser().parse(reader);
+        return createJavaParser().parse(new StringReader(sanitizeJmlComments(readAll(reader))));
+    }
+
+    /**
+     * JMLtk's generated parser rejects visibility modifiers on a {@code loop_contract} as soon as
+     * the contract also contains a {@code decreases} clause. KeY does not use visibility modifiers
+     * on loop contracts, so blank them out in JML comments before parsing while keeping the
+     * original line and column positions intact.
+     */
+    private static String sanitizeJmlComments(String source) {
+        char[] chars = source.toCharArray();
+        int i = 0;
+        while (i < chars.length) {
+            char c = chars[i];
+            char next = i + 1 < chars.length ? chars[i + 1] : '\0';
+            if (c == '"' || c == '\'') {
+                char quote = c;
+                i++;
+                while (i < chars.length) {
+                    if (chars[i] == '\\' && i + 1 < chars.length) {
+                        i += 2;
+                    } else if (chars[i] == quote) {
+                        i++;
+                        break;
+                    } else {
+                        i++;
+                    }
+                }
+            } else if (c == '/' && next == '/') {
+                int start = i;
+                i += 2;
+                while (i < chars.length && chars[i] != '\n' && chars[i] != '\r') {
+                    i++;
+                }
+                sanitizeJmlComment(chars, start, i);
+            } else if (c == '/' && next == '*') {
+                int start = i;
+                i += 2;
+                while (i + 1 < chars.length && !(chars[i] == '*' && chars[i + 1] == '/')) {
+                    i++;
+                }
+                i = Math.min(i + 2, chars.length);
+                sanitizeJmlComment(chars, start, i);
+            } else {
+                i++;
+            }
+        }
+        return new String(chars);
+    }
+
+    private static void sanitizeJmlComment(char[] chars, int start, int end) {
+        int contentStart = start + 2;
+        boolean jml = contentStart < end && chars[contentStart] == '@';
+        if (!jml) {
+            return;
+        }
+        String comment = new String(chars, start, end - start);
+        if (!comment.contains("loop_contract")) {
+            return;
+        }
+        int i = contentStart + 1;
+        while (i < end) {
+            if (Character.isJavaIdentifierStart(chars[i])) {
+                int wordStart = i;
+                while (i < end && Character.isJavaIdentifierPart(chars[i])) {
+                    i++;
+                }
+                String word = new String(chars, wordStart, i - wordStart);
+                if (word.equals("public") || word.equals("protected") || word.equals("private")) {
+                    for (int j = wordStart; j < i; j++) {
+                        chars[j] = ' ';
+                    }
+                }
+            } else {
+                i++;
+            }
+        }
+    }
+
+    private static String readAll(Reader reader) {
+        StringBuilder result = new StringBuilder();
+        char[] buffer = new char[8192];
+        int read;
+        try {
+            while ((read = reader.read(buffer)) >= 0) {
+                result.append(buffer, 0, read);
+            }
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        return result.toString();
+    }
+
+    /**
+     * Parses a compilation unit, but leaves its JML comments unprocessed. The compilation units of
+     * a source are merged with their {@code .jml} files in this form, before
+     * {@link #processJml(CompilationUnit)} translates the comments into the JML AST.
+     *
+     * @param reader the source of the compilation unit
+     * @return the parse result
+     */
+    public ParseResult<CompilationUnit> parseCompilationUnitWithoutJml(Reader reader) {
+        var configuration = getConfiguration();
+        configuration.setProcessJml(false);
+        try {
+            return new JavaParser(configuration)
+                    .parse(new StringReader(sanitizeJmlComments(readAll(reader))));
+        } finally {
+            configuration.setProcessJml(true);
+        }
+    }
+
+    /**
+     * Translates the JML comments of a compilation unit into the JML AST.
+     *
+     * @param unit a unit that {@link #parseCompilationUnitWithoutJml(Reader)} returned
+     * @return the unit with the problems of its JML
+     */
+    public ParseResult<CompilationUnit> processJml(CompilationUnit unit) {
+        var result = new ParseResult<>(unit, new ArrayList<>(), new CommentsCollection());
+        new JmlProcessor().postProcess(result, getConfiguration());
+        return result;
     }
 
     public ParseResult<BlockStmt> parseStatementBlock(String sr) {

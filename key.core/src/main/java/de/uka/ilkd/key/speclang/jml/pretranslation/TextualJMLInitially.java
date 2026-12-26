@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.speclang.jml.pretranslation;
 
-import de.uka.ilkd.key.speclang.njml.LabeledParserRuleContext;
+import de.uka.ilkd.key.speclang.njml.JmlAst;
 
 import org.key_project.util.collection.ImmutableList;
 
@@ -16,23 +16,23 @@ import org.key_project.util.collection.ImmutableList;
  */
 public final class TextualJMLInitially extends TextualJMLConstruct {
 
-    private final LabeledParserRuleContext inv;
+    private final JmlAst inv;
 
 
-    public TextualJMLInitially(ImmutableList<JMLModifier> modifiers, LabeledParserRuleContext inv) {
+    public TextualJMLInitially(ImmutableList<JMLModifier> modifiers, JmlAst inv) {
         super(modifiers);
         assert inv != null;
         this.inv = inv;
         setPosition(inv);
     }
 
-    public LabeledParserRuleContext getInv() {
+    public JmlAst getInv() {
         return inv;
     }
 
     @Override
     public String toString() {
-        return inv.first.getText();
+        return inv.toString();
     }
 
 

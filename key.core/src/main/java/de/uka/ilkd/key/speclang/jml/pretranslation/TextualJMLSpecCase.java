@@ -10,12 +10,11 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 
 import de.uka.ilkd.key.ldt.HeapLDT;
-import de.uka.ilkd.key.speclang.njml.LabeledParserRuleContext;
+import de.uka.ilkd.key.speclang.njml.JmlAst;
 
 import org.key_project.logic.Name;
 import org.key_project.util.collection.ImmutableList;
 
-import org.antlr.v4.runtime.ParserRuleContext;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -55,11 +54,11 @@ public final class TextualJMLSpecCase extends TextualJMLConstruct {
         this.behavior = behavior;
     }
 
-    public ImmutableList<LabeledParserRuleContext> getRequiresFree(Name toString) {
+    public ImmutableList<JmlAst> getRequiresFree(Name toString) {
         return getList(REQUIRES_FREE, toString);
     }
 
-    public ImmutableList<LabeledParserRuleContext> getEnsuresFree(Name toString) {
+    public ImmutableList<JmlAst> getEnsuresFree(Name toString) {
         return getList(ENSURES_FREE, toString);
     }
 
@@ -67,32 +66,32 @@ public final class TextualJMLSpecCase extends TextualJMLConstruct {
      * The name 'assignable' is kept here for legacy reasons.
      * Note that KeY does only verify what can be modified (i.e., what is 'modifiable').
      */
-    public ImmutableList<LabeledParserRuleContext> getAssignableFree(Name toString) {
+    public ImmutableList<JmlAst> getAssignableFree(Name toString) {
         return getList(ASSIGNABLE_FREE, toString);
     }
 
-    private ImmutableList<LabeledParserRuleContext> getList(@NonNull ClauseHd clause,
+    private ImmutableList<JmlAst> getList(@NonNull ClauseHd clause,
             @NonNull Name heap) {
-        List<LabeledParserRuleContext> seq =
+        List<JmlAst> seq =
             clauses.stream().filter(it -> it.clauseType.equals(clause))
                     .filter(it -> Objects.equals(it.heap, heap)).map(it -> it.ctx)
                     .collect(Collectors.toList());
         return ImmutableList.fromList(seq);
     }
 
-    public ImmutableList<LabeledParserRuleContext> getAccessible(Name heap) {
+    public ImmutableList<JmlAst> getAccessible(Name heap) {
         return getList(ACCESSIBLE, heap);
     }
 
-    public ImmutableList<LabeledParserRuleContext> getAxioms(Name heap) {
+    public ImmutableList<JmlAst> getAxioms(Name heap) {
         return getList(AXIOMS, heap);
     }
 
-    public ImmutableList<LabeledParserRuleContext> getEnsures(Name heap) {
+    public ImmutableList<JmlAst> getEnsures(Name heap) {
         return getList(ENSURES, heap);
     }
 
-    public ImmutableList<LabeledParserRuleContext> getRequires(Name heap) {
+    public ImmutableList<JmlAst> getRequires(Name heap) {
         return getList(REQUIRES, heap);
     }
 
@@ -100,16 +99,16 @@ public final class TextualJMLSpecCase extends TextualJMLConstruct {
      * The name 'assignable' is kept here for legacy reasons.
      * Note that KeY does only verify what can be modified (i.e., what is 'modifiable').
      */
-    public ImmutableList<LabeledParserRuleContext> getAssignable(Name heap) {
+    public ImmutableList<JmlAst> getAssignable(Name heap) {
         return getList(ASSIGNABLE, heap);
     }
 
-    public ImmutableList<LabeledParserRuleContext> getDecreases() {
+    public ImmutableList<JmlAst> getDecreases() {
         return getList(DECREASES);
     }
 
-    public Iterable<ParserRuleContext> getClauses() {
-        return clauses.stream().map(it -> it.ctx.first).collect(Collectors.toList());
+    public Iterable<JmlAst> getClauses() {
+        return clauses.stream().map(it -> it.ctx).collect(Collectors.toList());
     }
 
     /**
@@ -133,21 +132,21 @@ public final class TextualJMLSpecCase extends TextualJMLConstruct {
 
     static class Entry {
         final Object clauseType;
-        final LabeledParserRuleContext ctx;
+        final JmlAst ctx;
         final Name heap;
 
-        Entry(Object clauseType, LabeledParserRuleContext ctx, Name heap) {
+        Entry(Object clauseType, JmlAst ctx, Name heap) {
             this.clauseType = clauseType;
             this.ctx = ctx;
             this.heap = heap;
         }
 
-        Entry(Object clauseType, LabeledParserRuleContext ctx) {
+        Entry(Object clauseType, JmlAst ctx) {
             this(clauseType, ctx, null);
         }
     }
 
-    public TextualJMLSpecCase addClause(Clause clause, LabeledParserRuleContext ctx) {
+    public TextualJMLSpecCase addClause(Clause clause, JmlAst ctx) {
         if (clauses.isEmpty()) {
             setPosition(ctx);
         }
@@ -155,12 +154,12 @@ public final class TextualJMLSpecCase extends TextualJMLConstruct {
         return this;
     }
 
-    public TextualJMLSpecCase addClause(ClauseHd clause, LabeledParserRuleContext ctx) {
+    public TextualJMLSpecCase addClause(ClauseHd clause, JmlAst ctx) {
         return addClause(clause, null, ctx);
     }
 
     public TextualJMLSpecCase addClause(ClauseHd clause, @Nullable Name heapName,
-            LabeledParserRuleContext ctx) {
+            JmlAst ctx) {
         if (heapName == null) {
             heapName = HeapLDT.BASE_HEAP_NAME;
         }
@@ -168,19 +167,6 @@ public final class TextualJMLSpecCase extends TextualJMLConstruct {
         return this;
     }
 
-
-    public TextualJMLSpecCase addClause(Clause clause, ParserRuleContext ctx) {
-        return addClause(clause, new LabeledParserRuleContext(ctx));
-    }
-
-    public TextualJMLSpecCase addClause(ClauseHd clause, ParserRuleContext ctx) {
-        return addClause(clause, null, new LabeledParserRuleContext(ctx));
-    }
-
-    public TextualJMLSpecCase addClause(ClauseHd clause, @Nullable Name heapName,
-            ParserRuleContext ctx) {
-        return addClause(clause, heapName, new LabeledParserRuleContext(ctx));
-    }
 
     public boolean contains(ClauseHd clause, @Nullable Name heapName) {
         return clauses.stream()
@@ -247,7 +233,7 @@ public final class TextualJMLSpecCase extends TextualJMLConstruct {
 
 
     // region legacy api
-    public void addRequires(LabeledParserRuleContext label) {
+    public void addRequires(JmlAst label) {
         addClause(REQUIRES, label);
     }
 
@@ -259,9 +245,9 @@ public final class TextualJMLSpecCase extends TextualJMLConstruct {
      * @param abbrevName the short-representation of the term
      * @param abbreviatedTerm the term to be abbreviated.
      */
-    public record Abbreviation(LabeledParserRuleContext typeName,
-            LabeledParserRuleContext abbrevName,
-            LabeledParserRuleContext abbreviatedTerm) {
+    public record Abbreviation(JmlAst typeName,
+            JmlAst abbrevName,
+            JmlAst abbreviatedTerm) {
     }
 
     public Abbreviation[] getAbbreviations() {
@@ -269,40 +255,40 @@ public final class TextualJMLSpecCase extends TextualJMLConstruct {
         return new Abbreviation[0];
     }
 
-    public ImmutableList<LabeledParserRuleContext> getInfFlowSpecs() {
+    public ImmutableList<JmlAst> getInfFlowSpecs() {
         return getList(INFORMATION_FLOW);
     }
 
-    public ImmutableList<LabeledParserRuleContext> getReturns() {
+    public ImmutableList<JmlAst> getReturns() {
         return getList(RETURNS);
     }
 
-    public ImmutableList<LabeledParserRuleContext> getContinues() {
+    public ImmutableList<JmlAst> getContinues() {
         return getList(CONTINUES);
     }
 
-    public ImmutableList<LabeledParserRuleContext> getBreaks() {
+    public ImmutableList<JmlAst> getBreaks() {
         return getList(BREAKS);
     }
 
-    public ImmutableList<LabeledParserRuleContext> getDiverges() {
+    public ImmutableList<JmlAst> getDiverges() {
         return getList(DIVERGES);
     }
 
-    public ImmutableList<LabeledParserRuleContext> getMeasuredBy() {
+    public ImmutableList<JmlAst> getMeasuredBy() {
         return getList(MEASURED_BY);
     }
 
-    public ImmutableList<LabeledParserRuleContext> getSignalsOnly() {
+    public ImmutableList<JmlAst> getSignalsOnly() {
         return getList(SIGNALS_ONLY);
     }
 
-    public ImmutableList<LabeledParserRuleContext> getRequires() {
+    public ImmutableList<JmlAst> getRequires() {
         return getList(REQUIRES);
     }
 
-    private ImmutableList<LabeledParserRuleContext> getList(Object key) {
-        List<LabeledParserRuleContext> seq =
+    private ImmutableList<JmlAst> getList(Object key) {
+        List<JmlAst> seq =
             clauses.stream().filter(it -> it.clauseType.equals(key)).map(it -> it.ctx)
                     .collect(Collectors.toList());
         return ImmutableList.fromList(seq);
@@ -312,15 +298,15 @@ public final class TextualJMLSpecCase extends TextualJMLConstruct {
      * The name 'assignable' is kept here for legacy reasons.
      * Note that KeY does only verify what can be modified (i.e., what is 'modifiable').
      */
-    public ImmutableList<LabeledParserRuleContext> getAssignable() {
+    public ImmutableList<JmlAst> getAssignable() {
         return getList(ASSIGNABLE);
     }
 
-    public ImmutableList<LabeledParserRuleContext> getEnsures() {
+    public ImmutableList<JmlAst> getEnsures() {
         return getList(ENSURES);
     }
 
-    public ImmutableList<LabeledParserRuleContext> getSignals() {
+    public ImmutableList<JmlAst> getSignals() {
         return getList(SIGNALS);
     }
     // endregion

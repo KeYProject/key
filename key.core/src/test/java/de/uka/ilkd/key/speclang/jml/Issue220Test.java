@@ -28,7 +28,7 @@ class Issue220Test {
         try (KeYEnvironment<DefaultUserInterfaceControl> env =
             KeYEnvironment.load(problem, null, null, null)) {
             KeYJavaType type = env.getJavaInfo().getTypeByClassName("A");
-            long contracts = env.getSpecificationRepository().getAllContracts().stream()
+            long contracts = env.getServices().getJavaInfo().getAllContracts().stream()
                     .filter(c -> c.getTarget() instanceof IProgramMethod pm
                             && pm.getName().equals("m")
                             && pm.getContainerType().equals(type))

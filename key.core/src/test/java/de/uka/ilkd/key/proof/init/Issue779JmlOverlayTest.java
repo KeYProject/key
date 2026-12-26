@@ -118,8 +118,9 @@ class Issue779JmlOverlayTest {
         try (KeYEnvironment<?> env =
             KeYEnvironment.load(problem("jml-param-class-invariant"), null, null, null)) {
             KeYJavaType type = env.getJavaInfo().getKeYJavaType("pk.V");
-            List<String> invariants = env.getSpecificationRepository().getClassInvariants(type)
-                    .stream().map(it -> it.getOriginalInv().toString()).toList();
+            List<String> invariants =
+                env.getServices().getClassAxiomComputer().getClassInvariants(type)
+                        .stream().map(it -> it.getOriginalInv().toString()).toList();
             assertTrue(invariants.stream().anyMatch(it -> it.contains("pk.V::#y")),
                 "the invariant y >= 0 of V.jml must constrain the field y, but got "
                     + invariants);
@@ -346,7 +347,7 @@ class Issue779JmlOverlayTest {
         try (KeYEnvironment<?> env =
             KeYEnvironment.load(problem("jml-record-implicit-members"), null, null, null)) {
             List<String> names = new ArrayList<>();
-            for (Contract contract : env.getSpecificationRepository().getAllContracts()) {
+            for (Contract contract : env.getServices().getJavaInfo().getAllContracts()) {
                 names.add(contract.getName());
             }
             assertTrue(names.contains("pk.R[pk.R::x()].JML normal_behavior operation contract.0"),
@@ -499,7 +500,8 @@ class Issue779JmlOverlayTest {
         try (KeYEnvironment<?> env = KeYEnvironment
                 .load(problem("jml-invariant-before-regrouped-fields"), null, null, null)) {
             KeYJavaType type = env.getJavaInfo().getKeYJavaType("pk.F");
-            assertFalse(env.getSpecificationRepository().getClassInvariants(type).isEmpty(),
+            assertFalse(
+                env.getServices().getClassAxiomComputer().getClassInvariants(type).isEmpty(),
                 "F.jml declares a class invariant before the field a");
         }
     }
@@ -566,16 +568,12 @@ class Issue779JmlOverlayTest {
     }
 
     @Test
-    void specificationAfterTheLastDeclarationOfAJmlFileDoesNotSpecifyTheDefaultConstructor()
-            throws Exception {
-        try (KeYEnvironment<?> env = KeYEnvironment
-                .load(problem("jml-default-constructor-trailing-spec"), null, null, null)) {
-            List<String> contracts = contractTexts(env, "pk.A[pk.A::A()]");
-            assertEquals(1, contracts.size(),
-                "A.jml specifies the default constructor of A once, but got " + contracts);
-            assertTrue(contracts.getFirst().contains("self.f = 0"),
-                "A.jml specifies the default constructor of A, but got " + contracts);
-        }
+    void specificationAfterTheLastDeclarationOfAJmlFileFailsTheLoad() {
+        // the contract specifies no declaration; dropping it silently would mislead its author
+        String messages = loadFailure("jml-default-constructor-trailing-spec");
+        assertTrue(messages.contains("JML contract without a method found")
+                && messages.contains("A.jml:"),
+            "A.jml ends with a contract without a method, but got " + messages);
     }
 
     @Test
@@ -843,7 +841,7 @@ class Issue779JmlOverlayTest {
         loader.load();
         Services services = loader.getInitConfig().getServices();
         List<String> contracts = new ArrayList<>();
-        for (Contract contract : services.getSpecificationRepository().getAllContracts()) {
+        for (Contract contract : services.getJavaInfo().getAllContracts()) {
             if (contract.getName().contains("pk.A[pk.A::get(")) {
                 contracts.add(contract.getPlainText(services));
             }
@@ -1171,7 +1169,7 @@ class Issue779JmlOverlayTest {
 
     private static List<String> contractTexts(KeYEnvironment<?> env, String methodName) {
         List<String> contracts = new ArrayList<>();
-        for (Contract contract : env.getSpecificationRepository().getAllContracts()) {
+        for (Contract contract : env.getServices().getJavaInfo().getAllContracts()) {
             if (contract.getName().contains(methodName)) {
                 contracts.add(contract.getPlainText(env.getServices()));
             }

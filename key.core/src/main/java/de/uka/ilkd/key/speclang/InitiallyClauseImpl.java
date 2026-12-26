@@ -16,7 +16,7 @@ import de.uka.ilkd.key.logic.OpCollector;
 import de.uka.ilkd.key.logic.TermServices;
 import de.uka.ilkd.key.logic.op.LocationVariable;
 import de.uka.ilkd.key.proof.OpReplacer;
-import de.uka.ilkd.key.speclang.njml.LabeledParserRuleContext;
+import de.uka.ilkd.key.speclang.njml.JmlAst;
 
 import org.key_project.logic.op.Operator;
 
@@ -55,7 +55,7 @@ public final class InitiallyClauseImpl implements InitiallyClause {
     /**
      * The original specification.
      */
-    private final LabeledParserRuleContext originalSpec;
+    private final JmlAst originalSpec;
 
 
     // -------------------------------------------------------------------------
@@ -75,7 +75,7 @@ public final class InitiallyClauseImpl implements InitiallyClause {
      */
     public InitiallyClauseImpl(String name, String displayName, KeYJavaType kjt,
             ModifierKind visibility, JTerm inv, LocationVariable selfVar,
-            LabeledParserRuleContext originalSpec) {
+            JmlAst originalSpec) {
         assert name != null && !name.isEmpty();
         assert displayName != null && !displayName.isEmpty();
         assert kjt != null;
@@ -145,7 +145,7 @@ public final class InitiallyClauseImpl implements InitiallyClause {
     }
 
     @Override
-    public LabeledParserRuleContext getOriginalSpec() {
+    public JmlAst getOriginalSpec() {
         return originalSpec;
     }
 

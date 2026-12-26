@@ -939,7 +939,7 @@ public class TacletGenerator {
                 if (pair.second.equals(t.op())
                         && (obs.isStatic() || t.sub(1).sort().extendsTrans(pair.first))) {
                     Pair<IObserverFunction, ImmutableSet<Taclet>> limited =
-                        services.getSpecificationRepository().limitObs(obs);
+                        services.getLimitedObservers().limitObs(obs, services);
                     newOp = limited.first;
                     taclets = taclets.union(limited.second);
                 }
