@@ -20,11 +20,14 @@ import org.key_project.prover.strategy.costbased.feature.helper.arith.Monomial;
 import org.key_project.prover.strategy.costbased.feature.helper.arith.Polynomial;
 import org.key_project.util.GenerationalCache;
 
+import org.jspecify.annotations.NullMarked;
+
 /**
  * Decides integer comparisons and equalities by the polynomials of their two sides, either alone
  * or from an integer comparison that is assumed to be true. For example, {@code x + 1 > x} is
  * proved alone, and the axiom {@code x <= 3} proves {@code x <= 5}.
  */
+@NullMarked
 class HandleArith {
 
     private static final BigInteger MINUS_ONE = BigInteger.ONE.negate();

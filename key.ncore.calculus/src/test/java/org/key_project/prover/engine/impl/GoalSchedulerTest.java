@@ -48,6 +48,7 @@ public class GoalSchedulerTest {
             return name;
         }
 
+        // the scheduler never calls proof()/sequent(), so the double may return null
         @Override
         public ProofObject<TestGoal> proof() {
             throw new UnsupportedOperationException();

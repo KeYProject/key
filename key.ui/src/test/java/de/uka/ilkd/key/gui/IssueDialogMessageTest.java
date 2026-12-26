@@ -9,6 +9,7 @@ import java.nio.file.Path;
 import java.util.Set;
 import javax.swing.text.Document;
 import javax.swing.text.PlainDocument;
+import javax.swing.text.SimpleAttributeSet;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
 
@@ -36,7 +37,7 @@ public class IssueDialogMessageTest {
      */
     private static int offsetIn(String source, Location loc) throws Exception {
         Document doc = new PlainDocument();
-        doc.insertString(0, source, null);
+        doc.insertString(0, source, new SimpleAttributeSet());
         return IssueDialog.getOffsetFromLineColumn(doc, loc.getPosition());
     }
 
@@ -72,7 +73,9 @@ public class IssueDialogMessageTest {
         assertNotNull(loc);
         assertEquals(2, loc.getPosition().line(),
             "the underline should point at the modality line in the .key file");
-        assertNotNull(loc.getFileUri());
+        // the method of the checker's JDK stub declares the parameter of assertNotNull as
+        // non-null, so the null check is spelled out explicitly
+        assertTrue(loc.getFileUri() != null, "the issue should carry a file URI");
 
         // The block-relative Java error position is mapped back to the .key file, so the offset the
         // dialog uses to place the squiggly underline lands on the offending Java code ('=' before
@@ -101,8 +104,10 @@ public class IssueDialogMessageTest {
                 msgs.stream().anyMatch(m -> m.getText().contains("Java syntax error")),
                 "the dialog should show the concrete Java error, but got: " + msgs);
             PositionedIssueString issue = msgs.stream()
-                    .filter(m -> m.getLocation().getFileUri() != null
-                            && m.getLocation().getFileUri().toString().endsWith("Broken.java"))
+                    .filter(m -> {
+                        final var fileUri = m.getLocation().getFileUri();
+                        return fileUri != null && fileUri.toString().endsWith("Broken.java");
+                    })
                     .findFirst().orElseThrow();
             assertEquals(2, issue.getLocation().getPosition().line(),
                 "the underline should point at line 2 of Broken.java");

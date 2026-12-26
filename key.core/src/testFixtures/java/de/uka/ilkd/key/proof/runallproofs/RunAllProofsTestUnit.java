@@ -16,6 +16,7 @@ import java.util.List;
 import de.uka.ilkd.key.proof.runallproofs.proofcollection.*;
 
 import com.github.javaparser.symbolsolver.javaparsermodel.JavaParserFacade;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -135,7 +136,9 @@ public final class RunAllProofsTestUnit implements Serializable {
             TestFile file = testFiles.get(i);
             var time = System.currentTimeMillis() - start;
             TestResult testResult = testResults.get(i);
-            xml.addTestcase(file.getKeYFile().getFileName().toString(), this.testName,
+            xml.addTestcase(java.util.Objects.requireNonNull(
+                java.util.Objects.requireNonNull(file.getKeYFile()).getFileName()).toString(),
+                this.testName,
                 (testResult.success() ? JunitXmlWriter.TestCaseState.SUCCESS
                         : JunitXmlWriter.TestCaseState.FAILED),
                 "",
@@ -143,7 +146,8 @@ public final class RunAllProofsTestUnit implements Serializable {
             success &= testResult.success();
             message.append(testResult.message()).append("\n");
             summary.append(String.format("  %s (%s): %s%n",
-                file.getKeYFile().getFileName().toString(),
+                java.util.Objects.requireNonNull(
+                    java.util.Objects.requireNonNull(file.getKeYFile()).getFileName()).toString(),
                 file.getTestProperty(),
                 testResult.success() ? "success" : "FAILURE"));
         }
@@ -159,7 +163,7 @@ public final class RunAllProofsTestUnit implements Serializable {
      * Temporary directory used by this test unit to store serialized data when running in fork
      * mode.
      */
-    private Path tempDir = null;
+    private @Nullable Path tempDir = null;
 
     public Path getTempDir() throws IOException {
         File runAllProofsTempDir = settings.getTempDir();

@@ -6,6 +6,7 @@ package de.uka.ilkd.key.prover.mt;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.proof.Proof;
@@ -15,6 +16,7 @@ import de.uka.ilkd.key.util.ProofStarter;
 
 import org.key_project.util.helper.FindResources;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -42,6 +44,9 @@ import static org.junit.jupiter.api.Assertions.*;
  * other stress gates and run by the {@code testMtStress} CI job.
  */
 @EnabledIfSystemProperty(named = "key.mt.stress", matches = "true")
+// The settings snapshot is taken in @BeforeAll; the Initialization Checker cannot see the
+// JUnit lifecycle.
+@SuppressWarnings("initialization.static.field.uninitialized")
 public class MtDeterminismCiTest {
 
     private static final int WORKERS = 4;
@@ -70,8 +75,8 @@ public class MtDeterminismCiTest {
 
     @Test
     public void proofsAreBitStableAtFourWorkersAndEqualTheSequentialProof() throws Exception {
-        final Path examples = FindResources.getExampleDirectory();
-        assertNotNull(examples, "examples directory not found");
+        final Path examples = Objects.requireNonNull(FindResources.getExampleDirectory(),
+            "examples directory not found");
         for (final String rel : PROOFS) {
             final Path keyFile = examples.resolve(rel);
             assertTrue(Files.exists(keyFile), () -> "missing example proof " + rel);
@@ -122,7 +127,8 @@ public class MtDeterminismCiTest {
         ProofSettings.DEFAULT_SETTINGS.loadSettingsFromPropertyString(settingsSnapshot);
         final KeYEnvironment<?> env = KeYEnvironment.load(keyFile);
         try {
-            final Proof proof = env.getLoadedProof();
+            final Proof proof =
+                Objects.requireNonNull(env.getLoadedProof(), "the proof must have been loaded");
             final ProofStarter starter = new ProofStarter(false);
             starter.init(proof);
             starter.setMaxRuleApplications(MAX_STEPS);
@@ -138,7 +144,9 @@ public class MtDeterminismCiTest {
         }
     }
 
-    private static void restore(String key, String value) {
+    // the previous value is null when the property was not set before the test
+    @SuppressWarnings("clear.system.property") // only test-local keys
+    private static void restore(String key, @Nullable String value) {
         if (value == null) {
             System.clearProperty(key);
         } else {

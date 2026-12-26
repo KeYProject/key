@@ -20,6 +20,10 @@ import de.uka.ilkd.key.proof.init.ProofOblInput;
 import org.key_project.prover.sequent.PosInOccurrence;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
+@NullMarked
 public class FullInformationFlowAutoPilotMacro extends DoWhileFinallyMacro {
 
     /**
@@ -65,7 +69,8 @@ public class FullInformationFlowAutoPilotMacro extends DoWhileFinallyMacro {
             public String getName() { return ""; }
 
             @Override
-            public String getCategory() { return null; }
+            @SuppressWarnings("NullAway") // uncategorized macro: null is deliberate
+            public @Nullable String getCategory() { return null; }
 
             @Override
             public String getDescription() { return "Anonymous Macro"; }
@@ -82,7 +87,8 @@ public class FullInformationFlowAutoPilotMacro extends DoWhileFinallyMacro {
             public String getName() { return ""; }
 
             @Override
-            public String getCategory() { return null; }
+            @SuppressWarnings("NullAway") // uncategorized macro: null is deliberate
+            public @Nullable String getCategory() { return null; }
 
             @Override
             public String getDescription() { return "Anonymous Macro"; }
@@ -93,7 +99,8 @@ public class FullInformationFlowAutoPilotMacro extends DoWhileFinallyMacro {
             public String getName() { return ""; }
 
             @Override
-            public String getCategory() { return null; }
+            @SuppressWarnings("NullAway") // uncategorized macro: null is deliberate
+            public @Nullable String getCategory() { return null; }
 
             @Override
             public String getDescription() { return "Anonymous Macro"; }
@@ -125,7 +132,8 @@ public class FullInformationFlowAutoPilotMacro extends DoWhileFinallyMacro {
      * no first macro, this is not applicable.
      */
     @Override
-    public boolean canApplyTo(Proof proof, ImmutableList<Goal> goals, PosInOccurrence posInOcc) {
+    public boolean canApplyTo(Proof proof, ImmutableList<Goal> goals,
+            @Nullable PosInOccurrence posInOcc) {
         if (proof == null) {
             return false;
         }
@@ -136,6 +144,22 @@ public class FullInformationFlowAutoPilotMacro extends DoWhileFinallyMacro {
         final ProofOblInput poForProof =
             services.getSpecificationRepository().getProofOblInput(proof);
         return (poForProof instanceof AbstractInfFlowPO)
-                && super.canApplyTo(proof, goals, posInOcc);
+                && canApplyToSuper(proof, goals, posInOcc);
+    }
+
+
+    /**
+     * Deliberately forwards the position of the occurrence to the base
+     * implementation even when it is {@code null}: at macro level the position
+     * is not meaningful and the base implementations only consult the goals
+     * and forward the position unchanged, never dereferencing it. Requiring a
+     * non-null position here would change the historical applicability of this
+     * macro; the base signature is not nullness-annotated and cannot be
+     * widened from this module.
+     */
+    @SuppressWarnings("argument.type.incompatible")
+    private boolean canApplyToSuper(Proof proof, ImmutableList<Goal> goals,
+            @Nullable PosInOccurrence posInOcc) {
+        return super.canApplyTo(proof, goals, posInOcc);
     }
 }

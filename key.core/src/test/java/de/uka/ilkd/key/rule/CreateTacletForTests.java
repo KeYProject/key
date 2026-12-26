@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.rule;
 
 import java.io.IOException;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.ldt.JavaDLTheory;
@@ -29,15 +30,19 @@ import org.key_project.util.collection.ImmutableList;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import static org.junit.jupiter.api.Assertions.fail;
-
 /**
  * create Taclet for test cases.
  */
+// the fixture state is assigned in setUp()/createTaclets() before use; neither
+// initialization checker can see that.
+@SuppressWarnings({ "NullAway.Init", "initialization.field.uninitialized",
+    "initialization.static.field.uninitialized", "initialization.fields.uninitialized" })
 public class CreateTacletForTests extends AbstractTestTermParser {
     private static final Logger LOGGER = LoggerFactory.getLogger(CreateTacletForTests.class);
+    // set up in setUp() before use
     private Sort nat;
 
+    // set up in createTaclets()/setUp() before use
     public static AntecTaclet impleft;
     public static SuccTaclet impright;
     public static SuccTaclet imprightadd;
@@ -111,6 +116,12 @@ public class CreateTacletForTests extends AbstractTestTermParser {
 
     public void createNatTaclets() {
         // decls for nat
+        Sort nat = Objects
+                .requireNonNull(this.nat, "the nat sort must have been declared in setUp");
+        TermFactory tf = Objects
+                .requireNonNull(this.tf, "the term factory must have been created");
+        NamespaceSet nss = Objects
+                .requireNonNull(this.nss, "the namespace set must have been created");
         func_0 = new JFunction(new Name("zero"), nat, new Sort[] {});
         func_eq = new JFunction(new Name("="), JavaDLTheory.FORMULA, nat, nat);
         func_plus = new JFunction(new Name("+"), nat, nat, nat);
@@ -239,6 +250,8 @@ public class CreateTacletForTests extends AbstractTestTermParser {
 
     public void setUp() throws IOException {
         nss = new NamespaceSet();
+        TermFactory tf = Objects
+                .requireNonNull(this.tf, "the term factory must have been created");
 
         parseDecls("""
                 \\sorts { Nat; testSort1; }
@@ -249,10 +262,13 @@ public class CreateTacletForTests extends AbstractTestTermParser {
                 }
                 """);
 
-        sort1 = nss.sorts().lookup(new Name("testSort1"));
-        nat = nss.sorts().lookup(new Name("Nat"));
+        sort1 = Objects.requireNonNull(nss.sorts().lookup(new Name("testSort1")),
+            "the testSort1 sort must exist");
+        nat = Objects
+                .requireNonNull(nss.sorts().lookup(new Name("Nat")), "the Nat sort must exist");
 
-        b = (SchemaVariable) nss.variables().lookup(new Name("b"));
+        b = (SchemaVariable) Objects
+                .requireNonNull(nss.variables().lookup(new Name("b")), "the schema variable b");
 
         // createTaclets
         createTaclets();
@@ -261,14 +277,17 @@ public class CreateTacletForTests extends AbstractTestTermParser {
         // problem
 
         String test1 = "\\predicates {A; B; } (A -> B) -> (!(!(A -> B)))";
-        JTerm t_test1 = null;
+        JTerm t_test1;
         try {
-            t_test1 =
-                (JTerm) io.load(test1).loadDeclarations().loadProblem().getProblem().succedent()
-                        .get(0).formula();
+            Sequent problem = Objects
+                    .requireNonNull(
+                        io.load(test1).loadDeclarations().loadProblem().getProblem(),
+                        "the problem must have been parsed");
+            t_test1 = Objects.requireNonNull((JTerm) problem.succedent().get(0).formula(),
+                "the parsed problem must have a succedent formula");
         } catch (Exception e) {
             LOGGER.error("Parser Error or Input Error", e);
-            fail("Parser Error");
+            throw new IllegalStateException("Parser Error", e);
         }
         SequentFormula cf = new SequentFormula(t_test1);
         SequentFormula cf2 = new SequentFormula(t_test1);

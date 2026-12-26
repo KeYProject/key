@@ -6,6 +6,7 @@ package de.uka.ilkd.key.proof;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 
 import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.TermFactory;
@@ -18,6 +19,9 @@ import org.key_project.util.collection.DefaultImmutableSet;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableSet;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 import static de.uka.ilkd.key.logic.equality.TermLabelsProperty.TERM_LABELS_PROPERTY;
 
 
@@ -25,6 +29,7 @@ import static de.uka.ilkd.key.logic.equality.TermLabelsProperty.TERM_LABELS_PROP
  * Replaces operators in a term by other operators with the same signature, or subterms of the term
  * by other terms with the same sort. Does not replace in java blocks.
  */
+@NullMarked
 public class OpReplacer {
 
     /**
@@ -65,7 +70,7 @@ public class OpReplacer {
      * @param proof the currently loaded proof
      */
     public OpReplacer(Map<? extends SyntaxElement, ? extends SyntaxElement> map, TermFactory tf,
-            Proof proof) {
+            @Nullable Proof proof) {
         assert map != null;
 
         this.map = map instanceof ReplacementMap
@@ -151,15 +156,19 @@ public class OpReplacer {
      * @param with the replacement sub-term.
      * @param in the term in which to perform the replacement.
      * @param tf a term factory.
-     * @param proof the currently loaded proof.
+     * @param proof the currently loaded proof (may be {@code null}).
      * @return a term with all occurences of the sub-term replaced.
      */
     public static JTerm replace(JTerm toReplace, JTerm with, JTerm in, TermFactory tf,
-            Proof proof) {
+            @Nullable Proof proof) {
         Map<JTerm, JTerm> map = new LinkedHashMap<>();
         map.put(toReplace, with);
         OpReplacer or = new OpReplacer(map, tf, proof);
-        return or.replace(in);
+        JTerm result = or.replace(in);
+        if (result == null) {
+            throw new IllegalStateException("Sub-term replacement failed");
+        }
+        return result;
     }
 
     /**
@@ -171,15 +180,19 @@ public class OpReplacer {
      * @param with the replacement sub-term.
      * @param in the terms in which to perform the replacement.
      * @param tf a term factory.
-     * @param proof the currently loaded proof.
+     * @param proof the currently loaded proof (may be {@code null}).
      * @return the terms with all occurences of the sub-term replaced.
      */
     public static ImmutableList<JTerm> replace(JTerm toReplace, JTerm with, ImmutableList<JTerm> in,
-            TermFactory tf, Proof proof) {
+            TermFactory tf, @Nullable Proof proof) {
         Map<JTerm, JTerm> map = new LinkedHashMap<>();
         map.put(toReplace, with);
         OpReplacer or = new OpReplacer(map, tf, proof);
-        return or.replace(in);
+        ImmutableList<JTerm> result = or.replace(in);
+        if (result == null) {
+            throw new IllegalStateException("Sub-term replacement failed");
+        }
+        return result;
     }
 
     /**
@@ -191,15 +204,19 @@ public class OpReplacer {
      * @param with the replacement operator.
      * @param in the term in which to perform the replacement.
      * @param tf a term factory.
-     * @param proof the currently loaded proof.
+     * @param proof the currently loaded proof (may be {@code null}).
      * @return a term with all occurences of the operator replaced.
      */
     public static JTerm replace(Operator toReplace, Operator with, JTerm in, TermFactory tf,
-            Proof proof) {
+            @Nullable Proof proof) {
         Map<Operator, Operator> map = new LinkedHashMap<>();
         map.put(toReplace, with);
         OpReplacer or = new OpReplacer(map, tf, proof);
-        return or.replace(in);
+        JTerm result = or.replace(in);
+        if (result == null) {
+            throw new IllegalStateException("Operator replacement failed");
+        }
+        return result;
     }
 
 
@@ -225,7 +242,7 @@ public class OpReplacer {
      * @param term the term in which to perform the replacement.
      * @return the transformed term.
      */
-    public JTerm replace(JTerm term) {
+    public @Nullable JTerm replace(@Nullable JTerm term) {
         if (term == null) {
             return null;
         }
@@ -247,9 +264,10 @@ public class OpReplacer {
         boolean changedSubTerm = false;
         for (int i = 0; i < arity; i++) {
             JTerm subTerm = term.sub(i);
-            newSubTerms[i] = replace(subTerm);
+            final JTerm replacedSubTerm = Objects.requireNonNull(replace(subTerm));
+            newSubTerms[i] = replacedSubTerm;
 
-            if (newSubTerms[i] != subTerm) {
+            if (replacedSubTerm != subTerm) {
                 changedSubTerm = true;
             }
         }
@@ -277,7 +295,7 @@ public class OpReplacer {
     public ImmutableList<JTerm> replace(ImmutableList<JTerm> terms) {
         ImmutableList<JTerm> result = ImmutableList.nil();
         for (final JTerm term : terms) {
-            result = result.append(replace(term));
+            result = result.append(Objects.requireNonNull(replace(term)));
         }
         return result;
     }
@@ -288,7 +306,8 @@ public class OpReplacer {
      * @param terms the terms in which to perform the replacement.
      * @return the list of transformed terms.
      */
-    public ImmutableList<InfFlowSpec> replaceInfFlowSpec(ImmutableList<InfFlowSpec> terms) {
+    public ImmutableList<InfFlowSpec> replaceInfFlowSpec(
+            @Nullable ImmutableList<InfFlowSpec> terms) {
         ImmutableList<InfFlowSpec> result = ImmutableList.nil();
         if (terms == null) {
             return result;
@@ -313,7 +332,7 @@ public class OpReplacer {
     public ImmutableSet<JTerm> replace(ImmutableSet<JTerm> terms) {
         ImmutableSet<JTerm> result = DefaultImmutableSet.nil();
         for (final JTerm term : terms) {
-            result = result.add(replace(term));
+            result = result.add(Objects.requireNonNull(replace(term)));
         }
         return result;
     }
@@ -330,7 +349,7 @@ public class OpReplacer {
         Map<Operator, JTerm> result = new LinkedHashMap<>();
 
         for (Map.Entry<Operator, JTerm> entry : myMap.entrySet()) {
-            result.put(replace(entry.getKey()), replace(entry.getValue()));
+            result.put(replace(entry.getKey()), Objects.requireNonNull(replace(entry.getValue())));
         }
         return result;
     }

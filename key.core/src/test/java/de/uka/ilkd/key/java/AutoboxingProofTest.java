@@ -6,6 +6,7 @@ package de.uka.ilkd.key.java;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.logic.op.IProgramMethod;
@@ -27,6 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * End-to-end proofs for boxing and unboxing in assignment contexts.
  */
+@SuppressWarnings("initialization.static.field.uninitialized")
 class AutoboxingProofTest {
 
     private static Configuration proofSettings;
@@ -62,7 +64,8 @@ class AutoboxingProofTest {
         try {
             var contract = env.getProofContracts().stream()
                     .filter(c -> c.getTarget() instanceof IProgramMethod pm
-                            && pm.getMethodDeclaration().getName().equals(method))
+                            && Objects.requireNonNull(pm.getMethodDeclaration(),
+                                "method declaration").getName().equals(method))
                     .findFirst()
                     .orElseThrow(() -> new AssertionError("no contract for " + method));
             Proof proof = env.createProof(contract.createProofObl(env.getInitConfig()));
@@ -571,7 +574,8 @@ class AutoboxingProofTest {
         try {
             assertTrue(env.getProofContracts().stream()
                     .anyMatch(c -> c.getTarget() instanceof IProgramMethod pm
-                            && pm.getMethodDeclaration().getName().equals("sum")));
+                            && Objects.requireNonNull(pm.getMethodDeclaration(),
+                                "method declaration").getName().equals("sum")));
         } finally {
             env.dispose();
         }

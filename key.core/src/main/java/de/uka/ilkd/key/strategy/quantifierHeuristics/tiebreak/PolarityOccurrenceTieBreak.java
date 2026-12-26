@@ -13,6 +13,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 import de.uka.ilkd.key.java.Services;
@@ -27,6 +28,8 @@ import org.key_project.logic.op.Modality;
 import org.key_project.logic.op.Operator;
 import org.key_project.prover.sequent.Sequent;
 import org.key_project.prover.sequent.SequentFormula;
+
+import org.jspecify.annotations.NullMarked;
 
 import static de.uka.ilkd.key.logic.equality.IrrelevantTermLabelsProperty.IRRELEVANT_TERM_LABELS_PROPERTY;
 
@@ -43,6 +46,7 @@ import static de.uka.ilkd.key.logic.equality.IrrelevantTermLabelsProperty.IRRELE
  * summary is memoised in {@link de.uka.ilkd.key.java.ServiceCaches}. The per-sequent aggregation is
  * memoised once more in a thread-local, so all quantified formulas of one sequent reuse it.
  */
+@NullMarked
 abstract class PolarityOccurrenceTieBreak implements QuantifierInstantiationTieBreak {
 
     /** The largest tie-break value; an instance in this many or more formulas gets the value 0. */
@@ -147,7 +151,9 @@ abstract class PolarityOccurrenceTieBreak implements QuantifierInstantiationTieB
      * Per-thread single-entry cache for {@link #sequentCounts}, so all quantified formulas of one
      * sequent reuse the aggregation.
      */
-    private static final ThreadLocal<SequentCounts> lastCounts = new ThreadLocal<>();
+    // EISOP rejects the type argument although ThreadLocal's parameter is nullable-bounded
+    @SuppressWarnings("type.argument.type.incompatible")
+    private static final ThreadLocal<SequentCounts> lastCounts = new ThreadLocal<SequentCounts>();
 
     /**
      * The occurrence knowledge of the sequent, aggregated from the per-formula summaries: the
@@ -309,7 +315,7 @@ abstract class PolarityOccurrenceTieBreak implements QuantifierInstantiationTieB
             }
             todo.clear();
             for (final Term c : hits) {
-                final int n = results.merge(c, 1, Integer::sum);
+                final int n = Objects.requireNonNull(results.merge(c, 1, Integer::sum), "count");
                 if (n >= CAP) {
                     active.remove(c);
                 }

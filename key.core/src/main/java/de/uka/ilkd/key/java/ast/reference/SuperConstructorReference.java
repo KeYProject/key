@@ -16,9 +16,13 @@ import de.uka.ilkd.key.java.visitor.Visitor;
 import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Super constructor reference.
  */
+@NullMarked
 public class SuperConstructorReference extends SpecialConstructorReference
         implements ReferenceSuffix {
 
@@ -28,7 +32,7 @@ public class SuperConstructorReference extends SpecialConstructorReference
      * qualifier. Its value is the enclosing instance of the created object with respect to the
      * superclass (JLS 8.8.7.1).
      */
-    protected final ReferencePrefix prefix;
+    protected final @Nullable ReferencePrefix prefix;
 
 
 
@@ -56,7 +60,7 @@ public class SuperConstructorReference extends SpecialConstructorReference
      * @param arguments
      *        an expression mutable list.
      */
-    public SuperConstructorReference(ReferencePrefix accessPath, Expression[] arguments) {
+    public SuperConstructorReference(@Nullable ReferencePrefix accessPath, Expression[] arguments) {
         super(arguments);
         this.prefix = accessPath;
     }
@@ -120,7 +124,7 @@ public class SuperConstructorReference extends SpecialConstructorReference
      * @param pi the position
      * @param c the comments
      */
-    public SuperConstructorReference(ReferencePrefix qualifier,
+    public SuperConstructorReference(@Nullable ReferencePrefix qualifier,
             ImmutableList<Expression> arguments, PositionInfo pi, List<Comment> c) {
         super(arguments, pi, c);
         this.prefix = qualifier;
@@ -128,7 +132,7 @@ public class SuperConstructorReference extends SpecialConstructorReference
 
 
     @Override
-    public ReferencePrefix getReferencePrefix() {
+    public @Nullable ReferencePrefix getReferencePrefix() {
         return prefix;
     }
 

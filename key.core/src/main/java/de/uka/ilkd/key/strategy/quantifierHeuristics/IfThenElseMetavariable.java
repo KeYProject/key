@@ -51,7 +51,7 @@ final class IfThenElseMetavariable extends Metavariable {
     }
 
     @Override
-    public boolean equals(Object o) {
+    public boolean equals(@Nullable Object o) {
         return super.equals(o) && o instanceof IfThenElseMetavariable other
                 && ifThenElseTerm.equals(other.ifThenElseTerm);
     }
@@ -144,11 +144,13 @@ final class IfThenElseMetavariable extends Metavariable {
         final JTerm[] subs = new JTerm[term.arity()];
         boolean changed = false;
         for (int i = 0; i < subs.length; i++) {
-            subs[i] = findExpansion(instance.sub(i), term.sub(i), match, services);
-            if (subs[i] == null) {
+            final JTerm expanded =
+                findExpansion(instance.sub(i), term.sub(i), match, services);
+            if (expanded == null) {
                 return null;
             }
-            changed |= subs[i] != term.sub(i);
+            subs[i] = expanded;
+            changed |= expanded != term.sub(i);
         }
         return changed
                 ? services.getTermFactory().createTerm(term.op(), subs, term.boundVars(), null)
@@ -163,13 +165,18 @@ final class IfThenElseMetavariable extends Metavariable {
             values.addAll(computeValues(term.sub(2), match, services));
         } else if (IntegerSums.isSum(term, services)) {
             for (final JTerm first : computeValues(term.sub(0), match, services)) {
-                // a negation has one argument only
-                for (final JTerm last : term.arity() == 1 ? Set.of(first)
-                        : computeValues(term.sub(1), match, services)) {
-                    final JTerm[] arguments = term.arity() == 1 ? new JTerm[] { first }
-                            : new JTerm[] { first, last };
+                if (term.arity() == 1) {
+                    // a negation has one argument only
+                    final JTerm[] arguments = new JTerm[] { first };
                     values.add(IntegerSums.normalize(
                         services.getTermFactory().createTerm(term.op(), arguments), services));
+                } else {
+                    for (final JTerm last : computeValues(term.sub(1), match, services)) {
+                        final JTerm[] arguments = new JTerm[] { first, last };
+                        values.add(IntegerSums.normalize(
+                            services.getTermFactory().createTerm(term.op(), arguments),
+                            services));
+                    }
                 }
             }
         } else {

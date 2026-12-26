@@ -12,6 +12,8 @@ import java.util.Set;
 
 import org.key_project.util.Properties;
 
+import org.jspecify.annotations.Nullable;
+
 public abstract class AbstractProperties implements Properties {
 
     private final Map<Property<?>, Set<PropertyListener>> listenerMap =
@@ -21,7 +23,7 @@ public abstract class AbstractProperties implements Properties {
         new HashSet<>();
 
     @Override
-    public void addPropertyListener(Property<?> property, PropertyListener listener) {
+    public void addPropertyListener(@Nullable Property<?> property, PropertyListener listener) {
         if (property == null) {
             globalListeners.add(listener);
         } else {
@@ -32,7 +34,7 @@ public abstract class AbstractProperties implements Properties {
     }
 
     @Override
-    public void removePropertyListener(Property<?> property, PropertyListener listener) {
+    public void removePropertyListener(@Nullable Property<?> property, PropertyListener listener) {
         if (property == null) {
             globalListeners.remove(listener);
         } else {
@@ -51,7 +53,11 @@ public abstract class AbstractProperties implements Properties {
         }
     }
 
-    protected <T> void firePropertyChange(Property<T> property, T oldValue, T newValue) {
+    // key.util's Properties declares the listener with a nullable value although Property's type
+    // variable is non-null bounded, which EISOP cannot reconcile
+    @SuppressWarnings({ "type.argument.type.incompatible", "type.arguments.not.inferred" })
+    protected <T> void firePropertyChange(Property<T> property, @Nullable T oldValue,
+            @Nullable T newValue) {
         if (oldValue == null || !oldValue.equals(newValue)) {
             Set<PropertyListener> list = listenerMap.get(property);
             if (list != null) {

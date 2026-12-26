@@ -10,6 +10,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Predicate;
 
@@ -83,7 +84,7 @@ final class SequentRewriter {
         this.normalForms = normalForms;
         tb = services.getTermBuilder();
         numbers = new IntegerTerms(services);
-        heapLDT = services.getTypeConverter().getHeapLDT();
+        heapLDT = Objects.requireNonNull(services.getTypeConverter().getHeapLDT(), "heap LDT");
         locSetLDT = services.getTypeConverter().getLocSetLDT();
         booleanLDT = services.getTypeConverter().getBooleanLDT();
         for (SequentFormula sequentFormula : sequent.antecedent()) {

@@ -276,8 +276,14 @@ public final class JmlScope {
         } catch (UnsolvedSymbolException e) {
             return null;
         } finally {
-            qualified.setParentNode(null);
+            detach(qualified);
         }
+    }
+
+    /** Detaches a temporary node from its parent; JavaParser represents no parent as null. */
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+    private static void detach(Node node) {
+        node.setParentNode(null);
     }
 
     private @Nullable ResolvedType resolveIdentifier(String identifier,
@@ -306,7 +312,7 @@ public final class JmlScope {
         } catch (UnsolvedSymbolException e) {
             return null;
         } finally {
-            type.setParentNode(null);
+            detach(type);
         }
     }
 

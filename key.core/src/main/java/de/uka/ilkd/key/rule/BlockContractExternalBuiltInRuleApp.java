@@ -45,6 +45,8 @@ public class BlockContractExternalBuiltInRuleApp<T extends BlockContractExternal
      * @param contract the contract being applied.
      * @param heaps the heap context.
      */
+    // setting the statement field belongs to the initialisation
+    @SuppressWarnings("method.invocation.invalid")
     public BlockContractExternalBuiltInRuleApp(final T rule,
             final PosInOccurrence occurrence,
             @Nullable final ImmutableList<PosInOccurrence> ifInstantiations,

@@ -21,9 +21,10 @@ import org.key_project.logic.op.Function;
 import org.key_project.logic.sort.Sort;
 import org.key_project.util.ExtList;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
-
+@NullMarked
 public final class CharListLDT extends LDT {
 
     public static final Name NAME = new Name("CharList");
@@ -33,7 +34,7 @@ public final class CharListLDT extends LDT {
 
 
     // sorts
-    private final Sort stringSort;
+    private final @Nullable Sort stringSort;
 
     // Warning: Some names of char list functions are hardcoded into
     // LexPathOrdering and into CharListNotation!
@@ -117,7 +118,7 @@ public final class CharListLDT extends LDT {
     /**
      * Returns the sort {@code java.lang.String}.
      */
-    public Sort getStringSort() {
+    public @Nullable Sort getStringSort() {
         return stringSort;
     }
 
@@ -200,7 +201,7 @@ public final class CharListLDT extends LDT {
 
 
     @Override
-    public JTerm translateLiteral(Literal lit, Services services) {
+    public @Nullable JTerm translateLiteral(Literal lit, Services services) {
         final SeqLDT seqLDT = services.getTypeConverter().getSeqLDT();
         final TermBuilder tb = services.getTermBuilder();
         final JTerm term_empty = tb.func(seqLDT.getSeqEmpty());
@@ -231,7 +232,8 @@ public final class CharListLDT extends LDT {
 
 
     @Override
-    public Function getFunctionFor(de.uka.ilkd.key.java.ast.expression.Operator op, Services serv,
+    public @Nullable Function getFunctionFor(de.uka.ilkd.key.java.ast.expression.Operator op,
+            Services serv,
             ExecutionContext ec) {
         assert false;
         return null;
@@ -257,7 +259,7 @@ public final class CharListLDT extends LDT {
 
 
     @Override
-    public Type getType(JTerm t) {
+    public @Nullable Type getType(JTerm t) {
         assert false;
         return null;
     }

@@ -7,6 +7,7 @@ package de.uka.ilkd.key.proof.init;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.DefaultUserInterfaceControl;
 import de.uka.ilkd.key.control.KeYEnvironment;
@@ -28,7 +29,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class GenericSortInProblemTest {
 
     private static void load(String dir) throws Exception {
-        Path p = Paths.get(GenericSortInProblemTest.class.getResource(dir).toURI());
+        Path p = Paths.get(Objects.requireNonNull(GenericSortInProblemTest.class.getResource(dir),
+            "the test directory " + dir + " must exist").toURI());
         KeYEnvironment<DefaultUserInterfaceControl> env =
             KeYEnvironment.load(p, null, null, null);
         env.dispose();

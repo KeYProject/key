@@ -26,7 +26,8 @@ public interface JavaStrategy extends Strategy<Goal> {
     static void updateStrategySettings(Proof proof, StrategyProperties p) {
         final org.key_project.prover.strategy.Strategy<de.uka.ilkd.key.proof.Goal> strategy =
             proof.getActiveStrategy();
-        ProofSettings.DEFAULT_SETTINGS.getStrategySettings().setStrategy(strategy.name());
+        ProofSettings.DEFAULT_SETTINGS.getStrategySettings()
+                .setStrategy(java.util.Objects.requireNonNull(strategy).name());
         ProofSettings.DEFAULT_SETTINGS.getStrategySettings().setActiveStrategyProperties(p);
 
         updateStrategySettingsOfProof(proof, p);
@@ -41,7 +42,8 @@ public interface JavaStrategy extends Strategy<Goal> {
      * @param p The new {@link StrategyProperties}
      */
     static void updateStrategySettingsOfProof(Proof proof, StrategyProperties p) {
-        final org.key_project.prover.strategy.Strategy<Goal> strategy = proof.getActiveStrategy();
+        final org.key_project.prover.strategy.Strategy<Goal> strategy =
+            java.util.Objects.requireNonNull(proof.getActiveStrategy(), "active strategy");
         proof.getSettings().getStrategySettings().setStrategy(strategy.name());
         proof.getSettings().getStrategySettings().setActiveStrategyProperties(p);
 

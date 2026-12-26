@@ -13,17 +13,21 @@ import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Occurs in a constructor declaration as the first statement as this(...) or super(...) reference.
  * The Reference knows the constructor declaration it refers to.
  */
 
+@NullMarked
 public abstract class SpecialConstructorReference extends JavaNonTerminalProgramElement
         implements ConstructorReference {
 
 
 
-    protected final ImmutableListArray<Expression> arguments;
+    protected final @Nullable ImmutableListArray<Expression> arguments;
 
 
 
@@ -142,6 +146,8 @@ public abstract class SpecialConstructorReference extends JavaNonTerminalProgram
      *
      * @return the expression mutable list.
      */
+    // legacy AST node may be uninitialised; null means absent
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public ImmutableList<Expression> getArguments() {
         return arguments;
     }

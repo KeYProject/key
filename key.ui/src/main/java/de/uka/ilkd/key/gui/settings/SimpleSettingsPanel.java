@@ -4,9 +4,9 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package de.uka.ilkd.key.gui.settings;
 
-
 import java.awt.*;
 import java.text.Format;
+import java.util.Objects;
 import javax.swing.*;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
@@ -21,7 +21,8 @@ import de.uka.ilkd.key.gui.fonticons.IconProvider;
 
 import org.key_project.util.java.StringUtil;
 
-import org.checkerframework.checker.nullness.qual.NonNull;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -40,6 +41,7 @@ import org.slf4j.LoggerFactory;
  *
  * @author weigl
  */
+@NullMarked
 public class SimpleSettingsPanel extends JPanel {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(SimpleSettingsPanel.class);
@@ -62,7 +64,12 @@ public class SimpleSettingsPanel extends JPanel {
         // pNorth.setBackground(Color.WHITE);
         pNorth.setOpaque(true);
 
-        lblHead.setFont(lblHead.getFont().deriveFont(16f).deriveFont(Font.BOLD));
+        Font headFont = lblHead.getFont();
+        if (headFont == null) {
+            // a realized label always has a font
+            throw new NullPointerException("No header font available.");
+        }
+        lblHead.setFont(headFont.deriveFont(16f).deriveFont(Font.BOLD));
         pNorth.add(lblHead);
         pNorth.add(lblSubhead);
         pNorth.add(new JSeparator());
@@ -88,10 +95,13 @@ public class SimpleSettingsPanel extends JPanel {
         }
     }
 
-    protected void markComponentAsErrornous(JComponent component, String error) {
+    protected void markComponentAsErrornous(JComponent component, @Nullable String error) {
         component.putClientProperty(SAVED_BACKGROUND_COLOR, component.getBackground());
         component.setBackground(COLOR_ERROR.get());
-        component.setToolTipText(error);
+        if (error != null) {
+            // a null message keeps any previously set tool tip; only the background marks the error
+            component.setToolTipText(error);
+        }
     }
 
     protected JCheckBox createCheckBox(String title, boolean value,
@@ -110,20 +120,20 @@ public class SimpleSettingsPanel extends JPanel {
         return checkBox;
     }
 
-    protected JScrollPane createTextArea(String text, Validator<String> validator) {
+    protected JScrollPane createTextArea(String text, @Nullable Validator<String> validator) {
         JTextArea area = new JTextArea(text);
         area.setRows(5);
         area.getDocument().addDocumentListener(new DocumentValidatorAdapter(area, validator));
         return new JScrollPane(area);
     }
 
-    protected JTextArea createTextAreaWithoutScroll(String text, Validator<String> validator) {
+    protected JTextArea createTextAreaWithoutScroll(String text,
+            @Nullable Validator<String> validator) {
         JTextArea area = new JTextArea(text);
         area.setRows(5);
         area.getDocument().addDocumentListener(new DocumentValidatorAdapter(area, validator));
         return area;
     }
-
 
     protected JTextField createTextField(String text, final @Nullable Validator<String> validator) {
         JTextField field = new JTextField(text);
@@ -170,15 +180,16 @@ public class SimpleSettingsPanel extends JPanel {
         // create a new spinner that delegates background color changes/requests to its TextField
         JSpinner spinner = new JSpinner(model) {
             @Override
-            public void setBackground(Color bg) {
+            public void setBackground(@Nullable Color bg) {
                 JSpinner.DefaultEditor editor = (JSpinner.DefaultEditor) getEditor();
                 editor.getTextField().setBackground(bg);
             }
 
             @Override
-            public Color getBackground() {
+            public @Nullable Color getBackground() {
                 JSpinner.DefaultEditor editor = (JSpinner.DefaultEditor) getEditor();
-                return editor.getTextField().getBackground();
+                return Objects.requireNonNull(editor.getTextField().getBackground(),
+                    "text field background");
             }
         };
         // spinner.setBackground(Color.WHITE); // without this, the background would be gray ...
@@ -186,7 +197,7 @@ public class SimpleSettingsPanel extends JPanel {
         return spinner;
     }
 
-    public static JLabel createHelpLabel(String s) {
+    public static JLabel createHelpLabel(@Nullable String s) {
         if (s == null || s.isEmpty()) {
             s = "";
         } else {
@@ -205,7 +216,7 @@ public class SimpleSettingsPanel extends JPanel {
         return s;
     }
 
-    public static JLabel createHelpTextLabel(String s) {
+    public static JLabel createHelpTextLabel(@Nullable String s) {
         if (s == null || s.isEmpty()) {
             s = "";
         }
@@ -214,7 +225,12 @@ public class SimpleSettingsPanel extends JPanel {
         }
 
         JLabel infoButton = new JLabel(s);
-        infoButton.setFont(infoButton.getFont().deriveFont(10f));
+        Font infoFont = infoButton.getFont();
+        if (infoFont == null) {
+            // a newly created label is never realized without a font
+            throw new NullPointerException("No label font available.");
+        }
+        infoButton.setFont(infoFont.deriveFont(10f));
         infoButton.setBackground(Color.orange);
         return infoButton;
     }
@@ -228,10 +244,10 @@ public class SimpleSettingsPanel extends JPanel {
 
     @SuppressWarnings("unchecked")
     private class ValidatorSpinnerAdapter<T> implements ChangeListener {
-        private final Validator<T> validator;
+        private final @Nullable Validator<T> validator;
         private final JSpinner model;
 
-        public ValidatorSpinnerAdapter(JSpinner model, Validator<T> validator) {
+        public ValidatorSpinnerAdapter(JSpinner model, @Nullable Validator<T> validator) {
             this.model = model;
             this.validator = validator;
         }
@@ -247,8 +263,11 @@ public class SimpleSettingsPanel extends JPanel {
                 }
                 demarkComponentAsErrornous(model);
             } catch (Exception ex) {
-                LOGGER.error(ex.getMessage());
-                markComponentAsErrornous(model, ex.getMessage());
+                String message = ex.getMessage();
+                if (message != null) {
+                    LOGGER.error(message);
+                }
+                markComponentAsErrornous(model, message);
             }
         }
     }

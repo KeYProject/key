@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.logic.op;
 
 import java.util.ArrayList;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.*;
 import de.uka.ilkd.key.java.ast.*;
@@ -32,6 +33,8 @@ import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 import org.key_project.util.parsing.Position;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -39,6 +42,7 @@ import org.slf4j.LoggerFactory;
  * Objects of this class are schema variables matching program constructs within modal operators.
  * The particular construct being matched is determined by the ProgramSVSort of the schema variable.
  */
+@NullMarked
 public final class ProgramSV extends JOperatorSV
         implements ProgramConstruct, UpdateableOperator {
     public static final Logger LOGGER = LoggerFactory.getLogger(ProgramSV.class);
@@ -103,7 +107,7 @@ public final class ProgramSV extends JOperatorSV
     }
 
     @Override
-    public ReferencePrefix getReferencePrefix() {
+    public @Nullable ReferencePrefix getReferencePrefix() {
         return null;
     }
 
@@ -128,7 +132,7 @@ public final class ProgramSV extends JOperatorSV
     }
 
     @Override
-    public PackageReference getPackageReference() {
+    public @Nullable PackageReference getPackageReference() {
         return null;
     }
 
@@ -137,8 +141,13 @@ public final class ProgramSV extends JOperatorSV
         return 0;
     }
 
+    /**
+     * The overridden declaration requires a non-null return type, but this implementation may
+     * legitimately return {@code null}; the difference is suppressed with a scoped key.
+     */
+    @SuppressWarnings("override.return.invalid")
     @Override
-    public Expression getExpressionAt(int index) {
+    public @Nullable Expression getExpressionAt(int index) {
         return null;
     }
 
@@ -169,12 +178,12 @@ public final class ProgramSV extends JOperatorSV
 
     @Override
     public ImmutableList<Expression> getUpdates() {
-        return null;
+        return ImmutableList.nil();
     }
 
     @Override
     public ImmutableList<LoopInitializer> getInits() {
-        return null;
+        return ImmutableList.nil();
     }
 
     @Override
@@ -198,17 +207,17 @@ public final class ProgramSV extends JOperatorSV
     }
 
     @Override
-    public KeYJavaType getKeYJavaType() {
+    public @Nullable KeYJavaType getKeYJavaType() {
         return null;
     }
 
     @Override
-    public KeYJavaType getKeYJavaType(Services javaServ) {
+    public @Nullable KeYJavaType getKeYJavaType(Services javaServ) {
         return null;
     }
 
     @Override
-    public KeYJavaType getKeYJavaType(Services javaServ, ExecutionContext ec) {
+    public @Nullable KeYJavaType getKeYJavaType(Services javaServ, @Nullable ExecutionContext ec) {
         return null;
     }
 
@@ -223,7 +232,8 @@ public final class ProgramSV extends JOperatorSV
      * @return the updated match conditions including mapping <code>var</code> to <code>pe</code> or
      *         null if some variable condition would be hurt by the mapping
      */
-    private MatchConditions addProgramInstantiation(ProgramElement pe, MatchConditions matchCond,
+    private @Nullable MatchConditions addProgramInstantiation(ProgramElement pe,
+            @Nullable MatchConditions matchCond,
             Services services) {
         if (matchCond == null) {
             return null;
@@ -266,7 +276,7 @@ public final class ProgramSV extends JOperatorSV
      */
     @SuppressWarnings("unchecked") // the stored instantiation was put with this schema variable's
     // element type; the runtime element type of insts cannot be checked statically
-    private MatchConditions addProgramInstantiation(ImmutableList<ProgramElement> list,
+    private @Nullable MatchConditions addProgramInstantiation(ImmutableList<ProgramElement> list,
             MatchConditions matchCond,
             Services services) {
         if (matchCond == null) {
@@ -287,7 +297,7 @@ public final class ProgramSV extends JOperatorSV
         return insts == null ? null : matchCond.setInstantiations(insts);
     }
 
-    private MatchConditions matchListSV(SourceData source, MatchConditions matchCond) {
+    private @Nullable MatchConditions matchListSV(SourceData source, MatchConditions matchCond) {
         final Services services = source.getServices();
         ProgramElement src = source.getSource();
 
@@ -323,15 +333,18 @@ public final class ProgramSV extends JOperatorSV
      *        like (static)types etc.
      * @return true if the SchemaVariable can stand for the given element
      */
-    private boolean check(ProgramElement match, ExecutionContext ec, Services services) {
+    private boolean check(@Nullable ProgramElement match, @Nullable ExecutionContext ec,
+            Services services) {
         if (match == null) {
             return false;
         }
+        // the execution context may be absent (e.g. matching outside an enclosing program);
+        // canStandFor does not require it
         return ((ProgramSVSort) sort()).canStandFor(match, ec, services);
     }
 
     @Override
-    public MatchConditions match(SourceData source, MatchConditions matchCond) {
+    public @Nullable MatchConditions match(SourceData source, MatchConditions matchCond) {
         if (isListSV()) {
             return matchListSV(source, matchCond);
         }
@@ -351,13 +364,16 @@ public final class ProgramSV extends JOperatorSV
         if (instant == null || instant.equals(src)
                 || (instant instanceof JTerm && ((JTerm) instant).op().equals(src))) {
 
-            matchCond = addProgramInstantiation(src, matchCond, services);
+            final @Nullable MatchConditions newMatchCond = addProgramInstantiation(
+                Objects.requireNonNull(src, "no matched program element"), matchCond,
+                services);
 
-            if (matchCond == null) {
+            if (newMatchCond == null) {
                 // FAILED due to incompatibility with already found matchings
                 // (e.g. generic sorts)
                 return null;
             }
+            matchCond = newMatchCond;
         } else {
             LOGGER.debug("Match failed: Former match of "
                 + " SchemaVariable incompatible with " + " the current match.");
@@ -368,17 +384,19 @@ public final class ProgramSV extends JOperatorSV
     }
 
     @Override
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" }) // null means "not applicable"
+                                                                  // here
     public MethodDeclaration getMethodDeclaration() {
         return null;
     }
 
     @Override
-    public KeYJavaType getParameterType(int i) {
+    public @Nullable KeYJavaType getParameterType(int i) {
         return null;
     }
 
     @Override
-    public StatementBlock getBody() {
+    public @Nullable StatementBlock getBody() {
         return null;
     }
 
@@ -408,7 +426,7 @@ public final class ProgramSV extends JOperatorSV
     }
 
     @Override
-    public KeYJavaType getReturnType() {
+    public @Nullable KeYJavaType getReturnType() {
         return null;
     }
 
@@ -418,7 +436,7 @@ public final class ProgramSV extends JOperatorSV
     }
 
     @Override
-    public String getFullName() {
+    public @Nullable String getFullName() {
         return null;
     }
 
@@ -448,17 +466,17 @@ public final class ProgramSV extends JOperatorSV
     }
 
     @Override
-    public Throws getThrown() {
+    public @Nullable Throws getThrown() {
         return null;
     }
 
     @Override
-    public ParameterDeclaration getParameterDeclarationAt(int index) {
+    public @Nullable ParameterDeclaration getParameterDeclarationAt(int index) {
         return null;
     }
 
     @Override
-    public VariableSpecification getVariableSpecification(int index) {
+    public @Nullable VariableSpecification getVariableSpecification(int index) {
         return null;
     }
 
@@ -469,11 +487,11 @@ public final class ProgramSV extends JOperatorSV
 
     @Override
     public ImmutableList<ParameterDeclaration> getParameters() {
-        return null;
+        return ImmutableList.nil();
     }
 
     @Override
-    public ImmutableList<LocationVariable> collectParameters() {
+    public @Nullable ImmutableList<LocationVariable> collectParameters() {
         return null;
     }
 
@@ -504,21 +522,21 @@ public final class ProgramSV extends JOperatorSV
 
     @Override
     public ImmutableList<Modifier> getModifiers() {
-        return null;
+        return ImmutableList.nil();
     }
 
     @Override
     public ImmutableList<KeYJavaType> getParamTypes() {
+        return ImmutableList.nil();
+    }
+
+    @Override
+    public @Nullable KeYJavaType getType() {
         return null;
     }
 
     @Override
-    public KeYJavaType getType() {
-        return null;
-    }
-
-    @Override
-    public KeYJavaType getContainerType() {
+    public @Nullable KeYJavaType getContainerType() {
         return null;
     }
 
@@ -528,22 +546,22 @@ public final class ProgramSV extends JOperatorSV
     }
 
     @Override
-    public KeYJavaType getParamType(int i) {
+    public @Nullable KeYJavaType getParamType(int i) {
         return null;
     }
 
     @Override
-    public TypeReference getTypeReference() {
+    public @Nullable TypeReference getTypeReference() {
         return null;
     }
 
     @Override
-    public IProgramMethod getMethodContext() {
+    public @Nullable IProgramMethod getMethodContext() {
         return null;
     }
 
     @Override
-    public ReferencePrefix getRuntimeInstance() {
+    public @Nullable ReferencePrefix getRuntimeInstance() {
         return null;
     }
 }

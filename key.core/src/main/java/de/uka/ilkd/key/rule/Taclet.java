@@ -32,7 +32,7 @@ import org.key_project.util.collection.ImmutableMap;
 import org.key_project.util.collection.ImmutableSet;
 
 import org.checkerframework.checker.nullness.qual.EnsuresNonNull;
-import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 
 /**
@@ -87,7 +87,7 @@ public abstract class Taclet extends org.key_project.prover.rules.Taclet impleme
     /**
      * This map contains (a, b) if there is a substitution {b a} somewhere in this taclet
      */
-    private ImmutableMap<@NonNull SchemaVariable, SchemaVariable> svNameCorrespondences = null;
+    private @Nullable ImmutableMap<SchemaVariable, SchemaVariable> svNameCorrespondences = null;
 
     /** Integer to cache the hashcode */
     private int hashcode = 0;
@@ -114,7 +114,7 @@ public abstract class Taclet extends org.key_project.prover.rules.Taclet impleme
             ImmutableList<TacletGoalTemplate> goalTemplates,
             ImmutableList<RuleSet> ruleSets,
             TacletAttributes attrs,
-            ImmutableMap<@NonNull SchemaVariable, org.key_project.prover.rules.TacletPrefix> prefixMap,
+            ImmutableMap<SchemaVariable, org.key_project.prover.rules.TacletPrefix> prefixMap,
             ChoiceExpr choices, boolean surviveSmbExec,
             ImmutableSet<TacletAnnotation> tacletAnnotations) {
         super(name, find, applPart, goalTemplates, ruleSets, attrs, prefixMap, choices,
@@ -140,17 +140,34 @@ public abstract class Taclet extends org.key_project.prover.rules.Taclet impleme
             ImmutableList<TacletGoalTemplate> goalTemplates,
             ImmutableList<RuleSet> ruleSets,
             TacletAttributes attrs,
-            ImmutableMap<@NonNull SchemaVariable, org.key_project.prover.rules.TacletPrefix> prefixMap,
+            ImmutableMap<SchemaVariable, org.key_project.prover.rules.TacletPrefix> prefixMap,
             ChoiceExpr choices, ImmutableSet<TacletAnnotation> tacletAnnotations) {
         this(name, find, applPart, goalTemplates, ruleSets, attrs, prefixMap, choices, false,
             tacletAnnotations);
     }
 
+    /**
+     * The base declaration {@code org.key_project.prover.rules.Taclet} allows invocation of this
+     * construction-time template method while the receiver is still {@code @UnderInitialization}
+     * (it is called from the base constructor); this override's implicit {@code @Initialized}
+     * receiver is the default, and the difference is suppressed with a scoped key.
+     */
+    @SuppressWarnings("override.receiver.invalid")
     @EnsuresNonNull("matcher")
     protected void createAndInitializeMatcher() {
         this.matcher = TacletMatcherKit.getKit().createTacletMatcher(this);
     }
 
+    // All concrete subclasses assign the {@code executor} field in their overrides, so the
+    // inherited @EnsuresNonNull postcondition is mirrored here.
+    /**
+     * The base declaration {@code org.key_project.prover.rules.Taclet} allows invocation of this
+     * construction-time template method while the receiver is still {@code @UnderInitialization}
+     * (it is called from the base constructor); this override's implicit {@code @Initialized}
+     * receiver is the default, and the difference is suppressed with a scoped key.
+     */
+    @SuppressWarnings("override.receiver.invalid")
+    @EnsuresNonNull("executor")
     protected abstract void createAndInitializeExecutor();
 
     public RuleJustification getRuleJustification() {
@@ -195,7 +212,7 @@ public abstract class Taclet extends org.key_project.prover.rules.Taclet impleme
     protected abstract ImmutableSet<QuantifiableVariable> getBoundVariablesHelper();
 
     @Override
-    public @NonNull TacletExecutor getExecutor() {
+    public TacletExecutor getExecutor() {
         return executor;
     }
 
@@ -204,7 +221,7 @@ public abstract class Taclet extends org.key_project.prover.rules.Taclet impleme
      * <code>this</code> contain no mutually exclusive taclet options.
      */
     @Override
-    public boolean equals(Object o) {
+    public boolean equals(@Nullable Object o) {
         if (o == this) {
             return true;
         }
@@ -248,7 +265,16 @@ public abstract class Taclet extends org.key_project.prover.rules.Taclet impleme
      * returns the set of schemavariables of the taclet's if-part
      *
      * @return Set of schemavariables of the if part
+     *         <p>
+     *         The field is {@code @Nullable} only because it is lazily built; once non-null it is
+     *         never
+     *         cleared, so the difference from the {@code @NonNull} result is suppressed with a
+     *         scoped key.
+     *         During the (single-threaded) lazy build, the accumulator under construction is still
+     *         {@code null} when it is extended; those dereferences are suppressed with a scoped
+     *         key.
      */
+    @SuppressWarnings({ "return.type.incompatible", "dereference.of.nullable" })
     protected ImmutableSet<SchemaVariable> getAssumesVariables() {
         // should be synchronized
         if (assumesVariables == null) {
@@ -271,15 +297,18 @@ public abstract class Taclet extends org.key_project.prover.rules.Taclet impleme
      * @return a schema variable that is substituted by "p" somewhere in this taclet (that is, these
      *         schema variables occur as arguments of a substitution operator)
      */
-    public SchemaVariable getNameCorrespondent(SchemaVariable p, Services services) {
+    public @Nullable SchemaVariable getNameCorrespondent(SchemaVariable p, Services services) {
         // should be synchronized
         if (svNameCorrespondences == null) {
-            final SVNameCorrespondenceCollector c =
-                new SVNameCorrespondenceCollector(services.getTypeConverter().getHeapLDT());
+            final SVNameCorrespondenceCollector c = new SVNameCorrespondenceCollector(
+                Objects.requireNonNull(services.getTypeConverter().getHeapLDT(),
+                    "heap logic data type not registered"));
             c.visit(this, true);
             svNameCorrespondences = c.getCorrespondences();
         }
 
+        // The correspondence map may not contain the schema variable (the taclet has no
+        // name correspondence declared for it); callers handle an absent correspondence.
         return svNameCorrespondences.get(p);
     }
 
@@ -336,22 +365,22 @@ public abstract class Taclet extends org.key_project.prover.rules.Taclet impleme
         /**
          * The optional {@link Sequent} of the add or replace part of the taclet.
          */
-        private final Sequent sequent;
+        private final @Nullable Sequent sequent;
 
         /**
          * The optional {@link SequentFormula} contained in {@link #getSequent()}.
          */
-        private final SequentFormula sequentFormula;
+        private final @Nullable SequentFormula sequentFormula;
 
         /**
          * The optional replace {@link JTerm} of the taclet.
          */
-        private final JTerm term;
+        private final @Nullable JTerm term;
 
         /**
          * The stack maintained during application of a taclet {@link JTerm}.
          */
-        private Deque<JTerm> tacletTermStack;
+        private @Nullable Deque<JTerm> tacletTermStack;
 
         /**
          * Constructor.
@@ -415,7 +444,7 @@ public abstract class Taclet extends org.key_project.prover.rules.Taclet impleme
          *
          * @return The optional {@link Sequent} of the add or replace part of the taclet.
          */
-        public Sequent getSequent() {
+        public @Nullable Sequent getSequent() {
             return sequent;
         }
 
@@ -424,7 +453,7 @@ public abstract class Taclet extends org.key_project.prover.rules.Taclet impleme
          *
          * @return The optional {@link SequentFormula} contained in {@link #getSequent()}.
          */
-        public SequentFormula getSequentFormula() {
+        public @Nullable SequentFormula getSequentFormula() {
             return sequentFormula;
         }
 
@@ -433,7 +462,7 @@ public abstract class Taclet extends org.key_project.prover.rules.Taclet impleme
          *
          * @return The stack maintained during application of a taclet {@link JTerm}.
          */
-        public Deque<JTerm> getTacletTermStack() {
+        public @Nullable Deque<JTerm> getTacletTermStack() {
             return tacletTermStack;
         }
 
@@ -451,7 +480,7 @@ public abstract class Taclet extends org.key_project.prover.rules.Taclet impleme
          *
          * @return The optional replace {@link JTerm} of the taclet.
          */
-        public JTerm getTerm() {
+        public @Nullable JTerm getTerm() {
             return term;
         }
 
@@ -522,7 +551,7 @@ public abstract class Taclet extends org.key_project.prover.rules.Taclet impleme
         }
     }
 
-    public abstract @NonNull Taclet setName(@NonNull String s);
+    public abstract Taclet setName(String s);
 
     StringBuffer toStringAttribs(StringBuffer sb) {
         // if (noninteractive()) sb = sb.append(" \\noninteractive");

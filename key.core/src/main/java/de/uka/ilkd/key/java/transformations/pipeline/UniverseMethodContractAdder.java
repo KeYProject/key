@@ -6,6 +6,7 @@ package de.uka.ilkd.key.java.transformations.pipeline;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLConstruct;
 import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLSpecCase;
@@ -21,6 +22,7 @@ import com.github.javaparser.ast.body.Parameter;
 import com.github.javaparser.ast.expr.AnnotationExpr;
 import com.github.javaparser.ast.type.Type;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import static de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLSpecCase.ClauseHd.ASSIGNABLE_FREE;
 
@@ -48,7 +50,7 @@ public class UniverseMethodContractAdder extends JavaTransformerAbstract {
 
             Type returnT = null;
             boolean isRepOnly = false;
-            NodeList<Parameter> params = null;
+            NodeList<Parameter> params = new NodeList<>();
 
             if (it instanceof MethodDeclaration meth) {
                 returnT = meth.getType();
@@ -112,11 +114,12 @@ public class UniverseMethodContractAdder extends JavaTransformerAbstract {
         };
 
         assert fstring != null : "only the annotations Rep, Peer or Dom have an ownership context!";
-        String expr = String.format(fstring, varName);
+        String expr = String.format(Objects.requireNonNull(fstring, "ownership context"), varName);
         return new LabeledParserRuleContext(JmlFacade.parseExpr(expr));
     }
 
-    private static AnnotationExpr filterAnnots(NodeList<AnnotationExpr> annots, String[] allowed) {
+    private static @Nullable AnnotationExpr filterAnnots(
+            @Nullable NodeList<AnnotationExpr> annots, String[] allowed) {
         if (annots == null)
             return null;
 

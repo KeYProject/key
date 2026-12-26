@@ -7,6 +7,7 @@ package de.uka.ilkd.key.java.transformations.pipeline;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
@@ -30,8 +31,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 class RecordClassBuilderTest {
     @Test
     void writtenCanonicalConstructorHasItsSpecificationOnly() throws Exception {
-        Path problem = Path.of(RecordClassBuilderTest.class
-                .getResource("/testcase/records/canonical-constructor/problem.key").toURI());
+        Path problem = Path.of(Objects.requireNonNull(
+            RecordClassBuilderTest.class
+                    .getResource("/testcase/records/canonical-constructor/problem.key"),
+            "problem resource").toURI());
         try (KeYEnvironment<?> env = KeYEnvironment.load(problem, null, null, null)) {
             List<String> contracts = new ArrayList<>();
             for (Contract contract : env.getSpecificationRepository().getAllContracts()) {
@@ -50,10 +53,13 @@ class RecordClassBuilderTest {
     void compactConstructorDeclaresTheCanonicalConstructorWithItsAccessAndJml() throws Exception {
         // JLS 8.10.4.2: the compact constructor declares the canonical constructor of R, public
         // in the record R of package access, with the JML before it
-        Path problem = Path.of(RecordClassBuilderTest.class
-                .getResource("/testcase/records/compact-constructor/problem.key").toURI());
+        Path problem = Path.of(Objects.requireNonNull(
+            RecordClassBuilderTest.class
+                    .getResource("/testcase/records/compact-constructor/problem.key"),
+            "problem resource").toURI());
         try (KeYEnvironment<?> env = KeYEnvironment.load(problem, null, null, null)) {
-            KeYJavaType record = env.getJavaInfo().getKeYJavaType("pk.R");
+            KeYJavaType record =
+                Objects.requireNonNull(env.getJavaInfo().getKeYJavaType("pk.R"), "type pk.R");
             assertThat(env.getJavaInfo().getConstructors(record))
                     .anyMatch(it -> it.getParameterDeclarationCount() == 1 && it.isPublic());
             List<String> constructor = new ArrayList<>();

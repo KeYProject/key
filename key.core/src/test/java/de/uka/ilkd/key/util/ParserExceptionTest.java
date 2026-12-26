@@ -11,6 +11,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
+import java.util.Objects;
 import java.util.Properties;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -21,6 +22,7 @@ import de.uka.ilkd.key.proof.io.ProblemLoaderException;
 
 import org.key_project.util.parsing.Location;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.params.provider.Arguments;
 import org.opentest4j.AssertionFailedError;
@@ -71,7 +73,8 @@ public abstract class ParserExceptionTest {
     private final static Pattern PROP_LINE =
         Pattern.compile("//\\s*(\\p{Alnum}+)\\s*[:=]\\s*(.*?)\\s*");
 
-    protected static Stream<Arguments> getFiles(String fixedFile, URL fileURL, String extension)
+    protected static Stream<Arguments> getFiles(@Nullable String fixedFile, URL fileURL,
+            String extension)
             throws URISyntaxException, IOException {
         assert fileURL != null : "Directory 'exceptional' not found";
         assert fileURL.getProtocol().equals("file") : "Test resources must be in file system";
@@ -80,8 +83,12 @@ public abstract class ParserExceptionTest {
             List<Arguments> list = List.of(Arguments.of(dir.resolve(fixedFile), fixedFile));
             return list.stream();
         }
-        return Files.walk(dir).filter(it -> it.getFileName().toString().endsWith(extension))
-                .map(it -> Arguments.of(it, it.getFileName()));
+        return Files.walk(dir)
+                .filter(it -> Objects.requireNonNull(it.getFileName(),
+                    "a path below the test directory always has a file name").toString()
+                        .endsWith(extension))
+                .map(it -> Arguments.of(it, Objects.requireNonNull(it.getFileName(),
+                    "a path below the test directory always has a file name")));
     }
 
     protected abstract void tryLoadFile(Path file) throws Exception;
@@ -95,7 +102,8 @@ public abstract class ParserExceptionTest {
         for (String line : lines) {
             Matcher m = PROP_LINE.matcher(line);
             if (m.matches()) {
-                props.put(m.group(1), m.group(2));
+                props.put(Objects.requireNonNull(m.group(1)),
+                    Objects.requireNonNull(m.group(2)));
             } else {
                 break;
             }
@@ -120,10 +128,12 @@ public abstract class ParserExceptionTest {
         } catch (Throwable e) {
             Throwable error = e;
             if (error instanceof ProblemLoaderException) {
-                error = error.getCause();
+                error = Objects.requireNonNull(error.getCause(),
+                    "expected a cause for the exception");
             }
             if ("true".equals(props.getProperty("verbose"))) {
-                LOGGER.info("Exception raised while parsing {}", file.getFileName(), error);
+                LOGGER.info("Exception raised while parsing {}",
+                    Objects.requireNonNull(file.getFileName()), error);
             }
 
             try {
@@ -141,7 +151,8 @@ public abstract class ParserExceptionTest {
                     }
                 }
 
-                String actualMessage = ExceptionTools.getMessage(error);
+                String actualMessage =
+                    Objects.requireNonNull(ExceptionTools.getMessage(error), "expected a message");
                 String msg = props.getProperty("msgContains");
                 String errMsg = e.getMessage();
                 if (msg != null) {
@@ -182,7 +193,7 @@ public abstract class ParserExceptionTest {
             } catch (AssertionFailedError assertionFailedError) {
                 // in case of a failed assertion log the stacktrace
                 LOGGER.info("Original stacktrace leading to failed junit assertion in {}",
-                    file.getFileName(), error);
+                    Objects.requireNonNull(file.getFileName()), error);
                 // e.printStackTrace();
                 throw assertionFailedError;
             }

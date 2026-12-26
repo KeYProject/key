@@ -7,6 +7,7 @@ package de.uka.ilkd.key.speclang.njml;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.proof.io.ProblemLoaderException;
@@ -33,7 +34,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class Issue1718Test {
 
     private static Path testcase(String dir) throws Exception {
-        Path p = Paths.get(Issue1718Test.class.getResource("/" + dir).toURI());
+        Path p = Paths.get(Objects.requireNonNull(Issue1718Test.class.getResource("/" + dir),
+            "the testcase directory must be on the classpath").toURI());
         assertTrue(Files.isDirectory(p), "missing testcase directory: " + p);
         return p;
     }

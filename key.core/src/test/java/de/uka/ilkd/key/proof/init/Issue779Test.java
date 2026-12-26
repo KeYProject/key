@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.proof.init;
 
 import java.nio.file.Path;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.proof.io.ProblemLoaderException;
@@ -23,8 +24,9 @@ class Issue779Test {
 
     @Test
     void duplicateClassDeclarationFailsTheLoad() throws Exception {
-        Path problem = Path.of(
-            Issue779Test.class.getResource("/testcase/issues/779/problem.key").toURI());
+        Path problem = Path.of(Objects.requireNonNull(
+            Issue779Test.class.getResource("/testcase/issues/779/problem.key"),
+            "problem resource").toURI());
 
         ProblemLoaderException exception = assertThrows(ProblemLoaderException.class,
             () -> KeYEnvironment.load(problem, null, null, null));

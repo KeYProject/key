@@ -6,6 +6,7 @@ package de.uka.ilkd.key.proof;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.*;
@@ -34,6 +35,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 
+// The fixtures are assigned in @BeforeEach; the Initialization Checker cannot see that lifecycle.
+@SuppressWarnings("initialization.field.uninitialized")
 public class TestTacletIndex {
 
     NoPosTacletApp ruleRewriteNonH1H2;
@@ -61,9 +64,12 @@ public class TestTacletIndex {
         assertTrue(Files.exists(tacletFile), "File '" + tacletFile + "' does not exist.");
         TacletForTests.parse(tacletFile);
 
-        h1 = TacletForTests.getHeuristics().lookup(new Name("h1"));
-        h2 = TacletForTests.getHeuristics().lookup(new Name("h2"));
-        h3 = TacletForTests.getHeuristics().lookup(new Name("h3"));
+        h1 = Objects.requireNonNull(TacletForTests.getHeuristics().lookup(new Name("h1")),
+            "heuristic h1 must be declared in the parsed taclet file");
+        h2 = Objects.requireNonNull(TacletForTests.getHeuristics().lookup(new Name("h2")),
+            "heuristic h2 must be declared in the parsed taclet file");
+        h3 = Objects.requireNonNull(TacletForTests.getHeuristics().lookup(new Name("h3")),
+            "heuristic h3 must be declared in the parsed taclet file");
 
         ruleRewriteNonH1H2 =
             NoPosTacletApp.createNoPosTacletApp(taclet("rewrite_noninteractive_h1_h2"));
@@ -86,6 +92,8 @@ public class TestTacletIndex {
 
 
     @AfterEach
+    @SuppressWarnings({ "NullAway", "assignment.type.incompatible" })
+    // deliberate null reset of all fields between tests
     public void tearDown() {
         ruleRewriteNonH1H2 = null;
         ruleNoFindNonH1H2H3 = null;
@@ -117,6 +125,8 @@ public class TestTacletIndex {
      */
     @Test
     @Disabled
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+    // deliberately passes null Services; test is @Disabled and never runs
     public void disabled_testNonInteractiveIsShownOnlyIfHeuristicIsMissed() {
         JTerm term_p1 = TacletForTests.parseTerm("p(one, zero)");
         ImmutableList<RuleSet> listofHeuristic = ImmutableList.nil();
@@ -234,6 +244,8 @@ public class TestTacletIndex {
     }
 
     @Test
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+    // deliberately passes null Services; the matched rules need none
     public void testNotFreeInYConflict() {
         TacletIndex ruleIdx = TacletIndexKit.getKit().createTacletIndex();
         ruleIdx.add(notfreeconflict);

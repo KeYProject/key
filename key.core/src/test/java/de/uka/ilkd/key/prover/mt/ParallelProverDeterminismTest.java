@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.prover.mt;
 
 import java.nio.file.Path;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.proof.Node;
@@ -17,6 +18,7 @@ import org.key_project.prover.rules.RuleApp;
 import org.key_project.prover.sequent.PosInOccurrence;
 import org.key_project.util.helper.FindResources;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -33,6 +35,9 @@ import static org.junit.jupiter.api.Assertions.*;
  * candidate reporting depend on which goal indexed a term first), which under multiple workers
  * turns into run-to-run nondeterminism of the proof shape.
  */
+// The settings snapshot is taken in @BeforeAll; the Initialization Checker cannot see the
+// JUnit lifecycle.
+@SuppressWarnings("initialization.static.field.uninitialized")
 public class ParallelProverDeterminismTest {
 
     /**
@@ -55,8 +60,8 @@ public class ParallelProverDeterminismTest {
     private static final int MAX_STEPS = 20000;
 
     private static String settingsBaseline;
-    private static String oldParallel;
-    private static String oldThreads;
+    private static @Nullable String oldParallel;
+    private static @Nullable String oldThreads;
 
     @BeforeAll
     static void rememberEnvironment() {
@@ -72,7 +77,9 @@ public class ParallelProverDeterminismTest {
         ProofSettings.DEFAULT_SETTINGS.loadSettingsFromPropertyString(settingsBaseline);
     }
 
-    private static void restoreProperty(String key, String value) {
+    // the previous value is null when the property was not set before the test
+    @SuppressWarnings("clear.system.property")
+    private static void restoreProperty(String key, @Nullable String value) {
         if (value == null) {
             System.clearProperty(key);
         } else {
@@ -82,21 +89,25 @@ public class ParallelProverDeterminismTest {
 
     @Test
     void sequentialAndOneWorkerProofsAreIdentical() throws Exception {
-        final Path examples = FindResources.getExampleDirectory();
-        assertNotNull(examples, "examples directory not found");
+        final Path examples = Objects.requireNonNull(FindResources.getExampleDirectory(),
+            "examples directory not found");
 
         for (final String rel : PROOFS) {
             final Path file = examples.resolve(rel);
             final KeYEnvironment<?> seqEnv = prove(file, 0);
             final KeYEnvironment<?> w1Env = prove(file, 1);
             try {
-                final Proof seq = seqEnv.getLoadedProof();
-                final Proof w1 = w1Env.getLoadedProof();
+                final Proof seq =
+                    Objects.requireNonNull(seqEnv.getLoadedProof(), "the proof must be loaded");
+                final Proof w1 =
+                    Objects.requireNonNull(w1Env.getLoadedProof(), "the proof must be loaded");
                 assertTrue(seq.closed(), rel + ": sequential proof did not close");
                 assertTrue(w1.closed(), rel + ": 1-worker proof did not close");
                 assertEquals(seq.countNodes(), w1.countNodes(),
                     rel + ": proof sizes differ between sequential and 1-worker prover");
-                assertTreesEqual(rel, seq.root(), w1.root(), "");
+                assertTreesEqual(rel,
+                    Objects.requireNonNull(seq.root(), "the proof has a root node"),
+                    Objects.requireNonNull(w1.root(), "the proof has a root node"), "");
             } finally {
                 seqEnv.dispose();
                 w1Env.dispose();
@@ -136,10 +147,13 @@ public class ParallelProverDeterminismTest {
     /** Structural, name-independent position: antec/succ + path in the focus term. */
     private static String position(Node n) {
         final RuleApp app = n.getAppliedRuleApp();
-        if (app == null || app.posInOccurrence() == null) {
+        if (app == null) {
             return "-";
         }
         final PosInOccurrence pio = app.posInOccurrence();
+        if (pio == null) {
+            return "-";
+        }
         return (pio.isInAntec() ? "antec " : "succ ") + pio.posInTerm();
     }
 
@@ -155,7 +169,7 @@ public class ParallelProverDeterminismTest {
         }
         final KeYEnvironment<?> env = KeYEnvironment.load(file);
         final ProofStarter starter = new ProofStarter(false);
-        starter.init(env.getLoadedProof());
+        starter.init(Objects.requireNonNull(env.getLoadedProof(), "the proof must be loaded"));
         starter.setMaxRuleApplications(MAX_STEPS);
         starter.start();
         return env;

@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.strategy;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 import de.uka.ilkd.key.control.DefaultUserInterfaceControl;
@@ -43,7 +44,6 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -55,6 +55,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * match has fixed a schema variable to a concrete term. Here real taclets are instantiated by
  * hand and the two sides are compared directly.
  */
+// The fixtures are assigned in @BeforeAll; the Initialization Checker cannot see that lifecycle.
+@SuppressWarnings("initialization.static.field.uninitialized")
 public class QueueRuleApplicationManagerSelfWakeTest {
 
     private static KeYEnvironment<DefaultUserInterfaceControl> env;
@@ -155,7 +157,8 @@ public class QueueRuleApplicationManagerSelfWakeTest {
         final NoPosTacletApp app = instantiated("applyEq", "s", tb.zTerm("42"));
         final ParkedBases.WakeKey parkKey = singleParkKey(app, "ARG_HASH");
         for (Object key : wakeKeysOf(tb.equals(tb.zTerm("42"), tb.zTerm("7")), parkKey)) {
-            assertEquals("ARG_HASH", ((ParkedBases.WakeKey) key).kind().toString(),
+            assertEquals("ARG_HASH",
+                Objects.requireNonNull((ParkedBases.WakeKey) key).kind().toString(),
                 "only keys of kinds with parked bases may be recorded");
         }
     }
@@ -211,8 +214,9 @@ public class QueueRuleApplicationManagerSelfWakeTest {
     /** The shipped taclet of the given name with one schema variable bound to the given term. */
     private static NoPosTacletApp instantiated(String tacletName, String svName, JTerm term)
             throws Exception {
-        final Taclet taclet = env.getInitConfig().lookupActiveTaclet(new Name(tacletName));
-        assertNotNull(taclet, "shipped taclet " + tacletName + " not found");
+        final Taclet taclet = Objects.requireNonNull(
+            env.getInitConfig().lookupActiveTaclet(new Name(tacletName)),
+            "shipped taclet " + tacletName + " not found");
         NoPosTacletApp app = NoPosTacletApp.createNoPosTacletApp(taclet);
         SchemaVariable sv = null;
         for (SchemaVariable v : app.uninstantiatedVars()) {
@@ -220,14 +224,17 @@ public class QueueRuleApplicationManagerSelfWakeTest {
                 sv = v;
             }
         }
-        assertNotNull(sv, "schema variable " + svName + " not found in " + tacletName);
-        return (NoPosTacletApp) app.addCheckedInstantiation(sv, term, services, true);
+        final SchemaVariable svFinal = Objects.requireNonNull(sv,
+            "schema variable " + svName + " not found in " + tacletName);
+        return (NoPosTacletApp) Objects
+                .requireNonNull(app.addCheckedInstantiation(svFinal, term, services, true),
+                    "the checked instantiation must succeed");
     }
 
     /** The single park key of the given application, asserting its {@code WakeKind}. */
     private static ParkedBases.WakeKey singleParkKey(NoPosTacletApp app, String expectedKind) {
-        final List<ParkedBases.WakeKey> keys = ParkedBases.parkKeys(app);
-        assertNotNull(keys, "expected the application to be parkable");
+        final List<ParkedBases.WakeKey> keys = Objects.requireNonNull(ParkedBases.parkKeys(app),
+            "expected the application to be parkable");
         assertEquals(1, keys.size(), "expected one precise park key");
         final ParkedBases.WakeKey key = keys.get(0);
         assertEquals(expectedKind, key.kind().toString());
@@ -249,8 +256,7 @@ public class QueueRuleApplicationManagerSelfWakeTest {
         final ParkedBases parking = new ParkedBases();
         parking.parkForTests(parkedUnder, new StubRuleAppContainer());
         parking.recordWakeKeysOf(formula, inAntecedent);
-        final Set<?> keys = parking.pendingWakeKeys;
-        assertNotNull(keys, "recording a formula must create wake keys");
-        return keys;
+        return Objects.requireNonNull(parking.pendingWakeKeys,
+            "recording a formula must create wake keys");
     }
 }

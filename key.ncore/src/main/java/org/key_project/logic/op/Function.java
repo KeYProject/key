@@ -9,6 +9,8 @@ import org.key_project.logic.SyntaxElement;
 import org.key_project.logic.sort.Sort;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.Nullable;
+
 import static org.key_project.logic.op.Function.FunctionKind.DEFINITIONAL_SKOLEM;
 import static org.key_project.logic.op.Function.FunctionKind.ORDINARY;
 import static org.key_project.logic.op.Function.FunctionKind.SKOLEM;
@@ -35,7 +37,7 @@ public abstract class Function extends AbstractSortedOperator {
     private final int introductionTime;
 
     protected Function(Name name, ImmutableList<Sort> argSorts, Sort sort,
-            ImmutableList<Boolean> whereToBind, boolean isRigid, boolean unique,
+            @Nullable ImmutableList<Boolean> whereToBind, boolean isRigid, boolean unique,
             FunctionKind kind, int introductionTime) {
         super(name, argSorts, sort, whereToBind, toModifier(isRigid, unique, kind));
         this.introductionTime = introductionTime;

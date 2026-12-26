@@ -6,6 +6,7 @@ package de.uka.ilkd.key.strategy.quantifierHeuristics;
 
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.SequencedSet;
 import java.util.Set;
 
@@ -18,6 +19,7 @@ import de.uka.ilkd.key.proof.Goal;
 import de.uka.ilkd.key.strategy.quantifierHeuristics.theory.TheoryReasoning.LiteralDecision;
 import de.uka.ilkd.key.strategy.quantifierHeuristics.theory.TriggerSupport;
 import de.uka.ilkd.key.strategy.quantifierHeuristics.tiebreak.QuantifierInstantiationTieBreak;
+import de.uka.ilkd.key.strategy.quantifierHeuristics.tiebreak.QuantifierInstantiationTieBreak.Scorer;
 
 import org.key_project.logic.Term;
 import org.key_project.logic.op.QuantifiableVariable;
@@ -34,9 +36,11 @@ import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableMap;
 import org.key_project.util.collection.ImmutableSet;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 
+@NullMarked
 class Instantiation {
 
 
@@ -58,10 +62,10 @@ class Instantiation {
     private @Nullable Facts facts;
 
     /** The tie-break scorer, prepared lazily on the first tie-break request and reused. */
-    private QuantifierInstantiationTieBreak.Scorer scorer;
+    private @Nullable Scorer scorer;
 
     /** The strategy the {@link #scorer} was prepared with; a change re-prepares it. */
-    private QuantifierInstantiationTieBreak scorerStrategy;
+    private @Nullable QuantifierInstantiationTieBreak scorerStrategy;
 
     /** the <code>TriggersSet</code> of this <code>allTerm</code> */
     private final TriggersSet triggersSet;
@@ -72,6 +76,10 @@ class Instantiation {
     /** How much this instantiation is told about the theories. */
     private final TriggerTreatment treatment;
 
+    // the constructor only fills its own instance tables via helpers, which the EISOP
+    // initialization check cannot model
+    @SuppressWarnings({ "initialization.method.invocation.invalid",
+        "method.invocation.invalid" })
     private Instantiation(Term allterm, Sequent seq,
             PredictCostProver.PreparedAxioms axioms, Services services,
             TriggerTreatment treatment) {
@@ -132,7 +140,9 @@ class Instantiation {
      * also drops the cross-proof lock the class used to take. The prepared axioms of the entry
      * are used again for every other formula of the same sequent.
      */
-    private static final ThreadLocal<Cached> lastCreate = new ThreadLocal<>();
+    // EISOP rejects the type argument although ThreadLocal's parameter is nullable-bounded
+    @SuppressWarnings("type.argument.type.incompatible")
+    private static final ThreadLocal<Cached> lastCreate = new ThreadLocal<Cached>();
 
     static Instantiation create(Term qf, Sequent seq, Services services,
             TriggerTreatment treatment) {
@@ -241,7 +251,8 @@ class Instantiation {
         }
         final long surcharge =
             getSurcharge(sub, refuted ? Origin.OWN_PATTERN : origin, matchedByOwnTerms);
-        instances.record(sub.getSubstitutedTerm(firstVar), cost + surcharge, origin);
+        instances.record(Objects.requireNonNull(sub.getSubstitutedTerm(firstVar)),
+            cost + surcharge, origin);
     }
 
     /**
@@ -250,8 +261,10 @@ class Instantiation {
      */
     private Set<LiteralDecision> decideLiterals(UniTrigger trigger, Substitution match,
             Services services) {
+        Facts facts = this.facts;
         if (facts == null) {
             facts = new Facts(collectAssumedLiterals(sequent, services), services);
+            this.facts = facts;
         }
         final Set<LiteralDecision> decisions = EnumSet.noneOf(LiteralDecision.class);
         for (final JTerm literal : trigger.getLiterals()) {

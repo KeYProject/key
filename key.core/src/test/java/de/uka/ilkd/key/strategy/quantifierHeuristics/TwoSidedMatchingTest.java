@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.strategy.quantifierHeuristics;
 
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 
 import de.uka.ilkd.key.java.Services;
@@ -40,6 +41,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Tests the instances found by unifying the triggers of a quantified formula with another
  * quantified formula.
  */
+@SuppressWarnings("initialization.static.field.uninitialized")
 public class TwoSidedMatchingTest {
 
     private static Services services;
@@ -48,7 +50,9 @@ public class TwoSidedMatchingTest {
     static void setUp() {
         services = HelperClassForTests.createServices();
         final Sort intSort = services.getTypeConverter().getIntegerLDT().targetSort();
-        final Sort heapSort = services.getTypeConverter().getHeapLDT().targetSort();
+        final Sort heapSort =
+            Objects.requireNonNull(services.getTypeConverter().getHeapLDT(), "heap LDT")
+                    .targetSort();
         final Sort intArray = ArraySort.getArraySort(intSort, services.getJavaInfo().objectSort(),
             services.getJavaInfo().cloneableSort(), services.getJavaInfo().serializableSort());
         declare("c", intSort);
@@ -81,7 +85,8 @@ public class TwoSidedMatchingTest {
         for (final Trigger trigger : TriggersSet.create(quantified, services).getAllTriggers()) {
             for (final Substitution substitution : trigger.getSubstitutionsFromTerms(targetTerms,
                 services)) {
-                instances.add(substitution.getSubstitutedTerm(variable));
+                instances.add(Objects.requireNonNull(
+                    substitution.getSubstitutedTerm(variable), "instance"));
             }
         }
         return instances;

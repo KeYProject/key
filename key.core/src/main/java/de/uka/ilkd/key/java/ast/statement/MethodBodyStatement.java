@@ -21,6 +21,8 @@ import org.key_project.logic.op.sv.SchemaVariable;
 import org.key_project.util.ExtList;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A shortcut-statement for a method body, i.e. no dynamic dispatching any longer.
@@ -37,6 +39,7 @@ import org.key_project.util.collection.ImmutableList;
  *
  *
  */
+@NullMarked
 public class MethodBodyStatement extends JavaNonTerminalProgramElement
         implements Statement {
 
@@ -44,7 +47,7 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
      * the variable the result of the method execution is assigned to if the method is declared void
      * or the result not assigned to a variable or field, this value is null.
      */
-    private final IProgramVariable resultVar;
+    private final @Nullable IProgramVariable resultVar;
 
     /**
      * This type reference determines the class where the represented method has to be implemented.
@@ -57,7 +60,7 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
     private final MethodReference methodReference;
 
     /** cache resolved method */
-    private IProgramMethod method;
+    private @Nullable IProgramMethod method;
 
     /**
      * indicates whether this stands for the specification of a method rather than the concrete body
@@ -89,10 +92,12 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
     }
 
     public MethodBodyStatement(ExtList list) {
-        this.bodySource = list.get(TypeReference.class);
+        this.bodySource = Objects.requireNonNull(list.get(TypeReference.class),
+            "method body statement needs a body source type reference");
         this.resultVar = list.get(IProgramVariable.class);
 
-        this.methodReference = list.get(MethodReference.class);
+        this.methodReference = Objects.requireNonNull(list.get(MethodReference.class),
+            "method body statement needs a method reference");
 
         assert methodReference != null : "Missing methodreference";
         assert methodReference.getReferencePrefix() != null
@@ -115,23 +120,26 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
     public MethodBodyStatement(ExtList list, MethodBodyStatement original) {
         this(list);
         if (original.method != null
-                && original.methodReference.getName().equals(methodReference.getName())
+                && Objects.equals(original.methodReference.getName(), methodReference.getName())
                 && Objects.equals(original.bodySource.getKeYJavaType(),
                     bodySource.getKeYJavaType())) {
             this.method = original.method;
         }
     }
 
-    public MethodBodyStatement(IProgramMethod method, ReferencePrefix newContext,
-            IProgramVariable res, ImmutableList<Expression> args, boolean useSpecification) {
+    public MethodBodyStatement(IProgramMethod method, @Nullable ReferencePrefix newContext,
+            @Nullable IProgramVariable res, ImmutableList<Expression> args,
+            boolean useSpecification) {
         this(method, newContext, res, args, useSpecification, null);
     }
 
-    public MethodBodyStatement(IProgramMethod method, ReferencePrefix newContext,
-            IProgramVariable res, ImmutableList<Expression> args, boolean useSpecification,
-            ProgramElement scope) {
+    public MethodBodyStatement(IProgramMethod method, @Nullable ReferencePrefix newContext,
+            @Nullable IProgramVariable res, ImmutableList<Expression> args,
+            boolean useSpecification,
+            @Nullable ProgramElement scope) {
         this.method = method;
-        this.bodySource = new TypeRef(method.getContainerType());
+        this.bodySource = new TypeRef(Objects.requireNonNull(method.getContainerType(),
+            "a program method must have a container type"));
         this.resultVar = res;
         this.useSpecification = useSpecification;
 
@@ -144,12 +152,13 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
             }
         }
 
-        checkOnlyProgramVarsAsArguments(args);
         this.methodReference =
             new MethodReference(args, method.getProgramElementName(), newContext);
+        checkOnlyProgramVarsAsArguments(args);
     }
 
-    public MethodBodyStatement(PositionInfo pi, List<Comment> c, IProgramVariable resultVar,
+    public MethodBodyStatement(PositionInfo pi, List<Comment> c,
+            @Nullable IProgramVariable resultVar,
             TypeReference bodySource,
             MethodReference methodReference) {
         super(pi, c);
@@ -161,7 +170,9 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
     }
 
 
-    private void checkOnlyProgramVarsAsArguments(ImmutableList<? extends Expression> arguments) {
+    /** Checks the arguments of a method body statement; static as it reads no instance state. */
+    private static void checkOnlyProgramVarsAsArguments(
+            ImmutableList<? extends Expression> arguments) {
         for (int i = 0, sz = arguments.size(); i < sz; i++) {
             final Expression argument = arguments.get(i);
             if (!((argument instanceof LocationVariable locVar
@@ -173,13 +184,13 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
         }
     }
 
-    public MethodBodyStatement(IProgramMethod method, ReferencePrefix newContext,
-            IProgramVariable res, ImmutableList<Expression> args) {
+    public MethodBodyStatement(IProgramMethod method, @Nullable ReferencePrefix newContext,
+            @Nullable IProgramVariable res, ImmutableList<Expression> args) {
         this(method, newContext, res, args, false);
     }
 
-    public MethodBodyStatement(IProgramMethod method, ReferencePrefix newContext,
-            IProgramVariable res, ImmutableList<Expression> args, ProgramElement scope) {
+    public MethodBodyStatement(IProgramMethod method, @Nullable ReferencePrefix newContext,
+            @Nullable IProgramVariable res, ImmutableList<Expression> args, ProgramElement scope) {
         this(method, newContext, res, args, false, scope);
     }
 
@@ -192,7 +203,10 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
         if (method == null) {
             resolveMethod(services);
         }
-        return method.getBody();
+        return Objects.requireNonNull(
+            Objects.requireNonNull(method, "method body statement did not resolve its method")
+                    .getBody(),
+            "method body statement resolved a method without a body");
     }
 
     /**
@@ -215,7 +229,9 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
     }
 
     public ReferencePrefix getDesignatedContext() {
-        return methodReference.getReferencePrefix();
+        return Objects.requireNonNull(methodReference.getReferencePrefix(),
+            "Method reference of a method body statement needs an "
+                + "explicit reference prefix.");
     }
 
     public ImmutableList<? extends Expression> getArguments() {
@@ -259,7 +275,8 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
         if (method == null) {
             resolveMethod(services);
         }
-        return method.isStatic();
+        return Objects.requireNonNull(method, "method body statement did not resolve its method")
+                .isStatic();
     }
 
 
@@ -274,12 +291,13 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
         v.performActionOnMethodBodyStatement(this);
     }
 
-    public IProgramVariable getResultVariable() {
+    public @Nullable IProgramVariable getResultVariable() {
         return resultVar;
     }
 
     public KeYJavaType getBodySource() {
-        return bodySource.getKeYJavaType();
+        return Objects.requireNonNull(bodySource.getKeYJavaType(),
+            "body source type reference must resolve to a KeYJavaType");
     }
 
     public TypeReference getBodySourceAsTypeReference() {
@@ -291,11 +309,13 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
         if (method == null) {
             resolveMethod(services);
         }
-        return method;
+        return Objects.requireNonNull(method, "method body statement did not resolve its method");
     }
 
     private void resolveMethod(Services services) {
-        method = services.getJavaInfo().getProgramMethod(getBodySource(), methodReference.getName(),
+        method = services.getJavaInfo().getProgramMethod(getBodySource(),
+            Objects.requireNonNull(methodReference.getName(),
+                "method body statement needs a named method reference"),
             services.getJavaInfo().createSignature(methodReference.getArguments()),
             getBodySource());
     }

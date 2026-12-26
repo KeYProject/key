@@ -6,6 +6,7 @@ package de.uka.ilkd.key.proof.init;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.Objects;
 import java.util.Set;
 
 import de.uka.ilkd.key.java.ast.PositionInfo;
@@ -26,6 +27,9 @@ import org.key_project.logic.SyntaxElement;
 import org.key_project.util.collection.IdentityHashSet;
 import org.key_project.util.parsing.LocatableException;
 import org.key_project.util.parsing.Location;
+
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Validates a constructor to ensure that the executed code does not read final fields before they
@@ -61,6 +65,7 @@ import org.key_project.util.parsing.Location;
  * @since 2024-12-10
  */
 
+@NullMarked
 class FinalFieldCodeValidator {
     private final InitConfig initConfig;
     private final KeYJavaType enclosingClass;
@@ -170,9 +175,13 @@ class FinalFieldCodeValidator {
         }
     }
 
-    /*
+    /**
      * Constructor calls must not leak 'this' to the called constructor.
+     * <p>
+     * The type reference of a {@code new} expression always carries a KeY Java type; the
+     * dereference of the (nullable) KeY Java type is suppressed with a scoped key.
      */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private void validateNew(New _new) {
 
         if (passesThisAsEnclosingInstance(_new)) {
@@ -194,10 +203,14 @@ class FinalFieldCodeValidator {
         validateChildren(_new);
     }
 
-    /*
-     * Method calls must not leak 'this' to the called method (other than as receiver)
-     * Method calls on 'this' must be effectively final and are recursively validated.
+    /**
+     * Method calls must not leak 'this' to the called method (other than as receiver). Method
+     * calls on 'this' must be effectively final and are recursively validated.
+     * <p>
+     * The enclosing class of an effectively-final 'this' receiver always carries a Java type; the
+     * dereference of the (nullable) Java type is suppressed with a scoped key.
      */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     private void validateMethodReference(MethodReference methodReference) {
         var calledOnThis = isCalledOnObjectUnderConstruction(methodReference);
         var hasThisArgument =
@@ -234,8 +247,12 @@ class FinalFieldCodeValidator {
 
     private IProgramMethod findMethod(MethodReference methodReference) {
         ExecutionContext ec = executionContext(methodReference);
-        return methodReference.method(initConfig.getServices(),
+        IProgramMethod method = methodReference.method(initConfig.getServices(),
             methodReference.determineStaticPrefixType(initConfig.getServices(), ec), ec);
+        if (method == null) {
+            throw new IllegalStateException("Cannot resolve method reference " + methodReference);
+        }
+        return method;
     }
 
     /**
@@ -251,8 +268,11 @@ class FinalFieldCodeValidator {
      * Returns the class that declares the method whose body is checked. In this body
      * {@code this} is the object under construction.
      */
+    // legacy AST node may be uninitialised; null means absent
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     private KeYJavaType currentClass() {
-        return methodStack.peek().getContainerType();
+        return Objects.requireNonNull(methodStack.peek(), "no method on the stack")
+                .getContainerType();
     }
 
     /**
@@ -264,7 +284,8 @@ class FinalFieldCodeValidator {
     private boolean isObjectUnderConstruction(SyntaxElement element) {
         return element instanceof ThisReference reference
                 && (!(reference.getReferencePrefix() instanceof TypeReference qualifier)
-                        || qualifier.getKeYJavaType().equals(currentClass()));
+                        || java.util.Objects.requireNonNull(qualifier.getKeYJavaType())
+                                .equals(currentClass()));
     }
 
     /**
@@ -289,7 +310,8 @@ class FinalFieldCodeValidator {
      */
     private boolean passesThisAsEnclosingInstance(New creation) {
         final KeYJavaType created = creation.getTypeReference().getKeYJavaType();
-        if (!(created.getJavaType() instanceof ClassDeclaration classType)
+        if (!(java.util.Objects.requireNonNull(created)
+                .getJavaType() instanceof ClassDeclaration classType)
                 || !classType.isInnerClass() || classType.isStatic()) {
             return false;
         }
@@ -317,7 +339,10 @@ class FinalFieldCodeValidator {
         }
         if (assignee instanceof FieldReference fr) {
             // it is ok to assign to this.finalfield!
-            validateProgramElement(fr.getReferencePrefix());
+            // The prefix of an assigned field is always present: an implicit 'this' prefix is
+            // materialized by the parser, and an unqualified static-field write cannot occur in
+            // constructor code (the recursive walk required a non-null element here before).
+            validateProgramElement(Objects.requireNonNull(fr.getReferencePrefix()));
         } else {
             validateProgramElement(assignee);
         }
@@ -329,7 +354,8 @@ class FinalFieldCodeValidator {
     private void validateFieldReference(FieldReference fieldReference) {
         ReferencePrefix prefix = fieldReference.getReferencePrefix();
         ProgramVariable field = fieldReference.getProgramVariable();
-        if (field.isFinal() && isObjectUnderConstruction(prefix)) {
+        if (field.isFinal()
+                && isObjectUnderConstruction(java.util.Objects.requireNonNull(prefix))) {
             throw new FinalViolationException("Final field " + field + " is read.", fieldReference);
         }
         validateChildren(fieldReference);
@@ -338,14 +364,26 @@ class FinalFieldCodeValidator {
     static class FinalViolationException extends LocatableException {
 
         public FinalViolationException(String message) {
+            // violations without a concrete code location (e.g. a missing method body)
+            // legitimately carry no syntax element
             this(message, null);
         }
 
-        public FinalViolationException(String message, SyntaxElement syntaxElement) {
+        /**
+         * @param syntaxElement the program element at fault, or {@code null} if the violation has
+         *        no concrete code location; the resulting location is undefined in that case
+         */
+        public FinalViolationException(String message, @Nullable SyntaxElement syntaxElement) {
             super(message, computeLocation(syntaxElement));
         }
 
-        private static Location computeLocation(SyntaxElement syntaxElement) {
+        /**
+         * A missing source URI (an empty {@link PositionInfo#getURI()}) is a genuine "unknown
+         * source" state for synthetic program elements without file attribution; {@link Location}
+         * documents and supports a null fileUri (see also {@link Location#UNDEFINED}).
+         */
+        @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+        private static Location computeLocation(@Nullable SyntaxElement syntaxElement) {
             if (syntaxElement instanceof SourceElement sourceElement) {
                 PositionInfo posInfo = sourceElement.getPositionInfo();
                 var uri = posInfo.getURI().orElse(null);

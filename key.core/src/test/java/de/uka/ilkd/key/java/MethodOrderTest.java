@@ -7,6 +7,7 @@ package de.uka.ilkd.key.java;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.logic.op.IProgramMethod;
@@ -41,14 +42,17 @@ class MethodOrderTest {
         Files.writeString(file, SOURCE);
         try (KeYEnvironment<?> env = KeYEnvironment.load(file)) {
             final JavaInfo javaInfo = env.getJavaInfo();
-            final List<String> methods = javaInfo.getAllProgramMethods(
-                javaInfo.getKeYJavaType("Sub")).stream()
+            final List<String> methods = javaInfo
+                    .getAllProgramMethods(
+                        Objects.requireNonNull(javaInfo.getKeYJavaType("Sub"), "type Sub"))
+                    .stream()
                     .map(IProgramMethod::getName).filter(name -> name.matches("[bm][0-9]"))
                     .toList();
             assertEquals(List.of("m5", "m3", "m1", "m6", "m4", "m2", "b3", "b1", "b2"), methods);
-            final List<String> subtypes =
-                javaInfo.getAllSubtypes(javaInfo.getKeYJavaType("Base")).stream()
-                        .map(type -> type.getFullName()).toList();
+            final List<String> subtypes = javaInfo
+                    .getAllSubtypes(
+                        Objects.requireNonNull(javaInfo.getKeYJavaType("Base"), "type Base"))
+                    .stream().map(type -> type.getFullName()).toList();
             assertEquals(List.of("A", "B", "C", "D", "Sub"), subtypes);
         }
     }

@@ -12,17 +12,26 @@ import de.uka.ilkd.key.proof.Node;
 
 import org.key_project.exploration.ProofExplorationService;
 
+import org.jspecify.annotations.NullMarked;
+
 
 /**
  * @author Alexander Weigl
  * @author Sarah Grebing
  * @version 1 (24.05.18)
  */
+@NullMarked
 public class AddFormulaToAntecedentAction extends ExplorationAction {
     public AddFormulaToAntecedentAction() {
         this(MainWindow.getInstance());
     }
 
+    /**
+     * The {@link #setName(String)} call happens on {@code this} while the receiver is still
+     * under initialization (EISOP initialization check); safe here, suppressed with a scoped
+     * key.
+     */
+    @SuppressWarnings("nullness:method.invocation.invalid")
     public AddFormulaToAntecedentAction(MainWindow mainWindow) {
         super(mainWindow);
         setName("Add formula to antecedent");
@@ -35,7 +44,8 @@ public class AddFormulaToAntecedentAction extends ExplorationAction {
             return;
         }
         ProofExplorationService service = ProofExplorationService.get(getMediator());
-        Node toBeSelected = service.soundAddition(getMediator().getSelectedGoal(), t, true);
+        Node toBeSelected = service.soundAddition(
+            java.util.Objects.requireNonNull(getMediator().getSelectedGoal()), t, true);
         getMediator().getSelectionModel().setSelectedNode(toBeSelected);
     }
 }

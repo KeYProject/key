@@ -10,6 +10,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.proof.Node;
@@ -18,6 +19,7 @@ import de.uka.ilkd.key.prover.impl.ParallelProver;
 import de.uka.ilkd.key.strategy.StrategyProperties;
 import de.uka.ilkd.key.util.ProofStarter;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -126,6 +128,8 @@ public class MtSyntheticBenchmark {
     }
 
     /** Runs one generated proof; {@code workers == 0} means the single-threaded baseline. */
+    // only the test-local key.prover.* properties are cleared here
+    @SuppressWarnings("clear.system.property")
     private static Run run(Path keyFile, int workers, boolean loopExpand) throws Exception {
         KeYEnvironment<?> env = KeYEnvironment.load(keyFile);
         String prevEnabled = System.getProperty(ParallelProver.PARALLEL_PROPERTY);
@@ -137,7 +141,8 @@ public class MtSyntheticBenchmark {
             System.clearProperty(ParallelProver.PARALLEL_PROPERTY);
         }
         try {
-            Proof proof = env.getLoadedProof();
+            Proof proof =
+                Objects.requireNonNull(env.getLoadedProof(), "the proof must have been loaded");
             ProofStarter starter = new ProofStarter(false);
             starter.init(proof);
             starter.setMaxRuleApplications(MAX_STEPS);
@@ -211,7 +216,7 @@ public class MtSyntheticBenchmark {
     private static int countLeaves(Proof proof) {
         int leaves = 0;
         Deque<Node> stack = new ArrayDeque<>();
-        stack.push(proof.root());
+        stack.push(Objects.requireNonNull(proof.root(), "the proof has a root node"));
         while (!stack.isEmpty()) {
             Node n = stack.pop();
             int kids = n.childrenCount();
@@ -230,7 +235,7 @@ public class MtSyntheticBenchmark {
         int max = 0;
         Deque<Node> nodes = new ArrayDeque<>();
         Deque<Integer> depths = new ArrayDeque<>();
-        nodes.push(proof.root());
+        nodes.push(Objects.requireNonNull(proof.root(), "the proof has a root node"));
         depths.push(1);
         while (!nodes.isEmpty()) {
             Node n = nodes.pop();
@@ -263,7 +268,9 @@ public class MtSyntheticBenchmark {
         return v == null || v.isBlank() ? dflt : Integer.parseInt(v.trim());
     }
 
-    private static void restore(String key, String previous) {
+    // the previous value is null when the property was not set before the test
+    @SuppressWarnings("clear.system.property") // only test-local keys
+    private static void restore(String key, @Nullable String previous) {
         if (previous == null) {
             System.clearProperty(key);
         } else {

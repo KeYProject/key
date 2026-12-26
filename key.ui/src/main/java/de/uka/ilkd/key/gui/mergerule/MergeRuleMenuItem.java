@@ -19,23 +19,32 @@ import org.key_project.prover.engine.impl.DefaultTaskFinishedInfo;
 import org.key_project.prover.engine.impl.DefaultTaskStartedInfo;
 import org.key_project.prover.sequent.PosInOccurrence;
 
+import org.jspecify.annotations.NullMarked;
+
 /**
  * The menu item for the state merging rule.
  *
  * @author Dominic Scheurer
  * @see MergeRule
  */
+@NullMarked
 public class MergeRuleMenuItem extends JMenuItem {
     private static final long serialVersionUID = -8509570987542243690L;
 
     /**
      * Creates a new menu item for the join rule.
      *
+     * <p>
+     * The item sets its text and action while the receiver is still under initialization (EISOP
+     * initialization check); the action only fires once the item is displayed after construction,
+     * suppressed with a scoped key.
+     *
      * @param goal The selected goal.
      * @param pio The position the join shall be applied to (symbolic state / program counter
      *        formula).
      * @param mediator The KeY mediator.
      */
+    @SuppressWarnings("method.invocation.invalid")
     public MergeRuleMenuItem(final Goal goal, final PosInOccurrence pio,
             final KeYMediator mediator) {
         final Services services = goal.proof().getServices();
@@ -84,6 +93,8 @@ public class MergeRuleMenuItem extends JMenuItem {
                             }
 
                             @Override
+                            @SuppressWarnings("argument.type.incompatible")
+                            // the menu item is fully constructed once the worker can finish
                             protected void done() {
                                 completedApp.clearProgressListeners();
                                 mediator.getUI().taskFinished(
@@ -102,8 +113,14 @@ public class MergeRuleMenuItem extends JMenuItem {
     }
 
     private void signalError(final Throwable e, final KeYMediator mediator) {
+        String message = e.getMessage();
+        if (message == null) {
+            // the failure is reported with its type name when no message is available
+            message = e.getClass().getSimpleName();
+        }
+        final String reported = message;
         SwingUtilities
-                .invokeLater(() -> mediator.notify(new ExceptionFailureEvent(e.getMessage(), e)));
+                .invokeLater(() -> mediator.notify(new ExceptionFailureEvent(reported, e)));
     }
 
     @Override

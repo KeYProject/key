@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package org.key_project.prover.strategy.costbased.feature;
 
+import java.util.Objects;
+
 import org.key_project.logic.Property;
 import org.key_project.logic.Term;
 import org.key_project.logic.Visitor;
@@ -58,10 +60,8 @@ public class ContainsTermFeature implements Feature {
     public RuleAppCost computeCost(RuleApp app,
             PosInOccurrence pos, ProofGoal<?> goal,
             MutableState mState) {
-        final Term t1 = proj1.toTerm(app, pos, goal, mState);
-        final Term t2 = proj2.toTerm(app, pos, goal, mState);
-        assert t1 != null : "@AssumeAssertion(nullness): This is always the case";
-        assert t2 != null : "@AssumeAssertion(nullness): This is always the case";
+        final Term t1 = Objects.requireNonNull(proj1.toTerm(app, pos, goal, mState));
+        final Term t2 = Objects.requireNonNull(proj2.toTerm(app, pos, goal, mState));
         ContainsTermVisitor visitor = new ContainsTermVisitor(t2, eq);
         t1.execPreOrder(visitor);
         if (visitor.found) {

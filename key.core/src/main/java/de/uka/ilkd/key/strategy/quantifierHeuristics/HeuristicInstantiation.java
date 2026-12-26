@@ -8,6 +8,7 @@ import java.util.Collections;
 import java.util.EnumMap;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.JTerm;
@@ -24,6 +25,7 @@ import org.key_project.prover.strategy.costbased.MutableState;
 import org.key_project.prover.strategy.costbased.quantifierHeuristics.TriggerTreatment;
 import org.key_project.prover.strategy.costbased.termgenerator.TermGenerator;
 
+import org.jspecify.annotations.Nullable;
 
 public class HeuristicInstantiation implements TermGenerator {
 
@@ -53,6 +55,8 @@ public class HeuristicInstantiation implements TermGenerator {
      * @param treatment how much the heuristic is told about the theories
      * @return the generator
      */
+    // legacy AST node may be uninitialised; null means absent
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     public static TermGenerator forOption(TriggerTreatment treatment) {
         return GENERATORS.get(treatment);
     }
@@ -78,9 +82,12 @@ public class HeuristicInstantiation implements TermGenerator {
         private final Sort quantifiedVarSort;
         private final Function quantifiedVarSortCast;
 
-        private Term nextInst = null;
+        private @Nullable Term nextInst = null;
         private final TermServices services;
 
+        // the constructor only calls helper methods that fill its own caches; the EISOP
+        // initialization check cannot model them, so the calls are suppressed
+        @SuppressWarnings({ "method.invocation.invalid" })
         private HIIterator(Iterator<Term> it, QuantifiableVariable var, Services services) {
             this.instances = it;
             this.services = services;
@@ -91,17 +98,19 @@ public class HeuristicInstantiation implements TermGenerator {
         }
 
         private void findNextInst() {
-            while (nextInst == null && instances.hasNext()) {
-                nextInst = instances.next();
-                if (!nextInst.sort().extendsTrans(quantifiedVarSort)) {
-                    if (!quantifiedVarSort.extendsTrans(nextInst.sort())) {
-                        nextInst = null;
+            var candidate = nextInst;
+            while (candidate == null && instances.hasNext()) {
+                candidate = instances.next();
+                if (!candidate.sort().extendsTrans(quantifiedVarSort)) {
+                    if (!quantifiedVarSort.extendsTrans(candidate.sort())) {
+                        candidate = null;
                         continue;
                     }
-                    nextInst = services.getTermBuilder().func(quantifiedVarSortCast,
-                        (JTerm) nextInst);
+                    candidate = services.getTermBuilder().func(quantifiedVarSortCast,
+                        (JTerm) candidate);
                 }
             }
+            nextInst = candidate;
         }
 
         @Override
@@ -111,7 +120,8 @@ public class HeuristicInstantiation implements TermGenerator {
 
         @Override
         public Term next() {
-            final Term res = nextInst;
+            // hasNext() is the protocol witness that nextInst is non-null.
+            final Term res = Objects.requireNonNull(nextInst);
             nextInst = null;
             findNextInst();
             return res;

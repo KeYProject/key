@@ -30,6 +30,7 @@ import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -37,6 +38,7 @@ import org.jspecify.annotations.Nullable;
  * taken from COMPOST and changed to achieve an immutable structure
  */
 
+@NullMarked
 public abstract class JavaDeclaration extends JavaNonTerminalProgramElement implements Declaration {
 
     protected final ImmutableList<TextualJMLConstruct> attachedJml;
@@ -51,7 +53,7 @@ public abstract class JavaDeclaration extends JavaNonTerminalProgramElement impl
     @NonNull
     protected final ImmutableListArray<Modifier> modArray;
 
-    public JavaDeclaration(PositionInfo pi, List<Comment> comments,
+    public JavaDeclaration(@Nullable PositionInfo pi, @Nullable List<Comment> comments,
             @NonNull ImmutableList<Modifier> modArray,
             ImmutableList<TextualJMLConstruct> attachedJml) {
         super(pi, comments);

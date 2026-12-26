@@ -20,6 +20,8 @@ import com.github.javaparser.ast.type.PrimitiveType;
 import com.github.javaparser.ast.type.Type;
 import com.github.javaparser.ast.visitor.GenericVisitorWithDefaults;
 import com.github.javaparser.resolution.declarations.ResolvedValueDeclaration;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  * An evaluator for constant expressions (JLS 15.29) and constant variables (JLS 4.12.4). The value
@@ -29,6 +31,7 @@ import com.github.javaparser.resolution.declarations.ResolvedValueDeclaration;
  * @author Alexander Weigl
  * @version 1 (11/2/21)
  */
+@NullMarked
 public class ConstantExpressionEvaluator {
 
     /**
@@ -447,8 +450,11 @@ public class ConstantExpressionEvaluator {
             };
         }
 
+        // javaparser's visitor declares a non-null result; a boolean literal is never null but
+        // the other visit methods below return nullable values with the same erasure
+        @SuppressWarnings("override.return.invalid")
         @Override
-        public Object visit(BooleanLiteralExpr n, Void arg) {
+        public @Nullable Object visit(BooleanLiteralExpr n, Void arg) {
             return n.getValue();
         }
 
@@ -477,8 +483,9 @@ public class ConstantExpressionEvaluator {
             return Double.parseDouble(value);
         }
 
+        @SuppressWarnings("override.return.invalid")
         @Override
-        public Object visit(StringLiteralExpr n, Void arg) {
+        public @Nullable Object visit(StringLiteralExpr n, Void arg) {
             return n.asString();
         }
 

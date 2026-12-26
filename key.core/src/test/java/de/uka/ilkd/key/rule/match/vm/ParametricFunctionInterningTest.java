@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.rule.match.vm;
 
 import java.io.File;
+import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.logic.GenericArgument;
@@ -18,7 +19,6 @@ import de.uka.ilkd.key.util.HelperClassForTests;
 
 import org.key_project.logic.Name;
 import org.key_project.logic.sort.Sort;
-import org.key_project.prover.rules.instantiation.MatchResultInfo;
 import org.key_project.util.collection.ImmutableList;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -35,6 +35,9 @@ import static org.junit.jupiter.api.Assertions.*;
  * shares its {@link GenericArgument}s. If interning is weakened or removed, these tests fail
  * before the matcher starts to silently reject taclet applications.
  */
+// JUnit creates the test state per test (@BeforeEach/@BeforeAll); the Initialization
+// Checker cannot see that lifecycle.
+@SuppressWarnings("initialization.field.uninitialized")
 public class ParametricFunctionInterningTest {
 
     private Services services;
@@ -92,9 +95,9 @@ public class ParametricFunctionInterningTest {
         final JTerm source = services.getTermBuilder().func(ParametricFunctionInstance.get(decl,
             ImmutableList.of(new GenericArgument(concrete)), services));
 
-        final MatchResultInfo mc = JavaMatchPlanBuilder.compiledProgram(pattern)
-                .match(source, EMPTY_MATCHCONDITIONS, services);
-        assertNotNull(mc, "a concrete parametric function instance must match an independently"
-            + " built equal one");
+        Objects.requireNonNull(JavaMatchPlanBuilder.compiledProgram(pattern)
+                .match(source, EMPTY_MATCHCONDITIONS, services),
+            "a concrete parametric function instance must match an independently"
+                + " built equal one");
     }
 }

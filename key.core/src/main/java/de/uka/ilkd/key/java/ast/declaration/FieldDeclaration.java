@@ -17,11 +17,13 @@ import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableListArray;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 
 /**
  * Field declaration. taken from COMPOST and changed to achieve an immutable structure
  */
 
+@NullMarked
 public class FieldDeclaration extends VariableDeclaration implements MemberDeclaration {
     /**
      * Field specs.

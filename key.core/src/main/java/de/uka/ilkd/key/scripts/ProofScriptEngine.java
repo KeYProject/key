@@ -48,6 +48,8 @@ public class ProofScriptEngine {
     private EngineState stateMap;
 
 
+    // the engine state receives this engine during construction; it only stores the reference
+    @SuppressWarnings({ "argument.type.incompatible", "assignment.type.incompatible" })
     public ProofScriptEngine(Proof proof) {
         super();
         this.stateMap = new EngineState(proof, this);
@@ -98,8 +100,9 @@ public class ProofScriptEngine {
 
         // add the filename (if available) to the statemap.
         try {
-            URI url = commands.getFirst().location().fileUri();
-            stateMap.setBaseFileName(Paths.get(url));
+            URI url = Objects.requireNonNull(commands.getFirst().location(),
+                "no location recorded for the first command").fileUri();
+            stateMap.setBaseFileName(Paths.get(Objects.requireNonNull(url, "no file uri")));
         } catch (NullPointerException | InvalidPathException ignored) {
             // weigl: occurs on windows platforms, due to the fact
             // that the URI contains "<unknown>" from ANTLR4 when read by string
@@ -119,9 +122,9 @@ public class ProofScriptEngine {
 
             try {
                 final Node firstNode = stateMap.getFirstOpenAutomaticGoal().node();
-                if (stateMap.getObserver() != null && stateMap.isEchoOn()) {
-                    stateMap.getObserver()
-                            .accept(new ExecuteInfo(cmd, start, firstNode.serialNr()));
+                final Consumer<ProofScriptEngine.Message> observer = stateMap.getObserver();
+                if (observer != null && stateMap.isEchoOn()) {
+                    observer.accept(new ExecuteInfo(cmd, start, firstNode.serialNr()));
                 }
 
                 ProofScriptCommand command = COMMANDS.get(name);
@@ -131,7 +134,7 @@ public class ProofScriptEngine {
 
                 if (stateMap.isEchoOn()) {
                     LOGGER.debug("[{}] goal: {}, source line: {}, command: {}", ++cnt,
-                        firstNode.serialNr(), ast.location(), cmd);
+                        firstNode.serialNr(), String.valueOf(ast.location()), cmd);
                 }
                 command.execute(uiControl, ast, stateMap);
                 firstNode.getNodeInfo().setScriptRuleApplication(true);
@@ -153,12 +156,15 @@ public class ProofScriptEngine {
                     LOGGER.info(
                         "Proof already closed at command \"{}\" at line {}, terminating",
                         ast.commandName(),
-                        ast.location());
+                        String.valueOf(ast.location()));
                     break;
                 }
             } catch (Exception e) {
-                LOGGER.debug("GOALS: {}", proof.getSubtreeGoals(proof.root()).size());
-                proof.getSubtreeGoals(stateMap.getProof().root())
+                LOGGER.debug("GOALS: {}",
+                    proof.getSubtreeGoals(Objects.requireNonNull(proof.root(),
+                        "proof has no root node")).size());
+                proof.getSubtreeGoals(Objects.requireNonNull(stateMap.getProof().root(),
+                    "proof has no root node"))
                         .forEach(g -> LOGGER.debug("{}", g.sequent()));
 
                 LOGGER.debug("Commands: {}", commands.stream()
@@ -192,13 +198,13 @@ public class ProofScriptEngine {
     /**
      * Set the routine that is executed before every successfully executed command.
      *
-     * @param monitor the monitor to set
+     * @param monitor the monitor to set, or null to disable command monitoring
      */
-    public void setCommandMonitor(Consumer<Message> monitor) {
+    public void setCommandMonitor(@Nullable Consumer<Message> monitor) {
         this.stateMap.setObserver(monitor);
     }
 
-    public static ProofScriptCommand getCommand(String commandName) {
+    public static @Nullable ProofScriptCommand getCommand(String commandName) {
         return COMMANDS.get(commandName);
     }
 
@@ -208,7 +214,7 @@ public class ProofScriptEngine {
     public record EchoMessage(String message) implements Message {
     }
 
-    public record ExecuteInfo(String command, Location location, int nodeSerial)
+    public record ExecuteInfo(String command, @Nullable Location location, int nodeSerial)
             implements Message {
     }
 }

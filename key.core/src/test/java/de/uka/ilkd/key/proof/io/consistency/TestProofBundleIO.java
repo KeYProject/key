@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.DefaultUserInterfaceControl;
 import de.uka.ilkd.key.control.KeYEnvironment;
@@ -35,6 +36,8 @@ import static org.junit.jupiter.api.Assertions.*;
  *
  * @author Wolfram Pfeifer
  */
+// The fixtures are assigned in @BeforeAll; the Initialization Checker cannot see that lifecycle.
+@SuppressWarnings("initialization.static.field.uninitialized")
 public class TestProofBundleIO {
     private static final Logger LOGGER = LoggerFactory.getLogger(ProveTest.class);
     /** the resources path for this test */
@@ -109,7 +112,8 @@ public class TestProofBundleIO {
         assertNotNull(proof);
         assertTrue(proof.closed());
 
-        Path unzip = zip.getParent().resolve("unzip");
+        Path unzip = Objects.requireNonNull(zip.getParent(), "the bundle has a parent dir")
+                .resolve("unzip");
         IOUtil.extractZip(zip, unzip);
 
         // test: classpath/bootclasspath empty (no such subdirectories exists)
@@ -167,7 +171,8 @@ public class TestProofBundleIO {
      */
     private Proof loadBundle(Path p) throws ProblemLoaderException {
         KeYEnvironment<DefaultUserInterfaceControl> env = KeYEnvironment.load(p);
-        AbstractProblemLoader.ReplayResult replayResult = env.getReplayResult();
+        AbstractProblemLoader.ReplayResult replayResult =
+            Objects.requireNonNull(env.getReplayResult(), "the replay must have been executed");
         if (replayResult.hasErrors()) {
             LOGGER.debug("Error(s) while loading");
             for (Throwable error : replayResult.getErrorList()) {
@@ -176,8 +181,8 @@ public class TestProofBundleIO {
         }
         assertNotNull(env);
 
-        Proof proof = env.getLoadedProof();
-        assertNotNull(proof);
+        Proof proof = Objects.requireNonNull(env.getLoadedProof(),
+            "the proof bundle must yield a loaded proof");
         return proof;
     }
 
@@ -205,11 +210,12 @@ public class TestProofBundleIO {
         KeYEnvironment<DefaultUserInterfaceControl> env = KeYEnvironment.load(path);
         assertNotNull(env);
 
-        Proof proof = env.getLoadedProof();
-        assertNotNull(proof);
+        Proof proof = Objects.requireNonNull(env.getLoadedProof(),
+            "the proof bundle must yield a loaded proof");
 
         // start auto mode (proof is closable by auto mode)
-        ProofControl control = env.getProofControl();
+        ProofControl control =
+            Objects.requireNonNull(env.getProofControl(), "the proof control must be available");
         control.startAndWaitForAutoMode(proof);
         assertTrue(proof.closed());
 

@@ -37,9 +37,10 @@ public abstract class AbstractDividePolynomialsProjection implements ProjectionT
         final Services services = ((Proof) goal.proof()).getServices();
         final BigInteger coeff =
             new BigInteger(
-                services.getTypeConverter().getIntegerLDT().convertToDecimalString(coeffT));
+                services.getTypeConverter().getIntegerLDT()
+                        .convertToDecimalString(java.util.Objects.requireNonNull(coeffT)));
 
-        return quotient(coeff, polyT, services);
+        return quotient(coeff, java.util.Objects.requireNonNull(polyT), services);
     }
 
     protected abstract Term divide(Monomial numerator, BigInteger denominator, Services services);

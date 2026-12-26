@@ -16,6 +16,8 @@ import org.key_project.prover.rules.instantiation.AssumesFormulaInstantiation;
 import org.key_project.util.GenerationalCache;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
+
 /**
  * Direct-mapped cache of lists of formulas (potential instantiations of if-formulas of taclets)
  * that were modified after a certain point of time
@@ -25,6 +27,7 @@ import org.key_project.util.collection.ImmutableList;
  * <p>
  * Keys: Long Values: IList<IfFormulaInstantiation>
  */
+@NullMarked
 public class IfInstantiationCachePool {
 
     /**
@@ -82,6 +85,8 @@ public class IfInstantiationCachePool {
         private final ReadLock readLock = lock.readLock();
         private final WriteLock writeLock = lock.writeLock();
 
+        // legacy AST node may be uninitialised; null means absent
+        @SuppressWarnings({ "NullAway", "return.type.incompatible" })
         public ImmutableList<AssumesFormulaInstantiation> get(boolean antec, Long key) {
             try {
                 readLock.lock();

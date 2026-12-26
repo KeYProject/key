@@ -53,7 +53,11 @@ public class EngineState {
     private final ProofScriptEngine engine;
 
     private final AbbrevMap abbrevMap = new AbbrevMap();
+    // the injector and the evaluator are created during construction; the factory only reads
+    // state that is already assigned, which the EISOP initialization check cannot model
+    @SuppressWarnings("initialization.method.invocation.invalid")
     private final ValueInjector valueInjector = createDefaultValueInjector();
+    @SuppressWarnings({ "argument.type.incompatible", "assignment.type.incompatible" })
     private final ExprEvaluator exprEvaluator = new ExprEvaluator(this);
 
     private @Nullable Consumer<ProofScriptEngine.Message> observer;
@@ -146,7 +150,7 @@ public class EngineState {
         }
     }
 
-    protected static Goal getGoal(ImmutableList<Goal> openGoals, Node node) {
+    protected static @Nullable Goal getGoal(ImmutableList<Goal> openGoals, Node node) {
         for (Goal goal : openGoals) {
             if (goal.node() == node) {
                 return goal;
@@ -188,7 +192,8 @@ public class EngineState {
             /*
              * The first subtree of the previous goal is closed. Try with other subtrees.
              */
-            rootNodeForSearch = goUpUntilOpen(lastSetGoalNode);
+            rootNodeForSearch = goUpUntilOpen(
+                Objects.requireNonNull(lastSetGoalNode, "no previous goal node is set"));
             newGoal = null;
         }
 
@@ -222,16 +227,19 @@ public class EngineState {
              * There should always be a non-closed parent since we check whether the proof is closed
              * at the beginning.
              */
-            currNode = currNode.parent();
+            currNode = Objects.requireNonNull(currNode.parent(),
+                "proof tree inconsistent: no non-closed parent found");
         }
 
         return currNode;
     }
 
-    private Goal findGoalFromRoot(final Node rootNode, boolean checkAutomatic) {
+    private @Nullable Goal findGoalFromRoot(final @Nullable Node rootNode,
+            boolean checkAutomatic) {
         final Deque<Node> choices = new LinkedList<>();
 
         Goal result = null;
+        @Nullable
         Node node = rootNode;
 
         loop: while (node != null) {
@@ -292,8 +300,11 @@ public class EngineState {
     }
 
     public Sort toSort(String sortName) throws ScriptException {
-        return (getFirstOpenAutomaticGoal() == null ? getProof().getServices().getNamespaces()
-                : getFirstOpenAutomaticGoal().getLocalNamespaces()).lookupSortOrAlias(sortName);
+        return Objects.requireNonNull((getFirstOpenAutomaticGoal() == null
+                ? getProof().getServices().getNamespaces()
+                : getFirstOpenAutomaticGoal().getLocalNamespaces())
+                .lookupSortOrAlias(sortName),
+            "sort '" + sortName + "' not found");
     }
 
     public Sequent toSequent(String sequent) throws ParserException, ScriptException {
@@ -319,7 +330,7 @@ public class EngineState {
         return observer;
     }
 
-    public void setObserver(Consumer<ProofScriptEngine.Message> observer) {
+    public void setObserver(@Nullable Consumer<ProofScriptEngine.Message> observer) {
         this.observer = observer;
     }
 

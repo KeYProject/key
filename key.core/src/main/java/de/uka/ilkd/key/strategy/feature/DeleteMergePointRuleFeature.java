@@ -16,6 +16,8 @@ import org.key_project.prover.strategy.costbased.RuleAppCost;
 import org.key_project.prover.strategy.costbased.TopRuleAppCost;
 import org.key_project.prover.strategy.costbased.feature.Feature;
 
+import org.jspecify.annotations.NullMarked;
+
 /**
  * Costs for the {@link DeleteMergePointRuleFeature}; incredibly cheap if the previous rule
  * application was
@@ -27,6 +29,7 @@ import org.key_project.prover.strategy.costbased.feature.Feature;
  *
  * @author Dominic Scheurer
  */
+@NullMarked
 public class DeleteMergePointRuleFeature implements Feature {
     public static final Feature INSTANCE = new DeleteMergePointRuleFeature();
 
@@ -37,7 +40,7 @@ public class DeleteMergePointRuleFeature implements Feature {
     @Override
     public RuleAppCost computeCost(RuleApp app,
             PosInOccurrence pos, ProofGoal<?> goal, MutableState mState) {
-        return ((de.uka.ilkd.key.proof.Goal) goal).node().parent()
+        return java.util.Objects.requireNonNull(((de.uka.ilkd.key.proof.Goal) goal).node().parent())
                 .getAppliedRuleApp() instanceof MergeRuleBuiltInRuleApp
                         ? NumberRuleAppCost.create(-50000)
                         : TopRuleAppCost.INSTANCE;

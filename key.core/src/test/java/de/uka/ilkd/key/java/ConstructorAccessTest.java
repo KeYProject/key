@@ -5,11 +5,13 @@
 package de.uka.ilkd.key.java;
 
 import java.util.List;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.logic.op.IProgramMethod;
 import de.uka.ilkd.key.proof.Goal;
+import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.rule.UseOperationContractRule;
 import de.uka.ilkd.key.util.HelperClassForTests;
 import de.uka.ilkd.key.util.ProofStarter;
@@ -30,19 +32,24 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /// The access of constructors. The default constructor of a class has the access modifier of the
 /// class, and package access if the class has no access modifier (JLS 8.8.9). Every constructor of
 /// an enum class is private (JLS 8.9.2).
+@SuppressWarnings("initialization.static.field.uninitialized")
 public class ConstructorAccessTest {
     private static JavaInfo javaInfo;
 
     @BeforeAll
     static void setUp() {
-        javaInfo = HelperClassForTests
-                .parse(HelperClassForTests.TESTCASE_DIRECTORY
-                        .resolve("constructorAccess/constructorAccess.key"))
-                .getFirstProof().getServices().getJavaInfo();
+        javaInfo = Objects
+                .requireNonNull(HelperClassForTests
+                        .parse(HelperClassForTests.TESTCASE_DIRECTORY
+                                .resolve("constructorAccess/constructorAccess.key"))
+                        .getFirstProof(),
+                    "proof")
+                .getServices().getJavaInfo();
     }
 
     private static IProgramMethod onlyConstructor(String type) {
-        List<IProgramMethod> constructors = javaInfo.getConstructors(javaInfo.getKeYJavaType(type));
+        List<IProgramMethod> constructors = javaInfo.getConstructors(
+            Objects.requireNonNull(javaInfo.getKeYJavaType(type), "type " + type));
         assertEquals(1, constructors.size(), "constructors of " + type);
         return constructors.get(0);
     }
@@ -77,11 +84,13 @@ public class ConstructorAccessTest {
     /// declaration (JLS 6.6.1).
     @Test
     void privateConstructorIsFoundInTheTopLevelClass() {
-        KeYJavaType priv = javaInfo.getKeYJavaType("A.Priv");
+        KeYJavaType priv =
+            Objects.requireNonNull(javaInfo.getKeYJavaType("A.Priv"), "type A.Priv");
         for (String context : List.of("A", "A.Pub", "A.Priv")) {
             assertSame(onlyConstructor("A.Priv"),
                 javaInfo.getConstructor(priv, ImmutableList.nil(),
-                    javaInfo.getKeYJavaType(context), true),
+                    Objects.requireNonNull(javaInfo.getKeYJavaType(context), "type " + context),
+                    true),
                 "constructor of A.Priv called in " + context);
         }
     }
@@ -95,18 +104,20 @@ public class ConstructorAccessTest {
                 .load(HelperClassForTests.TESTCASE_DIRECTORY
                         .resolve("constructorAccess/problemProgram.key"),
                     null, null, null)) {
-            Goal goal = env.getLoadedProof().openGoals().head();
+            Proof loadedProof = Objects.requireNonNull(env.getLoadedProof(), "loaded proof");
+            Goal goal = loadedProof.openGoals().head();
             PosInOccurrence program = new PosInOccurrence(
                 goal.sequent().succedent().getFirst(), PosInTerm.getTopLevel(), false);
             assertFalse(UseOperationContractRule.INSTANCE.isApplicable(goal, program),
                 "the contract of the constructor is not applicable");
             ProofStarter starter = new ProofStarter(false);
-            starter.init(env.getLoadedProof());
+            starter.init(loadedProof);
             RuntimeException error = assertThrows(RuntimeException.class, starter::start);
-            assertTrue(error.getMessage().contains("No constructor of pk.T is applicable to the"
+            String message = Objects.requireNonNull(error.getMessage(), "error message");
+            assertTrue(message.contains("No constructor of pk.T is applicable to the"
                 + " argument types [] and accessible from the program of a problem, which is code of"
                 + " a class in the unnamed package (JLS 15.9.3, 6.6.1)."),
-                "the method expansion reports the constructor, but got " + error.getMessage());
+                "the method expansion reports the constructor, but got " + message);
         }
     }
 }

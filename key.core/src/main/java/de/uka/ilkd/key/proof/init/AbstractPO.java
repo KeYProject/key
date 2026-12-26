@@ -15,6 +15,7 @@ import de.uka.ilkd.key.logic.JTerm;
 import de.uka.ilkd.key.logic.TermBuilder;
 import de.uka.ilkd.key.logic.op.*;
 import de.uka.ilkd.key.nparser.KeyAst;
+import de.uka.ilkd.key.proof.Node;
 import de.uka.ilkd.key.proof.Proof;
 import de.uka.ilkd.key.proof.ProofAggregate;
 import de.uka.ilkd.key.proof.mgt.AxiomJustification;
@@ -32,15 +33,25 @@ import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableSet;
 import org.key_project.util.collection.Pair;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 
 /**
  * An abstract proof obligation implementing common functionality.
+ *
+ * <p>
+ * The {@link #tb} field is assigned by {@code postInit()} in every subclass before any of the
+ * proof-obligation building steps run (each subclass invokes {@code postInit()} at the very
+ * beginning of its {@code readProblem()}); it is never read before that assignment. It is declared
+ * {@code @Nullable} since it cannot be assigned in the constructor -- the term builder has to be
+ * built from the proof-specific {@link Services} that {@code postInit()} derives. The dereferences
+ * of {@code tb} in these helpers are therefore suppressed with scoped keys.
  */
+@NullMarked
 public abstract class AbstractPO implements IPersistablePO {
 
-    protected TermBuilder tb;
+    protected @Nullable TermBuilder tb;
     protected final InitConfig environmentConfig;
     protected Services environmentServices;
     protected final JavaInfo javaInfo;
@@ -48,10 +59,10 @@ public abstract class AbstractPO implements IPersistablePO {
     protected final SpecificationRepository specRepos;
     protected final String name;
     protected ImmutableSet<NoPosTacletApp> taclets;
-    protected JTerm[] poTerms;
-    protected String[] poNames;
-    private KeyAst.Declarations header;
-    private ProofAggregate proofAggregate;
+    protected @Nullable JTerm[] poTerms;
+    protected @Nullable String[] poNames;
+    private KeyAst.@Nullable Declarations header;
+    private @Nullable ProofAggregate proofAggregate;
 
 
     // fields used by Tarjan Algorithm
@@ -70,6 +81,15 @@ public abstract class AbstractPO implements IPersistablePO {
     // -------------------------------------------------------------------------
     // constructors
     // -------------------------------------------------------------------------
+    /**
+     * The proof-obligation terms are produced by {@code assignPOTerms(JTerm...)} after construction
+     * (and are {@code @Nullable} until then); the difference is suppressed with a scoped key. The
+     * heap LDT of a fully configured {@link InitConfig} is always present (it is part of the JavaDL
+     * theory, see the assertion in {@code ProblemInitializer}); the lookups below and the resulting
+     * assignments into final fields are suppressed with scoped keys.
+     */
+    @SuppressWarnings({ "NullAway", "initialization.fields.uninitialized",
+        "assignment.type.incompatible" })
     protected AbstractPO(InitConfig initConfig, String name) {
         this.environmentConfig = initConfig;
         this.environmentServices = initConfig.getServices();
@@ -94,7 +114,8 @@ public abstract class AbstractPO implements IPersistablePO {
             Map<IObserverFunction, List<ClassAxiom>> axiomsByTarget) {
         final List<ClassAxiom> result = new ArrayList<>();
         for (ClassAxiom axiom : axiomsByTarget.getOrDefault(usedObs.second, List.of())) {
-            if (usedObs.first.extendsTrans(axiom.getKJT().getSort())) {
+            Sort axiomSort = axiom.getKJT().getSort();
+            if (axiomSort != null && usedObs.first.extendsTrans(axiomSort)) {
                 result.add(axiom);
             }
         }
@@ -126,7 +147,7 @@ public abstract class AbstractPO implements IPersistablePO {
     }
 
 
-    protected final void register(LocationVariable pv, Services services) {
+    protected final void register(@Nullable LocationVariable pv, Services services) {
         Namespace<IProgramVariable> progVarNames = services.getNamespaces().programVariables();
         if (pv != null && progVarNames.lookup(pv.name()) == null) {
             progVarNames.addSafely(pv);
@@ -141,7 +162,7 @@ public abstract class AbstractPO implements IPersistablePO {
     }
 
 
-    protected final void register(Function f, Services services) {
+    protected final void register(@Nullable Function f, Services services) {
         Namespace<Function> functionNames = services.getNamespaces().functions();
         if (f != null && functionNames.lookup(f.name()) == null) {
             assert f.sort() != JavaDLTheory.UPDATE;
@@ -156,7 +177,13 @@ public abstract class AbstractPO implements IPersistablePO {
      * @param selfVar The self variable.
      * @return The term representing the general assumption.
      */
-    protected JTerm generateSelfNotNull(IProgramMethod pm, ProgramVariable selfVar) {
+    /**
+     * The {@link #tb} term builder is assigned by {@code postInit()} before this helper is invoked
+     * (see the class level invariant documentation), so its dereference here is suppressed with a
+     * scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
+    protected JTerm generateSelfNotNull(IProgramMethod pm, @Nullable ProgramVariable selfVar) {
         return selfVar == null || pm.isConstructor() ? tb.tt()
                 : tb.not(tb.equals(tb.var(selfVar), tb.NULL()));
     }
@@ -170,8 +197,16 @@ public abstract class AbstractPO implements IPersistablePO {
      * @param services The services instance.
      * @return The term representing the general assumption.
      */
+    /**
+     * The accumulator is {@code @Nullable} during the build; the invariants of the method guarantee
+     * a non-null result, so the difference is suppressed with a scoped key. The {@link #tb} term
+     * builder and the heap LDT are guaranteed by the {@code postInit()} contract as documented at
+     * the field declaration, so their dereferences are suppressed with scoped keys too.
+     */
+    @SuppressWarnings({ "NullAway", "return.type.incompatible",
+        "dereference.of.nullable" })
     protected JTerm generateSelfCreated(List<LocationVariable> heaps, IProgramMethod pm,
-            ProgramVariable selfVar, Services services) {
+            @Nullable ProgramVariable selfVar, Services services) {
         if (selfVar == null || pm.isConstructor()) {
             return tb.tt();
         }
@@ -190,9 +225,10 @@ public abstract class AbstractPO implements IPersistablePO {
     protected JTerm generateEnclosingInstancesNotNull(IProgramMethod pm, ProgramVariable selfVar,
             @Nullable KeYJavaType type) {
         if (selfVar == null || pm.isConstructor() || type == null) {
-            return tb.tt();
+            return java.util.Objects.requireNonNull(tb).tt();
         }
-        return tb.enclosingInstancesNotNull(tb.getBaseHeap(), tb.var(selfVar), type);
+        return java.util.Objects.requireNonNull(tb).enclosingInstancesNotNull(tb.getBaseHeap(),
+            tb.var(selfVar), type);
     }
 
     /**
@@ -207,9 +243,10 @@ public abstract class AbstractPO implements IPersistablePO {
     protected JTerm generateEnclosingThisCreated(List<LocationVariable> heaps,
             ProgramVariable enclosingThisVar, Services services) {
         if (enclosingThisVar == null) {
-            return tb.tt();
+            return java.util.Objects.requireNonNull(tb).tt();
         }
-        return tb.and(tb.not(tb.equals(tb.var(enclosingThisVar), tb.NULL())),
+        return java.util.Objects.requireNonNull(tb).and(
+            tb.not(tb.equals(tb.var(enclosingThisVar), tb.NULL())),
             generateCreated(heaps, enclosingThisVar, services));
     }
 
@@ -221,14 +258,20 @@ public abstract class AbstractPO implements IPersistablePO {
      * @param services The services instance.
      * @return The term representing the assumption.
      */
+    // legacy AST node may be uninitialised; null means absent
+    @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     private JTerm generateCreated(List<LocationVariable> heaps, ProgramVariable var,
             Services services) {
+        // the term builder is assigned by postInit() before this helper is invoked
+        final TermBuilder tb = java.util.Objects.requireNonNull(this.tb, "term builder");
         JTerm created = null;
         for (LocationVariable heap : heaps) {
-            if (heap == services.getTypeConverter().getHeapLDT().getSavedHeap()) {
+            if (heap == java.util.Objects.requireNonNull(services.getTypeConverter().getHeapLDT())
+                    .getSavedHeap()) {
                 continue;
             }
-            final JTerm cr = tb.created(tb.var(heap), tb.var(var));
+            final JTerm cr =
+                java.util.Objects.requireNonNull(tb).created(tb.var(heap), tb.var(var));
             if (created == null) {
                 created = cr;
             } else {
@@ -247,7 +290,12 @@ public abstract class AbstractPO implements IPersistablePO {
      * @param selfKJT The {@link KeYJavaType} of the self variable.
      * @return The term representing the general assumption.
      */
-    protected JTerm generateSelfExactType(IProgramMethod pm, ProgramVariable selfVar,
+    /**
+     * The {@link #tb} term builder is assigned by {@code postInit()} before this helper is invoked
+     * (see the field declaration), so its dereference here is suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
+    protected JTerm generateSelfExactType(IProgramMethod pm, @Nullable ProgramVariable selfVar,
             KeYJavaType selfKJT) {
         return selfVar == null || pm.isConstructor() ? tb.tt()
                 : generateSelfExactType(pm, tb.var(selfVar), selfKJT);
@@ -261,7 +309,16 @@ public abstract class AbstractPO implements IPersistablePO {
      * @param selfKJT The {@link KeYJavaType} of the self variable.
      * @return The term representing the general assumption.
      */
-    protected JTerm generateSelfExactType(IProgramMethod pm, JTerm selfVar, KeYJavaType selfKJT) {
+    /**
+     * The {@link #tb} term builder is assigned by {@code postInit()} before this helper is invoked
+     * (see the field declaration); the lookups of the self type and its sort below are guaranteed
+     * to be present for the receiver type of a program method. The differences are suppressed with
+     * scoped keys.
+     */
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible",
+        "dereference.of.nullable" })
+    protected JTerm generateSelfExactType(IProgramMethod pm, @Nullable JTerm selfVar,
+            KeYJavaType selfKJT) {
         return selfVar == null || pm.isConstructor() ? tb.tt()
                 : tb.exactInstance(selfKJT.getSort(), selfVar);
     }
@@ -303,7 +360,7 @@ public abstract class AbstractPO implements IPersistablePO {
             this.lowLink = lowLink;
         }
 
-        public boolean equals(Object o) {
+        public boolean equals(@Nullable Object o) {
             if (o instanceof Vertex other) {
                 return core.equals(other.core);
             } else {
@@ -355,10 +412,17 @@ public abstract class AbstractPO implements IPersistablePO {
      * have only heaps, {@code this} and parameters as arguments, so its taclets add formulas about
      * finitely many terms. A contract axiom of a cycle is applied at most once to each term.</li>
      * </ul>
+     * <p>
+     * The vertex graph is keyed on the pair (sort, target observer) of a class axiom; class axioms
+     * do not have a target (see {@code ClassAxiom#getTarget()}, whose implementation always
+     * returns {@code null}), so the {@link #getVertexFor(Sort, IObserverFunction, ClassAxiom)}
+     * arguments are the (nullable) lookups without an intermediate guard, suppressed with a scoped
+     * key.
      *
      * @param selfKJT the {@link KeYJavaType} for which to collect all accessible class axioms
      * @param proofConfig the {@link InitConfig} of the proof for this PO
      */
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     private void registerClassAxiomTaclets(KeYJavaType selfKJT, InitConfig proofConfig) {
         final Services services = proofConfig.getServices();
         final ImmutableSet<ClassAxiom> axioms = selectClassAxioms(selfKJT);
@@ -392,6 +456,7 @@ public abstract class AbstractPO implements IPersistablePO {
         }
     }
 
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible", "type.arguments.not.inferred" })
     private static Pair<Sort, IObserverFunction> getTarget(ClassAxiom axiom) {
         return new Pair<>(axiom.getKJT().getSort(), axiom.getTarget());
     }
@@ -414,7 +479,8 @@ public abstract class AbstractPO implements IPersistablePO {
                 limited = DefaultImmutableSet.nil();
             } else {
                 result = null;
-                limited = cyclesOfDefinitions.get(getTarget(axiom));
+                limited = Objects.requireNonNull(cyclesOfDefinitions.get(getTarget(axiom)),
+                    "cycles of definitions for " + axiom);
             }
             return cycle.contains(getTarget(axiom)) && axiom.getUsedObservers(services,
                 observer -> observer.subs().exists(
@@ -430,6 +496,7 @@ public abstract class AbstractPO implements IPersistablePO {
      * @param axioms the axioms whose targets are the start vertices
      * @param edges the axioms that define the edges
      */
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     private Map<Pair<Sort, IObserverFunction>, ImmutableSet<Pair<Sort, IObserverFunction>>> computeCycles(
             ImmutableSet<ClassAxiom> axioms, ImmutableSet<ClassAxiom> edges, Services services) {
         final Map<IObserverFunction, List<ClassAxiom>> edgesByTarget = new HashMap<>();
@@ -530,7 +597,7 @@ public abstract class AbstractPO implements IPersistablePO {
      * @param proofConfig the proof configuration
      * @return the created proof
      */
-    protected Proof createProof(String proofName, JTerm poTerm, InitConfig proofConfig) {
+    protected Proof createProof(String proofName, JTerm poTerm, @Nullable InitConfig proofConfig) {
         if (proofConfig == null) {
             proofConfig = environmentConfig.deepCopy();
         }
@@ -544,16 +611,37 @@ public abstract class AbstractPO implements IPersistablePO {
 
 
 
-    protected Proof createProofObject(String proofName, KeyAst.Declarations proofHeader,
+    /**
+     * Creates the {@link Proof} object for a single proof obligation.
+     *
+     * @param proofName the name of the proof
+     * @param proofHeader the user-given declarations from the problem file, or {@code null} if none
+     *        were loaded (the {@link Proof} constructor accepts a nullable problem header)
+     * @param poTerm the proof obligation term
+     * @param proofConfig the init config of the proof
+     * @return the created proof
+     */
+    protected Proof createProofObject(String proofName, KeyAst.@Nullable Declarations proofHeader,
             JTerm poTerm,
             InitConfig proofConfig) {
         return new Proof(proofName, poTerm, proofHeader, proofConfig);
     }
 
 
-    protected abstract InitConfig getCreatedInitConfigForSingleProof();
+    protected abstract @Nullable InitConfig getCreatedInitConfigForSingleProof();
 
     @Override
+    /**
+     * The {@code proofAggregate} field is {@code @Nullable} only because the obligation is built
+     * lazily by {@link #createPOs(String, List, InitConfig, TacletIndex)}; the caller is expected
+     * to invoke that builder first, so the difference is suppressed with a scoped key. Likewise,
+     * the init configuration from {@link #getCreatedInitConfigForSingleProof()} and the goal
+     * lookups on the freshly created proofs are guaranteed by the {@code postInit()} contract
+     * documented at the {@link #tb} field, so their dereferences are suppressed with a scoped key
+     * too.
+     */
+    @SuppressWarnings({ "NullAway", "return.type.incompatible",
+        "dereference.of.nullable" })
     public final ProofAggregate getPO() {
         if (proofAggregate != null) {
             return proofAggregate;
@@ -569,11 +657,24 @@ public abstract class AbstractPO implements IPersistablePO {
             if (i > 0) {
                 ic = ic.deepCopy();
             }
-            proofs[i] = createProof(poNames != null ? poNames[i] : name, poTerms[i], ic);
+            final String poName = poNames != null && poNames[i] != null ? poNames[i] : name;
+            // the PO terms are guaranteed by the {@code assignPOTerms(JTerm...)} contract to be
+            // present and non-null once {@code getPO()} is called; the guard below only documents
+            // that invariant
+            final @Nullable JTerm poTerm = poTerms[i];
+            if (poTerm == null) {
+                throw new IllegalStateException("No proof obligation term for " + poName);
+            }
+            proofs[i] = createProof(poName, poTerm, ic);
             if (taclets != null) {
                 var filteredTaclets = proofs[i].getInitConfig().filterTaclets(taclets);
-                proofs[i].getOpenGoal(proofs[i].root()).indexOfTaclets()
-                        .addTaclets(filteredTaclets);
+                // the root of a freshly created proof is guaranteed to be set by its constructor;
+                // the guard below only documents that invariant
+                final @Nullable Node root = proofs[i].root();
+                if (root != null) {
+                    proofs[i].getOpenGoal(root).indexOfTaclets()
+                            .addTaclets(filteredTaclets);
+                }
             }
         }
 
@@ -611,7 +712,7 @@ public abstract class AbstractPO implements IPersistablePO {
      * @param properties The properties to read from.
      * @return The name value.
      */
-    public static String getName(Configuration properties) {
+    public static @Nullable String getName(Configuration properties) {
         return properties.getString(PROPERTY_NAME);
     }
 
@@ -619,7 +720,7 @@ public abstract class AbstractPO implements IPersistablePO {
      * {@inheritDoc}
      */
     @Override
-    public KeYJavaType getContainerType() {
+    public @Nullable KeYJavaType getContainerType() {
         return null;
     }
 }

@@ -5,6 +5,7 @@
 package de.uka.ilkd.key.strategy.quantifierHeuristics;
 
 import java.util.LinkedHashSet;
+import java.util.Objects;
 import java.util.Set;
 
 import de.uka.ilkd.key.java.Services;
@@ -19,11 +20,15 @@ import org.key_project.util.collection.ImmutableList;
 import org.key_project.util.collection.ImmutableMap;
 import org.key_project.util.collection.ImmutableSet;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 
 /**
  * A trigger consisting of a single term. Matching it against a target term yields the substitutions
  * for the quantified variables; results are cached per target term.
  */
+@NullMarked
 class UniTrigger implements Trigger {
 
     private final Term trigger;
@@ -150,7 +155,7 @@ class UniTrigger implements Trigger {
         return trigger;
     }
 
-    public boolean equals(Object other) {
+    public boolean equals(@Nullable Object other) {
         if (!(other instanceof UniTrigger otherTrigger)) {
             return false;
         }
@@ -226,7 +231,8 @@ class UniTrigger implements Trigger {
             QuantifiableVariable var) {
         ImmutableList<QuantifiableVariable> visited = ImmutableList.nil();
         ImmutableList<Term> pending = ImmutableList.nil();
-        Term current = varMap.get(var);
+        Term current = Objects.requireNonNull(varMap.get(var),
+            "an iterated variable is always bound in the map");
 
         if (current.op() == var) {
             return false;

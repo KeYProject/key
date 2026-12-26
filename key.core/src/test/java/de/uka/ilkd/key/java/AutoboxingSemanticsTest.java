@@ -14,6 +14,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Stream;
 import javax.tools.JavaCompiler;
 import javax.tools.ToolProvider;
@@ -45,6 +46,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * print the recorded output, so the transformation can be compared against Java's own semantics
  * without an external script or data file.
  */
+@SuppressWarnings("initialization.static.field.uninitialized")
 class AutoboxingSemanticsTest {
     private static final String PROVABLE = "PROVABLE";
     private static final String SPLIT = "SPLIT";
@@ -1282,7 +1284,8 @@ class AutoboxingSemanticsTest {
         try {
             Contract contract = env.getProofContracts().stream()
                     .filter(candidate -> candidate.getTarget() instanceof IProgramMethod method
-                            && method.getMethodDeclaration().getName().equals("m"))
+                            && Objects.requireNonNull(method.getMethodDeclaration(),
+                                "method declaration").getName().equals("m"))
                     .findFirst()
                     .orElseThrow(() -> new AssertionError(
                         "no contract for method m in " + c.name()));
@@ -1340,6 +1343,11 @@ class AutoboxingSemanticsTest {
             () -> c.name() + " must print the recorded output");
     }
 
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+    private static void invokeMain(Class<?> mainClass) throws Exception {
+        mainClass.getMethod("main", String[].class).invoke(null, (Object) new String[0]);
+    }
+
     private static String runMain(String className, Path classes) throws Exception {
         URL[] classPath = { classes.toUri().toURL() };
         try (URLClassLoader loader =
@@ -1350,8 +1358,7 @@ class AutoboxingSemanticsTest {
             try (PrintStream out = new PrintStream(captured, true, StandardCharsets.UTF_8)) {
                 System.setOut(out);
                 try {
-                    mainClass.getMethod("main", String[].class)
-                            .invoke(null, (Object) new String[0]);
+                    invokeMain(mainClass);
                 } catch (InvocationTargetException e) {
                     throw new AssertionError(className + " threw " + e.getCause(), e.getCause());
                 }

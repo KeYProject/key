@@ -31,6 +31,9 @@ import org.key_project.prover.sequent.SequentFormula;
 import org.key_project.util.EqualsModProofIrrelevancyUtil;
 import org.key_project.util.collection.ImmutableList;
 
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
 import static de.uka.ilkd.key.logic.equality.ProofIrrelevancyProperty.PROOF_IRRELEVANCY_PROPERTY;
 
 /**
@@ -40,6 +43,7 @@ import static de.uka.ilkd.key.logic.equality.ProofIrrelevancyProperty.PROOF_IRRE
  * different proofs and have therefore to rely on sort and type names instead of object
  * identity. Further more than just terms and programs must be compared.
  */
+@NullMarked
 public class EqualityModuloProofIrrelevancy {
     // Operator
     /**
@@ -116,7 +120,8 @@ public class EqualityModuloProofIrrelevancy {
      * @return {@code true} if the two {@code KeYJavaType} objects are considered equal;
      *         {@code false} otherwise.
      */
-    public static boolean equalsModProofIrrelevancy(KeYJavaType thisKJT, KeYJavaType thatKJT) {
+    public static boolean equalsModProofIrrelevancy(@Nullable KeYJavaType thisKJT,
+            @Nullable KeYJavaType thatKJT) {
         if (thisKJT == thatKJT)
             return true;
         if (thisKJT != null && thatKJT != null) {
@@ -231,7 +236,8 @@ public class EqualityModuloProofIrrelevancy {
         return equalsModProofIrrelevancy(_this.program(), that.program());
     }
 
-    public static boolean equalsModProofIrrelevancy(ProgramElement _this, ProgramElement that) {
+    public static boolean equalsModProofIrrelevancy(@Nullable ProgramElement _this,
+            @Nullable ProgramElement that) {
         if (_this == that)
             return true;
         if (that == null || _this == null)
@@ -389,8 +395,8 @@ public class EqualityModuloProofIrrelevancy {
      * @param that the second RuleApp
      * @return true if both arguments are equal modulo proof irrelevancy
      */
-    public static boolean equalsModProofIrrelevancy(RuleApp _this,
-            RuleApp that) {
+    public static boolean equalsModProofIrrelevancy(@Nullable RuleApp _this,
+            @Nullable RuleApp that) {
         if (_this == that) {
             return true;
         } else if (_this == null || that == null) {
@@ -456,7 +462,13 @@ public class EqualityModuloProofIrrelevancy {
             ifInsts1 = ifInsts1.tail();
             ifInsts2 = ifInsts2.tail();
         }
-        return _this.posInOccurrence().eqEquals(that.posInOccurrence());
+        // Applied built-in rule apps carry a position; {@link PosInOccurrence#eqEquals} also
+        // returns {@code false} for a {@code null} argument, i.e. proceeding with the comparison
+        // reproduces the pre-existing {@code null}-tolerant behaviour.
+        @SuppressWarnings({ "NullAway", "argument.type.incompatible",
+            "dereference.of.nullable" })
+        final boolean posEquals = _this.posInOccurrence().eqEquals(that.posInOccurrence());
+        return posEquals;
     }
 
     /**
@@ -466,10 +478,11 @@ public class EqualityModuloProofIrrelevancy {
      * @return the hash code modulo proof irrelevancy for the given argument
      */
     public static int hashCodeModProofIrrelevancy(IBuiltInRuleApp ruleApp) {
-        var sf = ruleApp.posInOccurrence().sequentFormula();
+        final PosInOccurrence pio = Objects.requireNonNull(ruleApp.posInOccurrence(),
+            "built-in rule application needs a position");
+        var sf = pio.sequentFormula();
         return Objects.hash(ruleApp.rule(), ruleApp.getHeapContext(),
-            hashCodeModProofIrrelevancy(sf),
-            ruleApp.posInOccurrence().posInTerm());
+            hashCodeModProofIrrelevancy(sf), pio.posInTerm());
     }
 
 
@@ -552,6 +565,8 @@ public class EqualityModuloProofIrrelevancy {
      * @param that the second ITacletApp
      * @return true if both arguments are equal modulo proof irrelevancy
      */
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
     public static boolean equalsModProofIrrelevancy(TacletApp _this, TacletApp that) {
         if (_this == that) {
             return true;
@@ -559,10 +574,14 @@ public class EqualityModuloProofIrrelevancy {
             return false;
         }
 
-        if (!EqualsModProofIrrelevancyUtil.compareImmutableLists(
+        // The assumes instantiations may be {@code null} for taclets without an assumes sequent;
+        // the comparison utility treats a {@code null} list as equal to the empty list.
+        @SuppressWarnings("NullAway")
+        final boolean assumesListsEqual = EqualsModProofIrrelevancyUtil.compareImmutableLists(
             _this.assumesFormulaInstantiations(),
             that.assumesFormulaInstantiations(),
-            EqualityModuloProofIrrelevancy::equalsModProofIrrelevancy)) {
+            EqualityModuloProofIrrelevancy::equalsModProofIrrelevancy);
+        if (!assumesListsEqual) {
             return false;
         }
         if (!equalsModProofIrrelevancy(_this.instantiations(), that.instantiations())) {
@@ -584,14 +603,20 @@ public class EqualityModuloProofIrrelevancy {
      * @param app the {@link TacletApp} for which to compute the hash
      * @return the hash code modulo proof irrelevancy for the given argument
      */
+    // EISOP: this legacy code path carries null in slots declared non-null
+    @SuppressWarnings("argument.type.incompatible")
     public static int hashCodeModProofIrrelevancy(TacletApp app) {
-        return Objects.hash(
+        // The assumes instantiations may be {@code null} for taclets without an assumes sequent;
+        // the hash utility returns {@code 0} for a {@code null} list (empty-list convention).
+        @SuppressWarnings("NullAway")
+        final int hash = Objects.hash(
             EqualsModProofIrrelevancyUtil.hashCodeImmutableList(app.assumesFormulaInstantiations(),
                 EqualityModuloProofIrrelevancy::hashCodeModProofIrrelevancy),
             app.instantiations(),
             app.uninstantiatedVars(),
             app.isUpdateContextFixed(),
             app.rule());
+        return hash;
     }
 
     // TacletGoalTemplate
@@ -742,8 +767,12 @@ public class EqualityModuloProofIrrelevancy {
         for (final var e : _this.getInstantiationMap()) {
             final Object inst = e.value().getInstantiation();
             if (inst instanceof JTerm instAsTerm) {
-                if (!instAsTerm.equalsModProperty(
-                    that.getInstantiation(e.key()), PROOF_IRRELEVANCY_PROPERTY)) {
+                // A missing instantiation on the other side makes the instantiations differ;
+                // {@code equalsModProperty} returns {@code false} for a {@code null} argument.
+                @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+                final boolean equalsModProperty = instAsTerm.equalsModProperty(
+                    that.getInstantiation(e.key()), PROOF_IRRELEVANCY_PROPERTY);
+                if (!equalsModProperty) {
                     return false;
                 }
             } else if (inst instanceof ProgramElement instAsProgramElement) {

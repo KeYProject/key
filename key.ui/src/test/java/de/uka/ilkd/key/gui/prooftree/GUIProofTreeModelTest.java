@@ -41,6 +41,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Tests the tree paths, the filters and the expansion of the proof tree model.
  */
+@SuppressWarnings("initialization.static.field.uninitialized")
 public class GUIProofTreeModelTest {
     private static final Path EXAMPLE_DIR =
         Objects.requireNonNull(FindResources.getExampleDirectory());
@@ -61,12 +62,14 @@ public class GUIProofTreeModelTest {
         Assumptions.assumeTrue(PathConfig.DISREGARD_SETTINGS,
             "run with -D" + PathConfig.DISREGARD_SETTINGS_PROPERTY + "=true");
         env = KeYEnvironment.load(EXAMPLE_DIR.resolve(EXAMPLE));
-        proof = env.getLoadedProof();
+        proof = Objects.requireNonNull(env.getLoadedProof(), "loaded proof");
         proof.getSettings().getStrategySettings().setMaxSteps(MAX_STEPS);
-        env.getProofControl().startAndWaitForAutoMode(proof);
+        Objects.requireNonNull(env.getProofControl(), "proof control")
+                .startAndWaitForAutoMode(proof);
         assertFalse(proof.closed());
         boolean closedBranch = false;
-        for (Iterator<Node> it = proof.root().subtreeIterator(); it.hasNext();) {
+        for (Iterator<Node> it = Objects.requireNonNull(proof.root(), "proof root")
+                .subtreeIterator(); it.hasNext();) {
             closedBranch |= it.next().isClosed();
         }
         assertTrue(closedBranch);
@@ -114,7 +117,8 @@ public class GUIProofTreeModelTest {
      */
     private void assertPathsDoNotDependOnRequestedChildren(int minDepth) {
         int maxLength = 0;
-        for (Iterator<Node> it = proof.root().subtreeIterator(); it.hasNext();) {
+        for (Iterator<Node> it = Objects.requireNonNull(proof.root(), "proof root")
+                .subtreeIterator(); it.hasNext();) {
             final Node node = it.next();
             if (isHidden(node)) {
                 continue;
@@ -185,10 +189,14 @@ public class GUIProofTreeModelTest {
      * @return whether the node or one of its ancestors is hidden by a global filter
      */
     private static boolean isHidden(Node node) {
-        for (Node n = node; n.parent() != null; n = n.parent()) {
+        Node n = node;
+        Node parent = n.parent();
+        while (parent != null) {
             if (ProofTreeViewFilter.hiddenByGlobalFilters(n)) {
                 return true;
             }
+            n = parent;
+            parent = n.parent();
         }
         return false;
     }

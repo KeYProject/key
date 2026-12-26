@@ -7,6 +7,7 @@ package de.uka.ilkd.key.prover.mt;
 import java.net.URL;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Objects;
 
 import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.proof.Proof;
@@ -15,6 +16,7 @@ import de.uka.ilkd.key.prover.impl.ParallelProver;
 import de.uka.ilkd.key.settings.ProofSettings;
 import de.uka.ilkd.key.util.ProofStarter;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -22,7 +24,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -43,6 +44,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * be scheduled differently; the strict single-threaded determinism check stays as the baseline.
  *
  */
+// The settings snapshot is taken in @BeforeAll; the Initialization Checker cannot see the
+// JUnit lifecycle.
+@SuppressWarnings("initialization.static.field.uninitialized")
 public class ProofEquivalenceTest {
 
     /** Classpath-relative directory holding the corpus {@code .key} files. */
@@ -139,7 +143,9 @@ public class ProofEquivalenceTest {
                 + ":\n  single=" + single + "\n  parallel=" + parallel);
     }
 
-    private static void restore(String key, String previous) {
+    // the previous value is null when the property was not set before the test
+    @SuppressWarnings("clear.system.property") // only test-local keys
+    private static void restore(String key, @Nullable String previous) {
         if (previous == null) {
             System.clearProperty(key);
         } else {
@@ -172,8 +178,8 @@ public class ProofEquivalenceTest {
         KeYEnvironment<?> env =
             KeYEnvironment.load(JavaProfile.getDefaultInstance(), keyFile, null, null, null, true);
         try {
-            Proof proof = env.getLoadedProof();
-            assertNotNull(proof, () -> "No proof loaded for " + file);
+            Proof proof = Objects.requireNonNull(env.getLoadedProof(),
+                () -> "No proof loaded for " + file);
 
             ProofStarter starter = new ProofStarter(false);
             starter.init(proof);
@@ -186,8 +192,8 @@ public class ProofEquivalenceTest {
     }
 
     private static Path corpusFile(String file) throws Exception {
-        URL url = ProofEquivalenceTest.class.getResource(CORPUS_DIR + file);
-        assertNotNull(url, () -> "Corpus file not on classpath: " + CORPUS_DIR + file);
+        URL url = Objects.requireNonNull(ProofEquivalenceTest.class.getResource(CORPUS_DIR + file),
+            () -> "Corpus file not on classpath: " + CORPUS_DIR + file);
         return Paths.get(url.toURI());
     }
 }

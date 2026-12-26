@@ -11,6 +11,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -18,6 +19,7 @@ import de.uka.ilkd.key.control.KeYEnvironment;
 import de.uka.ilkd.key.speclang.PositionedString;
 import de.uka.ilkd.key.util.ExceptionTools;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
@@ -51,11 +53,12 @@ public class JavaFeatureCoverageTest {
     @TestFactory
     public Stream<DynamicTest> supportedFeaturesStayParseable() throws Exception {
         return featureDirs("supported")
-                .map(dir -> DynamicTest.dynamicTest(dir.getFileName().toString(),
+                .map(dir -> DynamicTest.dynamicTest(Objects.requireNonNull(dir.getFileName(),
+                    "a feature directory always has a name").toString(),
                     () -> {
                         Throwable error = tryLoad(dir);
                         if (error != null) {
-                            fail("Regression: the Java feature '" + dir.getFileName()
+                            fail("Regression: the Java feature '" + dirName(dir)
                                 + "' no longer parses, although it is listed as supported. "
                                 + "If dropping it is intended, move it to 'coverage/rejected/' and update "
                                 + "the Java Coverage documentation table. Load error: "
@@ -71,11 +74,12 @@ public class JavaFeatureCoverageTest {
     @TestFactory
     public Stream<DynamicTest> unsupportedFeaturesStayRejected() throws Exception {
         return featureDirs("rejected")
-                .map(dir -> DynamicTest.dynamicTest(dir.getFileName().toString(),
+                .map(dir -> DynamicTest.dynamicTest(Objects.requireNonNull(dir.getFileName(),
+                    "a feature directory always has a name").toString(),
                     () -> {
                         Throwable error = tryLoad(dir);
                         if (error == null) {
-                            fail("'" + dir.getFileName()
+                            fail("'" + dirName(dir)
                                 + "' is now supported and the test should be "
                                 + "modified to reflect the new addition: move it from 'coverage/rejected/' "
                                 + "to 'coverage/supported/' and update the Java Coverage documentation "
@@ -85,6 +89,12 @@ public class JavaFeatureCoverageTest {
     }
 
     // --- helpers -----------------------------------------------------------------------------
+
+    /** The plain name of a feature directory. */
+    private static String dirName(Path dir) {
+        return Objects.requireNonNull(dir.getFileName(), "a feature directory always has a name")
+                .toString();
+    }
 
     private static Stream<Path> featureDirs(String kind) throws IOException, URISyntaxException {
         Path base = coverageRoot().resolve(kind);
@@ -108,7 +118,7 @@ public class JavaFeatureCoverageTest {
     }
 
     /** Loads the feature's {@code problem.key}; returns {@code null} on success, else the error. */
-    private static Throwable tryLoad(Path featureDir) {
+    private static @Nullable Throwable tryLoad(Path featureDir) {
         Path problem = featureDir.resolve("problem.key");
         KeYEnvironment<?> env = null;
         try {

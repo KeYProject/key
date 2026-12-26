@@ -19,6 +19,7 @@ package de.uka.ilkd.key.java.transformations.pipeline;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -33,7 +34,7 @@ import com.github.javaparser.ast.stmt.Statement;
 import com.github.javaparser.ast.type.ClassOrInterfaceType;
 import com.github.javaparser.ast.type.PrimitiveType;
 import com.github.javaparser.ast.type.VoidType;
-import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -42,6 +43,7 @@ import org.jspecify.annotations.Nullable;
  * methodcall <code>&lt;init&gt;(cons_args)</code>. The visibility of
  * the normalform is the same as for the original constructor.
  */
+@NullMarked
 public class ConstructorNormalformBuilder extends JavaTransformerAbstract {
     /**
      * creates the constructor normalform builder
@@ -59,8 +61,9 @@ public class ConstructorNormalformBuilder extends JavaTransformerAbstract {
         final NodeList<Modifier> access = TransformationPipelineServices.accessModifiers(cd);
         // attach Java original
         if (!cd.isInterface() && cd.getConstructors().isEmpty()) {
-            JavaTransformer.implicitlyDeclared(cd.addConstructor())
-                    .setModifiers(TransformationPipelineServices.cloneList(access));
+            JavaTransformer.implicitlyDeclared(cd.addConstructor()).setModifiers(
+                Objects.requireNonNull(TransformationPipelineServices.cloneList(access),
+                    "cloned modifiers"));
         }
         // create empty default constructor template for normalform()
         final ConstructorDeclaration constructor = new ConstructorDeclaration();
@@ -78,9 +81,14 @@ public class ConstructorNormalformBuilder extends JavaTransformerAbstract {
      *        the TypeDeclaration<?> where the cons is declared
      * @param cons
      *        the Constructor to be transformed
+     *        <p>
+     *        The parameter list of a constructor call is present once the explicit and implicit
+     *        parameters were combined; the dereference of the (nullable) parameter list is
+     *        suppressed
+     *        with a scoped key.
      */
-    private void normalform(@NonNull ClassOrInterfaceDeclaration cd,
-            @NonNull ConstructorDeclaration cons) {
+    @SuppressWarnings("dereference.of.nullable")
+    private void normalform(ClassOrInterfaceDeclaration cd, ConstructorDeclaration cons) {
         final var enclosingClass = getEnclosingClass(cd);
         NodeList<Modifier> mods = new NodeList<>();
 
@@ -116,10 +124,14 @@ public class ConstructorNormalformBuilder extends JavaTransformerAbstract {
         }
 
         // transfer the modification
-        mods.addAll(TransformationPipelineServices.cloneList(cons.getModifiers()));
+        mods.addAll(Objects.requireNonNull(
+            TransformationPipelineServices.cloneList(cons.getModifiers()),
+            "constructor modifiers are always present"));
 
         // transfer the parameters
-        parameters.addAll(TransformationPipelineServices.cloneList(cons.getParameters()));
+        parameters.addAll(Objects.requireNonNull(
+            TransformationPipelineServices.cloneList(cons.getParameters()),
+            "constructor parameters are always present"));
 
         // transfer constructor body
         BlockStmt origBody = cons.body();
@@ -135,7 +147,10 @@ public class ConstructorNormalformBuilder extends JavaTransformerAbstract {
             }
 
             for (var v : outerVars) {
-                parameters.add(new Parameter(services.getType(v.getType()), v.getName()));
+                parameters.add(new Parameter(
+                    Objects.requireNonNull(services.getType(v.getType()),
+                        "outer variable type must resolve"),
+                    v.getName()));
             }
         }
 
@@ -184,8 +199,9 @@ public class ConstructorNormalformBuilder extends JavaTransformerAbstract {
                                 .map(TransformationPipelineServices::cloneList)
                                 .orElse(new NodeList<>());
 
-                    final NodeList<Expression> params =
-                        TransformationPipelineServices.cloneList(constructorCall.getArguments());
+                    final NodeList<Expression> params = Objects.requireNonNull(
+                        TransformationPipelineServices.cloneList(constructorCall.getArguments()),
+                        "explicit constructor invocation has an argument list");
                     if (implictParameter != null)
                         params.add(0, implictParameter.getNameAsExpression());
 
@@ -214,14 +230,15 @@ public class ConstructorNormalformBuilder extends JavaTransformerAbstract {
                                 PrimitiveType.booleanType(), "$superEnclosingChecked",
                                 new FieldAccessExpr(local.clone(),
                                     PipelineConstants.IMPLICIT_CREATED)))));
-                        args.add(0, local.clone());
+                        java.util.Objects.requireNonNull(args).add(0, local.clone());
                     } else if (innerSuperclass != null) {
-                        args.add(0, superEnclosingInstance(cd, innerSuperclass, etId));
+                        java.util.Objects.requireNonNull(args).add(0,
+                            superEnclosingInstance(cd, innerSuperclass, etId));
                     }
                     var expr = new MethodCallExpr(new SuperExpr(),
                         null,
                         PipelineConstants.CONSTRUCTOR_NORMALFORM_IDENTIFIER,
-                        args);
+                        java.util.Objects.requireNonNull(args));
                     body.replace(constructorCall, new ExpressionStmt(expr));
                     addInitializers(cd, body, superIndex);
                 }
@@ -252,8 +269,7 @@ public class ConstructorNormalformBuilder extends JavaTransformerAbstract {
      * @param offset in case of an inner class the first statement is the initialisation
      *        of the outer this reference not an initializer
      */
-    private void addInitializers(@NonNull ClassOrInterfaceDeclaration cd,
-            BlockStmt body, int offset) {
+    private void addInitializers(ClassOrInterfaceDeclaration cd, BlockStmt body, int offset) {
         var initializers = services.getInitializers(cd);
         int i = offset + 1; // + 1 as initialisation happens after super(..) call
         body.setData(TransformationPipelineServices.KEY_INITIALIZERS_AT, i);
@@ -337,8 +353,7 @@ public class ConstructorNormalformBuilder extends JavaTransformerAbstract {
         return Optional.empty();
     }
 
-    @Nullable
-    private ConstructorDeclaration attachConstructorDecl(TypeDeclaration<?> td) {
+    private @Nullable ConstructorDeclaration attachConstructorDecl(TypeDeclaration<?> td) {
         if (td.getParentNode().get() instanceof ObjectCreationExpr) {
             var n = (ObjectCreationExpr) td.getParentNode().get();
             final var args = n.getArguments();
