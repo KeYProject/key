@@ -1923,6 +1923,29 @@ class Translator extends JmlParserBaseVisitor<Object> {
         return result;
     }
 
+    /**
+     * Translates the two-argument form {@code \at(expression, heap)} into
+     * {@code {heap := heapTerm} expression}. This is a KeY extension to JML; the second argument
+     * is a heap-sorted term, not a label.
+     */
+    @Override
+    public SLExpression visitAtexpression(JmlParser.AtexpressionContext ctx) {
+        SLExpression heap = accept(ctx.heap);
+        SLExpression expression = accept(ctx.exp);
+        assert heap != null && expression != null;
+
+        if (heap.getTerm().sort() != getBaseHeap().sort()) {
+            raiseError("The second argument of \\at must be a heap term.", ctx.heap);
+        }
+
+        JTerm update = tb.elementary(getBaseHeap(), heap.getTerm());
+        JTerm result = tb.apply(update, expression.getTerm());
+        if (expression.getType() != null) {
+            return new SLExpression(result, expression.getType());
+        }
+        return new SLExpression(result);
+    }
+
     @Override
     public SLExpression visitBsumterm(JmlParser.BsumtermContext ctx) {
         @Nullable
