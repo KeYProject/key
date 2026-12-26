@@ -315,6 +315,8 @@ final class ParkedBases {
         if (keys == null) {
             return false;
         }
+        // the local keeps the lazily created map non-null for the rest of this method
+        LinkedHashMap<WakeKey, Collection<RuleAppContainer>> parked = this.parked;
         if (parked == null) {
             parked = new LinkedHashMap<>();
         }
@@ -348,6 +350,8 @@ final class ParkedBases {
     /// insertion order of the surviving entries, and the trigger depends only on this goal's own
     /// park history, so the sweep does not introduce run-to-run differences.
     private void sweepDeadParkedBases(@Nullable Goal goal) {
+        // the local makes the null check below effective for the field access
+        LinkedHashMap<WakeKey, Collection<RuleAppContainer>> parked = this.parked;
         if (parked == null || goal == null) {
             return;
         }
@@ -385,10 +389,13 @@ final class ParkedBases {
     ///
     /// @return the woken applications in wake order; empty if nothing is to be woken
     Collection<RuleAppContainer> getAndClearWokenApplications() {
+        // the locals make the null checks below effective for the field accesses
+        LinkedHashSet<WakeKey> pendingWakeKeys = this.pendingWakeKeys;
         if (pendingWakeKeys == null) {
             return List.of();
         }
         LinkedHashSet<RuleAppContainer> woken = null;
+        LinkedHashMap<WakeKey, Collection<RuleAppContainer>> parked = this.parked;
         if (parked != null && !parked.isEmpty()) {
             for (WakeKind kind : WAKE_ORDER) {
                 for (WakeKey key : pendingWakeKeys) {
@@ -417,6 +424,8 @@ final class ParkedBases {
 
     /// Remove a base that is being woken from every bucket that holds it.
     private void unindexParked(RuleAppContainer c) {
+        // the local makes the null check below effective for the field accesses
+        LinkedHashMap<WakeKey, Collection<RuleAppContainer>> parked = this.parked;
         if (parked == null || !(c instanceof TacletAppContainer tac)) {
             return;
         }
@@ -467,6 +476,8 @@ final class ParkedBases {
         // fact that it is always established that parking happens
         // before any change is reported and the corresponding wake
         // keys are determined.
+        // the locals make the null checks below effective for the field accesses
+        LinkedHashMap<WakeKey, Collection<RuleAppContainer>> parked = this.parked;
         if (parked == null || parked.isEmpty()) {
             // no parked apps no need to check if we can wake anything
             return;
@@ -488,6 +499,7 @@ final class ParkedBases {
             // nothing to do
             return;
         }
+        LinkedHashSet<WakeKey> pendingWakeKeys = this.pendingWakeKeys;
         if (pendingWakeKeys == null) {
             pendingWakeKeys = new LinkedHashSet<>();
         }

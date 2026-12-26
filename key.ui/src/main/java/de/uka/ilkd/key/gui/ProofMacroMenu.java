@@ -103,12 +103,14 @@ public class ProofMacroMenu extends JMenu {
         final ImmutableList<Goal> goals =
             node == null ? null : node.proof().getSubtreeEnabledGoals(node);
         for (ProofMacro macro : REGISTERED_MACROS) {
-            boolean applicable = goals != null && macro.canApplyTo(node.proof(), goals, posInOcc);
+            boolean applicable =
+                goals != null && node != null && macro.canApplyTo(node.proof(), goals, posInOcc);
 
             if (applicable) {
                 JMenuItem menuItem = createMenuItem(macro, mediator, posInOcc);
                 String category = macro.getCategory();
-                submenus.computeIfAbsent(category, x -> new ArrayList<>()).add(menuItem);
+                submenus.computeIfAbsent(category == null ? "" : category,
+                    x -> new ArrayList<>()).add(menuItem);
                 count++;
             }
         }

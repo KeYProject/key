@@ -131,7 +131,9 @@ public final class KeyStrokeManager {
     public static @Nullable KeyStroke lookupAndOverride(Action action, String key) {
         KeyStroke def = (KeyStroke) action.getValue(Action.ACCELERATOR_KEY);
         KeyStroke found = get(key, def);
-        action.putValue(Action.ACCELERATOR_KEY, found);
+        if (found != null) {
+            action.putValue(Action.ACCELERATOR_KEY, found);
+        }
         registerAction(action);
         return found;
     }

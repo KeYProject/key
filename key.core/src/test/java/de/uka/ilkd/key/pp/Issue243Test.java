@@ -29,7 +29,7 @@ class Issue243Test {
         Services services = TacletForTests.services().copy(false);
         KeyIO io = new KeyIO(services, services.getNamespaces());
 
-        Sequent seq = io.load("""
+        KeyIO.Loader loader = io.load("""
                 \\problem { ==> true, false }
                 """);
         Sequent seq = Objects.requireNonNull(loader.loadCompleteProblem().getProblem(),

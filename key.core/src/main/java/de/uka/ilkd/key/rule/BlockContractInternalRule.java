@@ -303,7 +303,8 @@ public class BlockContractInternalRule extends AbstractBlockContractRule {
 
         // If we are using internal rules, we can apply the respective loop contract directly,
         // without first applying this block contract.
-        return !contracts.isEmpty() && contracts.stream().allMatch(c -> c.toLoopContract() == null);
+        return contracts != null && !contracts.isEmpty()
+                && contracts.stream().allMatch(c -> c.toLoopContract() == null);
     }
 
     /**

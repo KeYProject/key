@@ -175,18 +175,20 @@ public class StrategySettings extends AbstractSettings {
      */
     // Legacy Properties-based Settings API: kept for loading .key/.props settings sections.
     public void writeSettings(Properties props) {
-        if (getStrategy() == null) {
+        Name strategy = getStrategy();
+        if (strategy == null) {
             // It would be better to return the name of the default factory defined by the profile
             // used by the proof
             // in which this strategy settings is used or just not to save the strategy because it
             // is
             // not defined.
-            setStrategy(JavaCardDLStrategyFactory.NAME);
+            strategy = JavaCardDLStrategyFactory.NAME;
+            setStrategy(strategy);
         }
         if (maxSteps < 0) {
             setMaxSteps(DEFAULT_MAX_STEPS);
         }
-        props.setProperty("[" + CATEGORY + "]" + STRATEGY_KEY, getStrategy().toString());
+        props.setProperty("[" + CATEGORY + "]" + STRATEGY_KEY, strategy.toString());
         props.setProperty("[" + CATEGORY + "]" + STEPS_KEY, String.valueOf(getMaxSteps()));
         props.setProperty("[" + CATEGORY + "]" + TIMEOUT_KEY, String.valueOf(getTimeout()));
         strategyProperties.write(props);
@@ -194,8 +196,11 @@ public class StrategySettings extends AbstractSettings {
 
     @Override
     public void readSettings(Configuration props) {
-        props = props.getSection(CATEGORY);
-        if (props == null) {
+        // getSection may return null when the "Strategy" section is absent; assign the parameter
+        // only after the null check, since the parameter itself must stay non-null.
+        @Nullable
+        Configuration section = props.getSection(CATEGORY);
+        if (section == null) {
             return;
         }
 
@@ -205,7 +210,8 @@ public class StrategySettings extends AbstractSettings {
             LOGGER.debug("StrategySettings: failure while converting the string "
                 + "with the allowed steps of heuristics applications to int."
                 + "Use default value 1000 instead."
-                + "\nThe String that has been tried to convert was {}", props.get(STEPS_KEY));
+                + "\nThe String that has been tried to convert was {}",
+                String.valueOf(props.get(STEPS_KEY)));
         }
 
         try {
@@ -213,7 +219,8 @@ public class StrategySettings extends AbstractSettings {
         } catch (NumberFormatException | NullPointerException e) {
             LOGGER.debug("StrategySettings: failure while converting the string "
                 + "with rule application timeout. "
-                + "\nThe String that has been tried to convert was {}", props.get(TIMEOUT_KEY));
+                + "\nThe String that has been tried to convert was {}",
+                String.valueOf(props.get(TIMEOUT_KEY)));
         }
 
         // set active strategy
@@ -228,14 +235,16 @@ public class StrategySettings extends AbstractSettings {
     @Override
     public void writeSettings(Configuration props) {
         props = props.getOrCreateSection(CATEGORY);
-        if (getStrategy() == null) {
-            setStrategy(JavaCardDLStrategyFactory.NAME);
+        Name strategy = getStrategy();
+        if (strategy == null) {
+            strategy = JavaCardDLStrategyFactory.NAME;
+            setStrategy(strategy);
         }
         if (maxSteps < 0) {
             setMaxSteps(DEFAULT_MAX_STEPS);
         }
 
-        props.set(STRATEGY_KEY, getStrategy().toString());
+        props.set(STRATEGY_KEY, strategy.toString());
         props.set(STEPS_KEY, getMaxSteps());
         props.set(TIMEOUT_KEY, getTimeout());
 

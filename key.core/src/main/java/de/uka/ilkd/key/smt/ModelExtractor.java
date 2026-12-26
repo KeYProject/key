@@ -678,7 +678,7 @@ public class ModelExtractor {
     private @Nullable ProblemTypeInformation types;
     private final Map<String, Sort> objectSorts;
 
-    private List<Query> queries;
+    private List<Query> queries = new LinkedList<>();
     private int currentQuery;
     private int intBound;
 
@@ -879,11 +879,12 @@ public class ModelExtractor {
 
         for (Heap h : model.getHeaps()) {
             for (ObjectVal ov : h.getObjects()) {
-                if (ov.getSort() == null) {
+                final Sort sort = ov.getSort();
+                if (sort == null) {
                     continue;
                 }
 
-                String sortName = ov.getSort().name().toString();
+                String sortName = sort.name().toString();
                 if (!sortName.endsWith("[]")) {
                     continue;
                 }

@@ -48,13 +48,11 @@ public class CheckedUserInput extends JPanel {
 
     }
 
+    private @Nullable TrafficLight trafficLight;
+    private @Nullable JTextPane inputFieldForFormula;
+    private @Nullable ClickableMessageBox infoBox;
 
-    private TrafficLight trafficLight;
-    private JTextPane inputFieldForFormula;
-    private ClickableMessageBox infoBox;
-
-    private JScrollPane detailScrollPane;
-
+    private @Nullable JScrollPane detailScrollPane;
 
     private CheckedUserInputInspector inspector;
     private final List<CheckedUserInputListener> listeners =
@@ -145,8 +143,8 @@ public class CheckedUserInput extends JPanel {
 
     private JTextPane getInputFieldForFormula() {
         if (inputFieldForFormula == null) {
-            inputFieldForFormula = new JTextPane();
-            inputFieldForFormula.getDocument().addDocumentListener(new DocumentListener() {
+            JTextPane pane = new JTextPane();
+            pane.getDocument().addDocumentListener(new DocumentListener() {
 
                 @Override
                 public void removeUpdate(DocumentEvent e) {
@@ -171,7 +169,7 @@ public class CheckedUserInput extends JPanel {
     }
 
     private void checkInput() {
-        String text = inputFieldForFormula.getText();
+        String text = getInputFieldForFormula().getText();
         String result = inspector.check(text);
         setValid(result);
         for (CheckedUserInputListener listener : listeners) {
@@ -207,8 +205,9 @@ public class CheckedUserInput extends JPanel {
 
     }
 
-    public static String showAsDialog(String title, String description, final String helpText,
-            String defaultInput, CheckedUserInputInspector inspector, boolean showInformation
+    public static @Nullable String showAsDialog(String title, @Nullable String description,
+            @Nullable String helpText, String defaultInput, CheckedUserInputInspector inspector,
+            boolean showInformation
 
     ) {
         CheckedUserInput userInput = new CheckedUserInput(inspector, showInformation);

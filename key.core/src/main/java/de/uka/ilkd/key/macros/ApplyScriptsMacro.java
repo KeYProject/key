@@ -158,13 +158,21 @@ public class ApplyScriptsMacro extends AbstractProofMacro {
         }
     }
 
-    private static JmlAssert getJmlAssert(Node node) {
-        if (node == null || node.parent() == null) {
+    private static @Nullable JmlAssert getJmlAssert(@Nullable Node node) {
+        if (node == null) {
             return null;
         }
-        RuleApp ruleApp = node.parent().getAppliedRuleApp();
+        final Node parent = node.parent();
+        if (parent == null) {
+            return null;
+        }
+        RuleApp ruleApp = parent.getAppliedRuleApp();
         if (ruleApp instanceof JmlAssertBuiltInRuleApp) {
-            JTerm target = (JTerm) ruleApp.posInOccurrence().subTerm();
+            PosInOccurrence pos = ruleApp.posInOccurrence();
+            if (pos == null) {
+                return null;
+            }
+            JTerm target = (JTerm) pos.subTerm();
             if (target.op() instanceof UpdateApplication) {
                 target = UpdateApplication.getTarget(target);
             }

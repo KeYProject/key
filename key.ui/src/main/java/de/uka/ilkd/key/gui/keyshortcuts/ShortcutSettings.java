@@ -69,11 +69,19 @@ public class ShortcutSettings extends SimpleSettingsPanel implements SettingsPro
             p.keySet().stream().sorted().map(Object::toString).collect(Collectors.toList());
 
         // for the view, we hide "pressed" to increase readability
-        List<String> shortcuts = actionNames.stream().map(p::getProperty)
-                .map(s -> s.replace("pressed ", "")).collect(Collectors.toList());
+        List<String> shortcuts = actionNames.stream().map(p::getProperty).map(s -> {
+            if (s == null) {
+                // every stored key has a non-empty shortcut
+                throw new NullPointerException("No shortcut available.");
+            }
+            return s.replace("pressed ", "");
+        }).collect(Collectors.toList());
 
-        List<Action> actions =
-            actionNames.stream().map(KeyStrokeManager::findAction).collect(Collectors.toList());
+        // findAction may return null (unregistered action); the table model tolerates it
+        List<@Nullable Action> actions = new ArrayList<>(actionNames.size());
+        for (String actionName : actionNames) {
+            actions.add(KeyStrokeManager.findAction(actionName));
+        }
 
         modelShortcuts = new ShortcutsTableModel(actionNames, shortcuts, actions);
         tblShortcuts.setModel(modelShortcuts);

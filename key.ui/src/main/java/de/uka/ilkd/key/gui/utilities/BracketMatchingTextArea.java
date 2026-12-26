@@ -83,13 +83,12 @@ public class BracketMatchingTextArea extends JTextArea implements CaretListener 
     /**
      * The highlighter stores the highlights in an object which is used to denote the highlighting.
      */
-    private Object theSameParensHighlight;
+    private Object theSameParensHighlight = new Object();
 
     /**
      * The highlighter stores the highlights in an object which is used to denote the highlighting.
      */
-    private Object theDiffParensHighlight;
-
+    private Object theDiffParensHighlight = new Object();
 
     /**
      * Constructs a new TextArea. A default model is set, the initial string is null, and

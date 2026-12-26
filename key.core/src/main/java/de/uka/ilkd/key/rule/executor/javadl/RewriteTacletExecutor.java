@@ -84,8 +84,12 @@ public class RewriteTacletExecutor extends FindTacletExecutor {
 
         JTerm formula = replace(term, rwTemplate, termLabelState, new TacletLabelHint(rwTemplate),
             posOfFind, posOfFind.posInTerm(), 0, matchCond, term.sort(), goal, services, ruleApp);
-        formula = TermLabelManager.refactorSequentFormula(termLabelState, services, formula,
-            posOfFind, taclet, goal, null, rwTemplate);
+        // The hint argument is deliberately absent; the label refactoring is fully determined by
+        // the taclet term passed as last argument.
+        @SuppressWarnings("NullAway")
+        final JTerm refactoredFormula = TermLabelManager.refactorSequentFormula(termLabelState,
+            services, formula, posOfFind, taclet, goal, null, rwTemplate);
+        formula = refactoredFormula;
         if (term == formula) {
             return posOfFind.sequentFormula();
         } else {

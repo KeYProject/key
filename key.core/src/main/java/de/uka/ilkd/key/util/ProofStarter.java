@@ -288,7 +288,7 @@ public class ProofStarter {
 
         // It is important that OSS is refreshed AFTER the strategy has been
         // set!
-        OneStepSimplifier.refreshOSS(proof);
+        OneStepSimplifier.refreshOSS(proofNonNull);
 
         var goalChooser = java.util.Objects.requireNonNull(profile)
                 .<Goal>getSelectedGoalChooserBuilder().create();
@@ -298,14 +298,14 @@ public class ProofStarter {
             prover.addProverTaskObserver(ptl);
         }
         if (autoSaver != null) {
-            autoSaver.setProof(proof);
+            autoSaver.setProof(proofNonNull);
             prover.addProverTaskObserver(autoSaver);
         }
 
         ProofSearchInformation<Goal> result;
 
-        result = prover.start(proof, goals, maxSteps, timeout,
-            strategy.isStopAtFirstNonCloseableGoal());
+        result = prover.start(proofNonNull, goals, maxSteps, timeout,
+            activeStrategy.isStopAtFirstNonCloseableGoal());
 
         if (result.isError()) {
             throw new RuntimeException(
@@ -318,7 +318,7 @@ public class ProofStarter {
         }
         if (autoSaver != null) {
             prover.removeProverTaskObserver(autoSaver);
-            autoSaver.setProof(null);
+            releaseAutoSaver();
         }
 
         return result;

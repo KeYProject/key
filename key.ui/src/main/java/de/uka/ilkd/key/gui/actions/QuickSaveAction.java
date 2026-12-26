@@ -63,7 +63,10 @@ public final class QuickSaveAction extends MainWindowAction {
     public static void quickSave(MainWindow mainWindow) {
         if (mainWindow.getMediator().ensureProofLoaded()) {
             final String filename = QUICK_SAVE_PATH;
-            final Proof proof = mainWindow.getMediator().getSelectedProof();
+            Proof proof = mainWindow.getMediator().getSelectedProof();
+            if (proof == null) {
+                throw new NullPointerException("No proof selected for quick save.");
+            }
 
             String status = new ProofSaver(proof, filename, KeYConstants.INTERNAL_VERSION).save();
 

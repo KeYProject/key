@@ -49,7 +49,18 @@ public class ZipFileCollection implements FileCollection, AutoCloseable {
     }
 
 
-    public Walker createWalker(String[] extensions) throws IOException {
+    /**
+     * {@inheritDoc}
+     * <p>
+     * In contrast to the interface contract, {@code null} (meaning "all files") is not supported
+     * by this implementation and results in a {@link NullPointerException}; the walker always
+     * filters on the given extensions.
+     */
+    @Override
+    public Walker createWalker(@Nullable String[] extensions) throws IOException {
+        if (extensions == null) {
+            throw new NullPointerException("extensions");
+        }
         return new Walker(extensions);
     }
 
@@ -79,7 +90,8 @@ public class ZipFileCollection implements FileCollection, AutoCloseable {
         }
 
         public InputStream openCurrent() throws IOException {
-            if (currentEntry == null) {
+            final ZipEntry entry = currentEntry;
+            if (entry == null) {
                 throw new NoSuchElementException();
             } else {
                 return zipFile.getInputStream(currentEntry);

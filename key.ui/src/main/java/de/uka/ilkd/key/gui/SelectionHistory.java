@@ -50,7 +50,9 @@ public class SelectionHistory implements KeYSelectionListener, ProofDisposedList
      * This deque stores possibly {@code null} selections (a weakly referenced node may have
      * been collected), hence the {@code @Nullable} element type.
      */
-    private final Deque<Node> selectionHistoryForward = new ArrayDeque<>();
+    // a LinkedList, because the annotated JDK's ArrayDeque rejects null elements
+    private final Deque<@Nullable Node> selectionHistoryForward =
+        new LinkedList<@Nullable Node>();
 
     /**
      * Listeners watching this object for changes.
@@ -174,7 +176,12 @@ public class SelectionHistory implements KeYSelectionListener, ProofDisposedList
             fireChangeEvent();
             return;
         }
-        Node last = selectedNodes.peekLast().get();
+        WeakReference<Node> lastRef = selectedNodes.peekLast();
+        if (lastRef == null) {
+            // the history is non-empty here
+            throw new NullPointerException("No previous selection available.");
+        }
+        Node last = lastRef.get();
         Node now = e.getSource().getSelectedNode();
         if (last != now) {
             selectedNodes.add(new WeakReference<>(now));
@@ -210,7 +217,7 @@ public class SelectionHistory implements KeYSelectionListener, ProofDisposedList
     public void proofDisposed(ProofDisposedEvent e) {
         monitoredProofs.remove(e.getSource());
         // clean up forward history
-        selectionHistoryForward.removeIf(x -> x.proof().isDisposed());
+        selectionHistoryForward.removeIf(x -> x != null && x.proof().isDisposed());
         fireChangeEvent();
     }
 }

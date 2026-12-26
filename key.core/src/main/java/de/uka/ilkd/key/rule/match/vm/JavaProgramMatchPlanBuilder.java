@@ -494,21 +494,22 @@ public final class JavaProgramMatchPlanBuilder {
             }
 
             // step 2: match and record the execution context
-            matchCond = matchInnerExecutionContext(matchCond, services, lastExecutionContext,
-                prefix, ecMatch, src);
-            if (matchCond == null) {
+            final MatchConditions matchedContext = matchInnerExecutionContext(matchCond,
+                services, lastExecutionContext, prefix, ecMatch, src);
+            if (matchedContext == null) {
                 return null;
             }
 
             // step 3: match the active statements
             final ProgramChildCursor newSource = new ProgramChildCursor(activeParent, start);
-            matchCond = matchActiveStatements(newSource, matchCond, services, activeSequence);
-            if (matchCond == null) {
+            final MatchConditions matchedStatements =
+                matchActiveStatements(newSource, matchedContext, services, activeSequence);
+            if (matchedStatements == null) {
                 return null;
             }
 
             // step 4: record the prefix-end and suffix-start positions
-            return makeContextInfoComplete(matchCond, newSource, prefix, pos, relPos, src,
+            return makeContextInfoComplete(matchedStatements, newSource, prefix, pos, relPos, src,
                 services);
         }
 
@@ -526,21 +527,25 @@ public final class JavaProgramMatchPlanBuilder {
                 @Nullable MatchProgram ecMatch, ProgramElement src) {
             ExecutionContext innerContext = lastExecutionContext;
             if (innerContext == null) {
-                if (prefix != null && prefix.getInnerMostMethodFrame() != null) {
-                    innerContext = (ExecutionContext) prefix.getInnerMostMethodFrame()
-                            .getExecutionContext();
-                } else {
-                    innerContext = services.getJavaInfo().getDefaultExecutionContext();
-                }
+                final MethodFrame frame = prefix == null ? null : prefix.getInnerMostMethodFrame();
+                innerContext = frame != null ? (ExecutionContext) frame.getExecutionContext()
+                        : services.getJavaInfo().getDefaultExecutionContext();
             }
+            final MatchConditions matchedContext;
             if (ecMatch != null) {
-                matchCond = (MatchConditions) ecMatch.match(innerContext, matchCond, services);
-                if (matchCond == null) {
+                matchedContext = (MatchConditions) ecMatch.match(innerContext, matchCond, services);
+                if (matchedContext == null) {
                     return null;
                 }
             }
-            return matchCond.setInstantiations(
-                matchCond.getInstantiations().add(null, null, innerContext, src, services));
+            // The prefix-end and suffix-start positions are not known at this point; they are
+            // filled in by makeContextInfoComplete after the active statements have been matched.
+            @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+            // the instantiation slot for the context is filled in later, so absent values pass
+            // through as null here
+            final MatchConditions matchResult = matchedContext.setInstantiations(
+                matchedContext.getInstantiations().add(null, null, innerContext, src, services));
+            return matchResult;
         }
 
         /**

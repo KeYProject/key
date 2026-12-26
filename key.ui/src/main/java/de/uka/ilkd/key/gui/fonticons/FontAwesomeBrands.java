@@ -132,8 +132,14 @@ public enum FontAwesomeBrands implements IconFont {
     @Override
     public Font getFont() throws IOException, FontFormatException {
         if (font == null) {
-            font = Font.createFont(Font.TRUETYPE_FONT,
-                getClass().getResourceAsStream("/fonts/Font Awesome 6 Brands-Regular-400.otf"));
+            InputStream stream =
+                getClass().getResourceAsStream("/fonts/Font Awesome 6 Brands-Regular-400.otf");
+            if (stream == null) {
+                // the font is bundled with the application
+                throw new NullPointerException(
+                    "Missing font resource /fonts/Font Awesome 6 Brands-Regular-400.otf");
+            }
+            font = Font.createFont(Font.TRUETYPE_FONT, stream);
         }
         return font;
     }

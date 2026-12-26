@@ -281,7 +281,7 @@ public abstract class ParallelProverCore<Goal extends ProofGoal<Goal>> extends D
         try {
             Goal goal;
             while (!stopRequested.get() && (goal = scheduler.claimOrAwait()) != null) {
-                if (proof.isErroneous()) {
+                if (proofNonNull.isErroneous()) {
                     // An internal error occurred (e.g., an essential proof listener failed) on some
                     // worker:
                     // wind all workers down through the regular stop path (the claimed goal is

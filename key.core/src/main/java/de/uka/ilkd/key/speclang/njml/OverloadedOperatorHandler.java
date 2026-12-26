@@ -200,7 +200,7 @@ public class OverloadedOperatorHandler {
             if (leftTerm.sort() == ldtSequence.targetSort()
                     && rightTerm.sort() == ldtSequence.targetSort()) {
                 if (op == JMLOperator.ADD) {
-                    return new SLExpression(tb.seqConcat(left.getTerm(), right.getTerm()));
+                    return new SLExpression(tb.seqConcat(leftTerm, rightTerm));
                 }
             }
             return null;

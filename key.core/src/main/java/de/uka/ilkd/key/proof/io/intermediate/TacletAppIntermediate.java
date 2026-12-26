@@ -22,12 +22,12 @@ import org.jspecify.annotations.Nullable;
 @NullMarked
 public class TacletAppIntermediate extends AppIntermediate {
 
-    private String tacletName = null;
-    private Pair<Integer, PosInTerm> posInfo = null;
-    private List<String> insts = null;
-    private ImmutableList<String> ifSeqFormulaList = null;
-    private ImmutableList<String> ifDirectFormulaList = null;
-    private ImmutableList<Name> newNames = null;
+    private String tacletName;
+    private Pair<Integer, PosInTerm> posInfo;
+    private @Nullable List<String> insts = null;
+    private ImmutableList<String> ifSeqFormulaList;
+    private ImmutableList<String> ifDirectFormulaList;
+    private @Nullable ImmutableList<Name> newNames = null;
 
     /**
      * Constructs a new intermediate taclet application.

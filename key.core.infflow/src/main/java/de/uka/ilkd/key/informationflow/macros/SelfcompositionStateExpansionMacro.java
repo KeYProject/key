@@ -102,7 +102,22 @@ public class SelfcompositionStateExpansionMacro extends AbstractPropositionalExp
         final ProofOblInput poForProof =
             services.getSpecificationRepository().getProofOblInput(proof);
         return (poForProof instanceof AbstractInfFlowPO)
-                && super.canApplyTo(proof, goals, posInOcc);
+                && canApplyToSuper(proof, goals, posInOcc);
+    }
+
+
+    /**
+     * Deliberately forwards the position of the occurrence to the base
+     * implementation even when it is {@code null}: the base
+     * {@link StrategyProofMacro#canApplyTo} only consults the goals and never
+     * dereferences the position, so a {@code null} position must not change
+     * the applicability of this macro. The base signature is not
+     * nullness-annotated and cannot be widened from this module.
+     */
+    @SuppressWarnings("argument.type.incompatible")
+    private boolean canApplyToSuper(Proof proof, ImmutableList<Goal> goals,
+            @Nullable PosInOccurrence posInOcc) {
+        return super.canApplyTo(proof, goals, posInOcc);
     }
 
     @Override

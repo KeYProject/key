@@ -214,7 +214,7 @@ public class EditSourceFileAction extends KeyAction {
 
     private static @Nullable Path tryGetFile(@Nullable URI sourceURL) {
         Path sourceFile = null;
-        if (sourceURL != null && sourceURL.getScheme().equals("file")) {
+        if (sourceURL != null && "file".equals(sourceURL.getScheme())) {
             sourceFile = Paths.get(sourceURL);
         }
         return sourceFile;

@@ -199,9 +199,10 @@ public final class GenericSortInstantiations {
 
     public Sort getRealSort(Sort p_s, Services services) {
         if (p_s instanceof GenericSort gs) {
-            p_s = getInstantiation(gs);
-            if (p_s == null) {
-                throw new GenericSortException("Generic sort is not yet instantiated", null);
+            @Nullable
+            Sort instantiation = getInstantiation(gs);
+            if (instantiation == null) {
+                throw new GenericSortException("Generic sort is not yet instantiated");
             }
         } else if (p_s instanceof ParametricSortInstance psi && psi.containsGenericSort()) {
             ImmutableList<GenericArgument> args = ImmutableList.nil();
@@ -209,13 +210,13 @@ public final class GenericSortInstantiations {
                 GenericArgument oa = psi.getArgs().get(i);
                 Sort realSort = getRealSort(oa.sort(), services);
                 if (realSort == null) {
-                    throw new GenericSortException("Generic sort is not yet instantiated", null);
+                    throw new GenericSortException("Generic sort is not yet instantiated");
                 }
                 args = args.prepend(new GenericArgument(realSort));
             }
             var inst = ParametricSortInstance.get(psi.getBase(), args, services);
             if (inst.containsGenericSort())
-                throw new GenericSortException("Generic sort is not yet instantiated", null);
+                throw new GenericSortException("Generic sort is not yet instantiated");
             p_s = inst;
         }
 

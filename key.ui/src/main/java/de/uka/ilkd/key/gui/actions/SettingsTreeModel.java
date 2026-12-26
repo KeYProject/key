@@ -118,7 +118,7 @@ public class SettingsTreeModel extends DefaultTreeModel {
         var names = value.keys().stream().sorted().toList();
 
         for (String name : names) {
-            var v = value.get(name);
+            Object v = value.get(name);
 
             if (v instanceof Collection || v instanceof Map || v instanceof Configuration) {
                 // {@code instanceof} implies non-null {@code v}, refining it for the recursion.
@@ -133,6 +133,10 @@ public class SettingsTreeModel extends DefaultTreeModel {
 
     private void configurationTable(DefaultMutableTreeNode parent, Collection<?> values) {
         for (var value : values) {
+            if (value == null) {
+                // the settings tree never contains null entries
+                throw new NullPointerException("No configuration entry available.");
+            }
             configurationTable(parent, value);
         }
     }

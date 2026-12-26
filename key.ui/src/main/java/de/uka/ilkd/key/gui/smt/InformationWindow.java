@@ -98,11 +98,12 @@ public class InformationWindow extends JDialog {
         if (solver.getType() != SolverTypes.Z3_CE_SOLVER) {
             return;
         }
-        if (solver.getSocket().getQuery() == null) {
+        var query = solver.getSocket().getQuery();
+        if (query == null) {
             return;
         }
 
-        Model m = solver.getSocket().getQuery().getModel();
+        Model m = query.getModel();
         this.model = m;
         this.setTitle("Counterexample " + this.getTitle());
         getTabbedPane().addTab("Counterexample", createModelTab());

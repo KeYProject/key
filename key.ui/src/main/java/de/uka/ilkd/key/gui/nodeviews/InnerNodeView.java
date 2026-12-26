@@ -90,9 +90,13 @@ public final class InnerNodeView extends SequentView implements ProofDisposedLis
 
         filter = new IdentitySequentPrintFilter();
         getFilter().setSequent(sequent);
-        setLogicPrinter(
-            SequentViewLogicPrinter.positionPrinter(mainWindow.getMediator().getNotationInfo(),
-                mainWindow.getMediator().getServices(), getVisibleTermLabels()));
+        Services services = mainWindow.getMediator().getServices();
+        if (services == null) {
+            // the mediator of a displayed proof always provides services
+            throw new NullPointerException("No services available.");
+        }
+        setLogicPrinter(SequentViewLogicPrinter.positionPrinter(
+            mainWindow.getMediator().getNotationInfo(), services, getVisibleTermLabels()));
         setSelectionColor(SELECTION_COLOR.get());
         setBackground(INACTIVE_BACKGROUND_COLOR);
     }
@@ -109,8 +113,9 @@ public final class InnerNodeView extends SequentView implements ProofDisposedLis
             // This seems to make cause the find one to be painted
             // over the if one.
 
-            if (app.posInOccurrence() != null) {
-                highlightPos(app.posInOccurrence(), RULEAPP_HIGHLIGHTER);
+            PosInOccurrence pos = app.posInOccurrence();
+            if (pos != null) {
+                highlightPos(pos, RULEAPP_HIGHLIGHTER);
             }
 
             if (app instanceof TacletApp tacletApp) {
@@ -153,9 +158,14 @@ public final class InnerNodeView extends SequentView implements ProofDisposedLis
              * For the moment, we do not store all formulas as ifInstantiations, since that would
              * clutter saved proofs very much.
              */
-            for (int i = 0; i < node.sequent().size(); i++) {
+            Node sequentNode = node;
+            if (sequentNode == null) {
+                // the node of this view is disposed together with the proof
+                throw new NullPointerException("No node of the inner node view.");
+            }
+            for (int i = 0; i < sequentNode.sequent().size(); i++) {
                 PosInOccurrence pio =
-                    PosInOccurrence.findInSequent(node.sequent(),
+                    PosInOccurrence.findInSequent(sequentNode.sequent(),
                         i + 1,
                         PosInTerm.getTopLevel());
                 highlightPos(pio, IF_FORMULA_HIGHLIGHTER);
@@ -242,8 +252,18 @@ public final class InnerNodeView extends SequentView implements ProofDisposedLis
         removeMouseListener(listener);
 
         setLineWidth(computeLineWidth());
-        updateSequent(node);
-        posTable = getInitialPositionTable();
+        Node sequentNode = node;
+        if (sequentNode == null) {
+            // the view is only printed while its node is still live
+            throw new NullPointerException("No node of the inner node view.");
+        }
+        updateSequent(sequentNode);
+        InitialPositionTable table = getInitialPositionTable();
+        if (table == null) {
+            // the position table is built for the printer set in the constructor
+            throw new NullPointerException("No initial position table.");
+        }
+        posTable = table;
 
         if (ruleApp != null) {
             highlightRuleAppPosition(ruleApp);

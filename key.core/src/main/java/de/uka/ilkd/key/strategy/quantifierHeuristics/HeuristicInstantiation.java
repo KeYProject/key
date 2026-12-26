@@ -98,15 +98,16 @@ public class HeuristicInstantiation implements TermGenerator {
         }
 
         private void findNextInst() {
-            while (nextInst == null && instances.hasNext()) {
-                nextInst = instances.next();
-                if (!nextInst.sort().extendsTrans(quantifiedVarSort)) {
-                    if (!quantifiedVarSort.extendsTrans(nextInst.sort())) {
-                        nextInst = null;
+            var candidate = nextInst;
+            while (candidate == null && instances.hasNext()) {
+                candidate = instances.next();
+                if (!candidate.sort().extendsTrans(quantifiedVarSort)) {
+                    if (!quantifiedVarSort.extendsTrans(candidate.sort())) {
+                        candidate = null;
                         continue;
                     }
-                    nextInst = services.getTermBuilder().func(quantifiedVarSortCast,
-                        (JTerm) nextInst);
+                    candidate = services.getTermBuilder().func(quantifiedVarSortCast,
+                        (JTerm) candidate);
                 }
             }
         }

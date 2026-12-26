@@ -236,7 +236,8 @@ public class ArrayDeclaration extends TypeDeclaration implements ArrayType {
 
 
     public String getAlternativeNameRepresentation() {
-        if (altNameRepresentation == null) {
+        String result = altNameRepresentation;
+        if (result == null) {
             final StringBuilder alt = new StringBuilder();
             final Type baseType = Objects.requireNonNull(
                 Objects.requireNonNull(this.baseType.getKeYJavaType(),
@@ -254,9 +255,10 @@ public class ArrayDeclaration extends TypeDeclaration implements ArrayType {
                 }
             }
             alt.append("[]");
-            altNameRepresentation = alt.toString();
+            result = alt.toString();
+            altNameRepresentation = result;
         }
-        return altNameRepresentation;
+        return result;
     }
 
 

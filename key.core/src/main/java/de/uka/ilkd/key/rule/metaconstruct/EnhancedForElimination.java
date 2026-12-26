@@ -304,7 +304,7 @@ public class EnhancedForElimination extends ProgramTransformer {
 
         // Iterator itVar = expression.iterator();
         final Statement itinit = KeYJavaASTFactory.declareMethodCall(iteratorType, iteratorVariable,
-            new ParenthesizedExpression(enhancedFor.getGuardExpression()), ITERATOR_METHOD_NAME);
+            new ParenthesizedExpression(iterableExpr), ITERATOR_METHOD_NAME);
 
         // create the method call itVar.hasNext();
         final Expression itGuard =

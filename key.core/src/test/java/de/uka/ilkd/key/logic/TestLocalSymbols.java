@@ -194,8 +194,7 @@ public class TestLocalSymbols {
             return KeYEnvironment.load(JavaProfile.getDefaultInstance(),
                 proofFile, null, null, null, true);
         } catch (ProblemLoaderException e) {
-            Assertions.fail("Proof could not be loaded.");
-            return null;
+            throw new IllegalStateException("Proof could not be loaded.", e);
         }
     }
 }

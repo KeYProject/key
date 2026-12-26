@@ -525,8 +525,7 @@ public final class UseDependencyContractRule implements BuiltInRule, ComplexJust
 
         final boolean twoState = target.getStateCount() == 2;
         final int obsHeapCount = target.getHeapCount(services);
-        Map<LocationVariable, JTerm> atPres =
-            twoState ? new LinkedHashMap<>() : null;
+        final Map<LocationVariable, JTerm> atPres = new LinkedHashMap<>();
         Map<LocationVariable, JTerm> heapTerms = new LinkedHashMap<>();
         int i = 0;
         for (LocationVariable heap : heaps) {

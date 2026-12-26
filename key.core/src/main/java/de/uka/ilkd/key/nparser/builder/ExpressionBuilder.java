@@ -424,7 +424,8 @@ public class ExpressionBuilder extends DefaultBuilder {
         }
         Function op = ldt.getFunctionFor(opname, services);
         if (op == null) {
-            semanticError(ctx, "Could not find function symbol '%s' for sort '%s'.", opname, sort);
+            return semanticError(ctx, "Could not find function symbol '%s' for sort '%s'.",
+                opname, sort);
         }
         // point a sort mismatch at the operand (errorCtx), not the whole expression
         return binaryTerm(ctx, errorCtx, op, last, cur);
@@ -491,8 +492,8 @@ public class ExpressionBuilder extends DefaultBuilder {
             var opName = ctx.op.get(i).getType() == JavaKeYLexer.PERCENT ? "mod" : "div";
             Function op = ldt.getFunctionFor(opName, services);
             if (op == null) {
-                semanticError(ctx, "Could not find function symbol '%s' for sort '%s'.", opName,
-                    sort);
+                return semanticError(ctx, "Could not find function symbol '%s' for sort '%s'.",
+                    opName, sort);
             }
             term = binaryTerm(ctx, ctx.b.get(i), op, term, termL.get(i));
         }
@@ -659,7 +660,8 @@ public class ExpressionBuilder extends DefaultBuilder {
         }
         if (head != null && ss != null) {
             // A sequent with only head in the antecedent.
-            var ant = ImmutableList.singleton(new SequentFormula(head));
+            ImmutableList<SequentFormula> ant = ImmutableList.nil();
+            ant = ant.prepend(new SequentFormula(head));
             return JavaDLSequentKit.createSequent(ant, ss);
         }
         if (head != null && s != null) {
@@ -872,7 +874,7 @@ public class ExpressionBuilder extends DefaultBuilder {
      */
     private static @Nullable String unresolvedSymbolName(Throwable inner) {
         var m = java.util.regex.Pattern.compile("Unsolved symbol\\s*:\\s*([A-Za-z_$][\\w$.]*)")
-                .matcher(ExceptionTools.getMessage(inner));
+                .matcher(message);
         return m.find() ? m.group(1) : null;
     }
 
@@ -898,7 +900,7 @@ public class ExpressionBuilder extends DefaultBuilder {
         String id = visitSimple_ident(ctx.simple_ident());
         TermTransformer v = AbstractTermTransformer.name2metaop(id);
         if (v == null) {
-            semanticError(ctx, "Unknown metaoperator: " + id);
+            return semanticError(ctx, "Unknown metaoperator: " + id);
         }
         return v;
     }
@@ -989,7 +991,7 @@ public class ExpressionBuilder extends DefaultBuilder {
         } else {
             final KeYJavaType prefixKJT = javaInfo.getKeYJavaType(prefixSort);
             if (prefixKJT == null) {
-                semanticError(null,
+                return semanticError(null,
                     "Could not find type '" + prefixSort + "'. Maybe mispelled or "
                         + "you use an array or object type in a .key-file with missing "
                         + "\\javaSource section.");
@@ -1066,7 +1068,7 @@ public class ExpressionBuilder extends DefaultBuilder {
         Sort s = accept(ctx.sortId());
         // Sort objectSort = getServices().getJavaInfo().objectSort();
         if (s == null) {
-            semanticError(ctx, "Tried to cast to unknown type.");
+            return semanticError(ctx, "Tried to cast to unknown type.");
         } /*
            * else if (objectSort != null && !s.extendsTrans(objectSort)
            * && result.sort().extendsTrans(objectSort)) {
@@ -1296,7 +1298,7 @@ public class ExpressionBuilder extends DefaultBuilder {
             "an abbreviation map must be installed");
         JTerm a = map.getTerm(sc);
         if (a == null) {
-            throwEx(new NotDeclException("abbreviation", sc));
+            return throwEx(new NotDeclException("abbreviation", sc));
         }
         return a;
     }
@@ -1334,7 +1336,8 @@ public class ExpressionBuilder extends DefaultBuilder {
         JTerm elseT = accept(ctx.elseT);
         ImmutableList<QuantifiableVariable> exVarsArray = ImmutableList.fromList(exVars);
         JTerm result = getTermFactory().createTerm(IfExThenElse.IF_EX_THEN_ELSE,
-            new JTerm[] { condF, thenT, elseT }, exVarsArray, null);
+            new JTerm[] { condF, thenT, elseT }, exVarsArray,
+            ImmutableList.asArray());
         unbindVars(orig);
         return result;
     }
@@ -1455,7 +1458,7 @@ public class ExpressionBuilder extends DefaultBuilder {
             doLookup(new Name(ctx.id.getText()), variables());
 
         if (result == null) {
-            semanticError(ctx, "There is no schema variable or variable named " + id);
+            return semanticError(ctx, "There is no schema variable or variable named " + id);
         }
 
         return result;
@@ -1698,7 +1701,8 @@ public class ExpressionBuilder extends DefaultBuilder {
                     if (current == null) {
                         final Sort sort = lookupSort(className);
                         if (sort == null) {
-                            semanticError(ctx, "Could not find matching sort for " + className);
+                            return semanticError(ctx,
+                                "Could not find matching sort for " + className);
                         }
                         kjt = getServices().getJavaInfo().getKeYJavaType(sort);
                         if (kjt == null) {
@@ -1820,7 +1824,8 @@ public class ExpressionBuilder extends DefaultBuilder {
                 if (current == null) {
                     final Sort sort = lookupSort(classRef);
                     if (sort == null) {
-                        semanticError(ctxSuffix, "Could not find matching sort for %s", classRef);
+                        return semanticError(ctxSuffix, "Could not find matching sort for %s",
+                            classRef);
                     }
                     KeYJavaType kjt = getServices().getJavaInfo().getKeYJavaType(sort);
                     if (kjt == null) {
@@ -1914,7 +1919,9 @@ public class ExpressionBuilder extends DefaultBuilder {
             current = termForParsedVariable((ParsableVariable) op, ctx);
         } else {
             if (boundVars == null) {
-                JTerm[] finalArgs = args;
+                // main treats a missing argument list as a zero-arity call:
+                // TermFactory.createSubtermArray maps null to NO_SUBTERMS
+                JTerm[] finalArgs = args != null ? args : new JTerm[0];
                 current = capsulateTf(ctx, () -> getTermFactory().createTerm(finalOp, finalArgs));
             } else {
                 // sanity check
@@ -1922,21 +1929,21 @@ public class ExpressionBuilder extends DefaultBuilder {
                 JTerm[] callArgs = Objects.requireNonNull(args, "a call needs argument terms");
                 for (int i = 0; i < callArgs.length; i++) {
                     if (i < op.arity() && !op.bindVarsAt(i)) {
-                        for (QuantifiableVariable qv : args[i].freeVars()) {
+                        for (QuantifiableVariable qv : callArgs[i].freeVars()) {
                             if (boundVars.contains(qv)) {
                                 semanticError(ctx,
                                     "Building function term " + op
                                         + " with bound variables failed: " + "Variable " + qv
-                                        + " must not occur free in subterm " + args[i]);
+                                        + " must not occur free in subterm " + callArgs[i]);
                             }
                         }
                     }
                 }
                 ImmutableList<QuantifiableVariable> finalBoundVars = boundVars;
                 // create term
-                JTerm[] finalArgs1 = args;
                 current = capsulateTf(ctx,
-                    () -> getTermFactory().createTerm(finalOp, finalArgs1, finalBoundVars, null));
+                    () -> getTermFactory().createTerm(finalOp, callArgs, finalBoundVars,
+                        ImmutableList.asArray()));
             }
         }
         current = handleAttributes(current, ctx.attribute());
@@ -2063,18 +2070,8 @@ public class ExpressionBuilder extends DefaultBuilder {
             return capsulateTf(ctx, () -> getTermFactory().createTerm(lv));
         } else if (v instanceof LocationVariable lv) {
             return capsulateTf(ctx, () -> getTermFactory().createTerm(lv));
-        } else {
-            if (v instanceof JOperatorSV sv) {
-                return capsulateTf(ctx, () -> getTermFactory().createTerm(sv));
-            } else {
-                String errorMessage = "";
-                if (false) {
-                    errorMessage += v + " is not a program, logic or schema variable";
-                } else {
-                    errorMessage += v + " is not a logic or program variable";
-                }
-                semanticError(null, errorMessage);
-            }
+        } else if (v instanceof JOperatorSV sv) {
+            return capsulateTf(ctx, () -> getTermFactory().createTerm(sv));
         }
         return null;
     }
@@ -2091,7 +2088,7 @@ public class ExpressionBuilder extends DefaultBuilder {
         } else {
             JModality.JavaModalityKind m = JModality.JavaModalityKind.getKind(opName);
             if (m == null) {
-                semanticError(null, "Unrecognised operator: " + opName);
+                return semanticError(null, "Unrecognised operator: " + opName);
             }
             modalityKinds = modalityKinds.add(m);
         }

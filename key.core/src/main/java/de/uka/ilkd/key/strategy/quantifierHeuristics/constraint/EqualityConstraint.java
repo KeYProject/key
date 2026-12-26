@@ -539,8 +539,13 @@ public class EqualityConstraint implements Constraint {
      *         modified. <code>Constraint.TOP</code> is always returned for ununifiable terms
      */
     private Constraint unifyHelp(JTerm t1, JTerm t2, boolean modifyThis, Services services) {
-        return unifyHelp(t1, t2, ImmutableList.nil(),
-            ImmutableList.nil(), null, modifyThis, services);
+        // nat may be null: a fresh name abstraction table is created on demand (see checkNat);
+        // the 7-argument helper's parameter is not nullable. Suppressed with a scoped key.
+        @SuppressWarnings({ "NullAway", "return.type.incompatible",
+            "argument.type.incompatible" })
+        final Constraint result = unifyHelp(t1, t2, ImmutableList.nil(), ImmutableList.nil(),
+            null, modifyThis, services);
+        return result;
     }
 
 

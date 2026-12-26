@@ -267,7 +267,11 @@ public class ProofDiffFrame extends JFrame {
             throw new IllegalArgumentException("There is no open proof!");
         }
 
-        Node node = findNode(proof.root(), no);
+        Node root = proof.root();
+        if (root == null) {
+            throw new IllegalArgumentException("The proof has no root node");
+        }
+        Node node = findNode(root, no);
         if (node == null) {
             throw new IllegalArgumentException(no + " is not a node in the proof");
         }
@@ -310,7 +314,11 @@ public class ProofDiffFrame extends JFrame {
             throw new IllegalArgumentException("There is no open proof!");
         }
 
-        Node node = findNode(proof.root(), nodeNumber);
+        Node root = proof.root();
+        if (root == null) {
+            throw new IllegalArgumentException("The proof has no root node");
+        }
+        Node node = findNode(root, nodeNumber);
 
         if (node == null) {
             throw new IllegalArgumentException(nodeNumber + " does not denote a valid node");

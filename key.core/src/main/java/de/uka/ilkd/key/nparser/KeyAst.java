@@ -147,7 +147,11 @@ public abstract class KeyAst<T extends ParserRuleContext> {
         /// tree.
         public Includes getIncludes(Path base) {
             IncludeFinder finder = new IncludeFinder(base);
-            accept(finder);
+            // The visitor result type is {@code Void}, which the generic {@code accept} result
+            // bound cannot express; the result is unused here, so the type inference difference
+            // is suppressed with a scoped key.
+            @SuppressWarnings("type.arguments.not.inferred")
+            final Object accepted = accept(finder);
             return finder.getIncludes();
         }
 
@@ -404,7 +408,10 @@ public abstract class KeyAst<T extends ParserRuleContext> {
          */
         public static @NonNull ScriptBlock asAst(@Nullable URI file,
                 JavaKeYParser.ProofScriptCodeBlockContext ctx) {
-            var loc = new Location(file, Position.fromToken(ctx.start));
+            // The position is meaningful even for in-memory scripts without a file URI;
+            // Location's fileUri tolerates null at runtime (cf. UNDEFINED and fromToken).
+            @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+            Location loc = new Location(file, Position.fromToken(ctx.start));
             final var proofScriptCommandContexts = ctx.proofScript().proofScriptCommand();
             final List<ScriptCommandAst> list =
                 proofScriptCommandContexts.stream()
@@ -415,9 +422,11 @@ public abstract class KeyAst<T extends ParserRuleContext> {
 
         private static @NonNull ScriptCommandAst asAst(@Nullable URI file,
                 JavaKeYParser.ProofScriptCommandContext it) {
-            var loc = new Location(file, Position.fromToken(it.start));
+            // See asAst(ProofScriptCodeBlockContext): the position is kept without a file URI.
+            @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+            Location loc = new Location(file, Position.fromToken(it.start));
             var nargs = new HashMap<String, Object>();
-            var pargs = new ArrayList<>();
+            List<Object> pargs = new ArrayList<>();
 
             if (it.proofScriptParameters() != null) {
                 for (var param : it.proofScriptParameters().proofScriptParameter()) {

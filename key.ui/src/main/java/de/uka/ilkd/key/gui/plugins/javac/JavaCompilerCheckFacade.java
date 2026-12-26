@@ -66,10 +66,20 @@ public class JavaCompilerCheckFacade {
             var settings = new JavacSettings();
             settings.readSettings(params);
 
+            String bootClassPathValue = params.getString("bootClassPath");
+            if (bootClassPathValue == null) {
+                // the calling process always provides the boot class path
+                throw new NullPointerException("No boot class path available.");
+            }
+            String javaPathValue = params.getString("javaPath");
+            if (javaPathValue == null) {
+                // the calling process always provides the java path
+                throw new NullPointerException("No java path available.");
+            }
             List<PositionedIssueString> result = check(
-                Paths.get(params.getString("bootClassPath")),
+                Paths.get(bootClassPathValue),
                 params.getStringList("classPath").stream().map(Paths::get).toList(),
-                Paths.get(params.getString("javaPath")), settings).get();
+                Paths.get(javaPathValue), settings).get();
 
             var out = new Configuration();
             out.set("messages",
@@ -80,9 +90,10 @@ public class JavaCompilerCheckFacade {
                         "line", it.location.getPosition().line(),
                         "column", it.location.getPosition().column(),
                         "additionalInfo", it.getAdditionalInfo());
-                    if (it.location.fileUri() != null) {
+                    final var fileUri = it.location.fileUri();
+                    if (fileUri != null) {
                         map = new TreeMap<>(map);
-                        map.put("fileUri", it.location.fileUri().toString());
+                        map.put("fileUri", fileUri.toString());
                     }
                     return map;
                 }).toList());
@@ -158,22 +169,46 @@ public class JavaCompilerCheckFacade {
                     Configuration.load(CharStreams.fromStream(process.getErrorStream()));
                 process.waitFor();
 
-                return messages.getList("messages").stream()
+                List<?> messageObjects = messages.getList("messages");
+                if (messageObjects == null) {
+                    // the checked process always reports its diagnostic messages
+                    throw new NullPointerException("No messages available.");
+                }
+                return messageObjects.stream()
                         .map(msgObj -> {
                             Configuration msg = (Configuration) msgObj;
+                            if (msg == null) {
+                                // the reported message list contains only configurations
+                                throw new NullPointerException(
+                                    "No message configuration available.");
+                            }
+                            String issueText = msg.getString("message");
+                            if (issueText == null) {
+                                // each reported message carries a text
+                                throw new NullPointerException("No message text available.");
+                            }
+                            String additionalInfo = msg.getString("additionalInfo");
+                            if (additionalInfo == null) {
+                                // each reported message carries additional info
+                                throw new NullPointerException("No additional info available.");
+                            }
+                            String kindString = msg.getString("kind");
+                            if (kindString == null) {
+                                // each reported message carries a kind
+                                throw new NullPointerException("No message kind available.");
+                            }
+                            String fileUriValue = msg.getString("fileUri");
                             return new PositionedIssueString(
                                 msg.getString("message"),
                                 new Location(
-                                    msg.exists("fileUri")
-                                            ? URI.create(msg.getString("fileUri"))
-                                            : null,
+                                    fileUriValue == null ? (URI) null : URI.create(fileUriValue),
                                     msg.getInt("line") == -1 || msg.getInt("column") == -1
                                             ? Position.UNDEFINED
                                             : Position.newOneBased(
                                                 msg.getInt("line"),
                                                 msg.getInt("column"))),
-                                msg.getString("additionalInfo"),
-                                PositionedIssueString.Kind.valueOf(msg.getString("kind")));
+                                additionalInfo,
+                                PositionedIssueString.Kind.valueOf(kindString));
                         }).toList();
             } catch (IOException | InterruptedException e) {
                 throw new RuntimeException(e);
@@ -269,7 +304,10 @@ public class JavaCompilerCheckFacade {
         if (Files.isDirectory(javaPath)) {
             try (var s = Files.walk(javaPath)) {
                 s.filter(f -> !Files.isDirectory(f))
-                        .filter(f -> f.getFileName().toString().endsWith(".java"))
+                        .filter(f -> {
+                            Path fileName = f.getFileName();
+                            return fileName != null && fileName.toString().endsWith(".java");
+                        })
                         .forEachOrdered(files::add);
             } catch (IOException e) {
                 LOGGER.info("", e);
@@ -280,9 +318,11 @@ public class JavaCompilerCheckFacade {
 
         URI jarUri = null;
         try {
-            jarUri = KeYResourceManager.getManager()
-                    .getResourceFile(JavaService.class, Services.getReduxPath().toString())
-                    .toURI();
+            var resourceFile = KeYResourceManager.getManager()
+                    .getResourceFile(JavaService.class, Services.getReduxPath().toString());
+            if (resourceFile != null) {
+                jarUri = resourceFile.toURI();
+            }
         } catch (URISyntaxException e) {
             LOGGER.info("{}", e);
         }
@@ -319,7 +359,7 @@ public class JavaCompilerCheckFacade {
                     it.getMessage(Locale.ENGLISH),
                     new Location(
                         it.getSource() == null
-                                ? null
+                                ? (URI) null
                                 : fileManager.asPath(it.getSource()).toFile().toPath().toUri(),
                         it.getPosition() != Diagnostic.NOPOS
                                 ? Position.newOneBased((int) it.getLineNumber(),
@@ -510,8 +550,8 @@ class JavaFileManagerDelegate implements StandardJavaFileManager {
     }
 
     @Override
-    public <S> ServiceLoader<S> getServiceLoader(Location location, Class<S> service)
-            throws IOException {
+    public <S extends @Nullable Object> ServiceLoader<S> getServiceLoader(Location location,
+            Class<S> service) throws IOException {
         return fileManager.getServiceLoader(location, service);
     }
 

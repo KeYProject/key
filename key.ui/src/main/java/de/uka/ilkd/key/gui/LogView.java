@@ -66,8 +66,13 @@ public class LogView implements KeYGuiExtension, KeYGuiExtension.StatusLine {
         @Override
         public void run() {
             try (final WatchService watchService = FileSystems.getDefault().newWatchService()) {
-                var watchKey =
-                    file.getParent().register(watchService, StandardWatchEventKinds.ENTRY_MODIFY);
+                Path watchDirectory = file.getParent();
+                if (watchDirectory == null) {
+                    // the watched file always resides in a directory
+                    throw new NullPointerException("No parent directory of the watched file.");
+                }
+                var watchKey = watchDirectory.register(watchService,
+                    StandardWatchEventKinds.ENTRY_MODIFY);
                 while (!Thread.interrupted()) {
                     final WatchKey wk = watchService.take();
                     for (WatchEvent<?> event : wk.pollEvents()) {
@@ -216,8 +221,13 @@ public class LogView implements KeYGuiExtension, KeYGuiExtension.StatusLine {
             scrPane.setViewportView(txtView);
             add(scrPane, BorderLayout.CENTER);
 
+            Path logFileParent = logFile.getParent();
+            if (logFileParent == null) {
+                // the log file always resides in a directory
+                throw new NullPointerException("No parent directory of the log file.");
+            }
             FileWatcherService fileWatcherService =
-                new FileWatcherService(logFile.getParent(), this::refresh);
+                new FileWatcherService(logFileParent, this::refresh);
             fileWatcherServiceThread = new Thread(fileWatcherService);
             refresh();
 

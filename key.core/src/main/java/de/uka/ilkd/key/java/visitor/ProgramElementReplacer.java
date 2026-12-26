@@ -43,7 +43,11 @@ public class ProgramElementReplacer extends CreatingASTVisitor {
         stack.push(new ExtList());
         walk(root());
         ExtList el = stack.peek();
-        return el.get(ProgramElement.class);
+        ProgramElement result = el.get(ProgramElement.class);
+        if (result == null) {
+            throw new IllegalStateException("The element to replace was not found in the program");
+        }
+        return result;
     }
 
     protected void doAction(ProgramElement element) {

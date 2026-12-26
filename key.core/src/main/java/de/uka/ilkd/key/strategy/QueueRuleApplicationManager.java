@@ -310,7 +310,7 @@ public class QueueRuleApplicationManager implements RuleApplicationManager<Goal>
                 createFurtherApps(previousMinimum, goal);
             previousMinimum = null;
 
-            computeNextRuleApp(furtherAppsQueue);
+            computeNextRuleApp(furtherAppsQueue, goal);
             return nextRuleApp;
         } finally {
             PerfScope.stop(PERF_PEEK, otime);
@@ -337,7 +337,8 @@ public class QueueRuleApplicationManager implements RuleApplicationManager<Goal>
      * iteration includes all rule app containers that are contained either in primary or secondary
      * queue.
      */
-    private void computeNextRuleApp(ImmutableHeap<@NonNull RuleAppContainer> furtherAppsQueue) {
+    private void computeNextRuleApp(ImmutableHeap<@NonNull RuleAppContainer> furtherAppsQueue,
+            Goal goal) {
         /*
          * Working list contains rule apps that cannot be completed in the current round but will be
          * reconsidered during the next round.

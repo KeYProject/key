@@ -65,7 +65,7 @@ class NewTranslationOptions extends SettingsPanel implements SettingsProvider {
             Collection<SMTHandlerProperty<?>> properties =
                 SMTHandlerServices.getInstance().getSMTProperties();
             for (SMTHandlerProperty<?> property : properties) {
-                JComponent comp = property.accept(new ComCreationVisitor(), null);
+                JComponent comp = property.accept(new ComCreationVisitor(), "");
                 comp.putClientProperty("smtProperty", property);
                 components.add(comp);
             }
@@ -86,6 +86,10 @@ class NewTranslationOptions extends SettingsPanel implements SettingsProvider {
         for (JComponent component : components) {
             SMTHandlerProperty<?> prop =
                 (SMTHandlerProperty<?>) component.getClientProperty("smtProperty");
+            if (prop == null) {
+                // every component created in makeComponents carries its property
+                throw new NullPointerException("No SMT property attached.");
+            }
             // also set for an unset property: the component may show the value of another proof
             prop.accept(visitor, new Pair<>(getValue(newSMTSettings, prop), component));
         }
@@ -107,69 +111,77 @@ class NewTranslationOptions extends SettingsPanel implements SettingsProvider {
         for (JComponent component : components) {
             SMTHandlerProperty<?> prop =
                 (SMTHandlerProperty<?>) component.getClientProperty("smtProperty");
+            if (prop == null) {
+                // every component created in makeComponents carries its property
+                throw new NullPointerException("No SMT property attached.");
+            }
             prop.accept(visitor, component);
         }
     }
 
-    private class ComCreationVisitor implements SMTHandlerPropertyVisitor<Void, JComponent> {
+    private class ComCreationVisitor implements SMTHandlerPropertyVisitor<String, JComponent> {
         @Override
-        public JComponent visit(EnumProperty<?> eprop, Void unit) {
-            return addComboBox(eprop.getLabel(), eprop.getDescription(), 0, null,
-                eprop.getEnumType().getEnumConstants());
+        public JComponent visit(EnumProperty<?> eprop, String unit) {
+            Object @Nullable [] constants = eprop.getEnumType().getEnumConstants();
+            if (constants == null) {
+                // an enum type always exposes its constants
+                throw new NullPointerException("No enum constants available.");
+            }
+            return addComboBox(eprop.getLabel(), eprop.getDescription(), 0, null, constants);
         }
 
         @Override
-        public JComponent visit(IntegerProperty iprop, Void unit) {
+        public JComponent visit(IntegerProperty iprop, String unit) {
             return addNumberField(iprop.getLabel(), iprop.getMinimum(), iprop.getMaximum(), 1,
                 iprop.getDescription(), emptyValidator());
         }
 
         @Override
-        public JComponent visit(BooleanProperty bprop, Void unit) {
+        public JComponent visit(BooleanProperty bprop, String unit) {
             return addCheckBox(bprop.getLabel(), bprop.getDescription(), false, emptyValidator());
         }
 
         @Override
-        public JComponent visit(StringProperty sprop, Void unit) {
+        public JComponent visit(StringProperty sprop, String unit) {
             return addTextField(sprop.getLabel(), sprop.getDescription(), "", emptyValidator());
         }
     }
 
     private static class SetVisitor
-            implements SMTHandlerPropertyVisitor<Pair<String, JComponent>, Void> {
+            implements SMTHandlerPropertyVisitor<Pair<String, JComponent>, String> {
 
         @Override
-        public Void visit(EnumProperty<?> enumProp, Pair<String, JComponent> arg) {
+        public String visit(EnumProperty<?> enumProp, Pair<String, JComponent> arg) {
             JComboBox<?> box = (JComboBox<?>) arg.second;
             // the items are the enum constants
             final Object value = enumProp.fromString(arg.first);
             box.setSelectedItem(value != null ? value : enumProp.defaultValue());
-            return null;
+            return "";
         }
 
         @Override
-        public Void visit(IntegerProperty integerProp, Pair<String, JComponent> arg) {
+        public String visit(IntegerProperty integerProp, Pair<String, JComponent> arg) {
             JTextField field = (JTextField) arg.second;
             field.setText(arg.first);
-            return null;
+            return "";
         }
 
         @Override
-        public Void visit(BooleanProperty booleanProp, Pair<String, JComponent> arg) {
+        public String visit(BooleanProperty booleanProp, Pair<String, JComponent> arg) {
             JCheckBox box = (JCheckBox) arg.second;
             box.setSelected(Boolean.parseBoolean(arg.first));
-            return null;
+            return "";
         }
 
         @Override
-        public Void visit(StringProperty stringProp, Pair<String, JComponent> arg) {
+        public String visit(StringProperty stringProp, Pair<String, JComponent> arg) {
             JTextField field = (JTextField) arg.second;
             field.setText(arg.first);
-            return null;
+            return "";
         }
     }
 
-    private static class ApplyVisitor implements SMTHandlerPropertyVisitor<JComponent, Void> {
+    private static class ApplyVisitor implements SMTHandlerPropertyVisitor<JComponent, String> {
         private final NewSMTTranslationSettings settings;
 
         public ApplyVisitor(NewSMTTranslationSettings newSMTSettings) {
@@ -189,31 +201,36 @@ class NewTranslationOptions extends SettingsPanel implements SettingsProvider {
         }
 
         @Override
-        public Void visit(EnumProperty<?> enumProp, JComponent arg) {
-            String val = ((JComboBox<?>) arg).getSelectedItem().toString();
+        public String visit(EnumProperty<?> enumProp, JComponent arg) {
+            Object selectedItem = ((JComboBox<?>) arg).getSelectedItem();
+            if (selectedItem == null) {
+                // a combo box always has a selected entry when applied
+                throw new NullPointerException("No combo box entry selected.");
+            }
+            String val = selectedItem.toString();
             put(enumProp, val);
-            return null;
+            return "";
         }
 
         @Override
-        public Void visit(IntegerProperty integerProp, JComponent arg) {
+        public String visit(IntegerProperty integerProp, JComponent arg) {
             String val = ((JTextField) arg).getText();
             put(integerProp, val);
-            return null;
+            return "";
         }
 
         @Override
-        public Void visit(BooleanProperty booleanProp, JComponent arg) {
+        public String visit(BooleanProperty booleanProp, JComponent arg) {
             String val = ((JCheckBox) arg).isSelected() ? "true" : "false";
             put(booleanProp, val);
-            return null;
+            return "";
         }
 
         @Override
-        public Void visit(StringProperty stringProp, JComponent arg) {
+        public String visit(StringProperty stringProp, JComponent arg) {
             String val = ((JTextField) arg).getText();
             put(stringProp, val);
-            return null;
+            return "";
         }
     }
 }

@@ -42,7 +42,7 @@ public class ExplorationStepsList extends JPanel implements TabPanel {
     private final JumpToNodeAction actionJumpToNode = new JumpToNodeAction();
     private final DefaultListModel<Node> listModelExploration = new DefaultListModel<>();
     private final JList<Node> listExplorations = new JList<>(listModelExploration);
-    private final DefaultTreeModel treeModelExploration = new DefaultTreeModel(null);
+    private final ExplorationStepsModel treeModelExploration = new ExplorationStepsModel();
     private final JTree treeExploration = new JTree(treeModelExploration);
     private final transient KeYMediator mediator;
 
@@ -99,6 +99,9 @@ public class ExplorationStepsList extends JPanel implements TabPanel {
         listModelExploration.clear();
         if (enabled && model != null && !model.isDisposed()) {
             Node root = model.root();
+            if (root == null) {
+                throw new NullPointerException("Proof has no root node.");
+            }
             // build the treemodel
             MyTreeNode rootNode = new MyTreeNode(root);
             treeModelExploration.setRoot(rootNode);
@@ -242,9 +245,9 @@ public class ExplorationStepsList extends JPanel implements TabPanel {
 
     // region Tree and ListUtils
     private void setTreeExpandedState(JTree tree, boolean expanded) {
-        MyTreeNode node = (MyTreeNode) tree.getModel().getRoot();
-        if (node != null) {
-            setNodeExpanded(tree, node, expanded);
+        TreeNode root = (TreeNode) tree.getModel().getRoot();
+        if (root == ExplorationStepsModel.EMPTY_ROOT) {
+            return;
         }
     }
 
@@ -268,8 +271,12 @@ public class ExplorationStepsList extends JPanel implements TabPanel {
         }
     }
 
-    private TreePath getTreePath(Node n) {
-        MyTreeNode rootNode = (MyTreeNode) treeModelExploration.getRoot();
+    private @Nullable TreePath getTreePath(Node n) {
+        TreeNode root = (TreeNode) treeModelExploration.getRoot();
+        if (root == ExplorationStepsModel.EMPTY_ROOT) {
+            return null;
+        }
+        MyTreeNode rootNode = (MyTreeNode) root;
         Enumeration<TreeNode> treeNodeEnumeration = rootNode.depthFirstEnumeration();
         while (treeNodeEnumeration.hasMoreElements()) {
             TreeNode treeNode = treeNodeEnumeration.nextElement();
@@ -301,6 +308,9 @@ public class ExplorationStepsList extends JPanel implements TabPanel {
             JLabel lbl = (JLabel) super.getListCellRendererComponent(list, value, index, isSelected,
                 cellHasFocus);
             Node n = (Node) value;
+            if (n == null) {
+                throw new NullPointerException("List entry has no proof node.");
+            }
 
             ExplorationNodeData expData = n.lookup(ExplorationNodeData.class);
             if (expData != null && expData.getExplorationAction() != null) {
@@ -318,6 +328,9 @@ public class ExplorationStepsList extends JPanel implements TabPanel {
             JLabel lbl = (JLabel) super.getTreeCellRendererComponent(tree, value, sel, expanded,
                 leaf, row, hasFocus);
             MyTreeNode n = (MyTreeNode) value;
+            if (n == null) {
+                throw new NullPointerException("Tree entry has no tree node.");
+            }
             ExplorationNodeData expData = n.getData().lookup(ExplorationNodeData.class);
 
             if (n.isRoot()) {
@@ -397,7 +410,9 @@ public class ExplorationStepsList extends JPanel implements TabPanel {
 
             if (explorationNode != null) {
                 ExplorationNodeData lookup = explorationNode.lookup(ExplorationNodeData.class);
-                explorationNode.deregister(lookup, ExplorationNodeData.class);
+                if (lookup != null) {
+                    explorationNode.deregister(lookup, ExplorationNodeData.class);
+                }
                 // update list and tree with current proof
             }
             createModel(mediator.getSelectedProof());

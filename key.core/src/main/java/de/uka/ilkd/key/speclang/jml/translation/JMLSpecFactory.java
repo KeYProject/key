@@ -183,7 +183,7 @@ public class JMLSpecFactory {
     @SuppressWarnings({ "NullAway", "argument.type.incompatible", "unboxing.of.nullable" })
     private ImmutableSet<Contract> createInformationFlowContracts(ContractClauses clauses,
             IProgramMethod pm, ProgramVariableCollection progVars) {
-        LocationVariable heap = services.getTypeConverter().getHeapLDT().getHeap();
+        LocationVariable heap = heapLDT().getHeap();
 
         // create contracts
         ImmutableSet<Contract> symbDatas = DefaultImmutableSet.nil();
@@ -239,7 +239,7 @@ public class JMLSpecFactory {
     @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     public Contract createDefaultContract(IProgramMethod method, boolean useSoundDefault) {
         ProgramVariableCollection progVarCollection = createProgramVariables(method);
-        LocationVariable heap = services.getTypeConverter().getHeapLDT().getHeap();
+        LocationVariable heap = heapLDT().getHeap();
         JTerm excNull = tb.equals(tb.var(progVarCollection.excVar), tb.NULL());
 
         if (useSoundDefault) {
@@ -282,7 +282,7 @@ public class JMLSpecFactory {
     // -------------------------------------------------------------------------
     // internal classes
     // -------------------------------------------------------------------------
-    public static class ContractClauses {
+    public class ContractClauses {
         public ImmutableList<JTerm> abbreviations = ImmutableList.nil();
         public final Map<LocationVariable, JTerm> requires = new LinkedHashMap<>();
         public final Map<LocationVariable, JTerm> requiresFree = new LinkedHashMap<>();
@@ -302,15 +302,17 @@ public class JMLSpecFactory {
         public final Map<LocationVariable, JTerm> ensures = new LinkedHashMap<>();
         public final Map<LocationVariable, JTerm> ensuresFree = new LinkedHashMap<>();
         public final Map<LocationVariable, JTerm> axioms = new LinkedHashMap<>();
-        public JTerm signals;
-        public JTerm signalsOnly;
-        public JTerm diverges;
-        public Map<Label, JTerm> breaks;
-        public Map<Label, JTerm> continues;
-        public JTerm returns;
+        // The following fields are always overwritten before read (see translateJMLClauses); the
+        // initializers below only guarantee a non-null value for the nullness checker.
+        public JTerm signals = tb.ff();
+        public JTerm signalsOnly = tb.ff();
+        public JTerm diverges = tb.ff();
+        public Map<Label, JTerm> breaks = new LinkedHashMap<>();
+        public Map<Label, JTerm> continues = new LinkedHashMap<>();
+        public JTerm returns = tb.ff();
         public final Map<LocationVariable, Boolean> hasAssignable = new LinkedHashMap<>();
         public final Map<LocationVariable, Boolean> hasFreeAssignable = new LinkedHashMap<>();
-        public ImmutableList<InfFlowSpec> infFlowSpecs;
+        public ImmutableList<InfFlowSpec> infFlowSpecs = ImmutableList.nil();
 
         public void clear() {
         }
@@ -423,7 +425,7 @@ public class JMLSpecFactory {
 
         progVar.atPreVars = new LinkedHashMap<>();
         progVar.atPres = new LinkedHashMap<>();
-        for (LocationVariable h : services.getTypeConverter().getHeapLDT().getAllHeaps()) {
+        for (LocationVariable h : heapLDT().getAllHeaps()) {
             LocationVariable lv = tb.atPreVar(h.toString(), h.sort(), false);
             progVar.atPreVars.put(h, lv);
             progVar.atPres.put(h, tb.var(lv));
@@ -477,7 +479,7 @@ public class JMLSpecFactory {
             outerContext
                     .orWithSpecMathMode(specMathModeFromModifiers(textualSpecCase.getModifiers()));
         ContractClauses clauses = new ContractClauses();
-        final LocationVariable savedHeap = services.getTypeConverter().getHeapLDT().getSavedHeap();
+        final LocationVariable savedHeap = heapLDT().getSavedHeap();
 
         clauses.abbreviations =
             registerAbbreviationVariables(textualSpecCase, context, progVars, clauses);
@@ -488,7 +490,7 @@ public class JMLSpecFactory {
         clauses.decreases = translateDecreases(context, progVars.paramVars, progVars.atPres,
             progVars.atBefores, textualSpecCase.getDecreases());
 
-        for (LocationVariable heap : services.getTypeConverter().getHeapLDT().getAllHeaps()) {
+        for (LocationVariable heap : heapLDT().getAllHeaps()) {
             translateAssignable(context, progVars, heap, savedHeap,
                 textualSpecCase.getAssignable(heap.name()),
                 textualSpecCase.getAssignableFree(heap.name()), clauses);
@@ -1005,14 +1007,14 @@ public class JMLSpecFactory {
             ContractClauses clauses, Behavior originalBehavior) {
         Map<LocationVariable, JTerm> result = new LinkedHashMap<>();
         if (progVars.excVar == null) { // Model methods do not have exceptions
-            for (LocationVariable heap : services.getTypeConverter().getHeapLDT().getAllHeaps()) {
+            for (LocationVariable heap : heapLDT().getAllHeaps()) {
                 if (clauses.ensures.get(heap) != null) {
                     JTerm post = tb.convertToFormula(clauses.ensures.get(heap));
                     result.put(heap, post);
                 }
             }
         } else {
-            for (LocationVariable heap : services.getTypeConverter().getHeapLDT().getAllHeaps()) {
+            for (LocationVariable heap : heapLDT().getAllHeaps()) {
                 if (clauses.ensures.get(heap) != null) {
                     JTerm excNull = tb.addLabelToAllSubs(
                         (tb.label(tb.equals(tb.var(Objects.requireNonNull(progVars.excVar,
@@ -1028,7 +1030,7 @@ public class JMLSpecFactory {
                             : tb.imp(tb.not(excNull), tb.and(tb.convertToFormula(clauses.signals),
                                 tb.convertToFormula(clauses.signalsOnly))));
 
-                    JTerm post = heap == services.getTypeConverter().getHeapLDT().getHeap()
+                    JTerm post = heap == heapLDT().getHeap()
                             ? tb.and(post1, post2)
                             : post1;
 
@@ -1047,7 +1049,7 @@ public class JMLSpecFactory {
             ProgramVariableCollection progVars,
             ContractClauses clauses, Behavior originalBehavior) {
         Map<LocationVariable, JTerm> result = new LinkedHashMap<>();
-        for (LocationVariable heap : services.getTypeConverter().getHeapLDT().getAllHeaps()) {
+        for (LocationVariable heap : heapLDT().getAllHeaps()) {
             if (clauses.axioms.get(heap) != null) {
                 result.put(heap, tb.convertToFormula(clauses.axioms.get(heap)));
             }
@@ -1080,7 +1082,7 @@ public class JMLSpecFactory {
 
         // requires
         Map<LocationVariable, JTerm> pres = new LinkedHashMap<>();
-        for (LocationVariable heap : services.getTypeConverter().getHeapLDT().getAllHeaps()) {
+        for (LocationVariable heap : heapLDT().getAllHeaps()) {
             if (clauses.requires.get(heap) != null) {
                 JTerm pre = tb.convertToFormula(clauses.requires.get(heap));
                 pres.put(heap, pre);
@@ -1111,7 +1113,7 @@ public class JMLSpecFactory {
         } else {
             // create two contracts for each diamond and box modality
             Map<LocationVariable, JTerm> boxPres = new LinkedHashMap<>(pres);
-            for (LocationVariable heap : services.getTypeConverter().getHeapLDT().getAllHeaps()) {
+            for (LocationVariable heap : heapLDT().getAllHeaps()) {
                 if (clauses.requires.get(heap) != null) {
                     var div = tb.convertToFormula(clauses.diverges);
                     pres.put(heap,
@@ -1182,14 +1184,14 @@ public class JMLSpecFactory {
             final KeYJavaType containerType =
                 Objects.requireNonNull(pm.getContainerType(), "container type");
             Map<LocationVariable, JTerm> pres = new LinkedHashMap<>();
-            for (LocationVariable heap : services.getTypeConverter().getHeapLDT().getAllHeaps()) {
+            for (LocationVariable heap : heapLDT().getAllHeaps()) {
                 if (clauses.requires.get(heap) != null) {
                     final JTerm pre = tb.convertToFormula(clauses.requires.get(heap));
                     pres.put(heap, pre);
                 }
             }
-            final Contract depContract = cf.dep(pm.getContainerType(), pm, pm.getContainerType(),
-                pres, clauses.measuredBy, clauses.accessibles, progVars.selfVar, progVars.paramVars,
+            final Contract depContract = cf.dep(containerType, pm, containerType, pres,
+                clauses.measuredBy, clauses.accessibles, progVars.selfVar, progVars.paramVars,
                 progVars.atPreVars, abbrvLhs);
             result = result.add(depContract);
         }
@@ -1277,8 +1279,13 @@ public class JMLSpecFactory {
         modelFields.add(new Pair<>(kjt, rep.first));
         JTerm repFormula = tb.convertToFormula(rep.second);
         // create class axiom
-        return new RepresentsAxiom("JML represents clause for " + rep.first.name(), rep.first, kjt,
-            visibility, null, repFormula, context.selfVar(), ImmutableList.nil(), null);
+        // The at-pre-vars map is never read (see RepresentsAxiom), and no NPE occurred before,
+        // so a requireNonNull here would introduce a new crash; the map is left null.
+        @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+        ClassAxiom axiom =
+            new RepresentsAxiom("JML represents clause for " + rep.first.name(), rep.first, kjt,
+                visibility, null, repFormula, context.selfVar(), ImmutableList.nil(), null);
+        return axiom;
     }
 
     // EISOP: this legacy code path carries null in slots declared non-null
@@ -1307,8 +1314,13 @@ public class JMLSpecFactory {
         String displayName = textualRep.getName() == null ? name
                 : "JML represents clause \"" + textualRep.getName() + "\" for " + rep.first.name();
         JTerm repFormula = tb.convertToFormula(rep.second);
-        return new RepresentsAxiom(name, displayName, rep.first, kjt, getVisibility(textualRep),
-            null, repFormula, context.selfVar(), ImmutableList.nil(), null);
+        // The at-pre-vars map is never read (see RepresentsAxiom), and no NPE occurred before,
+        // so a requireNonNull here would introduce a new crash; the map is left null.
+        @SuppressWarnings("NullAway")
+        ClassAxiom axiom = new RepresentsAxiom(name, displayName, rep.first, kjt,
+            getVisibility(textualRep), null, repFormula, context.selfVar(), ImmutableList.nil(),
+            null);
+        return axiom;
     }
 
     /**
@@ -1460,7 +1472,7 @@ public class JMLSpecFactory {
                 Objects.requireNonNull(method.collectParameters(), "parameters");
             final Map<LocationVariable, JTerm> atPres = new LinkedHashMap<>();
             final ImmutableList<LocationVariable> allHeaps =
-                services.getTypeConverter().getHeapLDT().getAllHeaps();
+                heapLDT().getAllHeaps();
             allHeaps.forEach(
                 heap -> atPres.put(heap, tb.var(tb.atPreVar(heap.toString(), heap.sort(), false))));
             params.forEach(param -> atPres.put(param,
@@ -1590,7 +1602,7 @@ public class JMLSpecFactory {
     private ProgramVariableCollection createProgramVariablesForStatement(Statement statement,
             IProgramMethod pm) {
         final Map<LocationVariable, LocationVariable> atPreVars = new LinkedHashMap<>();
-        for (LocationVariable heap : services.getTypeConverter().getHeapLDT().getAllHeaps()) {
+        for (LocationVariable heap : heapLDT().getAllHeaps()) {
             atPreVars.put(heap, tb.atPreVar(heap.toString(), heap.sort(), true));
         }
         final ImmutableList<LocationVariable> parameters =
@@ -1641,7 +1653,7 @@ public class JMLSpecFactory {
             } else {
                 return variable + " is not a ghost variable";
             }
-        } else if (services.getTypeConverter().getHeapLDT().isSelectOp(assignee.op())) {
+        } else if (heapLDT().isSelectOp(assignee.op())) {
             JTerm field = assignee.subs().last();
             Operator op = field.op();
             SplitFieldName split = HeapLDT.trySplitFieldName(op);
@@ -1654,7 +1666,7 @@ public class JMLSpecFactory {
                 } else {
                     return op + " is not a ghost field";
                 }
-            } else if (op.equals(services.getTypeConverter().getHeapLDT().getArr())) {
+            } else if (op.equals(heapLDT().getArr())) {
                 return "Arrays are not writeable using set statements";
             } else {
                 return op + " is not a class field";
@@ -1704,7 +1716,7 @@ public class JMLSpecFactory {
      * @return the term that should be used as the LHS of the assignment
      */
     private JTerm resolveFinalAssignee(JTerm assignee) {
-        if (services.getTypeConverter().getHeapLDT().isFinalOp(assignee.op())) {
+        if (heapLDT().isFinalOp(assignee.op())) {
             ParametricFunctionInstance finalOp = assignee.op(ParametricFunctionInstance.class);
             return tb.select(
                 finalOp.sort(),
@@ -1845,7 +1857,7 @@ public class JMLSpecFactory {
         // flow
 
         final ImmutableList<LocationVariable> allHeaps =
-            services.getTypeConverter().getHeapLDT().getAllHeaps();
+            heapLDT().getAllHeaps();
 
         final Map<LocationVariable, JTerm> atPres = createAtPres(paramVars, allHeaps, tb);
 
@@ -1909,7 +1921,7 @@ public class JMLSpecFactory {
             ImmutableList<LabeledParserRuleContext> originalInfFlowSpecs) {
         Map<LocationVariable, ImmutableList<InfFlowSpec>> infFlowSpecs = new LinkedHashMap<>();
         ImmutableList<InfFlowSpec> infFlowSpecTermList;
-        final LocationVariable baseHeap = services.getTypeConverter().getHeapLDT().getHeap();
+        final LocationVariable baseHeap = heapLDT().getHeap();
         for (LocationVariable heap : allHeaps) {
             if (!originalInfFlowSpecs.isEmpty() && heap.equals(baseHeap)) {
                 infFlowSpecTermList = translateInfFlowSpecClauses(context, allVars, resultVar,
@@ -1929,7 +1941,7 @@ public class JMLSpecFactory {
         Map<LocationVariable, JTerm> modifiables = new LinkedHashMap<>();
         for (String h : originalModifiables.keySet()) {
             LocationVariable heap =
-                services.getTypeConverter().getHeapLDT().getHeapForName(new Name(h));
+                heapLDT().getHeapForName(new Name(h));
             if (heap == null) {
                 continue;
             }

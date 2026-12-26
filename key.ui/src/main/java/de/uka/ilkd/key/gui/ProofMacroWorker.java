@@ -157,11 +157,16 @@ public class ProofMacroWorker extends SwingWorker<ProofMacroFinishedInfo, Void>
     protected void done() {
         synchronized (macro) {
             mediator.removeInterruptedListener(this);
-            if (!isCancelled() && exception != null) { // user cancelled task is fine, we do not
-                                                       // report this
+            Exception macroException = exception;
+            if (!isCancelled() && macroException != null) { // user cancelled task is fine, we do
+                                                            // not report this
                 // This should actually never happen.
-                LOGGER.error("", exception);
-                IssueDialog.showExceptionDialog(MainWindow.getInstance(), exception);
+                LOGGER.error("", macroException);
+                IssueDialog.showExceptionDialog(MainWindow.getInstance(), macroException);
+            }
+            ProofMacroFinishedInfo macroInfo = info;
+            if (macroInfo != null) {
+                mediator.getUI().taskFinished(macroInfo);
             }
             mediator.getUI().taskFinished(info);
 

@@ -149,8 +149,8 @@ public class TacletFindModel extends AbstractTableModel {
                 String proposal = instantiationProposers.getProposal(tacletApp, var, services,
                     goal.node(), proposals);
 
-                Pair<SchemaVariable, String> pair =
-                    new Pair<>(var, proposal);
+                Pair<SchemaVariable, @Nullable String> pair =
+                    new Pair<SchemaVariable, @Nullable String>(var, proposal);
 
                 if (proposal != null) {
                     // A proposal is available ...
@@ -524,7 +524,7 @@ public class TacletFindModel extends AbstractTableModel {
      */
     private int getSVRow(SchemaVariable sv) {
         int rowIndex = 0;
-        for (final var pair : entries) {
+        for (final Pair<SchemaVariable, @Nullable String> pair : entries) {
             if (pair.first.equals(sv)) {
                 return rowIndex;
             }

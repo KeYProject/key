@@ -130,9 +130,9 @@ public class TestProofScriptCommand {
                 Objects.requireNonNull(ex.getMessage(), "exception message expected");
             String msg = message.trim().replaceAll("\r\n", "\n");
             assertThat(msg)
-                    .containsIgnoringWhitespaces(data.exception.trim())
-                    .as("Unexpected exception: %s\n expected: %s",
-                        ex.getMessage(), data.exception.trim());
+                    .containsIgnoringWhitespaces(expectedException.trim())
+                    .as("Unexpected exception: %s\n expected: %s", message,
+                        expectedException.trim());
             return;
         }
 

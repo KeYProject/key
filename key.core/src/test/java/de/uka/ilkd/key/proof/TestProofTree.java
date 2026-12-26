@@ -133,13 +133,13 @@ public class TestProofTree {
         assertEquals(2, n4.siblingNr(), "n4 should have sibling nr 2");
         assertEquals(0, n5.siblingNr(), "n5 should have sibling nr 0");
 
-        Iterator<Node> it = p.root().leavesIterator();
+        Iterator<Node> it = root.leavesIterator();
         int i = 0;
         while (it.hasNext()) {
             assertEquals(it.next().toString(), (new Node[] { n2, n6, n7, n4 })[i].toString());
             i++;
         }
-        it = p.root().childrenIterator();
+        it = root.childrenIterator();
 
         i = 0;
         while (it.hasNext()) {
@@ -152,7 +152,7 @@ public class TestProofTree {
         assertEquals(0, n2.siblingNr(), "n2 should have sibling nr 0");
         assertEquals(1, n4.siblingNr(), "n4 should have sibling nr 1");
 
-        it = p.root().childrenIterator();
+        it = root.childrenIterator();
         i = 0;
         while (it.hasNext()) {
             assertEquals(it.next().toString(), (new Node[] { n2, n4 })[i].toString());
@@ -163,7 +163,7 @@ public class TestProofTree {
         assertEquals(-1, n2.siblingNr(), "n2 is no longer a sibling and should have sibling nr -1");
         assertEquals(0, n4.siblingNr(), "n4 should have sibling nr 0");
 
-        it = p.root().childrenIterator();
+        it = root.childrenIterator();
         i = 0;
         while (it.hasNext()) {
             assertEquals(it.next().toString(), (new Node[] { n4 })[i].toString());

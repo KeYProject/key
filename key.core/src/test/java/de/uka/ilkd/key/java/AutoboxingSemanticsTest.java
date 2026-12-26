@@ -1343,6 +1343,11 @@ class AutoboxingSemanticsTest {
             () -> c.name() + " must print the recorded output");
     }
 
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+    private static void invokeMain(Class<?> mainClass) throws Exception {
+        mainClass.getMethod("main", String[].class).invoke(null, (Object) new String[0]);
+    }
+
     private static String runMain(String className, Path classes) throws Exception {
         URL[] classPath = { classes.toUri().toURL() };
         try (URLClassLoader loader =
@@ -1353,8 +1358,7 @@ class AutoboxingSemanticsTest {
             try (PrintStream out = new PrintStream(captured, true, StandardCharsets.UTF_8)) {
                 System.setOut(out);
                 try {
-                    mainClass.getMethod("main", String[].class)
-                            .invoke(null, (Object) new String[0]);
+                    invokeMain(mainClass);
                 } catch (InvocationTargetException e) {
                     throw new AssertionError(className + " threw " + e.getCause(), e.getCause());
                 }

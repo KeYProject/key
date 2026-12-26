@@ -47,7 +47,7 @@ public class ValueInjector {
      * @param <S>
      * @param <T>
      */
-    private record ConverterKey<S, T>(
+    private record ConverterKey<S extends @Nullable Object, T extends @Nullable Object>(
             Class<S> source, Class<T> target) {
     }
 
@@ -208,7 +208,9 @@ public class ValueInjector {
 
         if (meta.isOptionalVarArgs()) {
             OptionalVarargs ov = Objects.requireNonNull(meta.getOptionalVarArgs());
-            var targetType = ov.as();
+            // the annotation declares the value class of the map; the wildcard is erased here
+            @SuppressWarnings("unchecked")
+            final Class<Object> targetType = (Class<Object>) ov.as();
             Map<String, Object> result = new TreeMap<>();
             for (var entry : args.namedArgs().entrySet()) {
                 if (entry.getKey().startsWith(ov.prefix())) {
@@ -294,7 +296,9 @@ public class ValueInjector {
             return seq;
         }
 
-        var targetType = meta.getField().getType();
+        // the field's declared class is erased to a non-null Object here
+        @SuppressWarnings("unchecked")
+        final Class<Object> targetType = (Class<Object>) meta.getField().getType();
         return convert(targetType, val);
     }
 

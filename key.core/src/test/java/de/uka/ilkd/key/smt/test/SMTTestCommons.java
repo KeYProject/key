@@ -139,12 +139,14 @@ public abstract class SMTTestCommons {
             if (initializer == null) {
                 initializer = new ProblemInitializer(po.getProfile());
             }
-            InitConfig initConfig = initializer.prepare(po);
-            result = initializer.startProver(initConfig, po);
+            ProblemInitializer init = initializer;
+            InitConfig initConfig = init.prepare(po);
+            result = init.startProver(initConfig, po);
             services = initConfig.getServices();
             // po.close();
         } catch (Exception e) {
-            fail("Error while loading problem file " + file + ":\n\n" + e.getMessage());
+            throw new AssertionError(
+                "Error while loading problem file " + file + ":\n\n" + e.getMessage(), e);
         }
         return Objects.requireNonNull(result, "a successfully loaded proof aggregate");
 

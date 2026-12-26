@@ -50,7 +50,7 @@ public class UniverseMethodContractAdder extends JavaTransformerAbstract {
 
             Type returnT = null;
             boolean isRepOnly = false;
-            NodeList<Parameter> params = null;
+            NodeList<Parameter> params = new NodeList<>();
 
             if (it instanceof MethodDeclaration meth) {
                 returnT = meth.getType();

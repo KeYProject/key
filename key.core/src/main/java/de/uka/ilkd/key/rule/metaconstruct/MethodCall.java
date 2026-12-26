@@ -286,7 +286,7 @@ public final class MethodCall extends ProgramTransformer {
             if (currentContext.getRuntimeInstance() == null) {
                 refPrefix = currentContext.getTypeReference();
             } else {
-                refPrefix = execContext.getRuntimeInstance();
+                refPrefix = currentContext.getRuntimeInstance();
             }
         }
 
@@ -294,10 +294,8 @@ public final class MethodCall extends ProgramTransformer {
         pm = Objects.requireNonNull(execContext == null
                 ? methRef.method(services, staticPrefixType,
                     methRef.getMethodSignature(services, null), staticPrefixType)
-                : methRef.method(services, staticPrefixType, execContext);
-        if (pm == null) {
-            Debug.fail("methodcall:No implementation available for ", methRef);
-        }
+                : methRef.method(services, staticPrefixType, execContext),
+            "methodcall:No implementation available for " + methRef);
 
         newContext = methRef.getReferencePrefix();
         if (newContext == null) {
@@ -326,7 +324,7 @@ public final class MethodCall extends ProgramTransformer {
         } else if (refPrefix instanceof SuperReference) {
             result = handleSuperReference();
         } else { // Instance invocation mode
-            result = handleInstanceInvocation(services, result);
+            result = handleInstanceInvocation(services);
         }
         return new ProgramElement[] {
             KeYJavaASTFactory.insertStatementInBlock(paramDecl, KeYJavaASTFactory.block(result)) };

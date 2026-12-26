@@ -314,10 +314,15 @@ public class ProgramVariableCollector extends JavaASTVisitor {
         TermProgramVariableCollector tpvc = services.getFactory().create(services);
         var spec =
             Objects.requireNonNull(services.getSpecificationRepository().getStatementSpec(x));
-        for (JTerm v : spec.vars().atPres.values()) {
+        var specVars = spec.vars();
+        for (JTerm v : specVars.atPres.values()) {
             v.execPostOrder(tpvc);
         }
-        for (JTerm v : spec.vars().atBefores.values()) {
+        // the before-vars of a JML statement are optional (see ProgramVariableCollection);
+        // treat a missing map as empty, as SpecificationRepository does
+        var atBefores = specVars.atBefores;
+        for (JTerm v : atBefores != null ? atBefores.values()
+                : Map.<LocationVariable, JTerm>of().values()) {
             v.execPostOrder(tpvc);
         }
 

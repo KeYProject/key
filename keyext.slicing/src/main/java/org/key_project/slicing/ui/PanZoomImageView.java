@@ -87,11 +87,11 @@ public class PanZoomImageView extends JComponent
         at = AffineTransform.getScaleInstance(scale, scale);
         at.translate(x, y);
 
-        this.timer = new Timer(150, e -> {
+        Timer timer = new Timer(150, e -> {
             if (quickRender && System.currentTimeMillis() - lastPaint > 100) {
                 quickRender = false;
                 repaint();
-                this.timer.stop();
+                stopTimer();
             }
         });
         addComponentListener(new ResizeListener());

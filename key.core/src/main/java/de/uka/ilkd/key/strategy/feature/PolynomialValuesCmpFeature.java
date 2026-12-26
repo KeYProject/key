@@ -39,7 +39,8 @@ public final class PolynomialValuesCmpFeature extends BinaryTacletAppFeature {
         LT, LEQ, EQ, DIVIDES
     }
 
-    private final ProjectionToTerm left, right, leftCoeff, rightCoeff;
+    private final ProjectionToTerm left, right;
+    private final @Nullable ProjectionToTerm leftCoeff, rightCoeff;
     private final Cmp cmp;
 
     private PolynomialValuesCmpFeature(ProjectionToTerm left, ProjectionToTerm right,

@@ -113,7 +113,7 @@ public class SequentViewInputListener implements MouseMotionListener, MouseListe
             sequentView.highlight(me.getPoint());
         }
 
-        if (sequentView.isInUserSelectionHighlight(null)) {
+        if (isInUserSelectionHighlightAnywhere()) {
             highlightOriginInSourceView(sequentView.getPosInSequent(me.getPoint()));
         }
     }
@@ -124,7 +124,7 @@ public class SequentViewInputListener implements MouseMotionListener, MouseListe
             sequentView.disableHighlights();
         }
 
-        if (sequentView.isInUserSelectionHighlight(null)) {
+        if (isInUserSelectionHighlightAnywhere()) {
             highlightOriginInSourceView(null);
         }
     }
@@ -173,14 +173,18 @@ public class SequentViewInputListener implements MouseMotionListener, MouseListe
         originHighlights.forEach(sourceView::removeHighlight);
         originHighlights.clear();
 
-        if (pos == null || pos.getPosInOccurrence() == null) {
+        if (pos == null) {
+            return;
+        }
+        PosInOccurrence pio = pos.getPosInOccurrence();
+        if (pio == null) {
             return;
         }
 
         FileOrigin origin;
         Set<FileOrigin> subtermOrigins;
 
-        JTerm term = (JTerm) pos.getPosInOccurrence().subTerm();
+        JTerm term = (JTerm) pio.subTerm();
         OriginTermLabel label = (OriginTermLabel) term.getLabel(OriginTermLabel.NAME);
 
         if (label == null) {
@@ -198,17 +202,21 @@ public class SequentViewInputListener implements MouseMotionListener, MouseListe
 
         try {
             if (origin != null) {
-                originHighlights.addAll(
-                    sourceView.addHighlightsForJMLStatement(origin.getFileName().orElse(null),
+                URI originFileName = origin.getFileName().orElse(null);
+                if (originFileName != null) {
+                    originHighlights.addAll(sourceView.addHighlightsForJMLStatement(originFileName,
                         origin.getLine(), ORIGIN_HIGHLIGHT_COLOR.get(), 20));
+                }
             }
 
             for (FileOrigin subtermOrigin : subtermOrigins) {
-                if (!subtermOrigin.equals(origin)) {
-                    originHighlights
-                            .addAll(sourceView.addHighlightsForJMLStatement(
-                                subtermOrigin.getFileName().orElse(null),
+                if (origin == null || !subtermOrigin.equals(origin)) {
+                    URI subtermFileName = subtermOrigin.getFileName().orElse(null);
+                    if (subtermFileName != null) {
+                        originHighlights.addAll(
+                            sourceView.addHighlightsForJMLStatement(subtermFileName,
                                 subtermOrigin.getLine(), SUBTERM_ORIGIN_HIGHLIGHT_COLOR.get(), 10));
+                    }
                 }
             }
         } catch (BadLocationException | IOException e) {
@@ -240,9 +248,12 @@ public class SequentViewInputListener implements MouseMotionListener, MouseListe
                     // equal string representation are still different.
                     info = operator + ", Sort: " + t.sort() + ", Hash:" + t.hashCode();
 
-                    Sequent seq =
-                        sequentView.getMainWindow().getMediator().getSelectedNode().sequent();
-                    info += ProofSaver.posInOccurrence2Proof(seq, posInOcc);
+                    Node selectedNode =
+                        sequentView.getMainWindow().getMediator().getSelectedNode();
+                    if (selectedNode != null) {
+                        Sequent seq = selectedNode.sequent();
+                        info += ProofSaver.posInOccurrence2Proof(seq, posInOcc);
+                    }
 
                     StringJoiner extensionStr = new StringJoiner(", ", ", ", "");
                     extensionStr.setEmptyValue("");

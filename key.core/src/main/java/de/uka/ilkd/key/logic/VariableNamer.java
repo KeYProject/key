@@ -196,7 +196,7 @@ public abstract class VariableNamer implements InstantiationProposer {
     protected int getMaxCounterInProgram(String basename, ProgramElement program,
             @Nullable PosInProgram posOfDeclaration) {
         class MyWalker extends CustomJavaASTWalker {
-            public String basename;
+            public String basename = "";
             public int maxCounter = -1;
 
             public MyWalker(ProgramElement program, @Nullable PosInProgram posOfDeclaration) {
@@ -248,7 +248,7 @@ public abstract class VariableNamer implements InstantiationProposer {
     protected boolean isUniqueInProgram(String name, ProgramElement program,
             @Nullable PosInProgram posOfDeclaration) {
         class MyWalker extends CustomJavaASTWalker {
-            public String nameToFind;
+            public String nameToFind = "";
             public boolean foundIt = false;
 
             public MyWalker(ProgramElement program, @Nullable PosInProgram posOfDeclaration) {
@@ -465,7 +465,7 @@ public abstract class VariableNamer implements InstantiationProposer {
                 basename = getBaseNameProposal(type);
             } else {
                 SchemaVariable psv = nv.getPeerSchemaVariable();
-                Object inst = app.instantiations().getInstantiation(psv);
+                Object inst = psv == null ? null : app.instantiations().getInstantiation(psv);
                 if (inst instanceof Expression) {
                     final ExecutionContext ec = app.instantiations().getExecutionContext();
                     if (ec != null) {
@@ -785,7 +785,7 @@ public abstract class VariableNamer implements InstantiationProposer {
      * tuple of a basename and an index
      */
     protected static class BasenameAndIndex {
-        public String basename;
+        public String basename = "";
         public int index;
     }
 

@@ -88,7 +88,7 @@ public class FocusCommand extends AbstractCommand {
      * @throws ScriptException if no goal is currently open
      */
     private void hideAll(SequentWithHoles toKeep) throws ScriptException {
-        Goal goal = state.getFirstOpenAutomaticGoal();
+        Goal goal = state().getFirstOpenAutomaticGoal();
         assert goal != null : "not null by contract of the method";
 
         for (SequentFormula seqFormula : goal.sequent().antecedent().asList()) {

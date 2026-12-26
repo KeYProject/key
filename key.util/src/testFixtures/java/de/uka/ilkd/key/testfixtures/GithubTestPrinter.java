@@ -33,7 +33,7 @@ public class GithubTestPrinter implements TestWatcher, BeforeAllCallback, AfterA
             context.getDisplayName(),
             context.getRequiredTestClass().getName(),
             context.getRequiredTestMethod().getName(),
-            cause.getClass().getName(), cause.getMessage());
+            reason.getClass().getName(), reason.getMessage());
     }
 
     @Override
@@ -58,7 +58,7 @@ public class GithubTestPrinter implements TestWatcher, BeforeAllCallback, AfterA
             context.getDisplayName(),
             context.getRequiredTestClass().getName(),
             context.getRequiredTestMethod().getName(),
-            cause.getClass().getName(), cause.getMessage());
+            reason.getClass().getName(), reason.getMessage());
     }
 
     @Override

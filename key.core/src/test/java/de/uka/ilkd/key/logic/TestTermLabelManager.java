@@ -231,8 +231,7 @@ public class TestTermLabelManager {
         assertEquals("UPDATED", labels.get(0).name().toString());
         // Test other not supported rule
         Rule otherRule = new DummyRule("notSupportedRule");
-        labels = TermLabelManager.instantiateLabels(new TermLabelState(), services, pos, otherRule,
-            null, null, null, taclet, null);
+        labels = instantiateLabelsNoContext(services, pos, otherRule, taclet);
         assertNotNull(labels);
         assertEquals(1, labels.size());
         assertEquals("UPDATED", labels.get(0).name().toString());
@@ -258,8 +257,7 @@ public class TestTermLabelManager {
         assertEquals("UPDATED", labels.get(0).name().toString());
         // Test other not supported rule
         Rule otherRule = new DummyRule("notSupportedRule");
-        labels = TermLabelManager.instantiateLabels(new TermLabelState(), services, pos, otherRule,
-            null, null, null, taclet, null);
+        labels = instantiateLabelsNoContext(services, pos, otherRule, taclet);
         assertNotNull(labels);
         assertEquals(0, labels.size());
     }
@@ -292,8 +290,7 @@ public class TestTermLabelManager {
         assertEquals("THREE", policy.getLog().get(3).name().toString());
         // Test other not supported rule
         Rule otherRule = new DummyRule("notSupportedRule");
-        labels = TermLabelManager.instantiateLabels(new TermLabelState(), services, pos, otherRule,
-            null, null, null, taclet, null);
+        labels = instantiateLabelsNoContext(services, pos, otherRule, taclet);
         assertNotNull(labels);
         assertEquals(4, labels.size());
         assertEquals("ONE", labels.get(0).name().toString());
@@ -340,8 +337,7 @@ public class TestTermLabelManager {
         assertEquals("THREE", policy.getLog().get(3).name().toString());
         // Test other not supported rule
         Rule otherRule = new DummyRule("notSupportedRule");
-        labels = TermLabelManager.instantiateLabels(new TermLabelState(), services, pos, otherRule,
-            null, null, null, taclet, null);
+        labels = instantiateLabelsNoContext(services, pos, otherRule, taclet);
         assertNotNull(labels);
         assertEquals(0, labels.size());
         // Test log
@@ -373,8 +369,7 @@ public class TestTermLabelManager {
         assertEquals("ADD", policy.getLog().get(1).name().toString());
         // Test other not supported rule
         Rule otherRule = new DummyRule("notSupportedRule");
-        labels = TermLabelManager.instantiateLabels(new TermLabelState(), services, pos, otherRule,
-            null, null, null, taclet, null);
+        labels = instantiateLabelsNoContext(services, pos, otherRule, taclet);
         assertNotNull(labels);
         assertEquals(2, labels.size());
         assertEquals("ONE", labels.get(0).name().toString());
@@ -411,8 +406,7 @@ public class TestTermLabelManager {
         assertEquals("ADD", policy.getLog().get(1).name().toString());
         // Test other not supported rule
         Rule otherRule = new DummyRule("notSupportedRule");
-        labels = TermLabelManager.instantiateLabels(new TermLabelState(), services, pos, otherRule,
-            null, null, null, taclet, null);
+        labels = instantiateLabelsNoContext(services, pos, otherRule, taclet);
         assertNotNull(labels);
         assertEquals(0, labels.size());
         // Test log
@@ -507,6 +501,18 @@ public class TestTermLabelManager {
         assertTrue(labels.isEmpty());
     }
 
+    /**
+     * Instantiates the labels without a rule application context: ruleApp, goal, hint and newTerm
+     * are optional for the label policies under test, which never use them, so null is passed
+     * deliberately.
+     */
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+    private static ImmutableList<TermLabel> instantiateLabelsNoContext(Services services,
+            PosInOccurrence pos, Rule rule, JTerm taclet) {
+        return TermLabelManager.instantiateLabels(new TermLabelState(), services, pos, rule, null,
+            null, null, taclet, null);
+    }
+
     protected PosInOccurrence createTestPosInOccurrence(
             Services services) {
         JTerm testTerm = createTestTerm(services);
@@ -529,6 +535,13 @@ public class TestTermLabelManager {
     }
 
 
+    // null arguments are passed deliberately: the logging factory must survive them
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+    private static TermLabel parseLabelNullArgs(TermLabelManager manager, String name,
+            Services services) throws TermLabelException {
+        return manager.parseLabel(name, null, services);
+    }
+
     @Test
     public void testParseLabel() throws TermLabelException {
         Services services = Assertions.assertDoesNotThrow(
@@ -537,12 +550,12 @@ public class TestTermLabelManager {
                 .requireNonNull(TermLabelManager.getTermLabelManager(services),
                     "the services install a term label manager");
         // Test null parameter
-        TermLabel label = manager.parseLabel("ONE", null, services);
+        TermLabel label = parseLabelNullArgs(manager, "ONE", services);
         assertTrue(label instanceof LoggingTermLabel);
         assertEquals("ONE", label.name().toString());
         assertEquals(0, label.getTLChildCount());
         // Test empty parameter
-        label = manager.parseLabel("TWO", null, services);
+        label = parseLabelNullArgs(manager, "TWO", services);
         assertTrue(label instanceof LoggingTermLabel);
         assertEquals("TWO", label.name().toString());
         assertEquals(0, label.getTLChildCount());
@@ -554,7 +567,7 @@ public class TestTermLabelManager {
         assertEquals("Param", label.getTLChild(0));
         // Test unsupported
         try {
-            manager.parseLabel("UNKNOWN", null, services);
+            parseLabelNullArgs(manager, "UNKNOWN", services);
         } catch (TermLabelException e) {
             assertEquals("No TermLabelFactory available for term label name \"UNKNOWN\".",
                 e.getMessage());

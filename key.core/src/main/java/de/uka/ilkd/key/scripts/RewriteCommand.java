@@ -126,13 +126,14 @@ public class RewriteCommand extends AbstractCommand {
 
         ImmutableList<TacletApp> allApps = ImmutableList.nil();
 
+        final JTerm pFormula = p.formula;
         // filter taclets that are applicable on the given formula
         // filter taclets that are applicable on the given formula in the antecedent
         for (SequentFormula sf : g.node().sequent().antecedent()) {
 
-            if (p.formula != null) {
+            if (pFormula != null) {
                 JTerm term = (JTerm) sf.formula();
-                if (!RENAMING_TERM_PROPERTY.equalsModThisProperty(term, p.formula)) {
+                if (!RENAMING_TERM_PROPERTY.equalsModThisProperty(term, pFormula)) {
                     continue;
                 }
             }
@@ -142,9 +143,9 @@ public class RewriteCommand extends AbstractCommand {
 
         // filter taclets that are applicable on the given formula in the succedent
         for (SequentFormula sf : g.node().sequent().succedent()) {
-            if (p.formula != null) {
+            if (pFormula != null) {
                 JTerm term = (JTerm) sf.formula();
-                if (!RENAMING_TERM_PROPERTY.equalsModThisProperty(term, p.formula)) {
+                if (!RENAMING_TERM_PROPERTY.equalsModThisProperty(term, pFormula)) {
                     continue;
                 }
             }

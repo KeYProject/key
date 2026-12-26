@@ -57,8 +57,14 @@ public class KeYProjectHomepageAction extends MainWindowAction {
 
     @Override
     public void actionPerformed(ActionEvent e) {
+        URI uri = getURI();
+        if (uri == null) {
+            // The homepage URI is a compile-time constant; the loop below only fails for
+            // impossible URL syntax errors, mirroring the previous NPE-guarded behavior.
+            throw new NullPointerException("Cannot construct the KeY project homepage URI.");
+        }
         try {
-            SwingUtil.browse(getURI());
+            SwingUtil.browse(uri);
         } catch (IOException ignored) {
         }
     }

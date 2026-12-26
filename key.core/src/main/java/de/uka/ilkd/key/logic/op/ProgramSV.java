@@ -368,7 +368,7 @@ public final class ProgramSV extends JOperatorSV
                 Objects.requireNonNull(src, "no matched program element"), matchCond,
                 services);
 
-            if (matchCond == null) {
+            if (newMatchCond == null) {
                 // FAILED due to incompatibility with already found matchings
                 // (e.g. generic sorts)
                 return null;

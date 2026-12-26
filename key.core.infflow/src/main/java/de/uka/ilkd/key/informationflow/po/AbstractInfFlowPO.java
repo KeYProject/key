@@ -63,7 +63,11 @@ public abstract class AbstractInfFlowPO extends AbstractOperationPO implements I
     public void prepareSave(StrategyProperties strategyProperties, Proof proof) {
         if (!((InfFlowProof) proof).getIFSymbols().isFreshContract()) {
             strategyProperties.put(PROPERTY_STRATEGY_INF_FLOW_CHECK, INF_FLOW_CHECK_TRUE);
-            for (final SequentFormula s : proof.root().sequent().succedent().asList()) {
+            final Node root = proof.root();
+            if (root == null) {
+                throw new NullPointerException("No root node of the proof to save.");
+            }
+            for (final SequentFormula s : root.sequent().succedent().asList()) {
                 ((InfFlowProof) proof).addLabeledTotalTerm((JTerm) s.formula());
             }
         }

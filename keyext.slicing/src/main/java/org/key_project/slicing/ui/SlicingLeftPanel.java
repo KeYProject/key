@@ -93,75 +93,75 @@ public class SlicingLeftPanel extends JPanel implements TabPanel, KeYSelectionLi
     /**
      * "Export as DOT" button.
      */
-    private JButton dotExport = null;
+    private JButton dotExport;
     /**
      * "Show rendering of graph" button.
      */
-    private JButton showGraphRendering = null;
+    private JButton showGraphRendering;
     /**
      * "Slice proof" button.
      */
-    private JButton sliceProof = null;
+    private JButton sliceProof;
     /**
      * "Slice proof to fixed point" button.
      */
-    private JButton sliceProofFixedPoint = null;
+    private JButton sliceProofFixedPoint;
     /**
      * "Run analysis" button.
      */
-    private JButton runAnalysis = null;
+    private JButton runAnalysis;
     /**
      * "Show rule statistics" button.
      */
-    private JButton showRuleStatistics = null;
+    private JButton showRuleStatistics;
     /**
      * Label indicating the number of dependency graph nodes.
      *
      * @see org.key_project.slicing.graph.DependencyGraph
      */
-    private JLabel graphNodes = null;
+    private JLabel graphNodes;
     /**
      * Label indicating the number of dependency graph edges.
      *
      * @see org.key_project.slicing.graph.DependencyGraph
      */
-    private JLabel graphEdges = null;
+    private JLabel graphEdges;
     /**
      * Label showing total number of steps in the analyzed proof.
      */
-    private JLabel totalSteps = null;
+    private JLabel totalSteps;
     /**
      * Label showing number of useful steps as determined by the analysis.
      */
-    private JLabel usefulSteps = null;
+    private JLabel usefulSteps;
     /**
      * Label showing total number of branches in the analyzed proof.
      */
-    private JLabel totalBranches = null;
+    private JLabel totalBranches;
     /**
      * Label showing number of useful branches as determined by the analysis.
      */
-    private JLabel usefulBranches = null;
+    private JLabel usefulBranches;
     /**
      * Checkbox to abbreviate formulas in DOT output.
      */
-    private JCheckBox abbreviateFormulas = null;
+    private JCheckBox abbreviateFormulas;
     /**
      * Checkbox to shorten chains in DOT output.
      */
-    private JCheckBox abbreviateChains = null;
+    private JCheckBox abbreviateChains;
     /**
      * Checkbox to enable the dependency analysis algorithm.
      */
-    private JCheckBox doDependencyAnalysis = null;
+    private JCheckBox doDependencyAnalysis;
     /**
      * Checkbox to enable rule de-duplication.
      */
-    private JCheckBox doDeduplicateRuleApps = null;
+    private JCheckBox doDeduplicateRuleApps;
     /**
      * Panel showing execution time of the algorithm.
      */
-    private JPanel timings = null;
+    private JPanel timings;
 
     /**
      * Number of nodes in the dependency graph.
@@ -215,10 +215,10 @@ public class SlicingLeftPanel extends JPanel implements TabPanel, KeYSelectionLi
         ProofIndependentSettings.DEFAULT_INSTANCE.getGeneralSettings().addPropertyChangeListener(
             GeneralSettings.PARALLEL_PROVER_ENABLED, evt -> updateUIState());
 
-        updateGraphLabelsTimer = new Timer(100, e -> {
+        Timer timer = new Timer(100, e -> {
             if (updateGraphLabels) {
                 displayGraphLabels();
-                updateGraphLabelsTimer.stop();
+                stopGraphLabelsTimer();
             }
         });
     }
@@ -241,10 +241,11 @@ public class SlicingLeftPanel extends JPanel implements TabPanel, KeYSelectionLi
         sliceProofFixedPoint = new JButton("Slice proof to fixed point");
         sliceProofFixedPoint.addActionListener(event -> {
             if (currentProof != null) {
+                Proof proofToSlice = currentProof;
                 SliceToFixedPointDialog dialog = new SliceToFixedPointDialog(mediator,
                     MainWindow.getInstance(),
                     x -> this.analyzeProof(), this::sliceProof);
-                dialog.start(currentProof);
+                dialog.start(proofToSlice);
             }
         });
 
@@ -372,6 +373,7 @@ public class SlicingLeftPanel extends JPanel implements TabPanel, KeYSelectionLi
         if (currentProof == null) {
             return;
         }
+        Proof proofToExport = currentProof;
         KeYFileChooser fileChooser = KeYFileChooser.getFileChooser(
             "Choose filename to save dot file");
         fileChooser.setFileFilter(KeYFileChooser.DOT_FILTER);
@@ -379,6 +381,14 @@ public class SlicingLeftPanel extends JPanel implements TabPanel, KeYSelectionLi
         int result = fileChooser.showSaveDialog((JComponent) event.getSource());
         if (result == JFileChooser.APPROVE_OPTION) {
             File file = fileChooser.getSelectedFile();
+            if (file == null) {
+                throw new NullPointerException("No file selected for DOT export.");
+            }
+            DependencyTracker tracker = extension.trackers.get(proofToExport);
+            if (tracker == null) {
+                throw new NullPointerException(
+                    "No dependency tracker of proof " + proofToExport.name() + ".");
+            }
             try (BufferedWriter writer = new BufferedWriter(
                 new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.UTF_8))) {
                 String text = extension.trackers.get(currentProof)
@@ -407,8 +417,14 @@ public class SlicingLeftPanel extends JPanel implements TabPanel, KeYSelectionLi
         if (currentProof == null) {
             return;
         }
-        String text = extension.trackers.get(currentProof)
-                .exportDot(abbreviateFormulas.isSelected(), abbreviateChains.isSelected());
+        Proof proofToPreview = currentProof;
+        DependencyTracker tracker = extension.trackers.get(proofToPreview);
+        if (tracker == null) {
+            throw new NullPointerException(
+                "No dependency tracker of proof " + proofToPreview.name() + ".");
+        }
+        String text = tracker.exportDot(abbreviateFormulas.isSelected(),
+            abbreviateChains.isSelected());
         new PreviewDialog(MainWindow.getInstance(), text);
     }
 
@@ -416,8 +432,14 @@ public class SlicingLeftPanel extends JPanel implements TabPanel, KeYSelectionLi
         if (currentProof == null) {
             return null;
         }
+        Proof proofToAnalyze = currentProof;
         try {
-            AnalysisResults results = extension.trackers.get(currentProof).analyze(
+            DependencyTracker tracker = extension.trackers.get(proofToAnalyze);
+            if (tracker == null) {
+                throw new NullPointerException(
+                    "No dependency tracker of proof " + proofToAnalyze.name() + ".");
+            }
+            AnalysisResults results = tracker.analyze(
                 doDependencyAnalysis.isSelected(), doDeduplicateRuleApps.isSelected());
             updateUIState();
             return results;
@@ -433,6 +455,7 @@ public class SlicingLeftPanel extends JPanel implements TabPanel, KeYSelectionLi
         if (currentProof == null) {
             return;
         }
+        Proof proofToSlice = currentProof;
         final AnalysisResults results = analyzeProof();
         if (results == null) {
             return;
@@ -445,22 +468,27 @@ public class SlicingLeftPanel extends JPanel implements TabPanel, KeYSelectionLi
             // slice proof with a headless LoaderControl to avoid countless UI redraws
             ProblemLoaderControl control = new DefaultUserInterfaceControl();
             SlicingProofReplayer replayer = SlicingProofReplayer
-                    .constructSlicer(control, currentProof, results, mediator.getUI());
+                    .constructSlicer(control, proofToSlice, results, mediator.getUI());
             Path proofFile;
             // first slice attempt: leave aggressive de-duplicate on
             if (results.didDeduplicateRuleApps
                     && SlicingSettingsProvider.getSlicingSettings()
-                            .getAggressiveDeduplicate(currentProof)) {
+                            .getAggressiveDeduplicate(proofToSlice)) {
                 try {
                     proofFile = replayer.slice();
                 } catch (Exception e) {
                     LOGGER.error(
                         "failed to slice using aggressive de-duplication, enabling safe mode ", e);
                     SlicingSettingsProvider.getSlicingSettings()
-                            .deactivateAggressiveDeduplicate(currentProof);
+                            .deactivateAggressiveDeduplicate(proofToSlice);
                     AnalysisResults fixedResults = analyzeProof();
+                    if (fixedResults == null) {
+                        throw new NullPointerException(
+                            "No analysis results after enabling safe mode.");
+                    }
                     proofFile = SlicingProofReplayer
-                            .constructSlicer(control, currentProof, fixedResults, mediator.getUI())
+                            .constructSlicer(control, proofToSlice, fixedResults,
+                                mediator.getUI())
                             .slice();
                 }
             } else {
@@ -470,14 +498,13 @@ public class SlicingLeftPanel extends JPanel implements TabPanel, KeYSelectionLi
             // if this slicing iteration required safe mode to be activated,
             // the next slicing iteration probably also requires safe mode
             if (!SlicingSettingsProvider.getSlicingSettings()
-                    .getAggressiveDeduplicate(currentProof)) {
+                    .getAggressiveDeduplicate(proofToSlice)) {
                 extension.enableSafeModeForNextProof();
             }
             return proofFile;
         }, proofFile -> {
             // we do not use UI.loadProblem here to avoid adding the slice to the recent files
-            ProblemLoader problemLoader =
-                mediator.getUI().getProblemLoader(proofFile, null, null, null, mediator);
+            ProblemLoader problemLoader = getProblemLoader(proofFile, mediator);
             // user already knows about any warnings
             problemLoader.setIgnoreWarnings(true);
             problemLoader.runAsynchronously();
@@ -552,11 +579,15 @@ public class SlicingLeftPanel extends JPanel implements TabPanel, KeYSelectionLi
 
     @Override
     public void selectedProofChanged(KeYSelectionEvent<Proof> e) {
-        currentProof = e.getSource().getSelectedProof();
+        Proof selectedProof = e.getSource().getSelectedProof();
+        currentProof = selectedProof;
         resetLabels();
         resetGraphLabels();
         updateUIState();
-        var tracker = extension.trackers.get(currentProof);
+        if (selectedProof == null) {
+            return;
+        }
+        var tracker = extension.trackers.get(selectedProof);
         if (tracker == null) {
             return;
         }
@@ -588,7 +619,13 @@ public class SlicingLeftPanel extends JPanel implements TabPanel, KeYSelectionLi
 
     @Override
     public void proofPruned(ProofTreeEvent e) {
-        ruleAppliedOnProof(e.getSource(), extension.trackers.get(e.getSource()));
+        Proof proof = e.getSource();
+        DependencyTracker tracker = extension.trackers.get(proof);
+        if (tracker == null) {
+            throw new NullPointerException(
+                "No dependency tracker of proof " + proof.name() + ".");
+        }
+        ruleAppliedOnProof(proof, tracker);
     }
 
     private void updateUIState() {

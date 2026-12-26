@@ -43,24 +43,25 @@ public class SelectCommand extends AbstractCommand {
         var args = state().getValueInjector().inject(new Parameters(), params);
 
         Goal g;
-        if (args.number != null && args.formula == null && args.branch == null) {
-            ImmutableList<Goal> goals = state.getProof().openEnabledGoals();
+        final Integer number = args.number;
+        if (number != null && args.formula == null && args.branch == null) {
+            ImmutableList<Goal> goals = state().getProof().openEnabledGoals();
 
-            if (args.number >= 0) {
-                g = goals.get(args.number);
+            if (number >= 0) {
+                g = goals.get(number);
             } else {
-                g = goals.get(goals.size() + args.number);
+                g = goals.get(goals.size() + number);
             }
         } else if (args.formula != null && args.number == null && args.branch == null) {
-            g = findGoalWith(args.formula, state.getProof());
+            g = findGoalWith(args.formula, state().getProof());
         } else if (args.branch != null && args.formula == null && args.number == null) {
-            g = findGoalWith(args.branch, state.getProof());
+            g = findGoalWith(args.branch, state().getProof());
         } else {
             throw new ScriptException(
                 "Exactly one of 'formula', 'branch' or 'number' are required");
         }
 
-        state.setGoal(g);
+        state().setGoal(g);
     }
 
     private Goal findGoalWith(String branchTitle, Proof proof) throws ScriptException {

@@ -50,10 +50,14 @@ public class InfFlowStatistics extends Statistics {
     protected void generateSummary(InfFlowProof proof) {
         sideProofs = proof.hasSideProofs();
         if (sideProofs) {
-            final long autoTime = proof.getAutoModeTime()
-                    + proof.getSideProofStatistics().autoModeTimeInMillis;
-            final SideProofStatistics side = proof.getSideProofStatistics()
-                    .add(this).setAutoModeTime(autoTime);
+            final SideProofStatistics sideStats = proof.getSideProofStatistics();
+            if (sideStats == null) {
+                throw new NullPointerException("No side proof statistics although the proof "
+                    + "has side proofs.");
+            }
+            final long autoTime =
+                proof.getAutoModeTime() + sideStats.autoModeTimeInMillis;
+            final SideProofStatistics side = sideStats.add(this).setAutoModeTime(autoTime);
             stat = create(side, proof.getCreationTime());
         }
     }

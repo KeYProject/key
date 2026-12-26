@@ -410,6 +410,9 @@ public class ShowProofStatistics extends MainWindowAction {
             int result = fileChooser.showSaveDialog(this);
             if (result == JFileChooser.APPROVE_OPTION) {
                 File file = fileChooser.getSelectedFile();
+                if (file == null) {
+                    throw new NullPointerException("No file selected in the file chooser.");
+                }
                 try (BufferedWriter writer =
                     new BufferedWriter(new OutputStreamWriter(new FileOutputStream(file),
                         StandardCharsets.UTF_8))) {

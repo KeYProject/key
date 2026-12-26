@@ -91,8 +91,18 @@ public class InfFlowContractAppTaclet extends RewriteTaclet {
 
     @Override
     public @NonNull InfFlowContractAppTaclet setName(@NonNull String s) {
+        final ApplicationRestriction restriction = applicationRestriction();
+        if (restriction == null) {
+            throw new NullPointerException(
+                "No application restriction for renaming the information flow contract taclet.");
+        }
+        final JTerm findTerm = (JTerm) find;
+        if (findTerm == null) {
+            throw new NullPointerException(
+                "No find part for renaming the information flow contract taclet.");
+        }
         final TacletApplPart applPart =
-            new TacletApplPart(assumesSequent(), applicationRestriction(), varsNew(),
+            new TacletApplPart(assumesSequent(), restriction, varsNew(),
                 varsNotFreeIn(),
                 varsNewDependingOn(), getVariableConditions());
         final TacletAttributes attrs =
@@ -100,7 +110,7 @@ public class InfFlowContractAppTaclet extends RewriteTaclet {
 
         return new InfFlowContractAppTaclet(new Name(s), applPart,
             goalTemplates(), getRuleSets(),
-            attrs, (JTerm) find, prefixMap,
+            attrs, findTerm, prefixMap,
             choices, getSurviveSymbExec(),
             tacletAnnotations);
     }

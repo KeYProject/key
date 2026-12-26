@@ -96,23 +96,21 @@ public class TestCollisionResolving {
         FindTaclet coll_varSV =
             (FindTaclet) TacletForTests.getTaclet("TestCollisionResolving_coll_varSV").taclet();
 
-        TacletApp result = NoPosTacletApp.createNoPosTacletApp(coll_varSV, coll_varSV.getMatcher()
-                .matchFind(term, MatchConditions.EMPTY_MATCHCONDITIONS, services),
-            services);
+        TacletApp result = matchToNoPosTacletApp(coll_varSV, term, services);
 
-        SchemaVariable b = TacletForTests.getSchemaVariables().lookup(new Name("b"));
-        SchemaVariable c = TacletForTests.getSchemaVariables().lookup(new Name("c"));
-        SchemaVariable u = TacletForTests.getSchemaVariables().lookup(new Name("u"));
-        SchemaVariable v = TacletForTests.getSchemaVariables().lookup(new Name("v"));
+        SchemaVariable b = lookupSV("b");
+        SchemaVariable c = lookupSV("c");
+        SchemaVariable u = lookupSV("u");
+        SchemaVariable v = lookupSV("v");
 
         SVInstantiations insts = result.instantiations();
-        assertNotSame(((JTerm) insts.getInstantiation(b)).sub(0).op(),
-            ((JTerm) insts.getInstantiation(c)).sub(0).op(),
+        assertNotSame(inst(insts, b).sub(0).op(),
+            inst(insts, c).sub(0).op(),
             "Same object for different conceptual variables");
-        assertSame(((JTerm) insts.getInstantiation(u)).op(),
-            ((JTerm) insts.getInstantiation(b)).sub(0).op());
-        assertSame(((JTerm) insts.getInstantiation(v)).op(),
-            ((JTerm) insts.getInstantiation(c)).sub(0).op());
+        assertSame(inst(insts, u).op(),
+            inst(insts, b).sub(0).op());
+        assertSame(inst(insts, v).op(),
+            inst(insts, c).sub(0).op());
     }
 
     @Test
@@ -143,20 +141,18 @@ public class TestCollisionResolving {
         PosInOccurrence pos =
             new PosInOccurrence(new SequentFormula(term), PosInTerm.getTopLevel().down(0), true);
 
-        TacletApp result =
-            PosTacletApp.createPosTacletApp(coll_varSV, coll_varSV.getMatcher().matchFind(
-                term.sub(0), MatchConditions.EMPTY_MATCHCONDITIONS, services), pos, services);
+        TacletApp result = matchToPosTacletApp(coll_varSV, term.sub(0), services, pos);
 
-        SchemaVariable b = TacletForTests.getSchemaVariables().lookup(new Name("b"));
-        SchemaVariable c = TacletForTests.getSchemaVariables().lookup(new Name("c"));
-        SchemaVariable u = TacletForTests.getSchemaVariables().lookup(new Name("u"));
+        SchemaVariable b = lookupSV("b");
+        SchemaVariable c = lookupSV("c");
+        SchemaVariable u = lookupSV("u");
 
         SVInstantiations insts = result.instantiations();
-        assertNotSame(((JTerm) insts.getInstantiation(b)).sub(0).op(),
-            ((JTerm) insts.getInstantiation(c)).sub(0).op(),
+        assertNotSame(inst(insts, b).sub(0).op(),
+            inst(insts, c).sub(0).op(),
             "Same object for different conceptual variables");
-        assertSame(((JTerm) insts.getInstantiation(u)).op(),
-            ((JTerm) insts.getInstantiation(c)).sub(0).op());
+        assertSame(inst(insts, u).op(),
+            inst(insts, c).sub(0).op());
     }
 
     @Test
@@ -235,8 +231,8 @@ public class TestCollisionResolving {
     @Test
     public void testNameConflict1() {
         Services services = new Services(AbstractProfile.getDefaultProfile());
-        SchemaVariable u = TacletForTests.getSchemaVariables().lookup(new Name("u"));
-        SchemaVariable v = TacletForTests.getSchemaVariables().lookup(new Name("v"));
+        SchemaVariable u = lookupSV("u");
+        SchemaVariable v = lookupSV("v");
         FindTaclet taclet =
             (FindTaclet) TacletForTests.getTaclet("TestCollisionResolving_name_conflict").taclet();
         final ImmutableList<SequentFormula> semiseq =
@@ -265,8 +261,8 @@ public class TestCollisionResolving {
         assertNotSame(app, app1,
             "A different ITacletApp should have been created to resolve" + " name conflicts");
 
-        assertNotEquals(((JTerm) app1.instantiations().getInstantiation(u)).op().name(),
-            ((JTerm) app1.instantiations().getInstantiation(v)).op().name(),
+        assertNotEquals(inst(app1.instantiations(), u).op().name(),
+            inst(app1.instantiations(), v).op().name(),
             "The names of the instantiations of u and v should be different");
     }
 

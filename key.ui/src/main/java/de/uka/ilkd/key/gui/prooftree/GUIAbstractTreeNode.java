@@ -55,19 +55,24 @@ public abstract class GUIAbstractTreeNode implements TreeNode {
     @SuppressWarnings({ "NullAway", "nullness:return.type.incompatible" })
     @Override
     public TreeNode getParent() {
+        Node node = getNode();
         if (parent == null && this != tree.getRoot()
-                && !(getNode() != null && ProofTreeViewFilter.hiddenByGlobalFilters(getNode()))) {
-            Node n = getNode();
-            if (n != null && n.proof().root() == n) {
-                return null; // TODO: why can there be another instance of the root node?
+                && !(node != null && ProofTreeViewFilter.hiddenByGlobalFilters(node))) {
+            if (node != null && node.proof().root() == node) {
+                return (TreeNode) null; // TODO: why can there be another instance of the root node?
             }
-            if (n == null || n.parent() == null) {
+            if (node == null) {
+                throw new IllegalStateException("abstract tree node without parent: " + this);
+            }
+            Node parentNode = node.parent();
+            if (parentNode == null) {
                 throw new IllegalStateException("abstract tree node without parent: " + this);
             }
             // the children of the parent have not been requested yet
-            return findBranch(findBranchStart(n.parent()));
+            return findBranch(findBranchStart(parentNode));
         }
-        return parent;
+        TreeNode parentNode = parent;
+        return parentNode == null ? (TreeNode) null : parentNode;
     }
 
     public abstract boolean isLeaf();
@@ -125,7 +130,12 @@ public abstract class GUIAbstractTreeNode implements TreeNode {
             synchronized (nodeInfo) {
                 label = nodeInfo.getBranchLabel();
                 if (label == null) {
-                    label = "Case " + (p_node.parent().getChildNr(p_node) + 1);
+                    Node parentNode = p_node.parent();
+                    if (parentNode == null) {
+                        // a non-root proof node always has a parent
+                        throw new NullPointerException("No parent proof node available.");
+                    }
+                    label = "Case " + (parentNode.getChildNr(p_node) + 1);
                     nodeInfo.setBranchLabel(label);
                 }
             }

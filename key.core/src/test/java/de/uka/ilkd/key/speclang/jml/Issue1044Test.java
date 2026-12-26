@@ -40,7 +40,7 @@ class Issue1044Test {
             KeYJavaType type = env.getJavaInfo().getTypeByClassName("InnerClasses.Innerst");
             Contract contract = env.getSpecificationRepository().getAllContracts().stream()
                     .filter(c -> c.getTarget() instanceof IProgramMethod pm
-                            && pm.isConstructor() && pm.getContainerType().equals(type))
+                            && pm.isConstructor() && Objects.equals(pm.getContainerType(), type))
                     .findFirst().orElseThrow(
                         () -> new AssertionError("no constructor contract for Innerst"));
             ContractPO po = contract.createProofObl(env.getInitConfig());

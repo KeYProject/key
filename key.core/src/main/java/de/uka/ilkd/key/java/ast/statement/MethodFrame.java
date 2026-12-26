@@ -94,7 +94,7 @@ public class MethodFrame extends JavaStatement
      */
     public MethodFrame(@Nullable IProgramVariable resultVar, IExecutionContext execContext,
             StatementBlock body, PositionInfo pos) {
-        this(resultVar, execContext, body, pos, null);
+        this(resultVar, execContext, body, pos, List.of());
     }
 
     /**

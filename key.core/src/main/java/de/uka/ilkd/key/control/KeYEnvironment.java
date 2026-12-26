@@ -152,7 +152,11 @@ public class KeYEnvironment<U extends UserInterfaceControl> implements AutoClose
     }
 
     public Profile getProfile() {
-        return getInitConfig().getProfile();
+        Profile profile = getInitConfig().getProfile();
+        if (profile == null) {
+            throw new IllegalStateException("The loaded environment provides no profile");
+        }
+        return profile;
     }
 
     /**

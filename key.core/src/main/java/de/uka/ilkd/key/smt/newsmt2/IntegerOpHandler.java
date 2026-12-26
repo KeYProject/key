@@ -47,7 +47,9 @@ public class IntegerOpHandler implements SMTHandler {
     public void init(MasterHandler masterHandler, Services services,
             @Nullable Properties handlerSnippets, String[] handlerOptions) {
         supportedOperators.clear();
-        this.integerLDT = services.getTypeConverter().getIntegerLDT();
+        // the local keeps the LDT reference non-null for the rest of this method
+        final IntegerLDT integerLDT = services.getTypeConverter().getIntegerLDT();
+        this.integerLDT = integerLDT;
 
         supportedOperators.put(integerLDT.getAdd(), "+");
         mul = integerLDT.getMul();

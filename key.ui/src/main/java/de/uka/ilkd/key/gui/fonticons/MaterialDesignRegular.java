@@ -1841,8 +1841,13 @@ public enum MaterialDesignRegular implements IconFont {
     @Override
     public Font getFont() throws IOException, FontFormatException {
         if (font == null) {
-            font = Font.createFont(Font.TRUETYPE_FONT,
-                getClass().getResourceAsStream("/fonts/MaterialIcons-Regular.ttf"));
+            InputStream stream = getClass().getResourceAsStream("/fonts/MaterialIcons-Regular.ttf");
+            if (stream == null) {
+                // the font is bundled with the application
+                throw new NullPointerException(
+                    "Missing font resource /fonts/MaterialIcons-Regular.ttf");
+            }
+            font = Font.createFont(Font.TRUETYPE_FONT, stream);
         }
         return font;
     }

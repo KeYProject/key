@@ -207,8 +207,8 @@ public final class LoopSpecImpl implements LoopSpecification {
             originalInfFlowSpecs.entrySet().stream()
                     .collect(MapUtil.collector(Map.Entry::getKey, entry -> entry.getValue().stream()
                             .map(spec -> spec.map(op)).collect(ImmutableList.collector())));
-        JTerm newVariant = op.apply(originalVariant);
-        JTerm newSelfTerm = op.apply(originalSelfTerm);
+        JTerm newVariant = originalVariant == null ? null : op.apply(originalVariant);
+        JTerm newSelfTerm = originalSelfTerm == null ? null : op.apply(originalSelfTerm);
         ImmutableList<JTerm> newLocalIns =
             Objects.requireNonNull(localIns, "local ins").stream().map(op)
                     .collect(ImmutableList.collector());
@@ -583,7 +583,7 @@ public final class LoopSpecImpl implements LoopSpecification {
     public String getUniqueName() {
         if (pm != null) {
             return "Loop Invariant " + getLoop().getStartPosition().line() + " "
-                + getTarget().getUniqueName();
+                + pm.getUniqueName();
         } else {
             return "Loop Invariant " + getLoop().getStartPosition().line() + " "
                 + Math.abs(getLoop().hashCode());

@@ -19,11 +19,9 @@ import org.jspecify.annotations.Nullable;
 
 @NullMarked
 public final class Ccatch extends BranchImp implements ParameterContainer, VariableScope {
-    @Nullable
-    private final ParameterDeclaration parameter;
+    private @Nullable ParameterDeclaration parameter;
 
-    @Nullable
-    private final CcatchNonstandardParameterDeclaration nonStdParameter;
+    private @Nullable CcatchNonstandardParameterDeclaration nonStdParameter;
 
     private final StatementBlock body;
 

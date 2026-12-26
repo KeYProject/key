@@ -176,16 +176,15 @@ public class DesignTests {
             final Package pkg =
                 Objects.requireNonNull(allClass.getPackage(), "a loaded class has a package");
             if (de.uka.ilkd.key.rule.Rule.class.isAssignableFrom(allClass)
-                    || allClass.getPackage().getName().contains("key.rule")
-                    || allClass.getPackage().getName().contains("key.logic")
-                    || allClass.getPackage().getName().contains("key.proof")
-                    || allClass.getPackage().getName()
-                            .contains("de.uka.ilkd.key.smt.counterexample")
-                    || allClass.getPackage().getName().contains("de.uka.ilkd.key.smt.testgen")
-                    || allClass.getPackage().getName().contains("key.java")
-                    || allClass.getPackage().getName().contains("key.core")
-                    || allClass.getPackage().getName().contains("key.settings")
-                    || allClass.getPackage().getName().contains("key.strategy")) {
+                    || pkg.getName().contains("key.rule")
+                    || pkg.getName().contains("key.logic")
+                    || pkg.getName().contains("key.proof")
+                    || pkg.getName().contains("de.uka.ilkd.key.smt.counterexample")
+                    || pkg.getName().contains("de.uka.ilkd.key.smt.testgen")
+                    || pkg.getName().contains("key.java")
+                    || pkg.getName().contains("key.core")
+                    || pkg.getName().contains("key.settings")
+                    || pkg.getName().contains("key.strategy")) {
 
                 // exclude KeYMediator for the moment (contains some workarounds)
                 if (allClass.getName().contains("KeYMediator")) {

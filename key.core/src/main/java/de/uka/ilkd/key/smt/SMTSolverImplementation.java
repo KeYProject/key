@@ -279,10 +279,10 @@ public final class SMTSolverImplementation implements SMTSolver, Runnable {
             Pipe pipe = Objects.requireNonNull(processLauncher.getPipe(), "pipe");
             pipe.sendMessage(type.modifyProblem(problemString));
 
-            String msg = processLauncher.getPipe().readMessage();
+            String msg = pipe.readMessage();
             while (msg != null) {
-                socket.messageIncoming(processLauncher.getPipe(), msg);
-                msg = processLauncher.getPipe().readMessage();
+                socket.messageIncoming(pipe, msg);
+                msg = pipe.readMessage();
             }
         } catch (IllegalStateException | IOException | InterruptedException e) {
             interruptionOccurred(e);
@@ -345,8 +345,8 @@ public final class SMTSolverImplementation implements SMTSolver, Runnable {
             KeYJavaType typeOfClassUnderTest = proofOblInput.getContainerType();
 
             SMTObjTranslator objTrans =
-                new SMTObjTranslator(smtSettings, services, typeOfClassUnderTest);
-            problemString = objTrans.translateProblem(sequent, services, smtSettings).toString();
+                new SMTObjTranslator(settings, services, typeOfClassUnderTest);
+            problemString = objTrans.translateProblem(sequent, services, settings).toString();
             ModelExtractor transQuery = objTrans.getQuery();
             getSocket().setQuery(transQuery);
             tacletTranslation = null;
@@ -354,7 +354,7 @@ public final class SMTSolverImplementation implements SMTSolver, Runnable {
         } else {
             SMTTranslator trans = getType().createTranslator();
             problemString =
-                indent(trans.translateProblem(sequent, services, smtSettings).toString());
+                indent(trans.translateProblem(sequent, services, settings).toString());
             if (trans instanceof AbstractSMTTranslator) {
                 // Since taclet translation in the old form is no longer used,
                 // this will likely disappear.
@@ -379,9 +379,10 @@ public final class SMTSolverImplementation implements SMTSolver, Runnable {
         if (solverTimeout != null) {
             solverTimeout.cancel();
         }
-        if (thread != null) {
+        final var launcherThread = thread;
+        if (launcherThread != null) {
             processLauncher.stop();
-            thread.interrupt();
+            launcherThread.interrupt();
         }
     }
 

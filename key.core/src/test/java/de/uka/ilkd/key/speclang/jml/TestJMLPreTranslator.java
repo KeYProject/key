@@ -267,15 +267,15 @@ public class TestJMLPreTranslator {
         TextualJMLSpecCase second = (TextualJMLSpecCase) constructs.tail().head();
 
         assertEquals(2, first.getRequires().size());
-        assertEquals("requiresa;", first.getRequires().head().first.getText().trim());
-        assertEquals("requiresc;", first.getRequires().tail().head().first.getText().trim());
+        assertEquals("requiresa;", clauseText(first.getRequires().head().first));
+        assertEquals("requiresc;", clauseText(first.getRequires().tail().head().first));
         assertEquals(2, first.getEnsures().size());
-        assertEquals("ensuresb;", first.getEnsures().head().first.getText().trim());
-        assertEquals("ensuresd;", first.getEnsures().tail().head().first.getText().trim());
+        assertEquals("ensuresb;", clauseText(first.getEnsures().head().first));
+        assertEquals("ensuresd;", clauseText(first.getEnsures().tail().head().first));
 
         assertEquals(2, second.getRequires().size());
-        assertEquals("requiresa;", second.getRequires().head().first.getText().trim());
-        assertEquals("requirese;", second.getRequires().tail().head().first.getText().trim());
+        assertEquals("requiresa;", clauseText(second.getRequires().head().first));
+        assertEquals("requirese;", clauseText(second.getRequires().tail().head().first));
         assertEquals(2, second.getEnsures().size());
         assertEquals("ensuresb;", clauseText(second.getEnsures().head().first));
         assertEquals("ensuresf;", clauseText(second.getEnsures().tail().head().first));

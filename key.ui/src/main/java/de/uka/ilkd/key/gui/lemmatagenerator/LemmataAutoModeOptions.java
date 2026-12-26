@@ -78,7 +78,17 @@ public class LemmataAutoModeOptions {
     private final Path homePath;
 
     public LemmataAutoModeOptions() {
-        this(KeYConstants.INTERNAL_VERSION, PathConfig.currentPaths.keyConfigDir);
+        this(KeYConstants.INTERNAL_VERSION, getKeyConfigDir());
+    }
+
+    private static Path getKeyConfigDir() {
+        PathConfig.KeyPaths paths = PathConfig.currentPaths;
+        if (paths == null) {
+            // PathConfig is initialized during KeY startup; a missing instance here is an
+            // inconsistent state in which the previous code crashed with an NPE
+            throw new NullPointerException("PathConfig is not initialized.");
+        }
+        return paths.keyConfigDir;
     }
 
     /**

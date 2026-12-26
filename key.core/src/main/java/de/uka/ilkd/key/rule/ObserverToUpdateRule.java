@@ -157,7 +157,7 @@ public final class ObserverToUpdateRule implements BuiltInRule {
                 return false;
             }
 
-            return inst.getFirst().actualResult() instanceof ProgramVariable;
+            return methodInst.actualResult() instanceof ProgramVariable;
         }
 
         return true;
@@ -206,7 +206,7 @@ public final class ObserverToUpdateRule implements BuiltInRule {
             result = goal.split(2);
             contGoal = result.tail().head();
             nullGoal = result.head();
-            final var recv = inst.receiver;
+            final var recv = inst.receiver();
             nullGoal.setBranchLabel(() -> "Null reference (" + recv + " = null)");
         } else {
             result = goal.split(1);
@@ -222,32 +222,32 @@ public final class ObserverToUpdateRule implements BuiltInRule {
                     "no receiver term in the null reference branch"),
                 tb.NULL()));
             nullGoal.changeFormula(
-                new SequentFormula(tb.apply(inst.update, actualSelfNotNull, null)),
-                ruleApp.posInOccurrence());
+                new SequentFormula(tb.apply(inst.update(), actualSelfNotNull, null)),
+                posInOccurrence);
         }
 
         // ---- create "CopyAssignment" cont branch
-        final JavaBlock jb = inst.modality.javaBlock();
+        final JavaBlock jb = inst.modality().javaBlock();
         StatementBlock postSB = UseOperationContractRule.replaceStatement(jb, new StatementBlock());
         JavaBlock postJavaBlock = JavaBlock.createJavaBlock(postSB);
         JModality modality =
-            JModality.getModality(((JModality) inst.modality.op()).kind(), postJavaBlock);
+            JModality.getModality(((JModality) inst.modality().op()).kind(), postJavaBlock);
         JTerm modalityTerm =
-            tb.prog(modality.kind(), postJavaBlock, inst.modality.sub(0),
-                TermLabelManager.instantiateLabels(termLabelState, services,
-                    ruleApp.posInOccurrence(), this, ruleApp, contGoal, "PostModality", null,
-                    tb.tf().createTerm(modality, inst.modality.subs(), null,
-                        inst.modality.getLabels())));
-        JTerm lhs = tb.var(inst.assignmentTarget);
+            tb.prog(modality.kind(), postJavaBlock, inst.modality().sub(0),
+                TermLabelManager.instantiateLabels(termLabelState, services, posInOccurrence,
+                    this, ruleApp, contGoal, "PostModality", null,
+                    tb.tf().createTerm(modality, inst.modality().subs(), null,
+                        inst.modality().getLabels())));
+        JTerm lhs = tb.var(inst.assignmentTarget());
 
         JTerm update = tb.elementary(lhs,
-            makeCall(services, inst.observerSymbol, inst.receiver, ImmutableList.of()));
+            makeCall(services, inst.observerSymbol(), inst.receiver(), ImmutableList.of()));
         JTerm normalPost = tb.apply(update, modalityTerm);
-        contGoal.changeFormula(new SequentFormula(tb.apply(inst.update, normalPost, null)),
-            ruleApp.posInOccurrence());
+        contGoal.changeFormula(new SequentFormula(tb.apply(inst.update(), normalPost, null)),
+            posInOccurrence);
 
-        TermLabelManager.refactorGoal(termLabelState, services, ruleApp.posInOccurrence(), this,
-            nullGoal, null, null);
+        refactorLabelsAfterApplication(termLabelState, services, posInOccurrence, ruleApp,
+            nullGoal);
 
         return result;
 
@@ -291,7 +291,7 @@ public final class ObserverToUpdateRule implements BuiltInRule {
                     "no actual self term in the null reference branch"),
                 tb.NULL()));
             nullGoal.changeFormula(new SequentFormula(tb.apply(inst.u(), actualSelfNotNull, null)),
-                ruleApp.posInOccurrence());
+                posInOccurrence);
         }
 
         // ---- create "CopyAssignment" cont branch
@@ -310,10 +310,10 @@ public final class ObserverToUpdateRule implements BuiltInRule {
                 makeCall(services, inst.pm(), inst.actualSelf(), inst.actualParams()));
         JTerm normalPost = tb.apply(update, modalityTerm);
         contGoal.changeFormula(new SequentFormula(tb.apply(inst.u(), normalPost, null)),
-            ruleApp.posInOccurrence());
+            posInOccurrence);
 
-        TermLabelManager.refactorGoal(termLabelState, services, ruleApp.posInOccurrence(), this,
-            nullGoal, null, null);
+        refactorLabelsAfterApplication(termLabelState, services, posInOccurrence, ruleApp,
+            nullGoal);
 
         return result;
     }
@@ -357,14 +357,9 @@ public final class ObserverToUpdateRule implements BuiltInRule {
      * @param assignmentTarget the variable the field value is assigned to
      * @param modality the modality in which the field is read
      */
-    private static class ModelFieldInstantiation {
-        public FieldReference fieldReference;
-        public JTerm update;
-        public ProgramVariable modelField;
-        public JTerm receiver;
-        public ObserverFunction observerSymbol;
-        LocationVariable assignmentTarget;
-        JTerm modality;
+    private record ModelFieldInstantiation(FieldReference fieldReference, JTerm update,
+            ProgramVariable modelField, @Nullable JTerm receiver, ObserverFunction observerSymbol,
+            LocationVariable assignmentTarget, JTerm modality) {
     }
 
     /*
@@ -374,16 +369,17 @@ public final class ObserverToUpdateRule implements BuiltInRule {
             Services services) {
 
         // see UseOperationContractRule.doInstantiation
-        ModelFieldInstantiation result = new ModelFieldInstantiation();
+        final TermBuilder tb = services.getTermBuilder();
+        final TypeConverter tc = services.getTypeConverter();
 
         // leading update?
         final JTerm mainFml;
-        final TermBuilder tb = services.getTermBuilder();
+        final JTerm update;
         if (focusTerm.op() instanceof UpdateApplication) {
-            result.update = UpdateApplication.getUpdate(focusTerm);
+            update = UpdateApplication.getUpdate(focusTerm);
             mainFml = UpdateApplication.getTarget(focusTerm);
         } else {
-            result.update = tb.skip();
+            update = tb.skip();
             mainFml = focusTerm;
         }
 
@@ -391,7 +387,7 @@ public final class ObserverToUpdateRule implements BuiltInRule {
         if (!(mainFml.op() instanceof JModality)) {
             return null;
         }
-        result.modality = mainFml;
+        final JTerm modality = mainFml;
 
         // active statement must be reading model field
         final SourceElement activeStatement = JavaTools.getActiveStatement(mainFml.javaBlock());
@@ -406,30 +402,30 @@ public final class ObserverToUpdateRule implements BuiltInRule {
         if (!(lhs instanceof LocationVariable)) {
             return null;
         }
-        result.assignmentTarget = (LocationVariable) lhs;
+        final LocationVariable assignmentTarget = (LocationVariable) lhs;
 
         if (!(rhs instanceof FieldReference)) {
             return null;
         }
-        result.fieldReference = (FieldReference) rhs;
-        result.modelField = result.fieldReference.getProgramVariable();
+        final FieldReference fieldReference = (FieldReference) rhs;
+        final ProgramVariable modelField = fieldReference.getProgramVariable();
 
-        if (!result.modelField.isModel()) {
+        if (!modelField.isModel()) {
             return null;
         }
 
         // find receiver term
         final ExecutionContext ec =
             JavaTools.getInnermostExecutionContext(mainFml.javaBlock(), services);
-        final TypeConverter tc = services.getTypeConverter();
-        final ReferencePrefix rp = result.fieldReference.getReferencePrefix();
-        if (!result.modelField.isStatic()) {
+        final ReferencePrefix rp = fieldReference.getReferencePrefix();
+        final @Nullable JTerm receiver;
+        if (!modelField.isStatic()) {
             if (rp == null) {
                 // a field without prefix is a field of the current object
                 receiver = tc.convertToLogicElement(java.util.Objects.requireNonNull(
                     java.util.Objects.requireNonNull(ec).getRuntimeInstance()), ec);
             } else {
-                result.receiver = tc.convertToLogicElement(rp, ec);
+                receiver = tc.convertToLogicElement(rp, ec);
             }
         }
 

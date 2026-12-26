@@ -256,7 +256,7 @@ public class OutputStreamProofSaver {
             out.println();
             Path bootClassPath = jm.getBootClassPath();
             if (bootClassPath != null) {
-                if (!bootClassPath.toUri().getScheme().equals("file")) {
+                if (!"file".equals(bootClassPath.toUri().getScheme())) {
                     /*
                      * This happens if JavaRedux (the default bootclasspath) is read from a zip.
                      * Since we do not support non-file includes, we need to skip it ...
@@ -434,9 +434,10 @@ public class OutputStreamProofSaver {
         if (mergeApp.getDistinguishingFormula() != null) {
             output.append(" (").append(ProofElementID.MERGE_DIST_FORMULA.getRawName())
                     .append(" \"");
-            output.append(escapeCharacters(
-                printAnything(mergeApp.getDistinguishingFormula(), proof.getServices(), false)
-                        .trim().replaceAll("(\\r|\\n|\\r\\n)+", "")));
+            if (distFormula != null) {
+                output.append(escapeCharacters(
+                    distFormula.trim().replaceAll("(\\r|\\n|\\r\\n)+", "")));
+            }
             output.append("\")");
         }
 
@@ -876,7 +877,7 @@ public class OutputStreamProofSaver {
 
         final NotationInfo ni = new NotationInfo(false, false, false);
 
-        return LogicPrinter.purePrinter(ni, (shortAttrNotation ? serv : null));
+        return LogicPrinter.purePrinter(ni, shortAttrNotation ? serv : null);
     }
 
 }

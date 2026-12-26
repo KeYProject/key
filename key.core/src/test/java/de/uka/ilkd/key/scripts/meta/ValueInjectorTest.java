@@ -166,10 +166,10 @@ public class ValueInjectorTest {
     public void testVarargs() throws InjectionException {
         class Varargs {
             @OptionalVarargs(prefix = "a", as = Boolean.class)
-            Map<String, Boolean> a;
+            Map<String, Boolean> a = new HashMap<>();
 
             @OptionalVarargs(prefix = "b", as = Integer.class)
-            Map<String, Integer> b;
+            Map<String, Integer> b = new HashMap<>();
         }
         var arg = new ScriptCommandAst("empty",
             Map.of("a1", "true", "b1", "1", "b2", "2", "a2", "false"),
@@ -203,7 +203,7 @@ public class ValueInjectorTest {
         String required;
 
         @OptionalVarargs(prefix = "var_")
-        Map<String, String> varargs;
+        Map<String, String> varargs = new HashMap<>();
     }
 
     @NullMarked

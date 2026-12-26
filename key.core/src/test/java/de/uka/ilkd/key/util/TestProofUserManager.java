@@ -303,17 +303,17 @@ public class TestProofUserManager {
         Proof[] registeredProofs = ProofUserManager.getInstance().getProofs();
         assertNotNull(registeredProofs);
         int expectedCount = 0;
-        if (!ArrayUtil.isEmpty(expectedFirstProofUsers)) {
+        if (expectedFirstProofUsers != null && !ArrayUtil.isEmpty(expectedFirstProofUsers)) {
             expectedCount++;
             assertTrue(ArrayUtil.contains(registeredProofs, firstProof));
             assertUser(firstProof, expectedFirstProofUsers);
         }
-        if (!ArrayUtil.isEmpty(expectedSecondProofUsers)) {
+        if (expectedSecondProofUsers != null && !ArrayUtil.isEmpty(expectedSecondProofUsers)) {
             expectedCount++;
             assertTrue(ArrayUtil.contains(registeredProofs, secondProof));
             assertUser(secondProof, expectedSecondProofUsers);
         }
-        if (!ArrayUtil.isEmpty(expectedThirdProofUsers)) {
+        if (expectedThirdProofUsers != null && !ArrayUtil.isEmpty(expectedThirdProofUsers)) {
             expectedCount++;
             assertTrue(ArrayUtil.contains(registeredProofs, thirdProof));
             assertUser(thirdProof, expectedThirdProofUsers);

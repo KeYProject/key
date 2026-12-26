@@ -62,7 +62,7 @@ class Instantiation {
     private @Nullable Facts facts;
 
     /** The tie-break scorer, prepared lazily on the first tie-break request and reused. */
-    private QuantifierInstantiationTieBreak.Scorer scorer;
+    private @Nullable Scorer scorer;
 
     /** The strategy the {@link #scorer} was prepared with; a change re-prepares it. */
     private @Nullable QuantifierInstantiationTieBreak scorerStrategy;
@@ -140,7 +140,9 @@ class Instantiation {
      * also drops the cross-proof lock the class used to take. The prepared axioms of the entry
      * are used again for every other formula of the same sequent.
      */
-    private static final ThreadLocal<Cached> lastCreate = new ThreadLocal<>();
+    // EISOP rejects the type argument although ThreadLocal's parameter is nullable-bounded
+    @SuppressWarnings("type.argument.type.incompatible")
+    private static final ThreadLocal<Cached> lastCreate = new ThreadLocal<Cached>();
 
     static Instantiation create(Term qf, Sequent seq, Services services,
             TriggerTreatment treatment) {
@@ -259,6 +261,7 @@ class Instantiation {
      */
     private Set<LiteralDecision> decideLiterals(UniTrigger trigger, Substitution match,
             Services services) {
+        Facts facts = this.facts;
         if (facts == null) {
             facts = new Facts(collectAssumedLiterals(sequent, services), services);
         }

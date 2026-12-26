@@ -46,7 +46,7 @@ public class SaveNewNameCommand extends AbstractCommand {
             "No abbreviation was given");
         if (!abbreviation.startsWith("@")) {
             throw new ScriptException(
-                "Unexpected parameter to saveNewName, only @var allowed: " + params.abbreviation);
+                "Unexpected parameter to saveNewName, only @var allowed: " + abbreviation);
         }
 
         final AbbrevMap abbrMap = state().getAbbreviations();

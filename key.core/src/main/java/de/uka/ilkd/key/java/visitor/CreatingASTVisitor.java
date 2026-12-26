@@ -69,7 +69,7 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
 
     @Override
     public String toString() {
-        return stack.peek().toString();
+        return stack.getFirst().toString();
     }
 
     /**
@@ -85,7 +85,7 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
 
     @Override
     public void performActionOnAssert(Assert x) {
-        ExtList changeList = stack.peek();
+        ExtList changeList = stack.getFirst();
         if (changeList.getFirst() == CHANGED) {
             changeList.removeFirst();
             PositionInfo pos = changeList.removeFirstOccurrence(PositionInfo.class);
@@ -114,7 +114,7 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
 
     @Override
     public void performActionOnStatementBlock(final StatementBlock x) {
-        ExtList changeList = stack.peek();
+        ExtList changeList = stack.getFirst();
         if (changeList.getFirst() == CHANGED) {
             changeList.removeFirst();
             if (!preservesPositionInfo) {
@@ -162,7 +162,7 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
     @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     @Override
     public void performActionOnWhile(While x) {
-        ExtList changeList = stack.peek();
+        ExtList changeList = stack.getFirst();
         if (changeList.getFirst() == CHANGED) {
             changeList.removeFirst();
             PositionInfo pos = changeList.removeFirstOccurrence(PositionInfo.class);
@@ -193,7 +193,7 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
     @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     @Override
     public void performActionOnFor(final For x) {
-        ExtList changeList = stack.peek();
+        ExtList changeList = stack.getFirst();
         if (changeList.getFirst() == CHANGED) {
             changeList.removeFirst();
             PositionInfo pos = changeList.removeFirstOccurrence(PositionInfo.class);
@@ -225,7 +225,7 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
     @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     @Override
     public void performActionOnDo(Do x) {
-        ExtList changeList = stack.peek();
+        ExtList changeList = stack.getFirst();
         if (changeList.getFirst() == CHANGED) {
             changeList.removeFirst();
             PositionInfo pos = changeList.removeFirstOccurrence(PositionInfo.class);
@@ -277,7 +277,7 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
     @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
     @Override
     public void performActionOnVariableSpecification(VariableSpecification x) {
-        ExtList changeList = stack.peek();
+        ExtList changeList = stack.getFirst();
         if (changeList.getFirst() == CHANGED) {
             changeList.removeFirst();
             PositionInfo pi = changeList.removeFirstOccurrence(PositionInfo.class);
@@ -302,7 +302,7 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
     // eee
     @Override
     public void performActionOnFieldReference(FieldReference x) {
-        ExtList changeList = stack.peek();
+        ExtList changeList = stack.getFirst();
         if (changeList.getFirst() == CHANGED) {
             changeList.removeFirst();
 
@@ -339,7 +339,7 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
     // eee
     @Override
     public void performActionOnMethodReference(MethodReference x) {
-        ExtList changeList = stack.peek();
+        ExtList changeList = stack.getFirst();
         if (changeList.getFirst() == CHANGED) {
             changeList.removeFirst();
 
@@ -401,7 +401,7 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
     @Override
     public void performActionOnCase(Case x) {
         Expression e = null;
-        ExtList changeList = stack.peek();
+        ExtList changeList = stack.getFirst();
         if (changeList.getFirst() == CHANGED) {
             changeList.removeFirst();
             PositionInfo pi = changeList.removeFirstOccurrence(PositionInfo.class);
@@ -551,7 +551,7 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
     @Override
     public void performActionOnLabeledStatement(LabeledStatement x) {
         Label l = null;
-        ExtList changeList = stack.peek();
+        ExtList changeList = stack.getFirst();
         if (changeList.getFirst() == CHANGED) {
             changeList.removeFirst();
             PositionInfo pi = changeList.removeFirstOccurrence(PositionInfo.class);
@@ -575,7 +575,7 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
     // eee
     @Override
     public void performActionOnMethodFrame(MethodFrame x) {
-        ExtList changeList = stack.peek();
+        ExtList changeList = stack.getFirst();
         if (!changeList.isEmpty() && changeList.getFirst() == CHANGED) {
             changeList.removeFirst();
             PositionInfo pi = changeList.removeFirstOccurrence(PositionInfo.class); // Methodframe
@@ -1119,7 +1119,7 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
     }
 
     protected void changed() {
-        ExtList list = stack.peek();
+        ExtList list = stack.getFirst();
         if (list.isEmpty() || list.getFirst() != CHANGED) {
             list.addFirst(CHANGED);
         }
@@ -1127,7 +1127,7 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
 
     protected void addToTopOfStack(@Nullable SourceElement x) {
         if (x != null) {
-            ExtList list = stack.peek();
+            ExtList list = stack.getFirst();
             list.add(x);
         }
     }
@@ -1154,7 +1154,7 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
         abstract ProgramElement createNewElement(ExtList changeList);
 
         public void doAction(ProgramElement x) {
-            ExtList changeList = stack.peek();
+            ExtList changeList = stack.getFirst();
             if (changeList.size() == 0) {
                 doDefaultAction(x);
                 return;

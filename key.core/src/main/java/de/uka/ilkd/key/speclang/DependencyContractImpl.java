@@ -110,7 +110,7 @@ public final class DependencyContractImpl implements DependencyContract {
     public DependencyContract map(UnaryOperator<JTerm> op, Services services) {
         Map<LocationVariable, JTerm> newPres = originalPres.entrySet().stream()
                 .collect(MapUtil.collector(Map.Entry::getKey, entry -> op.apply(entry.getValue())));
-        JTerm newMby = op.apply(originalMby);
+        final JTerm newMby = originalMby == null ? null : op.apply(originalMby);
         Map<LocationVariable, JTerm> newDeps = originalDeps.entrySet().stream()
                 .collect(MapUtil.collector(Map.Entry::getKey, entry -> op.apply(entry.getValue())));
 
@@ -167,7 +167,7 @@ public final class DependencyContractImpl implements DependencyContract {
             paramVars = paramVars.tail();
         }
         if (atPreVars != null && originalAtPreVars != null) {
-            for (LocationVariable h : services.getTypeConverter().getHeapLDT().getAllHeaps()) {
+            for (LocationVariable h : heapLDT(services).getAllHeaps()) {
                 LocationVariable originalAtPreVar = originalAtPreVars.get(h);
                 if (atPreVars.get(h) != null && originalAtPreVar != null) {
                     map.put(services.getTermBuilder().var(originalAtPreVar),
@@ -220,7 +220,7 @@ public final class DependencyContractImpl implements DependencyContract {
             paramTerms = paramTerms.tail();
         }
         if (atPres != null && originalAtPreVars != null) {
-            for (LocationVariable h : services.getTypeConverter().getHeapLDT().getAllHeaps()) {
+            for (LocationVariable h : heapLDT(services).getAllHeaps()) {
                 LocationVariable originalAtPreVar = originalAtPreVars.get(h);
                 if (atPres.get(h) != null && originalAtPreVar != null) {
                     map.put(services.getTermBuilder().var(originalAtPreVar), atPres.get(h));
@@ -320,7 +320,7 @@ public final class DependencyContractImpl implements DependencyContract {
             paramTerms = paramTerms.tail();
         }
         if (atPres != null && originalAtPreVars != null) {
-            for (LocationVariable h : services.getTypeConverter().getHeapLDT().getAllHeaps()) {
+            for (LocationVariable h : heapLDT(services).getAllHeaps()) {
                 LocationVariable originalAtPreVar = originalAtPreVars.get(h);
                 if (atPres.get(h) != null && originalAtPreVar != null) {
                     map.put(services.getTermBuilder().var(originalAtPreVar), atPres.get(h));
@@ -412,7 +412,7 @@ public final class DependencyContractImpl implements DependencyContract {
             paramVars = paramVars.tail();
         }
         if (atPreVars != null && originalAtPreVars != null) {
-            for (LocationVariable h : services.getTypeConverter().getHeapLDT().getAllHeaps()) {
+            for (LocationVariable h : heapLDT(services).getAllHeaps()) {
                 LocationVariable originalAtPreVar = originalAtPreVars.get(h);
                 if (atPreVars.get(h) != null && originalAtPreVar != null) {
                     map.put(services.getTermBuilder().var(atPre ? h : originalAtPreVar),
@@ -447,7 +447,7 @@ public final class DependencyContractImpl implements DependencyContract {
             paramTerms = paramTerms.tail();
         }
         if (atPres != null && originalAtPreVars != null) {
-            for (LocationVariable h : services.getTypeConverter().getHeapLDT().getAllHeaps()) {
+            for (LocationVariable h : heapLDT(services).getAllHeaps()) {
                 LocationVariable originalAtPreVar = originalAtPreVars.get(h);
                 if (originalAtPreVar != null && atPres.get(h) != null) {
                     map.put(services.getTermBuilder().var(originalAtPreVar), atPres.get(h));

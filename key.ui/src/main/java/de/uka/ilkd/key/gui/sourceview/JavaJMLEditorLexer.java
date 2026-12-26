@@ -350,7 +350,9 @@ public class JavaJMLEditorLexer implements SourceHighlightDocument.EditorLexer {
             state = CommentState.NO;
             String features = token.substring(2, token.length() - 1); // cut-off '//' or '/*' and
                                                                       // '@'
-            var jmlMarkerDecision = new JmlMarkerDecision(null);
+            // the decision object is only used for its string-based test which does not
+            // consult the lexer, so the lexer is not needed here
+            var jmlMarkerDecision = new JmlMarkerDecision((JmlLexer) null);
             if (jmlMarkerDecision.isActiveJmlSpec(features)) {
                 mode = lineComment ? Mode.LINE_JML : Mode.JML;
             } else {

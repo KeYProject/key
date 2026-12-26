@@ -35,10 +35,26 @@ import org.slf4j.LoggerFactory;
 public class PosInSequentTransferable implements Transferable {
     private static final Logger LOGGER = LoggerFactory.getLogger(PosInSequentTransferable.class);
 
-    public static DataFlavor POS_IN_SEQUENT_TRANSFER;
-    static {
+    /**
+     * The transfer flavor for the platform-local sequent objects. See
+     * {@link #createTransferFlavor()} for the fallback when the platform-local mime type is
+     * unavailable.
+     */
+    public static DataFlavor POS_IN_SEQUENT_TRANSFER = createTransferFlavor();
+
+    /**
+     * Creates the transfer flavor for the platform-local sequent objects.
+     *
+     * <p>
+     * The platform-local mime type is a hard-coded JDK constant that is normally always
+     * available; if it is ever not, the string flavor is returned so that the flavor field is
+     * never {@code null}.
+     *
+     * @return the created transfer flavor
+     */
+    private static DataFlavor createTransferFlavor() {
         try {
-            POS_IN_SEQUENT_TRANSFER = new DataFlavor(DataFlavor.javaJVMLocalObjectMimeType);
+            return new DataFlavor(DataFlavor.javaJVMLocalObjectMimeType);
         } catch (ClassNotFoundException e) {
             LOGGER.info("POS_IN_SEQUENT_TRANSFER not supported, using string flavor behaviour", e);
         }
@@ -65,8 +81,13 @@ public class PosInSequentTransferable implements Transferable {
     public PosInSequentTransferable(PosInSequent pis, Services serv) {
         this.pis = pis;
         if (!pis.isSequent()) {
+            PosInOccurrence pio = pis.getPosInOccurrence();
+            if (pio == null) {
+                // a non-sequent position always carries a term position
+                throw new NullPointerException("No position in sequent available.");
+            }
             this.stringSelection =
-                ProofSaver.printTerm((JTerm) pis.getPosInOccurrence().subTerm(), serv);
+                ProofSaver.printTerm((JTerm) pio.subTerm(), serv);
         }
     }
 

@@ -112,7 +112,7 @@ class ProofTreeExpansionState extends AbstractSet<TreePath> {
     private final @NonNull TreeExpansionListener ossListener = new TreeExpansionListener() {
         @Override
         public void treeExpanded(TreeExpansionEvent event) {
-            if (isExpandOSSNodes()) {
+            if (isExpandOSSNodes() && tree != null) {
                 expandOSSNodesBelow(tree, event.getPath());
             }
         }

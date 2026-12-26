@@ -42,19 +42,21 @@ public class LoopInvariantRuleCompletion implements InteractiveRuleApplicationCo
 
         // leading update?
         JTerm progPost = loopApp.programTerm();
+        if (progPost == null) {
+            // a loop-invariant rule app always carries the loop's program term
+            throw new NullPointerException("No program term available.");
+        }
         final While loop = loopApp.getLoopStatement();
 
         LoopSpecification inv = loopApp.getSpec();
         if (inv == null) { // no invariant present, get it interactively
             MethodFrame mf = JavaTools.getInnermostMethodFrame(progPost.javaBlock(), services);
-            inv = new LoopSpecImpl(loop, mf == null ? null : mf.getProgramMethod(),
-                mf == null || mf.getProgramMethod() == null ? null
-                        : mf.getProgramMethod().getContainerType(),
-                mf == null ? null
-                        : MiscTools.getSelfTerm(
-                            JavaTools.getInnermostMethodFrame(progPost.javaBlock(), services),
-                            services),
-                null);
+            inv = newDefaultSpec(loop, mf, services);
+            var heapContext = loopApp.getHeapContext();
+            if (heapContext == null) {
+                // the invariant dialog enables its heap tabs from this list
+                throw new NullPointerException("No heap context available.");
+            }
             try {
                 inv = InvariantConfigurator.getInstance().getLoopInvariant(inv, services, false,
                     loopApp.getHeapContext());
@@ -67,9 +69,14 @@ public class LoopInvariantRuleCompletion implements InteractiveRuleApplicationCo
             // Check if a variant is required
             if (!forced || !loopApp.invariantAvailable() || requiresVariant) {
                 // get invariant or variant interactively
+                var heapContext = loopApp.getHeapContext();
+                if (heapContext == null) {
+                    // the invariant dialog enables its heap tabs from this list
+                    throw new NullPointerException("No heap context available.");
+                }
                 try {
                     inv = InvariantConfigurator.getInstance().getLoopInvariant(inv, services,
-                        requiresVariant, loopApp.getHeapContext());
+                        requiresVariant, heapContext);
                 } catch (RuleAbortException e) {
                     return null;
                 }

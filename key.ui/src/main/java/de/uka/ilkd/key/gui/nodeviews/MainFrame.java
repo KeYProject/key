@@ -55,7 +55,8 @@ public final class MainFrame extends JPanel {
 
             setShowTacletInfo(isShowTacletInfo());
         } else {
-            scrollPane.setViewportView(component);
+            // passing null clears the viewport, which renders an empty scroll pane
+            scrollPane.setViewportView((Component) null);
         }
 
         if (oldSequentView != null) {

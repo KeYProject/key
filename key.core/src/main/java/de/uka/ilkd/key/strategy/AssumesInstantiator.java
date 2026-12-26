@@ -141,7 +141,9 @@ public class AssumesInstantiator {
                 ++i;
             }
         }
-        return ImmutableList.ofFixedSize(Arrays.copyOfRange(res, 0, i));
+        final AssumesFormulaInstantiation[] selected = new AssumesFormulaInstantiation[i];
+        System.arraycopy(res, 0, selected, 0, i);
+        return ImmutableList.ofFixedSize(selected);
     }
 
     /**

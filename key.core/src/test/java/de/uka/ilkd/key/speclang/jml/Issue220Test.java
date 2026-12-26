@@ -36,7 +36,7 @@ class Issue220Test {
             long contracts = env.getSpecificationRepository().getAllContracts().stream()
                     .filter(c -> c.getTarget() instanceof IProgramMethod pm
                             && pm.getName().equals("m")
-                            && pm.getContainerType().equals(type))
+                            && Objects.equals(pm.getContainerType(), type))
                     .count();
             assertEquals(2, contracts,
                 "the two nested specification cases must each inherit the outer "

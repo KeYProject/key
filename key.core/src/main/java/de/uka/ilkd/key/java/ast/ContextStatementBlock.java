@@ -287,7 +287,7 @@ public class ContextStatementBlock extends StatementBlock {
      * position
      */
     private MatchConditions makeContextInfoComplete(MatchConditions matchCond, SourceData newSource,
-            ProgramPrefix prefix, int pos, PosInProgram relPos, ProgramElement src,
+            final @Nullable ProgramPrefix prefix, int pos, PosInProgram relPos, ProgramElement src,
             Services services) {
 
         final SVInstantiations instantiations = matchCond.getInstantiations();
@@ -341,9 +341,9 @@ public class ContextStatementBlock extends StatementBlock {
         ExecutionContext innerContext = lastExecutionContext;
 
         if (innerContext == null) {
-            if (prefix != null && prefix.getInnerMostMethodFrame() != null) {
-                innerContext =
-                    (ExecutionContext) prefix.getInnerMostMethodFrame().getExecutionContext();
+            var innerMostFrame = prefix == null ? null : prefix.getInnerMostMethodFrame();
+            if (innerMostFrame != null) {
+                innerContext = (ExecutionContext) innerMostFrame.getExecutionContext();
             } else {
                 innerContext = services.getJavaInfo().getDefaultExecutionContext();
             }

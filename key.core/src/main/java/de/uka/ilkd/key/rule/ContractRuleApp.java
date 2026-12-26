@@ -71,7 +71,7 @@ public class ContractRuleApp extends AbstractContractRuleApp<UseOperationContrac
             "no position in occurrence for the contract rule application");
         ImmutableSet<FunctionalOperationContract> contracts =
             UseOperationContractRule.getApplicableContracts(
-                UseOperationContractRule.computeInstantiation((JTerm) posInOccurrence().subTerm(),
+                UseOperationContractRule.computeInstantiation((JTerm) focusPos.subTerm(),
                     services),
                 services);
         if (contracts.size() != 1) {
@@ -94,7 +94,7 @@ public class ContractRuleApp extends AbstractContractRuleApp<UseOperationContrac
             "no position in occurrence for the contract rule application");
         ImmutableSet<FunctionalOperationContract> contracts =
             UseOperationContractRule.getApplicableContracts(UseOperationContractRule
-                    .computeInstantiation((JTerm) posInOccurrence().subTerm(), services),
+                    .computeInstantiation((JTerm) focusPos.subTerm(), services),
                 services);
         final JTerm pt =
             Objects.requireNonNull(programTerm(), "no program term for the rule application");

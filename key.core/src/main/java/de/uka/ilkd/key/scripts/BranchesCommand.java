@@ -83,7 +83,7 @@ public class BranchesCommand extends AbstractCommand {
         switch (args.mode) {
             case "push":
                 ensureSingleGoal();
-                Node node = state.getFirstOpenAutomaticGoal().node();
+                Node node = state().getFirstOpenAutomaticGoal().node();
                 // this is the first goal. The parent is the decision point
                 stack.push(node.serialNr());
                 break;
@@ -100,7 +100,7 @@ public class BranchesCommand extends AbstractCommand {
                 } else {
                     goal = findGoalByName(root, args.branch);
                 }
-                state.setGoal(goal);
+                state().setGoal(goal);
                 break;
             case "single":
                 root = findNodeByNumber(proof, stack.peek());
@@ -126,7 +126,7 @@ public class BranchesCommand extends AbstractCommand {
                 // For some reason, the child index is reversed between the node and the templates
                 found = templates.size() - 1 - found;
                 goal = findGoalByNode(proof, root.child(found));
-                state.setGoal(goal);
+                state().setGoal(goal);
                 break;
             default:
                 throw new ScriptException(

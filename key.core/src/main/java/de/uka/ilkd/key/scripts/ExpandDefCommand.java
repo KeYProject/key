@@ -99,11 +99,13 @@ public class ExpandDefCommand extends AbstractCommand {
         }
 
         if (p.on != null) {
+            TermWithHoles on = p.on;
             apps = apps.filter(
                 it -> it instanceof PosTacletApp &&
                         on.matches(Objects.requireNonNull(it.posInOccurrence(),
                             "position in occurrence is missing")));
         } else if (p.formula != null) {
+            TermWithHoles formula = p.formula;
             apps = apps.filter(
                 it -> it instanceof PosTacletApp &&
                         formula.matchesToplevel(Objects.requireNonNull(it.posInOccurrence(),
@@ -112,14 +114,15 @@ public class ExpandDefCommand extends AbstractCommand {
             throw new ScriptException("Either 'formula' or 'on' must be specified");
         }
 
+        final Integer occ = p.occ;
         if (apps.isEmpty()) {
             throw new ScriptException("There is no expansion rule app that matches 'on'");
-        } else if (p.occ != null && p.occ >= 0) {
-            if (p.occ >= apps.size()) {
+        } else if (occ != null && occ >= 0) {
+            if (occ >= apps.size()) {
                 throw new ScriptException(
                     "The 'occ' parameter is beyond the number of occurrences.");
             }
-            return apps.get(p.occ);
+            return apps.get(occ);
         } else {
             if (apps.size() != 1) {
                 throw new ScriptException("The 'on' parameter is not unique");

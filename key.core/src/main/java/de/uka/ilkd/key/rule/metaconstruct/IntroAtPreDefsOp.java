@@ -66,7 +66,7 @@ public final class IntroAtPreDefsOp extends AbstractTermTransformer {
         final HeapLDT heapLDT = Objects.requireNonNull(services.getTypeConverter().getHeapLDT(),
             "no heap LDT");
         final PrestateVariablesUpdater updater = new PrestateVariablesUpdater(frame, services, tb);
-        updater.addNeededHeaps(services.getTypeConverter().getHeapLDT().getAllHeaps().toList());
+        updater.addNeededHeaps(heapLDT.getAllHeaps().toList());
         updater.start();
 
         return tb.apply(updater.atPreUpdate, target, null);
@@ -106,7 +106,7 @@ public final class IntroAtPreDefsOp extends AbstractTermTransformer {
                 Map<LocationVariable, LocationVariable> nonHeapVars =
                     new LinkedHashMap<>(atPreVars);
                 atPreHeapVars.forEach((key, val) -> nonHeapVars.remove(key));
-                atPreHeapVars.remove(services.getTypeConverter().getHeapLDT().getSavedHeap());
+                atPreHeapVars.remove(heapLDT.getSavedHeap());
 
                 final AuxiliaryContract.Variables variables = contract.getPlaceholderVariables();
                 updateAuxiliaryContract(contract, statement, variables, nonHeapVars, atPreHeapVars,
@@ -240,8 +240,8 @@ public final class IntroAtPreDefsOp extends AbstractTermTransformer {
                 final JTerm term = spec.getInternalModifiable().getOrDefault(heapLDT.getHeap(),
                     tb.allLocs());
                 final JTerm freeTerm = spec.getInternalFreeModifiable().getOrDefault(
-                    services.getTypeConverter().getHeapLDT().getHeap(), tb.strictlyNothing());
-                if (heap != services.getTypeConverter().getHeapLDT().getSavedHeap()
+                    heapLDT.getHeap(), tb.strictlyNothing());
+                if (heap != heapLDT.getSavedHeap()
                         || !tb.strictlyNothing().equalsModProperty(term,
                             IRRELEVANT_TERM_LABELS_PROPERTY)) {
                     final JTerm m = spec.getModifiable(heap, self, atPres, services);
@@ -256,7 +256,7 @@ public final class IntroAtPreDefsOp extends AbstractTermTransformer {
                     }
                     newInfFlowSpecs.put(heap, infFlowSpecs);
                 }
-                if (heap != services.getTypeConverter().getHeapLDT().getSavedHeap()
+                if (heap != heapLDT.getSavedHeap()
                         || !tb.strictlyNothing().equalsModProperty(
                             freeTerm, IRRELEVANT_TERM_LABELS_PROPERTY)) {
                     final JTerm m = spec.getFreeModifiable(heap, selfTerm, atPres, services);

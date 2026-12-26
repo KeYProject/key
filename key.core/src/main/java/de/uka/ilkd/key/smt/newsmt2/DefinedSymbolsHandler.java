@@ -110,7 +110,7 @@ public class DefinedSymbolsHandler implements SMTHandler {
 
         // extract the list of supported suffixes from the keys in the
         // properties.
-        for (String prop : handlerSnippets.stringPropertyNames()) {
+        for (String prop : snippets.stringPropertyNames()) {
             int dot = prop.lastIndexOf('.');
             if (dot < 0) {
                 continue;

@@ -59,7 +59,8 @@ class LogicPrinterTest {
                                    \\replacewith(\\modality{#allmodal} {}\\endmodality(true))
                                 };}
                                 """)
-                    .loadComplete().get(0);
+                    .loadComplete().get(0),
+                "taclet is present in the test source");
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -78,7 +79,7 @@ class LogicPrinterTest {
         KeyIO io = new KeyIO(services, services.getNamespaces());
         JTerm problem = null;
         try {
-            problem = (JTerm) io
+            KeyIO.Loader loader = io
                     .load(
                         """
                                  \\functions {
@@ -103,8 +104,7 @@ class LogicPrinterTest {
         try {
             LogicPrinter.quickPrintTerm(problem, services);
         } catch (Exception e) {
-            fail(e.getMessage());
-            return;
+            throw new AssertionError("pretty printing failed", e);
         }
         assertTrue(true);
     }

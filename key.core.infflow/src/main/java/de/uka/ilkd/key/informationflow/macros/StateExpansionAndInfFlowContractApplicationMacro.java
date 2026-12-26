@@ -77,6 +77,22 @@ public class StateExpansionAndInfFlowContractApplicationMacro extends Sequential
         final ProofOblInput poForProof =
             services.getSpecificationRepository().getProofOblInput(proof);
         return (poForProof instanceof AbstractInfFlowPO)
-                && super.canApplyTo(proof, goals, posInOcc);
+                && canApplyToSuper(proof, goals, posInOcc);
+    }
+
+
+    /**
+     * Deliberately forwards the position of the occurrence to the base
+     * implementation even when it is {@code null}: at macro level the position
+     * is not meaningful and the base implementations only consult the goals
+     * and forward the position unchanged, never dereferencing it. Requiring a
+     * non-null position here would change the historical applicability of this
+     * macro; the base signature is not nullness-annotated and cannot be
+     * widened from this module.
+     */
+    @SuppressWarnings("argument.type.incompatible")
+    private boolean canApplyToSuper(Proof proof, ImmutableList<Goal> goals,
+            @Nullable PosInOccurrence posInOcc) {
+        return super.canApplyTo(proof, goals, posInOcc);
     }
 }

@@ -48,7 +48,7 @@ public class ReattachLoopInvariant extends ProgramTransformer {
         if (context != null) {
             final Statement activeStmt =
                 (Statement) JavaTools.getActiveStatement(JavaBlock.createJavaBlock(
-                    (StatementBlock) svInst.getContextInstantiation().program()));
+                    (StatementBlock) contextInstantiation.program()));
             assert activeStmt instanceof LoopStatement;
 
             final LoopStatement loop = (LoopStatement) activeStmt;

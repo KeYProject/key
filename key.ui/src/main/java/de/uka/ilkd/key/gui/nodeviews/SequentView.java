@@ -164,14 +164,20 @@ public abstract class SequentView extends JEditorPane {
         this.mainWindow = mainWindow;
 
         filter = new IdentitySequentPrintFilter();
-        setTextCache = new Cached<>(text -> {
+        setTextCache = new Cached<String, @Nullable Void>((String text) -> {
             setText(text);
             return null;
         });
 
-        printer =
-            SequentViewLogicPrinter.positionPrinter(mainWindow.getMediator().getNotationInfo(),
-                mainWindow.getMediator().getServices(), getVisibleTermLabels());
+        Services services = mainWindow.getMediator().getServices();
+        if (services == null) {
+            // KeY always registers services on its mediator during startup; a missing one is an
+            // inconsistent state in which the previous code crashed with an NPE
+            throw new NullPointerException("KeYMediator has no Services for the sequent view.");
+        }
+        printer = SequentViewLogicPrinter.positionPrinter(
+            mainWindow.getMediator().getNotationInfo(), services,
+            mainWindow.getVisibleTermLabels());
 
         setContentType("text/html");
         updateUI();
@@ -240,16 +246,21 @@ public abstract class SequentView extends JEditorPane {
         String text = "";
 
         if (pis != null && !pis.isSequent()) {
-            var term = pis.getPosInOccurrence().subTerm();
-            text +=
-                "<b>Operator:</b> " + term.op().getClass().getSimpleName() + " (" + term.op() + ")";
-            text += "<br><b>Sort</b>: " + term.sort();
+            PosInOccurrence posInOccurrence = pis.getPosInOccurrence();
+            if (posInOccurrence != null) {
+                var term = posInOccurrence.subTerm();
+                String operator = term.op().getClass().getSimpleName() + " (" + term.op() + ")";
+                text += "<b>Operator:</b> " + operator;
+                text += "<br><b>Sort</b>: " + term.sort();
+            }
         }
 
         StringJoiner extensionStr = new StringJoiner("<hr>", "<hr>", "");
         extensionStr.setEmptyValue("");
-        KeYGuiExtensionFacade.getTooltipStrings(getMainWindow(), pis).stream()
-                .filter(s -> !s.isEmpty()).forEach(extensionStr::add);
+        if (pis != null) {
+            KeYGuiExtensionFacade.getTooltipStrings(getMainWindow(), pis).stream()
+                    .filter(s -> !s.isEmpty()).forEach(extensionStr::add);
+        }
         text += extensionStr;
 
         if (text.isEmpty()) {
@@ -283,7 +294,8 @@ public abstract class SequentView extends JEditorPane {
             unregisterListener();
             printer = null;
         } catch (Throwable e) {
-            mainWindow.notify(new GeneralFailureEvent(e.getMessage()));
+            String message = e.getMessage();
+            mainWindow.notify(new GeneralFailureEvent(message == null ? "Error" : message));
         }
     }
 
@@ -305,7 +317,8 @@ public abstract class SequentView extends JEditorPane {
                 getHighlighter().changeHighlight(highlighter, 0, 0);
             }
         } catch (BadLocationException badLocation) {
-            LOGGER.warn("SequentView tried to highlight an area that does not exist: {}", range);
+            LOGGER.warn("SequentView tried to highlight an area that does not exist: {}",
+                String.valueOf(range));
         }
     }
 
@@ -318,7 +331,6 @@ public abstract class SequentView extends JEditorPane {
      * @return the highlight for the specified color
      */
     public final Object createColorHighlight(Color color) {
-        Object highlight = null;
         if (!color2Highlight.containsKey(color)) {
             // show highlights above each other
             // https://stackoverflow.com/questions/9083206/how-to-use-layeredhighlighter-one-highlight-on-top-of-another
@@ -334,12 +346,19 @@ public abstract class SequentView extends JEditorPane {
             color2Highlight.put(color, painter);
         }
         Highlighter.HighlightPainter hp = color2Highlight.get(color);
-        try {
-            highlight = getHighlighter().addHighlight(0, 0, hp);
-        } catch (BadLocationException e) {
-            LOGGER.debug("Highlight range out of scope.", e);
+        if (hp == null) {
+            // the painter is registered in the branch above whenever it was absent; an absent
+            // entry here is an inconsistent state in which the previous code returned a null
+            // highlight
+            throw new NullPointerException("Highlight painter not registered for " + color);
         }
-        return highlight;
+        try {
+            return getHighlighter().addHighlight(0, 0, hp);
+        } catch (BadLocationException e) {
+            // a highlight on the offsets (0, 0) can never be out of range on the current
+            // document; the previous code returned a null highlight here
+            throw new IllegalStateException("Cannot create highlight at offset 0.", e);
+        }
     }
 
     public abstract String getTitle();
@@ -433,7 +452,10 @@ public abstract class SequentView extends JEditorPane {
             // change to HTML documents in the JEditorPane (previous JTextArea)). If
             // something concerning highlighting does not work in the future, here
             // could be a starting place to find the mistake.
-            s = getText(pos.getBounds().start() + 1, pos.getBounds().length());
+            Range bounds = pos.getBounds();
+            if (bounds != null) {
+                s = getText(bounds.start() + 1, bounds.length());
+            }
         } catch (BadLocationException e) {
             LOGGER.warn("Failed to get text", e);
         }
@@ -461,8 +483,12 @@ public abstract class SequentView extends JEditorPane {
         cursorPosition =
             (cursorPosition >= seqText.length() ? seqText.length() - 1 : cursorPosition);
         cursorPosition = Math.max(cursorPosition, 0);
-        int previousCharacterWidth =
-            getFontMetrics(getFont()).charWidth(seqText.charAt(cursorPosition));
+        int previousCharacterWidth = 0;
+        Font font = getFont();
+        if (font != null) {
+            previousCharacterWidth =
+                getFontMetrics(font).charWidth(seqText.charAt(cursorPosition));
+        }
         int characterIndex =
             viewToModel(new Point((int) p.getX() - (previousCharacterWidth / 2), (int) p.getY()));
 
@@ -548,7 +574,11 @@ public abstract class SequentView extends JEditorPane {
             // change to HTML documents in the JEditorPane (previous JTextArea). If
             // something concerning highlighting does not work in the future, here could
             // be a starting place to find the mistake.
-            Range result = getInitialPositionTable().rangeForIndex(characterIndex);
+            InitialPositionTable initialPositionTable = getInitialPositionTable();
+            if (initialPositionTable == null) {
+                return null;
+            }
+            Range result = initialPositionTable.rangeForIndex(characterIndex);
             // quick-and-dirty-fixception:
             // result.end() is sometimes -1 even though the text is nonempty
             // this really should not happen
@@ -576,8 +606,11 @@ public abstract class SequentView extends JEditorPane {
     protected synchronized @Nullable Range getFirstStatementRange(Point p) {
         if (getDocument().getLength() > 0) {
             int characterIndex = correctedViewToModel(p);
-            Range result =
-                getInitialPositionTable().firstStatementRangeForIndex(characterIndex);
+            InitialPositionTable initialPositionTable = getInitialPositionTable();
+            if (initialPositionTable == null) {
+                return null;
+            }
+            Range result = initialPositionTable.firstStatementRangeForIndex(characterIndex);
             if (result == null) {
                 return null;
             } else {
@@ -622,9 +655,10 @@ public abstract class SequentView extends JEditorPane {
 
         try {
             userSelectionHighlightPis = pis;
-            userSelectionHighlightRange = new Range(range.start() + 1, range.end() + 1);
+            Range newRange = new Range(range.start() + 1, range.end() + 1);
+            userSelectionHighlightRange = newRange;
             userSelectionHighlight = getHighlighter().addHighlight(
-                userSelectionHighlightRange.start(), userSelectionHighlightRange.end(),
+                newRange.start(), newRange.end(),
                 new DefaultHighlightPainter(PERMANENT_HIGHLIGHT_COLOR.getCurrentColor()));
 
             sequentViewInputListener.highlightOriginInSourceView(pis);
@@ -637,13 +671,13 @@ public abstract class SequentView extends JEditorPane {
         removeUserSelectionHighlight();
 
         try {
-            userSelectionHighlightPis = getPosInSequent(point);
-            userSelectionHighlightRange = getHighlightRange(point);
+            userSelectionHighlightPis = pis;
+            userSelectionHighlightRange = range;
             userSelectionHighlight = getHighlighter().addHighlight(
-                userSelectionHighlightRange.start(), userSelectionHighlightRange.end(),
+                range.start(), range.end(),
                 new DefaultHighlightPainter(PERMANENT_HIGHLIGHT_COLOR.getCurrentColor()));
 
-            sequentViewInputListener.highlightOriginInSourceView(userSelectionHighlightPis);
+            sequentViewInputListener.highlightOriginInSourceView(pis);
         } catch (BadLocationException e) {
             LOGGER.debug("Error while setting permanent highlight", e);
         }
@@ -657,8 +691,9 @@ public abstract class SequentView extends JEditorPane {
      * @see #isInUserSelectionHighlight(Point)
      */
     protected void removeUserSelectionHighlight() {
-        if (userSelectionHighlight != null) {
-            getHighlighter().removeHighlight(userSelectionHighlight);
+        Object highlight = userSelectionHighlight;
+        if (highlight != null) {
+            getHighlighter().removeHighlight(highlight);
         }
 
         userSelectionHighlight = null;
@@ -693,9 +728,10 @@ public abstract class SequentView extends JEditorPane {
         removeUserSelectionHighlight();
 
         try {
-            userSelectionHighlightRange = new Range(pis.getBounds().start(), pis.getBounds().end());
+            Range range = new Range(bounds.start(), bounds.end());
+            userSelectionHighlightRange = range;
             userSelectionHighlight = getHighlighter().addHighlight(
-                userSelectionHighlightRange.start(), userSelectionHighlightRange.end(),
+                range.start(), range.end(),
                 new DefaultHighlightPainter(PERMANENT_HIGHLIGHT_COLOR.getCurrentColor()));
 
             sequentViewInputListener.highlightOriginInSourceView(pis);
@@ -735,7 +771,7 @@ public abstract class SequentView extends JEditorPane {
     public static int computeLineWidthFor(JComponent c) {
         // assumes we have a uniform font width
         int maxChars =
-            (int) (c.getVisibleRect().getWidth() / c.getFontMetrics(c.getFont()).charWidth('W'));
+            (int) (c.getVisibleRect().getWidth() / c.getFontMetrics(font).charWidth('W'));
 
         if (maxChars > 1) {
             maxChars -= 1;
@@ -768,8 +804,13 @@ public abstract class SequentView extends JEditorPane {
         int i = 0;
 
         // 5 "youngest" sequent formulas are highlighted.
-        ImmutableList<SequentPrintFilterEntry> entryList =
-            filter.getFilteredAntec().append(filter.getFilteredSucc());
+        ImmutableList<SequentPrintFilterEntry> filteredAntec = filter.getFilteredAntec();
+        ImmutableList<SequentPrintFilterEntry> filteredSucc = filter.getFilteredSucc();
+        if (filteredAntec == null || filteredSucc == null) {
+            // without the filtered formula lists there is nothing to highlight
+            return;
+        }
+        ImmutableList<SequentPrintFilterEntry> entryList = filteredAntec.append(filteredSucc);
         if (newest) {
             SequentPrintFilterEntry[] sortedArray = new SequentPrintFilterEntry[entryList.size()];
             entryList.toArray(sortedArray);
@@ -832,8 +873,12 @@ public abstract class SequentView extends JEditorPane {
         // some sort of limit might make sense here for big sequents, but since
         // for the newest term heatmap duplicates will be removed,
         // this list has to be longer than max_age_for_heatmap.
-        while (node.parent() != null) {
-            node = node.parent();
+        while (true) {
+            Node parent = node.parent();
+            if (parent == null) {
+                break;
+            }
+            node = parent;
             nodeList.addFirst(node);
         }
         ArrayList<PIO_age> pio_age_list = new ArrayList<>();
@@ -955,7 +1000,7 @@ public abstract class SequentView extends JEditorPane {
      * @return the color, with interpolated opacity
      */
     private Color computeColorForAge(int max_age, int age) {
-        float[] color = HEATMAP_COLOR.get().getRGBColorComponents(null);
+        float[] color = HEATMAP_COLOR.get().getRGBColorComponents(new float[3]);
         float alpha = HEATMAP_DEFAULT_START_OPACITY * (1 - (float) age / max_age);
 
         return new Color(color[0], color[1], color[2], alpha);
@@ -985,8 +1030,13 @@ public abstract class SequentView extends JEditorPane {
 
     protected void updateSequent(Node node) {
         var start = System.nanoTime();
-        getLogicPrinter().update(getFilter(), getLineWidth());
-        String printed = getLogicPrinter().result();
+        SequentViewLogicPrinter logicPrinter = getLogicPrinter();
+        if (logicPrinter == null) {
+            // without a printer there is nothing to print; the previous code crashed here
+            return;
+        }
+        logicPrinter.update(getFilter(), getLineWidth());
+        String printed = logicPrinter.result();
         boolean html =
             ProofIndependentSettings.DEFAULT_INSTANCE.getViewSettings().isUseSyntaxHighlighting();
         var args = new HTMLSyntaxHighlighter.Args(node, printed, html);
@@ -1013,8 +1063,9 @@ public abstract class SequentView extends JEditorPane {
             printSequent();
         }
 
-        if (getParent() != null) {
-            getParent().revalidate();
+        Container parent = getParent();
+        if (parent != null) {
+            parent.revalidate();
         }
     }
 
@@ -1028,8 +1079,9 @@ public abstract class SequentView extends JEditorPane {
      */
     protected void updateHidingProperty() {
         updateUI();
-        if (getParent() != null) {
-            getParent().repaint();
+        Container parent = getParent();
+        if (parent != null) {
+            parent.repaint();
         }
     }
 
@@ -1048,10 +1100,10 @@ public abstract class SequentView extends JEditorPane {
             return false;
         }
 
-        int filteredAntecSize =
-            filter.getFilteredAntec() == null ? 0 : filter.getFilteredAntec().size();
-        int filteredSuccSize =
-            filter.getFilteredSucc() == null ? 0 : filter.getFilteredSucc().size();
+        ImmutableList<SequentPrintFilterEntry> filteredAntec = filter.getFilteredAntec();
+        ImmutableList<SequentPrintFilterEntry> filteredSucc = filter.getFilteredSucc();
+        int filteredAntecSize = filteredAntec == null ? 0 : filteredAntec.size();
+        int filteredSuccSize = filteredSucc == null ? 0 : filteredSucc.size();
 
         int orgSize = originalSequent.size();
         int newSize = filteredAntecSize + filteredSuccSize;

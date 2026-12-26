@@ -100,7 +100,7 @@ public abstract class ExhaustiveProofMacro extends AbstractProofMacro {
                                 PosInTerm.getTopLevel());
                         PosInOccurrence applicableAt =
                             getApplicablePosInOcc(proof, goal, searchPos, macro);
-                        applicableOnNodeAtPos.put(goal.node(), applicableAt);
+                        cacheApplicablePosition(applicableOnNodeAtPos, goal.node(), applicableAt);
                     }
                 }
             }

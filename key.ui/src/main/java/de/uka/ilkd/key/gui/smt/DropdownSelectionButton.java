@@ -232,7 +232,10 @@ public class DropdownSelectionButton {
             getAction().putValue(Action.NAME,
                 isEmptyItem() ? executedAction.toString() : prefix + executedAction.toString());
             if (isEmptyItem()) {
-                getAction().putValue(Action.SHORT_DESCRIPTION, emptyItem.getToolTip());
+                String toolTip = emptyItem.getToolTip();
+                if (toolTip != null) {
+                    getAction().putValue(Action.SHORT_DESCRIPTION, toolTip);
+                }
             }
         }
         if (maxChoiceAmount == 1) {
@@ -325,7 +328,7 @@ public class DropdownSelectionButton {
                             Objects.requireNonNull(selectionComponent,
                                 "the selection component is created during setup");
                         int newWidth = Math.max(width.getAsInt(),
-                            actionComponent.getWidth() + selectionComponent.getWidth());
+                            actionComp.getWidth() + selectionComp.getWidth());
                         getMenu().setPopupSize(newWidth, Arrays.stream(getMenu().getComponents())
                                 .mapToInt(c -> c.getPreferredSize().height).sum());
                         getMenu().show(getActionButton(), 0, getActionButton().getHeight());
@@ -347,15 +350,20 @@ public class DropdownSelectionButton {
      * @return the action button
      */
     protected JButton getActionButton() {
-        if (actionComponent == null) {
-            actionComponent = new JButton();
+        JButton component = actionComponent;
+        if (component == null) {
+            JButton created = new JButton();
+            actionComponent = created;
             // actionComponent.setFont(actionComponent.getFont().deriveFont(iconSize*0.8f));
-            // Enable the selection button iff the action button is enabled as well.
-            actionComponent.addChangeListener(
-                e -> getSelectionButton().setEnabled(actionComponent.isEnabled()));
-            actionComponent.setFocusPainted(false);
+            // Enable the selection button iff the action button is enabled as well. The listener
+            // refers to the (effectively final) local so it stays valid even though
+            // {@code actionComponent} is a {@code @Nullable} field.
+            created.addChangeListener(
+                e -> getSelectionButton().setEnabled(created.isEnabled()));
+            created.setFocusPainted(false);
+            component = created;
         }
-        return actionComponent;
+        return component;
     }
 
     /**
@@ -384,8 +392,8 @@ public class DropdownSelectionButton {
      * @param maxChoice the maximum amount of actions that can be selected, this is assumed to be at
      *        least 1 (otherwise it is changed to be 1)
      */
-    public void setItems(Action[] it, Function<Action[], Action> reduce, int maxChoice) {
-        items = it;
+    public void setItems(Action @Nullable [] it, Function<Action[], @Nullable Action> reduce,
+            int maxChoice) {
         if (it == null) {
             items = new Action[0];
         }
@@ -549,7 +557,10 @@ public class DropdownSelectionButton {
         public void setText(String t) {
             text = t;
             putValue(NAME, text);
-            putValue(SHORT_DESCRIPTION, toolTip);
+            String tip = toolTip;
+            if (tip != null) {
+                putValue(SHORT_DESCRIPTION, tip);
+            }
         }
 
         /**
@@ -573,7 +584,7 @@ public class DropdownSelectionButton {
          */
         @Override
         public String toString() {
-            return text;
+            return text == null ? "" : text;
         }
 
         @Override
@@ -678,7 +689,7 @@ public class DropdownSelectionButton {
         protected void processMouseEvent(MouseEvent e) {
             if (e.getClickCount() >= 2) {
                 doubleClickAction
-                        .actionPerformed(new ActionEvent(e, MouseEvent.MOUSE_CLICKED, null));
+                        .actionPerformed(new ActionEvent(e, MouseEvent.MOUSE_CLICKED, ""));
                 setSelected(true);
                 return;
             }

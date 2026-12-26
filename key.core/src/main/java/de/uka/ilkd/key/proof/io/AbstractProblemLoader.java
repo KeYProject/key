@@ -416,17 +416,18 @@ public abstract class AbstractProblemLoader {
      * @see AbstractProblemLoader#load()
      */
     protected void loadSelectedProof(LoadedPOContainer poContainer, ProofAggregate proofList,
-            Consumer<Proof> callbackProofLoaded) {
-        // try to replay first proof
-        proof = proofList.getProof(poContainer.getProofNum());
+            @Nullable Consumer<Proof> callbackProofLoaded) {
+        // try to replay first proof; the null check and all later uses go through the local `p`,
+        // as the checker does not keep the nullness refinement of the (mutable) field across calls
+        Proof p = proofList.getProof(poContainer.getProofNum());
+        proof = p;
 
-
-        if (proof != null) {
+        if (p != null) {
             if (callbackProofLoaded != null) {
-                callbackProofLoaded.accept(proof);
+                callbackProofLoaded.accept(p);
             }
-            OneStepSimplifier.refreshOSS(proof);
-            result = replayProof(proof);
+            OneStepSimplifier.refreshOSS(p);
+            result = replayProof(p);
             LOGGER.info("Replay result: {}", result.getStatus());
         }
     }
@@ -590,7 +591,11 @@ public abstract class AbstractProblemLoader {
      */
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     protected ProblemInitializer createProblemInitializer(FileRepo fileRepo) {
-        Profile profile = enforcedProfile() != null ? profileOfNewProofs : envInput.getProfile();
+        @Nullable
+        Profile profile = enforcedProfile();
+        if (profile == null) {
+            profile = envInput.getProfile();
+        }
         ProblemInitializer pi = new ProblemInitializer(control, new Services(profile), control);
         pi.setAdditionalProfileOptions(additionalProfileOptions);
         pi.setFileRepo(fileRepo);

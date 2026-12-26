@@ -225,6 +225,11 @@ public final class JMLSpecExtractor implements SpecExtractor {
                     // add invariant only for fields of reference types
                     // and not for implicit fields.
                     if (!JMLInfoExtractor.isNullable((FieldDeclaration) member, td)) {
+                        // The file URI may be genuinely absent (see Location.fileUri); the record
+                        // tolerates null but the constructor does not, so a requireNonNull would
+                        // change behavior.
+                        @SuppressWarnings("NullAway")
+                        Location location = new Location(fileName, member.getEndPosition());
                         ImmutableSet<LabeledParserRuleContext> nonNullInvs =
                             createNonNullPositionedString(field.getProgramName(),
                                 Objects.requireNonNull(Objects.requireNonNull(
@@ -316,7 +321,7 @@ public final class JMLSpecExtractor implements SpecExtractor {
         ParserRuleContext modelMethodDefinition = null;
         for (var c : constructs) {
             if (c instanceof TextualJMLMethodDecl m) {
-                if (pm.getMethodDeclaration().containsModifier(ModifierKind.JML_MODEL)) {
+                if (methodDeclaration.containsModifier(ModifierKind.JML_MODEL)) {
                     modelMethodDefinition = m.getMethodDefinition();
                     break;
                 }
@@ -416,6 +421,11 @@ public final class JMLSpecExtractor implements SpecExtractor {
                             parameterNames == null ? paramDecl.getName() : parameterNames.get(j);
                         // no additional precondition for primitive types!
                         // createNonNullPos... takes care of that
+                        // The file URI may be genuinely absent (see Location.fileUri); the record
+                        // tolerates null but the constructor does not, so a requireNonNull would
+                        // change behavior.
+                        @SuppressWarnings("NullAway")
+                        Location location = new Location(fileName, pm.getStartPosition());
                         final ImmutableSet<LabeledParserRuleContext> nonNullParams =
                             createNonNullPositionedString(name,
                                 Objects.requireNonNull(Objects.requireNonNull(
@@ -434,10 +444,13 @@ public final class JMLSpecExtractor implements SpecExtractor {
 
                 if (!pm.isVoid() && !pm.isConstructor() && !JMLInfoExtractor.resultIsNullable(pm)
                         && specCase.getBehavior() != Behavior.EXCEPTIONAL_BEHAVIOR) {
+                    // The file URI may be genuinely absent (see Location.fileUri); the record
+                    // tolerates null but the constructor does not, so a requireNonNull would
+                    // change behavior.
+                    @SuppressWarnings("NullAway")
+                    Location location = new Location(fileName, pm.getStartPosition());
                     final ImmutableSet<LabeledParserRuleContext> resultNonNull =
-                        createNonNullPositionedString("\\result", resultType, false,
-                            new Location(fileName,
-                                pm.getStartPosition()),
+                        createNonNullPositionedString("\\result", resultType, false, location,
                             services);
                     for (LabeledParserRuleContext nonNull : resultNonNull) {
                         specCase.addClause(ENSURES, nonNull);
@@ -614,6 +627,12 @@ public final class JMLSpecExtractor implements SpecExtractor {
             // Check that a decreases clause exists
             if (result.getInternalVariant() == null) {
                 PositionInfo info = loop.getPositionInfo();
+                // The file URI may be genuinely absent (see Location.fileUri); the record
+                // tolerates null but the constructor does not, so a requireNonNull would
+                // change behavior.
+                @SuppressWarnings("NullAway")
+                Location location =
+                    new Location(info.getURI().orElse(null), info.getStartPosition());
                 warnings = warnings.append(
                     new PositionedString(
                         "Missing \"decreases\" for loop invariant. " +

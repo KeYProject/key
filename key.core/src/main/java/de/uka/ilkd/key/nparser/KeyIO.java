@@ -98,7 +98,9 @@ public class KeyIO {
 
     private JTerm interpretExpression(KeyAst.Term ctx) {
         ExpressionBuilder visitor = new ExpressionBuilder(services, nss);
-        visitor.setAbbrevMap(abbrevMap);
+        if (abbrevMap != null) {
+            visitor.setAbbrevMap(abbrevMap);
+        }
         if (schemaNamespace != null) {
             visitor.setSchemaVariables(schemaNamespace);
         }
@@ -118,7 +120,9 @@ public class KeyIO {
     public @NonNull Sequent parseSequent(@NonNull CharStream stream) {
         KeyAst.Seq ctx = ParsingFacade.parseSequent(stream);
         ExpressionBuilder visitor = new ExpressionBuilder(services, nss);
-        visitor.setAbbrevMap(abbrevMap);
+        if (abbrevMap != null) {
+            visitor.setAbbrevMap(abbrevMap);
+        }
         if (schemaNamespace != null) {
             visitor.setSchemaVariables(schemaNamespace);
         }

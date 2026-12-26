@@ -61,7 +61,11 @@ public record ProofInfo(Proof proof, Services services) {
             return null;
 
         StringBuilder params = new StringBuilder();
-        for (ParameterDeclaration p : m.getParameters()) {
+        ImmutableList<ParameterDeclaration> paramDecls = m.getParameters();
+        if (paramDecls == null) {
+            throw new NullPointerException("Method under test has no parameter list.");
+        }
+        for (ParameterDeclaration p : paramDecls) {
             for (VariableSpecification v : p.getVariables()) {
                 IProgramVariable pvar = v.getProgramVariable();
                 params.append(",").append(pvar.name());
@@ -73,25 +77,33 @@ public record ProofInfo(Proof proof, Services services) {
 
         String caller;
         if (m.isStatic()) {
-            caller = getTypeOfClassUnderTest().getName();
+            KeYJavaType classUnderTest = getTypeOfClassUnderTest();
+            if (classUnderTest == null) {
+                throw new NullPointerException("No type of class under test.");
+            }
+            caller = classUnderTest.getName();
         } else {
             caller = "self";
         }
 
-        if (m.getReturnType().equals(KeYJavaType.VOID_TYPE)) {
+        KeYJavaType returnType = m.getReturnType();
+        if (returnType == null) {
+            throw new NullPointerException("Method under test has no return type.");
+        }
+        if (returnType.equals(KeYJavaType.VOID_TYPE)) {
             return caller + "." + name + "(" + params + ");";
         } else {
-            String returnType = m.getReturnType().getFullName();
-            return returnType + " result = " + caller + "." + name + "(" + params + ");";
+            String returnTypeName = returnType.getFullName();
+            return returnTypeName + " result = " + caller + "." + name + "(" + params + ");";
         }
     }
 
-    @Nullable
-    public KeYJavaType getTypeOfClassUnderTest() {
-        if (getMUT() == null) {
+    public @Nullable KeYJavaType getTypeOfClassUnderTest() {
+        IProgramMethod mut = getMUT();
+        if (mut == null) {
             return null;
         }
-        return getMUT().getContainerType();
+        return mut.getContainerType();
     }
 
     public @Nullable KeYJavaType getReturnType() {
@@ -101,7 +113,10 @@ public record ProofInfo(Proof proof, Services services) {
 
     public Contract getContract() {
         ContractPO po = services.getSpecificationRepository().getPOForProof(proof);
-        return Objects.requireNonNull(po).getContract();
+        if (po == null) {
+            throw new NullPointerException("No proof obligation available for the proof.");
+        }
+        return po.getContract();
     }
 
     public JTerm getPostCondition() {
@@ -120,8 +135,16 @@ public record ProofInfo(Proof proof, Services services) {
         Contract c = getContract();
         if (c instanceof FunctionalOperationContract t) {
             OriginalVariables orig = t.getOrigVars();
-            return t.getPre(services.getTypeConverter().getHeapLDT().getHeap(), orig.self,
-                orig.params, orig.atPres, services);
+            HeapLDT heapLDT = services.getTypeConverter().getHeapLDT();
+            if (heapLDT == null) {
+                throw new NullPointerException(
+                    "No heap type defined in the services type converter.");
+            }
+            JTerm pre = t.getPre(heapLDT.getHeap(), orig.self, orig.params, orig.atPres, services);
+            if (pre == null) {
+                throw new NullPointerException("No precondition available for the contract.");
+            }
+            return pre;
         }
         // no pre <==> false
         return services.getTermBuilder().ff();
@@ -129,12 +152,23 @@ public record ProofInfo(Proof proof, Services services) {
 
     public JTerm getModifiable() {
         Contract c = getContract();
-        return c.getModifiable(services.getTypeConverter().getHeapLDT().getHeap());
+        HeapLDT heapLDT = services.getTypeConverter().getHeapLDT();
+        if (heapLDT == null) {
+            throw new NullPointerException("No heap type defined in the services type converter.");
+        }
+        JTerm modifiable = c.getModifiable(heapLDT.getHeap());
+        if (modifiable == null) {
+            throw new NullPointerException("No modifies clause available for the contract.");
+        }
+        return modifiable;
     }
 
     public String getCode() {
         JTerm f = getPO();
         JavaBlock block = getJavaBlock(f);
+        if (block == null) {
+            throw new NullPointerException("No Java block found in the proof obligation.");
+        }
 
         PosTableLayouter l = PosTableLayouter.pure();
         l.beginC(0);
@@ -166,6 +200,9 @@ public record ProofInfo(Proof proof, Services services) {
 
         Sort nullSort = services.getJavaInfo().getNullType().getSort();
         Sort objSort = services.getJavaInfo().getJavaLangObject().getSort();
+        if (objSort == null) {
+            throw new NullPointerException("No sort for java.lang.Object.");
+        }
         Sort intSort = services.getTypeConverter().getIntegerLDT().targetSort();
         Sort boolSort = services.getTypeConverter().getBooleanLDT().targetSort();
 
@@ -186,7 +223,11 @@ public record ProofInfo(Proof proof, Services services) {
     }
 
     public JTerm getPO() {
-        return (JTerm) proof.root().sequent().succedent().get(0).formula();
+        Node root = proof.root();
+        if (root == null) {
+            throw new NullPointerException("Proof has no root node.");
+        }
+        return (JTerm) root.sequent().succedent().get(0).formula();
     }
 
 
@@ -206,8 +247,12 @@ public record ProofInfo(Proof proof, Services services) {
 
     private String processUpdate(JTerm update) {
         if (update.op() instanceof ElementaryUpdate up) {
-            if (up.lhs().sort()
-                    .extendsTrans(services.getTypeConverter().getHeapLDT().targetSort())) {
+            HeapLDT heapLDT = services.getTypeConverter().getHeapLDT();
+            if (heapLDT == null) {
+                throw new NullPointerException(
+                    "No heap type defined in the services type converter.");
+            }
+            if (up.lhs().sort().extendsTrans(heapLDT.targetSort())) {
                 return "";
             }
             return "   \n" + up.lhs().sort() + " " + up.lhs().toString() + " = " + update.sub(0)

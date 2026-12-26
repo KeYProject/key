@@ -89,8 +89,9 @@ public class CreateGithubIssueAction extends MainWindowAction {
                 try (final var walker = Files.walk(javaSourceLocation)) {
                     java = walker.map(it -> {
                         try {
-                            if (it.getFileName().toString().endsWith(".java")) {
-                                return "* " + it.getFileName() + "\n```\n" + Files.readString(it)
+                            Path fileName = it.getFileName();
+                            if (fileName != null && fileName.toString().endsWith(".java")) {
+                                return "* " + fileName + "\n```\n" + Files.readString(it)
                                     + "```\n";
                             }
                         } catch (IOException e) {

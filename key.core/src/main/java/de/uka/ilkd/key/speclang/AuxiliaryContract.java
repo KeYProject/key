@@ -1004,12 +1004,12 @@ public interface AuxiliaryContract extends SpecificationElement {
         /**
          * @see Variables#breakFlags
          */
-        private Map<Label, LocationVariable> breakFlags;
+        private Map<Label, LocationVariable> breakFlags = new LinkedHashMap<>();
 
         /**
          * @see Variables#continueFlags
          */
-        private Map<Label, LocationVariable> continueFlags;
+        private Map<Label, LocationVariable> continueFlags = new LinkedHashMap<>();
 
         /**
          * @see Variables#returnFlag

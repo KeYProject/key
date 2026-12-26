@@ -525,7 +525,8 @@ public final class TypeConverter {
         } else if (Objects.equals(type1,
             services.getJavaInfo().getKeYJavaType("java.lang.String"))) {
             return type1;
-        } else if (type2.equals(services.getJavaInfo().getKeYJavaType("java.lang.String"))) {
+        } else if (Objects.equals(type2,
+            services.getJavaInfo().getKeYJavaType("java.lang.String"))) {
             return type2;
         } else if ((t2 == PrimitiveType.JAVA_FLOAT)
                 && (t1 == PrimitiveType.JAVA_BYTE || t1 == PrimitiveType.JAVA_SHORT
@@ -1150,12 +1151,12 @@ public final class TypeConverter {
         final ExecutionContext context = Objects.requireNonNull(ec,
             "no execution context to find responsible theory for " + op);
         for (LDT ldt : LDTs.values()) {
-            if (ldt.isResponsible(op, subs, services, ec)) {
+            if (ldt.isResponsible(op, subs, services, context)) {
                 return ldt;
             }
         }
         for (ParametricLDT ldt : PLDTs.values()) {
-            if (ldt.isResponsible(op, subs, services, ec)) {
+            if (ldt.isResponsible(op, subs, services, context)) {
                 return ldt;
             }
         }

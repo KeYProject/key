@@ -196,7 +196,7 @@ public abstract class AbstractOperationPO extends AbstractPO {
      */
     public static JTerm addUninterpretedPredicateIfRequired(Services services, JTerm term) {
         ProofOblInput problem =
-            services.getSpecificationRepository().getProofOblInput(services.getProof());
+            services.getSpecificationRepository().getProofOblInput(proof);
         if (problem instanceof AbstractOperationPO operationPO) {
             if (operationPO.isAddUninterpretedPredicate()) {
                 // The predicate is created while the PO is read, so it must already exist here.
@@ -224,7 +224,7 @@ public abstract class AbstractOperationPO extends AbstractPO {
     public static JTerm addAdditionalUninterpretedPredicateIfRequired(Services services, JTerm term,
             ImmutableList<LocationVariable> variablesToProtect, JTerm exceptionVar) {
         ProofOblInput problem =
-            services.getSpecificationRepository().getProofOblInput(services.getProof());
+            services.getSpecificationRepository().getProofOblInput(proof);
         if (problem instanceof AbstractOperationPO operationPO) {
             if (operationPO.isAddUninterpretedPredicate()) {
                 JTerm up = operationPO.newAdditionalUninterpretedPredicate(variablesToProtect,

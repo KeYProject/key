@@ -139,9 +139,10 @@ public class AutoModeAction extends MainWindowAction {
              * invoked if automatic execution has stopped
              */
             public void autoModeStopped(ProofEvent e) {
-                if (associatedProof != null && associatedProof == e.getSource()
-                        && !associatedProof.containsProofTreeListener(ptl)) {
-                    associatedProof.addProofTreeListener(ptl);
+                final Proof proof = associatedProof;
+                if (proof != null && proof == e.getSource()
+                        && !proof.containsProofTreeListener(ptl)) {
+                    proof.addProofTreeListener(ptl);
                 }
                 putValue(NAME, getStartCommand());
                 putValue(SMALL_ICON, startIcon);
@@ -158,7 +159,8 @@ public class AutoModeAction extends MainWindowAction {
     }
 
     private String getStartCommand() {
-        if (associatedProof != null && !associatedProof.root().leaf()) {
+        Node root = associatedProof != null ? associatedProof.root() : null;
+        if (root != null && !root.leaf()) {
             return "Continue";
         } else {
             return "Start";
@@ -173,7 +175,9 @@ public class AutoModeAction extends MainWindowAction {
         if (!getMediator().isInAutoMode()) {
             KeYMediator r = getMediator();
             Proof proof = r.getSelectedProof();
-            if (r.getUI().getProofControl().isAutoModeSupported(proof)) {
+            // {@code getSelectedProof()} may be {@code null} (no proof loaded); the proof control
+            // rejects a {@code null} proof anyway, so skip the auto-mode start.
+            if (proof != null && r.getUI().getProofControl().isAutoModeSupported(proof)) {
                 // This method delegates the request only to the UserInterfaceControl which
                 // implements the functionality.
                 // No functionality is allowed in this method body!

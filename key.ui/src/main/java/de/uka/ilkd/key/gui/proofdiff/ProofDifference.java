@@ -89,6 +89,10 @@ public class ProofDifference {
                 min = d;
             }
         }
+        if (current == null) {
+            // a nearest match only exists for a non-empty candidate list
+            throw new NullPointerException("No match available in an empty list.");
+        }
         right.remove(current);
         return current;
     }

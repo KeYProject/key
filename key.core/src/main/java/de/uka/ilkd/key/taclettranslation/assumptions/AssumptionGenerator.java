@@ -115,7 +115,8 @@ public class AssumptionGenerator implements TacletTranslator, VariablePool {
 
         }
 
-        term = services.getTermFactory().createTerm(term.op(), subTerms, variables, null);
+        term = services.getTermFactory().createTerm(term.op(), subTerms, variables,
+            ImmutableList.asArray());
 
         term = changeTerm(term);
 

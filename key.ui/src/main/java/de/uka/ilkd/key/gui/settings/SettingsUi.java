@@ -66,7 +66,12 @@ public class SettingsUi extends JPanel {
         this.mainWindow = mainWindow;
         treeSettingsPanels.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
         // TODO: scale this with the global font factor too
-        treeSettingsPanels.setFont(treeSettingsPanels.getFont().deriveFont(16.0f));
+        Font treeFont = treeSettingsPanels.getFont();
+        if (treeFont == null) {
+            // a realized tree always has a font
+            throw new NullPointerException("No tree font available.");
+        }
+        treeSettingsPanels.setFont(treeFont.deriveFont(16.0f));
         treeSettingsPanels.setCellRenderer(new DefaultTreeCellRenderer() {
             private static final long serialVersionUID = 1770380144400699946L;
 
@@ -135,7 +140,21 @@ public class SettingsUi extends JPanel {
         root.setDividerLocation(0.3d);
     }
 
-    private void setSettingsPanel(JComponent comp) {
+    /**
+     * Sets the settings panel shown in the content area.
+     *
+     * <p>
+     * Clearing the area ({@code null} panel) is expressed as removing the right component
+     * entirely; the swing split pane accepts {@code null} here, while its model declares a
+     * non-null component, suppressed with a scoped key.
+     */
+    @SuppressWarnings("argument.type.incompatible")
+    private void setSettingsPanel(@Nullable JComponent comp) {
+        if (comp == null) {
+            // an empty provider list clears the settings area without a panel
+            root.setRightComponent(null);
+            return;
+        }
         SwingUtilities.updateComponentTreeUI(comp);
         root.setRightComponent(comp);
 
@@ -217,6 +236,10 @@ public class SettingsUi extends JPanel {
 
     public void selectPanel(SettingsProvider provider) {
         SettingsTreeNode node = findNode(provider);
+        if (node == null) {
+            // every provider registered here has a tree node
+            throw new NullPointerException("No settings node for the provider.");
+        }
         TreePath path = new TreePath(treeModel.getPathToRoot(node));
         treeSettingsPanels.setSelectionPath(path);
     }
@@ -227,6 +250,10 @@ public class SettingsUi extends JPanel {
         nodes.offer((SettingsTreeNode) treeModel.getRoot());
         while (!nodes.isEmpty()) {
             SettingsTreeNode cur = nodes.poll();
+            if (cur == null) {
+                // a non-empty deque always yields an element
+                throw new NullPointerException("No settings node available.");
+            }
             if (cur.provider == provider) {
                 return cur;
             }

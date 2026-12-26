@@ -234,15 +234,19 @@ public class IsabelleProgressDialog extends JDialog {
      */
     public void setModus(Modus m) {
         modus = m;
+        JButton stop = stopButton;
+        if (stop == null) {
+            throw new NullPointerException("Stop button was not created.");
+        }
         switch (modus) {
             case SOLVERS_DONE -> {
-                stopButton.setText("Discard");
+                stop.setText("Discard");
                 if (applyButton != null) {
                     applyButton.setEnabled(true);
                 }
             }
             case SOLVERS_RUNNING -> {
-                stopButton.setText("Stop");
+                stop.setText("Stop");
                 if (applyButton != null) {
                     applyButton.setEnabled(false);
                 }
@@ -276,30 +280,39 @@ class ProgressTable extends JTable {
 
         private JProgressBar getProgressBar() {
             if (progressBar == null) {
-                progressBar = new JProgressBar();
-                int height = getInfoButton().getMaximumSize().height;
-                progressBar.setMaximumSize(new Dimension(Integer.MAX_VALUE, height));
-                progressBar.setString("Test");
-                progressBar.setStringPainted(true);
-                progressBar.setFont(this.getFont());
+                JProgressBar bar = new JProgressBar();
+                progressBar = bar;
+                JButton info = getInfoButton();
+                int height = info.getMaximumSize().height;
+                bar.setMaximumSize(new Dimension(Integer.MAX_VALUE, height));
+                bar.setString("Test");
+                bar.setStringPainted(true);
+                bar.setFont(getFont());
+                return bar;
             }
             return progressBar;
         }
 
         private JButton getInfoButton() {
             if (infoButton == null) {
-                infoButton = new JButton("Info");
-                infoButton.setFont(this.getFont());
+                JButton button = new JButton("Info");
+                infoButton = button;
+                button.setFont(this.getFont());
 
                 Dimension dim = new Dimension();
-                infoButton.setMargin(new Insets(0, 0, 0, 0));
+                button.setMargin(new Insets(0, 0, 0, 0));
 
-                dim.height = this.getFontMetrics(this.getFont()).getHeight() + 2;
+                Font font = this.getFont();
+                if (font == null) {
+                    throw new NullPointerException("No font set on the progress panel.");
+                }
+                dim.height = this.getFontMetrics(font).getHeight() + 2;
                 dim.width = dim.height * 3;
 
-                infoButton.setMinimumSize(dim);
-                infoButton.setPreferredSize(dim);
-                infoButton.setMaximumSize(dim);
+                button.setMinimumSize(dim);
+                button.setPreferredSize(dim);
+                button.setMaximumSize(dim);
+                return button;
             }
             return infoButton;
         }
@@ -332,9 +345,10 @@ class ProgressTable extends JTable {
             getProgressBar().setValue(value);
         }
 
-        public void setText(String text) {
-            getProgressBar().setString(text);
-            getProgressBar().setStringPainted(text != null && !text.isEmpty());
+        public void setText(@Nullable String text) {
+            JProgressBar bar = getProgressBar();
+            bar.setString(text == null ? "" : text);
+            bar.setStringPainted(text != null && !text.isEmpty());
         }
     }
 
@@ -344,6 +358,7 @@ class ProgressTable extends JTable {
 
 
     private class ProgressCellEditor extends AbstractCellEditor implements TableCellEditor {
+        private @Nullable Object currentValue;
 
         @Override
         public Component getTableCellEditorComponent(JTable table, Object value, boolean isSelected,
@@ -357,20 +372,27 @@ class ProgressTable extends JTable {
 
 
         @Override
-        public Object getCellEditorValue() {
-            return null;
+        // Swing's CellEditor contract is @NonNull, but the editing may not have started for a
+        // cell yet, so the value is absent — main returned null here as well.
+        @SuppressWarnings("override.return.invalid")
+        public @Nullable Object getCellEditorValue() {
+            // the editor value is optional (Swing allows null, and the editing may not have
+            // started for a cell yet)
+            return currentValue;
         }
 
     }
 
 
     private void prepareProgressPanel(ProgressPanel panel, final ProcessData data) {
+        JProgressBar progressBar = panel.getProgressBar();
+        JButton infoButton = panel.getInfoButton();
         panel.setValue(data.getProgress());
         panel.setText(data.getText());
-        panel.infoButton.setEnabled(data.isEditable());
-        panel.progressBar.setBackground(data.getBackgroundColor());
-        panel.progressBar.setForeground(data.getForegroundColor());
-        panel.progressBar.setUI(new BasicProgressBarUI() {
+        infoButton.setEnabled(data.isEditable());
+        progressBar.setBackground(data.getBackgroundColor());
+        progressBar.setForeground(data.getForegroundColor());
+        progressBar.setUI(new BasicProgressBarUI() {
 
 
             @Override
@@ -406,15 +428,19 @@ class ProgressTable extends JTable {
         this.setDefaultRenderer(IsabelleProgressModel.ProcessColumn.class, renderer);
         TableCellEditor editor = new ProgressCellEditor();
         this.setDefaultEditor(IsabelleProgressModel.ProcessColumn.class, editor);
-        init(getProgressPanelEditor(), this.getFont(), resolution, listener);
-        init(progressPanelRenderer, this.getFont(), resolution, listener);
+        Font font = this.getFont();
+        if (font == null) {
+            throw new NullPointerException("No font set on the progress table.");
+        }
+        init(getProgressPanelEditor(), font, resolution, listener);
+        init(progressPanelRenderer, font, resolution, listener);
     }
 
     private void init(ProgressPanel panel, Font font, int resolution,
             final ProgressTableListener listener) {
         panel.setFont(font);
-        panel.progressBar.setMaximum(resolution);
-        panel.infoButton.addActionListener(
+        panel.getProgressBar().setMaximum(resolution);
+        panel.getInfoButton().addActionListener(
             e -> listener.infoButtonClicked(currentEditorCell.x - 1, currentEditorCell.y));
     }
 

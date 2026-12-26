@@ -98,7 +98,12 @@ public class AssumesSelectionPanel extends JPanel {
             Runnable onChange) {
         this.model = model;
         this.mediator = mediator;
-        this.services = mediator.getServices();
+        Services svcs = mediator.getServices();
+        if (svcs == null) {
+            // the panel is only created while a proof with services is loaded
+            throw new NullPointerException("No proof services available.");
+        }
+        this.services = svcs;
         this.onChange = onChange;
 
         Sequent assumes = model.application().taclet().assumesSequent();
@@ -365,7 +370,12 @@ public class AssumesSelectionPanel extends JPanel {
 
     private void applyManual(int index, SequentFormula sf) {
         choices[index].setSelectedItem(sentinels[index]);
-        model.setManualInput(index, ProofSaver.printAnything(sf.formula(), services));
+        String printed = ProofSaver.printAnything(sf.formula(), services);
+        if (printed == null) {
+            // printing a formula always yields text
+            throw new NullPointerException("No printed assumes formula.");
+        }
+        model.setManualInput(index, printed);
     }
 
     private void clearManual() {
@@ -464,10 +474,14 @@ public class AssumesSelectionPanel extends JPanel {
                 int index, boolean isSelected, boolean cellHasFocus) {
             JLabel c = (JLabel) super.getListCellRendererComponent(l, value, index, isSelected,
                 cellHasFocus);
-            // flatten a possibly multi-line, wrapped formula to one line so the whole thing shows
-            // (up to the abbreviation limit) instead of just its first wrapped segment
-            c.setText(TmText.collapseToLine(text((AssumesFormulaInstantiation) value),
-                ABBREV_LIMIT));
+            if (value instanceof AssumesFormulaInstantiation candidate) {
+                // flatten a possibly multi-line, wrapped formula to one line so the whole thing
+                // shows (up to the abbreviation limit) instead of just its first wrapped segment
+                c.setText(TmText.collapseToLine(text(candidate), ABBREV_LIMIT));
+            } else {
+                // the list only contains candidate instantiations
+                throw new NullPointerException("No candidate instantiation available.");
+            }
             c.setFont(TmStyle.mono(c));
             return c;
         }

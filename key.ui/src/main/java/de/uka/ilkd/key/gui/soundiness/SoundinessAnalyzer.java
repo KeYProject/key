@@ -293,10 +293,15 @@ public final class SoundinessAnalyzer {
     }
 
     private static DependencyStats analyzeDependencies(Proof proof) {
-        ProofStatus proofStatus = proof.mgt().getStatus();
+        ProofCorrectnessMgt mgt = proof.mgt();
+        if (mgt == null) {
+            // a proof that is analyzed for soundness always carries a correctness manager
+            throw new NullPointerException("No proof management available.");
+        }
+        ProofStatus proofStatus = mgt.getStatus();
         List<Contract> closed = new ArrayList<>();
         List<Contract> open = new ArrayList<>();
-        ImmutableSet<Contract> dependencies = proof.mgt().getUsedContracts();
+        ImmutableSet<Contract> dependencies = mgt.getUsedContracts();
 
         // for each dependency try to find a proof (in the same environment/specRepo)
         // Careful: Environment is modeled via SpecificationRepository, not via proof.getEnv()!
@@ -306,7 +311,7 @@ public final class SoundinessAnalyzer {
 
         for (Contract dep : dependencies) {
             List<Proof> prfs = specRepo.getProofs(dep).stream().toList();
-            boolean allClosed = prfs.stream().allMatch(pr -> pr.mgt().getStatus() == CLOSED);
+            boolean allClosed = prfs.stream().allMatch(pr -> isClosed(pr));
             if (!prfs.isEmpty() && allClosed) {
                 closed.add(dep);
             } else {
@@ -316,7 +321,16 @@ public final class SoundinessAnalyzer {
         return new DependencyStats(proofStatus, closed, open);
     }
 
-    private static String escapeHtml(String text) {
+    private static boolean isClosed(Proof proof) {
+        ProofCorrectnessMgt mgt = proof.mgt();
+        if (mgt == null) {
+            // a proof that is analyzed for soundness always carries a correctness manager
+            throw new NullPointerException("No proof management available.");
+        }
+        return mgt.getStatus() == CLOSED;
+    }
+
+    private static String escapeHtml(@Nullable String text) {
         if (text == null) {
             return "";
         }

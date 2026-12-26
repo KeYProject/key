@@ -74,7 +74,11 @@ public class MergeRuleCompletion implements InteractiveRuleApplicationCompletion
             new MergeRuleBuiltInRuleApp((MergeRule) app.rule(), pio);
         result.setMergePartners(chosenCandidates);
         result.setConcreteRule(chosenRule);
-        result.setDistinguishingFormula(chosenDistForm);
+        if (chosenDistForm != null) {
+            // a null distinguishing formula selects the automatic generation, which is the
+            // default of a freshly created rule application
+            result.setDistinguishingFormula(chosenDistForm);
+        }
         result.setMergeNode(goal.node());
 
         return result;

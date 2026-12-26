@@ -98,7 +98,7 @@ public class ModularSMTLib2Translator implements SMTTranslator {
         try {
             SMTHandlerServices.getInstance().getTemplateHandlers(handlerNames);
         } catch (IOException e) {
-            LOGGER.warn(e.getMessage());
+            LOGGER.warn(String.valueOf(e.getMessage()));
         }
     }
 

@@ -57,7 +57,8 @@ public class Try extends BranchStatement implements StatementContainer, ProgramP
     public Try(StatementBlock body) {
         super(null, null);
         this.body = body;
-        this.branches = null;
+        // empty default: a try may legitimately have no catch/finally branches
+        this.branches = ImmutableList.asArray(new Branch[0]);
         ProgramPrefixUtil.ProgramPrefixInfo info = ProgramPrefixUtil.computeEssentials(this);
         prefixLength = info.getLength();
         innerMostMethodFrame = info.getInnerMostMethodFrame();

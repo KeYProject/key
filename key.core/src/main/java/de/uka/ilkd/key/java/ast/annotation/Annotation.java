@@ -37,9 +37,9 @@ public abstract class Annotation extends JavaNonTerminalProgramElement {
         if (this == o) {
             return true;
         }
-
-        return o instanceof Annotation annot
-                ? annot.type.equals(type) && super.equals(o)
-                : false;
+        if (!(o instanceof Annotation annot)) {
+            return false;
+        }
+        return annot.type.equals(type) && super.equals(o);
     }
 }

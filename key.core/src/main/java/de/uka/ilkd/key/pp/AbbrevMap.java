@@ -69,7 +69,10 @@ public class AbbrevMap {
             }
 
             final var old = term2String.get(t);
-            string2Term.remove(old);
+            // no previously registered abbreviation: {@code HashMap.remove(null)} is a no-op
+            if (old != null) {
+                string2Term.remove(old);
+            }
             term2String.put(t, abbreviation);
             string2Term.put(abbreviation, t);
 
@@ -87,7 +90,10 @@ public class AbbrevMap {
                 throw new AbbrevException("A abbreviation for " + t + " already exists", true);
             }
             final var old = term2String.get(t);
-            string2Term.remove(old);
+            // no previously registered abbreviation: {@code HashMap.remove(null)} is a no-op
+            if (old != null) {
+                string2Term.remove(old);
+            }
             term2String.put(t, abbreviation);
             string2Term.put(abbreviation, t);
 
@@ -163,7 +169,10 @@ public class AbbrevMap {
     @SuppressWarnings("argument.type.incompatible")
     public void remove(JTerm term) {
         var s = term2String.get(term);
-        string2Term.remove(s);
+        // no registered abbreviation for this term: {@code HashMap.remove(null)} is a no-op
+        if (s != null) {
+            string2Term.remove(s);
+        }
         term2String.remove(term);
         isTermEnabled.remove(term);
         changeSupport.firePropertyChange(s, term, null);

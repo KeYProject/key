@@ -50,12 +50,16 @@ public class TestNodePreorderIterator {
         appendNode(proof, l4);
         // Test tree
         ExpectedNode[] level111 = createExpectedNodes(3);
-        ExpectedNode[] level11 = createExpectedNodes(new int[] { 2, 4 }, level111, null);
+        ExpectedNode[] level11 =
+            createExpectedNodes(new int[] { 2, 4 }, level111, new ExpectedNode[0]);
         ExpectedNode[] level122 = createExpectedNodes(8, 9);
-        ExpectedNode[] level12 = createExpectedNodes(new int[] { 6, 7, 10 }, null, level122, null);
+        ExpectedNode[] level12 =
+            createExpectedNodes(new int[] { 6, 7, 10 }, new ExpectedNode[0], level122,
+                new ExpectedNode[0]);
         ExpectedNode[] level14 = createExpectedNodes(13);
         ExpectedNode[] level1 =
-            createExpectedNodes(new int[] { 1, 5, 11, 12 }, level11, level12, null, level14);
+            createExpectedNodes(new int[] { 1, 5, 11, 12 }, level11, level12,
+                new ExpectedNode[0], level14);
         assertRoot(root, createExpectedNodes(new int[] { 0 }, level1));
     }
 
@@ -83,7 +87,8 @@ public class TestNodePreorderIterator {
         ExpectedNode[] level12 = createExpectedNodes(5, 6, 7);
         ExpectedNode[] level14 = createExpectedNodes(10);
         ExpectedNode[] level1 =
-            createExpectedNodes(new int[] { 1, 4, 8, 9 }, level11, level12, null, level14);
+            createExpectedNodes(new int[] { 1, 4, 8, 9 }, level11, level12,
+                new ExpectedNode[0], level14);
         assertRoot(root, createExpectedNodes(new int[] { 0 }, level1));
     }
 
@@ -191,7 +196,7 @@ public class TestNodePreorderIterator {
         /**
          * The expected children; an empty array for nodes without children.
          */
-        private ExpectedNode[] expectedChildren;
+        private ExpectedNode[] expectedChildren = new ExpectedNode[0];
 
         /**
          * Constructor.

@@ -68,7 +68,10 @@ public class BaseConfigCache {
     private static void digestPath(@NonNull MessageDigest md, @NonNull Path path) {
         try {
             // just to be on the safe side: Also digest the file name
-            md.update(path.getFileName().toString().getBytes());
+            var fileName = path.getFileName();
+            if (fileName != null) {
+                md.update(fileName.toString().getBytes());
+            }
             if (Files.isDirectory(path)) {
                 try (Stream<Path> walker = Files.walk(path)) {
                     walker.sorted().forEach(it -> {

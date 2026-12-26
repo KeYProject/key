@@ -291,9 +291,15 @@ public final class AuxiliaryContractBuilders {
          */
         private StatementBlock replaceOuterBreaksContinuesAndReturns(final StatementBlock block,
                 final Label breakOutLabel) {
-            return new OuterBreakContinueAndReturnReplacer(block, labels, breakOutLabel,
-                variables.breakFlags, variables.continueFlags, variables.returnFlag,
-                variables.result, variables.exception, services).replace();
+            // returnFlag is null exactly when the block contains no return statement (see
+            // AuxiliaryContract.VariablesCreator); the replacer only consults it when processing a
+            // return, which cannot occur in that case, so the flag is deliberately passed as-is.
+            @SuppressWarnings({ "argument.type.incompatible", "NullAway" })
+            OuterBreakContinueAndReturnReplacer replacer =
+                new OuterBreakContinueAndReturnReplacer(block, labels, breakOutLabel,
+                    variables.breakFlags, variables.continueFlags, variables.returnFlag,
+                    variables.result, variables.exception, services);
+            return replacer.replace();
         }
 
         /**
@@ -687,7 +693,9 @@ public final class AuxiliaryContractBuilders {
          * @param prefix a prefix for the name of the anon functions.
          * @return an anonymization update for the modifiable clauses and the variables.
          */
-        public JTerm buildAnonOutUpdate(final Iterable<LocationVariable> vars,
+        // The map is fully populated for every heap of the contract by the caller.
+        @SuppressWarnings({ "dereference.of.nullable", "NullAway" })
+        public JTerm buildAnonOutUpdate(final Iterable<? extends LocationVariable> vars,
                 final Map<LocationVariable, Function> anonymisationHeaps,
                 final Map<LocationVariable, JTerm> modifiableClauses, final String prefix) {
             JTerm result = buildLocalVariablesAnonUpdate(vars, prefix);
@@ -738,7 +746,7 @@ public final class AuxiliaryContractBuilders {
          * @param prefix a prefix for the name of the anonymization constants.
          * @return an anonymization update for the specified variables.
          */
-        private JTerm buildLocalVariablesAnonUpdate(Iterable<LocationVariable> vars,
+        private JTerm buildLocalVariablesAnonUpdate(Iterable<? extends LocationVariable> vars,
                 String prefix) {
             JTerm result = skip();
 
@@ -992,17 +1000,17 @@ public final class AuxiliaryContractBuilders {
                 if (!contract.hasModifiableClause(heap)) {
                     if (!contract.hasFreeModifiableClause(heap)) {
                         frameCondition = frameStrictlyEmpty(
-                            var(heap), remembranceVariables.get(heap));
+                            var(heap), normalToAtPre);
                     } else {
                         frameCondition =
-                            frame(var(heap), remembranceVariables.get(heap), freeModifiableClause);
+                            frame(var(heap), normalToAtPre, freeModifiableClause);
                     }
                 } else {
                     if (!contract.hasFreeModifiableClause(heap)) {
                         frameCondition = frame(
-                            var(heap), remembranceVariables.get(heap), modifiableClause);
+                            var(heap), normalToAtPre, modifiableClause);
                     } else {
-                        frameCondition = frame(var(heap), remembranceVariables.get(heap),
+                        frameCondition = frame(var(heap), normalToAtPre,
                             union(modifiableClause, freeModifiableClause));
                     }
                 }
@@ -1243,15 +1251,14 @@ public final class AuxiliaryContractBuilders {
             KeYJavaType booleanKjt = Objects.requireNonNull(
                 services.getJavaInfo().getKeYJavaType("boolean"));
             LocationVariable conditionVariable = AbstractAuxiliaryContractRule.createLocalVariable(
-                "cond", new TypeRef(services.getJavaInfo().getKeYJavaType("boolean")), services);
+                "cond", new TypeRef(booleanKjt), services);
 
             LocationVariable brokeLoopVariable = AbstractAuxiliaryContractRule.createLocalVariable(
-                "brokeLoop", new TypeRef(services.getJavaInfo().getKeYJavaType("boolean")),
-                services);
+                "brokeLoop", new TypeRef(booleanKjt), services);
 
             LocationVariable continuedLoopVariable =
                 AbstractAuxiliaryContractRule.createLocalVariable("continuedLoop",
-                    new TypeRef(services.getJavaInfo().getKeYJavaType("boolean")), services);
+                    new TypeRef(booleanKjt), services);
             final LocationVariable[] loopVariables = { conditionVariable,
                 brokeLoopVariable, continuedLoopVariable };
             return loopVariables;
@@ -1495,7 +1502,7 @@ public final class AuxiliaryContractBuilders {
             for (Break br : bodyBreaks) {
                 Label label = br.getLabel();
                 if (label == null || contract.getLoopLabels().contains(label)) {
-                    breakFlags.put(label, loopVariables[1]);
+                    putLabelFlag(breakFlags, label, loopVariables[1]);
                     bodyBreakFound = true;
                 }
             }
@@ -1718,11 +1725,11 @@ public final class AuxiliaryContractBuilders {
                 LocationVariable continuedLoopVariable, List<Continue> bodyContinues) {
             Map<Label, LocationVariable> continueFlags =
                 new LinkedHashMap<>(variables.continueFlags);
-            continueFlags.remove(null);
+            removeNullKey(continueFlags);
             for (Continue cont : bodyContinues) {
                 Label label = cont.getLabel();
                 if (label == null || contract.getLoopLabels().contains(label)) {
-                    continueFlags.put(label, continuedLoopVariable);
+                    putLabelFlag(continueFlags, label, continuedLoopVariable);
                 }
             }
             return continueFlags;

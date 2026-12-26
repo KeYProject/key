@@ -72,8 +72,9 @@ public class TransactionStatement extends JavaStatement {
         return ((TransactionStatement) o).type == this.type;
     }
 
-    public MatchConditions match(SourceData source, MatchConditions conditions) {
-        if (this.equals(source.getSource())) {
+    public @Nullable MatchConditions match(SourceData source,
+            @Nullable MatchConditions conditions) {
+        if (Objects.equals(this, source.getSource())) {
             source.next();
             return conditions;
         }

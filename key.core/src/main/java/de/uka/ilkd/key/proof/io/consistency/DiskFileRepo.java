@@ -167,6 +167,12 @@ public final class DiskFileRepo extends AbstractFileRepo {
     private @Nullable InputStream getJavaFileInputStream(Path javaFile) throws IOException {
         // assumes that javaFile is an actual *.java file, path has to be absolute and normalized
 
+        // read the (nullable) repo paths once and reuse the locals, so that the null checks
+        // refine exactly the values passed to resolveAndCopy below (the checker does not refine
+        // across two separate getter calls)
+        final Path javaPath = getJavaPath();
+        final Path bootclasspath = getBootclasspath();
+
         Path newFile = null;
 
         // Where is the file located (src, classpath, bootclasspath)?

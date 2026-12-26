@@ -105,7 +105,7 @@ public class InnerBreakAndContinueReplacer extends JavaASTVisitor {
         loopAndSwitchCascadeDepth = 0;
         stack.push(new ExtList());
         super.start();
-        ExtList el = stack.peek();
+        ExtList el = stack.getFirst();
         int i = (el.get(0) == CHANGED ? 1 : 0);
         result = (StatementBlock) el.get(i);
     }
@@ -138,7 +138,7 @@ public class InnerBreakAndContinueReplacer extends JavaASTVisitor {
 
     @Override
     public String toString() {
-        return stack.peek().toString();
+        return stack.getFirst().toString();
     }
 
     @Override
@@ -192,7 +192,7 @@ public class InnerBreakAndContinueReplacer extends JavaASTVisitor {
 
     @Override
     public void performActionOnWhile(final While x) {
-        final ExtList changeList = stack.peek();
+        final ExtList changeList = stack.getFirst();
         if (!changeList.isEmpty() && changeList.getFirst() == CHANGED) {
             changeList.removeFirst();
             Expression guard = ((Guard) changeList.removeFirst()).getExpression();
@@ -235,7 +235,7 @@ public class InnerBreakAndContinueReplacer extends JavaASTVisitor {
 
     @Override
     public void performActionOnDo(final Do x) {
-        final ExtList changeList = stack.peek();
+        final ExtList changeList = stack.getFirst();
         if (changeList.getFirst() == CHANGED) {
             changeList.removeFirst();
             Statement body = changeList.removeFirstOccurrence(Statement.class);
@@ -289,7 +289,7 @@ public class InnerBreakAndContinueReplacer extends JavaASTVisitor {
     @Override
     public void performActionOnLabeledStatement(final LabeledStatement x) {
         Label l = null;
-        final ExtList changeList = stack.peek();
+        final ExtList changeList = stack.getFirst();
         if (changeList.getFirst() == CHANGED) {
             changeList.removeFirst();
             if (x.getLabel() != null) {
@@ -307,7 +307,7 @@ public class InnerBreakAndContinueReplacer extends JavaASTVisitor {
 
     @Override
     public void performActionOnMethodFrame(final MethodFrame x) {
-        final ExtList changeList = stack.peek();
+        final ExtList changeList = stack.getFirst();
         if (!changeList.isEmpty() && changeList.getFirst() == CHANGED) {
             changeList.removeFirst();
             if (x.getChildCount() == 3) {
@@ -384,7 +384,7 @@ public class InnerBreakAndContinueReplacer extends JavaASTVisitor {
     @Override
     public void performActionOnCase(final Case x) {
         Expression e = null;
-        final ExtList changeList = stack.peek();
+        final ExtList changeList = stack.getFirst();
         if (changeList.getFirst() == CHANGED) {
             changeList.removeFirst();
             if (x.getExpression() != null) {
@@ -444,7 +444,7 @@ public class InnerBreakAndContinueReplacer extends JavaASTVisitor {
     }
 
     private void changed() {
-        ExtList list = stack.peek();
+        ExtList list = stack.getFirst();
         if (list.getFirst() != CHANGED) {
             list.addFirst(CHANGED);
         }
@@ -452,7 +452,7 @@ public class InnerBreakAndContinueReplacer extends JavaASTVisitor {
 
     private void addChild(final SourceElement x) {
         stack.pop();
-        ExtList list = stack.peek();
+        ExtList list = stack.getFirst();
         list.add(x);
     }
 
@@ -466,7 +466,7 @@ public class InnerBreakAndContinueReplacer extends JavaASTVisitor {
         }
 
         public void doAction(final ProgramElement x) {
-            final ExtList changeList = stack.peek();
+            final ExtList changeList = stack.getFirst();
             if (changeList.size() > 0 && changeList.getFirst() == CHANGED) {
                 changeList.removeFirst();
                 addNewChild(changeList);

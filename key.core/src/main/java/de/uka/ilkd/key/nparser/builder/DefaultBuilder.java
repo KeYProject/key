@@ -83,7 +83,7 @@ public class DefaultBuilder extends AbstractBuilder<Object> {
         String id = ctx.IDENT().getText();
         RuleSet h = ruleSets().lookup(new Name(id));
         if (h == null) {
-            semanticError(ctx, "Rule set %s was not previous defined.", id);
+            return semanticError(ctx, "Rule set %s was not previous defined.", id);
         }
         return h;
     }
@@ -185,14 +185,12 @@ public class DefaultBuilder extends AbstractBuilder<Object> {
         if (genericArgsCtxt != null) {
             var d = nss.parametricFunctions().lookup(name);
             if (d == null) {
-                semanticError(ctx, "Could not find parametric function: %s", name);
-                return null;
+                return semanticError(ctx, "Could not find parametric function: %s", name);
             }
             var args = getGenericArgs(genericArgsCtxt, d.getParameters());
             return ParametricFunctionInstance.get(d, args, services);
         }
-        semanticError(ctx, "Could not find (program) variable or constant %s", varfuncName);
-        return null;
+        return semanticError(ctx, "Could not find (program) variable or constant %s", varfuncName);
     }
 
     public Sort toArraySort(Pair<Sort, Type> p, int numOfDimensions) {
@@ -223,7 +221,7 @@ public class DefaultBuilder extends AbstractBuilder<Object> {
             if (name.equals(NullSort.NAME.toString())) {
                 Sort objectSort = sorts().lookup(new Name("java.lang.Object"));
                 if (objectSort == null) {
-                    semanticError(null,
+                    return semanticError(null,
                         "Null sort cannot be used before java.lang.Object is declared");
                 }
                 result = new NullSort(objectSort);
@@ -310,7 +308,7 @@ public class DefaultBuilder extends AbstractBuilder<Object> {
         for (String id : ids) {
             ParsableVariable v = (ParsableVariable) lookup(new Name(id));
             if (v == null) {
-                semanticError(ctx, "Variable " + id + " not declared.");
+                return semanticError(ctx, "Variable " + id + " not declared.");
             }
             list.add(v);
         }
@@ -363,7 +361,7 @@ public class DefaultBuilder extends AbstractBuilder<Object> {
             // parametric sorts should be instantiated
             ParametricSortDecl sortDecl = nss.parametricSorts().lookup(primitiveName);
             if (sortDecl == null) {
-                semanticError(ctx, "Could not find polymorphic sort: %s", primitiveName);
+                return semanticError(ctx, "Could not find polymorphic sort: %s", primitiveName);
             }
             ImmutableList<GenericArgument> params =
                 getGenericArgs(ctx.formal_sort_args(), sortDecl.getParameters());
@@ -397,7 +395,7 @@ public class DefaultBuilder extends AbstractBuilder<Object> {
         }
         Sort s = lookupSort(primitiveName);
         if (s == null) {
-            semanticError(ctx, "Could not find sort: %s", ctx.getText());
+            return semanticError(ctx, "Could not find sort: %s", ctx.getText());
         }
 
         if (!ctx.EMPTYBRACKETS().isEmpty()) {
@@ -469,7 +467,7 @@ public class DefaultBuilder extends AbstractBuilder<Object> {
         }
 
         if (kjt == null) {
-            semanticError(ctx, "Unknown type: " + type);
+            return semanticError(ctx, "Unknown type: " + type);
         }
 
         return kjt;
@@ -512,10 +510,10 @@ public class DefaultBuilder extends AbstractBuilder<Object> {
         var name = ctx.simple_ident().getText();
         Sort paramSort = sorts().lookup(name);
         if (paramSort == null) {
-            semanticError(ctx, "Parameter sort %s not found", name);
+            return semanticError(ctx, "Parameter sort %s not found", name);
         }
         if (!(paramSort instanceof GenericSort)) {
-            semanticError(ctx, "Parameter sort %s is not a generic sort", name);
+            return semanticError(ctx, "Parameter sort %s is not a generic sort", name);
         }
         return new GenericParameter((GenericSort) paramSort, variance);
     }

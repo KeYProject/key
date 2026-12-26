@@ -99,8 +99,12 @@ class ProofPruner {
                 }
             }
 
-            if (initConfig != null && visitedNode.parent() != null) {
-                proof.mgt().ruleUnApplied(visitedNode.parent().getAppliedRuleApp());
+            final Node parent = visitedNode.parent();
+            if (initConfig != null && parent != null) {
+                // A parent may lack an applied rule app (e.g. after a set-back); main passed the
+                // possibly-null app directly and ruleUnApplied tolerates it (set removal is a
+                // no-op for null).
+                proof.mgt().ruleUnApplied(parent.getAppliedRuleApp());
             }
             // Deregister taclets that were locally introduced (e.g. via \addrules) in the pruned
             // subtree. These are stored on the node at which they were introduced, so we must

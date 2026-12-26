@@ -59,7 +59,7 @@ public class VMTacletMatcherTest {
                 "Taclet should be a FindTaclet, but is not.");
             matcher[i] = new VMTacletMatcher(taclet[i]);
         }
-        services = pa.getFirstProof().getServices();
+        services = proof.getServices();
     }
 
     @Test

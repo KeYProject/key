@@ -46,13 +46,21 @@ public class TGWorker extends SwingWorker<Void, Void> implements InterruptListen
     @SuppressWarnings("nullness:method.invocation.invalid")
     public TGWorker(TGInfoDialog tgInfoDialog) {
         this.tgInfoDialog = tgInfoDialog;
-        this.originalProof = getMediator().getSelectedProof();
-        this.testGenerator = new MainWindowTestGenerator(getMediator(), originalProof, false);
+        Proof p = getMediator().getSelectedProof();
+        if (p == null) {
+            throw new NullPointerException("No proof selected for test generation.");
+        }
+        this.originalProof = p;
+        this.testGenerator = new MainWindowTestGenerator(getMediator(), p, false);
     }
 
     public void start() {
         final KeYMediator mediator = getMediator();
-        mediator.initiateAutoMode(originalProof, true);
+        Proof p = originalProof;
+        if (p == null) {
+            throw new NullPointerException("No proof selected for test generation.");
+        }
+        mediator.initiateAutoMode(p, true);
         mediator.addInterruptedListener(this);
         execute();
     }
@@ -68,7 +76,11 @@ public class TGWorker extends SwingWorker<Void, Void> implements InterruptListen
      */
     @Override
     public void done() {
-        getMediator().finishAutoMode(originalProof, true, null);
+        Proof p = originalProof;
+        if (p == null) {
+            throw new NullPointerException("No proof selected for test generation.");
+        }
+        getMediator().finishAutoMode(p, true, null);
         getMediator().removeInterruptedListener(this);
         originalProof = null;
     }
@@ -151,15 +163,29 @@ class MainWindowTestGenerator extends AbstractTestGenerator {
     protected Proof createProof(UserInterfaceControl ui, Proof oldProof, String newName,
             Sequent newSequent) throws ProofInputException {
         if (showInMainWindow) {
-            InitConfig initConfig = oldProof.getInitConfig().deepCopy();
+            InitConfig initConfig = oldProof.getInitConfig();
+            if (initConfig == null) {
+                throw new NullPointerException("Proof has no initial configuration.");
+            }
             final Proof proof = new Proof(newName, newSequent, null, initConfig.createTacletIndex(),
                 initConfig.createBuiltInRuleIndex(), initConfig.deepCopy());
-            proof.setEnv(oldProof.getEnv());
+            ProofEnvironment env = oldProof.getEnv();
+            if (env == null) {
+                throw new NullPointerException("Proof has no proof environment.");
+            }
+            proof.setEnv(env);
             proof.setNamespaces(oldProof.getNamespaces());
 
             Services services = mediator.getServices();
+            if (services == null) {
+                throw new NullPointerException("Mediator has no services.");
+            }
             SpecificationRepository spec = services.getSpecificationRepository();
-            spec.registerProof(spec.getProofOblInput(oldProof), proof);
+            ProofOblInput po = spec.getProofOblInput(oldProof);
+            if (po == null) {
+                throw new NullPointerException("No proof obligation available for the proof.");
+            }
+            spec.registerProof(po, proof);
             final ProofAggregate pa = new SingleProof(proof, "XXX");
             ui.registerProofAggregate(pa);
             return proof;

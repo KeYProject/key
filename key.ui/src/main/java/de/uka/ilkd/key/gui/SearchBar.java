@@ -83,7 +83,12 @@ public abstract class SearchBar extends JPanel {
 
         // prepare search buttons
 
-        Font font = prev.getFont().deriveFont(20.0f);
+        Font prevFont = prev.getFont();
+        if (prevFont == null) {
+            // a button always obtains its font from the look and feel
+            throw new NullPointerException("No font available.");
+        }
+        Font font = prevFont.deriveFont(20.0f);
         prev.setFont(font);
         next.setFont(font);
         close.setFont(font);

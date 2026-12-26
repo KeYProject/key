@@ -52,16 +52,18 @@ public class TestDeclParser {
     @BeforeEach
     public void setUp() {
         if (SERVICES == null) {
-            SERVICES = new Services(AbstractProfile.getDefaultProfile());
-            var nss = SERVICES.getNamespaces();
+            // the field refinement is lost at the method calls below, so build on a local
+            var created = new Services(AbstractProfile.getDefaultProfile());
+            var nss = created.getNamespaces();
             NamespaceBuilder nb = new NamespaceBuilder(nss);
             nb.addSort("boolean").addSort("int").addSort("Seq").addSort("LocSet").addSort("double")
                     .addSort("float");
             assertNotNull(nss.sorts().lookup("boolean"));
             assertNotNull(nss.sorts().lookup("int"));
             assertNotNull(nss.sorts().lookup("boolean"));
-            SERVICES.activateJava(null);
-            SERVICES.getJavaService().parseSpecialClasses();
+            created.activateJava(null);
+            created.getJavaService().parseSpecialClasses();
+            SERVICES = created;
         }
         serv = SERVICES.copy(false);
         nss = serv.getNamespaces();
@@ -324,7 +326,7 @@ public class TestDeclParser {
                 .requireNonNull(nss.functions().lookup(new Name("tailarray")),
                     "function tailarray must exist");
         assertEquals(ArraySort.getArraySort(elem, objectSort, cloneableSort, serializableSort),
-            nss.functions().lookup(new Name("tailarray")).argSort(0), "tailarray arg sort 0");
+            tailarray.argSort(0), "tailarray arg sort 0");
         assertEquals(ArraySort.getArraySort(elem, objectSort, cloneableSort, serializableSort),
             tailarray.sort(), "tailarray return sort");
 

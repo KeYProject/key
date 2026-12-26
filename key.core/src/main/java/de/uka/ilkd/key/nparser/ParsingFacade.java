@@ -145,12 +145,23 @@ public final class ParsingFacade {
 
     public static @NonNull JavaKeYLexer createLexer(@NonNull PositionedString ps) {
         var position = ps.getLocation().getPosition();
-        var uri = ps.getLocation().fileUri().toString();
+        // The location may have no file (e.g. standard input, a script typed into the GUI, see
+        // PositionedString(String)). ANTLR's source name and the downstream error reporting both
+        // tolerate an absent file: SourceNames maps the placeholder to a null URI, which Location
+        // and BuildingException accept. Requiring a file here made such input fail with an NPE.
+        var fileUri = ps.getLocation().fileUri();
+        var sourceName = fileUri != null ? fileUri.toString() : IntStream.UNKNOWN_SOURCE_NAME;
 
-        CharStream result = CharStreams.fromString(ps.text, uri);
+        CharStream result = CharStreams.fromString(ps.text, sourceName);
         var lexer = createLexer(result);
-        lexer.getInterpreter().setCharPositionInLine(position.column());
-        lexer.getInterpreter().setLine(position.line());
+        // A fileless string also has an undefined (negative) position. Forwarding it to ANTLR
+        // would stamp every token with line/column -1, and Position rejects such a token later
+        // on. Keep ANTLR's default 1-based counting instead (cf. JmlFacade#createLexer).
+        if (!position.isNegative()) {
+            // Position columns are 1-based, ANTLR wants 0-based columns.
+            lexer.getInterpreter().setCharPositionInLine(position.column() - 1);
+            lexer.getInterpreter().setLine(position.line());
+        }
         return lexer;
     }
 

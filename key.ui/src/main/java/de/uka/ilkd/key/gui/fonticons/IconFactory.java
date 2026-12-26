@@ -168,21 +168,22 @@ public final class IconFactory {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(IconFactory.class);
 
-    private static final Image keyHole = getImage("images/ekey-mono.gif");
-    private static final Image keyHoleAlmostClosed = getImage("images/ekey-brackets.gif");
-    private static final Image keyCachedClosed = getImage("images/closed-cached.png");
-    private static final Image keyHoleInteractive = getImage("images/keyinteractive.gif");
-    private static final Image keyHoleLinked = getImage("images/keylinked.gif");
-    private static final Image keyLogo = getImage("images/key-color.png");
-    private static final Image keyLogoShadow = getImage("images/key-shadow.png");
+    private static final Image keyHole = requireImage("images/ekey-mono.gif");
+    private static final Image keyHoleAlmostClosed = requireImage("images/ekey-brackets.gif");
+    private static final Image keyCachedClosed = requireImage("images/closed-cached.png");
+    private static final Image keyHoleInteractive = requireImage("images/keyinteractive.gif");
+    private static final Image keyHoleLinked = requireImage("images/keylinked.gif");
+    private static final Image keyLogo = requireImage("images/key-color.png");
+    private static final Image keyLogoShadow = requireImage("images/key-shadow.png");
     // The following should be updated with every major version step.
-    private static final Image keyVersionLogo = getImage("images/key-shadow-3.0.png");
-    private static final Image keyLogoSmall = getImage("images/key-color-icon-square.gif");
-    private static final Image oneStepSimplifier = getImage("images/toolbar/oneStepSimplifier.png");
+    private static final Image keyVersionLogo = requireImage("images/key-shadow-3.0.png");
+    private static final Image keyLogoSmall = requireImage("images/key-color-icon-square.gif");
+    private static final Image oneStepSimplifier =
+        requireImage("images/toolbar/oneStepSimplifier.png");
 
-    private static final Image junit = getImage("images/toolbar/junit_logo.png");
-    private static final Image jml = getImage("images/toolbar/jml.png");
-    private static final Image uml = getImage("images/toolbar/uml.png");
+    private static final Image junit = requireImage("images/toolbar/junit_logo.png");
+    private static final Image jml = requireImage("images/toolbar/jml.png");
+    private static final Image uml = requireImage("images/toolbar/uml.png");
 
     // private static Image expandGoals = getImage("images/toolbar/expandGoals.png");
     // private static Image scriptAppLogo = getImage("images/scriptAppLogo.png");
@@ -208,6 +209,21 @@ public final class IconFactory {
     public static @Nullable Image getImage(String s) {
         ImageIcon ii = createImageIcon(s);
         return ii != null ? ii.getImage() : null;
+    }
+
+    /**
+     * Returns the image for the given resource or fails if the resource is missing.
+     *
+     * @param name the name of the image resource
+     * @return the loaded image; the resource is bundled with the application
+     */
+    private static Image requireImage(String name) {
+        Image image = getImage(name);
+        if (image == null) {
+            // the image resources are bundled with the application
+            throw new NullPointerException("Missing image resource " + name);
+        }
+        return image;
     }
 
     /**
@@ -240,7 +256,8 @@ public final class IconFactory {
      */
     @SuppressWarnings("nullness:argument.type.incompatible")
     private static ImageIcon scaleIcon(Image im, int x, int y) {
-        if (im.getWidth(null) == x && im.getHeight(null) == y) {
+        if (im.getWidth((ImageObserver) null) == x
+                && im.getHeight((ImageObserver) null) == y) {
             return new ImageIcon(im);
         }
         Image scaledim = im.getScaledInstance(x, y, Image.SCALE_SMOOTH);
@@ -431,7 +448,7 @@ public final class IconFactory {
             RenderingHints.VALUE_TEXT_ANTIALIAS_LCD_HRGB);
 
         // Draw base icon
-        baseIcon.paintIcon(null, g2d, TOOLBAR_EXTRA_WIDTH, 0);
+        baseIcon.paintIcon((Component) null, g2d, TOOLBAR_EXTRA_WIDTH, 0);
 
         if (letter == null) {
             return new ImageIcon(image);

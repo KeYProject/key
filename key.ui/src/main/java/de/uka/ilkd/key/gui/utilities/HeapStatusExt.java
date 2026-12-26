@@ -53,7 +53,9 @@ public class HeapStatusExt implements KeYGuiExtension, KeYGuiExtension.StatusLin
                 @SuppressWarnings("argument.type.incompatible")
                 // the action does not read its event
                 public void mouseClicked(MouseEvent e) {
-                    actionRunGc.actionPerformed(null);
+                    // the action ignores the event, but the listener contract requires one
+                    actionRunGc.actionPerformed(
+                        new ActionEvent(progressBar, ActionEvent.ACTION_PERFORMED, ""));
                 }
             });
             j.add(actionShowMonitoring);
@@ -159,10 +161,14 @@ public class HeapStatusExt implements KeYGuiExtension, KeYGuiExtension.StatusLin
             @Override
             public void actionPerformed(ActionEvent actionEvent) {
                 long pid = ProcessHandle.current().pid();
-
-                LOGGER.info("Execute jconsole: {} {}", pathJConsole, pid);
+                String jconsole = pathJConsole;
+                if (jconsole == null) {
+                    // a disabled action is never executed
+                    throw new NullPointerException("No jconsole executable available.");
+                }
+                LOGGER.info("Execute jconsole: {} {}", jconsole, pid);
                 try {
-                    new ProcessBuilder().command(pathJConsole, String.valueOf(pid)).start();
+                    new ProcessBuilder().command(jconsole, String.valueOf(pid)).start();
                 } catch (IOException e) {
                     JOptionPane.showConfirmDialog(HeapStatusComponent.this, e.getMessage());
                 }

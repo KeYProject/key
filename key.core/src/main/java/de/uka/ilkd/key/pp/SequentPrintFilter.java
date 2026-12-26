@@ -26,7 +26,7 @@ public abstract class SequentPrintFilter {
     /**
      * the original sequent
      */
-    Sequent originalSequent;
+    Sequent originalSequent = JavaDLSequentKit.getInstance().getEmptySequent();
 
     /**
      * the antecedent of the filtered formula

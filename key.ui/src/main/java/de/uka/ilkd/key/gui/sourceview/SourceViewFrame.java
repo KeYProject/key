@@ -126,7 +126,9 @@ public class SourceViewFrame extends JSplitPane {
         tabbedPane.setTabComponentAt(tabbedPane.indexOfComponent(component),
             new ClosableTabComponent(component.getName(), closeAction));
 
-        tabbedPane.setToolTipTextAt(tabbedPane.indexOfComponent(component), toolTipText);
+        if (toolTipText != null) {
+            tabbedPane.setToolTipTextAt(tabbedPane.indexOfComponent(component), toolTipText);
+        }
 
         if (!tabbedPaneShown) {
             showTabbedPane();

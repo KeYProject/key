@@ -102,9 +102,11 @@ public class ProgramReplaceVisitor extends CreatingASTVisitor {
         final ExtList changeList = stack.peek();
 
         ProgramElement body = null;
-        for (Object element : changeList) {
-            if (element instanceof SourceElement) {
-                body = (ProgramElement) element;
+        if (changeList != null) {
+            for (Object element : changeList) {
+                if (element instanceof SourceElement) {
+                    body = (ProgramElement) element;
+                }
             }
         }
 

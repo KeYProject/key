@@ -65,7 +65,7 @@ public class ExplorationModeModel {
     public void setExplorationTacletAppState(ExplorationState explorationTacletAppState) {
         boolean old = this.explorationModeSelected;
         this.explorationTacletAppState = explorationTacletAppState;
-        changeSupport.firePropertyChange(PROP_EXPLORE_TACLET_APP_STATE, old,
+        changeSupport().firePropertyChange(PROP_EXPLORE_TACLET_APP_STATE, old,
             explorationModeSelected);
     }
 
@@ -86,7 +86,7 @@ public class ExplorationModeModel {
     public void setExplorationModeSelected(boolean explorationModeSelected) {
         boolean old = this.explorationModeSelected;
         this.explorationModeSelected = explorationModeSelected;
-        changeSupport.firePropertyChange(PROP_EXPLORE_MODE, old, explorationModeSelected);
+        changeSupport().firePropertyChange(PROP_EXPLORE_MODE, old, explorationModeSelected);
     }
 
     /**
@@ -112,24 +112,27 @@ public class ExplorationModeModel {
     public void setShowInteractiveBranches(boolean showInteractiveBranches) {
         GUIProofTreeModel delegateModel =
             MainWindow.getInstance().getProofTreeView().getDelegateModel();
+        if (delegateModel == null) {
+            throw new NullPointerException("No proof tree model to apply the filter to.");
+        }
         delegateModel.setFilter(ProofTreeViewFilter.HIDE_INTERACTIVE_GOALS,
             !showInteractiveBranches);
     }
 
     public void addPropertyChangeListener(PropertyChangeListener listener) {
-        changeSupport.addPropertyChangeListener(listener);
+        changeSupport().addPropertyChangeListener(listener);
     }
 
     public void removePropertyChangeListener(PropertyChangeListener listener) {
-        changeSupport.removePropertyChangeListener(listener);
+        changeSupport().removePropertyChangeListener(listener);
     }
 
     public void addPropertyChangeListener(String propertyName, PropertyChangeListener listener) {
-        changeSupport.addPropertyChangeListener(propertyName, listener);
+        changeSupport().addPropertyChangeListener(propertyName, listener);
     }
 
     public void removePropertyChangeListener(String propertyName, PropertyChangeListener listener) {
-        changeSupport.removePropertyChangeListener(propertyName, listener);
+        changeSupport().removePropertyChangeListener(propertyName, listener);
     }
 
     /**

@@ -54,9 +54,8 @@ public class QueueRuleApplicationManagerParkingLocalityTest {
         final var copyPending = Objects.requireNonNull(copy.pendingWakeKeys,
             "copy must carry the pending change set");
         // Deep copy: the split sibling must not share the outer structures.
-        assertNotSame(orig.parkedMapForTests(), copy.parkedMapForTests(),
-            "the parked map must be deep-copied, not shared");
-        assertNotSame(orig.pendingWakeKeys, copy.pendingWakeKeys,
+        assertNotSame(origParked, copyParked, "the parked map must be deep-copied, not shared");
+        assertNotSame(origPending, copyPending,
             "the pending change set must be deep-copied, not shared");
         final Collection<RuleAppContainer> copyBucket = Objects.requireNonNull(
             Objects.requireNonNull(copy.parkedMapForTests(), "parking created the map").get(key),
@@ -83,7 +82,7 @@ public class QueueRuleApplicationManagerParkingLocalityTest {
         orig.parkForTests(new WakeKey(WakeKind.OP, true, Junctor.OR, null),
             new StubRuleAppContainer());
         copy.recordWakeKeysOf(orFormula, true);
-        assertTrue(copy.pendingWakeKeys == null || copy.pendingWakeKeys.size() == 1,
+        assertEquals(1, copyPending.size(),
             "a sibling must not record keys for heads only the other sibling parked under");
         orig.recordWakeKeysOf(orFormula, true);
         assertTrue(Objects.requireNonNull(orig.pendingWakeKeys).stream()

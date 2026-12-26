@@ -85,10 +85,18 @@ public class StartAuxiliaryMethodComputationMacro extends AbstractProofMacro
             @Nullable ProverTaskListener listener)
             throws Exception {
         final Services services = proof.getServices();
-        final InfFlowContractPO po =
-            (InfFlowContractPO) services.getSpecificationRepository().getProofOblInput(proof);
+        final ProofOblInput poInput =
+            services.getSpecificationRepository().getProofOblInput(proof);
+        if (!(poInput instanceof InfFlowContractPO po)) {
+            throw new NullPointerException("No information flow contract proof obligation for "
+                + "the auxiliary proof.");
+        }
 
-        final InitConfig initConfig = proof.getEnv().getInitConfigForEnvironment();
+        final ProofEnvironment env = proof.getEnv();
+        if (env == null) {
+            throw new NullPointerException("No proof environment.");
+        }
+        final InitConfig initConfig = env.getInitConfigForEnvironment();
 
         final SymbolicExecutionPO symbExecPO = new SymbolicExecutionPO(initConfig, po.getContract(),
             po.getIFVars().symbExecVars.labelHeapAtPreAsAnonHeapFunc(), goals.head(),

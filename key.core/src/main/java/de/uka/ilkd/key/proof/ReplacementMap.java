@@ -65,7 +65,7 @@ public interface ReplacementMap<S extends SyntaxElement, T> extends Map<S, T> {
      * @return a new replacement map.
      */
     static <S extends SyntaxElement, T> ReplacementMap<S, T> create(TermFactory tf,
-            Proof proof, Map<S, T> initialMappings) {
+            @Nullable Proof proof, Map<? extends S, ? extends T> initialMappings) {
         ReplacementMap<S, T> result = create(tf, proof);
         result.putAll(initialMappings);
         return result;

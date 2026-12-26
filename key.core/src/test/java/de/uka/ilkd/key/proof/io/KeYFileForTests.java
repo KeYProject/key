@@ -48,18 +48,18 @@ public class KeYFileForTests extends KeYFile {
      */
     @Override
     public ImmutableSet<PositionedString> read() throws ProofInputException {
-        if (initConfig == null) {
+        final InitConfig config = initConfig;
+        if (config == null) {
             throw new IllegalStateException("KeYFile: InitConfig not set.");
         }
         CountingBufferedReader cinp = null;
         try {
             cinp = new CountingBufferedReader(getNewStream(), monitor, getNumberOfChars() / 100);
-            final ParserConfig pc =
-                new ParserConfig(initConfig.getServices(), initConfig.namespaces());
-            KeyIO io = new KeyIO(initConfig.getServices());
+            final ParserConfig pc = new ParserConfig(config.getServices(), config.namespaces());
+            KeyIO io = new KeyIO(config.getServices());
             KeyIO.Loader l = io.load(file.getCharStream());
             List<Taclet> taclets = l.loadComplete();
-            initConfig.addTaclets(taclets);
+            config.addTaclets(taclets);
 
             variables = new Namespace<>(); // problemParser.namespaces().variables().copy();
             schemaVariables = l.getSchemaNamespace();

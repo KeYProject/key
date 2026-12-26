@@ -69,7 +69,7 @@ public interface ApplicationCheck {
             if (node != cutNode) {
                 node = cutNode;
                 clearCaches();
-                buildCaches(node);
+                buildCaches(cutNode);
             }
 
             return checkFormula(cutFormula);

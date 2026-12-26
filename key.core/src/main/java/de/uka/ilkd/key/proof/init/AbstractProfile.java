@@ -165,10 +165,9 @@ public abstract class AbstractProfile implements Profile {
      */
     @Override
     public void setSelectedGoalChooserBuilder(String name) {
+        final GoalChooserFactory<Goal> builder = lookupGC(name);
 
-        this.prototype = lookupGC(name);
-
-        if (this.prototype == null) {
+        if (builder == null) {
             throw new IllegalArgumentException(
                 "Goal chooser:" + name + " is not supported by this profile.");
         }

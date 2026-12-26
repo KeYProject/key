@@ -38,7 +38,12 @@ public class ShowHashcodesExtension implements KeYGuiExtension, KeYGuiExtension.
 
         String result = "";
 
-        final var term = pos.getPosInOccurrence().subTerm();
+        PosInOccurrence pio = pos.getPosInOccurrence();
+        if (pio == null) {
+            // a non-sequent position always carries its occurrence
+            throw new NullPointerException("No position in occurrence available.");
+        }
+        final var term = pio.subTerm();
         result += "<b>Operator Hash:</b> " + term.op().hashCode();
 
         if (term.op() instanceof ElementaryUpdate) {

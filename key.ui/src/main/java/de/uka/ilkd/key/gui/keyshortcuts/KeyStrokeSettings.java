@@ -132,7 +132,7 @@ public class KeyStrokeSettings extends AbstractPropertiesSettings {
     private KeyStrokeSettings(Properties init) {
         super(""); // no category, separate file
         this.properties.putAll(DEFAULT_KEYSTROKES);
-        init.forEach((key, value) -> {
+        init.forEach((Object key, Object value) -> {
             if (value != null && !value.toString().isEmpty()) {
                 this.properties.put(key.toString(), value);
             }
@@ -192,7 +192,7 @@ public class KeyStrokeSettings extends AbstractPropertiesSettings {
 
     @Override
     public void readSettings(Properties props) {
-        props.forEach((k, v) -> this.properties.put(k.toString(), v));
+        props.forEach((Object k, Object v) -> this.properties.put(k.toString(), v));
     }
 
     void setKeyStroke(String key, @Nullable KeyStroke stroke, boolean override) {
@@ -206,7 +206,11 @@ public class KeyStrokeSettings extends AbstractPropertiesSettings {
     @Nullable
     KeyStroke getKeyStroke(String key, @Nullable KeyStroke defaultValue) {
         try {
-            KeyStroke ks = KeyStroke.getKeyStroke(properties.get(key).toString());
+            Object value = properties.get(key);
+            if (value == null) {
+                return defaultValue;
+            }
+            KeyStroke ks = KeyStroke.getKeyStroke(value.toString());
             if (ks != null) {
                 return ks;
             }
@@ -217,7 +221,10 @@ public class KeyStrokeSettings extends AbstractPropertiesSettings {
 
     public void save() {
         try {
-            Files.createDirectories(SETTINGS_FILE.getParent());
+            Path settingsParent = SETTINGS_FILE.getParent();
+            if (settingsParent != null) {
+                Files.createDirectories(settingsParent);
+            }
             LOGGER.info("Save keyboard shortcuts to: {}", SETTINGS_FILE.toAbsolutePath());
             try (Writer writer = Files.newBufferedWriter(SETTINGS_FILE)) {
                 var config = new Configuration(properties);

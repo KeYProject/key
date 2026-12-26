@@ -104,7 +104,7 @@ public class ParserMessageTest {
         var fileUri = Objects.requireNonNull(location.getFileUri(),
             "Couldn't recreate file URL from received exception.");
 
-        assertEquals(javaFile.toAbsolutePath(), Paths.get(location.getFileUri()),
+        assertEquals(javaFile.toAbsolutePath(), Paths.get(fileUri),
             "Filename retrieved from parser message "
                 + "doesn't match filename of originally parsed file.");
     }
@@ -119,10 +119,10 @@ public class ParserMessageTest {
         String message =
             Objects.requireNonNull(exception.getMessage(), "the exception has a message");
 
-        assertTrue(exception.getMessage().matches(parserMessageRegExp),
+        assertTrue(message.matches(parserMessageRegExp),
             "Message of ProblemLoaderException doesn't match regular expression, "
                 + "that was specified in file " + javaFile + "\nRequested regular expression: "
-                + parserMessageRegExp + "\nRetrieved exception message: " + exception.getMessage());
+                + parserMessageRegExp + "\nRetrieved exception message: " + message);
     }
 
     @Test

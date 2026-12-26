@@ -183,8 +183,9 @@ abstract class AbstractBuilder<T> extends JavaKeYParserBaseVisitor<T> {
      * @param <T> any desired return type
      * @param ctx the ast node describing the error location, may be null
      */
-    protected void semanticError(ParserRuleContext ctx, String format, Object... args) {
-        throw new BuildingException(ctx, String.format(format, args));
+    protected <T> T semanticError(@Nullable ParserRuleContext ctx, String format, Object... args) {
+        throw new BuildingException(ctx == null ? null : ctx.start, null,
+            String.format(format, args), null);
     }
 
     /**
@@ -194,7 +195,7 @@ abstract class AbstractBuilder<T> extends JavaKeYParserBaseVisitor<T> {
      *
      * @param <T> any desired return type
      */
-    protected void throwEx(Throwable e) {
+    protected <T> T throwEx(Throwable e) {
         throw new BuildingException(e);
     }
     // endregion

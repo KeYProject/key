@@ -697,10 +697,11 @@ public class LogicPrinter {
     }
 
     protected void printGoalTemplate(TacletGoalTemplate tgt) {
+        final var name = tgt.name();
         // layouter.beginC(0);
-        if (tgt.name() != null) {
-            if (!tgt.name().isEmpty()) {
-                layouter.nl().beginC().print("\"" + tgt.name() + "\"").print(":");
+        if (name != null) {
+            if (!name.isEmpty()) {
+                layouter.nl().beginC().print("\"" + name + "\"").print(":");
             }
 
         }
@@ -722,8 +723,8 @@ public class LogicPrinter {
             printAddProgVars(tgt.addedProgVars());
         }
 
-        if (tgt.name() != null) {
-            if (!tgt.name().isEmpty()) {
+        if (name != null) {
+            if (!name.isEmpty()) {
                 layouter.end();
             }
         }
@@ -1135,17 +1136,18 @@ public class LogicPrinter {
      */
     public void printFunctionTerm(JTerm t) {
         boolean isKeyword = false;
-        if (services != null) {
+        final HeapLDT heapLDT = getHeapLDT();
+        if (services != null && heapLDT != null) {
             Function measuredByEmpty = services.getTermBuilder().getMeasuredByEmpty();
             BooleanLDT bool = services.getTypeConverter().getBooleanLDT();
             IntegerLDT integer = services.getTypeConverter().getIntegerLDT();
 
-            isKeyword = (t.op() == getHeapLDT().getWellFormed() || t.op() == measuredByEmpty
+            isKeyword = (t.op() == heapLDT.getWellFormed() || t.op() == measuredByEmpty
                     || t.op() == bool.getFalseConst() || t.op() == bool.getTrueConst()
                     || t.op() == integer.getBsum());
         }
-        if (notationInfo.isPrettySyntax() && services != null
-                && FieldPrinter.isJavaFieldConstant(t, getHeapLDT(), services)
+        if (notationInfo.isPrettySyntax() && services != null && heapLDT != null
+                && FieldPrinter.isJavaFieldConstant(t, heapLDT, services)
                 && getNotationInfo().isHidePackagePrefix()) {
             // Hide package prefix when printing field constants.
             layouter.startTerm(0);
@@ -1273,11 +1275,11 @@ public class LogicPrinter {
             } else {
                 layouter.beginC(0);
             }
-            if (t.op() == getHeapLDT().getCreated()) {
+            if (t.op() == heapLDT.getCreated()) {
                 layouter.markStartKeyword();
             }
             layouter.print("[" + opName + "(").beginC(0);
-            if (t.op() == getHeapLDT().getCreated()) {
+            if (t.op() == heapLDT.getCreated()) {
                 layouter.markEndKeyword();
             }
             for (int i = 1; i < t.arity(); i++) {
@@ -1924,9 +1926,10 @@ public class LogicPrinter {
     public void printConstant(JTerm t, String s) {
         layouter.startTerm(0);
         boolean isKeyword = false;
-        if (getHeapLDT() != null) {
+        final HeapLDT heapLDT = getHeapLDT();
+        if (heapLDT != null) {
             isKeyword = (t.op() == Junctor.FALSE || t.op() == Junctor.TRUE
-                    || t.op() == getHeapLDT().getCreated());
+                    || t.op() == heapLDT.getCreated());
         }
         if (isKeyword) {
             layouter.markStartKeyword();
@@ -1979,7 +1982,7 @@ public class LogicPrinter {
                         JModality.getModality((JModality.JavaModalityKind) o, mod.programBlock());
                     // TermFactory treats an empty label list exactly like none (null)
                     final JTerm term = services.getTermFactory().createTerm(m, ta,
-                        phi.boundVars(), null);
+                        phi.boundVars(), ImmutableList.asArray());
                     notationInfo.getNotation(m).print(term, this);
                     return;
                 }
@@ -2034,8 +2037,9 @@ public class LogicPrinter {
      */
     protected void maybeParens(JTerm t, int ass) {
         if (t.op() instanceof SchemaVariable && instantiations != null
-                && instantiations.getInstantiation((SchemaVariable) t.op()) instanceof JTerm) {
-            t = instantiations.getInstantiation((SchemaVariable) t.op());
+                && instantiations.getInstantiation((SchemaVariable) t.op()) instanceof JTerm jt) {
+            // reuse the instantiation checked above instead of a second (nullable) map lookup
+            t = jt;
         }
 
         if (notationInfo.getNotation(t.op()).getPriority() < ass) {

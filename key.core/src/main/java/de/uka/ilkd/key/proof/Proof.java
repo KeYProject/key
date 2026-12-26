@@ -252,12 +252,14 @@ public class Proof implements ProofObject<Goal>, Named {
             Objects.requireNonNull(configuration.getSettings(),
                 "Cannot initialize strategies without proof settings");
         StrategyProperties activeStrategyProperties =
-            initConfig.getSettings().getStrategySettings().getActiveStrategyProperties();
+            settings.getStrategySettings().getActiveStrategyProperties();
 
         final Profile profile = getServices().getProfile();
 
-        final Name strategy = initConfig.getSettings().getStrategySettings().getStrategy();
-        if (profile.supportsStrategyFactory(strategy)) {
+        final Name strategy = settings.getStrategySettings().getStrategy();
+        // A null strategy is possible (settings may hold no name); like the old code (which
+        // evaluated supportsStrategyFactory(null) to false) this falls back to the default factory.
+        if (strategy != null && profile.supportsStrategyFactory(strategy)) {
             setActiveStrategy(
                 Objects.requireNonNull(profile.getStrategyFactory(strategy),
                     "The profile provides no strategy factory for the active strategy")
@@ -368,10 +370,10 @@ public class Proof implements ProofObject<Goal>, Named {
         // set every reference (except the name) to null
         root = null;
         env = null;
-        openGoals = null;
-        closedGoals = null;
+        openGoals = ImmutableList.nil();
+        closedGoals = ImmutableList.nil();
         problemHeader = null;
-        abbreviations = null;
+        abbreviations = new AbbrevMap();
         initConfig = null;
         localMgt = null;
         userLog = null;
@@ -818,8 +820,9 @@ public class Proof implements ProofObject<Goal>, Named {
      * @param goal the Goal where the last rule application gets undone
      */
     public synchronized void pruneProof(Goal goal) {
-        if (goal.node().parent() != null) {
-            pruneProof(goal.node().parent());
+        final Node parent = goal.node().parent();
+        if (parent != null) {
+            pruneProof(parent);
         }
     }
 
@@ -889,7 +892,9 @@ public class Proof implements ProofObject<Goal>, Named {
      */
     public @Nullable Node findAny(Predicate<Node> pred) {
         Queue<Node> queue = new LinkedList<>();
-        queue.add(root);
+        if (root != null) {
+            queue.add(root);
+        }
         while (!queue.isEmpty()) {
             Node cur = queue.poll();
             if (pred.test(cur)) {
@@ -914,6 +919,8 @@ public class Proof implements ProofObject<Goal>, Named {
      * @param visitor the visitor to apply to each visited node
      */
     public void traverseFromChildToParent(Node child, Node parent, ProofVisitor visitor) {
+        @Nullable
+        Node current = child;
         do {
             final Node node = Objects.requireNonNull(current,
                 "Proof tree traversal reached the root's parent; the tree has no such node");
@@ -1375,8 +1382,11 @@ public class Proof implements ProofObject<Goal>, Named {
         }
     }
 
-    public void removeRuleAppListener(RuleAppListener p) {
-        synchronized (ruleAppListenerList) { // TODO (DS, 2019-03-19): Is null for SET tests!?!
+    public void removeRuleAppListener(@Nullable RuleAppListener p) {
+        if (p == null) {
+            return;
+        }
+        synchronized (ruleAppListenerList) {
             ruleAppListenerList.remove(p);
         }
     }
@@ -1630,8 +1640,8 @@ public class Proof implements ProofObject<Goal>, Named {
         Name activeStrategyName = getActiveStrategy() != null ? getActiveStrategy().name() : null;
         return Objects.requireNonNull(activeStrategyName != null
                 ? getServices().getProfile().getStrategyFactory(activeStrategyName)
-                : getServices().getProfile().getDefaultStrategyFactory();
-
+                : getServices().getProfile().getDefaultStrategyFactory(),
+            "The profile provides no strategy factory");
     }
 
     /**

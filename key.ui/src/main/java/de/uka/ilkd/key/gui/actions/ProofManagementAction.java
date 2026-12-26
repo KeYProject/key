@@ -61,9 +61,12 @@ public final class ProofManagementAction extends MainWindowAction {
     }
 
     private boolean enabled() {
-        return getMediator().getSelectedProof() != null
-                && getMediator().getSelectedProof().getServices().getJavaModel() != null
-                && !getMediator().getSelectedProof().getServices().getJavaModel().isEmpty();
+        Proof proof = getMediator().getSelectedProof();
+        if (proof == null) {
+            return false;
+        }
+        JavaModel javaModel = proof.getServices().getJavaModel();
+        return javaModel != null && !javaModel.isEmpty();
     }
 
     public void actionPerformed(ActionEvent e) {
@@ -74,11 +77,16 @@ public final class ProofManagementAction extends MainWindowAction {
     // notification pipeline (NotificationManager/tasks), so keep the notification event here.
     @SuppressWarnings("deprecation")
     private void showProofManagement() {
-        if (getMediator().getSelectedProof() == null) {
+        Proof proof = getMediator().getSelectedProof();
+        if (proof == null) {
             mainWindow.notify(new GeneralFailureEvent("Please load a proof first"));
         } else {
-            ProofManagementDialog.showInstance(
-                getMediator().getSelectedProof().getEnv().getInitConfigForEnvironment());
+            ProofEnvironment env = proof.getEnv();
+            if (env == null) {
+                // a loaded proof always has an environment; the original code dereferenced it
+                throw new NullPointerException("No proof environment available.");
+            }
+            ProofManagementDialog.showInstance(env.getInitConfigForEnvironment());
         }
     }
 }

@@ -86,7 +86,10 @@ public final class ArraySort extends SortImpl {
             }
         } else {
             for (Sort s : elemDirectSuperSorts) {
-                result = result.add(getArraySort(s, objectSort, cloneableSort, serializableSort));
+                // element type of the super sort is unknown; the 5-argument overload also
+                // tolerates the @Nullable JDK sorts (which the 4-argument one does not)
+                result =
+                    result.add(getArraySort(s, null, objectSort, cloneableSort, serializableSort));
             }
         }
 

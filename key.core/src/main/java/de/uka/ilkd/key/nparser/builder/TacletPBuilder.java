@@ -321,7 +321,7 @@ public class TacletPBuilder extends ExpressionBuilder {
             TacletBuilder<? extends Taclet> tb, @Nullable String doc, String origin) {
         JTerm eqTerm = accept(ctx.term());
         if (eqTerm == null) {
-            semanticError(ctx.term(), "failed to build term.");
+            return semanticError(ctx.term(), "failed to build term.");
         }
         List<RuleSet> rs = ctx.ruleset().isEmpty() ? null
                 : mapOf(ctx.ruleset());
@@ -953,7 +953,7 @@ public class TacletPBuilder extends ExpressionBuilder {
         }
         Sort s = lookupSort(primitiveName);
         if (s == null) {
-            semanticError(ctx, "Could not find sort: %s", text);
+            return semanticError(ctx, "Could not find sort: %s", text);
         }
 
         if (text.contains("[")) {
@@ -1017,7 +1017,7 @@ public class TacletPBuilder extends ExpressionBuilder {
         String choice = ctx.getText();
         Choice c = choices().lookup(choice);
         if (c == null) {
-            semanticError(ctx, "Could not find choice: %s", choice);
+            return semanticError(ctx, "Could not find choice: %s", choice);
         }
         return c;
     }
@@ -1234,7 +1234,10 @@ public class TacletPBuilder extends ExpressionBuilder {
                 "Could not find a suitable goal template builder for: " + b.getClass());
         }
         gt.setName(id);
-        gt.setTag(tag);
+        if (tag != null) {
+            // the goal template's tag field defaults to null, so omitting the call is equivalent
+            gt.setTag(tag);
+        }
         b.addTacletGoalTemplate(gt);
         if (soc != null) {
             b.addGoal2ChoicesMapping(gt, soc);
@@ -1403,8 +1406,8 @@ public class TacletPBuilder extends ExpressionBuilder {
                 v.name());
         }
 
-        if (schemaVariables().lookup(v.name()) != null) {
-            JOperatorSV old = (JOperatorSV) schemaVariables().lookup(v.name());
+        final JOperatorSV old = (JOperatorSV) schemaVariables().lookup(v.name());
+        if (old != null) {
             if (!old.sort().equals(v.sort())) {
                 semanticError(ctx,
                     "Schema variables clashes with previous declared schema variable: %s.",

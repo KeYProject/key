@@ -73,7 +73,10 @@ public class KeyboardTacletExtension implements KeYGuiExtension, KeYGuiExtension
         mediator.addKeYSelectionListener(new KeYSelectionListener() {
             @Override
             public void selectedNodeChanged(KeYSelectionEvent<Node> e) {
-                panel.setGoal(mediator.getSelectedGoal());
+                KeyboardTacletPanel currentPanel = panel;
+                if (currentPanel != null) {
+                    currentPanel.setGoal(mediator.getSelectedGoal());
+                }
             }
         });
 
@@ -128,7 +131,13 @@ class KeyboardTacletPanel extends JPanel implements TabPanel {
     @SuppressWarnings("nullness:method.invocation.invalid")
     public KeyboardTacletPanel(MainWindow mainWindow) {
         this.mainWindow = mainWindow;
-        this.services = mainWindow.getMediator().getServices();
+        Services services = mainWindow.getMediator().getServices();
+        if (services == null) {
+            // the panel is only created while a proof is loaded; the previous code crashed
+            // with an NPE here
+            throw new NullPointerException("No services available.");
+        }
+        this.services = services;
         // txtInput.setEditable(false);
         setLayout(new BorderLayout());
         JPanel pNorth = new JPanel(new MigLayout("fillX"));
@@ -182,10 +191,11 @@ class KeyboardTacletPanel extends JPanel implements TabPanel {
     }
 
     private void checkForApplicability() {
-        if (model != null) {
-            model.setCurrentPrefix(txtInput.getText());
+        KeyboardTacletModel currentModel = model;
+        if (currentModel != null) {
+            currentModel.setCurrentPrefix(txtInput.getText());
             if (isDirectMode()) {
-                Optional<RuleApp> app = model.getSelectedTacletsApp();
+                Optional<RuleApp> app = currentModel.getSelectedTacletsApp();
                 app.ifPresent(this::applyRule);
             }
         }
@@ -201,16 +211,22 @@ class KeyboardTacletPanel extends JPanel implements TabPanel {
 
     private void applyRule(RuleApp ruleApp) {
         MediatorProofControl pc = mainWindow.getMediator().getUI().getProofControl();
+        Goal goal = lastGoal;
+        if (goal == null) {
+            // a rule can only be applied while a goal is selected; the previous code crashed
+            // with an NPE here
+            throw new NullPointerException("No goal selected for the rule application.");
+        }
         if (!ruleApp.complete()) {
             try {
                 TacletApp tacletApp = (TacletApp) ruleApp;
                 ImmutableSet<TacletApp> seq = ImmutableSet.singleton(tacletApp);
-                pc.selectedTaclet(seq, lastGoal);
+                pc.selectedTaclet(seq, goal);
             } catch (ClassCastException ignored) {
 
             }
         } else {
-            pc.applyInteractive(ruleApp, lastGoal);
+            pc.applyInteractive(ruleApp, goal);
         }
         mainWindow.setStatusLine("Taclet applied!");
         SwingUtilities.invokeLater(() -> txtInput.setText(""));
@@ -237,25 +253,32 @@ class KeyboardTacletPanel extends JPanel implements TabPanel {
      */
     private void relayout() {
         pCenter.removeAll();
-        if (model == null || !actionActivate.isSelected()) {
+        KeyboardTacletModel currentModel = model;
+        if (currentModel == null || !actionActivate.isSelected()) {
             return;
         }
 
-        Collection<String> names = model.getPrefixTable().keySet();
+        Collection<String> names = currentModel.getPrefixTable().keySet();
         for (String prefix : names) {
-            if (!prefix.startsWith(model.getCurrentPrefix())) {
+            if (!prefix.startsWith(currentModel.getCurrentPrefix())) {
                 continue;
             }
             Box box = new Box(BoxLayout.X_AXIS);
-            String name = model.getPrefixTable().get(prefix);
+            String name = currentModel.getPrefixTable().get(prefix);
+            if (name == null) {
+                continue;
+            }
             int pLength = prefix.length();
             JLabel lblName = new JLabel(
                 String.format("<html><u>%s</u>%s</html>", prefix, name.substring(pLength)));
             box.add(lblName);
 
             int i = 0;
-            for (RuleApp tacletApp : model.getTaclets().get(name)) {
-                box.add(new JLabel(String.valueOf(++i)));// new JLabel(tacletApp.toString()));
+            List<RuleApp> apps = currentModel.getTaclets().get(name);
+            if (apps != null) {
+                for (RuleApp tacletApp : apps) {
+                    box.add(new JLabel(String.valueOf(++i)));// new JLabel(tacletApp.toString()));
+                }
             }
             pCenter.add(box);
         }
@@ -300,7 +323,8 @@ class KeyboardTacletPanel extends JPanel implements TabPanel {
             return;
         }
 
-        if (lastGoal == null) {
+        Goal goal = lastGoal;
+        if (goal == null) {
             pCenter.removeAll();
             pCenter.add(new JLabel("Could not get the current goal"));
             pCenter.add(new JLabel("Is a proof loaded?"));
@@ -324,15 +348,18 @@ class KeyboardTacletPanel extends JPanel implements TabPanel {
                 }
             };
             try {
-                ImmutableList<NoPosTacletApp> t =
-                    lastGoal.ruleAppIndex().getFindTaclet(filter, pos.getPosInOccurrence());
-                t.forEach(taclets::add);
+                PosInOccurrence pio = pos.getPosInOccurrence();
+                if (pio != null) {
+                    ImmutableList<NoPosTacletApp> t =
+                        goal.ruleAppIndex().getFindTaclet(filter, pio);
+                    t.forEach(taclets::add);
+                }
             } catch (NullPointerException e) {
                 LOGGER.debug("NPE", e);
             }
         } else {
-            taclets = lastGoal.getAllBuiltInRuleApps();
-            taclets.addAll(lastGoal.getAllTacletApps(services));
+            taclets = goal.getAllBuiltInRuleApps();
+            taclets.addAll(goal.getAllTacletApps(services));
         }
         LOGGER.debug("Found {} taclets\n", taclets.size());
 
@@ -550,9 +577,12 @@ class KeyboardTacletModel {
     }
 
     public Optional<RuleApp> getSelectedTacletsApp() {
-        List<RuleApp> t = taclets.get(prefixTable.get(currentPrefix));
-        if (t != null && t.size() == 1 || (currentPos >= 0 && currentPos <= taclets.size())) {
-            assert t != null;
+        String prefix = prefixTable.get(currentPrefix);
+        if (prefix == null) {
+            return Optional.empty();
+        }
+        List<RuleApp> t = taclets.get(prefix);
+        if (t != null && (t.size() == 1 || (currentPos >= 0 && currentPos <= taclets.size()))) {
             return Optional.of(t.get(Math.max(0, currentPos)));
         }
         return Optional.empty();

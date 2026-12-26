@@ -87,7 +87,8 @@ abstract class ImmutableSLList<T extends @Nullable Object> implements ImmutableL
     }
 
     @Override
-    public ImmutableList<T> prependReverse(Iterable<T> collection) {
+    @SuppressWarnings("NullAway") // NullAway cannot infer nullability of Cons<S> type arguments
+    public ImmutableList<T> prependReverse(Iterable<? extends T> collection) {
         ImmutableSLList<T> tmp = this;
         for (T elem : collection) {
             tmp = new Cons<>(elem, tmp);

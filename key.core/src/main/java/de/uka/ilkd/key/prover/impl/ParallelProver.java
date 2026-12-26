@@ -320,7 +320,7 @@ public final class ParallelProver extends ParallelProverCore<Goal> {
         final RunScope marker = getWorkerCount() >= 2 ? enterMultiThreadedRun(proof) : () -> {
         };
         try {
-            final JavaInfo javaInfo = proof.getServices().getJavaInfo();
+            final JavaInfo javaInfo = proofNonNull.getServices().getJavaInfo();
             // Materialise the default execution context on this proof's (fresh) JavaInfo before
             // sealing, so the matcher reads it instead of registering it during the run.
             javaInfo.getDefaultExecutionContext();

@@ -338,7 +338,7 @@ public abstract class LoopStatement extends JavaStatement
                 Objects.requireNonNull(inits.getInits(), "loop inits are mandatory");
             int s = inits2.size();
             for (int i = 0; i < s && index >= 0; i++) {
-                final LoopInitializer ii = inits.getInits().get(i);
+                final LoopInitializer ii = inits2.get(i);
                 if (ii instanceof Expression) {
                     if (index == 0) {
                         return (Expression) ii;

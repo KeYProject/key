@@ -136,9 +136,12 @@ public abstract class AbstractMediatorUserInterfaceControl extends AbstractUserI
     public boolean applyMacro() {
         assert macroChosen();
         final ProofMacro macro = getMacro();
-        if (macro.canApplyTo(getMediator().getSelectedNode(), null)) {
+        // applying a macro requires a selected node and proof (per the {@code ProofMacro}
+        // contract "the node (not {@code null})"); without them the macro cannot be applied
+        final Node selectedNode = getMediator().getSelectedNode();
+        final Proof proof = getMediator().getSelectedProof();
+        if (selectedNode != null && proof != null && macro.canApplyTo(selectedNode, null)) {
             LOGGER.debug("[ APPLY " + getMacro().getClass().getSimpleName() + " ]");
-            Proof proof = getMediator().getSelectedProof();
             ProofMacroFinishedInfo info = ProofMacroFinishedInfo.getDefaultInfo(macro, proof);
             ProverTaskListener ptl = this;
             try {
@@ -147,7 +150,7 @@ public abstract class AbstractMediatorUserInterfaceControl extends AbstractUserI
                     new DefaultTaskStartedInfo(TaskStartedInfo.TaskKind.Macro, macro.getName(), 0));
                 synchronized (macro) {
                     // wait for macro to terminate
-                    info = macro.applyTo(this, getMediator().getSelectedNode(), null, ptl);
+                    info = macro.applyTo(this, selectedNode, null, ptl);
                 }
             } catch (InterruptedException ex) {
                 LOGGER.debug("Proof macro has been interrupted:", ex);
@@ -210,8 +213,7 @@ public abstract class AbstractMediatorUserInterfaceControl extends AbstractUserI
                     getMediator().getSelectionModel().setSelectedNode(root);
                 }
             } else {
-                getMediator().getSelectionModel()
-                        .setSelectedGoal(initiatingProof.openGoals().head());
+                getMediator().getSelectionModel().setSelectedGoal(originalProof.openGoals().head());
             }
             // go into automode again
             getMediator().stopInterface(true);
@@ -229,8 +231,9 @@ public abstract class AbstractMediatorUserInterfaceControl extends AbstractUserI
         proofName = MiscTools.removeFileExtension(proofName);
         final String filename = MiscTools.toValidFileName(proofName) + ".proof";
         final Path proofFolder;
-        if (proof.getProofFile() != null) {
-            proofFolder = proof.getProofFile().getParent();
+        final Path proofFile = proof.getProofFile();
+        if (proofFile != null) {
+            proofFolder = proofFile.getParent();
         } else { // happens when a Java file is loaded
             proofFolder = ProofIndependentSettings.DEFAULT_INSTANCE.getGeneralSettings()
                     .getLastUsedPathEnsureFolder().toPath();
@@ -240,7 +243,7 @@ public abstract class AbstractMediatorUserInterfaceControl extends AbstractUserI
         final ProofSaver ps = new ProofSaver(proof, toSave.toAbsolutePath(), krm.getSHA1());
         final String errorMsg = ps.save();
         if (errorMsg != null) {
-            reportException(this, null, new IOException(errorMsg));
+            reportSideProofSaveFailure(new IOException(errorMsg));
         }
     }
 

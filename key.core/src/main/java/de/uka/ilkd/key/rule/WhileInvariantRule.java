@@ -205,18 +205,16 @@ public class WhileInvariantRule implements BuiltInRule {
         protected final JTerm variantUpdate;
         protected final JTerm variantPO;
         protected final JTerm strictlyNothing;
-        protected final LocationVariable permissionHeap;
         protected final ImmutableList<AnonUpdateData> anonUpdateDatas;
         protected final ImmutableSet<LocationVariable> localIns;
         protected @Nullable JTerm anonUpdate;
         protected final ImmutableSet<LocationVariable> localOuts;
-        protected JTerm beforeLoopUpdate;
         protected final Map<LocationVariable, Map<JTerm, JTerm>> heapToBeforeLoop =
             new LinkedHashMap<>();
-        protected JTerm wellFormedAnon = null;
-        protected JTerm frameCondition = null;
-        protected JTerm reachableState = null;
-        protected JTerm anonHeap = null;
+        protected @Nullable JTerm wellFormedAnon;
+        protected @Nullable JTerm frameCondition;
+        protected @Nullable JTerm reachableState;
+        protected @Nullable JTerm anonHeap;
         protected final JTerm localAnonUpdate;
 
 
@@ -281,6 +279,7 @@ public class WhileInvariantRule implements BuiltInRule {
             guardTrueTerm = guardStuff.trueTerm;
             guardFalseTerm = guardStuff.falseTerm;
 
+            JTerm beforeLoopUpdate = null;
             for (LocationVariable heap : heapContext) {
                 heapToBeforeLoop.put(heap, new LinkedHashMap<>());
                 final LocationVariable lv =
@@ -303,8 +302,7 @@ public class WhileInvariantRule implements BuiltInRule {
             final @Nullable LocationVariable permissionHeap = heapLDT.getPermissionHeap();
 
             if (permissionHeap != null && heapContext.contains(permissionHeap)) {
-                final LocationVariable baseHeap =
-                    services.getTypeConverter().getHeapLDT().getHeap();
+                final LocationVariable baseHeap = heapLDT.getHeap();
                 final JTerm baseHeapVar = services.getTermBuilder().var(baseHeap);
                 Objects.requireNonNull(heapToBeforeLoop.get(permissionHeap),
                     "no before-loop map for heap " + permissionHeap).put(baseHeapVar,
@@ -331,9 +329,13 @@ public class WhileInvariantRule implements BuiltInRule {
                 "no update before loop available");
 
             // prepare anon update, frame condition, etc.
-            var anonUpdate = createLocalAnonUpdate(localOuts, services);
+            JTerm anonUpdate = createLocalAnonUpdate(localOuts, services);
             localAnonUpdate = anonUpdate != null ? anonUpdate : tb.skip();
             ImmutableList<AnonUpdateData> anonUpdateDatas = ImmutableList.nil();
+            JTerm wellFormedAnon = null;
+            JTerm frameCondition = null;
+            JTerm reachableState = null;
+            JTerm anonHeap = null;
             for (LocationVariable heap : heapContext) {
                 final JTerm modifiable = Objects.requireNonNull(modifiables.get(heap),
                     "no modifiable clause for heap " + heap);
@@ -343,7 +345,7 @@ public class WhileInvariantRule implements BuiltInRule {
                     heapToBeforeLoop.get(heap), "no before-loop map for heap " + heap);
 
                 final AnonUpdateData tAnon =
-                    createAnonUpdate(heap, modifiables.get(heap), inst.inv, services);
+                    createAnonUpdate(heap, modifiable, inst.inv, services);
                 anonUpdateDatas = anonUpdateDatas.append(tAnon);
                 if (anonUpdate == null) {
                     anonUpdate = tAnon.anonUpdate;
@@ -359,29 +361,23 @@ public class WhileInvariantRule implements BuiltInRule {
                     anonHeap = tAnon.anonHeap;
                 }
 
-                var modifiable = modifiables.get(heap);
-                var freeModifiable = freeModifiables.get(heap);
-
                 final JTerm currentFrame;
-                if (strictlyNothing.equalsModProperty(
-                    modifiable, IRRELEVANT_TERM_LABELS_PROPERTY)) {
-                    if (strictlyNothing.equalsModProperty(
-                        freeModifiable, IRRELEVANT_TERM_LABELS_PROPERTY)) {
-                        currentFrame =
-                            tb.frameStrictlyEmpty(tb.var(heap), heapToBeforeLoop.get(heap));
+                if (strictlyNothing.equalsModProperty(modifiable,
+                    IRRELEVANT_TERM_LABELS_PROPERTY)) {
+                    if (strictlyNothing.equalsModProperty(freeModifiable,
+                        IRRELEVANT_TERM_LABELS_PROPERTY)) {
+                        currentFrame = tb.frameStrictlyEmpty(tb.var(heap), beforeLoopMap);
                     } else {
-                        currentFrame =
-                            tb.frame(tb.var(heap), heapToBeforeLoop.get(heap), freeModifiable);
+                        currentFrame = tb.frame(tb.var(heap), beforeLoopMap, freeModifiable);
                     }
                 } else {
-                    if (strictlyNothing.equalsModProperty(
-                        freeModifiable, IRRELEVANT_TERM_LABELS_PROPERTY)) {
-                        currentFrame =
-                            tb.frame(tb.var(heap), heapToBeforeLoop.get(heap), modifiable);
+                    if (strictlyNothing.equalsModProperty(freeModifiable,
+                        IRRELEVANT_TERM_LABELS_PROPERTY)) {
+                        currentFrame = tb.frame(tb.var(heap), beforeLoopMap, modifiable);
                     } else {
-                        currentFrame = tb.frame(
-                            tb.var(heap), heapToBeforeLoop.get(heap),
-                            tb.union(modifiable, freeModifiable));
+                        currentFrame =
+                            tb.frame(tb.var(heap), beforeLoopMap, tb.union(modifiable,
+                                freeModifiable));
                     }
                 }
                 if (frameCondition == null) {
@@ -456,7 +452,15 @@ public class WhileInvariantRule implements BuiltInRule {
             final MethodFrame innermostMethodFrame =
                 JavaTools.getInnermostMethodFrame(progPost.javaBlock(), services);
             if (innermostMethodFrame != null) {
-                spec = spec.setTarget(innermostMethodFrame.getProgramMethod());
+                // getProgramMethod() is declared @Nullable, but setTarget simply forwards the
+                // method reference without dereferencing it (see speclang.LoopSpecImpl); a null
+                // program method is tolerated there, so requireNonNull would not be
+                // crash-equivalent. Widening belongs to the speclang wave, hence the scoped
+                // suppression.
+                @SuppressWarnings("NullAway")
+                final LoopSpecification retargeted =
+                    spec.setTarget(innermostMethodFrame.getProgramMethod());
+                spec = retargeted;
             }
 
             final JTerm selfTerm = innermostMethodFrame == null ? null
@@ -596,7 +600,7 @@ public class WhileInvariantRule implements BuiltInRule {
 
             JTerm bodyTerm = wir.transform(termLabelState, (Rule) ruleApp.rule(), ruleApp, bodyGoal,
                 applicationSequent,
-                ruleApp.posInOccurrence(), inst.progPost, fullInvariant, svInst, services);
+                posInOccurrence, inst.progPost, fullInvariant, svInst, services);
             return tb.imp(tb.box(guardJb, guardTrueTerm), bodyTerm);
         }
 
@@ -721,7 +725,7 @@ public class WhileInvariantRule implements BuiltInRule {
 
             bodyGoal.changeFormula(
                 new SequentFormula(tb.applySequential(uBeforeLoopDefAnonVariant, guardTrueBody)),
-                ruleApp.posInOccurrence());
+                posInOccurrence);
         }
 
 
@@ -746,7 +750,7 @@ public class WhileInvariantRule implements BuiltInRule {
                 useCaseFormula(termLabelState, services, ruleApp, inst, useGoal,
                     guardJb, guardFalseTerm);
             useGoal.changeFormula(new SequentFormula(tb.applySequential(uAnon, guardFalseRestPsi)),
-                ruleApp.posInOccurrence());
+                posInOccurrence);
         }
     }
 

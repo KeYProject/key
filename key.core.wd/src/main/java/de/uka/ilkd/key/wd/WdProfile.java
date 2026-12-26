@@ -59,10 +59,12 @@ public class WdProfile extends JavaProfile {
 
         final URL wdDotKey =
             KeYResourceManager.getManager().getResourceFile(Proof.class, "rules/wd.key");
+        if (wdDotKey == null) {
+            throw new NullPointerException(
+                "Could not find rule file 'rules/wd.key' in classpath");
+        }
 
-        RuleSource tacletBaseWd = RuleSourceFactory.initRuleFile(
-            Objects.requireNonNull(wdDotKey,
-                "Could not find rule file 'rules/wd.key' in classpath"));
+        RuleSource tacletBaseWd = RuleSourceFactory.initRuleFile(wdDotKey);
 
         wdStandardRules = new RuleCollection(defRules.getTacletBase()
                 .append(tacletBaseWd),
@@ -139,6 +141,10 @@ public class WdProfile extends JavaProfile {
                 "wdChecks:off was set by in the init config, probably given in KeY file. This setting will be ignored";
             warnings.add(message);
             LOGGER.warn(message); // this logging is for finding the spot.
+        }
+        if (wdChoiceOn == null) {
+            throw new NullPointerException(
+                "No choice 'wdChecks:on' in the profile's choice namespace.");
         }
         baseConfig.activateChoice(wdChoiceOn);
 

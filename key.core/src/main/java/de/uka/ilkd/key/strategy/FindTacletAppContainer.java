@@ -75,9 +75,13 @@ public class FindTacletAppContainer extends TacletAppContainer {
         super(app, ageFreeCost, ageFreeCostIsRegular, cost, age);
         applicationPosition = pio;
 
-        final FormulaTag posTag = goal.getFormulaTagManager().getTagForPos(pio.topLevel());
-        assert posTag != null : "No formula tag found for " + pio;
-        positionTag = posTag;
+        // the message must stay lazy: it pretty-prints the whole position, and this constructor
+        // runs for every candidate rule application (it cost more than the prover itself)
+        final FormulaTag tag = goal.getFormulaTagManager().getTagForPos(pio.topLevel());
+        if (tag == null) {
+            throw new NullPointerException("No formula tag found for " + pio);
+        }
+        positionTag = tag;
     }
 
     /**

@@ -99,18 +99,17 @@ public class SwitchToIf extends ProgramTransformer {
             }
         }
         // throw a NullPointerException if the selector expression evaluates to null (JLS 14.11.3)
-        if (!(sw.getExpression().getKeYJavaType(services, ec)
-                .getJavaType() instanceof PrimitiveType)) {
+        if (!(switchType.getJavaType() instanceof PrimitiveType)) {
             currentBlock = mkIfNullCheck(services, exV, currentBlock);
         }
 
         StatementBlock result;
         if (currentBlock != null) {
-            result = KeYJavaASTFactory.block(s, KeYJavaASTFactory.assign(exV, sw.getExpression()),
+            result = KeYJavaASTFactory.block(s, KeYJavaASTFactory.assign(exV, switchExpr),
                 currentBlock);
         } else {
             // empty switch of primitive type, the expression can still have side-effects
-            result = KeYJavaASTFactory.block(s, KeYJavaASTFactory.assign(exV, sw.getExpression()));
+            result = KeYJavaASTFactory.block(s, KeYJavaASTFactory.assign(exV, switchExpr));
         }
         if (changeBreakResult.noNewBreak) {
             return new ProgramElement[] { result };

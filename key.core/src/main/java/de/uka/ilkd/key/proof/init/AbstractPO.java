@@ -114,7 +114,8 @@ public abstract class AbstractPO implements IPersistablePO {
             Map<IObserverFunction, List<ClassAxiom>> axiomsByTarget) {
         final List<ClassAxiom> result = new ArrayList<>();
         for (ClassAxiom axiom : axiomsByTarget.getOrDefault(usedObs.second, List.of())) {
-            if (usedObs.first.extendsTrans(axiom.getKJT().getSort())) {
+            Sort axiomSort = axiom.getKJT().getSort();
+            if (axiomSort != null && usedObs.first.extendsTrans(axiomSort)) {
                 result.add(axiom);
             }
         }
@@ -656,11 +657,24 @@ public abstract class AbstractPO implements IPersistablePO {
             if (i > 0) {
                 ic = ic.deepCopy();
             }
-            proofs[i] = createProof(poNames != null ? poNames[i] : name, poTerms[i], ic);
+            final String poName = poNames != null && poNames[i] != null ? poNames[i] : name;
+            // the PO terms are guaranteed by the {@code assignPOTerms(JTerm...)} contract to be
+            // present and non-null once {@code getPO()} is called; the guard below only documents
+            // that invariant
+            final @Nullable JTerm poTerm = poTerms[i];
+            if (poTerm == null) {
+                throw new IllegalStateException("No proof obligation term for " + poName);
+            }
+            proofs[i] = createProof(poName, poTerm, ic);
             if (taclets != null) {
                 var filteredTaclets = proofs[i].getInitConfig().filterTaclets(taclets);
-                proofs[i].getOpenGoal(proofs[i].root()).indexOfTaclets()
-                        .addTaclets(filteredTaclets);
+                // the root of a freshly created proof is guaranteed to be set by its constructor;
+                // the guard below only documents that invariant
+                final @Nullable Node root = proofs[i].root();
+                if (root != null) {
+                    proofs[i].getOpenGoal(root).indexOfTaclets()
+                            .addTaclets(filteredTaclets);
+                }
             }
         }
 

@@ -50,7 +50,11 @@ public final class HTMLReport {
 
         ST st = prepareStringTemplate();
 
-        st.add("title", data.getPbh().getBundleName() + " - Proof Management Report");
+        ProofBundleHandler pbh = data.getPbh();
+        if (pbh == null) {
+            throw new NullPointerException("No proof bundle handler set.");
+        }
+        st.add("title", pbh.getBundleName() + " - Proof Management Report");
 
         PathNode fileTree = data.getFileTree();
 
@@ -80,6 +84,9 @@ public final class HTMLReport {
     @SuppressWarnings("rawtypes")
     private static ST prepareStringTemplate() throws IOException {
         ClassLoader classLoader = HTMLReport.class.getClassLoader();
+        if (classLoader == null) {
+            throw new NullPointerException("No class loader for " + HTMLReport.class.getName());
+        }
         URL url = classLoader.getResource("report/html");
 
         if (url == null) {

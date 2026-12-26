@@ -78,15 +78,22 @@ final class SliceToFixedPointWorker extends SwingWorker<Void, Void> {
             doneCallback.run();
             return null;
         }
-        AnalysisResults results = analyzeButton.apply(null);
+        AnalysisResults results = applyVoid(analyzeButton);
+        if (results == null) {
+            throw new NullPointerException(
+                "No analysis results for proof " + proof.name() + ".");
+        }
         if (!results.indicateSlicingPotential()) {
             LOGGER.info("analysis: no more slicing possible");
             doneCallback.run();
         } else {
-            if (proofToDispose != null) {
-                LOGGER.info("disposing intermediate proof slice {} (ID: {})", proofToDispose.name(),
-                    System.identityHashCode(proofToDispose));
-                proofToDispose.dispose();
+            // capture the field locally: it may be reassigned while this worker runs
+            Proof proofToDisposeLocal = proofToDispose;
+            if (proofToDisposeLocal != null) {
+                LOGGER.info("disposing intermediate proof slice {} (ID: {})",
+                    proofToDisposeLocal.name(),
+                    System.identityHashCode(proofToDisposeLocal));
+                proofToDisposeLocal.dispose();
             }
             proofToDispose = proof;
             LOGGER.info("slicing proof {} (ID: {})", proof.name(), System.identityHashCode(proof));

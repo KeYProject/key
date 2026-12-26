@@ -142,6 +142,11 @@ public class ContractConfigurator extends JDialog {
      * Returns the selected contract.
      */
     public Contract getContract() {
-        return contractPanel.getContract();
+        Contract contract = contractPanel.getContract();
+        if (contract == null) {
+            // only invoked after an "OK" leaves a selection in the list
+            throw new NullPointerException("No contract selected.");
+        }
+        return contract;
     }
 }

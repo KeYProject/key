@@ -20,8 +20,8 @@ class LexerEquivalenceTest {
 
     private Token tokenAt(String input, int index) {
         JavaKeYLexer lexer = new JavaKeYLexer(CharStreams.fromString(input));
-        Token token = null;
-        for (int i = 0; i <= index; i++) {
+        Token token = lexer.nextToken();
+        for (int i = 0; i < index; i++) {
             token = lexer.nextToken();
         }
         return token;

@@ -157,7 +157,8 @@ public class ConstructorCall extends ProgramTransformer {
 
         final ProgramVariable newObject = Objects.requireNonNull(newObjectSV == null
                 ? newObjectVar
-                : (ProgramVariable) svInst.getInstantiation(newObjectSV);
+                : (ProgramVariable) svInst.getInstantiation(newObjectSV),
+            "no new object variable for " + constructorReference);
         final ExecutionContext ec = svInst.getExecutionContext();
         final ImmutableList<Expression> arguments = constructorReference.getArguments();
         final ArrayList<Statement> evaluatedArgs = new ArrayList<>();

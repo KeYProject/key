@@ -266,7 +266,7 @@ public final class KeYGuiExtensionFacade {
     public static <T> List<Action> getContextMenuItems(ContextMenuKind<T> kind,
             @Nullable T underlyingObject, KeYMediator mediator) {
         return getContextMenuExtensions().stream()
-                .flatMap(it -> it.getContextActions(mediator, kind, underlyingObject).stream())
+                .flatMap(it -> it.<T>getContextActions(mediator, kind, underlyingObject).stream())
                 .collect(Collectors.toList());
     }
 
@@ -289,8 +289,36 @@ public final class KeYGuiExtensionFacade {
      */
     private static void loadExtensions() {
         extensions = ServiceLoader.load(KeYGuiExtension.class).stream()
-                .map(ServiceLoader.Provider::type).filter(KeYGuiExtensionFacade::isNotForbidden)
-                .distinct().map(Extension::new).sorted().collect(Collectors.toList());
+                .map(KeYGuiExtensionFacade::providerClass)
+                .filter(KeYGuiExtensionFacade::isNotForbidden)
+                .distinct().map(KeYGuiExtensionFacade::toExtension).sorted()
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * Returns the concrete class of the given service provider.
+     *
+     * <p>
+     * The wildcard is erased to keep the stream element type free of wildcard captures;
+     * constructing {@code Extension} from a captured {@code Class<? extends KeYGuiExtension>}
+     * crashes the capture conversion of this EISOP fork (BugInCF, reportable only as a top-level
+     * error), while method references on non-wildcard types are inferred soundly. The conversion
+     * is unchecked because the provider is loaded for the {@code KeYGuiExtension} service type.
+     */
+    @SuppressWarnings("unchecked")
+    private static Class<KeYGuiExtension> providerClass(
+            ServiceLoader.Provider<KeYGuiExtension> provider) {
+        return (Class<KeYGuiExtension>) provider.type();
+    }
+
+    /**
+     * Wraps the given extension class into an extension handle.
+     *
+     * @param clazz the extension class
+     * @return the extension handle
+     */
+    private static Extension<KeYGuiExtension> toExtension(Class<KeYGuiExtension> clazz) {
+        return new Extension<>(clazz);
     }
 
     /**
@@ -305,7 +333,17 @@ public final class KeYGuiExtensionFacade {
     }
 
     private static <T> List<T> getExtensionInstances(Class<T> c) {
-        return getExtensionsStream(c).map(Extension::getInstance).collect(Collectors.toList());
+        List<T> result = new ArrayList<>();
+        for (Extension<T> extension : getExtensionsStream(c).collect(Collectors.toList())) {
+            @Nullable
+            T instance = extension.getInstance();
+            if (instance == null) {
+                // a failing reflection-based instantiation contributes no instance
+                continue;
+            }
+            result.add(instance);
+        }
+        return result;
     }
 
     /**

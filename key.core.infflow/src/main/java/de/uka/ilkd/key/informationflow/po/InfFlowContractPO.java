@@ -65,14 +65,28 @@ public class InfFlowContractPO extends AbstractInfFlowPO implements ContractPO, 
 
         // add new information flow symbols
         // (by the way: why only formal parameters?)
-        for (JTerm formalParam : symbExecVars.formalParams) {
-            addIFSymbol(formalParam);
+        addFormalParamSymbols(infFlowSymbols, symbExecVars.formalParams);
+        addFormalParamSymbols(infFlowSymbols, ifVars.c1.formalParams);
+        addFormalParamSymbols(infFlowSymbols, ifVars.c2.formalParams);
+    }
+
+    /**
+     * Registers the formal parameter terms of the given variable assignment
+     * with the proof obligation's symbol table. This is a static helper
+     * because the constructor may not call instance methods like
+     * {@link InfFlowPO#addIFSymbol(JTerm)} on the {@code @UnderInitialization}
+     * receiver. The formal parameters are always present at this point (they
+     * are built eagerly by {@link ProofObligationVars}), hence the null
+     * guard.
+     */
+    private static void addFormalParamSymbols(InfFlowProofSymbols symbols,
+            @Nullable ImmutableList<JTerm> formalParams) {
+        if (formalParams == null) {
+            throw new NullPointerException(
+                "No formal parameter terms for the information flow proof obligation.");
         }
-        for (JTerm formalParam : ifVars.c1.formalParams) {
-            addIFSymbol(formalParam);
-        }
-        for (JTerm formalParam : ifVars.c2.formalParams) {
-            addIFSymbol(formalParam);
+        for (final JTerm formalParam : formalParams) {
+            symbols.add(formalParam);
         }
     }
 
@@ -81,6 +95,10 @@ public class InfFlowContractPO extends AbstractInfFlowPO implements ContractPO, 
         assert proofConfig == null;
 
         final Services proofServices = postInit();
+        final TermBuilder tb = this.tb;
+        if (tb == null) {
+            throw new NullPointerException("Term builder not initialized.");
+        }
 
         // create proof obligation
         InfFlowPOSnippetFactory f =
@@ -93,7 +111,7 @@ public class InfFlowContractPO extends AbstractInfFlowPO implements ContractPO, 
 
         // register final term, taclets and collect class axioms
         assignPOTerms(finalTerm);
-        collectClassAxioms(contract.getKJT(), proofConfig);
+        collectAxioms(contract.getKJT(), proofConfig);
 
         for (final NoPosTacletApp t : taclets) {
             if (t.taclet().name().toString().startsWith("Class_invariant_axiom")) {

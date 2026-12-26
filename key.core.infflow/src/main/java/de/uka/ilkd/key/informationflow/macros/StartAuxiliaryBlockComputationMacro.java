@@ -63,9 +63,13 @@ public class StartAuxiliaryBlockComputationMacro extends AbstractProofMacro
 
     @Override
     public boolean canApplyTo(Proof proof, ImmutableList<Goal> goals,
-            PosInOccurrence posInOcc) {
-        if (goals == null || posInOcc == null || goals.isEmpty() || goals.head().node() == null
-                || goals.head().node().parent() == null) {
+            @Nullable PosInOccurrence posInOcc) {
+        if (goals == null || posInOcc == null || goals.isEmpty()) {
+            return false;
+        }
+        final Goal goal = goals.head();
+        final Node parent = goal.node().parent();
+        if (parent == null) {
             return false;
         }
         JTerm subTerm = (JTerm) posInOcc.subTerm();
@@ -101,14 +105,33 @@ public class StartAuxiliaryBlockComputationMacro extends AbstractProofMacro
             ImmutableList<Goal> goals, @Nullable PosInOccurrence posInOcc,
             @Nullable ProverTaskListener listener)
             throws Exception {
+        final Node parent = goals.head().node().parent();
+        if (parent == null) {
+            throw new NullPointerException("No parent node of the goal.");
+        }
+        final RuleApp ruleApp = parent.getAppliedRuleApp();
+        if (ruleApp == null) {
+            throw new NullPointerException("No applied rule app on the parent node.");
+        }
         final var blockRuleApp =
             (InfFlowBlockContractInternalBuiltInRuleApp) goals.head().node().parent()
                     .getAppliedRuleApp();
 
-        final InitConfig initConfig = proof.getEnv().getInitConfigForEnvironment();
+        final ProofEnvironment env = proof.getEnv();
+        if (env == null) {
+            throw new NullPointerException("No proof environment.");
+        }
+        final InitConfig initConfig = env.getInitConfigForEnvironment();
 
         final BlockContract contract = blockRuleApp.getContract();
+        if (contract == null) {
+            throw new NullPointerException("No block contract for the rule application.");
+        }
         final IFProofObligationVars ifVars = blockRuleApp.getInformationFlowProofObligationVars();
+        if (ifVars == null) {
+            throw new NullPointerException("No information flow proof obligation variables for "
+                + "the rule application.");
+        }
 
         final BlockExecutionPO blockExecPO = new BlockExecutionPO(initConfig, contract,
             ifVars.symbExecVars.labelHeapAtPreAsAnonHeapFunc(), goals.head(),

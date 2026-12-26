@@ -1258,7 +1258,8 @@ public final class JmlTermFactory {
     @SuppressWarnings({ "NullAway", "type.arguments.not.inferred" })
     public @NonNull Pair<Label, JTerm> createBreaks(@Nullable JTerm term, @Nullable String label) {
         JTerm formula = term == null ? tb.tt() : tb.convertToFormula(term);
-        return new Pair<>(label == null ? null : new ProgramElementName(label), formula);
+        Label labelName = label == null ? null : new ProgramElementName(label);
+        return new Pair<>(labelName, formula);
     }
 
 
@@ -1322,18 +1323,18 @@ public final class JmlTermFactory {
         }
         final JTerm lhsTerm = Objects.requireNonNull(lhs.getTerm(), "operand is no term");
 
-        if (!(lhs.getTerm().op() instanceof IObserverFunction)) {
+        if (!(lhsTerm.op() instanceof IObserverFunction)) {
             throw exc.createException0(
                 "Left hand side of depends clause should be of type IObserverFunction, given:"
-                    + lhs.getTerm().op().getClass());
+                    + lhsTerm.op().getClass());
         }
 
-        if (lhs.getTerm().sub(0).op() != heap) {
+        if (lhsTerm.sub(0).op() != heap) {
             throw exc.createException0("Depends clause should be heap dependent of heap " + heap
-                + ", given" + lhs.getTerm().sub(0).op());
+                + ", given" + lhsTerm.sub(0).op());
         }
 
-        return new TranslatedDependencyContract((IObserverFunction) lhs.getTerm().op(), rhs,
+        return new TranslatedDependencyContract((IObserverFunction) lhsTerm.op(), rhs,
             mby == null ? null : mby.getTerm());
     }
 

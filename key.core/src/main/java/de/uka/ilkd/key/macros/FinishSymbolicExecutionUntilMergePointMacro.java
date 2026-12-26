@@ -396,8 +396,11 @@ public class FinishSymbolicExecutionUntilMergePointMacro extends StrategyProofMa
 
             LinkedList<StatementBlock> result = new LinkedList<>(getBodies(elem.getThen()));
 
-            if (elem.getElse() != null) {
-                result.addAll(getBodies(elem.getElse()));
+            // Hoisted into a local: the checker does not refine nullness across the two
+            // separate getElse() calls, so the null guard must be applied to the local itself.
+            Else elseElem = elem.getElse();
+            if (elseElem != null) {
+                result.addAll(getBodies(elseElem));
             }
 
             return result;

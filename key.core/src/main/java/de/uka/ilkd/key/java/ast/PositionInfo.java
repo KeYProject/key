@@ -113,9 +113,10 @@ public class PositionInfo {
      *             resources other than files. Use {@link #getParentClassURI()} instead.
      */
     @Deprecated // only kept for compatibility reasons
-    public String getParentClass() {
-        if (parentClassURI != null && parentClassURI.getScheme().equals("file")) {
-            return Paths.get(parentClassURI).toString();
+    public @Nullable String getParentClass() {
+        URI parent = parentClassURI;
+        if (parent != null && "file".equals(parent.getScheme())) {
+            return Paths.get(parent).toString();
         }
         return null;
     }
@@ -127,9 +128,10 @@ public class PositionInfo {
      *             resources other than files. Use {@link #getURI()} instead.
      */
     @Deprecated // only kept for compatibility reasons
-    public String getFileName() {
-        if (fileURI != null && fileURI.getScheme().equals("file")) {
-            return Paths.get(fileURI).toString();
+    public @Nullable String getFileName() {
+        URI file = fileURI;
+        if (file != null && "file".equals(file.getScheme())) {
+            return Paths.get(file).toString();
         }
         return null;
     }

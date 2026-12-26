@@ -111,7 +111,7 @@ public class JmlMarkerDecision {
 
         try {
             // matching the expected start of the comment
-            if (consume(expectedCommentStart)) {
+            if (consume(lexer, expectedCommentStart)) {
                 return false;
             }
 
@@ -134,7 +134,7 @@ public class JmlMarkerDecision {
         }
     }
 
-    private boolean consume(String str) {
+    private boolean consume(JmlLexer lexer, String str) {
         for (int i = 0; i < str.length(); i++) {
             if (lexer._input.LA(1) == str.charAt(i)) {
                 lexer._input.consume();

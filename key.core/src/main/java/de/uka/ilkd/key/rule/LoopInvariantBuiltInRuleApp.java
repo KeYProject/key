@@ -137,8 +137,10 @@ public class LoopInvariantBuiltInRuleApp<T extends BuiltInRule>
         skipValues = !(body instanceof StatementBlock);
         StatementBlock block = skipValues ? null : ((StatementBlock) body);
         // get the second statement if possible
-        Statement last =
-            (skipValues || block.getStatementCount() < 2) ? null : block.getStatementAt(1);
+        Statement last = null;
+        if (!skipValues && block != null && block.getStatementCount() >= 2) {
+            last = block.getStatementAt(1);
+        }
         skipValues = skipValues || !JavaAstUtils.isCopyAssignment(last);
         Assignment<?> assignment = skipValues ? null : ((Assignment<?>) last);
         ProgramElement lhs =
@@ -303,7 +305,7 @@ public class LoopInvariantBuiltInRuleApp<T extends BuiltInRule>
                 return true;
             }
         }
-        return result;
+        return false;
     }
 
     public boolean isSufficientlyComplete() {

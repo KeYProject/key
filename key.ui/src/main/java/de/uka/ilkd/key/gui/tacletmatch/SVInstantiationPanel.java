@@ -444,7 +444,12 @@ public class SVInstantiationPanel extends JPanel {
         }
 
         private void updateHeight() {
-            int rowH = area.getFontMetrics(area.getFont()).getHeight();
+            Font font = area.getFont();
+            if (font == null) {
+                // every text component has a font once it is realized
+                throw new NullPointerException("No field font available.");
+            }
+            int rowH = area.getFontMetrics(font).getHeight();
             int rows = expanded ? 5 : 1;
             Insets in = scroll.getInsets();
             scroll.setVerticalScrollBarPolicy(expanded
@@ -461,6 +466,10 @@ public class SVInstantiationPanel extends JPanel {
      */
     private String printTerm(JTerm term) {
         final Services services = mediator.getServices();
+        if (services == null) {
+            // printing a dropped term only happens while a proof with services is loaded
+            throw new NullPointerException("No proof services available.");
+        }
         final NotationInfo ni = new NotationInfo();
         final JTerm t = TermLabelManager.removeIrrelevantLabels(term, services);
         LogicPrinter p = LogicPrinter.purePrinter(ni, services);

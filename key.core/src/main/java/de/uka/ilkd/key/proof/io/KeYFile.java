@@ -109,7 +109,7 @@ public class KeYFile implements EnvInput {
      */
     public KeYFile(String name, Path file, @Nullable ProgressMonitor monitor,
             @Nullable Profile profile) {
-        this(name, file, monitor, profile, false);
+        this(name, RuleSourceFactory.initRuleFile(file, false), monitor, profile);
     }
 
     /**
@@ -152,8 +152,8 @@ public class KeYFile implements EnvInput {
             throw new FileNotFoundException("File/Resource " + file + " not found.");
         }
         // open a stream to the file (via FileRepo if possible)
-        InputStream input = null;
         try {
+            InputStream input = null;
             if (fileRepo != null) {
                 input = fileRepo.getInputStream(file);
                 // fallback (e.g. used for *.proof.gz files)
@@ -166,7 +166,6 @@ public class KeYFile implements EnvInput {
         } catch (IOException e) {
             LOGGER.warn("Failed to open new stream", e);
         }
-        return input;
     }
 
     protected KeyAst.File getParseContext() {
@@ -440,8 +439,10 @@ public class KeYFile implements EnvInput {
     @SuppressWarnings({ "NullAway", "dereference.of.nullable" })
     protected @NonNull ProblemFinder getProblemFinder() {
         if (problemFinder == null) {
-            problemFinder = new ProblemFinder(initConfig.getServices(), initConfig.namespaces());
-            getParseContext().accept(problemFinder);
+            ProblemFinder finder =
+                new ProblemFinder(initConfig.getServices(), initConfig.namespaces());
+            getParseContext().accept(finder);
+            problemFinder = finder;
         }
         return problemFinder;
     }

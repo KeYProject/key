@@ -43,8 +43,10 @@ public class IsabelleRuleApp extends AbstractExternalSolverRuleApp<IsabelleRule>
      */
     @SuppressWarnings("nullness:argument.type.incompatible")
     private IsabelleRuleApp(IsabelleRule rule, @Nullable PosInOccurrence pio,
-            ImmutableList<PosInOccurrence> ifInsts, String successfulSolverName, String title) {
-        super(rule, pio, ifInsts, successfulSolverName, title);
+            @Nullable ImmutableList<PosInOccurrence> ifInsts, String successfulSolverName,
+            String title) {
+        super(rule, pio, ifInsts == null ? ImmutableList.nil() : ifInsts, successfulSolverName,
+            title);
     }
 
     @Override

@@ -107,7 +107,7 @@ public class ContractFactory {
 
         Map<LocationVariable, JTerm> newPosts = new LinkedHashMap<>(10);
         for (LocationVariable h : foci.originalPosts.keySet()) {
-            if (h == services.getTypeConverter().getHeapLDT().getHeap()) {
+            if (h == heapLDT.getHeap()) {
                 newPosts.put(h, tb.andSC(foci.originalPosts.get(h), addedPost));
             } else {
                 newPosts.put(h, foci.originalPosts.get(h));
@@ -161,7 +161,7 @@ public class ContractFactory {
 
         Map<LocationVariable, JTerm> newPres = new LinkedHashMap<>(10);
         for (LocationVariable h : foci.originalPres.keySet()) {
-            if (h == services.getTypeConverter().getHeapLDT().getHeap()) {
+            if (h == heapLDT.getHeap()) {
                 newPres.put(h, tb.and(foci.originalPres.get(h), addedPre));
             } else {
                 newPres.put(h, foci.originalPres.get(h));
@@ -177,8 +177,7 @@ public class ContractFactory {
             foci.hasRealFreeModifiable, foci.originalSelfVar, foci.originalParamVars,
             foci.originalResultVar, foci.originalExcVar, foci.originalAtPreVars, foci.globalDefs,
             foci.id, foci.toBeSaved,
-            foci.originalModifiables
-                    .get(services.getTypeConverter().getHeapLDT().getSavedHeap()) != null,
+            foci.originalModifiables.get(heapLDT.getSavedHeap()) != null,
             services);
     }
 
@@ -223,8 +222,7 @@ public class ContractFactory {
         final HeapLDT heapLDT =
             Objects.requireNonNull(services.getTypeConverter().getHeapLDT(), "heap LDT");
         Map<LocationVariable, JTerm> pres = new LinkedHashMap<>();
-        pres.put(services.getTypeConverter().getHeapLDT().getHeap(),
-            selfVar == null ? tb.tt() : tb.inv(tb.var(selfVar)));
+        pres.put(heapLDT.getHeap(), selfVar == null ? tb.tt() : tb.inv(tb.var(selfVar)));
         Map<LocationVariable, JTerm> accessibles = new LinkedHashMap<>();
         for (final LocationVariable heap : HeapContext.getModifiableHeaps(services, false)) {
             if (heap == targetHeap) {
@@ -392,7 +390,7 @@ public class ContractFactory {
             hasFreeModifiable, selfVar, paramVars, resultVar, excVar, atPreVars, null,
             Contract.INVALID_ID,
             toBeSaved,
-            modifiables.get(services.getTypeConverter().getHeapLDT().getSavedHeap()) != null,
+            modifiables.get(heapLDT.getSavedHeap()) != null,
             services);
     }
 
@@ -431,7 +429,7 @@ public class ContractFactory {
             freePres, mby,
             posts, freePosts, axioms, modifiables, freeModifiables, accessibles, hasModifiable,
             hasFreeModifiable, pv, false,
-            modifiables.get(services.getTypeConverter().getHeapLDT().getSavedHeap()) != null);
+            modifiables.get(heapLDT.getSavedHeap()) != null);
     }
 
     /**
@@ -593,7 +591,7 @@ public class ContractFactory {
                             Set<Origin> origins = new HashSet<>();
                             origins.add(o1);
                             origins.add(o2);
-                            uol = tb.getOriginFactory().createOriginTermLabel(origins);
+                            uol = originFactory.createOriginTermLabel(origins);
                             newLabels.add(uol);
                             break;
                         }
@@ -698,7 +696,7 @@ public class ContractFactory {
             JTerm otherMby =
                 other.hasMby() ? other.getMby(t.originalSelfVar, t.originalParamVars, services)
                         : null;
-            for (LocationVariable h : services.getTypeConverter().getHeapLDT().getAllHeaps()) {
+            for (LocationVariable h : heapLDT.getAllHeaps()) {
                 JTerm otherPre = other.getPre(h, t.originalSelfVar, t.originalParamVars,
                     t.originalAtPreVars, services);
                 JTerm otherPost = other.getPost(h, t.originalSelfVar, t.originalParamVars,
@@ -748,7 +746,7 @@ public class ContractFactory {
          * instead of the disjunction of if-then-else expressions. (Related to an older fix by
          * Daniel Grahl for MT-1557.)
          */
-        for (LocationVariable h : services.getTypeConverter().getHeapLDT().getAllHeaps()) {
+        for (LocationVariable h : heapLDT.getAllHeaps()) {
             if (uniformModifiable.containsKey(h)) {
                 modifiables.put(h, uniformModifiable.get(h));
             }
@@ -840,7 +838,7 @@ public class ContractFactory {
 
         Map<LocationVariable, JTerm> axioms = new LinkedHashMap<>();
         if (t.originalAxioms != null) { // TODO: what about the others?
-            for (LocationVariable h : services.getTypeConverter().getHeapLDT().getAllHeaps()) {
+            for (LocationVariable h : heapLDT.getAllHeaps()) {
                 JTerm oriAxiom = t.originalAxioms.get(h);
                 if (oriAxiom != null) {
                     axioms.put(h, tb.imp(Objects.requireNonNull(
@@ -900,7 +898,12 @@ public class ContractFactory {
                 : UNKNOWN_CONTRACT_IMPLEMENTATION;
 
         FunctionalOperationContractImpl t = (FunctionalOperationContractImpl) contracts[0];
-        FunctionalOperationContract[] others = Arrays.copyOfRange(contracts, 1, contracts.length);
+        // Arrays.copyOfRange returns a nullable-element array in the EISOP JDK; the elements of
+        // the varargs array are non-null (guaranteed by the caller contract), so copy them off
+        // with non-null element type instead. contracts.length >= 2 here (0 and 1 return above).
+        FunctionalOperationContract[] others =
+            new FunctionalOperationContract[contracts.length - 1];
+        System.arraycopy(contracts, 1, others, 0, others.length);
         assert others != null;
         return union(t, others);
     }

@@ -114,7 +114,7 @@ public class MergeRuleMenuItem extends JMenuItem {
 
     private void signalError(final Throwable e, final KeYMediator mediator) {
         SwingUtilities
-                .invokeLater(() -> mediator.notify(new ExceptionFailureEvent(e.getMessage(), e)));
+                .invokeLater(() -> mediator.notify(new ExceptionFailureEvent(reported, e)));
     }
 
     @Override

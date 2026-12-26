@@ -66,7 +66,7 @@ public class InstantiateCommand extends AbstractCommand {
 
         assert params.formula != null;
 
-        TacletApp theApp = findTacletApp(params, state);
+        TacletApp theApp = findTacletApp(params, state());
         if (theApp == null) {
             throw new ScriptException("No taclet application found");
         }
@@ -81,7 +81,7 @@ public class InstantiateCommand extends AbstractCommand {
         theApp = Objects.requireNonNull(theApp.tryToInstantiate(state().getProof().getServices()),
             "could not instantiate the taclet application");
 
-        Goal g = state.getFirstOpenAutomaticGoal();
+        Goal g = state().getFirstOpenAutomaticGoal();
         g.apply(theApp);
     }
 
@@ -116,9 +116,10 @@ public class InstantiateCommand extends AbstractCommand {
         RuleAppIndex index = g.ruleAppIndex();
 
         ImmutableList<TacletApp> allApps = ImmutableList.nil();
+        final JTerm pFormula = p.formula;
         for (SequentFormula sf : g.node().sequent().antecedent()) {
-            if (p.formula != null
-                    && !(RENAMING_TERM_PROPERTY.equalsModThisProperty(sf.formula(), p.formula))) {
+            if (pFormula != null
+                    && !(RENAMING_TERM_PROPERTY.equalsModThisProperty(sf.formula(), pFormula))) {
                 continue;
             }
             allApps = allApps.append(index.getTacletAppAtAndBelow(filter,
@@ -126,8 +127,8 @@ public class InstantiateCommand extends AbstractCommand {
         }
 
         for (SequentFormula sf : g.node().sequent().succedent()) {
-            if (p.formula != null
-                    && !(RENAMING_TERM_PROPERTY.equalsModThisProperty(sf.formula(), p.formula))) {
+            if (pFormula != null
+                    && !(RENAMING_TERM_PROPERTY.equalsModThisProperty(sf.formula(), pFormula))) {
                 continue;
             }
             allApps = allApps.append(index.getTacletAppAtAndBelow(filter,

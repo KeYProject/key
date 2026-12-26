@@ -467,9 +467,12 @@ public final class NotationInfo {
             this.notationTable = createDefaultNotation();
         }
 
-        if (services != null && services.getProof() != null) {
-            ProofSettings settings = services.getProof().getSettings();
-            finalImmutable = FinalHeapResolution.isFinalEnabled(settings);
+        if (services != null) {
+            Proof proof = services.getProof();
+            if (proof != null) {
+                ProofSettings settings = proof.getSettings();
+                finalImmutable = FinalHeapResolution.isFinalEnabled(settings);
+            }
         }
     }
 

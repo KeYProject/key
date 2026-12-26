@@ -43,9 +43,10 @@ public class ShowActiveSettingsAction extends MainWindowAction {
     }
 
     private ViewSettingsDialog showDialog() {
-        ProofSettings settings =
-            (getMediator().getSelectedProof() == null) ? null
-                    : getMediator().getSelectedProof().getSettings();
+        Proof selectedProof = getMediator().getSelectedProof();
+        // {@code settings} may be {@code null} when no proof is loaded; the tree model handles a
+        // {@code null} proof settings object (see {@link SettingsTreeModel#generateTree()}).
+        ProofSettings settings = selectedProof == null ? null : selectedProof.getSettings();
         SettingsTreeModel model =
             new SettingsTreeModel(settings, ProofIndependentSettings.DEFAULT_INSTANCE);
         ViewSettingsDialog dialog = new ViewSettingsDialog(model, model.getStartComponent());
@@ -59,6 +60,9 @@ public class ShowActiveSettingsAction extends MainWindowAction {
         ViewSettingsDialog dialog = showDialog();
         SettingsTreeModel model = (SettingsTreeModel) dialog.optionTree.getModel();
         var item = model.getTacletOptionsItem();
+        if (item == null) {
+            throw new NullPointerException("Taclet options item is not part of the settings tree.");
+        }
         dialog.optionTree.setSelectionPath(new TreePath(item.getPath()));
     }
 
@@ -101,7 +105,11 @@ public class ShowActiveSettingsAction extends MainWindowAction {
             cp.add(announce, BorderLayout.NORTH);
             optionTree.setModel(model);
 
-            optionTree.getParent().setMinimumSize(optionTree.getPreferredSize());
+            Container parent = optionTree.getParent();
+            if (parent == null) {
+                throw new NullPointerException("Option tree is not attached to a container.");
+            }
+            parent.setMinimumSize(optionTree.getPreferredSize());
             cp.setPreferredSize(computePreferredSize(model, optionTree));
             this.setDefaultCloseOperation(DISPOSE_ON_CLOSE);
             setIconImage(IconFactory.keyLogo());

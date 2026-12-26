@@ -77,6 +77,16 @@ public class SequentViewSearchBar extends SearchBar {
         searchResults = new ArrayList<>();
     }
 
+    private SequentViewLogicPrinter requireLogicPrinter() {
+        SequentViewLogicPrinter logicPrinter = sequentView.getLogicPrinter();
+        if (logicPrinter == null) {
+            // a sequent view always carries its logic printer while the search bar is in use;
+            // the original code dereferenced the printer directly
+            throw new NullPointerException("No logic printer available.");
+        }
+        return logicPrinter;
+    }
+
     public void setSequentView(SequentView sequentView) {
         if (this.sequentView != sequentView) {
             // search always does a repaint, therefore don't force update in setFilter
@@ -117,12 +127,12 @@ public class SequentViewSearchBar extends SearchBar {
                 switch ((SearchMode) Objects.requireNonNull(searchModeBox.getSelectedItem())) {
                     case HIDE -> {
                         sequentView.setFilter(new HideSequentPrintFilter(
-                            sequentView.getLogicPrinter(), regExpCheckBox.isSelected()), false);
+                            requireLogicPrinter(), regExpCheckBox.isSelected()), false);
                         search();
                     }
                     case REGROUP -> {
                         sequentView.setFilter(new RegroupSequentPrintFilter(
-                            sequentView.getLogicPrinter(), regExpCheckBox.isSelected()), false);
+                            requireLogicPrinter(), regExpCheckBox.isSelected()), false);
                         search();
                     }
                     case HIGHLIGHT -> {
@@ -184,7 +194,7 @@ public class SequentViewSearchBar extends SearchBar {
         clearSearchResults();
 
         if (sequentView.getFilter() instanceof SearchSequentPrintFilter searchSequentPrintFilter) {
-            searchSequentPrintFilter.setLogicPrinter(sequentView.getLogicPrinter());
+            searchSequentPrintFilter.setLogicPrinter(requireLogicPrinter());
             searchSequentPrintFilter.setSearchString(searchField.getText());
         }
 

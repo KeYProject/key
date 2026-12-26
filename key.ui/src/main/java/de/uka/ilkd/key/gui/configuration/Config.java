@@ -30,11 +30,11 @@ public class Config {
     public static final Config DEFAULT = new Config();
 
     /** The index of the current size */
-    private int sizeIndex = readSizeIndex();
-    private double sizeFactor = readSizeFactor();
+    private int sizeIndex;
+    private double sizeFactor;
 
     /** cached ConfigChange event */
-    private final ConfigChangeEvent configChangeEvent = new ConfigChangeEvent(this);
+    private final ConfigChangeEvent configChangeEvent;
 
     /** the listeners to this Config */
     private final List<ConfigChangeListener> listenerList = new ArrayList<>(5);

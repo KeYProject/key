@@ -237,8 +237,7 @@ public class InitArrayCreation extends InitArray {
                 "no KeYJavaType for " + array);
             if (!(kjt.getJavaType() instanceof ArrayType arrayType)) {
                 throw new RuntimeException(
-                    "Array dimension does not match its definition. This is a Java syntax error.",
-                    e);
+                    "Array dimension does not match its definition. This is a Java syntax error.");
             }
             final int dimension = arrayType.getDimension();
             Type baseType = arrayType;

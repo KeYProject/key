@@ -173,7 +173,8 @@ public class CETree {
     }
 
     public static String computeSortName(ObjectVal ov) {
-        return ov.getSort() == null ? "java.lang.Object" : ov.getSort().name().toString();
+        Sort sort = ov.getSort();
+        return sort == null ? "java.lang.Object" : sort.name().toString();
     }
 
     public static List<Pair<String, String>> computeObjectProperties(ObjectVal ov,

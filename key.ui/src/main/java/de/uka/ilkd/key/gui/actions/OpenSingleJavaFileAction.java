@@ -47,12 +47,22 @@ public class OpenSingleJavaFileAction extends MainWindowAction {
         int result = fc.showOpenDialog(mainWindow);
 
         if (result == JFileChooser.APPROVE_OPTION) {
-            Path file = fc.getSelectedFile().toPath();
+            File selectedFile = fc.getSelectedFile();
+            if (selectedFile == null) {
+                throw new NullPointerException("No file selected in the file chooser.");
+            }
+            Path file = selectedFile.toPath();
             mainWindow.addRecentFile(file.toAbsolutePath().toString(),
                 null, true, null);
 
             WindowUserInterfaceControl ui = mainWindow.getUserInterface();
-            ProblemLoader pl = ui.getProblemLoader(file, Collections.emptyList(), null,
+            // Deliberate null boot class path: a {@code null} boot class path selects the
+            // default (empty) boot class path per JavaModel semantics, as used by all other
+            // problem-loading entry points; the legacy parameter is annotated @NonNull,
+            // suppressed with a scoped key.
+            @SuppressWarnings("nullness:argument.type.incompatible")
+            Path noBootClassPath = null;
+            ProblemLoader pl = ui.getProblemLoader(file, Collections.emptyList(), noBootClassPath,
                 Collections.emptyList(), ui.getMediator());
             pl.setLoadSingleJavaFile(true);
             pl.runAsynchronously();

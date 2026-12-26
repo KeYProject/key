@@ -122,20 +122,22 @@ public final class JavaModel {
             return false;
         }
         final JavaModel other = (JavaModel) o;
-        if (getModelTag() == null) {
+        var tag = getModelTag();
+        if (tag == null) {
             return other.getModelTag() == null;
         } else {
-            return getModelTag().equals(other.getModelTag());
+            return tag.equals(other.getModelTag());
         }
     }
 
 
     @Override
     public int hashCode() {
-        if (getModelTag() == null) {
+        var tag = getModelTag();
+        if (tag == null) {
             return 42;
         } else {
-            return getModelTag().hashCode();
+            return tag.hashCode();
         }
     }
 

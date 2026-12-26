@@ -255,7 +255,7 @@ public class OpReplacer {
             final JTerm replacedSubTerm = Objects.requireNonNull(replace(subTerm));
             newSubTerms[i] = replacedSubTerm;
 
-            if (newSubTerms[i] != subTerm) {
+            if (replacedSubTerm != subTerm) {
                 changedSubTerm = true;
             }
         }

@@ -183,8 +183,10 @@ public class IsabelleMasterHandler {
      * @return a generic translation as unknown value
      */
     private StringBuilder handleAsUnknownValue(Term problem) {
-        if (notPredefinedFunctions.containsKey(problem.op())) {
-            return notPredefinedFunctions.get(problem.op());
+        // a previously translated operator is reused; the containment check guarantees a value
+        StringBuilder translation = notPredefinedFunctions.get(problem.op());
+        if (translation != null) {
+            return translation;
         }
         StringBuilder abbr = new StringBuilder("unknown_" + problem.op().name());
         notPredefinedFunctions.put(problem.op(), abbr);
@@ -199,7 +201,11 @@ public class IsabelleMasterHandler {
     protected void addField(@NonNull Function field) {
         assert (field.sort() == services.getNamespaces().sorts().lookup("Field")
                 && field.arity() == 0);
-        newFields.add(notPredefinedFunctions.get(field));
+        StringBuilder translation = notPredefinedFunctions.get(field);
+        if (translation == null) {
+            throw new NullPointerException("No translation registered for field " + field.name());
+        }
+        newFields.add(translation);
     }
 
     /**
@@ -316,7 +322,11 @@ public class IsabelleMasterHandler {
         if (predefinedSorts.containsKey(sort)) {
             return predefinedSorts.get(sort).toString();
         }
-        return extraSorts.get(sort).toString();
+        StringBuilder translation = extraSorts.get(sort);
+        if (translation == null) {
+            throw new NullPointerException("No translation registered for sort " + sort.name());
+        }
+        return translation.toString();
     }
 
 
@@ -372,7 +382,9 @@ public class IsabelleMasterHandler {
      * @return Collection of the sorts that need to be declared in theory
      */
     Set<Sort> getExtraSorts() {
-        return extraSorts.keySet();
+        // the EISOP Map.keySet() result is annotated @KeyFor("this.extraSorts"), which is not
+        // assignable to the Set<Sort> return type, although the elements are ordinary Sort values.
+        return new HashSet<>(extraSorts.keySet());
     }
 
     /**
@@ -395,7 +407,12 @@ public class IsabelleMasterHandler {
      * @return translation of the top-most operator
      */
     StringBuilder getKnownSymbol(Term term) {
-        return notPredefinedFunctions.get(term.op());
+        StringBuilder translation = notPredefinedFunctions.get(term.op());
+        if (translation == null) {
+            throw new NullPointerException("No translation registered for symbol "
+                + term.op().name());
+        }
+        return translation;
     }
 
     /**
@@ -413,7 +430,9 @@ public class IsabelleMasterHandler {
      * @return set of predefined sorts
      */
     Set<Sort> getPredefinedSorts() {
-        return predefinedSorts.keySet();
+        // the EISOP Map.keySet() result is annotated @KeyFor("this.predefinedSorts"), which is not
+        // assignable to the Set<Sort> return type, although the elements are ordinary Sort values.
+        return new HashSet<>(predefinedSorts.keySet());
     }
 
     /**

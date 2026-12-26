@@ -768,8 +768,9 @@ public final class JMLTransformer extends JavaTransformerAbstract {
                 if (is.thenStmt().isBlockStmt()) {
                     transformMethodLevelCommentsAt(is.thenStmt().asBlockStmt(), fileName);
                 }
-                if (is.elseStmt() != null && is.elseStmt().isBlockStmt()) {
-                    transformMethodLevelCommentsAt(is.elseStmt().asBlockStmt(), fileName);
+                var elseStmt = is.elseStmt();
+                if (elseStmt != null && elseStmt.isBlockStmt()) {
+                    transformMethodLevelCommentsAt(elseStmt.asBlockStmt(), fileName);
                 }
             } else if (stmt instanceof NodeWithBody<?> b && b.getBody().isBlockStmt()) {
                 transformMethodLevelCommentsAt(b.getBody().asBlockStmt(), fileName);

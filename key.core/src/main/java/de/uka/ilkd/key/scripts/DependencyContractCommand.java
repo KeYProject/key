@@ -46,7 +46,7 @@ public class DependencyContractCommand extends AbstractCommand {
 
         Parameters arguments = state().getValueInjector().inject(new Parameters(), command);
 
-        final Goal goal = state.getFirstOpenAutomaticGoal();
+        final Goal goal = state().getFirstOpenAutomaticGoal();
 
         if (arguments.heap == null) {
             Services services = goal.proof().getServices();

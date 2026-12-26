@@ -195,7 +195,7 @@ public final class QueryAxiom extends ClassAxiom {
         final MethodDeclaration methodDeclaration =
             Objects.requireNonNull(targetImpl.getMethodDeclaration(), "method declaration");
 
-        if (targetImpl.getMethodDeclaration().getBody() == null) {
+        if (methodDeclaration.getBody() == null) {
             // no method implementation available so using a query axiom
             // that requires inlining of the body is not sensible.
             return DefaultImmutableSet.nil();

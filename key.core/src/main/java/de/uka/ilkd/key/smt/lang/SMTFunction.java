@@ -141,12 +141,12 @@ public class SMTFunction {
             return false;
         }
 
-        if (this.domainSorts.size() != f.domainSorts.size()) {
+        if (thisDomainSorts.size() != otherDomainSorts.size()) {
             return false;
         }
 
-        for (int i = 0; i < this.domainSorts.size(); i++) {
-            if (!this.domainSorts.get(i).equals(f.domainSorts.get(i))) {
+        for (int i = 0; i < thisDomainSorts.size(); i++) {
+            if (!thisDomainSorts.get(i).equals(otherDomainSorts.get(i))) {
                 return false;
             }
         }

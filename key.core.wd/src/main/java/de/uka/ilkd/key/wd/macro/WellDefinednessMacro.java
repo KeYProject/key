@@ -86,8 +86,8 @@ public class WellDefinednessMacro extends StrategyProofMacro {
             while (n != null) {
                 // Applicable in a well-definedness branch (e.g. of a loop statement or a block
                 // contract)
-                if (n.getNodeInfo().getBranchLabel() != null
-                        && n.getNodeInfo().getBranchLabel().equals(WD_BRANCH)) {
+                final String branchLabel = n.getNodeInfo().getBranchLabel();
+                if (branchLabel != null && branchLabel.equals(WD_BRANCH)) {
                     return true;
                 }
                 n = n.parent();

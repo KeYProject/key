@@ -62,8 +62,12 @@ public class ChoiceFinder extends AbstractBuilder<Object> {
         }
 
         seq().put(category, new HashSet<>(options));
-        var choices = options.stream().map(it -> new Choice(it, category)).toList();
-        choices.forEach(it -> choices().add(it));
+        var choices = new ArrayList<Choice>(options.size());
+        for (String option : options) {
+            Choice choice = new Choice(option, category);
+            choices.add(choice);
+            choices().add(choice);
+        }
         choiceInformation.setDefaultOption(category, choices.getFirst());
         return null;
     }

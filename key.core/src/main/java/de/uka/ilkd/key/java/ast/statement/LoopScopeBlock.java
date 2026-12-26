@@ -44,9 +44,7 @@ import org.jspecify.annotations.Nullable;
 public final class LoopScopeBlock extends JavaStatement
         implements StatementContainer, ExpressionContainer, ProgramPrefix {
 
-    @Nullable
-    private final IProgramVariable indexPV;
-    @NonNull
+    private @Nullable IProgramVariable indexPV;
     private final StatementBlock body;
     private final @Nullable MethodFrame innerMostMethodFrame;
     private final int prefixLength;

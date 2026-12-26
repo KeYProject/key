@@ -377,7 +377,9 @@ public class LinkedHashMapWrapper<K extends EqualsModProperty<K>, V> {
         @Override
         public Pair<K, V> next() {
             last = keyIt.next();
-            return new Pair<>(last.key, map.get(last));
+            // explicit type arguments required: diamond inference against Pair's
+            // @Nullable-tolerant second type parameter fails for the non-null value type V
+            return new Pair<K, V>(last.key, map.get(last));
         }
 
         @Override
