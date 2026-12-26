@@ -140,7 +140,10 @@ public class SettingsChecker implements Checker {
                     String refValue = refChoices.get(key);
                     String value = cs.get(key);
                     if (refValue == null || value == null) {
-                        throw new NullPointerException("Choice value missing for setting " + key);
+                        consistent = false;
+                        data.print(LogLevel.DEBUG,
+                            "Incompatible (missing choice value for setting " + key + ")!");
+                        continue;
                     }
                     if (!compatible(new Choice(new Name(key), refValue),
                         new Choice(new Name(key), value))) {
