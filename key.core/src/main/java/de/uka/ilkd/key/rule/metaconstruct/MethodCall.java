@@ -167,9 +167,8 @@ public final class MethodCall extends ProgramTransformer {
         ImmutableList<KeYJavaType> result = ImmutableList.nil();
         for (int i = args.size() - 1; i >= 0; i--) {
             Expression argument = args.get(i);
-            result =
-                result.prepend(services.getTypeConverter().getKeYJavaType(argument,
-                    java.util.Objects.requireNonNull(execContext)));
+            result = result.prepend(
+                services.getTypeConverter().getKeYJavaType(argument, execContext));
         }
         return result;
     }
@@ -237,8 +236,7 @@ public final class MethodCall extends ProgramTransformer {
             }
         } else {
             result = mr.method(services, prefixType,
-                mr.getMethodSignature(services, java.util.Objects.requireNonNull(execContext)),
-                prefixType);
+                mr.getMethodSignature(services, execContext), prefixType);
         }
         return Objects.requireNonNull(result, "no implementation of " + mr);
     }

@@ -122,8 +122,7 @@ public class UseDependencyContractApp<T extends UseDependencyContractRule>
         assert this.step == null;
         return new UseDependencyContractApp<>(rule(),
             java.util.Objects.requireNonNull(posInOccurrence()), assumesInsts(),
-            java.util.Objects.requireNonNull(instantiation),
-            p_step);
+            instantiation, p_step);
     }
 
     @Override

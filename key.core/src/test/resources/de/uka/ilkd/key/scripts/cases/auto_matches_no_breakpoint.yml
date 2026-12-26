@@ -1,0 +1,7 @@
+name: auto_matches_no_breakpoint
+key: |
+  \programVariables { int i; }
+  \problem { i = 1 -> i = 1 }
+script: |
+  auto matches:"i = 1";
+goals: []

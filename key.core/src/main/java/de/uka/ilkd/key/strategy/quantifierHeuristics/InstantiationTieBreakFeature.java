@@ -45,7 +45,7 @@ public class InstantiationTieBreakFeature implements Feature {
     private final @Nullable QuantifierInstantiationTieBreak strategy;
 
     private InstantiationTieBreakFeature(ProjectionToTerm var,
-            QuantifierInstantiationTieBreak strategy) {
+            @Nullable QuantifierInstantiationTieBreak strategy) {
         varInst = var;
         this.strategy = strategy;
     }
@@ -64,8 +64,7 @@ public class InstantiationTieBreakFeature implements Feature {
             case StrategyProperties.TRIGGERS_CLASSIC -> null;
             default -> PolarityTieBreak.INSTANCE;
         };
-        return new InstantiationTieBreakFeature(varInst,
-            java.util.Objects.requireNonNull(strategy));
+        return new InstantiationTieBreakFeature(varInst, strategy);
     }
 
     @Override

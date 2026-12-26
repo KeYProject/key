@@ -71,10 +71,8 @@ public class AutoCommand extends AbstractCommand {
             goals = ImmutableList.<Goal>singleton(goal);
 
             if (arguments.matches != null || arguments.breakpoint != null) {
-                setupFocussedBreakpointStrategy( //
-                    java.util.Objects.requireNonNull(arguments.matches),
-                    java.util.Objects.requireNonNull(arguments.breakpoint), goal, applyStrategy,
-                    services);
+                setupFocussedBreakpointStrategy(arguments.matches, arguments.breakpoint, goal,
+                    applyStrategy, services);
             }
         }
 
@@ -187,11 +185,12 @@ public class AutoCommand extends AbstractCommand {
      * @param services The {@link Services} object.
      * @throws ScriptException
      */
-    private void setupFocussedBreakpointStrategy(final String maybeMatchesRegEx,
-            final String breakpointArg, final Goal goal, final ProverCore<Goal> proverCore,
-            final Services services) throws ScriptException {
-        final var focus =
-            MacroCommand.extractMatchingPio(goal.node().sequent(), maybeMatchesRegEx, services);
+    private void setupFocussedBreakpointStrategy(final @Nullable String maybeMatchesRegEx,
+            final @Nullable String breakpointArg, final Goal goal,
+            final ProverCore<Goal> proverCore, final Services services) throws ScriptException {
+        final var focus = maybeMatchesRegEx == null ? null
+                : MacroCommand.extractMatchingPio(goal.node().sequent(), maybeMatchesRegEx,
+                    services);
 
         final RuleApplicationManager<Goal> realManager = //
             Objects.requireNonNull(goal.getRuleAppManager(),
