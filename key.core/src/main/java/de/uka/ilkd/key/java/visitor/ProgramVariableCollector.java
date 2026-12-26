@@ -14,6 +14,7 @@ import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.ast.ProgramElement;
 import de.uka.ilkd.key.java.ast.SourceElement;
 import de.uka.ilkd.key.java.ast.Statement;
+import de.uka.ilkd.key.java.ast.statement.GhostLabelStatement;
 import de.uka.ilkd.key.java.ast.statement.JmlAssert;
 import de.uka.ilkd.key.java.ast.statement.SetStatement;
 import de.uka.ilkd.key.ldt.HeapLDT;
@@ -275,6 +276,17 @@ public class ProgramVariableCollector extends JavaASTVisitor {
     @Override
     public void performActionOnSetStatement(SetStatement x) {
         handleJmlStatement(x);
+    }
+
+    @Override
+    public void performActionOnGhostLabelStatement(GhostLabelStatement x) {
+        var spec = services.getSpecificationRepository().getGhostLabelSpec(x);
+        if (spec != null) {
+            for (var entry : spec.snapshots().entrySet()) {
+                result.add(entry.getKey());
+                result.add(entry.getValue());
+            }
+        }
     }
 
     private void handleJmlStatement(Statement x) {

@@ -33,7 +33,7 @@ methodlevel_element
   : field_declaration | set_statement | merge_point_statement
   | loop_specification | assert_statement | assume_statement | nowarn_pragma
   | debug_statement | block_specification | block_loop_specification
-  | assert_statement | assume_statement
+  | assert_statement | assume_statement | label_statement
  ;
 
 modifiers: modifier+;
@@ -202,6 +202,7 @@ variant_function: DECREASING expression (COMMA expression)* SEMI_TOPLEVEL;
 //loop_separates_clause: SEPARATES expression;
 //loop_determines_clause: DETERMINES expression;
 assume_statement: ASSUME expression SEMI_TOPLEVEL;
+label_statement: IDENT COLON;
 initialiser: EQUAL_SINGLE expression;
 block_specification: method_specification;
 block_loop_specification:
@@ -421,7 +422,7 @@ fpOperator: FP_ABS | FP_INFINITE | FP_NAN | FP_NEGATIVE | FP_NICE | FP_NORMAL | 
 quantifier: FORALL | EXISTS | MIN | MAX | NUM_OF | PRODUCT | SUM;
 infinite_union_expr: LPAREN UNIONINF (boundvarmodifiers)? quantifiedvardecls SEMI (predicate SEMI)* storeref RPAREN;
 specquantifiedexpression: LPAREN quantifier (boundvarmodifiers)? quantifiedvardecls SEMI (expression SEMI)? expression RPAREN;
-oldexpression: (PRE LPAREN expression RPAREN | OLD LPAREN expression (COMMA IDENT)? RPAREN);
+oldexpression: (PRE LPAREN expression RPAREN | OLD LPAREN (label=IDENT COMMA)? expression RPAREN);
 java_math_expression: (JAVA_MATH LPAREN expression RPAREN);
 safe_math_expression: (SAFE_MATH LPAREN expression RPAREN);
 bigint_math_expression: (BIGINT_MATH LPAREN expression RPAREN);

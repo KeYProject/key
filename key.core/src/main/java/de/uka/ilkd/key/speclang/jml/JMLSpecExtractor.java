@@ -13,6 +13,7 @@ import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.java.TypeConverter;
 import de.uka.ilkd.key.java.ast.Label;
 import de.uka.ilkd.key.java.ast.PositionInfo;
+import de.uka.ilkd.key.java.ast.ProgramElement;
 import de.uka.ilkd.key.java.ast.Statement;
 import de.uka.ilkd.key.java.ast.StatementBlock;
 import de.uka.ilkd.key.java.ast.abstraction.ArrayType;
@@ -21,10 +22,12 @@ import de.uka.ilkd.key.java.ast.abstraction.Type;
 import de.uka.ilkd.key.java.ast.declaration.*;
 import de.uka.ilkd.key.java.ast.declaration.ModifierKind;
 import de.uka.ilkd.key.java.ast.reference.TypeReference;
+import de.uka.ilkd.key.java.ast.statement.GhostLabelStatement;
 import de.uka.ilkd.key.java.ast.statement.LabeledStatement;
 import de.uka.ilkd.key.java.ast.statement.LoopStatement;
 import de.uka.ilkd.key.java.ast.statement.MergePointStatement;
 import de.uka.ilkd.key.java.transformations.pipeline.PipelineConstants;
+import de.uka.ilkd.key.java.visitor.JavaASTCollector;
 import de.uka.ilkd.key.ldt.FinalHeapResolution;
 import de.uka.ilkd.key.logic.label.ParameterlessTermLabel;
 import de.uka.ilkd.key.logic.label.TermLabel;
@@ -265,6 +268,19 @@ public final class JMLSpecExtractor implements SpecExtractor {
         return result;
     }
 
+    private void prepareGhostLabels(IProgramMethod pm) throws SLTranslationException {
+        JavaASTCollector collector =
+            new JavaASTCollector(pm.getBody(), GhostLabelStatement.class);
+        collector.start();
+        for (ProgramElement node : collector.getNodes()) {
+            GhostLabelStatement statement = (GhostLabelStatement) node;
+            if (services.getSpecificationRepository().getGhostLabelSpec(statement) == null) {
+                // The collector returns only GhostLabelStatement nodes.
+                jsf.translateGhostLabel(statement, pm);
+            }
+        }
+    }
+
     @Override
     public List<SpecificationElement> extractMethodSpecs(IProgramMethod pm)
             throws SLTranslationException {
@@ -280,6 +296,7 @@ public final class JMLSpecExtractor implements SpecExtractor {
     @Override
     public List<SpecificationElement> extractMethodSpecs(IProgramMethod pm, boolean addInvariant)
             throws SLTranslationException {
+        prepareGhostLabels(pm);
         List<SpecificationElement> result = new ArrayList<>();
 
         // get type declaration, file name

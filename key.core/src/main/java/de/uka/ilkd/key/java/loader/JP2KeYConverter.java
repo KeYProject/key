@@ -41,6 +41,7 @@ import de.uka.ilkd.key.parser.ParserException;
 import de.uka.ilkd.key.rule.metaconstruct.*;
 import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLAssertStatement;
 import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLConstruct;
+import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLLabelStatement;
 import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLLoopSpec;
 import de.uka.ilkd.key.speclang.jml.pretranslation.TextualJMLMergePointDecl;
 
@@ -1266,6 +1267,10 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
     @Override
     public Object visit(JmlExpressionStmt n, Void arg) {
         PositionInfo pi = createPositionInfo(n);
+        if (n.containsData(MarkerStatementHelper.KEY_GHOST_LABEL)) {
+            TextualJMLLabelStatement construct = n.getData(MarkerStatementHelper.KEY_GHOST_LABEL);
+            return new GhostLabelStatement(construct.getLabel(), pi);
+        }
         return switch (n.getKind()) {
             case JmlStmtKind.ASSERT -> {
                 TextualJMLAssertStatement construct = n.getData(MarkerStatementHelper.KEY_ASSERT);
