@@ -197,7 +197,7 @@ public class RuleCommand extends AbstractCommand {
 
         for (SchemaVariable sv : result.uninstantiatedVars()) {
             if (result.isInstantiationRequired(sv)) {
-                JTerm inst = p.instantiations.get(sv.name().toString());
+                JTerm inst = userInstantiation(p, sv);
                 if (inst == null) {
                     throw new ScriptException("missing instantiation for " + sv);
                 }
@@ -225,6 +225,19 @@ public class RuleCommand extends AbstractCommand {
         }
 
         return result;
+    }
+
+    /**
+     * Looks up the user-supplied instantiation of the given schema variable. The
+     * {@code @OptionalVarargs(prefix = "inst_")} injector keeps the {@code inst_} prefix in its
+     * map keys, so the prefixed key is tried first (and the bare name kept for compatibility).
+     */
+    private static JTerm userInstantiation(Parameters p, SchemaVariable sv) {
+        JTerm inst = p.instantiations.get("inst_" + sv.name());
+        if (inst == null) {
+            inst = p.instantiations.get(sv.name().toString());
+        }
+        return inst;
     }
 
     private TacletApp makeNoFindTacletApp(Taclet taclet) {
@@ -393,7 +406,7 @@ public class RuleCommand extends AbstractCommand {
 
                 for (var entry : pta.instantiations().getInstantiationMap()) {
                     final SchemaVariable sv = entry.key();
-                    JTerm userInst = p.instantiations.get(sv.name().toString());
+                    JTerm userInst = userInstantiation(p, sv);
                     Object ptaInst =
                         pta.instantiations().getInstantiationEntry(sv).getInstantiation();
 
