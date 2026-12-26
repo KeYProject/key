@@ -262,7 +262,11 @@ class ScriptLineParser {
 
     private Location getLocation() {
         Position pos = line >= 1 ? Position.newOneBased(line, col) : Position.UNDEFINED;
-        return new Location(fileURI, pos);
+        // fileURI may be null if the source is unknown; Location supports that but does not
+        // annotate the component, so a scoped suppression keeps the constructor call honest.
+        @SuppressWarnings({ "NullAway", "return.type.incompatible" })
+        Location result = new Location(fileURI, pos);
+        return result;
     }
 
     public int getOffset() {

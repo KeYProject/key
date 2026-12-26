@@ -166,14 +166,19 @@ public class SliceToFixedPointDialog extends JDialog implements KeYSelectionList
         return x -> {
             AnalysisResults results = null;
             try {
-                results = analyzeCallback.apply(null);
+                results = applyVoid(analyzeCallback);
             } catch (Exception e) {
                 LOGGER.error("failed to analyze proof", e);
             }
             if (results != null) {
                 try {
                     // record useless rule applications in map
-                    Deque<Node> queue = new ArrayDeque<>(List.of(results.proof.root()));
+                    Node root = results.proof.root();
+                    if (root == null) {
+                        throw new NullPointerException(
+                            "No root node of the proof to slice.");
+                    }
+                    Deque<Node> queue = new ArrayDeque<>(List.of(root));
                     while (!queue.isEmpty()) {
                         Node node = queue.pop();
                         node.childrenIterator().forEachRemaining(queue::add);
@@ -181,7 +186,12 @@ public class SliceToFixedPointDialog extends JDialog implements KeYSelectionList
                                 || results.usefulSteps.contains(node)) {
                             continue;
                         }
-                        String name = node.getAppliedRuleApp().rule().displayName();
+                        RuleApp ruleApp = node.getAppliedRuleApp();
+                        if (ruleApp == null) {
+                            throw new NullPointerException(
+                                "No rule application for node " + node.serialNr() + ".");
+                        }
+                        String name = ruleApp.rule().displayName();
                         if (node.childrenCount() > 1) {
                             name = name + "*";
                         }
@@ -190,9 +200,14 @@ public class SliceToFixedPointDialog extends JDialog implements KeYSelectionList
                             (k, v) -> v == null ? 1 : v + 1);
                     }
                     Path filename = results.proof.getProofFile();
-                    String label = filename != null
-                            ? filename.getFileName().toString()
-                            : results.proof.name().toString();
+                    String label;
+                    if (filename != null) {
+                        Path fileName = filename.getFileName();
+                        label = fileName != null ? fileName.toString()
+                                : results.proof.name().toString();
+                    } else {
+                        label = results.proof.name().toString();
+                    }
                     tableRows.add(List.of(
                         label,
                         String.valueOf(results.totalSteps),
@@ -237,23 +252,30 @@ public class SliceToFixedPointDialog extends JDialog implements KeYSelectionList
      * @param proof the currently selected proof
      */
     void start(Proof proof) {
-        worker = new SliceToFixedPointWorker(proof, null, analyzeButton, sliceButton, () -> {
-        });
-        worker.execute();
+        SliceToFixedPointWorker newWorker =
+            new SliceToFixedPointWorker(proof, null, analyzeButton, sliceButton, () -> {
+            });
+        worker = newWorker;
+        newWorker.execute();
     }
 
     @Override
     public void selectedProofChanged(KeYSelectionEvent<Proof> e) {
-        if (e.getSource().getSelectedProof() != null
-                && e.getSource().getSelectedProof().closed()) {
-            if (e.getSource().getSelectedProof() == worker.getSlicedProof()) {
+        Proof selectedProof = e.getSource().getSelectedProof();
+        if (selectedProof != null && selectedProof.closed()) {
+            SliceToFixedPointWorker currentWorker = worker;
+            if (currentWorker == null) {
+                throw new NullPointerException("No active slicing worker.");
+            }
+            if (selectedProof == currentWorker.getSlicedProof()) {
                 return; // no need to slice this one again
             }
             // pass previously sliced proof to worker, so that it is disposed of later
-            worker = new SliceToFixedPointWorker(e.getSource().getSelectedProof(),
-                worker.getSlicedProof(), analyzeButton, sliceButton, () -> {
+            SliceToFixedPointWorker newWorker = new SliceToFixedPointWorker(selectedProof,
+                currentWorker.getSlicedProof(), analyzeButton, sliceButton, () -> {
                 });
-            worker.execute();
+            worker = newWorker;
+            newWorker.execute();
         }
     }
 }

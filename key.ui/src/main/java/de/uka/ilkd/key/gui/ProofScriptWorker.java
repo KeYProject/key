@@ -93,7 +93,12 @@ public class ProofScriptWorker extends SwingWorker<@Nullable Object, ProofScript
     @Override
     protected @Nullable Object doInBackground() throws Exception {
         try {
-            engine = new ProofScriptEngine(mediator.getSelectedProof());
+            Proof proof = mediator.getSelectedProof();
+            if (proof == null) {
+                // executing a script requires an open proof
+                throw new NullPointerException("No proof selected.");
+            }
+            engine = new ProofScriptEngine(proof);
             engine.setInitiallySelectedGoal(initiallySelectedGoal);
             engine.setCommandMonitor(observer);
             engine.execute(mediator.getUI(), script);
@@ -147,7 +152,7 @@ public class ProofScriptWorker extends SwingWorker<@Nullable Object, ProofScript
                 if (fileUri != null) {
                     message.append(fileUri).append(":");
                 }
-                message.append(exec.location().getPosition().line())
+                message.append(location.getPosition().line())
                         .append(": Executing on goal ").append(exec.nodeSerial()).append('\n')
                         .append(exec.command());
             }
@@ -163,9 +168,13 @@ public class ProofScriptWorker extends SwingWorker<@Nullable Object, ProofScript
      * initiate the GUI stuff and relay to superclass
      */
     public void init() {
-        mediator.initiateAutoMode(initiallySelectedGoal != null ? initiallySelectedGoal.proof()
-                : mediator.getSelectedProof(),
-            true);
+        Proof proof = initiallySelectedGoal != null ? initiallySelectedGoal.proof()
+                : mediator.getSelectedProof();
+        if (proof == null) {
+            // the auto mode requires the proof it is started on
+            throw new NullPointerException("No proof selected.");
+        }
+        mediator.initiateAutoMode(proof, true);
         mediator.addInterruptedListener(this);
         makeDialog();
         monitor.setVisible(true);
@@ -191,6 +200,10 @@ public class ProofScriptWorker extends SwingWorker<@Nullable Object, ProofScript
 
         final Proof proof = initiallySelectedGoal != null ? initiallySelectedGoal.proof()
                 : mediator.getSelectedProof();
+        if (proof == null) {
+            // the mode is finished on the proof it was started on
+            throw new NullPointerException("No proof selected.");
+        }
         mediator.finishAutoMode(proof, true, this::selectGoalOrNode);
     }
 

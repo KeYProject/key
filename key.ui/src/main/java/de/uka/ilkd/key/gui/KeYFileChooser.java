@@ -126,13 +126,23 @@ public final class KeYFileChooser extends JFileChooser {
 
     public KeYFileChooserLoadingOptions addLoadingOptions() {
         var p = new KeYFileChooserLoadingOptions(this);
-        getAccessory().add(p, 0);
+        Container accessory = getAccessory();
+        if (accessory == null) {
+            // the accessory is created by the constructor of this chooser
+            throw new NullPointerException("No accessory available.");
+        }
+        accessory.add(p, 0);
         return p;
     }
 
     public KeYFileChooserBookmarkPanel addBookmarkPanel() {
         var p = new KeYFileChooserBookmarkPanel(this);
-        getAccessory().add(p);
+        Container accessory = getAccessory();
+        if (accessory == null) {
+            // the accessory is created by the constructor of this chooser
+            throw new NullPointerException("No accessory available.");
+        }
+        accessory.add(p);
         return p;
     }
 
@@ -149,7 +159,12 @@ public final class KeYFileChooser extends JFileChooser {
     }
 
     public boolean useCompression() {
-        return getSelectedFile().getName().endsWith(".proof.gz");
+        File selectedFile = getSelectedFile();
+        if (selectedFile == null) {
+            // the caller invokes this only after a file has been selected
+            throw new NullPointerException("No file selected.");
+        }
+        return selectedFile.getName().endsWith(".proof.gz");
     }
 
     @Override
@@ -170,7 +185,12 @@ public final class KeYFileChooser extends JFileChooser {
 
         if (selFile == null) {
             if (getCurrentDirectory() == null) {
-                setCurrentDirectory(HOME_DIR);
+                File homeDir = HOME_DIR;
+                if (homeDir == null) {
+                    // the home directory property is always available in KeY's environment
+                    throw new NullPointerException("No home directory available.");
+                }
+                setCurrentDirectory(homeDir);
             }
         } else if (selFile.isFile()) { // present & not dir.
             String filename = selFile.getAbsolutePath();
@@ -232,12 +252,19 @@ public final class KeYFileChooser extends JFileChooser {
             }
             // project structure for KeY would be the sane thing to do; avoid NPE at any cost
 
-            resetFile =
-                "src".equals(dirForExtension.getName()) && dirForExtension.getParentFile() != null
-                        ? dirForExtension.getParentFile()
-                        : selectedFile;
+            if (dirForExtension != null && "src".equals(dirForExtension.getName())
+                    && dirForExtension.getParentFile() != null) {
+                resetFile = dirForExtension.getParentFile();
+            } else {
+                resetFile = selectedFile;
+            }
 
-            selectedFile = new File(resetFile, extension);
+            File target = resetFile;
+            if (target == null) {
+                // the dialog always provides a current directory or an original file
+                throw new NullPointerException("No target directory available.");
+            }
+            selectedFile = new File(target, extension);
         } else {
             resetFile = selectedFile;
         }
@@ -267,7 +294,12 @@ public final class KeYFileChooser extends JFileChooser {
         }
 
         if (resetFile == null) {
-            resetFile = getCurrentDirectory();
+            File currentDirectory = getCurrentDirectory();
+            if (currentDirectory == null) {
+                // the file chooser always provides a current directory
+                throw new NullPointerException("No current directory available.");
+            }
+            resetFile = currentDirectory;
         }
 
         setSaveDialog(true);
@@ -279,12 +311,16 @@ public final class KeYFileChooser extends JFileChooser {
     }
 
     private void resetPath() {
-        assert resetFile != null;
-        if (resetFile.isDirectory()) {
+        File currentReset = resetFile;
+        if (currentReset == null) {
+            // resetFile is always assigned before the dialog is shown
+            throw new NullPointerException("No reset file available.");
+        }
+        if (currentReset.isDirectory()) {
             setSelectedFile(null);
-            setCurrentDirectory(resetFile);
+            setCurrentDirectory(currentReset);
         } else {
-            setSelectedFile(resetFile);
+            setSelectedFile(currentReset);
         }
         updateUI();
         resetFile = null;
@@ -295,6 +331,10 @@ public final class KeYFileChooser extends JFileChooser {
         setSaveDialog(false);
 
         final File file = getSelectedFile() != null ? getSelectedFile() : getCurrentDirectory();
+        if (file == null) {
+            // the file chooser always provides a selection or a current directory
+            throw new NullPointerException("No file available.");
+        }
         resetFile = file;
         if (file.isDirectory()) {
             setSelectedFile(null);
@@ -316,7 +356,7 @@ public final class KeYFileChooser extends JFileChooser {
     private int showOverwriteDialog(File file) {
         return JOptionPane.showOptionDialog(this,
             "File " + file.getAbsolutePath() + " already exists. Overwrite?", "Save warning",
-            JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE, null, null, null);
+            JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE, null, new Object[0], null);
     }
 
     /**

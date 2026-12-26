@@ -41,7 +41,7 @@ class Issue1382Test {
             Contract contract = env.getSpecificationRepository().getAllContracts().stream()
                     .filter(c -> c.getTarget() instanceof IProgramMethod pm
                             && pm.getName().equals("foo")
-                            && pm.getContainerType().equals(type))
+                            && Objects.equals(pm.getContainerType(), type))
                     .findFirst().orElseThrow(
                         () -> new AssertionError("no contract for InnerClassOuterNull::foo"));
             ContractPO po = contract.createProofObl(env.getInitConfig());

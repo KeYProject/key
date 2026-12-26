@@ -133,10 +133,11 @@ public class TacletProofObligationInput implements IPersistablePO {
         if (definitionFile != null) {
             c.set("definitionFile", definitionFile);
         }
-        if (axiomFiles != null) {
-            for (int i = 0; i < axiomFiles.length; i++) {
+        final String[] axioms = axiomFiles;
+        if (axioms != null) {
+            for (int i = 0; i < axioms.length; i++) {
                 String name = AXIOM_FILE + (i == 0 ? "" : (i + 1));
-                c.set(name, axiomFiles[i]);
+                c.set(name, axioms[i]);
             }
         }
         return c;
@@ -232,11 +233,10 @@ public class TacletProofObligationInput implements IPersistablePO {
     public void setLoadInfo(Path tacletFile, File definitionFile, Collection<Path> axiomFiles) {
         this.tacletFile = tacletFile.toString();
         this.definitionFile = definitionFile.toString();
-        this.axiomFiles = new String[axiomFiles.size()];
-
+        final String[] fileNames = new String[axiomFiles.size()];
         int i = 0;
         for (Path file : axiomFiles) {
-            this.axiomFiles[i] = file.toString();
+            fileNames[i] = file.toString();
             i++;
         }
     }

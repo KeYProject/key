@@ -56,7 +56,11 @@ public class MacroKeyBinding extends AbstractAction {
             }
         }
 
-        if (macro.canApplyTo(mediator.getSelectedNode(), posInOcc)) {
+        Node selectedNode = mediator.getSelectedNode();
+        if (selectedNode == null) {
+            throw new NullPointerException("No node selected for macro invocation.");
+        }
+        if (macro.canApplyTo(selectedNode, posInOcc)) {
             new ProofMacroUserAction(mediator, macro, posInOcc).actionPerformed(e);
         }
     }

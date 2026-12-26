@@ -157,8 +157,9 @@ public class JavaService {
      *
      * @return not null
      */
-    public JP2KeYConverter getConverter(Namespace<SchemaVariable> schemaVariables) {
-        return new JP2KeYConverter(services, schemaVariables);
+    public JP2KeYConverter getConverter(@Nullable Namespace<SchemaVariable> schemaVariables) {
+        return new JP2KeYConverter(services,
+            schemaVariables != null ? schemaVariables : new Namespace<>());
     }
 
     /**
@@ -468,13 +469,15 @@ public class JavaService {
                 }).toList();
 
         if (compilationUnits.stream().allMatch(it -> it.second.isSuccessful())) {
-            var units = compilationUnits.stream()
-                    .map(it -> {
-                        var cu = it.second.getResult().get();
-                        fixupPackageDeclaration(cu, bootClassPath.relativize(it.first).toString());
-                        return cu;
-                    })
-                    .collect(Collectors.toList());
+
+            final List<CompilationUnit> units = new ArrayList<>(compilationUnits.size());
+            for (Pair<Path, ParseResult<CompilationUnit>> it : compilationUnits) {
+                final @Nullable CompilationUnit cu = it.second.getResult().get();
+                if (cu != null) {
+                    fixupPackageDeclaration(cu, bootClassPath.relativize(it.first).toString());
+                    units.add(cu);
+                }
+            }
             // the merger resolves type names in the units, so the type solver has to know them
             programFactory.setBootClasses(units);
             return CompilationUnitMerger.merge(units, List.of());
@@ -539,7 +542,8 @@ public class JavaService {
                 var currentDataLocation = walker.getCurrentLocation();
                 var name = walker.getCurrentLocation().toString();
                 var relativeLocation = walker.getRelativeLocation();
-                try (InputStream is = walker.openCurrent(fileRepo);
+                try (InputStream is = fileRepo != null ? walker.openCurrent(fileRepo)
+                        : walker.openCurrent();
                         Reader isr = new InputStreamReader(is);
                         Reader f = new BufferedReader(isr)) {
                     var cu = unwrapParseResult(name, programFactory.parseCompilationUnit(f));
@@ -817,7 +821,8 @@ public class JavaService {
             }
             names.add(var.name().toString());
 
-            if (var.getKeYJavaType() == null) {
+            var varJavaType = var.getKeYJavaType();
+            if (varJavaType == null) {
                 /// The program variable "variant" introduced to prove loop termination has sort
                 /// "any" and, hence, no type. Parsing modalities fails on branches on which the
                 /// variable exists. Therefore, it seems better to silently ignore such program
@@ -827,7 +832,7 @@ public class JavaService {
                 continue;
             }
 
-            Type javaType = var.getKeYJavaType().getJavaType();
+            Type javaType = varJavaType.getJavaType();
             if (javaType == null) {
                 continue;
             }
@@ -850,7 +855,7 @@ public class JavaService {
 
             var keyField = new de.uka.ilkd.key.java.ast.declaration.FieldDeclaration(
                 new Modifier[0],
-                new TypeRef(var.getKeYJavaType()),
+                new TypeRef(varJavaType),
                 new FieldSpecification[] { keySpec },
                 false);
 

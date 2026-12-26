@@ -183,7 +183,10 @@ public abstract class SettingsPanel extends SimpleSettingsPanel {
                 result = fileChooser.showOpenDialog((Component) e.getSource());
             }
             if (result == JFileChooser.APPROVE_OPTION) {
-                textField.setText(fileChooser.getSelectedFile().getAbsolutePath());
+                File selectedFile = fileChooser.getSelectedFile();
+                if (selectedFile != null) {
+                    textField.setText(selectedFile.getAbsolutePath());
+                }
             }
         });
         pCenter.add(box);
@@ -227,7 +230,7 @@ public abstract class SettingsPanel extends SimpleSettingsPanel {
             }
         });
         if (info != null && !info.isEmpty()) {
-            pCenter.add(new JLabel(title));
+            pCenter.add(new JLabel(title == null ? "" : title));
             pCenter.add(comboBox);
             JLabel infoButton = createHelpLabel(info);
             pCenter.add(infoButton, new CC().wrap());
@@ -336,6 +339,10 @@ public abstract class SettingsPanel extends SimpleSettingsPanel {
         JPanel items = new JPanel(new GridLayout(alternatives.size(), 1));
         ButtonGroup bg = new ButtonGroup();
         for (Object alt : alternatives) {
+            if (alt == null) {
+                // a radio-button list never contains null entries
+                throw new NullPointerException("No alternative available.");
+            }
             JRadioButton radioButton = new JRadioButton(alt.toString());
             radioButton.putClientProperty("object", alt);
             bg.add(radioButton);

@@ -206,8 +206,12 @@ public class QueryExpand implements BuiltInRule {
             ImmutableList<Sort> imArrlvSorts = ImmutableList.of(lvSorts);
             placeHolderResult =
                 new JFunction(new Name(logicResultName), query.sort(), imArrlvSorts);
-            placeHolderResultTrm = tb.func(placeHolderResult, lvTrms, null); // I'm not sure about
-                                                                             // the third parameter!
+            // The master {@code TermFactory.createTerm} maps a {@code null} bound-variable list to
+            // an empty one; {@code TermBuilder.func} (outside this package) forwards to it without
+            // declaring the parameter @Nullable. I'm not sure about the third parameter!
+            @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+            final JTerm funcTrm = tb.func(placeHolderResult, lvTrms, null);
+            placeHolderResultTrm = funcTrm;
         }
 
         services.getNamespaces().functions().addSafely(placeHolderResult);
@@ -606,8 +610,13 @@ public class QueryExpand implements BuiltInRule {
 
         final JTerm result;
         if (changedSubTerm) {
-            result =
-                services.getTermFactory().createTerm(term.op(), newSubTerms, newBoundVars, null);
+            // A {@code null} label list denotes an unlabelled term and is accepted by the master
+            // {@code TermFactory.createTerm}; the {@code JTerm[]} overload used here declares the
+            // parameter @NonNull.
+            @SuppressWarnings("NullAway")
+            final JTerm rebuilt = services.getTermFactory().createTerm(term.op(), newSubTerms,
+                newBoundVars, null);
+            result = rebuilt;
         } else {
             result = term;
         }

@@ -276,7 +276,7 @@ public final class JmlScope {
         } catch (UnsolvedSymbolException e) {
             return null;
         } finally {
-            qualified.setParentNode(null);
+            detach(qualified);
         }
     }
 
@@ -306,7 +306,7 @@ public final class JmlScope {
         } catch (UnsolvedSymbolException e) {
             return null;
         } finally {
-            type.setParentNode(null);
+            detach(type);
         }
     }
 

@@ -131,7 +131,7 @@ public class PackageReference extends JavaNonTerminalProgramElement
      * @return the string.
      */
     public final String getName() {
-        return (name == null) ? null : name.toString();
+        return name.toString();
     }
 
     /**

@@ -232,7 +232,8 @@ public class DockingHelper {
             // the action does not read its event
             protected void changed() {
                 action.putValue(Action.SELECTED_KEY, this.isSelected());
-                action.actionPerformed(null);
+                // the delegation target ignores the event, but the listener contract requires one
+                action.actionPerformed(new ActionEvent(this, ActionEvent.ACTION_PERFORMED, ""));
             }
         };
 

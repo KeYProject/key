@@ -575,11 +575,12 @@ public class Services implements TermServices, LogicServices, ProofServices {
         return javaService;
     }
 
-    private JavaService activateJavaPath(@NonNull Path bootClassPath,
-            @NonNull Collection<Path> libraryPaths, FileRepo fileRepo) {
-        if (javaService != null && javaService.getBootClassPath().equals(bootClassPath)
-                && CollectionUtil.containsSame(javaService.getLibraryPath(), libraryPaths)) {
-            return javaService;
+    private JavaService activateJavaPath(Path bootClassPath,
+            Collection<Path> libraryPaths, @Nullable FileRepo fileRepo) {
+        JavaService js = javaService;
+        if (js != null && js.getBootClassPath().equals(bootClassPath)
+                && CollectionUtil.containsSame(js.getLibraryPath(), libraryPaths)) {
+            return js;
         }
         LOGGER.info("activate java with {} and {}", bootClassPath, libraryPaths);
         javaService = new JavaService(this, bootClassPath, libraryPaths, fileRepo);

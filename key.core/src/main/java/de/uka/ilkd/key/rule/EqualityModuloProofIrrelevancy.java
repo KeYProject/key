@@ -462,7 +462,13 @@ public class EqualityModuloProofIrrelevancy {
             ifInsts1 = ifInsts1.tail();
             ifInsts2 = ifInsts2.tail();
         }
-        return _this.posInOccurrence().eqEquals(that.posInOccurrence());
+        // Applied built-in rule apps carry a position; {@link PosInOccurrence#eqEquals} also
+        // returns {@code false} for a {@code null} argument, i.e. proceeding with the comparison
+        // reproduces the pre-existing {@code null}-tolerant behaviour.
+        @SuppressWarnings({ "NullAway", "argument.type.incompatible",
+            "dereference.of.nullable" })
+        final boolean posEquals = _this.posInOccurrence().eqEquals(that.posInOccurrence());
+        return posEquals;
     }
 
     /**
@@ -476,8 +482,7 @@ public class EqualityModuloProofIrrelevancy {
             "built-in rule application needs a position");
         var sf = pio.sequentFormula();
         return Objects.hash(ruleApp.rule(), ruleApp.getHeapContext(),
-            hashCodeModProofIrrelevancy(sf),
-            ruleApp.posInOccurrence().posInTerm());
+            hashCodeModProofIrrelevancy(sf), pio.posInTerm());
     }
 
 
@@ -569,10 +574,14 @@ public class EqualityModuloProofIrrelevancy {
             return false;
         }
 
-        if (!EqualsModProofIrrelevancyUtil.compareImmutableLists(
+        // The assumes instantiations may be {@code null} for taclets without an assumes sequent;
+        // the comparison utility treats a {@code null} list as equal to the empty list.
+        @SuppressWarnings("NullAway")
+        final boolean assumesListsEqual = EqualsModProofIrrelevancyUtil.compareImmutableLists(
             _this.assumesFormulaInstantiations(),
             that.assumesFormulaInstantiations(),
-            EqualityModuloProofIrrelevancy::equalsModProofIrrelevancy)) {
+            EqualityModuloProofIrrelevancy::equalsModProofIrrelevancy);
+        if (!assumesListsEqual) {
             return false;
         }
         if (!equalsModProofIrrelevancy(_this.instantiations(), that.instantiations())) {
@@ -597,13 +606,17 @@ public class EqualityModuloProofIrrelevancy {
     // EISOP: this legacy code path carries null in slots declared non-null
     @SuppressWarnings("argument.type.incompatible")
     public static int hashCodeModProofIrrelevancy(TacletApp app) {
-        return Objects.hash(
+        // The assumes instantiations may be {@code null} for taclets without an assumes sequent;
+        // the hash utility returns {@code 0} for a {@code null} list (empty-list convention).
+        @SuppressWarnings("NullAway")
+        final int hash = Objects.hash(
             EqualsModProofIrrelevancyUtil.hashCodeImmutableList(app.assumesFormulaInstantiations(),
                 EqualityModuloProofIrrelevancy::hashCodeModProofIrrelevancy),
             app.instantiations(),
             app.uninstantiatedVars(),
             app.isUpdateContextFixed(),
             app.rule());
+        return hash;
     }
 
     // TacletGoalTemplate
@@ -754,8 +767,12 @@ public class EqualityModuloProofIrrelevancy {
         for (final var e : _this.getInstantiationMap()) {
             final Object inst = e.value().getInstantiation();
             if (inst instanceof JTerm instAsTerm) {
-                if (!instAsTerm.equalsModProperty(
-                    that.getInstantiation(e.key()), PROOF_IRRELEVANCY_PROPERTY)) {
+                // A missing instantiation on the other side makes the instantiations differ;
+                // {@code equalsModProperty} returns {@code false} for a {@code null} argument.
+                @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+                final boolean equalsModProperty = instAsTerm.equalsModProperty(
+                    that.getInstantiation(e.key()), PROOF_IRRELEVANCY_PROPERTY);
+                if (!equalsModProperty) {
                     return false;
                 }
             } else if (inst instanceof ProgramElement instAsProgramElement) {

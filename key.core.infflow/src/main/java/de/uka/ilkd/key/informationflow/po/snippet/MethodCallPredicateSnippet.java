@@ -27,10 +27,11 @@ import org.jspecify.annotations.Nullable;
 class MethodCallPredicateSnippet extends TwoStateMethodPredicateSnippet {
 
     @Override
-    String generatePredicateName(IProgramMethod pm, StatementBlock block,
-            LoopSpecification loopInv) {
+    String generatePredicateName(@Nullable IProgramMethod pm, @Nullable StatementBlock block,
+            @Nullable LoopSpecification loopInv) {
+        final IProgramMethod method = requirePm(pm);
         final String nameString =
-            MiscTools.toValidTacletName("RELATED_BY_" + pm.getUniqueName()).toString();
+            MiscTools.toValidTacletName("RELATED_BY_" + method.getUniqueName()).toString();
         return nameString;
     }
 

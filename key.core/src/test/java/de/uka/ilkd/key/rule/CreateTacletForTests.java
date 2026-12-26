@@ -277,7 +277,7 @@ public class CreateTacletForTests extends AbstractTestTermParser {
         // problem
 
         String test1 = "\\predicates {A; B; } (A -> B) -> (!(!(A -> B)))";
-        JTerm t_test1 = null;
+        JTerm t_test1;
         try {
             Sequent problem = Objects
                     .requireNonNull(
@@ -287,7 +287,7 @@ public class CreateTacletForTests extends AbstractTestTermParser {
                 "the parsed problem must have a succedent formula");
         } catch (Exception e) {
             LOGGER.error("Parser Error or Input Error", e);
-            fail("Parser Error");
+            throw new IllegalStateException("Parser Error", e);
         }
         SequentFormula cf = new SequentFormula(t_test1);
         SequentFormula cf2 = new SequentFormula(t_test1);

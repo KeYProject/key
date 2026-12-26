@@ -139,7 +139,7 @@ public class TestNamingInvariants {
                     redoneGoal = g;
                 }
             }
-            assertNotNull(redoneGoal);
+            assertNotNull(redoneGoal, "the hide must be redoable");
             assertEquals(introducedName,
                 localRules(redoneGoal).get(0).taclet().name().toString(),
                 "redoing the hide after pruning must reproduce the same taclet name");
@@ -229,11 +229,12 @@ public class TestNamingInvariants {
             final de.uka.ilkd.key.proof.Node root =
                 Objects.requireNonNull(proof.root(), "loaded proof must have a root");
             boolean hiddenApplied = false;
-            final var it = proof.root().subtreeIterator();
+            final var it = root.subtreeIterator();
             while (it.hasNext()) {
                 final var node = it.next();
-                if (node.getAppliedRuleApp() != null && node.getAppliedRuleApp().rule().name()
-                        .toString().startsWith("insert_hidden")) {
+                final var applied = node.getAppliedRuleApp();
+                if (applied != null && applied.rule().name().toString()
+                        .startsWith("insert_hidden")) {
                     hiddenApplied = true;
                 }
             }

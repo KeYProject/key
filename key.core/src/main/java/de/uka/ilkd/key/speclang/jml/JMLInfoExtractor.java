@@ -138,7 +138,10 @@ public final class JMLInfoExtractor {
         var specMathMode = specBigintMath ? SpecMathMode.BIGINT
                 : (specSafeMath ? SpecMathMode.SAFE : (specJavaMath ? SpecMathMode.JAVA : null));
 
-        return new MethodDeclaration.JMLModifiers(pure, strictlyPure, helper, specMathMode);
+        // no JML spec math modifier means an absent (null) mode
+        MethodDeclaration.JMLModifiers jmlModifiers =
+            new MethodDeclaration.JMLModifiers(pure, strictlyPure, helper, specMathMode);
+        return jmlModifiers;
     }
 
     /**
@@ -175,11 +178,7 @@ public final class JMLInfoExtractor {
      * If t is not a reference type, false is returned.
      */
     public static boolean isPureByDefault(KeYJavaType t) {
-        if (!(t.getJavaType() instanceof TypeDeclaration)) {
-            return false;
-        } else {
-            return ((TypeDeclaration) t.getJavaType()).getJmlModifiers().pure();
-        }
+        return t.getJavaType() instanceof TypeDeclaration td && td.getJmlModifiers().pure();
     }
 
     /**
@@ -189,11 +188,8 @@ public final class JMLInfoExtractor {
      * If t is not a reference type, false is returned.
      */
     public static boolean isStrictlyPureByDefault(KeYJavaType t) {
-        if (!(t.getJavaType() instanceof TypeDeclaration)) {
-            return false;
-        } else {
-            return ((TypeDeclaration) t.getJavaType()).getJmlModifiers().strictlyPure();
-        }
+        return t.getJavaType() instanceof TypeDeclaration td
+                && td.getJmlModifiers().strictlyPure();
     }
 
 
@@ -204,11 +200,8 @@ public final class JMLInfoExtractor {
      * If t is not a reference type, false is returned.
      */
     public static boolean isNullableByDefault(KeYJavaType t) {
-        if (!(t.getJavaType() instanceof TypeDeclaration)) {
-            return false;
-        } else {
-            return ((TypeDeclaration) t.getJavaType()).getJmlModifiers().nullableByDefault();
-        }
+        return t.getJavaType() instanceof TypeDeclaration td
+                && td.getJmlModifiers().nullableByDefault();
     }
 
     /**
@@ -226,8 +219,11 @@ public final class JMLInfoExtractor {
 
         var specMathMode = checkForSpecMathMode(td);
 
-        return new TypeDeclaration.JMLModifiers(strictlyPure, pure, nullableByDefault,
-            specMathMode);
+        // an absent JML spec math modifier stores an absent (null) mode
+        TypeDeclaration.JMLModifiers jmlModifiers =
+            new TypeDeclaration.JMLModifiers(strictlyPure, pure, nullableByDefault,
+                specMathMode);
+        return jmlModifiers;
     }
 
     /**
@@ -332,8 +328,8 @@ public final class JMLInfoExtractor {
     /**
      * Returns the spec math mode of this type
      */
-    public static @Nullable SpecMathMode getSpecMathMode(KeYJavaType t) {
-        if (t == null || !(t.getJavaType() instanceof TypeDeclaration)) {
+    public static @Nullable SpecMathMode getSpecMathMode(@Nullable KeYJavaType t) {
+        if (t == null || !(t.getJavaType() instanceof TypeDeclaration td)) {
             return null;
         } else {
             return ((TypeDeclaration) t.getJavaType()).getJmlModifiers().specMathMode();

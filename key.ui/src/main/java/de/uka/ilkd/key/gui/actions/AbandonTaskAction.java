@@ -50,7 +50,11 @@ public final class AbandonTaskAction extends MainWindowAction {
                 getMediator().getUI().getProofControl().stopAutoMode();
             }
             if (proof == null) {
-                getMediator().getSelectedProof().dispose();
+                Proof selectedProof = getMediator().getSelectedProof();
+                if (selectedProof == null) {
+                    throw new NullPointerException("No proof selected to abandon.");
+                }
+                selectedProof.dispose();
             } else {
                 proof.dispose();
             }

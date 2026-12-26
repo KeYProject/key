@@ -421,7 +421,14 @@ public abstract class AbstractLoopInvariantRule implements BuiltInRule {
         final MethodFrame innermostMethodFrame =
             JavaTools.getInnermostMethodFrame(progPost.javaBlock(), services);
         if (innermostMethodFrame != null) {
-            spec = spec.setTarget(innermostMethodFrame.getProgramMethod());
+            // getProgramMethod() is declared @Nullable, but setTarget simply forwards the method
+            // reference without dereferencing it (see speclang.LoopSpecImpl); a null program
+            // method is tolerated there, so requireNonNull would not be crash-equivalent.
+            // Widening belongs to the speclang wave, hence the scoped suppression.
+            @SuppressWarnings("NullAway")
+            final LoopSpecification retargeted =
+                spec.setTarget(innermostMethodFrame.getProgramMethod());
+            spec = retargeted;
         }
 
         final JTerm selfTerm = innermostMethodFrame == null ? null

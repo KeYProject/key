@@ -61,8 +61,11 @@ public class MacroAutomationAction extends AutoModeAction {
             proofControl.stopAutoMode();
         } else {
             if ((e.getModifiers() & ActionEvent.SHIFT_MASK) != 0) {
-                new ProofMacroUserAction(mediator, macro, mediator.getSelectedProof().root(), null)
-                        .actionPerformed(e);
+                Proof proof = mediator.getSelectedProof();
+                if (proof == null) {
+                    throw new NullPointerException("No proof selected for whole-proof macro.");
+                }
+                new ProofMacroUserAction(mediator, macro, proof.root(), null).actionPerformed(e);
             } else {
                 new ProofMacroUserAction(mediator, macro, null).actionPerformed(e);
             }

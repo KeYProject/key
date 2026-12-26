@@ -45,8 +45,9 @@ class ShortUniqueFileNamesTest {
         Random random = new Random(42);
 
         // Test that insertion order does not matter
-        var paths = new ArrayList<>(pathsToName.keySet()); // weigl: enforce array list for
-                                                           // efficient shuffle.
+        Set<String> pathKeys = new HashSet<>(pathsToName.keySet());
+        var paths = new ArrayList<>(pathKeys); // weigl: enforce array list for
+                                               // efficient shuffle.
 
         for (int i = 0; i < 1000; ++i) {
             Collections.shuffle(paths, random);

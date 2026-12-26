@@ -95,14 +95,22 @@ public interface FunctionalOperationContract extends OperationContract {
             @Nullable LocationVariable excVar, Map<LocationVariable, LocationVariable> atPreVars,
             Services services);
 
-    JTerm getFreePost(LocationVariable heap, JTerm heapTerm, JTerm selfTerm,
-            ImmutableList<JTerm> paramTerms, JTerm resultTerm, JTerm excTerm,
+    @Nullable
+    JTerm getFreePost(LocationVariable heap, JTerm heapTerm, @Nullable JTerm selfTerm,
+            ImmutableList<JTerm> paramTerms, @Nullable JTerm resultTerm, @Nullable JTerm excTerm,
             Map<LocationVariable, JTerm> atPres, Services services);
 
     @Nullable
     JTerm getFreePost(List<LocationVariable> heapContext,
-            Map<LocationVariable, JTerm> heapTerms, JTerm selfTerm, ImmutableList<JTerm> paramTerms,
-            JTerm resultTerm, JTerm excTerm, Map<LocationVariable, JTerm> atPres,
+            Map<LocationVariable, JTerm> heapTerms, @Nullable JTerm selfTerm,
+            ImmutableList<JTerm> paramTerms, @Nullable JTerm resultTerm, @Nullable JTerm excTerm,
+            Map<LocationVariable, JTerm> atPres, Services services);
+
+    @Nullable
+    JTerm getFreePost(List<LocationVariable> heapContext,
+            @Nullable LocationVariable selfVar,
+            ImmutableList<LocationVariable> paramVars, @Nullable LocationVariable resultVar,
+            @Nullable LocationVariable excVar, Map<LocationVariable, LocationVariable> atPreVars,
             Services services);
 
     JTerm getFreePost(List<LocationVariable> heapContext, LocationVariable selfVar,

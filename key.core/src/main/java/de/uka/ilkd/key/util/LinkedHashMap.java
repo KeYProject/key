@@ -147,8 +147,9 @@ public class LinkedHashMap<K, V> extends java.util.LinkedHashMap<K, V>
         @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
         @Override
         public Pair<K, V> next() {
-            last = keyIt.next();
-            return new Pair<>(last, map.get(last));
+            K nextKey = keyIt.next();
+            last = nextKey;
+            return new Pair<K, V>(nextKey, map.get(nextKey));
         }
 
         @Override

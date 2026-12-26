@@ -214,7 +214,8 @@ public class ContractSelectionPanel extends JPanel {
         ImmutableSet<Proof> proofs = services.getSpecificationRepository().getProofs(c);
 
         for (Proof proof : proofs) {
-            if (proof.mgt().getStatus().getProofClosed()) {
+            ProofCorrectnessMgt proofManagement = proof.mgt();
+            if (proofManagement != null && proofManagement.getStatus().getProofClosed()) {
                 return proof;
             }
         }

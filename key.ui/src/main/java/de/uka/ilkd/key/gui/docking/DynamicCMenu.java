@@ -92,6 +92,17 @@ public class DynamicCMenu extends CDecorateableAction<DynamicCMenu.Action> {
             return supplier.get().intern().getMenu(dockable);
         }
 
+        /**
+         * Creates the view for this action in the given target.
+         *
+         * <p>
+         * The docking framework declares the type parameter of {@link ViewTarget} with a nullable
+         * bound, while this override keeps the unbounded default; the differences in the nullness
+         * bound (which the docking framework never observes at runtime) are suppressed with a
+         * scoped key.
+         */
+        @Override
+        @SuppressWarnings({ "override.param.invalid", "override.typaram.invalid" })
         public <V> V createView(ViewTarget<V> target, ActionViewConverter converter,
                 Dockable dockable) {
             return converter.createView(ActionType.MENU, this, target, dockable);

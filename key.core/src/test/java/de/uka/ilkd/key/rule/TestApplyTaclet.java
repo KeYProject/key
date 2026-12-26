@@ -127,12 +127,11 @@ public class TestApplyTaclet {
         NoPosTacletApp impright = TacletForTests.lookupTaclet("imp_right");
         TacletIndex tacletIndex = TacletIndexKit.getKit().createTacletIndex();
         tacletIndex.add(impright);
-        Goal goal = createGoal(proof[0].root(), tacletIndex);
+        Goal goal = createGoal(root, tacletIndex);
         PosInOccurrence applyPos =
             new PosInOccurrence(goal.sequent().succedent().getFirst(),
                 PosInTerm.getTopLevel(), false);
-        ImmutableList<TacletApp> rApplist =
-            goal.ruleAppIndex().getTacletAppAt(TacletFilter.TRUE, applyPos, null);
+        ImmutableList<TacletApp> rApplist = tacletAppsAt(goal.ruleAppIndex(), applyPos);
         assertEquals(1, rApplist.size(), "Too many or zero rule applications.");
         TacletApp rApp = rApplist.head();
         assertTrue(rApp.complete(), "Rule App should be complete");
@@ -154,12 +153,11 @@ public class TestApplyTaclet {
             TacletForTests.lookupTaclet("TestApplyTaclet_imp_right_add");
         TacletIndex tacletIndex = TacletIndexKit.getKit().createTacletIndex();
         tacletIndex.add(imprightadd);
-        Goal goal = createGoal(proof[0].root(), tacletIndex);
+        Goal goal = createGoal(root, tacletIndex);
         PosInOccurrence applyPos =
             new PosInOccurrence(goal.sequent().succedent().getFirst(),
                 PosInTerm.getTopLevel(), false);
-        ImmutableList<TacletApp> rApplist =
-            goal.ruleAppIndex().getTacletAppAt(TacletFilter.TRUE, applyPos, null);
+        ImmutableList<TacletApp> rApplist = tacletAppsAt(goal.ruleAppIndex(), applyPos);
         assertEquals(1, rApplist.size(), "Too many or zero rule applications.");
         TacletApp rApp = rApplist.head();
         assertTrue(rApp.complete(), "Rule App should be complete");
@@ -180,8 +178,7 @@ public class TestApplyTaclet {
             Objects.requireNonNull(TacletForTests.getSchemaVariables().lookup(new Name("b")),
                 "schema variable b");
         assertEquals(
-            nfapp.head().instantiations()
-                    .getInstantiation(TacletForTests.getSchemaVariables().lookup(new Name("b"))),
+            nfapp.head().instantiations().getInstantiation(b),
             aimpb, "Inserted cut rule's b should be instantiated to A -> B.");
         assertTrue(rApp.complete(), "Rule App should be complete");
         goals = applyTaclet(nfapp.head(), goals.head());
@@ -206,12 +203,11 @@ public class TestApplyTaclet {
         NoPosTacletApp allright = TacletForTests.lookupTaclet("all_right");
         TacletIndex tacletIndex = TacletIndexKit.getKit().createTacletIndex();
         tacletIndex.add(allright);
-        Goal goal = createGoal(proof[1].root(), tacletIndex);
+        Goal goal = createGoal(root, tacletIndex);
         PosInOccurrence applyPos =
             new PosInOccurrence(goal.sequent().succedent().getFirst(),
                 PosInTerm.getTopLevel(), false);
-        ImmutableList<TacletApp> rApplist =
-            goal.ruleAppIndex().getTacletAppAt(TacletFilter.TRUE, applyPos, null);
+        ImmutableList<TacletApp> rApplist = tacletAppsAt(goal.ruleAppIndex(), applyPos);
         assertEquals(1, rApplist.size(), "Too many or zero rule applications.");
         TacletApp rApp = rApplist.head();
         rApp =
@@ -242,8 +238,7 @@ public class TestApplyTaclet {
         PosInOccurrence applyPos =
             new PosInOccurrence(goal.sequent().succedent().getFirst(),
                 PosInTerm.getTopLevel(), false);
-        ImmutableList<TacletApp> rApplist =
-            goal.ruleAppIndex().getTacletAppAt(TacletFilter.TRUE, applyPos, null);
+        ImmutableList<TacletApp> rApplist = tacletAppsAt(goal.ruleAppIndex(), applyPos);
         assertEquals(1, rApplist.size(),
             "Too many or zero rule applications.\napp list:" + rApplist);
 
@@ -276,12 +271,11 @@ public class TestApplyTaclet {
         NoPosTacletApp impleft = TacletForTests.lookupTaclet("imp_left");
         TacletIndex tacletIndex = TacletIndexKit.getKit().createTacletIndex();
         tacletIndex.add(impleft);
-        Goal goal = createGoal(proof[3].root(), tacletIndex);
+        Goal goal = createGoal(root, tacletIndex);
         PosInOccurrence applyPos =
             new PosInOccurrence(goal.sequent().antecedent().getFirst(),
                 PosInTerm.getTopLevel(), true);
-        ImmutableList<TacletApp> rApplist =
-            goal.ruleAppIndex().getTacletAppAt(TacletFilter.TRUE, applyPos, null);
+        ImmutableList<TacletApp> rApplist = tacletAppsAt(goal.ruleAppIndex(), applyPos);
         assertEquals(1, rApplist.size(), "Too many or zero rule applications.");
         TacletApp rApp = rApplist.head();
         assertTrue(rApp.complete(), "Rule App should be complete");
@@ -318,8 +312,7 @@ public class TestApplyTaclet {
         PosInOccurrence pos =
             new PosInOccurrence(goal.sequent().succedent().getFirst(),
                 PosInTerm.getTopLevel().down(1).down(0).down(0), false);
-        ImmutableList<TacletApp> rApplist =
-            goal.ruleAppIndex().getTacletAppAt(TacletFilter.TRUE, pos, null);
+        ImmutableList<TacletApp> rApplist = tacletAppsAt(goal.ruleAppIndex(), pos);
 
         assertEquals(1, rApplist.size(), "Too many or zero rule applications.");
         TacletApp rApp = rApplist.head();
@@ -343,8 +336,7 @@ public class TestApplyTaclet {
         PosInOccurrence pos =
             new PosInOccurrence(goal.sequent().succedent().getFirst(),
                 PosInTerm.getTopLevel(), false);
-        ImmutableList<TacletApp> rApplist =
-            goal.ruleAppIndex().getTacletAppAt(TacletFilter.TRUE, pos, null);
+        ImmutableList<TacletApp> rApplist = tacletAppsAt(goal.ruleAppIndex(), pos);
         assertEquals(1, rApplist.size(), "Too many or zero rule applications.");
         SchemaVariable b =
             Objects.requireNonNull(TacletForTests.getSchemaVariables().lookup(new Name("b")),
@@ -479,9 +471,8 @@ public class TestApplyTaclet {
             new PosInOccurrence(seq.succedent().get(0), PosInTerm.getTopLevel(), false);
         TacletIndex tacletIndex = TacletIndexKit.getKit().createTacletIndex();
         tacletIndex.add(wh0);
-        Goal goal = createGoal(proof[4].root(), tacletIndex);
-        ImmutableList<TacletApp> rApplist =
-            goal.ruleAppIndex().getTacletAppAt(TacletFilter.TRUE, pio, null);
+        Goal goal = createGoal(root, tacletIndex);
+        ImmutableList<TacletApp> rApplist = tacletAppsAt(goal.ruleAppIndex(), pio);
 
         final TacletApp app = rApplist.head();
         assertTrue(app.instantiations().isInstantiated(e2), "#e2 not instantiated");
@@ -509,9 +500,8 @@ public class TestApplyTaclet {
             new PosInOccurrence(seq.succedent().get(0), PosInTerm.getTopLevel(), false);
         TacletIndex tacletIndex = TacletIndexKit.getKit().createTacletIndex();
         tacletIndex.add(cdr);
-        Goal goal = createGoal(proof[1].root(), tacletIndex);
-        ImmutableList<TacletApp> rApplist =
-            goal.ruleAppIndex().getTacletAppAt(TacletFilter.TRUE, pio, null);
+        Goal goal = createGoal(root, tacletIndex);
+        ImmutableList<TacletApp> rApplist = tacletAppsAt(goal.ruleAppIndex(), pio);
         ImmutableList<Goal> goals =
             applyTaclet(rApplist.head(), goal);
 
@@ -547,10 +537,9 @@ public class TestApplyTaclet {
             new PosInOccurrence(seq.succedent().get(0), PosInTerm.getTopLevel(), false);
         TacletIndex tacletIndex = TacletIndexKit.getKit().createTacletIndex();
         tacletIndex.add(hide_r);
-        Goal goal = createGoal(proof[1].root(), tacletIndex);
+        Goal goal = createGoal(root, tacletIndex);
 
-        ImmutableList<TacletApp> rApplist =
-            goal.ruleAppIndex().getTacletAppAt(TacletFilter.TRUE, pio, null);
+        ImmutableList<TacletApp> rApplist = tacletAppsAt(goal.ruleAppIndex(), pio);
         ImmutableList<Goal> goals =
             applyTaclet(rApplist.head(), goal);
 
@@ -571,10 +560,9 @@ public class TestApplyTaclet {
             new PosInOccurrence(seq.antecedent().get(0), PosInTerm.getTopLevel(), true);
         TacletIndex tacletIndex = TacletIndexKit.getKit().createTacletIndex();
         tacletIndex.add(al);
-        Goal goal = createGoal(proof[5].root(), tacletIndex);
+        Goal goal = createGoal(root, tacletIndex);
 
-        ImmutableList<TacletApp> rApplist =
-            goal.ruleAppIndex().getTacletAppAt(TacletFilter.TRUE, pio, null);
+        ImmutableList<TacletApp> rApplist = tacletAppsAt(goal.ruleAppIndex(), pio);
         ImmutableList<Goal> goals =
             applyTaclet(rApplist.head(), goal);
 
@@ -602,10 +590,9 @@ public class TestApplyTaclet {
         TacletIndex tacletIndex = TacletIndexKit.getKit().createTacletIndex();
         tacletIndex.add(al);
 
-        Goal goal = createGoal(proof[7].root(), tacletIndex);
+        Goal goal = createGoal(root, tacletIndex);
 
-        ImmutableList<TacletApp> rApplist =
-            goal.ruleAppIndex().getTacletAppAt(TacletFilter.TRUE, pio, null);
+        ImmutableList<TacletApp> rApplist = tacletAppsAt(goal.ruleAppIndex(), pio);
         ImmutableList<Goal> goals =
             applyTaclet(rApplist.head(), goal);
 
@@ -617,7 +604,7 @@ public class TestApplyTaclet {
 
         goal = createGoal(goals.head().node(), tacletIndex);
 
-        rApplist = goal.ruleAppIndex().getTacletAppAt(TacletFilter.TRUE, pio, null);
+        rApplist = tacletAppsAt(goal.ruleAppIndex(), pio);
 
         goals = applyTaclet(rApplist.head(), goal);
 
@@ -783,8 +770,7 @@ public class TestApplyTaclet {
             new PosInOccurrence(goal.sequent().succedent().getFirst(),
                 PosInTerm.getTopLevel(), false);
 
-        ImmutableList<TacletApp> rApplist =
-            goal.ruleAppIndex().getTacletAppAtAndBelow(TacletFilter.TRUE, pos, null);
+        ImmutableList<TacletApp> rApplist = tacletAppsAtAndBelow(goal.ruleAppIndex(), pos);
 
         assertEquals(1, rApplist.size(), "Expected one rule application.");
         assertTrue(rApplist.head().complete(), "Rule App should be complete");
@@ -824,8 +810,7 @@ public class TestApplyTaclet {
             new PosInOccurrence(goal.sequent().succedent().getFirst(),
                 PosInTerm.getTopLevel(), false);
 
-        ImmutableList<TacletApp> rApplist =
-            goal.ruleAppIndex().getTacletAppAtAndBelow(TacletFilter.TRUE, pos, null);
+        ImmutableList<TacletApp> rApplist = tacletAppsAtAndBelow(goal.ruleAppIndex(), pos);
 
         assertEquals(1, rApplist.size(), "Expected one rule application.");
         assertTrue(rApplist.head().complete(), "Rule App should be complete.");
@@ -861,6 +846,20 @@ public class TestApplyTaclet {
     private Goal createGoal(Node n, TacletIndex tacletIndex) {
         final BuiltInRuleAppIndex birIndex = new BuiltInRuleAppIndex(new BuiltInRuleIndex());
         return new Goal(n, tacletIndex, birIndex, n.proof().getServices());
+    }
+
+    // a null Services is intentional: the test taclets are pure logic
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+    private static ImmutableList<TacletApp> tacletAppsAt(RuleAppIndex index,
+            PosInOccurrence pos) {
+        return index.getTacletAppAt(TacletFilter.TRUE, pos, null);
+    }
+
+    // a null Services is intentional: the test taclets are pure logic
+    @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+    private static ImmutableList<TacletApp> tacletAppsAtAndBelow(RuleAppIndex index,
+            PosInOccurrence pos) {
+        return index.getTacletAppAtAndBelow(TacletFilter.TRUE, pos, null);
     }
 
     /**
@@ -906,13 +905,12 @@ public class TestApplyTaclet {
         Node root = Objects.requireNonNull(proof[22].root(), "root of proof[22]");
         TacletIndex tacletIndex = TacletIndexKit.getKit().createTacletIndex();
         tacletIndex.add(app);
-        Goal goal = createGoal(proof[22].root(), tacletIndex);
+        Goal goal = createGoal(root, tacletIndex);
         PosInOccurrence pos =
             new PosInOccurrence(goal.sequent().succedent().getFirst(),
                 PosInTerm.getTopLevel(), false);
 
-        ImmutableList<TacletApp> rApplist =
-            goal.ruleAppIndex().getTacletAppAtAndBelow(TacletFilter.TRUE, pos, null);
+        ImmutableList<TacletApp> rApplist = tacletAppsAtAndBelow(goal.ruleAppIndex(), pos);
 
         assertEquals(1, rApplist.size(), "Expected one rule application.");
         assertTrue(rApplist.head().complete(), "Rule App should be complete");
@@ -923,7 +921,7 @@ public class TestApplyTaclet {
         assertEquals(1, goals.size(), "Expected one goal.");
 
         // the content of the diamond must not have changed
-        Sequent sequentFormulas1 = proof[22].root().sequent();
+        Sequent sequentFormulas1 = root.sequent();
         ProgramElement expected =
             ((JTerm) sequentFormulas1.getFormulaByNr(1).formula()).javaBlock().program();
         Sequent sequentFormulas = goals.head().sequent();
@@ -949,8 +947,7 @@ public class TestApplyTaclet {
             new PosInOccurrence(goal.sequent().succedent().getFirst(),
                 PosInTerm.getTopLevel(), false);
 
-        ImmutableList<TacletApp> rApplist =
-            goal.ruleAppIndex().getTacletAppAtAndBelow(TacletFilter.TRUE, pos, null);
+        ImmutableList<TacletApp> rApplist = tacletAppsAtAndBelow(goal.ruleAppIndex(), pos);
 
         assertEquals(1, rApplist.size(), "Expected one rule application.");
         assertTrue(rApplist.head().complete(), "Rule App should be complete");
@@ -994,8 +991,7 @@ public class TestApplyTaclet {
             new PosInOccurrence(goal.sequent().succedent().getFirst(),
                 PosInTerm.getTopLevel(), false);
 
-        ImmutableList<TacletApp> rApplist =
-            goal.ruleAppIndex().getTacletAppAtAndBelow(TacletFilter.TRUE, pos, null);
+        ImmutableList<TacletApp> rApplist = tacletAppsAtAndBelow(goal.ruleAppIndex(), pos);
 
         assertEquals(1, rApplist.size(), "Expected one rule application.");
         assertTrue(rApplist.head().complete(), "Rule App should be complete");
@@ -1034,8 +1030,7 @@ public class TestApplyTaclet {
             new PosInOccurrence(goal.sequent().succedent().getFirst(),
                 PosInTerm.getTopLevel(), false);
 
-        ImmutableList<TacletApp> rApplist =
-            goal.ruleAppIndex().getTacletAppAtAndBelow(TacletFilter.TRUE, pos, null);
+        ImmutableList<TacletApp> rApplist = tacletAppsAtAndBelow(goal.ruleAppIndex(), pos);
 
         assertEquals(1, rApplist.size(), "Expected one rule application.");
         assertTrue(rApplist.head().complete(), "Rule App should be complete");
@@ -1076,8 +1071,7 @@ public class TestApplyTaclet {
             new PosInOccurrence(goal.sequent().antecedent().getFirst(),
                 PosInTerm.getTopLevel(), true);
 
-        ImmutableList<TacletApp> rApplist =
-            goal.ruleAppIndex().getTacletAppAtAndBelow(TacletFilter.TRUE, pos, null);
+        ImmutableList<TacletApp> rApplist = tacletAppsAtAndBelow(goal.ruleAppIndex(), pos);
 
         assertEquals(1, rApplist.size(), "Expected one rule application.");
         assertTrue(rApplist.head().complete(), "Rule App should be complete");
@@ -1123,8 +1117,7 @@ public class TestApplyTaclet {
             new PosInOccurrence(goal.sequent().succedent().getFirst(),
                 PosInTerm.getTopLevel(), false);
 
-        ImmutableList<TacletApp> rApplist =
-            goal.ruleAppIndex().getTacletAppAtAndBelow(TacletFilter.TRUE, pos, null);
+        ImmutableList<TacletApp> rApplist = tacletAppsAtAndBelow(goal.ruleAppIndex(), pos);
 
         ImmutableList<Goal> goals =
             applyTaclet(rApplist.head(), goal);
@@ -1136,7 +1129,7 @@ public class TestApplyTaclet {
         pos = new PosInOccurrence(goal.sequent().succedent().getFirst(), PosInTerm.getTopLevel(),
             false);
 
-        rApplist = goal.ruleAppIndex().getTacletAppAtAndBelow(TacletFilter.TRUE, pos, null);
+        rApplist = tacletAppsAtAndBelow(goal.ruleAppIndex(), pos);
 
         assertEquals(1, rApplist.size(), "Expected one rule application.");
         assertTrue(rApplist.head().complete(), "Rule App should be complete");
@@ -1186,8 +1179,7 @@ public class TestApplyTaclet {
             new PosInOccurrence(goal.sequent().succedent().getFirst(),
                 PosInTerm.getTopLevel(), false);
 
-        ImmutableList<TacletApp> rApplist =
-            goal.ruleAppIndex().getTacletAppAtAndBelow(TacletFilter.TRUE, pos, null);
+        ImmutableList<TacletApp> rApplist = tacletAppsAtAndBelow(goal.ruleAppIndex(), pos);
 
         ImmutableList<Goal> goals =
             applyTaclet(rApplist.head(), goal);
@@ -1199,7 +1191,7 @@ public class TestApplyTaclet {
         pos =
             new PosInOccurrence(goal.sequent().succedent().get(1), PosInTerm.getTopLevel(), false);
 
-        rApplist = goal.ruleAppIndex().getTacletAppAtAndBelow(TacletFilter.TRUE, pos, null);
+        rApplist = tacletAppsAtAndBelow(goal.ruleAppIndex(), pos);
 
         assertEquals(1, rApplist.size(), "Expected one rule application.");
         assertTrue(rApplist.head().complete(), "Rule App should be complete");
@@ -1248,8 +1240,7 @@ public class TestApplyTaclet {
             new PosInOccurrence(goal.sequent().antecedent().getFirst(),
                 PosInTerm.getTopLevel(), true);
 
-        ImmutableList<TacletApp> rApplist =
-            goal.ruleAppIndex().getTacletAppAtAndBelow(TacletFilter.TRUE, pos, null);
+        ImmutableList<TacletApp> rApplist = tacletAppsAtAndBelow(goal.ruleAppIndex(), pos);
 
         ImmutableList<Goal> goals =
             applyTaclet(rApplist.head(), goal);
@@ -1261,7 +1252,7 @@ public class TestApplyTaclet {
         pos =
             new PosInOccurrence(goal.sequent().antecedent().get(0), PosInTerm.getTopLevel(), true);
 
-        rApplist = goal.ruleAppIndex().getTacletAppAtAndBelow(TacletFilter.TRUE, pos, null);
+        rApplist = tacletAppsAtAndBelow(goal.ruleAppIndex(), pos);
 
         assertEquals(1, rApplist.size(), "Expected one rule application.");
         assertTrue(rApplist.head().complete(), "Rule App should be complete");
@@ -1311,8 +1302,7 @@ public class TestApplyTaclet {
             new PosInOccurrence(goal.sequent().antecedent().getFirst(),
                 PosInTerm.getTopLevel(), true);
 
-        ImmutableList<TacletApp> rApplist =
-            goal.ruleAppIndex().getTacletAppAtAndBelow(TacletFilter.TRUE, pos, null);
+        ImmutableList<TacletApp> rApplist = tacletAppsAtAndBelow(goal.ruleAppIndex(), pos);
 
         ImmutableList<Goal> goals =
             applyTaclet(rApplist.head(), goal);
@@ -1324,7 +1314,7 @@ public class TestApplyTaclet {
         pos =
             new PosInOccurrence(goal.sequent().antecedent().get(1), PosInTerm.getTopLevel(), true);
 
-        rApplist = goal.ruleAppIndex().getTacletAppAtAndBelow(TacletFilter.TRUE, pos, null);
+        rApplist = tacletAppsAtAndBelow(goal.ruleAppIndex(), pos);
 
         assertEquals(1, rApplist.size(), "Expected one rule application.");
         assertTrue(rApplist.head().complete(), "Rule App should be complete");

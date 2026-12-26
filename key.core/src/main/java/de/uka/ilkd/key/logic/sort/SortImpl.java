@@ -55,7 +55,7 @@ public class SortImpl extends AbstractSort {
                 result = result.add(JavaDLTheory.ANY);
                 ext = result;
             }
-            return ext;
+            return result;
         }
     }
 

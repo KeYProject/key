@@ -43,8 +43,7 @@ public class StatementBlock extends JavaStatement implements StatementContainer,
 
     private final int prefixLength;
 
-    @Nullable
-    private final MethodFrame innerMostMethodFrame;
+    private @Nullable MethodFrame innerMostMethodFrame;
     private final ImmutableList<TextualJMLConstruct> attachedJML;
 
     /**

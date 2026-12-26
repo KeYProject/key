@@ -130,8 +130,8 @@ public class EvaluateArgs extends ProgramTransformer {
 
         final MethodOrConstructorReference resMR;
         if (mr instanceof MethodReference) {
-            resMR = KeYJavaASTFactory.methodCall(newCalled, ((MethodReference) mr).getMethodName(),
-                newArgs);
+            resMR = new MethodReference(ImmutableList.asArray(newArgs),
+                ((MethodReference) mr).getMethodName(), newCalled);
         } else if (mr instanceof New) {
             resMR = KeYJavaASTFactory.newOperator(newCalled, ((New) mr).getTypeReference(),
                 newArgs);
@@ -140,8 +140,7 @@ public class EvaluateArgs extends ProgramTransformer {
         } else if (mr instanceof ThisConstructorReference) {
             resMR = KeYJavaASTFactory.thisConstructor(newArgs);
         } else {
-            assert false : "unexpected subclass of MethodOrConstructorReference";
-            resMR = null;
+            throw new AssertionError("unexpected subclass of MethodOrConstructorReference");
         }
 
         // an explicit constructor invocation this(...) or super(...) is no expression

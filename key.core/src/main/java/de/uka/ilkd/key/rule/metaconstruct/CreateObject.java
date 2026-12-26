@@ -47,7 +47,7 @@ public class CreateObject extends ProgramTransformer {
         final KeYJavaType kjt = Objects.requireNonNull(classReference.getKeYJavaType(),
             "no KeYJavaType for type reference " + classReference);
 
-        if (!(classReference.getKeYJavaType().getJavaType() instanceof ClassDeclaration)) {
+        if (!(kjt.getJavaType() instanceof ClassDeclaration)) {
             // no implementation available
             return new ProgramElement[] { pe };
         }

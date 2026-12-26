@@ -34,8 +34,7 @@ class DataRecordingStrategy extends JavaCardDLStrategy {
     final DataRecordingTestFile dataRecordingTestFile;
 
     DataRecordingStrategy(Proof proof, DataRecordingTestFile dataRecordingTestFile) {
-        super(proof, proof.getInitConfig().getSettings().getStrategySettings()
-                .getActiveStrategyProperties());
+        super(proof, strategyPropertiesOf(proof));
         this.dataRecordingTestFile = dataRecordingTestFile;
 
         File computeCostDataDir = dataRecordingTestFile.getProfileDirectories().computeCostDataDir;

@@ -109,7 +109,8 @@ public final class PruneProofAction extends MainWindowAction {
             @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
             public void autoModeStopped(ProofEvent e) {
                 getMediator().addKeYSelectionListener(selListener);
-                selListener.selectedNodeChanged(null);
+                selListener.selectedNodeChanged(
+                    new KeYSelectionEvent<>(getMediator().getSelectionModel()));
             }
         });
         selListener.selectedNodeChanged(new KeYSelectionEvent<>(getMediator().getSelectionModel()));
@@ -117,6 +118,10 @@ public final class PruneProofAction extends MainWindowAction {
 
     @Override
     public void actionPerformed(ActionEvent e) {
-        getMediator().setBack(getMediator().getSelectedNode());
+        Node selectedNode = getMediator().getSelectedNode();
+        if (selectedNode == null) {
+            throw new NullPointerException("No node selected to prune.");
+        }
+        getMediator().setBack(selectedNode);
     }
 }

@@ -299,7 +299,7 @@ public final class ProblemInitializer {
             Collection<Path> classes = getClasses(javaPath);
             if (envInput.isIgnoreOtherJavaFiles()) {
                 Path file = envInput.getJavaFile();
-                if (classes.contains(file)) {
+                if (file != null && classes.contains(file)) {
                     String name = file.getFileName().toString();
                     Path specification = file.resolveSibling(
                         name.substring(0, name.length() - ".java".length()) + ".jml");

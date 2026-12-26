@@ -129,8 +129,8 @@ public class AppliedRuleAppsNameCache {
                 // If this is an inner node, we hope we will never revisit it, remove it from
                 // the
                 // cache
-                if (node.parent().childrenCount() <= 1) {
-                    cache.remove(node.parent());
+                if (par.childrenCount() <= 1) {
+                    cache.remove(par);
                 }
             } else {
                 // Check all earlier rule applications

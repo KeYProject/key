@@ -82,13 +82,14 @@ public final class LocSetLDT extends LDT {
                 "LocSetLDT: sort 'Field' not found")))));
     }
 
-    private Function getInstantiatedFunction(String name, Services services,
-            ImmutableList<GenericArgument> args) {
+    private Function getInstantiatedFunction(@UnderInitialization LocSetLDT this, String name,
+            Services services, ImmutableList<GenericArgument> args) {
         return ParametricFunctionInstance.get(addParametricFunction(services, name), args,
             services);
     }
 
-    private Function getInstantiatedFunction(String name, Services services) {
+    private Function getInstantiatedFunction(@UnderInitialization LocSetLDT this, String name,
+            Services services) {
         return getInstantiatedFunction(
             name,
             services,

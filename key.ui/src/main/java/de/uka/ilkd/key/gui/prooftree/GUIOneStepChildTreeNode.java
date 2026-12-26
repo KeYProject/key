@@ -32,15 +32,38 @@ public class GUIOneStepChildTreeNode extends GUIAbstractTreeNode {
 
     public GUIOneStepChildTreeNode(GUIProofTreeModel tree, GUIAbstractTreeNode parent,
             RuleApp app, int formulaNr) {
-        super(tree, parent.getNode());
+        super(tree, requireNode(parent));
         this.parent = parent;
         this.app = app;
         this.formulaNr = formulaNr;
     }
 
+    /**
+     * @return the proof node wrapped by {@code parent}; the original code dereferences it
+     *         directly, so a missing node is a null-pointer failure.
+     */
+    private static Node requireNode(GUIAbstractTreeNode parent) {
+        Node node = parent.getNode();
+        if (node == null) {
+            // a tree node always wraps a proof node; the original code dereferences it
+            throw new NullPointerException("No proof node available.");
+        }
+        return node;
+    }
+
+    /**
+     * Returns the child of this node at {@code childIndex}.
+     *
+     * <p>
+     * The JDK declares a non-null return, although this node is a leaf and reports {@code null}
+     * for every index; the swing tree never queries children of a leaf, so the {@code null} is
+     * never observed, suppressed with a scoped key.
+     */
+    @SuppressWarnings({ "NullAway", "nullness:return.type.incompatible" })
     @Override
     public TreeNode getChildAt(int childIndex) {
-        return null;
+        // this node is a leaf, so the swing model never queries a child of it
+        return (TreeNode) null;
     }
 
     @Override
@@ -83,9 +106,18 @@ public class GUIOneStepChildTreeNode extends GUIAbstractTreeNode {
 
     @Override
     public @NonNull String getSearchString() {
-        Services services = parent.getNode().proof().getServices();
-        String prettySubTerm =
-            LogicPrinter.quickPrintTerm((JTerm) app.posInOccurrence().subTerm(), services);
+        Node node = parent.getNode();
+        if (node == null) {
+            // a tree node always wraps a proof node; the original code dereferences it
+            throw new NullPointerException("No proof node available.");
+        }
+        Services services = node.proof().getServices();
+        PosInOccurrence pio = app.posInOccurrence();
+        if (pio == null) {
+            // a rule app of a one-step-simplification step always carries its position
+            throw new NullPointerException("No position in occurrence available.");
+        }
+        String prettySubTerm = LogicPrinter.quickPrintTerm((JTerm) pio.subTerm(), services);
         return app.rule().name() + " ON " + prettySubTerm;
     }
 }

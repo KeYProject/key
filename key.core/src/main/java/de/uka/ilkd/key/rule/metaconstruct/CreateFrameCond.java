@@ -104,9 +104,9 @@ public final class CreateFrameCond extends AbstractTermTransformer {
 
             if (tb.strictlyNothing().equalsModProperty(modifiable,
                 IRRELEVANT_TERM_LABELS_PROPERTY)) {
-                fc = tb.frameStrictlyEmpty(tb.var(heap), heapToBeforeLoopMap.get(heap));
+                fc = tb.frameStrictlyEmpty(tb.var(heap), beforeLoopMap);
             } else {
-                fc = tb.frame(tb.var(heap), heapToBeforeLoopMap.get(heap), modifiable);
+                fc = tb.frame(tb.var(heap), beforeLoopMap, modifiable);
             }
 
             frameCondition = frameCondition == null ? fc : tb.and(frameCondition, fc);
@@ -155,7 +155,6 @@ public final class CreateFrameCond extends AbstractTermTransformer {
 
     private static void put(Map<LocationVariable, Map<JTerm, JTerm>> map, LocationVariable key,
             JTerm t1, JTerm t2) {
-        map.computeIfAbsent(key, k -> new LinkedHashMap<>());
-        map.get(key).put(t1, t2);
+        map.computeIfAbsent(key, k -> new LinkedHashMap<>()).put(t1, t2);
     }
 }

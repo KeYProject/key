@@ -828,10 +828,12 @@ public class TermLabelManager {
             Set<TermLabel> newLabels, TermLabel label) {
         TermLabelPolicy policy = policies.get(label.name());
         if (policy != null) {
-            label = policy.keepLabel(state, services, applicationPosInOccurrence, applicationTerm,
-                rule, goal, hint, tacletTerm, newTerm, label);
-            if (label != null) {
-                newLabels.add(label);
+            @Nullable
+            TermLabel newLabel =
+                policy.keepLabel(state, services, applicationPosInOccurrence, applicationTerm,
+                    rule, goal, hint, tacletTerm, newTerm, label);
+            if (newLabel != null) {
+                newLabels.add(newLabel);
             }
         }
     }
@@ -1106,12 +1108,12 @@ public class TermLabelManager {
             refactorApplicationTerm(state, services, applicationPosInOccurrence, oldTerm,
                 rule, goal, hint, tacletTerm, refactorings, services.getTermFactory());
         if (newTerm != null && !newTerm.equals(oldTerm)) {
-            return replaceTerm(state, applicationPosInOccurrence, newTerm,
+            return replaceTerm(state, pio, newTerm,
                 services.getTermFactory(),
                 refactorings.childAndGrandchildRefactoringsAndParents(), services,
                 applicationPosInOccurrence, oldTerm, rule, goal, hint, tacletTerm);
         } else if (!refactorings.childAndGrandchildRefactoringsAndParents().isEmpty()) {
-            return replaceTerm(state, applicationPosInOccurrence, oldTerm,
+            return replaceTerm(state, pio, oldTerm,
                 services.getTermFactory(),
                 refactorings.childAndGrandchildRefactoringsAndParents(), services,
                 applicationPosInOccurrence, oldTerm, rule, goal, hint, tacletTerm);
@@ -1263,8 +1265,8 @@ public class TermLabelManager {
                 "refactoring the application term requires the goal");
             JTerm root = replaceTerm(state, pio, newApplicationTerm, tf,
                 refactorings.childAndGrandchildRefactoringsAndParents(), services,
-                applicationPosInOccurrence, newApplicationTerm, rule, goal, hint, tacletTerm);
-            goal.changeFormula(new SequentFormula(root), applicationPosInOccurrence.topLevel());
+                pio, newApplicationTerm, rule, refactoredGoal, hint, tacletTerm);
+            refactoredGoal.changeFormula(new SequentFormula(root), pio.topLevel());
         } else if (!refactorings.childAndGrandchildRefactoringsAndParents().isEmpty()) {
             final PosInOccurrence pio = Objects.requireNonNull(applicationPosInOccurrence,
                 "refactoring the goal requires the application position");
@@ -1360,10 +1362,10 @@ public class TermLabelManager {
                 "refactoring the sequent requires the goal");
             Sequent sequent = refactoredGoal.sequent();
             refactorSemisequent(state, services, applicationPosInOccurrence, applicationTerm, rule,
-                goal, hint, tacletTerm, sequent.antecedent(), true,
+                refactoredGoal, hint, tacletTerm, sequent.antecedent(), true,
                 refactorings.sequentRefactorings());
             refactorSemisequent(state, services, applicationPosInOccurrence, applicationTerm, rule,
-                goal, hint, tacletTerm, sequent.succedent(), false,
+                refactoredGoal, hint, tacletTerm, sequent.succedent(), false,
                 refactorings.sequentRefactorings());
         }
     }

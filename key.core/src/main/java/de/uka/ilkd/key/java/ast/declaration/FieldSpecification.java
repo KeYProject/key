@@ -198,8 +198,10 @@ public class FieldSpecification extends VariableSpecification implements Field {
             return false;
         FieldSpecification other = (FieldSpecification) o;
         if (programVariable instanceof ProgramVariable thisPV) {
-            if (!(other.programVariable instanceof ProgramVariable otherPV) ||
-                    !thisPV.getContainerType().equals(otherPV.getContainerType())) {
+            if (!(other.programVariable instanceof ProgramVariable otherPV)) {
+                return false;
+            }
+            if (!Objects.equals(thisPV.getContainerType(), otherPV.getContainerType())) {
                 return false;
             }
         }

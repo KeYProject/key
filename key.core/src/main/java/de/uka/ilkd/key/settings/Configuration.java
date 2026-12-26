@@ -578,7 +578,7 @@ public class Configuration {
             for (Iterator<? extends Map.Entry<?, ?>> iterator =
                 value.entrySet().iterator(); iterator.hasNext();) {
                 Map.Entry<?, ?> entry = iterator.next();
-                String k = entry.getKey().toString();
+                String k = String.valueOf(entry.getKey());
                 Object v = entry.getValue();
                 printKeyValue(k, v);
                 if (iterator.hasNext()) {

@@ -495,36 +495,20 @@ public class TestTermParser extends AbstractTestTermParser {
 
     @Test
     public void testIfThenElse() throws Exception {
-        JTerm t = null, t2 = null;
-
-        String s1 = "\\if (3=4) \\then (1) \\else (2)";
-        try {
-            t = parseTerm(s1);
-        } catch (Exception e) {
-            fail();
-        }
+        JTerm t = parseTerm("\\if (3=4) \\then (1) \\else (2)");
         assertTrue(
             t.op() == IfThenElse.IF_THEN_ELSE && t.sub(0).equals(parseTerm("3=4"))
                     && t.sub(1).equals(parseTerm("1")) && t.sub(2).equals(parseTerm("2")),
             "Failed parsing integer if-then-else term");
 
-        String s2 = "\\if (3=4 & 1=1) \\then (\\if (3=4) \\then (1) \\else (2)) \\else (2)";
-        try {
-            t2 = parseTerm(s2);
-        } catch (Exception e) {
-            fail();
-        }
+        JTerm t2 = parseTerm(
+            "\\if (3=4 & 1=1) \\then (\\if (3=4) \\then (1) \\else (2)) \\else (2)");
         assertTrue(
             t2.op() == IfThenElse.IF_THEN_ELSE && t2.sub(0).equals(parseTerm("3=4 & 1=1"))
                     && t2.sub(1).equals(t) && t2.sub(2).equals(parseTerm("2")),
             "Failed parsing nested integer if-then-else term");
 
-        String s3 = "\\if (3=4) \\then (1=2) \\else (2=3)";
-        try {
-            t = parseTerm(s3);
-        } catch (Exception e) {
-            fail();
-        }
+        t = parseTerm("\\if (3=4) \\then (1=2) \\else (2=3)");
         assertTrue(
             t.op() == IfThenElse.IF_THEN_ELSE && t.sub(0).equals(parseTerm("3=4"))
                     && t.sub(1).equals(parseTerm("1=2")) && t.sub(2).equals(parseTerm("2=3")),

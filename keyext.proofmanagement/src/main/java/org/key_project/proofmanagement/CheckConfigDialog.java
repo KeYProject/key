@@ -246,7 +246,11 @@ class CheckConfigDialog extends JDialog {
             KeYFileChooser fc = KeYFileChooser.getFileChooser("Choose file");
             fc.setFileFilter(KeYFileChooser.PROOF_BUNDLE_FILTER);
             if (fc.showOpenDialog(CheckConfigDialog.this) == JFileChooser.APPROVE_OPTION) {
-                bundleFileField.setText(fc.getSelectedFile().toString());
+                var selectedFile = fc.getSelectedFile();
+                if (selectedFile == null) {
+                    throw new NullPointerException("No bundle file selected.");
+                }
+                bundleFileField.setText(selectedFile.toString());
                 runButton.setEnabled(true);
             }
         });
@@ -282,7 +286,11 @@ class CheckConfigDialog extends JDialog {
             fc.setFileFilter(KeYFileChooser.PROOF_MANAGEMENT_REPORT_FILTER);
             fc.setFileSelectionMode(JFileChooser.FILES_AND_DIRECTORIES);
             if (fc.showOpenDialog(CheckConfigDialog.this) == JFileChooser.APPROVE_OPTION) {
-                reportFileField.setText(fc.getSelectedFile().toString());
+                var selectedFile = fc.getSelectedFile();
+                if (selectedFile == null) {
+                    throw new NullPointerException("No report location selected.");
+                }
+                reportFileField.setText(selectedFile.toString());
             }
         });
         chooseReportLocationButton.setPreferredSize(buttonDim);

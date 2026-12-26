@@ -52,7 +52,7 @@ public final class WhileInvariantTransformer {
     private final SchemaVariable innerLabel = SchemaVariableFactory
             .createProgramSV(new ProgramElementName("inner_label"), ProgramSVSort.LABEL, false);
     /** list of the labels */
-    private ImmutableList<SchemaVariable> instantiations = null;
+    private ImmutableList<SchemaVariable> instantiations;
 
     /**
      * list of breaks that lead to abrupt termination of the loop to be transformed. Is initialised
@@ -315,8 +315,7 @@ public final class WhileInvariantTransformer {
      */
     public ImmutableList<SchemaVariable> neededInstantiations(ProgramElement originalLoop,
             SVInstantiations svInst) {
-        WhileInvariantTransformation w = new WhileInvariantTransformation(originalLoop, svInst,
-            javaInfo == null ? null : javaInfo.getServices());
+        WhileInvariantTransformation w = checkMode(originalLoop, svInst);
         w.start();
         instantiations = ImmutableList.nil();
         if (w.innerLabelNeeded()) {

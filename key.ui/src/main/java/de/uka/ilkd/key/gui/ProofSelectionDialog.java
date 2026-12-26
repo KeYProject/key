@@ -189,8 +189,13 @@ public final class ProofSelectionDialog extends JDialog {
         if (m.matches() && m.groupCount() == 5) {
             String className = m.group(1);
             String method = m.group(3);
-            String type = m.group(4).toLowerCase();
+            String type = m.group(4);
             String num = m.group(5);
+            if (type == null) {
+                // the pattern matched, hence its (non-optional) groups are present
+                throw new NullPointerException("No match for the proof-name pattern.");
+            }
+            type = type.toLowerCase();
 
             // type is either "normal", "exceptional", or empty
             if (type.contains("normal")) {

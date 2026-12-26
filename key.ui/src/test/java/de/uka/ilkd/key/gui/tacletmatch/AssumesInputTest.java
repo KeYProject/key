@@ -168,9 +168,13 @@ public class AssumesInputTest {
         Location loc = new Location(null, Position.newOneBased(2, 5));
         AssumesInput.SyntaxError err = AssumesInput.extract(new LocatedException("oops", loc));
         assertEquals("oops", err.message());
-        assertNotNull(err.position());
-        assertEquals(2, err.position().line());
-        assertEquals(5, err.position().column());
+        Position pos = err.position();
+        if (pos == null) {
+            // the located exception declares a hasLocation position
+            throw new AssertionError("expected a position, got none");
+        }
+        assertEquals(2, pos.line());
+        assertEquals(5, pos.column());
     }
 
     @Test

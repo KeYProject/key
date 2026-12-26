@@ -389,7 +389,7 @@ public final class StrategyProperties extends Properties {
         if (o == null) {
             o = (String) DEFAULT_MAP.get(key);
             // remove this line if always satisfied. add another assignment if not.
-            assert o.equals(getUniqueString(o));
+            assert o != null && o.equals(getUniqueString(o));
         }
         return Objects.requireNonNull(o,
             "no default value registered for strategy property " + key);

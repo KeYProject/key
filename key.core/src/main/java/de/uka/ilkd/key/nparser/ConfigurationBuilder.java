@@ -114,8 +114,8 @@ class ConfigurationBuilder extends JavaKeYParserBaseVisitor<Object> {
     }
 
     @Override
-    public List<Object> visitList(JavaKeYParser.ListContext ctx) {
-        var seq = new ArrayList<>(ctx.children.size());
+    public List<@Nullable Object> visitList(JavaKeYParser.ListContext ctx) {
+        var seq = new ArrayList<@Nullable Object>(ctx.children.size());
         for (JavaKeYParser.CvalueContext context : ctx.cvalue()) {
             seq.add(context.accept(this));
         }

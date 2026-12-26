@@ -147,10 +147,13 @@ public class ParallelProverDeterminismTest {
     /** Structural, name-independent position: antec/succ + path in the focus term. */
     private static String position(Node n) {
         final RuleApp app = n.getAppliedRuleApp();
-        if (app == null || app.posInOccurrence() == null) {
+        if (app == null) {
             return "-";
         }
         final PosInOccurrence pio = app.posInOccurrence();
+        if (pio == null) {
+            return "-";
+        }
         return (pio.isInAntec() ? "antec " : "succ ") + pio.posInTerm();
     }
 

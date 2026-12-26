@@ -122,9 +122,9 @@ public class ProofScriptEngine {
 
             try {
                 final Node firstNode = stateMap.getFirstOpenAutomaticGoal().node();
-                if (stateMap.getObserver() != null && stateMap.isEchoOn()) {
-                    stateMap.getObserver()
-                            .accept(new ExecuteInfo(cmd, start, firstNode.serialNr()));
+                final Consumer<ProofScriptEngine.Message> observer = stateMap.getObserver();
+                if (observer != null && stateMap.isEchoOn()) {
+                    observer.accept(new ExecuteInfo(cmd, start, firstNode.serialNr()));
                 }
 
                 ProofScriptCommand command = COMMANDS.get(name);
@@ -134,7 +134,7 @@ public class ProofScriptEngine {
 
                 if (stateMap.isEchoOn()) {
                     LOGGER.debug("[{}] goal: {}, source line: {}, command: {}", ++cnt,
-                        firstNode.serialNr(), ast.location(), cmd);
+                        firstNode.serialNr(), String.valueOf(ast.location()), cmd);
                 }
                 command.execute(uiControl, ast, stateMap);
                 firstNode.getNodeInfo().setScriptRuleApplication(true);
@@ -156,7 +156,7 @@ public class ProofScriptEngine {
                     LOGGER.info(
                         "Proof already closed at command \"{}\" at line {}, terminating",
                         ast.commandName(),
-                        ast.location());
+                        String.valueOf(ast.location()));
                     break;
                 }
             } catch (Exception e) {

@@ -70,7 +70,9 @@ public class ProofIndependentSettings {
     private final FeatureSettings featureSettings = new FeatureSettings();
     private final StrategyPresetsSettings strategyPresetsSettings = new StrategyPresetsSettings();
 
-    private File filename;
+    // always overwritten before any use (in the ProofIndependentSettings(File)
+    // constructor or the static initializer), so the default value is never observed
+    private File filename = new File("");
 
     /**
      * Whether the stored settings are neither read nor written.
@@ -173,9 +175,10 @@ public class ProofIndependentSettings {
                 lastReadProperties = properties;
             }
         } else {
-            this.lastReadConfiguration = Configuration.load(file.toPath());
+            Configuration config = Configuration.load(file.toPath());
+            this.lastReadConfiguration = config;
             for (Settings settings : settings) {
-                settings.readSettings(lastReadConfiguration);
+                settings.readSettings(config);
             }
         }
     }

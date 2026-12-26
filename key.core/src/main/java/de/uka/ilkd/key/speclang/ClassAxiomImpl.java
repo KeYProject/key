@@ -63,7 +63,11 @@ public final class ClassAxiomImpl extends ClassAxiom {
         this.originalSelfVar = selfVar;
         final OpCollector oc = new OpCollector();
         originalRep.execPostOrder(oc);
-        this.isStatic = !oc.contains(originalSelfVar);
+        @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+        // contains() delegates to HashSet.contains(), which is null-tolerant: static axioms have
+        // no self variable
+        final boolean containsSelf = oc.contains(originalSelfVar);
+        this.isStatic = !containsSelf;
     }
 
 

@@ -67,7 +67,8 @@ public class LexPathOrderingPropertyTest {
         final List<JTerm> terms = new ArrayList<>();
         terms.add(t(tf, k1)); // constant named k
         terms.add(t(tf, k2));
-        for (JTerm x : new JTerm[] { ta, tb }) {
+        final JTerm[] shared = { ta, tb };
+        for (JTerm x : shared) {
             terms.add(t(tf, q1, x));
             terms.add(t(tf, q2, x));
             // commutation swaps under same-named binaries

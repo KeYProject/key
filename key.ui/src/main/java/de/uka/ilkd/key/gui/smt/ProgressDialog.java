@@ -303,8 +303,11 @@ class ProgressTable extends JTable {
                 Dimension dim = new Dimension();
                 infoButton.setMargin(new Insets(0, 0, 0, 0));
 
-                dim.height = this.getFontMetrics(this.getFont()).getHeight() + 2;
-                dim.width = dim.height * 3;
+                Font font = this.getFont();
+                if (font != null) {
+                    dim.height = this.getFontMetrics(font).getHeight() + 2;
+                    dim.width = dim.height * 3;
+                }
 
                 infoButton.setMinimumSize(dim);
                 infoButton.setPreferredSize(dim);
@@ -367,7 +370,9 @@ class ProgressTable extends JTable {
 
         @Override
         public Object getCellEditorValue() {
-            return null;
+            // this editor never produces a value; returning null would violate the
+            // CellEditor contract
+            return "";
         }
 
     }

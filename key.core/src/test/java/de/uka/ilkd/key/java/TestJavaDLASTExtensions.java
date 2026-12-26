@@ -48,7 +48,7 @@ public class TestJavaDLASTExtensions {
             "the BuildingException must carry a message");
         Assertions.assertTrue(message.contains("Cannot resolve"),
             "the message should expose the unresolved symbol in user-facing wording, but was: "
-                + ExceptionTools.getMessage(ex));
+                + message);
         boolean hasUnsolvedCause = false;
         for (Throwable c = ex; c != null; c = c.getCause()) {
             if (c instanceof UnsolvedSymbolException) {

@@ -57,7 +57,7 @@ public class JmlScriptTest {
             System.out.println(params.settings);
             if (params.settings != null && !params.settings.isEmpty()) {
                 for (Map.Entry<String, String> entry : params.settings.entrySet()) {
-                    env.getLoadedProof().getSettings().getStrategySettings()
+                    proof.getSettings().getStrategySettings()
                             .getActiveStrategyProperties()
                             .setProperty(entry.getKey(), entry.getValue());
                 }
@@ -66,25 +66,25 @@ public class JmlScriptTest {
             var macro = new ScriptAwareMacro();
             macro.applyTo(
                 env.getUi(),
-                env.getLoadedProof(),
-                env.getLoadedProof().openGoals(),
+                proof,
+                proof.openGoals(),
                 null,
                 env.getUi().getProofControl().getDefaultProverTaskListener());
 
             if (SAVE_PROOF) {
                 String filename = tmpDir.resolve("saved.proof").toString();
                 ProofSaver saver =
-                    new ProofSaver(env.getLoadedProof(), filename, KeYConstants.INTERNAL_VERSION);
+                    new ProofSaver(proof, filename, KeYConstants.INTERNAL_VERSION);
                 saver.save();
                 LOGGER.info("Saved proof to {}", filename);
             }
 
-            System.out.println(env.getLoadedProof());
+            System.out.println(proof);
 
             if (params.shouldClose) {
-                Assertions.assertTrue(env.getLoadedProof().closed(), "Proof did not close.");
+                Assertions.assertTrue(proof.closed(), "Proof did not close.");
             } else {
-                Assertions.assertFalse(env.getLoadedProof().closed(), "Proof closes unexpectedly.");
+                Assertions.assertFalse(proof.closed(), "Proof closes unexpectedly.");
             }
         } finally {
             // Uncomment the following line to delete the temporary directory after the test

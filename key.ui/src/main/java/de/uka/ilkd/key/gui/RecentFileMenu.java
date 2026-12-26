@@ -82,13 +82,32 @@ public class RecentFileMenu {
         menu.setIcon(IconFactory.recentFiles(16));
     }
 
+    /**
+     * Returns the owning main window.
+     *
+     * @return the main window this menu belongs to
+     * @throws NullPointerException if the menu was constructed without a window (unit tests); a
+     *         load action is only reachable from a real window, so this guard mirrors the previous
+     *         implicit NPE on such an invocation
+     */
+    private MainWindow requireMainWindow() {
+        if (mainWindow == null) {
+            throw new NullPointerException("No main window for the recent-file action.");
+        }
+        return mainWindow;
+    }
+
     /// Loads entries from the current default configuration folder.
     /// @see PathConfig.KeyPaths#recentFileStorage
     public void loadEntries() {
-        if (Files.exists(PathConfig.currentPaths.recentFileStorage)) {
-            loadFrom(PathConfig.currentPaths.recentFileStorage);
+        KeyPaths current = PathConfig.currentPaths;
+        if (current != null && Files.exists(current.recentFileStorage)) {
+            loadFrom(current.recentFileStorage);
         } else {
-            loadFrom(PathConfig.previousPaths.recentFileStorage);
+            KeyPaths previous = PathConfig.previousPaths;
+            if (previous != null) {
+                loadFrom(previous.recentFileStorage);
+            }
         }
     }
 
@@ -245,7 +264,7 @@ public class RecentFileMenu {
             actions.add(action);
         }
 
-        var seq = map.keySet().stream().toList();
+        var seq = map.keySet().stream().map(Object::toString).toList();
         var names = ShortUniqueFileNames.makeUniqueNames(seq);
         for (int i = 0; i < seq.size(); i++) {
             map.put(seq.get(i), names[i].getName());
@@ -281,7 +300,12 @@ public class RecentFileMenu {
     }
 
     public void save() {
-        store(PathConfig.currentPaths.recentFileStorage);
+        KeyPaths current = PathConfig.currentPaths;
+        if (current == null) {
+            // the path configuration is always initialized before the recent files are stored
+            throw new NullPointerException("No current path configuration available.");
+        }
+        store(current.recentFileStorage);
     }
 
     public List<RecentFileEntry> getEntries() {
@@ -296,15 +320,18 @@ public class RecentFileMenu {
      * @return the existing, unique directories of the recent files
      */
     public List<File> getRecentFolders() {
-        return recentFiles.stream()
-                .map(entry -> {
-                    File file = new File(entry.getAbsolutePath());
-                    return file.isDirectory() ? file : file.getParentFile();
-                })
-                .filter(Objects::nonNull)
-                .filter(File::isDirectory)
-                .distinct()
-                .toList();
+        List<File> result = new ArrayList<>();
+        for (RecentFileEntry entry : recentFiles) {
+            File file = new File(entry.getAbsolutePath());
+            if (!file.isDirectory()) {
+                // a relative entry has no parent directory; main skipped those entries
+                file = file.getParentFile();
+            }
+            if (file != null && file.isDirectory() && !result.contains(file)) {
+                result.add(file);
+            }
+        }
+        return result;
     }
 
     public class RecentFileEntry {
@@ -332,10 +359,23 @@ public class RecentFileMenu {
         }
 
         public RecentFileEntry(Configuration options) {
-            this(Objects.requireNonNull(options.getString(KEY_PATH)),
+            this(requirePath(options),
                 options.getString(KEY_PROFILE),
                 options.getBool(KEY_LOAD_SINGLE_JAVA, false),
                 options.getTable(KEY_OPTIONS));
+        }
+
+        /**
+         * @param options the stored configuration of the entry
+         * @return the stored path of the entry
+         */
+        private static String requirePath(Configuration options) {
+            String path = options.getString(KEY_PATH);
+            if (path == null) {
+                // a stored recent-file entry always carries a path
+                throw new NullPointerException("No recent-file path available.");
+            }
+            return path;
         }
 
         public Configuration asConfiguration() {
@@ -419,7 +459,7 @@ public class RecentFileMenu {
                 if (proofPath == null) {
                     // canceled by user!
                 } else {
-                    mainWindow.loadProofFromBundle(file, proofPath);
+                    requireMainWindow().loadProofFromBundle(file, proofPath);
                 }
             } else {
                 String profileName = fileEntry.profile;
@@ -443,7 +483,7 @@ public class RecentFileMenu {
                 var profile = selectedProfile.orElse(null);
                 var additionalProfileOptions = fileEntry.additionalOption;
 
-                mainWindow.loadProblem(file, pl -> {
+                requireMainWindow().loadProblem(file, pl -> {
                     if (profile != null) {
                         pl.setProfileOfNewProofs(profile);
                         pl.setAdditionalProfileOptions(additionalProfileOptions);

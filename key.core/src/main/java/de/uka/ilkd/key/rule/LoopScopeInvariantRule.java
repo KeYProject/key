@@ -425,7 +425,7 @@ public class LoopScopeInvariantRule extends AbstractLoopInvariantRule {
 
         ImmutableList<ProgramPrefix> prefixElems =
             ((StatementBlock) TermBuilder
-                    .goBelowUpdates((JTerm) ruleApp.posInOccurrence().subTerm())
+                    .goBelowUpdates((JTerm) pio.subTerm())
                     .javaBlock().program()).getPrefixElements();
 
         if (prefixElems.size() > 0

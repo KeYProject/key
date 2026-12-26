@@ -178,7 +178,7 @@ public class TestGenericSortInstantiations {
             H3 = new GenericSort(new Name("H3"), emptySortSet.add(A3).add(H1), emptySortSet);
             H4 = new GenericSort(new Name("H4"), emptySortSet.add(H3), emptySortSet);
         } catch (GenericSupersortException e) {
-            fail(e.getMessage());
+            throw new IllegalStateException("cannot create the generic sorts", e);
         }
     }
 

@@ -62,7 +62,10 @@ public class MaxRuleAppSlider extends JSlider {
                     val >= 10000 ? val >= 1000000 ? (val / 1000000) + "M" : (val / 1000) + "k"
                             : +val);
             JLabel l = new JLabel(sval);
-            l.setFont(l.getFont().deriveFont(9F));
+            Font labelFont = l.getFont();
+            if (labelFont != null) {
+                l.setFont(labelFont.deriveFont(9F));
+            }
             labelTable.put(n * 9, l);
         }
 
@@ -80,9 +83,12 @@ public class MaxRuleAppSlider extends JSlider {
                 return;
             }
             int val = getPos();
-            MaxRuleAppSlider.this.mediator.setMaxAutomaticSteps(val);
-            setTitle(val);
-            updateAllSliders();
+            KeYMediator boundMediator = MaxRuleAppSlider.this.mediator;
+            if (boundMediator != null) {
+                boundMediator.setMaxAutomaticSteps(val);
+                setTitle(val);
+                updateAllSliders();
+            }
         });
 
         setTitle(0);

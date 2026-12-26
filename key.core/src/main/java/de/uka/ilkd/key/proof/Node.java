@@ -644,8 +644,9 @@ public class Node implements Iterable<Node> {
                 return cachedName;
             }
 
-            if (nodeInfo.getFirstStatementString() != null) {
-                return nodeInfo.getFirstStatementString();
+            String firstStatement = nodeInfo.getFirstStatementString();
+            if (firstStatement != null) {
+                return firstStatement;
             }
 
             cachedName = rap.displayName();
@@ -669,7 +670,7 @@ public class Node implements Iterable<Node> {
             if (!par.children.contains(this)) {
                 return false;
             }
-            if (parent.proof() != proof()) {
+            if (par.proof() != proof()) {
                 return false;
             }
         }

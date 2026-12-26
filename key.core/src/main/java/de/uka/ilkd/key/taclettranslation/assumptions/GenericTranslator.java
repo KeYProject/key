@@ -96,9 +96,8 @@ class GenericTranslator {
         JTerm[] subTerms = new JTerm[term.arity()];
         ImmutableList<QuantifiableVariable> variables = term.boundVars();
         for (int i = 0; i < term.arity(); i++) {
-            subTerms[i] = instantiateGeneric(term.sub(i), generic, instantiation, t);
-
-            if (subTerms[i] == null) {
+            JTerm subTerm = instantiateGeneric(term.sub(i), generic, instantiation, t);
+            if (subTerm == null) {
                 return null;
             }
 

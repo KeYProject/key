@@ -840,7 +840,9 @@ public class SpecificationRepository {
             addClassAxiom(new PartialInvAxiom(inv, true, services));
         }
         // inherit non-private, non-static invariants
-        if (!inv.isStatic() && ModifierKind.allowsInheritance(inv.getVisibility())) {
+        if (!inv.isStatic()
+                && ModifierKind.allowsInheritance(Objects.requireNonNullElse(inv.getVisibility(),
+                    ModifierKind.JML_PACKAGE))) {
             final ImmutableList<KeYJavaType> subs = services.getJavaInfo().getAllSubtypes(kjt);
             for (KeYJavaType sub : subs) {
                 ClassInvariant subInv = inv.setKJT(sub);
@@ -868,7 +870,9 @@ public class SpecificationRepository {
         for (KeYJavaType kjt : initiallyClauses.keySet()) {
             for (InitiallyClause inv : initiallyClauses.get(kjt)) {
                 createContractsFromInitiallyClause(inv, kjt);
-                if (ModifierKind.allowsInheritance(inv.getVisibility())) {
+                // null visibility (default) must not be inherited
+                if (ModifierKind.allowsInheritance(Objects.requireNonNullElse(inv.getVisibility(),
+                    ModifierKind.JML_PACKAGE))) {
                     final ImmutableList<KeYJavaType> subs =
                         services.getJavaInfo().getAllSubtypes(kjt);
                     for (KeYJavaType sub : subs) {
@@ -949,7 +953,7 @@ public class SpecificationRepository {
 
                     if (inv.isStatic()) {
                         if (!inv.isFree()) {
-                            staticInvDef = tb.and(staticInvDef, inv.getInv(null, services));
+                            staticInvDef = tb.and(staticInvDef, inv.getInv(selfVar, services));
                         } else {
                             freeStaticInvDef =
                                 tb.and(freeStaticInvDef, inv.getInv(selfVar, services));
@@ -973,7 +977,7 @@ public class SpecificationRepository {
                 final ClassAxiom invRepresentsAxiom =
                     new RepresentsAxiom("Class invariant axiom for " + kjt.getFullName(), invSymbol,
                         kjt, ModifierKind.PRIVATE, null, invDef, selfVar,
-                        ImmutableList.nil(), null);
+                        ImmutableList.nil(), new LinkedHashMap<>());
                 result = result.add(invRepresentsAxiom);
 
                 final ClassAxiom staticInvRepresentsAxiom = new RepresentsAxiom(
@@ -992,7 +996,7 @@ public class SpecificationRepository {
                     "Free static class invariant axiom for " + kjt.getFullName(),
                     freeStaticInvSymbol, kjt, ModifierKind.PRIVATE, null, freeStaticInvDef,
                     null,
-                    ImmutableList.nil(), null);
+                    ImmutableList.nil(), new LinkedHashMap<>());
                 result = result.add(staticFreeInvRepresentsAxiom);
 
             }
@@ -1161,7 +1165,8 @@ public class SpecificationRepository {
                 axioms.put(kjt, currentAxioms.add(ax));
             }
             // inherit represents clauses to subclasses and conjoin together
-            if (ModifierKind.allowsInheritance(ax.getVisibility())) {
+            if (ModifierKind.allowsInheritance(
+                Objects.requireNonNullElse(ax.getVisibility(), ModifierKind.JML_PACKAGE))) {
                 final ImmutableList<KeYJavaType> subs = services.getJavaInfo().getAllSubtypes(kjt);
                 for (KeYJavaType sub : subs) {
                     RepresentsAxiom subAx = ((RepresentsAxiom) ax).setKJT(sub);
@@ -1802,7 +1807,10 @@ public class SpecificationRepository {
             }
             replacementMap.replaceRemembranceLocalVariables(vars().atPreVars, vars().atPres,
                 services);
-            replacementMap.replaceRemembranceLocalVariables(vars().atBeforeVars, vars().atBefores,
+            replacementMap.replaceRemembranceLocalVariables(
+                Objects.requireNonNullElse(vars().atBeforeVars, Map.of()),
+                Objects.requireNonNullElse(vars().atBefores,
+                    Map.<LocationVariable, JTerm>of()),
                 services);
             final OpReplacer replacer =
                 new OpReplacer(replacementMap, termFactory, services.getProof());

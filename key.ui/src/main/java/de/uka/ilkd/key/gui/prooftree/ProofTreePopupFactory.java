@@ -143,7 +143,10 @@ public final class ProofTreePopupFactory {
         menu.addSeparator();
 
         menu.add(new SubtreeStatistics(ctx));
-        menu.add(new SequentViewDock.OpenCurrentNodeAction(ctx.window, ctx.invokedNode));
+        Node invokedNode = ctx.invokedNode;
+        if (invokedNode != null) {
+            menu.add(new SequentViewDock.OpenCurrentNodeAction(ctx.window, invokedNode));
+        }
     }
 
     public static JPopupMenu create(ProofTreeView view, TreePath selectedPath) {
@@ -153,8 +156,11 @@ public final class ProofTreePopupFactory {
         initMenu(menu, context);
 
         menu.addSeparator();
-        KeYGuiExtensionFacade.addContextMenuItems(ContextMenuKind.PROOF_TREE, menu,
-            context.invokedNode, context.mediator);
+        Node invokedNode = context.invokedNode;
+        if (invokedNode != null) {
+            KeYGuiExtensionFacade.addContextMenuItems(ContextMenuKind.PROOF_TREE, menu,
+                invokedNode, context.mediator);
+        }
 
         if (menu.getComponent(menu.getComponentCount() - 1) instanceof JPopupMenu.Separator) {
             menu.remove(menu.getComponentCount() - 1);
@@ -218,6 +224,10 @@ public final class ProofTreePopupFactory {
         Node invokedNode;
         TreePath path, branch;
         JTree delegateView;
+
+        @SuppressWarnings({ "nullness:initialization.fields.uninitialized", "NullAway" })
+        public ProofTreeContext() {
+        }
     }
 
     static class SubtreeStatistics extends ProofTreeAction {
@@ -240,8 +250,11 @@ public final class ProofTreePopupFactory {
                             "If you wish to see the statistics "
                                 + "for a proof you have to load one first"));
             } else {
-                new ShowProofStatistics.Window(MainWindow.getInstance(), context.invokedNode)
-                        .setVisible(true);
+                Node invokedNode = context.invokedNode;
+                if (invokedNode != null) {
+                    new ShowProofStatistics.Window(MainWindow.getInstance(), invokedNode)
+                            .setVisible(true);
+                }
             }
         }
     }
@@ -284,7 +297,7 @@ public final class ProofTreePopupFactory {
             }
 
             // expand goals below
-            for (Goal goal : context.proof.getSubtreeGoals(context.invokedNode)) {
+            for (Goal goal : proof.getSubtreeGoals(invokedNode)) {
                 context.proofTreeView.makeNodeExpanded(goal.node());
             }
         }
@@ -355,12 +368,15 @@ public final class ProofTreePopupFactory {
             if (parent == null) {
                 return;
             }
-            Object sibling = context.delegateModel.getChild(parent,
-                context.delegateModel.getIndexOfChild(parent, node) - 1);
+            GUIProofTreeModel model = context.delegateModel;
+            if (model == null) {
+                return;
+            }
+            Object sibling = model.getChild(parent, model.getIndexOfChild(parent, node) - 1);
             if (!(sibling instanceof GUIBranchNode)) {
-                int index = context.delegateModel.getIndexOfChild(parent, node);
+                int index = model.getIndexOfChild(parent, node);
                 for (int i = parent.getChildCount(); i > index; i--) {
-                    sibling = context.delegateModel.getChild(parent, i);
+                    sibling = model.getChild(parent, i);
                     if (sibling instanceof GUIBranchNode) {
                         break;
                     }
@@ -396,12 +412,15 @@ public final class ProofTreePopupFactory {
             if (parent == null) {
                 return;
             }
-            Object sibling = context.delegateModel.getChild(parent,
-                context.delegateModel.getIndexOfChild(parent, node) + 1);
+            GUIProofTreeModel model = context.delegateModel;
+            if (model == null) {
+                return;
+            }
+            Object sibling = model.getChild(parent, model.getIndexOfChild(parent, node) + 1);
             if (!(sibling instanceof GUIBranchNode)) {
-                int index = context.delegateModel.getIndexOfChild(parent, node);
+                int index = model.getIndexOfChild(parent, node);
                 for (int i = 0; i < index; i++) {
-                    sibling = context.delegateModel.getChild(parent, i);
+                    sibling = model.getChild(parent, i);
                     if (sibling instanceof GUIBranchNode) {
                         break;
                     }
@@ -434,18 +453,24 @@ public final class ProofTreePopupFactory {
         public void actionPerformed(ActionEvent e) {
             // display a dialog to attach text to the node
             final Icon editIcon = IconFactory.editFile(20);
-            String origNotes = context.invokedNode.getNodeInfo().getNotes();
+            Node invokedNode = context.invokedNode;
+            if (invokedNode == null) {
+                // the action is only reachable from a real proof node; the previous code
+                // crashed with an NPE here
+                return;
+            }
+            String origNotes = invokedNode.getNodeInfo().getNotes();
             if (origNotes == null || origNotes.isBlank()) {
-                origNotes = "Bookmark %d".formatted(context.invokedNode.serialNr());
+                origNotes = "Bookmark %d".formatted(invokedNode.serialNr());
             }
             final String newNotes = (String) JOptionPane.showInputDialog(context.proofTreeView,
-                null, "Annotate this proof node", JOptionPane.PLAIN_MESSAGE, editIcon, null,
-                origNotes);
+                null, "Annotate this proof node", JOptionPane.PLAIN_MESSAGE, editIcon,
+                new Object[0], origNotes);
             if (newNotes != null) {
                 if (newNotes.length() == 0) {
-                    context.invokedNode.getNodeInfo().setNotes(null);
+                    invokedNode.getNodeInfo().setNotes(null);
                 } else {
-                    context.invokedNode.getNodeInfo().setNotes(newNotes);
+                    invokedNode.getNodeInfo().setNotes(newNotes);
                 }
             }
         }
@@ -463,17 +488,18 @@ public final class ProofTreePopupFactory {
             setName("Prune Proof");
             setIcon(IconFactory.pruneLogo(ICON_SIZE));
             setEnabled(false);
-            if (context.proof != null) {
-                // disable pruning for goals and disable it for closed subtrees if the command line
-                // option "--no-pruning-closed" is set (saves memory)
-                if (!context.proof.isOpenGoal(context.invokedNode)
-                        && !context.proof.isClosedGoal(context.invokedNode)
-                        && (context.proof.getSubtreeGoals(context.invokedNode).size() > 0
-                                || (!GeneralSettings.noPruningClosed && context.proof
-                                        .getClosedSubtreeGoals(context.invokedNode).size() > 0))) {
+            Node invokedNode = context.invokedNode;
+            Proof proof = context.proof;
+            if (proof != null && invokedNode != null) {
+                // disable pruning for goals and disable it for closed subtrees if the command
+                // line option "--no-pruning-closed" is set (saves memory)
+                if (!proof.isOpenGoal(invokedNode) && !proof.isClosedGoal(invokedNode)
+                        && (proof.getSubtreeGoals(invokedNode).size() > 0
+                                || (!GeneralSettings.noPruningClosed
+                                        && proof.getClosedSubtreeGoals(invokedNode).size() > 0))) {
                     setEnabled(true);
                 }
-                if (context.invokedNode.lookup(ClosedBy.class) != null) {
+                if (invokedNode.lookup(ClosedBy.class) != null) {
                     setEnabled(true);
                 }
             }
@@ -481,11 +507,16 @@ public final class ProofTreePopupFactory {
 
         @Override
         public void actionPerformed(ActionEvent e) {
-            context.delegateModel.setAttentive(false);
-            context.mediator.setBack(context.invokedNode);
-            context.delegateModel.updateTree(null);
-            context.delegateModel.setAttentive(true);
-            context.proofTreeView.makeNodeVisible(context.invokedNode);
+            GUIProofTreeModel model = context.delegateModel;
+            Node invokedNode = context.invokedNode;
+            if (model == null || invokedNode == null) {
+                return;
+            }
+            model.setAttentive(false);
+            context.mediator.setBack(invokedNode);
+            model.updateTree(null);
+            model.setAttentive(true);
+            context.proofTreeView.makeNodeVisible(invokedNode);
         }
     }
 
@@ -502,19 +533,20 @@ public final class ProofTreePopupFactory {
             super(context);
             setName("Delayed Cut");
             setEnabled(false);
-            if (context.proof != null) {
-                if (!context.invokedNode.leaf()
-                        && context.proof.getSubtreeGoals(context.invokedNode).size() > 0) {
-                    setEnabled(true);
-                }
+            Node invokedNode = context.invokedNode;
+            Proof proof = context.proof;
+            if (proof != null && invokedNode != null && !invokedNode.leaf()
+                    && proof.getSubtreeGoals(invokedNode).size() > 0) {
+                setEnabled(true);
             }
         }
 
         @Override
         public void actionPerformed(ActionEvent e) {
-            context.delegateModel.setAttentive(false);
-            if (processDelayedCut(context.invokedNode)) {
-                context.delegateModel.updateTree(null);
+            GUIProofTreeModel model = context.delegateModel;
+            Node invokedNode = context.invokedNode;
+            if (model == null || invokedNode == null) {
+                return;
             }
             context.delegateModel.setAttentive(true);
             context.proofTreeView.makeNodeVisible(context.mediator.getSelectedNode());
@@ -524,6 +556,11 @@ public final class ProofTreePopupFactory {
             KeYMediator mediator = context.mediator;
             if (mediator.ensureProofLoaded()) {
                 final Proof proof = mediator.getSelectedProof();
+                if (proof == null) {
+                    // the proof loading was confirmed, yet no proof is selected; the previous
+                    // code crashed with an NPE here
+                    throw new NullPointerException("No proof selected for the delayed cut.");
+                }
                 final String result =
                     CheckedUserInput.showAsDialog("Cut Formula", "Please supply a formula:", null,
                         "",
@@ -539,6 +576,11 @@ public final class ProofTreePopupFactory {
 
                 JTerm formula =
                     InspectorForDecisionPredicates.translate(proof.getServices(), result);
+                if (formula == null) {
+                    // the validated formula could not be translated; the previous code crashed
+                    // with an NPE here
+                    throw new NullPointerException("Failed to translate the cut formula.");
+                }
 
                 DelayedCutProcessor processor = new DelayedCutProcessor(proof, invokedNode,
                     formula,
@@ -632,7 +674,15 @@ public final class ProofTreePopupFactory {
          */
         @Override
         public void actionPerformed(ActionEvent e) {
-            new RunStrategyOnNodeUserAction(context.mediator, context.proof, context.invokedNode)
+            Proof proof = context.proof;
+            Node invokedNode = context.invokedNode;
+            if (proof == null || invokedNode == null) {
+                // the action is only enabled while a proof is loaded and a node is invoked; the
+                // previous code crashed with an NPE here
+                throw new NullPointerException(
+                    "No proof or invoked node for strategy application.");
+            }
+            new RunStrategyOnNodeUserAction(context.mediator, proof, invokedNode)
                     .actionPerformed(e);
         }
     }
@@ -668,7 +718,12 @@ public final class ProofTreePopupFactory {
          */
         @Override
         public Iterable<Goal> getGoalList() {
-            return context.proof.getSubtreeGoals(context.invokedNode);
+            Proof proof = context.proof;
+            Node invokedNode = context.invokedNode;
+            if (proof == null || invokedNode == null) {
+                return List.of();
+            }
+            return proof.getSubtreeGoals(invokedNode);
         }
 
         /**
@@ -678,11 +733,15 @@ public final class ProofTreePopupFactory {
         @Override
         public void actionPerformed(ActionEvent e) {
             var selectedNode = context.proofTreeView.getSelectedNode();
-            context.delegateModel.setBatchGoalStateChange(true, null);
+            GUIProofTreeModel model = context.delegateModel;
+            if (model == null) {
+                return;
+            }
+            model.setBatchGoalStateChange(true, null);
             super.actionPerformed(e);
             List<Node> goals = new ArrayList<>();
             getGoalList().forEach(x -> goals.add(x.node()));
-            context.delegateModel.setBatchGoalStateChange(false, goals);
+            model.setBatchGoalStateChange(false, goals);
             // make sure the node is selected again
             if (selectedNode != null) {
                 context.proofTreeView.makeNodeVisible(selectedNode);

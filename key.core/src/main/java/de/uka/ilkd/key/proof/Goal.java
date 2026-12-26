@@ -523,10 +523,12 @@ public final class Goal implements ProofGoal<Goal> {
             NoPosTacletApp.createFixedNoPosTacletApp(rule, insts, proof().getServices());
         if (tacletApp != null) {
             addNoPosTacletApp(tacletApp);
-            if (proof().getInitConfig() != null) { // do not break everything
+            InitConfig initConfig = proof().getInitConfig();
+            if (initConfig != null) { // do not break everything
                 // because of ProofMgt
-                proof().getInitConfig().registerRuleIntroducedAtNode(tacletApp,
-                    node.parent() != null ? node.parent() : node, isAxiom);
+                final Node parent = node.parent();
+                initConfig.registerRuleIntroducedAtNode(tacletApp,
+                    parent != null ? parent : node, isAxiom);
             }
         }
     }
@@ -562,8 +564,11 @@ public final class Goal implements ProofGoal<Goal> {
                 strategyInfos.clone(), localNamespaces);
         } else {
             clone =
-                new Goal(node, ruleAppIndex, appliedRuleApps, getFormulaTagManager().copy(),
-                    ruleAppManager.copy(), strategyInfos.clone(), localNamespaces);
+                new Goal(node, ruleAppIndex, appliedRuleApps, null, manager.copy(),
+                    strategyInfos.clone(), localNamespaces);
+        } else {
+            clone = new Goal(node, ruleAppIndex, appliedRuleApps, getFormulaTagManager().copy(),
+                manager.copy(), strategyInfos.clone(), localNamespaces);
         }
         clone.listeners = (List<GoalListener>) ((ArrayList<GoalListener>) listeners).clone();
         clone.automatic = this.automatic;

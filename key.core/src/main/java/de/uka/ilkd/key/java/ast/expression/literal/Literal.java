@@ -47,7 +47,7 @@ public abstract sealed
         StringLiteral {
 
     public Literal(@Nullable PositionInfo pi, @Nullable List<Comment> comments) {
-        super(pi, comments);
+        super(pi == null ? PositionInfo.UNDEFINED : pi, comments);
     }
 
     /**

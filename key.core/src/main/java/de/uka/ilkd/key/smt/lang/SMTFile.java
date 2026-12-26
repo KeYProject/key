@@ -143,10 +143,9 @@ public class SMTFile {
 
         for (SMTFunction f : functions) {
             out.append('\n');
-            if (f.getComment() != null) {
-                String comment = f.getComment();
-                comment = ";" + comment.replace('\n', ' ');
-                out.append(comment);
+            final String rawComment = f.getComment();
+            if (rawComment != null) {
+                out.append(";" + rawComment.replace('\n', ' '));
                 out.append('\n');
             }
             out.append(f);
@@ -162,10 +161,9 @@ public class SMTFile {
                 continue;
             }
             out.append('\n');
-            if (f.getComment() != null) {
-                String comment = f.getComment();
-                comment = ";" + comment.replace('\n', ' ');
-                out.append(comment);
+            final String rawComment = f.getComment();
+            if (rawComment != null) {
+                out.append(";" + rawComment.replace('\n', ' '));
                 out.append('\n');
             }
 

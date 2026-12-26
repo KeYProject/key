@@ -128,9 +128,10 @@ public class KeYJavaType implements Type {
     }
 
     public String getFullName() {
+        Sort sort = getSort();
         return Optional.ofNullable(getJavaType()).map(Type::getFullName)
                 .orElse(
-                    getSort() != null ? getSort().name().toString() : "This should never be seen");
+                    sort != null ? sort.name().toString() : "This should never be seen");
     }
 
     public String getName() {

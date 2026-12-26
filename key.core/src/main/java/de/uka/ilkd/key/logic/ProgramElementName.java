@@ -158,7 +158,7 @@ public class ProgramElementName extends Name
 
     public @Nullable MatchConditions match(SourceData source, MatchConditions matchCond) {
         final ProgramElement src = source.getSource();
-        if (this.equals(src)) {
+        if (Objects.equals(this, src)) {
             source.next();
             return matchCond;
         } else {
@@ -167,7 +167,10 @@ public class ProgramElementName extends Name
     }
 
     @Override
-    public boolean equals(Object o) {
+    public boolean equals(@Nullable Object o) {
+        if (o == null) {
+            return false;
+        }
         return super.equals(o);
     }
 

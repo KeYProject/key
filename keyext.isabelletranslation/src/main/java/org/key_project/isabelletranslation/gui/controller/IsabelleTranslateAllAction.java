@@ -39,7 +39,10 @@ public class IsabelleTranslateAllAction extends MainWindowAction {
         LOGGER.info("Translating...");
 
         KeYMediator mediator = getMediator();
-        IsabelleTranslationAction.solveGoals(
-            Objects.requireNonNull(mediator.getSelectedProof()).openGoals(), mediator, mainWindow);
+        Proof proof = mediator.getSelectedProof();
+        if (proof == null) {
+            throw new NullPointerException("No proof selected for translation.");
+        }
+        IsabelleTranslationAction.solveGoals(proof.openGoals(), mediator, mainWindow);
     }
 }

@@ -110,6 +110,11 @@ public class HeatmapOptionsDialog extends JDialog {
 
         JPanel panel = new JPanel();
         panel.setLayout(new GridBagLayout());
+        Color panelBackground = panel.getBackground();
+        if (panelBackground == null) {
+            // a Swing panel always has a background color from the look and feel
+            throw new NullPointerException("No background color for the options panel.");
+        }
         GridBagConstraints c = new GridBagConstraints();
         c.insets = new Insets(10, 5, 10, 5);
 
@@ -146,8 +151,8 @@ public class HeatmapOptionsDialog extends JDialog {
         getRootPane().registerKeyboardAction(e -> dispose(),
             KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), JComponent.WHEN_IN_FOCUSED_WINDOW);
 
-        JPanel radioBoxes = setupRadioPanel(radioButtons, panel.getBackground(), this);
-        JPanel spPanel = setupSpinnerPanel(valueSpinner, panel.getBackground());
+        JPanel radioBoxes = setupRadioPanel(radioButtons, panelBackground, this);
+        JPanel spPanel = setupSpinnerPanel(valueSpinner, panelBackground);
         JPanel buttonPanel = setupButtonPanel(okButton, cancelButton);
 
         c.gridy = 0;
@@ -155,7 +160,7 @@ public class HeatmapOptionsDialog extends JDialog {
         l.setLineWrap(true);
         l.setWrapStyleWord(true);
         l.setEditable(false);
-        l.setBackground(panel.getBackground());
+        l.setBackground(panelBackground);
         panel.add(l, c);
         c.gridy++;
         panel.add(radioBoxes, c);

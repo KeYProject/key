@@ -66,8 +66,12 @@ public class IsabelleRule implements ExternalSolverRule {
     @Override
     @NonNull
     public ImmutableList<Goal> apply(Goal goal, RuleApp ruleApp) {
-        if (goal.proof().getInitConfig().getJustifInfo().getJustification(INSTANCE) == null) {
-            goal.proof().getInitConfig().registerRule(INSTANCE, () -> false);
+        InitConfig initConfig = goal.proof().getInitConfig();
+        if (initConfig == null) {
+            throw new NullPointerException("No initialization config for the proof.");
+        }
+        if (initConfig.getJustifInfo().getJustification(INSTANCE) == null) {
+            initConfig.registerRule(INSTANCE, () -> false);
         }
         return goal.split(1);
     }

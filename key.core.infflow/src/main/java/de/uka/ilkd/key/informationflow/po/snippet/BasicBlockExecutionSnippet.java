@@ -36,7 +36,7 @@ class BasicBlockExecutionSnippet extends ReplaceAndRegisterMethod implements Fac
     public JTerm produce(BasicSnippetData d, ProofObligationVars poVars)
             throws UnsupportedOperationException {
         ImmutableList<JTerm> posts = ImmutableList.nil();
-        if (poVars.post.self != null) {
+        if (poVars.post.self != null && poVars.pre.self != null) {
             posts = posts.append(d.tb.equals(poVars.post.self, poVars.pre.self));
         }
         Iterator<JTerm> localVars = d.origVars.localVars.iterator();
@@ -44,7 +44,7 @@ class BasicBlockExecutionSnippet extends ReplaceAndRegisterMethod implements Fac
         while (localVars.hasNext()) {
             posts = posts.append(d.tb.equals(localPostVars.next(), localVars.next()));
         }
-        if (poVars.post.result != null) {
+        if (poVars.post.result != null && poVars.pre.result != null) {
             posts = posts.append(d.tb.equals(poVars.post.result, poVars.pre.result));
         }
         if (poVars.pre.exception != null && poVars.post.exception != null) {
@@ -57,14 +57,14 @@ class BasicBlockExecutionSnippet extends ReplaceAndRegisterMethod implements Fac
 
     private JTerm buildProgramTerm(BasicSnippetData d, ProofObligationVars vs, JTerm postTerm,
             TermBuilder tb) {
-        if (d.get(BasicSnippetData.Key.MODALITY) == null) {
+        final Object modalityObj = d.get(BasicSnippetData.Key.MODALITY);
+        if (modalityObj == null) {
             throw new UnsupportedOperationException(
                 "Tried to produce a " + "program-term for a " + "contract without modality.");
         }
 
         // create java block
-        JModality.JavaModalityKind kind =
-            (JModality.JavaModalityKind) d.get(BasicSnippetData.Key.MODALITY);
+        final JModality.JavaModalityKind kind = (JModality.JavaModalityKind) modalityObj;
         final JavaBlock jb = buildJavaBlock(d, vs);
 
         // create program term
@@ -84,8 +84,13 @@ class BasicBlockExecutionSnippet extends ReplaceAndRegisterMethod implements Fac
             JTerm paramUpdate = d.tb.elementary(origParamIt.next(), paramIt.next());
             update = tb.parallel(update, paramUpdate);
         }
-        if (vs.post.self != null) {
-            final JTerm selfTerm = (JTerm) d.get(BasicSnippetData.Key.BLOCK_SELF);
+        if (vs.post.self != null && vs.pre.self != null) {
+            final Object blockSelfObj = d.get(BasicSnippetData.Key.BLOCK_SELF);
+            if (blockSelfObj == null) {
+                throw new NullPointerException(
+                    "No self term of the transformed block contract.");
+            }
+            final JTerm selfTerm = (JTerm) blockSelfObj;
             final JTerm selfUpdate = d.tb.elementary(selfTerm, vs.pre.self);
             update = tb.parallel(selfUpdate, update);
         }
@@ -96,6 +101,10 @@ class BasicBlockExecutionSnippet extends ReplaceAndRegisterMethod implements Fac
     private JavaBlock buildJavaBlock(BasicSnippetData d, ProofObligationVars poVars) {
         final ExecutionContext context =
             (ExecutionContext) d.get(BasicSnippetData.Key.EXECUTION_CONTEXT);
+        if (context == null) {
+            throw new NullPointerException(
+                "No execution context for the block symbolic execution block.");
+        }
         final ProgramVariable exceptionParameter =
             poVars.exceptionParameter.op(ProgramVariable.class);
 

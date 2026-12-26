@@ -313,5 +313,6 @@ public final class DLSpecFactory {
             hasModifiable, new LinkedHashMap<>(), // TODO strictly pure in DL
             // contracts not supported yet
             selfVar, paramVars, resultVar, excVar, atPreVars, !isLibraryClass);
+        return contract;
     }
 }

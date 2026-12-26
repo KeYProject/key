@@ -54,8 +54,13 @@ public class ShowUsedContractsAction extends MainWindowAction {
                 "If you wish to see the used contracts "
                     + "for a proof you have to load one first"));
         } else {
-            ProofManagementDialog.showInstance(getMediator().getSelectedProof().getInitConfig(),
-                getMediator().getSelectedProof());
+            InitConfig initConfig = currentProof.getInitConfig();
+            if (initConfig == null) {
+                // a loaded proof always carries its init config; a missing one is an
+                // inconsistent state in which the previous code crashed with an NPE
+                throw new NullPointerException("Proof has no init config.");
+            }
+            ProofManagementDialog.showInstance(initConfig, currentProof);
         }
     }
 

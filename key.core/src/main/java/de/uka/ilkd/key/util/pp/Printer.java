@@ -16,7 +16,8 @@ import org.jspecify.annotations.Nullable;
  * blocks as possible.
  */
 
-class Printer<M> {
+@NullMarked
+class Printer<M extends @Nullable Object> {
 
     /**
      * Mask for break type flags. These flags are logically or-ed onto the margins in the

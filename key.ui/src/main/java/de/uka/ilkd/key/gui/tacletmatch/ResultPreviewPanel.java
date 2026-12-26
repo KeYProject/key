@@ -210,7 +210,12 @@ public class ResultPreviewPanel extends JPanel {
         p.setOpaque(false);
         JLabel m = new JLabel(marker);
         m.setForeground(color);
-        m.setFont(m.getFont().deriveFont(Font.BOLD));
+        Font font = m.getFont();
+        if (font == null) {
+            // a realized label always carries a font
+            throw new NullPointerException("No label font available.");
+        }
+        m.setFont(font.deriveFont(Font.BOLD));
         m.setBorder(BorderFactory.createEmptyBorder(0, 8, 0, 0));
         p.add(m, BorderLayout.WEST);
         p.add(new ExpandableText(TmPrint.term(mediator, f.formula())), BorderLayout.CENTER);

@@ -53,8 +53,11 @@ class MainStatusLine extends JPanel {
 
         lblStatusText.setText(initialText);
         lblStatusText.setIcon(IconFactory.keyLogo(35, 20));
-        lblStatusText.setBorder(BorderFactory.createCompoundBorder(lblStatusText.getBorder(),
-            BorderFactory.createEmptyBorder(0, 10, 0, 0)));
+        Border inside = BorderFactory.createEmptyBorder(0, 10, 0, 0);
+        Border outside = lblStatusText.getBorder();
+        lblStatusText.setBorder(// a label without a border is equivalent to a compound of an
+            // empty border, so render the inner border directly in that case
+            outside == null ? inside : BorderFactory.createCompoundBorder(outside, inside));
 
         // add(Box.createHorizontalGlue());
         add(lblStatusText);

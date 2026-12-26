@@ -57,8 +57,9 @@ public class TryCloseCommand extends AbstractCommand {
         if (branch) {
             target = state().getFirstOpenAutomaticGoal().node();
         } else {
+            final String branchArg = args.branch;
             try {
-                int num = Integer.parseInt(args.branch);
+                int num = Integer.parseInt(branchArg == null ? "" : branchArg);
                 ImmutableList<Goal> goals = state().getProof().openEnabledGoals();
                 if (num >= 0) {
                     target = goals.get(num).node();

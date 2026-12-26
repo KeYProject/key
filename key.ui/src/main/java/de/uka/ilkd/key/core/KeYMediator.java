@@ -199,6 +199,9 @@ public class KeYMediator {
             final Proof proof = goal.proof();
             finishSetBack(proof);
             Node node = goal.node() == proof.root() ? goal.node() : goal.node().parent();
+            if (node == null) {
+                throw new NullPointerException("Selected goal has no parent node to select.");
+            }
             keySelectionModel.setSelectedNode(node);
         }
     }
@@ -248,8 +251,9 @@ public class KeYMediator {
             newProof.addProofTreeListener(proofTreeListener);
             newProof.addRuleAppListener(proofListener);
         }
-        if (getAutoSaver() != null) {
-            getAutoSaver().setProof(newProof);
+        AutoSaver saver = getAutoSaver();
+        if (saver != null) {
+            setAutoSaverProof(saver, newProof);
         }
 
         OneStepSimplifier.refreshOSS(newProof);
@@ -261,8 +265,9 @@ public class KeYMediator {
      * @param steps an int setting the limit
      */
     public void setMaxAutomaticSteps(int steps) {
-        if (getSelectedProof() != null) {
-            getSelectedProof().getSettings().getStrategySettings().setMaxSteps(steps);
+        Proof selectedProof = getSelectedProof();
+        if (selectedProof != null) {
+            selectedProof.getSettings().getStrategySettings().setMaxSteps(steps);
         }
         ProofSettings.DEFAULT_SETTINGS.getStrategySettings().setMaxSteps(steps);
     }
@@ -273,8 +278,9 @@ public class KeYMediator {
      * @return the maximum number of rule applications allowed in automatic mode
      */
     public int getMaxAutomaticSteps() {
-        if (getSelectedProof() != null) {
-            return getSelectedProof().getSettings().getStrategySettings().getMaxSteps();
+        Proof selectedProof = getSelectedProof();
+        if (selectedProof != null) {
+            return selectedProof.getSettings().getStrategySettings().getMaxSteps();
         } else {
             return ProofSettings.DEFAULT_SETTINGS.getStrategySettings().getMaxSteps();
         }
@@ -627,7 +633,8 @@ public class KeYMediator {
         @Override
         public void proofClosed(ProofTreeEvent e) {
             Proof p = e.getSource();
-            assert p.name().equals(getSelectedProof().name());
+            Proof selectedProof = getSelectedProof();
+            assert selectedProof != null && p.name().equals(selectedProof.name());
             assert p.closed();
             KeYMediator.this.notify(new ProofClosedNotificationEvent(e.getSource()));
         }
@@ -639,8 +646,16 @@ public class KeYMediator {
         @Override
         public void proofPruned(final ProofTreeEvent e) {
             SwingUtilities.invokeLater(() -> {
-                if (!e.getSource().find(getSelectedNode())) {
-                    keySelectionModel.setSelectedNode(e.getNode());
+                Node selectedNode = getSelectedNode();
+                if (selectedNode == null) {
+                    throw new NullPointerException("No node selected in pruned proof.");
+                }
+                if (!e.getSource().find(selectedNode)) {
+                    Node prunedNode = e.getNode();
+                    if (prunedNode == null) {
+                        throw new NullPointerException("Pruned proof has no node to select.");
+                    }
+                    keySelectionModel.setSelectedNode(prunedNode);
                 }
             });
             OneStepSimplifier.refreshOSS(e.getSource());
@@ -746,8 +761,9 @@ public class KeYMediator {
      * @return the time in ms after which automatic rule application stops
      */
     public long getAutomaticApplicationTimeout() {
-        if (getSelectedProof() != null) {
-            return getSelectedProof().getSettings().getStrategySettings().getTimeout();
+        Proof selectedProof = getSelectedProof();
+        if (selectedProof != null) {
+            return selectedProof.getSettings().getStrategySettings().getTimeout();
         } else {
             return ProofSettings.DEFAULT_SETTINGS.getStrategySettings().getTimeout();
         }
@@ -759,8 +775,9 @@ public class KeYMediator {
      * @param timeout a long specifying the timeout time in ms
      */
     public void setAutomaticApplicationTimeout(long timeout) {
-        if (getSelectedProof() != null) {
-            getSelectedProof().getSettings().getStrategySettings().setTimeout(timeout);
+        Proof selectedProof = getSelectedProof();
+        if (selectedProof != null) {
+            selectedProof.getSettings().getStrategySettings().setTimeout(timeout);
         }
         ProofSettings.DEFAULT_SETTINGS.getStrategySettings().setTimeout(timeout);
     }

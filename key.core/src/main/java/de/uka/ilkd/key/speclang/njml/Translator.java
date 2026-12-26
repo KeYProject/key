@@ -132,7 +132,11 @@ class Translator extends JmlParserBaseVisitor<@Nullable Object> {
 
         this.termFactory = new JmlTermFactory(this.exc, services, specMathMode);
         // initialize helper objects
-        this.resolverManager =
+        // NullAway: selfVar is null when translating without a receiver (e.g. static contexts),
+        // which the resolver manager tolerates (SLResolverManager stores it in a @Nullable field
+        // and null-checks it on use).
+        @SuppressWarnings("NullAway")
+        final JMLResolverManager resolverManager =
             new JMLResolverManager(this.javaInfo, specInClass, sourceName, selfVar, this.exc);
 
         // initialize namespaces
@@ -183,15 +187,15 @@ class Translator extends JmlParserBaseVisitor<@Nullable Object> {
     // endregion
 
     private LocationVariable getBaseHeap() {
-        return services.getTypeConverter().getHeapLDT().getHeap();
+        return heapLDT.getHeap();
     }
 
     private LocationVariable getSavedHeap() {
-        return services.getTypeConverter().getHeapLDT().getSavedHeap();
+        return heapLDT.getSavedHeap();
     }
 
-    private LocationVariable getPermissionHeap() {
-        return services.getTypeConverter().getHeapLDT().getPermissionHeap();
+    private @Nullable LocationVariable getPermissionHeap() {
+        return heapLDT.getPermissionHeap();
     }
 
     /**
@@ -255,7 +259,7 @@ class Translator extends JmlParserBaseVisitor<@Nullable Object> {
                 ctx);
         }
         if (!(term.op() instanceof ParametricFunctionInstance pfi)
-                || pfi.getBase() != services.getTypeConverter().getHeapLDT().getSelect()) {
+                || pfi.getBase() != heapLDT.getSelect()) {
             raiseError("\\permission expression used with non store-ref" + " expression.", ctx);
         }
         return tb.select(services.getTypeConverter().getPermissionLDT().targetSort(),
@@ -531,7 +535,8 @@ class Translator extends JmlParserBaseVisitor<@Nullable Object> {
         return requireNonNull(seq.stream()
                 .reduce((a, b) -> new SLExpression(
                     tb.orSC(tb.convertToFormula(a.getTerm()), tb.convertToFormula(b.getTerm()))))
-                .orElse(null);
+                .orElse(null),
+            "no operand");
     }
 
     @Override
@@ -550,7 +555,8 @@ class Translator extends JmlParserBaseVisitor<@Nullable Object> {
         return requireNonNull(seq.stream()
                 .reduce((a, b) -> new SLExpression(
                     tb.andSC(tb.convertToFormula(a.getTerm()), tb.convertToFormula(b.getTerm()))))
-                .orElse(null);
+                .orElse(null),
+            "no operand");
     }
 
     @Override
@@ -670,7 +676,7 @@ class Translator extends JmlParserBaseVisitor<@Nullable Object> {
         assert rtype != null;
         final Sort rtypeSort = requireNonNull(rtype.getSort(), "no sort of type");
         final ParametricFunctionInstance f =
-            services.getJavaDLTheory().getInstanceofSymbol(rtype.getSort(), services);
+            services.getJavaDLTheory().getInstanceofSymbol(rtypeSort, services);
         // instanceof-expression
         assert result != null;
         final JTerm resultTerm = requireNonNull(result.getTerm(), "operand is no term");
@@ -1101,8 +1107,8 @@ class Translator extends JmlParserBaseVisitor<@Nullable Object> {
     // region suffix
 
     // receiver value of attribute access, functions calls or array access
-    private SLExpression receiver;
-    private String fullyQualifiedName;
+    private @Nullable SLExpression receiver;
+    private String fullyQualifiedName = "";
 
     @Override
     public @Nullable SLExpression visitPrimarySuffixAccess(
@@ -1451,7 +1457,7 @@ class Translator extends JmlParserBaseVisitor<@Nullable Object> {
     public Object visitPrimaryPermission(JmlParser.PrimaryPermissionContext ctx) {
         final SLExpression expr = requireNonNull(accept(ctx.expression()));
         return new SLExpression(convertToPermission(
-            ((SLExpression) requireNonNull(accept(ctx.expression()))).getTerm(), ctx));
+            requireNonNull(expr.getTerm(), "operand is no term"), ctx));
     }
 
     @Override
@@ -1511,7 +1517,7 @@ class Translator extends JmlParserBaseVisitor<@Nullable Object> {
         final JTerm argumentTerm = requireNonNull(argument.getTerm(), "operand is no term");
         LDT ldt = services.getTypeConverter().getLDTFor(argumentTerm.sort());
         if (ldt == null) {
-            raiseError(ctx, "LDT for %s cannot be found.", argument.getTerm().sort());
+            raiseError(ctx, "LDT for %s cannot be found.", argumentTerm.sort());
         }
         String opName = ctx.getStart().getText();
         assert opName.startsWith("\\fp_");
@@ -1942,7 +1948,7 @@ class Translator extends JmlParserBaseVisitor<@Nullable Object> {
                     expr.getType());
             case JmlLexer.PRODUCT ->
                 termFactory.quantifiedProduct(declVars.first, nullable, declVars.second, guard,
-                    body, expr.getType());
+                    body, exprType);
             default -> {
                 raiseError(ctx, "Unexpected syntax case.");
                 yield null;
@@ -2152,7 +2158,7 @@ class Translator extends JmlParserBaseVisitor<@Nullable Object> {
     // endregion
 
     // region contract
-    private ImmutableList<String> mods;
+    private ImmutableList<String> mods = ImmutableList.nil();
     private ContractClauses contractClauses = new ContractClauses();
 
     @Override

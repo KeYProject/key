@@ -1235,7 +1235,7 @@ public abstract class KeYJavaASTFactory {
             s[i] = Objects.requireNonNull(statements.get(i));
         }
 
-        return block(statements.toArray(s));
+        return block(s);
     }
 
     /**

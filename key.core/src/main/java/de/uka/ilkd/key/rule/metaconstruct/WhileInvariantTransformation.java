@@ -34,20 +34,20 @@ public class WhileInvariantTransformation extends WhileLoopTransformation {
     private static final Logger LOGGER =
         LoggerFactory.getLogger(WhileInvariantTransformation.class);
 
-    private JavaInfo javaInfo = null;
+    private JavaInfo javaInfo;
 
-    private ProgramVariable cont = null;
-    private ProgramVariable exc = null;
-    private ProgramVariable rtrn = null;
-    private ProgramVariable brk = null;
-    private ProgramVariable thrownExc = null;
-    private ProgramVariable excParam = null;
-    private ProgramVariable returnExpr = null;
+    private ProgramVariable cont;
+    private ProgramVariable exc;
+    private ProgramVariable rtrn;
+    private ProgramVariable brk;
+    private ProgramVariable thrownExc;
+    private ProgramVariable excParam;
+    private @Nullable ProgramVariable returnExpr;
 
     private boolean continueOccurred = false;
     private boolean returnOccurred = false;
 
-    private LinkedList<BreakToBeReplaced> breakList = null;
+    private LinkedList<BreakToBeReplaced> breakList;
 
     /**
      * creates the WhileLoopTransformation for the transformation mode

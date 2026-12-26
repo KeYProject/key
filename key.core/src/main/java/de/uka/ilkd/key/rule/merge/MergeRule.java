@@ -209,8 +209,7 @@ public class MergeRule implements BuiltInRule {
             final SymbolicExecutionState mergePartnerState = Objects.requireNonNull(
                 mergePartnerNodesToStates.get(mergePartner.getGoal().node()));
             closeMergePartnerGoal(newGoal.node(), mergePartner.getGoal(), mergePartner.getPio(),
-                mergedState, mergePartnerNodesToStates.get(mergePartner.getGoal().node()),
-                thisSEState.programCounter(), newNames);
+                mergedState, mergePartnerState, thisSEState.programCounter(), newNames);
         }
 
         // Delete previous sequents

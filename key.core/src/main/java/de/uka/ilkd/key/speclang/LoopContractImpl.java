@@ -826,8 +826,8 @@ public final class LoopContractImpl extends AbstractAuxiliaryContractImpl implem
         Map<LocationVariable, JTerm> newFreeModifiableClauses =
             freeModifiableClauses.entrySet().stream().collect(
                 MapUtil.collector(Map.Entry::getKey, entry -> op.apply(entry.getValue())));
-        JTerm newMeasuredBy = op.apply(measuredBy);
-        JTerm newDecreases = op.apply(decreases);
+        JTerm newMeasuredBy = measuredBy == null ? null : op.apply(measuredBy);
+        JTerm newDecreases = decreases == null ? null : op.apply(decreases);
 
         return update(block, newPreconditions, newFreePreconditions, newPostconditions,
             newFreePostconditions, newModifiableClauses, newFreeModifiableClauses,
@@ -845,7 +845,7 @@ public final class LoopContractImpl extends AbstractAuxiliaryContractImpl implem
             final Map<LocationVariable, JTerm> newModifiableClauses,
             final Map<LocationVariable, JTerm> newFreeModifiableClauses,
             final ImmutableList<InfFlowSpec> newinfFlowSpecs, final Variables newVariables,
-            final JTerm newMeasuredBy, final JTerm newDecreases) {
+            @Nullable JTerm newMeasuredBy, @Nullable JTerm newDecreases) {
         LoopContractImpl result =
             new LoopContractImpl(baseName, newBlock, labels, method, modalityKind,
                 newPreconditions, newFreePreconditions, newMeasuredBy, newPostconditions,
@@ -865,7 +865,7 @@ public final class LoopContractImpl extends AbstractAuxiliaryContractImpl implem
             final Map<LocationVariable, JTerm> newModifiableClauses,
             final Map<LocationVariable, JTerm> newFreeModifiableClauses,
             final ImmutableList<InfFlowSpec> newinfFlowSpecs, final Variables newVariables,
-            final JTerm newMeasuredBy, final JTerm newDecreases) {
+            @Nullable JTerm newMeasuredBy, @Nullable JTerm newDecreases) {
         LoopContractImpl result = new LoopContractImpl(
             baseName, newLoop, labels, method, modalityKind,
             newPreconditions, newFreePreconditions, newMeasuredBy,
@@ -1134,8 +1134,8 @@ public final class LoopContractImpl extends AbstractAuxiliaryContractImpl implem
                     preconditions, freePreconditions, measuredBy,
                     postconditions, freePostconditions,
                     modifiableClauses, freeModifiableClauses, infFlowSpecs, variables,
-                    transactionApplicable, hasModifiable, hasFreeModifiable, decreases, null,
-                    services);
+                    transactionApplicable, hasModifiable, hasFreeModifiable, decreases,
+                    DefaultImmutableSet.nil(), services);
             } else {
                 assert loop != null;
                 return new LoopContractImpl(
@@ -1143,8 +1143,8 @@ public final class LoopContractImpl extends AbstractAuxiliaryContractImpl implem
                     preconditions, freePreconditions,
                     measuredBy, postconditions, freePostconditions,
                     modifiableClauses, freeModifiableClauses, infFlowSpecs, variables,
-                    transactionApplicable, hasModifiable, hasFreeModifiable, decreases, null,
-                    services);
+                    transactionApplicable, hasModifiable, hasFreeModifiable, decreases,
+                    DefaultImmutableSet.nil(), services);
             }
         }
 

@@ -70,7 +70,7 @@ public class TestAlias {
         Sort intSort =
             Objects.requireNonNull(nss.lookupSortOrAlias("int"), "int must be declared");
         ParametricSortInstance intSet = ParametricSortInstance.get(pSet,
-            ImmutableList.of(new GenericArgument(nss.lookupSortOrAlias("int"))), services);
+            ImmutableList.of(new GenericArgument(intSort)), services);
         var alias = new SortAlias(new Name("IntSet"), intSet);
         nss.sortAliases().add(alias);
         assertEquals(intSet, nss.lookupSortOrAlias("IntSet"));

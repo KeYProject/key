@@ -86,19 +86,23 @@ public class SlicingExtension implements KeYGuiExtension,
                 return Collections.emptyList();
             }
             PosInSequent pos = (PosInSequent) object;
-
-            DependencyTracker tracker = trackers.get(mediator.getSelectedProof());
-            if (tracker == null
-                    || pos == null
-                    || pos.getPosInOccurrence() == null
-                    || pos.getPosInOccurrence().topLevel() == null
-                    || mediator.getSelectedNode() == null) {
+            // read the mediator state once: accessor calls are not refined by the checker
+            Proof selectedProof = mediator.getSelectedProof();
+            if (pos == null || selectedProof == null) {
                 return List.of();
             }
-            Node currentNode = mediator.getSelectedNode();
+            DependencyTracker tracker = trackers.get(selectedProof);
+            PosInOccurrence pio = pos.getPosInOccurrence();
+            Node selectedNode = mediator.getSelectedNode();
+            if (tracker == null || pio == null || selectedNode == null) {
+                return List.of();
+            }
+            PosInOccurrence topLevel = pio.topLevel();
+            if (topLevel == null) {
+                return List.of();
+            }
+            Node currentNode = selectedNode;
             Proof currentProof = currentNode.proof();
-
-            PosInOccurrence topLevel = pos.getPosInOccurrence().topLevel();
             Node node = tracker.getNodeThatProduced(currentNode, topLevel);
             if (node == null) {
                 return List.of();
@@ -125,7 +129,11 @@ public class SlicingExtension implements KeYGuiExtension,
 
     @Override
     public void selectedProofChanged(KeYSelectionEvent<Proof> e) {
-        createTrackerForProof(e.getSource().getSelectedProof());
+        Proof selectedProof = e.getSource().getSelectedProof();
+        if (selectedProof == null) {
+            return;
+        }
+        createTrackerForProof(selectedProof);
     }
 
     @Override
@@ -163,13 +171,14 @@ public class SlicingExtension implements KeYGuiExtension,
         }
         trackers.computeIfAbsent(newProof, proof -> {
             if (proof == null) {
-                return null;
+                throw new NullPointerException("Cannot track a null proof.");
             }
             proof.addProofDisposedListener(this);
             DependencyTracker tracker = new DependencyTracker(proof);
-            if (leftPanel != null) {
-                proof.addRuleAppListener(e -> leftPanel.ruleAppliedOnProof(proof, tracker));
-                proof.addProofTreeListener(leftPanel);
+            SlicingLeftPanel panel = leftPanel;
+            if (panel != null) {
+                proof.addRuleAppListener(e -> panel.ruleAppliedOnProof(proof, tracker));
+                proof.addProofTreeListener(panel);
                 if (enableSafeModeForNextProof) {
                     SlicingSettingsProvider.getSlicingSettings()
                             .deactivateAggressiveDeduplicate(proof);

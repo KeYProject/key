@@ -631,9 +631,9 @@ public class MergeRuleUtils {
         int newCounter = 0;
         String branchUniqueName = base;
         Iterable<IProgramVariable> progVars = intrNode.getLocalProgVars();
+        LocationVariable existing = lookupVarInNS(branchUniqueName, services);
         while (!isUniqueInGlobals(branchUniqueName, progVars)
-                || (lookupVarInNS(branchUniqueName, services) != null
-                        && !lookupVarInNS(branchUniqueName, services).sort().equals(var.sort()))) {
+                || (existing != null && !existing.sort().equals(var.sort()))) {
             newCounter += 1;
             branchUniqueName = base + "_" + newCounter;
         }
@@ -1442,7 +1442,8 @@ public class MergeRuleUtils {
      * @return equivalent operator with the new name
      */
     public static LocationVariable rename(Name newName, LocationVariable lv) {
-        if (lv.getKeYJavaType() != null) {
+        final var keYJavaType = lv.getKeYJavaType();
+        if (keYJavaType != null) {
             return new LocationVariable(new ProgramElementName(newName.toString()),
                 Objects.requireNonNull(lv.getTypeReference(), "type reference of " + lv),
                 lv.getContainerType(), lv.isStatic(), lv.isModel());
@@ -1506,11 +1507,12 @@ public class MergeRuleUtils {
             Services services) {
         final var mod = (JModality) programCounterTerm.op();
         final JavaProgramElement program = mod.programBlock().program();
-        if (program instanceof StatementBlock && (((StatementBlock) program).isEmpty()
-                || (((StatementBlock) program).getInnerMostMethodFrame() != null
-                        && ((StatementBlock) program).getInnerMostMethodFrame().getBody()
-                                .isEmpty()))) {
-            return new HashSet<>();
+        if (program instanceof StatementBlock statementBlock) {
+            final var innerMostMethodFrame = statementBlock.getInnerMostMethodFrame();
+            if (statementBlock.isEmpty()
+                    || (innerMostMethodFrame != null && innerMostMethodFrame.getBody().isEmpty())) {
+                return new HashSet<>();
+            }
         }
 
         CollectLocationVariablesVisitorHashSet visitor =

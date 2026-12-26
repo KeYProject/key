@@ -140,7 +140,7 @@ public final class MiscTools {
         result.add(heapLdt.getHeap());
 
         if (isTransaction(modalityKind)) {
-            result.add(services.getTypeConverter().getHeapLDT().getSavedHeap());
+            result.add(heapLdt.getSavedHeap());
         }
 
         if (isPermissions(services)) {
@@ -553,8 +553,9 @@ public final class MiscTools {
             @Nullable Node node) {
         if (node != null) {
             do {
-                if (node.getRenamingTable() != null) {
-                    for (RenamingTable rt : node.getRenamingTable()) {
+                final ImmutableList<RenamingTable> renamingTable = node.getRenamingTable();
+                if (renamingTable != null) {
+                    for (RenamingTable rt : renamingTable) {
                         ProgramVariable renamedVar = (ProgramVariable) rt.getRenaming(originalVar);
                         if (renamedVar != null || !node.getLocalProgVars().contains(originalVar)) {
                             return renamedVar;

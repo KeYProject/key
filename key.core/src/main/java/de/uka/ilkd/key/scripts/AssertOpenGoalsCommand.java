@@ -34,9 +34,10 @@ public class AssertOpenGoalsCommand extends AbstractCommand {
             throw new ScriptException("No parameter specified!");
         }
 
-        if (state().getProof().openEnabledGoals().size() != args.goals) {
+        final int expectedGoals = args.goals;
+        if (state().getProof().openEnabledGoals().size() != expectedGoals) {
             throw new ScriptException("Assertion failed: number of open goals is "
-                + state().getProof().openGoals().size() + ", but should be " + args.goals);
+                + state().getProof().openGoals().size() + ", but should be " + expectedGoals);
         }
     }
 

@@ -213,7 +213,8 @@ public class ProofSettings {
      * the settings of a proof and on settings that were not read from their file.
      */
     public void saveSettings() {
-        if (configFile == null) {
+        final Path file = configFile;
+        if (file == null) {
             return;
         }
         try {
@@ -221,7 +222,7 @@ public class ProofSettings {
                 Files.createDirectories(Objects.requireNonNull(file.getParent(),
                     "proof-settings file has no parent directory"));
             }
-            try (Writer out = Files.newBufferedWriter(configFile, StandardCharsets.UTF_8)) {
+            try (Writer out = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
                 settingsToStream(out);
             }
         } catch (IOException e) {
@@ -286,7 +287,8 @@ public class ProofSettings {
     }
 
     private void loadSettings(Path readPath) {
-        var isOldFormat = readPath.getFileName().toString().endsWith(".props");
+        var readPathName = readPath.getFileName();
+        var isOldFormat = readPathName != null && readPathName.toString().endsWith(".props");
         try (var in = Files.newBufferedReader(readPath, StandardCharsets.UTF_8)) {
             LOGGER.info("Load proof dependent settings from file {}", readPath);
             loadDefaultJSONSettings();

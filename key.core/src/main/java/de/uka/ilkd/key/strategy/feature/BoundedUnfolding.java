@@ -135,8 +135,8 @@ final class BoundedUnfolding {
     private @Nullable JTerm replaceRecursiveCalls(JTerm term) {
         final JTerm[] subs = new JTerm[term.arity()];
         for (int i = 0; i < subs.length; i++) {
-            subs[i] = replaceRecursiveCalls(term.sub(i));
-            if (subs[i] == null) {
+            final JTerm sub = replaceRecursiveCalls(term.sub(i));
+            if (sub == null) {
                 return null;
             }
         }

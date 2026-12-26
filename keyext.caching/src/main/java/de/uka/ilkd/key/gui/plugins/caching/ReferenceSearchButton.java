@@ -71,6 +71,9 @@ public class ReferenceSearchButton extends JButton implements ActionListener, Ke
     @Override
     public void actionPerformed(ActionEvent e) {
         Proof p = mediator.getSelectedProof();
+        if (p == null) {
+            throw new NullPointerException("No proof selected for reference search.");
+        }
         for (Goal goal : p.openEnabledGoals()) {
             ClosedBy c = ReferenceSearcher.findPreviousProof(mediator.getCurrentlyOpenedProofs(),
                 goal.node());

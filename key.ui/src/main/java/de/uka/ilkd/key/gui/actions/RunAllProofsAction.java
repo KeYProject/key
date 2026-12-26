@@ -109,7 +109,11 @@ public class RunAllProofsAction extends MainWindowAction {
         super(mainWindow);
 
         Main.ensureExamplesAvailable();
-        exampleDir = Main.getExamplesDir();
+        Path examplesDir = Main.getExamplesDir();
+        if (examplesDir == null) {
+            throw new NullPointerException("No examples directory configured.");
+        }
+        exampleDir = examplesDir;
 
         try {
             files = loadFiles();
@@ -150,12 +154,18 @@ public class RunAllProofsAction extends MainWindowAction {
                 KeYMediator r = getMediator();
                 Proof proof = r.getSelectedProof();
                 MediatorProofControl control = ui.getProofControl();
-                if (control.isAutoModeSupported(proof)) {
+                // {@code getSelectedProof()} may be {@code null} (no proof loaded); the proof
+                // control rejects a {@code null} proof anyway, so skip the auto-mode start.
+                if (proof != null && control.isAutoModeSupported(proof)) {
                     control.startAutoMode(proof, proof.openEnabledGoals());
                     control.waitWhileAutoMode();
                 }
-                LOGGER.info("Finish: ({}) {}", getMediator().getSelectedProof().closed(), absFile);
-                getMediator().getSelectedProof().dispose();
+                Proof selectedProof = getMediator().getSelectedProof();
+                if (selectedProof == null) {
+                    throw new NullPointerException("No proof selected after loading.");
+                }
+                LOGGER.info("Finish: ({}) {}", selectedProof.closed(), absFile);
+                selectedProof.dispose();
             }
             LOGGER.info("==== RUN ALL PROOFS FINISHED ==== ");
         };

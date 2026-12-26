@@ -396,7 +396,8 @@ public abstract class TacletApp implements ITacletApp {
      * @return ImmutableSet<SchemaVariable> that need to be instantiated but are not
      */
     protected ImmutableSet<SchemaVariable> calculateNonInstantiatedSV() {
-        if (missingVars == null) {
+        ImmutableSet<SchemaVariable> result = missingVars;
+        if (result == null) {
             ImmutableSet<SchemaVariable> localMissingVars =
                 DefaultImmutableSet.nil();
             TacletSchemaVariableCollector coll =
@@ -412,7 +413,7 @@ public abstract class TacletApp implements ITacletApp {
             missingVars = localMissingVars;
         }
 
-        return missingVars;
+        return result;
     }
 
     /**
@@ -422,14 +423,16 @@ public abstract class TacletApp implements ITacletApp {
      * @return ImmutableSet<GenericSort> that need to be instantiated but are not
      */
     protected ImmutableSet<GenericSort> calculateNonInstantiatedGenericSorts() {
-        if (missingSorts == null) {
+        ImmutableSet<GenericSort> result = missingSorts;
+        if (result == null) {
             var coll =
                 new UninstantiatedGenericSortCollector(instantiations());
             coll.visitWithoutAddrule(taclet());
-            missingSorts = Immutables.createSetFrom(coll.getSortList());
+            result = Immutables.createSetFrom(coll.getSortList());
+            missingSorts = result;
         }
 
-        return missingSorts;
+        return result;
     }
 
     @Override
@@ -707,7 +710,14 @@ public abstract class TacletApp implements ITacletApp {
         final GenericSortCondition c = GenericSortCondition.forceInstantiation(sv.sort(), false);
         if (c != null) {
             try {
-                app = app.setInstantiation(app.instantiations().add(c, services), services);
+                // setInstantiation can legitimately return null (e.g. a created PosTacletApp may
+                // reject the instantiations); propagate that as a failed instantiation
+                final @Nullable TacletApp newApp =
+                    app.setInstantiation(app.instantiations().add(c, services), services);
+                if (newApp == null) {
+                    return null;
+                }
+                app = newApp;
             } catch (GenericSortException e) {
                 return null;
             }

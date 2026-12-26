@@ -158,6 +158,10 @@ public class TacletMatchDialog extends ApplyTacletDialog {
     /** the usable bounds (minus taskbar/menubar insets) of the screen the main window is on. */
     private static Rectangle usableScreen(Window on) {
         GraphicsConfiguration gc = on.getGraphicsConfiguration();
+        if (gc == null) {
+            // a visible window always has a graphics configuration
+            throw new NullPointerException("No graphics configuration available.");
+        }
         Rectangle b = gc.getBounds();
         Insets in = Toolkit.getDefaultToolkit().getScreenInsets(gc);
         return new Rectangle(b.x + in.left, b.y + in.top,

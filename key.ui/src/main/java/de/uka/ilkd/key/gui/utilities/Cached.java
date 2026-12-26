@@ -16,9 +16,10 @@ import org.jspecify.annotations.Nullable;
  * @param <A> arguments for the computation
  * @param <T> return type
  */
-public class Cached<A, T> {
-    private A args = null;
-    private T value = null;
+@NullMarked
+public class Cached<A extends @Nullable Object, T extends @Nullable Object> {
+    private @Nullable A args = null;
+    private @Nullable T value = null;
     private final Function<A, T> update;
 
     /**

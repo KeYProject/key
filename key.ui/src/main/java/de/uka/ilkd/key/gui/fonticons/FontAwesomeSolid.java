@@ -279,8 +279,15 @@ public enum FontAwesomeSolid implements IconFont {
     @Override
     public Font getFont() throws IOException, FontFormatException {
         if (font == null) {
-            font = Font.createFont(Font.TRUETYPE_FONT,
-                getClass().getResourceAsStream("/fonts/Font Awesome 6 Free-Solid-900.otf"));
+            InputStream stream = FontAwesomeSolid.class
+                    .getResourceAsStream("/fonts/Font Awesome 6 Free-Solid-900.otf");
+            if (stream == null) {
+                // the solid font is bundled with KeY; a missing resource is an inconsistent
+                // state in which the original code failed with a NullPointerException
+                throw new NullPointerException(
+                    "Missing font resource /fonts/Font Awesome 6 Free-Solid-900.otf");
+            }
+            font = Font.createFont(Font.TRUETYPE_FONT, stream);
         }
         return font;
     }

@@ -121,6 +121,11 @@ public final class OriginTermLabelVisualizer extends NodeInfoVisualizer {
 
         @Override
         public void actionPerformed(ActionEvent e) {
+            Node node = getNode();
+            if (node == null) {
+                // the action is only usable while the visualizer still holds its node
+                throw new NullPointerException("No node available.");
+            }
             KeYMediator mediator = MainWindow.getInstance().getMediator();
 
             Proof selectedProof =
@@ -133,13 +138,13 @@ public final class OriginTermLabelVisualizer extends NodeInfoVisualizer {
                     null, null);
 
                 if (choice == 0) {
-                    mediator.getSelectionModel().setSelectedProof(getNode().proof());
+                    mediator.getSelectionModel().setSelectedProof(node.proof());
                 } else {
                     return;
                 }
             }
 
-            mediator.getSelectionModel().setSelectedNode(getNode());
+            mediator.getSelectionModel().setSelectedNode(node);
             ((DefaultSingleCDockable) MainWindow.getInstance().getDockSequent()).toFront();
         }
     };
@@ -305,10 +310,24 @@ public final class OriginTermLabelVisualizer extends NodeInfoVisualizer {
 
     @Override
     public void dispose() {
-        if (!getNode().proof().isDisposed()) {
-            getNode().proof().removeRuleAppListener(ruleAppListener);
-            getNode().proof().removeProofTreeListener(proofTreeListener);
-            getNode().proof().removeProofDisposedListener(proofDisposedListener);
+        Node node = getNode();
+        if (node == null) {
+            // dispose is only called once, while the visualizer still holds its node
+            throw new NullPointerException("No node available.");
+        }
+        if (!node.proof().isDisposed()) {
+            RuleAppListener currentRuleAppListener = ruleAppListener;
+            if (currentRuleAppListener != null) {
+                node.proof().removeRuleAppListener(currentRuleAppListener);
+            }
+            ProofTreeListener currentProofTreeListener = proofTreeListener;
+            if (currentProofTreeListener != null) {
+                node.proof().removeProofTreeListener(currentProofTreeListener);
+            }
+            ProofDisposedListener currentProofDisposedListener = proofDisposedListener;
+            if (currentProofDisposedListener != null) {
+                node.proof().removeProofDisposedListener(currentProofDisposedListener);
+            }
         }
 
         view.removeUserSelectionHighlight();
@@ -327,6 +346,10 @@ public final class OriginTermLabelVisualizer extends NodeInfoVisualizer {
 
     private void initHeadPane() {
         Node node = getNode();
+        if (node == null) {
+            // the head pane is only built while the visualizer still holds its node
+            throw new NullPointerException("No node available.");
+        }
 
         JPanel headPane = new JPanel();
         headPane.setLayout(new BoxLayout(headPane, BoxLayout.PAGE_AXIS));
@@ -348,8 +371,13 @@ public final class OriginTermLabelVisualizer extends NodeInfoVisualizer {
         nodeLinkButton.setAction(nodeLinkAction);
         updateNodeLink();
 
+        ProofTreeListener currentProofTreeListener = proofTreeListener;
+        if (currentProofTreeListener == null) {
+            // initHeadPane runs before dispose() nulls the listeners
+            throw new NullPointerException("No proof tree listener available.");
+        }
         node.proof().addRuleAppListener(ruleAppListener);
-        node.proof().addProofTreeListener(proofTreeListener);
+        node.proof().addProofTreeListener(currentProofTreeListener);
         node.proof().addProofDisposedListener(proofDisposedListener);
 
         add(headPane, BorderLayout.PAGE_START);
@@ -394,7 +422,12 @@ public final class OriginTermLabelVisualizer extends NodeInfoVisualizer {
     }
 
     private void initView(JSplitPane bodyPane, String borderTitle) {
-        view = new TermView(termPio, getNode(), MainWindow.getInstance());
+        Node node = getNode();
+        if (node == null) {
+            // the view is only built while the visualizer still holds its node
+            throw new NullPointerException("No node available.");
+        }
+        view = new TermView(termPio, node, MainWindow.getInstance());
 
         view.addMouseListener(new MouseAdapter() {
 
@@ -438,6 +471,10 @@ public final class OriginTermLabelVisualizer extends NodeInfoVisualizer {
 
     private void updateNodeLink() {
         Node node = getNode();
+        if (node == null) {
+            // the link is only updated while the visualizer still holds its node
+            throw new NullPointerException("No node available.");
+        }
 
         if (node.proof().isDisposed() || !node.proof().find(node)) {
             nodeLinkButton.setText("DELETED NODE");
@@ -455,21 +492,23 @@ public final class OriginTermLabelVisualizer extends NodeInfoVisualizer {
      * @param pio a pio on the sequent.
      * @return a pio on {@code this.termPio.subTerm()}.
      */
-    private PosInOccurrence convertPio(PosInOccurrence pio) {
-        if (termPio == null) {
+    private @Nullable PosInOccurrence convertPio(@Nullable PosInOccurrence pio) {
+        PosInOccurrence currentTermPio = termPio;
+        if (currentTermPio == null) {
             return pio;
         } else if (pio == null) {
-            return new PosInOccurrence(termPio.sequentFormula(), termPio.posInTerm(),
-                termPio.isInAntec());
+            return new PosInOccurrence(currentTermPio.sequentFormula(),
+                currentTermPio.posInTerm(), currentTermPio.isInAntec());
         } else {
-            PosInTerm completePos = termPio.posInTerm();
+            PosInTerm completePos = currentTermPio.posInTerm();
 
             org.key_project.logic.IntIterator it = pio.posInTerm().iterator();
             while (it.hasNext()) {
                 completePos = completePos.down(it.next());
             }
 
-            return new PosInOccurrence(termPio.sequentFormula(), completePos, termPio.isInAntec());
+            return new PosInOccurrence(currentTermPio.sequentFormula(), completePos,
+                currentTermPio.isInAntec());
         }
     }
 
@@ -486,8 +525,13 @@ public final class OriginTermLabelVisualizer extends NodeInfoVisualizer {
         if (parentPos == null) {
             int index = 0;
 
-            ImmutableList<SequentFormula> children =
-                sequent.antecedent().asList();
+            Sequent currentSequent = sequent;
+            if (currentSequent == null) {
+                // the model is only built while the visualizer is alive
+                throw new NullPointerException("Visualizer has been disposed.");
+            }
+
+            ImmutableList<SequentFormula> children = currentSequent.antecedent().asList();
 
             for (SequentFormula child : children) {
                 PosInOccurrence childPos =
@@ -500,7 +544,7 @@ public final class OriginTermLabelVisualizer extends NodeInfoVisualizer {
                 ++index;
             }
 
-            children = sequent.succedent().asList();
+            children = currentSequent.succedent().asList();
 
             for (SequentFormula child : children) {
                 PosInOccurrence childPos =
@@ -524,8 +568,12 @@ public final class OriginTermLabelVisualizer extends NodeInfoVisualizer {
         }
     }
 
-    private void highlightInTree(TreePath path) {
-        tree.getSelectionModel().setSelectionPath(path);
+    private void highlightInTree(@Nullable TreePath path) {
+        if (path == null) {
+            tree.getSelectionModel().clearSelection();
+        } else {
+            tree.getSelectionModel().setSelectionPath(path);
+        }
     }
 
     private void highlightInView(@Nullable PosInOccurrence pio) {
@@ -556,7 +604,14 @@ public final class OriginTermLabelVisualizer extends NodeInfoVisualizer {
         ImmutableList<Integer> path = posTable.pathForPosition(pos, view.getFilter());
 
         if (termPio != null) {
-            ImmutableList<Integer> prefixPath = posTable.pathForPosition(termPio, view.getFilter());
+            if (path == null) {
+                return null;
+            }
+            ImmutableList<Integer> prefixPath =
+                posTable.pathForPosition(termPio, view.getFilter());
+            if (prefixPath == null) {
+                return null;
+            }
 
             final int n = prefixPath.size();
 
@@ -575,8 +630,10 @@ public final class OriginTermLabelVisualizer extends NodeInfoVisualizer {
 
     private TreePath getTreePath(@Nullable ImmutableList<Integer> posTablePath) {
         if (termPio != null) {
-            posTablePath = posTablePath.tail().tail();
-        } else {
+            if (posTablePath != null) {
+                posTablePath = posTablePath.tail().tail();
+            }
+        } else if (posTablePath != null) {
             posTablePath = posTablePath.tail();
         }
 
@@ -615,13 +672,17 @@ public final class OriginTermLabelVisualizer extends NodeInfoVisualizer {
         private static final long serialVersionUID = -7479404026154193661L;
 
         @Override
-        public Component getTreeCellRendererComponent(JTree tree, Object value, boolean selected,
-                boolean expanded, boolean leaf, int row, boolean hasFocus) {
-            TreeNode node = (TreeNode) value;
+        public Component getTreeCellRendererComponent(JTree tree, @Nullable Object value,
+                boolean selected, boolean expanded, boolean leaf, int row, boolean hasFocus) {
+            if (!(value instanceof TreeNode node)) {
+                // the tree only contains TreeNode elements; render anything else as the default
+                return super.getTreeCellRendererComponent(tree, value, selected, expanded, leaf,
+                    row, hasFocus);
+            }
 
             PosInOccurrence pio = node.pos;
             JTerm term = node.term;
-            assert pio.subTerm().equals(term);
+            assert pio == null || pio.subTerm().equals(term);
 
             BasicTreeUI ui = (BasicTreeUI) tree.getUI();
 
@@ -632,7 +693,7 @@ public final class OriginTermLabelVisualizer extends NodeInfoVisualizer {
             termTextLabel.setBackground(OriginTermLabelVisualizer.this.getBackground());
 
             JLabel originTextLabel = new JLabel();
-            Origin origin = OriginTermLabel.getOrigin(pio);
+            Origin origin = pio == null ? null : OriginTermLabel.getOrigin(pio);
 
             if (origin != null) {
                 originTextLabel.setText(getShortOriginText(origin));
@@ -665,10 +726,17 @@ public final class OriginTermLabelVisualizer extends NodeInfoVisualizer {
         private String getShortTermText(@Nullable JTerm term) {
             String text;
 
+            Sequent currentSequent = sequent;
+            Services currentServices = services;
+            if (currentSequent == null || currentServices == null) {
+                // the renderer is only used while the visualizer has not been disposed
+                throw new NullPointerException("Visualizer has been disposed.");
+            }
+
             if (term == null) {
-                text = LogicPrinter.quickPrintSequent(sequent, services);
+                text = LogicPrinter.quickPrintSequent(currentSequent, currentServices);
             } else {
-                text = LogicPrinter.quickPrintTerm(term, services);
+                text = LogicPrinter.quickPrintTerm(term, currentServices);
             }
 
             int endIndex = text.indexOf('\n');
@@ -686,8 +754,8 @@ public final class OriginTermLabelVisualizer extends NodeInfoVisualizer {
         private final @Nullable PosInOccurrence pos;
         private @Nullable JTerm term;
 
-        private TreeNode(PosInOccurrence pos) {
-            super(pos);
+        private TreeNode(@Nullable PosInOccurrence pos) {
+            super();
             this.pos = pos;
 
             if (pos != null) {
@@ -710,6 +778,11 @@ public final class OriginTermLabelVisualizer extends NodeInfoVisualizer {
             try {
                 ImmutableList<SequentPrintFilterEntry> antec = filter.getFilteredAntec();
                 ImmutableList<SequentPrintFilterEntry> succ = filter.getFilteredSucc();
+                if (antec == null || succ == null) {
+                    // the visualizer's printer is only invoked with a complete filter
+                    throw new NullPointerException(
+                        "Incomplete sequent filter for term view printing.");
+                }
                 layouter.markStartSub();
                 layouter.startTerm(antec.size() + succ.size());
                 layouter.beginC(1).ind();
@@ -749,12 +822,13 @@ public final class OriginTermLabelVisualizer extends NodeInfoVisualizer {
             this.node = node;
 
             final NotationInfo ni = new NotationInfo();
-            if (services != null) {
-                ni.refresh(services, NotationInfo.DEFAULT_PRETTY_SYNTAX,
-                    NotationInfo.DEFAULT_UNICODE_ENABLED, NotationInfo.DEFAULT_HIDE_PACKAGE_PREFIX);
+            Services currentServices = services;
+            if (currentServices == null) {
+                // the term view is only constructed while the visualizer is still alive
+                throw new NullPointerException("No services available for the term view.");
             }
 
-            setLogicPrinter(new TermViewLogicPrinter(pos, ni, services));
+            setLogicPrinter(new TermViewLogicPrinter(pos, ni, currentServices));
 
             if (pos != null) {
                 setFilter(new ShowSelectedSequentPrintFilter(pos), true);
@@ -824,7 +898,10 @@ public final class OriginTermLabelVisualizer extends NodeInfoVisualizer {
         @Override
         public final synchronized void printSequent() {
             updateSequent(node);
-            posTable = getInitialPositionTable();
+            InitialPositionTable initialPositionTable = getInitialPositionTable();
+            if (initialPositionTable != null) {
+                posTable = initialPositionTable;
+            }
 
             updateHidingProperty();
         }

@@ -243,14 +243,15 @@ public class KeYFileChooserBookmarkPanel extends JPanel {
 
         private String toString(File file) {
             StringBuilder sb = new StringBuilder();
+            File current = file;
             do {
-                sb.insert(0, file.getName());
-                file = file.getParentFile();
-                if (file != null) {
+                sb.insert(0, current.getName());
+                current = current.getParentFile();
+                if (current != null) {
                     sb.insert(0, '/');
                 }
-            } while (file != null && sb.length() < LIMIT);
-            if (file != null) {
+            } while (current != null && sb.length() < LIMIT);
+            if (current != null) {
                 sb.insert(0, '…');
             }
             return sb.toString();
@@ -332,7 +333,10 @@ public class KeYFileChooserBookmarkPanel extends JPanel {
             fc.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
             int res = fc.showOpenDialog(null);
             if (res == JFileChooser.APPROVE_OPTION) {
-                addBookmark(fc.getSelectedFile());
+                final File selected = fc.getSelectedFile();
+                if (selected != null) {
+                    addBookmark(selected);
+                }
             }
         }
     }

@@ -46,6 +46,9 @@ public class DefaultReferenceSearchDialogListener implements ReferenceSearchDial
     public void copyButtonClicked(ReferenceSearchDialog dialog) {
         mediator.stopInterface(true);
         Proof p = mediator.getSelectedProof();
+        if (p == null) {
+            throw new NullPointerException("No proof selected for copying cached goals.");
+        }
         new Thread(() -> {
             try {
                 mediator.initiateAutoMode(p, true);
@@ -64,7 +67,11 @@ public class DefaultReferenceSearchDialogListener implements ReferenceSearchDial
                 IssueDialog.showExceptionDialog(dialog, new CachingException(e));
             } finally {
                 mediator.finishAutoMode(p, true, () -> {
-                    mediator.getSelectionModel().setSelectedNode(p.root());
+                    Node root = p.root();
+                    if (root == null) {
+                        throw new NullPointerException("Proof has no root node.");
+                    }
+                    mediator.getSelectionModel().setSelectedNode(root);
                 });
             }
         }).start();

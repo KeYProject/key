@@ -182,7 +182,13 @@ public abstract class AbstractBlockContractRule extends AbstractAuxiliaryContrac
 
 
     @Override
-    public boolean isApplicable(final Goal goal, final PosInOccurrence occurrence) {
+    public boolean isApplicable(final Goal goal, final @Nullable PosInOccurrence occurrence) {
+        // a {@code null} occurrence is not an occurrence at the top level of the succedent, i.e.
+        // the same outcome {@code occursNotAtTopLevelInSuccedent} computes below; making it
+        // explicit lets the flow analysis refine the occurrence for the subsequent lookups
+        if (occurrence == null) {
+            return false;
+        }
         if (occursNotAtTopLevelInSuccedent(occurrence)) {
             return false;
         }
@@ -197,7 +203,7 @@ public abstract class AbstractBlockContractRule extends AbstractAuxiliaryContrac
         }
         final ImmutableSet<BlockContract> contracts =
             getApplicableContracts(instantiation, goal, goal.proof().getServices());
-        return !contracts.isEmpty();
+        return contracts != null && !contracts.isEmpty();
     }
 
     /**

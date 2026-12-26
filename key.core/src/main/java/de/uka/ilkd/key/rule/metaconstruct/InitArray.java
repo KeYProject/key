@@ -70,7 +70,7 @@ public abstract class InitArray extends ProgramTransformer {
                 "no KeYJavaType for base type of " + aType);
         }
 
-        return ((ArrayType) aType.getJavaType()).getBaseType().getKeYJavaType();
+        throw new AssertionError("Very strange are arrays of type:" + aType.getJavaType());
     }
 
     /**
@@ -155,12 +155,13 @@ public abstract class InitArray extends ProgramTransformer {
     protected Statement createAssignment(ReferencePrefix p_array, int p_index,
             Expression p_initializer, KeYJavaType p_elementType, TypeReference p_baseType) {
         if (p_initializer instanceof ArrayInitializer) {
-            Debug.assertTrue(p_elementType.getJavaType() instanceof ArrayType,
-                "Very strange are arrays of type ", p_elementType.getJavaType());
-
-            p_initializer = KeYJavaASTFactory.newArray(p_baseType,
-                ((ArrayType) p_elementType.getJavaType()).getDimension(),
-                (ArrayInitializer) p_initializer, p_elementType);
+            if (p_elementType.getJavaType() instanceof ArrayType at) {
+                p_initializer = KeYJavaASTFactory.newArray(p_baseType, at.getDimension(),
+                    (ArrayInitializer) p_initializer, p_elementType);
+            } else {
+                throw new AssertionError(
+                    "Very strange are arrays of type:" + p_elementType.getJavaType());
+            }
         }
 
         Expression indexExpr = KeYJavaASTFactory.intLiteral(p_index);

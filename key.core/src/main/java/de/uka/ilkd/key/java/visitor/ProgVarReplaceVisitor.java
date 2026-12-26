@@ -105,8 +105,8 @@ public class ProgVarReplaceVisitor extends CreatingASTVisitor {
         /*
          * if(pv.isFinal()){ return pv; }
          */
-        return LocationVariable.fromProgramVariable(pv,
-            VariableNamer.parseName(name.toString() + postFix, name.getCreationInfo()));
+        return LocationVariable.fromProgramVariable(pv, VariableNamer.parseName(
+            name.toString() + postFix, name.getCreationInfo(), new Comment[0]));
     }
 
     @Override
@@ -195,8 +195,8 @@ public class ProgVarReplaceVisitor extends CreatingASTVisitor {
             Operator op = t.op();
             if (op instanceof ElementaryUpdate) {
                 ElementaryUpdate uop = (ElementaryUpdate) t.op();
-                if (replaceMap.containsKey(uop.lhs())) {
-                    UpdateableOperator replacedLhs = replaceMap.get(uop.lhs());
+                final UpdateableOperator replacedLhs = replaceMap.get(uop.lhs());
+                if (replacedLhs != null) {
                     op = ElementaryUpdate.getInstance(replacedLhs);
                     changed = changed || uop != op;
                 }

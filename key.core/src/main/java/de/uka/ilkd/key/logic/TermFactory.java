@@ -35,7 +35,9 @@ public final class TermFactory {
 
     private static final ImmutableListArray<JTerm> NO_SUBTERMS =
         ImmutableList.asArray();
-    private final GenerationalCache<JTerm, JTerm> cache;
+    private static final ImmutableListArray<QuantifiableVariable> NO_BOUND_VARS =
+        ImmutableList.asArray();
+    private final @Nullable GenerationalCache<JTerm, JTerm> cache;
 
 
     // -------------------------------------------------------------------------
@@ -92,8 +94,9 @@ public final class TermFactory {
         return createTerm(op, createSubtermArray(subs), boundVars, labels);
     }
 
-    public JTerm createTerm(Operator op, JTerm[] subs, TermLabel label) {
-        return createTerm(op, subs, null, ImmutableList.ofFixedSize(label));
+    public JTerm createTerm(Operator op, JTerm[] subs, @Nullable TermLabel label) {
+        return createTerm(op, subs, null,
+            label == null ? null : ImmutableList.ofFixedSize(label));
     }
 
     public JTerm createTerm(Operator op, JTerm[] subs, @Nullable ImmutableList<TermLabel> labels) {
@@ -128,8 +131,8 @@ public final class TermFactory {
 
         final TermImpl newTerm =
             (labels == null || labels.isEmpty()
-                    ? new TermImpl(op, subs, boundVars)
-                    : new LabeledTermImpl(op, subs, boundVars, labels, origin));
+                    ? new TermImpl(op, subsNonNull, boundVarsNonNull)
+                    : new LabeledTermImpl(op, subsNonNull, boundVarsNonNull, labels, origin));
         // Check if caching is possible. It is not possible if a non-empty JavaBlock is available
         // in the term or in one of its children because the meta information like PositionInfos
         // may be different.

@@ -103,8 +103,7 @@ public abstract class TacletAppContainer extends RuleAppContainer {
             @Nullable PosInOccurrence p_pio,
             Goal p_goal, boolean p_initial) {
         // the cost is the regular strategy cost, so it may be reused
-        return createContainer(p_app, p_pio, p_goal,
-            p_goal.getGoalStrategy().computeCost(p_app, p_pio, p_goal), true, p_initial);
+        return createContainer(p_app, p_pio, p_goal, p_ageFreeCost, true, p_initial);
     }
 
     private static TacletAppContainer createContainer(NoPosTacletApp p_app,
@@ -317,7 +316,12 @@ public abstract class TacletAppContainer extends RuleAppContainer {
         List<RuleAppCost> costs = new LinkedList<>();
 
         for (NoPosTacletApp app : p_app) {
-            costs.add(p_goal.getGoalStrategy().computeCost(app, p_pio, p_goal));
+            // a null position (a no-find taclet) is legitimately handed to the strategy's cost
+            // computation, which tolerates it; the parameter is still declared @NonNull there.
+            @SuppressWarnings({ "NullAway", "return.type.incompatible",
+                "argument.type.incompatible" })
+            final RuleAppCost cost = p_goal.getGoalStrategy().computeCost(app, p_pio, p_goal);
+            costs.add(cost);
         }
 
         ImmutableList<RuleAppContainer> result = ImmutableList.nil();

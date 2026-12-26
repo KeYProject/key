@@ -74,15 +74,18 @@ public class SimpleFileRepo extends AbstractFileRepo {
         } else if (isInBootClassPath(javaFile)) { // bootclasspath
             Path rel = getBootclasspath().relativize(javaFile);
             return Paths.get("bootclasspath").resolve(rel);
-        } else if (getClasspath() != null) { // classpath
-            // search for matching classpath in the list
-            for (Path cp : getClasspath()) {
-                if (javaFile.startsWith(cp)) { // only consider directories in classpath
-                    // cp is always a directory
-                    Path parent = cp.getParent();
+        } else {
+            var cpList = getClasspath();
+            if (cpList != null) { // classpath
+                // search for matching classpath in the list
+                for (Path cp : cpList) {
+                    if (javaFile.startsWith(cp)) { // only consider directories in classpath
+                        // cp is always a directory
+                        Path parent = cp.getParent();
 
-                    Path rel = parent.relativize(javaFile);
-                    return Paths.get("classpath").resolve(rel);
+                        Path rel = parent.relativize(javaFile);
+                        return Paths.get("classpath").resolve(rel);
+                    }
                 }
             }
         }
@@ -125,15 +128,18 @@ public class SimpleFileRepo extends AbstractFileRepo {
 
         // class file may be in subdirectories
         // search for matching classpath in the list
-        for (Path cp : getClasspath()) {
-            if (classFile.startsWith(cp)) { // only consider directories in classpath
-                // cp is always a directory
-                // -> we put the file into the corresponding subdir in our classpath folder
-                Path parent = cp.getParent();
+        var cpList = getClasspath();
+        if (cpList != null) {
+            for (Path cp : cpList) {
+                if (classFile.startsWith(cp)) { // only consider directories in classpath
+                    // cp is always a directory
+                    // -> we put the file into the corresponding subdir in our classpath folder
+                    Path parent = cp.getParent();
 
-                // we found the file location
-                Path rel = parent.resolve(classFile);
-                return Paths.get("classpath").resolve(rel);
+                    // we found the file location
+                    Path rel = parent.resolve(classFile);
+                    return Paths.get("classpath").resolve(rel);
+                }
             }
         }
 

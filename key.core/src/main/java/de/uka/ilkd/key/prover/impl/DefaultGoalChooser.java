@@ -34,10 +34,10 @@ public class DefaultGoalChooser implements GoalChooser<Goal> {
     protected @Nullable Proof proof;
 
     /** list of goals on which the strategy should be applied */
-    protected ImmutableList<Goal> goalList;
+    protected ImmutableList<Goal> goalList = ImmutableList.nil();
 
     /** part of goalList that should be worked on next */
-    protected ImmutableList<Goal> nextGoals;
+    protected ImmutableList<Goal> nextGoals = ImmutableList.nil();
 
     /** true iff all goals have satisfiable constraints */
     protected boolean allGoalsSatisfiable = false;
@@ -47,7 +47,7 @@ public class DefaultGoalChooser implements GoalChooser<Goal> {
      * with unsatisfiable constraints, later this is a subset of the goals having inconsistent
      * constraints
      */
-    protected ImmutableList<Goal> selectedList;
+    protected ImmutableList<Goal> selectedList = ImmutableList.nil();
 
     protected @Nullable Node currentSubtreeRoot = null;
 
@@ -369,7 +369,8 @@ public class DefaultGoalChooser implements GoalChooser<Goal> {
             final Node child = childrenIt.next();
             final Goal goal = proof.getOpenGoal(child);
 
-            if (goalList.contains(goal)) {
+            // an inner node has no open goal: {@code contains(null)} can never match a goal list
+            if (goal != null && goalList.contains(goal)) {
                 selectedList = selectedList.prepend(goal);
                 goalList = goalList.removeAll(goal);
             }

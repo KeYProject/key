@@ -115,8 +115,9 @@ public class KeYFileChooserLoadingOptions extends JPanel {
             lblProfileInfo.setText("");
         } else {
             lblProfileInfo.setText(selectedItem.description());
-            if (additionalOptionPanels.containsKey(selectedItem.profile)) {
-                currentOptionPanel = additionalOptionPanels.get(selectedItem.profile);
+            Profile profile = selectedItem.profile();
+            if (profile != null && additionalOptionPanels.containsKey(profile)) {
+                currentOptionPanel = additionalOptionPanels.get(profile);
                 currentOptionPanel.install(this);
             }
         }

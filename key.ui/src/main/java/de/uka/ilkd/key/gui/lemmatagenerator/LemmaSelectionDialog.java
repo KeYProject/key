@@ -80,11 +80,12 @@ public class LemmaSelectionDialog extends JDialog implements TacletFilter {
     }
 
     private JCheckBox getShowSupported() {
-        if (showSupported == null) {
-            showSupported = new JCheckBox("Show only supported taclets.");
-            showSupported.setSelected(true);
-            showSupported.addActionListener(e -> {
-                if (showSupported.isSelected()) {
+        JCheckBox box = showSupported;
+        if (box == null) {
+            JCheckBox newBox = new JCheckBox("Show only supported taclets.");
+            newBox.setSelected(true);
+            newBox.addActionListener(e -> {
+                if (newBox.isSelected()) {
                     getTacletChooser().addFilter(showOnlySupportedTaclets);
 
                 } else {
@@ -94,7 +95,7 @@ public class LemmaSelectionDialog extends JDialog implements TacletFilter {
 
             });
         }
-        return showSupported;
+        return box;
     }
 
     private JPanel getButtonPanel() {

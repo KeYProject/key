@@ -199,7 +199,8 @@ public class TacletMatchCompletionDialog extends ApplyTacletDialog {
                 dataTable[i].setIfSelectionPanel(ifSelection);
                 tabContent.add(ifSelection);
             }
-            alternatives.addTab("Alt " + i, null, tabContent, "Instantiations Alternatives");
+            alternatives.addTab("Alt " + i, tabContent);
+            alternatives.setToolTipTextAt(i, "Instantiations Alternatives");
         }
 
         panel.add(alternatives);
@@ -221,7 +222,10 @@ public class TacletMatchCompletionDialog extends ApplyTacletDialog {
 
     private void pushAllInputToModel(int i) {
         if (dataTable[i].hasIfSelectionPanel()) {
-            dataTable[i].getIfSelectionPanel().pushAllInputToModel();
+            TacletIfSelectionDialog ifSelection = dataTable[i].getIfSelectionPanel();
+            if (ifSelection != null) {
+                ifSelection.pushAllInputToModel();
+            }
         }
         if (dataTable[i].isEditing()) {
             dataTable[i].getCellEditor().stopCellEditing();
@@ -288,7 +292,10 @@ public class TacletMatchCompletionDialog extends ApplyTacletDialog {
                 boolean inIfSequent) {
 
             if (inIfSequent) {
-                dataTable[current()].getIfSelectionPanel().requestFocusAt(row, col);
+                TacletIfSelectionDialog ifSelection = dataTable[current()].getIfSelectionPanel();
+                if (ifSelection != null) {
+                    ifSelection.requestFocusAt(row, col);
+                }
             } else {
                 // select table cell where the error occured
                 // ALL THIS DOES NOT REALLY WORK!!! BUT WHY???
@@ -726,6 +733,10 @@ public class TacletMatchCompletionDialog extends ApplyTacletDialog {
         final NotationInfo ni = new NotationInfo();
 
         Services services = mediator.getServices();
+        if (services == null) {
+            // the term view is only printed while a proof is loaded
+            throw new NullPointerException("No services available for printing.");
+        }
         final JTerm t = TermLabelManager.removeIrrelevantLabels(term, services);
         LogicPrinter p = LogicPrinter.purePrinter(ni, services);
         boolean pretty = mediator.getNotationInfo().isPrettySyntax();

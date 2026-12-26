@@ -56,7 +56,7 @@ public abstract class ReplacementMap<S extends Sorted & SyntaxElement>
             if (!newSelf.sort().extendsTrans(old.sort())) {
                 throw new IllegalArgumentException("new self variable has to be compatible");
             }
-            put(convert(oldSelf, services), newSelf);
+            put(convert(old, services), newSelf);
         }
     }
 
@@ -94,7 +94,7 @@ public abstract class ReplacementMap<S extends Sorted & SyntaxElement>
             if (!old.sort().equals(newVariable.sort())) {
                 throw new IllegalArgumentException("variables have to have the same sort");
             }
-            put(convert(oldVariable, services), newVariable);
+            put(convert(old, services), newVariable);
         }
     }
 

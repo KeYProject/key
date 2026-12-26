@@ -151,7 +151,9 @@ abstract class PolarityOccurrenceTieBreak implements QuantifierInstantiationTieB
      * Per-thread single-entry cache for {@link #sequentCounts}, so all quantified formulas of one
      * sequent reuse the aggregation.
      */
-    private static final ThreadLocal<SequentCounts> lastCounts = new ThreadLocal<>();
+    // EISOP rejects the type argument although ThreadLocal's parameter is nullable-bounded
+    @SuppressWarnings("type.argument.type.incompatible")
+    private static final ThreadLocal<SequentCounts> lastCounts = new ThreadLocal<SequentCounts>();
 
     /**
      * The occurrence knowledge of the sequent, aggregated from the per-formula summaries: the

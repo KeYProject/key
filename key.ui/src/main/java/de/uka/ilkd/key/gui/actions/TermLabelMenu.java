@@ -244,7 +244,7 @@ public class TermLabelMenu extends JMenu {
         private final Name labelName;
 
         // This String is used as ToolTipText in case the CheckBox is enabled.
-        private String enabledToolTipText;
+        private @Nullable String enabledToolTipText = null;
 
         /**
          * The action-configuration calls and the preference handling below operate on
@@ -278,13 +278,19 @@ public class TermLabelMenu extends JMenu {
         }
 
         private void setItalicFont() {
-            setFont(getFont().deriveFont(Font.ITALIC));
+            Font font = getFont();
+            if (font != null) {
+                setFont(font.deriveFont(Font.ITALIC));
+            }
             setEnabledToolTipText(
                 "Term label " + labelName + " does not occur in the current sequent.");
         }
 
         private void setBoldFont() {
-            setFont(getFont().deriveFont(Font.BOLD));
+            Font font = getFont();
+            if (font != null) {
+                setFont(font.deriveFont(Font.BOLD));
+            }
             setEnabledToolTipText("Click to toggle visibility for term label " + labelName + ".");
         }
 
@@ -301,7 +307,13 @@ public class TermLabelMenu extends JMenu {
          */
         private void updateToolTipText() {
             if (isEnabled()) {
-                setToolTipText(enabledToolTipText);
+                String text = enabledToolTipText;
+                // {@code enabledToolTipText} is only ever {@code null} before the first
+                // {@link #setEnabledToolTipText} call; show the disabled hint in that impossible
+                // intermediate state.
+                setToolTipText(text == null
+                        ? "You turned off visibility for all term labels. This checkbox is disabled."
+                        : text);
             } else {
                 setToolTipText("You turned off visibility for all term labels. "
                     + "This checkbox is disabled.");

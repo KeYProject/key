@@ -96,12 +96,22 @@ public class PreviewDialog extends JDialog implements WindowListener {
 
     private void workerDone(GraphvizResult result) {
         if (result.hasImage()) {
+            BufferedImage image = result.image();
+            if (image == null) {
+                throw new NullPointerException(
+                    "No image in graph rendering result despite hasImage().");
+            }
             getContentPane().removeAll();
-            PanZoomImageView pziv = new PanZoomImageView(result.image(), 800, 600);
+            PanZoomImageView pziv = new PanZoomImageView(image, 800, 600);
             pziv.setPreferredSize(new Dimension(800, 600));
             getContentPane().add(pziv, BorderLayout.CENTER);
         } else if (result.hasError()) {
-            JLabel label = new JLabel(result.error());
+            String error = result.error();
+            if (error == null) {
+                throw new NullPointerException(
+                    "No error message in graph rendering result despite hasError().");
+            }
+            JLabel label = new JLabel(error);
             label.setBorder(new EmptyBorder(0, 10, 10, 10));
             getContentPane().add(label, BorderLayout.SOUTH);
         } else {

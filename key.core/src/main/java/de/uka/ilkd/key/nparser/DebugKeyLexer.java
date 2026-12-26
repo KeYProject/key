@@ -45,7 +45,7 @@ public class DebugKeyLexer {
         stream = System.out;
         lexer = files.stream().map(it -> {
             try {
-                return ParsingFacade.createLexer(it.toPath());
+                lexers.add(ParsingFacade.createLexer(file.toPath()));
             } catch (IOException e) {
                 e.printStackTrace(stream);
             }

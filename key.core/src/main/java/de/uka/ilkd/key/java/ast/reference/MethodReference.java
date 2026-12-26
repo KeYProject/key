@@ -68,7 +68,7 @@ public class MethodReference extends JavaNonTerminalProgramElement
         name = n;
         Debug.assertTrue(name != null, "Tried to reference unnamed method.");
         this.arguments = ImmutableList.asArray(args);
-        checkArguments();
+        checkArguments(arguments);
     }
 
     public MethodReference(ImmutableList<Expression> args, MethodName n,
@@ -79,7 +79,7 @@ public class MethodReference extends JavaNonTerminalProgramElement
         name = n;
         Debug.assertTrue(name != null, "Tried to reference unnamed method.");
         this.arguments = ImmutableList.asArray(args);
-        checkArguments();
+        checkArguments(arguments);
     }
 
     public MethodReference(ExtList children, MethodName n, @Nullable ReferencePrefix p) {
@@ -100,8 +100,12 @@ public class MethodReference extends JavaNonTerminalProgramElement
         this.prefix = prefix;
     }
 
-    protected void checkArguments() {
-        ImmutableList<? extends Expression> args = getArguments();
+    /**
+     * Checks that none of the given arguments is null.
+     *
+     * @param args the arguments to check
+     */
+    protected static void checkArguments(ImmutableList<? extends Expression> args) {
         for (Expression arg : args) {
             if (arg == null) {
                 throw new NullPointerException();
@@ -315,8 +319,8 @@ public class MethodReference extends JavaNonTerminalProgramElement
      * @param ec the execution context of this reference
      * @return the static type of the prefix
      */
-    public KeYJavaType determineStaticPrefixType(Services services, ExecutionContext ec) {
-        KeYJavaType prefixType;
+    public KeYJavaType determineStaticPrefixType(Services services, @Nullable ExecutionContext ec) {
+        final KeYJavaType prefixType;
         if (prefix == null) {
             prefixType = classToSearch(services, java.util.Objects.requireNonNull(ec));
         } else {

@@ -85,10 +85,11 @@ public final class TacletDeclarationCollector {
             result.add(pair.second());
         }
 
-        if (taclet.hasTrigger()) {
-            result.add(taclet.getTrigger().triggerVar());
-            ((JTerm) taclet.getTrigger().trigger()).execPostOrder(collector);
-            for (var cond : taclet.getTrigger().avoidConditions()) {
+        final Trigger trigger = taclet.getTrigger();
+        if (trigger != null) {
+            result.add(trigger.triggerVar());
+            ((JTerm) trigger.trigger()).execPostOrder(collector);
+            for (var cond : trigger.avoidConditions()) {
                 ((JTerm) cond).execPostOrder(collector);
             }
             for (SchemaVariable sv : collector.vars()) {

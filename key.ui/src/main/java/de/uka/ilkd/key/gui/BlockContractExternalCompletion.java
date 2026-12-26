@@ -51,7 +51,11 @@ public class BlockContractExternalCompletion implements InteractiveRuleApplicati
         }
         final Services services = goal.proof().getServices();
         final Instantiation instantiation = BlockContractExternalRule.INSTANCE
-                .instantiate((JTerm) application.posInOccurrence().subTerm(), goal);
+                .instantiate((JTerm) posInOccurrence.subTerm(), goal);
+        if (instantiation == null) {
+            // no instantiation could be computed; leave the application incomplete
+            return result;
+        }
         final ImmutableSet<BlockContract> contracts =
             BlockContractExternalRule.getApplicableContracts(instantiation, goal, services);
         final AuxiliaryContractConfigurator<BlockContract> configurator =
@@ -62,8 +66,12 @@ public class BlockContractExternalCompletion implements InteractiveRuleApplicati
         if (configurator.wasSuccessful()) {
             final List<LocationVariable> heaps =
                 HeapContext.getModifiableHeaps(services, instantiation.isTransactional());
-            result.update(instantiation.statement(), configurator.getContract(),
-                heaps);
+            BlockContract contract = configurator.getContract();
+            if (contract != null) {
+                // a successful configuration always yields a selected contract; a null here is
+                // an inconsistent state in which the previous code crashed with an NPE
+                result.update(instantiation.statement(), contract, heaps);
+            }
         }
         return result;
     }

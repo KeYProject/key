@@ -93,7 +93,7 @@ public class WhileLoopTransformation extends JavaASTVisitor {
     /**
      * the result of the transformation
      */
-    protected ProgramElement result = null;
+    protected ProgramElement result;
 
     protected final ArrayDeque<Label> labelStack = new ArrayDeque<>();
 
@@ -112,10 +112,12 @@ public class WhileLoopTransformation extends JavaASTVisitor {
     public WhileLoopTransformation(ProgramElement root, @Nullable ProgramElementName outerLabel,
             @Nullable ProgramElementName innerLabel, Services services) {
         super(root, services);
-        breakOuterLabel =
-            (outerLabel == null ? null : KeYJavaASTFactory.breakStatement(outerLabel));
-        breakInnerLabel =
-            (innerLabel == null ? null : KeYJavaASTFactory.breakStatement(innerLabel));
+        if (outerLabel != null) {
+            breakOuterLabel = KeYJavaASTFactory.breakStatement(outerLabel);
+        }
+        if (innerLabel != null) {
+            breakInnerLabel = KeYJavaASTFactory.breakStatement(innerLabel);
+        }
         replaceBreakWithNoLabel = 0;
         runMode = TRANSFORMATION;
     }
@@ -496,7 +498,8 @@ public class WhileLoopTransformation extends JavaASTVisitor {
                 updates = (IForUpdates) changeList.removeFirst();
             }
             body = (Statement) changeList.removeFirst();
-            For remainder = KeYJavaASTFactory.forLoop(x.getGuard(), unchangedUpdates, x.getBody());
+            For remainder = forLoopWithOptionalUpdates(x.getGuard(), unchangedUpdates,
+                x.getBody());
             if (innerLabelNeeded() && breakInnerLabel != null) {
                 body = KeYJavaASTFactory.labeledStatement(Objects.requireNonNull(
                     breakInnerLabel.getLabel(), "no label in " + breakInnerLabel), body,
@@ -850,7 +853,7 @@ public class WhileLoopTransformation extends JavaASTVisitor {
             if (x.getExpression() != null) {
                 e = (Expression) changeList.removeFirst();
             }
-            addChild(KeYJavaASTFactory.caseBlock(changeList, e, x.getPositionInfo()));
+            addCaseBlock(changeList, e, x.getPositionInfo());
             changed();
         } else {
             doDefaultAction(x);

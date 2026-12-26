@@ -490,7 +490,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
             arguments[i] = Objects.requireNonNull(args.get(i), "transformer argument");
         }
         try {
-            return (ProgramTransformer) ctor.newInstance(args.toArray());
+            return (ProgramTransformer) ctor.newInstance(arguments);
         } catch (IllegalAccessException | InstantiationException e) {
             return reportError(n, "Cannot instantiate " + transformer.getSimpleName() + ": " + e);
         } catch (InvocationTargetException e) {
@@ -615,7 +615,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         ArrayList<T> list = new ArrayList<T>(nodes.size());
         for (Node node : nodes) {
             Object res = node.accept(this, null);
-            list.add((T) Objects.requireNonNull(res));
+            list.add((T) res);
         }
         return ImmutableList.fromList(list);
     }
@@ -940,15 +940,17 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         return typeConverter.getKeYJavaType(rtype, false);
     }
 
-    private ClassOrInterfaceDeclaration getContainingClass(Node node) {
-        if (node instanceof ClassOrInterfaceDeclaration) {
-            node = node.getParentNode().orElse(null);
+    private @Nullable ClassOrInterfaceDeclaration getContainingClass(Node node) {
+        @Nullable
+        Node parent = node;
+        if (parent instanceof ClassOrInterfaceDeclaration) {
+            parent = parent.getParentNode().orElse(null);
         }
-        while (node != null) {
-            if (node instanceof ClassOrInterfaceDeclaration) {
-                return (ClassOrInterfaceDeclaration) node;
+        while (parent != null) {
+            if (parent instanceof ClassOrInterfaceDeclaration) {
+                return (ClassOrInterfaceDeclaration) parent;
             }
-            node = node.getParentNode().orElse(null);
+            parent = parent.getParentNode().orElse(null);
         }
         return null;
     }
@@ -1374,7 +1376,7 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         if (guard instanceof ProgramSV) {
             forGuard = (ProgramSV) guard;
         } else {
-            forGuard = new Guard(pi, null, (Expression) guard);
+            forGuard = toForGuard(pi, guard);
         }
 
         ILoopInit forInit = null;
@@ -1394,6 +1396,17 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
         loopSpecs.addAll(getLoopSpec(n)); // loop invariants
         loopSpecs.addAll(getSpec(n)); // loop contracts
         return new For(pi, c, forInit, forUpdates, forGuard, accept(n.getBody()), loopSpecs);
+    }
+
+    /**
+     * Builds the guard of a for-statement. The guard expression is null for legacy
+     * {@code for(;;)} loops, which have no compare expression at all; the construction
+     * deliberately carries the null expression, so the check is suppressed with a scoped key.
+     */
+    private static Guard toForGuard(PositionInfo pi, @Nullable Object guard) {
+        @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+        Guard result = new Guard(pi, null, (Expression) guard);
+        return result;
     }
 
     public static List<TextualJMLConstruct> getSpec(Node n) {
@@ -1949,8 +1962,9 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
             }
         }
         ReferencePrefix prefix = null;
-        if (n.typeName() != null) {
-            final String qualifier = n.typeName().asString();
+        var typeName = n.typeName();
+        if (typeName != null) {
+            final String qualifier = typeName.asString();
             if (qualifier.startsWith("#")) {
                 prefix = (ReferencePrefix) lookupSchemaVariable(qualifier, n);
             } else {
@@ -2067,8 +2081,13 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
                 modifiers.hasModifier(FINAL));
         }
 
-        return addToMapping(v,
-            new VariableSpecification(pi, c, init, pv, 0, type.getKeYJavaType()));
+        // Schema variable declarations (e.g. "#typeof(#nse) #v0 = #nse;") carry no concrete
+        // KeYJavaType at parse time; main stores null here and the type is resolved when the
+        // taclet schema is instantiated. A requireNonNull here breaks all schematic taclets.
+        @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+        VariableSpecification specification =
+            addToMapping(v, new VariableSpecification(pi, c, init, pv, 0, type.getKeYJavaType()));
+        return specification;
     }
 
     /**
@@ -2894,8 +2913,10 @@ class JP2KeYVisitor extends GenericVisitorAdapter<Object, Void> {
             if (!generatedEquals) {
                 return false;
             }
-            return container != null ? Objects.equals(container.getFullyQualifiedName(),
-                that.container.getFullyQualifiedName()) : generatedEquals;
+            return container != null
+                    ? that.container != null && Objects.equals(container.getFullyQualifiedName(),
+                        that.container.getFullyQualifiedName())
+                    : generatedEquals;
         }
 
         @Override

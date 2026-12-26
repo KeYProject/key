@@ -89,8 +89,13 @@ public final class JmlAssertRule implements BuiltInRule {
     }
 
     @Override
-    public boolean isApplicable(Goal goal,
-            PosInOccurrence occurrence) {
+    public boolean isApplicable(Goal goal, @Nullable PosInOccurrence occurrence) {
+        // a {@code null} occurrence is not an occurrence at the top level of the succedent, i.e.
+        // the same outcome {@code occursNotAtTopLevelInSuccedent} computes below; making it
+        // explicit lets the flow analysis refine the occurrence for the subsequent lookups
+        if (occurrence == null) {
+            return false;
+        }
         if (AbstractAuxiliaryContractRule.occursNotAtTopLevelInSuccedent(occurrence)) {
             return false;
         }
@@ -193,7 +198,8 @@ public final class JmlAssertRule implements BuiltInRule {
         final JavaBlock javaBlock = JavaTools.removeActiveStatement(target.javaBlock(), services);
         final JTerm newTerm = tb.apply(update,
             tb.imp(condition,
-                tb.prog(((Modality) target.op()).kind(), javaBlock, target.sub(0), null)));
+                tb.prog(((Modality) target.op()).kind(), javaBlock, target.sub(0),
+                    ImmutableList.asArray())));
 
         goal.changeFormula(new SequentFormula(newTerm), occurrence);
         if (label != null) {

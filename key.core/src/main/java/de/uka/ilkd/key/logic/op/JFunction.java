@@ -111,7 +111,7 @@ public class JFunction extends Function implements Sorted, Operator {
     }
 
     public JFunction(Name name, Sort sort, Sort... argSorts) {
-        this(name, sort, argSorts, null, false);
+        this(name, sort, ImmutableList.asArray(argSorts), null, false);
     }
 
     public JFunction(Name name, Sort sort) {

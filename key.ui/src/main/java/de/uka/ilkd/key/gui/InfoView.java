@@ -211,7 +211,7 @@ public class InfoView extends JSplitPane implements TabPanel {
         infoTree.addTreeSelectionListener(e -> {
             Object node = infoTree.getLastSelectedPathComponent();
             if (node instanceof InfoNodeFactory.InfoTreeNode infoTreeNode) {
-                contentPane.setText(infoTreeNode.getDescription());
+                contentPane.setText(requireNonNullElse(infoTreeNode.getDescription(), ""));
                 lexerHighlighter.highlightPaneMarkdown(contentPane);
             } else {
                 contentPane.setText("");
@@ -277,14 +277,15 @@ public class InfoView extends JSplitPane implements TabPanel {
                 g.proof().addProofDisposedListener(proofDisposedListener);
                 lastShownGoalNode = g.node();
             } else {
-                infoTree.setModel(null);
+                // clear the info tree; a DefaultTreeModel with a null root renders empty
+                infoTree.setModel(new DefaultTreeModel((TreeNode) null));
                 lastShownGoalNode = null;
             }
             contentPane.setText("");
         }
     }
 
-    private JTextPane createInfoArea() {
+    private static JTextPane createInfoArea() {
         JTextPane description = new JTextPane();
         description.setEditable(false);
         description.setBorder(BorderFactory.createTitledBorder(""));
@@ -308,11 +309,16 @@ public class InfoView extends JSplitPane implements TabPanel {
                 () -> {
                     MetaSpace docs = g.proof().getServices().getNamespaces().docs();
                     final NamespaceSet namespaces = g.getLocalNamespaces();
+                    InitConfig initConfig = g.proof().getInitConfig();
+                    if (initConfig == null) {
+                        // a loaded proof always has an initial configuration
+                        throw new NullPointerException("No initial configuration for proof.");
+                    }
                     return List.of(
                         createNodeRules(docs, g),
                         createNodeTermLabels(docs, g.proof()),
                         createNodeFunctions(docs, namespaces.functions()),
-                        createNodeTacletOptions(docs, g.proof().getInitConfig()),
+                        createNodeTacletOptions(docs, initConfig),
                         createNodeChoices(docs, namespaces.choices()),
                         createNodeRS("Parametric Functions", docs,
                             namespaces.parametricFunctions().allElements()),
@@ -400,15 +406,19 @@ public class InfoView extends JSplitPane implements TabPanel {
                     }
                     set.sort(Comparator.comparing(RuleApp::displayName));
 
+                    ProofCorrectnessMgt mgt = g.proof().mgt();
+
                     return List.of(
                         createNodeBuiltInRules(docs, g),
                         createNodeAxiom(docs,
                             set.stream().filter(it -> {
-                                RuleJustification just = g.proof().mgt().getJustification(it);
+                                RuleJustification just =
+                                    mgt == null ? null : mgt.getJustification(it);
                                 return just != null && just.isAxiomJustification();
                             }).toList()),
                         createNodeLemmas(docs, set.stream().filter(it -> {
-                            RuleJustification just = g.proof().mgt().getJustification(it);
+                            RuleJustification just =
+                                mgt == null ? null : mgt.getJustification(it);
                             return just != null && !just.isAxiomJustification();
                         })));
                 });
@@ -478,7 +488,11 @@ public class InfoView extends JSplitPane implements TabPanel {
 
                     return labelNames.stream()
                             .map(name -> create(name.toString(),
-                                () -> factories.get(name).getDocumentation()))
+                                () -> {
+                                    TermLabelFactory<?> factory = factories.get(name);
+                                    return factory == null ? ""
+                                            : requireNonNullElse(factory.getDocumentation(), "");
+                                }))
                             .toList();
                 });
         }
@@ -541,7 +555,8 @@ public class InfoView extends JSplitPane implements TabPanel {
         private InfoTreeNode create(Taclet taclet, MetaSpace metaSpace) {
             return create(taclet.name().toString(),
                 () -> {
-                    LogicPrinter lp = LogicPrinter.purePrinter(new NotationInfo(), null);
+                    LogicPrinter lp =
+                        new LogicPrinter(new NotationInfo(), null, PosTableLayouter.pure());
                     lp.printTaclet(taclet);
                     String doc = metaSpace.findDocumentation(taclet);
                     String origin = metaSpace.findOrigin(taclet);
@@ -620,7 +635,7 @@ public class InfoView extends JSplitPane implements TabPanel {
             @SuppressWarnings({ "NullAway", "return.type.incompatible" })
             @Override
             public TreeNode getParent() {
-                return parent;
+                return parent == null ? (TreeNode) null : parent;
             }
 
             @Override

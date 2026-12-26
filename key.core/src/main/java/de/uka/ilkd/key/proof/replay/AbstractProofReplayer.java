@@ -136,7 +136,7 @@ public abstract class AbstractProofReplayer {
         // Load ifInsts, if applicable
         builtinIfInsts = ImmutableList.nil();
         for (PosInOccurrence oldFormulaPio : RuleAppUtil
-                .assumesInstantiationsOfRuleApp(originalStep.getAppliedRuleApp(), originalStep)) {
+                .assumesInstantiationsOfRuleApp(ruleApp, originalStep)) {
             PosInOccurrence newFormula =
                 findInNewSequent(oldFormulaPio, currGoal.sequent());
             if (newFormula == null) {
@@ -156,10 +156,8 @@ public abstract class AbstractProofReplayer {
         IBuiltInRuleApp ourApp;
         PosInOccurrence pos = null;
 
-        if (originalStep.getAppliedRuleApp().posInOccurrence() != null) { // otherwise we have no
-                                                                          // pos
-            PosInOccurrence oldPos =
-                originalStep.getAppliedRuleApp().posInOccurrence();
+        PosInOccurrence oldPos = originalStep.getAppliedRuleApp().posInOccurrence();
+        if (oldPos != null) { // otherwise we have no pos
             pos = findInNewSequent(oldPos, currGoal.sequent());
             if (pos == null) {
                 throw new IllegalStateException("failed to find new formula");
@@ -319,8 +317,10 @@ public abstract class AbstractProofReplayer {
                 .collect(Collectors.toList());
         // add direct instantiations
         if (originalTacletApp instanceof PosTacletApp posTacletApp) {
-            if (posTacletApp.assumesFormulaInstantiations() != null) {
-                for (AssumesFormulaInstantiation x : posTacletApp.assumesFormulaInstantiations()) {
+            final ImmutableList<AssumesFormulaInstantiation> afis =
+                posTacletApp.assumesFormulaInstantiations();
+            if (afis != null) {
+                for (AssumesFormulaInstantiation x : afis) {
                     if (x instanceof AssumesFormulaInstDirect) {
                         oldFormulas.add(new Pair<>(new PosInOccurrence(x.getSequentFormula(),
                             PosInTerm.getTopLevel(), true), false));

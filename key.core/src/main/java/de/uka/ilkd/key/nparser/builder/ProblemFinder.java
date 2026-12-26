@@ -103,8 +103,8 @@ public class ProblemFinder extends ExpressionBuilder {
                     var value = stringContext.STRING_LITERAL().getText();
                     value = value.substring(1, value.length() - 1).replace("\\\\", "\\");
                     p.load(new StringReader(value));
-                    proofObligation = new Configuration();
-                    p.forEach((k, v) -> proofObligation.set(k.toString(), v.toString()));
+                    Configuration po = proofObligation = new Configuration();
+                    p.forEach((k, v) -> po.set(k.toString(), v.toString()));
                 } catch (IOException e) {
                     throw new BuildingException(ctx,
                         "Could not load the proof obligation given " +

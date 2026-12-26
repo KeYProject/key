@@ -232,7 +232,7 @@ public class FunctionalOperationContractImpl implements FunctionalOperationContr
                 .collect(MapUtil.collector(Map.Entry::getKey, entry -> op.apply(entry.getValue())));
         Map<LocationVariable, JTerm> newFreePres = originalFreePres.entrySet().stream()
                 .collect(MapUtil.collector(Map.Entry::getKey, entry -> op.apply(entry.getValue())));
-        JTerm newMby = op.apply(originalMby);
+        JTerm newMby = originalMby == null ? null : op.apply(originalMby);
         Map<LocationVariable, JTerm> newPosts = originalPosts.entrySet().stream()
                 .collect(MapUtil.collector(Map.Entry::getKey, entry -> op.apply(entry.getValue())));
         Map<LocationVariable, JTerm> newFreePosts = originalFreePosts.entrySet().stream()
@@ -247,7 +247,7 @@ public class FunctionalOperationContractImpl implements FunctionalOperationContr
                 MapUtil.collector(Map.Entry::getKey, entry -> op.apply(entry.getValue())));
         Map<LocationVariable, JTerm> newAccessibles = originalDeps.entrySet().stream()
                 .collect(MapUtil.collector(Map.Entry::getKey, entry -> op.apply(entry.getValue())));
-        JTerm newGlobalDefs = op.apply(globalDefs);
+        JTerm newGlobalDefs = globalDefs == null ? null : op.apply(globalDefs);
 
         return new FunctionalOperationContractImpl(baseName, name, kjt, pm, specifiedIn,
             modalityKind,
@@ -1459,8 +1459,9 @@ public class FunctionalOperationContractImpl implements FunctionalOperationContr
                 services.getTypeConverter().getHeapLDT(), "heap LDT");
             for (LocationVariable h : heapLDT.getAllHeaps()) {
                 LocationVariable originalAtPreVar = originalAtPreVars.get(h);
-                if (atPreVars.get(h) != null && originalAtPreVar != null) {
-                    map.put(tb.var(atPre ? h : originalAtPreVar), tb.var(atPreVars.get(h)));
+                final LocationVariable atPreVar = atPreVars.get(h);
+                if (atPreVar != null && originalAtPreVar != null) {
+                    map.put(tb.var(atPre ? h : originalAtPreVar), tb.var(atPreVar));
                 }
             }
         }
@@ -1503,8 +1504,9 @@ public class FunctionalOperationContractImpl implements FunctionalOperationContr
                 services.getTypeConverter().getHeapLDT(), "heap LDT");
             for (LocationVariable h : heapLDT.getAllHeaps()) {
                 LocationVariable originalAtPreVar = originalAtPreVars.get(h);
-                if (originalAtPreVar != null && atPres.get(h) != null) {
-                    map.put(tb.var(originalAtPreVar), atPres.get(h));
+                final JTerm atPreTerm = atPres.get(h);
+                if (originalAtPreVar != null && atPreTerm != null) {
+                    map.put(tb.var(originalAtPreVar), atPreTerm);
                 }
             }
         }

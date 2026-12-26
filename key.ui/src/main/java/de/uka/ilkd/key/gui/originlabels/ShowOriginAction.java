@@ -64,14 +64,18 @@ public class ShowOriginAction extends MainWindowAction {
         PosInOccurrence pio = pos.getPosInOccurrence();
 
         // OriginTermLabelVisualizer.TermView can only print sequents or formulas, not terms.
-        if (pio != null) {
-            while (!pio.subTerm().sort().equals(JavaDLTheory.FORMULA)) {
-                pio = pio.up();
-            }
+        while (pio != null && !pio.subTerm().sort().equals(JavaDLTheory.FORMULA)) {
+            pio = pio.up();
         }
 
-        OriginTermLabelVisualizer vis = new OriginTermLabelVisualizer(pio,
-            getMediator().getSelectedNode(), getMediator().getServices());
+        Node node = getMediator().getSelectedNode();
+        Services services = getMediator().getServices();
+        if (node == null || services == null) {
+            // the action is only usable while a proof with services is loaded
+            throw new NullPointerException("No proof node or services available.");
+        }
+        OriginTermLabelVisualizer vis =
+            new OriginTermLabelVisualizer(pio, node, services);
 
         mainWindow.getSourceViewFrame().addComponent(vis, vis.getLongName(), new AbstractAction() {
 

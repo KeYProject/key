@@ -200,7 +200,8 @@ public class HelperClassForTests {
                     environment.getSpecificationRepository().getContractTargets(containerKJT);
                 IObserverFunction target = Objects.requireNonNull(
                     CollectionUtil.search(targets,
-                        element -> targetName.equals(element.toString()));
+                        element -> targetName.equals(element.toString())),
+                    "observer target " + targetName + " not found");
                 // Assert.assertNotNull(target);
                 // Find first contract.
                 ImmutableSet<Contract> contracts =

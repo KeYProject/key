@@ -59,7 +59,9 @@ public class CopyReferenceResolver {
         for (Goal g : todo) {
             toComplete.reOpenGoal(g);
             ClosedBy c = g.node().lookup(ClosedBy.class);
-            g.node().deregister(c, ClosedBy.class);
+            if (c != null) {
+                g.node().<ClosedBy>deregister(c, ClosedBy.class);
+            }
             try {
                 new CopyingProofReplayer(c.proof(), toComplete).copy(c.node(), g, c.nodesToSkip());
             } catch (IntermediateProofReplayer.BuiltInConstructionException e) {

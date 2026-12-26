@@ -36,9 +36,18 @@ public abstract class ExplorationAction extends MainWindowAction {
     public void actionPerformed(ActionEvent e) {
     }
 
-    JTerm promptForTerm(MainWindow window, JTerm term) {
-        final String initialValue =
-            term == null ? "" : LogicPrinter.quickPrintTerm(term, getMediator().getServices());
+    @Nullable
+    JTerm promptForTerm(MainWindow window, @Nullable JTerm term) {
+        final String initialValue;
+        if (term == null) {
+            initialValue = "";
+        } else {
+            Services services = getMediator().getServices();
+            if (services == null) {
+                throw new NullPointerException("No services available.");
+            }
+            initialValue = LogicPrinter.quickPrintTerm(term, services);
+        }
 
         JTerm result = null;
 
@@ -48,7 +57,11 @@ public abstract class ExplorationAction extends MainWindowAction {
                 return null;
             }
 
-            KeyIO io = new KeyIO(window.getMediator().getServices());
+            Services services = window.getMediator().getServices();
+            if (services == null) {
+                throw new NullPointerException("No services available.");
+            }
+            KeyIO io = new KeyIO(services);
             try {
                 result = io.parseExpression(input);
 
@@ -69,6 +82,10 @@ public abstract class ExplorationAction extends MainWindowAction {
     }
 
     public ExplorationModeModel getModel() {
-        return Objects.requireNonNull(getMediator().lookup(ExplorationModeModel.class));
+        ExplorationModeModel model = getMediator().lookup(ExplorationModeModel.class);
+        if (model == null) {
+            throw new NullPointerException("Exploration mode model is not registered.");
+        }
+        return model;
     }
 }

@@ -232,12 +232,13 @@ public class MatchInfoPanel extends JPanel {
             List<SvSpan> spans = new ArrayList<>();
             collectSvSpans(find, matched, new ArrayDeque<>(), spans);
             TmPrint.Positioned printed = TmPrint.termWithPositions(mediator, matched);
-            if (printed.positions() == null || spans.isEmpty()
+            InitialPositionTable positions = printed.positions();
+            if (positions == null || spans.isEmpty()
                     || TmText.lineCount(printed.text()) > MATCHED_PREVIEW_LINES) {
                 return new ExpandableText(printed.text());
             }
             return styledTerm(printed.text(),
-                resolveRanges(printed.text(), printed.positions(), spans));
+                resolveRanges(printed.text(), positions, spans));
         } catch (RuntimeException ex) {
             return new ExpandableText(TmPrint.term(mediator, matched));
         }

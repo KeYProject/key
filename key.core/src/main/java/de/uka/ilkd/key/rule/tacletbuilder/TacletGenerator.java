@@ -83,8 +83,8 @@ public class TacletGenerator {
             TermServices services) {
         // create schema terms
         final ImmutableList<JOperatorSV> schemaVars = createSchemaVariables(programVars);
-        final TermAndBoundVarPair schemaAxiom =
-            createSchemaTerm(originalAxiom, programVars, schemaVars, services);
+        final TermAndBoundVarPair schemaAxiom = createSchemaTerm(originalAxiom,
+            widenProgramVars(programVars), widenSchemaVars(schemaVars), services);
 
         // create taclet
         NoFindTacletBuilder tacletBuilder = new NoFindTacletBuilder();
@@ -101,9 +101,11 @@ public class TacletGenerator {
         // create schema terms
         final ImmutableList<JOperatorSV> schemaVars = createSchemaVariables(programVars);
         final TermAndBoundVarPair schemaFind =
-            createSchemaTerm(originalFind, programVars, schemaVars, services);
+            createSchemaTerm(originalFind, widenProgramVars(programVars),
+                widenSchemaVars(schemaVars), services);
         final TermAndBoundVarPair schemaAxiom =
-            createSchemaTerm(originalAxiom, programVars, schemaVars, services);
+            createSchemaTerm(originalAxiom, widenProgramVars(programVars),
+                widenSchemaVars(schemaVars), services);
         final ImmutableSet<VariableSV> boundSVs = schemaFind.boundVars.union(schemaAxiom.boundVars);
 
         // create taclet
@@ -251,8 +253,8 @@ public class TacletGenerator {
                 Objects.requireNonNull(createSchemaVariable(paramVar),
                     "no schema variable for " + paramVar));
         }
-        pvs = pvs.append(self).append(paramVars);
-        svs = svs.append(selfSV).append(paramSVs);
+        pvs = pvs.append(self).append(widenProgramVars(paramVars));
+        svs = svs.append(selfSV).append(widenSchemaVars(paramSVs));
         final TermAndBoundVarPair schemaRepresents =
             createSchemaTerm(originalRepresentsTerm, pvs, svs, services);
         assert schemaRepresents.term.op() instanceof Equality;
@@ -265,8 +267,9 @@ public class TacletGenerator {
         result = result.union(limited.second);
 
         // create if sequent
-        final boolean finalClass = kjt.getJavaType() instanceof ClassDeclaration
-                && ((ClassDeclaration) kjt.getJavaType()).isFinal();
+        final Type javaType = kjt.getJavaType();
+        final boolean finalClass =
+            javaType instanceof ClassDeclaration cd && cd.isFinal();
         final Sequent ifSeq;
         if (target.isStatic()) {
             ifSeq = null;
@@ -491,7 +494,7 @@ public class TacletGenerator {
                         Objects.requireNonNull(atPreVars.get(heap), "no pre-heap for " + heap);
                     pvs = pvs.append(preHeap);
                     sv = SchemaVariableFactory.createTermSV(
-                        new Name("sv_" + atPreVars.get(heap).name()), heap.sort(), false,
+                        new Name("sv_" + preHeap.name()), heap.sort(), false,
                         false);
                     svs = svs.append(sv);
                     heapSVs.add(sv);
@@ -571,7 +574,8 @@ public class TacletGenerator {
             addFormulaTerm = TB.and(addFormulaTerm, mbyOK);
         }
 
-        pvs = pvs.append(originalSelfVar).append(originalParamVars); // .append(originalResultVar)
+        pvs = pvs.append(originalSelfVar).append(widenProgramVars(originalParamVars));
+        // .append(originalResultVar)
         svs = svs.append(selfSV).append(paramSVs); // .append(resultSV)
         JTerm contract = TB.imp(addFormulaTerm, TB.and(originalPost, originalFreePost));
         ImmutableSet<Taclet> result = DefaultImmutableSet.nil();
@@ -668,12 +672,12 @@ public class TacletGenerator {
                         .add(JModality.JavaModalityKind.BOX_TRANSACTION));
         var postSV = SchemaVariableFactory.createFormulaSV(new Name("#post_sv"));
 
-        final JTerm findTerm =
-            TB.tf().createTerm(JModality.getModality(modalitySV, findBlock),
-                new JTerm[] { TB.var(postSV) }, null, null);
+        final JTerm findTerm = createTermWithoutLabels(TB.tf(),
+            JModality.getModality(modalitySV, findBlock),
+            new JTerm[] { TB.var(postSV) }, null);
 
         final JavaBlock replaceBlock =
-            JavaBlock.createJavaBlock(new ContextStatementBlock(new StatementBlock(), null));
+            JavaBlock.createJavaBlock(contextStatementBlock(new StatementBlock()));
 
         final JTerm[] updateSubs = new JTerm[target.arity()];
         int i = 0;
@@ -695,8 +699,9 @@ public class TacletGenerator {
 
         final JTerm replaceTerm =
             TB.apply(TB.elementary(TB.var(resultProgSV), TB.func(target, updateSubs)),
-                TB.tf().createTerm(JModality.getModality(modalitySV, replaceBlock),
-                    new JTerm[] { TB.var(postSV) }, null, null));
+                createTermWithoutLabels(TB.tf(),
+                    JModality.getModality(modalitySV, replaceBlock),
+                    new JTerm[] { TB.var(postSV) }, null));
 
         final RewriteTacletBuilder<RewriteTaclet> replaceTacletBuilder =
             new RewriteTacletBuilder<>();
@@ -1015,8 +1020,8 @@ public class TacletGenerator {
         }
 
         // reassemble, return
-        final JTerm term =
-            services.getTermBuilder().tf().createTerm(newOp, subs, t.boundVars(), null);
+        final JTerm term = createTermWithoutLabels(services.getTermBuilder().tf(), newOp, subs,
+            t.boundVars());
         return new Pair<>(term, taclets);
     }
 
@@ -1100,9 +1105,9 @@ public class TacletGenerator {
 
 
     private JTerm prepareExactInstanceGuard(KeYJavaType kjt, IObserverFunction target,
-            TermServices services, final JOperatorSV selfSV) {
-        final boolean finalClass = kjt.getJavaType() instanceof ClassDeclaration
-                && ((ClassDeclaration) kjt.getJavaType()).isFinal();
+            TermServices services, final @Nullable JOperatorSV selfSV) {
+        final Type javaType = kjt.getJavaType();
+        final boolean finalClass = javaType instanceof ClassDeclaration cd && cd.isFinal();
         // TODO: exact instance necessary?
         // or better: instance(finalClass, selfSV, services)?
         final TermBuilder TB = services.getTermBuilder();

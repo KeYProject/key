@@ -42,7 +42,7 @@ public class Unpack extends ProgramTransformer {
             astFor.getInitializers(), "no initializers for unpacked for loop");
         final Statement[] loopInitStatementList = new Statement[initializers.size() + 1];
         for (int i = 0; i < loopInitStatementList.length - 1; i++) {
-            loopInitStatementList[i] = astFor.getInitializers().get(i);
+            loopInitStatementList[i] = initializers.get(i);
         }
 
         loopInitStatementList[loopInitStatementList.length - 1] =

@@ -106,9 +106,9 @@ public final class OneStepSimplifier implements BuiltInRule {
      */
     private final Object refreshLock = new Object();
 
-    private Proof lastProof;
-    private ImmutableList<NoPosTacletApp> appsTakenOver;
-    private volatile TacletIndex[] indices;
+    private @Nullable Proof lastProof;
+    private ImmutableList<NoPosTacletApp> appsTakenOver = ImmutableList.nil();
+    private volatile TacletIndex @Nullable [] indices;
     /**
      * The terms that one rule set cannot simplify, one cache per rule set, shared by all workers
      * as {@link #applicabilityCache}; rebuilt with the indices when the proof changes.
@@ -167,9 +167,8 @@ public final class OneStepSimplifier implements BuiltInRule {
                     || !tac.assumesSequent().isEmpty() || tac.goalTemplates().size() != 1
                     || !tac.goalTemplates().head().sequent().isEmpty() || !tac.varsNew().isEmpty()
                     || !tac.varsNewDependingOn().isEmpty()
-                    || !tac.applicationRestriction().equals(ApplicationRestriction.NONE)
-                    || !proof.getInitConfig().getJustifInfo().getJustification(tac)
-                            .isAxiomJustification()) {
+                    || restriction == null || !restriction.equals(ApplicationRestriction.NONE)
+                    || justification == null || !justification.isAxiomJustification()) {
                 continue;
             }
 
@@ -273,7 +272,7 @@ public final class OneStepSimplifier implements BuiltInRule {
                 }
                 applicabilityCache = newApplicabilityCache();
                 lastProof = null;
-                appsTakenOver = null;
+                appsTakenOver = ImmutableList.nil();
                 indices = null;
                 notSimplifiableCaches = null;
             }
@@ -301,7 +300,7 @@ public final class OneStepSimplifier implements BuiltInRule {
         final TacletIndex[] currentIndices = Objects.requireNonNull(indices,
             "the OSS indices must be set while simplifying");
         final ImmutableList<NoPosTacletApp> apps =
-            indices[indexNr].getRewriteTaclet(pos, TacletFilter.TRUE, services);
+            currentIndices[indexNr].getRewriteTaclet(pos, TacletFilter.TRUE, services);
         for (TacletApp app : apps) {
             app = app.setPosInOccurrence(pos, services);
             if (app == null) {
@@ -495,7 +494,7 @@ public final class OneStepSimplifier implements BuiltInRule {
 
         SVInstantiations svi = SVInstantiations.EMPTY_SVINSTANTIATIONS;
         FormulaSV sv = SchemaVariableFactory.createFormulaSV(new Name("b"));
-        svi.add(sv, pio.sequentFormula().formula(), lastProof.getServices());
+        svi.add(sv, pio.sequentFormula().formula(), currentProof.getServices());
 
         PosInOccurrence applicatinPIO =
             new PosInOccurrence(new SequentFormula(formula), PosInTerm.getTopLevel(), // TODO: This
@@ -609,7 +608,8 @@ public final class OneStepSimplifier implements BuiltInRule {
             // try one simplification step without replace-known
             final SequentFormula simplifiedCf =
                 simplifyConstrainedFormula(cf,
-                    inAntecedent, null, null, null, goal, goal.getOverlayServices(), ruleApp);
+                    inAntecedent, null, new ArrayList<>(), null, goal, goal.getOverlayServices(),
+                    ruleApp);
             final boolean result = simplifiedCf != null && !simplifiedCf.equals(cf);
             cache.putIfAbsent(cf, result);
             return result;
@@ -623,8 +623,9 @@ public final class OneStepSimplifier implements BuiltInRule {
                 settings = ProofSettings.DEFAULT_SETTINGS;
             }
 
-            final boolean newActive = settings.getStrategySettings().getActiveStrategyProperties()
-                    .get(StrategyProperties.OSS_OPTIONS_KEY).equals(StrategyProperties.OSS_ON);
+            final boolean newActive = StrategyProperties.OSS_ON.equals(
+                settings.getStrategySettings().getActiveStrategyProperties()
+                        .get(StrategyProperties.OSS_OPTIONS_KEY));
 
             if (active != newActive || lastProof != proof || // The setting or proof has changed.
                     (isShutdown() && !proof.closed())) { // A closed proof was pruned.
@@ -856,11 +857,15 @@ public final class OneStepSimplifier implements BuiltInRule {
          * {@inheritDoc}
          */
         @Override
-        public boolean equals(Object obj) {
-            if (obj instanceof TermReplacementKey) {
-                obj = ((TermReplacementKey) obj).term;
+        public boolean equals(@Nullable Object obj) {
+            if (obj == null) {
+                return false;
             }
-            if (obj instanceof JTerm t) {
+            Object candidate = obj;
+            if (candidate instanceof TermReplacementKey) {
+                candidate = ((TermReplacementKey) candidate).term;
+            }
+            if (candidate instanceof JTerm t) {
                 return RENAMING_TERM_PROPERTY.equalsModThisProperty(term, t); // Ignore naming and
                                                                               // term
                 // labels in the way a

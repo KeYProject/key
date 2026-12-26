@@ -886,10 +886,11 @@ public final class CompilationUnitMerger {
     }
 
     private static boolean isJml(CompilationUnit unit) {
-        return unit.getStorage()
-                .map(storage -> storage.getPath().getFileName().toString()
-                        .toLowerCase(Locale.ROOT).endsWith(".jml"))
-                .orElse(false);
+        return unit.getStorage().map(storage -> {
+            final var fileName = storage.getPath().getFileName();
+            return fileName != null
+                    && fileName.toString().toLowerCase(Locale.ROOT).endsWith(".jml");
+        }).orElse(false);
     }
 
     private static String source(CompilationUnit unit) {

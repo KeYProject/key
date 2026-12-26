@@ -43,7 +43,7 @@ public class CurrentLineHighlighter implements Highlighter {
     public void install(JTextComponent jTextComponent) {
         delegate.install(jTextComponent);
         this.component = jTextComponent;
-        component.addCaretListener(e -> component.repaint());
+        jTextComponent.addCaretListener(e -> jTextComponent.repaint());
     }
 
     @Override
@@ -54,15 +54,18 @@ public class CurrentLineHighlighter implements Highlighter {
     @Override
     public void paint(Graphics graphics) {
         delegate.paint(graphics);
-        if (component != null) {
-            int caretPosition = component.getCaretPosition();
+        JTextComponent comp = component;
+        if (comp != null) {
+            int caretPosition = comp.getCaretPosition();
             int currentRow =
-                component.getDocument().getDefaultRootElement().getElementIndex(caretPosition);
+                comp.getDocument().getDefaultRootElement().getElementIndex(caretPosition);
             try {
-                Rectangle2D modelToView = component.modelToView2D(component.getDocument()
-                        .getDefaultRootElement().getElement(currentRow).getStartOffset());
+                Rectangle2D modelToView =
+                    comp.modelToView2D(comp.getDocument()
+                            .getDefaultRootElement().getElement(currentRow)
+                            .getStartOffset());
                 graphics.setColor(color);
-                graphics.fillRect(0, (int) modelToView.getY(), component.getWidth(),
+                graphics.fillRect(0, (int) modelToView.getY(), comp.getWidth(),
                     (int) modelToView.getHeight());
             } catch (BadLocationException e) {
                 e.printStackTrace();

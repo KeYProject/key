@@ -75,7 +75,11 @@ public class CloseAllByReference extends KeyAction {
             ClosedBy c = ReferenceSearcher.findPreviousProof(
                 mediator.getCurrentlyOpenedProofs(), n);
             if (c != null) {
-                n.proof().closeGoal(n.proof().getOpenGoal(n));
+                Goal goal = n.proof().getOpenGoal(n);
+                if (goal == null) {
+                    throw new NullPointerException("No open goal for node " + n.serialNr() + ".");
+                }
+                n.proof().closeGoal(goal);
                 n.register(c, ClosedBy.class);
                 matches++;
             }

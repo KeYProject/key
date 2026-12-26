@@ -426,15 +426,14 @@ public class DelayedCutProcessor implements Runnable {
 
     private @Nullable PosInOccurrence translate(NodeGoalPair pair, TermServices services) {
         RuleApp oldRuleApp = pair.node.getAppliedRuleApp();
-        if (oldRuleApp == null || oldRuleApp.posInOccurrence() == null) {
+        PosInOccurrence oldPos = oldRuleApp == null ? null : oldRuleApp.posInOccurrence();
+        if (oldPos == null) {
             return null;
         }
         int formulaNumber =
-            pair.node.sequent().formulaNumberInSequent(oldRuleApp.posInOccurrence().isInAntec(),
-                oldRuleApp.posInOccurrence().sequentFormula());
-        return PosInOccurrence.findInSequent(pair.goal.sequent(),
-            formulaNumber,
-            oldRuleApp.posInOccurrence().posInTerm());
+            pair.node.sequent().formulaNumberInSequent(oldPos.isInAntec(), oldPos.sequentFormula());
+        return PosInOccurrence.findInSequent(pair.goal.sequent(), formulaNumber,
+            oldPos.posInTerm());
     }
 
     /**

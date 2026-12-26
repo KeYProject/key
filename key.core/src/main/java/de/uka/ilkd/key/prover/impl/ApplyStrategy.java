@@ -106,9 +106,9 @@ public class ApplyStrategy extends DefaultProver<Goal> {
         int maxSteps = strategySettings.getMaxSteps();
         long timeout = strategySettings.getTimeout();
 
-        boolean stopAtFirstNonCloseableGoal = proof.getSettings().getStrategySettings()
-                .getActiveStrategyProperties().getProperty(StrategyProperties.STOPMODE_OPTIONS_KEY)
-                .equals(StrategyProperties.STOPMODE_NONCLOSE);
+        boolean stopAtFirstNonCloseableGoal = StrategyProperties.STOPMODE_NONCLOSE.equals(
+            proof.getSettings().getStrategySettings().getActiveStrategyProperties()
+                    .getProperty(StrategyProperties.STOPMODE_OPTIONS_KEY));
         return start(proof, goals, maxSteps, timeout, stopAtFirstNonCloseableGoal);
     }
 

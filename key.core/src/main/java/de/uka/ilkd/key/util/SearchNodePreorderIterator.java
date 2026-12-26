@@ -73,9 +73,9 @@ public class SearchNodePreorderIterator {
         if (!current.leaf()) {
             next = current.child(0);
         } else {
-            Node parent = next.parent();
+            Node parent = current.parent();
             while (parent != null) {
-                int childIndex = parent.getChildNr(next);
+                int childIndex = parent.getChildNr(current);
                 int parentChildCount = parent.childrenCount();
                 if (childIndex + 1 < parentChildCount) {
                     next = parent.child(childIndex + 1);

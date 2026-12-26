@@ -34,7 +34,9 @@ class Issue1459Test {
 
     @Test
     void contractsWithComplexStoreRefsAreProvable() throws Exception {
-        Path file = Paths.get(Issue1459Test.class.getResource(TESTCASE).toURI());
+        final var resource = Issue1459Test.class.getResource(TESTCASE);
+        assertNotNull(resource, "the test case resource must be on the classpath");
+        Path file = Paths.get(resource.toURI());
         try (KeYEnvironment<?> env = KeYEnvironment.load(file)) {
             List<String> contractedMethods = new ArrayList<>();
             for (Contract contract : env.getProofContracts()) {

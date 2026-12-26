@@ -126,7 +126,7 @@ public abstract class FindTacletExecutor extends TacletExecutor {
             final SequentChangeInfo currentSequent = newSequentsIt.next();
 
             final long timeApply = PerfScope.start();
-            applyReplacewith(gt, termLabelState, currentSequent, tacletApp.posInOccurrence(), mc,
+            applyReplacewith(gt, termLabelState, currentSequent, pio, mc,
                 currentGoal, tacletApp, services);
 
             /*
@@ -136,8 +136,8 @@ public abstract class FindTacletExecutor extends TacletExecutor {
             final PosInOccurrence posWhereToAdd =
                 updatePositionInformation(tacletApp, gt, currentSequent);
 
-            applyAdd(gt.sequent(), termLabelState, currentSequent, posWhereToAdd,
-                tacletApp.posInOccurrence(), mc, goal, tacletApp, services);
+            applyAdd(gt.sequent(), termLabelState, currentSequent, posWhereToAdd, pio,
+                mc, goal, tacletApp, services);
 
             applyAddrule(gt.rules(), currentGoal, services, mc);
 
@@ -145,7 +145,7 @@ public abstract class FindTacletExecutor extends TacletExecutor {
             // found; this is taken directly from the posinoccurrence and not searched for
             // in the new sequent
             applyAddProgVars(gt.addedProgVars(), currentSequent, currentGoal,
-                tacletApp.posInOccurrence(), services, mc);
+                pio, services, mc);
             PerfScope.stop(PERF_APPLY, timeApply);
 
             final long timeMergeLabels = PerfScope.start();
@@ -161,7 +161,9 @@ public abstract class FindTacletExecutor extends TacletExecutor {
             currentGoal.setBranchLabel(gt.name());
 
             final long timeRefactorLabels = PerfScope.start();
-            TermLabelManager.refactorSequent(termLabelState, services, ruleApp.posInOccurrence(),
+            // The trailing hint/tacletTerm arguments are optional for this refactoring and are
+            // deliberately not provided here.
+            TermLabelManager.refactorSequent(termLabelState, services, pio,
                 tacletApp.rule(), currentGoal, null, null);
             PerfScope.stop(PERF_TERM_LABELS, timeRefactorLabels);
         }
@@ -173,7 +175,9 @@ public abstract class FindTacletExecutor extends TacletExecutor {
         while (newSequentsIt.hasNext()) {
             final Goal nextGoal = goalIt.next();
             nextGoal.setSequent(newSequentsIt.next());
-            TermLabelManager.refactorGoal(termLabelState, services, ruleApp.posInOccurrence(),
+            // The trailing hint/tacletTerm arguments are optional for this refactoring and are
+            // deliberately not provided here.
+            TermLabelManager.refactorGoal(termLabelState, services, pio,
                 tacletApp.rule(), nextGoal, null, null);
         }
 
@@ -214,12 +218,12 @@ public abstract class FindTacletExecutor extends TacletExecutor {
             "taclet application has no position to apply to");
         for (var gt : taclet.goalTemplates()) {
             final SequentChangeInfo currentSequent = it.next();
-            applyReplacewith(gt, termLabelState, currentSequent, tacletApp.posInOccurrence(), mc,
+            applyReplacewith(gt, termLabelState, currentSequent, pio, mc,
                 goal, tacletApp, services);
             final PosInOccurrence posWhereToAdd =
                 updatePositionInformation(tacletApp, gt, currentSequent);
-            applyAdd(gt.sequent(), termLabelState, currentSequent, posWhereToAdd,
-                tacletApp.posInOccurrence(), mc, goal, tacletApp, services);
+            applyAdd(gt.sequent(), termLabelState, currentSequent, posWhereToAdd, pio,
+                mc, goal, tacletApp, services);
             TermLabelManager.mergeLabels(currentSequent, services);
             result = result.append(currentSequent);
         }

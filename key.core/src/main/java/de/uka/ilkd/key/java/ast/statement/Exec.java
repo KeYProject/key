@@ -50,7 +50,8 @@ public class Exec extends BranchStatement implements StatementContainer, Program
     public Exec(StatementBlock body) {
         super(null, null);
         this.body = body;
-        this.branches = null;
+        // empty default: an exec may legitimately have no branches
+        this.branches = ImmutableList.asArray(new Branch[0]);
         ProgramPrefixUtil.ProgramPrefixInfo info = ProgramPrefixUtil.computeEssentials(this);
         prefixLength = info.getLength();
         innerMostMethodFrame = info.getInnerMostMethodFrame();

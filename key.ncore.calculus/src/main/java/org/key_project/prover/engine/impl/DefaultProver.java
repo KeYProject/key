@@ -128,7 +128,7 @@ public abstract class DefaultProver<Goal extends ProofGoal<Goal>>
             return new ApplyStrategyInfo<>(
                 stopCondition.getStopMessage(maxApplications, timeout, time,
                     countApplied, srInfo),
-                proof, null, null, System.currentTimeMillis() - time, countApplied,
+                proofNonNull, null, null, System.currentTimeMillis() - time, countApplied,
                 closedGoals);
         } catch (InterruptedException e) {
             cancelled = true;
@@ -137,7 +137,7 @@ public abstract class DefaultProver<Goal extends ProofGoal<Goal>>
                 System.currentTimeMillis() - time, countApplied, closedGoals);
         } catch (Throwable t) { // treated later in finished()
             LOGGER.warn("doWork exception", t);
-            return new ApplyStrategyInfo<>("Error.", proof, t, null,
+            return new ApplyStrategyInfo<>("Error.", proofNonNull, t, null,
                 System.currentTimeMillis() - time, countApplied, closedGoals);
         } finally {
             time = (System.currentTimeMillis() - time);

@@ -189,10 +189,14 @@ public class GUIProofTreeModelTest {
      * @return whether the node or one of its ancestors is hidden by a global filter
      */
     private static boolean isHidden(Node node) {
-        for (Node n = node; n.parent() != null; n = n.parent()) {
+        Node n = node;
+        Node parent = n.parent();
+        while (parent != null) {
             if (ProofTreeViewFilter.hiddenByGlobalFilters(n)) {
                 return true;
             }
+            n = parent;
+            parent = n.parent();
         }
         return false;
     }

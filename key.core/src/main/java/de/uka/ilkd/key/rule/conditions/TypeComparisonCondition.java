@@ -230,7 +230,8 @@ public final class TypeComparisonCondition extends VariableConditionAdapter {
     /**
      * Checks for disjointness modulo "null".
      */
-    private boolean checkDisjointness(Sort fstSort, Sort sndSort, Services services) {
+    private boolean checkDisjointness(final @Nullable Sort fstSort, final @Nullable Sort sndSort,
+            Services services) {
         // sorts identical?
         if (fstSort == sndSort) {
             return false;

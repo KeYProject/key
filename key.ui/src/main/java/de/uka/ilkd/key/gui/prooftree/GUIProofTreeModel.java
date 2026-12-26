@@ -86,7 +86,7 @@ public class GUIProofTreeModel implements TreeModel, java.io.Serializable {
             }
         };
 
-        proof.openGoals().forEach(g -> g.addGoalListener(goalListener));
+        p.openGoals().forEach(g -> g.addGoalListener(goalListener));
     }
 
     /**
@@ -142,7 +142,10 @@ public class GUIProofTreeModel implements TreeModel, java.io.Serializable {
          */
         @Override
         public void proofPruned(ProofTreeEvent e) {
-            updateTree(getProofTreeNode(pruningInProcess));
+            Node nodeToPrune = pruningInProcess;
+            if (nodeToPrune != null) {
+                updateTree(getProofTreeNode(nodeToPrune));
+            }
             pruningInProcess = null;
         }
 
@@ -339,12 +342,12 @@ public class GUIProofTreeModel implements TreeModel, java.io.Serializable {
         if (bypassNodeFilter()) {
             TreeNode guiParent = (TreeNode) parent;
             if (guiParent.getChildCount() > index) {
-                return guiParent.getChildAt(index);
+                return (Object) guiParent.getChildAt(index);
             }
         } else {
             return activeNodeFilter.getChild(parent, index);
         }
-        return null;
+        return (Object) null;
     }
 
     /**
@@ -370,7 +373,12 @@ public class GUIProofTreeModel implements TreeModel, java.io.Serializable {
         if (bypassNodeFilter()) {
             return ((TreeNode) parent).getChildCount();
         } else {
-            return activeNodeFilter.getChildCount(parent);
+            NodeFilter filter = activeNodeFilter;
+            if (filter == null) {
+                // the by-pass test guarantees an active filter in this branch
+                throw new NullPointerException("No active node filter available.");
+            }
+            return filter.getChildCount(parent);
         }
     }
 
@@ -392,7 +400,12 @@ public class GUIProofTreeModel implements TreeModel, java.io.Serializable {
                 }
             }
         } else {
-            return activeNodeFilter.getIndexOfChild(parent, child);
+            NodeFilter filter = activeNodeFilter;
+            if (filter == null) {
+                // the by-pass test guarantees an active filter in this branch
+                throw new NullPointerException("No active node filter available.");
+            }
+            return filter.getIndexOfChild(parent, child);
         }
         return -1;
     }
@@ -411,8 +424,16 @@ public class GUIProofTreeModel implements TreeModel, java.io.Serializable {
      */
     @SuppressWarnings({ "NullAway", "return.type.incompatible" })
     @Override
-    public synchronized @Nullable Object getRoot() {
-        return proof == null ? null : getBranchNode(proof.root(), "Proof Tree");
+    public synchronized Object getRoot() {
+        if (proof == null) {
+            return (Object) null;
+        }
+        Node root = proof.root();
+        if (root == null) {
+            // a loaded proof always has a root node
+            throw new NullPointerException("No root node available.");
+        }
+        return getBranchNode(root, "Proof Tree");
     }
 
     /**
@@ -466,8 +487,11 @@ public class GUIProofTreeModel implements TreeModel, java.io.Serializable {
 
         // If possible, redraw only a certain subtree
         // starting from the lowermost parent of trn that is not hidden
-        while (trn != null && trn != getRoot()
-                && ProofTreeViewFilter.hiddenByGlobalFilters(trn.getNode())) {
+        while (trn != null && trn != getRoot()) {
+            Node trnNode = trn.getNode();
+            if (trnNode == null || !ProofTreeViewFilter.hiddenByGlobalFilters(trnNode)) {
+                break;
+            }
             trn = (GUIAbstractTreeNode) trn.getParent();
         }
 
@@ -482,7 +506,12 @@ public class GUIProofTreeModel implements TreeModel, java.io.Serializable {
         flushCaches(trn);
         // also flush the current node, it might be an OSS conceiving children in this step
         trn.flushCache();
-        TreeNode[] path = ((GUIAbstractTreeNode) trn.getParent()).getPath();
+        GUIAbstractTreeNode parentNode = (GUIAbstractTreeNode) trn.getParent();
+        if (parentNode == null) {
+            // a non-root node of the display tree always has a parent
+            throw new NullPointerException("No parent of the tree node.");
+        }
+        TreeNode[] path = parentNode.getPath();
         fireTreeStructureChanged(path);
     }
 
@@ -496,7 +525,12 @@ public class GUIProofTreeModel implements TreeModel, java.io.Serializable {
 
     private void flushCaches(TreeNode trn) {
         final GUIAbstractTreeNode node = (GUIAbstractTreeNode) trn;
-        flushCaches(node.findBranchStart(node.getNode()));
+        Node proofNode = node.getNode();
+        if (proofNode == null) {
+            // a displayed node always refers back to its proof node
+            throw new NullPointerException("No proof node available.");
+        }
+        flushCaches(node.findBranchStart(proofNode));
     }
 
     private void flushCaches(Node n) {

@@ -431,8 +431,15 @@ public class SyntacticalReplaceVisitor implements DefaultVisitor {
             JTerm resolved = ((SubstOp) t.op()).apply(t, tb);
             resolved = tb.label(resolved, t.sub(1).getLabels());
             if (t.hasLabels()) {
-                resolved = TermLabelManager.refactorTerm(termLabelState, services, null, resolved,
-                    rule, goal, SUBSTITUTION_WITH_LABELS_HINT, t);
+                // refactorTerm declares its rule and goal parameters @NonNull although they are
+                // only an optional context at runtime (see its javadoc); the fields are declared
+                // @Nullable because of the strategy-internal constructor without rule context.
+                // Widening would cascade into TermLabelManager and belongs to a dedicated wave,
+                // hence the scoped suppression.
+                @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+                JTerm refactoredTerm = TermLabelManager.refactorTerm(termLabelState, services, null,
+                    resolved, rule, goal, SUBSTITUTION_WITH_LABELS_HINT, t);
+                resolved = refactoredTerm;
             }
             return resolved;
         } else {

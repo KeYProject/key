@@ -43,8 +43,17 @@ public abstract class StatementWellDefinedness extends WellDefinednessCheck {
 
     StatementWellDefinedness(String name, int id, IObserverFunction target,
             OriginalVariables origVars, Type type, Services services) {
-        super(ContractFactory.generateContractTypeName(name, target.getContainerType(), target,
-            target.getContainerType()), id, target, origVars, type, services);
+        super(ContractFactory.generateContractTypeName(name, requireContainerType(target), target,
+            requireContainerType(target)), id, target, origVars, type, services);
+    }
+
+    private static KeYJavaType requireContainerType(IObserverFunction target) {
+        final KeYJavaType container = target.getContainerType();
+        if (container == null) {
+            throw new NullPointerException(
+                "No container type for the well-definedness target.");
+        }
+        return container;
     }
 
     StatementWellDefinedness(String name, int id, Type type, IObserverFunction target,

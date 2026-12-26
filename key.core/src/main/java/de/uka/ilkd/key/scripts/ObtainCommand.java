@@ -89,7 +89,7 @@ public class ObtainCommand extends AbstractCommand {
     }
 
     private JTerm executeFromGoal(LocationVariable var) throws ScriptException {
-        Goal goal = state.getFirstOpenAutomaticGoal();
+        Goal goal = state().getFirstOpenAutomaticGoal();
 
         // This works under the assumption that the last succedent formula is the "goal" formula.
         SequentFormula sequentFormula = goal.node().sequent().succedent().getLast();

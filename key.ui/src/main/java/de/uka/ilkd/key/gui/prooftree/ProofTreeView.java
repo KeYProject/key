@@ -237,8 +237,7 @@ public class ProofTreeView extends JPanel implements TabPanel {
                         .isShowProofTreeTooltips()) {
                     return null;
                 }
-                TreePath path = delegateView.getPathForLocation(mouseEvent.getX(),
-                    mouseEvent.getY());
+                TreePath path = getPathForLocation(mouseEvent.getX(), mouseEvent.getY());
                 if (path == null) {
                     return null;
                 }
@@ -259,8 +258,10 @@ public class ProofTreeView extends JPanel implements TabPanel {
             }
 
             @Override
-            public void setFont(Font font) {
-                iconHeight = font.getSize();
+            public void setFont(@Nullable Font font) {
+                if (font != null) {
+                    iconHeight = font.getSize();
+                }
                 super.setFont(font);
             }
 
@@ -305,7 +306,13 @@ public class ProofTreeView extends JPanel implements TabPanel {
             }
         });
         delegateView.setEditable(true);
-        iconHeight = delegateView.getFontMetrics(delegateView.getFont()).getHeight();
+        Font initialFont = delegateView.getFont();
+        if (initialFont == null) {
+            // a font is always derived from the current look and feel; fall back to a regular
+            // dialog font for the impossible unassigned case
+            initialFont = new Font(Font.DIALOG, Font.PLAIN, 12);
+        }
+        iconHeight = delegateView.getFontMetrics(initialFont).getHeight();
         delegateView.setUI(new CacheLessMetalTreeUI());
 
         delegateView.getInputMap(WHEN_FOCUSED).getParent()
@@ -369,7 +376,7 @@ public class ProofTreeView extends JPanel implements TabPanel {
         registerKeyboardAction(keyboardAction, SEARCH_KEY_STROKE,
             WHEN_ANCESTOR_OF_FOCUSED_COMPONENT);
 
-        KeYGuiExtensionFacade.installKeyboardShortcuts(mediator, this,
+        KeYGuiExtensionFacade.installKeyboardShortcuts(m, this,
             KeYGuiExtension.KeyboardShortcuts.PROOF_TREE_VIEW);
 
         setMediator(m);
@@ -434,17 +441,20 @@ public class ProofTreeView extends JPanel implements TabPanel {
             dirtyWhileHidden = false;
             setProof(selected);
         } else if (delegateModel != null) {
+            // {@code delegateModel} is a field whose refinement is lost across the method calls
+            // below; work on a local copy.
+            GUIProofTreeModel model = delegateModel;
             if (mediator.isInAutoMode()) {
                 // catch up in autoModeStopped, the dirty flag stays set until then
-                delegateModel.setAttentive(false);
+                model.setAttentive(false);
                 return;
             }
-            if (!delegateModel.isAttentive()) {
-                delegateModel.setAttentive(true);
+            if (!model.isAttentive()) {
+                model.setAttentive(true);
             }
             if (dirtyWhileHidden) {
                 dirtyWhileHidden = false;
-                delegateModel.updateTree((Node) null);
+                model.updateTree((Node) null);
             }
             makeNodeVisible(mediator.getSelectedNode());
         }
@@ -456,12 +466,14 @@ public class ProofTreeView extends JPanel implements TabPanel {
         }
         panelActive = false;
         unregister();
-        if (proof != null && !proof.isDisposed()) {
+        // work on a local copy so the field refinement survives the model calls below
+        Proof currentProof = proof;
+        if (currentProof != null && !currentProof.isDisposed()) {
             if (delegateModel != null && delegateModel.isAttentive()) {
                 delegateModel.setAttentive(false);
             }
-            proof.removeProofTreeListener(dirtyListener);
-            proof.addProofTreeListener(dirtyListener);
+            currentProof.removeProofTreeListener(dirtyListener);
+            currentProof.addProofTreeListener(dirtyListener);
         }
     }
 
@@ -515,8 +527,9 @@ public class ProofTreeView extends JPanel implements TabPanel {
         boolean isChange = linearizedMode != isLinearizedMode();
         ProofIndependentSettings.DEFAULT_INSTANCE.getViewSettings()
                 .setProofTreeLinearized(linearizedMode);
-        if (isChange && delegateModel != null) {
-            delegateModel.updateTree(null);
+        GUIProofTreeModel model = delegateModel;
+        if (isChange && model != null) {
+            model.updateTree(null);
         }
     }
 
@@ -534,7 +547,11 @@ public class ProofTreeView extends JPanel implements TabPanel {
          * This is a reasonable optimization since variable row heights are not needed in our case.
          * The greatest benefit is observable when collapsing large branches.
          */
-        int rowHeight = delegateView.getFontMetrics(delegateView.getFont()).getHeight();
+        int rowHeight = 12;
+        Font currentFont = delegateView.getFont();
+        if (currentFont != null) {
+            rowHeight = delegateView.getFontMetrics(currentFont).getHeight();
+        }
 
         if (myFont != null) {
             rowHeight = delegateView.getFontMetrics(myFont).getHeight();
@@ -658,13 +675,22 @@ public class ProofTreeView extends JPanel implements TabPanel {
         while (delegateView.getPathForRow(row) != null) {
             TreePath tp = delegateView.getPathForRow(row);
             var treeNode = (GUIAbstractTreeNode) tp.getLastPathComponent();
-            if (treeNode instanceof GUIBranchNode && treeNode.getNode().parent() != null
-                    && treeNode.getNode().parent().childrenCount() > 1
-                    && !delegateView.isExpanded(tp)) {
-                delegateView.expandPath(tp);
+            final Node guiNode = treeNode.getNode();
+            if (guiNode == null) {
+                // a tree node always wraps a proof node; skip degenerate entries instead of
+                // crashing on {@code parent()} below
+                row++;
+                continue;
             }
-            if (treeNode.getNode().leaf()) {
-                mediator.getSelectionModel().setSelectedNode(treeNode.getNode());
+            if (treeNode instanceof GUIBranchNode) {
+                Node guiParent = guiNode.parent();
+                if (guiParent != null && guiParent.childrenCount() > 1
+                        && !delegateView.isExpanded(tp)) {
+                    delegateView.expandPath(tp);
+                }
+            }
+            if (guiNode.leaf()) {
+                mediator.getSelectionModel().setSelectedNode(guiNode);
                 return true;
             }
             row++;
@@ -684,18 +710,15 @@ public class ProofTreeView extends JPanel implements TabPanel {
 
         if (proof != null) {
             // save old view state
-            if (delegateModel != null) { // is it ever not null when proof != null?
-                JScrollPane scroller = (JScrollPane) delegateView.getParent().getParent();
-                expansionState.disconnect();
-                ProofTreeViewState memorizeProofTreeViewState = new ProofTreeViewState(
-                    delegateModel,
-                    expansionState.copyState(),
-                    delegateView.getSelectionPath(),
-                    scroller.getVerticalScrollBar().getValue());
-                viewStates.put(proof, memorizeProofTreeViewState);
-                delegateModel.unregister();
-                delegateModel.removeTreeModelListener(proofTreeSearchPanel);
-            }
+            JScrollPane scroller = findScrollPane();
+            oldExpansionState.disconnect();
+            int scrollState = scroller == null ? 0 : scroller.getVerticalScrollBar().getValue();
+            ProofTreeViewState memorizeProofTreeViewState = new ProofTreeViewState(
+                oldModel, oldExpansionState.copyState(), delegateView.getSelectionPath(),
+                scrollState);
+            viewStates.put(oldProof, memorizeProofTreeViewState);
+            oldModel.unregister();
+            oldModel.removeTreeModelListener(proofTreeSearchPanel);
         }
 
         proof = p;
@@ -721,13 +744,13 @@ public class ProofTreeView extends JPanel implements TabPanel {
             // since TreePaths are not valid after refreshing the filter, we need to store the
             // row indices
             List<Integer> rowsToExpand = new ArrayList<>();
-            for (TreePath tp : expansionState) {
+            for (TreePath tp : newExpansionState) {
                 rowsToExpand.add(delegateView.getUI().getRowForPath(delegateView, tp));
             }
             Collections.sort(rowsToExpand);
 
             // apply the filters selected in the view settings
-            delegateModel.restoreFilters();
+            newModel.restoreFilters();
 
             // restore selection
             final TreePath selectionPath = currentPath(memorizedState.selectionPath);
@@ -735,7 +758,7 @@ public class ProofTreeView extends JPanel implements TabPanel {
                 delegateView.setSelectionPath(selectionPath);
                 delegateView.scrollPathToVisible(selectionPath);
             } else {
-                if (mediator.getSelectedProof() == p && mediator.getSelectedNode() != null) {
+                if (mediator.getSelectedProof() == proof && mediator.getSelectedNode() != null) {
                     makeNodeVisible(mediator.getSelectedNode());
                 } else {
                     // new proof with not yet selected node, select initial node
@@ -749,9 +772,9 @@ public class ProofTreeView extends JPanel implements TabPanel {
             }
 
             // Restore previous scroll position.
-            JScrollPane scroller = (JScrollPane) delegateView.getParent().getParent();
+            JScrollPane scroller = findScrollPane();
             Integer scrollState = memorizedState.scrollState;
-            if (scrollState != null) {
+            if (scrollState != null && scroller != null) {
                 scroller.getVerticalScrollBar().setValue(scrollState);
             }
         } else {
@@ -777,7 +800,11 @@ public class ProofTreeView extends JPanel implements TabPanel {
         if (n == null || !isInProof(n)) {
             return null;
         }
-        final GUIAbstractTreeNode node = delegateModel.getProofTreeNode(n);
+        GUIProofTreeModel model = delegateModel;
+        if (model == null) {
+            return null;
+        }
+        final GUIAbstractTreeNode node = model.getProofTreeNode(n);
         if (old instanceof GUIBranchNode && node.findBranchStart(n) == n) {
             return new TreePath(node.findBranch(n).getPath());
         }
@@ -799,8 +826,10 @@ public class ProofTreeView extends JPanel implements TabPanel {
      */
     private boolean isInProof(Node n) {
         Node top = n;
-        while (top.parent() != null) {
-            top = top.parent();
+        Node parent = top.parent();
+        while (parent != null) {
+            top = parent;
+            parent = top.parent();
         }
         return proof != null && top == proof.root();
     }
@@ -841,7 +870,11 @@ public class ProofTreeView extends JPanel implements TabPanel {
         if (n == null) {
             return;
         }
-        final GUIAbstractTreeNode node = delegateModel.getProofTreeNode(n);
+        GUIProofTreeModel model = delegateModel;
+        if (model == null) {
+            return;
+        }
+        final GUIAbstractTreeNode node = model.getProofTreeNode(n);
         if (node == null) {
             return;
         }
@@ -882,7 +915,11 @@ public class ProofTreeView extends JPanel implements TabPanel {
     }
 
     protected void makeNodeExpanded(Node n) {
-        GUIAbstractTreeNode node = delegateModel.getProofTreeNode(n);
+        GUIProofTreeModel model = delegateModel;
+        if (model == null) {
+            return;
+        }
+        GUIAbstractTreeNode node = model.getProofTreeNode(n);
         if (node == null) {
             return;
         }
@@ -895,7 +932,11 @@ public class ProofTreeView extends JPanel implements TabPanel {
      * Collapse all subtrees that are closed
      */
     protected void collapseClosedNodes() {
-        final Object root = delegateModel.getRoot();
+        GUIProofTreeModel model = delegateModel;
+        if (model == null) {
+            return;
+        }
+        final Object root = model.getRoot();
         if (root != null) {
             collapseClosedNodesHelp(new TreePath(root));
         }
@@ -908,14 +949,17 @@ public class ProofTreeView extends JPanel implements TabPanel {
 
         Object node = path.getLastPathComponent();
 
-        if (node instanceof GUIBranchNode branchNode && branchNode.getNode().isClosed()) {
-            delegateView.collapsePath(path);
-            return;
+        if (node instanceof GUIBranchNode branchNode) {
+            Node branchNodeData = branchNode.getNode();
+            if (branchNodeData != null && branchNodeData.isClosed()) {
+                delegateView.collapsePath(path);
+                return;
+            }
         }
 
-        for (int count = delegateModel.getChildCount(node), i = 0; i < count; i++) {
-            Object child = delegateModel.getChild(node, i);
-            if (!delegateModel.isLeaf(child)) {
+        for (int count = model.getChildCount(node), i = 0; i < count; i++) {
+            Object child = model.getChild(node, i);
+            if (child != null && !model.isLeaf(child)) {
                 collapseClosedNodesHelp(path.pathByAddingChild(child));
             }
         }
@@ -925,7 +969,11 @@ public class ProofTreeView extends JPanel implements TabPanel {
      * Collapse all branches which are not below <tt>path</tt>
      */
     protected void collapseOthers(TreePath path) {
-        final Object root = delegateModel.getRoot();
+        GUIProofTreeModel model = delegateModel;
+        if (model == null) {
+            return;
+        }
+        final Object root = model.getRoot();
         if (root != null) {
             collapseOthersHelp(new TreePath(root), path);
         }
@@ -943,9 +991,9 @@ public class ProofTreeView extends JPanel implements TabPanel {
             return;
         }
 
-        for (int count = delegateModel.getChildCount(node), i = 0; i < count; i++) {
-            Object child = delegateModel.getChild(node, i);
-            if (!delegateModel.isLeaf(child)) {
+        for (int count = model.getChildCount(node), i = 0; i < count; i++) {
+            Object child = model.getChild(node, i);
+            if (child != null && !model.isLeaf(child)) {
                 collapseOthersHelp(start.pathByAddingChild(child), stop);
             }
         }
@@ -960,8 +1008,14 @@ public class ProofTreeView extends JPanel implements TabPanel {
         if (node == null) {
             return null;
         }
+        Node branchNode = node.getNode();
+        if (branchNode == null) {
+            // a GUI branch node always wraps a proof node; the previous code crashed with an
+            // NPE inside the selection model in this impossible state
+            throw new NullPointerException("Branch node without an associated proof node.");
+        }
         proofListener.ignoreNodeSelectionChange = true;
-        mediator.getSelectionModel().setSelectedNode(node.getNode());
+        mediator.getSelectionModel().setSelectedNode(branchNode);
         proofListener.ignoreNodeSelectionChange = false;
         return new TreePath(node.getPath());
     }
@@ -989,7 +1043,7 @@ public class ProofTreeView extends JPanel implements TabPanel {
         final JList<Node> notedList;
         // Collect nodes with notes (global)
         final java.util.List<Node> notedNodes = new ArrayList<>();
-        for (Iterator<Node> it = currentProof.root().subtreeIterator(); it.hasNext();) {
+        for (Iterator<Node> it = currentProofRoot.subtreeIterator(); it.hasNext();) {
             final Node n = it.next();
             final String notes = n.getNodeInfo().getNotes();
             if (notes != null) {
@@ -1151,7 +1205,8 @@ public class ProofTreeView extends JPanel implements TabPanel {
     }
 
     public boolean setFilter(ProofTreeViewFilter filter, boolean selected) {
-        if (delegateModel == null) {
+        GUIProofTreeModel model = delegateModel;
+        if (model == null) {
             return false;
         }
 
@@ -1162,7 +1217,9 @@ public class ProofTreeView extends JPanel implements TabPanel {
         }
 
         // Save expansion state to restore.
-        List<TreePath> rowsToExpand = new ArrayList<>(expansionState);
+        List<TreePath> rowsToExpand = expansionState == null
+                ? new ArrayList<>()
+                : new ArrayList<>(expansionState);
 
         final TreePath branch;
         final Node invokedNode;
@@ -1176,7 +1233,12 @@ public class ProofTreeView extends JPanel implements TabPanel {
             invokedNode = ((GUIAbstractTreeNode) lastPathComponent).getNode();
         }
 
-        delegateModel.setFilter(filter, selected);
+        if (invokedNode == null) {
+            // impossible for real tree entries: the tree would have no node to filter on
+            return false;
+        }
+
+        model.setFilter(filter, selected);
 
         if (lastPathComponent instanceof GUIOneStepChildTreeNode) {
             // the tree nodes of the selected path have been replaced
@@ -1184,14 +1246,16 @@ public class ProofTreeView extends JPanel implements TabPanel {
             selectedPath = current != null ? current : selectedPath;
         } else if (!filter.global() && branch == selectedPath) {
             selectedPath = getPathForBranchNode(invokedNode, selectedPath);
-        } else if (branch == selectedPath &&
-                (!selected || invokedNode.parent() == null ||
-                        delegateModel
-                                .getProofTreeNode(invokedNode.parent())
-                                .findInlinedChild(invokedNode.parent()) != invokedNode)) {
-            selectedPath = getPathForBranchNode(invokedNode, selectedPath);
+        } else if (branch == selectedPath) {
+            final Node parentNode = invokedNode.parent();
+            if (!selected || parentNode == null
+                    || model.getProofTreeNode(parentNode)
+                            .findInlinedChild(parentNode) != invokedNode) {
+                selectedPath = getPathForBranchNode(invokedNode, selectedPath);
+            }
         } else {
-            selectedPath = new TreePath(delegateModel.getProofTreeNode(invokedNode).getPath());
+            final GUIAbstractTreeNode invokedTreeNode = model.getProofTreeNode(invokedNode);
+            selectedPath = new TreePath(invokedTreeNode.getPath());
         }
 
         delegateView.setSelectionPath(selectedPath);
@@ -1203,8 +1267,11 @@ public class ProofTreeView extends JPanel implements TabPanel {
             for (int i = 1; i < tp.getPathCount(); i++) {
                 if (tp.getPathComponent(i) instanceof GUIBranchNode pathComp) {
                     final Node n = pathComp.getNode();
-                    newTp = newTp.pathByAddingChild(
-                        delegateModel.getBranchNode(n, n.getNodeInfo().getBranchLabel()));
+                    final String branchLabel =
+                        n == null ? null : n.getNodeInfo().getBranchLabel();
+                    if (n != null && branchLabel != null) {
+                        newTp = newTp.pathByAddingChild(model.getBranchNode(n, branchLabel));
+                    }
                 }
             }
             delegateView.expandPath(newTp);
@@ -1221,11 +1288,18 @@ public class ProofTreeView extends JPanel implements TabPanel {
      * @return the path to the branch node if available otherwise {@code defaultPath}
      */
     private TreePath getPathForBranchNode(Node invokedNode, TreePath defaultPath) {
-        if (delegateModel.getRoot() instanceof GUIBranchNode rootNode) {
+        GUIProofTreeModel model = delegateModel;
+        if (model == null) {
+            return defaultPath;
+        }
+        if (model.getRoot() instanceof GUIBranchNode rootNode) {
             final TreeNode node = rootNode.findBranch(invokedNode);
             if (node instanceof GUIBranchNode childAsBranchNode &&
                     !(defaultPath.getLastPathComponent() instanceof GUIOneStepChildTreeNode)) {
-                return selectBranchNode(childAsBranchNode);
+                final TreePath branchPath = selectBranchNode(childAsBranchNode);
+                if (branchPath != null) {
+                    return branchPath;
+                }
             }
         }
         return defaultPath;
@@ -1330,7 +1404,8 @@ public class ProofTreeView extends JPanel implements TabPanel {
          */
         @Override
         public synchronized void autoModeStarted(ProofEvent e) {
-            if (delegateModel == null) {
+            GUIProofTreeModel model = delegateModel;
+            if (model == null) {
                 LOGGER.debug("delegateModel is null");
                 return;
             }
@@ -1345,10 +1420,10 @@ public class ProofTreeView extends JPanel implements TabPanel {
             // save goals on which the prover may work
             modifiedSubtrees = e.getSource().openGoals().map(Goal::node);
 
-            if (delegateModel.isAttentive()) {
+            if (model.isAttentive()) {
                 mediator.removeKeYSelectionListener(proofListener);
             }
-            delegateModel.setAttentive(false);
+            model.setAttentive(false);
         }
 
         /**
@@ -1356,38 +1431,45 @@ public class ProofTreeView extends JPanel implements TabPanel {
          */
         @Override
         public synchronized void autoModeStopped(ProofEvent e) {
-            if (mediator.getSelectedProof() == null) {
+            Proof selectedProof = mediator.getSelectedProof();
+            if (selectedProof == null) {
                 return; // no proof (yet)
             }
             delegateView.removeTreeSelectionListener(treeSelectionListener);
-            setProof(mediator.getSelectedProof());
+            setProof(selectedProof);
+            GUIProofTreeModel model = delegateModel;
+            if (model == null) {
+                // setProof always installs a model for a non-null proof; a missing model here is
+                // an inconsistent state in which the previous code crashed with an NPE.
+                throw new NullPointerException("No proof tree model after proof selection.");
+            }
             if (modifiedSubtrees != null) {
                 final List<Node> changed = new ArrayList<>();
                 for (final Node n : modifiedSubtrees) {
                     // skip nodes of other proofs: the displayed proof may have changed since the
                     // subtrees were recorded in autoModeStarted (see #3713)
-                    if (n.proof() == proof
-                            && proof.openGoals().filter(g -> g.node() == n).isEmpty()) {
+                    if (n.proof() == selectedProof
+                            && selectedProof.openGoals().filter(g -> g.node() == n).isEmpty()) {
                         changed.add(n);
                     }
                 }
                 if (changed.size() > MAX_PARTIAL_TREE_UPDATES) {
                     // update whole tree
-                    delegateModel.updateTree(null);
+                    model.updateTree(null);
                 } else {
                     // update only affected subtrees
                     for (final Node n : changed) {
-                        delegateModel.updateTree(n);
+                        model.updateTree(n);
                     }
                 }
             }
-            if (!delegateModel.isAttentive()) {
-                delegateModel.setAttentive(true);
+            if (!model.isAttentive()) {
+                model.setAttentive(true);
             }
             if (dirtyWhileHidden) {
                 // the tab was (re-)activated while the strategy was running
                 dirtyWhileHidden = false;
-                delegateModel.updateTree((Node) null);
+                model.updateTree((Node) null);
             }
             mediator.addKeYSelectionListenerChecked(proofListener);
             makeSelectedNodeVisible(mediator.getSelectedNode());
@@ -1422,7 +1504,10 @@ public class ProofTreeView extends JPanel implements TabPanel {
 
             TreePath newTP = e.getNewLeadSelectionPath();
 
-            if (treeNode.getNode().proof().isDisposed()) {
+            Node selectedTreeNode = treeNode.getNode();
+            if (selectedTreeNode == null || selectedTreeNode.proof().isDisposed()) {
+                // a tree node always wraps a proof node; a {@code null} node or disposed proof
+                // means the tree is no longer valid, rebuild it
                 setProof(null);
                 return;
             }
@@ -1430,8 +1515,8 @@ public class ProofTreeView extends JPanel implements TabPanel {
             if (treeNode instanceof GUIBranchNode) {
                 newTP = selectBranchNode((GUIBranchNode) treeNode);
             } else {
-                Node node = treeNode.getNode();
-                Goal selected = proof.getOpenGoal(node);
+                Node node = selectedTreeNode;
+                Goal selected = proof == null ? null : proof.getOpenGoal(node);
                 if (selected != null) {
                     mediator.goalChosen(selected);
                 } else if (treeNode instanceof GUIOneStepChildTreeNode ossNode) {
@@ -1439,13 +1524,17 @@ public class ProofTreeView extends JPanel implements TabPanel {
                     // the transformed formula
                     var pio = ossNode.getRuleApp().posInOccurrence();
                     var ossParentNode = ((GUIProofTreeNode) ossNode.getParent());
-                    var newSequent = ossParentNode.getNode().sequent();
+                    Node ossParentNodeData = ossParentNode.getNode();
+                    if (ossParentNodeData == null || pio == null) {
+                        return;
+                    }
+                    var newSequent = ossParentNodeData.sequent();
                     var modifiedSequent = newSequent
                             .replaceFormula(ossNode.getFormulaNr(),
                                 pio.sequentFormula())
                             .sequent();
                     mediator.getSelectionModel().setSelectedSequentAndRuleApp(
-                        ossParentNode.getNode(), modifiedSequent, ossNode.getRuleApp());
+                        ossParentNodeData, modifiedSequent, ossNode.getRuleApp());
                 } else {
                     mediator.nonGoalNodeChosen(node);
                 }
@@ -1556,16 +1645,19 @@ public class ProofTreeView extends JPanel implements TabPanel {
             // This does not influence the search since it does not use the text
             if (text.length() > 60) {
                 style.setText(text.substring(0, 60) + "...");
-                style.tooltip.setTitle(text);
+                tooltip.setTitle(text);
             }
 
             if (node.isClosed()) {
                 // all goals below this node are closed
                 style.icon = IconFactory.provedFolderIcon(iconHeight);
-            } else if (hasLinkedGoalBelow(node.getNode())) {
-                // Some open goal below this branch is linked -> linked-folder icon.
-                // (DS: marks a "folder" as linked if it has at least one linked child.)
-                style.icon = IconFactory.linkedFolderIcon(iconHeight);
+            } else {
+                Node nodeData = node.getNode();
+                if (nodeData != null && hasLinkedGoalBelow(nodeData)) {
+                    // Some open goal below this branch is linked -> linked-folder icon.
+                    // (DS: marks a "folder" as linked if it has at least one linked child.)
+                    style.icon = IconFactory.linkedFolderIcon(iconHeight);
+                }
             }
         }
 
@@ -1607,7 +1699,8 @@ public class ProofTreeView extends JPanel implements TabPanel {
             Node leaf = node.getNode();
             // getOpenGoal is a linear scan of all open goals; a closed leaf has none, so skip it
             // there (equivalent result) instead of scanning on every closed leaf we paint.
-            Goal goal = leaf.isClosed() ? null : proof.getOpenGoal(leaf);
+            Goal goal = leaf.isClosed() ? null
+                    : proof == null ? null : proof.getOpenGoal(leaf);
             String toolTipText;
 
             if (goal == null || leaf.isClosed()) {
@@ -1641,26 +1734,29 @@ public class ProofTreeView extends JPanel implements TabPanel {
             }
             String notes = leaf.getNodeInfo().getNotes();
             if (notes != null) {
-                style.tooltip.addNotes(notes);
+                tooltip.addNotes(notes);
             }
             if (leaf.getNodeInfo().isUselessApplication()) {
-                style.tooltip.addAdditionalInfo("Analysis", "Not required to close proof", false);
+                tooltip.addAdditionalInfo("Analysis", "Not required to close proof", false);
             }
-            style.tooltip.setTitle(toolTipText);
+            tooltip.setTitle(toolTipText);
         }
 
         private void renderNonLeaf(Style style, GUIAbstractTreeNode treeNode) {
             Node node = treeNode.getNode();
 
-            style.tooltip.addRule(node.getAppliedRuleApp().rule().name().toString());
-            PosInOccurrence pio = node.getAppliedRuleApp().posInOccurrence();
+            RuleApp appliedRule = node.getAppliedRuleApp();
+            if (appliedRule != null) {
+                tooltip.addRule(appliedRule.rule().name().toString());
+            }
+            PosInOccurrence pio = appliedRule == null ? null : appliedRule.posInOccurrence();
             if (pio != null) {
-                style.tooltip.addPosInOccurrence(pio);
+                tooltip.addPosInOccurrence(pio);
             }
 
             final String notes = node.getNodeInfo().getNotes();
             if (notes != null) {
-                style.tooltip.addNotes(notes);
+                tooltip.addNotes(notes);
             }
 
             Icon defaultIcon;
@@ -1687,7 +1783,7 @@ public class ProofTreeView extends JPanel implements TabPanel {
             }
             if (isBranch && node.childrenCount() > 1) {
                 defaultIcon = getOpenIcon();
-                style.tooltip.setTitle("A branch node with all children hidden");
+                tooltip.setTitle("A branch node with all children hidden");
             }
             style.icon = defaultIcon;
 
@@ -1698,7 +1794,9 @@ public class ProofTreeView extends JPanel implements TabPanel {
                 style.setText(text.substring(0, 60) + "...");
                 // This should only happen if node.name() uses the active statement
                 // Pretty print it to make it readable
-                style.tooltip.setTitle(node.getAppliedRuleApp().rule().name().toString());
+                if (appliedRule != null) {
+                    tooltip.setTitle(appliedRule.rule().name().toString());
+                }
                 var active = node.getNodeInfo().getActiveStatement();
                 String info = null;
                 if (active != null) {
@@ -1707,7 +1805,7 @@ public class ProofTreeView extends JPanel implements TabPanel {
                     info = printer.result();
                 }
                 info = info == null ? node.name() : cutAfterNLines(info, 5);
-                style.tooltip.addAdditionalInfo("Active statement",
+                tooltip.addAdditionalInfo("Active statement",
                     LogicPrinter.escapeHTML(info, true), true);
             }
         }
@@ -1731,8 +1829,16 @@ public class ProofTreeView extends JPanel implements TabPanel {
             style.icon = IconFactory.oneStepSimplifier(16);
             RuleApp app = node.getRuleApp();
             style.setText(app.rule().name().toString());
-            style.tooltip.addRule(style.text());
-            style.tooltip.addPosInOccurrence(app.posInOccurrence());
+            Style.Tooltip tooltip = style.tooltip;
+            if (tooltip == null) {
+                tooltip = new Style.Tooltip();
+                style.tooltip = tooltip;
+            }
+            tooltip.addRule(style.text());
+            PosInOccurrence pio = app.posInOccurrence();
+            if (pio != null) {
+                tooltip.addPosInOccurrence(pio);
+            }
         }
 
         @Override
@@ -1749,8 +1855,10 @@ public class ProofTreeView extends JPanel implements TabPanel {
 
             Style style = initStyleForNode(node);
 
-            setForeground(style.foreground);
-            setBackground(style.background);
+            Color foreground = style.foreground;
+            setForeground(foreground == null ? (Color) null : foreground);
+            Color background = style.background;
+            setBackground(background == null ? (Color) null : background);
 
             if (style.border != null) {
                 setBorder(BorderFactory.createLineBorder(style.border));
@@ -1759,12 +1867,15 @@ public class ProofTreeView extends JPanel implements TabPanel {
                 setBorder(null);
             }
 
-            setFont(getFont().deriveFont(Font.PLAIN));
+            Font currentFont = getFont();
+            if (currentFont != null) {
+                setFont(currentFont.deriveFont(Font.PLAIN));
+            }
             // For performance reasons, we render the tooltips now lazily ...
             // String tooltip = renderTooltip(style.tooltip);
             // setToolTipText(tooltip);
             setText(style.text());
-            setIcon(style.icon);
+            setIconNullSafe(style.icon);
 
             return this;
         }

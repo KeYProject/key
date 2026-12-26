@@ -55,8 +55,9 @@ public class HelpFacade {
     public static String HELP_BASE_URL = "https://keyproject.github.io/key-docs/";
 
     static {
-        if (System.getProperty("KEY_HELP_URL") != null) {
-            HELP_BASE_URL = System.getProperty(KEY_HELP_URL);
+        String helpUrl = System.getProperty(KEY_HELP_URL);
+        if (helpUrl != null) {
+            HELP_BASE_URL = helpUrl;
         }
     }
 
@@ -100,11 +101,13 @@ public class HelpFacade {
      * @param path
      */
     public static void openHelp(Component path) {
-        while (path != null) {
-            if (openHelpOfClass(path.getClass())) {
+        @Nullable
+        Component current = path;
+        while (current != null) {
+            if (openHelpOfClass(current.getClass())) {
                 break;
             } else {
-                path = path.getParent();
+                current = current.getParent();
             }
         }
     }

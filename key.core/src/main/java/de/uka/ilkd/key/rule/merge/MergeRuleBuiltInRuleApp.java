@@ -121,7 +121,7 @@ public class MergeRuleBuiltInRuleApp extends AbstractBuiltInRuleApp<MergeRule> {
 
         final Node node = goal.node();
 
-        return new MergeRuleBuiltInRuleApp(super.builtInRule, super.pio, super.ifInsts, node,
+        return new MergeRuleBuiltInRuleApp(super.builtInRule, pio, super.ifInsts, node,
             mergePartners, mc.getInstantiatedMergeProcedure(services),
             MergeRuleUtils.sequentToSETriple(node, pio, services),
             MergeRuleUtils.sequentsToSEPairs(mergePartners), null, new ArrayList<>());

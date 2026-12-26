@@ -42,7 +42,7 @@ public abstract class AbstractLDT implements Named {
     /// adds a function to the LDT
     ///
     /// @return the added function (for convenience reasons)
-    protected final Function addFunction(Function f) {
+    protected final Function addFunction(@UnderInitialization AbstractLDT this, Function f) {
         functions.addSafely(f);
         return f;
     }
@@ -50,7 +50,8 @@ public abstract class AbstractLDT implements Named {
     /// adds a parametric function to the LDT
     ///
     /// @return the added parametric function (for convenience reasons)
-    protected final ParametricFunctionDecl addParametricFunction(ParametricFunctionDecl f) {
+    protected final ParametricFunctionDecl addParametricFunction(
+            @UnderInitialization AbstractLDT this, ParametricFunctionDecl f) {
         parametricFunctions.addSafely(f);
         return f;
     }
@@ -60,7 +61,8 @@ public abstract class AbstractLDT implements Named {
     /// @param funcName the String with the name of the function to look up
     /// @return the added function (for convenience reasons)
     @SuppressWarnings("unchecked") // the name lookup always yields the requested subtype F
-    protected final <F extends Function> F addFunction(TermServices services, String funcName) {
+    protected final <F extends Function> F addFunction(
+            @UnderInitialization AbstractLDT this, TermServices services, String funcName) {
         final Namespace<Function> funcNS = services.getNamespaces().functions();
         final Function f = funcNS.lookup(new Name(funcName));
         if (f == null) {

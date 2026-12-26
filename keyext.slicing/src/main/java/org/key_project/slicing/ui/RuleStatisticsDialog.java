@@ -156,8 +156,11 @@ public class RuleStatisticsDialog extends JDialog {
 
             @Override
             public void keyTyped(KeyEvent e) {
-                if (e.getKeyCode() == KeyEvent.VK_ENTER || e.getKeyCode() == KeyEvent.VK_ESCAPE) {
-                    getRootPane().getDefaultButton().doClick();
+                JButton defaultButton = getRootPane().getDefaultButton();
+                if (defaultButton != null
+                        && (e.getKeyCode() == KeyEvent.VK_ENTER
+                                || e.getKeyCode() == KeyEvent.VK_ESCAPE)) {
+                    defaultButton.doClick();
                 }
             }
         });

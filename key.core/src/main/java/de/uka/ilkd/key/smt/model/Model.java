@@ -491,7 +491,8 @@ public class Model {
                 }
                 Map<String, String> newFieldValues = extractFieldValuesFor(o);
                 o.setFieldvalues(newFieldValues);
-                if (o.getSort() != null && o.getSort().name().toString().endsWith("[]")) {
+                Sort sort = o.getSort();
+                if (sort != null && sort.name().toString().endsWith("[]")) {
                     Map<Integer, String> newArrayValues = extractArrayValuesFor(o);
                     o.setArrayValues(newArrayValues);
                 }
@@ -522,8 +523,9 @@ public class Model {
                 s.setName(getAliasedName(s.getName()));
             }
             for (int i = 0; i < s.getLength(); ++i) {
-                if (reversedConstants.containsKey(s.get(i))) {
-                    s.set(i, getAliasedName(s.get(i)));
+                String entry = s.get(i);
+                if (entry != null && reversedConstants.containsKey(entry)) {
+                    s.set(i, getAliasedName(entry));
                 }
             }
         }
@@ -556,8 +558,10 @@ public class Model {
     private Map<Integer, String> extractArrayValuesFor(ObjectVal o) {
         Map<Integer, String> newArrayValues = new HashMap<>();
         for (int i = 0; i < o.getLength(); i++) {
-            if (reversedConstants.containsKey(o.getArrayValue(i))) {
-                newArrayValues.put(i, getAliasedName(o.getArrayValue(i)));
+            // every index was answered with a non-null value by the array-field queries
+            String val = o.getArrayValue(i);
+            if (val != null && reversedConstants.containsKey(val)) {
+                newArrayValues.put(i, getAliasedName(val));
             } else {
                 newArrayValues.put(i, Objects.requireNonNull(val, "array value"));
             }
@@ -664,7 +668,7 @@ public class Model {
             if (type == null) {
                 continue;
             }
-            if (types.getTypeForConstant(c).getId().equals(SMTObjTranslator.OBJECT_SORT)) {
+            if (type.getId().equals(SMTObjTranslator.OBJECT_SORT)) {
                 objConstants.add(pair.getValue());
             }
         }

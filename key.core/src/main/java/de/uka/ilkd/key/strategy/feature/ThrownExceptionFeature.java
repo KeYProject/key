@@ -55,8 +55,9 @@ public class ThrownExceptionFeature extends BinaryFeature {
 
         for (String p_filteredException : p_filteredExceptions) {
             final KeYJavaType nullPointer = javaInfo.getKeYJavaType(p_filteredException);
-            if (nullPointer != null) {
-                filtered.add(nullPointer.getSort());
+            final Sort sort = nullPointer != null ? nullPointer.getSort() : null;
+            if (sort != null) {
+                filtered.add(sort);
             }
         }
         filteredExceptions = filtered.toArray(new Sort[0]);

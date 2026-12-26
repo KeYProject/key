@@ -983,7 +983,7 @@ class Issue779JmlOverlayTest {
             TypeDeclaration declaration =
                 (TypeDeclaration) Objects.requireNonNull(k.getJavaType(), "Java type of pk.K");
             List<String> fields = new ArrayList<>();
-            for (Field field : env.getJavaInfo().getAllFields((TypeDeclaration) k.getJavaType())) {
+            for (Field field : env.getJavaInfo().getAllFields(declaration)) {
                 fields.add(field.getProgramName() + ":" + field.getType().getFullName());
             }
             assertTrue(fields.contains("h:pk2.Helper"),
@@ -1183,14 +1183,19 @@ class Issue779JmlOverlayTest {
         StringBuilder messages = new StringBuilder();
         for (Throwable current = throwable; current != null; current = current.getCause()) {
             messages.append(current.getMessage()).append('\n');
-            if (current instanceof HasLocation located && located.getLocation() != null
-                    && located.getLocation().getFileUri() != null
-                    && located.getLocation().getFileUri().getPath() != null) {
+            if (current instanceof HasLocation located) {
                 Location location = located.getLocation();
-                String path = location.getFileUri().getPath();
-                messages.append(path.substring(path.lastIndexOf('/') + 1)).append(':')
-                        .append(location.getPosition().line()).append(':')
-                        .append(location.getPosition().column()).append('\n');
+                if (location != null) {
+                    var fileUri = location.getFileUri();
+                    if (fileUri != null) {
+                        String path = fileUri.getPath();
+                        if (path != null) {
+                            messages.append(path.substring(path.lastIndexOf('/') + 1)).append(':')
+                                    .append(location.getPosition().line()).append(':')
+                                    .append(location.getPosition().column()).append('\n');
+                        }
+                    }
+                }
             }
         }
         return messages.toString();

@@ -58,7 +58,7 @@ public class TypeHierarchy {
         // Find all sorts
         for (var sort : services.getNamespaces().sorts().allElements()) {
             // don't add the null sort
-            if (!sort.equals(services.getTypeConverter().getHeapLDT().getNull().sort())) {
+            if (!sort.equals(nullSort)) {
                 addSort(sort);
                 sortList.add(sort);
 

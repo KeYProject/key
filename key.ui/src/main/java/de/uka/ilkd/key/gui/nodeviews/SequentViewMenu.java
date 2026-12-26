@@ -72,9 +72,13 @@ public class SequentViewMenu<T extends SequentView> extends JMenu {
     /**
      * @return the sequent view on which to show this menu.
      */
-    @NonNull
-    protected T getSequentView() {
-        return sequentView;
+    protected @NonNull T getSequentView() {
+        T view = sequentView;
+        if (view == null) {
+            // the menu is only used after its sequent view has been attached
+            throw new NullPointerException("No sequent view available.");
+        }
+        return view;
     }
 
     /**
@@ -122,7 +126,12 @@ public class SequentViewMenu<T extends SequentView> extends JMenu {
 
         @Override
         public void actionPerformed(ActionEvent e) {
-            GuiUtilities.copyHighlightToClipboard(sequentView, pos);
+            PosInSequent currentPos = pos;
+            if (currentPos == null) {
+                // the copy action is only enabled when a term is selected
+                throw new NullPointerException("No position available.");
+            }
+            GuiUtilities.copyHighlightToClipboard(getSequentView(), currentPos);
         }
     }
 
@@ -139,7 +148,17 @@ public class SequentViewMenu<T extends SequentView> extends JMenu {
 
         @Override
         public void actionPerformed(ActionEvent e) {
-            var t = pos.getPosInOccurrence().subTerm();
+            PosInSequent currentPos = pos;
+            if (currentPos == null) {
+                // the info action is only enabled when a term is selected
+                throw new NullPointerException("No position available.");
+            }
+            PosInOccurrence occurrence = currentPos.getPosInOccurrence();
+            if (occurrence == null) {
+                // the info action is only enabled when a term is selected
+                throw new NullPointerException("No occurrence available.");
+            }
+            var t = occurrence.subTerm();
             ProgramVariable var = (ProgramVariable) t.op();
             ProgramElementName name = var.getProgramElementName();
             NameCreationInfo info = name.getCreationInfo();

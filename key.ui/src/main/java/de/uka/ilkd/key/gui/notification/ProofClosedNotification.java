@@ -26,9 +26,7 @@ public class ProofClosedNotification extends NotificationTask {
      * (EISOP initialization check); the action only fires once the task is executed after
      * construction, suppressed with a scoped key.
      */
-    public ProofClosedNotification() {
-    }
-
+    @SuppressWarnings("nullness:method.invocation.invalid")
     public ProofClosedNotification(JFrame comp) {
         addNotificationAction(new ProofClosedJTextPaneDisplay(comp));
     }

@@ -87,7 +87,8 @@ public final class ProgVarReplacer {
             if (newInsts != insts) {
                 NoPosTacletApp newNoPosTacletApp = Objects.requireNonNull(
                     NoPosTacletApp.createNoPosTacletApp(noPosTacletApp.taclet(), newInsts,
-                        noPosTacletApp.assumesFormulaInstantiations(), services);
+                        noPosTacletApp.assumesFormulaInstantiations(), services),
+                    "Rebuilt NoPosTacletApp must not be null");
                 appsToBeRemoved = appsToBeRemoved.add(noPosTacletApp);
                 appsToBeAdded = appsToBeAdded.add(newNoPosTacletApp);
             }

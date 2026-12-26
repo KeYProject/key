@@ -49,9 +49,10 @@ public class CcatchBreakLabelParameterDeclaration extends CcatchNonstandardParam
 
     @Override
     public ProgramElement getChildAt(int index) {
-        if (label != null) {
+        final Label l = label;
+        if (l != null) {
             if (index == 0) {
-                return label;
+                return l;
             }
         }
         throw new ArrayIndexOutOfBoundsException();

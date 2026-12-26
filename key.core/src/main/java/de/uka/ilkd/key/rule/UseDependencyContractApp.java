@@ -72,7 +72,7 @@ public class UseDependencyContractApp<T extends UseDependencyContractRule>
         final PosInOccurrence pos = Objects.requireNonNull(posInOccurrence(),
             "no position in occurrence to compute the dependency step");
         final List<PosInOccurrence> steps = UseDependencyContractRule
-                .getSteps(this.getHeapContext(), this.posInOccurrence(), goal.sequent(), services);
+                .getSteps(heapCtx, pos, goal.sequent(), services);
         final PosInOccurrence recorded =
             UseDependencyContractRule.findStepInIfInsts(steps, this);
         if (recorded != null) {
@@ -99,8 +99,8 @@ public class UseDependencyContractApp<T extends UseDependencyContractRule>
         // center on making the UseDependencyContractApp immutable and use the instantiateApp
         // path instead of assumes to provide step instantiations and cost evaluation for
         // different steps.
-        final PosInOccurrence chosen = UseDependencyContractRule.chooseStep(posInOccurrence(),
-            goal, getHeapContext(), services);
+        final PosInOccurrence chosen =
+            UseDependencyContractRule.chooseStep(pos, goal, heapCtx, services);
         if (chosen == null) {
             // the policy offers no step on this goal: the step stays unset, which keeps
             // complete() false, and the caller discards the application
@@ -175,7 +175,7 @@ public class UseDependencyContractApp<T extends UseDependencyContractRule>
         final KeYJavaType containerType = Objects.requireNonNull(kjt,
             "no container type for the observer function");
         ImmutableSet<Contract> contracts =
-            UseDependencyContractRule.getApplicableContracts(services, kjt, target);
+            UseDependencyContractRule.getApplicableContracts(services, containerType, target);
 
         if (!contracts.isEmpty()) {
             UseDependencyContractApp<T> r = setContract(contracts.iterator().next());

@@ -272,8 +272,8 @@ public class NodeInfo {
     public static boolean isSymbolicExecutionRuleApplied(@Nullable RuleApp app) {
         return app instanceof AbstractAuxiliaryContractBuiltInRuleApp
                 || app instanceof AbstractContractRuleApp
-                || app instanceof LoopInvariantBuiltInRuleApp || app instanceof TacletApp
-                        && isSymbolicExecution(((TacletApp) app).taclet());
+                || app instanceof LoopInvariantBuiltInRuleApp || app instanceof TacletApp tacletApp
+                        && isSymbolicExecution(tacletApp.taclet());
     }
 
     public static boolean isSymbolicExecution(Taclet t) {
@@ -392,10 +392,11 @@ public class NodeInfo {
      * @return the resolved label, or {@code null}
      */
     private @Nullable String resolveBranchLabel(@Nullable String s) {
-        if (s == null || node.parent() == null) {
+        Node parent = node.parent();
+        if (s == null || parent == null) {
             return null;
         }
-        RuleApp ruleApp = node.parent().getAppliedRuleApp();
+        RuleApp ruleApp = parent.getAppliedRuleApp();
         if (ruleApp instanceof TacletApp tacletApp) {
             Pattern p = Pattern.compile("#\\w+");
             Matcher m = p.matcher(s);

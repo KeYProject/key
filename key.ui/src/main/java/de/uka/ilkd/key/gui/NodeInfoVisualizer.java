@@ -124,7 +124,16 @@ public abstract class NodeInfoVisualizer extends JComponent
      */
     protected static void unregister(NodeInfoVisualizer vis) {
         Node node = vis.getNode();
-        if (instances.get(node.proof().name()).get(node.serialNr()).remove(vis)) {
+        if (node == null) {
+            // the node is only cleared by dispose(), which unregisters first
+            return;
+        }
+        Map<Integer, SortedSet<NodeInfoVisualizer>> proofMap = instances.get(node.proof().name());
+        if (proofMap == null) {
+            return;
+        }
+        SortedSet<NodeInfoVisualizer> nodeSet = proofMap.get(node.serialNr());
+        if (nodeSet != null && nodeSet.remove(vis)) {
             synchronized (listeners) {
                 for (NodeInfoVisualizerListener listener : listeners) {
                     listener.visualizerUnregistered(vis);
@@ -135,6 +144,10 @@ public abstract class NodeInfoVisualizer extends JComponent
 
     private static void register(NodeInfoVisualizer vis) {
         Node node = vis.getNode();
+        if (node == null) {
+            // a visualizer is registered before its node is ever cleared
+            throw new NullPointerException("No node available.");
+        }
         int nodeNr = node.serialNr();
         Proof proof = node.proof();
         Name proofName = proof.name();
@@ -142,8 +155,17 @@ public abstract class NodeInfoVisualizer extends JComponent
         instances.putIfAbsent(proofName, new TreeMap<>());
 
         Map<Integer, SortedSet<NodeInfoVisualizer>> map = instances.get(proofName);
+        if (map == null) {
+            // the entry has just been put into the map
+            throw new NullPointerException("No proof map available.");
+        }
         map.putIfAbsent(nodeNr, new TreeSet<>());
-        map.get(nodeNr).add(vis);
+        SortedSet<NodeInfoVisualizer> nodeSet = map.get(nodeNr);
+        if (nodeSet == null) {
+            // the entry has just been put into the map
+            throw new NullPointerException("No node set available.");
+        }
+        nodeSet.add(vis);
 
         synchronized (listeners) {
             for (NodeInfoVisualizerListener listener : listeners) {

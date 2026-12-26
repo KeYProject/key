@@ -39,19 +39,15 @@ public class SlicingSettings extends AbstractPropertiesSettings {
     /**
      * Always track dependencies config key.
      */
-    private final PropertyEntry<Boolean> alwaysTrack =
-        createBooleanProperty(KEY_ALWAYS_TRACK, true);
-
+    private final PropertyEntry<Boolean> alwaysTrack;
     /**
      * Aggressive rule deduplication config key.
      */
-    private final PropertyEntry<Boolean> aggressiveDeduplicate =
-        createBooleanProperty(KEY_AGGRESSIVE_DEDUPLICATE, true);
+    private final PropertyEntry<Boolean> aggressiveDeduplicate;
     /**
      * Path to dot executable config key.
      */
-    private final PropertyEntry<String> dotExecutable =
-        createStringProperty(KEY_DOT_EXECUTABLE, "");
+    private final PropertyEntry<String> dotExecutable;
 
     /**
      * Override map for aggressive deduplication config.
@@ -82,8 +78,11 @@ public class SlicingSettings extends AbstractPropertiesSettings {
      * @param proof proof
      * @return whether aggressive deduplication is turned on for this proof
      */
-    public boolean getAggressiveDeduplicate(Proof proof) {
-        if (aggressiveDeduplicateOverride.containsKey(proof)) {
+    public boolean getAggressiveDeduplicate(@Nullable Proof proof) {
+        // only {@link #deactivateAggressiveDeduplicate} adds keys, so a {@code null} proof
+        // can never be present in the override map; the null check satisfies the map key
+        // nullness contract without changing semantics
+        if (proof != null && aggressiveDeduplicateOverride.containsKey(proof)) {
             return aggressiveDeduplicate.get() && aggressiveDeduplicateOverride.get(proof);
         } else {
             return aggressiveDeduplicate.get();

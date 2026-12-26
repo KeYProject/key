@@ -65,6 +65,10 @@ public final class ThreadUtilities {
      */
     public static @Nullable Thread[] getThreads() {
         ThreadGroup rootGroup = Thread.currentThread().getThreadGroup();
+        if (rootGroup == null) {
+            // only a dead thread lacks a thread group; the caller is live
+            throw new NullPointerException("No thread group available.");
+        }
         ThreadGroup parentGroup;
         while ((parentGroup = rootGroup.getParent()) != null) {
             rootGroup = parentGroup;

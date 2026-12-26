@@ -11,8 +11,8 @@ import de.uka.ilkd.key.util.KeYResourceManager;
 
 public class DocumentationGenerator {
 
-    private static String branch;
-    private static String sha1;
+    private static String branch = "";
+    private static String sha1 = "";
 
     public static void main(String[] args) throws FileNotFoundException {
 
@@ -23,17 +23,18 @@ public class DocumentationGenerator {
 
         printHeader();
 
-        Set<Map.Entry<String, ProofScriptCommand>> commands =
-            ProofScriptEngine.loadCommands().entrySet();
         Map<String, List<Map.Entry<String, ProofScriptCommand>>> commandsByCategory =
             new TreeMap<>();
 
-        for (Map.Entry<String, ProofScriptCommand> entry : commands) {
+        for (var entry : ProofScriptEngine.loadCommands().entrySet()) {
             String category = entry.getValue().getCategory();
             if (category == null) {
                 category = "Uncategorized";
             }
-            commandsByCategory.computeIfAbsent(category, k -> new ArrayList<>()).add(entry);
+            final String categoryKey = category;
+            // the checker's JDK stub tags map keys with @KeyFor, which is irrelevant here
+            commandsByCategory.computeIfAbsent(categoryKey, k -> new ArrayList<>())
+                    .add(new AbstractMap.SimpleImmutableEntry<>(entry.getKey(), entry.getValue()));
         }
 
         List<String> categories = new ArrayList<>(commandsByCategory.keySet());

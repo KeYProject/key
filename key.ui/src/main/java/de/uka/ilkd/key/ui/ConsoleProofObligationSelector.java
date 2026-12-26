@@ -96,8 +96,11 @@ public class ConsoleProofObligationSelector implements ProofObligationSelector {
         return contract == null ? null : contract.createProofObl(initConfig, contract);
     }
 
-    protected void findOrStartProof(ProofOblInput po) {
-
+    protected void findOrStartProof(@Nullable ProofOblInput po) {
+        if (po == null) {
+            // the proof obligation is always created before a proof is started
+            throw new NullPointerException("No proof obligation available.");
+        }
 
         Proof proof = findPreferablyClosedProof(po);
 
@@ -132,7 +135,12 @@ public class ConsoleProofObligationSelector implements ProofObligationSelector {
 
         // try to find closed proof
         for (Proof proof : proofs) {
-            if (proof.mgt().getStatus().getProofClosed()) {
+            ProofCorrectnessMgt mgt = proof.mgt();
+            if (mgt == null) {
+                // a proof that is managed by the repository always carries a correctness manager
+                throw new NullPointerException("No proof management available.");
+            }
+            if (mgt.getStatus().getProofClosed()) {
                 return proof;
             }
         }
@@ -180,7 +188,12 @@ public class ConsoleProofObligationSelector implements ProofObligationSelector {
     private int readInt() throws NumberFormatException, IOException {
         BufferedReader br =
             new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
-        return Integer.parseInt(br.readLine());
+        String line = br.readLine();
+        if (line == null) {
+            // end of input is treated as an I/O problem by the caller
+            throw new IOException("No input line available.");
+        }
+        return Integer.parseInt(line);
     }
 
 }

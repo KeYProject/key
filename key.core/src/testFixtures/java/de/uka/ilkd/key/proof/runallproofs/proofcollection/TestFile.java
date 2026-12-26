@@ -280,7 +280,7 @@ public class TestFile implements Serializable {
      * want to use a different strategy.
      */
     protected void autoMode(KeYEnvironment<DefaultUserInterfaceControl> env, Proof loadedProof,
-            KeyAst.ProofScript script) throws Exception {
+            @Nullable ProofScript script) throws Exception {
         // Run KeY prover.
         if (script == null) {
             // auto mode
@@ -297,7 +297,11 @@ public class TestFile implements Serializable {
     /*
      * has resemblances with KeYEnvironment.load ...
      */
-    private Pair<KeYEnvironment<DefaultUserInterfaceControl>, KeyAst.ProofScript> load(Path keyFile)
+    // Pair's type parameters cannot be @Nullable, but getProofScript() is @Nullable (auto-mode
+    // runs have no proof script); callers null-check the second component.
+    @SuppressWarnings("NullAway")
+    private Pair<KeYEnvironment<DefaultUserInterfaceControl>, @Nullable ProofScript> load(
+            Path keyFile)
             throws ProblemLoaderException {
         KeYEnvironment<DefaultUserInterfaceControl> env = KeYEnvironment.load(keyFile);
         return new Pair<>(env, env.getProofScript());

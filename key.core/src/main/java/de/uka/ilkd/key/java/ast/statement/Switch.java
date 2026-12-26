@@ -47,7 +47,7 @@ public class Switch extends BranchStatement
      * expression stays {@code null} (see {@link #getExpression()}).
      */
     public Switch() {
-        this.branches = null;
+        this.branches = ImmutableList.asArray(new Branch[0]);
         this.expression = null;
     }
 
@@ -61,7 +61,7 @@ public class Switch extends BranchStatement
      *        an expression.
      */
     public Switch(Expression e) {
-        this.branches = null;
+        this.branches = ImmutableList.asArray(new Branch[0]);
         this.expression = e;
     }
 

@@ -140,7 +140,7 @@ public class CompiledMatchProgramBenchmark {
         final var initConfig =
             Objects.requireNonNull(proof.getInitConfig(), "the proof has an init config");
         int findTaclets = 0;
-        for (Taclet t : pa.getFirstProof().getInitConfig().activatedTaclets()) {
+        for (Taclet t : initConfig.activatedTaclets()) {
             if (!(t instanceof FindTaclet ft)) {
                 continue;
             }

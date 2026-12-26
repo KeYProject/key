@@ -104,12 +104,18 @@ public abstract class FunctionalAuxiliaryContract<T extends AuxiliaryContract> i
             contract.setFunctionalContract(this);
         }
 
+        // Hoist the getter results before the name generators run below: the lambdas are
+        // executed by the construction-time generateName call, while the receiver is still under
+        // initialization (EISOP initialization check).
+        final KeYJavaType kjt = getKJT();
+        final IProgramMethod target = getTarget();
+
         name = generateName(contract.getBaseName(),
-            str -> ContractFactory.generateContractName(str, getKJT(), getTarget(), getKJT(), id));
+            str -> ContractFactory.generateContractName(str, kjt, target, kjt, id));
         displayName = generateName(contract.getBaseName(),
-            str -> ContractFactory.generateDisplayName(str, getKJT(), getTarget(), getKJT(), id));
+            str -> ContractFactory.generateDisplayName(str, kjt, target, kjt, id));
         typeName = generateName(contract.getBaseName(),
-            str -> ContractFactory.generateContractTypeName(str, getKJT(), getTarget(), getKJT()));
+            str -> ContractFactory.generateContractTypeName(str, kjt, target, kjt));
     }
 
     /**
@@ -118,7 +124,8 @@ public abstract class FunctionalAuxiliaryContract<T extends AuxiliaryContract> i
      * @param generator a name generator.
      * @return the generated name.
      */
-    private String generateName(String baseName, UnaryOperator<String> generator) {
+    private String generateName(@UnderInitialization FunctionalAuxiliaryContract<T> this,
+            String baseName, UnaryOperator<String> generator) {
         return Arrays.stream(baseName.split(SpecificationRepository.CONTRACT_COMBINATION_MARKER))
                 .map(generator)
                 .reduce(

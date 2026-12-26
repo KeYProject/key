@@ -636,22 +636,25 @@ public class IntermediateProofReplayer {
         ImmutableList<PosInOccurrence> builtinIfInsts = null;
 
         // Load contracts, if applicable
-        if (currInterm.getContract() != null) {
+        final @Nullable String contractName = currInterm.getContract();
+        if (contractName != null) {
             currContract = proof.getServices().getSpecificationRepository()
-                    .getContractByName(currInterm.getContract());
+                    .getContractByName(contractName);
             if (currContract == null) {
                 final ProblemLoaderException e =
                     new ProblemLoaderException(loader, "Error loading proof: contract \""
-                        + currInterm.getContract() + "\" not found.");
+                        + contractName + "\" not found.");
                 reportError(ERROR_LOADING_PROOF_LINE + ", goal " + currGoal.node().serialNr()
                     + ", rule " + ruleName + NOT_APPLICABLE, e);
             }
         }
 
         // Load ifInsts, if applicable
-        if (currInterm.getBuiltInIfInsts() != null) {
+        final ImmutableList<Pair<Integer, PosInTerm>> builtinIfInstsList =
+            currInterm.getBuiltInIfInsts();
+        if (builtinIfInstsList != null) {
             builtinIfInsts = ImmutableList.nil();
-            for (final Pair<Integer, PosInTerm> ifInstP : currInterm.getBuiltInIfInsts()) {
+            for (final Pair<Integer, PosInTerm> ifInstP : builtinIfInstsList) {
                 final int currIfInstFormula = ifInstP.first;
                 final PosInTerm currIfInstPosInTerm = ifInstP.second;
 
@@ -829,12 +832,11 @@ public class IntermediateProofReplayer {
             // case, it is the expected behavior to create a default lattice
             // with top and bottom elements only, which is accomplished by just
             // supplying an empty list of predicates to the join procedure.
-            if (joinAppInterm.getAbstractionPredicates() != null) {
+            final @Nullable String abstrPredicates = joinAppInterm.getAbstractionPredicates();
+            if (abstrPredicates != null) {
                 try {
-                    predicates =
-                        AbstractionPredicate.fromString(joinAppInterm.getAbstractionPredicates(),
-                            services,
-                            services.getProof().getOpenGoal(currNode).getLocalNamespaces());
+                    predicates = AbstractionPredicate.fromString(abstrPredicates, services,
+                        services.getProof().getOpenGoal(currNode).getLocalNamespaces());
                 } catch (ParserException e) {
                     errors.add(e);
                 }
@@ -846,9 +848,10 @@ public class IntermediateProofReplayer {
             LinkedHashMap<ProgramVariable, AbstractDomainElement> userChoices =
                 new LinkedHashMap<>();
 
-            if (joinAppInterm.getUserChoices() != null) {
+            final @Nullable String userChoicesStr = joinAppInterm.getUserChoices();
+            if (userChoicesStr != null) {
                 final Pattern p = Pattern.compile("\\('(.+?)', `(.+?)`\\)");
-                final Matcher m = p.matcher(joinAppInterm.getUserChoices());
+                final Matcher m = p.matcher(userChoicesStr);
 
                 boolean matched = false;
                 while (m.find()) {

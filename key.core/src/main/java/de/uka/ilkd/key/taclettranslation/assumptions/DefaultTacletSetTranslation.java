@@ -115,8 +115,8 @@ public final class DefaultTacletSetTranslation
                         assumptionGenerator.translate(t, sorts, settings.getMaxNumberOfGenerics());
                     translation = translation.append(result);
                 } catch (IllegalTacletException e) {
-                    notTranslated =
-                        notTranslated.append(new AssumptionFormula(t, null, e.getMessage()));
+                    notTranslated = notTranslated.append(
+                        new AssumptionFormula(t, null, String.valueOf(e.getMessage())));
                 }
             } else {
                 throw new RuntimeException("Taclet " + t.name() + " ist not supported");

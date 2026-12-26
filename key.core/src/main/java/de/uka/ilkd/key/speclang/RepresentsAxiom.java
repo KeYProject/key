@@ -87,8 +87,8 @@ public final class RepresentsAxiom extends ClassAxiom {
     @Override
     public SpecificationElement map(UnaryOperator<JTerm> op, Services services) {
         return new RepresentsAxiom(name, displayName, target, kjt, visibility,
-            op.apply(originalPre), op.apply(originalRep), originalSelfVar, originalParamVars,
-            atPreVars);
+            originalPre != null ? op.apply(originalPre) : null, op.apply(originalRep),
+            originalSelfVar, originalParamVars, atPreVars);
     }
 
     @Override

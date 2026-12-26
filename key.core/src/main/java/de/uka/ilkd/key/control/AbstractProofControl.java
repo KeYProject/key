@@ -293,8 +293,9 @@ public abstract class AbstractProofControl implements ProofControl {
      * @see {@link Proof#pruneProof(Goal)}
      */
     public void pruneTo(Goal goal) {
-        if (goal.node().parent() != null) {
-            pruneTo(goal.node().parent());
+        Node parent = goal.node().parent();
+        if (parent != null) {
+            pruneTo(parent);
         }
     }
 
@@ -365,9 +366,10 @@ public abstract class AbstractProofControl implements ProofControl {
         for (final TacletApp tA : apps) {
             origInstModels[appCounter] = createModel(tA, goal);
 
-            if (InstantiationFileHandler.hasInstantiationListsFor(tA.taclet())) {
-                for (final List<String> instantiations : InstantiationFileHandler
-                        .getInstantiationListsFor(tA.taclet())) {
+            final List<List<String>> instLists =
+                InstantiationFileHandler.getInstantiationListsFor(tA.taclet());
+            if (instLists != null) {
+                for (final List<String> instantiations : instLists) {
                     int start = tA.instantiations().size();
 
                     if (origInstModels[appCounter].tableModel().getRowCount()

@@ -116,9 +116,9 @@ public final class SLMethodResolver extends SLExpressionResolver {
         }
 
         if (!pm.isStatic()) {
-            if (!receiver.isTerm()) {
+            if (!recv.isTerm()) {
                 throw manager.excManager.createException("non-static method (" + methodName
-                    + ") invocation" + " on Type " + receiver.getType());
+                    + ") invocation" + " on Type " + recv.getType());
             }
             subs[i++] = Objects.requireNonNull(recTerm, "no receiver term");
         }

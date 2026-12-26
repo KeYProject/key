@@ -157,7 +157,7 @@ public class GoalList extends JList<Goal> implements TabPanel {
         }
         mediator = m;
         register();
-        selectingListModel.setProof(mediator.getSelectedProof());
+        selectingListModel.setProof(m.getSelectedProof());
     }
 
     public void updateUI() {
@@ -172,29 +172,40 @@ public class GoalList extends JList<Goal> implements TabPanel {
     }
 
     private void register() {
-        mediator.addKeYSelectionListener(selectionListener);
+        KeYMediator currentMediator = mediator;
+        if (currentMediator == null) {
+            // the mediator is always set before registration starts
+            throw new NullPointerException("No mediator to register with.");
+        }
+        currentMediator.addKeYSelectionListener(selectionListener);
         // This method delegates the request only to the UserInterfaceControl
         // which implements the functionality.
         // No functionality is allowed in this method body!
-        mediator.getUI().getProofControl().addAutoModeListener(interactiveListener);
-        mediator.addGUIListener(guiListener);
+        currentMediator.getUI().getProofControl().addAutoModeListener(interactiveListener);
+        currentMediator.addGUIListener(guiListener);
     }
 
     private void unregister() {
-        if (mediator != null) {
-            mediator.removeKeYSelectionListener(selectionListener);
+        KeYMediator currentMediator = mediator;
+        if (currentMediator != null) {
+            currentMediator.removeKeYSelectionListener(selectionListener);
             // This method delegates the request only to the UserInterfaceControl
             // which implements the functionality.
             // No functionality is allowed in this method body!
-            mediator.getUI().getProofControl().removeAutoModeListener(interactiveListener);
-            mediator.removeGUIListener(guiListener);
+            currentMediator.getUI().getProofControl().removeAutoModeListener(interactiveListener);
+            currentMediator.removeGUIListener(guiListener);
         }
     }
 
     private void goalChosen() {
         Goal goal = getSelectedValue();
         if (goal != null) {
-            mediator.goalChosen(goal);
+            KeYMediator currentMediator = mediator;
+            if (currentMediator == null) {
+                // a goal can only be chosen while a mediator is set
+                throw new NullPointerException("No mediator for choosing a goal.");
+            }
+            currentMediator.goalChosen(goal);
         }
     }
 
@@ -229,9 +240,19 @@ public class GoalList extends JList<Goal> implements TabPanel {
     private String seqToString(Sequent seq) {
         String res = seqToString.get(seq);
         if (res == null) {
+            KeYMediator currentMediator = mediator;
+            if (currentMediator == null) {
+                // printing the sequent requires the mediator
+                throw new NullPointerException("No mediator for printing the sequent.");
+            }
+            Services services = currentMediator.getServices();
+            if (services == null) {
+                // printing the sequent requires services
+                throw new NullPointerException("No services available for printing.");
+            }
             LogicPrinter sp =
-                SequentViewLogicPrinter.purePrinter(mediator.getNotationInfo(),
-                    mediator.getServices(),
+                SequentViewLogicPrinter.purePrinter(currentMediator.getNotationInfo(),
+                    services,
                     new VisibleTermLabels() {
                         @Override
                         public boolean contains(TermLabel label) {
@@ -306,13 +327,14 @@ public class GoalList extends JList<Goal> implements TabPanel {
          * Sets whether this object should respond to changes in the proof immediately.
          */
         private void setAttentive(boolean b) {
-            if ((b != attentive) && (proof != null) && !proof.isDisposed()) {
+            Proof currentProof = proof;
+            if ((b != attentive) && (currentProof != null) && !currentProof.isDisposed()) {
                 if (b) {
-                    proof.addProofTreeListener(proofTreeListener);
+                    currentProof.addProofTreeListener(proofTreeListener);
                     clear();
-                    add(proof.openGoals());
+                    add(currentProof.openGoals());
                 } else {
-                    proof.removeProofTreeListener(proofTreeListener);
+                    currentProof.removeProofTreeListener(proofTreeListener);
                 }
             }
             attentive = b;
@@ -403,7 +425,10 @@ public class GoalList extends JList<Goal> implements TabPanel {
                 if (pruningInProcess) {
                     return;
                 }
-                remove(e.getGoal());
+                Goal goal = e.getGoal();
+                if (goal != null) {
+                    remove(goal);
+                }
             }
 
             /**
@@ -548,7 +573,12 @@ public class GoalList extends JList<Goal> implements TabPanel {
         public void valueChanged(ListSelectionEvent e) {
             final int firstIndex = e.getFirstIndex();
             if (firstIndex >= 0 && firstIndex < GoalList.this.getModel().getSize()) {
-                if (mediator.getSelectedGoal() != GoalList.this.getSelectedValue()) {
+                KeYMediator currentMediator = mediator;
+                if (currentMediator == null) {
+                    // no goal can be chosen without a mediator
+                    return;
+                }
+                if (currentMediator.getSelectedGoal() != GoalList.this.getSelectedValue()) {
                     goalChosen();
                 }
             }

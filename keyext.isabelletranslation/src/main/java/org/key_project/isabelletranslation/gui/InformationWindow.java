@@ -96,7 +96,7 @@ public class InformationWindow extends JDialog {
                 lines.setText(getText());
             }
         });
-        content.setText(information.content);
+        content.setText(information.content == null ? "" : information.content);
         content.setCaretPosition(0);
         JScrollPane pane = new JScrollPane();
         pane.getViewport().add(content);

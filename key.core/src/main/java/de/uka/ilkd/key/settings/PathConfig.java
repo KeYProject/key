@@ -208,7 +208,7 @@ public final class PathConfig {
                     .filter(it -> Objects.requireNonNull(it.getFileName(), "file name").toString()
                             .matches("v\\d+\\.\\d+"))
                     .filter(Files::isDirectory)
-                    .filter(it -> !Objects.equals(it, currentPaths.keyConfigDir))
+                    .filter(it -> !Objects.equals(it, current.keyConfigDir))
                     .filter(it -> {
                         try (Stream<Path> entries = Files.list(it)) {
                             return entries.findAny().isPresent();

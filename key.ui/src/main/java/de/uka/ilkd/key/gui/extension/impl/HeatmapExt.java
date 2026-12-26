@@ -60,11 +60,17 @@ public class HeatmapExt implements KeYGuiExtension, KeYGuiExtension.MainMenu,
     @Override
     public JToolBar getToolbar(MainWindow mainWindow) {
         getActions(mainWindow);// initialize
+        HeatmapToggleAction currentToggle = toggleAction;
+        HeatmapSettingsAction currentSettings = settingsAction;
+        if (currentToggle == null || currentSettings == null) {
+            // getActions always registers both actions
+            throw new NullPointerException("Heatmap actions not initialized.");
+        }
         JToolBar tb = new JToolBar("Heatmap Options");
-        JToggleButton comp = new JToggleButton(toggleAction);
+        JToggleButton comp = new JToggleButton(currentToggle);
         comp.setHideActionText(true);
         tb.add(comp);
-        tb.add(settingsAction);
+        tb.add(currentSettings);
         return tb;
     }
 
@@ -199,6 +205,10 @@ class HeatmapSettingsProvider extends SettingsPanel implements SettingsProvider 
 
     private void addRadio(HeatmapMode mode) {
         JRadioButton radio = map.get(mode);
+        if (radio == null) {
+            // the map is fully populated before any radio row is added
+            throw new NullPointerException("No radio button for the mode.");
+        }
         addRowWithHelp(mode.desc, new JLabel(), radio);
     }
 

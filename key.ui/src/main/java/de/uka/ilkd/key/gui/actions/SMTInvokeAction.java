@@ -65,9 +65,11 @@ public class SMTInvokeAction extends MainWindowAction {
 
     @Override
     public boolean isEnabled() {
+        KeYMediator m = mediator;
+        Proof proof = m != null ? m.getSelectedProof() : null;
         return super.isEnabled() && solverUnion != SolverTypeCollection.EMPTY_COLLECTION
-                && mediator != null && mediator.getSelectedProof() != null
-                && !mediator.getSelectedProof().closed();
+                && m != null && proof != null
+                && !proof.closed();
     }
 
     @Override
@@ -77,6 +79,12 @@ public class SMTInvokeAction extends MainWindowAction {
             return;
         }
         final Proof proof = mediator.getSelectedProof();
+        if (proof == null) {
+            // The preconditions {@code ensureProofLoaded()} and the non-empty solver union were
+            // already checked above; a missing proof here is a concurrent state change,
+            // crash-equivalent to the previous NPE.
+            throw new NullPointerException("No proof loaded for SMT solving.");
+        }
 
         Thread thread = new Thread(() -> {
 

@@ -333,7 +333,11 @@ public abstract class AbstractFileRepo implements FileRepo {
     @Override
     public InputStream getInputStream(Path path) throws IOException {
         // wrap path into URL for uniform treatment
-        return getInputStream(path.toUri().toURL());
+        InputStream is = getInputStream(path.toUri().toURL());
+        if (is == null) {
+            throw new FileNotFoundException("File not stored in the file repository: " + path);
+        }
+        return is;
     }
 
     @Override

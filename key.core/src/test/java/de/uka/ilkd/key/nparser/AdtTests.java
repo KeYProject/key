@@ -78,8 +78,7 @@ public class AdtTests {
 
     private Taclet get(String name, Collection<Taclet> taclets) {
         var n = new Name(name);
-        var t = taclets.stream().filter(it -> n.equals(it.name())).findAny().orElse(null);
-        Assertions.assertNotNull(t);
-        return t;
+        return taclets.stream().filter(it -> n.equals(it.name())).findAny()
+                .orElseThrow(() -> new AssertionError("no taclet named " + name));
     }
 }

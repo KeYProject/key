@@ -55,15 +55,15 @@ public class SMTCommand extends AbstractCommand {
 
     @Override
     public void execute(ScriptCommandAst params) throws ScriptException, InterruptedException {
-        var args = state.getValueInjector().inject(new SMTCommandArguments(), params);
+        var args = state().getValueInjector().inject(new SMTCommandArguments(), params);
 
         SolverTypeCollection su = computeSolvers(args.solver);
 
         ImmutableList<Goal> goals;
         if (args.all) {
-            goals = state.getProof().openGoals();
+            goals = state().getProof().openGoals();
         } else {
-            goals = ImmutableList.<Goal>nil().prepend(state.getFirstOpenAutomaticGoal());
+            goals = ImmutableList.<Goal>nil().prepend(state().getFirstOpenAutomaticGoal());
         }
 
         for (Goal goal : goals) {

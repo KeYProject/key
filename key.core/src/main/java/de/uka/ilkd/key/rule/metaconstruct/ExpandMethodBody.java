@@ -88,7 +88,7 @@ public class ExpandMethodBody extends ProgramTransformer {
             "no expanded method body");
 
         return new ProgramElement[] { KeYJavaASTFactory.methodFrame(mbs.getResultVariable(),
-            KeYJavaASTFactory.executionContext(mbs.getBodySource(), pm, newCalled), result,
+            new ExecutionContext(new TypeRef(mbs.getBodySource()), pm, newCalled), result,
             PositionInfo.UNDEFINED) };
     }
 

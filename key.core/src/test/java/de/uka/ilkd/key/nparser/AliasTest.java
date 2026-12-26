@@ -29,8 +29,7 @@ public class AliasTest {
         var intSort = Objects.requireNonNull(
             env.getInitConfig().namespaces().lookupSortOrAlias("int"), "int must be defined");
         var intSeq = ParametricSortInstance.get(pSeq,
-            ImmutableList.of(
-                new GenericArgument(env.getInitConfig().namespaces().lookupSortOrAlias("int"))),
+            ImmutableList.of(new GenericArgument(intSort)),
             env.getServices());
         Assertions.assertEquals(intSeq,
             env.getInitConfig().namespaces().lookupSortOrAlias("IntSeq"));

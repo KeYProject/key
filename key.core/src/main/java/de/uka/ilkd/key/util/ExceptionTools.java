@@ -141,7 +141,7 @@ public final class ExceptionTools {
             if (e instanceof JavaBuildingExceptions je) {
                 for (JavaBuildingIssue issue : je.getIssues()) {
                     result.add(new PositionedString(issue.getMessage(),
-                        new Location(issue.getPath(), issue.getPosition())));
+                        buildingIssueLocation(issue)));
                 }
                 break;
             }
@@ -155,7 +155,10 @@ public final class ExceptionTools {
         if (result.isEmpty()) {
             // Generic case: a single message. getMessage() already unwraps the common wrappers and
             // produces the friendly text for ANTLR exceptions.
-            result.add(new PositionedString(getMessage(throwable), safeLocation(throwable)));
+            @Nullable
+            String generic = getMessage(throwable);
+            result.add(new PositionedString(generic != null ? generic : throwable.toString(),
+                safeLocation(throwable)));
         }
         result.sort((a, b) -> a.getLocation().compareTo(b.getLocation()));
         return result;

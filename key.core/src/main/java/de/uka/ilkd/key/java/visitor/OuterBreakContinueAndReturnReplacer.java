@@ -82,7 +82,7 @@ public class OuterBreakContinueAndReturnReplacer extends JavaASTVisitor {
         loopAndSwitchCascadeDepth = 0;
         stack.push(new ExtList());
         super.start();
-        ExtList el = stack.peek();
+        ExtList el = stack.getFirst();
         int i = (el.get(0) == CHANGED ? 1 : 0);
         result = (StatementBlock) el.get(i);
     }
@@ -121,7 +121,7 @@ public class OuterBreakContinueAndReturnReplacer extends JavaASTVisitor {
 
     @Override
     public String toString() {
-        return stack.peek().toString();
+        return stack.getFirst().toString();
     }
 
     @Override
@@ -142,7 +142,10 @@ public class OuterBreakContinueAndReturnReplacer extends JavaASTVisitor {
     private void performActionOnJump(final LabelJumpStatement x,
             final Map<Label, LocationVariable> flags) {
         if (isJumpToOuterLabel(x)) {
-            final LocationVariable flag = flags.get(x.getLabel());
+            // the label is null for an unlabeled jump at depth 0; the map keys that case by null
+            final Label label = x.getLabel();
+            @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+            final LocationVariable flag = flags.get(label);
             assert flag != null : "a label flag must not be null";
             // The flag is guaranteed present by the caller-supplied map (see the constructor);
             // asserts do not refine the nullness checker, so the check is explicit.
@@ -164,7 +167,7 @@ public class OuterBreakContinueAndReturnReplacer extends JavaASTVisitor {
     @Override
     public void performActionOnReturn(final Return x) {
         if (frames.isEmpty()) {
-            final ExtList changeList = stack.peek();
+            final ExtList changeList = stack.getFirst();
             if (!changeList.isEmpty() && changeList.getFirst() == CHANGED) {
                 changeList.removeFirst();
             }
@@ -213,7 +216,7 @@ public class OuterBreakContinueAndReturnReplacer extends JavaASTVisitor {
 
     @Override
     public void performActionOnWhile(final While x) {
-        final ExtList changeList = stack.peek();
+        final ExtList changeList = stack.getFirst();
         if (!changeList.isEmpty() && changeList.getFirst() == CHANGED) {
             changeList.removeFirst();
             Expression guard = ((Guard) changeList.removeFirst()).getExpression();
@@ -256,7 +259,7 @@ public class OuterBreakContinueAndReturnReplacer extends JavaASTVisitor {
 
     @Override
     public void performActionOnDo(final Do x) {
-        final ExtList changeList = stack.peek();
+        final ExtList changeList = stack.getFirst();
         if (changeList.getFirst() == CHANGED) {
             changeList.removeFirst();
             Statement body = changeList.removeFirstOccurrence(Statement.class);
@@ -310,7 +313,7 @@ public class OuterBreakContinueAndReturnReplacer extends JavaASTVisitor {
     @Override
     public void performActionOnLabeledStatement(final LabeledStatement x) {
         Label l = null;
-        final ExtList changeList = stack.peek();
+        final ExtList changeList = stack.getFirst();
         if (changeList.getFirst() == CHANGED) {
             changeList.removeFirst();
             if (x.getLabel() != null) {
@@ -328,7 +331,7 @@ public class OuterBreakContinueAndReturnReplacer extends JavaASTVisitor {
 
     @Override
     public void performActionOnMethodFrame(final MethodFrame x) {
-        final ExtList changeList = stack.peek();
+        final ExtList changeList = stack.getFirst();
         if (!changeList.isEmpty() && changeList.getFirst() == CHANGED) {
             changeList.removeFirst();
             if (x.getChildCount() == 3) {
@@ -406,7 +409,7 @@ public class OuterBreakContinueAndReturnReplacer extends JavaASTVisitor {
     @Override
     public void performActionOnCase(final Case x) {
         Expression e = null;
-        final ExtList changeList = stack.peek();
+        final ExtList changeList = stack.getFirst();
         if (changeList.getFirst() == CHANGED) {
             changeList.removeFirst();
             if (x.getExpression() != null) {
@@ -466,7 +469,7 @@ public class OuterBreakContinueAndReturnReplacer extends JavaASTVisitor {
         "argument.type.incompatible" })
     public void performActionOnFinally(final Finally x) {
         final ExtList statements;
-        final ExtList changeList = stack.peek();
+        final ExtList changeList = stack.getFirst();
         if (changeList.size() > 0 && changeList.getFirst() == CHANGED) {
             changeList.removeFirst();
             statements = changeList;
@@ -533,7 +536,7 @@ public class OuterBreakContinueAndReturnReplacer extends JavaASTVisitor {
     }
 
     private void changed() {
-        ExtList list = stack.peek();
+        ExtList list = stack.getFirst();
         if (list.getFirst() != CHANGED) {
             list.addFirst(CHANGED);
         }
@@ -541,7 +544,7 @@ public class OuterBreakContinueAndReturnReplacer extends JavaASTVisitor {
 
     private void addChild(final SourceElement x) {
         stack.pop();
-        ExtList list = stack.peek();
+        ExtList list = stack.getFirst();
         list.add(x);
     }
 
@@ -555,7 +558,7 @@ public class OuterBreakContinueAndReturnReplacer extends JavaASTVisitor {
         }
 
         public void doAction(final ProgramElement x) {
-            final ExtList changeList = stack.peek();
+            final ExtList changeList = stack.getFirst();
             if (changeList.size() > 0 && changeList.getFirst() == CHANGED) {
                 changeList.removeFirst();
                 addNewChild(changeList);
