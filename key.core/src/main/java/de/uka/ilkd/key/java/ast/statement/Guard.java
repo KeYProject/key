@@ -60,6 +60,6 @@ public class Guard extends JavaNonTerminalProgramElement implements IGuard {
     }
 
     public String toString() {
-        return expr.toString();
+        return expr == null ? "" : expr.toString();
     }
 }

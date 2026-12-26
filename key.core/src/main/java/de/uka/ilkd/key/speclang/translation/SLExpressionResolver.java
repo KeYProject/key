@@ -27,13 +27,12 @@ public abstract class SLExpressionResolver {
     protected final JavaInfo javaInfo;
     protected final Services services;
     protected final SLResolverManager manager;
-    protected final KeYJavaType specInClass;
+    protected final @Nullable KeYJavaType specInClass;
 
     protected SLExpressionResolver(JavaInfo javaInfo, SLResolverManager manager,
-            KeYJavaType specInClass) {
+            @Nullable KeYJavaType specInClass) {
         assert javaInfo != null;
         assert manager != null;
-        assert specInClass != null;
 
         this.javaInfo = javaInfo;
         this.services = javaInfo.getServices();
@@ -76,11 +75,12 @@ public abstract class SLExpressionResolver {
         if (access == ModifierKind.PUBLIC) {
             return true;
         } else if (access == ModifierKind.PRIVATE) {
+            final KeYJavaType specClass = requireSpecInClass();
             final EnclosingClasses enclosing = javaInfo.enclosingClasses();
-            return enclosing.outermostClass(specInClass)
+            return enclosing.outermostClass(specClass)
                     .equals(enclosing.outermostClass(containingType));
         }
-        return javaInfo.samePackage(specInClass, containingType)
+        return javaInfo.samePackage(requireSpecInClass(), containingType)
                 || access == ModifierKind.PROTECTED
                         && isAccessibleInSubclass(md, containingType, receiverType);
     }
@@ -98,11 +98,12 @@ public abstract class SLExpressionResolver {
      */
     private boolean isAccessibleInSubclass(MemberDeclaration md, KeYJavaType containingType,
             KeYJavaType receiverType) {
+        final KeYJavaType specClass = requireSpecInClass();
         final Sort containingSort =
             java.util.Objects.requireNonNull(containingType.getSort(), "containing type sort");
         final Sort receiverSort =
             java.util.Objects.requireNonNull(receiverType.getSort(), "receiver type sort");
-        return javaInfo.enclosingClasses().innermost(specInClass,
+        return javaInfo.enclosingClasses().innermost(specClass,
             subclass -> {
                 final Sort subclassSort =
                     java.util.Objects.requireNonNull(subclass.getSort(), "subclass sort");
@@ -110,6 +111,11 @@ public abstract class SLExpressionResolver {
                         && (md.isStatic() || receiverSort.extendsTrans(subclassSort)) ? subclass
                                 : null;
             }) != null;
+    }
+
+    /** Returns the specification class or fails when member visibility needs it. */
+    private KeYJavaType requireSpecInClass() {
+        return java.util.Objects.requireNonNull(specInClass, "no spec-in class set");
     }
 
 

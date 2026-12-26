@@ -122,7 +122,7 @@ public class ProofSaver extends OutputStreamProofSaver {
      */
     protected void save(Path file) throws IOException {
         try (var out = Files.newOutputStream(file)) {
-            Path basePath = Objects.requireNonNull(file.getParent(),
+            Path basePath = Objects.requireNonNull(file.toAbsolutePath().getParent(),
                 "The base path of the proof file must not be null");
             save(basePath, out);
         }

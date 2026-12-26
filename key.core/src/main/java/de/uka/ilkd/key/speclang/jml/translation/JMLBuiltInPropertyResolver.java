@@ -28,7 +28,7 @@ public final class JMLBuiltInPropertyResolver extends SLExpressionResolver {
 
     public JMLBuiltInPropertyResolver(
             JavaInfo javaInfo, SLResolverManager manager,
-            KeYJavaType specInClass) {
+            @Nullable KeYJavaType specInClass) {
         super(javaInfo, manager, specInClass);
         this.seqLDT = services.getTypeConverter().getSeqLDT();
     }

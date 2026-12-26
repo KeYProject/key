@@ -82,7 +82,8 @@ public final class JmlTermFactory {
     private final OverloadedOperatorHandler overloadedFunctionHandler;
 
 
-    public JmlTermFactory(SLExceptionFactory exc, Services services, SpecMathMode specMathMode) {
+    public JmlTermFactory(SLExceptionFactory exc, Services services,
+            @Nullable SpecMathMode specMathMode) {
 
         this.exc = exc;
         this.services = services;

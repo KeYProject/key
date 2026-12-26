@@ -188,12 +188,8 @@ public class JmlIO {
         // the source name of the lexer is the URI of the file of the JML text
         String sourceName = ctx.getStart() == null ? null
                 : ctx.getStart().getInputStream().getSourceName();
-        // The Translator needs a spec-in class and a spec math mode for resolving the JML
-        // construct; they are part of the mandatory context (see the builder methods).
-        Translator visitor = new Translator(services,
-            Objects.requireNonNull(specInClass, "no spec-in class set"), sourceName, selfVar,
-            Objects.requireNonNull(specMathMode, "no spec math mode set"), paramVars, resultVar,
-            excVar, atPres, atBefores);
+        Translator visitor = new Translator(services, specInClass, sourceName, selfVar,
+            specMathMode, paramVars, resultVar, excVar, atPres, atBefores);
         Object obj = ctx.accept(visitor);
         ImmutableList<PositionedString> newWarnings = ImmutableList.fromList(visitor.getWarnings());
         warnings = warnings.prepend(newWarnings);

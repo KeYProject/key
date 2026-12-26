@@ -25,6 +25,7 @@ import de.uka.ilkd.key.java.ast.abstraction.KeYJavaType;
 import de.uka.ilkd.key.java.ast.declaration.LocalVariableDeclaration;
 import de.uka.ilkd.key.java.ast.expression.Expression;
 import de.uka.ilkd.key.java.ast.expression.literal.AbstractIntegerLiteral;
+import de.uka.ilkd.key.java.ast.expression.literal.BooleanLiteral;
 import de.uka.ilkd.key.java.ast.expression.literal.EmptySeqLiteral;
 import de.uka.ilkd.key.java.ast.reference.ExecutionContext;
 import de.uka.ilkd.key.java.ast.statement.EnhancedFor;
@@ -238,7 +239,7 @@ public final class LoopContractImpl extends AbstractAuxiliaryContractImpl implem
 
         this.loopLabels = new ArrayList<>(loopLabels);
         head = getHeadStatement(loop, block, transformationData);
-        guard = Objects.requireNonNull(loop.getGuardExpression(), "guard expression");
+        guard = getGuardExpression(loop);
         body = getBodyStatement(loop, block, outerLabel, innerLabel, this.loopLabels, services);
         tail = getTailStatement(loop, block);
 
@@ -334,12 +335,24 @@ public final class LoopContractImpl extends AbstractAuxiliaryContractImpl implem
 
         this.loopLabels = new ArrayList<>(loopLabels);
         head = getHeadStatement(nonEnhancedLoop, block, transformationData);
-        guard = Objects.requireNonNull(nonEnhancedLoop.getGuardExpression(), "guard expression");
+        guard = getGuardExpression(nonEnhancedLoop);
         body = getBodyStatement(nonEnhancedLoop, block, outerLabel, innerLabel, this.loopLabels,
             services);
         tail = new StatementBlock();
 
         internalOnly = loop instanceof EnhancedFor || loop instanceof For;
+    }
+
+    /**
+     * Returns the loop guard, defaulting to {@code true} for guardless loops such as
+     * {@code for (;;)}.
+     *
+     * @param loop the loop.
+     * @return the loop's guard expression, or a {@code true} literal when the loop has no guard.
+     */
+    private static Expression getGuardExpression(LoopStatement loop) {
+        final Expression guardExpression = loop.getGuardExpression();
+        return guardExpression == null ? BooleanLiteral.TRUE : guardExpression;
     }
 
     /**

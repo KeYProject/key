@@ -505,7 +505,7 @@ public abstract class VariableNamer implements InstantiationProposer {
      * @return true if the name is unique or if its uniqueness cannot be checked, else false
      */
     public boolean isUniqueNameForSchemaVariable(String name, ProgramSV sv,
-            PosInOccurrence posOfFind, @Nullable PosInProgram posOfDeclaration) {
+            @Nullable PosInOccurrence posOfFind, @Nullable PosInProgram posOfDeclaration) {
         boolean result = true;
 
         Sort svSort = sv.sort();

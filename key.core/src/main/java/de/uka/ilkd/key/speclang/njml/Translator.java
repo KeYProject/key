@@ -83,7 +83,7 @@ class Translator extends JmlParserBaseVisitor<@Nullable Object> {
     private final Services services;
     private final TermBuilder tb;
     private final JavaInfo javaInfo;
-    private final KeYJavaType containerType;
+    private final @Nullable KeYJavaType containerType;
     /** The source name of the JML text: the URI of its file, or {@code null}. */
     private final @Nullable String sourceName;
     private final HeapLDT heapLDT;
@@ -102,8 +102,8 @@ class Translator extends JmlParserBaseVisitor<@Nullable Object> {
     // Helper objects
     private final JMLResolverManager resolverManager;
 
-    Translator(Services services, KeYJavaType specInClass, @Nullable String sourceName,
-            @Nullable LocationVariable self, SpecMathMode specMathMode,
+    Translator(Services services, @Nullable KeYJavaType specInClass, @Nullable String sourceName,
+            @Nullable LocationVariable self, @Nullable SpecMathMode specMathMode,
             @Nullable ImmutableList<LocationVariable> paramVars,
             @Nullable LocationVariable result, @Nullable LocationVariable exc,
             @Nullable Map<LocationVariable, JTerm> atPres,
@@ -1042,12 +1042,14 @@ class Translator extends JmlParserBaseVisitor<@Nullable Object> {
 
     @Override
     public Object visitInv(JmlParser.InvContext ctx) {
-        return termFactory.createInv(selfVar == null ? null : tb.var(selfVar), containerType);
+        return termFactory.createInv(selfVar == null ? null : tb.var(selfVar),
+            Objects.requireNonNull(containerType, "no spec-in class set"));
     }
 
     @Override
     public Object visitInv_free(JmlParser.Inv_freeContext ctx) {
-        return termFactory.createInvFree(selfVar == null ? null : tb.var(selfVar), containerType);
+        return termFactory.createInvFree(selfVar == null ? null : tb.var(selfVar),
+            Objects.requireNonNull(containerType, "no spec-in class set"));
     }
 
 

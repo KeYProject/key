@@ -101,7 +101,7 @@ public class OverloadedOperatorHandler {
     private final List<JMLOperatorHandler> handlers = new ArrayList<>();
     private final IntegerHandler integerHandler;
 
-    public OverloadedOperatorHandler(Services services, SpecMathMode specMathMode) {
+    public OverloadedOperatorHandler(Services services, @Nullable SpecMathMode specMathMode) {
         this.integerHandler = new IntegerHandler(services, specMathMode);
 
         handlers.add(new BinaryBooleanHandler(services));

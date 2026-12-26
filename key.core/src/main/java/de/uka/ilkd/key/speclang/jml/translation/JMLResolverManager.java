@@ -25,8 +25,8 @@ import org.jspecify.annotations.Nullable;
 public final class JMLResolverManager extends SLResolverManager {
 
     public JMLResolverManager(
-            JavaInfo javaInfo, KeYJavaType specInClass, @Nullable String sourceName,
-            LocationVariable selfVar, SLExceptionFactory eManager) {
+            JavaInfo javaInfo, @Nullable KeYJavaType specInClass, @Nullable String sourceName,
+            @Nullable LocationVariable selfVar, SLExceptionFactory eManager) {
         super(eManager, specInClass, sourceName, selfVar, javaInfo);
         addResolver(new JMLBuiltInPropertyResolver(javaInfo, this, specInClass));
         addResolver(new SLAttributeResolver(javaInfo, this, specInClass));

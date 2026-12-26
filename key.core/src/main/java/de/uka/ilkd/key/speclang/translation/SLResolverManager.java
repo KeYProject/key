@@ -57,8 +57,9 @@ public abstract class SLResolverManager {
     // constructors
     // -------------------------------------------------------------------------
 
-    protected SLResolverManager(SLExceptionFactory excManager, KeYJavaType specInClass,
-            @Nullable String sourceName, LocationVariable selfVar, JavaInfo javaInfo) {
+    protected SLResolverManager(SLExceptionFactory excManager,
+            @Nullable KeYJavaType specInClass, @Nullable String sourceName,
+            @Nullable LocationVariable selfVar, JavaInfo javaInfo) {
         // assert excManager != null;
         this.excManager = excManager;
         this.specInClass = specInClass;

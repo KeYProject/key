@@ -34,7 +34,7 @@ public class IntegerHandler extends LDTHandler {
      */
     private SpecMathMode specMathMode;
 
-    public IntegerHandler(Services services, SpecMathMode specMathMode) {
+    public IntegerHandler(Services services, @Nullable SpecMathMode specMathMode) {
         super(services);
 
         if (specMathMode == null) {

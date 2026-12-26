@@ -78,7 +78,8 @@ public class DepthFirstGoalChooser extends DefaultGoalChooser {
     }
 
     @Override
-    protected void updateGoalListHelp(Goal appliedGoal, ImmutableList<Goal> newGoals) {
+    protected void updateGoalListHelp(@Nullable Goal appliedGoal,
+            ImmutableList<Goal> newGoals) {
         ImmutableList<Goal> prevGoalList = ImmutableList.nil();
         boolean newGoalsInserted = false;
 

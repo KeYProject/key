@@ -28,7 +28,8 @@ import org.jspecify.annotations.Nullable;
 @NullMarked
 public final class SLMethodResolver extends SLExpressionResolver {
 
-    public SLMethodResolver(JavaInfo javaInfo, SLResolverManager manager, KeYJavaType specInClass) {
+    public SLMethodResolver(JavaInfo javaInfo, SLResolverManager manager,
+            @Nullable KeYJavaType specInClass) {
         super(javaInfo, manager, specInClass);
     }
 

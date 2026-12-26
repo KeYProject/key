@@ -74,7 +74,7 @@ public class DefaultGoalChooser implements GoalChooser<Goal> {
             }
         }
         proof = newProof;
-        setupGoals(java.util.Objects.requireNonNull(p_goals));
+        setupGoals(p_goals == null ? ImmutableList.nil() : p_goals);
     }
 
     /**
@@ -178,7 +178,7 @@ public class DefaultGoalChooser implements GoalChooser<Goal> {
      * @see de.uka.ilkd.key.proof.IGoalChooser#removeGoal(de.uka.ilkd.key.proof.Goal)
      */
     public void removeGoal(@Nullable Goal goal) {
-        selectedList = selectedList.removeAll(java.util.Objects.requireNonNull(goal));
+        selectedList = goal == null ? selectedList : selectedList.removeAll(goal);
         nextGoals = ImmutableList.nil();
 
         if (selectedList.isEmpty()) {
@@ -201,7 +201,7 @@ public class DefaultGoalChooser implements GoalChooser<Goal> {
             // Goals (may) have been closed, remove them from the goal lists
             removeClosedGoals();
         } else {
-            updateGoalListHelp(java.util.Objects.requireNonNull(goal), newGoals);
+            updateGoalListHelp(goal, newGoals);
         }
 
         if (java.util.Objects.requireNonNull(proof).openGoals().isEmpty())
@@ -216,7 +216,8 @@ public class DefaultGoalChooser implements GoalChooser<Goal> {
         }
     }
 
-    protected void updateGoalListHelp(Goal appliedGoal, ImmutableList<Goal> newGoals) {
+    protected void updateGoalListHelp(@Nullable Goal appliedGoal,
+            ImmutableList<Goal> newGoals) {
         ImmutableList<Goal> prevGoalList = ImmutableList.nil();
         boolean newGoalsInserted = false;
 

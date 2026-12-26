@@ -36,7 +36,7 @@ import org.jspecify.annotations.Nullable;
 public final class SLAttributeResolver extends SLExpressionResolver {
 
     public SLAttributeResolver(JavaInfo javaInfo, SLResolverManager manager,
-            KeYJavaType specInClass) {
+            @Nullable KeYJavaType specInClass) {
         super(javaInfo, manager, specInClass);
     }
 

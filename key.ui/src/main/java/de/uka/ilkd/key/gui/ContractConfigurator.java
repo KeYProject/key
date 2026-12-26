@@ -14,6 +14,7 @@ import de.uka.ilkd.key.java.Services;
 import de.uka.ilkd.key.speclang.Contract;
 
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 @NullMarked
 public class ContractConfigurator extends JDialog {
@@ -141,12 +142,7 @@ public class ContractConfigurator extends JDialog {
     /**
      * Returns the selected contract.
      */
-    public Contract getContract() {
-        Contract contract = contractPanel.getContract();
-        if (contract == null) {
-            // only invoked after an "OK" leaves a selection in the list
-            throw new NullPointerException("No contract selected.");
-        }
-        return contract;
+    public @Nullable Contract getContract() {
+        return contractPanel.getContract();
     }
 }

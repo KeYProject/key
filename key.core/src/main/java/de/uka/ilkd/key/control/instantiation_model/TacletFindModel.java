@@ -365,7 +365,7 @@ public class TacletFindModel extends AbstractTableModel {
         }
 
         if (!varNamer.isUniqueNameForSchemaVariable(instantiation, sv,
-            Objects.requireNonNull(originalApp.posInOccurrence()), prefix)) {
+            originalApp.posInOccurrence(), prefix)) {
             throw new SVInstantiationParserException(instantiation, createPosition(irow),
                 "Name is already in use.", false);
         }

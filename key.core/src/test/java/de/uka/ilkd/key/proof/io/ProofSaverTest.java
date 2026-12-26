@@ -7,6 +7,7 @@ package de.uka.ilkd.key.proof.io;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.Objects;
 
 import de.uka.ilkd.key.java.Services;
@@ -22,32 +23,57 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ProofSaverTest {
 
-    // the deprecated Proof constructor taking a Sequent is the one exercised by the saver
-    @SuppressWarnings("deprecation")
-    void testSaveProblemToFile(String content) throws IOException {
+    private Sequent parseProblem(String content) throws IOException {
         Services services = TacletForTests.services();
         KeyIO io = new KeyIO(services);
         KeyIO.Loader loader = io.load(content);
-        Sequent seq = Objects.requireNonNull(loader.parseFile().loadProblem().getProblem(),
+        return Objects.requireNonNull(loader.parseFile().loadProblem().getProblem(),
             "the problem file must contain a problem");
+    }
+
+    // the deprecated Proof constructor taking a Sequent is the one exercised by the saver
+    @SuppressWarnings("deprecation")
+    private Proof createProof(Sequent seq) {
         final InitConfig initConfig =
             new InitConfig(new Services(AbstractProfile.getDefaultProfile()));
-        Proof proof = new Proof("test", seq, null, initConfig.createTacletIndex(),
+        return new Proof("test", seq, null, initConfig.createTacletIndex(),
             initConfig.createBuiltInRuleIndex(), initConfig);
+    }
+
+    private Proof createProof(String content) throws IOException {
+        return createProof(parseProblem(content));
+    }
+
+    void testSaveProblemToFile(String content) throws IOException {
+        Sequent seq = parseProblem(content);
+        Proof proof = createProof(seq);
         Path file = Files.createTempFile("proofSaveTest", ".key");
         String status = new ProofSaver(proof, file).save();
         assertNull(status);
 
-        KeyIO io2 = new KeyIO(services);
-        KeyIO.Loader loader2 = io2.load(content);
-        Sequent seq2 = loader2.parseFile().loadProblem().getProblem();
+        Sequent seq2 = parseProblem(content);
 
         assertEquals(seq, seq2);
 
         Files.deleteIfExists(file);
+    }
+
+    @Test
+    void saveRelativePathWithoutParent() throws IOException {
+        Proof proof = createProof("\\problem { true }");
+        Path file = Paths.get("proofSaveRelative.key");
+        try {
+            String status = new ProofSaver(proof, file).save();
+
+            assertNull(status);
+            assertTrue(Files.exists(file));
+        } finally {
+            Files.deleteIfExists(file);
+        }
     }
 
     @Test
