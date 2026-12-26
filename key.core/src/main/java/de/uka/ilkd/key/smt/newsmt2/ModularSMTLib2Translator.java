@@ -206,7 +206,8 @@ public class ModularSMTLib2Translator implements SMTTranslator {
 
     private static String readResource(String s) {
         BufferedReader r = new BufferedReader(
-            new InputStreamReader(ModularSMTLib2Translator.class.getResourceAsStream(s),
+            new InputStreamReader(Objects.requireNonNull(
+                ModularSMTLib2Translator.class.getResourceAsStream(s), "no resource " + s),
                 StandardCharsets.UTF_8));
 
         try {

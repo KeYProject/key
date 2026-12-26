@@ -45,11 +45,18 @@ public class ArrayPostDecl extends ProgramTransformer {
         final VariableSpecification var = declaration.getVariables().get(0);
 
         final IProgramVariable variable = var.getProgramVariable();
+        // Build the new array type (#t[] #v) from the original type reference: increase the
+        // dimension and keep the variable's base type. The initializer may be absent.
+        final TypeRef newTypeRef =
+            new TypeRef(
+                java.util.Objects.requireNonNull(originalTypeReference).getProgramElementName(),
+                originalTypeReference.getAnnotations(),
+                originalTypeReference.getDimensions() + var.getDimensions(),
+                originalTypeReference.getReferencePrefix(),
+                Objects.requireNonNull(variable.getKeYJavaType(),
+                    "no KeYJavaType for variable " + variable));
         return new ProgramElement[] { KeYJavaASTFactory.declare(modifiers, variable,
-            var.getInitializer(), originalTypeReference.getProgramElementName(),
-            originalTypeReference.getDimensions() + var.getDimensions(),
-            originalTypeReference.getAnnotations(),
-            originalTypeReference.getReferencePrefix(), variable.getKeYJavaType()) };
+            java.util.Objects.requireNonNull(var.getInitializer()), newTypeRef) };
     }
 
 

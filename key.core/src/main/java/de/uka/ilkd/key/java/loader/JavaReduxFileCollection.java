@@ -185,7 +185,13 @@ public class JavaReduxFileCollection implements FileCollection {
         public InputStream openCurrent(@Nullable FileRepo fileRepo)
                 throws IOException, NoSuchElementException {
             if (fileRepo != null) {
-                return fileRepo.getInputStream(currentURL);
+                InputStream is = fileRepo.getInputStream(Objects.requireNonNull(currentURL,
+                    "cannot find " + resourceLocation + "/" + current));
+                if (is == null) {
+                    throw new NoSuchElementException("File not stored in the file repository: "
+                        + currentURL);
+                }
+                return is;
             } else {
                 return openCurrent(); // fallback without FileRepo
             }

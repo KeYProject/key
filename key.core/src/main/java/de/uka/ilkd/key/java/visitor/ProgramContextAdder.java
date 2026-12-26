@@ -69,8 +69,10 @@ public class ProgramContextAdder {
             }
             return body;
         } else {
-            body = wrap((JavaNonTerminalProgramElement) next, putIn, prefixPos, prefixDepth, prefix,
-                suffix);
+            // The exhausted-iterator case returns above; here the iterator still holds an element,
+            // which is exactly the case in which `next` was fetched and is therefore non-null.
+            body = wrap((JavaNonTerminalProgramElement) Objects.requireNonNull(next), putIn,
+                prefixPos, prefixDepth, prefix, suffix);
             if (context instanceof StatementBlock) {
                 return createStatementBlockWrapper((StatementBlock) context, body);
             } else if (context instanceof Try) {

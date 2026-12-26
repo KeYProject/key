@@ -104,9 +104,15 @@ public final class JMLSpecExtractor implements SpecExtractor {
         b.append(ERROR).append(", ").append(RUNTIME_EXCEPTION);
 
         for (int i = 0; i < exceptions.size(); i++) {
-            if (services.getJavaInfo().isSubtype(exceptions.get(i).getKeYJavaType(),
-                services.getJavaInfo().getKeYJavaType(THROWABLE))) {
-                b.append(", ").append(exceptions.get(i).getKeYJavaType().getFullName());
+            // both lookups are evaluated per iteration and must not be hoisted: hoisting would
+            // evaluate them even for empty exception lists, where they were never evaluated before
+            KeYJavaType exceptionType = Objects.requireNonNull(Objects.requireNonNull(
+                exceptions.get(i), "exception type reference").getKeYJavaType(),
+                "exception type");
+            if (services.getJavaInfo().isSubtype(exceptionType,
+                Objects.requireNonNull(services.getJavaInfo().getKeYJavaType(THROWABLE),
+                    "Throwable type"))) {
+                b.append(", ").append(exceptionType.getFullName());
             }
         }
 
@@ -161,7 +167,9 @@ public final class JMLSpecExtractor implements SpecExtractor {
         if (type instanceof ArrayType) {
             final int d = ((ArrayType) type).getDimension();
             while (type instanceof ArrayType) {
-                type = ((ArrayType) type).getBaseType().getKeYJavaType().getJavaType();
+                type = Objects.requireNonNull(
+                    ((ArrayType) type).getBaseType().getKeYJavaType(), "base type")
+                        .getJavaType();
             }
             return tc.isReferenceType(type) ? d : d - 1;
         } else {
@@ -190,7 +198,7 @@ public final class JMLSpecExtractor implements SpecExtractor {
         for (MemberDeclaration member : td.getMembers()) {
             if (member instanceof FieldDeclaration) {
                 ModifierKind visibility = null;
-                for (Modifier mod : member.getModifiers()) {
+                for (Modifier mod : Objects.requireNonNull(member.getModifiers(), "modifiers")) {
                     final ModifierKind modKind = mod.getKind();
                     if (modKind.isVisibility()) {
                         visibility = modKind;
@@ -216,9 +224,11 @@ public final class JMLSpecExtractor implements SpecExtractor {
                     if (!JMLInfoExtractor.isNullable((FieldDeclaration) member, td)) {
                         ImmutableSet<LabeledParserRuleContext> nonNullInvs =
                             createNonNullPositionedString(field.getProgramName(),
-                                field.getProgramVariable().getKeYJavaType(),
-                                field.isImplicit(),
-                                new Location(fileName, member.getEndPosition()), services);
+                                Objects.requireNonNull(Objects.requireNonNull(
+                                    field.getProgramVariable(), "program variable")
+                                        .getKeYJavaType(),
+                                    "field type"),
+                                field.isImplicit(), location, services);
                         for (LabeledParserRuleContext classInv : nonNullInvs) {
                             final ClassInvariant jmlClassInvariant =
                                 jsf.createJMLClassInvariant(kjt, visibility, isStatic, classInv);
@@ -286,7 +296,8 @@ public final class JMLSpecExtractor implements SpecExtractor {
         List<SpecificationElement> result = new ArrayList<>();
 
         // get type declaration, file name
-        TypeDeclaration td = (TypeDeclaration) pm.getContainerType().getJavaType();
+        TypeDeclaration td = (TypeDeclaration) Objects.requireNonNull(
+            pm.getContainerType(), "container type").getJavaType();
         URI fileName = td != null ? td.getPositionInfo().getURI().orElse(null) : null;
 
         // determine purity
@@ -295,7 +306,9 @@ public final class JMLSpecExtractor implements SpecExtractor {
         final boolean isHelper = JMLInfoExtractor.isHelper(pm);
 
         // get textual JML constructs
-        ImmutableList<TextualJMLConstruct> constructs = pm.getMethodDeclaration().getAttachedJml();
+        MethodDeclaration methodDeclaration =
+            Objects.requireNonNull(pm.getMethodDeclaration(), "method declaration");
+        ImmutableList<TextualJMLConstruct> constructs = methodDeclaration.getAttachedJml();
 
         ParserRuleContext modelMethodDefinition = null;
         for (var c : constructs) {
@@ -345,7 +358,8 @@ public final class JMLSpecExtractor implements SpecExtractor {
                     final String invFreeString = pm.isStatic() ? "\\inv_free"
                             : PipelineConstants.IMPLICIT_OBJECT_FREE_INVARIANT;
 
-                    KeYJavaType classType = pm.getContainerType();
+                    KeYJavaType classType = java.util.Objects.requireNonNull(
+                        pm.getContainerType(), "no container type for " + pm);
                     boolean hasFreeInvariant = services.getSpecificationRepository()
                             .getClassInvariants(classType).stream()
                             .anyMatch(ClassInvariant::isFree);
@@ -390,8 +404,9 @@ public final class JMLSpecExtractor implements SpecExtractor {
                 // add non-null preconditions
                 final ImmutableList<String> parameterNames = specCase.getParameterNames();
                 for (int j = 0, n = pm.getParameterDeclarationCount(); j < n; j++) {
-                    final VariableSpecification paramDecl =
-                        pm.getParameterDeclarationAt(j).getVariableSpecification();
+                    final VariableSpecification paramDecl = Objects.requireNonNull(
+                        pm.getParameterDeclarationAt(j), "parameter declaration")
+                            .getVariableSpecification();
                     if (!JMLInfoExtractor.parameterIsNullable(pm, j)) {
                         // the name under which the specification case refers to the parameter
                         final String name =
@@ -400,10 +415,11 @@ public final class JMLSpecExtractor implements SpecExtractor {
                         // createNonNullPos... takes care of that
                         final ImmutableSet<LabeledParserRuleContext> nonNullParams =
                             createNonNullPositionedString(name,
-                                paramDecl.getProgramVariable().getKeYJavaType(), false,
-                                new Location(fileName,
-                                    pm.getStartPosition()),
-                                services);
+                                Objects.requireNonNull(Objects.requireNonNull(
+                                    paramDecl.getProgramVariable(), "program variable")
+                                        .getKeYJavaType(),
+                                    "parameter type"),
+                                false, location, services);
                         for (LabeledParserRuleContext nonNull : nonNullParams) {
                             specCase.addClause(REQUIRES, nonNull);
                         }
@@ -411,7 +427,7 @@ public final class JMLSpecExtractor implements SpecExtractor {
                 }
 
                 // add non-null postcondition
-                KeYJavaType resultType = pm.getReturnType();
+                KeYJavaType resultType = Objects.requireNonNull(pm.getReturnType(), "return type");
 
                 if (!pm.isVoid() && !pm.isConstructor() && !JMLInfoExtractor.resultIsNullable(pm)
                         && specCase.getBehavior() != Behavior.EXCEPTIONAL_BEHAVIOR) {

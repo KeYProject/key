@@ -105,14 +105,16 @@ public abstract class SLResolverManager {
             var logicVar = ns.lookup(n);
             if (logicVar != null) {
                 JTerm varTerm = tb.var(logicVar);
-                return new SLExpression(varTerm, kjts.get(logicVar));
+                return new SLExpression(varTerm,
+                    Objects.requireNonNull(kjts.get(logicVar), "no type for logic variable"));
             }
         }
         for (Namespace<LocationVariable> ns : localVariablesNamespaces) {
             var localVar = ns.lookup(n);
             if (localVar != null) {
                 JTerm varTerm = tb.var(localVar);
-                return new SLExpression(varTerm, kjts.get(localVar));
+                return new SLExpression(varTerm,
+                    Objects.requireNonNull(kjts.get(localVar), "no type for local variable"));
             }
         }
 
@@ -154,7 +156,8 @@ public abstract class SLResolverManager {
      */
     private SLExpression implicitReceiver(KeYJavaType type) {
         final JTerm instance = selfVar == null ? null
-                : enclosingClasses.instance(tb.var(selfVar), specInClass, type);
+                : enclosingClasses.instance(tb.var(selfVar),
+                    java.util.Objects.requireNonNull(specInClass), type);
         return instance == null ? new SLExpression(type) : new SLExpression(instance, type);
     }
 
@@ -260,7 +263,8 @@ public abstract class SLResolverManager {
      * Puts a local variable into the topmost namespace on the stack
      */
     public void putIntoTopLocalVariablesNamespace(LocationVariable pv) {
-        putIntoTopLocalVariablesNamespace(pv, pv.getKeYJavaType());
+        putIntoTopLocalVariablesNamespace(pv,
+            Objects.requireNonNull(pv.getKeYJavaType(), "no type for local variable"));
     }
 
     /**
@@ -279,7 +283,8 @@ public abstract class SLResolverManager {
      */
     public void putIntoTopLocalVariablesNamespace(ImmutableList<? extends LocationVariable> pvs) {
         for (var pv : pvs) {
-            putIntoTopLocalVariablesNamespace(pv, pv.getKeYJavaType());
+            putIntoTopLocalVariablesNamespace(pv,
+                Objects.requireNonNull(pv.getKeYJavaType(), "no type for local variable"));
         }
     }
 

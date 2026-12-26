@@ -48,7 +48,8 @@ public class JMLParserExceptionTest extends ParserExceptionTest {
     private static final String FIX_FILE = null; // "SomeSpecificFile.java";
 
     public static Stream<Arguments> getFiles() throws URISyntaxException, IOException {
-        URL fileURL = JMLParserExceptionTest.class.getResource("exceptional");
+        URL fileURL = Objects.requireNonNull(JMLParserExceptionTest.class.getResource(
+            "exceptional"), "the exceptional test directory must be on the classpath");
         return getFiles(FIX_FILE, fileURL, ".java");
     }
 

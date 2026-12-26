@@ -24,11 +24,13 @@ class Issue548Test {
     @Test
     void multipleModelFieldsInOneDeclaration() throws Exception {
         Path problem = Path.of(
-            Issue548Test.class.getResource("/testcase/issues/548/problem.key").toURI());
+            Objects.requireNonNull(
+                Issue548Test.class.getResource("/testcase/issues/548/problem.key"),
+                "the testcase must be on the classpath").toURI());
         KeYEnvironment<?> env = KeYEnvironment.load(problem, null, null, null);
         try {
             for (String name : new String[] { "a", "b", "c", "d" }) {
-                assertNotNull(env.getJavaInfo().getAttribute(name, "Test"),
+                Objects.requireNonNull(env.getJavaInfo().getAttribute(name, "Test"),
                     "model field '" + name + "' from the multi-declarator declaration is missing");
             }
         } finally {

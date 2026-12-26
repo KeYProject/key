@@ -355,7 +355,8 @@ public abstract class TacletAppContainer extends RuleAppContainer {
         }
 
         final Iterator<AssumesFormulaInstantiation> it =
-            getTacletApp().assumesFormulaInstantiations().iterator();
+            Objects.requireNonNull(getTacletApp().assumesFormulaInstantiations(),
+                "assumes-instantiation is expected for a completed app").iterator();
         final FormulaTagManager tags = p_goal.getFormulaTagManager();
 
         while (it.hasNext()) {

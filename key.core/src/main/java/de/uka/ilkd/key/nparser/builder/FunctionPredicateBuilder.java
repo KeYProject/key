@@ -70,17 +70,20 @@ public class FunctionPredicateBuilder extends DefaultBuilder {
         ImmutableList<GenericParameter> genericParams;
         if (sorts().lookup(ctx.name.getText()) == null) {
             // Is polymorphic
-            var psd = namespaces().parametricSorts().lookup(ctx.name.getText());
-            assert psd != null;
+            var psd = Objects.requireNonNull(
+                namespaces().parametricSorts().lookup(ctx.name.getText()),
+                "a polymorphic datatype sort must be registered");
             genericParams = psd.getParameters();
             ImmutableList<GenericArgument> args = ImmutableList.of();
             for (int i = psd.getParameters().size() - 1; i >= 0; i--) {
                 var param = psd.getParameters().get(i);
                 args = args.prepend(new GenericArgument(param.sort()));
             }
-            sort = ParametricSortInstance.get(psd, args, services);
+            sort = Objects.requireNonNull(ParametricSortInstance.get(psd, args, services),
+                "a datatype sort must resolve");
         } else {
-            sort = sorts().lookup(ctx.name.getText());
+            sort = Objects.requireNonNull(sorts().lookup(ctx.name.getText()),
+                "a registered datatype sort must resolve");
             genericParams = null;
         }
         for (JavaKeYParser.Datatype_constructorContext constructorContext : ctx
@@ -90,7 +93,9 @@ public class FunctionPredicateBuilder extends DefaultBuilder {
             var argNames = constructorContext.argName;
             var doc = processDocumentation(constructorContext.doc);
             for (int i = 0; i < args.length; i++) {
-                Sort argSort = accept(constructorContext.sortId(i));
+                Sort argSort = Objects.requireNonNull(
+                    accept(constructorContext.sortId(i)),
+                    "a constructor argument sort must resolve");
                 args[i] = argSort;
                 var argName = argNames.get(i).getText();
                 SortedOperator alreadyDefinedFn = dtFnNamespace.lookup(argName);
@@ -163,8 +168,10 @@ public class FunctionPredicateBuilder extends DefaultBuilder {
 
         assert argSorts != null;
         Name name = new Name(pred_name);
-        Boolean[] whereToBind1 =
-            whereToBind == null ? null : whereToBind.toArray(new Boolean[0]);
+        Boolean[] whereToBind1 = whereToBind == null ? null
+                : Arrays.stream(whereToBind.toArray(new Boolean[0]))
+                        .map(b -> Objects.requireNonNull(b, "a where-to-bind flag must resolve"))
+                        .toArray(Boolean[]::new);
         if (params == null) {
             if (nss.parametricFunctions().lookup(name) != null) {
                 semanticError(ctx,
@@ -200,7 +207,8 @@ public class FunctionPredicateBuilder extends DefaultBuilder {
     @Override
     public @Nullable Object visitFunc_decl(JavaKeYParser.Func_declContext ctx) {
         boolean unique = ctx.UNIQUE() != null;
-        Sort retSort = accept(ctx.sortId());
+        Sort retSort = Objects.requireNonNull(accept(ctx.sortId()),
+            "a function sort must resolve");
         String funcName = accept(ctx.funcpred_name());
         List<GenericParameter> params = ctx.formal_sort_param_decls() == null ? null
                 : visitFormal_sort_param_decls(ctx.formal_sort_param_decls());
@@ -216,8 +224,10 @@ public class FunctionPredicateBuilder extends DefaultBuilder {
         assert funcName != null;
 
         Name name = new Name(funcName);
-        Boolean[] whereToBind1 =
-            whereToBind == null ? null : whereToBind.toArray(new Boolean[0]);
+        Boolean[] whereToBind1 = whereToBind == null ? null
+                : Arrays.stream(whereToBind.toArray(new Boolean[0]))
+                        .map(b -> Objects.requireNonNull(b, "a where-to-bind flag must resolve"))
+                        .toArray(Boolean[]::new);
         if (params == null) {
             if (nss.parametricFunctions().lookup(name) != null) {
                 semanticError(ctx,
@@ -254,8 +264,10 @@ public class FunctionPredicateBuilder extends DefaultBuilder {
 
 
     @Override
-    public Object visitTransform_decl(JavaKeYParser.Transform_declContext ctx) {
-        Sort retSort = ctx.FORMULA() != null ? JavaDLTheory.FORMULA : accept(ctx.sortId());
+    public @Nullable Object visitTransform_decl(JavaKeYParser.Transform_declContext ctx) {
+        Sort retSort = Objects.requireNonNull(
+            ctx.FORMULA() != null ? JavaDLTheory.FORMULA : accept(ctx.sortId()),
+            "a transformer sort must resolve");
         String trans_name = accept(ctx.funcpred_name());
         List<Sort> argSorts = accept(ctx.arg_sorts_or_formula());
         Transformer t =

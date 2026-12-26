@@ -49,7 +49,9 @@ public class TwoSidedMatchingTest {
     static void setUp() {
         services = HelperClassForTests.createServices();
         final Sort intSort = services.getTypeConverter().getIntegerLDT().targetSort();
-        final Sort heapSort = services.getTypeConverter().getHeapLDT().targetSort();
+        final Sort heapSort =
+            Objects.requireNonNull(services.getTypeConverter().getHeapLDT(), "heap LDT")
+                    .targetSort();
         final Sort intArray = ArraySort.getArraySort(intSort, services.getJavaInfo().objectSort(),
             services.getJavaInfo().cloneableSort(), services.getJavaInfo().serializableSort());
         declare("c", intSort);
@@ -82,7 +84,8 @@ public class TwoSidedMatchingTest {
         for (final Trigger trigger : TriggersSet.create(quantified, services).getAllTriggers()) {
             for (final Substitution substitution : trigger.getSubstitutionsFromTerms(targetTerms,
                 services)) {
-                instances.add(substitution.getSubstitutedTerm(variable));
+                instances.add(Objects.requireNonNull(
+                    substitution.getSubstitutedTerm(variable), "instance"));
             }
         }
         return instances;

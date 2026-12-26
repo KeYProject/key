@@ -66,7 +66,8 @@ public final class SupportedTaclets {
         tacletNames.put(newNode.text, newNode);
         Enumeration<?> en = reference.children();
         while (en.hasMoreElements()) {
-            newNode.add(copy((TreeItem) en.nextElement()));
+            newNode.add(copy(Objects.requireNonNull((TreeItem) en.nextElement(),
+                "no tree item for a child node")));
 
         }
         return newNode;

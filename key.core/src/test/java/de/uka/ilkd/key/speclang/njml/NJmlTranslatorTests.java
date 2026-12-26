@@ -38,8 +38,10 @@ public class NJmlTranslatorTests {
     private final PreParser preParser;
 
     public NJmlTranslatorTests() {
-        JavaInfo javaInfo =
-            HelperClassForTests.parse(testFile).getFirstProof().getJavaInfo();
+        JavaInfo javaInfo = Objects
+                .requireNonNull(HelperClassForTests.parse(testFile).getFirstProof(),
+                    "the test file must contain a proof")
+                .getJavaInfo();
         Services services = javaInfo.getServices();
         services.setOriginFactory(new OriginTermLabelFactory());
         KeYJavaType testClassType = javaInfo.getKeYJavaType("testPackage.TestClass");

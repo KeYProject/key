@@ -21,7 +21,8 @@ class ParameterNameResolutionTest {
 
     private static void load(String dir) throws Exception {
         Path p = Paths.get(
-            ParameterNameResolutionTest.class.getResource(dir).toURI());
+            Objects.requireNonNull(ParameterNameResolutionTest.class.getResource(dir),
+                "the test directory " + dir + " must exist").toURI());
         KeYEnvironment<DefaultUserInterfaceControl> env =
             KeYEnvironment.load(p, null, null, null);
         env.dispose();

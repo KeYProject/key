@@ -90,7 +90,7 @@ public class PackageSpecification extends JavaNonTerminalProgramElement
      */
 
     public PackageReference getPackageReference() {
-        return reference;
+        return Objects.requireNonNull(reference, "package specification has no reference");
     }
 
     /**

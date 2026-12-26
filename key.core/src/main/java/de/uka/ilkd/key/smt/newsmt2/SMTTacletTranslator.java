@@ -36,7 +36,8 @@ public class SMTTacletTranslator {
         @Override
         protected JTerm getFindFromTaclet(FindTaclet findTaclet) {
             JTerm org = super.getFindFromTaclet(findTaclet);
-            return services.getTermBuilder().label(org, DefinedSymbolsHandler.TRIGGER_LABEL);
+            return Objects.requireNonNull(services, "services").getTermBuilder().label(org,
+                DefinedSymbolsHandler.TRIGGER_LABEL);
         }
     };
 

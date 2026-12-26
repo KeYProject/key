@@ -63,7 +63,8 @@ class AntecSuccPrefixChecker implements Checker {
         if (pio.posInTerm() != null) {
             final PIOPathIterator it = pio.iterator();
             while (pol != 0 && it.next() != -1) {
-                pol = checkOperator(it.getSubTerm().op(), it.getChild(), pol);
+                pol = checkOperator(Objects.requireNonNull(it.getSubTerm()).op(), it.getChild(),
+                    pol);
             }
         }
 

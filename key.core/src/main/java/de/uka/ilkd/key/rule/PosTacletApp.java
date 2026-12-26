@@ -118,8 +118,8 @@ public class PosTacletApp extends TacletApp {
 
     @Override
     protected Set<QuantifiableVariable> contextVars(SchemaVariable sv) {
-        final TacletPrefix prefix = taclet().getPrefix(sv);
-        assert prefix != null : "prefix should not be null for taclets with a find";
+        final TacletPrefix prefix = Objects.requireNonNull(taclet().getPrefix(sv),
+            "prefix should not be null for taclets with a find");
         if (prefix.context()) {
             return varsBoundAboveFindPos(taclet(), posInOccurrence());
         } else {
@@ -242,7 +242,10 @@ public class PosTacletApp extends TacletApp {
         if (!super.equals(o)) {
             return false;
         }
-        return ((PosTacletApp) o).posInOccurrence().equals(posInOccurrence());
+        // super.equals(o) implies o is non-null and of the same class (see TacletApp.equals)
+        final PosTacletApp other =
+            (PosTacletApp) Objects.requireNonNull(o, "equals argument non-null");
+        return other.posInOccurrence().equals(posInOccurrence());
     }
 
     @Override

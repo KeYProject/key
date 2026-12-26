@@ -136,7 +136,9 @@ public final class RunAllProofsTestUnit implements Serializable {
             TestFile file = testFiles.get(i);
             var time = System.currentTimeMillis() - start;
             TestResult testResult = testResults.get(i);
-            xml.addTestcase(file.getKeYFile().getFileName().toString(), this.testName,
+            xml.addTestcase(java.util.Objects.requireNonNull(
+                java.util.Objects.requireNonNull(file.getKeYFile()).getFileName()).toString(),
+                this.testName,
                 (testResult.success() ? JunitXmlWriter.TestCaseState.SUCCESS
                         : JunitXmlWriter.TestCaseState.FAILED),
                 "",
@@ -144,7 +146,8 @@ public final class RunAllProofsTestUnit implements Serializable {
             success &= testResult.success();
             message.append(testResult.message()).append("\n");
             summary.append(String.format("  %s (%s): %s%n",
-                file.getKeYFile().getFileName().toString(),
+                java.util.Objects.requireNonNull(
+                    java.util.Objects.requireNonNull(file.getKeYFile()).getFileName()).toString(),
                 file.getTestProperty(),
                 testResult.success() ? "success" : "FAILURE"));
         }

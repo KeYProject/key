@@ -28,8 +28,8 @@ public final class MemberPVToField extends AbstractTermTransformer {
 
     @Override
     public JTerm transform(JTerm term, SVInstantiations svInst, Services services) {
-        HeapLDT heapLDT = services.getTypeConverter().getHeapLDT();
-
+        final HeapLDT heapLDT = Objects.requireNonNull(services.getTypeConverter().getHeapLDT(),
+            "no heap LDT");
 
         Operator op = term.sub(0).op();
         if (op instanceof LocationVariable fieldPV) {

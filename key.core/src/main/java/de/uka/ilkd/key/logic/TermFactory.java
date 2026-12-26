@@ -81,8 +81,9 @@ public final class TermFactory {
         return createTerm(op, subs, boundVars, null);
     }
 
-    public JTerm createTerm(@NonNull Operator op, JTerm... subs) {
-        return createTerm(op, createSubtermArray(subs), null, null);
+    public JTerm createTerm(@Nullable Operator op, JTerm... subs) {
+        return createTerm(java.util.Objects.requireNonNull(op), createSubtermArray(subs), null,
+            null);
     }
 
     public JTerm createTerm(Operator op, JTerm[] subs,

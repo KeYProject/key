@@ -63,7 +63,8 @@ class AutoboxingProofTest {
         try {
             var contract = env.getProofContracts().stream()
                     .filter(c -> c.getTarget() instanceof IProgramMethod pm
-                            && pm.getMethodDeclaration().getName().equals(method))
+                            && Objects.requireNonNull(pm.getMethodDeclaration(),
+                                "method declaration").getName().equals(method))
                     .findFirst()
                     .orElseThrow(() -> new AssertionError("no contract for " + method));
             Proof proof = env.createProof(contract.createProofObl(env.getInitConfig()));
@@ -572,7 +573,8 @@ class AutoboxingProofTest {
         try {
             assertTrue(env.getProofContracts().stream()
                     .anyMatch(c -> c.getTarget() instanceof IProgramMethod pm
-                            && pm.getMethodDeclaration().getName().equals("sum")));
+                            && Objects.requireNonNull(pm.getMethodDeclaration(),
+                                "method declaration").getName().equals("sum")));
         } finally {
             env.dispose();
         }

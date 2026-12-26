@@ -71,7 +71,9 @@ public class TestMatchTaclet {
 
         services = TacletForTests.services();
         LocationVariable i = new LocationVariable(new ProgramElementName("i"),
-            new TypeRef(services.getJavaInfo().getKeYJavaType("int")));
+            new TypeRef(Objects
+                    .requireNonNull(services.getJavaInfo().getKeYJavaType("int"),
+                        "the int type must be available")));
         services.getNamespaces().programVariables().add(i);
 
         TB = services.getTermBuilder();
@@ -123,9 +125,8 @@ public class TestMatchTaclet {
         FindTaclet taclet =
             (FindTaclet) TacletForTests.getTaclet("TestMatchTaclet_while0").taclet();
 
-        MatchResultInfo mc =
-            (taclet.getMatcher().matchFind(match, EMPTY_MATCHCONDITIONS, services));
-        assertNotNull(mc);
+        MatchResultInfo mc = Objects.requireNonNull(matchFind(taclet, match, services),
+            "the term must match the taclet");
     }
 
 
@@ -139,9 +140,8 @@ public class TestMatchTaclet {
         JTerm match = TacletForTests.parseTerm("\\<{ return 1==2; return 1==3; }\\>A");
         FindTaclet taclet =
             (FindTaclet) TacletForTests.getTaclet("TestMatchTaclet_slist_context").taclet();
-        MatchResultInfo mc =
-            taclet.getMatcher().matchFind(match, EMPTY_MATCHCONDITIONS, services);
-        assertNotNull(mc, "the #slist context taclet should match the whole block");
+        MatchResultInfo mc = Objects.requireNonNull(matchFind(taclet, match, services),
+            "the #slist context taclet should match the whole block");
     }
 
 
@@ -185,9 +185,7 @@ public class TestMatchTaclet {
         // matching to a should be not possible
 
         PosTacletApp app = PosTacletApp.createPosTacletApp(find_addrule_conflict,
-            find_addrule_conflict.getMatcher()
-                    .matchFind(match.sub(0), EMPTY_MATCHCONDITIONS, services)
-                    .getInstantiations(),
+            Objects.requireNonNull(mc, "the term must match the taclet").getInstantiations(),
             new PosInOccurrence(new SequentFormula(match), PosInTerm.getTopLevel().down(0), true),
             services);
 
@@ -198,10 +196,9 @@ public class TestMatchTaclet {
                 + " conflict with find and addrule should have happened.");
 
         // var is not free, match should be found
-        app = PosTacletApp.createPosTacletApp(find_addrule_conflict,
-            find_addrule_conflict.getMatcher()
-                    .matchFind(match, EMPTY_MATCHCONDITIONS, services)
-                    .getInstantiations(),
+        mc = matchFind(find_addrule_conflict, match, services);
+        app = Objects.requireNonNull(PosTacletApp.createPosTacletApp(find_addrule_conflict,
+            Objects.requireNonNull(mc, "the term must match the taclet").getInstantiations(),
             new PosInOccurrence(new SequentFormula(match), PosInTerm.getTopLevel(), true),
             services);
         assertNotNull(app, "A match should have been found,"
@@ -219,9 +216,7 @@ public class TestMatchTaclet {
         JTerm match = TacletForTests.parseTerm("\\forall testSort z; (p(z) -> A)");
         TacletApp app = PosTacletApp
                 .createPosTacletApp(if_find_clash,
-                    if_find_clash.getMatcher()
-                            .matchFind(match.sub(0), EMPTY_MATCHCONDITIONS,
-                                services)
+                    Objects.requireNonNull(mc, "the term must match the taclet")
                             .getInstantiations(),
                     new PosInOccurrence(new SequentFormula(match.sub(0)),
                         PosInTerm.getTopLevel().down(0), true),
@@ -231,8 +226,7 @@ public class TestMatchTaclet {
             + "matching var occurs in two instantiation areas" + " (if and find)");
 
 
-        assertNotNull(if_find_clash.getMatcher().matchFind(match,
-            EMPTY_MATCHCONDITIONS, services), "Match not found");
+        Objects.requireNonNull(matchFind(if_find_clash, match, services), "Match not found");
     }
 
     @Test
@@ -241,9 +235,7 @@ public class TestMatchTaclet {
         // sections are the same area
         JTerm match = TacletForTests.parseTerm("\\forall testSort z; (p(z) -> A)");
 
-        assertNotNull(
-            if_add_no_clash.getMatcher().matchFind(match.sub(0),
-                EMPTY_MATCHCONDITIONS, services),
+        Objects.requireNonNull(matchFind(if_add_no_clash, match.sub(0), services),
             "Match not found but should exist" + " because add and if are same area");
     }
 
@@ -256,16 +248,16 @@ public class TestMatchTaclet {
         // the Taclet demands z not free in f(z)
         assertNull(
             NoPosTacletApp.createNoPosTacletApp(not_free_conflict,
-                not_free_conflict.getMatcher().matchFind(free_in,
-                    EMPTY_MATCHCONDITIONS, services),
+                Objects.requireNonNull(freeIn, "the term must match the taclet"),
                 services),
             "Match should not be found because of conflict with " + "..not free in..");
 
         JTerm not_free_in = TacletForTests.parseTerm("\\forall testSort z; (p(z) & p(c))");
-        assertNotNull(
+        // the match succeeds and the "not free in" condition is satisfied
+        MatchResultInfo notFreeIn = matchFind(not_free_conflict, not_free_in, services);
+        Objects.requireNonNull(
             NoPosTacletApp.createNoPosTacletApp(not_free_conflict,
-                not_free_conflict.getMatcher().matchFind(not_free_in,
-                    EMPTY_MATCHCONDITIONS, services),
+                Objects.requireNonNull(notFreeIn, "the term must match the taclet"),
                 services),
             "Match should be found because .. not free in.. " + "is not relevant");
     }
@@ -307,8 +299,7 @@ public class TestMatchTaclet {
         JTerm match = TacletForTests.parseTerm("\\<{}\\>{i:=2}(\\forall nat z; (q1(z)))", services,
             services.getNamespaces());
         match = match.sub(0);
-        assertNotNull(
-            all_left.getMatcher().matchFind(match, EMPTY_MATCHCONDITIONS, services),
+        Objects.requireNonNull(matchFind(all_left, match, services),
             "Instantiations should be found as updates can be ignored if "
                 + "only the term that is matched has an update and the "
                 + "template it is matched to has none.");
@@ -316,8 +307,8 @@ public class TestMatchTaclet {
         JTerm match2 = TacletForTests.parseTerm("\\<{int i;}\\>{i:=Z(2(#))} true", services,
             services.getNamespaces());
         match2 = match2.sub(0);
-        assertNotNull(assign_n.getMatcher().matchFind(match2, EMPTY_MATCHCONDITIONS,
-            services), "Instantiations should be found.");
+        Objects.requireNonNull(matchFind(assign_n, match2, services),
+            "Instantiations should be found.");
     }
 
 
@@ -325,18 +316,12 @@ public class TestMatchTaclet {
     public void testProgramMatchEmptyBlock() {
         JTerm match = TacletForTests.parseTerm("\\<{ }\\>true ", services);
         FindTaclet taclet = (FindTaclet) TacletForTests.getTaclet("empty_diamond").taclet();
-        MatchResultInfo mc =
-            (taclet.getMatcher().matchFind(match, EMPTY_MATCHCONDITIONS, services));
-
-        assertNotNull(mc);
+        MatchResultInfo mc = Objects.requireNonNull(matchFind(taclet, match, services));
 
         match = TacletForTests.parseTerm("\\<{ {} }\\>true ");
         taclet = (FindTaclet) TacletForTests.getTaclet("TestMatchTaclet_empty_block").taclet();
 
-        mc = (taclet.getMatcher().matchFind(match, EMPTY_MATCHCONDITIONS,
-            services));
-
-        assertNotNull(mc);
+        mc = Objects.requireNonNull(matchFind(taclet, match, services));
 
         match = TacletForTests.parseTerm("\\<{ {int i = 0;} }\\>true ", services);
         mc = (taclet.getMatcher().matchFind(match, EMPTY_MATCHCONDITIONS,
@@ -350,7 +335,9 @@ public class TestMatchTaclet {
     // a term of sort B. (assertNotNull)
     @Test
     public void testWithSubSortsTermSV() {
-        Sort osort1 = TacletForTests.getSorts().lookup(new Name("Obj"));
+        Sort osort1 = Objects
+                .requireNonNull(TacletForTests.getSorts().lookup(new Name("Obj")),
+                    "the Obj sort must exist in the test rules");
         Sort osort2 = new SortImpl(new Name("os2"), osort1);
         Sort osort3 = new SortImpl(new Name("os3"), osort1);
         Sort osort4 = new SortImpl(new Name("os4"),
@@ -359,16 +346,17 @@ public class TestMatchTaclet {
         JTerm match = TB.tf().createTerm(v4);
         FindTaclet taclet =
             (FindTaclet) TacletForTests.getTaclet("TestMatchTaclet_subsort_termSV").taclet();
-        MatchResultInfo mc =
-            taclet.getMatcher().matchFind(match, EMPTY_MATCHCONDITIONS, services);
-        assertNotNull(mc);
+        MatchResultInfo mc = Objects.requireNonNull(matchFind(taclet, match, services),
+            "the term must match the taclet");
     }
 
     // Assume A is a supersort of B. Then a variable SV of sort A should _NOT_
     // match a logic variable of sort B. (assertNull)
     @Test
     public void testWithSubSortsVariableSV() {
-        Sort osort1 = TacletForTests.getSorts().lookup(new Name("Obj"));
+        Sort osort1 = Objects
+                .requireNonNull(TacletForTests.getSorts().lookup(new Name("Obj")),
+                    "the Obj sort must exist in the test rules");
         Sort osort2 = new SortImpl(new Name("os2"), osort1);
         Sort osort3 = new SortImpl(new Name("os3"), osort1);
         Sort osort4 = new SortImpl(new Name("os4"),
@@ -388,9 +376,8 @@ public class TestMatchTaclet {
         JTerm match = TacletForTests.parseTerm("\\<{{ int i = 0;}}\\>true ");
         FindTaclet taclet =
             (FindTaclet) TacletForTests.getTaclet("TestMatchTaclet_nocontext").taclet();
-        MatchResultInfo mc =
-            (taclet.getMatcher().matchFind(match, EMPTY_MATCHCONDITIONS, services));
-        assertNotNull(mc, "No context matching corrupt.");
+        MatchResultInfo mc = Objects.requireNonNull(matchFind(taclet, match, services),
+            "No context matching corrupt.");
     }
 
     @Test
@@ -401,9 +388,8 @@ public class TestMatchTaclet {
             TacletForTests.parseTerm("\\<{ i = 1; }\\>true ", services, services.getNamespaces());
         FindTaclet taclet = (FindTaclet) TacletForTests
                 .getTaclet("TestMatchTaclet_nocontext_fixed_statements").taclet();
-        MatchResultInfo mc =
-            (taclet.getMatcher().matchFind(match, EMPTY_MATCHCONDITIONS, services));
-        assertNotNull(mc, "non-context fixed-statement program should match");
+        MatchResultInfo mc = Objects.requireNonNull(matchFind(taclet, match, services),
+            "non-context fixed-statement program should match");
     }
 
     @Test
@@ -418,9 +404,8 @@ public class TestMatchTaclet {
         match = TB.dia(JavaBlock.createJavaBlock(new StatementBlock(mframe)), match.sub(0));
         FindTaclet taclet =
             (FindTaclet) TacletForTests.getTaclet("TestMatchTaclet_methodframe").taclet();
-        MatchResultInfo mc =
-            (taclet.getMatcher().matchFind(match, EMPTY_MATCHCONDITIONS, services));
-        assertNotNull(mc, "Method-Frame should match");
+        MatchResultInfo mc = Objects.requireNonNull(matchFind(taclet, match, services),
+            "Method-Frame should match");
 
         JTerm termWithPV =
             TacletForTests.parseTerm("\\<{int i;}\\>i=0", services, services.getNamespaces());
@@ -430,9 +415,8 @@ public class TestMatchTaclet {
         match = TB.dia(JavaBlock.createJavaBlock(new StatementBlock(mframe)), match.sub(0));
         taclet =
             (FindTaclet) TacletForTests.getTaclet("TestMatchTaclet_methodframe_value").taclet();
-        mc = (taclet.getMatcher().matchFind(match, EMPTY_MATCHCONDITIONS,
-            services));
-        assertNotNull(mc, "Method-Frame with return value should match");
+        mc = Objects.requireNonNull(matchFind(taclet, match, services),
+            "Method-Frame with return value should match");
 
     }
 
@@ -468,31 +452,27 @@ public class TestMatchTaclet {
 
         match = TacletForTests.parseTerm("\\<{ {} {int i;} }\\> true");
         taclet = (FindTaclet) TacletForTests.getTaclet("TestMatchTaclet_wrap_blocks").taclet();
-        mc = (taclet.getMatcher().matchFind(match, EMPTY_MATCHCONDITIONS,
-            services));
-        assertNotNull(mc, "Bug originally failed to match the first empty block.");
+        mc = Objects.requireNonNull(matchFind(taclet, match, services),
+            "Bug originally failed to match the first empty block.");
 
         match = TacletForTests.parseTerm("\\<{ {} {int i;} }\\> true");
         taclet = (FindTaclet) TacletForTests
                 .getTaclet("TestMatchTaclet_wrap_blocks_two_empty_lists").taclet();
-        mc = (taclet.getMatcher().matchFind(match, EMPTY_MATCHCONDITIONS,
-            services));
-        assertNotNull(mc, "Bug originally failed to match the first empty block,"
-            + " because of he was not able to match two succeeding empty lists.");
+        mc = Objects.requireNonNull(matchFind(taclet, match, services),
+            "Bug originally failed to match the first empty block,"
+                + " because of he was not able to match two succeeding empty lists.");
 
         match = TacletForTests.parseTerm("\\<{ {{}} {} }\\> true");
         taclet =
             (FindTaclet) TacletForTests.getTaclet("TestMatchTaclet_remove_empty_blocks").taclet();
-        mc = (taclet.getMatcher().matchFind(match, EMPTY_MATCHCONDITIONS,
-            services));
-        assertNotNull(mc, "Bug matching empty blocks using list svs.");
+        mc = Objects.requireNonNull(matchFind(taclet, match, services),
+            "Bug matching empty blocks using list svs.");
 
         match = TacletForTests.parseTerm("\\<{ { int i; } {} }\\> true");
         taclet =
             (FindTaclet) TacletForTests.getTaclet("TestMatchTaclet_bug_matching_lists").taclet();
-        mc = (taclet.getMatcher().matchFind(match, EMPTY_MATCHCONDITIONS,
-            services));
-        assertNotNull(mc, "List matching bug.");
+        mc = Objects.requireNonNull(matchFind(taclet, match, services),
+            "List matching bug.");
 
     }
 
@@ -509,21 +489,30 @@ public class TestMatchTaclet {
             EMPTY_MATCHCONDITIONS, services));
         assertNull(mc, "Test inSequentState failed: matched on term with update prefix");
 
-        mc = (unrestrictedTaclet.getMatcher().matchFind(match,
-            EMPTY_MATCHCONDITIONS, services));
-        assertNotNull(mc, "Test inSequentState failed: did not match on term with update prefix");
+        mc = Objects.requireNonNull(matchFind(unrestrictedTaclet, match, services),
+            "Test inSequentState failed: did not match on term with update prefix");
 
         match = TacletForTests.parseTerm("i = 0", services, services.getNamespaces());
-        mc = (restrictedTaclet.getMatcher().matchFind(match, EMPTY_MATCHCONDITIONS,
-            services));
-        assertNotNull(mc,
+        mc = Objects.requireNonNull(matchFind(restrictedTaclet, match, services),
+
             "Test inSequentState failed: did not match on term with without update prefix");
 
-        mc = (unrestrictedTaclet.getMatcher().matchFind(match,
-            EMPTY_MATCHCONDITIONS, services));
-        assertNotNull(mc,
+        mc = Objects.requireNonNull(matchFind(unrestrictedTaclet, match, services),
+
+
             "Test inSequentState failed: did not match on term with without update prefix");
     }
 
+    /**
+     * Matches the given term against the find term of the given taclet.
+     *
+     * @return the match result or {@code null} if matching failed
+     */
+    private static @Nullable MatchResultInfo matchFind(Taclet taclet, JTerm term,
+            Services services) {
+        return Objects
+                .requireNonNull(taclet.getMatcher(), "the taclet has a matcher")
+                .matchFind(term, EMPTY_MATCHCONDITIONS, services);
+    }
 
 }

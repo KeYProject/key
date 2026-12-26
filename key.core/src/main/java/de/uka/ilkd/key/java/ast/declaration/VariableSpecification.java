@@ -266,7 +266,7 @@ public class VariableSpecification extends JavaNonTerminalProgramElement
     }
 
     public String getFullName() {
-        return getName();
+        return Objects.requireNonNull(getName(), "name of the variable specification");
     }
 
     @Override
@@ -333,7 +333,9 @@ public class VariableSpecification extends JavaNonTerminalProgramElement
     public @Nullable MatchConditions match(SourceData source, @Nullable MatchConditions matchCond) {
         final ProgramElement pe = source.getSource();
         matchCond = super.match(source, matchCond);
-        if (matchCond != null && getDimensions() != ((VariableSpecification) pe).getDimensions()) {
+        if (matchCond != null
+                && getDimensions() != ((VariableSpecification) Objects.requireNonNull(pe))
+                        .getDimensions()) {
             return null;
         }
         return matchCond;

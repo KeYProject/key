@@ -59,7 +59,8 @@ public abstract class SMTBeautifier {
             if (head != null) {
                 return head;
             } else {
-                return children.toString();
+                // an element without a head always carries children (see parseParen)
+                return Objects.requireNonNull(children, "children").toString();
             }
         }
 
@@ -174,7 +175,7 @@ public abstract class SMTBeautifier {
         result.children = new ArrayList<>();
         pos.val++;
         while (pos.val < s.length() && s.charAt(pos.val) != ')') {
-            result.children.add(parse(s, pos));
+            children.add(Objects.requireNonNull(parse(s, pos), "unexpected end of the element"));
             while (pos.val < s.length() && Character.isWhitespace(s.charAt(pos.val))) {
                 pos.val++;
             }
@@ -188,7 +189,9 @@ public abstract class SMTBeautifier {
             StringBuilder sb = new StringBuilder("(");
             boolean oneLine = (element.length() < lineLength) && !element.hasComments();
             boolean first = true;
-            for (Element child : element.children) {
+            // an element without a head always carries children (see parseParen)
+            List<Element> children = Objects.requireNonNull(element.children, "children");
+            for (Element child : children) {
                 if (first) {
                     first = false;
                 } else {

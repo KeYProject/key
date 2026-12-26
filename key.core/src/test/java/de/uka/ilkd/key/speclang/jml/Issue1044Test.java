@@ -29,7 +29,9 @@ class Issue1044Test {
     @Timeout(180)
     void innerClassConstructorCanBeProved() throws Exception {
         Path problem = Path.of(
-            Issue1044Test.class.getResource("/testcase/issues/1044/problem.key").toURI());
+            Objects.requireNonNull(
+                Issue1044Test.class.getResource("/testcase/issues/1044/problem.key"),
+                "the testcase must be on the classpath").toURI());
         try (KeYEnvironment<DefaultUserInterfaceControl> env =
             KeYEnvironment.load(problem, null, null, null)) {
             KeYJavaType type = env.getJavaInfo().getTypeByClassName("InnerClasses.Innerst");
@@ -40,7 +42,11 @@ class Issue1044Test {
                         () -> new AssertionError("no constructor contract for Innerst"));
             ContractPO po = contract.createProofObl(env.getInitConfig());
             Proof proof = env.createProof(po);
-            assertDoesNotThrow(() -> env.getProofControl().startAndWaitForAutoMode(proof),
+            assertDoesNotThrow(
+                () -> Objects
+                        .requireNonNull(env.getProofControl(),
+                            "the environment has a proof control")
+                        .startAndWaitForAutoMode(proof),
                 "proving the inner-class constructor must not throw an AssertionError");
         }
     }

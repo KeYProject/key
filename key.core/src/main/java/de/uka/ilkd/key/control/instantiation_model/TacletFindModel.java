@@ -276,10 +276,10 @@ public class TacletFindModel extends AbstractTableModel {
             Location loc = pe.getLocation();
             if (loc != null) {
                 throw new SVInstantiationParserException(instantiation, loc.getPosition(),
-                    pe.getMessage(), false).initCause(pe);
+                    Objects.requireNonNull(pe.getMessage()), false).initCause(pe);
             } else {
                 throw new SVInstantiationParserException(instantiation, Position.UNDEFINED,
-                    pe.getMessage(), false).initCause(pe);
+                    Objects.requireNonNull(pe.getMessage()), false).initCause(pe);
             }
         }
     }
@@ -306,17 +306,18 @@ public class TacletFindModel extends AbstractTableModel {
             Location loc = pe.getLocation();
             if (loc != null) {
                 throw new SVInstantiationParserException(instantiation,
-                    loc.getPosition().offsetLine(irow), pe.getMessage(), false).initCause(pe);
+                    loc.getPosition().offsetLine(irow), Objects.requireNonNull(pe.getMessage()),
+                    false).initCause(pe);
             } else {
                 throw new SVInstantiationParserException(instantiation, createPosition(irow),
-                    pe.getMessage(), false).initCause(pe);
+                    Objects.requireNonNull(pe.getMessage()), false).initCause(pe);
             }
         }
     }
 
     private JTerm addOrigin(JTerm term) {
         return services.getTermBuilder().addLabelToAllSubs(
-            OriginTermLabel.removeOriginLabels(term, services),
+            Objects.requireNonNull(OriginTermLabel.removeOriginLabels(term, services)),
             new NodeOrigin(SpecType.USER_INTERACTION,
                 originalApp.rule().displayName(), goal.node().serialNr()));
     }
@@ -343,7 +344,7 @@ public class TacletFindModel extends AbstractTableModel {
         }
 
         if (!varNamer.isUniqueNameForSchemaVariable(instantiation, sv,
-            originalApp.posInOccurrence(), prefix)) {
+            Objects.requireNonNull(originalApp.posInOccurrence()), prefix)) {
             throw new SVInstantiationParserException(instantiation, createPosition(irow),
                 "Name is already in use.", false);
         }
@@ -454,7 +455,8 @@ public class TacletFindModel extends AbstractTableModel {
                                 createPosition(irow));
                         } catch (IllegalInstantiationException iae) {
                             throw new SVInstantiationParserException((String) getValueAt(irow, 1),
-                                createPosition(irow), iae.getMessage(), false);
+                                createPosition(irow), Objects.requireNonNull(iae.getMessage()),
+                                false);
                         }
                     }
                 }

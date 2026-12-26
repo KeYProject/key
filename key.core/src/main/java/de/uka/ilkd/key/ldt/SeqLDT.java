@@ -204,7 +204,9 @@ public final class SeqLDT extends LDT {
             case SeqReverse -> seqReverse;
             case SeqPut -> seqUpd;
             case SeqIndexOf -> seqIndexOf;
-            case SeqGet -> getSeqGet(op.getKeYJavaType(serv, ec).getSort(), serv);
+            case SeqGet -> getSeqGet(Objects.requireNonNull(
+                op.getKeYJavaType(serv, ec).getSort(),
+                "SeqLDT: seqGet operator has no sort"), serv);
             case SeqLength -> seqLen;
             default -> throw new AssertionError();
         };

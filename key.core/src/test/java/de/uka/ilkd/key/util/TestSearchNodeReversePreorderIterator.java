@@ -112,7 +112,7 @@ public class TestSearchNodeReversePreorderIterator {
         NodePreorderIterator iter = new NodePreorderIterator(root);
         ImmutableList<Node> reverseList = ImmutableList.nil();
         while (iter.hasNext()) {
-            Node next = iter.next();
+            Node next = Objects.requireNonNull(iter.next(), "hasNext promised a node");
             reverseList = reverseList.prepend(next);
             assertReversePreorder(next, reverseList);
         }

@@ -113,6 +113,8 @@ public class NodePreorderIterator {
      * Computes the next element and updates {@link #next()}.
      */
     protected void updateNext() {
+        // the iteration protocol guarantees a current node when stepping (hasNext checked next)
+        Node current = Objects.requireNonNull(next, "current node");
         Node newNext = null;
         if (next.childrenCount() >= 1) {
             this.childIndexOnParent = 0;

@@ -99,7 +99,9 @@ public class SymbolicExecutionOnlyMacro extends StrategyProofMacro {
      * Windows checkouts.
      */
     private static List<String> readLines(String resource) throws IOException {
-        return Streams.toString(SymbolicExecutionOnlyMacro.class.getResourceAsStream(resource))
+        return Streams.toString(Objects.requireNonNull(
+            SymbolicExecutionOnlyMacro.class.getResourceAsStream(resource),
+            "resource " + resource + " must be on the classpath"))
                 .lines()
                 .map(String::strip)
                 .filter(s -> !s.isEmpty())
@@ -128,8 +130,10 @@ public class SymbolicExecutionOnlyMacro extends StrategyProofMacro {
 
     @Override
     protected Strategy<@NonNull Goal> createStrategy(Proof proof,
-            PosInOccurrence posInOcc) {
-        return new FilterSymbexStrategy(proof.getActiveStrategy());
+            @Nullable PosInOccurrence posInOcc) {
+        return new FilterSymbexStrategy(Objects.requireNonNull(
+            proof.getActiveStrategy(),
+            "the proof carries an active strategy while the macro runs"));
     }
 
     public static boolean isAdmittedRule(RuleApp ruleApp) {

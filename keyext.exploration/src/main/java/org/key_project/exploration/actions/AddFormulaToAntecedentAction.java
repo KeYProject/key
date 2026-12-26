@@ -38,7 +38,8 @@ public class AddFormulaToAntecedentAction extends ExplorationAction {
             return;
         }
         ProofExplorationService service = ProofExplorationService.get(getMediator());
-        Node toBeSelected = service.soundAddition(getMediator().getSelectedGoal(), t, true);
+        Node toBeSelected = service.soundAddition(
+            java.util.Objects.requireNonNull(getMediator().getSelectedGoal()), t, true);
         getMediator().getSelectionModel().setSelectedNode(toBeSelected);
     }
 }

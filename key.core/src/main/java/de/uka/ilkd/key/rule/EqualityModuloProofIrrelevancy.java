@@ -472,7 +472,9 @@ public class EqualityModuloProofIrrelevancy {
      * @return the hash code modulo proof irrelevancy for the given argument
      */
     public static int hashCodeModProofIrrelevancy(IBuiltInRuleApp ruleApp) {
-        var sf = ruleApp.posInOccurrence().sequentFormula();
+        final PosInOccurrence pio = Objects.requireNonNull(ruleApp.posInOccurrence(),
+            "built-in rule application needs a position");
+        var sf = pio.sequentFormula();
         return Objects.hash(ruleApp.rule(), ruleApp.getHeapContext(),
             hashCodeModProofIrrelevancy(sf),
             ruleApp.posInOccurrence().posInTerm());

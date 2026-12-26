@@ -55,9 +55,12 @@ public final class EnumTypeCondition extends VariableConditionAdapter {
             return true;
         } else {
             // complete
-            Sort sort = resolver.resolveSort(var, candidate, svInst, services);
+            Sort sort = Objects.requireNonNull(
+                resolver.resolveSort(var, candidate, svInst, services),
+                "no sort resolved by " + resolver);
             KeYJavaType kjt = services.getJavaInfo().getKeYJavaType(sort);
-            return kjt.getJavaType() instanceof EnumClassDeclaration;
+            return Objects.requireNonNull(kjt, "no KeYJavaType for sort " + sort)
+                    .getJavaType() instanceof EnumClassDeclaration;
         }
     }
 

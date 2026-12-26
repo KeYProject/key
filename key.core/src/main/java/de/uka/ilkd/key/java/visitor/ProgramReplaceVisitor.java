@@ -108,8 +108,10 @@ public class ProgramReplaceVisitor extends CreatingASTVisitor {
 
         assert body != null : "A program transformer without program to transform?";
 
-        final ProgramElement[] transformResult = //
-            x.transform(body, services, svinsts);
+        // The assertion documents that transformers always come with a program element;
+        // requireNonNull preserves the failure mode (an NPE) if the invariant were violated.
+        final ProgramElement[] transformResult = x.transform(Objects.requireNonNull(body), services,
+            svinsts);
         if (transformResult == null) {
             /*
              * NOTE (DS, 2018-10-19): This is awkward... But there are transformers returning null

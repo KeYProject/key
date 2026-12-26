@@ -137,7 +137,7 @@ public class ProofObligationCreator {
             UserDefinedSymbols symbolsForAxioms) {
         LemmaGenerator generator = new GenericRemovingLemmaGenerator();
         TacletFormula tacletFormula = generator.translate(taclet, initConfig.getServices());
-        JTerm formula = tacletFormula.getFormula(initConfig.getServices());
+        JTerm formula = Objects.requireNonNull(tacletFormula.getFormula(initConfig.getServices()));
         String name = "Taclet: " + taclet.name();
 
         UserDefinedSymbols userDefinedSymbols = new UserDefinedSymbols(symbolsForAxioms);

@@ -62,10 +62,12 @@ public final class ArrayComponentTypeCondition extends VariableConditionAdapter 
         if (candidate instanceof JTerm) {
             s = ((JTerm) candidate).sort();
         } else if (candidate instanceof Expression) {
-            s = ((Expression) candidate).getKeYJavaType(services, svInst.getExecutionContext())
-                    .getSort();
+            s = Objects.requireNonNull(
+                ((Expression) candidate).getKeYJavaType(services, svInst.getExecutionContext()),
+                "no KeYJavaType for expression candidate").getSort();
         } else if (candidate instanceof TypeReference) {
-            s = ((TypeReference) candidate).getKeYJavaType().getSort();
+            s = Objects.requireNonNull(((TypeReference) candidate).getKeYJavaType(),
+                "no KeYJavaType for type-reference candidate").getSort();
         }
 
         if (!(s instanceof ArraySort)) {

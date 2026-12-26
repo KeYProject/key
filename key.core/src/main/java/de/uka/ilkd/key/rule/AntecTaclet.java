@@ -54,7 +54,8 @@ public class AntecTaclet extends FindTaclet {
 
     @Override
     public JTerm find() {
-        return (JTerm) ((Sequent) find).antecedent().getFirst().formula();
+        return (JTerm) ((Sequent) Objects.requireNonNull(find, "antec taclet has no find part"))
+                .antecedent().getFirst().formula();
     }
 
     /** toString for the find part */
@@ -73,12 +74,15 @@ public class AntecTaclet extends FindTaclet {
     @Override
     public AntecTaclet setName(String s) {
         final TacletApplPart applPart =
-            new TacletApplPart(assumesSequent(), applicationRestriction(), varsNew(),
-                varsNotFreeIn(),
+            new TacletApplPart(assumesSequent(),
+                Objects.requireNonNull(applicationRestriction(),
+                    "antec taclets require an application restriction"),
+                varsNew(), varsNotFreeIn(),
                 varsNewDependingOn(), getVariableConditions());
         final TacletAttributes attrs = new TacletAttributes(displayName(), trigger);
 
         return new AntecTaclet(new Name(s), applPart, goalTemplates(), getRuleSets(), attrs,
-            (Sequent) find, prefixMap, choices, tacletAnnotations);
+            Objects.requireNonNull((Sequent) find, "antec taclet has no find part"), prefixMap,
+            choices, tacletAnnotations);
     }
 }

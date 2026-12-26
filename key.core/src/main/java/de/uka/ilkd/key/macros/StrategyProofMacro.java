@@ -133,7 +133,9 @@ public abstract class StrategyProofMacro extends AbstractProofMacro {
         }
 
         // set a new strategy.
-        Strategy<@NonNull Goal> oldStrategy = proof.getActiveStrategy();
+        Strategy<@NonNull Goal> oldStrategy = Objects.requireNonNull(
+            proof.getActiveStrategy(),
+            "the proof carries an active strategy while the macro runs");
         proof.setActiveStrategy(createStrategy(proof, posInOcc));
 
         ProofMacroFinishedInfo info;

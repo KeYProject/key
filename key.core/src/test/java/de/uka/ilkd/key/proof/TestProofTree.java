@@ -119,7 +119,8 @@ public class TestProofTree {
     public void testLeaves() {
 
         // test sanityCheck
-        assertTrue(p.root().sanityCheckDoubleLinks(), "tree should have good sanity");
+        final Node root = Objects.requireNonNull(p.root(), "root must have been set in setUp");
+        assertTrue(root.sanityCheckDoubleLinks(), "tree should have good sanity");
 
         assertEquals(-1, n1.siblingNr(), "Root has sibling nr -1");
         assertEquals(0, n2.siblingNr(), "n2 should have sibling nr 0");

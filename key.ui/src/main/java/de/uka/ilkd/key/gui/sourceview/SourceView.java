@@ -755,7 +755,8 @@ public final class SourceView extends JComponent {
                         if (subtreeRoot.javaBlock() != null) {
                             JavaASTVisitor visitor =
                                 new JavaASTVisitor(subtreeRoot.javaBlock().program(),
-                                    mainWindow.getMediator().getServices()) {
+                                    Objects.requireNonNull(
+                                        mainWindow.getMediator().getServices())) {
 
                                     @Override
                                     protected void doDefaultAction(SourceElement el) {
@@ -778,14 +779,25 @@ public final class SourceView extends JComponent {
                                                 // sometimes the useful file info is only stored in
                                                 // parentClassURI for some reason ...
                                                 if (posInf.getURI().isPresent()) {
-                                                    node.proof()
-                                                            .lookup(ProofJavaSourceCollection.class)
-                                                            .addRelevantFile(posInf.getURI().get());
+                                                    ProofJavaSourceCollection sources =
+                                                        Objects.requireNonNull(
+                                                            node.proof()
+                                                                    .lookup(
+                                                                        ProofJavaSourceCollection.class),
+                                                            "no source collection registered");
+                                                    sources.addRelevantFile(
+                                                        posInf.getURI().get());
                                                 } else if (posInf.getParentClassURI() != null) {
-                                                    node.proof()
-                                                            .lookup(ProofJavaSourceCollection.class)
-                                                            .addRelevantFile(
-                                                                posInf.getParentClassURI());
+                                                    ProofJavaSourceCollection sources =
+                                                        Objects.requireNonNull(
+                                                            node.proof()
+                                                                    .lookup(
+                                                                        ProofJavaSourceCollection.class),
+                                                            "no source collection registered");
+                                                    sources.addRelevantFile(
+                                                        Objects.requireNonNull(
+                                                            posInf.getParentClassURI(),
+                                                            "the class of the outer class URI"));
                                                 }
                                             }
                                         }

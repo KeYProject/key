@@ -77,7 +77,7 @@ public class ProofScriptParserTest {
         String crlf = "select formula=\"line one\r\nline two\";\r\n";
 
         var parser = new ScriptLineParser(new java.io.StringReader(crlf), null);
-        var cmd = parser.parseCommand();
+        var cmd = Objects.requireNonNull(parser.parseCommand(), "expected a command");
 
         assertThat(cmd.args().values()).noneMatch(v -> v.contains("\r"));
     }

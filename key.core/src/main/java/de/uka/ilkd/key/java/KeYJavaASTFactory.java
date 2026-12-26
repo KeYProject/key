@@ -119,7 +119,8 @@ public abstract class KeYJavaASTFactory {
             TypeReference typeRef) {
         return new LocalVariableDeclaration(typeRef,
             new VariableSpecification(new LocationVariable(name, typeRef), init,
-                typeRef.getKeYJavaType()));
+                Objects.requireNonNull(typeRef.getKeYJavaType(),
+                    "no KeYJavaType for type reference " + typeRef)));
     }
 
     /**
@@ -214,7 +215,9 @@ public abstract class KeYJavaASTFactory {
 
     public static ParameterDeclaration parameterDeclaration(JavaInfo javaInfo, String type,
             String name) {
-        TypeReference typeRef = new TypeRef(javaInfo.getKeYJavaType(type));
+        final KeYJavaType kjt = Objects.requireNonNull(javaInfo.getKeYJavaType(type),
+            "no KeYJavaType for type '" + type + "'");
+        final TypeReference typeRef = new TypeRef(kjt);
         return new ParameterDeclaration(new Modifier[0], typeRef,
             new VariableSpecification(localVariable(name, typeRef)), false);
     }
@@ -396,7 +399,10 @@ public abstract class KeYJavaASTFactory {
      */
     public static Catch catchClause(JavaInfo javaInfo, String param, String type,
             StatementBlock body) {
-        return catchClause(param, new TypeRef(javaInfo.getKeYJavaType(type)), body);
+        return catchClause(param,
+            new TypeRef(Objects.requireNonNull(javaInfo.getKeYJavaType(type),
+                "no KeYJavaType for type '" + type + "'")),
+            body);
     }
 
     /**
@@ -1222,6 +1228,11 @@ public abstract class KeYJavaASTFactory {
      */
     public static StatementBlock block(final List<Statement> statements) {
         final Statement[] s = new Statement[statements.size()];
+        for (int i = 0; i < statements.size(); i++) {
+            // statement lists of the AST pipeline never contain nulls (see StatementBlock's
+            // deep non-null assertion); the JDK's toArray only allows a nullable element type
+            s[i] = Objects.requireNonNull(statements.get(i));
+        }
 
         return block(statements.toArray(s));
     }
@@ -1366,8 +1377,10 @@ public abstract class KeYJavaASTFactory {
      * @return a new {@link LocalVariableDeclaration} of <code>variable</code>
      */
     public static LocalVariableDeclaration declare(final IProgramVariable variable,
-            final Expression init) {
-        final TypeReference typeRef = variable.getTypeReference();
+            final @Nullable Expression init) {
+        final TypeReference typeRef =
+            Objects.requireNonNull(variable.getTypeReference(),
+                "no type for variable " + variable);
 
         return declare(variable, init, typeRef);
     }
@@ -1456,7 +1469,8 @@ public abstract class KeYJavaASTFactory {
             final IProgramVariable variable, final @Nullable Expression init,
             final TypeReference typeRef) {
         final VariableSpecification varSpec =
-            variableSpecification(variable, init, typeRef.getKeYJavaType());
+            variableSpecification(variable, init,
+                java.util.Objects.requireNonNull(typeRef.getKeYJavaType()));
 
         return declare(modifiers, typeRef, varSpec);
     }
@@ -1673,7 +1687,9 @@ public abstract class KeYJavaASTFactory {
     public static FieldReference fieldReference(final Services services, final String name,
             final Expression expression, final ExecutionContext context) {
         final KeYJavaType classType = expression.getKeYJavaType(services, context);
-        final ProgramVariable field = services.getJavaInfo().getAttribute(name, classType);
+        final ProgramVariable field = Objects.requireNonNull(
+            services.getJavaInfo().getAttribute(name, classType),
+            "no attribute '" + name + "' in class type " + classType);
 
         return fieldReference(new ParenthesizedExpression(expression), field);
     }

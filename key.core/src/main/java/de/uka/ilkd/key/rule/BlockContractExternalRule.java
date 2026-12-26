@@ -190,8 +190,9 @@ public final class BlockContractExternalRule extends AbstractBlockContractRule
     }
 
     @Override
-    public IBuiltInRuleApp createApp(PosInOccurrence pos, LogicServices services) {
-        return new BlockContractExternalBuiltInRuleApp<>(this, pos);
+    public IBuiltInRuleApp createApp(@Nullable PosInOccurrence pos, LogicServices services) {
+        return new BlockContractExternalBuiltInRuleApp<>(this,
+            java.util.Objects.requireNonNull(pos));
     }
 
     /// Not applicable for information, but this is excluded by using the right profile.
@@ -200,14 +201,18 @@ public final class BlockContractExternalRule extends AbstractBlockContractRule
             throws RuleAbortException {
         var application = (BlockContractExternalBuiltInRuleApp<?>) ruleApp;
 
-        final Instantiation instantiation =
-            instantiate((JTerm) application.posInOccurrence().subTerm(), goal);
-        final BlockContract contract = application.getContract();
+        final PosInOccurrence pio = Objects.requireNonNull(application.posInOccurrence(),
+            "block contract app requires an occurrence");
+        final Instantiation instantiation = Objects.requireNonNull(
+            instantiate((JTerm) pio.subTerm(), goal), "no instantiation for block contract");
+        final BlockContract contract = Objects.requireNonNull(application.getContract(),
+            "no block contract set for rule application");
         contract.setInstantiationSelf(instantiation.self());
         assert contract.getBlock().equals(instantiation.statement());
 
         final var services = goal.getOverlayServices();
-        final List<LocationVariable> heaps = application.getHeapContext();
+        final List<LocationVariable> heaps = Objects.requireNonNull(application.getHeapContext(),
+            "no heap context for rule application");
         final ImmutableSet<LocationVariable> localInVariables =
             MiscTools.getLocalIns(instantiation.statement(), services);
         final ImmutableSet<LocationVariable> localOutVariables =
@@ -237,8 +242,11 @@ public final class BlockContractExternalRule extends AbstractBlockContractRule
         configurator.setUpUsageGoal(result.head(), updates,
             ArrayUtil.add(assumptions, freePostcondition));
 
-        final ComplexRuleJustificationBySpec cjust = (ComplexRuleJustificationBySpec) goal.proof()
-                .getInitConfig().getJustifInfo().getJustification(this);
+        final InitConfig initConfig = Objects.requireNonNull(goal.proof().getInitConfig(),
+            "no initial configuration");
+        final ComplexRuleJustificationBySpec cjust = Objects.requireNonNull(
+            (ComplexRuleJustificationBySpec) initConfig.getJustifInfo().getJustification(this),
+            "no rule justification for rule application");
         for (Contract c : contract.getFunctionalContracts()) {
             cjust.add(application, new RuleJustificationBySpec(c));
         }

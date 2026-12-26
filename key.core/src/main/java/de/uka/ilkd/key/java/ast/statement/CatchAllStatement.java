@@ -26,8 +26,10 @@ public class CatchAllStatement extends JavaNonTerminalProgramElement
 
     public CatchAllStatement(ExtList children) {
         super(children); // for comments
-        this.body = children.get(StatementBlock.class);
-        this.param = children.get(LocationVariable.class);
+        this.body = Objects.requireNonNull(children.get(StatementBlock.class),
+            "a catch-all statement requires a body");
+        this.param = Objects.requireNonNull(children.get(LocationVariable.class),
+            "a catch-all statement requires a parameter");
     }
 
 

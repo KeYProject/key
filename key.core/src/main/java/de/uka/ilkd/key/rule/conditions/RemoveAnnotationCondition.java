@@ -98,7 +98,7 @@ public final class RemoveAnnotationCondition implements VariableCondition {
             tRef.getProgramElementName(),
             ImmutableList.of(filtered), tRef.getDimensions(),
             tRef.getReferencePrefix(),
-            tRef.getKeYJavaType());
+            Objects.requireNonNull(tRef.getKeYJavaType(), "no KeYJavaType for " + tRef));
     }
 
     private static New newFromTypeRef(New n, TypeReference tRef) {

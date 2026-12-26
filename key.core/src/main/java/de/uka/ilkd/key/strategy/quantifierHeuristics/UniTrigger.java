@@ -230,7 +230,8 @@ class UniTrigger implements Trigger {
             QuantifiableVariable var) {
         ImmutableList<QuantifiableVariable> visited = ImmutableList.nil();
         ImmutableList<Term> pending = ImmutableList.nil();
-        Term current = varMap.get(var);
+        Term current = Objects.requireNonNull(varMap.get(var),
+            "an iterated variable is always bound in the map");
 
         if (current.op() == var) {
             return false;

@@ -143,14 +143,16 @@ public final class PartialInvAxiom extends ClassAxiom {
                 + (target.isStatic() ? "static " : "") + inv.getName() + (i == 0 ? "" : " EQ"));
 
             // create schema variables
-            final HeapLDT heapLDT = services.getTypeConverter().getHeapLDT();
+            final HeapLDT heapLDT =
+                Objects.requireNonNull(services.getTypeConverter().getHeapLDT(), "heap LDT");
             final List<TermSV> heapSVs = new LinkedList<>();
             for (int j = 0; j < HeapContext.getModifiableHeaps(services, false).size(); j++) {
                 heapSVs.add(SchemaVariableFactory.createTermSV(new Name("h" + j),
                     heapLDT.targetSort(), false, false));
             }
             final var selfSV = target.isStatic() ? null
-                    : SchemaVariableFactory.createTermSV(new Name("self"), inv.getKJT().getSort());
+                    : SchemaVariableFactory.createTermSV(new Name("self"),
+                        Objects.requireNonNull(inv.getKJT().getSort(), "no sort"));
             final var eqSV = target.isStatic() ? null
                     : SchemaVariableFactory.createTermSV(new Name("EQ"),
                         services.getJavaInfo().objectSort());

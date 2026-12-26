@@ -44,7 +44,8 @@ public class NumberConstantsHandler implements IsabelleHandler {
         // of KeY
         assert (term instanceof JTerm);
 
-        String string = services.getTypeConverter().getIntegerLDT()
+        String string = java.util.Objects.requireNonNull(services).getTypeConverter()
+                .getIntegerLDT()
                 .convertToDecimalString(term);
         return new StringBuilder("(").append(string).append("::int)");
     }

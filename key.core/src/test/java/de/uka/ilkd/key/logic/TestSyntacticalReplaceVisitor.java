@@ -44,8 +44,10 @@ public class TestSyntacticalReplaceVisitor {
         index = TacletForTests.getRules();
         TermBuilder TB = TacletForTests.services().getTermBuilder();
 
-        RewriteTaclet taclet =
-            (RewriteTaclet) index.lookup("testSyntacticalReplaceVisitor_0").taclet();
+        var tacletApp = Objects
+                .requireNonNull(index.lookup("testSyntacticalReplaceVisitor_0"),
+                    "the taclet must be in the test rules");
+        RewriteTaclet taclet = (RewriteTaclet) tacletApp.taclet();
         rw = ((RewriteTacletGoalTemplate) taclet.goalTemplates().head()).replaceWith();
         var u = (JOperatorSV) rw.varsBoundHere(0).get(0);
 
@@ -84,7 +86,8 @@ public class TestSyntacticalReplaceVisitor {
     @Test
     public void test1() {
         SyntacticalReplaceVisitor srv = new SyntacticalReplaceVisitor(new TermLabelState(), null,
-            null, insts, TacletForTests.createGoal(), null, null);
+            null, Objects.requireNonNull(insts, "set in setUp"), TacletForTests.createGoal(),
+            null, null);
         rw.execPostOrder(srv);
         assertEquals(srv.getTerm(), t_allxpxpx);
     }

@@ -77,7 +77,8 @@ public class EvaluateArgs extends ProgramTransformer {
             Services services, @Nullable ExecutionContext ec) {
 
         final VariableNamer varNamer = services.getVariableNamer();
-        final TypeReference t = new TypeRef(e.getKeYJavaType(services, ec));
+        final TypeReference t = new TypeRef(Objects.requireNonNull(
+            e.getKeYJavaType(services, ec), "no KeYJavaType for expression " + e));
         final ProgramElementName name =
             VariableNamer.parseName(varNamer.getSuggestiveNameProposalForSchemaVariable(e));
         final ProgramVariable pv = KeYJavaASTFactory.localVariable(name, t);
@@ -147,7 +148,8 @@ public class EvaluateArgs extends ProgramTransformer {
             passive ? KeYJavaASTFactory.passiveExpression((Expression) resMR) : resMR;
         if (pe instanceof Assignment<?> a && JavaAstUtils.isCopyAssignment(a)) {
             res[res.length - 1] =
-                KeYJavaASTFactory.assign(a.getExpressionAt(0), (Expression) call);
+                KeYJavaASTFactory.assign(java.util.Objects.requireNonNull(a.getExpressionAt(0)),
+                    (Expression) call);
         } else {
             res[res.length - 1] = call;
         }

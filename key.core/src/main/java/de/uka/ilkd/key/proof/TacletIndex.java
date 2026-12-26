@@ -384,7 +384,7 @@ public abstract class TacletIndex implements RuleIndex<NoPosTacletApp> {
     private ImmutableList<NoPosTacletApp> merge(@Nullable ImmutableList<NoPosTacletApp> first,
             final @Nullable ImmutableList<NoPosTacletApp> second) {
         if (second == null) {
-            return first;
+            return Objects.requireNonNull(first, "merge called with two null lists");
         } else if (first == null) {
             return second;
         } else {

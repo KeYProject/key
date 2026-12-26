@@ -71,7 +71,9 @@ public class AutoCommand extends AbstractCommand {
 
             if (arguments.matches != null || arguments.breakpoint != null) {
                 setupFocussedBreakpointStrategy( //
-                    arguments.matches, arguments.breakpoint, goal, applyStrategy, services);
+                    java.util.Objects.requireNonNull(arguments.matches),
+                    java.util.Objects.requireNonNull(arguments.breakpoint), goal, applyStrategy,
+                    services);
             }
         }
 
@@ -101,18 +103,24 @@ public class AutoCommand extends AbstractCommand {
 
         SetCommand.updateStrategySettings(state(), activeStrategyProperties);
 
-        final Strategy<Goal> originalStrategy = state.getProof().getActiveStrategy();
-        if (arguments.additionalRules != null) {
-            state.getProof().setActiveStrategy(
-                new AdditionalRulesStrategy(originalStrategy, arguments.additionalRules, false));
+        final Strategy<Goal> originalStrategy =
+            java.util.Objects.requireNonNull(state).getProof().getActiveStrategy();
+        final String additionalRules = arguments.additionalRules;
+        if (additionalRules != null) {
+            state().getProof().setActiveStrategy(
+                new AdditionalRulesStrategy(java.util.Objects.requireNonNull(originalStrategy),
+                    additionalRules, false));
         }
-        if (arguments.onlyRules != null) {
-            state.getProof().setActiveStrategy(
-                new AdditionalRulesStrategy(originalStrategy, arguments.onlyRules, true));
+        final String onlyRules = arguments.onlyRules;
+        if (onlyRules != null) {
+            state().getProof().setActiveStrategy(
+                new AdditionalRulesStrategy(java.util.Objects.requireNonNull(originalStrategy),
+                    onlyRules, true));
         }
 
         // Give some feedback
-        applyStrategy.addProverTaskObserver(uiControl);
+        applyStrategy.addProverTaskObserver(
+            Objects.requireNonNull(uiControl, "user interface control is not set"));
 
         // start actual autoprove
         try {
@@ -127,7 +135,8 @@ public class AutoCommand extends AbstractCommand {
             }
             if (result.isError()) {
                 throw new ScriptException("Proof search failed: " + result.getException(),
-                    result.getException());
+                    Objects.requireNonNull(result.getException(),
+                        "proof search exception is missing"));
             }
             if (applyStrategy.hasBeenInterrupted()) {
                 throw new InterruptedException();
@@ -139,7 +148,8 @@ public class AutoCommand extends AbstractCommand {
                     activeStrategyProperties.setProperty(ov.settingName, ov.oldValue);
                 }
             }
-            state.getProof().setActiveStrategy(originalStrategy);
+            state().getProof()
+                    .setActiveStrategy(java.util.Objects.requireNonNull(originalStrategy));
             SetCommand.updateStrategySettings(state(), activeStrategyProperties);
         }
     }
@@ -182,7 +192,8 @@ public class AutoCommand extends AbstractCommand {
             MacroCommand.extractMatchingPio(goal.node().sequent(), maybeMatchesRegEx, services);
 
         final RuleApplicationManager<Goal> realManager = //
-            goal.getRuleAppManager();
+            Objects.requireNonNull(goal.getRuleAppManager(),
+                "goal rule application manager is not set");
         goal.setRuleAppManager(null);
 
         final RuleApplicationManager<Goal> focusManager = //
@@ -190,7 +201,9 @@ public class AutoCommand extends AbstractCommand {
         goal.setRuleAppManager(focusManager);
 
         proverCore.addProverTaskObserver(
-            new AbstractProofControl.FocussedAutoModeTaskListener(services.getProof()));
+            new AbstractProofControl.FocussedAutoModeTaskListener(
+                Objects.requireNonNull(services.getProof(),
+                    "proof is not available from the services")));
     }
 
     @Documentation(category = "Fundamental", value = """

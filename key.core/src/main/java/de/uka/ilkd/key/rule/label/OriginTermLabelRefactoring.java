@@ -96,7 +96,8 @@ public class OriginTermLabelRefactoring implements TermLabelRefactoring {
         for (JTerm sub : term.subs()) {
             subtermOrigins.addAll(collectSubtermOrigins(sub, originsCache));
         }
-        OriginTermLabelFactory factory = services.getTermBuilder().getOriginFactory();
+        OriginTermLabelFactory factory = Objects.requireNonNull(
+            services.getTermBuilder().getOriginFactory(), "the proof installs an origin factory");
         OriginTermLabel newLabel = null;
         if (oldLabel != null) {
             labels.remove(oldLabel);

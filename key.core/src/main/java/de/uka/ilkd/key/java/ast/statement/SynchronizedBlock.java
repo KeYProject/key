@@ -95,7 +95,8 @@ public class SynchronizedBlock extends JavaStatement
     public SynchronizedBlock(ExtList children) {
         super(children);
         expression = children.get(Expression.class);
-        body = children.get(StatementBlock.class);
+        body = Objects.requireNonNull(children.get(StatementBlock.class),
+            "a synchronized block requires a body");
         ProgramPrefixUtil.ProgramPrefixInfo info = ProgramPrefixUtil.computeEssentials(this);
         prefixLength = info.getLength();
         innerMostMethodFrame = info.getInnerMostMethodFrame();

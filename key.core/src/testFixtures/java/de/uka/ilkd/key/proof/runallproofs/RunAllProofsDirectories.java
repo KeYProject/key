@@ -38,6 +38,7 @@ public class RunAllProofsDirectories implements Serializable {
     }
 
     public static void init() throws IOException {
+        Objects.requireNonNull(RUNALLPROOFS_DIR, "runallproofs result directory");
         Files.createDirectories(RUNALLPROOFS_DIR);
     }
 }

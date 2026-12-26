@@ -58,7 +58,8 @@ public class SuccTaclet extends FindTaclet {
 
     @Override
     public JTerm find() {
-        return (JTerm) ((Sequent) find).succedent().getFirst().formula();
+        return (JTerm) ((Sequent) Objects.requireNonNull(find, "succ taclet has no find part"))
+                .succedent().getFirst().formula();
     }
 
     @Override
@@ -75,12 +76,14 @@ public class SuccTaclet extends FindTaclet {
     @Override
     public SuccTaclet setName(String s) {
         final TacletApplPart applPart =
-            new TacletApplPart(assumesSequent(), applicationRestriction(), varsNew(),
-                varsNotFreeIn(),
+            new TacletApplPart(assumesSequent(),
+                Objects.requireNonNull(applicationRestriction(),
+                    "succ taclets require an application restriction"),
+                varsNew(), varsNotFreeIn(),
                 varsNewDependingOn(), getVariableConditions());
         final TacletAttributes attrs = new TacletAttributes(displayName(), trigger);
         return new SuccTaclet(new Name(s), applPart, goalTemplates(), getRuleSets(), attrs,
-            (Sequent) find,
+            Objects.requireNonNull((Sequent) find, "succ taclet has no find part"),
             prefixMap, choices, tacletAnnotations);
     }
 }

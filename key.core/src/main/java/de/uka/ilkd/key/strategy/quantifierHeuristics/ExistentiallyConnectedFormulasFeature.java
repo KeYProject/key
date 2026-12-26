@@ -43,8 +43,8 @@ public class ExistentiallyConnectedFormulasFeature extends BinaryTacletAppFeatur
         final ClausesGraph graph =
             ClausesGraph.create(pos.sequentFormula().formula(), services.getCaches());
 
-        return graph.connected(for0.toTerm(app, pos, goal, mState),
-            for1.toTerm(app, pos, goal, mState));
+        return graph.connected(Objects.requireNonNull(for0.toTerm(app, pos, goal, mState)),
+            Objects.requireNonNull(for1.toTerm(app, pos, goal, mState)));
     }
 
 }

@@ -162,7 +162,7 @@ public final class DefaultTacletSetTranslation
         StringBuilder toStore = new StringBuilder();
         toStore = new StringBuilder("//" + Calendar.getInstance().getTime() + "\n");
 
-        Path modelDir = services.getJavaModel().getModelDir();
+        Path modelDir = Objects.requireNonNull(services.getJavaModel()).getModelDir();
 
         if (modelDir != null) {
             toStore.append("\\javaSource \"").append(IOUtil.safePath(modelDir)).append("\";\n\n");
@@ -199,7 +199,7 @@ public final class DefaultTacletSetTranslation
         int i = 0;
         for (TacletFormula tf : list) {
             toStore.append("//").append(tf.getTaclet().name()).append("\n");
-            toStore.append(convertTerm(tf.getFormula(services)));
+            toStore.append(convertTerm(Objects.requireNonNull(tf.getFormula(services))));
             if (i != list.size() - 1) {
                 toStore.append("\n\n& //and\n\n");
             }

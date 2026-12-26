@@ -84,7 +84,8 @@ class TwoSidedMatching {
     }
 
     private ImmutableSet<Substitution> getAllSubstitutions(Term target, Services services) {
-        ImmutableSet<Substitution> allsubs = match(triggerWithMVs, target, services);
+        ImmutableSet<Substitution> allsubs =
+            match(Objects.requireNonNull(triggerWithMVs), target, services);
         final var op = target.op();
         if (!(op instanceof JModality || op instanceof UpdateApplication)) {
             for (int i = 0; i < target.arity(); i++) {
@@ -158,7 +159,8 @@ class TwoSidedMatching {
         ImmutableMap<QuantifiableVariable, Term> instances = DefaultImmutableMap.nilMap();
         for (final QuantifiableVariable variable : trigger.getUniVariables()) {
             final Term mv = triggerSubstWithMVs.getSubstitutedTerm(variable);
-            final Term instance = instantiation.apply((Metavariable) mv.op());
+            final Term instance =
+                instantiation.apply((Metavariable) Objects.requireNonNull(mv).op());
             if (instance == null || instance.op() instanceof Metavariable) {
                 return DefaultImmutableMap.nilMap();
             }
@@ -183,7 +185,8 @@ class TwoSidedMatching {
             return false;
         }
         if (ifThenElseMetavariables == null) {
-            ifThenElseMetavariables = IfThenElseMetavariable.collectFrom(triggerWithMVs, services);
+            ifThenElseMetavariables = IfThenElseMetavariable.collectFrom(
+                Objects.requireNonNull(triggerWithMVs, "trigger with metavariables"), services);
         }
         if (ifThenElseMetavariables.isEmpty()) {
             return true;

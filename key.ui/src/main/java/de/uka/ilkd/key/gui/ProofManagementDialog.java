@@ -97,13 +97,21 @@ public final class ProofManagementDialog extends JDialog {
                 if (e.getClickCount() != 2) {
                     return;
                 }
+                // the component fields are only nulled in dispose(), which removes the
+                // components from the window so no event can fire afterwards
+                ClassTree currentTree = Objects.requireNonNull(classTree, "class tree");
                 // row is -1 when the user does not click on an entry but on the background
                 int row = classTree.getRowForLocation(e.getX(), e.getY());
                 if (row == -1) {
                     return;
                 }
-                final ClassTree.Entry entry = classTree.getSelectedEntry();
-                if (entry.kjt != null && entry.target != null) {
+                // the double-clicked row (row != -1) is selected, hence an entry exists
+                final ClassTree.Entry entry =
+                    Objects.requireNonNull(currentTree.getSelectedEntry(), "no selected entry");
+                // bind the fields to locals: the refinement would be lost at the service lookup
+                final KeYJavaType kjt = entry.kjt;
+                final IObserverFunction target = entry.target;
+                if (kjt != null && target != null) {
                     final ImmutableSet<Contract> contracts = initConfig.getServices()
                             .getSpecificationRepository().getContracts(entry.kjt, entry.target);
                     final Contract c = contracts.iterator().next();
@@ -128,7 +136,11 @@ public final class ProofManagementDialog extends JDialog {
                     isSelected, cellHasFocus);
 
                 if (result instanceof JLabel label) {
-                    ProofStatus ps = ((ProofWrapper) value).proof.mgt().getStatus();
+                    ProofWrapper wrapper = (ProofWrapper) Objects.requireNonNull(value,
+                        "the proof list has no null entries");
+                    ProofCorrectnessMgt mgt = Objects.requireNonNull(wrapper.proof.mgt(),
+                        "proof has no correctness management");
+                    ProofStatus ps = mgt.getStatus();
                     if (ps.getProofClosed()) {
                         label.setIcon(KEY_CLOSED);
                     } else if (ps.getProofClosedButLemmasLeft()) {

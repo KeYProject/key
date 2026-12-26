@@ -55,25 +55,35 @@ class TypeConverterTest {
     }
 
     private static Expression intVariable() {
-        var intType = environment.getJavaInfo().getKeYJavaType(PrimitiveType.JAVA_INT);
-        return new LocationVariable(new ProgramElementName("i"), intType.getSort());
+        var intType = Objects.requireNonNull(
+            environment.getJavaInfo().getKeYJavaType(PrimitiveType.JAVA_INT), "int type");
+        return new LocationVariable(new ProgramElementName("i"),
+            Objects.requireNonNull(intType.getSort(), "int sort"));
     }
 
     private static Expression variable(String name, PrimitiveType type) {
-        var keyJavaType = environment.getJavaInfo().getKeYJavaType(type);
+        var keyJavaType =
+            Objects.requireNonNull(environment.getJavaInfo().getKeYJavaType(type), "type " + type);
         return new LocationVariable(new ProgramElementName(name), new TypeRef(keyJavaType));
     }
 
     private static Type conditionalType(Expression thenExpr, Expression elseExpr) {
         var conditional = new Conditional(null, null, BooleanLiteral.TRUE, thenExpr, elseExpr);
-        return conditional.getKeYJavaType(environment.getServices(), null).getJavaType();
+        return Objects.requireNonNull(
+            Objects.requireNonNull(
+                conditional.getKeYJavaType(environment.getServices(), null), "conditional type")
+                    .getJavaType(),
+            "Java type of conditional");
     }
 
     private static Type promote(PrimitiveType left, PrimitiveType right) {
         JavaInfo javaInfo = environment.getJavaInfo();
-        return converter
-                .getPromotedType(javaInfo.getKeYJavaType(left), javaInfo.getKeYJavaType(right))
-                .getJavaType();
+        return Objects.requireNonNull(converter
+                .getPromotedType(
+                    Objects.requireNonNull(javaInfo.getKeYJavaType(left), "type " + left),
+                    Objects.requireNonNull(javaInfo.getKeYJavaType(right), "type " + right))
+                .getJavaType(),
+            "promoted type");
     }
 
     @Test

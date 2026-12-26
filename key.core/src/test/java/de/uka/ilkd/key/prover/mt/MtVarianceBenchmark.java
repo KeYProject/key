@@ -124,7 +124,8 @@ public class MtVarianceBenchmark {
         }
         final KeYEnvironment<?> env = KeYEnvironment.load(keyFile);
         try {
-            final Proof proof = env.getLoadedProof();
+            final Proof proof =
+                Objects.requireNonNull(env.getLoadedProof(), "the proof must have been loaded");
             final ProofStarter starter = new ProofStarter(false);
             starter.init(proof);
             if (maxSteps > 0) {

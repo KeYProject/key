@@ -43,7 +43,7 @@ public class TermLabelCondition extends VariableConditionAdapter {
             Services services) {
         assert instMap.getInstantiation(l) instanceof ImmutableList<?>;
         ImmutableList<?> tInsts = (ImmutableList<?>) instMap.getInstantiation(l);
-        boolean hasLabel = hasLabel(tInsts, ln);
+        boolean hasLabel = hasLabel(java.util.Objects.requireNonNull(tInsts), ln);
         return negated != hasLabel;
     }
 

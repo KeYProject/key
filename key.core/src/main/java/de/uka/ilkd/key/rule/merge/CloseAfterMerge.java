@@ -116,8 +116,11 @@ public class CloseAfterMerge implements BuiltInRule {
         ImmutableList<Goal> jpNewGoals = goal.split(generateIsWeakeningGoal ? 2 : 1);
 
         final Goal linkedGoal = jpNewGoals.head();
-        linkedGoal.setBranchLabel(
-            "Merged with node " + closeApp.getCorrespondingMergeNode().parent().serialNr());
+        final Node mergeNode = Objects.requireNonNull(closeApp.getCorrespondingMergeNode(),
+            "complete close-after-merge app carries the merge node");
+        linkedGoal.setBranchLabel("Merged with node "
+            + Objects.requireNonNull(mergeNode.parent(), "merge node is not the proof root")
+                    .serialNr());
         linkedGoal.setLinkedGoal(goal);
 
         // Add a listener to close this node if the associated merge
@@ -158,7 +161,11 @@ public class CloseAfterMerge implements BuiltInRule {
             clearSemisequent(ruleIsWeakeningGoal, true);
             clearSemisequent(ruleIsWeakeningGoal, false);
             ruleIsWeakeningGoal.addFormula(new SequentFormula(isWeakeningForm), false, true);
-            TermLabelManager.refactorGoal(termLabelState, services, ruleApp.posInOccurrence(), this,
+            // Close-after-merge apps are only constructed with the merge position (cf.
+            // MergeRuleUtils.closeMergePartnerGoal); the @Nullable accessor result merely mirrors
+            // the abstract base-class storage, so the position is guarded once here.
+            final PosInOccurrence pio = Objects.requireNonNull(ruleApp.posInOccurrence());
+            TermLabelManager.refactorGoal(termLabelState, services, pio, this,
                 ruleIsWeakeningGoal, null, null);
         }
 
@@ -208,8 +215,14 @@ public class CloseAfterMerge implements BuiltInRule {
             new JFunction(predicateSymbName, JavaDLTheory.FORMULA,
                 ImmutableList.fromList(argSorts));
 
-        final Goal mergedGoal =
-            services.getProof().getOpenGoal(closeApp.getMergeState().getCorrespondingNode());
+        // The weakening goal is only generated for complete close-after-merge apps, whose merge
+        // state always carries a corresponding node with an open goal (see the javadoc above).
+        final Goal mergedGoal = Objects.requireNonNull(
+            Objects.requireNonNull(services.getProof(),
+                "close-after-merge requires an active proof").getOpenGoal(
+                    Objects.requireNonNull(closeApp.getMergeState().getCorrespondingNode(),
+                        "merge state must have a corresponding node")),
+            "the merge node must have an open goal");
 
         isWeakeningGoal.getLocalNamespaces().functions().add(predicateSymb);
         isWeakeningGoal.getLocalNamespaces().add(mergedGoal.getLocalNamespaces());
@@ -270,8 +283,8 @@ public class CloseAfterMerge implements BuiltInRule {
     }
 
     @Override
-    public IBuiltInRuleApp createApp(PosInOccurrence pos, LogicServices services) {
-        return new CloseAfterMergeRuleBuiltInRuleApp(this, pos);
+    public IBuiltInRuleApp createApp(@Nullable PosInOccurrence pos, LogicServices services) {
+        return new CloseAfterMergeRuleBuiltInRuleApp(this, java.util.Objects.requireNonNull(pos));
     }
 
     /**
@@ -295,7 +308,8 @@ public class CloseAfterMerge implements BuiltInRule {
             Node thePartnerNode,
             Node correspondingMergeNode, SymbolicExecutionState mergeNodeState,
             SymbolicExecutionState partnerState, JTerm pc, Set<Name> newNames) {
-        return new CloseAfterMergeRuleBuiltInRuleApp(this, pio, thePartnerNode,
+        return new CloseAfterMergeRuleBuiltInRuleApp(this, java.util.Objects.requireNonNull(pio),
+            thePartnerNode,
             correspondingMergeNode, mergeNodeState, partnerState, pc, newNames);
     }
 

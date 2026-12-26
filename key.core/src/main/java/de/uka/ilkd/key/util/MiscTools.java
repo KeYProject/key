@@ -135,14 +135,16 @@ public final class MiscTools {
             Services services) {
         final List<LocationVariable> result = new ArrayList<>();
 
-        result.add(services.getTypeConverter().getHeapLDT().getHeap());
+        final HeapLDT heapLdt =
+            Objects.requireNonNull(services.getTypeConverter().getHeapLDT(), "heap LDT");
+        result.add(heapLdt.getHeap());
 
         if (isTransaction(modalityKind)) {
             result.add(services.getTypeConverter().getHeapLDT().getSavedHeap());
         }
 
         if (isPermissions(services)) {
-            result.add(services.getTypeConverter().getHeapLDT().getPermissionHeap());
+            result.add(Objects.requireNonNull(heapLdt.getPermissionHeap(), "permission heap"));
         }
         return result;
     }
@@ -246,8 +248,15 @@ public final class MiscTools {
             Predicate<JTerm> isCollected) {
         ImmutableSet<Pair<Sort, IObserverFunction>> result = DefaultImmutableSet.nil();
         if (t.op() instanceof IObserverFunction obs && isCollected.test(t)) {
-            final Sort s = obs.isStatic() ? obs.getContainerType().getSort() : t.sub(1).sort();
-            result = result.add(new Pair<>(s, obs));
+            @Nullable
+            Sort s;
+            if (obs.isStatic()) {
+                s = Objects.requireNonNull(obs.getContainerType(), "container type of " + obs)
+                        .getSort();
+            } else {
+                s = t.sub(1).sort();
+            }
+            result = result.add(new Pair<>(Objects.requireNonNull(s, "sort of " + obs), obs));
         }
         for (JTerm sub : t.subs()) {
             result = result.union(collectObservers(sub, isCollected));
@@ -512,7 +521,8 @@ public final class MiscTools {
      */
     public static @Nullable OneStepSimplifier findOneStepSimplifier(@Nullable Proof proof) {
         if (proof != null && !proof.isDisposed() && proof.getInitConfig() != null) {
-            Profile profile = proof.getInitConfig().getProfile();
+            Profile profile =
+                Objects.requireNonNull(proof.getInitConfig(), "init config").getProfile();
             return findOneStepSimplifier(profile);
         } else {
             return null;
@@ -817,8 +827,8 @@ public final class MiscTools {
         String schemeSpecPart = "";
         Matcher m = URL_PATTERN.matcher(input);
         if (m.matches() && m.groupCount() == 2) {
-            scheme = m.group(1);
-            schemeSpecPart = m.group(2);
+            scheme = Objects.requireNonNull(m.group(1), "URL scheme");
+            schemeSpecPart = Objects.requireNonNull(m.group(2), "URL specification");
         }
         switch (scheme) {
             case "URL" -> {

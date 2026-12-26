@@ -52,8 +52,9 @@ public class For extends LoopStatement implements VariableScope {
     }
 
     public For(ExtList children) {
-        super(children.get(ILoopInit.class), children.get(IGuard.class),
-            children.get(IForUpdates.class), children.get(Statement.class), children);
+        super(children.get(ILoopInit.class), Objects.requireNonNull(children.get(IGuard.class),
+            "For requires a guard"), children.get(IForUpdates.class),
+            Objects.requireNonNull(children.get(Statement.class), "For requires a body"), children);
     }
 
     public For(PositionInfo pi, List<Comment> comments, @Nullable ILoopInit inits,
@@ -87,7 +88,9 @@ public class For extends LoopStatement implements VariableScope {
 
     public ImmutableList<VariableSpecification> getVariablesInScope() {
         if (inits != null) {
-            LoopInitializer li = inits.getInits().get(0);
+            final ImmutableList<LoopInitializer> inits2 =
+                Objects.requireNonNull(inits.getInits(), "for-loop inits are mandatory");
+            LoopInitializer li = inits2.get(0);
             if (li instanceof LocalVariableDeclaration) {
                 return ((LocalVariableDeclaration) li).getVariables();
             }
@@ -97,7 +100,9 @@ public class For extends LoopStatement implements VariableScope {
 
     public @Nullable VariableSpecification getVariableInScope(String name) {
         if (inits != null) {
-            LoopInitializer li = inits.getInits().get(0);
+            final ImmutableList<LoopInitializer> inits2 =
+                Objects.requireNonNull(inits.getInits(), "for-loop inits are mandatory");
+            LoopInitializer li = inits2.get(0);
             if (li instanceof LocalVariableDeclaration) {
                 ImmutableList<VariableSpecification> vars =
                     ((LocalVariableDeclaration) li).getVariables();

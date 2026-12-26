@@ -425,7 +425,8 @@ public class TestTriggersSet {
         // loaded problem are used.
         final Services services = HelperClassForTests.createServices();
         final TermBuilder tb = services.getTermBuilder();
-        final HeapLDT heapLDT = services.getTypeConverter().getHeapLDT();
+        final HeapLDT heapLDT = Objects.requireNonNull(services.getTypeConverter().getHeapLDT(),
+            "the JavaDL heap theory must be registered");
         final Sort intSort = services.getTypeConverter().getIntegerLDT().targetSort();
         final Sort seqSort = services.getTypeConverter().getSeqLDT().targetSort();
         final Sort intArray = ArraySort.getArraySort(intSort, services.getJavaInfo().objectSort(),
@@ -462,7 +463,8 @@ public class TestTriggersSet {
         // no theory-provided trigger is derived.
         final Services services = proof.getServices();
         final TermBuilder tb = services.getTermBuilder();
-        final HeapLDT heapLDT = services.getTypeConverter().getHeapLDT();
+        final HeapLDT heapLDT = Objects.requireNonNull(services.getTypeConverter().getHeapLDT(),
+            "the JavaDL heap theory must be registered");
         final Sort intSort = services.getTypeConverter().getIntegerLDT().targetSort();
         final Sort seqSort = services.getTypeConverter().getSeqLDT().targetSort();
         final JTerm o = tb.func(

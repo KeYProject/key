@@ -59,8 +59,11 @@ public final class IntroAtPreDefsOp extends AbstractTermTransformer {
         final ProgramElement pe = target.javaBlock().program();
         assert pe != null;
 
-        final MethodFrame frame = JavaTools.getInnermostMethodFrame(pe, services);
+        final MethodFrame frame = Objects.requireNonNull(
+            JavaTools.getInnermostMethodFrame(pe, services), "no method frame for " + pe);
 
+        final HeapLDT heapLDT = Objects.requireNonNull(services.getTypeConverter().getHeapLDT(),
+            "no heap LDT");
         final PrestateVariablesUpdater updater = new PrestateVariablesUpdater(frame, services, tb);
         updater.addNeededHeaps(services.getTypeConverter().getHeapLDT().getAllHeaps().toList());
         updater.start();
@@ -81,6 +84,8 @@ public final class IntroAtPreDefsOp extends AbstractTermTransformer {
     public void updateBlockAndLoopContracts(final ImmutableSet<? extends JavaStatement> statements,
             Map<LocationVariable, LocationVariable> atPreVars,
             Map<LocationVariable, LocationVariable> atPreHeapVars, Services services) {
+        final HeapLDT heapLDT = Objects.requireNonNull(services.getTypeConverter().getHeapLDT(),
+            "no heap LDT");
         for (JavaStatement statement : statements) {
             ImmutableSet<AuxiliaryContract> contracts = DefaultImmutableSet.nil();
 
@@ -148,7 +153,8 @@ public final class IntroAtPreDefsOp extends AbstractTermTransformer {
             super(frame, services);
             this.frame = frame;
             selfTerm = MiscTools.getSelfTerm(frame, services);
-            this.methodName = frame.getProgramMethod().getName();
+            this.methodName = Objects.requireNonNull(frame.getProgramMethod(),
+                "no program method in " + frame).getName();
             this.tb = tb;
             this.atPreUpdate = tb.skip();
         }
@@ -221,9 +227,11 @@ public final class IntroAtPreDefsOp extends AbstractTermTransformer {
                 new LinkedHashMap<>();
             Map<LocationVariable, JTerm> newInvariants = new LinkedHashMap<>();
             Map<LocationVariable, JTerm> newFreeInvariants = new LinkedHashMap<>();
-            for (LocationVariable heap : services.getTypeConverter().getHeapLDT().getAllHeaps()) {
-                final JTerm term = spec.getInternalModifiable().getOrDefault(
-                    services.getTypeConverter().getHeapLDT().getHeap(), tb.allLocs());
+            final HeapLDT heapLDT = Objects.requireNonNull(
+                services.getTypeConverter().getHeapLDT(), "no heap LDT");
+            for (LocationVariable heap : heapLDT.getAllHeaps()) {
+                final JTerm term = spec.getInternalModifiable().getOrDefault(heapLDT.getHeap(),
+                    tb.allLocs());
                 final JTerm freeTerm = spec.getInternalFreeModifiable().getOrDefault(
                     services.getTypeConverter().getHeapLDT().getHeap(), tb.strictlyNothing());
                 if (heap != services.getTypeConverter().getHeapLDT().getSavedHeap()
@@ -261,10 +269,13 @@ public final class IntroAtPreDefsOp extends AbstractTermTransformer {
             final LoopStatement loop = spec.getLoop();
             ImmutableList<JTerm> newLocalIns = tb.var(MiscTools.getLocalIns(loop, services));
             ImmutableList<JTerm> newLocalOuts = tb.var(MiscTools.getLocalOuts(loop, services));
-            final LoopSpecification newInv = spec.create(loop, frame.getProgramMethod(),
-                frame.getProgramMethod().getContainerType(), newInvariants, newFreeInvariants,
-                newModifiables, newFreeModifiables, newInfFlowSpecs, newVariant, self, newLocalIns,
-                newLocalOuts, atPres);
+            final IProgramMethod method = Objects.requireNonNull(frame.getProgramMethod(),
+                "no program method in " + frame);
+            final LoopSpecification newInv = spec.create(loop, method,
+                Objects.requireNonNull(method.getContainerType(),
+                    "no container type for " + method),
+                newInvariants, newFreeInvariants, newModifiables, newFreeModifiables,
+                newInfFlowSpecs, newVariant, self, newLocalIns, newLocalOuts, atPres);
             services.getSpecificationRepository().addLoopInvariant(newInv);
         }
 
@@ -277,7 +288,9 @@ public final class IntroAtPreDefsOp extends AbstractTermTransformer {
                     continue;
                 }
                 final LocationVariable l = tb.locationVariable(var.name() + "Before_" + methodName,
-                    var.getTypeReference(), true);
+                    Objects.requireNonNull(var.getTypeReference(),
+                        "no type reference for " + var),
+                    true);
                 services.getNamespaces().programVariables().addSafely(l);
 
                 final JTerm u = tb.elementary(l, tb.var(var));
@@ -317,7 +330,8 @@ public final class IntroAtPreDefsOp extends AbstractTermTransformer {
             Map<LocationVariable, LocationVariable> nonHeapVars = new LinkedHashMap<>(atPreVars);
             atPreHeapVars.forEach((key, val) -> nonHeapVars.remove(key));
             // why does the saved heap get removed here?
-            atPreHeapVars.remove(services.getTypeConverter().getHeapLDT().getSavedHeap());
+            atPreHeapVars.remove(Objects.requireNonNull(
+                services.getTypeConverter().getHeapLDT(), "no heap LDT").getSavedHeap());
 
             updateAuxiliaryContract(contract, statement, variables, nonHeapVars, atPreHeapVars,
                 services);
@@ -339,7 +353,10 @@ public final class IntroAtPreDefsOp extends AbstractTermTransformer {
         final Map<LocationVariable, JTerm> newModifiableClauses = new LinkedHashMap<>();
         final Map<LocationVariable, JTerm> newFreeModifiableClauses = new LinkedHashMap<>();
 
-        for (LocationVariable heap : services.getTypeConverter().getHeapLDT().getAllHeaps()) {
+        final HeapLDT heapLDT = Objects.requireNonNull(services.getTypeConverter().getHeapLDT(),
+            "no heap LDT");
+
+        for (LocationVariable heap : heapLDT.getAllHeaps()) {
             // why does the saved heap just get ignored here?
             if (heap.name().equals(HeapLDT.SAVED_HEAP_NAME)) {
                 continue;

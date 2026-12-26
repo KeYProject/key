@@ -90,7 +90,7 @@ public final class Debug {
             if (iterable == null) {
                 fail("Null pointer: " + message);
             }
-            for (Object object : iterable) {
+            for (Object object : Objects.requireNonNull(iterable, message)) {
                 if (object == null) {
                     fail("Null element in collection:" + message);
                 }

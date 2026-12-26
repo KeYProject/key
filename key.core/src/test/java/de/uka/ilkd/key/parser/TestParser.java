@@ -101,8 +101,10 @@ public class TestParser {
         var problemLoaderException = assertThrows(ProblemLoaderException.class, () -> {
             KeYEnvironment.load(file, null, null, null);
         });
-        var error = (HasLocation) problemLoaderException.getCause();
-        var location = error.getLocation();
+        var error = Objects
+                .requireNonNull((HasLocation) problemLoaderException.getCause(),
+                    "the exception has a cause");
+        var location = Objects.requireNonNull(error.getLocation(), "the error has a location");
         assertEquals(4, location.getPosition().line());
         assertEquals(9, location.getPosition().column());
         assertEquals(file.toUri(), location.getFileUri());

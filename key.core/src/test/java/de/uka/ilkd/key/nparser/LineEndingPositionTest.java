@@ -44,8 +44,8 @@ public class LineEndingPositionTest {
             fail("expected the Java block to fail loading: " + content);
             throw new IllegalStateException("unreachable");
         } catch (Throwable t) {
-            Location loc = ExceptionTools.getLocation(t);
-            assertNotNull(loc, "a location is expected for: " + content);
+            Location loc = Objects.requireNonNull(ExceptionTools.getLocation(t),
+                "a location is expected for: " + content);
             return loc.getPosition();
         } finally {
             Files.deleteIfExists(f);

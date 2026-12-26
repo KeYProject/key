@@ -61,9 +61,12 @@ public class TestTacletIndex {
         assertTrue(Files.exists(tacletFile), "File '" + tacletFile + "' does not exist.");
         TacletForTests.parse(tacletFile);
 
-        h1 = TacletForTests.getHeuristics().lookup(new Name("h1"));
-        h2 = TacletForTests.getHeuristics().lookup(new Name("h2"));
-        h3 = TacletForTests.getHeuristics().lookup(new Name("h3"));
+        h1 = Objects.requireNonNull(TacletForTests.getHeuristics().lookup(new Name("h1")),
+            "heuristic h1 must be declared in the parsed taclet file");
+        h2 = Objects.requireNonNull(TacletForTests.getHeuristics().lookup(new Name("h2")),
+            "heuristic h2 must be declared in the parsed taclet file");
+        h3 = Objects.requireNonNull(TacletForTests.getHeuristics().lookup(new Name("h3")),
+            "heuristic h3 must be declared in the parsed taclet file");
 
         ruleRewriteNonH1H2 =
             NoPosTacletApp.createNoPosTacletApp(taclet("rewrite_noninteractive_h1_h2"));

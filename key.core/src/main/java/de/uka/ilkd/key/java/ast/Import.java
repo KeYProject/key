@@ -42,7 +42,8 @@ public class Import extends JavaNonTerminalProgramElement
      */
     public Import(ExtList children, boolean isMultiImport) {
         super(children);
-        reference = children.get(TypeReferenceInfix.class);
+        reference = Objects.requireNonNull(children.get(TypeReferenceInfix.class),
+            "an import requires a reference");
         this.isMultiImport = isMultiImport;
     }
 

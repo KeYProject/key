@@ -120,7 +120,8 @@ public class WhileInvariantTransformation extends WhileLoopTransformation {
             if (runMode == CHECK) {
                 needInnerLabel = true;
             } else {
-                ExtList changeList = stack.peek();
+                ExtList changeList =
+                    Objects.requireNonNull(stack.peek(), "the transformation stack");
                 if (!changeList.isEmpty() && changeList.getFirst() == CHANGED) {
                     changeList.removeFirst();
                 }
@@ -131,7 +132,8 @@ public class WhileInvariantTransformation extends WhileLoopTransformation {
                     // Keep the PositionInfo because it is required for symbolic
                     // execution tree extraction and this assignment is the only
                     // unique representation of the replaced return
-                    Statement assignExpr = KeYJavaASTFactory.assign(returnExpr, x.getExpression(),
+                    Statement assignExpr = KeYJavaASTFactory.assign(returnExpr,
+                        Objects.requireNonNull(x.getExpression(), "no return expression in " + x),
                         x.getPositionInfo());
 
                     // changed order of statements to fix #991 (MT-1579)
@@ -141,8 +143,10 @@ public class WhileInvariantTransformation extends WhileLoopTransformation {
                 // execution tree extraction and there is no other unique
                 // representation of the replaced return
                 {
-                    stmnts = KeYJavaASTFactory.block(assignFlag, KeYJavaASTFactory
-                            .breakStatement(breakInnerLabel.getLabel(), x.getPositionInfo()));
+                    stmnts = KeYJavaASTFactory.block(assignFlag,
+                        KeYJavaASTFactory.breakStatement(Objects.requireNonNull(
+                            breakInnerLabel.getLabel(), "no label in " + breakInnerLabel),
+                            x.getPositionInfo()));
                 }
                 addChild(stmnts);
                 changed();
@@ -164,8 +168,10 @@ public class WhileInvariantTransformation extends WhileLoopTransformation {
                 // Keep the PositionInfo because it is required for symbolic
                 // execution tree extraction and there is no other unique
                 // representation of the replaced continue
-                addChild(KeYJavaASTFactory.block(assign, KeYJavaASTFactory
-                        .breakStatement(breakInnerLabel.getLabel(), x.getPositionInfo())));
+                addChild(KeYJavaASTFactory.block(assign,
+                    KeYJavaASTFactory.breakStatement(Objects.requireNonNull(
+                        breakInnerLabel.getLabel(), "no label in " + breakInnerLabel),
+                        x.getPositionInfo())));
                 changed();
             }
         } else {
@@ -190,7 +196,9 @@ public class WhileInvariantTransformation extends WhileLoopTransformation {
                         // symbolic execution tree extraction and this
                         // assignment is the only unique representation of the
                         // replaced break
-                        Statement assign = KeYJavaASTFactory.assign(b.getProgramVariable(),
+                        Statement assign = KeYJavaASTFactory.assign(
+                            Objects.requireNonNull(b.getProgramVariable(),
+                                "no flag variable for " + b),
                             BooleanLiteral.TRUE, x.getPositionInfo());
                         replaced = true;
                         addChild(KeYJavaASTFactory.block(assignFlag, assign, breakInnerLabel));
@@ -218,10 +226,13 @@ public class WhileInvariantTransformation extends WhileLoopTransformation {
             @SuppressWarnings("unused")
             Expression guard = ((Guard) changeList.removeFirst()).getExpression();
             Statement body = (Statement) (changeList.isEmpty() ? null : changeList.removeFirst());
-            body = KeYJavaASTFactory.ifThen(x.getGuardExpression(), body);
+            body = KeYJavaASTFactory.ifThen(
+                Objects.requireNonNull(x.getGuardExpression(), "no guard expression in " + x),
+                Objects.requireNonNull(body, "no loop body in " + x));
             if (breakInnerLabel != null) {
                 // an unlabeled continue needs to be handled with (replaced)
-                body = KeYJavaASTFactory.labeledStatement(breakInnerLabel.getLabel(), body,
+                body = KeYJavaASTFactory.labeledStatement(Objects.requireNonNull(
+                    breakInnerLabel.getLabel(), "no label in " + breakInnerLabel), body,
                     PositionInfo.UNDEFINED);
             }
             StatementBlock block = KeYJavaASTFactory.block(body);
@@ -229,7 +240,8 @@ public class WhileInvariantTransformation extends WhileLoopTransformation {
             if (breakOuterLabel != null) {
                 // an unlabeled break occurs in the
                 // while loop therefore we need a labeled statement
-                newBody = KeYJavaASTFactory.labeledStatement(breakOuterLabel.getLabel(), block,
+                newBody = KeYJavaASTFactory.labeledStatement(Objects.requireNonNull(
+                    breakOuterLabel.getLabel(), "no label in " + breakOuterLabel), block,
                     PositionInfo.UNDEFINED);
 
             }
@@ -237,10 +249,10 @@ public class WhileInvariantTransformation extends WhileLoopTransformation {
             Statement[] catchStatements = { KeYJavaASTFactory.assign(exc, BooleanLiteral.TRUE),
                 KeYJavaASTFactory.assign(thrownExc, excParam) };
 
-            Catch ctch =
-                KeYJavaASTFactory.catchClause(KeYJavaASTFactory.parameterDeclaration(
-                    new TypeRef(javaInfo.getKeYJavaType("java.lang.Throwable")), excParam),
-                    catchStatements);
+            Catch ctch = KeYJavaASTFactory.catchClause(KeYJavaASTFactory.parameterDeclaration(
+                new TypeRef(Objects.requireNonNull(
+                    javaInfo.getKeYJavaType("java.lang.Throwable"), "no Throwable type")),
+                excParam), catchStatements);
 
             Branch[] branch = { ctch };
             Statement res = KeYJavaASTFactory.tryBlock(newBody, branch);
@@ -252,7 +264,8 @@ public class WhileInvariantTransformation extends WhileLoopTransformation {
                 Expression guard = ((Guard) changeList.removeFirst()).getExpression();
                 Statement body =
                     (Statement) (changeList.isEmpty() ? null : changeList.removeFirst());
-                While newLoop = KeYJavaASTFactory.whileLoop(guard, body, x.getPositionInfo());
+                While newLoop = KeYJavaASTFactory.whileLoop(guard,
+                    Objects.requireNonNull(body, "no loop body in " + x), x.getPositionInfo());
                 services.getSpecificationRepository().copyLoopInvariant(x, newLoop);
                 addChild(newLoop);
                 changed();
@@ -294,7 +307,9 @@ public class WhileInvariantTransformation extends WhileLoopTransformation {
 
             // label statement if there are returns / continue / breaks
             if (breakOuterLabel != null) {
-                body = KeYJavaASTFactory.labeledStatement(breakOuterLabel.getLabel(), body,
+                body = KeYJavaASTFactory.labeledStatement(Objects.requireNonNull(
+                    breakOuterLabel.getLabel(), "no label in " + breakOuterLabel),
+                    Objects.requireNonNull(body, "no loop body in " + x),
                     PositionInfo.UNDEFINED);
 
             }
@@ -302,12 +317,13 @@ public class WhileInvariantTransformation extends WhileLoopTransformation {
             Statement[] catchStatements = { KeYJavaASTFactory.assign(exc, BooleanLiteral.TRUE),
                 KeYJavaASTFactory.assign(thrownExc, excParam) };
 
-            Catch ctch =
-                KeYJavaASTFactory.catchClause(KeYJavaASTFactory.parameterDeclaration(
-                    new TypeRef(javaInfo.getKeYJavaType("java.lang.Throwable")), excParam),
-                    catchStatements);
+            Catch ctch = KeYJavaASTFactory.catchClause(KeYJavaASTFactory.parameterDeclaration(
+                new TypeRef(Objects.requireNonNull(
+                    javaInfo.getKeYJavaType("java.lang.Throwable"), "no Throwable type")),
+                excParam), catchStatements);
 
-            addChild(KeYJavaASTFactory.tryBlock(body, ctch));
+            addChild(KeYJavaASTFactory.tryBlock(
+                Objects.requireNonNull(body, "no loop body"), ctch));
             changed();
         } else {
             super.performActionOnEnhancedFor(x);

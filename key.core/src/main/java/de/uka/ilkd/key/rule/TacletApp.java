@@ -142,8 +142,10 @@ public abstract class TacletApp implements ITacletApp {
         LinkedHashSet<QuantifiableVariable> instanceSet = new LinkedHashSet<>();
 
         for (final var prefixSchemaVar : pre.prefix()) {
-            instanceSet.add(
-                (LogicVariable) instantiations.<Term>getInstantiation(prefixSchemaVar).op());
+            instanceSet.add((LogicVariable) Objects
+                    .requireNonNull(instantiations.<Term>getInstantiation(prefixSchemaVar),
+                        "prefix schema variable is not instantiated")
+                    .op());
         }
         return instanceSet;
     }
@@ -273,7 +275,9 @@ public abstract class TacletApp implements ITacletApp {
             LogicVariable x,
             SVInstantiations insts) {
         for (int i = 0; i < boundVars.size(); i++) {
-            JTerm instance = (JTerm) insts.getInstantiation((SchemaVariable) boundVars.get(i));
+            JTerm instance = (JTerm) Objects.requireNonNull(
+                insts.getInstantiation((SchemaVariable) boundVars.get(i)),
+                "bound schema variable is not instantiated");
             if (instance.op() == x) {
                 return true;
             }
@@ -290,11 +294,13 @@ public abstract class TacletApp implements ITacletApp {
             org.key_project.prover.rules.Taclet taclet, SVInstantiations insts,
             SchemaVariable varSV,
             Services services) {
-        final Term instantiation = insts.getInstantiation(varSV);
+        final Term instantiation = Objects.requireNonNull(insts.getInstantiation(varSV),
+            "bound schema variable varSV is not instantiated");
         final LogicVariable newVariable = new LogicVariable(
             new Name(instantiation.op().name() + "0"), instantiation.sort());
         // __CHANGE__ How to name the new variable? TODO
-        JTerm term = getTermBelowQuantifier(taclet, varSV);
+        JTerm term = Objects.requireNonNull(getTermBelowQuantifier(taclet, varSV),
+            "no term below the unique quantifier of the bound schema variable");
         JTerm newVariableTerm = services.getTermBuilder().var(newVariable);
         return replaceInstantiation(insts, term, varSV, newVariableTerm, services);
     }
@@ -307,12 +313,17 @@ public abstract class TacletApp implements ITacletApp {
             SVInstantiations insts, JTerm t, SchemaVariable u, JTerm y, Services services) {
 
         var result = (de.uka.ilkd.key.rule.inst.SVInstantiations) insts;
-        final LogicVariable x = (LogicVariable) ((Term) insts.getInstantiation(u)).op();
+        final LogicVariable x = (LogicVariable) Objects
+                .requireNonNull((Term) insts.getInstantiation(u),
+                    "bound schema variable u is not instantiated")
+                .op();
         if (t.op() instanceof SchemaVariable sv) {
             if (!(sv instanceof VariableSV)) {
                 final ClashFreeSubst cfSubst = new ClashFreeSubst(x, y, services.getTermBuilder());
-                result =
-                    result.replace(sv, cfSubst.apply(insts.getInstantiation(sv)), services);
+                result = result.replace(sv,
+                    cfSubst.apply(Objects.requireNonNull(insts.getInstantiation(sv),
+                        "bound schema variable sv is not instantiated")),
+                    services);
             }
         } else {
             for (int i = 0; i < t.arity(); i++) {
@@ -345,7 +356,9 @@ public abstract class TacletApp implements ITacletApp {
     public boolean isExecutable() {
         // bugfix #1336, see bugtracker
         if (taclet instanceof RewriteTaclet rwTaclet) {
-            var newConditions = rwTaclet.checkPrefix(posInOccurrence(),
+            var newConditions = rwTaclet.checkPrefix(
+                Objects.requireNonNull(posInOccurrence(),
+                    "rewrite taclet application requires a position"),
                 MatchConditions.EMPTY_MATCHCONDITIONS);
             if (newConditions == null) {
                 return false;
@@ -444,7 +457,8 @@ public abstract class TacletApp implements ITacletApp {
         }
 
         final var newMC =
-            taclet.getMatcher().matchSV(sv, term, matchConditions(), services);
+            Objects.requireNonNull(taclet.getMatcher(), "taclet has no initialized matcher")
+                    .matchSV(sv, term, matchConditions(), services);
 
         if (newMC == null) {
             throw new IllegalInstantiationException(
@@ -504,8 +518,9 @@ public abstract class TacletApp implements ITacletApp {
             return null;
 
         if (app != this) {
-            final var appMC =
-                app.taclet().getMatcher().checkConditions(app.matchConditions(), services);
+            final var appMC = Objects
+                    .requireNonNull(app.taclet().getMatcher(), "taclet has no initialized matcher")
+                    .checkConditions(app.matchConditions(), services);
             if (appMC == null) {
                 return null;
             }
@@ -524,12 +539,14 @@ public abstract class TacletApp implements ITacletApp {
             return null;
 
         if (app != this) {
-            final var appMC =
-                app.taclet().getMatcher().checkConditions(app.matchConditions(), services);
+            final var appMC = Objects
+                    .requireNonNull(app.taclet().getMatcher(), "taclet has no initialized matcher")
+                    .checkConditions(app.matchConditions(), services);
             if (appMC == null) {
                 return null;
             } else {
-                app = app.setMatchConditions(appMC, services);
+                app = Objects.requireNonNull(app.setMatchConditions(appMC, services),
+                    "setMatchConditions must not return null for a matching application");
             }
         }
 
@@ -555,24 +572,36 @@ public abstract class TacletApp implements ITacletApp {
             }
 
             if (operatorSv.sort() == ProgramSVSort.VARIABLE) {
-                String proposal =
+                String proposal = Objects.requireNonNull(
                     varNamer.getSuggestiveNameProposalForProgramVariable(operatorSv, this,
-                        services, proposals);
-                ProgramElement pe =
-                    app.getProgramElement(proposal, (ProgramSV) operatorSv, services);
-                app = app.addCheckedInstantiation(operatorSv, pe, services, true);
+                        services, proposals),
+                    "no suggestive name proposal for " + operatorSv);
+                ProgramElement pe = Objects
+                        .requireNonNull(app, "taclet app must not be null during instantiation")
+                        .getProgramElement(proposal, (ProgramSV) operatorSv, services);
+                app = Objects
+                        .requireNonNull(app, "taclet app must not be null during instantiation")
+                        .addCheckedInstantiation(operatorSv,
+                            Objects.requireNonNull(pe, "no program element proposed"), services,
+                            true);
                 proposals = proposals.append(proposal);
             } else if (operatorSv.sort() == ProgramSVSort.LABEL) {
                 boolean nameclash;
                 do {
-                    String proposal =
-                        VariableNameProposer.DEFAULT.getProposal(this, operatorSv, services,
-                            null, proposals);
-                    ProgramElement pe =
-                        app.getProgramElement(proposal, (ProgramSV) operatorSv, services);
+                    String proposal = Objects.requireNonNull(
+                        defaultNameProposal(this, operatorSv, services, proposals),
+                        "no name proposal for " + operatorSv);
+                    ProgramElement pe = Objects
+                            .requireNonNull(app, "taclet app must not be null during instantiation")
+                            .getProgramElement(proposal, (ProgramSV) operatorSv, services);
                     proposals = proposals.prepend(proposal);
                     try {
-                        app = app.addCheckedInstantiation(operatorSv, pe, services, true);
+                        app = Objects
+                                .requireNonNull(app,
+                                    "taclet app must not be null during instantiation")
+                                .addCheckedInstantiation(operatorSv,
+                                    Objects.requireNonNull(pe, "no program element proposed"),
+                                    services, true);
                     } catch (IllegalInstantiationException iie) {
                         // name clash
                         nameclash = true;
@@ -602,9 +631,9 @@ public abstract class TacletApp implements ITacletApp {
                 String proposal;
                 Collection<String> conflictNames = collectClashNames(operatorSv, services);
                 do {
-                    proposal =
-                        VariableNameProposer.DEFAULT.getProposal(this, operatorSv, services, null,
-                            proposals);
+                    proposal = Objects.requireNonNull(
+                        defaultNameProposal(this, operatorSv, services, proposals),
+                        "no name proposal for " + operatorSv);
                     proposals = proposals.prepend(proposal);
                 } while (conflictNames.contains(proposal));
 
@@ -723,7 +752,8 @@ public abstract class TacletApp implements ITacletApp {
         for (final var pair : insts.getInstantiationMap()) {
             final var sv = pair.key();
             if (sv instanceof SkolemTermSV skolemSV) {
-                final JTerm inst = insts.getInstantiation(skolemSV);
+                final JTerm inst = Objects.requireNonNull(insts.getInstantiation(skolemSV),
+                    "skolem schema variable is not instantiated");
 
                 // skolem constant might already be registered in
                 // case it is used in the \addrules() section of a rule
@@ -777,10 +807,15 @@ public abstract class TacletApp implements ITacletApp {
         ImmutableList<String> proposals = ImmutableList.nil();
         for (final SchemaVariable sv : uninstantiatedVars()) {
             if (sv instanceof SkolemTermSV skolemSV) {
-                final String proposal = VariableNameProposer.DEFAULT.getProposal(app, skolemSV,
-                    goal.getOverlayServices(), null, proposals);
+                final String proposal = Objects.requireNonNull(
+                    defaultNameProposal(Objects.requireNonNull(app,
+                        "taclet app must not be null while creating skolem constants"), skolemSV,
+                        goal.getOverlayServices(), proposals),
+                    "no skolem name proposal for " + skolemSV);
                 proposals = proposals.append(proposal);
-                app = app.createSkolemConstant(proposal, skolemSV, true, goal);
+                app = Objects.requireNonNull(app,
+                    "taclet app must not be null while creating skolem constants")
+                        .createSkolemConstant(proposal, skolemSV, true, goal);
             }
         }
         return app;
@@ -825,7 +860,9 @@ public abstract class TacletApp implements ITacletApp {
     public @Nullable TacletApp addCheckedInstantiation(SchemaVariable sv, ProgramElement pe,
             Services services, boolean interesting) {
 
-        final var cond = taclet().getMatcher().matchSV(sv, pe, matchConditions, services);
+        final var cond =
+            Objects.requireNonNull(taclet().getMatcher(), "taclet has no initialized matcher")
+                    .matchSV(sv, pe, matchConditions, services);
 
         if (cond == null) {
             throw new IllegalInstantiationException(
@@ -901,7 +938,8 @@ public abstract class TacletApp implements ITacletApp {
                     + "or the if formulas have already been instantiated";
 
         MatchResultInfo mc =
-            taclet().getMatcher().matchAssumes(p_list, matchConditions, p_services);
+            Objects.requireNonNull(taclet().getMatcher(), "taclet has no initialized matcher")
+                    .matchAssumes(p_list, matchConditions, p_services);
 
         return mc == null ? null : setAllInstantiations(mc, p_list, p_services);
     }
@@ -978,8 +1016,8 @@ public abstract class TacletApp implements ITacletApp {
 
         // Match the current formula
         AssumesMatchResult mr =
-            taclet().getMatcher().matchAssumes(instSucc, ruleSuccTail.head().formula(),
-                matchCond, services);
+            Objects.requireNonNull(taclet().getMatcher(), "taclet has no initialized matcher")
+                    .matchAssumes(instSucc, ruleSuccTail.head().formula(), matchCond, services);
 
         // For each matching formula call the method again to match
         // the remaining terms
@@ -1086,8 +1124,11 @@ public abstract class TacletApp implements ITacletApp {
         TacletApp result = this;
         var varSV = varSVNameConflict();
         while (varSV != null) {
-            result = setInstantiation(
-                replaceInstantiation(taclet, result.instantiations(), varSV, services), services);
+            result = Objects.requireNonNull(
+                setInstantiation(
+                    replaceInstantiation(taclet, result.instantiations(), varSV, services),
+                    services),
+                "setInstantiation must not return null while resolving name conflicts");
             varSV = result.varSVNameConflict();
         }
         return result;
@@ -1104,10 +1145,11 @@ public abstract class TacletApp implements ITacletApp {
      * @param var_ns the old variable namespace
      * @return the new created variable namespace
      */
-    public Namespace<@NonNull QuantifiableVariable> extendVarNamespaceForSV(
-            Namespace<@NonNull QuantifiableVariable> var_ns, SchemaVariable sv) {
-        Namespace<@NonNull QuantifiableVariable> ns = new Namespace<>(var_ns);
-        TacletPrefix tacletPrefix = (TacletPrefix) taclet().getPrefix(sv);
+    public Namespace<QuantifiableVariable> extendVarNamespaceForSV(
+            Namespace<QuantifiableVariable> var_ns, SchemaVariable sv) {
+        Namespace<QuantifiableVariable> ns = new Namespace<>(var_ns);
+        final TacletPrefix tacletPrefix = (TacletPrefix) Objects.requireNonNull(
+            taclet().getPrefix(sv), "taclet has no prefix for schema variable " + sv);
         for (final var schemaVariable : tacletPrefix.prefix()) {
             if (instantiations().getInstantiation(schemaVariable) instanceof JTerm term &&
                     term.op() instanceof LogicVariable lv) {
@@ -1138,7 +1180,8 @@ public abstract class TacletApp implements ITacletApp {
         final var instantiations = matchConditions.getInstantiations();
         for (var pair : instantiations.getInstantiationMap()) {
             if (pair.key() instanceof SkolemTermSV skolemSV) {
-                JTerm inst = instantiations.getInstantiation(skolemSV);
+                final JTerm inst = Objects.requireNonNull(instantiations.getInstantiation(skolemSV),
+                    "skolem schema variable is not instantiated");
                 Operator op = inst.op();
                 assert op instanceof Function
                         : "At this point the skolem instantiation is expected to "
@@ -1160,7 +1203,8 @@ public abstract class TacletApp implements ITacletApp {
     public @Nullable SchemaVariable varSVNameConflict() {
         for (final SchemaVariable sv : uninstantiatedVars()) {
             if (sv instanceof TermSV || sv instanceof FormulaSV) {
-                TacletPrefix prefix = (TacletPrefix) taclet().getPrefix(sv);
+                final TacletPrefix prefix = (TacletPrefix) Objects.requireNonNull(
+                    taclet().getPrefix(sv), "taclet has no prefix for schema variable " + sv);
                 HashSet<Name> names = new LinkedHashSet<>();
                 if (prefix.context()) {
                     for (QuantifiableVariable quantifiableVariable : contextVars(sv)) {
@@ -1226,16 +1270,21 @@ public abstract class TacletApp implements ITacletApp {
                         if (peerInst instanceof JTerm peerTerm) {
                             peerInstExpr = tc.convertToProgramElement(peerTerm);
                         } else {
-                            peerInstExpr = (Expression) peerInst;
+                            peerInstExpr = (Expression) Objects.requireNonNull(peerInst,
+                                "peer schema variable is not instantiated");
                         }
                         typeRef = new TypeRef(tc.getKeYJavaType(peerInstExpr,
-                            instantiations().getContextInstantiation().activeStatementContext()));
+                            Objects.requireNonNull(instantiations().getContextInstantiation(),
+                                "no context instantiation").activeStatementContext()));
                     }
                 } else {
-                    typeRef = new TypeRef((KeYJavaType) o);
+                    typeRef = new TypeRef(
+                        Objects.requireNonNull((KeYJavaType) o,
+                            "no type defining object for " + sv));
                 }
                 assert typeRef != null : "could not find TypeReference for: " + o;
-                return new LocationVariable(VariableNamer.parseName(instantiation), typeRef);
+                return new LocationVariable(VariableNamer.parseName(instantiation),
+                    Objects.requireNonNull(typeRef, "could not find TypeReference for: " + o));
             }
         }
         return null;
@@ -1265,7 +1314,8 @@ public abstract class TacletApp implements ITacletApp {
                 continue;
             }
 
-            final var prefix = taclet.getPrefix(sv);
+            final var prefix = Objects.requireNonNull(taclet.getPrefix(sv),
+                "taclet has no prefix for schema variable " + sv);
 
             if (pos == null && prefix.context()) {
                 continue;
@@ -1273,7 +1323,8 @@ public abstract class TacletApp implements ITacletApp {
 
             final Set<QuantifiableVariable> boundVarSet =
                 boundAtOccurrenceSet((TacletPrefix) prefix, instantiations, pos);
-            var inst = (Term) instantiations.getInstantiation(sv);
+            final var inst = (Term) Objects.requireNonNull(instantiations.getInstantiation(sv),
+                "schema variable is not instantiated");
             if (inst.freeVars().exists(Predicate.not(boundVarSet::contains))) {
                 return false;
             }
@@ -1294,7 +1345,8 @@ public abstract class TacletApp implements ITacletApp {
         PIOPathIterator it = pos.iterator();
         int i;
         while ((i = it.next()) != -1) {
-            it.getSubTerm().varsBoundHere(i).forEach(result::add);
+            Objects.requireNonNull(it.getSubTerm(), "no subterm at the current path position")
+                    .varsBoundHere(i).forEach(result::add);
         }
         return result;
     }

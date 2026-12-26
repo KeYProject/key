@@ -62,7 +62,8 @@ public class InstantiationTieBreakFeature implements Feature {
             case StrategyProperties.TRIGGERS_CLASSIC -> null;
             default -> PolarityTieBreak.INSTANCE;
         };
-        return new InstantiationTieBreakFeature(varInst, strategy);
+        return new InstantiationTieBreakFeature(varInst,
+            java.util.Objects.requireNonNull(strategy));
     }
 
     @Override
@@ -78,7 +79,8 @@ public class InstantiationTieBreakFeature implements Feature {
 
         final Term formula = pos.sequentFormula().formula();
         final Term instance = varInst.toTerm(app, pos, jgoal, mState);
-        return Instantiation.computeTieBreak(instance, formula, goal.sequent(), jgoal,
-            (Services) goal.proof().getServices(), TriggerTreatment.BEST, strategy);
+        return Instantiation.computeTieBreak(Objects.requireNonNull(instance), formula,
+            goal.sequent(), jgoal, (Services) goal.proof().getServices(),
+            TriggerTreatment.BEST, strategy);
     }
 }

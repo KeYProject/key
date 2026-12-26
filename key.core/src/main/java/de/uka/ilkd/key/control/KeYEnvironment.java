@@ -307,7 +307,8 @@ public class KeYEnvironment<U extends UserInterfaceControl> implements AutoClose
         DefaultUserInterfaceControl ui = new DefaultUserInterfaceControl(ruleCompletionHandler);
         AbstractProblemLoader loader = ui.load(profile, location, classPaths, bootClassPath,
             includes, poPropertiesToForce, forceNewProfileOfNewProofs, callbackProofLoaded);
-        InitConfig initConfig = loader.getInitConfig();
+        InitConfig initConfig = Objects.requireNonNull(loader.getInitConfig(),
+            "The loaded environment provides no init config");
 
         return new KeYEnvironment<>(ui, initConfig, loader.getProof(),
             loader.getProofScript(), loader.getResult());

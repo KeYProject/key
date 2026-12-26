@@ -139,6 +139,8 @@ public class VariableNameProposer implements InstantiationProposer {
     private String getNameProposalForSkolemTermVariable(String name, Services services,
             Node undoAnchor, @Nullable ImmutableList<String> previousProposals) {
 
+        Objects.requireNonNull(previousProposals,
+            "skolem name proposals need the previous proposals of this application");
         final NamespaceSet nss = services.getNamespaces();
         Name l_name;
         final String basename = name + SKOLEMTERM_VARIABLE_NAME_POSTFIX;
@@ -210,6 +212,10 @@ public class VariableNameProposer implements InstantiationProposer {
     private String getNameProposalForLabel(TacletApp app, SchemaVariable var, Services services,
             Node undoAnchor, @Nullable ImmutableList<String> previousProposals) {
 
+        Objects.requireNonNull(previousProposals,
+            "label name proposals need the previous proposals of this application");
+        var contextInstantiation =
+            app.matchConditions().getInstantiations().getContextInstantiation();
         ProgramElement contextProgram =
             app.matchConditions().getInstantiations().getContextInstantiation().program();
 

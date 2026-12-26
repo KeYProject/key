@@ -43,10 +43,8 @@ public class SchemaTypeReference extends TypeReferenceImp implements AbstractPro
     }
 
     public KeYJavaType getKeYJavaType(Services services) {
-        KeYJavaType kjt = services.getJavaInfo().getKeYJavaType(fullName);
-        assert kjt != null
-                : "KeYJavaType is null for SchemaTypeReference " + this + " - " + fullName;
-        return kjt;
+        return Objects.requireNonNull(services.getJavaInfo().getKeYJavaType(fullName),
+            "KeYJavaType is null for SchemaTypeReference " + this + " - " + fullName);
     }
 
     public ProgramElement getConcreteProgramElement(Services services) {
@@ -56,7 +54,7 @@ public class SchemaTypeReference extends TypeReferenceImp implements AbstractPro
     public @Nullable MatchConditions match(SourceData source, @Nullable MatchConditions matchCond) {
         ProgramElement t = source.getSource();
         if (t instanceof TypeReference) {
-            if (getName().equals(((TypeReference) t).getName())
+            if (Objects.requireNonNull(getName()).equals(((TypeReference) t).getName())
                     && ((TypeReference) t).getDimensions() == getDimensions()) {
                 source.next();
                 return matchCond;

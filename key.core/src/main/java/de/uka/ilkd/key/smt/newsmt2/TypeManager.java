@@ -151,7 +151,8 @@ class TypeManager {
         }
 
         // and have a type hierarchy.
-        if (!HandlerUtil.PROPERTY_NO_TYPE_HIERARCHY.get(services)) {
+        if (!Objects.requireNonNull(HandlerUtil.PROPERTY_NO_TYPE_HIERARCHY.get(services),
+            "no 'no type hierarchy' property")) {
             createSortTypeHierarchy(master, services);
         }
     }

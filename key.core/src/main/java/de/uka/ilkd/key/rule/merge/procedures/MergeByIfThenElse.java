@@ -247,9 +247,13 @@ public class MergeByIfThenElse extends MergeProcedure implements UnparametricMer
             }
         }
 
-        // Try an automatic simplification
-        distinguishingFormula = trySimplify(services.getProof(), distinguishingFormula, true,
-            SIMPLIFICATION_TIMEOUT_MS);
+        // Try an automatic simplification; the distinguishing formula is guaranteed to be present
+        // here (see the assertions above) and simplification requires an active proof.
+        distinguishingFormula = trySimplify(Objects.requireNonNull(services.getProof(),
+            "simplification requires an active proof"),
+            Objects.requireNonNull(distinguishingFormula,
+                "a distinguishing formula has been computed above"),
+            true, SIMPLIFICATION_TIMEOUT_MS);
 
         return new DistanceFormRightSide(distinguishingFormula,
             commuteSides ? elseTerm : ifTerm, commuteSides ? ifTerm : elseTerm, commuteSides);

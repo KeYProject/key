@@ -154,7 +154,8 @@ public final class LoopSpecImpl implements LoopSpecification {
             // "instantiating sort " + originalSelfTerm.sort()
             // + " with sort " + selfTerm.sort()
             // + " which is not a subsort!";
-            result.put(originalSelfTerm, selfTerm);
+            result.put(Objects.requireNonNull(originalSelfTerm,
+                "a loop specification with a self term has a self variable"), selfTerm);
         }
 
         // -parameters and other local variables are always kept up to
@@ -208,9 +209,11 @@ public final class LoopSpecImpl implements LoopSpecification {
         JTerm newVariant = op.apply(originalVariant);
         JTerm newSelfTerm = op.apply(originalSelfTerm);
         ImmutableList<JTerm> newLocalIns =
-            localIns.stream().map(op).collect(ImmutableList.collector());
+            Objects.requireNonNull(localIns, "local ins").stream().map(op)
+                    .collect(ImmutableList.collector());
         ImmutableList<JTerm> newLocalOuts =
-            localOuts.stream().map(op).collect(ImmutableList.collector());
+            Objects.requireNonNull(localOuts, "local outs").stream().map(op)
+                    .collect(ImmutableList.collector());
         Map<LocationVariable, JTerm> newAtPres = originalAtPres.entrySet().stream()
                 .collect(MapUtil.collector(Map.Entry::getKey, entry -> op.apply(entry.getValue())));
 
@@ -279,7 +282,8 @@ public final class LoopSpecImpl implements LoopSpecification {
         OpReplacer or = new OpReplacer(replaceMap, services.getTermFactory(), services.getProof());
         final JTerm originalFreeModForHeap = originalFreeModifiable.get(heap);
         if (originalFreeModForHeap != null) {
-            return or.replace(originalFreeModForHeap);
+            return Objects.requireNonNull(or.replace(originalFreeModForHeap),
+                "free modifiable clause");
         } else {
             return services.getTermBuilder().strictlyNothing();
         }
@@ -302,7 +306,8 @@ public final class LoopSpecImpl implements LoopSpecification {
 
     @Override
     public ImmutableList<InfFlowSpec> getInfFlowSpecs(Services services) {
-        LocationVariable baseHeap = services.getTypeConverter().getHeapLDT().getHeap();
+        LocationVariable baseHeap =
+            Objects.requireNonNull(services.getTypeConverter().getHeapLDT(), "heap LDT").getHeap();
         return getInfFlowSpecs(baseHeap);
     }
 
@@ -465,7 +470,8 @@ public final class LoopSpecImpl implements LoopSpecification {
      */
     public String getPlainText(Services services, boolean usePrettyPrinting,
             boolean useUnicodeSymbols, boolean hidePackagePrefix) {
-        final HeapLDT heapLDT = services.getTypeConverter().getHeapLDT();
+        final HeapLDT heapLDT =
+            Objects.requireNonNull(services.getTypeConverter().getHeapLDT(), "heap LDT");
         return getPlainText(services, heapLDT.getAllHeaps(), usePrettyPrinting, useUnicodeSymbols,
             hidePackagePrefix);
     }
@@ -474,7 +480,8 @@ public final class LoopSpecImpl implements LoopSpecification {
     public String getPlainText(Services services, Iterable<LocationVariable> heapContext,
             boolean usePrettyPrinting, boolean useUnicodeSymbols,
             boolean hidePackagePrefix) {
-        final HeapLDT heapLDT = services.getTypeConverter().getHeapLDT();
+        final HeapLDT heapLDT =
+            Objects.requireNonNull(services.getTypeConverter().getHeapLDT(), "heap LDT");
         final LocationVariable baseHeap = heapLDT.getHeap();
 
         StringBuilder mods = new StringBuilder();

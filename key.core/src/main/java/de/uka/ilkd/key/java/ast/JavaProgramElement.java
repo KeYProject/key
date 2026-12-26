@@ -159,8 +159,9 @@ public abstract class JavaProgramElement extends JavaSourceElement implements Pr
 
 
     @Override
-    public MatchConditions match(SourceData source, MatchConditions matchCond) {
-        final ProgramElement src = source.getSource();
+    public @Nullable MatchConditions match(SourceData source, MatchConditions matchCond) {
+        final ProgramElement src = Objects.requireNonNull(source.getSource(),
+            "source data has no source element");
 
         if (src.getClass() != getClass()) {
             return null;

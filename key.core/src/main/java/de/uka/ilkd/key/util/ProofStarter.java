@@ -166,7 +166,8 @@ public class ProofStarter {
      */
     public void init(JTerm formulaToProve, ProofEnvironment env) throws ProofInputException {
         final ProofOblInput input = new UserProvidedInput(formulaToProve, env);
-        proof = input.getPO().getFirstProof();
+        proof = Objects.requireNonNull(
+            Objects.requireNonNull(input.getPO(), "proof obligation").getFirstProof(), "proof");
         proof.setEnv(env);
     }
 
@@ -178,7 +179,8 @@ public class ProofStarter {
     public void init(Sequent sequentToProve, ProofEnvironment env, @Nullable String proofName)
             throws ProofInputException {
         final ProofOblInput input = new UserProvidedInput(sequentToProve, env, proofName);
-        proof = input.getPO().getFirstProof();
+        proof = Objects.requireNonNull(
+            Objects.requireNonNull(input.getPO(), "proof obligation").getFirstProof(), "proof");
         proof.setEnv(env);
     }
 
@@ -231,10 +233,13 @@ public class ProofStarter {
      * @throws NullPointerException if the proof object is not yet created
      */
     public void setStrategyProperties(StrategyProperties sp) {
-        final Profile profile = proof.getInitConfig().getProfile();
+        final Proof proofNonNull = Objects.requireNonNull(proof, "proof not created");
+        final InitConfig initConfig =
+            Objects.requireNonNull(proofNonNull.getInitConfig(), "init config");
+        final Profile profile = Objects.requireNonNull(initConfig.getProfile(), "profile");
         StrategyFactory factory = strategy != null ? profile.getStrategyFactory(strategy.name())
                 : profile.getDefaultStrategyFactory();
-        setStrategy(factory.create(proof, sp));
+        setStrategy(Objects.requireNonNull(factory, "strategy factory").create(proofNonNull, sp));
     }
 
     /**
@@ -245,7 +250,7 @@ public class ProofStarter {
      * @throws NullPointerException if the proof object is not yet created
      */
     public ProofSearchInformation<Goal> start() {
-        return start(proof.openGoals());
+        return start(java.util.Objects.requireNonNull(proof).openGoals());
     }
 
     /**
@@ -255,22 +260,29 @@ public class ProofStarter {
      * @throws NullPointerException if the proof object is not yet created
      */
     public ProofSearchInformation<Goal> start(ImmutableList<Goal> goals) {
-        final Profile profile = proof.getInitConfig().getProfile();
+        final Proof proofNonNull = Objects.requireNonNull(proof, "proof not created");
+        final Profile profile =
+            java.util.Objects.requireNonNull(proof.getInitConfig()).getProfile();
 
         if (strategy == null) {
-            StrategyFactory factory = profile.getDefaultStrategyFactory();
-            StrategyProperties sp = factory.getSettingsDefinition()
-                    .getDefaultPropertiesFactory().createDefaultStrategyProperties();
-            strategy = factory.create(proof, sp);
+            StrategyFactory factory = Objects.requireNonNull(
+                java.util.Objects.requireNonNull(profile).getDefaultStrategyFactory(),
+                "strategy factory");
+            StrategyProperties sp = Objects.requireNonNull(factory.getSettingsDefinition(),
+                "settings definition").getDefaultPropertiesFactory()
+                    .createDefaultStrategyProperties();
+            strategy = factory.create(proofNonNull, sp);
         }
 
-        proof.setActiveStrategy(strategy);
+        final var activeStrategy = Objects.requireNonNull(strategy, "strategy");
+        proofNonNull.setActiveStrategy(activeStrategy);
 
         // It is important that OSS is refreshed AFTER the strategy has been
         // set!
         OneStepSimplifier.refreshOSS(proof);
 
-        var goalChooser = profile.<Goal>getSelectedGoalChooserBuilder().create();
+        var goalChooser = java.util.Objects.requireNonNull(profile)
+                .<Goal>getSelectedGoalChooserBuilder().create();
         ProverCore<Goal> prover =
             AutoProvers.create(goalChooser, profile, allowParallel);
         if (ptl != null) {

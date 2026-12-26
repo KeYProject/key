@@ -68,12 +68,11 @@ public abstract class AbstractLDT implements Named {
         return (F) addFunction(f);
     }
 
-    protected final ParametricFunctionDecl addParametricFunction(TermServices services,
-            String name) {
-        final ParametricFunctionDecl f =
-            services.getNamespaces().parametricFunctions().lookup(name);
-        assert f != null : "LDT: Parametric function " + name + " not found";
-        return addParametricFunction(f);
+    protected final ParametricFunctionDecl addParametricFunction(
+            @UnderInitialization AbstractLDT this, TermServices services, String name) {
+        return addParametricFunction(Objects.requireNonNull(
+            services.getNamespaces().parametricFunctions().lookup(name),
+            "LDT: Parametric function " + name + " not found"));
     }
 
     /// returns the basic functions of the model

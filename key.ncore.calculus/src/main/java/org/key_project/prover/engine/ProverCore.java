@@ -76,7 +76,9 @@ public interface ProverCore<G extends ProofGoal<G>> {
                     (remainingTime -= System.currentTimeMillis()) <= 0) {
                 break;
             }
-            result = start(proof, ImmutableList.singleton(goal), maxSteps, remainingTime, false);
+            final G goalNonNull = Objects.requireNonNull(goal, "goal must not be null");
+            result = start(proof, ImmutableList.singleton(goalNonNull), maxSteps, remainingTime,
+                false);
 
             aggregatedResult = aggregatedResult == null ? result : aggregatedResult.join(result);
 

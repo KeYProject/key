@@ -40,7 +40,8 @@ public class TermReplacementMap extends ReplacementMap<JTerm> {
         if (newHeap == null) {
             throw new IllegalArgumentException("newHeap can't be null");
         }
-        if (!newHeap.sort().equals(services.getTypeConverter().getHeapLDT().targetSort())) {
+        if (!newHeap.sort().equals(Objects.requireNonNull(services.getTypeConverter().getHeapLDT(),
+            "heap LDT").targetSort())) {
             throw new IllegalArgumentException("newHeap has to be a heap");
         }
         put(services.getTermBuilder().getBaseHeap(), newHeap);

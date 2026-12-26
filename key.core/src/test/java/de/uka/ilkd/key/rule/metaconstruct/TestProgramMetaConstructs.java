@@ -166,11 +166,13 @@ public class TestProgramMetaConstructs {
         assertEquals(3, block.getStatementCount());
         final VariableSpecification qualifier = declaration(block, 0);
         final VariableSpecification argument = declaration(block, 1);
-        assertSame(q, qualifier.getInitializer());
-        assertSame(a, argument.getInitializer());
+        assertSame(q, Objects.requireNonNull(qualifier.getInitializer(), "q is the initializer"));
+        assertSame(a, Objects.requireNonNull(argument.getInitializer(), "a is the initializer"));
         final SuperConstructorReference call = (SuperConstructorReference) block.getStatementAt(2);
-        assertSame(qualifier.getProgramVariable(), call.getReferencePrefix());
-        assertSame(argument.getProgramVariable(), call.getArguments().get(0));
+        assertSame(qualifier.getProgramVariable(),
+            Objects.requireNonNull(call.getReferencePrefix(), "the call has a prefix"));
+        assertSame(Objects.requireNonNull(argument.getProgramVariable(), "the argument variable"),
+            call.getArguments().get(0));
     }
 
     /**
@@ -186,14 +188,16 @@ public class TestProgramMetaConstructs {
 
         assertEquals(2, block.getStatementCount());
         final VariableSpecification argument = declaration(block, 0);
-        assertSame(a, argument.getInitializer());
+        assertSame(a, Objects.requireNonNull(argument.getInitializer(), "a is the initializer"));
         final ThisConstructorReference call = (ThisConstructorReference) block.getStatementAt(1);
         assertSame(argument.getProgramVariable(), call.getArguments().get(0));
     }
 
     private static LocationVariable variable(String name, String type) {
         return new LocationVariable(new ProgramElementName(name),
-            new TypeRef(TacletForTests.services().getJavaInfo().getKeYJavaType(type)));
+            new TypeRef(Objects.requireNonNull(
+                TacletForTests.services().getJavaInfo().getKeYJavaType(type),
+                "the type " + type + " must be known")));
     }
 
     /** Returns the block by which {@link EvaluateArgs} replaces {@code call}. */

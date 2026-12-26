@@ -92,10 +92,12 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
     }
 
     public MethodBodyStatement(ExtList list) {
-        this.bodySource = list.get(TypeReference.class);
+        this.bodySource = Objects.requireNonNull(list.get(TypeReference.class),
+            "method body statement needs a body source type reference");
         this.resultVar = list.get(IProgramVariable.class);
 
-        this.methodReference = list.get(MethodReference.class);
+        this.methodReference = Objects.requireNonNull(list.get(MethodReference.class),
+            "method body statement needs a method reference");
 
         assert methodReference != null : "Missing methodreference";
         assert methodReference.getReferencePrefix() != null
@@ -136,7 +138,8 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
             boolean useSpecification,
             @Nullable ProgramElement scope) {
         this.method = method;
-        this.bodySource = new TypeRef(method.getContainerType());
+        this.bodySource = new TypeRef(Objects.requireNonNull(method.getContainerType(),
+            "a program method must have a container type"));
         this.resultVar = res;
         this.useSpecification = useSpecification;
 
@@ -198,7 +201,10 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
         if (method == null) {
             resolveMethod(services);
         }
-        return method.getBody();
+        return Objects.requireNonNull(
+            Objects.requireNonNull(method, "method body statement did not resolve its method")
+                    .getBody(),
+            "method body statement resolved a method without a body");
     }
 
     /**
@@ -221,7 +227,9 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
     }
 
     public ReferencePrefix getDesignatedContext() {
-        return methodReference.getReferencePrefix();
+        return Objects.requireNonNull(methodReference.getReferencePrefix(),
+            "Method reference of a method body statement needs an "
+                + "explicit reference prefix.");
     }
 
     public ImmutableList<? extends Expression> getArguments() {
@@ -265,7 +273,8 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
         if (method == null) {
             resolveMethod(services);
         }
-        return method.isStatic();
+        return Objects.requireNonNull(method, "method body statement did not resolve its method")
+                .isStatic();
     }
 
 
@@ -285,7 +294,8 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
     }
 
     public KeYJavaType getBodySource() {
-        return bodySource.getKeYJavaType();
+        return Objects.requireNonNull(bodySource.getKeYJavaType(),
+            "body source type reference must resolve to a KeYJavaType");
     }
 
     public TypeReference getBodySourceAsTypeReference() {
@@ -297,11 +307,13 @@ public class MethodBodyStatement extends JavaNonTerminalProgramElement
         if (method == null) {
             resolveMethod(services);
         }
-        return method;
+        return Objects.requireNonNull(method, "method body statement did not resolve its method");
     }
 
     private void resolveMethod(Services services) {
-        method = services.getJavaInfo().getProgramMethod(getBodySource(), methodReference.getName(),
+        method = services.getJavaInfo().getProgramMethod(getBodySource(),
+            Objects.requireNonNull(methodReference.getName(),
+                "method body statement needs a named method reference"),
             services.getJavaInfo().createSignature(methodReference.getArguments()),
             getBodySource());
     }

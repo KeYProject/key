@@ -90,7 +90,8 @@ public class RewriteTacletGoalTemplate extends TacletGoalTemplate {
         if (!super.equals(o)) {
             return false;
         }
-        final RewriteTacletGoalTemplate other = (RewriteTacletGoalTemplate) o;
+        final RewriteTacletGoalTemplate other = (RewriteTacletGoalTemplate) Objects
+                .requireNonNull(o, "super.equals guarantees a non-null argument");
         return replacewith.equals(other.replacewith);
     }
 

@@ -177,7 +177,8 @@ public abstract class GUIAbstractTreeNode implements TreeNode {
      */
     protected boolean continuesMainBranch(Node n) {
         return getProofTreeModel().linearizedModeActive()
-                && n.getAppliedRuleApp().rule() instanceof Taclet taclet
+                && Objects.requireNonNull(n.getAppliedRuleApp(), "No applied rule available.")
+                        .rule() instanceof Taclet taclet
                 && Objects.equals(taclet.goalTemplates().last().tag(), "main");
     }
 

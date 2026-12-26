@@ -257,7 +257,7 @@ public class JavaParserFactory {
             if (delegate == null) {
                 rebuild();
             }
-            return delegate.tryToSolveType(name);
+            return Objects.requireNonNull(delegate, "delegated type solver").tryToSolveType(name);
         }
 
         @Override
@@ -266,7 +266,8 @@ public class JavaParserFactory {
             if (delegate == null) {
                 rebuild();
             }
-            return delegate.tryToSolveTypeInModule(qualifiedModuleName, simpleTypeName);
+            return Objects.requireNonNull(delegate, "delegated type solver")
+                    .tryToSolveTypeInModule(qualifiedModuleName, simpleTypeName);
         }
     }
 

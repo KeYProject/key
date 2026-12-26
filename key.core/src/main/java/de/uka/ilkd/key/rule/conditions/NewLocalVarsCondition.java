@@ -103,7 +103,8 @@ public class NewLocalVarsCondition implements VariableCondition {
             // mismatch (e.g. k_before#0 vs. k_before#1) breaks the slicing mechanism, which
             // relies on formula equivalence across reloads. See issue #3834.
             final var newName = uniqueBeforeName(v.name() + "_before", services, reserved);
-            TypeReference typeRef = v.getTypeReference();
+            TypeReference typeRef = Objects.requireNonNull(v.getTypeReference(),
+                "no type reference for " + v);
             var locVar = new LocationVariable(newName, typeRef);
             var spec = new VariableSpecification(locVar);
             decls.add(new LocalVariableDeclaration(typeRef, spec));

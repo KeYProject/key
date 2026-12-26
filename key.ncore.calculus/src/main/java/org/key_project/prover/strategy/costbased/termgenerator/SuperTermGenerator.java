@@ -68,8 +68,7 @@ public class SuperTermGenerator implements TermGenerator {
             int i = depth;
             while (it.next() != -1) {
                 i--;
-                final Term sub = it.getSubTerm();
-                assert sub != null : "@AssumeAssertion(nullness): the iterator stands on a subterm";
+                final Term sub = Objects.requireNonNull(it.getSubTerm());
                 ancestors[i] = sub;
                 childIndices[i] = it.getChild();
             }

@@ -73,17 +73,29 @@ public class SetStatementTest {
     @BeforeEach
     public synchronized void setUp() {
         if (javaInfo == null) {
-            javaInfo = HelperClassForTests.parse(TEST_FILE).getFirstProof().getJavaInfo();
+            javaInfo = Objects
+                    .requireNonNull(HelperClassForTests.parse(TEST_FILE).getFirstProof(),
+                        "the test file must contain a proof")
+                    .getJavaInfo();
             services = javaInfo.getServices();
             testClassType = javaInfo.getKeYJavaType("testPackage.TestClass");
         }
+        // the fields are set above for this instance; the local aliases narrow them to non-null
+        final Services services = Objects.requireNonNull(this.services, "set in setUp");
+        final KeYJavaType testClassType =
+            Objects.requireNonNull(this.testClassType, "set in setUp");
         var selfVar = new LocationVariable(
             new ProgramElementName("self"), new TypeRef(testClassType));
 
         var normalLocal = new LocationVariable(new ProgramElementName("normalLocal"),
-            new TypeRef(javaInfo.getKeYJavaType(PrimitiveType.JAVA_INT)));
+            new TypeRef(
+                Objects.requireNonNull(javaInfo.getKeYJavaType(PrimitiveType.JAVA_INT),
+                    "the int type must exist")));
         var ghostLocal = new LocationVariable(new ProgramElementName("ghostLocal"),
-            new TypeRef(javaInfo.getKeYJavaType(PrimitiveType.JAVA_INT)), true, false);
+            new TypeRef(
+                Objects.requireNonNull(javaInfo.getKeYJavaType(PrimitiveType.JAVA_INT),
+                    "the int type must exist")),
+            true, false);
 
         jmlIO = new JmlIO(services)
                 .context(Context.inClass(testClassType, false, services.getTermBuilder()))
@@ -103,7 +115,7 @@ public class SetStatementTest {
     }
 
     private void testError(String statement, String reason) {
-        assertNotNull(parseAndCheck(statement),
+        Objects.requireNonNull(parseAndCheck(statement),
             "'" + statement + "' should produce an error: " + reason);
     }
 
@@ -112,8 +124,9 @@ public class SetStatementTest {
             "'" + statement + "' should not produce an error: " + reason);
     }
 
-    private String parseAndCheck(String statementText) {
-        JMLSpecFactory jsf = new JMLSpecFactory(services);
+    private @Nullable String parseAndCheck(String statementText) {
+        JMLSpecFactory jsf =
+            new JMLSpecFactory(Objects.requireNonNull(services, "set in setUp"));
         ImmutableList<TextualJMLConstruct> constructs =
             new de.uka.ilkd.key.speclang.njml.PreParser().parseMethodLevel(statementText, null,
                 Position.newOneBased(1, 1));

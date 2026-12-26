@@ -63,6 +63,11 @@ public class UseDependencyContractApp<T extends UseDependencyContractRule>
 
     private UseDependencyContractApp<T> computeStep(Goal goal, Services services) {
         assert this.step == null;
+        final List<LocationVariable> heapCtx =
+            Objects.requireNonNull(getHeapContext(),
+                "no heap context to compute the dependency step");
+        final PosInOccurrence pos = Objects.requireNonNull(posInOccurrence(),
+            "no position in occurrence to compute the dependency step");
         final List<PosInOccurrence> steps = UseDependencyContractRule
                 .getSteps(this.getHeapContext(), this.posInOccurrence(), goal.sequent(), services);
         final PosInOccurrence recorded =
@@ -101,7 +106,8 @@ public class UseDependencyContractApp<T extends UseDependencyContractRule>
         // the chosen step is recorded as the assumes instantiation too: the policy reads the steps
         // already used on a focus off the assumes instantiations of the applied rules
         return new UseDependencyContractApp<>(rule(), posInOccurrence(),
-            ImmutableList.singleton(chosen), instantiation, chosen);
+            ImmutableList.singleton(chosen), java.util.Objects.requireNonNull(instantiation),
+            chosen);
     }
 
 
@@ -111,8 +117,9 @@ public class UseDependencyContractApp<T extends UseDependencyContractRule>
 
     public UseDependencyContractApp<T> setStep(PosInOccurrence p_step) {
         assert this.step == null;
-        return new UseDependencyContractApp<>(rule(), posInOccurrence(), assumesInsts(),
-            instantiation,
+        return new UseDependencyContractApp<>(rule(),
+            java.util.Objects.requireNonNull(posInOccurrence()), assumesInsts(),
+            java.util.Objects.requireNonNull(instantiation),
             p_step);
     }
 
@@ -141,7 +148,7 @@ public class UseDependencyContractApp<T extends UseDependencyContractRule>
     }
 
     public UseDependencyContractApp<T> tryToInstantiateContract(final Services services) {
-        final var focus = posInOccurrence().subTerm();
+        final var focus = java.util.Objects.requireNonNull(posInOccurrence()).subTerm();
         if (!(focus.op() instanceof IObserverFunction target))
         // TODO: find more appropriate exception
         {
@@ -162,6 +169,8 @@ public class UseDependencyContractApp<T extends UseDependencyContractRule>
             selfTerm = focus.sub(target.getStateCount() * target.getHeapCount(services));
             kjt = services.getJavaInfo().getKeYJavaType(selfTerm.sort());
         }
+        final KeYJavaType containerType = Objects.requireNonNull(kjt,
+            "no container type for the observer function");
         ImmutableSet<Contract> contracts =
             UseDependencyContractRule.getApplicableContracts(services, kjt, target);
 
@@ -181,8 +190,10 @@ public class UseDependencyContractApp<T extends UseDependencyContractRule>
     }
 
     @Override
-    public IObserverFunction getObserverFunction(Services services) {
-        final var op = posInOccurrence().subTerm().op();
+    public @Nullable IObserverFunction getObserverFunction(Services services) {
+        final PosInOccurrence focusPos = Objects.requireNonNull(posInOccurrence(),
+            "no position in occurrence");
+        final var op = focusPos.subTerm().op();
         return (IObserverFunction) (op instanceof IObserverFunction ? op : null);
     }
 

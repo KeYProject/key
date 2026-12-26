@@ -97,7 +97,8 @@ public final class LoopScopeBlock extends JavaStatement
     public LoopScopeBlock(ExtList children) {
         super(children);
         indexPV = children.get(IProgramVariable.class);
-        body = children.get(StatementBlock.class);
+        body = Objects.requireNonNull(children.get(StatementBlock.class),
+            "a loop scope block requires a body");
         ProgramPrefixUtil.ProgramPrefixInfo info = ProgramPrefixUtil
                 .computeEssentials(this);
         prefixLength = info.getLength();

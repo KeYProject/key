@@ -124,7 +124,10 @@ public final class PolynomialValuesCmpFeature extends BinaryTacletAppFeature {
             TacletApp app, PosInOccurrence pos, Goal goal, MutableState mState) {
         final Services services = goal.proof().getServices();
         final Polynomial poly =
-            JPolynomial.create(polyProj.toTerm(app, pos, goal, mState), services);
+            JPolynomial.create(
+                java.util.Objects.requireNonNull(polyProj.toTerm(app, pos, goal, mState),
+                    "polynomial projection has no term"),
+                services);
 
         if (coeffProj == null) {
             return poly;

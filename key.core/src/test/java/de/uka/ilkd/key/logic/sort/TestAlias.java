@@ -42,7 +42,8 @@ public class TestAlias {
     private SortAlias addAlias(String name, String aliased) {
         var aliasedSort = nss.sorts().lookup(aliased);
         assert aliasedSort != null;
-        var alias = new SortAlias(new Name(name), aliasedSort);
+        var alias = new SortAlias(new Name(name),
+            Objects.requireNonNull(aliasedSort, "sort " + aliased + " must be declared"));
         nss.sortAliases().add(alias);
         return alias;
     }
@@ -60,6 +61,8 @@ public class TestAlias {
                 new GenericParameter(new GenericSort(new Name("A")),
                     GenericParameter.Variance.INVARIANT)));
         nss.parametricSorts().add(pSet);
+        Sort intSort =
+            Objects.requireNonNull(nss.lookupSortOrAlias("int"), "int must be declared");
         ParametricSortInstance intSet = ParametricSortInstance.get(pSet,
             ImmutableList.of(new GenericArgument(nss.lookupSortOrAlias("int"))), services);
         var alias = new SortAlias(new Name("IntSet"), intSet);

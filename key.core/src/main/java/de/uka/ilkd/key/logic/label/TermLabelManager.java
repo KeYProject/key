@@ -451,7 +451,8 @@ public class TermLabelManager {
             return manager.label(state, services, applicationTerm, applicationPosInOccurrence, rule,
                 ruleApp, goal, hint, tacletTerm, newTerm);
         } else {
-            return newTerm;
+            return java.util.Objects.requireNonNull(newTerm,
+                "the new term is required for label instantiation");
         }
     }
 
@@ -480,13 +481,16 @@ public class TermLabelManager {
      * @param newTerm The new {@link JTerm} to update its labels.
      * @return The {@link JTerm} with updates labels.
      */
-    public JTerm label(TermLabelState state, Services services, JTerm applicationTerm,
-            PosInOccurrence applicationPosInOccurrence, Rule rule,
-            RuleApp ruleApp, Goal goal,
-            Object hint, JTerm tacletTerm, JTerm newTerm) {
-        ImmutableList<TermLabel> newLabels = instantiateLabels(state, services, applicationTerm,
-            applicationPosInOccurrence, rule, ruleApp, goal, hint, tacletTerm, newTerm);
-        JTerm newlyLabeledTerm = services.getTermBuilder().addLabel(newTerm, newLabels);
+    public JTerm label(TermLabelState state, Services services, @Nullable JTerm applicationTerm,
+            @Nullable PosInOccurrence applicationPosInOccurrence, @Nullable Rule rule,
+            @Nullable RuleApp ruleApp, @Nullable Goal goal,
+            @Nullable Object hint, JTerm tacletTerm, @Nullable JTerm newTerm) {
+        ImmutableList<TermLabel> newLabels =
+            instantiateLabels(state, services, applicationTerm, applicationPosInOccurrence, rule,
+                ruleApp, goal, hint, tacletTerm, newTerm);
+        JTerm newlyLabeledTerm = services.getTermBuilder()
+                .addLabel(java.util.Objects.requireNonNull(newTerm,
+                    "the new term is required for label instantiation"), newLabels);
         return refactorTerm(state, services, applicationPosInOccurrence, newlyLabeledTerm, goal,
             hint, rule, tacletTerm);
     }
@@ -1062,7 +1066,9 @@ public class TermLabelManager {
             @Nullable PosInOccurrence applicationPosInOccurrence, @Nullable Goal goal,
             @Nullable Object hint, @Nullable Rule rule,
             JTerm tacletTerm) {
-        final PosInTerm pos = applicationPosInOccurrence.posInTerm();
+        final PosInOccurrence pio = java.util.Objects.requireNonNull(applicationPosInOccurrence,
+            "refactoring a sequent formula requires the application position");
+        final PosInTerm pos = pio.posInTerm();
         final JTerm oldTerm = (JTerm) pos.getSubTerm(sequentFormula);
         // Compute active refactorings
         RefactoringsContainer refactorings = computeRefactorings(state, services,
@@ -1223,15 +1229,25 @@ public class TermLabelManager {
             refactorApplicationTerm(state, services, applicationPosInOccurrence, applicationTerm,
                 rule, goal, hint, tacletTerm, refactorings, tf);
         if (newApplicationTerm != null && !newApplicationTerm.equals(applicationTerm)) {
-            JTerm root = replaceTerm(state, applicationPosInOccurrence, newApplicationTerm, tf,
+            final PosInOccurrence pio = Objects.requireNonNull(applicationPosInOccurrence,
+                "refactoring the goal requires the application position");
+            final Goal refactoredGoal = Objects.requireNonNull(goal,
+                "refactoring the application term requires the goal");
+            JTerm root = replaceTerm(state, pio, newApplicationTerm, tf,
                 refactorings.childAndGrandchildRefactoringsAndParents(), services,
                 applicationPosInOccurrence, newApplicationTerm, rule, goal, hint, tacletTerm);
             goal.changeFormula(new SequentFormula(root), applicationPosInOccurrence.topLevel());
         } else if (!refactorings.childAndGrandchildRefactoringsAndParents().isEmpty()) {
-            JTerm root = replaceTerm(state, applicationPosInOccurrence, applicationTerm, tf,
-                refactorings.childAndGrandchildRefactoringsAndParents(), services,
-                applicationPosInOccurrence, newApplicationTerm, rule, goal, hint, tacletTerm);
-            goal.changeFormula(new SequentFormula(root), applicationPosInOccurrence.topLevel());
+            final PosInOccurrence pio = Objects.requireNonNull(applicationPosInOccurrence,
+                "refactoring the goal requires the application position");
+            final Goal refactoredGoal = Objects.requireNonNull(goal,
+                "refactoring the application term requires the goal");
+            JTerm root = replaceTerm(state, pio,
+                Objects.requireNonNull(applicationTerm,
+                    "application term required for parent refactoring"),
+                tf, refactorings.childAndGrandchildRefactoringsAndParents(), services,
+                pio, newApplicationTerm, rule, refactoredGoal, hint, tacletTerm);
+            refactoredGoal.changeFormula(new SequentFormula(root), pio.topLevel());
         }
         // Do sequent refactoring if required
         if (!refactorings.sequentRefactorings().isEmpty() && goal != null) {
@@ -1312,7 +1328,9 @@ public class TermLabelManager {
             applicationPosInOccurrence, applicationTerm, rule, goal, hint, tacletTerm);
         // Do sequent refactoring if required
         if (!refactorings.sequentRefactorings().isEmpty()) {
-            Sequent sequent = goal.sequent();
+            final Goal refactoredGoal = Objects.requireNonNull(goal,
+                "refactoring the sequent requires the goal");
+            Sequent sequent = refactoredGoal.sequent();
             refactorSemisequent(state, services, applicationPosInOccurrence, applicationTerm, rule,
                 goal, hint, tacletTerm, sequent.antecedent(), true,
                 refactorings.sequentRefactorings());
@@ -1358,7 +1376,7 @@ public class TermLabelManager {
                 pio = null;
             } else {
                 int childIndex = pio.getIndex();
-                pio = pio.up();
+                pio = Objects.requireNonNull(pio.up());
                 JTerm newChild = newTerm;
                 newTerm = (JTerm) pio.subTerm();
                 ImmutableList<TermLabel> newLabels;
@@ -1379,7 +1397,7 @@ public class TermLabelManager {
                 }
             }
         } while (pio != null);
-        return newTerm;
+        return Objects.requireNonNull(newTerm, "the refactored term is required");
     }
 
     /**
@@ -1773,8 +1791,9 @@ public class TermLabelManager {
                         applicationTerm, rule, goal, hint, tacletTerm, (JTerm) sfa.formula(),
                         activeRefactorings);
                 if (!sfa.formula().equals(updatedTerm)) {
-                    goal.changeFormula(new SequentFormula(updatedTerm),
-                        new PosInOccurrence(sfa, PosInTerm.getTopLevel(), inAntec));
+                    Objects.requireNonNull(goal, "changing a sequent formula requires the goal")
+                            .changeFormula(new SequentFormula(updatedTerm),
+                                new PosInOccurrence(sfa, PosInTerm.getTopLevel(), inAntec));
                 }
             }
         }

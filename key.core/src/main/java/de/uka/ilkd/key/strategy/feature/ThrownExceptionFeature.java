@@ -82,7 +82,11 @@ public class ThrownExceptionFeature extends BinaryFeature {
         if (term.op() instanceof JModality) {
             final ProgramElement fstActive = getFirstExecutableStatement(term);
             return fstActive instanceof Throw fstThrow && blockedExceptions(
-                fstThrow.getExpressionAt(0).getKeYJavaType(services, ec).getSort());
+                Objects.requireNonNull(
+                    Objects.requireNonNull(
+                        fstThrow.getExpressionAt(0).getKeYJavaType(services, ec))
+                            .getSort(),
+                    "no sort for thrown type"));
         }
         return false;
     }

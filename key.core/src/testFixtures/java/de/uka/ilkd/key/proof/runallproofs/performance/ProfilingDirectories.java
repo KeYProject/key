@@ -24,7 +24,9 @@ public class ProfilingDirectories extends RunAllProofsDirectories {
     public ProfilingDirectories(Date runStart) throws IOException {
         SimpleDateFormat format = new SimpleDateFormat("dd.MMM_yyyy____HH:mm:ss");
         String date = format.format(runStart);
-        runDir = RUNALLPROOFS_DIR.resolve("run-" + date).toFile();
+        Path runallProofsDir =
+            Objects.requireNonNull(RUNALLPROOFS_DIR, "runallproofs result directory");
+        runDir = runallProofsDir.resolve("run-" + date).toFile();
 
         profilingDataDir = new File(runDir, "profilingData");
         ruleIndependentDataDir = new File(profilingDataDir, "ruleIndependentData");

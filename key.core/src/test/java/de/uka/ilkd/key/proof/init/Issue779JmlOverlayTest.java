@@ -117,15 +117,17 @@ class Issue779JmlOverlayTest {
     void classInvariantBeforeMethodWithRenamedParameterKeepsItsField() throws Exception {
         try (KeYEnvironment<?> env =
             KeYEnvironment.load(problem("jml-param-class-invariant"), null, null, null)) {
-            KeYJavaType type = env.getJavaInfo().getKeYJavaType("pk.V");
+            KeYJavaType type =
+                Objects.requireNonNull(env.getJavaInfo().getKeYJavaType("pk.V"), "type pk.V");
             List<String> invariants = env.getSpecificationRepository().getClassInvariants(type)
                     .stream().map(it -> it.getOriginalInv().toString()).toList();
             assertTrue(invariants.stream().anyMatch(it -> it.contains("pk.V::#y")),
                 "the invariant y >= 0 of V.jml must constrain the field y, but got "
                     + invariants);
 
-            Proof proof = env.getLoadedProof();
-            env.getProofControl().startAndWaitForAutoMode(proof);
+            Proof proof = Objects.requireNonNull(env.getLoadedProof(), "loaded proof");
+            Objects.requireNonNull(env.getProofControl(), "proof control")
+                    .startAndWaitForAutoMode(proof);
             assertTrue(proof.closed(),
                 "V.jml ensures result == y with y the parameter, so v.f(7) is 7");
         }
@@ -140,8 +142,9 @@ class Issue779JmlOverlayTest {
                 "the precondition must require the parameter t of N.jml to be non-null, but got "
                     + contracts);
 
-            Proof proof = env.getLoadedProof();
-            env.getProofControl().startAndWaitForAutoMode(proof);
+            Proof proof = Objects.requireNonNull(env.getLoadedProof(), "loaded proof");
+            Objects.requireNonNull(env.getProofControl(), "proof control")
+                    .startAndWaitForAutoMode(proof);
             assertTrue(proof.closed(), "N.jml ensures result == 1 for a non-null argument");
         }
     }
@@ -168,10 +171,13 @@ class Issue779JmlOverlayTest {
     void mergedMethodKeepsThePositionOfTheJavaDeclaration() throws Exception {
         try (KeYEnvironment<?> env =
             KeYEnvironment.load(problem("jml-member-position"), null, null, null)) {
-            KeYJavaType type = env.getJavaInfo().getKeYJavaType("pk.B");
-            IProgramMethod getX = env.getJavaInfo().getProgramMethod(type, "getX",
-                List.<KeYJavaType>of(), type);
-            PositionInfo position = getX.getMethodDeclaration().getPositionInfo();
+            KeYJavaType type =
+                Objects.requireNonNull(env.getJavaInfo().getKeYJavaType("pk.B"), "type pk.B");
+            IProgramMethod getX = Objects.requireNonNull(env.getJavaInfo().getProgramMethod(type,
+                "getX", List.<KeYJavaType>of(), type), "program method B.getX");
+            PositionInfo position =
+                Objects.requireNonNull(getX.getMethodDeclaration(), "method declaration")
+                        .getPositionInfo();
             assertTrue(position.getURI().orElseThrow().toString().endsWith("B.java"),
                 "expected the declaration in B.java, but got " + position);
             assertEquals(6, position.getStartPosition().line(),
@@ -183,10 +189,14 @@ class Issue779JmlOverlayTest {
     void mergedFieldKeepsTheTypeOfTheJavaDeclaration() throws Exception {
         try (KeYEnvironment<?> env =
             KeYEnvironment.load(problem("jml-member-java-type"), null, null, null)) {
-            KeYJavaType type = env.getJavaInfo().getKeYJavaType("pk.U");
-            ProgramVariable field = env.getJavaInfo().getAttribute("f", type);
-            assertEquals("b.Box", field.getKeYJavaType().getFullName(),
-                "U.java declares f as b.Box, but got " + field.getKeYJavaType());
+            KeYJavaType type =
+                Objects.requireNonNull(env.getJavaInfo().getKeYJavaType("pk.U"), "type pk.U");
+            ProgramVariable field =
+                Objects.requireNonNull(env.getJavaInfo().getAttribute("f", type), "field f");
+            KeYJavaType fieldType =
+                Objects.requireNonNull(field.getKeYJavaType(), "field type");
+            assertEquals("b.Box", fieldType.getFullName(),
+                "U.java declares f as b.Box, but got " + fieldType);
         }
     }
 
@@ -220,9 +230,12 @@ class Issue779JmlOverlayTest {
     void differentlyQualifiedNamesOfOneTypeMatch() throws Exception {
         try (KeYEnvironment<?> env =
             KeYEnvironment.load(problem("jml-type-qualified"), null, null, null)) {
-            KeYJavaType type = env.getJavaInfo().getKeYJavaType("pk.T");
-            ProgramVariable field = env.getJavaInfo().getAttribute("e", type);
-            assertEquals("pk.Outer.Inner", field.getKeYJavaType().getFullName());
+            KeYJavaType type =
+                Objects.requireNonNull(env.getJavaInfo().getKeYJavaType("pk.T"), "type pk.T");
+            ProgramVariable field =
+                Objects.requireNonNull(env.getJavaInfo().getAttribute("e", type), "field e");
+            assertEquals("pk.Outer.Inner",
+                Objects.requireNonNull(field.getKeYJavaType(), "field type").getFullName());
             List<String> contracts = contractTexts(env, "pk.T::m");
             assertTrue(contracts.stream().anyMatch(it -> it.contains("= 1")),
                 "the contract of T.jml must be attached to m, but got " + contracts);
@@ -423,10 +436,15 @@ class Issue779JmlOverlayTest {
         // JLS 8.10.4.2: the parameters of a compact constructor are the record components
         try (KeYEnvironment<?> env = KeYEnvironment
                 .load(problem("jml-record-compact-jml-normal-java"), null, null, null)) {
-            KeYJavaType type = env.getJavaInfo().getKeYJavaType("pk.R");
-            IProgramMethod constructor = env.getJavaInfo().getConstructor(type,
-                ImmutableList.of(env.getJavaInfo().getKeYJavaType("java.lang.String")), type,
-                true);
+            KeYJavaType type =
+                Objects.requireNonNull(env.getJavaInfo().getKeYJavaType("pk.R"), "type pk.R");
+            IProgramMethod constructor = Objects.requireNonNull(
+                env.getJavaInfo().getConstructor(type,
+                    ImmutableList.of(Objects.requireNonNull(
+                        env.getJavaInfo().getKeYJavaType("java.lang.String"),
+                        "type java.lang.String")),
+                    type, true),
+                "constructor R(String)");
             assertTrue(JMLInfoExtractor.parameterIsNullable(constructor, 0),
                 "R.jml declares the record component s nullable");
         }
@@ -458,10 +476,15 @@ class Issue779JmlOverlayTest {
     void parameterJmlOfACanonicalConstructorIsThatOfItsRecordComponent() throws Exception {
         try (KeYEnvironment<?> env = KeYEnvironment
                 .load(problem("jml-record-parameter-jml-same"), null, null, null)) {
-            KeYJavaType type = env.getJavaInfo().getKeYJavaType("pk.R");
-            IProgramMethod constructor = env.getJavaInfo().getConstructor(type,
-                ImmutableList.of(env.getJavaInfo().getKeYJavaType("java.lang.String")), type,
-                true);
+            KeYJavaType type =
+                Objects.requireNonNull(env.getJavaInfo().getKeYJavaType("pk.R"), "type pk.R");
+            IProgramMethod constructor = Objects.requireNonNull(
+                env.getJavaInfo().getConstructor(type,
+                    ImmutableList.of(Objects.requireNonNull(
+                        env.getJavaInfo().getKeYJavaType("java.lang.String"),
+                        "type java.lang.String")),
+                    type, true),
+                "constructor R(String)");
             assertTrue(JMLInfoExtractor.parameterIsNullable(constructor, 0),
                 "R.jml declares the record component s nullable");
         }
@@ -474,14 +497,21 @@ class Issue779JmlOverlayTest {
         try (KeYEnvironment<?> env = KeYEnvironment
                 .load(problem("jml-implicit-method-parameter-jml"), null, null, null)) {
             JavaInfo javaInfo = env.getJavaInfo();
-            KeYJavaType record = javaInfo.getKeYJavaType("pk.R");
-            assertTrue(JMLInfoExtractor.parameterIsNullable(javaInfo.getProgramMethod(record,
-                "equals", ImmutableList.of(javaInfo.getJavaLangObject()), record), 0),
+            KeYJavaType record =
+                Objects.requireNonNull(javaInfo.getKeYJavaType("pk.R"), "type pk.R");
+            assertTrue(JMLInfoExtractor.parameterIsNullable(Objects.requireNonNull(
+                javaInfo.getProgramMethod(record, "equals",
+                    ImmutableList.of(javaInfo.getJavaLangObject()), record),
+                "method R.equals"), 0),
                 "R.jml declares the parameter of equals nullable");
-            KeYJavaType enumType = javaInfo.getKeYJavaType("pk.E");
-            assertTrue(JMLInfoExtractor.parameterIsNullable(javaInfo.getProgramMethod(enumType,
-                "valueOf", ImmutableList.of(javaInfo.getKeYJavaType("java.lang.String")),
-                enumType), 0),
+            KeYJavaType enumType =
+                Objects.requireNonNull(javaInfo.getKeYJavaType("pk.E"), "type pk.E");
+            assertTrue(JMLInfoExtractor.parameterIsNullable(Objects.requireNonNull(
+                javaInfo.getProgramMethod(enumType, "valueOf",
+                    ImmutableList.of(Objects.requireNonNull(
+                        javaInfo.getKeYJavaType("java.lang.String"), "type java.lang.String")),
+                    enumType),
+                "method E.valueOf"), 0),
                 "E.jml declares the parameter of valueOf nullable");
         }
     }
@@ -498,7 +528,8 @@ class Issue779JmlOverlayTest {
     void classInvariantBeforeFieldsThatTheJavaFileGroupsDifferentlyLoads() throws Exception {
         try (KeYEnvironment<?> env = KeYEnvironment
                 .load(problem("jml-invariant-before-regrouped-fields"), null, null, null)) {
-            KeYJavaType type = env.getJavaInfo().getKeYJavaType("pk.F");
+            KeYJavaType type =
+                Objects.requireNonNull(env.getJavaInfo().getKeYJavaType("pk.F"), "type pk.F");
             assertFalse(env.getSpecificationRepository().getClassInvariants(type).isEmpty(),
                 "F.jml declares a class invariant before the field a");
         }
@@ -550,9 +581,11 @@ class Issue779JmlOverlayTest {
         // declares implicitly, which is private (JLS 8.9.2)
         try (KeYEnvironment<?> env =
             KeYEnvironment.load(problem("jml-enum-default-constructor"), null, null, null)) {
-            KeYJavaType type = env.getJavaInfo().getKeYJavaType("pk.E");
-            IProgramMethod constructor =
-                env.getJavaInfo().getConstructor(type, ImmutableList.nil(), type, true);
+            KeYJavaType type =
+                Objects.requireNonNull(env.getJavaInfo().getKeYJavaType("pk.E"), "type pk.E");
+            IProgramMethod constructor = Objects.requireNonNull(
+                env.getJavaInfo().getConstructor(type, ImmutableList.nil(), type, true),
+                "default constructor of E");
             assertTrue(JMLInfoExtractor.isHelper(constructor),
                 "E.jml declares the default constructor of E helper");
         }
@@ -583,12 +616,14 @@ class Issue779JmlOverlayTest {
         // JML RM §4.3: a JML modifier is part of the declaration that follows it
         try (KeYEnvironment<?> env =
             KeYEnvironment.load(problem("jml-pure-before-nested-enum"), null, null, null)) {
-            KeYJavaType outer = env.getJavaInfo().getKeYJavaType("pk.O");
-            KeYJavaType nested = env.getJavaInfo().getKeYJavaType("pk.O.K");
+            KeYJavaType outer =
+                Objects.requireNonNull(env.getJavaInfo().getKeYJavaType("pk.O"), "type pk.O");
+            KeYJavaType nested = Objects.requireNonNull(
+                env.getJavaInfo().getKeYJavaType("pk.O.K"), "type pk.O.K");
             assertTrue(JMLInfoExtractor.isPureByDefault(nested),
                 "O.java writes pure before the enum K");
-            IProgramMethod inc = env.getJavaInfo().getProgramMethod(outer, "inc",
-                List.<KeYJavaType>of(), outer);
+            IProgramMethod inc = Objects.requireNonNull(env.getJavaInfo().getProgramMethod(outer,
+                "inc", List.<KeYJavaType>of(), outer), "method O.inc");
             assertFalse(JMLInfoExtractor.isPure(inc),
                 "O.java writes pure before the enum K, not before the method inc()");
         }
@@ -727,7 +762,8 @@ class Issue779JmlOverlayTest {
             for (String type : List.of("pk.A", "pk.B")) {
                 assertTrue(
                     JMLInfoExtractor
-                            .isNullableByDefault(env.getJavaInfo().getKeYJavaType(type)),
+                            .isNullableByDefault(Objects.requireNonNull(
+                                env.getJavaInfo().getKeYJavaType(type), "type " + type)),
                     "the JML comment before " + type + " declares it nullable_by_default");
             }
         }
@@ -740,7 +776,8 @@ class Issue779JmlOverlayTest {
             for (String type : List.of("pk.N", "pk.N.In", "pk.E")) {
                 assertTrue(
                     JMLInfoExtractor
-                            .isNullableByDefault(env.getJavaInfo().getKeYJavaType(type)),
+                            .isNullableByDefault(Objects.requireNonNull(
+                                env.getJavaInfo().getKeYJavaType(type), "type " + type)),
                     "the .jml file declares " + type + " nullable_by_default");
             }
         }
@@ -802,9 +839,11 @@ class Issue779JmlOverlayTest {
     void modelMethodWithAJmlParameterTypeOverloadsAJavaMethod() throws Exception {
         try (KeYEnvironment<?> env =
             KeYEnvironment.load(problem("jml-model-overload"), null, null, null)) {
-            KeYJavaType type = env.getJavaInfo().getKeYJavaType("pk.M");
+            KeYJavaType type =
+                Objects.requireNonNull(env.getJavaInfo().getKeYJavaType("pk.M"), "type pk.M");
             List<String> methods = env.getJavaInfo().getAllProgramMethods(type).stream()
-                    .filter(it -> it.getName().equals("m")).map(it -> it.getParameterType(0)
+                    .filter(it -> it.getName().equals("m"))
+                    .map(it -> Objects.requireNonNull(it.getParameterType(0), "parameter type")
                             .getName())
                     .toList();
             assertEquals(2, methods.size(),
@@ -842,7 +881,8 @@ class Issue779JmlOverlayTest {
             false, new Properties());
         loader.setLoadSingleJavaFile(true);
         loader.load();
-        Services services = loader.getInitConfig().getServices();
+        Services services =
+            Objects.requireNonNull(loader.getInitConfig(), "init config").getServices();
         List<String> contracts = new ArrayList<>();
         for (Contract contract : services.getSpecificationRepository().getAllContracts()) {
             if (contract.getName().contains("pk.A[pk.A::get(")) {
@@ -858,11 +898,14 @@ class Issue779JmlOverlayTest {
         // H.jml comes before U.java, which declares H; V names H (JLS 6.4.1)
         try (KeYEnvironment<?> env =
             KeYEnvironment.load(problem("jml-java-source-jml-before-java"), null, null, null)) {
-            KeYJavaType h = env.getJavaInfo().getKeYJavaType("pk.H");
-            KeYJavaType v = env.getJavaInfo().getKeYJavaType("pk.V");
+            KeYJavaType h =
+                Objects.requireNonNull(env.getJavaInfo().getKeYJavaType("pk.H"), "type pk.H");
+            KeYJavaType v =
+                Objects.requireNonNull(env.getJavaInfo().getKeYJavaType("pk.V"), "type pk.V");
             List<KeYJavaType> parameters = env.getJavaInfo().getAllProgramMethods(v).stream()
                     .filter(it -> it.getName().equals("v"))
-                    .map(it -> it.getParameterType(0)).toList();
+                    .map(it -> Objects.requireNonNull(it.getParameterType(0), "parameter type"))
+                    .toList();
             assertEquals(List.of(h), parameters,
                 "V.v takes the type pk.H that U.java declares and H.jml specifies");
         }
@@ -934,7 +977,10 @@ class Issue779JmlOverlayTest {
     void ghostAndModelDeclarationsUseTheImportsOfTheJmlFile() throws Exception {
         try (KeYEnvironment<?> env =
             KeYEnvironment.load(problem("jml-ghost-type-import"), null, null, null)) {
-            KeYJavaType k = env.getJavaInfo().getKeYJavaType("pk.K");
+            KeYJavaType k =
+                Objects.requireNonNull(env.getJavaInfo().getKeYJavaType("pk.K"), "type pk.K");
+            TypeDeclaration declaration =
+                (TypeDeclaration) Objects.requireNonNull(k.getJavaType(), "Java type of pk.K");
             List<String> fields = new ArrayList<>();
             for (Field field : env.getJavaInfo().getAllFields((TypeDeclaration) k.getJavaType())) {
                 fields.add(field.getProgramName() + ":" + field.getType().getFullName());
@@ -944,7 +990,9 @@ class Issue779JmlOverlayTest {
                     + fields);
             List<String> parameters = env.getJavaInfo().getAllProgramMethods(k).stream()
                     .filter(it -> it.getName().equals("one"))
-                    .map(it -> it.getParameterType(0).getFullName()).toList();
+                    .map(it -> Objects.requireNonNull(it.getParameterType(0), "parameter type")
+                            .getFullName())
+                    .toList();
             assertEquals(List.of("pk2.Helper"), parameters,
                 "K.jml declares the model method one(Helper) with import pk2.Helper");
         }
@@ -958,9 +1006,11 @@ class Issue779JmlOverlayTest {
             List<String> contracts = contractTexts(env, "pk.R[pk.R::get()]");
             assertTrue(contracts.stream().anyMatch(it -> it.contains("result_get = pb.Helper.ONE")),
                 "R.jml specifies get() with pb.Helper.ONE, but got " + contracts);
-            KeYJavaType r = env.getJavaInfo().getKeYJavaType("pk.R");
+            KeYJavaType r =
+                Objects.requireNonNull(env.getJavaInfo().getKeYJavaType("pk.R"), "type pk.R");
             List<String> fields = new ArrayList<>();
-            for (Field field : env.getJavaInfo().getAllFields((TypeDeclaration) r.getJavaType())) {
+            for (Field field : env.getJavaInfo().getAllFields((TypeDeclaration) Objects
+                    .requireNonNull(r.getJavaType(), "Java type of pk.R"))) {
                 fields.add(field.getProgramName() + ":" + field.getType().getFullName());
             }
             assertTrue(fields.contains("h:pb.Helper"),
@@ -1104,8 +1154,9 @@ class Issue779JmlOverlayTest {
      */
     private static boolean proves(String folder) throws Exception {
         try (KeYEnvironment<?> env = KeYEnvironment.load(problem(folder), null, null, null)) {
-            Proof proof = env.getLoadedProof();
-            env.getProofControl().startAndWaitForAutoMode(proof);
+            Proof proof = Objects.requireNonNull(env.getLoadedProof(), "loaded proof");
+            Objects.requireNonNull(env.getProofControl(), "proof control")
+                    .startAndWaitForAutoMode(proof);
             return proof.closed();
         }
     }
@@ -1117,8 +1168,10 @@ class Issue779JmlOverlayTest {
     }
 
     private static Path problem(String folder) throws Exception {
-        return Path.of(Issue779JmlOverlayTest.class
-                .getResource("/testcase/issues/779/" + folder + "/problem.key").toURI());
+        return Path.of(Objects.requireNonNull(
+            Issue779JmlOverlayTest.class
+                    .getResource("/testcase/issues/779/" + folder + "/problem.key"),
+            "problem resource").toURI());
     }
 
     /**
@@ -1145,7 +1198,7 @@ class Issue779JmlOverlayTest {
     private static List<String> fieldNames(KeYEnvironment<?> env, TypeDeclaration declaration) {
         List<String> fields = new ArrayList<>();
         for (Field field : env.getJavaInfo().getAllFields(declaration)) {
-            fields.add(field.getName());
+            fields.add(Objects.requireNonNull(field.getName(), "field name"));
         }
         return fields;
     }
@@ -1156,8 +1209,10 @@ class Issue779JmlOverlayTest {
     private static List<String> recordFieldModifiers(String folder) throws Exception {
         List<String> modifiers = new ArrayList<>();
         try (KeYEnvironment<?> env = KeYEnvironment.load(problem(folder), null, null, null)) {
-            TypeDeclaration record =
-                (TypeDeclaration) env.getJavaInfo().getKeYJavaType("pk.R").getJavaType();
+            TypeDeclaration record = (TypeDeclaration) Objects.requireNonNull(
+                Objects.requireNonNull(env.getJavaInfo().getKeYJavaType("pk.R"), "type pk.R")
+                        .getJavaType(),
+                "Java type of pk.R");
             for (MemberDeclaration member : record.getMembers()) {
                 if (member instanceof FieldDeclaration field
                         && field.getFieldSpecifications().head().getProgramName().equals("x")) {

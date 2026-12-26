@@ -88,7 +88,8 @@ public class QueryExpand implements BuiltInRule {
     @Override
     public ImmutableList<Goal> apply(Goal goal, RuleApp ruleApp) {
 
-        final PosInOccurrence pio = ruleApp.posInOccurrence();
+        final PosInOccurrence pio = Objects.requireNonNull(ruleApp.posInOccurrence(),
+            "query expand rule application needs an occurrence");
         final JTerm query = (JTerm) pio.subTerm();
 
         // new goal
@@ -158,10 +159,13 @@ public class QueryExpand implements BuiltInRule {
         // LogicVariable logicResultQV = new LogicVariable(new
         // Name("res_"+method.getName()),query.sort())
 
-        KeYJavaType calleeType = services.getJavaInfo().getKeYJavaType(query.arity() == 1 ? // static
-                                                                                            // query
-                query.sort() : query.sub(1).sort());
-        KeYJavaType progResultType = method.getReturnType();
+        // For an arity-1 (static) query the receiver is absent and the term sort is the callee
+        // type; otherwise the sort of the first argument is the callee type.
+        KeYJavaType calleeType = Objects.requireNonNull(services.getJavaInfo().getKeYJavaType(
+            query.arity() == 1 ? query.sort() : query.sub(1).sort()),
+            "no callee type for the query method");
+        KeYJavaType progResultType =
+            Objects.requireNonNull(method.getReturnType(), "query method has no return type");
 
 
         final @Nullable ProgramVariable callee;
@@ -223,7 +227,8 @@ public class QueryExpand implements BuiltInRule {
 
 
         final MethodFrame mf = new MethodFrame(null,
-            new ExecutionContext(new TypeRef(method.getContainerType()), method, null),
+            new ExecutionContext(new TypeRef(Objects.requireNonNull(method.getContainerType(),
+                "query method has no container type")), method, null),
             // new StatementBlock(assignment)
             s);
         final JavaBlock jb = JavaBlock.createJavaBlock(new StatementBlock(mf));
@@ -233,7 +238,8 @@ public class QueryExpand implements BuiltInRule {
             tb.dia(jb, tb.not(tb.equals(tb.var(result), placeHolderResultTrm)));
 
         JTerm update =
-            tb.elementary(services.getTypeConverter().getHeapLDT().getHeap(), query.sub(0));
+            tb.elementary(Objects.requireNonNull(services.getTypeConverter().getHeapLDT(),
+                "no heap LDT for query expansion").getHeap(), query.sub(0));
         if (callee != null) {
             update = tb.parallel(tb.elementary(tb.var(callee), query.sub(1)), update);
         }
@@ -267,11 +273,13 @@ public class QueryExpand implements BuiltInRule {
         final ProgramVariable[] args = new ProgramVariable[paramDecls.size()];
         int i = 0;
         for (final ParameterDeclaration pdecl : paramDecls) {
-            final String baseName = pdecl.getVariableSpecification().getName();
+            final String baseName = Objects.requireNonNull(
+                pdecl.getVariableSpecification().getName(), "method parameter has no name");
             final String newName = services.getTermBuilder().newName(baseName);
             final ProgramElementName argVarName = new ProgramElementName(newName);
-            args[i] = new LocationVariable(argVarName,
-                pdecl.getVariableSpecification().getProgramVariable().getTypeReference());
+            args[i] = new LocationVariable(argVarName, Objects.requireNonNull(
+                pdecl.getVariableSpecification().getProgramVariable().getTypeReference(),
+                "method parameter variable has no type reference"));
             progvarsNS.addSafely(args[i]);
             i++;
         }
@@ -657,7 +665,9 @@ public class QueryExpand implements BuiltInRule {
                             && !pmTerm.sub(1).sort().extendsTrans(nullSort))) {
                 PIOPathIterator it = pio.iterator();
                 while (it.next() != -1) {
-                    var focus = it.getSubTerm();
+                    // The iterator contract guarantees a subterm after {@code next() != -1}.
+                    var focus =
+                        Objects.requireNonNull(it.getSubTerm(), "no subterm at iterator position");
                     if (focus.op() instanceof UpdateApplication
                             || focus.op() instanceof JModality) {
                         return false;

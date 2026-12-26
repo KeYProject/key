@@ -94,7 +94,11 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
             Expression condition = changeList.removeFirstOccurrence(Expression.class);
             Expression message = changeList.removeFirstOccurrence(Expression.class);
 
-            addChild(new Assert(condition, message, pos));
+            // A Java assert always carries a condition, and the change list always carries a
+            // PositionInfo (refilled with PositionInfo.UNDEFINED when position info is not
+            // preserved), so both are provably non-null here.
+            addChild(new Assert(Objects.requireNonNull(condition), message,
+                Objects.requireNonNull(pos)));
 
             changed();
         } else {
@@ -163,7 +167,7 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
             Expression guard = g == null ? null : g.getExpression();
             Statement body = changeList.removeFirstOccurrence(Statement.class);
 
-            While newX = new While(guard, body, pos);
+            While newX = new While(guard, body, Objects.requireNonNull(pos));
             performActionOnLoopInvariant(x, newX);
             performActionOnLoopContract(x, newX);
             addChild(newX);
@@ -218,7 +222,7 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
             Guard g = changeList.removeFirstOccurrence(Guard.class);
             Expression guard = g == null ? null : g.getExpression();
 
-            Do newX = new Do(guard, body, pos);
+            Do newX = new Do(guard, body, Objects.requireNonNull(pos));
             performActionOnLoopInvariant(x, newX);
             addChild(newX);
 
@@ -334,7 +338,12 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
             }
             changeList.remove(rp);
             MethodName name = changeList.get(MethodName.class);
-            MethodReference mr = new MethodReference(changeList, name, rp, pi);
+            // A method reference always names a method (its constructor asserts this), and pos is
+            // never null here (refilled with PositionInfo.UNDEFINED when position info is not
+            // preserved).
+            MethodReference mr = new MethodReference(changeList,
+                Objects.requireNonNull(name, "method reference requires a name"), rp,
+                Objects.requireNonNull(pi));
             addChild(mr);
             changed();
         } else {
@@ -378,7 +387,7 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
             if (x.getExpression() != null) {
                 e = (Expression) changeList.removeFirst();
             }
-            addChild(new Case(changeList, e, pi));
+            addChild(new Case(changeList, e, Objects.requireNonNull(pi)));
             changed();
         } else {
             doDefaultAction(x);
@@ -528,7 +537,7 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
             if (changeList.get(Statement.class) == null) {
                 changeList.add(new EmptyStatement());
             }
-            addChild(new LabeledStatement(changeList, l, pi));
+            addChild(new LabeledStatement(changeList, l, Objects.requireNonNull(pi)));
             changed();
         } else {
             doDefaultAction(x);
@@ -549,6 +558,9 @@ public abstract class CreatingASTVisitor extends JavaASTVisitor {
             if (!preservesPositionInfo()) {
                 pi = PositionInfo.UNDEFINED;
             }
+
+            // walk() always pushes a PositionInfo first, so pi is never null here.
+            pi = Objects.requireNonNull(pi);
 
             if (x.getChildCount() == 3) {
                 addChild(new MethodFrame((IProgramVariable) changeList.get(0),

@@ -26,8 +26,10 @@ class BaseConfigCacheTest {
         Files.writeString(classes.resolve("M.java"), source);
         Path problem = Files.writeString(folder.resolve("problem.key"),
             "\\classpath \"classpath\";\n\\problem { true }\n");
-        return BaseConfigCache.computeClasspathDigest(
-            new KeYFile("problem", problem, null, JavaProfile.getDefaultInstance()));
+        return Objects.requireNonNull(
+            BaseConfigCache.computeClasspathDigest(
+                new KeYFile("problem", problem, null, JavaProfile.getDefaultInstance())),
+            "classpath digest");
     }
 
     @Test

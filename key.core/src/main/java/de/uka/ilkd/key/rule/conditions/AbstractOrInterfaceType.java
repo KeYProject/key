@@ -42,7 +42,9 @@ public final class AbstractOrInterfaceType extends VariableConditionAdapter {
     public boolean check(@Nullable SchemaVariable var, @Nullable SyntaxElement instCandidate,
             SVInstantiations instMap,
             Services services) {
-        final Sort sort = resolver.resolveSort(var, instCandidate, instMap, services);
+        final Sort sort = Objects.requireNonNull(
+            resolver.resolveSort(var, instCandidate, instMap, services),
+            "no sort resolved by " + resolver);
 
         final boolean isAbstractOrInterface = sort.isAbstract();
 

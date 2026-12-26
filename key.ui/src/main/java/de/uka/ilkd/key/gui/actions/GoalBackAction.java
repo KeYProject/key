@@ -77,8 +77,10 @@ public final class GoalBackAction extends MainWindowAction {
                     setEnabled(false);
                 } else {
                     final Node selNode = getMediator().getSelectedNode();
-                    // enable/disable the action (see JavaDoc of class)
-                    setEnabled(selNode != null && !proof.root().leaf()
+                    // enable/disable the action (see JavaDoc of class); the guard stays inside
+                    // the expression, where proof.root() was already evaluated
+                    setEnabled(selNode != null && !Objects.requireNonNull(proof.root(),
+                        "a loaded proof always has a root node").leaf()
                             && !(GeneralSettings.noPruningClosed && selNode.isClosed()));
                 }
             }

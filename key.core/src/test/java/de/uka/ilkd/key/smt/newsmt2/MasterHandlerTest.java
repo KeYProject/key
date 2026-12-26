@@ -84,9 +84,9 @@ public class MasterHandlerTest {
         var om = new ObjectMapper(new YAMLFactory());
         var path = Paths.get("src/test/resources/de/uka/ilkd/key/smt/newsmt2/cases/");
         try (var walker = Files.walk(path)) {
-            List<Path> files =
-                walker.filter(it -> it.getFileName().toString().endsWith(".yml")).toList();
-            data = new ArrayList<>(files.size());
+            List<Path> files = walker.filter(it -> Objects.requireNonNull(it.getFileName(),
+                "a walked case always has a name").toString().endsWith(".yml")).toList();
+            final List<LoadedTestData> collected = new ArrayList<>(files.size());
 
             for (Path pFile : files) {
                 try {
@@ -160,8 +160,9 @@ public class MasterHandlerTest {
 
             KeYEnvironment<DefaultUserInterfaceControl> env = KeYEnvironment.load(tmpKey);
 
-            Proof proof = env.getLoadedProof();
-            Sequent sequent = proof.root().sequent();
+            Proof proof = Objects.requireNonNull(env.getLoadedProof(), "loaded proof");
+            Sequent sequent =
+                Objects.requireNonNull(proof.root(), "root node").sequent();
 
             SMTSettings settings = new DefaultSMTSettings(proof.getSettings().getSMTSettings(),
                 ProofIndependentSettings.DEFAULT_INSTANCE.getSMTSettings(),

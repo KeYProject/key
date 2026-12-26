@@ -90,7 +90,8 @@ public final class UnaryOperator extends Operator
         try {
             return switch (kind) {
                 case LOGICAL_NOT -> javaServ.getTypeConverter().getBooleanType();
-                default -> tc.getPromotedType(tc.getKeYJavaType((Expression) getChildAt(0), ec));
+                default -> tc.getPromotedType(tc.getKeYJavaType((Expression) getChildAt(0),
+                    java.util.Objects.requireNonNull(ec)));
             };
         } catch (Exception e) {
             throw new RuntimeException("Type promotion failed (see below). Operator was " + this,

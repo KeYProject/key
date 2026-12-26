@@ -37,8 +37,9 @@ public class ClasslevelTranslatorTest {
 
     @TestFactory
     Stream<DynamicTest> getFiles() throws IOException {
-        InputStream resourceAsStream =
-            ExpressionTranslatorTest.class.getResourceAsStream("classlevel.txt");
+        InputStream resourceAsStream = Objects.requireNonNull(
+            ExpressionTranslatorTest.class.getResourceAsStream("classlevel.txt"),
+            "the classlevel test input must be on the classpath");
         return readInputs(resourceAsStream, this::parseAndInterpret);
     }
 

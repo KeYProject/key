@@ -103,6 +103,10 @@ public class JMLSpecFactory {
         modelFields = new LinkedHashSet<>();
     }
 
+    private HeapLDT heapLDT() {
+        return Objects.requireNonNull(services.getTypeConverter().getHeapLDT(), "heap LDT");
+    }
+
     private static Map<LocationVariable, JTerm> createAtPres(
             final ImmutableList<LocationVariable> paramVars,
             final ImmutableList<LocationVariable> allHeaps, final TermBuilder tb) {
@@ -399,7 +403,8 @@ public class JMLSpecFactory {
     private ProgramVariableCollection createProgramVariables(IProgramMethod pm,
             ImmutableList<LocationVariable> paramVars) {
         ProgramVariableCollection progVar = new ProgramVariableCollection();
-        progVar.selfVar = tb.selfVar(pm, new TypeRef(pm.getContainerType()), false);
+        progVar.selfVar = tb.selfVar(pm,
+            new TypeRef(Objects.requireNonNull(pm.getContainerType(), "container type")), false);
         progVar.paramVars = paramVars;
         progVar.resultVar = tb.resultVar(pm, false);
         progVar.excVar = pm.isModel() ? null : tb.excVar(pm, false);
@@ -430,8 +435,8 @@ public class JMLSpecFactory {
         }
         ImmutableList<LocationVariable> result = ImmutableList.nil();
         for (int i = 0; i < pm.getNumParams(); i++) {
-            result = result.append(
-                tb.locationVariable(names.get(i), new TypeRef(pm.getParamType(i)), false));
+            result = result.append(tb.locationVariable(names.get(i),
+                new TypeRef(Objects.requireNonNull(pm.getParamType(i), "parameter type")), false));
         }
         return result;
     }
@@ -483,7 +488,10 @@ public class JMLSpecFactory {
                 textualSpecCase.getEnsuresFree(heap.name()), clauses, originalBehavior);
             translateAxioms(context, progVars, heap, textualSpecCase.getAxioms(heap.name()),
                 clauses, originalBehavior);
-            translateAccessible(context, progVars, heap, progVars.atPreVars.get(heap), savedHeap,
+            translateAccessible(context, progVars, heap,
+                Objects.requireNonNull(progVars.atPreVars.get(heap),
+                    "at-pre variable for " + heap),
+                savedHeap,
                 textualSpecCase.getAccessible(heap.name()),
                 textualSpecCase.getAccessible(new Name(heap.name() + AT_PRE)), clauses);
         }
@@ -654,10 +662,12 @@ public class JMLSpecFactory {
     private ImmutableList<JTerm> registerAbbreviationVariables(TextualJMLSpecCase textualSpecCase,
             Context context, ProgramVariableCollection progVars, ContractClauses clauses) {
         for (TextualJMLSpecCase.Abbreviation abbrv : textualSpecCase.getAbbreviations()) {
-            final KeYJavaType abbrKJT =
-                services.getJavaInfo().getKeYJavaType(abbrv.typeName().first.getText());
-            final ProgramElementName abbrVarName =
-                new ProgramElementName(abbrv.abbrevName().first.getText());
+            final KeYJavaType abbrKJT = Objects.requireNonNull(
+                services.getJavaInfo().getKeYJavaType(
+                    Objects.requireNonNull(abbrv.typeName().first, "abbreviation type").getText()),
+                "abbreviation KJT");
+            final ProgramElementName abbrVarName = new ProgramElementName(
+                Objects.requireNonNull(abbrv.abbrevName().first, "abbreviation name").getText());
             final LocationVariable abbrVar =
                 new LocationVariable(abbrVarName, new TypeRef(abbrKJT), true, true);
             assert abbrVar.isGhost() : "specification parameter not ghost";
@@ -748,7 +758,8 @@ public class JMLSpecFactory {
                     throw new SLTranslationException(
                         "\"assignable \\strictly_nothing\" cannot be joined with other "
                             + "\"assignable\" clauses (even if they declare the same).",
-                        Location.fromToken(expr.first.start));
+                        Location.fromToken(
+                            Objects.requireNonNull(expr.first, "first child").start));
                 }
                 return tb.empty();
             }
@@ -978,7 +989,8 @@ public class JMLSpecFactory {
             for (LocationVariable heap : services.getTypeConverter().getHeapLDT().getAllHeaps()) {
                 if (clauses.ensures.get(heap) != null) {
                     JTerm excNull = tb.addLabelToAllSubs(
-                        (tb.label(tb.equals(tb.var(progVars.excVar), tb.NULL()),
+                        (tb.label(tb.equals(tb.var(Objects.requireNonNull(progVars.excVar,
+                            "an exceptional behavior has an exception variable")), tb.NULL()),
                             ParameterlessTermLabel.IMPLICIT_SPECIFICATION_LABEL)),
                         new Origin(SpecType.ENSURES));
                     JTerm post1 = (originalBehavior == Behavior.NORMAL_BEHAVIOR
@@ -1114,15 +1126,18 @@ public class JMLSpecFactory {
 
         boolean createContract = true;
         for (LocationVariable heap : HeapContext.getModifiableHeaps(services, false)) {
-            Term term1 = clauses.accessibles.get(heap);
+            Term term1 = Objects.requireNonNull(clauses.accessibles.get(heap),
+                "accessible clause for " + heap);
             Term formula1 = tb.allLocs();
             if (RENAMING_TERM_PROPERTY.equalsModThisProperty(term1, formula1)) {
                 createContract = false;
                 break;
             }
             if (pm.isModel() && pm.getStateCount() > 1) {
-                Term term =
-                    clauses.accessibles.get(progVars.atPreVars.get(heap));
+                Term term = Objects.requireNonNull(
+                    clauses.accessibles.get(Objects.requireNonNull(progVars.atPreVars.get(heap),
+                        "atPre variable for " + heap)),
+                    "accessible clause at pre");
                 Term formula = tb.allLocs();
                 if (RENAMING_TERM_PROPERTY.equalsModThisProperty(term, formula)) {
                     createContract = false;
@@ -1135,6 +1150,8 @@ public class JMLSpecFactory {
         }
         if (createContract) {
             assert (progVars.selfVar == null) == pm.isStatic();
+            final KeYJavaType containerType =
+                Objects.requireNonNull(pm.getContainerType(), "container type");
             Map<LocationVariable, JTerm> pres = new LinkedHashMap<>();
             for (LocationVariable heap : services.getTypeConverter().getHeapLDT().getAllHeaps()) {
                 if (clauses.requires.get(heap) != null) {
@@ -1224,7 +1241,8 @@ public class JMLSpecFactory {
             if (p.first.equals(kjt) && p.second.equals(rep.first)) {
                 throw new SLTranslationException(
                     "JML represents clauses must occur uniquely per type and target.",
-                    Location.fromToken(originalRep.first.start));
+                    Location.fromToken(
+                        Objects.requireNonNull(originalRep.first, "first child").start));
             }
         }
         modelFields.add(new Pair<>(kjt, rep.first));
@@ -1247,7 +1265,7 @@ public class JMLSpecFactory {
 
         // check whether there already is a represents clause
         if (!modelFields.add(new Pair<>(kjt, rep.first))) {
-            Token start = clause.first.start;
+            Token start = Objects.requireNonNull(clause.first, "first child").start;
             throw new SLWarningException(
                 "JML represents clauses must occur uniquely per " + "type and target."
                     + "\nAll but one are ignored.",
@@ -1304,7 +1322,7 @@ public class JMLSpecFactory {
         // translateToTerm expression
         TranslatedDependencyContract dep =
             new JmlIO(services).context(context).translateDependencyContract(originalDep);
-        return cf.dep(kjt, targetHeap, dep,
+        return cf.dep(kjt, Objects.requireNonNull(targetHeap, "target heap"), dep,
             dep.observerFunction().isStatic() ? null : context.selfVar());
     }
 
@@ -1386,7 +1404,7 @@ public class JMLSpecFactory {
         }
         ImmutableSet<MergeContract> result = DefaultImmutableSet.nil();
 
-        KeYJavaType kjt = method.getContainerType();
+        KeYJavaType kjt = Objects.requireNonNull(method.getContainerType(), "container type");
         if (mergeProc instanceof UnparametricMergeProcedure) {
             final UnparameterizedMergeContract unparameterizedMergeContract =
                 new UnparameterizedMergeContract(mergeProc, mps, kjt);
@@ -1407,7 +1425,8 @@ public class JMLSpecFactory {
 
             // Determine the variables in "\old(...)" expressions and register
             // remembrance variables for them
-            final ImmutableList<LocationVariable> params = method.collectParameters();
+            final ImmutableList<LocationVariable> params =
+                Objects.requireNonNull(method.collectParameters(), "parameters");
             final Map<LocationVariable, JTerm> atPres = new LinkedHashMap<>();
             final ImmutableList<LocationVariable> allHeaps =
                 services.getTypeConverter().getHeapLDT().getAllHeaps();
@@ -1543,15 +1562,18 @@ public class JMLSpecFactory {
         for (LocationVariable heap : services.getTypeConverter().getHeapLDT().getAllHeaps()) {
             atPreVars.put(heap, tb.atPreVar(heap.toString(), heap.sort(), true));
         }
-        final ImmutableList<LocationVariable> parameters = pm.collectParameters();
+        final ImmutableList<LocationVariable> parameters =
+            Objects.requireNonNull(pm.collectParameters(), "parameters");
         for (LocationVariable parameter : parameters) {
-            atPreVars.put(parameter,
-                tb.atPreVar(parameter.toString(), parameter.getTypeReference(), true));
+            atPreVars.put(parameter, tb.atPreVar(parameter.toString(),
+                Objects.requireNonNull(parameter.getTypeReference(), "type reference"), true));
         }
         final ImmutableList<LocationVariable> paramVars =
-            append(collectLocalVariablesVisibleTo(statement, pm), parameters);
+            append(Objects.requireNonNull(collectLocalVariablesVisibleTo(statement, pm),
+                "visible local variables"), parameters);
         return new ProgramVariableCollection(
-            tb.selfVar(pm, new TypeRef(pm.getContainerType()), false),
+            tb.selfVar(pm, new TypeRef(
+                Objects.requireNonNull(pm.getContainerType(), "container type")), false),
             paramVars, tb.resultVar(pm, false), tb.excVar(pm, false), atPreVars, termify(atPreVars),
             Collections.emptyMap(), // should be the pre-state of the enclosing contract
             Collections.emptyMap() // ignore for now
@@ -1593,8 +1615,9 @@ public class JMLSpecFactory {
             Operator op = field.op();
             SplitFieldName split = HeapLDT.trySplitFieldName(op);
             if (split != null) {
-                ProgramVariable attribute =
-                    services.getJavaInfo().getAttribute(split.attributeName(), split.className());
+                ProgramVariable attribute = Objects.requireNonNull(
+                    services.getJavaInfo().getAttribute(split.attributeName(), split.className()),
+                    "attribute");
                 if (attribute.isGhost()) {
                     return null;
                 } else {
@@ -1679,6 +1702,8 @@ public class JMLSpecFactory {
             variables.combineOuterRemembranceVariables();
 
         ImmutableList<LocationVariable> vars;
+        final ImmutableList<LocationVariable> parameters =
+            Objects.requireNonNull(method.collectParameters(), "parameters");
 
         SourceElement first = block.getFirstElement();
         while (first instanceof LabeledStatement) {
@@ -1686,11 +1711,16 @@ public class JMLSpecFactory {
         }
 
         if (first instanceof For) {
-            vars = append(collectLocalVariables(method.getBody(), (For) first),
-                method.collectParameters()).append(collectLocalVariablesVisibleTo(block, method));
+            vars = append(Objects.requireNonNull(
+                collectLocalVariables(Objects.requireNonNull(method.getBody(), "method body"),
+                    (For) first),
+                "loop variables"), parameters)
+                    .append(Objects.requireNonNull(collectLocalVariablesVisibleTo(block, method),
+                        "visible local variables"));
         } else {
-            vars = append(ImmutableList.nil(), method.collectParameters())
-                    .append(collectLocalVariablesVisibleTo(block, method));
+            vars = append(ImmutableList.nil(), parameters)
+                    .append(Objects.requireNonNull(collectLocalVariablesVisibleTo(block, method),
+                        "visible local variables"));
         }
 
         return new ProgramVariableCollection(variables.self, vars, variables.result,
@@ -1710,7 +1740,8 @@ public class JMLSpecFactory {
 
     protected @Nullable ImmutableList<LocationVariable> collectLocalVariablesVisibleTo(
             final Statement statement, final IProgramMethod method) {
-        return collectLocalVariablesVisibleTo(statement, method.getBody());
+        return collectLocalVariablesVisibleTo(statement,
+            Objects.requireNonNull(method.getBody(), "method body"));
     }
 
     private @Nullable ImmutableList<LocationVariable> collectLocalVariablesVisibleTo(
@@ -1776,7 +1807,8 @@ public class JMLSpecFactory {
         // (disguised as parameters to the translator) and the map for
         // atPre-Functions
         var context = Context.inMethod(pm, tb);
-        final ImmutableList<LocationVariable> paramVars = pm.collectParameters();
+        final ImmutableList<LocationVariable> paramVars =
+            Objects.requireNonNull(pm.collectParameters(), "parameters");
         LocationVariable resultVar = tb.resultVar(pm, false);
         LocationVariable excVar = tb.excVar(pm, false); // only for information
         // flow
@@ -1786,7 +1818,10 @@ public class JMLSpecFactory {
 
         final Map<LocationVariable, JTerm> atPres = createAtPres(paramVars, allHeaps, tb);
 
-        ImmutableList<LocationVariable> localVars = collectLocalVariables(pm.getBody(), loop);
+        ImmutableList<LocationVariable> localVars =
+            Objects.requireNonNull(
+                collectLocalVariables(Objects.requireNonNull(pm.getBody(), "method body"), loop),
+                "local variables");
         ImmutableList<LocationVariable> allVars = append(localVars, paramVars);
 
         // translateToTerm invariant
@@ -1817,9 +1852,10 @@ public class JMLSpecFactory {
         // create loop invariant annotation
         JTerm selfTerm = context.selfVar() == null ? null : tb.var(context.selfVar());
 
-        return new LoopSpecImpl(loop, pm, pm.getContainerType(), invariants, freeInvariants,
-            modifiables, freeModifiables, infFlowSpecs, variant, selfTerm, localIns,
-            localOuts, atPres);
+        return new LoopSpecImpl(loop, pm,
+            Objects.requireNonNull(pm.getContainerType(), "container type"), invariants,
+            freeInvariants, modifiables, freeModifiables, infFlowSpecs, variant, selfTerm,
+            localIns, localOuts, atPres);
     }
 
     private @Nullable JTerm translateToTermVariant(Context context,
@@ -1953,13 +1989,22 @@ public class JMLSpecFactory {
             LabeledParserRuleContext originalSpec) {
         ImmutableList<LabeledParserRuleContext> res = ImmutableList.nil();
         // TODO: add static invariant
-        for (ParameterDeclaration p : pm.getMethodDeclaration().getParameters()) {
+        MethodDeclaration methodDeclaration =
+            Objects.requireNonNull(pm.getMethodDeclaration(), "method declaration");
+        for (ParameterDeclaration p : methodDeclaration.getParameters()) {
             if (!JMLInfoExtractor.parameterIsNullable(pm, p)) {
+                final VariableSpecification variableSpecification =
+                    Objects.requireNonNull(p.getVariableSpecification(),
+                        "variable specification");
                 final ImmutableSet<LabeledParserRuleContext> nonNullPositionedString =
-                    JMLSpecExtractor.createNonNullPositionedString(
-                        p.getVariableSpecification().getName(),
-                        p.getVariableSpecification().getProgramVariable().getKeYJavaType(), false,
-                        Location.fromToken(originalSpec.first.start),
+                    JMLSpecExtractor.createNonNullPositionedString(variableSpecification.getName(),
+                        Objects.requireNonNull(Objects.requireNonNull(
+                            variableSpecification.getProgramVariable(), "program variable")
+                                .getKeYJavaType(),
+                            "key Java type"),
+                        false,
+                        Location.fromToken(
+                            Objects.requireNonNull(originalSpec.first, "first child").start),
                         services);
                 res = res.append(nonNullPositionedString);
             }

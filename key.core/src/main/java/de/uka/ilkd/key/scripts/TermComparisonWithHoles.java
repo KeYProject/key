@@ -89,12 +89,15 @@ public class TermComparisonWithHoles {
 
         if (focus.getIndex() == (char) -1) {
             // ellipsis found, we need to expand
-            expandFocusPaths(focus.up(), input, base, collected);
-            expandFocusPaths(focus, input.up(), base.prepend((char) input.getIndex()), collected);
+            expandFocusPaths(Objects.requireNonNull(focus.up(), "no focus parent"), input, base,
+                collected);
+            expandFocusPaths(focus, Objects.requireNonNull(input.up(), "no input parent"),
+                base.prepend((char) input.getIndex()), collected);
         } else {
             if (focus.getIndex() == input.getIndex()) {
-                expandFocusPaths(focus.up(), input.up(), base.prepend((char) input.getIndex()),
-                    collected);
+                expandFocusPaths(Objects.requireNonNull(focus.up(), "no focus parent"),
+                    Objects.requireNonNull(input.up(), "no input parent"),
+                    base.prepend((char) input.getIndex()), collected);
             } else {
                 // mismatch
                 return;

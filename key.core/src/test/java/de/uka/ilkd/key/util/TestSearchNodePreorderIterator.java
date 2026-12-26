@@ -113,7 +113,7 @@ public class TestSearchNodePreorderIterator {
         NodePreorderIterator iter = new NodePreorderIterator(root);
         ImmutableList<Node> childList = ImmutableList.nil();
         while (iter.hasNext()) {
-            Node next = iter.next();
+            Node next = Objects.requireNonNull(iter.next(), "hasNext promised a node");
             childList = childList.append(next);
         }
         // Test each child

@@ -147,11 +147,13 @@ class BasicSymbolicExecutionSnippet extends ReplaceAndRegisterMethod implements 
         final TypeReference excTypeRef = javaInfo.createTypeReference(eType);
 
         // create try statement
-        final Assignment<?> nullStat = new BinaryAssignment(exceptionVar, NullLiteral.NULL);
+        final Assignment<?> nullStat = new BinaryAssignment(
+            java.util.Objects.requireNonNull(exceptionVar), NullLiteral.NULL);
         final VariableSpecification eSpec = new VariableSpecification(eVar);
         final ParameterDeclaration excDecl =
             new ParameterDeclaration(new Modifier[0], excTypeRef, eSpec, false);
-        final Assignment<?> assignStat = new BinaryAssignment(exceptionVar, eVar);
+        final Assignment<?> assignStat = new BinaryAssignment(
+            java.util.Objects.requireNonNull(exceptionVar), eVar);
         final Catch catchStat = new Catch(excDecl, new StatementBlock(assignStat));
         final Try tryStat = new Try(sb, new Branch[] { catchStat });
         final StatementBlock sb2 = new StatementBlock(nullStat, tryStat);

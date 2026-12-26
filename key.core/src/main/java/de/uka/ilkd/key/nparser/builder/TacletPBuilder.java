@@ -139,10 +139,11 @@ public class TacletPBuilder extends ExpressionBuilder {
         if (triggerVar == null) {
             semanticError(ctx, "Undeclared schemavariable: " + id);
         }
-        TacletBuilder<?> b = peekTBuilder();
+        TacletBuilder<?> b = Objects.requireNonNull(peekTBuilder());
         JTerm t = accept(ctx.t);
         List<JTerm> avoidConditions = mapOf(ctx.avoidCond);
-        b.setTrigger(new Trigger(triggerVar, t, ImmutableList.<Term>fromList(avoidConditions)));
+        b.setTrigger(new Trigger(Objects.requireNonNull(triggerVar), Objects.requireNonNull(t),
+            ImmutableList.<Term>fromList(avoidConditions)));
         return null;
     }
 
@@ -234,7 +235,7 @@ public class TacletPBuilder extends ExpressionBuilder {
 
         TacletBuilder<?> b = createTacletBuilderFor(find, applicationRestriction, ctx);
         currentTBuilder.push(b);
-        b.setAssumesSequent(assumesSeq);
+        b.setAssumesSequent(Objects.requireNonNull(assumesSeq));
         b.setName(new Name(name));
         accept(ctx.goalspecs());
         mapOf(ctx.varexplist());
@@ -243,7 +244,7 @@ public class TacletPBuilder extends ExpressionBuilder {
         b.setAnnotations(tacletAnnotations);
         String origin = BuilderHelpers.getPosition(ctx);
         try {
-            Taclet r = peekTBuilder().getTaclet();
+            Taclet r = Objects.requireNonNull(peekTBuilder()).getTaclet();
             String doc = processDocumentation(ctx.doc);
             registerTaclet(ctx, r, doc, origin);
             List<Taclet> res = new LinkedList<>();
@@ -251,7 +252,7 @@ public class TacletPBuilder extends ExpressionBuilder {
             for (var gens : ctx.modifiers().generate()) {
                 res.addAll(generateTaclets(gens, b, doc, origin));
             }
-            setSchemaVariables(schemaVariables().parent());
+            setSchemaVariables(Objects.requireNonNull(schemaVariables().parent()));
             currentTBuilder.pop();
             return res;
         } catch (RuntimeException e) {
@@ -325,8 +326,9 @@ public class TacletPBuilder extends ExpressionBuilder {
                 changed = !replaced.equals(rb.getFind());
                 rb.setFind(replaced);
                 // Add the default `\sameUpdateLevel`
-                rb.setApplicationRestriction(rb.getTaclet().applicationRestriction()
-                        .combine(ApplicationRestriction.SAME_UPDATE_LEVEL));
+                rb.setApplicationRestriction(
+                    Objects.requireNonNull(rb.getTaclet().applicationRestriction())
+                            .combine(ApplicationRestriction.SAME_UPDATE_LEVEL));
             }
             default -> {
             }
@@ -339,12 +341,16 @@ public class TacletPBuilder extends ExpressionBuilder {
             ImmutableList.nil();
         // We need to replace `eqTerm` by `EQ` in the `\find` parts of added rules as well
         for (var tgt : fb.goalTemplates()) {
-            ChoiceExpr soc = fb.getGoal2Choices().get(tgt);
+            ChoiceExpr soc = Objects.requireNonNull(fb.getGoal2Choices()).get(tgt);
             if (tgt.rules() != null && !tgt.rules().isEmpty()) {
                 ImmutableList<Taclet> rules = ImmutableList.nil();
                 for (var r : tgt.rules()) {
                     if (r instanceof FindTaclet ft) {
-                        TacletBuilder<? extends Taclet> builder = taclet2Builder.get(ft).copy();
+                        // A datatype-generated taclet has no builder (null entry); main's
+                        // dereference would crash equally, the guard just gives a message.
+                        TacletBuilder<? extends Taclet> builder =
+                            Objects.requireNonNull(taclet2Builder.get(ft),
+                                "\\generate(...) refers to a taclet without a builder").copy();
                         Taclet newTaclet = switch (builder) {
                             case AntecTacletBuilder atb -> {
                                 atb.setFind((Sequent) replace(atb.getFind(), eqTerm, eqSVTerm));
@@ -388,7 +394,7 @@ public class TacletPBuilder extends ExpressionBuilder {
             }
         }
         fb.setTacletGoalTemplates(goalSpecs);
-        setSchemaVariables(schemaVariables().parent());
+        setSchemaVariables(Objects.requireNonNull(schemaVariables().parent()));
         Taclet eqTaclet = fb.getTaclet();
         currentTBuilder.push(fb);
         registerTaclet(ctx, eqTaclet, doc, origin);
@@ -448,8 +454,9 @@ public class TacletPBuilder extends ExpressionBuilder {
                 : visitFormal_sort_param_decls(ctx.formal_sort_param_decls());
         final Sort sort;
         if (genParams != null) {
-            var psd = namespaces().parametricSorts().lookup(ctx.name.getText());
-            assert psd != null;
+            var psd = Objects.requireNonNull(
+                namespaces().parametricSorts().lookup(ctx.name.getText()),
+                "a polymorphic datatype sort must be registered");
             ImmutableList<GenericArgument> args = ImmutableList.nil();
             for (int i = psd.getParameters().size() - 1; i >= 0; i--) {
                 args = args.prepend(new GenericArgument(psd.getParameters().get(i).sort()));
@@ -459,7 +466,7 @@ public class TacletPBuilder extends ExpressionBuilder {
             sort = sorts().lookup(ctx.name.getText());
         }
 
-        var tbAx = createAxiomTaclet(ctx, sort);
+        var tbAx = createAxiomTaclet(ctx, Objects.requireNonNull(sort));
         registerTaclet(ctx, tbAx);
 
         var tbInd = createInductionTaclet(ctx, sort);
@@ -502,7 +509,8 @@ public class TacletPBuilder extends ExpressionBuilder {
         for (int i = 0; i < constructor.argName.size(); i++) {
             var name = constructor.argName.get(i).getText() + "_sv";
             Sort sort = accept(constructor.argSort.get(i));
-            var sv = declareSchemaVariable(constructor, name, sort, false, false, false,
+            var sv = declareSchemaVariable(constructor, name, Objects.requireNonNull(sort),
+                false, false, false,
                 new SchemaVariableModifierSet.TermSV());
             schemaVariables[i] = sv;
             args[i] = tb.var(sv);
@@ -515,7 +523,7 @@ public class TacletPBuilder extends ExpressionBuilder {
         tacletBuilder.setFind(tb.func(function, tb.func(consFn, args)));
         tacletBuilder.addTacletGoalTemplate(
             new RewriteTacletGoalTemplate(tb.var(schemaVariables[argIndex])));
-        tacletBuilder.addRuleSet(ruleSets().lookup(new Name("simplify")));
+        tacletBuilder.addRuleSet(Objects.requireNonNull(ruleSets().lookup(new Name("simplify"))));
 
         return tacletBuilder;
     }
@@ -539,7 +547,8 @@ public class TacletPBuilder extends ExpressionBuilder {
         for (int i = 0; i < constructor.argName.size(); i++) {
             var name = constructor.argName.get(i).getText() + "_sv";
             Sort sort = accept(constructor.argSort.get(i));
-            var sv = declareSchemaVariable(constructor, name, sort, false, false, false,
+            var sv = declareSchemaVariable(constructor, name, Objects.requireNonNull(sort),
+                false, false, false,
                 new SchemaVariableModifierSet.TermSV());
             schemaVariables[i] = sv;
             args[i] = tb.var(sv);
@@ -559,7 +568,7 @@ public class TacletPBuilder extends ExpressionBuilder {
         tacletBuilder.addTacletGoalTemplate(new RewriteTacletGoalTemplate(tb.var(res)));
         tacletBuilder.setApplicationRestriction(
             new ApplicationRestriction(ApplicationRestriction.SAME_UPDATE_LEVEL));
-        tacletBuilder.addRuleSet(ruleSets().lookup(new Name("simplify")));
+        tacletBuilder.addRuleSet(Objects.requireNonNull(ruleSets().lookup(new Name("simplify"))));
 
         return tacletBuilder;
     }
@@ -571,7 +580,8 @@ public class TacletPBuilder extends ExpressionBuilder {
         var psi = (ParametricSortInstance) sort;
         var pfn = namespaces().parametricFunctions().lookup(name);
         assert pfn != null;
-        return ParametricFunctionInstance.get(pfn, psi.getArgs(), services);
+        return ParametricFunctionInstance.get(Objects.requireNonNull(pfn), psi.getArgs(),
+            services);
     }
 
     private Sort getPossiblyParametricSort(String name, Sort sort) {
@@ -581,7 +591,7 @@ public class TacletPBuilder extends ExpressionBuilder {
         var psi = (ParametricSortInstance) sort;
         var ps = namespaces().parametricSorts().lookup(name);
         assert ps != null;
-        return ParametricSortInstance.get(ps, psi.getArgs(), services);
+        return ParametricSortInstance.get(Objects.requireNonNull(ps), psi.getArgs(), services);
     }
 
     private TacletBuilder<? extends Taclet> createInductionTaclet(
@@ -748,7 +758,7 @@ public class TacletPBuilder extends ExpressionBuilder {
             var func = getPossiblyParametricFunction(context.name.getText(), sort);
             JTerm[] args = new JTerm[context.argName.size()];
             for (int i = 0; i < args.length; i++) {
-                args[i] = variables.get(context.argName.get(i).getText());
+                args[i] = Objects.requireNonNull(variables.get(context.argName.get(i).getText()));
             }
             Sequent addedSeq = JavaDLSequentKit.createAnteSequent(ImmutableList
                     .singleton(new SequentFormula(tb.equals(tb.var(phi), tb.func(func, args)))));
@@ -760,11 +770,11 @@ public class TacletPBuilder extends ExpressionBuilder {
     }
 
     @Override
-    public Object visitModifiers(JavaKeYParser.ModifiersContext ctx) {
-        TacletBuilder<?> b = peekTBuilder();
+    public @Nullable Object visitModifiers(JavaKeYParser.ModifiersContext ctx) {
+        TacletBuilder<?> b = Objects.requireNonNull(peekTBuilder());
         List<RuleSet> rs = accept(ctx.rs);
         if (!ctx.NONINTERACTIVE().isEmpty()) {
-            b.addRuleSet(ruleSets().lookup(new Name("notHumanReadable")));
+            b.addRuleSet(Objects.requireNonNull(ruleSets().lookup(new Name("notHumanReadable"))));
         }
 
         if (rs != null) {
@@ -892,10 +902,10 @@ public class TacletPBuilder extends ExpressionBuilder {
     public @Nullable Object buildTypeResolver(JavaKeYParser.Varexp_argumentContext ctx) {
         SchemaVariable y = accept(ctx.varId());
         if (ctx.TYPEOF() != null) {
-            return TypeResolver.createElementTypeResolver(y);
+            return TypeResolver.createElementTypeResolver(Objects.requireNonNull(y));
         }
         if (ctx.CONTAINERTYPE() != null) {
-            return TypeResolver.createContainerTypeResolver(y);
+            return TypeResolver.createContainerTypeResolver(Objects.requireNonNull(y));
         }
 
         Sort s = visitSortId(ctx.term().getText(), ctx.term());
@@ -944,7 +954,8 @@ public class TacletPBuilder extends ExpressionBuilder {
 
     @Override
     public ChoiceExpr visitOption_expr_or(JavaKeYParser.Option_expr_orContext ctx) {
-        return ChoiceExpr.or(accept(ctx.option_expr(0)), accept(ctx.option_expr(1)));
+        return ChoiceExpr.or(Objects.requireNonNull(accept(ctx.option_expr(0))),
+            Objects.requireNonNull(accept(ctx.option_expr(1))));
     }
 
     @Override
@@ -971,12 +982,13 @@ public class TacletPBuilder extends ExpressionBuilder {
 
     @Override
     public ChoiceExpr visitOption_expr_not(JavaKeYParser.Option_expr_notContext ctx) {
-        return ChoiceExpr.not(accept(ctx.option_expr()));
+        return ChoiceExpr.not(Objects.requireNonNull(accept(ctx.option_expr())));
     }
 
     @Override
     public ChoiceExpr visitOption_expr_and(JavaKeYParser.Option_expr_andContext ctx) {
-        return ChoiceExpr.and(accept(ctx.option_expr(0)), accept(ctx.option_expr(1)));
+        return ChoiceExpr.and(Objects.requireNonNull(accept(ctx.option_expr(0))),
+            Objects.requireNonNull(accept(ctx.option_expr(1))));
     }
 
     @Override
@@ -1005,7 +1017,8 @@ public class TacletPBuilder extends ExpressionBuilder {
         if (ctx.tag != null) {
             tag = ctx.tag.getText();
         }
-        addGoalTemplate(name, rwObj, addSeq, addRList, addpv, soc, tag, ctx);
+        addGoalTemplate(name, rwObj, Objects.requireNonNull(addSeq),
+            Objects.requireNonNull(addRList), Objects.requireNonNull(addpv), soc, tag, ctx);
         return null;
     }
 
@@ -1064,17 +1077,19 @@ public class TacletPBuilder extends ExpressionBuilder {
                     semanticError(ctx, "Unknown find-sequent (perhaps null?):" + findSeq);
                 }
             }
-            default -> semanticError(ctx, "Unknown find class type: %s", find.getClass().getName());
+            default -> semanticError(ctx, "Unknown find class type: %s",
+                Objects.requireNonNull(find).getClass().getName());
         }
 
         throw new IllegalArgumentException(
-            format("Could not find a suitable TacletBuilder for {0}", find));
+            format("Could not find a suitable TacletBuilder for {0}",
+                Objects.requireNonNull(find)));
     }
 
     private void addGoalTemplate(@Nullable String id, @Nullable Object rwObj, Sequent addSeq,
             ImmutableList<Taclet> addRList, ImmutableSet<SchemaVariable> pvs,
-            @Nullable ChoiceExpr soc, String tag, ParserRuleContext ctx) {
-        TacletBuilder<?> b = peekTBuilder();
+            @Nullable ChoiceExpr soc, @Nullable String tag, ParserRuleContext ctx) {
+        TacletBuilder<?> b = Objects.requireNonNull(peekTBuilder());
         TacletGoalTemplate gt = null;
         if (rwObj == null) {
             // there is no replacewith, so we take
@@ -1146,9 +1161,11 @@ public class TacletPBuilder extends ExpressionBuilder {
                 semanticError(ctx, "Unrecognized token '%s', expected 'name'", nameString);
             }
             ProgramSVSort psv = ProgramSVSort.name2sort().get(new Name(id));
-            s = parameter != null ? psv.createInstance(parameter) : psv;
+            s = parameter != null ? Objects.requireNonNull(psv).createInstance(parameter)
+                    : psv;
             if (s == null) {
-                semanticError(ctx, "Program SchemaVariable of type '%s' not found.", id);
+                semanticError(ctx, "Program SchemaVariable of type '%s' not found.",
+                    Objects.requireNonNull(id));
             }
         }
         if (ctx.FORMULA() != null) {
@@ -1198,7 +1215,7 @@ public class TacletPBuilder extends ExpressionBuilder {
 
         for (String id : Objects.requireNonNull(ids)) {
             declareSchemaVariable(ctx, id, s, makeVariableSV, makeSkolemTermSV, makeTermLabelSV,
-                mods);
+                Objects.requireNonNull(mods));
         }
         return null;
     }

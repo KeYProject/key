@@ -43,7 +43,7 @@ public class NotInScopeOfModalityFeature extends BinaryFeature {
         final PIOPathIterator it = pos.iterator();
 
         while (it.next() != -1) {
-            final var op = it.getSubTerm().op();
+            final var op = Objects.requireNonNull(it.getSubTerm()).op();
 
             if (op instanceof JModality) {
                 return true;

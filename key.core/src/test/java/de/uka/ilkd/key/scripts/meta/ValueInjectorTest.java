@@ -134,8 +134,9 @@ public class ValueInjectorTest {
             assertEquals("varargs", vars.getName());
             assertEquals(PP.class.getDeclaredField("varargs"), vars.getField());
             assertEquals(Map.class, vars.getType());
-            assertEquals("var_", vars.getOptionalVarArgs().prefix());
-            assertSame(String.class, vars.getOptionalVarArgs().as());
+            var varArgs = Objects.requireNonNull(vars.getOptionalVarArgs(), "varargs expected");
+            assertEquals("var_", varArgs.prefix());
+            assertSame(String.class, varArgs.as());
             assertTrue(vars.isOptionalVarArgs());
         }
 

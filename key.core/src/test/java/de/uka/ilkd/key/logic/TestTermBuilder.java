@@ -34,7 +34,8 @@ public class TestTermBuilder {
             PROOF = agg.getFirstProof();
         }
 
-        services = PROOF.getServices().copy(false);
+        services = Objects.requireNonNull(PROOF, "proof must have been parsed in setUp")
+                .getServices().copy(false);
         tb = services.getTermBuilder();
     }
 
@@ -129,8 +130,12 @@ public class TestTermBuilder {
     private void testFloatPatterns(String number) {
         float floatval = Float.parseFloat(number);
         JTerm floatTerm = tb.fpTerm(floatval);
-        FloatLiteral literal =
-            services.getTypeConverter().getFloatLDT().translateTerm(floatTerm, null, services);
+        // literal decoding never consults the children parameter, so null is deliberate; the
+        // guard is crash-equivalent (a null result previously threw NPE at literal.getValue())
+        @SuppressWarnings({ "NullAway", "argument.type.incompatible" })
+        FloatLiteral literal = Objects.requireNonNull(
+            services.getTypeConverter().getFloatLDT().translateTerm(floatTerm, null, services),
+            "float literal term must decode back to a float literal");
         assertEquals(floatval, Float.parseFloat(literal.getValue()), "for double value " + number);
     }
 

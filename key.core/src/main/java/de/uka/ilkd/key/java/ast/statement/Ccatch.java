@@ -71,7 +71,8 @@ public final class Ccatch extends BranchImp implements ParameterContainer, Varia
         parameter = children.get(ParameterDeclaration.class);
         nonStdParameter =
             children.get(CcatchNonstandardParameterDeclaration.class);
-        body = children.get(StatementBlock.class);
+        body = Objects.requireNonNull(children.get(StatementBlock.class),
+            "ccatch statement requires a body");
     }
 
     @Override

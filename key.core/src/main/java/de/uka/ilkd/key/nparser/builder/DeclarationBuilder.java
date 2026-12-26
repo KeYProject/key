@@ -104,9 +104,10 @@ public class DeclarationBuilder extends DefaultBuilder {
     public @Nullable Object visitProg_var_decls(JavaKeYParser.Prog_var_declsContext ctx) {
         for (int i = 0; i < ctx.simple_ident_comma_list_with_docs().size(); i++) {
             var c = ctx.simple_ident_comma_list_with_docs(i);
-            List<String> varNames = c.simple_ident_with_doc()
-                    .stream().map(it -> (String) accept(it.simple_ident())).toList();
-            KeYJavaType kjt = accept(ctx.typemapping(i));
+            List<String> varNames = c.simple_ident_with_doc().stream()
+                    .map(it -> Objects.requireNonNull((String) accept(it.simple_ident())))
+                    .toList();
+            KeYJavaType kjt = Objects.requireNonNull(accept(ctx.typemapping(i)));
             assert varNames != null;
             for (String varName : varNames) {
                 if (varName.equals("null")) {
@@ -119,7 +120,7 @@ public class DeclarationBuilder extends DefaultBuilder {
                     // throw new AmbigiousDeclException(varName, getSourceName(), getLine(),
                     // getColumn())
                     if (!(name instanceof ProgramVariable pv)
-                            || !(pv.getKeYJavaType().equals(kjt))) {
+                            || !(Objects.requireNonNull(pv.getKeYJavaType()).equals(kjt))) {
                         programVariables().add(new LocationVariable(pvName, new TypeRef(kjt)));
                     }
                 } else {
@@ -194,7 +195,9 @@ public class DeclarationBuilder extends DefaultBuilder {
             if (namespaces().sortAliases().lookup(name) != null) {
                 semanticError(ctx, "A sort alias of name %s already exists", name);
             }
-            Sort aliased = accept(ctx.sortId());
+            // the referenced sort is guaranteed to be declared; otherwise visitSortId raises a
+            // semantic error, so the accepted (nullable) sort is never null here
+            Sort aliased = Objects.requireNonNull(accept(ctx.sortId()));
             var alias = new SortAlias(name, aliased);
             namespaces().sortAliases().addSafely(alias);
             return alias;
@@ -231,7 +234,9 @@ public class DeclarationBuilder extends DefaultBuilder {
                     assert s != null;
                     String doc = processDocumentation(idCtx.DOC_COMMENT());
                     String origin = BuilderHelpers.getPosition(idCtx);
-                    docsSpace().setOrigin(s, origin);
+                    // every branch above either assigns a non-null sort or raises a semantic error;
+                    // the assert is not a nullness refinement for the checker, hence requireNonNull
+                    docsSpace().setOrigin(Objects.requireNonNull(s), origin);
                     docsSpace().setDocumentation(s,
                         Stream.of(doc, sectionDoc).filter(Objects::nonNull)
                                 .collect(Collectors.joining("\n")));
@@ -254,7 +259,10 @@ public class DeclarationBuilder extends DefaultBuilder {
             assert declCtx != null : "One of the two must be present";
             List<GenericParameter> typeParams =
                 visitFormal_sort_param_decls(declCtx.formal_sort_param_decls());
-            ImmutableList<GenericParameter> params = ImmutableList.fromList(typeParams);
+            // a parametric sort declaration always carries its parameters; requireNonNull preserves
+            // the NPE that ImmutableList.fromList would raise on a null list anyway
+            ImmutableList<GenericParameter> params =
+                ImmutableList.fromList(Objects.requireNonNull(typeParams));
             var doubled = CollectionUtil.findDuplicates(params.map(GenericParameter::sort));
             if (!doubled.isEmpty()) {
                 semanticError(declCtx,

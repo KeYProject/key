@@ -49,8 +49,9 @@ public class JavaSourceErrorReportingTest {
                 "expected a concrete Java syntax error, but got: " + messages);
             // ... and it points into Broken.java at the offending line.
             PositionedString first = messages.get(0);
-            assertNotNull(first.getLocation().getFileUri());
-            assertTrue(first.getLocation().getFileUri().toString().endsWith("Broken.java"),
+            var fileUri = Objects.requireNonNull(first.getLocation().getFileUri(),
+                "the reported location must have a file URI");
+            assertTrue(fileUri.toString().endsWith("Broken.java"),
                 "location should point into Broken.java, but was: " + first.getLocation());
             assertEquals(2, first.getLocation().getPosition().line(),
                 "the error is on line 2 of Broken.java");

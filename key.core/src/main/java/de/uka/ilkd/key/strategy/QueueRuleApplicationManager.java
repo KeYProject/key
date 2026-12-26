@@ -161,8 +161,10 @@ public class QueueRuleApplicationManager implements RuleApplicationManager<Goal>
         // <code>FocussedRuleApplicationManager</code>) the rule index
         // reports its contents to the rule manager of the goal, which is not
         // necessarily this object
-        goal.ruleAppIndex().reportAutomatedRuleApps(goal.getRuleAppManager(),
-            goal.proof().getServices());
+        final Goal g = Objects.requireNonNull(goal, "no goal set");
+        g.ruleAppIndex().reportAutomatedRuleApps(
+            Objects.requireNonNull(g.getRuleAppManager(), "the goal has no rule app manager"),
+            g.proof().getServices());
     }
 
     /**
@@ -178,7 +180,8 @@ public class QueueRuleApplicationManager implements RuleApplicationManager<Goal>
         }
 
         final long time = PerfScope.start();
-        RuleAppContainer c = RuleAppContainer.createAppContainer(rule, pos, goal);
+        RuleAppContainer c = RuleAppContainer.createAppContainer(rule, pos,
+            Objects.requireNonNull(goal, "no goal set"));
         PerfScope.stop(PERF_CREATE_CONTAINER, time);
 
         ensureQueueExists();
@@ -200,7 +203,8 @@ public class QueueRuleApplicationManager implements RuleApplicationManager<Goal>
 
         final long time = PerfScope.start();
         final ImmutableList<RuleAppContainer> containers =
-            RuleAppContainer.createAppContainers(rules, pos, goal);
+            RuleAppContainer.createAppContainers(rules, pos,
+                Objects.requireNonNull(goal, "no goal set"));
         PerfScope.stop(PERF_CREATE_CONTAINER, time);
         ensureQueueExists();
         for (RuleAppContainer rac : containers) {
@@ -211,7 +215,7 @@ public class QueueRuleApplicationManager implements RuleApplicationManager<Goal>
     private void addRuleApp(RuleAppContainer rac) {
         final long time = PerfScope.start();
         try {
-            queue = push(rac, queue);
+            queue = push(rac, Objects.requireNonNull(queue, "no rule app queue"));
         } finally {
             PerfScope.stop(PERF_QUEUE_OPS, time);
         }
@@ -278,6 +282,7 @@ public class QueueRuleApplicationManager implements RuleApplicationManager<Goal>
         try {
             ensureQueueExists();
 
+            final Goal goal = Objects.requireNonNull(this.goal, "no goal set");
             final long currentTime = goal.getTime();
             if (currentTime != nextRuleTime) {
                 clearNextRuleApp();
@@ -336,6 +341,11 @@ public class QueueRuleApplicationManager implements RuleApplicationManager<Goal>
         // match, so it re-expands in this round. This is the round in which an un-parked copy
         // would first see that formula as new (see the comment on the parking field).
         wakeParkedBases();
+
+        // the main queue is set up once a goal is known (see ensureQueueExists); main dereferences
+        // it unconditionally below, so a missing queue is a pre-existing crash
+        ImmutableHeap<@NonNull RuleAppContainer> queue =
+            Objects.requireNonNull(this.queue, "no rule app queue");
 
         /*
          * Try to find a rule app that can be completed until both queues are exhausted.
@@ -470,7 +480,8 @@ public class QueueRuleApplicationManager implements RuleApplicationManager<Goal>
         if (!woken.isEmpty()) {
             final long time = PerfScope.start();
             try {
-                queue = queue.insert(woken.iterator());
+                queue =
+                    Objects.requireNonNull(queue, "no rule app queue").insert(woken.iterator());
             } finally {
                 PerfScope.stop(PERF_QUEUE_OPS, time);
             }

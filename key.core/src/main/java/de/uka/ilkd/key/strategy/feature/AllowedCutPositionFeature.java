@@ -43,7 +43,7 @@ public class AllowedCutPositionFeature extends BinaryFeature {
 
         while (it.next() != -1) {
             final int child = it.getChild();
-            final var op = it.getSubTerm().op();
+            final var op = Objects.requireNonNull(it.getSubTerm()).op();
 
             if (op == Junctor.NOT) {
                 negated = !negated;

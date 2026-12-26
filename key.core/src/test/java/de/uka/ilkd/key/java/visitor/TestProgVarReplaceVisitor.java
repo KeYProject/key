@@ -43,8 +43,10 @@ public class TestProgVarReplaceVisitor {
     @BeforeEach
     public void setUp() {
         services = TacletForTests.services();
-        object = services.getJavaInfo().getJavaLangObject();
-        final KeYJavaType intType = services.getJavaInfo().getKeYJavaType("int");
+        object = Objects.requireNonNull(services.getJavaInfo().getJavaLangObject(),
+            "java.lang.Object must be part of the loaded Java model");
+        final KeYJavaType intType = Objects.requireNonNull(
+            services.getJavaInfo().getKeYJavaType("int"), "the primitive type int must be known");
         q = variable("q", object);
         r = variable("r", object);
         a = variable("a", intType);
@@ -62,14 +64,15 @@ public class TestProgVarReplaceVisitor {
         final ProgVarReplaceVisitor visitor =
             new ProgVarReplaceVisitor(element, replacement, services);
         visitor.start();
-        return visitor.result();
+        return Objects.requireNonNull(visitor.result(),
+            "the visitor must have rebuilt the given element");
     }
 
     @Test
     public void qualifierOfSuperConstructorCallIsKept() {
         final SuperConstructorReference result = (SuperConstructorReference) replaced(
             new SuperConstructorReference(q, new Expression[] { a }));
-        assertSame(r, result.getReferencePrefix());
+        assertSame(r, Objects.requireNonNull(result.getReferencePrefix()));
         assertEquals(1, result.getArguments().size());
         assertSame(b, result.getArguments().get(0));
     }
@@ -86,7 +89,7 @@ public class TestProgVarReplaceVisitor {
     public void qualifierOfInstanceCreationIsKept() {
         final New result =
             (New) replaced(new New(new Expression[] { a }, new TypeRef(object), q));
-        assertSame(r, result.getReferencePrefix());
+        assertSame(r, Objects.requireNonNull(result.getReferencePrefix()));
         assertSame(b, result.getArguments().get(0));
     }
 
@@ -94,7 +97,7 @@ public class TestProgVarReplaceVisitor {
     public void receiverOfMethodCallIsKept() {
         final MethodReference result =
             (MethodReference) replaced(KeYJavaASTFactory.methodCall(q, "hashCode", a));
-        assertSame(r, result.getReferencePrefix());
+        assertSame(r, Objects.requireNonNull(result.getReferencePrefix()));
         assertSame(b, result.getArguments().get(0));
     }
 }

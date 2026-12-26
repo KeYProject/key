@@ -295,7 +295,7 @@ public class DefaultBuilder extends AbstractBuilder<Object> {
     @Override
     @SuppressWarnings("dereference.of.nullable")
     public Object visitVarIds(JavaKeYParser.VarIdsContext ctx) {
-        Collection<String> ids = accept(ctx.simple_ident_comma_list());
+        Collection<String> ids = Objects.requireNonNull(accept(ctx.simple_ident_comma_list()));
         List<ParsableVariable> list = new ArrayList<>(ids.size());
         for (String id : ids) {
             ParsableVariable v = (ParsableVariable) lookup(new Name(id));

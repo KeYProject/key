@@ -107,7 +107,7 @@ public abstract class AbstractAuxiliaryContractBuiltInRuleApp<T extends BuiltInR
      * @return {@code true} iff the rule application cannot be completed for the current goal.
      */
     public boolean cannotComplete(final Goal goal) {
-        return !builtInRule.isApplicable(goal, pio);
+        return !builtInRule.isApplicable(goal, java.util.Objects.requireNonNull(pio));
     }
 
 

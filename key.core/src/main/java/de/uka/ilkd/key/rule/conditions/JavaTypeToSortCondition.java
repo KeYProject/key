@@ -76,10 +76,14 @@ public final class JavaTypeToSortCondition implements VariableCondition {
         if (svSubst instanceof JTerm) {
             type = ((JTerm) svSubst).sort();
         } else if (svSubst instanceof TypeReference) {
-            type = ((TypeReference) svSubst).getKeYJavaType().getSort();
+            type = Objects.requireNonNull(((TypeReference) svSubst).getKeYJavaType(),
+                "no KeYJavaType for type " + svSubst).getSort();
         } else {
-            final Expression expr = (Expression) svSubst;
-            type = expr.getKeYJavaType((Services) services, inst.getExecutionContext()).getSort();
+            final Expression expr = (Expression) Objects.requireNonNull(svSubst,
+                "no expression instantiation for " + exprOrTypeSV);
+            type = Objects.requireNonNull(
+                expr.getKeYJavaType((Services) services, inst.getExecutionContext()),
+                "no KeYJavaType for expression " + expr).getSort();
         }
         if (elemSort) {
             if (type instanceof ArraySort) {
@@ -89,8 +93,10 @@ public final class JavaTypeToSortCondition implements VariableCondition {
             }
         }
         try {
-            return matchCond.setInstantiations(
-                inst.add(GenericSortCondition.createIdentityCondition(sort, type), services));
+            return matchCond.setInstantiations(inst.add(
+                GenericSortCondition.createIdentityCondition(sort, Objects.requireNonNull(type,
+                    "no sort for generic sort condition")),
+                services));
         } catch (SortException e) {
             return null;
         }

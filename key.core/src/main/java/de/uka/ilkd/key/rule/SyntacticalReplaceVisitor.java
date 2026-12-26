@@ -205,13 +205,16 @@ public class SyntacticalReplaceVisitor implements DefaultVisitor {
                 new StatementBlock(((ContextStatementBlock) jb.program()).getBody()), // TODO
                 services, svInst);
             trans.start();
-            result = addContext((StatementBlock) trans.result());
+            result = addContext(Objects.requireNonNull((StatementBlock) trans.result(),
+                "program replacement produced no result"));
         } else {
             trans = new ProgramReplaceVisitor(jb.program(), services, svInst);
             trans.start();
             result = trans.result();
         }
-        return (result == jb.program()) ? jb : JavaBlock.createJavaBlock((StatementBlock) result);
+        return (result == jb.program()) ? jb
+                : JavaBlock.createJavaBlock(Objects.requireNonNull((StatementBlock) result,
+                    "program replacement produced no result"));
     }
 
     private JTerm[] neededSubs(int n) {
@@ -276,7 +279,9 @@ public class SyntacticalReplaceVisitor implements DefaultVisitor {
     private Operator instantiateModality(JModality op, JavaBlock jb) {
         JModality.JavaModalityKind kind = op.kind();
         if (op.kind() instanceof ModalOperatorSV) {
-            kind = svInst.getInstantiation(op.kind());
+            kind = Objects.requireNonNull(
+                (JModality.JavaModalityKind) svInst.getInstantiation(op.kind()),
+                "no modality kind instantiated for modal operator");
         }
         if (jb != op.programBlock() || kind != op.kind()) {
             return JModality.getModality(kind, jb);
@@ -299,7 +304,8 @@ public class SyntacticalReplaceVisitor implements DefaultVisitor {
         }
         assert instantiatedOp != null;
 
-        return instantiatedOp;
+        return Objects.requireNonNull(instantiatedOp,
+            "schema variable was not (properly) instantiated");
     }
 
     private ImmutableList<QuantifiableVariable> instantiateBoundVariables(JTerm visited) {
@@ -340,8 +346,15 @@ public class SyntacticalReplaceVisitor implements DefaultVisitor {
         if (visitedOp instanceof SchemaVariable visitedSV && visitedOp.arity() == 0
                 && svInst.isInstantiated(visitedSV)
                 && (!(visitedOp instanceof ProgramSV visitedAsPSV && visitedAsPSV.isListSV()))) {
-            final JTerm newTerm = toTerm(
-                svInst.getTermInstantiation(visitedSV, services));
+            final JTerm newTerm = toTerm(Objects.requireNonNull(
+                svInst.getTermInstantiation(visitedSV, services),
+                "schema variable is instantiated but has no term instantiation"));
+            // TermLabelManager.label requires a non-null rule context although it is only an
+            // optional context at runtime (see its javadoc); the fields are declared @Nullable
+            // because of the strategy-internal constructor without rule context. Widening would
+            // cascade into TermLabelManager and belongs to a dedicated wave, hence the scoped
+            // suppression.
+            @SuppressWarnings("NullAway")
             final JTerm labeledTerm = TermLabelManager.label(services, termLabelState,
                 applicationPosInOccurrence, rule, ruleApp, goal, labelHint, visited, newTerm);
             pushNew(labeledTerm);

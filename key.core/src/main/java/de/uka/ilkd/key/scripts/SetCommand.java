@@ -83,10 +83,12 @@ public class SetCommand extends AbstractCommand {
             state.setMaxAutomaticSteps(args.proofSteps);
         }
 
-        if (args.stackAction != null) {
-            ArrayList<StrategyProperties> stack =
-                state.getUserData().putIfAbsent(USER_DATA_SETTINGS_STACK, ArrayList::new);
-            switch (args.stackAction) {
+        final String stackAction = args.stackAction;
+        if (stackAction != null) {
+            ArrayList<StrategyProperties> stack = Objects.requireNonNull(
+                state().getUserData().putIfAbsent(USER_DATA_SETTINGS_STACK, ArrayList::new),
+                "Could not obtain the settings stack");
+            switch (stackAction) {
                 case "push":
                     stack.addLast(newProps.clone());
                     break;
@@ -136,7 +138,8 @@ public class SetCommand extends AbstractCommand {
 
     protected static void updateStrategySettings(EngineState state, StrategyProperties p) {
         final Proof proof = state.getProof();
-        final Strategy<Goal> strategy = getStrategy(state, p);
+        final Strategy<Goal> strategy = Objects.requireNonNull(getStrategy(state, p),
+            "No strategy could be found for the given properties");
 
         ProofSettings.DEFAULT_SETTINGS.getStrategySettings().setStrategy(strategy.name());
         ProofSettings.DEFAULT_SETTINGS.getStrategySettings().setActiveStrategyProperties(p);
@@ -153,7 +156,8 @@ public class SetCommand extends AbstractCommand {
 
         //
         for (StrategyFactory s : profile.supportedStrategies()) {
-            if (state.getProof().getActiveStrategy().name().equals(s.name())) {
+            if (Objects.requireNonNull(state.getProof().getActiveStrategy(),
+                "No active strategy").name().equals(s.name())) {
                 return s.create(proof, properties);
             }
         }

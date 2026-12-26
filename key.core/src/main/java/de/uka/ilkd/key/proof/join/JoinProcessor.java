@@ -99,12 +99,15 @@ public class JoinProcessor implements Runnable {
 
         JTerm cutFormula = createCutFormula();
 
-        DelayedCutProcessor cutProcessor = new DelayedCutProcessor(proof, partner.getCommonParent(),
-            cutFormula, DelayedCut.DECISION_PREDICATE_IN_ANTECEDENT);
+        // The join dialog offers a pair only after its common parent has been determined.
+        DelayedCutProcessor cutProcessor = new DelayedCutProcessor(proof,
+            Objects.requireNonNull(partner.getCommonParent()), cutFormula,
+            DelayedCut.DECISION_PREDICATE_IN_ANTECEDENT);
 
         DelayedCut cut = cutProcessor.cut();
 
-        Goal result = hide(cut.getRemainingGoal());
+        // The delayed-cut process always supplies a remaining goal for the hiding step.
+        Goal result = hide(Objects.requireNonNull(cut.getRemainingGoal()));
 
         result = simplifyUpdate(result, cut);
 
@@ -147,8 +150,9 @@ public class JoinProcessor implements Runnable {
         SequentFormula sf =
             findFormula(goal.sequent(), cut.getFormula(), false);
 
-        PosInOccurrence pio =
-            new PosInOccurrence(sf, PosInTerm.getTopLevel().down(0), false);
+        // The cut formula is part of the sequent the simplify-update rule is applied to.
+        PosInOccurrence pio = new PosInOccurrence(Objects.requireNonNull(sf),
+            PosInTerm.getTopLevel().down(0), false);
         Goal result = apply(SIMPLIFY_UPDATE, goal, pio).head();
 
         return result == null ? goal : result;
@@ -182,7 +186,8 @@ public class JoinProcessor implements Runnable {
         }
         NoPosTacletApp app = apps.head();
 
-        PosTacletApp app2 = app.setPosInOccurrence(pio, services);
+        // A find-taclet application can always be positioned at its matched occurrence.
+        PosTacletApp app2 = Objects.requireNonNull(app.setPosInOccurrence(pio, services));
         return goal.apply(app2);
     }
 
@@ -210,7 +215,10 @@ public class JoinProcessor implements Runnable {
         JTerm elseTerm =
             services.getTermBuilder().apply(partner.getUpdate(1), partner.getCommonFormula(), null);
 
-        return services.getTermBuilder().ife(partner.getCommonPredicate(), thenTerm, elseTerm);
+        // The join is executed only after a decision predicate has been established.
+        JTerm predicate = Objects.requireNonNull(partner.getCommonPredicate());
+
+        return services.getTermBuilder().ife(predicate, thenTerm, elseTerm);
 
     }
 
@@ -229,8 +237,10 @@ public class JoinProcessor implements Runnable {
         Collection<JTerm> gamma2 =
             computeDifference(partner.getSequent(1).antecedent(), commonGamma, null);
 
-        Collection<JTerm> constrainedGamma1 =
-            createConstrainedTerms(gamma1, partner.getCommonPredicate(), true);
+        // The join is executed only after a decision predicate has been established.
+        JTerm predicate = Objects.requireNonNull(partner.getCommonPredicate());
+
+        Collection<JTerm> constrainedGamma1 = createConstrainedTerms(gamma1, predicate, true);
         Collection<JTerm> constrainedGamma2 = createConstrainedTerms(gamma2,
             services.getTermBuilder().not(partner.getCommonPredicate()), true);
 

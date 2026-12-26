@@ -66,7 +66,9 @@ public class SearchNodeReversePreorderIterator {
      * Computes the previous element and updates {@link #previous()}.
      */
     protected void updatePrevious() {
-        Node parent = previous.parent();
+        // the iteration protocol guarantees a current node when stepping (hasPrevious checked)
+        Node current = Objects.requireNonNull(previous, "current node");
+        Node parent = current.parent();
         if (parent != null) {
             int index = parent.getChildNr(previous);
             if (index >= 1) {

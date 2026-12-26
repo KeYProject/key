@@ -151,7 +151,8 @@ public class ModularJavaDLStrategyFactory implements StrategyFactory {
         final OneOfStrategyPropertyDefinition userOptions = getUserOptions();
 
         List<AbstractStrategyPropertyDefinition> componentSettings = componentFactories.stream()
-                .flatMap(f -> f.getSettingsDefinition().getProperties().stream())
+                .flatMap(f -> Objects.requireNonNull(f.getSettingsDefinition())
+                        .getProperties().stream())
                 .collect(Collectors.toCollection(ArrayList::new));
         componentSettings.addFirst(stopAt);
         componentSettings.add(userOptions);
