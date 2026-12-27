@@ -7,138 +7,157 @@ import de.uka.ilkd.key.nparser.ParsingFacade;
 import de.uka.ilkd.key.settings.ProofSettings;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.Token;
-import org.antlr.v4.runtime.misc.ParseCancellationException;
+import org.key_project.util.java.StringUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
-import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Collections;
-import java.util.Iterator;
+import java.util.List;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
-/// This is a java program for rewriting the settings of KeY files from the old format to the new format.
-/// The old format was a string contain a properties file (`key=value`). The new format is JSON-like tree structure
-/// with the advantage of type safety and structureness.
+/// Rewrites the settings of KeY files from the legacy properties-based format to the new
+/// JSON-like configuration format.
+///
+/// The old format was a string containing a properties file (`key=value`). The new format is a
+/// JSON-like tree structure. The rewrite loads the settings through the regular settings classes
+/// and serializes them using the new format, so the resulting configuration represents the same
+/// settings.
 ///
 /// ## How to run the program
-/// 1. Compile key to receive a fatjar
+/// 1. Build a fat jar:
 /// ```sh
-/// key> gradle assemble
-///```
+/// key> ./gradlew assemble
+/// ```
 ///
-/// 2. Run this program using the shadow jar. Requires a rather new JDK/JRE:
+/// 2. Run this program using the shadow jar:
 /// ```sh
-/// java -cp ../../key.ui/build/libs/key-2.12.4-dev-exe.jar RewriteSettings.java <files>
-///```
-/// (no compilation needed)
+/// java -cp ../../key.ui/build/libs/key-3.1.0-dev-exe.jar scripts/settings/RewriteSettings.java <files>
+/// ```
 ///
 /// @author Alexander Weigl
-/// @version 1 (4/6/25)
+/// @version 2
 public class RewriteSettings {
     private static final Logger LOGGER = LoggerFactory.getLogger(RewriteSettings.class);
-    private static boolean ERROR = false;
-    private static boolean ALWAYS_WRITE = false;
 
     public static void main(String[] args) throws IOException {
-        if (args.length == 0) {
-            args = new String[]{
-                    "../../key.core/src/test/resources/testcase/parser/MultipleRecursion/MultipleRecursion[MultipleRecursion__a()]_JML_normal_behavior_operation_contract_0.proof"};
-        }
-
         for (String arg : args) {
-            if ("-f".equals(arg)) {
-                ALWAYS_WRITE = true;
-            }
-
-            var path = Paths.get(arg);
-            var files = Files.isDirectory(
-                    path) ? Files.walk(path).filter(it -> Files.isRegularFile(it)
-                            && (it.getFileName().toString().endsWith(".key") ||
-                            it.getFileName().toString().endsWith(".proof")))
-                    .toList()
+            Path path = Paths.get(arg);
+            List<Path> files = Files.isDirectory(path)
+                    ? Files.walk(path).filter(RewriteSettings::isKeyFile).toList()
                     : Collections.singletonList(path);
-            for (var file : files) {
+            for (Path file : files) {
                 rewrite(file);
             }
         }
-        System.exit(ERROR ? 1 : 0);
+    }
+
+    private static boolean isKeyFile(Path path) {
+        if (!Files.isRegularFile(path)) {
+            return false;
+        }
+        String name = path.getFileName().toString();
+        if (name.endsWith(".gz")) {
+            name = name.substring(0, name.length() - 3);
+        }
+        return name.endsWith(".key") || name.endsWith(".proof");
     }
 
     private static void rewrite(Path file) throws IOException {
         boolean isGzip = file.getFileName().toString().endsWith(".gz");
         LOGGER.info("Rewriting: {} (isGzip:{})", file.getFileName(), isGzip);
-        JavaKeYLexer lex;
-        if (isGzip) {
-            var input = CharStreams.fromStream(new GZIPInputStream(Files.newInputStream(file)));
-            lex = ParsingFacade.createLexer(input);
-        } else {
-            lex = ParsingFacade.createLexer(file);
-        }
-        lex.setProofIsEOF(false);
-        var ctx = lex.getAllTokens();
-        var output = new StringBuilder();
 
-        boolean hit = false;
-        for (Iterator<? extends Token> iterator = ctx.iterator(); iterator.hasNext(); ) {
-            var token = iterator.next();
-            if (token.getType() == JavaKeYLexer.KEYSETTINGS) {
-                output.append(token.getText());
-
-                while (iterator.hasNext() && token.getType() != JavaKeYLexer.STRING_LITERAL) {
-                    token = iterator.next();
-                }
-
-                if (token.getType() != KeYLexer.STRING_LITERAL) {
-                    return;
-                }
-
-                hit = true;
-
-                final var text = token.getText();
-                var settings = new ProofSettings(ProofSettings.DEFAULT_SETTINGS);
-                settings.loadSettingsFromPropertyString(text.substring(1, text.length() - 1));
-                output.append(settings.settingsToString());
-
-                while (iterator.hasNext() && token.getType() != KeYLexer.RBRACE) {
-                    token = iterator.next();
-                }
-            } else {
-                output.append(token.getText());
-            }
-        }
-
-        if (!hit) {
-            LOGGER.warn("No settings in file {} found", file);
+        String source = read(file, isGzip);
+        String rewritten = rewriteSettings(source);
+        if (rewritten == null) {
+            LOGGER.warn("No legacy settings in file {} found", file);
             return;
         }
 
-        boolean write = true;
-        try {
-            ParsingFacade.parseFile(CharStreams.fromString(output.toString()));
-        } catch (ParseCancellationException e) {
-            write = false;
-            LOGGER.error("Error parsing after rewrite file {}: {}", file, e.getMessage(), e);
-            System.err.println(output);
-        }
+        write(file, isGzip, rewritten);
+        LOGGER.info("File translated and written: {}", file);
+    }
 
-        if (write || ALWAYS_WRITE) {
-
-            if (!isGzip) {
-                Files.writeString(file, output.toString());
-            } else {
-                try (var out = new GZIPOutputStream(Files.newOutputStream(file))) {
-                    out.write(output.toString().getBytes(Charset.defaultCharset()));
-                }
+    private static String read(Path file, boolean isGzip) throws IOException {
+        if (isGzip) {
+            try (var in = new GZIPInputStream(Files.newInputStream(file))) {
+                return new String(in.readAllBytes(), StandardCharsets.UTF_8);
             }
-            LOGGER.info("File translated, tested and written: {}", file);
+        }
+        return Files.readString(file, StandardCharsets.UTF_8);
+    }
+
+    private static void write(Path file, boolean isGzip, String content) throws IOException {
+        if (isGzip) {
+            try (var out = new GZIPOutputStream(Files.newOutputStream(file))) {
+                out.write(content.getBytes(StandardCharsets.UTF_8));
+            }
         } else {
-            ERROR = true;
+            Files.writeString(file, content, StandardCharsets.UTF_8);
         }
     }
-}
 
+    /// Replaces the legacy string-based `\settings` block with a configuration block. Returns
+    /// `null` if the file does not contain a legacy settings block.
+    static String rewriteSettings(String source) {
+        JavaKeYLexer lexer = ParsingFacade.createLexer(CharStreams.fromString(source));
+        // The lexer stops after `\proof` by default, but the settings block precedes the proof.
+        List<? extends Token> tokens = lexer.getAllTokens();
+
+        int settingsIdx = -1;
+        for (int i = 0; i < tokens.size(); i++) {
+            if (tokens.get(i).getType() == JavaKeYLexer.KEYSETTINGS) {
+                settingsIdx = i;
+                break;
+            }
+        }
+        if (settingsIdx < 0) {
+            return null;
+        }
+
+        int i = nextSignificant(tokens, settingsIdx + 1);
+        if (i < 0 || tokens.get(i).getType() != JavaKeYLexer.LBRACE) {
+            return null;
+        }
+        i = nextSignificant(tokens, i + 1);
+        if (i < 0 || tokens.get(i).getType() != JavaKeYLexer.STRING_LITERAL) {
+            // Already in the new configuration format.
+            return null;
+        }
+        Token settingsString = tokens.get(i);
+        i = nextSignificant(tokens, i + 1);
+        if (i < 0 || tokens.get(i).getType() != JavaKeYLexer.RBRACE) {
+            // A quoted key of a new-format block, rather than a legacy settings string.
+            return null;
+        }
+
+        Token settingsKeyword = tokens.get(settingsIdx);
+        Token closingBrace = tokens.get(i);
+
+        String properties = StringUtil.trim(settingsString.getText(), '"')
+                .replace("\\\\:", ":");
+        ProofSettings settings = new ProofSettings(ProofSettings.DEFAULT_SETTINGS);
+        settings.loadSettingsFromPropertyString(properties);
+
+        String replacement = settingsKeyword.getText() + " " + settings.settingsToString();
+        return source.substring(0, settingsKeyword.getStartIndex())
+                + replacement
+                + source.substring(closingBrace.getStopIndex() + 1);
+    }
+
+    private static int nextSignificant(List<? extends Token> tokens, int start) {
+        for (int i = start; i < tokens.size(); i++) {
+            Token token = tokens.get(i);
+            if (token.getChannel() == Token.DEFAULT_CHANNEL
+                    && token.getType() != Token.EOF) {
+                return i;
+            }
+        }
+        return -1;
+    }
+}
