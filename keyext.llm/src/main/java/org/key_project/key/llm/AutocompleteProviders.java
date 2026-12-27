@@ -149,7 +149,7 @@ public final class AutocompleteProviders {
                 String key = text.startsWith("/") ? text.substring(1) : text;
                 if (prefix.isEmpty() || key.startsWith(prefix)) {
                     result.add(
-                        new AutocompleteInput.Suggestion(text + (action == null ? " " : null),
+                        new AutocompleteInput.Suggestion(text + (action == null ? " " : ""),
                             text, detail, action));
                 }
             }

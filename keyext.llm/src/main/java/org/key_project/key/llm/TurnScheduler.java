@@ -4,15 +4,17 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package org.key_project.key.llm;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.List;
 import java.util.function.Supplier;
 
 import de.uka.ilkd.key.proof.Node;
 import de.uka.ilkd.key.proof.Proof;
 
-import org.key_project.key.llm.TurnQueue.UserPrompt;
-
 import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * The per-session turn scheduler: a single worker thread consumes the session's {@link TurnQueue}
@@ -38,18 +40,25 @@ import org.jspecify.annotations.Nullable;
  * @author Alexander Weigl
  */
 public final class TurnScheduler {
+    private static final Logger LOGGER = LoggerFactory.getLogger(TurnScheduler.class);
+
     private final LlmSession session;
     private final ChatCompletionsClient completions;
     private final TurnQueue queue;
 
-    private final Thread worker;
+    private volatile Thread worker;
     private volatile boolean stopped = false;
 
     private @Nullable TurnListener listener;
     private @Nullable AgentLoop activeLoop;
     private @Nullable AgentLoop pendingQuestion;
     private @Nullable AgentLoop pendingApproval;
-    private @Nullable UserPrompt deferred;
+
+    /**
+     * Prompts submitted and background tool outputs arriving while a question or approval is
+     * parked. Kept in order; processed once the parked turn no longer holds the slot.
+     */
+    private final Deque<TurnQueue.Entry> deferredEntries = new ArrayDeque<>();
 
     /** Callbacks fired by the scheduler as turns progress (on the scheduler thread). */
     public interface TurnListener {
@@ -112,7 +121,15 @@ public final class TurnScheduler {
 
     /** Starts the worker thread (idempotent); called lazily on the first submitted prompt. */
     public synchronized void start() {
+        if (stopped) {
+            return;
+        }
         if (!worker.isAlive()) {
+            if (worker.getState() != Thread.State.NEW) {
+                // the previous worker terminated unexpectedly: replace it with a fresh one
+                worker = new Thread(this::run, "llm-turn-scheduler");
+                worker.setDaemon(true);
+            }
             worker.start();
         }
     }
@@ -192,13 +209,29 @@ public final class TurnScheduler {
                 }
                 continue;
             }
-            process(entry);
-            fireQueueChanged();
-            fireJobsChanged();
-            if (deferred != null && pendingQuestion == null && pendingApproval == null) {
-                var prompt = deferred;
-                deferred = null;
-                startTurn(prompt);
+            try {
+                process(entry);
+                fireQueueChanged();
+                fireJobsChanged();
+            } catch (RuntimeException e) {
+                // a throwing listener must not kill the scheduler worker
+                LOGGER.error("LLM turn scheduler failed to process a queue entry", e);
+            }
+            drainDeferred();
+        }
+    }
+
+    /** Processes deferred entries as long as no question or approval is parked. */
+    private void drainDeferred() {
+        while (!stopped && !deferredEntries.isEmpty() && pendingQuestion == null
+                && pendingApproval == null) {
+            var next = deferredEntries.pollFirst();
+            try {
+                process(next);
+                fireQueueChanged();
+                fireJobsChanged();
+            } catch (RuntimeException e) {
+                LOGGER.error("LLM turn scheduler failed to process a deferred entry", e);
             }
         }
     }
@@ -207,7 +240,7 @@ public final class TurnScheduler {
         switch (entry) {
             case TurnQueue.UserPrompt p -> {
                 if (pendingQuestion != null || pendingApproval != null) {
-                    deferred = p;
+                    deferredEntries.addLast(p);
                     return;
                 }
                 startTurn(p);
@@ -233,6 +266,12 @@ public final class TurnScheduler {
                 drive(loop, () -> loop.decideApproval(d.allow(), d.always()));
             }
             case TurnQueue.ToolOutput t -> {
+                if (pendingQuestion != null || pendingApproval != null) {
+                    // resuming the backgrounded turn now could park it again and overwrite the
+                    // pending question/approval slot: defer until the slot is free
+                    deferredEntries.addLast(t);
+                    return;
+                }
                 var job = session.getBackgroundJobs().take(t.jobId());
                 if (job == null) {
                     return;

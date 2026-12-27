@@ -5,6 +5,8 @@
 package org.key_project.key.llm;
 
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -63,6 +65,12 @@ public class AgentLoop {
     /** The messages of the current round, committed to the context when the round resolves. */
     private final List<LlmMessage> staged = new ArrayList<>();
     private final List<ToolActivity> activities = new ArrayList<>();
+    /**
+     * Tool results for the calls of a batch that follow the call a pause stopped at: they are
+     * appended when the turn resumes so every {@code tool_call} of the paused assistant message
+     * has a matching tool result (strict OpenAI-compatible endpoints reject unpaired calls).
+     */
+    private final List<LlmMessage> pendingSkippedToolResults = new ArrayList<>();
     private AgentRequest request;
     /**
      * The skill effective for the current turn (from the {@code /skill:} directive of the message
@@ -146,6 +154,7 @@ public class AgentLoop {
         thread.addAll(request.messages());
         staged.clear();
         activities.clear();
+        pendingSkippedToolResults.clear();
         rounds = 0;
         cancelled = false;
         backgroundRequested = false;
@@ -160,6 +169,7 @@ public class AgentLoop {
         }
         pending = null;
         addToolResult(q.toolCallId(), "Answer: " + answer, false);
+        appendSkippedToolResultsToContext();
         return loop();
     }
 
@@ -177,6 +187,7 @@ public class AgentLoop {
         if (!allow) {
             addToolResult(p.toolCallId(),
                 "[Tool call denied by the user: " + p.name() + "]", false);
+            appendSkippedToolResultsToContext();
             return loop();
         }
         if (always) {
@@ -197,11 +208,16 @@ public class AgentLoop {
         return switch (outcome) {
             case AwaitDone d -> {
                 addToolResult(p.toolCallId(), d.content(), true);
+                appendSkippedToolResultsToContext();
                 yield loop();
             }
             case AwaitBackgrounded bg -> new AgentResult.PausedForBackground(bg.jobId(),
                 p.name(), p.arguments());
-            case AwaitCancelled ignored -> done("(Turn cancelled by the user.)");
+            case AwaitCancelled ignored -> {
+                addToolResult(p.toolCallId(), "[Tool call cancelled by the user]", false);
+                appendSkippedToolResultsToContext();
+                yield done("(Turn cancelled by the user.)");
+            }
         };
     }
 
@@ -257,6 +273,11 @@ public class AgentLoop {
         var msg = LlmMessage.tool(pb.toolCallId(), content);
         thread.add(msg.toOpenAiMap());
         staged.add(msg);
+        for (var skipped : pendingSkippedToolResults) {
+            thread.add(skipped.toOpenAiMap());
+            staged.add(skipped);
+        }
+        pendingSkippedToolResults.clear();
         activities.add(new ToolActivity(pb.name(), pb.arguments(), content));
         commitRound();
         return loop();
@@ -324,8 +345,7 @@ public class AgentLoop {
             }
 
             var toolCalls = asList(message.get("tool_calls"));
-            String content = message.get("content") == null ? ""
-                    : String.valueOf(message.get("content"));
+            String content = contentText(message.get("content"));
 
             if (toolCalls == null || toolCalls.isEmpty()) {
                 var answer = new LlmMessage("assistant", content);
@@ -334,11 +354,12 @@ public class AgentLoop {
             }
 
             rounds++;
-            var assistantMsg = LlmMessage.assistant(content, casts(toolCalls));
+            var normalizedToolCalls = normalizeToolCalls(casts(toolCalls));
+            var assistantMsg = LlmMessage.assistant(content, normalizedToolCalls);
             thread.add(assistantMsg.toOpenAiMap());
             staged.add(assistantMsg);
 
-            var interrupted = processBatch(casts(toolCalls));
+            var interrupted = processBatch(normalizedToolCalls);
             if (interrupted != null) {
                 return interrupted; // NEEDS_INPUT, NEEDS_APPROVAL, PAUSED_FOR_BACKGROUND or
                                     // cancelled
@@ -355,13 +376,63 @@ public class AgentLoop {
      */
     private @Nullable AgentResult processBatch(List<Map<String, Object>> toolCalls) {
         backgroundRequested = false;
-        for (var toolCall : toolCalls) {
-            var interrupted = processCall(toolCall);
+        for (int i = 0; i < toolCalls.size(); i++) {
+            var interrupted = processCall(toolCalls.get(i));
             if (interrupted != null) {
+                if (interrupted instanceof AgentResult.NeedsInput
+                        || interrupted instanceof AgentResult.NeedsApproval
+                        || interrupted instanceof AgentResult.PausedForBackground) {
+                    // the remaining calls of this batch will never run: record skipped results
+                    // for them so the paused assistant message's tool_calls all stay paired
+                    for (int j = i + 1; j < toolCalls.size(); j++) {
+                        pendingSkippedToolResults.add(LlmMessage.tool(toolCallId(toolCalls.get(j)),
+                            "[Tool call skipped: the turn paused for user input on a previous"
+                                + " tool call; call this tool again if it is still needed]"));
+                    }
+                }
                 return interrupted;
             }
         }
         return null;
+    }
+
+    private static String toolCallId(Map<String, Object> toolCall) {
+        return String.valueOf(toolCall.get("id"));
+    }
+
+    /**
+     * Gives every tool call a unique, non-blank id. Local or proxied models occasionally omit the
+     * id or repeat it; two results with the same {@code tool_call_id} collide on strict endpoints.
+     */
+    private static List<Map<String, Object>> normalizeToolCalls(
+            List<Map<String, Object>> toolCalls) {
+        var result = new ArrayList<Map<String, Object>>(toolCalls.size());
+        var usedIds = new HashSet<String>();
+        int seq = 0;
+        for (var call : toolCalls) {
+            var copy = new LinkedHashMap<String, Object>(call);
+            Object idObj = call.get("id");
+            String id = idObj == null ? null : String.valueOf(idObj);
+            if (id == null || id.isBlank() || "null".equals(id) || !usedIds.add(id)) {
+                String candidate;
+                do {
+                    candidate = "call_" + (++seq);
+                } while (!usedIds.add(candidate));
+                id = candidate;
+                copy.put("id", id);
+            }
+            result.add(copy);
+        }
+        return result;
+    }
+
+    /** Appends the skipped tool results of a paused batch to the thread and the context. */
+    private void appendSkippedToolResultsToContext() {
+        for (var msg : pendingSkippedToolResults) {
+            thread.add(msg.toOpenAiMap());
+            session.getContext().addMessage(msg);
+        }
+        pendingSkippedToolResults.clear();
     }
 
     private @Nullable AgentResult processCall(Map<String, Object> toolCall) {
@@ -371,6 +442,13 @@ public class AgentLoop {
         var name = String.valueOf(function.get("name"));
         var arguments = function.get("arguments") == null ? "{}"
                 : String.valueOf(function.get("arguments"));
+
+        // the disabled set is a kill switch for every tool, including the intercepted ones
+        // (execute/subagent/ask_llm) that bypass the generic dispatcher's check
+        if (session.getMcpClient().isDisabled(name)) {
+            stagedTool(id, "[Tool '" + name + "' is disabled in the settings]");
+            return null;
+        }
 
         // a skill with a tool whitelist binds the whole turn: calls outside the whitelist are
         // denied without being dispatched (mirrors the sub-agent whitelist, see SubagentRunner)
@@ -810,18 +888,47 @@ public class AgentLoop {
         return m;
     }
 
+    /** The maximum character count of a stringified tool result sent to the model. */
+    static final int MAX_RESULT_CHARS = 200_000;
+
     public static String stringify(Object result) {
         if (result == null) {
             return "(no result)";
         }
+        String text;
         if (result instanceof String s) {
-            return s;
+            text = s;
+        } else {
+            try {
+                text = new GsonBuilder().create().toJson(result);
+            } catch (Exception e) {
+                text = String.valueOf(result);
+            }
         }
-        try {
-            return new GsonBuilder().create().toJson(result);
-        } catch (Exception e) {
-            return result.toString();
+        if (text.length() > MAX_RESULT_CHARS) {
+            return text.substring(0, MAX_RESULT_CHARS) + "\n... [result truncated at "
+                + MAX_RESULT_CHARS + " characters]";
         }
+        return text;
+    }
+
+    /** Extracts the text of an OpenAI message content, which may be a string or a parts array. */
+    private static String contentText(@Nullable Object content) {
+        if (content == null) {
+            return "";
+        }
+        if (content instanceof List<?> parts) {
+            var sb = new StringBuilder();
+            for (var part : parts) {
+                if (part instanceof Map<?, ?> map && map.get("text") != null) {
+                    sb.append(map.get("text"));
+                } else if (part instanceof String s) {
+                    sb.append(s);
+                }
+            }
+            return sb.toString();
+        }
+        return String.valueOf(content);
     }
 
     @SuppressWarnings("unchecked")

@@ -134,6 +134,118 @@ class TurnSchedulerTest {
             "the backgrounded call's result must land in the context");
     }
 
+    @Test
+    void promptsSubmittedWhileParkedAreAllKept() throws Exception {
+        var mock = new MockCompletions();
+        mock.thenRespond(MockCompletions.toolCalls(
+            List.of(MockCompletions.tool("q1", "question", "{\"question\":\"sure?\"}")), ""));
+        mock.thenRespond(MockCompletions.text("after question"));
+        mock.thenRespond(MockCompletions.text("second answer"));
+        mock.thenRespond(MockCompletions.text("third answer"));
+        var scheduler = new TurnScheduler(session, mock);
+        var listener = new RecordingListener();
+        scheduler.setListener(listener);
+
+        scheduler.submitPrompt("first", null, null, null);
+        assertTrue(listener.awaitPaused(10_000));
+        scheduler.submitPrompt("second", null, null, null);
+        scheduler.submitPrompt("third", null, null, null);
+        Thread.sleep(200);
+
+        scheduler.answer("yes");
+        assertTrue(listener.awaitDoneContent("after question", 10_000));
+        assertTrue(listener.awaitDoneContent("second answer", 10_000),
+            "the first deferred prompt must not be dropped: " + listener.results);
+        assertTrue(listener.awaitDoneContent("third answer", 10_000),
+            "the second deferred prompt must not be dropped: " + listener.results);
+    }
+
+    @Test
+    void aThrowingListenerDoesNotKillTheScheduler() throws Exception {
+        var mock = new MockCompletions();
+        mock.thenRespond(MockCompletions.text("first"));
+        mock.thenRespond(MockCompletions.text("second"));
+        var scheduler = new TurnScheduler(session, mock);
+        var listener = new RecordingListener();
+        var thrown = new java.util.concurrent.atomic.AtomicBoolean();
+        scheduler.setListener(new TurnScheduler.TurnListener() {
+            @Override
+            public void onResult(AgentResult result) {
+                listener.onResult(result);
+                if (thrown.compareAndSet(false, true)) {
+                    throw new RuntimeException("listener boom");
+                }
+            }
+
+            @Override
+            public void onPaused(AgentResult result) {
+                listener.onPaused(result);
+            }
+
+            @Override
+            public void onQueueChanged(int queued) {
+                listener.onQueueChanged(queued);
+            }
+
+            @Override
+            public void onJobsChanged(List<BackgroundJob> jobs) {
+            }
+
+            @Override
+            public void onToolStarted(AgentResult.ToolCallInfo info) {
+            }
+
+            @Override
+            public void onToolFinished(String toolCallId, String outcome) {
+            }
+        });
+
+        scheduler.submitPrompt("one", null, null, null);
+        assertTrue(listener.awaitDoneContent("first", 10_000));
+        scheduler.submitPrompt("two", null, null, null);
+        assertTrue(listener.awaitDoneContent("second", 10_000),
+            "the scheduler must keep working after a listener threw: " + listener.results);
+    }
+
+    @Test
+    void backgroundOutputIsDeferredWhileAnotherTurnIsParkedOnApproval() throws Exception {
+        LlmSettings.INSTANCE.getBackgroundToolsEnabled().add(TestMcpToolProvider.ECHO);
+        TestMcpToolProvider.ECHO_DELAY_MS = 300;
+        var mock = new MockCompletions();
+        // turn A: backgroundable echo, parked in the background
+        mock.thenRespond(MockCompletions.toolCalls(
+            List.of(MockCompletions.tool("c1", TestMcpToolProvider.ECHO, "{\"x\":1}")), ""));
+        // turn B: parks on approval
+        mock.thenRespond(MockCompletions.toolCalls(
+            List.of(MockCompletions.tool("a1", TestMcpToolProvider.NEEDS_APPROVAL, "{}")), ""));
+        // B resumes after the approval
+        mock.thenRespond(MockCompletions.text("B done"));
+        // A resumes after its background tool result is delivered
+        mock.thenRespond(MockCompletions.text("A back"));
+        var scheduler = new TurnScheduler(session, mock);
+        var listener = new RecordingListener();
+        scheduler.setListener(listener);
+
+        scheduler.submitPrompt("turn A", null, null, null);
+        assertTrue(listener.awaitToolStarted(10_000));
+        Thread.sleep(100);
+        scheduler.requestBackground();
+        assertTrue(listener.awaitBackgroundPark(10_000));
+
+        scheduler.submitPrompt("turn B", null, null, null);
+        assertTrue(listener.awaitPausedClass("NeedsApproval", 10_000));
+
+        // let A's background job finish while B is parked on the approval
+        Thread.sleep(700);
+        assertTrue(listener.results.isEmpty(),
+            "a background output must not resume its turn while another turn holds the approval"
+                + " slot: " + listener.results);
+
+        scheduler.decide(true, false);
+        assertTrue(listener.awaitDoneContent("B done", 10_000), "results: " + listener.results);
+        assertTrue(listener.awaitDoneContent("A back", 10_000), "results: " + listener.results);
+    }
+
     /** Records the scheduler listener events (thread-safe; no EDT involvement). */
     static final class RecordingListener implements TurnScheduler.TurnListener {
         final List<String> results = new CopyOnWriteArrayList<>();
@@ -210,7 +322,7 @@ class TurnSchedulerTest {
             return !started.isEmpty();
         }
 
-        private boolean awaitPausedClass(String clazz, long timeoutMs)
+        boolean awaitPausedClass(String clazz, long timeoutMs)
                 throws InterruptedException {
             long deadline = System.currentTimeMillis() + timeoutMs;
             while (System.currentTimeMillis() < deadline) {

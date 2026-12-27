@@ -11,12 +11,14 @@ import java.util.Map;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import org.apache.hc.client5.http.classic.methods.HttpPost;
+import org.apache.hc.client5.http.config.RequestConfig;
 import org.apache.hc.client5.http.impl.classic.AbstractHttpClientResponseHandler;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.apache.hc.core5.http.HttpEntity;
 import org.apache.hc.core5.http.ParseException;
 import org.apache.hc.core5.http.io.entity.EntityUtils;
 import org.apache.hc.core5.http.io.entity.StringEntity;
+import org.apache.hc.core5.util.Timeout;
 
 /**
  * Default {@link ChatCompletionsClient} implementation based on Apache HttpClient 5, speaking the
@@ -25,6 +27,20 @@ import org.apache.hc.core5.http.io.entity.StringEntity;
  * @author Alexander Weigl
  */
 public class DefaultChatCompletionsClient implements ChatCompletionsClient {
+
+    /** Connect timeout for the API endpoint. */
+    static final Timeout CONNECT_TIMEOUT = Timeout.ofSeconds(20);
+    /** Response timeout: bounds a stalled endpoint (a turn must not be wedged forever). */
+    static final Timeout RESPONSE_TIMEOUT = Timeout.ofMinutes(5);
+
+    /** The request configuration bounding connect and response time. */
+    static RequestConfig requestConfig() {
+        return RequestConfig.custom()
+                .setConnectTimeout(CONNECT_TIMEOUT)
+                .setConnectionRequestTimeout(CONNECT_TIMEOUT)
+                .setResponseTimeout(RESPONSE_TIMEOUT)
+                .build();
+    }
 
     @Override
     public Map<String, Object> complete(LlmSession session, AgentRequest request) throws Exception {
@@ -51,7 +67,9 @@ public class DefaultChatCompletionsClient implements ChatCompletionsClient {
         var gson = new GsonBuilder().create();
         http.setEntity(new StringEntity(gson.toJson(payload)));
 
-        try (var client = HttpClients.createDefault()) {
+        try (var client = HttpClients.custom()
+                .setDefaultRequestConfig(requestConfig())
+                .build()) {
             return client.execute(http, new ResponseHandler());
         }
     }

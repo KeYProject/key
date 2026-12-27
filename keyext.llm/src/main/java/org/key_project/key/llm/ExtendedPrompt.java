@@ -219,6 +219,11 @@ public final class ExtendedPrompt {
                 break;
             }
         }
+        // never start the window on a tool result whose assistant tool_calls message was
+        // trimmed: strict endpoints reject unpaired tool messages
+        while (start < history.size() && "tool".equals(history.get(start).role())) {
+            start++;
+        }
         for (int i = start; i < history.size(); i++) {
             messages.add(history.get(i).toOpenAiMap());
         }

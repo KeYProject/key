@@ -503,6 +503,121 @@ class AgentLoopTest {
     }
 
     /** The advertised tool names of a request. */
+    @Test
+    void midBatchApprovalPauseStillAnswersEveryToolCall() {
+        var mock = new MockCompletions();
+        mock.thenRespond(MockCompletions.toolCalls(
+            List.of(
+                MockCompletions.tool("a1", TestMcpToolProvider.NEEDS_APPROVAL, "{}"),
+                MockCompletions.tool("e2", TestMcpToolProvider.ECHO, "{\"x\":1}")),
+            ""));
+        mock.thenRespond(MockCompletions.text("done"));
+
+        var loop = new AgentLoop(session, mock);
+        AgentResult first = loop.begin("go", null, null, null);
+        assertInstanceOf(AgentResult.NeedsApproval.class, first);
+        AgentResult resumed = loop.decideApproval(true, false);
+        assertInstanceOf(AgentResult.Done.class, resumed);
+
+        // the next request must answer BOTH tool calls of the paused assistant message
+        var second = mock.sent.get(1).messages();
+        var answered = new java.util.HashSet<String>();
+        for (var m : second) {
+            if ("tool".equals(m.get("role"))) {
+                answered.add(String.valueOf(m.get("tool_call_id")));
+            }
+        }
+        assertEquals(Set.of("a1", "e2"), answered,
+            "every tool_call_id of the assistant message needs a tool result");
+    }
+
+    @Test
+    void midBatchQuestionPauseStillAnswersEveryToolCall() {
+        var mock = new MockCompletions();
+        mock.thenRespond(MockCompletions.toolCalls(
+            List.of(
+                MockCompletions.tool("q1", KeYAgentTools.TOOL_QUESTION,
+                    "{\"question\":\"ok?\",\"options\":[\"yes\"]}"),
+                MockCompletions.tool("e2", TestMcpToolProvider.ECHO, "{\"x\":1}")),
+            ""));
+        mock.thenRespond(MockCompletions.text("done"));
+
+        var loop = new AgentLoop(session, mock);
+        AgentResult first = loop.begin("go", null, null, null);
+        assertInstanceOf(AgentResult.NeedsInput.class, first);
+        AgentResult resumed = loop.answerQuestion("yes");
+        assertInstanceOf(AgentResult.Done.class, resumed);
+
+        var second = mock.sent.get(1).messages();
+        var answered = new java.util.HashSet<String>();
+        for (var m : second) {
+            if ("tool".equals(m.get("role"))) {
+                answered.add(String.valueOf(m.get("tool_call_id")));
+            }
+        }
+        assertEquals(Set.of("q1", "e2"), answered,
+            "every tool_call_id of the assistant message needs a tool result");
+    }
+
+    @Test
+    void disabledInterceptedToolIsDeniedWithoutPrompting() {
+        LlmSettings.INSTANCE
+                .setToolsDisabled(new java.util.TreeSet<>(Set.of(KeYAgentTools.TOOL_EXECUTE)));
+        var mock = new MockCompletions();
+        mock.thenRespond(MockCompletions.toolCalls(
+            List.of(MockCompletions.tool("e1", KeYAgentTools.TOOL_EXECUTE,
+                "{\"code\":\"1+1\"}")),
+            ""));
+        mock.thenRespond(MockCompletions.text("understood"));
+
+        var loop = new AgentLoop(session, mock);
+        AgentResult result = loop.begin("run it", null, null, null);
+
+        assertInstanceOf(AgentResult.Done.class, result,
+            "a disabled execute tool must be denied without an approval prompt");
+        var messages = mock.sent.get(1).messages();
+        var toolMsg = (Map<String, Object>) messages.get(messages.size() - 1);
+        assertTrue(String.valueOf(toolMsg.get("content")).toLowerCase().contains("disabled"),
+            "the model must be told the tool is disabled: " + toolMsg.get("content"));
+    }
+
+    @Test
+    void missingToolCallIdsAreSynthesized() {
+        var mock = new MockCompletions();
+        Map<String, Object> noId1 = Map.of("type", "function",
+            "function", Map.of("name", TestMcpToolProvider.ECHO, "arguments", "{\"x\":1}"));
+        Map<String, Object> noId2 = Map.of("type", "function",
+            "function", Map.of("name", TestMcpToolProvider.ECHO, "arguments", "{\"x\":2}"));
+        mock.thenRespond(MockCompletions.toolCalls(List.of(noId1, noId2), ""));
+        mock.thenRespond(MockCompletions.text("done"));
+
+        var loop = new AgentLoop(session, mock);
+        AgentResult result = loop.begin("go", null, null, null);
+        assertInstanceOf(AgentResult.Done.class, result);
+
+        var second = mock.sent.get(1).messages();
+        var assistant = (Map<String, Object>) second.stream()
+                .filter(m -> "assistant".equals(m.get("role"))
+                        && m.get("tool_calls") != null)
+                .findFirst().orElseThrow();
+        var calls = (List<Map<String, Object>>) assistant.get("tool_calls");
+        var ids = new java.util.HashSet<String>();
+        for (var call : calls) {
+            var id = call.get("id");
+            assertTrue(id instanceof String && !((String) id).isBlank() && !"null".equals(id),
+                "tool call needs a usable id: " + call);
+            ids.add((String) id);
+        }
+        assertEquals(2, ids.size(), "synthesized tool call ids must be unique: " + ids);
+        var answered = new java.util.HashSet<String>();
+        for (var m : second) {
+            if ("tool".equals(m.get("role"))) {
+                answered.add(String.valueOf(m.get("tool_call_id")));
+            }
+        }
+        assertEquals(ids, answered, "the tool results must reference the synthesized ids");
+    }
+
     private static Set<String> toolsOf(AgentRequest request) {
         return request.tools().stream()
                 .map(t -> String.valueOf(((Map<?, ?>) t.get("function")).get("name")))

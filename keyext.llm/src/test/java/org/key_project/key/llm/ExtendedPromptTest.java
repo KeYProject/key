@@ -150,6 +150,25 @@ class ExtendedPromptTest {
     }
 
     @Test
+    void historyWindowDoesNotStartWithAnOrphanToolResult() {
+        LlmSettings.INSTANCE.setMaxHistoryMessages(1);
+        session.getContext().addMessage(LlmMessage.user("earlier"));
+        session.getContext().addMessage(LlmMessage.assistant("",
+            List.of(Map.of("id", "c1", "type", "function",
+                "function", Map.of("name", "echo_test", "arguments", "{}")))));
+        session.getContext().addMessage(LlmMessage.tool("c1", "result"));
+
+        var request = ExtendedPrompt.build(session, null, null, "next", null);
+        var msgs = request.messages();
+        assertEquals("system", msgs.get(0).get("role"));
+        assertEquals("next", msgs.get(msgs.size() - 1).get("content"));
+        // the first history message must never be an orphan tool result
+        assertEquals("user", msgs.get(1).get("role"),
+            "history window starts with an orphan tool result: "
+                + msgs.subList(1, msgs.size() - 1));
+    }
+
+    @Test
     void historyIsCappedByCharacterBudget() {
         LlmSettings.INSTANCE.setMaxHistoryChars(10);
         for (int i = 0; i < 6; i++) {
